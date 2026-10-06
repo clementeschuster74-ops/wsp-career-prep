@@ -36,6 +36,9 @@ html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-sessi
 html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer :is(.coach-add-context, .coach-dictation, .coach-voice-preview-trigger, .coach-primary-action, .coach-send, .coach-voice-send) {
   width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 10px;
 }
+html[data-embedded-host] .app-shell .coach-session .coach-composer .coach-send:disabled {
+  border: 1px solid var(--line-strong); background: var(--surface-3); color: var(--muted); opacity: 1;
+}
 html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer:has(:is(textarea, [contenteditable="true"]):focus-visible) {
   outline: 2px solid var(--muted); outline-offset: 2px;
 }

@@ -3,9 +3,12 @@
 ## 2026-10-06 release handoff
 
 The canonical directory is now the private `clementeschuster74-ops/wsp-career-prep` repository.
-`career-workspace-release` is the release branch; `render.yaml` targets a new free Docker service,
-not the existing Resume Builder deployment. Render creation is pending confirmation of the available
-“Muffin's workspace.” No deployed URL or successful Linux image build is claimed yet.
+`career-workspace-release` is the release branch. The latest request is to replace the existing
+Render `resume-builder` service in “Muffin's workspace,” retaining its URL, plan, secrets and storage.
+The Dashboard can access the new private repository; its Source control supports changing repositories.
+Saving that replacement is pending confirmation of the exact workspace/service. `render.yaml` remains
+an optional separate new free-service Blueprint and must not be applied to perform this replacement.
+No deployed release or successful Linux image build is claimed yet.
 
 The root cause of the disconnected modules was a file-origin shell plus an unrelated listener on
 18897. Frame URLs now use the running origin. The launcher uses and persists18898 for this checkout,
