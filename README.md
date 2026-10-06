@@ -28,13 +28,17 @@ The Dockerfile builds one self-contained web service: a public gateway and three
 raw licensed Book inputs, credentials, browser storage and review captures are excluded from Git.
 Coach uses the verified publication artifact already packaged in `coach/index.html`.
 
-The requested rollout replaces the existing `resume-builder` service in Muffin's workspace with
-`clementeschuster74-ops/wsp-career-prep`, branch `career-workspace-release`. Confirm that target
-before saving Render's Source change. Preserve its current URL, compute plan, secrets, environment
-groups and any disk; retain Dockerfile `./Dockerfile`, context `.`, and health path `/healthz`.
-The HTTPS origin comes from Render's `RENDER_EXTERNAL_URL`. Add `WORKSPACE_USERNAME` and a strong
-`WORKSPACE_PASSWORD` if absent, without replacing the existing provider settings. No live service
-replacement or Linux Docker build has been verified yet.
+The existing `resume-builder` service in Muffin's workspace now uses
+`clementeschuster74-ops/wsp-career-prep`, branch `career-workspace-release`. Its URL, compute plan
+and provider settings were retained; no disk was attached. Dockerfile `./Dockerfile`, context `.`,
+and health path `/healthz` are unchanged. The HTTPS origin comes from Render's `RENDER_EXTERNAL_URL`.
+The `wsp` workspace login uses `WORKSPACE_USERNAME` and a strong `WORKSPACE_PASSWORD`, merged without
+replacing existing provider settings. The Linux image build and initial live deployment passed.
+
+Current capacity limitation: the first live native-document PDF export exceeded the existing
+512 MiB instance limit and Render restarted the container. Standard PDF/DOCX exports passed.
+No compute-plan change was made; native document rendering needs additional capacity or a verified
+memory reduction before this deployment can be described as fully functional.
 
 `render.yaml` is the optional configuration for a separate new free service, not a command to
 replace the existing service. Do not apply that Blueprint for the requested replacement. Its
@@ -56,6 +60,11 @@ Focused checks: `python3 -m unittest discover -s resume-builder -p 'test_*.py'`,
 `node scripts/check-api.mjs`, `node runtime/coach/scripts/check-publication.mjs`, and the
 `resume-builder/check-*.mjs` / `coach/check-*.mjs` browser scripts. Set `WSP_WORKSPACE_ORIGIN` to
 the running origin; the checks use isolated synthetic browser storage.
+
+Resume Coach starts in text mode. Voice explicitly opens the existing live session and shows its
+orb above the same composer; Mute/Unmute controls the microphone, and End voice releases audio and
+returns to text without clearing the draft. Press Voice again to restart. The focused
+`node resume-builder/check-voice.mjs` uses synthetic audio/provider responses, not a real microphone.
 
 Editable laptop designs: [WSP combined workspace in Figma](https://www.figma.com/design/fN4MJtZkng1SjjqL1kOhQf). See [coverage](docs/figma-coverage.md) for created and verified states.
 

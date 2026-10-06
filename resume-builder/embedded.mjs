@@ -19,6 +19,22 @@ function applyTheme(theme) {
   if (theme === 'dark' || theme === 'light') document.documentElement.dataset.wspTheme = theme;
 }
 applyTheme(new URL(location.href).searchParams.get('theme') || 'dark');
+
+// Voice is an explicit session, not a persisted decorative orb preference.
+const voicePanel = document.getElementById('coach-live-session');
+const voiceControls = document.querySelector('.voice-live-controls');
+document.querySelector('.coach-composer').before(voicePanel);
+document.getElementById('coach-orb-toggle').hidden = true;
+document.getElementById('coach-live-label').setAttribute('role', 'status');
+const synchronizeVoiceMode = () => {
+  const hidden = voiceControls.hidden;
+  if (voicePanel.hidden !== hidden) voicePanel.hidden = hidden;
+};
+const voiceModeObserver = new MutationObserver(synchronizeVoiceMode);
+voiceModeObserver.observe(voiceControls, { attributes: true, attributeFilter: ['hidden'] });
+voiceModeObserver.observe(voicePanel, { attributes: true, attributeFilter: ['hidden'] });
+synchronizeVoiceMode();
+
 window.addEventListener('message', event => {
   if (event.source !== parent || !allowedOrigins.has(event.origin) || (parentOrigin && event.origin !== parentOrigin)) return;
   if (event.data?.type === 'wsp-theme') applyTheme(event.data.theme);

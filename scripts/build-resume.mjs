@@ -33,6 +33,13 @@ await writeFile(resolve(target, 'app.js'), 'import { installWorkspaceNavigation 
   .replace('editor: { default: 560, min: 300, max: 560', 'editor: { default: 380, min: 300, max: 560')
   .replace(navigationAnchor, '    installWorkspaceNavigation({ docsWorkspace, crmWorkspace, store, flushFields: () => bulletEditors?.flush({ wait: true }), openResumeLibrary, cancelVoice: () => voiceSession?.cancel(), reportError: error => { docsWorkspace.reportError(error); toast(error.message, "error"); } });\n' + navigationAnchor)
   .replace(voiceCleanup, voiceCleanup + '\n  window.addEventListener("wsp-workspace-inactive", () => voiceSession?.cancel());'));
+const voice = await readFile(resolve(target, 'voice.mjs'), 'utf8');
+const worklet = 'this.audio.audioWorklet.addModule("/voice-capture.worklet.js")';
+const acquiredStream = '      this.stream = stream;';
+if (voice.split(worklet).length !== 2 || voice.split(acquiredStream).length !== 2) throw new Error('Resume voice transport contract changed; review embedded capture and mute.');
+await writeFile(resolve(target, 'voice.mjs'), voice
+  .replace(worklet, 'this.audio.audioWorklet.addModule(new URL("./voice-capture.worklet.js", import.meta.url))')
+  .replace(acquiredStream, acquiredStream + '\n      stream.getAudioTracks().forEach(track => { track.enabled = !this.muted; });'));
 const manifest = [];
 async function inventory(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {

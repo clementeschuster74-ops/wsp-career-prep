@@ -3,12 +3,17 @@
 ## 2026-10-06 release handoff
 
 The canonical directory is now the private `clementeschuster74-ops/wsp-career-prep` repository.
-`career-workspace-release` is the release branch. The latest request is to replace the existing
-Render `resume-builder` service in “Muffin's workspace,” retaining its URL, plan, secrets and storage.
-The Dashboard can access the new private repository; its Source control supports changing repositories.
-Saving that replacement is pending confirmation of the exact workspace/service. `render.yaml` remains
-an optional separate new free-service Blueprint and must not be applied to perform this replacement.
-No deployed release or successful Linux image build is claimed yet.
+`career-workspace-release` is the release branch. The user confirmed replacing Render's existing
+`resume-builder` service in “Muffin's workspace.” Its Source now points to this repository and branch;
+URL, 512 MiB compute plan and provider settings were retained. There was no attached disk. Strong
+workspace-login credentials were merged without replacing the existing environment. The initial
+Linux build and live deployment passed. `render.yaml` remains an optional separate new free-service
+Blueprint and must not be applied to perform this replacement.
+
+Live verification found a capacity blocker: native-document PDF rendering caused a confirmed
+512 MiB OOM kill; standard PDF/DOCX exports and authenticated module routes passed. The instance
+recovered, but no plan upgrade or lossy rendering fallback was applied. Native rendering capacity
+must be resolved before claiming full production functionality.
 
 The root cause of the disconnected modules was a file-origin shell plus an unrelated listener on
 18897. Frame URLs now use the running origin. The launcher uses and persists18898 for this checkout,
@@ -19,6 +24,14 @@ Study, mock and drill composers share neutral12px containers and one keyboard-fo
 the inner green outline. Coach/Resume adapters use the same typography/control geometry. The header
 mode toggle is replaced by Start mock interview / Back to Coach actions with draft retention.
 Report Card stages are Intern, Analyst, Associate and Managing Director; scoring thresholds are unchanged.
+
+Resume Coach voice is explicitly opt-in. The idle cosmetic orb is hidden; Voice starts the existing
+session with a compact orb above the same input bar, Mute/Unmute and End voice. End returns to text
+with the draft retained; Voice starts a fresh session. The worklet URL now resolves relative to the
+module under the embedded gateway, and a pending-permission mute applies to newly acquired tracks.
+The focused voice regression passed default-off, startup/mute races, draft retention, cleanup,
+restart and navigation with synthetic audio/provider responses, plus 390/1200 light/dark layouts.
+Real microphone/provider playback was not used in these checks.
 
 Verified on the current source:22 Vitest files,95 tests passed and2 skipped;15 gateway/launcher checks;
 24 root composer theme/viewport cases and8 embedded composer cases; real PDF/DOCX export, DOCX import,

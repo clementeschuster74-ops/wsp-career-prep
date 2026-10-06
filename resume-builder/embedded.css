@@ -47,11 +47,21 @@ body { min-width: 0; }
   border: 1px solid var(--color-border); border-radius: 12px; box-shadow: none;
 }
 :root .coach-composer:focus-within { border-color: var(--color-border); }
-:root .coach-composer :is(#coach-send, #coach-mic, #coach-live, #coach-orb-toggle, #coach-permission) {
+:root .coach-composer :is(#coach-send, #coach-mic, #coach-permission) {
   width: 40px; min-width: 40px; height: 40px; min-height: 40px; border-radius: 10px;
 }
-:root .coach-composer #coach-orb-toggle { flex-basis: 40px; }
-:root .coach-composer #coach-live > span { display: none; }
+:root .coach-composer #coach-live {
+  width: auto; min-width: 40px; min-height: 40px; padding: 8px 12px; border-radius: 10px; gap: 8px;
+}
+:root .coach-composer #coach-live > span { display: inline; }
+:root #coach-orb-toggle[hidden] { display: none; }
+:root .coach-composer .voice-live-controls .icon-button { min-width: 44px; min-height: 44px; border-radius: 10px; }
+/* The existing renderer is 96px; scale it inside the compact live-only host. */
+:root .coach-composer-dock > #coach-live-session {
+  --voice-size: 80px; flex: none; gap: 6px; padding: 8px 0 12px;
+}
+:root .coach-composer-dock > #coach-live-session .coach-plasma-orb { transform: scale(.833333); transform-origin: top left; }
+:root .coach-composer-dock > #coach-live-session #coach-live-label { font-size: 13px; line-height: 18px; }
 :root :is(.coach-composer, #docs-coach-form, .new-resume-composer):has(textarea:focus-visible) {
   outline: 2px solid var(--color-muted-foreground); outline-offset: 2px;
 }
