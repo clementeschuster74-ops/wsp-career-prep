@@ -18,8 +18,8 @@ def configuration(environment):
     auth = credentials(environment)
     if not origin:
         raise ValueError('Set WSP_PUBLIC_ORIGIN or RENDER_EXTERNAL_URL to the hosted HTTPS origin.')
-    if not auth and any(value for name, value in environment.items() if name.endswith('_API_KEY')):
-        raise ValueError('Provider credentials require WORKSPACE_USERNAME and WORKSPACE_PASSWORD before hosting this workspace.')
+    if not auth and environment.get('WORKSPACE_PUBLIC_ACCESS') != 'true' and any(value for name, value in environment.items() if name.endswith('_API_KEY')):
+        raise ValueError('Provider credentials require workspace login or explicit WORKSPACE_PUBLIC_ACCESS=true before hosting.')
     port = int(environment.get('PORT', '10000'))
     if not 1 <= port <= 65535 or port in {18895, 18896, 4194}:
         raise ValueError('PORT must be a valid public port distinct from the private service ports.')

@@ -10,10 +10,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: WORKSPACE_USERNAME
-        value: wsp
-      - key: WORKSPACE_PASSWORD
-        generateValue: true
+      - key: WORKSPACE_PUBLIC_ACCESS
+        value: "true"
       - key: DEEPSEEK_API_KEY
         sync: false
       - key: GEMINI_API_KEY

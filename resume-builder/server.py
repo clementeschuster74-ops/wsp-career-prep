@@ -37,7 +37,7 @@ def credentials(environment):
     username, password = environment.get('WORKSPACE_USERNAME', ''), environment.get('WORKSPACE_PASSWORD', '')
     if bool(username) != bool(password) or ':' in username or any(c in username + password for c in '\r\n\x00'):
         raise ValueError('Set both WORKSPACE_USERNAME and WORKSPACE_PASSWORD; username must not contain a colon.')
-    return (username + ':' + password).encode() if username else None
+    return (username + ':' + password).encode() if username and environment.get('WORKSPACE_PUBLIC_ACCESS') != 'true' else None
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -87,6 +87,25 @@ class GatewayTests(unittest.TestCase):
                 with self.subTest(path=path):
                     self.assertEqual(request(port, path)[0], 403)
 
+    def test_explicit_public_access_removes_challenge_but_keeps_origin_checks(self):
+        environment = {'RENDER_EXTERNAL_URL': 'https://career.example', 'PORT': '10000',
+                       'WORKSPACE_PUBLIC_ACCESS': 'true', 'GEMINI_API_KEY': 'test-only',
+                       'WORKSPACE_USERNAME': 'test', 'WORKSPACE_PASSWORD': 'test'}
+        self.assertIsNone(credentials(environment))
+        self.assertEqual(supervisor.configuration(environment), ('https://career.example', 10000))
+        self.assertEqual(supervisor.configuration({key: value for key, value in environment.items()
+                                                  if key not in {'WORKSPACE_USERNAME', 'WORKSPACE_PASSWORD'}}),
+                         ('https://career.example', 10000))
+        with gateway('https://career.example', credentials(environment)) as port:
+            for path in ('/', '/resume-builder/embedded.css'):
+                status, headers, _ = request(port, path, {'Host': 'career.example'})
+                self.assertEqual(status, 200)
+                self.assertNotIn('WWW-Authenticate', headers)
+            self.assertEqual(request(port, '/', {'Host': 'career.example', 'Authorization': 'Basic stale'})[0], 200)
+            self.assertEqual(request(port, '/', {'Host': 'career.example', 'Origin': 'https://evil.example'})[0], 403)
+        for flag in ('false', 'TRUE', ''):
+            self.assertEqual(credentials(dict(environment, WORKSPACE_PUBLIC_ACCESS=flag)), b'test:test')
+
     def test_api_dispatch_keeps_resume_voice_live_on_resume_backend(self):
         class RoutingHandler(Handler):
             def proxy(self, port=None, path=None):
