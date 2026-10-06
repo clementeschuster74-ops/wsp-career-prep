@@ -29,17 +29,17 @@ html:is([data-embedded-host="coach"], [data-embedded-host="books"], [data-embedd
   --line: #2b3730; --line-strong: #344239; --divider: #2b3730; --border-control: #344239;
 }
 /* The composer owns keyboard focus; its editable child must not add a second ring. */
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer[data-conversation-first] {
+html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer {
   border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: none;
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer[data-conversation-first]:focus-within { border-color: var(--line-strong); }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer[data-conversation-first] :is(.coach-add-context, .coach-dictation, .coach-voice-preview-trigger, .coach-primary-action, .coach-send, .coach-voice-send) {
+html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer:focus-within { border-color: var(--line-strong); }
+html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer :is(.coach-add-context, .coach-dictation, .coach-voice-preview-trigger, .coach-primary-action, .coach-send, .coach-voice-send) {
   width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 10px;
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer[data-conversation-first]:has(:is(textarea, [contenteditable="true"]):focus-visible) {
+html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer:has(:is(textarea, [contenteditable="true"]):focus-visible) {
   outline: 2px solid var(--muted); outline-offset: 2px;
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer[data-conversation-first] :is(.coach-composer-input, .coach-voice-input, [contenteditable="true"]),
+html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer :is(.coach-composer-input, .coach-voice-input, [contenteditable="true"]),
 html[data-embedded-host] .book-passage-question-field textarea {
   border: 0; background: transparent; outline: none; box-shadow: none; font-size: 15px;
 }
@@ -51,7 +51,7 @@ html[data-embedded-host] .book-passage-inline > .book-passage-composer { border-
 html[data-embedded-host] .book-passage-inline > .book-passage-composer:has(.book-passage-question-field textarea:focus-visible) { border-color: var(--line); outline: none; }
 html[data-embedded-host] .book-passage-composer :is(.book-passage-composer-control, .book-passage-send) { width: 40px; min-width: 40px; height: 40px; min-height: 40px; border-radius: 10px; }
 @media (max-width: 700px) {
-  html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer[data-conversation-first] :is(.coach-composer-input, .coach-voice-input, [contenteditable="true"]),
+  html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) .coach-session .coach-composer :is(.coach-composer-input, .coach-voice-input, [contenteditable="true"]),
   html[data-embedded-host] .book-passage-question-field textarea { font-size: 16px; }
 }
 .app-shell .workspace-surface:is([data-view="books"], [data-view="practice"]) { background: var(--bg); }
