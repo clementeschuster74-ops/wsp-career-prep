@@ -56,8 +56,9 @@ export class VoiceSession {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       if (this.controller.signal.aborted) { stream.getTracks().forEach(track => track.stop()); return; }
       this.stream = stream;
+      stream.getAudioTracks().forEach(track => { track.enabled = !this.muted; });
       stream.getAudioTracks().forEach(track => track.addEventListener("ended", () => this.fail(new Error("The microphone disconnected. Reconnect it, then retry.")), { once: true }));
-      await this.audio.audioWorklet.addModule("/voice-capture.worklet.js");
+      await this.audio.audioWorklet.addModule(new URL("./voice-capture.worklet.js", import.meta.url));
       if (this.controller.signal.aborted) return;
       this.source = this.audio.createMediaStreamSource(stream);
       this.processor = new AudioWorkletNode(this.audio, "gemini-live-pcm16-capture");
