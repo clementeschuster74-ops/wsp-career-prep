@@ -46,7 +46,8 @@ export function goToPage(page: Page, from: Page, defaultTo = PAGE_PATH[page]) {
       : page === 'mock-interviews' && from !== 'coach'
         ? (places['interview-coach'] ?? places[page])
         : places[page]
-  navigate(last?.to ?? defaultTo)
+  // A remembered library is not unfinished work; an explicit start action may open setup.
+  navigate(last?.to === PAGE_PATH[page] ? defaultTo : (last?.to ?? defaultTo))
   window.scrollTo(0, 0)
 }
 

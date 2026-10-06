@@ -17,7 +17,7 @@ the inner green outline. Coach/Resume adapters use the same typography/control g
 mode toggle is replaced by Start mock interview / Back to Coach actions with draft retention.
 Report Card stages are Intern, Analyst, Associate and Managing Director; scoring thresholds are unchanged.
 
-Verified on the current source:22 Vitest files,94 tests passed and2 skipped;15 gateway/launcher checks;
+Verified on the current source:22 Vitest files,95 tests passed and2 skipped;15 gateway/launcher checks;
 24 root composer theme/viewport cases and8 embedded composer cases; real PDF/DOCX export, DOCX import,
 native Chromium PDF, save/reload, retained editor/CRM drafts, and validated Books publication/runtime.
 Phone-width checks use the compact sidebar; they are browser emulation, not physical-device tests.

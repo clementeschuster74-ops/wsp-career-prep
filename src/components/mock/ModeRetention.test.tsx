@@ -49,6 +49,16 @@ test('sidebar returns to Coach and its explicit action opens mock setup without 
   expect(window.location.pathname).toBe('/mock-interviews/new')
 })
 
+test('Start mock interview opens setup rather than reopening a previously visited mock library', async () => {
+  window.history.replaceState(null, '', '/mock-interviews')
+  const user = userEvent.setup()
+  render(<App />)
+  await user.click(screen.getByRole('button', { name: 'Back to Coach' }))
+  await user.click(screen.getByRole('button', { name: 'Start mock interview' }))
+  expect(window.location.pathname).toBe('/mock-interviews/new')
+  expect(await screen.findByRole('textbox', { name: 'Message the coordinator' })).toBeInTheDocument()
+})
+
 test('pending setup can resolve while Chat is active without starting an interview or stealing the route', async () => {
   let resolve!: (value: unknown) => void
   vi.stubGlobal(
