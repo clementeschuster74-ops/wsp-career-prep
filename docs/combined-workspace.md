@@ -6,9 +6,16 @@ The canonical directory is now the private `clementeschuster74-ops/wsp-career-pr
 `career-workspace-release` is the release branch. The user confirmed replacing Render's existing
 `resume-builder` service in “Muffin's workspace.” Its Source now points to this repository and branch;
 URL, 512 MiB compute plan and provider settings were retained. There was no attached disk. Strong
-workspace-login credentials were merged without replacing the existing environment. The initial
+workspace-login credentials were initially merged without replacing the existing environment. The initial
 Linux build and live deployment passed. `render.yaml` remains an optional separate new free-service
 Blueprint and must not be applied to perform this replacement.
+
+The user subsequently requested no sign-in. `WORKSPACE_PUBLIC_ACCESS=true` explicitly disables the
+browser Basic-auth challenge while preserving Host/Origin/path checks and server-only provider keys.
+The application and AI endpoints are public; provider usage is billed to the service's accounts.
+Saved resumes, contacts and conversations stay in each visitor's browser, not a shared server library.
+Existing optional login credentials are retained for rollback; setting public access to false restores
+that gate. Hosted Gmail remains disabled. No compute-plan change is part of this access change.
 
 Live verification found a capacity blocker: native-document PDF rendering caused a confirmed
 512 MiB OOM kill; standard PDF/DOCX exports and authenticated module routes passed. The instance

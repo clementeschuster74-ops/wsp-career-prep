@@ -32,8 +32,11 @@ The existing `resume-builder` service in Muffin's workspace now uses
 `clementeschuster74-ops/wsp-career-prep`, branch `career-workspace-release`. Its URL, compute plan
 and provider settings were retained; no disk was attached. Dockerfile `./Dockerfile`, context `.`,
 and health path `/healthz` are unchanged. The HTTPS origin comes from Render's `RENDER_EXTERNAL_URL`.
-The `wsp` workspace login uses `WORKSPACE_USERNAME` and a strong `WORKSPACE_PASSWORD`, merged without
-replacing existing provider settings. The Linux image build and initial live deployment passed.
+The service uses `WORKSPACE_PUBLIC_ACCESS=true`, so visitors open it without a browser sign-in prompt.
+This explicitly makes the application and configured AI features public; AI usage is billed to the
+service's provider accounts. Resumes, contacts and conversations remain in each visitor's browser.
+Provider secrets remain server-side and hosted Gmail remains disabled. The Linux image build and
+initial live deployment passed.
 
 Current capacity limitation: the first live native-document PDF export exceeded the existing
 512 MiB instance limit and Render restarted the container. Standard PDF/DOCX exports passed.
@@ -41,15 +44,16 @@ No compute-plan change was made; native document rendering needs additional capa
 memory reduction before this deployment can be described as fully functional.
 
 `render.yaml` is the optional configuration for a separate new free service, not a command to
-replace the existing service. Do not apply that Blueprint for the requested replacement. Its
-generated Basic-login password would be available in the new service's Environment settings.
+replace the existing service. Do not apply that Blueprint for the requested replacement.
 
 Provider keys are server-only Render settings: `DEEPSEEK_API_KEY` for text Coach and Resume AI,
 `GEMINI_API_KEY` for live voice, `ANTHROPIC_API_KEY` for interview drills/study/mock AI, and optional
 `ELEVENLABS_API_KEY` plus `ELEVENLABS_VOICE_ID` for spoken interview audio. Without keys, exports,
 editing, practice and browser persistence still work, but provider-backed features remain unavailable
-or use the existing explicit offline fallbacks. The hosted supervisor refuses paid keys without the
-access gate. Do not copy a local `.env` or Keychain credentials into the repository.
+or use the existing explicit offline fallbacks. The hosted supervisor requires either an optional
+workspace login or explicit `WORKSPACE_PUBLIC_ACCESS=true` before allowing configured provider keys.
+To restore private access, set `WORKSPACE_PUBLIC_ACCESS=false` and configure both `WORKSPACE_USERNAME`
+and `WORKSPACE_PASSWORD`. Do not copy a local `.env` or Keychain credentials into the repository.
 
 Free services can cold-start and have constrained memory; verify Linux Chromium exports and memory
 on the actual deployment before promising capacity. No plan change is automatic. Local and hosted browser
