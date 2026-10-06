@@ -1,0 +1,1283 @@
+{
+  "concepts": [
+    {
+      "id": "lbo-definition",
+      "title": "What an LBO is",
+      "lessons": ["lbo-pe-1"]
+    },
+    {
+      "id": "lbo-deal-parties",
+      "title": "Parties to an LBO and MBOs",
+      "lessons": ["lbo-pe-1"]
+    },
+    {
+      "id": "lbo-leverage-magnifies",
+      "title": "How leverage magnifies returns",
+      "lessons": ["lbo-pe-1", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-returns-drivers",
+      "title": "The three LBO return drivers",
+      "lessons": ["lbo-pe-1", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-debt-paydown-value",
+      "title": "Debt paydown builds equity",
+      "lessons": ["lbo-pe-1", "lbo-pe-2", "lbo-pe-4", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-multiple-expansion",
+      "title": "Multiple expansion and exit multiple assumptions",
+      "lessons": ["lbo-pe-1", "lbo-pe-4", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-leverage-limits",
+      "title": "Risks and limits of leverage",
+      "lessons": ["lbo-pe-1", "lbo-m-1", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-vs-strategic",
+      "title": "Sponsors vs strategic acquirers",
+      "lessons": ["lbo-pe-1"]
+    },
+    {
+      "id": "lbo-take-private",
+      "title": "Take-private transactions",
+      "lessons": ["lbo-pe-1"]
+    },
+    {
+      "id": "lbo-cash-flow-focus",
+      "title": "Why sponsors focus on cash flow",
+      "lessons": ["lbo-pe-1", "lbo-pe-2"]
+    },
+    {
+      "id": "lbo-candidate-traits",
+      "title": "Good and poor LBO candidates",
+      "lessons": ["lbo-pe-2"]
+    },
+    {
+      "id": "lbo-cash-flow-stability",
+      "title": "Stable cash flows and cyclicality",
+      "lessons": ["lbo-pe-2"]
+    },
+    {
+      "id": "lbo-capex-intensity",
+      "title": "Capex intensity and FCF conversion",
+      "lessons": ["lbo-pe-2"]
+    },
+    {
+      "id": "lbo-working-capital-intensity",
+      "title": "Working capital intensity",
+      "lessons": ["lbo-pe-2", "lbo-m-1"]
+    },
+    {
+      "id": "lbo-management-team",
+      "title": "Management team quality",
+      "lessons": ["lbo-pe-2"]
+    },
+    {
+      "id": "lbo-diligence",
+      "title": "Diligence and customer concentration",
+      "lessons": ["lbo-pe-2"]
+    },
+    {
+      "id": "lbo-quality-of-earnings",
+      "title": "Quality of earnings and EBITDA add-backs",
+      "lessons": ["lbo-pe-2"]
+    },
+    {
+      "id": "lbo-investment-thesis",
+      "title": "Investment thesis and key risks",
+      "lessons": ["lbo-pe-2"]
+    },
+    {
+      "id": "lbo-downside-protection",
+      "title": "Downside protection and collateral",
+      "lessons": ["lbo-pe-2"]
+    },
+    {
+      "id": "lbo-debt-sizing",
+      "title": "Sizing LBO debt",
+      "lessons": ["lbo-pe-1", "lbo-pe-3", "lbo-m-1"]
+    },
+    {
+      "id": "lbo-debt-tranches",
+      "title": "LBO debt layers and their cost",
+      "lessons": ["lbo-pe-3"]
+    },
+    {
+      "id": "lbo-seller-note",
+      "title": "Seller notes",
+      "lessons": ["lbo-pe-3"]
+    },
+    {
+      "id": "lbo-call-protection",
+      "title": "High-yield call protection",
+      "lessons": ["lbo-pe-3", "lbo-m-1"]
+    },
+    {
+      "id": "lbo-debt-capacity-price",
+      "title": "Debt capacity sets the price",
+      "lessons": ["lbo-pe-1", "lbo-pe-3"]
+    },
+    {
+      "id": "lbo-interest-rates",
+      "title": "Interest rates and floating-rate debt",
+      "lessons": ["lbo-pe-3", "lbo-m-1", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-exit-routes",
+      "title": "Exit routes",
+      "lessons": ["lbo-pe-4"]
+    },
+    {
+      "id": "lbo-strategic-vs-sponsor-exit",
+      "title": "Selling to a strategic vs a sponsor",
+      "lessons": ["lbo-pe-4"]
+    },
+    {
+      "id": "lbo-dividend-recap",
+      "title": "Dividend recapitalizations",
+      "lessons": ["lbo-pe-4", "lbo-m-1", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-value-creation-levers",
+      "title": "Operational value creation",
+      "lessons": ["lbo-pe-4"]
+    },
+    {
+      "id": "lbo-buy-and-build",
+      "title": "Buy-and-build and add-ons",
+      "lessons": ["lbo-pe-1", "lbo-pe-2", "lbo-pe-4", "lbo-m-1"]
+    },
+    {
+      "id": "lbo-multiple-arbitrage",
+      "title": "Multiple arbitrage",
+      "lessons": ["lbo-pe-2", "lbo-pe-4"]
+    },
+    {
+      "id": "lbo-returns-attribution",
+      "title": "Returns attribution bridge",
+      "lessons": ["lbo-pe-4"]
+    },
+    {
+      "id": "lbo-holding-period",
+      "title": "Holding period and IRR",
+      "lessons": ["lbo-pe-1", "lbo-pe-4", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-exit-planning",
+      "title": "Exit planning and timing",
+      "lessons": ["lbo-pe-4"]
+    },
+    {
+      "id": "lbo-lp-gp-structure",
+      "title": "LPs, GPs and the GP commitment",
+      "lessons": ["lbo-pe-5"]
+    },
+    {
+      "id": "lbo-capital-calls",
+      "title": "Capital calls, dry powder and sub lines",
+      "lessons": ["lbo-pe-5"]
+    },
+    {
+      "id": "lbo-management-fee",
+      "title": "Management fees and fee offsets",
+      "lessons": ["lbo-pe-5"]
+    },
+    {
+      "id": "lbo-carried-interest",
+      "title": "Carried interest",
+      "lessons": ["lbo-pe-5"]
+    },
+    {
+      "id": "lbo-preferred-return",
+      "title": "Hurdle rate and preferred return",
+      "lessons": ["lbo-pe-5"]
+    },
+    {
+      "id": "lbo-distribution-waterfall",
+      "title": "Distribution waterfall and GP catch-up",
+      "lessons": ["lbo-pe-5"]
+    },
+    {
+      "id": "lbo-waterfall-types",
+      "title": "European vs American waterfalls and clawbacks",
+      "lessons": ["lbo-pe-5"]
+    },
+    {
+      "id": "lbo-fund-metrics",
+      "title": "DPI, TVPI and the J-curve",
+      "lessons": ["lbo-pe-5"]
+    },
+    {
+      "id": "lbo-gross-vs-net",
+      "title": "Gross vs net returns",
+      "lessons": ["lbo-pe-5", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-management-equity",
+      "title": "Rollover and management equity",
+      "lessons": ["lbo-pe-2", "lbo-pe-5", "lbo-m-1", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-model-steps",
+      "title": "LBO model structure and assumptions",
+      "lessons": ["lbo-m-1"]
+    },
+    {
+      "id": "lbo-purchase-price",
+      "title": "Setting the purchase price",
+      "lessons": ["lbo-m-1"]
+    },
+    {
+      "id": "lbo-sources-uses",
+      "title": "Sources & uses and the equity plug",
+      "lessons": ["lbo-m-1"]
+    },
+    {
+      "id": "lbo-fee-treatment",
+      "title": "Transaction vs financing fees",
+      "lessons": ["lbo-m-1", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-pro-forma-balance-sheet",
+      "title": "Pro forma balance sheet at close",
+      "lessons": ["lbo-m-1"]
+    },
+    {
+      "id": "lbo-operating-projections",
+      "title": "Projecting the operating model",
+      "lessons": ["lbo-m-1"]
+    },
+    {
+      "id": "lbo-debt-schedule",
+      "title": "The debt schedule",
+      "lessons": ["lbo-m-1"]
+    },
+    {
+      "id": "lbo-exit-equity-value",
+      "title": "Exit equity value",
+      "lessons": ["lbo-m-1"]
+    },
+    {
+      "id": "lbo-vs-dcf",
+      "title": "LBO vs DCF and levered FCF",
+      "lessons": ["lbo-m-1"]
+    },
+    {
+      "id": "lbo-model-checks",
+      "title": "LBO model checks",
+      "lessons": ["lbo-m-1"]
+    },
+    {
+      "id": "lbo-preferred-equity",
+      "title": "Preferred equity in an LBO",
+      "lessons": ["lbo-m-1", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-irr",
+      "title": "Internal rate of return",
+      "lessons": ["lbo-m-2"]
+    },
+    {
+      "id": "lbo-mom",
+      "title": "Multiple of money",
+      "lessons": ["lbo-m-2"]
+    },
+    {
+      "id": "lbo-irr-vs-mom",
+      "title": "Why you need both IRR and MoM",
+      "lessons": ["lbo-m-2"]
+    },
+    {
+      "id": "lbo-irr-benchmarks",
+      "title": "IRR benchmarks and mental math",
+      "lessons": ["lbo-pe-1", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-cash-flow-timing",
+      "title": "Cash flow timing and XIRR",
+      "lessons": ["lbo-m-1", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-paper-lbo",
+      "title": "Paper LBOs",
+      "lessons": ["lbo-m-2"]
+    },
+    {
+      "id": "lbo-solve-backwards",
+      "title": "Solving backward from a target return",
+      "lessons": ["lbo-m-2"]
+    },
+    {
+      "id": "lbo-returns-sensitivities",
+      "title": "Key return sensitivities",
+      "lessons": ["lbo-m-1", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-equity-check-size",
+      "title": "Equity check size and returns",
+      "lessons": ["lbo-m-2"]
+    },
+    {
+      "id": "lbo-downside-case",
+      "title": "Downside and multiple cases",
+      "lessons": ["lbo-m-1", "lbo-m-2"]
+    },
+    {
+      "id": "lbo-irr-limitations",
+      "title": "Limits of IRR and PME",
+      "lessons": ["lbo-m-2"]
+    }
+  ],
+  "tags": {
+    "LBO-1": ["lbo-definition", "lbo-definition", "lbo-holding-period", "lbo-leverage-magnifies"],
+    "LBO-2": ["lbo-leverage-magnifies", "ev-interest-tax-shield", "lbo-debt-paydown-value"],
+    "LBO-3": ["lbo-returns-drivers", "lbo-debt-paydown-value", "lbo-multiple-expansion"],
+    "LBO-17": [
+      "lbo-leverage-magnifies",
+      "lbo-leverage-magnifies",
+      "lbo-leverage-magnifies",
+      "lbo-leverage-magnifies"
+    ],
+    "LBO-18": [
+      "lbo-leverage-limits",
+      "lbo-debt-sizing",
+      "lbo-leverage-limits",
+      "lbo-leverage-limits"
+    ],
+    "LBO-27": ["lbo-vs-strategic", "lbo-vs-strategic", "lbo-vs-strategic", "lbo-vs-strategic"],
+    "LBO-19": [
+      "lbo-vs-strategic",
+      "lbo-vs-strategic",
+      "lbo-debt-capacity-price",
+      "lbo-buy-and-build"
+    ],
+    "LBO-112": ["ev-interest-tax-shield", "ev-interest-tax-shield", "ev-interest-tax-shield"],
+    "LBO-89": ["lbo-deal-parties", "lbo-deal-parties", "lbo-deal-parties", "lbo-deal-parties"],
+    "LBO-113": ["lbo-take-private", "lbo-take-private", "lbo-take-private", "lbo-take-private"],
+    "LBO-49": [
+      "lbo-multiple-expansion",
+      "lbo-multiple-expansion",
+      "lbo-multiple-expansion",
+      "lbo-multiple-expansion"
+    ],
+    "LBO-114": [
+      "lbo-leverage-limits",
+      "lbo-leverage-limits",
+      "lbo-leverage-limits",
+      "lbo-leverage-limits"
+    ],
+    "LBO-147": [
+      "lbo-leverage-limits",
+      "lbo-leverage-limits",
+      "lbo-leverage-limits",
+      "lbo-leverage-limits"
+    ],
+    "LBO-28": [
+      "lbo-cash-flow-focus",
+      "net-income-vs-cash",
+      "net-income-vs-cash",
+      "lbo-cash-flow-focus"
+    ],
+    "LBO-29": ["lbo-definition", "lbo-definition", "lbo-definition", "lbo-leverage-magnifies"],
+    "LBO-148": [
+      "lbo-debt-paydown-value",
+      "lbo-debt-paydown-value",
+      "lbo-debt-paydown-value",
+      "lbo-irr-benchmarks"
+    ],
+    "LBO-90": ["lbo-deal-parties", "lbo-deal-parties", "lbo-deal-parties"],
+    "LBO-4": [
+      "lbo-cash-flow-stability",
+      "lbo-candidate-traits",
+      "lbo-candidate-traits",
+      "lbo-candidate-traits"
+    ],
+    "LBO-30": [
+      "lbo-cash-flow-stability",
+      "lbo-cash-flow-stability",
+      "lbo-cash-flow-stability",
+      "lbo-cash-flow-stability"
+    ],
+    "LBO-31": [
+      "lbo-capex-intensity",
+      "lbo-capex-intensity",
+      "lbo-capex-intensity",
+      "lbo-capex-intensity"
+    ],
+    "LBO-50": ["lbo-candidate-traits", "lbo-candidate-traits", "lbo-candidate-traits"],
+    "LBO-51": [
+      "lbo-candidate-traits",
+      "lbo-candidate-traits",
+      "lbo-candidate-traits",
+      "lbo-candidate-traits"
+    ],
+    "LBO-91": [
+      "lbo-management-team",
+      "lbo-management-team",
+      "lbo-management-equity",
+      "lbo-management-team"
+    ],
+    "LBO-52": ["lbo-diligence", "lbo-diligence", "lbo-diligence", "lbo-diligence"],
+    "LBO-115": ["lbo-diligence", "lbo-diligence", "lbo-diligence", "lbo-diligence"],
+    "LBO-116": [
+      "lbo-working-capital-intensity",
+      "lbo-working-capital-intensity",
+      "seasonal-working-capital",
+      "lbo-working-capital-intensity"
+    ],
+    "LBO-149": ["lbo-cash-flow-stability", "lbo-cash-flow-stability", "lbo-cash-flow-stability"],
+    "LBO-117": ["lbo-downside-protection", "lbo-downside-protection", "lbo-downside-protection"],
+    "LBO-118": [
+      "lbo-quality-of-earnings",
+      "lbo-quality-of-earnings",
+      "lbo-quality-of-earnings",
+      "lbo-quality-of-earnings"
+    ],
+    "LBO-150": [
+      "lbo-quality-of-earnings",
+      "non-recurring-items",
+      "lbo-quality-of-earnings",
+      "lbo-quality-of-earnings"
+    ],
+    "LBO-53": [
+      "lbo-investment-thesis",
+      "lbo-candidate-traits",
+      "lbo-buy-and-build",
+      "lbo-investment-thesis"
+    ],
+    "LBO-54": [
+      "lbo-investment-thesis",
+      "lbo-investment-thesis",
+      "lbo-investment-thesis",
+      "lbo-investment-thesis"
+    ],
+    "LBO-151": [
+      "lbo-downside-protection",
+      "lbo-downside-protection",
+      "lbo-downside-protection",
+      "lbo-downside-protection"
+    ],
+    "LBO-119": ["lbo-buy-and-build", "lbo-buy-and-build", "lbo-multiple-arbitrage"],
+    "LBO-152": [
+      "lbo-investment-thesis",
+      "lbo-investment-thesis",
+      "lbo-investment-thesis",
+      "lbo-investment-thesis"
+    ],
+    "LBO-92": ["lbo-candidate-traits", "lbo-debt-paydown-value", "lbo-candidate-traits"],
+    "LBO-20": ["lbo-debt-sizing", "leverage-ratios", "coverage-ratios", "lbo-debt-sizing"],
+    "LBO-32": ["leverage-ratios", "coverage-ratios", "coverage-ratios", "lbo-debt-sizing"],
+    "LBO-21": ["ev-revolver", "lbo-debt-tranches", "lbo-debt-tranches", "lbo-debt-tranches"],
+    "LBO-33": [
+      "ev-seniority-risk-return",
+      "ev-seniority-risk-return",
+      "lbo-debt-tranches",
+      "lbo-debt-sizing"
+    ],
+    "LBO-34": ["ev-revolver", "ev-revolver", "ev-revolver", "ev-revolver"],
+    "LBO-55": ["ev-covenants", "ev-covenants", "ev-covenants", "ev-covenants"],
+    "LBO-120": ["ev-covenants", "ev-covenants", "ev-covenants", "ev-covenants"],
+    "LBO-56": ["pik-interest", "pik-interest", "pik-interest"],
+    "LBO-121": ["ev-unitranche", "ev-unitranche", "ev-unitranche", "ev-unitranche"],
+    "LBO-57": [
+      "lbo-debt-capacity-price",
+      "lbo-debt-capacity-price",
+      "lbo-debt-capacity-price",
+      "lbo-debt-capacity-price"
+    ],
+    "LBO-84": [
+      "lbo-interest-rates",
+      "lbo-interest-rates",
+      "lbo-interest-rates",
+      "lbo-interest-rates"
+    ],
+    "LBO-122": ["ev-mezzanine", "ev-mezzanine", "ev-mezzanine", "ev-mezzanine"],
+    "LBO-153": [
+      "lbo-call-protection",
+      "lbo-call-protection",
+      "lbo-call-protection",
+      "lbo-call-protection"
+    ],
+    "LBO-154": ["oid", "oid", "oid", "oid"],
+    "LBO-93": ["lbo-seller-note", "lbo-seller-note", "lbo-seller-note", "lbo-seller-note"],
+    "LBO-35": [
+      "ev-seniority-risk-return",
+      "ev-seniority-risk-return",
+      "ev-seniority-risk-return",
+      "ev-seniority-risk-return"
+    ],
+    "LBO-5": ["lbo-exit-routes", "lbo-exit-routes", "lbo-exit-routes", "lbo-dividend-recap"],
+    "LBO-58": [
+      "lbo-strategic-vs-sponsor-exit",
+      "lbo-strategic-vs-sponsor-exit",
+      "lbo-strategic-vs-sponsor-exit",
+      "lbo-strategic-vs-sponsor-exit"
+    ],
+    "LBO-59": ["lbo-exit-routes", "lbo-exit-routes", "lbo-exit-routes"],
+    "LBO-60": [
+      "lbo-dividend-recap",
+      "lbo-dividend-recap",
+      "lbo-dividend-recap",
+      "lbo-dividend-recap"
+    ],
+    "LBO-123": [
+      "lbo-dividend-recap",
+      "lbo-dividend-recap",
+      "lbo-dividend-recap",
+      "lbo-dividend-recap"
+    ],
+    "LBO-6": [
+      "lbo-value-creation-levers",
+      "lbo-value-creation-levers",
+      "lbo-value-creation-levers",
+      "lbo-value-creation-levers"
+    ],
+    "LBO-61": ["lbo-buy-and-build", "lbo-buy-and-build", "lbo-multiple-arbitrage"],
+    "LBO-85": [
+      "lbo-multiple-arbitrage",
+      "lbo-multiple-arbitrage",
+      "lbo-multiple-arbitrage",
+      "lbo-multiple-arbitrage"
+    ],
+    "LBO-94": [
+      "lbo-value-creation-levers",
+      "lbo-value-creation-levers",
+      "lbo-value-creation-levers",
+      "lbo-value-creation-levers"
+    ],
+    "LBO-155": [
+      "lbo-returns-attribution",
+      "lbo-returns-attribution",
+      "lbo-returns-attribution",
+      "lbo-returns-attribution"
+    ],
+    "LBO-36": [
+      "lbo-multiple-expansion",
+      "lbo-multiple-expansion",
+      "lbo-multiple-expansion",
+      "lbo-multiple-expansion"
+    ],
+    "LBO-124": [
+      "lbo-holding-period",
+      "lbo-holding-period",
+      "lbo-holding-period",
+      "lbo-holding-period"
+    ],
+    "LBO-156": ["lbo-exit-routes", "lbo-exit-routes", "lbo-exit-routes"],
+    "LBO-7": [
+      "lbo-debt-paydown-value",
+      "lbo-debt-paydown-value",
+      "lbo-debt-paydown-value",
+      "lbo-debt-paydown-value"
+    ],
+    "LBO-95": [
+      "lbo-value-creation-levers",
+      "lbo-value-creation-levers",
+      "lbo-value-creation-levers",
+      "lbo-value-creation-levers"
+    ],
+    "LBO-157": ["lbo-exit-planning", "lbo-exit-planning", "lbo-exit-planning", "lbo-exit-planning"],
+    "LBO-125": ["lbo-exit-planning", "lbo-exit-planning", "lbo-exit-planning", "lbo-exit-planning"],
+    "LBO-8": [
+      "lbo-management-fee",
+      "lbo-management-fee",
+      "lbo-carried-interest",
+      "lbo-carried-interest"
+    ],
+    "LBO-37": [
+      "lbo-carried-interest",
+      "lbo-carried-interest",
+      "lbo-carried-interest",
+      "lbo-distribution-waterfall"
+    ],
+    "LBO-38": [
+      "lbo-preferred-return",
+      "lbo-preferred-return",
+      "lbo-preferred-return",
+      "lbo-distribution-waterfall"
+    ],
+    "LBO-62": [
+      "lbo-distribution-waterfall",
+      "lbo-preferred-return",
+      "lbo-distribution-waterfall",
+      "lbo-distribution-waterfall"
+    ],
+    "LBO-86": [
+      "lbo-distribution-waterfall",
+      "lbo-distribution-waterfall",
+      "lbo-distribution-waterfall",
+      "lbo-distribution-waterfall"
+    ],
+    "LBO-126": [
+      "lbo-waterfall-types",
+      "lbo-waterfall-types",
+      "lbo-waterfall-types",
+      "lbo-waterfall-types"
+    ],
+    "LBO-127": [
+      "lbo-waterfall-types",
+      "lbo-waterfall-types",
+      "lbo-waterfall-types",
+      "lbo-waterfall-types"
+    ],
+    "LBO-63": [
+      "lbo-management-equity",
+      "lbo-management-equity",
+      "lbo-management-equity",
+      "lbo-management-equity"
+    ],
+    "LBO-96": [
+      "lbo-lp-gp-structure",
+      "lbo-lp-gp-structure",
+      "lbo-lp-gp-structure",
+      "lbo-lp-gp-structure"
+    ],
+    "LBO-128": [
+      "lbo-management-fee",
+      "lbo-management-fee",
+      "lbo-management-fee",
+      "lbo-management-fee"
+    ],
+    "LBO-129": ["lbo-fund-metrics", "lbo-fund-metrics", "lbo-fund-metrics", "lbo-fund-metrics"],
+    "LBO-158": ["lbo-gross-vs-net", "lbo-gross-vs-net", "lbo-gross-vs-net", "lbo-gross-vs-net"],
+    "LBO-97": ["lbo-fund-metrics", "lbo-fund-metrics", "lbo-fund-metrics", "lbo-fund-metrics"],
+    "LBO-130": ["lbo-management-equity", "lbo-management-equity", "lbo-management-equity"],
+    "LBO-98": [
+      "lbo-lp-gp-structure",
+      "lbo-lp-gp-structure",
+      "lbo-lp-gp-structure",
+      "lbo-lp-gp-structure"
+    ],
+    "LBO-99": ["lbo-capital-calls", "lbo-capital-calls", "lbo-capital-calls", "lbo-capital-calls"],
+    "LBO-159": [
+      "lbo-management-fee",
+      "lbo-management-fee",
+      "lbo-management-fee",
+      "lbo-management-fee"
+    ],
+    "LBO-160": ["lbo-capital-calls", "lbo-capital-calls", "lbo-capital-calls"],
+    "LBO-22": [
+      "lbo-model-steps",
+      "lbo-sources-uses",
+      "lbo-operating-projections",
+      "lbo-model-steps"
+    ],
+    "LBO-9": ["lbo-sources-uses", "lbo-sources-uses", "lbo-sources-uses", "lbo-sources-uses"],
+    "LBO-39": [
+      "lbo-purchase-price",
+      "lbo-purchase-price",
+      "lbo-purchase-price",
+      "lbo-purchase-price"
+    ],
+    "LBO-40": ["lbo-sources-uses", "lbo-sources-uses", "lbo-sources-uses", "lbo-sources-uses"],
+    "LBO-64": [
+      "goodwill-creation",
+      "goodwill-creation",
+      "deferred-tax-liabilities",
+      "goodwill-impairment"
+    ],
+    "LBO-65": ["lbo-fee-treatment", "lbo-fee-treatment", "lbo-fee-treatment", "lbo-fee-treatment"],
+    "LBO-131": ["lbo-fee-treatment", "lbo-fee-treatment", "lbo-fee-treatment", "lbo-fee-treatment"],
+    "LBO-23": ["lbo-debt-schedule", "lbo-debt-schedule", "fm-cash-sweep", "fm-cash-sweep"],
+    "LBO-10": ["fm-cash-sweep", "fm-cash-sweep", "fm-cash-sweep", "fm-cash-sweep"],
+    "LBO-66": ["fm-cash-sweep", "fm-cash-sweep", "fm-cash-sweep", "fm-revolver"],
+    "LBO-41": ["lbo-debt-schedule", "lbo-debt-schedule", "lbo-debt-schedule", "lbo-debt-schedule"],
+    "LBO-67": [
+      "circular-references",
+      "circular-references",
+      "circular-references",
+      "circular-references"
+    ],
+    "LBO-132": [
+      "circular-references",
+      "circular-references",
+      "circular-references",
+      "circular-references"
+    ],
+    "LBO-68": ["fm-revolver", "fm-revolver", "fm-revolver", "fm-revolver"],
+    "LBO-69": ["fm-minimum-cash", "fm-minimum-cash", "fm-minimum-cash", "fm-minimum-cash"],
+    "LBO-100": [
+      "lbo-operating-projections",
+      "lbo-operating-projections",
+      "lbo-operating-projections",
+      "lbo-operating-projections"
+    ],
+    "LBO-42": [
+      "lbo-model-steps",
+      "lbo-model-steps",
+      "lbo-model-steps",
+      "lbo-returns-sensitivities"
+    ],
+    "LBO-43": ["lbo-sources-uses", "lbo-sources-uses", "lbo-sources-uses", "lbo-sources-uses"],
+    "LBO-70": [
+      "lbo-purchase-price",
+      "lbo-purchase-price",
+      "lbo-purchase-price",
+      "lbo-purchase-price"
+    ],
+    "LBO-71": ["pik-interest", "pik-interest", "pik-interest", "pik-interest"],
+    "LBO-101": ["fm-cash-sweep", "fm-cash-sweep", "lbo-call-protection", "fm-cash-sweep"],
+    "LBO-44": [
+      "lbo-exit-equity-value",
+      "lbo-exit-equity-value",
+      "lbo-exit-equity-value",
+      "lbo-exit-equity-value"
+    ],
+    "LBO-72": [
+      "lbo-purchase-price",
+      "treasury-stock-method",
+      "lbo-purchase-price",
+      "lbo-purchase-price"
+    ],
+    "LBO-133": [
+      "lbo-management-equity",
+      "lbo-management-equity",
+      "lbo-management-equity",
+      "lbo-management-equity"
+    ],
+    "LBO-161": [
+      "lbo-pro-forma-balance-sheet",
+      "lbo-pro-forma-balance-sheet",
+      "lbo-pro-forma-balance-sheet",
+      "lbo-pro-forma-balance-sheet"
+    ],
+    "LBO-162": [
+      "deferred-tax-liabilities",
+      "deferred-tax-liabilities",
+      "deferred-tax-liabilities",
+      "acquisition-tax-structure"
+    ],
+    "LBO-102": ["depreciation-tax-shield", "depreciation-tax-shield", "depreciation-tax-shield"],
+    "LBO-134": [
+      "depreciation-tax-shield",
+      "depreciation-tax-shield",
+      "depreciation-tax-shield",
+      "depreciation-tax-shield"
+    ],
+    "LBO-163": [
+      "lbo-preferred-equity",
+      "lbo-preferred-equity",
+      "lbo-preferred-equity",
+      "lbo-preferred-equity"
+    ],
+    "LBO-135": [
+      "lbo-dividend-recap",
+      "lbo-dividend-recap",
+      "lbo-dividend-recap",
+      "lbo-dividend-recap"
+    ],
+    "LBO-164": ["lbo-buy-and-build", "lbo-buy-and-build", "lbo-buy-and-build", "lbo-buy-and-build"],
+    "LBO-11": ["lbo-vs-dcf", "lbo-vs-dcf", "lbo-vs-dcf", "lbo-vs-dcf"],
+    "LBO-45": ["lbo-vs-dcf", "lbo-vs-dcf", "lbo-vs-dcf", "lbo-vs-dcf"],
+    "LBO-136": ["lbo-sources-uses", "lbo-sources-uses"],
+    "LBO-73": [
+      "working-capital-cash-flow",
+      "working-capital-cash-flow",
+      "lbo-working-capital-intensity",
+      "lbo-working-capital-intensity"
+    ],
+    "LBO-103": ["lbo-model-checks", "lbo-model-checks", "lbo-model-checks", "lbo-model-checks"],
+    "LBO-137": ["lbo-debt-schedule", "circular-references", "fm-cash-sweep", "fm-cash-sweep"],
+    "LBO-165": ["lbo-model-steps", "lbo-model-steps", "lbo-model-steps", "lbo-cash-flow-timing"],
+    "LBO-104": ["lbo-model-steps", "lbo-model-steps", "lbo-model-steps", "lbo-model-steps"],
+    "LBO-138": [
+      "lbo-interest-rates",
+      "lbo-interest-rates",
+      "lbo-interest-rates",
+      "lbo-interest-rates"
+    ],
+    "LBO-166": [
+      "ev-interest-tax-shield",
+      "ev-interest-tax-shield",
+      "ev-interest-tax-shield",
+      "ev-interest-tax-shield"
+    ],
+    "LBO-139": [
+      "lbo-management-equity",
+      "lbo-management-equity",
+      "lbo-management-equity",
+      "lbo-management-equity"
+    ],
+    "LBO-105": ["lbo-debt-schedule", "lbo-debt-schedule", "lbo-debt-schedule", "lbo-debt-schedule"],
+    "LBO-167": ["fm-revolver", "lbo-leverage-limits", "lbo-debt-sizing", "lbo-downside-case"],
+    "LBO-12": ["lbo-irr", "lbo-irr", "lbo-irr", "lbo-irr-benchmarks"],
+    "LBO-13": ["lbo-mom", "lbo-mom", "lbo-mom"],
+    "LBO-24": ["lbo-irr-vs-mom", "lbo-irr-vs-mom", "lbo-irr-vs-mom", "lbo-irr-vs-mom"],
+    "LBO-25": ["lbo-paper-lbo", "lbo-paper-lbo", "lbo-paper-lbo", "lbo-paper-lbo"],
+    "LBO-14": [
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks"
+    ],
+    "LBO-46": [
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks"
+    ],
+    "LBO-87": ["lbo-paper-lbo", "lbo-paper-lbo", "lbo-paper-lbo", "lbo-paper-lbo"],
+    "LBO-15": [
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks",
+      "lbo-gross-vs-net"
+    ],
+    "LBO-47": [
+      "lbo-holding-period",
+      "lbo-holding-period",
+      "lbo-holding-period",
+      "lbo-holding-period"
+    ],
+    "LBO-74": [
+      "lbo-dividend-recap",
+      "lbo-dividend-recap",
+      "lbo-dividend-recap",
+      "lbo-dividend-recap"
+    ],
+    "LBO-75": [
+      "lbo-returns-sensitivities",
+      "lbo-returns-sensitivities",
+      "lbo-returns-sensitivities",
+      "lbo-downside-case"
+    ],
+    "LBO-76": [
+      "lbo-returns-sensitivities",
+      "lbo-returns-sensitivities",
+      "lbo-returns-sensitivities",
+      "lbo-returns-sensitivities"
+    ],
+    "LBO-16": [
+      "lbo-equity-check-size",
+      "lbo-equity-check-size",
+      "lbo-equity-check-size",
+      "lbo-equity-check-size"
+    ],
+    "LBO-26": ["lbo-leverage-magnifies", "lbo-leverage-magnifies", "lbo-leverage-limits"],
+    "LBO-77": ["lbo-irr-benchmarks", "lbo-irr-vs-mom", "lbo-irr-vs-mom"],
+    "LBO-168": ["lbo-irr", "lbo-irr", "lbo-irr", "lbo-cash-flow-timing"],
+    "LBO-106": ["lbo-cash-flow-timing", "lbo-cash-flow-timing", "lbo-cash-flow-timing"],
+    "LBO-88": [
+      "lbo-solve-backwards",
+      "lbo-solve-backwards",
+      "lbo-solve-backwards",
+      "lbo-solve-backwards"
+    ],
+    "LBO-78": ["lbo-returns-drivers", "lbo-paper-lbo", "lbo-paper-lbo", "lbo-multiple-expansion"],
+    "LBO-169": [
+      "lbo-irr-limitations",
+      "lbo-irr-limitations",
+      "lbo-irr-limitations",
+      "lbo-irr-limitations"
+    ],
+    "LBO-79": [
+      "lbo-fee-treatment",
+      "lbo-equity-check-size",
+      "lbo-equity-check-size",
+      "lbo-equity-check-size"
+    ],
+    "LBO-140": [
+      "lbo-management-equity",
+      "lbo-management-equity",
+      "lbo-management-equity",
+      "lbo-management-equity"
+    ],
+    "LBO-80": [
+      "lbo-returns-sensitivities",
+      "lbo-returns-sensitivities",
+      "lbo-returns-sensitivities",
+      "lbo-returns-sensitivities"
+    ],
+    "LBO-81": ["lbo-paper-lbo", "lbo-paper-lbo", "lbo-paper-lbo", "lbo-paper-lbo"],
+    "LBO-141": [
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks"
+    ],
+    "LBO-48": ["lbo-irr-benchmarks", "lbo-irr-benchmarks", "lbo-irr-benchmarks"],
+    "LBO-170": ["lbo-irr-vs-mom", "lbo-irr-vs-mom", "lbo-irr-vs-mom", "lbo-irr-vs-mom"],
+    "LBO-171": [
+      "lbo-solve-backwards",
+      "lbo-solve-backwards",
+      "lbo-solve-backwards",
+      "lbo-solve-backwards"
+    ],
+    "LBO-82": [
+      "lbo-interest-rates",
+      "lbo-interest-rates",
+      "lbo-interest-rates",
+      "lbo-interest-rates"
+    ],
+    "LBO-142": [
+      "lbo-returns-sensitivities",
+      "lbo-debt-paydown-value",
+      "ev-interest-tax-shield",
+      "lbo-returns-sensitivities"
+    ],
+    "LBO-172": [
+      "lbo-solve-backwards",
+      "lbo-solve-backwards",
+      "lbo-solve-backwards",
+      "lbo-solve-backwards"
+    ],
+    "LBO-107": ["lbo-irr", "lbo-irr", "lbo-holding-period", "lbo-holding-period"],
+    "LBO-108": [
+      "lbo-equity-check-size",
+      "lbo-equity-check-size",
+      "lbo-equity-check-size",
+      "lbo-equity-check-size"
+    ],
+    "LBO-173": [
+      "lbo-preferred-equity",
+      "lbo-preferred-equity",
+      "lbo-preferred-equity",
+      "lbo-preferred-equity"
+    ],
+    "LBO-109": [
+      "lbo-management-equity",
+      "lbo-preferred-equity",
+      "lbo-management-equity",
+      "lbo-management-equity"
+    ],
+    "LBO-143": ["lbo-gross-vs-net", "lbo-gross-vs-net", "lbo-gross-vs-net", "lbo-gross-vs-net"],
+    "LBO-83": ["lbo-downside-case", "lbo-downside-case", "lbo-downside-case", "lbo-downside-case"],
+    "LBO-144": ["fm-minimum-cash", "fm-minimum-cash", "fm-minimum-cash", "fm-minimum-cash"],
+    "LBO-110": ["lbo-downside-case", "lbo-downside-case", "lbo-downside-case", "lbo-downside-case"],
+    "LBO-174": [
+      "lbo-irr-limitations",
+      "lbo-irr-limitations",
+      "lbo-irr-limitations",
+      "lbo-irr-limitations"
+    ],
+    "LBO-145": [
+      "lbo-cash-flow-timing",
+      "lbo-cash-flow-timing",
+      "lbo-cash-flow-timing",
+      "lbo-cash-flow-timing"
+    ],
+    "LBO-175": ["lbo-leverage-limits", "lbo-leverage-limits", "lbo-leverage-limits"],
+    "LBO-146": [
+      "lbo-cash-flow-timing",
+      "lbo-cash-flow-timing",
+      "lbo-cash-flow-timing",
+      "lbo-cash-flow-timing"
+    ],
+    "LBO-111": ["lbo-mom", "lbo-mom", "lbo-mom"]
+  },
+  "syllabus": {
+    "lbo-pe-1": [
+      {
+        "concept": "lbo-definition",
+        "goal": "An LBO buys a company with mostly borrowed money and a small sponsor equity check, uses the target's own cash flow to repay the debt, and exits in roughly three to seven years."
+      },
+      {
+        "concept": "lbo-deal-parties",
+        "goal": "The sponsor supplies equity and control, lenders supply the debt, management runs the business and often invests alongside, and an MBO is simply management leading the buyout."
+      },
+      {
+        "concept": "lbo-leverage-magnifies",
+        "goal": "Because debt shrinks the equity check, the same dollar gain in enterprise value lands on a smaller base, so a $100-to-$150 deal goes from 1.5x all-equity to 2.25x with 60% debt."
+      },
+      {
+        "concept": "ev-interest-tax-shield",
+        "goal": "Interest is tax-deductible, which leaves more cash to repay debt and makes debt cheaper after tax, though caps on deductibility can limit the benefit in highly levered deals."
+      },
+      {
+        "concept": "lbo-returns-drivers",
+        "goal": "LBO returns come from three levers: EBITDA growth, debt paydown, and multiple expansion."
+      },
+      {
+        "concept": "lbo-debt-paydown-value",
+        "goal": "Repaying debt shifts enterprise value from lenders to equity dollar for dollar, so a deal can earn about 2.0x with no growth and no multiple change."
+      },
+      {
+        "concept": "lbo-multiple-expansion",
+        "goal": "Exiting at a higher multiple than entry is driven by markets rather than the sponsor, so base cases assume an exit multiple at or below entry and treat expansion as upside."
+      },
+      {
+        "concept": "lbo-leverage-limits",
+        "goal": "Leverage magnifies losses as well as gains and incremental debt costs more, so lender caps, equity cushions, and default risk set a practical limit well short of 100% debt."
+      },
+      {
+        "concept": "lbo-vs-strategic",
+        "goal": "A sponsor buys a standalone business to exit at a target return, while a strategic buyer can pay more because of synergies, a lower cost of capital, and no exit horizon."
+      },
+      {
+        "concept": "lbo-take-private",
+        "goal": "A take-private is an LBO of a public company that requires a control premium and runs through board fiduciary duties, a shareholder vote, and public disclosure."
+      }
+    ],
+    "lbo-pe-2": [
+      {
+        "concept": "lbo-cash-flow-focus",
+        "goal": "Sponsors judge deals on cash flow rather than net income because cash, after capex and working capital, is what services interest and repays principal."
+      },
+      {
+        "concept": "lbo-candidate-traits",
+        "goal": "A good candidate has stable free cash flow, a strong market position, low reinvestment needs, upside, solid management, a reasonable price, and a credible exit, while cash-burning startups fit VC better."
+      },
+      {
+        "concept": "lbo-cash-flow-stability",
+        "goal": "Predictable cash flow lets lenders lend more and lowers the risk of missed payments, and a cyclical business can still work if leverage is set on mid-cycle or trough EBITDA."
+      },
+      {
+        "concept": "lbo-capex-intensity",
+        "goal": "Capex competes directly with debt repayment, so two companies with the same EBITDA can support very different leverage depending on how much they reinvest."
+      },
+      {
+        "concept": "lbo-working-capital-intensity",
+        "goal": "Growth in working capital consumes cash like capex, so businesses with low or negative working capital convert more EBITDA into debt paydown."
+      },
+      {
+        "concept": "lbo-management-team",
+        "goal": "Management executes the plan the returns depend on, and heavy debt leaves little room for a weak team, so sponsors back or replace management deliberately."
+      },
+      {
+        "concept": "lbo-diligence",
+        "goal": "Diligence tests the thesis across market, customers, financials, and management, with customer concentration a key risk that usually means lower leverage or price rather than walking away."
+      },
+      {
+        "concept": "lbo-quality-of-earnings",
+        "goal": "A quality of earnings report tests whether EBITDA is sustainable, and because each dollar of EBITDA is worth many dollars of price and debt, sponsors only underwrite credible add-backs."
+      },
+      {
+        "concept": "lbo-investment-thesis",
+        "goal": "A thesis explains why this company at this price hits the target return, naming the value creation plan, the risks that could break it, the mitigants, and the exit."
+      },
+      {
+        "concept": "lbo-downside-protection",
+        "goal": "Sponsors ask how much they could lose, using a sensible entry multiple, sustainable leverage, covenant headroom, and hard-asset collateral so the downside case still returns about 1.0x."
+      }
+    ],
+    "lbo-pe-3": [
+      {
+        "concept": "lbo-debt-sizing",
+        "goal": "Debt is sized so cash flow covers interest and amortization under leverage and coverage limits, with lenders also requiring an equity cushion and a stress-tested downside."
+      },
+      {
+        "concept": "lbo-debt-tranches",
+        "goal": "An LBO stacks a revolver, term loans, senior notes, and subordinated debt, with cost rising as priority and collateral fall and sponsor equity the most expensive layer."
+      },
+      {
+        "concept": "ev-revolver",
+        "goal": "The revolver is a committed, mostly undrawn line that covers working capital swings, charges a fee on unused amounts, and is the first debt repaid."
+      },
+      {
+        "concept": "ev-covenants",
+        "goal": "Maintenance covenants are tested every period while incurrence covenants apply only when the borrower takes an action, and cov-lite loans drop maintenance tests entirely."
+      },
+      {
+        "concept": "ev-mezzanine",
+        "goal": "Mezzanine sits between senior debt and equity, filling the gap senior lenders won't cover with high-rate subordinated debt that often carries PIK and warrants."
+      },
+      {
+        "concept": "ev-unitranche",
+        "goal": "Unitranche combines senior and subordinated debt into one loan from a direct lender, trading a higher rate for speed, certainty, and simpler documentation."
+      },
+      {
+        "concept": "lbo-seller-note",
+        "goal": "A seller note lets the seller fund part of the price over time, bridging a valuation or financing gap and cutting the sponsor's equity check while adding leverage."
+      },
+      {
+        "concept": "lbo-call-protection",
+        "goal": "High-yield bonds carry non-call periods and call premiums, which is why sponsors put the debt they plan to sweep into prepayable term loans."
+      },
+      {
+        "concept": "lbo-debt-capacity-price",
+        "goal": "The maximum price equals the debt a sponsor can raise plus the equity that still earns its target return, so sponsor valuations move with credit markets."
+      },
+      {
+        "concept": "lbo-interest-rates",
+        "goal": "Higher rates shrink debt capacity, slow paydown, and enlarge the equity check, so sponsors pay lower multiples, especially on floating-rate debt left unhedged."
+      }
+    ],
+    "lbo-pe-4": [
+      {
+        "concept": "lbo-exit-routes",
+        "goal": "Sponsors exit through a sale to a strategic, a sale to another sponsor, or an IPO with gradual sell-downs, and can also return capital through recaps or continuation funds."
+      },
+      {
+        "concept": "lbo-strategic-vs-sponsor-exit",
+        "goal": "A strategic usually pays the most in cash for a clean exit but brings antitrust and timing risk, while a sponsor buyer is faster but capped by its own return targets."
+      },
+      {
+        "concept": "lbo-dividend-recap",
+        "goal": "A dividend recap borrows new debt to pay the sponsor early, lifting IRR and de-risking the deal at the cost of higher leverage and a flat or lower MoM."
+      },
+      {
+        "concept": "lbo-value-creation-levers",
+        "goal": "Sponsors create value through revenue growth, margin improvement, capital efficiency, and better governance, launched quickly through a 100-day plan."
+      },
+      {
+        "concept": "lbo-buy-and-build",
+        "goal": "In a fragmented industry a sponsor can buy a platform and bolt on smaller add-ons, gaining scale and synergies, and in a model each add-on is a funded use whose EBITDA is consolidated."
+      },
+      {
+        "concept": "lbo-multiple-arbitrage",
+        "goal": "Buying add-on EBITDA at a low multiple and having it valued at the platform's higher multiple creates value with no operational change."
+      },
+      {
+        "concept": "lbo-returns-attribution",
+        "goal": "A value creation bridge splits the equity gain into EBITDA growth at the entry multiple, multiple expansion on exit EBITDA, and debt paydown."
+      },
+      {
+        "concept": "lbo-multiple-expansion",
+        "goal": "Assuming exit equals entry multiple is the neutral convention that forces returns to come from growth and paydown, and contraction is often underwritten after a rich entry."
+      },
+      {
+        "concept": "lbo-holding-period",
+        "goal": "At a given multiple IRR falls the longer the hold, so 2.0x is about 26% over three years but only 10% over seven."
+      },
+      {
+        "concept": "lbo-exit-planning",
+        "goal": "Sponsors underwrite the exit at entry by asking who buys and at what multiple, and later weigh extra MoM against IRR drag when deciding to sell early or hold."
+      }
+    ],
+    "lbo-pe-5": [
+      {
+        "concept": "lbo-lp-gp-structure",
+        "goal": "LPs commit capital with limited liability and control, the GP manages the fund and invests its own 1–5% alongside, and the partnership agreement sets the terms."
+      },
+      {
+        "concept": "lbo-capital-calls",
+        "goal": "The GP calls committed capital as needed, uncalled commitments are dry powder, and subscription lines delay calls in a way that can inflate reported IRR."
+      },
+      {
+        "concept": "lbo-management-fee",
+        "goal": "The management fee is about 2% of committed capital during the investment period, steps down afterward, and is reduced by offsets for portfolio company fees."
+      },
+      {
+        "concept": "lbo-carried-interest",
+        "goal": "Carried interest is the GP's roughly 20% share of profits, paid only after LPs get their capital back and a preferred return, which ties GP pay to performance."
+      },
+      {
+        "concept": "lbo-preferred-return",
+        "goal": "The hurdle, commonly 8% a year on contributed capital, is the return LPs earn before the GP shares in any profits."
+      },
+      {
+        "concept": "lbo-distribution-waterfall",
+        "goal": "Distributions go to return of capital, then the preferred return, then a GP catch-up until the GP has 20% of profits, then an 80/20 split."
+      },
+      {
+        "concept": "lbo-waterfall-types",
+        "goal": "A European waterfall pays carry only after the whole fund returns capital and pref, while an American one pays deal by deal and leans on clawbacks to fix overpayment."
+      },
+      {
+        "concept": "lbo-fund-metrics",
+        "goal": "DPI measures realized returns, RVPI unrealized value, and TVPI the total, while the J-curve explains why early interim returns look negative."
+      },
+      {
+        "concept": "lbo-gross-vs-net",
+        "goal": "Deal-level IRR and MoM are gross, and LPs earn several points less net of fees, expenses, and carry, so managers are compared on net returns."
+      },
+      {
+        "concept": "lbo-management-equity",
+        "goal": "Rollover equity lets sellers reinvest alongside the sponsor and an option pool rewards management, both aligning incentives and diluting the sponsor's share of exit equity."
+      }
+    ],
+    "lbo-m-1": [
+      {
+        "concept": "lbo-model-steps",
+        "goal": "An LBO model runs from entry assumptions and sources and uses through projections and a debt schedule to exit value, IRR, and MoM, using lender terms and handling any stub period."
+      },
+      {
+        "concept": "lbo-purchase-price",
+        "goal": "Purchase price is an EBITDA multiple for a private target or offer price times diluted shares for a public one, usually on a cash-free, debt-free basis."
+      },
+      {
+        "concept": "lbo-sources-uses",
+        "goal": "Uses cover the equity price, refinanced debt, and fees, sources cover debt, rollover, and excess target cash, and sponsor equity is the plug that makes them equal."
+      },
+      {
+        "concept": "lbo-fee-treatment",
+        "goal": "Transaction fees are expensed and reduce equity, while financing fees are capitalized and amortized as non-cash interest that is added back on the cash flow statement."
+      },
+      {
+        "concept": "lbo-pro-forma-balance-sheet",
+        "goal": "The closing balance sheet removes old equity, goodwill, and refinanced debt and adds new debt, write-ups, a DTL, new goodwill, and sponsor equity, and it must balance."
+      },
+      {
+        "concept": "lbo-operating-projections",
+        "goal": "Revenue and margin assumptions drive EBITDA, which flows down through D&A, interest from the debt schedule, and taxes to net income, across base, upside, and downside cases."
+      },
+      {
+        "concept": "lbo-debt-schedule",
+        "goal": "Each tranche rolls forward from beginning balance through mandatory amortization, optional prepayment, and PIK, and only cash interest reduces the cash available to repay debt."
+      },
+      {
+        "concept": "fm-cash-sweep",
+        "goal": "Free cash flow above mandatory payments and minimum cash is swept to repay the most senior prepayable debt first, usually the revolver and then term loans."
+      },
+      {
+        "concept": "fm-minimum-cash",
+        "goal": "A minimum cash balance keeps operating liquidity in the business and stops the model from sweeping every dollar to debt, at a small cost to returns."
+      },
+      {
+        "concept": "lbo-exit-equity-value",
+        "goal": "Exit equity equals exit EBITDA times the exit multiple minus remaining debt including PIK, plus cash, less preferred and options."
+      },
+      {
+        "concept": "lbo-vs-dcf",
+        "goal": "A DCF discounts unlevered cash flow to find value, while an LBO takes price as an input, focuses on levered free cash flow, and solves for the equity IRR."
+      },
+      {
+        "concept": "lbo-model-checks",
+        "goal": "A working LBO model balances every period, ties cash, keeps debt non-negative and the revolver within its limit, and includes a circularity breaker."
+      }
+    ],
+    "lbo-m-2": [
+      {
+        "concept": "lbo-irr",
+        "goal": "IRR is the discount rate that sets the NPV of the sponsor's equity outflow and its dividends and exit proceeds to zero, giving an annualized return."
+      },
+      {
+        "concept": "lbo-mom",
+        "goal": "MoM, also called MOIC or cash-on-cash, is total cash returned divided by equity invested, measuring absolute return without regard to timing."
+      },
+      {
+        "concept": "lbo-irr-vs-mom",
+        "goal": "IRR rewards speed and MoM rewards total profit, so a quick 1.3x and a slow 3.0x each look good on one measure and weak on the other."
+      },
+      {
+        "concept": "lbo-irr-benchmarks",
+        "goal": "Rules of thumb like 2x in five years ≈ 15%, 2.5x ≈ 20%, 3x ≈ 25%, the Rule of 72, and taking roots let you estimate IRR without a calculator against a 20–25% target."
+      },
+      {
+        "concept": "lbo-cash-flow-timing",
+        "goal": "Earlier cash flows such as interim dividends raise IRR at the same MoM, and XIRR uses actual dates to capture that timing precisely."
+      },
+      {
+        "concept": "lbo-paper-lbo",
+        "goal": "A paper LBO sets entry price and debt, grows EBITDA, subtracts remaining debt at exit, and turns the resulting equity into MoM and IRR by mental math."
+      },
+      {
+        "concept": "lbo-solve-backwards",
+        "goal": "Working backward from a target return gives the maximum purchase price, the required EBITDA growth, or the break-even exit multiple."
+      },
+      {
+        "concept": "lbo-returns-sensitivities",
+        "goal": "Purchase price and exit multiple move returns most, then EBITDA growth and leverage, which is why sensitivity tables pair entry and exit multiples."
+      },
+      {
+        "concept": "lbo-equity-check-size",
+        "goal": "A larger equity check from a higher price, higher fees, or less debt spreads the same exit over more capital and lowers both MoM and IRR."
+      },
+      {
+        "concept": "lbo-downside-case",
+        "goal": "Base, upside, and downside cases show the range of outcomes, and leverage and price should be set so the downside still services debt and returns about 1.0x."
+      },
+      {
+        "concept": "lbo-preferred-equity",
+        "goal": "Preferred equity shrinks the common check like debt but accretes a fixed return paid ahead of common, helping common only if value grows faster than the accretion rate."
+      },
+      {
+        "concept": "lbo-irr-limitations",
+        "goal": "IRR favors small quick wins, assumes reinvestment at the IRR, can be managed, and cannot show market outperformance, which is why LPs also use MoM, DPI, and PME."
+      }
+    ]
+  }
+}

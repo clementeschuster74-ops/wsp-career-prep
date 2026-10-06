@@ -1,0 +1,940 @@
+[
+  {
+    "id": "val-theory-001",
+    "number": "VAL-1",
+    "lesson": "val-cft-1",
+    "q": "What are the main ways to value a company?",
+    "a": "There are two broad families: intrinsic valuation and relative valuation. Intrinsic valuation, mainly the DCF, values a company on the present value of the cash flows it's expected to generate. Relative valuation values it against similar businesses, using trading comps (public peers) and transaction comps (prices paid in past acquisitions). Bankers also use LBO analysis to show what a financial sponsor could pay, and in special cases sum-of-the-parts or liquidation analysis.",
+    "keyPoints": [
+      "Two families: intrinsic (DCF) and relative (comps)",
+      "Trading comps = public peers; transaction comps = past deals",
+      "LBO analysis shows what a sponsor could pay",
+      "Special cases: sum-of-the-parts, liquidation"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-002",
+    "number": "VAL-2",
+    "lesson": "val-cft-1",
+    "q": "What's the difference between intrinsic and relative valuation?",
+    "a": "Intrinsic valuation asks what a business is worth based on its own fundamentals: its projected cash flows, growth and risk, discounted at a rate that reflects that risk. Relative valuation asks what the market is paying for similar businesses and applies those multiples to the company. Intrinsic value is independent of market sentiment but depends heavily on your assumptions. Relative value reflects current market pricing, so if the whole sector is overvalued, your answer will be too.",
+    "keyPoints": [
+      "Intrinsic: value from own cash flows, growth and risk",
+      "Relative: apply multiples the market pays for peers",
+      "Intrinsic ignores sentiment but hinges on assumptions",
+      "Watch out: relative value inherits sector-wide mispricing"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-003",
+    "number": "VAL-22",
+    "lesson": "val-cft-1",
+    "q": "Which valuation methodology usually gives the highest value, and why?",
+    "a": "Transaction comps usually come out highest because the prices paid in acquisitions include a control premium and often expected synergies. Trading comps reflect minority, non-control stakes in public shares, so they are usually lower. The DCF can land anywhere because it depends on your assumptions, but aggressive management projections often push it high. An LBO analysis often sets a floor, since it shows the most a sponsor could pay and still hit its target returns. These are tendencies, not rules.",
+    "keyPoints": [
+      "Transaction comps usually highest: control premium plus synergies",
+      "Trading comps lower: minority, non-control stakes",
+      "DCF varies; aggressive projections push it high",
+      "LBO often sets a floor; tendencies, not rules"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-004",
+    "number": "VAL-61",
+    "lesson": "val-cft-1",
+    "q": "When would you rely more on a DCF than on comps, and vice versa?",
+    "a": "Rely more on a DCF when the company has stable, predictable cash flows, when good comparables are hard to find, or when the market is mispricing the whole sector. Rely more on comps when cash flows are hard to forecast, when there are plenty of close public peers or recent deals, or when the goal is to show what the market will actually pay. In practice you use both and look at where they overlap.",
+    "keyPoints": [
+      "DCF: stable, predictable cash flows or no good comps",
+      "DCF also when the market misprices the whole sector",
+      "Comps: hard-to-forecast cash flows, many close peers",
+      "In practice use both and look for overlap"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-005",
+    "number": "VAL-23",
+    "lesson": "val-cft-1",
+    "q": "What are the pros and cons of a DCF?",
+    "a": "On the plus side, it's based on the company's own cash flows, it doesn't depend on market sentiment, and it forces you to think through growth, margins, reinvestment and risk explicitly. It also works when there are no good comparables. The downside is that it's very sensitive to assumptions, especially the discount rate and terminal value, which often makes up well over half of the total value. Small changes in long-term growth or WACC can move the answer a lot, and the projections are often optimistic.",
+    "keyPoints": [
+      "Pro: based on own cash flows, not market sentiment",
+      "Pro: forces explicit growth, margin, reinvestment, risk assumptions",
+      "Con: very sensitive to WACC and terminal value",
+      "Con: terminal value often well over half the total"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-006",
+    "number": "VAL-35",
+    "lesson": "val-cft-1",
+    "q": "What is a football field chart?",
+    "a": "A football field is a floating bar chart that shows the valuation range from each method side by side: trading comps, transaction comps, DCF, LBO, and sometimes the 52-week trading range or analyst price targets. Each bar spans the low-to-high value from that method's sensitivity range. It helps a client or board see where the methods overlap and supports a recommended range for the offer price or share price.",
+    "keyPoints": [
+      "Floating bar chart of valuation ranges by method",
+      "Comps, precedents, DCF, LBO, 52-week range, price targets",
+      "Each bar spans that method's low-to-high range",
+      "Shows overlap and supports a recommended price range"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-007",
+    "number": "VAL-62",
+    "lesson": "val-cft-1",
+    "q": "Does an unlevered DCF give you enterprise value or equity value?",
+    "a": "An unlevered DCF gives you enterprise value. Unlevered free cash flow is available to all capital providers, debt and equity, and you discount it at WACC, which blends the cost of both. To get to equity value you subtract net debt and other non-equity claims such as preferred stock and noncontrolling interests. A levered DCF discounts levered free cash flow at the cost of equity and gives equity value directly.",
+    "keyPoints": [
+      "Unlevered DCF gives enterprise value",
+      "UFCF goes to all capital providers, discounted at WACC",
+      "Subtract net debt, preferred, NCI to reach equity value",
+      "Levered FCF at cost of equity gives equity value directly"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-008",
+    "number": "VAL-63",
+    "lesson": "val-cft-1",
+    "q": "Your DCF says a company is worth 40% more than its market cap. What do you conclude?",
+    "a": "I wouldn't jump to calling it a buy. First I'd check my assumptions: are the projections more optimistic than consensus, is the terminal value too high, is WACC too low? Then I'd look for what the market might be pricing in that I've missed, such as competitive threats, pending litigation or a weak balance sheet. If the assumptions hold up and I can explain why the market is wrong, the gap may be a real opportunity. A large gap usually starts as a sign something is off in the model.",
+    "keyPoints": [
+      "Don't jump to calling it a buy",
+      "Check assumptions: projections vs consensus, terminal value, WACC",
+      "Ask what the market prices in that you missed",
+      "Watch out: a big gap usually means the model is off"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-009",
+    "number": "VAL-64",
+    "lesson": "val-cft-1",
+    "q": "How would you value a private company differently from a public one?",
+    "a": "The methods are the same, but the inputs change. There's no share price, so you can't observe market cap or a regression beta. Instead you use public peers' betas, often with a size or company-specific premium. Financials may be unaudited and need adjusting for owner compensation, one-time items and related-party deals. Comps come from public peers and private deals, and you often apply a discount for lack of marketability because the shares can't be sold easily. Precedent transactions tend to matter more than trading comps.",
+    "keyPoints": [
+      "Same methods, different inputs",
+      "No share price: use peer betas plus size/specific premium",
+      "Normalize unaudited financials; apply marketability discount",
+      "Precedent transactions matter more than trading comps"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-010",
+    "number": "VAL-65",
+    "lesson": "val-cft-1",
+    "q": "What adjustments would you make to a private company's financials before valuing it?",
+    "a": "You normalize the financials so they show the business as a buyer would own it. Common adjustments: replace owner salaries with market-rate pay, remove personal expenses run through the business, strip out one-time items like lawsuits or relocation costs, and restate related-party transactions such as below-market rent at arm's-length terms. You may also need to convert from cash-basis to accrual accounting. The result is an adjusted EBITDA that you can compare with public peers.",
+    "keyPoints": [
+      "Normalize to show the business as a buyer would own it",
+      "Market-rate owner pay; remove personal and one-time expenses",
+      "Restate related-party deals at arm's length; cash to accrual",
+      "Result: adjusted EBITDA comparable to public peers"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-011",
+    "number": "VAL-189",
+    "lesson": "val-cft-1",
+    "q": "What is a discount for lack of marketability, and how does it interact with a control premium?",
+    "a": "A discount for lack of marketability reduces the value of shares that can't be sold quickly on a public exchange. Investors pay less for an asset they may be stuck holding. A control premium goes the other way: it reflects the extra value of being able to set strategy, cash distributions and capital structure. They measure different things, so both can apply. A controlling stake in a private company might get a control premium and a smaller marketability discount, while a minority private stake often gets a large discount and no premium.",
+    "keyPoints": [
+      "DLOM: shares that can't be sold quickly are worth less",
+      "Control premium: value of setting strategy, payouts, capital structure",
+      "They measure different things, so both can apply",
+      "Minority private stake: large discount, no premium"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-theory-012",
+    "number": "VAL-116",
+    "lesson": "val-cft-1",
+    "q": "What is a sum-of-the-parts valuation, and when would you use it?",
+    "a": "Sum-of-the-parts values each business segment separately, often with a different method or multiple for each, then adds them up and subtracts net debt and corporate overhead to get total equity value. It's useful for conglomerates or companies whose divisions have very different growth, margins or peer groups, such as a company with both a slow-growing industrial arm and a fast-growing software unit. It's also how people spot a conglomerate discount and make the case for a spin-off or breakup.",
+    "keyPoints": [
+      "Value each segment separately, own method or multiple",
+      "Add up, subtract net debt and corporate overhead",
+      "Use for conglomerates with very different segments",
+      "Reveals conglomerate discount; supports spin-off case"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-013",
+    "number": "VAL-117",
+    "lesson": "val-cft-1",
+    "q": "When would you use a liquidation valuation?",
+    "a": "Use a liquidation valuation when a company is distressed or its going-concern value may be below the value of its assets, for example in bankruptcy or restructuring. You estimate what each asset would fetch in a sale, usually at a discount to book value (cash near 100%, receivables somewhat less, inventory and specialized equipment much less), then subtract liabilities in order of priority. The result shows what each class of creditors and equity holders would recover.",
+    "keyPoints": [
+      "Distressed company, or going-concern value below asset value",
+      "Estimate asset sale values, usually below book",
+      "Cash near 100%, receivables less, inventory and equipment much less",
+      "Subtract liabilities by priority to show recoveries by class"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-014",
+    "number": "VAL-150",
+    "lesson": "val-cft-1",
+    "q": "How is an LBO analysis used as a valuation method?",
+    "a": "An LBO analysis works backward from a target return. You assume a financial sponsor buys the company with a set amount of debt, runs it for about five years and exits at a multiple, then solve for the highest purchase price that still produces the sponsor's required IRR, say 20% to 25%. That price shows what a financial buyer could afford to pay. It often sets a floor for the valuation, since a strategic buyer with synergies should be able to pay more.",
+    "keyPoints": [
+      "Work backward from sponsor's target IRR, say 20%–25%",
+      "Assume debt, ~5-year hold, exit multiple",
+      "Solve for the highest price that still hits the IRR",
+      "Often a floor: strategics with synergies can pay more"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-015",
+    "number": "VAL-118",
+    "lesson": "val-cft-1",
+    "q": "Why is relative valuation described as market-based?",
+    "a": "Relative valuation takes its multiples from what investors are paying right now for similar companies, either in the public markets or in acquisitions. It doesn't try to work out value from first principles. It assumes the market prices comparable businesses roughly correctly and asks where the target fits. That makes it quick to do and easy to defend, but it also means it inherits any mispricing in the market.",
+    "keyPoints": [
+      "Multiples come from what investors pay now for peers",
+      "Doesn't derive value from first principles",
+      "Assumes the market prices comparables roughly correctly",
+      "Watch out: inherits any market mispricing"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-016",
+    "number": "VAL-36",
+    "lesson": "val-cft-1",
+    "q": "Which valuation method is most sensitive to assumptions, and which assumptions matter most?",
+    "a": "The DCF is the most sensitive, because every input is a forecast or estimate. The biggest levers are the discount rate and the terminal value. Terminal value often makes up 60% to 80% of enterprise value, so the long-term growth rate or exit multiple drives much of the answer. A 1-point change in WACC or terminal growth can move the result by 15% to 25% or more. That's why DCFs are always shown with sensitivity tables.",
+    "keyPoints": [
+      "DCF is most sensitive: every input is an estimate",
+      "Biggest levers: discount rate and terminal value",
+      "Terminal value often 60%–80% of enterprise value",
+      "1-point change in WACC or growth can move value 15%–25%+"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-017",
+    "number": "VAL-66",
+    "lesson": "val-cft-1",
+    "q": "How would you value a company with negative earnings?",
+    "a": "Earnings-based multiples like P/E and EV/EBITDA don't work when earnings are negative, so you look further up the income statement or at operating metrics. EV/Revenue or EV/Gross Profit comps are common, as are sector metrics like EV per subscriber. A DCF can still work if you project out far enough to reach positive cash flow, but it will lean heavily on terminal value. Transaction comps for similar unprofitable targets can also help.",
+    "keyPoints": [
+      "P/E and EV/EBITDA break with negative earnings",
+      "Use EV/Revenue, EV/Gross Profit or operating metrics",
+      "DCF works if projected to positive cash flow",
+      "Watch out: that DCF leans heavily on terminal value"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-018",
+    "number": "VAL-190",
+    "lesson": "val-cft-1",
+    "q": "How would you value a cyclical company, like a steel producer or a chipmaker?",
+    "a": "The key is not to value it on peak or trough earnings. Apply multiples to normalized, mid-cycle EBITDA or earnings, or to an average across a full cycle. Multiples on current earnings behave oddly: P/E often looks lowest at the peak and highest at the trough. In a DCF, project a full cycle and make sure the terminal year reflects mid-cycle margins, not a peak year that you then grow forever.",
+    "keyPoints": [
+      "Use normalized mid-cycle earnings or a full-cycle average",
+      "P/E looks lowest at the peak, highest at the trough",
+      "DCF: project a full cycle, mid-cycle terminal margins",
+      "Watch out: don't grow a peak year forever"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-theory-019",
+    "number": "VAL-151",
+    "lesson": "val-cft-1",
+    "q": "How would you value a company whose value is mostly in hard assets, like a REIT or an oil and gas producer?",
+    "a": "For asset-heavy businesses you often use a net asset value approach: value each asset directly, then subtract liabilities. For an oil and gas producer, that means discounting the cash flows from proved reserves. For a REIT, it means capitalizing each property's net operating income at a market cap rate. Sector multiples also matter, such as price to FFO for REITs or EV per barrel of reserves for energy, because standard EBITDA multiples can miss depletion or reinvestment needs.",
+    "keyPoints": [
+      "Net asset value: value each asset, subtract liabilities",
+      "Oil and gas: discount cash flows from proved reserves",
+      "REIT: capitalize property NOI at a market cap rate",
+      "Sector multiples: P/FFO, EV per barrel of reserves"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-020",
+    "number": "VAL-191",
+    "lesson": "val-cft-1",
+    "q": "Why might the cost of equity for a small private company be higher than CAPM with a peer beta suggests?",
+    "a": "A peer beta only captures systematic risk for a diversified investor. A small private company's owners are often undiversified, and the business may depend on a few customers or key people, have limited access to capital, and report less. Practitioners often add a size premium and a company-specific risk premium on top of CAPM, which can push the cost of equity well above what public peers would imply. Some also use total beta, which counts total volatility rather than only market correlation.",
+    "keyPoints": [
+      "Peer beta only captures systematic risk",
+      "Owners undiversified; customer, key-person, capital-access risks",
+      "Add size premium and company-specific risk premium",
+      "Some use total beta instead of market beta"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-theory-021",
+    "number": "VAL-119",
+    "lesson": "val-cft-1",
+    "q": "What's the difference between a minority and a control valuation?",
+    "a": "A minority valuation prices a small, non-controlling stake: the investor gets the cash flows but can't change strategy, management or capital structure. Trading comps give minority values because public share prices reflect small trades. A control valuation prices the whole company, including the ability to cut costs, re-lever or sell assets. That's why acquirers pay a premium, often 20% to 40% over the trading price, and why transaction comps usually give higher values.",
+    "keyPoints": [
+      "Minority: cash flows but no control over strategy",
+      "Trading comps give minority values",
+      "Control: can cut costs, re-lever, sell assets",
+      "Control premium often 20%–40%; precedents run higher"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-022",
+    "number": "VAL-152",
+    "lesson": "val-cft-1",
+    "q": "Which method would you lean on for a mature consumer staples company versus an early-stage software company?",
+    "a": "For a mature staples company with steady margins and predictable cash flow, a DCF is reliable and trading comps on EBITDA or P/E are meaningful, so I'd weight both. For an early-stage software company, near-term profits are small or negative and the long-term forecast is highly uncertain. I'd rely more on revenue or gross-profit multiples from trading and transaction comps, and treat any DCF as a check on what the market price assumes about long-term growth.",
+    "keyPoints": [
+      "Mature staples: reliable DCF plus EBITDA or P/E comps",
+      "Early software: small or negative profits, uncertain forecast",
+      "Lean on revenue or gross-profit multiples from comps",
+      "Use the DCF as a check on implied long-term growth"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-023",
+    "number": "VAL-192",
+    "lesson": "val-cft-1",
+    "q": "How can you use a DCF to test the market's expectations instead of estimating value?",
+    "a": "You run a reverse DCF. Start from the current enterprise value and solve for the growth rate, margins or terminal assumptions needed to justify it. If the market price only makes sense with 25% revenue growth for a decade and best-in-class margins, you can judge whether that's reasonable. This takes away the pressure to forecast precisely and turns the question into whether the market's implied view is too optimistic or too pessimistic.",
+    "keyPoints": [
+      "Reverse DCF: start from current enterprise value",
+      "Solve for implied growth, margins or terminal assumptions",
+      "Judge whether those implied assumptions are reasonable",
+      "Removes pressure to forecast precisely"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-theory-024",
+    "number": "VAL-3",
+    "lesson": "val-cft-2",
+    "q": "What is free cash flow?",
+    "a": "Free cash flow is the cash a business generates after paying its operating costs and reinvesting in the assets it needs to keep running and growing. The simplest version is cash flow from operations minus capital expenditures. It's the cash left over for investors, which can go to paying down debt, dividends, buybacks or building cash. It's what valuation ultimately rests on, because a company is worth the cash it can return to its capital providers.",
+    "keyPoints": [
+      "Cash left after operating costs and reinvestment",
+      "Simplest: cash from operations minus CapEx",
+      "Available for debt paydown, dividends, buybacks",
+      "Value rests on cash returnable to capital providers"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-025",
+    "number": "VAL-4",
+    "lesson": "val-cft-2",
+    "q": "How do you calculate unlevered free cash flow?",
+    "a": "Start with EBIT and tax it at the company's tax rate to get NOPAT, EBIT x (1 - t). Add back non-cash charges like depreciation and amortization, subtract capital expenditures, and subtract the increase in net working capital. So UFCF = EBIT(1 - t) + D&A - CapEx - increase in NWC. It's the cash flow available to all capital providers before any payments to lenders.",
+    "keyPoints": [
+      "NOPAT = EBIT × (1 − t)",
+      "Add D&A, subtract CapEx and increase in NWC",
+      "UFCF = EBIT(1 − t) + D&A − CapEx − ΔNWC",
+      "Available to all capital providers, before lender payments"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-026",
+    "number": "VAL-24",
+    "lesson": "val-cft-2",
+    "q": "What's the difference between unlevered and levered free cash flow?",
+    "a": "Unlevered free cash flow is cash available to both debt and equity holders, before interest and debt repayments. Levered free cash flow is what's left for equity holders after interest and mandatory debt repayments. So you discount unlevered FCF at WACC to get enterprise value, and levered FCF at the cost of equity to get equity value. Unlevered FCF is more common in banking because it doesn't depend on capital structure, which makes companies easier to compare.",
+    "keyPoints": [
+      "Unlevered: to debt and equity, before interest",
+      "Levered: to equity, after interest and mandatory repayments",
+      "UFCF at WACC → EV; LFCF at cost of equity → equity value",
+      "UFCF is capital-structure neutral, so easier to compare"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-027",
+    "number": "VAL-67",
+    "lesson": "val-cft-2",
+    "q": "How do you calculate levered free cash flow?",
+    "a": "Start with net income, which already reflects interest expense. Add back D&A and other non-cash charges, subtract the increase in net working capital, and subtract CapEx. Then subtract mandatory debt repayments and add any new borrowing. What's left is the cash available to equity holders. The main differences from unlevered FCF are that interest is already deducted and debt principal flows are included.",
+    "keyPoints": [
+      "Start from net income, already after interest",
+      "Add D&A, subtract ΔNWC and CapEx",
+      "Subtract mandatory debt repayments, add new borrowing",
+      "Result is cash available to equity holders"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-028",
+    "number": "VAL-25",
+    "lesson": "val-cft-2",
+    "q": "Why do you exclude interest expense from unlevered free cash flow?",
+    "a": "Unlevered FCF is meant to show the cash the operations generate for all capital providers, regardless of how the company is financed. Interest is a payment to one group of capital providers, the lenders, so deducting it would mix financing into the operating cash flow. The cost of debt is picked up in the discount rate instead, since WACC includes the after-tax cost of debt. Deducting interest in the cash flow as well would count it twice.",
+    "keyPoints": [
+      "UFCF shows operating cash for all capital providers",
+      "Interest is a financing payment to lenders",
+      "Cost of debt is captured in WACC instead",
+      "Watch out: deducting it in cash flow too double-counts"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-029",
+    "number": "VAL-112",
+    "lesson": "val-cft-2",
+    "q": "Why do you tax EBIT instead of using the company's actual tax expense in unlevered FCF?",
+    "a": "Actual taxes are lower than they would be for an all-equity company because interest is tax-deductible. Unlevered FCF is supposed to be independent of capital structure, so you calculate taxes as if the company had no debt, EBIT x tax rate, which gives NOPAT. The benefit of the interest tax shield isn't lost. It's picked up in WACC through the after-tax cost of debt, Kd x (1 - t). Using actual taxes would count the tax shield twice.",
+    "keyPoints": [
+      "Actual taxes are reduced by the interest tax shield",
+      "Tax EBIT as if all-equity: NOPAT",
+      "Tax shield lives in WACC via Kd × (1 − t)",
+      "Watch out: using actual taxes counts the shield twice"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-theory-030",
+    "number": "VAL-37",
+    "lesson": "val-cft-2",
+    "q": "Why do you add back depreciation and amortization when calculating free cash flow?",
+    "a": "D&A is a non-cash expense. It spreads the cost of assets bought in the past across their useful lives, but no cash goes out when the expense is recorded. It lowers EBIT and therefore taxes, which is a real cash benefit, so you deduct it to calculate taxes and then add it back. The actual cash spending on assets is captured separately through CapEx.",
+    "keyPoints": [
+      "D&A is non-cash: spreads past asset costs",
+      "It lowers taxes, a real cash benefit",
+      "Deduct to compute taxes, then add back",
+      "Actual asset spending captured through CapEx"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-031",
+    "number": "VAL-68",
+    "lesson": "val-cft-2",
+    "q": "Why does an increase in net working capital reduce free cash flow?",
+    "a": "An increase in net working capital means more cash is tied up in running the business. Receivables or inventory rose faster than payables, so the company recorded revenue or bought inventory without collecting or saving the matching cash. For example, if receivables grow by 10, you booked 10 of sales you haven't collected yet. Growing companies usually need more working capital each year, which drains cash even when profits are healthy.",
+    "keyPoints": [
+      "Higher NWC means more cash tied up in operations",
+      "Receivables or inventory grew faster than payables",
+      "Booked sales or bought inventory without matching cash",
+      "Growing companies drain cash even when profitable"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-032",
+    "number": "VAL-69",
+    "lesson": "val-cft-2",
+    "q": "EBIT is 100, the tax rate is 25%, D&A is 20, CapEx is 30 and net working capital increases by 10. What's unlevered free cash flow?",
+    "a": "Unlevered free cash flow is 55.\nNOPAT is 100 times 1 minus 25%, or 75. Add D&A of 20 to get 95, subtract CapEx of 30 to get 65, then subtract the 10 increase in NWC to get 55.",
+    "keyPoints": [
+      "NOPAT = 100 × (1 − 25%) = 75",
+      "Add D&A 20, subtract CapEx 30: 65",
+      "Subtract NWC increase 10",
+      "Answer: 55"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-033",
+    "number": "VAL-113",
+    "lesson": "val-cft-2",
+    "q": "Should you add back stock-based compensation when calculating free cash flow for a DCF?",
+    "a": "It's debated, but many practitioners argue you shouldn't. SBC is non-cash, but it's a real cost: the company pays employees in shares instead of cash, which dilutes existing shareholders. If you add it back, FCF looks higher than a business paying cash wages would show, and you'd need to account for the future dilution in the share count, which most models don't do fully. The cleaner approach is to treat SBC as a cash-like expense. Whichever you choose, be consistent with how you handle the share count.",
+    "keyPoints": [
+      "Debated; many say don't add it back",
+      "SBC is non-cash but a real, dilutive cost",
+      "Adding back overstates FCF unless dilution is modeled",
+      "Watch out: be consistent with the share count"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-theory-034",
+    "number": "VAL-153",
+    "lesson": "val-cft-2",
+    "q": "Why do you exclude non-recurring items when projecting free cash flow?",
+    "a": "A DCF values the cash flows the business will produce over time, so projections should reflect its normal, repeatable economics. One-time items such as restructuring charges, litigation settlements or gains on asset sales won't recur, so building them into every forecast year, and especially the terminal year, would skew value. You normalize historical results by removing them, then project from that clean base. If a known one-time cash payment is coming, handle it separately in that year or as a debt-like adjustment.",
+    "keyPoints": [
+      "DCF should reflect normal, repeatable economics",
+      "Remove restructuring, litigation, asset-sale gains from the base",
+      "Especially keep them out of the terminal year",
+      "Handle known one-time payments separately or as debt-like"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-035",
+    "number": "VAL-154",
+    "lesson": "val-cft-2",
+    "q": "Do acquisitions belong in free cash flow?",
+    "a": "Usually not in a standard DCF. Free cash flow reflects organic operations, and projections normally assume organic growth, so acquisition spending is left out along with the growth it would bring. Including acquisition outflows without the acquired revenue and EBITDA would be inconsistent. For serial acquirers whose growth depends on steady tuck-in deals, some analysts include an estimated 'acquisition capex' line, but the growth assumptions then need to reflect those deals.",
+    "keyPoints": [
+      "Usually not: standard DCF assumes organic growth",
+      "Excluding the spending means excluding the acquired growth too",
+      "Serial acquirers: optional 'acquisition capex' matched to growth",
+      "Watch out: deal outflows without acquired EBITDA is inconsistent"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-036",
+    "number": "VAL-193",
+    "lesson": "val-cft-2",
+    "q": "Why is interest income on the company's cash excluded from unlevered free cash flow?",
+    "a": "Unlevered FCF captures cash from operations only. Cash on the balance sheet is a non-operating asset, and in the bridge from enterprise value to equity value you add it back at full value. If you also counted the interest it earns in FCF, you'd count the same asset twice, once as a stream of income and once as a lump sum. So EBIT, which excludes interest income, is the right starting point.",
+    "keyPoints": [
+      "UFCF captures operating cash only",
+      "Cash is added back in the EV-to-equity bridge",
+      "Counting its interest too would double-count the asset",
+      "So start from EBIT, which excludes interest income"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-theory-037",
+    "number": "VAL-120",
+    "lesson": "val-cft-2",
+    "q": "What is free cash flow meant to capture?",
+    "a": "Free cash flow shows how much cash a business really generates after keeping itself running, meaning after taxes and the reinvestment in working capital and fixed assets needed to support its growth. Unlike net income, it isn't affected by non-cash accounting items and it counts capital spending. In valuation it's the right measure because investors ultimately care about cash that can be returned to them, not accounting profit.",
+    "keyPoints": [
+      "Cash generated after taxes and needed reinvestment",
+      "Reinvestment in working capital and fixed assets",
+      "Unaffected by non-cash accounting items, unlike net income",
+      "Investors care about cash returnable, not accounting profit"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-038",
+    "number": "VAL-121",
+    "lesson": "val-cft-2",
+    "q": "Is negative free cash flow always a bad sign?",
+    "a": "No. Negative FCF can mean a company is investing heavily in growth: building capacity, expanding into new markets or funding working capital for fast-growing sales. Many successful companies burn cash for years before those investments pay off. What matters is whether the investments earn more than the cost of capital. Negative FCF is a warning sign when it comes from falling margins, poor collections or spending needed just to keep the business running, without growth to show for it.",
+    "keyPoints": [
+      "No: can reflect heavy growth investment",
+      "Capacity, new markets, working capital for fast growth",
+      "Key test: do investments earn above cost of capital",
+      "Bad sign if from falling margins or poor collections"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-039",
+    "number": "VAL-70",
+    "lesson": "val-cft-2",
+    "q": "What's the difference between EBITDA and free cash flow?",
+    "a": "EBITDA is a proxy for operating cash flow before taxes, reinvestment and financing. It ignores capital spending, changes in working capital and cash taxes. Free cash flow deducts all of those. Two companies with the same EBITDA can have very different FCF if one is capital-intensive or needs a lot of working capital. EBITDA is useful for comparing operating performance and for multiples, but FCF is what the business actually generates.",
+    "keyPoints": [
+      "EBITDA: operating cash proxy before taxes and reinvestment",
+      "Ignores CapEx, working capital changes and cash taxes",
+      "FCF deducts all of those",
+      "Same EBITDA can mean very different FCF"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-040",
+    "number": "VAL-155",
+    "lesson": "val-cft-2",
+    "q": "How do deferred taxes affect free cash flow?",
+    "a": "Free cash flow should use cash taxes, not book tax expense. If a company records a deferred tax liability, usually because it uses faster depreciation for tax than for its books, its cash taxes are lower than book taxes and the increase in the DTL is added back to cash flow. In a DCF you either project cash taxes directly or adjust NOPAT for changes in deferred taxes. Over a long horizon, deferred taxes often reverse, so a permanent benefit shouldn't be assumed without a reason.",
+    "keyPoints": [
+      "FCF should use cash taxes, not book tax expense",
+      "Accelerated tax depreciation creates a DTL, lowering cash taxes",
+      "Project cash taxes or adjust NOPAT for deferred tax changes",
+      "Watch out: deferred taxes often reverse over time"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-041",
+    "number": "VAL-156",
+    "lesson": "val-cft-2",
+    "q": "Why does it matter whether capital expenditures are for maintenance or growth?",
+    "a": "Maintenance CapEx keeps the existing asset base running. Growth CapEx expands capacity and drives future revenue. The split helps you judge the underlying cash generation: a company can look like it has weak FCF because it's investing to grow, not because the core business is weak. In a DCF, CapEx must match the growth rate. If you assume revenue keeps growing but cut CapEx to maintenance levels, you're overstating cash flow, especially in the terminal year.",
+    "keyPoints": [
+      "Maintenance keeps assets running; growth expands capacity",
+      "Weak FCF may reflect growth investment, not a weak core",
+      "CapEx must match the assumed growth rate",
+      "Watch out: maintenance CapEx with continued growth overstates FCF"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-042",
+    "number": "VAL-122",
+    "lesson": "val-cft-2",
+    "q": "Why do you subtract capital expenditures in free cash flow when they don't appear on the income statement?",
+    "a": "CapEx is real cash spent on long-lived assets like property and equipment. Accounting capitalizes it on the balance sheet and expenses it gradually through depreciation, so the income statement only shows a slice of the cost each year. For cash flow what matters is when the cash leaves, so you subtract the full CapEx in the period it's spent and add back the non-cash depreciation.",
+    "keyPoints": [
+      "CapEx is real cash spent on long-lived assets",
+      "Capitalized, then expensed gradually via depreciation",
+      "Subtract full CapEx when the cash is spent",
+      "Add back non-cash depreciation"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-043",
+    "number": "VAL-194",
+    "lesson": "val-cft-2",
+    "q": "How should a large underfunded pension plan be handled in a free cash flow-based valuation?",
+    "a": "Be consistent and don't count it twice. The ongoing service cost is an operating expense and belongs in free cash flow. The deficit itself, the gap between obligations and plan assets, is a debt-like claim, usually taken after tax and subtracted in the bridge from enterprise value to equity value. If you subtract the deficit, you shouldn't also deduct the extra contributions meant to fund it from projected FCF, because that would count the same obligation twice.",
+    "keyPoints": [
+      "Service cost is operating: keep it in FCF",
+      "Deficit is a debt-like claim, usually after tax",
+      "Subtract the deficit in the EV-to-equity bridge",
+      "Watch out: don't also deduct deficit-funding contributions in FCF"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-theory-044",
+    "number": "VAL-157",
+    "lesson": "val-cft-2",
+    "q": "What happens to free cash flow if a company starts paying its suppliers more slowly?",
+    "a": "Free cash flow goes up in the short term. Stretching payables increases accounts payable, which reduces net working capital, and a decrease in NWC is a source of cash. But it's a one-time gain from the timing of payments, not a lasting improvement in the business, and there's a limit to how far suppliers will allow it. When looking at FCF, you'd want to separate working capital gains like this from improvements in operating performance.",
+    "keyPoints": [
+      "FCF rises in the short term",
+      "Higher payables lower NWC, a source of cash",
+      "One-time timing gain, limited by supplier tolerance",
+      "Separate from real operating improvement"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-045",
+    "number": "VAL-123",
+    "lesson": "val-cft-2",
+    "q": "What is free cash flow yield?",
+    "a": "Free cash flow yield is free cash flow divided by value. For equity, it's levered FCF divided by market cap, or FCF per share divided by share price. For the whole firm, it's unlevered FCF divided by enterprise value. It works like an inverse multiple: a 5% yield means you're paying 20x free cash flow. Investors use it to compare how much cash a business generates relative to its price, and it's often more meaningful than P/E for companies with large non-cash items.",
+    "keyPoints": [
+      "FCF divided by value",
+      "Equity: levered FCF / market cap; firm: UFCF / EV",
+      "Inverse multiple: 5% yield = 20x FCF",
+      "Often better than P/E with large non-cash items"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-046",
+    "number": "VAL-124",
+    "lesson": "val-cft-2",
+    "q": "What is free cash flow conversion?",
+    "a": "Free cash flow conversion measures how much of a company's earnings turn into free cash flow. It's usually FCF divided by EBITDA or by net income. High conversion means the business needs little capital or working capital to run, which investors prize in asset-light businesses like software. Low conversion means heavy reinvestment needs or poor working capital management. It's a quick way to judge earnings quality and how much cash a company can return to investors.",
+    "keyPoints": [
+      "Share of earnings that becomes FCF",
+      "Usually FCF / EBITDA or FCF / net income",
+      "High conversion: asset-light, low reinvestment (e.g. software)",
+      "Quick read on earnings quality"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-047",
+    "number": "VAL-38",
+    "lesson": "val-cft-3",
+    "q": "What is CAGR, and how do you calculate it?",
+    "a": "CAGR, the compound annual growth rate, is the constant yearly rate that takes a value from its starting level to its ending level over a period, assuming growth compounds. The formula is (Ending Value / Beginning Value)^(1 / number of years) - 1. It smooths out year-to-year swings into one annualized number, which is why it's used for things like revenue growth or the growth of an investment's value.",
+    "keyPoints": [
+      "Constant annual rate linking start and end values",
+      "CAGR = (End / Begin)^(1/years) − 1",
+      "Assumes compounding",
+      "Smooths year-to-year swings into one number"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-048",
+    "number": "VAL-5",
+    "lesson": "val-cft-3",
+    "q": "What is IRR?",
+    "a": "IRR, the internal rate of return, is the discount rate that makes the net present value of all of an investment's cash flows, both the initial outlay and every later inflow, equal to zero. It's the annualized return the investment earns, taking into account the size and timing of each cash flow. In private equity it's the main return measure, alongside the multiple of invested capital.",
+    "keyPoints": [
+      "Discount rate that sets NPV of all cash flows to zero",
+      "Includes initial outlay and every later inflow",
+      "Annualized return reflecting size and timing",
+      "Main PE return measure, alongside MOIC"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-049",
+    "number": "VAL-26",
+    "lesson": "val-cft-3",
+    "q": "What's the difference between CAGR and IRR?",
+    "a": "CAGR only looks at a starting value and an ending value and assumes nothing happens in between. IRR accounts for every cash flow and when it happens, including extra investments, dividends or partial exits along the way. If there's just one cash flow in and one out, the two are the same. Once there are interim cash flows, CAGR stops giving an accurate return and IRR is the right measure.",
+    "keyPoints": [
+      "CAGR uses only start and end values",
+      "IRR counts every cash flow and its timing",
+      "Same with one cash flow in and one out",
+      "Watch out: CAGR misleads once there are interim flows"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-050",
+    "number": "VAL-71",
+    "lesson": "val-cft-3",
+    "q": "Revenue grows from 100 to 200 over five years. What's the CAGR?",
+    "a": "The CAGR is about 14.9%.\nIt's 200 over 100, raised to the one-fifth power, minus 1. That's 2 to the 0.2, minus 1, which is about 0.149.\nA quick check is the Rule of 72: at about 15% a year, 72 divided by 15 is roughly 4.8 years to double, which is consistent with doubling over five years. The simple average of 20% a year, 100% divided by 5, overstates it because it ignores compounding.",
+    "keyPoints": [
+      "CAGR = (200 / 100)^(1/5) − 1 = 2^0.2 − 1",
+      "Answer: about 14.9%",
+      "Rule of 72 check: ~15% doubles in ~4.8 years",
+      "Watch out: simple average of 20% ignores compounding"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-051",
+    "number": "VAL-72",
+    "lesson": "val-cft-3",
+    "q": "You invest 100 and receive 300 five years later, with nothing in between. What's your IRR?",
+    "a": "About 24.6%. With a single cash flow in and one out, the IRR equals the CAGR: (300 / 100)^(1/5) - 1 = 3^0.2 - 1, which is about 24.6%. A quick way to remember it is that 3x over five years is roughly 25%. Common benchmarks: 2x in five years is about 15%, 2x in three years is about 26%, and 3x in three years is about 44%.",
+    "keyPoints": [
+      "One flow in, one out: IRR equals CAGR",
+      "(300 / 100)^(1/5) − 1 = 3^0.2 − 1",
+      "Answer: about 24.6%",
+      "Benchmarks: 2x/5 years ~15%, 2x/3 years ~26%"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-052",
+    "number": "VAL-73",
+    "lesson": "val-cft-3",
+    "q": "When are CAGR and IRR the same?",
+    "a": "They're the same when there's one cash outflow at the start and one inflow at the end, with nothing in between. In that case the IRR is simply the rate that grows the starting amount into the ending amount, which is the definition of CAGR. Once you add interim cash flows, such as dividends, extra capital calls or partial sales, the two diverge because CAGR ignores those flows.",
+    "keyPoints": [
+      "Same with one outflow at start, one inflow at end",
+      "IRR then just grows start into end: CAGR's definition",
+      "Interim flows make them diverge",
+      "CAGR ignores dividends, capital calls, partial sales"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-053",
+    "number": "VAL-195",
+    "lesson": "val-cft-3",
+    "q": "How does a dividend recapitalization affect IRR compared with the multiple on invested capital?",
+    "a": "A dividend recap returns cash to the sponsor early, which usually raises the IRR because money comes back sooner and the time value of money works in the sponsor's favor. The effect on MOIC is smaller and can go either way. Total dollars returned may even fall if the extra debt and interest reduce the exit equity value. A CAGR from the entry equity to the exit equity would miss the early distribution entirely, which is why IRR is used for deals with interim cash flows.",
+    "keyPoints": [
+      "Recap returns cash early, usually raising IRR",
+      "MOIC effect smaller and can go either way",
+      "Extra debt and interest may cut exit equity",
+      "Watch out: entry-to-exit CAGR misses the distribution entirely"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-theory-054",
+    "number": "VAL-74",
+    "lesson": "val-cft-3",
+    "q": "What IRR do you get from doubling your money over three years, and over five years? How do you estimate that quickly?",
+    "a": "Doubling in three years is about a 26% IRR, and doubling in five years is about 15%. You can estimate quickly with the Rule of 72: divide 72 by the number of years it takes to double, so 72 / 3 = 24% and 72 / 5 = about 14%. The rule understates slightly at higher rates. It's useful in paper LBOs and for quick checks: 3x in five years is about 25%, and 2.5x in five years is about 20%.",
+    "keyPoints": [
+      "2x in 3 years ≈ 26%; 2x in 5 years ≈ 15%",
+      "Rule of 72: 72 / years to double",
+      "Rule slightly understates at higher rates",
+      "Also: 3x in 5 years ≈ 25%, 2.5x in 5 years ≈ 20%"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-055",
+    "number": "VAL-39",
+    "lesson": "val-cft-3",
+    "q": "What's the difference between IRR and MOIC?",
+    "a": "MOIC, the multiple on invested capital, is total cash returned divided by total cash invested, so 250 back on 100 invested is 2.5x. It ignores timing entirely. IRR is an annualized return that depends on when the cash comes back. A 2.5x over three years is about 36% IRR, but over eight years it's only about 12%. Investors look at both because a high IRR on a short hold may return few actual dollars, while a high MOIC over a long hold may mean a mediocre annual return.",
+    "keyPoints": [
+      "MOIC = cash returned / cash invested; ignores timing",
+      "IRR is annualized and depends on timing",
+      "2.5x over 3 years ≈ 36%; over 8 years ≈ 12%",
+      "Look at both: high IRR can mean few dollars"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-057",
+    "number": "VAL-196",
+    "lesson": "val-cft-3",
+    "q": "Why can a project have more than one IRR?",
+    "a": "IRR is the root of a polynomial equation, the NPV set to zero, and the number of possible positive roots depends on how many times the cash flows change sign. A conventional investment has one sign change, an outflow followed by inflows, so there's one IRR. If there's a large outflow later, such as a mine closure cost after years of positive cash flow, the signs change twice and there can be two IRRs that both set NPV to zero. In that case you should rely on NPV or a modified IRR.",
+    "keyPoints": [
+      "IRR is a root of the NPV polynomial",
+      "Number of roots depends on cash flow sign changes",
+      "Late big outflow (e.g. mine closure) can give two IRRs",
+      "Then rely on NPV or modified IRR"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-theory-058",
+    "number": "VAL-158",
+    "lesson": "val-cft-3",
+    "q": "Would you rather have a 30% IRR over one year or a 20% IRR over five years?",
+    "a": "It depends on what you can do with the money after the first year. A 30% one-year IRR turns 100 into 130, while 20% for five years turns 100 into about 249. If you can't redeploy the capital at a similar return, the five-year deal creates far more wealth. That's why investors also look at MOIC and the absolute dollar gain, not just IRR. If you could reliably reinvest at 30%, the short deal would win.",
+    "keyPoints": [
+      "Depends on reinvestment options after year one",
+      "30% for 1 year: 100 → 130",
+      "20% for 5 years: 100 → about 249",
+      "Watch out: IRR alone ignores MOIC and dollar gain"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-059",
+    "number": "VAL-125",
+    "lesson": "val-cft-3",
+    "q": "What does CAGR fail to capture?",
+    "a": "CAGR only uses the first and last values, so it hides everything in between. It says nothing about volatility: a steady 10% a year and a wild ride that ends at the same place give the same CAGR. It also ignores interim cash flows like dividends or additional investments, so it can misstate the return on an investment that had them. And it can be sensitive to the choice of start and end years, especially for cyclical businesses.",
+    "keyPoints": [
+      "Uses only first and last values",
+      "Ignores volatility along the way",
+      "Ignores interim cash flows like dividends",
+      "Sensitive to start and end year choice"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-060",
+    "number": "VAL-197",
+    "lesson": "val-cft-3",
+    "q": "How do time-weighted and money-weighted returns relate to CAGR and IRR?",
+    "a": "IRR is a money-weighted return. It's driven by the size and timing of the investor's own cash flows, so periods when more money is invested count more. A time-weighted return compounds the return of each sub-period regardless of how much money was invested, removing the effect of contributions and withdrawals. For a single investment with no interim flows, time-weighted return, CAGR and IRR all give the same number. Fund managers who don't control cash flows are judged on time-weighted returns, while PE uses IRR.",
+    "keyPoints": [
+      "IRR is money-weighted: size and timing of investor flows",
+      "Time-weighted compounds sub-period returns, ignoring flows",
+      "Single investment, no interim flows: all equal CAGR",
+      "Fund managers judged on time-weighted; PE uses IRR"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-theory-061",
+    "number": "VAL-40",
+    "lesson": "val-cft-3",
+    "q": "How are IRR and NPV related?",
+    "a": "IRR is the discount rate at which NPV equals zero. If a project's IRR is above your cost of capital, discounting its cash flows at the cost of capital gives a positive NPV, meaning it creates value. If IRR is below it, NPV is negative. When ranking mutually exclusive projects, the two can disagree because of differences in scale and timing. NPV is generally the better guide in that case because it measures the actual value created.",
+    "keyPoints": [
+      "IRR is the rate where NPV equals zero",
+      "IRR above cost of capital means positive NPV",
+      "Can disagree on mutually exclusive projects (scale, timing)",
+      "NPV is the better guide: measures value created"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-062",
+    "number": "VAL-126",
+    "lesson": "val-cft-3",
+    "q": "Why do private equity firms focus so much on IRR?",
+    "a": "PE investors commit capital for limited periods and are judged on how efficiently they grow it over time, so an annualized, time-sensitive return is the natural yardstick. Fund terms also rely on it: hurdle rates, often around 8%, and the GP's carried interest are typically measured in IRR terms. Investors in the fund compare IRRs across managers and against other asset classes. Firms still report MOIC alongside it, because IRR alone can hide how much money was actually made.",
+    "keyPoints": [
+      "Capital committed for limited periods: annualized yardstick fits",
+      "Hurdle rates (~8%) and carry measured in IRR",
+      "LPs compare IRRs across managers and asset classes",
+      "MOIC reported too: IRR can hide dollars made"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-063",
+    "number": "VAL-114",
+    "lesson": "val-cft-3",
+    "q": "How does exiting an investment early affect IRR and MOIC?",
+    "a": "An earlier exit usually raises IRR but lowers MOIC. Getting cash back sooner increases the annualized return, but the company has had less time to grow and pay down debt, so the total multiple is usually smaller. For example, 2.0x in two years is about a 41% IRR, while 3.0x in five years is about 25%. The first has a higher IRR but returns fewer total dollars. Sponsors weigh this trade-off when deciding when to sell.",
+    "keyPoints": [
+      "Earlier exit usually raises IRR, lowers MOIC",
+      "Less time to grow and pay down debt",
+      "2.0x in 2 years ≈ 41%; 3.0x in 5 years ≈ 25%",
+      "Sponsors weigh this trade-off in timing the sale"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-theory-064",
+    "number": "VAL-159",
+    "lesson": "val-cft-3",
+    "q": "You invest 100, receive 10 each year for five years, and get your 100 back at the end. What's the IRR, and what's the CAGR of the investment's value?",
+    "a": "The IRR is exactly 10%. It works like a bond bought at par with a 10% coupon: the annual payments are a 10% yield and the principal comes back in full. The CAGR of the investment's value is 0%, because it starts at 100 and ends at 100. This shows why CAGR understates returns when there are interim cash flows. It only looks at the endpoints, while IRR captures the income received along the way.",
+    "keyPoints": [
+      "IRR exactly 10%: like a par bond with 10% coupon",
+      "CAGR of value is 0%: starts and ends at 100",
+      "CAGR ignores income received along the way",
+      "IRR captures the interim cash flows"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-065",
+    "number": "VAL-198",
+    "lesson": "val-cft-3",
+    "q": "What is modified IRR, and why would you use it?",
+    "a": "Modified IRR, or MIRR, fixes two IRR problems. It assumes interim cash inflows are reinvested at a rate you specify, usually the cost of capital, rather than at the IRR itself, and it discounts outflows at a financing rate. You compound all inflows to the end, discount all outflows to the start, and compute the single rate that links them. That gives one unique answer even with non-conventional cash flows and a more realistic return for high-IRR projects.",
+    "keyPoints": [
+      "MIRR reinvests inflows at a specified rate, usually cost of capital",
+      "Discounts outflows at a financing rate",
+      "Compound inflows to end, discount outflows to start",
+      "Gives one unique, more realistic answer"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-theory-066",
+    "number": "VAL-127",
+    "lesson": "val-cft-3",
+    "q": "How is CAGR used when building or reviewing a valuation model?",
+    "a": "CAGR is a quick check on projections. You compare the projected revenue or EBITDA CAGR with the company's historical CAGR, peers' growth, and industry growth to see if the forecast is reasonable. If a company grew revenue at 5% a year historically but the model shows a 15% CAGR, you need a clear reason. It's also used in comps, where multiples are often compared with expected growth rates.",
+    "keyPoints": [
+      "Quick sanity check on projections",
+      "Compare projected CAGR with historical, peers, industry",
+      "5% historical vs 15% projected needs a clear reason",
+      "Also used in comps to compare multiples with growth"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-067",
+    "number": "VAL-160",
+    "lesson": "val-cft-3",
+    "q": "Revenue grows 10%, then 20%, then falls 10%. What's the three-year CAGR, and why is it different from the average growth rate?",
+    "a": "The CAGR is about 5.9%, while the simple average is 6.7%.\nCumulative growth is 1.10 times 1.20 times 0.90, which is 1.188. The CAGR is 1.188 to the one-third power, minus 1, or about 5.9%.\nThe arithmetic average, 10 plus 20 minus 10, divided by 3, overstates growth because it ignores compounding. A decline hurts more than the same percentage gain helps, since it applies to a larger base. The more volatile the growth rates, the bigger the gap between the arithmetic average and CAGR.",
+    "keyPoints": [
+      "Cumulative: 1.10 × 1.20 × 0.90 = 1.188",
+      "CAGR = 1.188^(1/3) − 1 ≈ 5.9%; average 6.7%",
+      "Average ignores compounding; declines hit a larger base",
+      "More volatile growth widens the gap"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-068",
+    "number": "VAL-128",
+    "lesson": "val-cft-3",
+    "q": "Can you calculate an IRR if every cash flow is positive?",
+    "a": "No. IRR needs at least one negative cash flow, an investment, and at least one positive cash flow, a return. If every cash flow is positive, NPV is positive at every discount rate, so no rate sets it to zero. In practical terms, there's no return on investment to calculate if you never put money in.",
+    "keyPoints": [
+      "No: need at least one negative and one positive flow",
+      "All positive flows mean NPV positive at every rate",
+      "No rate sets NPV to zero",
+      "No money in means no return to calculate"
+    ],
+    "difficulty": "easy"
+  }
+]

@@ -1,0 +1,126 @@
+# WSP Career Prep
+
+A working prototype of WSP's interview prep app: a role-based question bank with AI-scored drills,
+AI-tutored study sessions, AI mock interviews, and a Report Card. What it does and why is in
+[docs/PRODUCT_OVERVIEW.md](docs/PRODUCT_OVERVIEW.md); how questions, concepts and roles fit together
+is in [docs/DATA_ARCHITECTURE.md](docs/DATA_ARCHITECTURE.md).
+
+This directory packages the combined WSP workspace: the standalone interview-prep shell, the
+Resume Builder and Coach frontend bundles, and a localhost gateway that connects them. The HTML
+alone does not contain the Resume Builder backend; use the workspace launcher for those integrated
+modules.
+
+Vite + React 19 + TypeScript + Tailwind CSS v4, with packaged Python and Node services for same-origin hosting.
+
+## Combined laptop workspace
+
+The seven-item sidebar contains Question Bank, Interview Coach, Study Sessions, Report Card, Resume Builder, Networking, and Books. Coach opens mock setup through a “Start mock interview” button, with a “Back to Coach” action that preserves unfinished mock work. Paper LBO lives in Question Bank. Double-click `Start WSP Workspace.command` or run `npm run start:workspace`; the launcher remembers this checkout's selected port in the ignored `.workspace-port` file so saved browser data stays on the same origin. On first use it picks a free port from 18897–18906 without stopping another process.
+
+Use the HTTP workspace tab opened by the launcher for Resume Builder, Networking, Coach, Books, and Paper LBO. Resume Builder also requires the original local Python backend at port 18895; connected Coach services use the original local server at port 4194. See [integration and saved-data instructions](resume-builder/README.md). Opening the HTML directly still supports interview content, but protected embedded modules require the same-origin HTTP gateway and show recovery instructions otherwise.
+
+Rebuild the interview application with `npm run build && npm run build:single && npm run build:api`. Refresh the copied resume frontend from its source with `npm run build:resume`; its theme adapter is maintained in `resume-builder/embedded.css` and `embedded.mjs`. Repackage the verified Coach release with `npm run build:coach`; its public adapters live in `coach/`.
+
+## Render hosting
+
+The Dockerfile builds one self-contained web service: a public gateway and three private engines
+(Resume Builder, Coach/Books, and interview AI). It uses the compatible runtime snapshot in
+`runtime/`, not a developer's Desktop paths. The Resume renderer reuses the one packaged frontend;
+raw licensed Book inputs, credentials, browser storage and review captures are excluded from Git.
+Coach uses the verified publication artifact already packaged in `coach/index.html`.
+
+Deploy `render.yaml` from this private repository. The default plan is free, the health path is
+`/healthz`, and the HTTPS origin comes from Render's `RENDER_EXTERNAL_URL`. The Blueprint generates
+a password for the `wsp` Basic login; find it in the service's Environment settings. Existing
+Resume Builder services are independent and should not be changed.
+
+Provider keys are server-only Render settings: `DEEPSEEK_API_KEY` for text Coach and Resume AI,
+`GEMINI_API_KEY` for live voice, `ANTHROPIC_API_KEY` for interview drills/study/mock AI, and optional
+`ELEVENLABS_API_KEY` plus `ELEVENLABS_VOICE_ID` for spoken interview audio. Without keys, exports,
+editing, practice and browser persistence still work, but provider-backed features remain unavailable
+or use the existing explicit offline fallbacks. The hosted supervisor refuses paid keys without the
+access gate. Do not copy a local `.env` or Keychain credentials into the repository.
+
+Free services can cold-start and have constrained memory; verify Linux Chromium exports on the
+actual deployment before promising capacity. No plan upgrade is automatic. Local and hosted browser
+storage belong to different origins: export/import resumes to transfer work. Hosted Gmail is disabled
+by the existing privacy guard.
+
+Focused checks: `python3 -m unittest discover -s resume-builder -p 'test_*.py'`,
+`node scripts/check-api.mjs`, `node runtime/coach/scripts/check-publication.mjs`, and the
+`resume-builder/check-*.mjs` / `coach/check-*.mjs` browser scripts. Set `WSP_WORKSPACE_ORIGIN` to
+the running origin; the checks use isolated synthetic browser storage.
+
+Editable laptop designs: [WSP combined workspace in Figma](https://www.figma.com/design/fN4MJtZkng1SjjqL1kOhQf). See [coverage](docs/figma-coverage.md) for created and verified states.
+
+## Setup
+
+```bash
+npm install
+cp .env.example .env   # then fill in the keys
+npm run dev
+```
+
+`.env` (read by the server only, never sent to the browser):
+
+| Variable                 | What it's for                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------ |
+| `ANTHROPIC_API_KEY`      | Claude, for drills, study sessions and mock interviews                               |
+| `ANTHROPIC_WORKSPACE_ID` | Only if the key isn't scoped to a workspace                                          |
+| `DRILL_MODEL`            | Optional. The Claude model (default `claude-opus-5-5`)                               |
+| `ELEVENLABS_API_KEY`     | The spoken voice. Without it (and the voice ID) the browser's built-in voice is used |
+| `ELEVENLABS_VOICE_ID`    | The ElevenLabs voice                                                                 |
+| `ELEVENLABS_MODEL`       | Optional (default `eleven_v4_turbo`)                                                 |
+| `PORT`                   | Optional. The dev server's port                                                      |
+| `VITE_HIDE_DEMO`         | Set to `true` to hide the reviewers' demo progress menu (flask icon in the sidebar)  |
+
+Without an Anthropic key the app still runs: drills fall back to rule-based scoring and study
+sessions and mock interviews to scripted replies.
+
+## Scripts
+
+| Command             | What it does                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`       | Start the dev server (it also serves the API routes)                                                                           |
+| `npm run build`     | Type-check and build to `dist/`                                                                                                |
+| `npm run preview`   | Serve the production build                                                                                                     |
+| `npm test`          | Run Vitest (watch mode)                                                                                                        |
+| `npm run qa`        | AI QA agents: a simulated student drills and studies, a judge reviews it. Makes live Claude calls; reports go to `qa/reports/` |
+| `npm run lint`      | Lint with oxlint                                                                                                               |
+| `npm run format`    | Format with Prettier (`format:check` to check only)                                                                            |
+| `npm run typecheck` | Type-check only                                                                                                                |
+
+## Layout
+
+- `src/App.tsx`: the page shell (240px sidebar, content up to 1024px) and the Study Sessions page.
+- `src/components/`
+  - `questions/`: Question Bank (Your list, All questions, the Filters menu), the question page,
+    and drills
+  - `session/`: a study session with the AI tutor
+  - `mock/`: Mock Interviews (the setup coordinator, the interview, results)
+  - `report/`: the Report Card
+  - `home/`: Study Sessions' cards, topic tabs and For you
+  - `sidebar/`: main nav, recent sessions and interviews, the demo progress menu
+  - `search/`: search across study history (⌘K)
+  - `shared/`: pieces several pages use (role picker, list search box)
+- `src/data/`
+  - `questions/`, `variants/`: the 2,020 questions and their alternate wordings
+  - `tiers/`: each question's tier (must-know / essential) for each role, the source of "your list"
+  - `concepts/`: the concept map per topic, and each study session's syllabus
+  - `chapters/`: the study sessions, one file per topic
+  - `relevance.ts` (your list), `readiness.ts` (Report Card), `mock.ts` and `mockCatalog.ts` (mock
+    interviews), `progress.ts` (everything the student has done, kept in `localStorage`), `demo.ts`
+    (the reviewers' demo progress)
+  - `curriculum.ts`: topics, roles, and each topic's priority by role (from the Red Book)
+- `src/lib/`: routing and URLs, the role setting, and the browser side of the AI calls
+- `server/`: the AI: prompts and Claude / ElevenLabs calls. `api/` wraps them as Vercel functions;
+  in dev, `vite.config.ts` serves them.
+- `qa/`: the AI QA agents (`npm run qa`)
+- `src/index.css`: color tokens
+- `@/` is an alias for `src/`
+
+Content comes from the WSP Red Book (`docs/`; the PDF itself isn't committed, it's licensed).
+Build-your-own study sessions are switched off; see the note at the top of `src/App.tsx`.
+
+## Standalone HTML
+
+Run `npm run build:single` to regenerate `WSP Interview Prep.html`. It embeds the interview app, question data, styles, and images and uses hash navigation so routes stay inside the file. Use the combined local workspace URL above for Resume Builder, Networking, Coach, Books, and Paper LBO; their engines and services are packaged alongside the HTML. The Google font uses a system fallback when offline. Server-backed AI and ElevenLabs require the server setup above; the standalone file uses the existing offline scoring, scripted replies, and browser voice fallbacks.

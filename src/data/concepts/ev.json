@@ -1,0 +1,1306 @@
+{
+  "concepts": [
+    {
+      "id": "ev-equity-value",
+      "title": "Equity value",
+      "lessons": ["ev-b-1"]
+    },
+    {
+      "id": "ev-enterprise-value",
+      "title": "Enterprise value",
+      "lessons": ["ev-b-1"]
+    },
+    {
+      "id": "ev-bridge",
+      "title": "The EV bridge",
+      "lessons": ["ev-b-1", "ev-b-2"]
+    },
+    {
+      "id": "ev-cash-subtraction",
+      "title": "Why cash is subtracted",
+      "lessons": ["ev-b-1", "ev-b-2"]
+    },
+    {
+      "id": "ev-nci-in-bridge",
+      "title": "Noncontrolling interest in the bridge",
+      "lessons": ["ev-b-1", "ev-b-2"]
+    },
+    {
+      "id": "ev-preferred-in-bridge",
+      "title": "Preferred stock in the bridge",
+      "lessons": ["ev-b-1", "ev-cs-4"]
+    },
+    {
+      "id": "ev-purchase-price",
+      "title": "EV as the purchase price",
+      "lessons": ["ev-b-1"]
+    },
+    {
+      "id": "ev-market-vs-book-equity",
+      "title": "Market vs book equity",
+      "lessons": ["ev-b-1"]
+    },
+    {
+      "id": "ev-negative-values",
+      "title": "Negative EV and equity value",
+      "lessons": ["ev-b-1", "ev-b-2"]
+    },
+    {
+      "id": "ev-financing-independence",
+      "title": "EV is independent of financing",
+      "lessons": ["ev-b-1", "ev-b-4"]
+    },
+    {
+      "id": "ev-implied-share-price",
+      "title": "EV to implied share price",
+      "lessons": ["ev-b-1"]
+    },
+    {
+      "id": "ev-ebitda-vs-pe",
+      "title": "EV/EBITDA vs P/E",
+      "lessons": ["ev-b-1", "ev-b-4"]
+    },
+    {
+      "id": "ev-debt-definition",
+      "title": "What counts as debt",
+      "lessons": ["ev-b-2"]
+    },
+    {
+      "id": "ev-net-debt",
+      "title": "Net debt and net cash",
+      "lessons": ["ev-b-1", "ev-b-2", "ev-b-4"]
+    },
+    {
+      "id": "ev-non-operating-assets",
+      "title": "Non-operating assets",
+      "lessons": ["ev-b-2"]
+    },
+    {
+      "id": "ev-cash-adjustments",
+      "title": "Restricted and trapped cash",
+      "lessons": ["ev-b-2"]
+    },
+    {
+      "id": "ev-equity-investments-in-bridge",
+      "title": "Equity investments in the bridge",
+      "lessons": ["ev-b-2"]
+    },
+    {
+      "id": "ev-pensions",
+      "title": "Unfunded pensions",
+      "lessons": ["ev-b-2"]
+    },
+    {
+      "id": "ev-debt-like-items",
+      "title": "Debt-like items",
+      "lessons": ["ev-b-2"]
+    },
+    {
+      "id": "ev-market-vs-book-claims",
+      "title": "Market vs book value of claims",
+      "lessons": ["ev-b-1", "ev-b-2", "ev-b-4"]
+    },
+    {
+      "id": "ev-share-count-inputs",
+      "title": "Share count inputs",
+      "lessons": ["ev-b-1", "ev-b-3"]
+    },
+    {
+      "id": "ev-moneyness",
+      "title": "Only in-the-money securities dilute",
+      "lessons": ["ev-b-3"]
+    },
+    {
+      "id": "ev-tranche-tsm",
+      "title": "Tranche-by-tranche TSM",
+      "lessons": ["ev-b-3"]
+    },
+    {
+      "id": "ev-rsus",
+      "title": "RSUs and performance units",
+      "lessons": ["ev-b-3"]
+    },
+    {
+      "id": "ev-vesting-change-of-control",
+      "title": "Unvested awards and change of control",
+      "lessons": ["ev-b-3"]
+    },
+    {
+      "id": "ev-dilution-share-price",
+      "title": "Dilution depends on share price",
+      "lessons": ["ev-b-3"]
+    },
+    {
+      "id": "ev-equity-issuance-effects",
+      "title": "Share issuance effects",
+      "lessons": ["ev-b-4"]
+    },
+    {
+      "id": "ev-payout-effects",
+      "title": "Dividends and buybacks in the bridge",
+      "lessons": ["ev-b-4"]
+    },
+    {
+      "id": "ev-acquisition-divestiture-effects",
+      "title": "Acquisitions and divestitures",
+      "lessons": ["ev-b-4"]
+    },
+    {
+      "id": "ev-conversion-exercise-effects",
+      "title": "Conversions and exercises",
+      "lessons": ["ev-b-4"]
+    },
+    {
+      "id": "ev-non-cash-events",
+      "title": "Accounting charges vs market value",
+      "lessons": ["ev-b-4"]
+    },
+    {
+      "id": "ev-debt-vs-equity",
+      "title": "Debt vs equity financing",
+      "lessons": ["ev-cs-1"]
+    },
+    {
+      "id": "ev-interest-tax-shield",
+      "title": "Interest tax shield",
+      "lessons": ["ev-b-4", "ev-cs-1"]
+    },
+    {
+      "id": "ev-cost-of-capital-estimates",
+      "title": "Estimating cost of debt and equity",
+      "lessons": ["ev-cs-1"]
+    },
+    {
+      "id": "ev-leverage-cost-of-equity",
+      "title": "Leverage and cost of equity",
+      "lessons": ["ev-cs-1"]
+    },
+    {
+      "id": "ev-modigliani-miller",
+      "title": "Modigliani-Miller",
+      "lessons": ["ev-b-1", "ev-b-4", "ev-cs-1"]
+    },
+    {
+      "id": "ev-distress-costs",
+      "title": "Costs of financial distress",
+      "lessons": ["ev-b-4", "ev-cs-1"]
+    },
+    {
+      "id": "ev-agency-costs",
+      "title": "Agency costs",
+      "lessons": ["ev-cs-1", "ev-cs-3"]
+    },
+    {
+      "id": "ev-optimal-capital-structure",
+      "title": "Optimal capital structure",
+      "lessons": ["ev-b-1", "ev-b-4", "ev-cs-1"]
+    },
+    {
+      "id": "ev-pecking-order",
+      "title": "Pecking order theory",
+      "lessons": ["ev-cs-1"]
+    },
+    {
+      "id": "ev-industry-leverage",
+      "title": "Debt capacity by industry",
+      "lessons": ["ev-cs-1"]
+    },
+    {
+      "id": "ev-capital-stack",
+      "title": "The capital stack",
+      "lessons": ["ev-cs-2"]
+    },
+    {
+      "id": "ev-secured-vs-unsecured",
+      "title": "Secured vs unsecured debt",
+      "lessons": ["ev-cs-2"]
+    },
+    {
+      "id": "ev-seniority-risk-return",
+      "title": "Seniority and required return",
+      "lessons": ["ev-cs-2"]
+    },
+    {
+      "id": "ev-revolver",
+      "title": "Revolving credit facility",
+      "lessons": ["ev-cs-2"]
+    },
+    {
+      "id": "ev-loans-vs-bonds",
+      "title": "Term loans vs high-yield bonds",
+      "lessons": ["ev-cs-2"]
+    },
+    {
+      "id": "ev-unitranche",
+      "title": "Unitranche debt",
+      "lessons": ["ev-cs-2"]
+    },
+    {
+      "id": "ev-mezzanine",
+      "title": "Mezzanine financing",
+      "lessons": ["ev-cs-2"]
+    },
+    {
+      "id": "ev-covenants",
+      "title": "Debt covenants",
+      "lessons": ["ev-cs-1", "ev-cs-2", "ev-cs-3"]
+    },
+    {
+      "id": "ev-absolute-priority",
+      "title": "Absolute priority and recoveries",
+      "lessons": ["ev-cs-2"]
+    },
+    {
+      "id": "ev-fulcrum-security",
+      "title": "Fulcrum security",
+      "lessons": ["ev-cs-2"]
+    },
+    {
+      "id": "ev-creditor-protections",
+      "title": "Priming and intercreditor rights",
+      "lessons": ["ev-cs-2"]
+    },
+    {
+      "id": "ev-ytm-vs-ytw",
+      "title": "Yield to maturity vs yield to worst",
+      "lessons": ["ev-cs-2"]
+    },
+    {
+      "id": "ev-uses-of-cash",
+      "title": "Uses of excess cash",
+      "lessons": ["ev-cs-3"]
+    },
+    {
+      "id": "ev-reinvest-vs-return",
+      "title": "Reinvest vs return capital",
+      "lessons": ["ev-cs-3"]
+    },
+    {
+      "id": "ev-equity-vs-debt-raise",
+      "title": "When to raise equity vs debt",
+      "lessons": ["ev-cs-3"]
+    },
+    {
+      "id": "ev-equity-offering-reaction",
+      "title": "Equity offering price reaction",
+      "lessons": ["ev-cs-3"]
+    },
+    {
+      "id": "ev-dividend-policy",
+      "title": "Dividend policy",
+      "lessons": ["ev-cs-3"]
+    },
+    {
+      "id": "ev-payout-ratio",
+      "title": "Dividend payout ratio",
+      "lessons": ["ev-cs-3"]
+    },
+    {
+      "id": "ev-buyback-vs-dividend",
+      "title": "Buybacks vs dividends",
+      "lessons": ["ev-cs-3"]
+    },
+    {
+      "id": "ev-buyback-value",
+      "title": "Accretion vs value creation",
+      "lessons": ["ev-cs-3"]
+    },
+    {
+      "id": "ev-buyback-methods",
+      "title": "Share repurchase methods",
+      "lessons": ["ev-cs-3"]
+    },
+    {
+      "id": "ev-paydown-vs-buyback",
+      "title": "Debt paydown vs buybacks",
+      "lessons": ["ev-cs-3"]
+    },
+    {
+      "id": "ev-leveraged-recap",
+      "title": "Leveraged and dividend recaps",
+      "lessons": ["ev-b-4", "ev-cs-3"]
+    },
+    {
+      "id": "ev-preferred-stock",
+      "title": "Preferred stock features",
+      "lessons": ["ev-cs-4"]
+    },
+    {
+      "id": "ev-why-preferred",
+      "title": "Why issue preferred",
+      "lessons": ["ev-cs-4"]
+    },
+    {
+      "id": "ev-cumulative-preferred",
+      "title": "Cumulative vs non-cumulative preferred",
+      "lessons": ["ev-cs-4"]
+    },
+    {
+      "id": "ev-liquidation-preference",
+      "title": "Liquidation preferences",
+      "lessons": ["ev-cs-4"]
+    },
+    {
+      "id": "ev-preferred-cost",
+      "title": "Cost of preferred",
+      "lessons": ["ev-cs-4"]
+    },
+    {
+      "id": "ev-convertible-bonds",
+      "title": "Convertible bonds",
+      "lessons": ["ev-cs-4"]
+    },
+    {
+      "id": "ev-conversion-terms",
+      "title": "Conversion ratio and premium",
+      "lessons": ["ev-cs-4"]
+    },
+    {
+      "id": "ev-why-convertibles",
+      "title": "Why issue convertibles",
+      "lessons": ["ev-cs-4"]
+    },
+    {
+      "id": "ev-convertible-valuation",
+      "title": "Valuing a convertible",
+      "lessons": ["ev-cs-4"]
+    },
+    {
+      "id": "ev-mandatory-convertibles",
+      "title": "Mandatory convertibles",
+      "lessons": ["ev-cs-4"]
+    },
+    {
+      "id": "ev-warrants",
+      "title": "Warrants as equity kickers",
+      "lessons": ["ev-b-3", "ev-cs-4"]
+    },
+    {
+      "id": "ev-hybrid-capital",
+      "title": "Hybrid equity credit",
+      "lessons": ["ev-cs-4"]
+    }
+  ],
+  "tags": {
+    "EV-1": ["ev-equity-value", "ev-enterprise-value", "ev-financing-independence"],
+    "EV-2": ["ev-bridge", "ev-bridge", "ev-bridge", "ev-bridge"],
+    "EV-23": [
+      "ev-cash-subtraction",
+      "ev-cash-subtraction",
+      "ev-cash-subtraction",
+      "ev-vs-equity-pairing"
+    ],
+    "EV-24": ["consolidation-nci", "ev-nci-in-bridge", "ev-nci-in-bridge", "ev-vs-equity-pairing"],
+    "EV-25": ["ev-preferred-in-bridge", "ev-preferred-in-bridge", "ev-preferred-in-bridge"],
+    "EV-26": ["ev-purchase-price", "ev-purchase-price", "ev-purchase-price", "ev-purchase-price"],
+    "EV-27": [
+      "ev-market-vs-book-equity",
+      "ev-market-vs-book-equity",
+      "ev-market-vs-book-equity",
+      "ev-market-vs-book-equity"
+    ],
+    "EV-13": ["ev-equity-value", "ev-bridge", "ev-bridge"],
+    "EV-3": ["ev-vs-equity-pairing", "ev-vs-equity-pairing", "ev-vs-equity-pairing"],
+    "EV-52": [
+      "ev-negative-values",
+      "ev-negative-values",
+      "ev-negative-values",
+      "ev-negative-values"
+    ],
+    "EV-53": ["ev-negative-values", "ev-negative-values", "negative-equity"],
+    "EV-92": ["ev-financing-independence", "ev-financing-independence", "ev-net-debt", "ev-bridge"],
+    "EV-54": ["capital-structure-neutral", "ev-ebitda-vs-pe", "ev-ebitda-vs-pe"],
+    "EV-14": ["ev-implied-share-price", "ev-implied-share-price", "ev-implied-share-price"],
+    "EV-93": ["ev-share-count-inputs", "ev-share-count-inputs", "diluted-share-count"],
+    "EV-94": [
+      "ev-vs-equity-pairing",
+      "ev-vs-equity-pairing",
+      "ev-implied-share-price",
+      "ev-implied-share-price"
+    ],
+    "EV-95": [
+      "ev-market-vs-book-claims",
+      "ev-market-vs-book-claims",
+      "ev-nci-in-bridge",
+      "ev-nci-in-bridge"
+    ],
+    "EV-123": ["ev-ebitda-vs-pe", "ev-ebitda-vs-pe", "ev-ebitda-vs-pe", "ev-ebitda-vs-pe"],
+    "EV-96": [
+      "ev-financing-independence",
+      "ev-modigliani-miller",
+      "ev-optimal-capital-structure",
+      "ev-financing-independence"
+    ],
+    "EV-28": ["ev-debt-definition", "ev-debt-definition", "ev-debt-like-items"],
+    "EV-29": ["ev-net-debt", "ev-net-debt", "ev-net-debt", "leverage-ratios"],
+    "EV-78": ["ev-non-operating-assets", "ev-non-operating-assets", "ev-cash-subtraction"],
+    "EV-79": [
+      "ev-debt-definition",
+      "ev-debt-definition",
+      "ev-debt-definition",
+      "ev-debt-definition"
+    ],
+    "EV-80": ["ev-net-debt", "ev-net-debt", "ev-bridge", "ev-net-debt"],
+    "EV-30": [
+      "ev-non-operating-assets",
+      "ev-non-operating-assets",
+      "ev-non-operating-assets",
+      "ev-non-operating-assets"
+    ],
+    "EV-55": [
+      "investment-accounting",
+      "ev-equity-investments-in-bridge",
+      "ev-nci-in-bridge",
+      "ev-vs-equity-pairing"
+    ],
+    "EV-56": ["lease-ebitda-effects", "lease-ebitda-effects", "lease-ebitda-effects"],
+    "EV-97": ["ev-pensions", "ev-pensions", "ev-pensions"],
+    "EV-98": [
+      "ev-cash-adjustments",
+      "net-debt-items",
+      "ev-cash-adjustments",
+      "ev-cash-adjustments"
+    ],
+    "EV-81": [
+      "ev-non-operating-assets",
+      "ev-non-operating-assets",
+      "ev-non-operating-assets",
+      "ev-non-operating-assets"
+    ],
+    "EV-99": [
+      "ev-market-vs-book-claims",
+      "ev-market-vs-book-claims",
+      "ev-market-vs-book-claims",
+      "ev-market-vs-book-claims"
+    ],
+    "EV-100": [
+      "ev-debt-like-items",
+      "ev-debt-like-items",
+      "ev-debt-like-items",
+      "ev-debt-like-items"
+    ],
+    "EV-101": ["ev-bridge", "ev-bridge", "ev-bridge"],
+    "EV-102": [
+      "ev-non-operating-assets",
+      "ev-non-operating-assets",
+      "ev-non-operating-assets",
+      "ev-non-operating-assets"
+    ],
+    "EV-124": ["nols", "ev-non-operating-assets", "nols"],
+    "EV-125": [
+      "ev-debt-like-items",
+      "deferred-revenue",
+      "ev-debt-like-items",
+      "ev-debt-like-items"
+    ],
+    "EV-126": [
+      "ev-non-operating-assets",
+      "ev-non-operating-assets",
+      "ev-non-operating-assets",
+      "ev-non-operating-assets"
+    ],
+    "EV-127": [
+      "ev-cash-adjustments",
+      "ev-cash-adjustments",
+      "ev-cash-adjustments",
+      "ev-cash-adjustments"
+    ],
+    "EV-4": [
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count",
+      "ev-vesting-change-of-control"
+    ],
+    "EV-31": [
+      "treasury-stock-method",
+      "treasury-stock-method",
+      "treasury-stock-method",
+      "treasury-stock-method"
+    ],
+    "EV-15": [
+      "ev-moneyness",
+      "treasury-stock-method",
+      "treasury-stock-method",
+      "diluted-share-count"
+    ],
+    "EV-32": ["ev-moneyness", "ev-moneyness", "ev-moneyness", "ev-moneyness"],
+    "EV-33": [
+      "ev-share-count-inputs",
+      "ev-share-count-inputs",
+      "ev-share-count-inputs",
+      "ev-share-count-inputs"
+    ],
+    "EV-57": ["ev-rsus", "ev-rsus", "ev-vesting-change-of-control", "ev-vesting-change-of-control"],
+    "EV-58": ["ev-moneyness", "if-converted", "if-converted"],
+    "EV-59": ["ev-moneyness", "if-converted", "if-converted", "if-converted"],
+    "EV-34": [
+      "ev-dilution-share-price",
+      "ev-dilution-share-price",
+      "ev-dilution-share-price",
+      "ev-dilution-share-price"
+    ],
+    "EV-82": ["treasury-stock-method", "ev-moneyness", "treasury-stock-method", "ev-warrants"],
+    "EV-103": ["treasury-stock-method", "treasury-stock-method", "if-converted", "if-converted"],
+    "EV-104": ["eps-calculation", "ev-share-count-inputs", "ev-share-count-inputs"],
+    "EV-105": [
+      "ev-vesting-change-of-control",
+      "ev-vesting-change-of-control",
+      "ev-vesting-change-of-control",
+      "ev-vesting-change-of-control"
+    ],
+    "EV-128": ["ev-tranche-tsm", "ev-tranche-tsm", "ev-tranche-tsm", "ev-tranche-tsm"],
+    "EV-129": [
+      "ev-dilution-share-price",
+      "ev-dilution-share-price",
+      "ev-dilution-share-price",
+      "ev-dilution-share-price"
+    ],
+    "EV-130": ["ev-dilution-share-price", "ev-dilution-share-price", "ev-dilution-share-price"],
+    "EV-131": ["if-converted", "if-converted", "if-converted", "if-converted"],
+    "EV-132": ["if-converted", "if-converted", "if-converted"],
+    "EV-133": ["ev-rsus", "ev-rsus", "ev-rsus", "ev-vesting-change-of-control"],
+    "EV-5": [
+      "ev-financing-independence",
+      "ev-net-debt",
+      "ev-financing-independence",
+      "ev-financing-independence"
+    ],
+    "EV-6": [
+      "ev-equity-issuance-effects",
+      "ev-equity-issuance-effects",
+      "ev-equity-issuance-effects",
+      "ev-equity-issuance-effects"
+    ],
+    "EV-35": [
+      "ev-financing-independence",
+      "ev-net-debt",
+      "ev-financing-independence",
+      "ev-financing-independence"
+    ],
+    "EV-36": [
+      "stock-splits-dividends",
+      "stock-splits-dividends",
+      "stock-splits-dividends",
+      "stock-splits-dividends"
+    ],
+    "EV-83": [
+      "ev-equity-issuance-effects",
+      "ev-equity-issuance-effects",
+      "ev-equity-issuance-effects"
+    ],
+    "EV-7": ["ev-payout-effects", "ev-payout-effects", "ev-payout-effects", "ev-payout-effects"],
+    "EV-16": ["ev-payout-effects", "ev-payout-effects", "ev-payout-effects", "ev-payout-effects"],
+    "EV-60": [
+      "ev-payout-effects",
+      "ev-financing-independence",
+      "ev-optimal-capital-structure",
+      "ev-optimal-capital-structure"
+    ],
+    "EV-61": [
+      "ev-acquisition-divestiture-effects",
+      "ev-acquisition-divestiture-effects",
+      "ev-acquisition-divestiture-effects",
+      "ev-acquisition-divestiture-effects"
+    ],
+    "EV-62": [
+      "ev-acquisition-divestiture-effects",
+      "ev-equity-issuance-effects",
+      "ev-acquisition-divestiture-effects",
+      "ev-equity-issuance-effects"
+    ],
+    "EV-63": [
+      "ev-payout-effects",
+      "ev-financing-independence",
+      "ev-payout-effects",
+      "ev-leveraged-recap"
+    ],
+    "EV-106": [
+      "ev-acquisition-divestiture-effects",
+      "ev-acquisition-divestiture-effects",
+      "ev-acquisition-divestiture-effects",
+      "ev-acquisition-divestiture-effects"
+    ],
+    "EV-107": [
+      "ev-conversion-exercise-effects",
+      "ev-conversion-exercise-effects",
+      "if-converted",
+      "ev-conversion-exercise-effects"
+    ],
+    "EV-108": ["ev-ebitda-vs-pe", "ev-ebitda-vs-pe", "ev-ebitda-vs-pe"],
+    "EV-37": [
+      "ev-financing-independence",
+      "ev-financing-independence",
+      "ev-modigliani-miller",
+      "ev-optimal-capital-structure"
+    ],
+    "EV-134": [
+      "ev-non-cash-events",
+      "ev-non-cash-events",
+      "goodwill-impairment",
+      "ev-non-cash-events"
+    ],
+    "EV-135": [
+      "ev-market-vs-book-claims",
+      "ev-market-vs-book-claims",
+      "ev-market-vs-book-claims",
+      "ev-market-vs-book-claims"
+    ],
+    "EV-136": [
+      "ev-conversion-exercise-effects",
+      "ev-conversion-exercise-effects",
+      "ev-conversion-exercise-effects",
+      "treasury-stock-method"
+    ],
+    "EV-77": [
+      "ev-modigliani-miller",
+      "ev-interest-tax-shield",
+      "ev-distress-costs",
+      "ev-optimal-capital-structure"
+    ],
+    "EV-8": [
+      "ev-interest-tax-shield",
+      "ev-debt-vs-equity",
+      "ev-debt-vs-equity",
+      "ev-debt-vs-equity"
+    ],
+    "EV-9": [
+      "ev-interest-tax-shield",
+      "ev-interest-tax-shield",
+      "ev-interest-tax-shield",
+      "ev-interest-tax-shield"
+    ],
+    "EV-38": ["ev-debt-vs-equity", "ev-debt-vs-equity", "ev-debt-vs-equity", "ev-debt-vs-equity"],
+    "EV-39": ["leverage-ratios", "leverage-ratios", "coverage-ratios", "ev-industry-leverage"],
+    "EV-40": ["ev-covenants", "ev-covenants", "ev-covenants", "ev-covenants"],
+    "EV-41": [
+      "ev-cost-of-capital-estimates",
+      "ev-interest-tax-shield",
+      "ev-cost-of-capital-estimates",
+      "ev-cost-of-capital-estimates"
+    ],
+    "EV-84": [
+      "ev-interest-tax-shield",
+      "ev-interest-tax-shield",
+      "ev-interest-tax-shield",
+      "ev-optimal-capital-structure"
+    ],
+    "EV-17": [
+      "ev-leverage-cost-of-equity",
+      "ev-distress-costs",
+      "ev-covenants",
+      "ev-optimal-capital-structure"
+    ],
+    "EV-18": [
+      "ev-optimal-capital-structure",
+      "ev-leverage-cost-of-equity",
+      "ev-cost-of-capital-estimates",
+      "ev-optimal-capital-structure"
+    ],
+    "EV-64": [
+      "ev-industry-leverage",
+      "ev-industry-leverage",
+      "ev-industry-leverage",
+      "ev-industry-leverage"
+    ],
+    "EV-65": ["eps-accretion-dilution", "eps-accretion-dilution", "eps-accretion-dilution"],
+    "EV-42": [
+      "ev-leverage-cost-of-equity",
+      "ev-leverage-cost-of-equity",
+      "ev-leverage-cost-of-equity",
+      "ev-leverage-cost-of-equity"
+    ],
+    "EV-66": [
+      "ev-modigliani-miller",
+      "ev-modigliani-miller",
+      "ev-modigliani-miller",
+      "ev-modigliani-miller"
+    ],
+    "EV-85": ["ev-pecking-order", "ev-pecking-order", "ev-pecking-order", "ev-pecking-order"],
+    "EV-67": [
+      "ev-industry-leverage",
+      "ev-industry-leverage",
+      "ev-industry-leverage",
+      "ev-industry-leverage"
+    ],
+    "EV-137": [
+      "ev-leverage-cost-of-equity",
+      "ev-leverage-cost-of-equity",
+      "ev-leverage-cost-of-equity",
+      "ev-leverage-cost-of-equity"
+    ],
+    "EV-68": [
+      "ev-optimal-capital-structure",
+      "ev-leverage-cost-of-equity",
+      "ev-optimal-capital-structure",
+      "ev-optimal-capital-structure"
+    ],
+    "EV-109": ["ev-distress-costs", "ev-distress-costs", "ev-distress-costs", "ev-distress-costs"],
+    "EV-138": ["ev-agency-costs", "ev-agency-costs", "ev-agency-costs", "ev-covenants"],
+    "EV-10": [
+      "ev-capital-stack",
+      "ev-capital-stack",
+      "ev-capital-stack",
+      "ev-seniority-risk-return"
+    ],
+    "EV-43": [
+      "ev-secured-vs-unsecured",
+      "ev-secured-vs-unsecured",
+      "ev-secured-vs-unsecured",
+      "ev-secured-vs-unsecured"
+    ],
+    "EV-44": [
+      "ev-absolute-priority",
+      "ev-absolute-priority",
+      "ev-absolute-priority",
+      "ev-absolute-priority"
+    ],
+    "EV-86": ["pik-interest", "pik-interest", "pik-interest", "ev-mezzanine"],
+    "EV-45": [
+      "ev-seniority-risk-return",
+      "ev-seniority-risk-return",
+      "ev-seniority-risk-return",
+      "ev-seniority-risk-return"
+    ],
+    "EV-69": [
+      "ev-seniority-risk-return",
+      "ev-seniority-risk-return",
+      "ev-absolute-priority",
+      "ev-seniority-risk-return"
+    ],
+    "EV-70": ["ev-loans-vs-bonds", "ev-loans-vs-bonds", "ev-loans-vs-bonds", "ev-loans-vs-bonds"],
+    "EV-71": ["ev-mezzanine", "ev-mezzanine", "ev-mezzanine", "ev-mezzanine"],
+    "EV-87": ["ev-revolver", "ev-revolver", "ev-revolver", "ev-revolver"],
+    "EV-110": ["ev-covenants", "ev-covenants", "ev-covenants", "ev-covenants"],
+    "EV-111": ["ev-loans-vs-bonds", "ev-loans-vs-bonds", "ev-loans-vs-bonds", "ev-loans-vs-bonds"],
+    "EV-112": ["ev-ytm-vs-ytw", "ev-ytm-vs-ytw", "ev-ytm-vs-ytw", "ev-ytm-vs-ytw"],
+    "EV-113": [
+      "ev-seniority-risk-return",
+      "ev-secured-vs-unsecured",
+      "ev-capital-stack",
+      "ev-secured-vs-unsecured"
+    ],
+    "EV-139": [
+      "ev-absolute-priority",
+      "ev-absolute-priority",
+      "ev-absolute-priority",
+      "ev-fulcrum-security"
+    ],
+    "EV-140": [
+      "ev-fulcrum-security",
+      "ev-fulcrum-security",
+      "ev-fulcrum-security",
+      "ev-fulcrum-security"
+    ],
+    "EV-141": ["ev-unitranche", "ev-unitranche", "ev-unitranche", "ev-unitranche"],
+    "EV-142": [
+      "ev-creditor-protections",
+      "ev-creditor-protections",
+      "ev-creditor-protections",
+      "ev-covenants"
+    ],
+    "EV-143": [
+      "ev-creditor-protections",
+      "ev-creditor-protections",
+      "ev-creditor-protections",
+      "ev-creditor-protections"
+    ],
+    "EV-11": ["ev-uses-of-cash", "ev-uses-of-cash", "ev-uses-of-cash", "roic-vs-wacc"],
+    "EV-46": ["ev-dividend-policy", "ev-dividend-policy", "ev-dividend-policy"],
+    "EV-47": ["ev-payout-ratio", "ev-payout-ratio", "ev-payout-ratio", "ev-payout-ratio"],
+    "EV-88": [
+      "ev-dividend-policy",
+      "ev-dividend-policy",
+      "ev-dividend-policy",
+      "ev-dividend-policy"
+    ],
+    "EV-89": ["roic", "roic", "roic-vs-wacc", "ev-reinvest-vs-return"],
+    "EV-19": ["ev-buyback-vs-dividend", "ev-buyback-vs-dividend", "ev-buyback-vs-dividend"],
+    "EV-20": [
+      "ev-equity-vs-debt-raise",
+      "ev-equity-vs-debt-raise",
+      "ev-equity-vs-debt-raise",
+      "ev-equity-vs-debt-raise"
+    ],
+    "EV-72": [
+      "ev-equity-offering-reaction",
+      "ev-equity-offering-reaction",
+      "ev-equity-offering-reaction",
+      "ev-equity-offering-reaction"
+    ],
+    "EV-21": ["eps-accretion-dilution", "eps-accretion-dilution", "eps-accretion-dilution"],
+    "EV-73": [
+      "ev-reinvest-vs-return",
+      "ev-buyback-value",
+      "ev-buyback-value",
+      "ev-buyback-methods"
+    ],
+    "EV-74": ["ev-buyback-value", "ev-buyback-value", "ev-buyback-value", "ev-buyback-value"],
+    "EV-75": [
+      "ev-paydown-vs-buyback",
+      "ev-paydown-vs-buyback",
+      "ev-paydown-vs-buyback",
+      "ev-paydown-vs-buyback"
+    ],
+    "EV-114": [
+      "roic-vs-wacc",
+      "ev-reinvest-vs-return",
+      "ev-reinvest-vs-return",
+      "ev-reinvest-vs-return"
+    ],
+    "EV-115": [
+      "ev-paydown-vs-buyback",
+      "ev-paydown-vs-buyback",
+      "ev-paydown-vs-buyback",
+      "ev-paydown-vs-buyback"
+    ],
+    "EV-116": [
+      "ev-buyback-methods",
+      "ev-buyback-methods",
+      "ev-buyback-methods",
+      "ev-buyback-methods"
+    ],
+    "EV-144": [
+      "ev-leveraged-recap",
+      "ev-leveraged-recap",
+      "ev-leveraged-recap",
+      "ev-leveraged-recap"
+    ],
+    "EV-145": ["ev-leveraged-recap", "ev-leveraged-recap", "ev-agency-costs", "ev-leveraged-recap"],
+    "EV-146": [
+      "ev-buyback-vs-dividend",
+      "ev-buyback-vs-dividend",
+      "ev-buyback-vs-dividend",
+      "ev-buyback-vs-dividend"
+    ],
+    "EV-147": ["ev-uses-of-cash", "ev-uses-of-cash", "ev-covenants", "ev-uses-of-cash"],
+    "EV-12": [
+      "ev-preferred-stock",
+      "ev-preferred-stock",
+      "ev-preferred-stock",
+      "ev-preferred-stock"
+    ],
+    "EV-48": ["ev-why-preferred", "ev-hybrid-capital", "ev-why-preferred"],
+    "EV-49": [
+      "ev-convertible-bonds",
+      "ev-convertible-bonds",
+      "ev-convertible-bonds",
+      "ev-convertible-bonds"
+    ],
+    "EV-90": [
+      "ev-preferred-stock",
+      "ev-preferred-stock",
+      "ev-preferred-stock",
+      "ev-preferred-stock"
+    ],
+    "EV-50": ["ev-warrants", "ev-warrants", "ev-warrants", "ev-warrants"],
+    "EV-76": ["ev-preferred-in-bridge", "ev-preferred-in-bridge", "ev-preferred-in-bridge"],
+    "EV-22": [
+      "ev-why-convertibles",
+      "ev-why-convertibles",
+      "ev-why-convertibles",
+      "ev-why-convertibles"
+    ],
+    "EV-51": ["ev-preferred-cost", "ev-preferred-cost", "ev-preferred-cost", "ev-preferred-cost"],
+    "EV-91": [
+      "ev-cumulative-preferred",
+      "ev-cumulative-preferred",
+      "ev-cumulative-preferred",
+      "ev-cumulative-preferred"
+    ],
+    "EV-117": [
+      "ev-liquidation-preference",
+      "ev-liquidation-preference",
+      "ev-liquidation-preference",
+      "ev-liquidation-preference"
+    ],
+    "EV-118": [
+      "ev-conversion-terms",
+      "ev-conversion-terms",
+      "ev-conversion-terms",
+      "ev-conversion-terms"
+    ],
+    "EV-119": [
+      "ev-convertible-bonds",
+      "ev-convertible-bonds",
+      "ev-convertible-bonds",
+      "ev-convertible-bonds"
+    ],
+    "EV-120": ["ev-preferred-cost", "ev-preferred-cost", "ev-preferred-cost"],
+    "EV-121": [
+      "ev-mandatory-convertibles",
+      "ev-mandatory-convertibles",
+      "ev-mandatory-convertibles",
+      "ev-hybrid-capital"
+    ],
+    "EV-148": [
+      "ev-liquidation-preference",
+      "ev-liquidation-preference",
+      "ev-liquidation-preference",
+      "ev-liquidation-preference"
+    ],
+    "EV-149": [
+      "ev-convertible-valuation",
+      "ev-convertible-valuation",
+      "ev-convertible-valuation",
+      "ev-convertible-valuation"
+    ],
+    "EV-150": [
+      "ev-convertible-valuation",
+      "ev-convertible-valuation",
+      "ev-convertible-valuation",
+      "ev-convertible-valuation"
+    ],
+    "EV-151": ["ev-hybrid-capital", "ev-hybrid-capital", "ev-hybrid-capital"],
+    "EV-122": ["ev-hybrid-capital", "ev-hybrid-capital", "ev-hybrid-capital", "ev-hybrid-capital"]
+  },
+  "syllabus": {
+    "ev-b-1": [
+      {
+        "concept": "ev-equity-value",
+        "goal": "Equity value is the value belonging to common shareholders only, which for a public company is the share price times diluted shares."
+      },
+      {
+        "concept": "ev-enterprise-value",
+        "goal": "Enterprise value is the value of the core operating business to all capital providers: debt, preferred, minority holders, and common equity."
+      },
+      {
+        "concept": "ev-bridge",
+        "goal": "To get from equity value to EV, add debt, preferred stock, and noncontrolling interest, then subtract cash and non-operating assets."
+      },
+      {
+        "concept": "ev-cash-subtraction",
+        "goal": "Cash is subtracted because it isn't part of operations, earns interest rather than EBITDA, and effectively comes back to the buyer."
+      },
+      {
+        "concept": "ev-nci-in-bridge",
+        "goal": "Noncontrolling interest is added because consolidated EBITDA includes 100% of a majority-owned subsidiary while equity value only reflects the parent's share."
+      },
+      {
+        "concept": "ev-preferred-in-bridge",
+        "goal": "Preferred stock is added because it's a debt-like claim with a fixed dividend and liquidation preference that sits outside common equity value."
+      },
+      {
+        "concept": "ev-purchase-price",
+        "goal": "EV is the true cost of buying a business: the buyer pays for the equity, assumes the debt, and gets the cash, like a down payment plus a mortgage."
+      },
+      {
+        "concept": "ev-market-vs-book-equity",
+        "goal": "Valuation uses market equity value, which reflects expected future cash flows, not book equity, which is largely historical cost."
+      },
+      {
+        "concept": "ev-vs-equity-pairing",
+        "goal": "EV multiples pair with metrics available to all capital providers, like EBITDA, while equity multiples like P/E pair with metrics after interest."
+      },
+      {
+        "concept": "ev-implied-share-price",
+        "goal": "A DCF produces EV, so you subtract debt and other claims, add cash, and divide implied equity value by diluted shares to get a share price."
+      }
+    ],
+    "ev-b-2": [
+      {
+        "concept": "ev-debt-definition",
+        "goal": "All interest-bearing debt counts, including drawn revolver balances, commercial paper, and finance leases, but undrawn capacity doesn't."
+      },
+      {
+        "concept": "ev-net-debt",
+        "goal": "Net debt is total debt minus cash, a truer measure of claims ahead of equity because cash could repay debt immediately."
+      },
+      {
+        "concept": "ev-negative-values",
+        "goal": "EV turns negative when cash exceeds equity value plus debt, while market equity value can't go below zero even though book equity can."
+      },
+      {
+        "concept": "ev-non-operating-assets",
+        "goal": "Assets that don't generate EBITDA, like excess cash, securities, held-for-sale assets, or idle real estate, are subtracted so EV values only operations."
+      },
+      {
+        "concept": "ev-cash-adjustments",
+        "goal": "Restricted cash and cash trapped overseas behind a repatriation tax may not be fully available, though most analysts subtract all unrestricted cash."
+      },
+      {
+        "concept": "ev-equity-investments-in-bridge",
+        "goal": "Equity-method stakes are subtracted because the investee's EBITDA isn't consolidated, the mirror image of adding noncontrolling interest."
+      },
+      {
+        "concept": "lease-ebitda-effects",
+        "goal": "Whether lease liabilities belong in the bridge depends on whether lease costs sit above or below EBITDA; consistency is the rule."
+      },
+      {
+        "concept": "ev-pensions",
+        "goal": "An unfunded pension deficit is a debt-like claim that many analysts add to EV, often after tax because contributions are deductible."
+      },
+      {
+        "concept": "ev-debt-like-items",
+        "goal": "Debt-like items such as unpaid bonuses, earnouts, litigation, and accrued taxes will cost the buyer cash, so net debt is heavily negotiated in M&A."
+      },
+      {
+        "concept": "ev-market-vs-book-claims",
+        "goal": "Book and market value of debt diverge when credit quality or rates move sharply, and distressed debt should be valued at market or repayment amount."
+      }
+    ],
+    "ev-b-3": [
+      {
+        "concept": "diluted-share-count",
+        "goal": "Equity value uses diluted shares because options, RSUs, and convertibles would share in the company's value."
+      },
+      {
+        "concept": "ev-share-count-inputs",
+        "goal": "Valuation uses point-in-time basic shares from the latest filing cover page plus dilution at today's price, not the income statement's weighted average."
+      },
+      {
+        "concept": "treasury-stock-method",
+        "goal": "The treasury stock method assumes in-the-money options and warrants are exercised and the proceeds buy back shares at the current price."
+      },
+      {
+        "concept": "ev-moneyness",
+        "goal": "Only securities whose exercise or conversion price is below the share price dilute, because holders won't exercise out-of-the-money securities."
+      },
+      {
+        "concept": "ev-tranche-tsm",
+        "goal": "Apply the treasury stock method tranche by tranche, since a weighted average strike can wrongly include or exclude whole tranches."
+      },
+      {
+        "concept": "ev-rsus",
+        "goal": "RSUs have no exercise price, so all of them are added, and performance units are usually counted at target or expected payout."
+      },
+      {
+        "concept": "ev-vesting-change-of-control",
+        "goal": "In M&A, count all outstanding options and RSUs because unvested awards usually accelerate on a change of control; comps vary, so stay consistent."
+      },
+      {
+        "concept": "if-converted",
+        "goal": "In-the-money convertibles are treated as converted, adding the full number of conversion shares to the diluted count."
+      },
+      {
+        "concept": "ev-dilution-share-price",
+        "goal": "Dilution rises with the share price, so deals use the offer price and implied share prices create a circularity solved by iteration."
+      }
+    ],
+    "ev-b-4": [
+      {
+        "concept": "ev-financing-independence",
+        "goal": "Raising or repaying debt only re-slices claims and moves cash, so EV doesn't change in a quick what-if."
+      },
+      {
+        "concept": "ev-equity-issuance-effects",
+        "goal": "Issuing shares for cash raises equity value but not EV, while issuing shares to buy operating assets raises both."
+      },
+      {
+        "concept": "ev-payout-effects",
+        "goal": "Dividends and buybacks cut equity value by the cash paid out while EV stays flat, because lower cash offsets lower equity in the bridge."
+      },
+      {
+        "concept": "stock-splits-dividends",
+        "goal": "A stock split doubles shares and halves the price, so equity value, EV, and the multiples don't change."
+      },
+      {
+        "concept": "ev-acquisition-divestiture-effects",
+        "goal": "Buying a business raises EV by the operations acquired and selling one lowers it, while equity value moves only with the financing or a mispriced deal."
+      },
+      {
+        "concept": "ev-conversion-exercise-effects",
+        "goal": "Conversions and option exercises shift value from debt or cash into equity, and on a diluted basis nothing changes because dilution was already counted."
+      },
+      {
+        "concept": "ev-non-cash-events",
+        "goal": "Non-cash accounting charges like impairments cut book equity but leave market EV and equity value unchanged unless they reveal new information."
+      },
+      {
+        "concept": "ev-ebitda-vs-pe",
+        "goal": "EV/EBITDA is capital-structure neutral while P/E absorbs interest, D&A, and taxes, so a price move or leverage shifts P/E more."
+      },
+      {
+        "concept": "ev-modigliani-miller",
+        "goal": "Financing leaves EV unchanged only in a frictionless world; in practice the tax shield adds value and distress costs subtract it."
+      }
+    ],
+    "ev-cs-1": [
+      {
+        "concept": "ev-debt-vs-equity",
+        "goal": "Debt is cheaper than equity because lenders rank first with contractual payments, but equity brings no required payments, no covenants, and more flexibility."
+      },
+      {
+        "concept": "ev-interest-tax-shield",
+        "goal": "Interest is deductible while dividends aren't, so the tax shield equals interest times the tax rate and lowers the after-tax cost of debt."
+      },
+      {
+        "concept": "ev-cost-of-capital-estimates",
+        "goal": "Cost of debt comes from current bond yields or the rate at the company's rating, while cost of equity is estimated with CAPM and can't be observed."
+      },
+      {
+        "concept": "ev-leverage-cost-of-equity",
+        "goal": "More leverage makes equity riskier, so levered beta and the cost of equity rise, partly offsetting the benefit of cheap debt."
+      },
+      {
+        "concept": "ev-modigliani-miller",
+        "goal": "Without taxes or distress costs capital structure doesn't affect value; adding corporate taxes makes debt valuable through the tax shield."
+      },
+      {
+        "concept": "ev-distress-costs",
+        "goal": "Direct fees and larger indirect costs like losing customers and underinvesting rise with leverage and eventually outweigh the tax shield."
+      },
+      {
+        "concept": "ev-agency-costs",
+        "goal": "Conflicts between managers, shareholders, and creditors shape financing: debt disciplines managers while lenders demand covenants and higher rates."
+      },
+      {
+        "concept": "ev-optimal-capital-structure",
+        "goal": "WACC falls then rises as leverage grows, and the debt mix at the bottom of that curve minimizes WACC and maximizes value."
+      },
+      {
+        "concept": "ev-pecking-order",
+        "goal": "Because of information asymmetry, companies prefer internal cash, then debt, and issue equity last, since issuing stock signals it may be overvalued."
+      },
+      {
+        "concept": "ev-industry-leverage",
+        "goal": "Stable cash flows and hard collateral support more debt, so utilities lever up while cyclicals and high-growth tech carry little."
+      }
+    ],
+    "ev-cs-2": [
+      {
+        "concept": "ev-capital-stack",
+        "goal": "The stack runs from the revolver and first-lien loans through second-lien, unsecured, and subordinated debt to preferred and common equity."
+      },
+      {
+        "concept": "ev-secured-vs-unsecured",
+        "goal": "Secured lenders recover from specific collateral first, second-lien lenders share it behind first-lien, and unsecured lenders hold only a general claim."
+      },
+      {
+        "concept": "ev-seniority-risk-return",
+        "goal": "More senior claims are repaid earlier with higher recoveries, so they carry lower rates, while common equity demands the highest return."
+      },
+      {
+        "concept": "ev-revolver",
+        "goal": "A revolver is a senior secured line the company draws and repays for liquidity, paying interest on drawn amounts and a fee on the undrawn rest."
+      },
+      {
+        "concept": "ev-loans-vs-bonds",
+        "goal": "Term loans are secured, floating-rate, prepayable, and amortizing, while high-yield bonds are unsecured, fixed-rate bullets with call protection."
+      },
+      {
+        "concept": "ev-unitranche",
+        "goal": "Unitranche combines senior and subordinated debt into one loan with a blended rate and one set of documents, prized for speed and certainty in middle-market LBOs."
+      },
+      {
+        "concept": "ev-mezzanine",
+        "goal": "Mezzanine sits between senior debt and equity and earns cash interest, PIK, and warrants for mid-teens returns."
+      },
+      {
+        "concept": "ev-ytm-vs-ytw",
+        "goal": "Yield to worst is the lowest yield across maturity and every call date, so investors in callable high-yield bonds focus on it over yield to maturity."
+      },
+      {
+        "concept": "ev-covenants",
+        "goal": "Maintenance covenants are tested quarterly and typical of bank loans, while incurrence covenants only bite when the company acts and are typical of bonds."
+      },
+      {
+        "concept": "ev-absolute-priority",
+        "goal": "In liquidation, claims are paid strictly by seniority, so each class recovers in full before the next gets anything."
+      },
+      {
+        "concept": "ev-fulcrum-security",
+        "goal": "The fulcrum security is the most senior class not fully covered, and it usually converts into most of the reorganized equity."
+      },
+      {
+        "concept": "ev-creditor-protections",
+        "goal": "Seniority depends on documents: weak covenants let a borrower prime lenders, and intercreditor agreements set what each group can do in distress."
+      }
+    ],
+    "ev-cs-3": [
+      {
+        "concept": "ev-uses-of-cash",
+        "goal": "Excess cash can fund reinvestment, acquisitions, debt paydown, dividends, or buybacks, or be held for flexibility."
+      },
+      {
+        "concept": "ev-reinvest-vs-return",
+        "goal": "Management should reinvest when expected returns exceed WACC and return excess cash otherwise, weighing flexibility and credit targets."
+      },
+      {
+        "concept": "ev-equity-vs-debt-raise",
+        "goal": "Companies raise equity when already highly levered, when cash flows can't service debt, or when a high share price makes stock cheap."
+      },
+      {
+        "concept": "ev-equity-offering-reaction",
+        "goal": "Share prices often fall on an equity offering because it signals overvaluation, is priced at a discount, and adds supply."
+      },
+      {
+        "concept": "ev-dividend-policy",
+        "goal": "Regular dividends signal stable cash flows and are hard to cut, while special dividends return one-time cash with no expectation of repeats."
+      },
+      {
+        "concept": "ev-payout-ratio",
+        "goal": "The payout ratio is dividends over net income, high for mature firms and unsustainable above 100%."
+      },
+      {
+        "concept": "ev-buyback-vs-dividend",
+        "goal": "Buybacks are flexible and usually more tax-efficient, while dividends suit stable cash flows and income-focused holders."
+      },
+      {
+        "concept": "ev-buyback-value",
+        "goal": "A buyback funded with low-yield cash almost always lifts EPS, but it only creates value if the shares are bought below intrinsic value."
+      },
+      {
+        "concept": "ev-buyback-methods",
+        "goal": "Companies repurchase shares through open-market buying, accelerated share repurchases, tender offers at a premium, or negotiated purchases from large holders."
+      },
+      {
+        "concept": "ev-paydown-vs-buyback",
+        "goal": "Buybacks raise net leverage without adding earnings, so highly levered companies facing downgrade or covenant risk should repay debt first."
+      },
+      {
+        "concept": "ev-leveraged-recap",
+        "goal": "Borrowing to fund a buyback or dividend moves an underlevered company toward a cheaper capital structure but adds distress risk."
+      }
+    ],
+    "ev-cs-4": [
+      {
+        "concept": "ev-preferred-stock",
+        "goal": "Preferred ranks below all debt and ahead of common, with a fixed dividend, a liquidation preference, and usually no vote."
+      },
+      {
+        "concept": "ev-why-preferred",
+        "goal": "Preferred avoids default risk on missed payments, earns partial equity credit, and doesn't dilute common voting control."
+      },
+      {
+        "concept": "ev-cumulative-preferred",
+        "goal": "Cumulative preferred accrues missed dividends that must be paid before common, while non-cumulative dividends are simply lost."
+      },
+      {
+        "concept": "ev-liquidation-preference",
+        "goal": "A non-participating holder takes the greater of the preference or the as-converted value, while participating preferred gets both."
+      },
+      {
+        "concept": "ev-preferred-cost",
+        "goal": "Preferred costs more than debt because it ranks behind it with no tax shield, and less than common because it ranks ahead."
+      },
+      {
+        "concept": "ev-convertible-bonds",
+        "goal": "A convertible bond pays interest like debt but can convert into a set number of shares, accepting a lower coupon for equity upside."
+      },
+      {
+        "concept": "ev-conversion-terms",
+        "goal": "The conversion ratio is face value over the conversion price, and the premium is how far the conversion price sits above the stock price."
+      },
+      {
+        "concept": "ev-why-convertibles",
+        "goal": "Convertibles cut the coupon versus straight debt and effectively sell shares at a premium with delayed, lower dilution."
+      },
+      {
+        "concept": "ev-convertible-valuation",
+        "goal": "A convertible is a straight bond plus a call option on the stock, trading like debt far below conversion and like equity far above."
+      },
+      {
+        "concept": "ev-mandatory-convertibles",
+        "goal": "A mandatory convertible must convert at maturity into a share count that varies with the price, so it pays a higher coupon and earns mostly equity credit."
+      },
+      {
+        "concept": "ev-warrants",
+        "goal": "Warrants are dilutive rights to buy shares at a set price, attached to mezzanine debt or preferred as an equity kicker that lowers the cash coupon."
+      },
+      {
+        "concept": "ev-hybrid-capital",
+        "goal": "Rating agencies and bank regulators give hybrids partial equity credit when they're deeply subordinated, long-dated, and can defer or absorb losses."
+      }
+    ]
+  }
+}

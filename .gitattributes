@@ -1,0 +1,5 @@
+# Preserve verified release bytes, including original vendor line endings.
+resume-builder/app/** -text -diff
+coach/index.html -text -diff
+runtime/** -text
+"WSP Interview Prep.html" -text -diff

@@ -1,0 +1,1186 @@
+[
+  {
+    "id": "acc-statements-001",
+    "number": "ACC-1",
+    "lesson": "acc-fs-1",
+    "q": "Walk me through the three financial statements.",
+    "a": "The income statement shows a company's revenue, expenses, and net income over a period. The balance sheet is a snapshot at a point in time of what the company owns (assets) and how those are funded (liabilities and equity), and it must satisfy Assets = Liabilities + Equity. The cash flow statement starts with net income, adjusts for non-cash items and changes in working capital, then adds cash flows from investing and financing activities to arrive at the net change in cash for the period.",
+    "keyPoints": [
+      "Income statement: revenue, expenses, net income over a period",
+      "Balance sheet: snapshot where Assets = Liabilities + Equity",
+      "Cash flow statement: net income adjusted to net change in cash",
+      "Watch out: don't mix up period statements with the point-in-time one"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-002",
+    "number": "ACC-21",
+    "lesson": "acc-fs-1",
+    "q": "How are the three financial statements linked together?",
+    "a": "Net income from the income statement is the first line of the cash flow statement and also flows into retained earnings on the balance sheet. The cash flow statement then adjusts net income for non-cash items like depreciation and for changes in balance sheet accounts such as working capital, PP&E, debt, and equity. The net change in cash at the bottom of the cash flow statement is added to the prior period's cash balance to get cash on the current balance sheet, which is what makes the balance sheet balance.",
+    "keyPoints": [
+      "Net income starts the CFS and flows into retained earnings",
+      "CFS adjusts for non-cash items and balance sheet changes",
+      "Ending cash from the CFS becomes balance sheet cash",
+      "Watch out: name both net income links, not just one"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-003",
+    "number": "ACC-72",
+    "lesson": "acc-fs-1",
+    "q": "If you could only look at one financial statement to judge a company's health, which would you pick and why?",
+    "a": "I'd pick the cash flow statement, because it shows how much cash the business actually generates and where it goes, which is harder to manipulate than accrual earnings. It also starts with net income, so you still get a sense of profitability. The caveat is that it doesn't show the full picture of assets and liabilities, but for judging whether a company can fund itself and service its obligations, cash generation is what matters most.",
+    "keyPoints": [
+      "Pick the cash flow statement",
+      "Shows real cash generation, harder to manipulate than accruals",
+      "Still starts from net income, so profitability is visible",
+      "Acknowledge the caveat: no full view of assets and liabilities"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-004",
+    "number": "ACC-73",
+    "lesson": "acc-fs-1",
+    "q": "If you could have only two of the three statements, which two would you choose?",
+    "a": "I'd take the income statement and the balance sheet, because you can reconstruct the cash flow statement from them as long as you have the beginning and ending balance sheets. Net income comes from the income statement, and the changes in each balance sheet account give you working capital changes, capex net of depreciation, and debt and equity flows. You can't go the other direction, since the cash flow statement alone doesn't tell you the balance sheet levels.",
+    "keyPoints": [
+      "Income statement plus balance sheet",
+      "Need beginning and ending balance sheets to rebuild the CFS",
+      "Balance sheet changes give working capital, capex, debt, equity flows",
+      "Watch out: the CFS alone can't give you balance sheet levels"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-005",
+    "number": "ACC-36",
+    "lesson": "acc-fs-1",
+    "q": "Walk me through the main line items on an income statement.",
+    "a": "It starts with revenue, then subtracts cost of goods sold to get gross profit. Operating expenses like SG&A, R&D, and depreciation and amortization come next, giving operating income, or EBIT. From there you subtract interest expense and add or subtract other non-operating items to reach pre-tax income. Finally, you subtract income tax expense to get net income, and dividing by shares outstanding gives EPS.",
+    "keyPoints": [
+      "Revenue − COGS = gross profit",
+      "Less opex (SG&A, R&D, D&A) = operating income / EBIT",
+      "Less interest and other items = pre-tax income",
+      "Less taxes = net income; ÷ shares = EPS"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-006",
+    "number": "ACC-37",
+    "lesson": "acc-fs-1",
+    "q": "What are the three sections of the cash flow statement, and what goes in each?",
+    "a": "Cash flow from operations starts with net income, adds back non-cash charges like depreciation, amortization, and stock-based compensation, and adjusts for changes in operating working capital. Cash flow from investing covers capital expenditures, acquisitions, asset sales, and purchases or sales of investments. Cash flow from financing covers issuing or repaying debt, issuing or buying back stock, and paying dividends. The sum of the three is the net change in cash.",
+    "keyPoints": [
+      "Operations: net income + non-cash charges ± working capital",
+      "Investing: capex, acquisitions, asset and investment sales",
+      "Financing: debt, equity issuance or buybacks, dividends",
+      "Sum of the three = net change in cash"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-007",
+    "number": "ACC-116",
+    "lesson": "acc-fs-1",
+    "q": "Why does the cash flow statement start with net income?",
+    "a": "Under the indirect method, net income is the starting point because it's the accrual-based measure of profit, and the rest of operating cash flow is just a reconciliation from that figure to actual cash. You add back expenses that didn't use cash, like depreciation, subtract non-cash gains, and adjust for working capital timing differences. Starting from net income also makes the link between the income statement and the cash flow statement explicit.",
+    "keyPoints": [
+      "Indirect method starts from accrual-based net income",
+      "Rest of CFO reconciles net income to actual cash",
+      "Add back non-cash expenses, remove gains, adjust working capital",
+      "Makes the income statement link explicit"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-008",
+    "number": "ACC-38",
+    "lesson": "acc-fs-1",
+    "q": "What's on the balance sheet, and why must it always balance?",
+    "a": "The balance sheet lists assets, such as cash, receivables, inventory, and PP&E, and the claims on those assets: liabilities, like payables and debt, and shareholders' equity. It must balance because every asset has to be funded by either a creditor or an owner, so Assets = Liabilities + Equity by definition. Every transaction has two sides under double-entry accounting, so any change in an asset is offset by another asset change or by a change in liabilities or equity.",
+    "keyPoints": [
+      "Assets vs. liabilities and equity (claims on assets)",
+      "Every asset is funded by a creditor or an owner",
+      "Double-entry: every transaction has two offsetting sides",
+      "Assets = Liabilities + Equity by definition"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-009",
+    "number": "ACC-139",
+    "lesson": "acc-fs-1",
+    "q": "What's the difference between the direct and indirect methods of preparing the cash flow statement?",
+    "a": "The direct method lists actual operating cash receipts and payments, such as cash collected from customers and cash paid to suppliers and employees. The indirect method starts with net income and adjusts for non-cash items and working capital changes to arrive at the same operating cash flow. The total is identical under both; only the presentation of the operating section differs. Almost all companies use the indirect method because it's easier to prepare from accrual records and shows the link to net income.",
+    "keyPoints": [
+      "Direct: actual cash receipts and payments",
+      "Indirect: net income adjusted for non-cash and working capital",
+      "Same operating cash flow total; only presentation differs",
+      "Almost all companies use indirect"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-010",
+    "number": "ACC-74",
+    "lesson": "acc-fs-1",
+    "q": "Walk me through how $10 of interest expense flows through the three statements, assuming a 25% tax rate.",
+    "a": "Income statement: pre-tax income falls by $10, and at a 25% tax rate net income falls by $7.50.\nCash flow statement: net income is down $7.50, and since interest is a cash expense there's no add-back, so cash is down $7.50.\nBalance sheet: cash is down $7.50 on the asset side, and retained earnings are down $7.50 on the equity side, so it balances. Interest is tax-deductible, which is why the cash cost is only $7.50 after tax.",
+    "keyPoints": [
+      "IS: pre-tax income −$10, net income −$7.50",
+      "CFS: interest is cash, no add-back, cash −$7.50",
+      "BS: cash −$7.50, retained earnings −$7.50",
+      "Watch out: after-tax cost is $7.50, not $10"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-011",
+    "number": "ACC-2",
+    "lesson": "acc-fs-1",
+    "q": "Walk me through what happens on the three statements when a company raises $100 of debt.",
+    "a": "Income statement: nothing changes at the moment of issuance, since raising debt isn't revenue or expense.\nCash flow statement: cash flow from financing is up $100, so the net change in cash is +$100.\nBalance sheet: cash is up $100 on the asset side and debt is up $100 on the liability side, so it balances. In later periods, the interest on that debt would reduce net income, and any principal repayment would show up as a financing outflow.",
+    "keyPoints": [
+      "IS: no impact at issuance",
+      "CFS: financing +$100, cash +$100",
+      "BS: cash +$100, debt +$100",
+      "Later: interest hits net income, principal is a financing outflow"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-012",
+    "number": "ACC-22",
+    "lesson": "acc-fs-1",
+    "q": "Can a company have positive net income but still burn cash? How?",
+    "a": "Yes. Net income is an accrual measure, so it can diverge from cash in several ways. A fast-growing company may be booking sales on credit, so receivables and inventory build up and absorb cash. It may also be spending heavily on capex, which hits cash immediately but only reaches the income statement gradually through depreciation. Large debt principal repayments or dividends also reduce cash without touching net income.",
+    "keyPoints": [
+      "Yes: net income is accrual, not cash",
+      "Growing receivables and inventory absorb cash",
+      "Heavy capex hits cash now, income later via depreciation",
+      "Debt principal and dividends cut cash, not net income"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-013",
+    "number": "ACC-75",
+    "lesson": "acc-fs-1",
+    "q": "Can a company have negative net income but positive cash flow from operations?",
+    "a": "Yes, and it's common. If the loss is driven by large non-cash charges, like depreciation, amortization, impairments, or stock-based compensation, adding those back can make operating cash flow positive. Working capital can also help: a subscription business that collects cash upfront builds deferred revenue, which is a cash inflow even though the revenue hasn't been recognized yet. Capital-intensive or recently acquisitive companies often show this pattern.",
+    "keyPoints": [
+      "Yes, and it's common",
+      "Large non-cash charges get added back: D&A, impairments, SBC",
+      "Working capital can help, e.g. rising deferred revenue",
+      "Typical for capital-intensive or acquisitive companies"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-014",
+    "number": "ACC-117",
+    "lesson": "acc-fs-1",
+    "q": "What's the difference between the balance sheet and the other two statements in terms of timing?",
+    "a": "The balance sheet is a snapshot at a single point in time, such as the last day of the quarter. The income statement and cash flow statement cover a period of time, such as the quarter or year. That's why you need two balance sheets, a beginning and an ending one, to explain what the income statement and cash flow statement show happened in between.",
+    "keyPoints": [
+      "Balance sheet: a single point in time",
+      "Income statement and CFS: a period of time",
+      "Need beginning and ending balance sheets to bridge them"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-015",
+    "number": "ACC-76",
+    "lesson": "acc-fs-1",
+    "q": "What's the difference between cash flow from operations and free cash flow?",
+    "a": "Cash flow from operations is the cash generated by the core business after working capital changes, but before any investment. Free cash flow subtracts capital expenditures from operating cash flow, so it represents cash left over after the company has reinvested enough to maintain and grow its asset base. FCF is what's actually available to repay debt, pay dividends, buy back stock, or build cash, which is why investors focus on it more than CFO.",
+    "keyPoints": [
+      "CFO: cash from core business after working capital changes",
+      "FCF = CFO − capex",
+      "FCF funds debt paydown, dividends, buybacks, cash build",
+      "Watch out: CFO ignores the reinvestment the business needs"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-016",
+    "number": "ACC-188",
+    "lesson": "acc-fs-1",
+    "q": "Can a transaction affect only the balance sheet, with no impact on the income statement or cash flow statement?",
+    "a": "Yes, non-cash transactions between balance sheet accounts do this. For example, if a convertible bond converts into common stock, debt goes down and equity goes up by the same amount, with no cash moving and no income statement impact. Another example is buying equipment in exchange for a note payable: PP&E and debt both rise, and the cash flow statement shows it only in the supplemental non-cash disclosures. Reclassifications, like moving long-term debt to the current portion, are also balance-sheet-only.",
+    "keyPoints": [
+      "Yes: non-cash moves between balance sheet accounts",
+      "Convertible bond converts: debt down, equity up",
+      "Equipment bought with a note: PP&E and debt both rise",
+      "Reclassifications, e.g. long-term debt to current portion"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-017",
+    "number": "ACC-140",
+    "lesson": "acc-fs-1",
+    "q": "What's the difference between a cash flow and an expense? Give an example where they happen in different periods.",
+    "a": "An expense is recognized on the income statement when it's incurred, under accrual accounting, while a cash flow happens when money actually changes hands. Buying a machine is a cash outflow today, but the expense shows up over many years as depreciation. Conversely, an employee bonus earned this year but paid next year is an expense this year and a cash outflow next year. The cash flow statement exists to reconcile these timing differences.",
+    "keyPoints": [
+      "Expense recognized when incurred; cash flow when money moves",
+      "Machine: cash out today, expensed over years via depreciation",
+      "Bonus earned this year, paid next: expense now, cash later",
+      "CFS reconciles the timing differences"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-018",
+    "number": "ACC-3",
+    "lesson": "acc-fs-2",
+    "q": "What is accrual accounting, and why do companies use it instead of cash accounting?",
+    "a": "Under accrual accounting, revenue is recognized when it's earned and expenses are recognized when they're incurred, regardless of when cash moves. Cash accounting records items only when cash is received or paid. Accrual accounting gives a better picture of a company's economic performance in a period because it matches revenues with the costs of generating them. Public companies are required to use it under GAAP and IFRS.",
+    "keyPoints": [
+      "Revenue when earned, expenses when incurred, regardless of cash",
+      "Cash accounting records only when cash moves",
+      "Matches revenue with the costs of generating it",
+      "Required for public companies under GAAP and IFRS"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-019",
+    "number": "ACC-39",
+    "lesson": "acc-fs-2",
+    "q": "When should a company recognize revenue?",
+    "a": "Revenue is recognized when the company has satisfied its performance obligation, meaning it has transferred control of the good or service to the customer, and in the amount it expects to be entitled to. Collection of cash isn't the trigger. So a company that ships a product on credit recognizes revenue at shipment or delivery, while a company that collects a year of subscription fees upfront recognizes that revenue gradually as it provides the service.",
+    "keyPoints": [
+      "When the performance obligation is satisfied",
+      "Control of the good or service transfers to the customer",
+      "Amount the company expects to be entitled to",
+      "Watch out: cash collection is not the trigger"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-020",
+    "number": "ACC-40",
+    "lesson": "acc-fs-2",
+    "q": "What is the matching principle?",
+    "a": "The matching principle says expenses should be recognized in the same period as the revenues they help generate. For example, the cost of inventory sold is recorded as COGS when the related sale is recognized, not when the inventory was bought. Depreciation applies the same idea to long-lived assets, spreading the cost over the years the asset produces revenue. This keeps margins in any given period meaningful.",
+    "keyPoints": [
+      "Expenses recognized in the same period as related revenue",
+      "Inventory cost hits COGS when the sale is recognized",
+      "Depreciation spreads asset cost over its revenue-producing life",
+      "Keeps period margins meaningful"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-021",
+    "number": "ACC-77",
+    "lesson": "acc-fs-2",
+    "q": "How do you decide whether a cost should be capitalized or expensed?",
+    "a": "A cost is capitalized if it provides a benefit beyond the current period, such as buying equipment, a building, or acquiring a patent. It goes on the balance sheet as an asset and is expensed over its useful life through depreciation or amortization. Costs that only benefit the current period, like salaries, rent, utilities, and routine repairs, are expensed immediately. Accounting standards set specific rules for gray areas like software development and R&D.",
+    "keyPoints": [
+      "Capitalize if the benefit extends beyond the current period",
+      "Capitalized cost becomes an asset, then depreciated or amortized",
+      "Current-period costs (salaries, rent, repairs) are expensed",
+      "Gray areas like software and R&D have specific rules"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-022",
+    "number": "ACC-141",
+    "lesson": "acc-fs-2",
+    "q": "Why is R&D generally expensed rather than capitalized, even though it creates future value?",
+    "a": "Under US GAAP, most R&D is expensed as incurred because the future benefits are too uncertain to measure reliably; you can't know which research will pay off. Some exceptions exist, such as certain internal-use software costs incurred after technical feasibility is established. IFRS is a bit more permissive and allows capitalization of development costs once specific criteria are met. The practical result is that R&D-heavy companies can look less profitable and less asset-rich than their economics suggest.",
+    "keyPoints": [
+      "US GAAP: future benefits too uncertain to measure reliably",
+      "Exceptions, e.g. some internal-use software costs",
+      "IFRS allows capitalizing development costs if criteria are met",
+      "Result: R&D-heavy firms look less profitable and asset-rich"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-023",
+    "number": "ACC-78",
+    "lesson": "acc-fs-2",
+    "q": "A customer pays $1,200 upfront for a 12-month service contract. Walk me through the statements at the end of the first month, ignoring taxes.",
+    "a": "At the end of month one, the company has earned 1/12 of the contract.\nIncome statement: revenue of $100, so pre-tax income is up $100.\nCash flow statement: net income up $100, plus a $1,100 increase in deferred revenue, so operating cash flow is up $1,200.\nBalance sheet: cash up $1,200 on the asset side; deferred revenue up $1,100 and retained earnings up $100 on the other side. The remaining $1,100 will be recognized over the next 11 months.",
+    "keyPoints": [
+      "Month one earns 1/12: revenue $100",
+      "CFS: +$100 net income + $1,100 deferred revenue = +$1,200",
+      "BS: cash +$1,200; deferred revenue +$1,100, retained earnings +$100",
+      "Watch out: don't record the full $1,200 as revenue"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-024",
+    "number": "ACC-41",
+    "lesson": "acc-fs-2",
+    "q": "What's the difference between an accrued expense and a prepaid expense?",
+    "a": "An accrued expense is a cost the company has incurred but not yet paid, such as wages earned by employees at period-end or interest owed; it's a liability. A prepaid expense is a cost paid in cash before the benefit is received, like a year of insurance or rent paid upfront; it's an asset that is expensed as the benefit is used. They're mirror images: one is expense before cash, the other is cash before expense.",
+    "keyPoints": [
+      "Accrued expense: incurred, not yet paid; a liability",
+      "Prepaid expense: paid, benefit not yet received; an asset",
+      "Mirror images: expense before cash vs. cash before expense"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-025",
+    "number": "ACC-142",
+    "lesson": "acc-fs-2",
+    "q": "Walk me through a $10 bonus that's accrued this year but paid next year, with a 25% tax rate.",
+    "a": "This year: operating expenses rise $10, so net income falls $7.50. On the cash flow statement, net income is down $7.50, but the $10 increase in accrued expenses is added back, so cash is up $2.50 (from the tax savings). On the balance sheet, cash is up $2.50 and accrued liabilities up $10 while retained earnings are down $7.50, so both sides rise $2.50.\nNext year: paying the bonus reduces cash and accrued liabilities by $10, with no income statement impact.",
+    "keyPoints": [
+      "This year: opex +$10, net income −$7.50",
+      "Add back $10 accrued liability increase: cash +$2.50",
+      "BS: cash +$2.50; accrued +$10, retained earnings −$7.50",
+      "Next year: cash and accrued liabilities −$10, no IS impact"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-026",
+    "number": "ACC-143",
+    "lesson": "acc-fs-2",
+    "q": "A company prepays $12 of rent for the next year. Walk me through the statements when it pays and after the first month.",
+    "a": "When it pays: no income statement impact. Operating cash flow falls $12 from the increase in prepaid expenses, and on the balance sheet cash falls $12 while prepaid expenses rise $12, so total assets are unchanged.\nAfter one month: $1 of rent expense is recognized, reducing pre-tax income by $1. On the cash flow statement, the $1 decrease in prepaid expenses is added back, so there's no further cash impact before taxes. Prepaid expenses fall $1 and retained earnings fall by the after-tax amount, with any tax effect hitting cash or taxes payable.",
+    "keyPoints": [
+      "At payment: no IS impact; cash −$12, prepaid +$12",
+      "Month one: $1 rent expense, pre-tax income −$1",
+      "Prepaid falls $1, added back: no further pre-tax cash impact",
+      "Watch out: the cash left at payment, not when expensed"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-027",
+    "number": "ACC-189",
+    "lesson": "acc-fs-2",
+    "q": "How does revenue recognition work on long-term contracts, like a construction project?",
+    "a": "When control transfers to the customer continuously, revenue is recognized over time, typically by measuring progress toward completion. A common approach is cost-to-cost: if the company has incurred 40% of total expected costs, it recognizes 40% of total contract revenue. This better reflects performance than waiting until completion. The risk is that it relies on management's estimates of total costs, so cost overruns can force large catch-up adjustments and margin revisions later.",
+    "keyPoints": [
+      "Revenue recognized over time as control transfers",
+      "Measure progress, e.g. cost-to-cost method",
+      "40% of expected costs incurred = 40% of contract revenue",
+      "Watch out: relies on cost estimates; overruns force catch-ups"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-028",
+    "number": "ACC-190",
+    "lesson": "acc-fs-2",
+    "q": "What are some red flags that a company may be recognizing revenue too aggressively?",
+    "a": "Receivables growing much faster than revenue, meaning rising DSO, is a classic warning sign because it suggests sales aren't converting to cash. Others include unusually large end-of-quarter sales, channel stuffing where distributors are loaded with inventory, bill-and-hold arrangements, and frequent changes in revenue recognition policies. A growing gap between net income and operating cash flow is another tell, as are shrinking deferred revenue balances at a subscription business.",
+    "keyPoints": [
+      "Receivables growing faster than revenue: rising DSO",
+      "Big end-of-quarter sales, channel stuffing, bill-and-hold",
+      "Frequent revenue recognition policy changes",
+      "Net income outpacing operating cash flow; shrinking deferred revenue"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-029",
+    "number": "ACC-191",
+    "lesson": "acc-fs-2",
+    "q": "Walk me through the five-step revenue recognition model.",
+    "a": "1. Identify the contract with the customer.\n2. Identify the separate performance obligations in the contract.\n3. Determine the transaction price, including estimates of variable consideration like discounts or rebates.\n4. Allocate the transaction price to each performance obligation based on relative standalone selling prices.\n5. Recognize revenue as or when each obligation is satisfied.\nThis framework matters most for bundled deals, like hardware sold with multi-year support, where revenue gets split and recognized on different schedules.",
+    "keyPoints": [
+      "1. Identify the contract; 2. identify performance obligations",
+      "3. Determine transaction price, incl. variable consideration",
+      "4. Allocate price by relative standalone selling prices",
+      "5. Recognize revenue as each obligation is satisfied"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-030",
+    "number": "ACC-144",
+    "lesson": "acc-fs-2",
+    "q": "Why might management prefer to capitalize a cost rather than expense it?",
+    "a": "Capitalizing a cost pushes the expense into future periods through depreciation or amortization, so current-period earnings look higher. It also boosts EBITDA permanently, because the cost shows up as capex and D&A instead of an operating expense, and D&A sits below EBITDA. Operating cash flow looks better too, since the outflow moves to investing activities. That's why analysts scrutinize capitalized software, capitalized interest, and similar policies when comparing companies.",
+    "keyPoints": [
+      "Pushes expense into future periods: higher current earnings",
+      "Boosts EBITDA permanently: cost becomes capex and D&A",
+      "Operating cash flow improves; outflow moves to investing",
+      "Why analysts scrutinize capitalized software and interest"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-031",
+    "number": "ACC-192",
+    "lesson": "acc-fs-2",
+    "q": "If a company improperly capitalizes $100 of operating expenses, how are its statements distorted?",
+    "a": "In the current year, operating expenses are understated by $100 and a small amount of depreciation is added instead, so EBITDA is overstated by the full $100 and net income is overstated by roughly $100 less the depreciation, after tax. On the cash flow statement, operating cash flow is overstated by $100 and investing cash flow is understated by $100, so total cash is unchanged. The balance sheet shows an overstated asset. Over time the asset depreciates, so later-period earnings are understated as the error unwinds.",
+    "keyPoints": [
+      "EBITDA overstated by the full $100",
+      "Net income overstated by ~$100 less depreciation, after tax",
+      "CFO overstated $100, investing understated $100; total cash same",
+      "Asset overstated; later earnings understated as it unwinds"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-032",
+    "number": "ACC-118",
+    "lesson": "acc-fs-2",
+    "q": "A company sells $100 of goods on credit. How does cash accounting treat this versus accrual accounting?",
+    "a": "Under cash accounting, nothing is recorded until the customer pays, at which point $100 of revenue is recognized. Under accrual accounting, $100 of revenue is recognized at the time of sale, along with a $100 accounts receivable asset. When the customer later pays, cash rises and receivables fall, with no additional revenue. Accrual accounting shows the sale in the period the company actually earned it.",
+    "keyPoints": [
+      "Cash accounting: nothing until the customer pays",
+      "Accrual: $100 revenue and $100 A/R at the sale",
+      "Collection: cash up, A/R down, no new revenue",
+      "Accrual shows the sale in the period it was earned"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-033",
+    "number": "ACC-193",
+    "lesson": "acc-fs-2",
+    "q": "What's the difference between recognizing revenue on a gross versus a net basis?",
+    "a": "It depends on whether the company is a principal or an agent. A principal controls the good or service before it's transferred, so it records the full amount the customer pays as revenue and its costs as COGS. An agent merely arranges for another party to provide the good, so it records only its commission or fee as revenue. Marketplaces and travel sites often report net. The choice doesn't change profit, but it changes reported revenue and margins dramatically.",
+    "keyPoints": [
+      "Principal vs. agent: who controls the good before transfer",
+      "Principal: full amount as revenue, costs as COGS",
+      "Agent: only the commission or fee as revenue",
+      "Watch out: profit is the same; revenue and margins differ"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-034",
+    "number": "ACC-119",
+    "lesson": "acc-fs-2",
+    "q": "What is the conservatism principle in accounting?",
+    "a": "Conservatism means that when there's uncertainty, accountants should avoid overstating assets and income. In practice, expected losses are recognized as soon as they're probable, while gains usually aren't recognized until they're realized. That's why inventory is written down when its value falls below cost but isn't written up when its value rises, and why lawsuit losses are accrued when probable while potential gains are not.",
+    "keyPoints": [
+      "Under uncertainty, don't overstate assets or income",
+      "Probable losses recognized now; gains only when realized",
+      "Inventory written down below cost, never written up",
+      "Lawsuit losses accrued when probable; gains are not"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-035",
+    "number": "ACC-4",
+    "lesson": "acc-fs-3",
+    "q": "Walk me through how a $10 increase in depreciation affects the three statements, assuming a 25% tax rate.",
+    "a": "Income statement: operating income falls $10, and with a 25% tax rate net income falls $7.50.\nCash flow statement: net income is down $7.50, but depreciation is a non-cash expense, so you add back $10, and cash is up $2.50.\nBalance sheet: cash is up $2.50 and PP&E is down $10, so total assets fall $7.50. On the other side, retained earnings are down $7.50, so it balances. The $2.50 cash increase is the tax shield.",
+    "keyPoints": [
+      "IS: operating income −$10, net income −$7.50",
+      "CFS: add back $10 non-cash, cash +$2.50",
+      "BS: cash +$2.50, PP&E −$10; retained earnings −$7.50",
+      "Watch out: the $2.50 is the tax shield, not created cash"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-036",
+    "number": "ACC-5",
+    "lesson": "acc-fs-3",
+    "q": "Why is depreciation added back on the cash flow statement?",
+    "a": "Depreciation reduces net income but doesn't involve any cash outflow in the period; the cash was spent when the asset was purchased and recorded as capex. So to get from net income to actual cash generated, you add it back. The only real cash effect of depreciation is indirect: because it's tax-deductible, it lowers taxes paid.",
+    "keyPoints": [
+      "Depreciation lowers net income but isn't a cash outflow",
+      "The cash went out earlier, as capex, in investing",
+      "Its only cash effect is the tax shield: D&A × tax rate",
+      "Watch out: don't say depreciation \"creates\" cash"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-037",
+    "number": "ACC-6",
+    "lesson": "acc-fs-3",
+    "q": "A company buys $100 of PP&E with cash. Walk me through the statements at purchase and after one year of $10 depreciation, with a 25% tax rate.",
+    "a": "At purchase: no income statement impact. Cash flow from investing is down $100, so cash falls $100, and PP&E rises $100 on the balance sheet, so total assets are unchanged.\nAfter one year: depreciation of $10 reduces net income by $7.50. On the cash flow statement you add back $10, so cash is up $2.50. On the balance sheet, cash is up $2.50 and PP&E is down $10, so assets fall $7.50, matched by a $7.50 decrease in retained earnings.",
+    "keyPoints": [
+      "Purchase: no IS impact; investing −$100, PP&E +$100",
+      "Year one: $10 depreciation, net income −$7.50",
+      "Add back $10: cash +$2.50; PP&E −$10",
+      "Assets −$7.50 matched by retained earnings −$7.50"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-038",
+    "number": "ACC-79",
+    "lesson": "acc-fs-3",
+    "q": "What's the difference between maintenance capex and growth capex?",
+    "a": "Maintenance capex is the spending needed to keep existing assets running and sustain current revenue, like replacing worn-out equipment. Growth capex expands capacity or enters new areas, like building a new plant or store. The distinction matters because maintenance capex is a recurring cost of staying in business, while growth capex is discretionary and should generate incremental returns. Companies rarely report the split, so analysts have to estimate it.",
+    "keyPoints": [
+      "Maintenance: keeps existing assets running, sustains revenue",
+      "Growth: expands capacity or enters new areas",
+      "Maintenance is recurring; growth is discretionary, should earn returns",
+      "Companies rarely disclose the split; analysts estimate it"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-039",
+    "number": "ACC-145",
+    "lesson": "acc-fs-3",
+    "q": "How would you estimate a company's maintenance capex if it isn't disclosed?",
+    "a": "A common shortcut is to use depreciation as a proxy, since depreciation roughly approximates the annual consumption of the existing asset base. You can refine that by looking at management commentary, capex in years with little growth, or capex relative to revenue at mature peers. Keep in mind that inflation means replacement costs usually exceed historical-cost depreciation, so D&A may understate true maintenance needs.",
+    "keyPoints": [
+      "Depreciation is the common proxy",
+      "Refine with management commentary and low-growth years",
+      "Compare capex/revenue at mature peers",
+      "Watch out: inflation means D&A may understate true needs"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-040",
+    "number": "ACC-7",
+    "lesson": "acc-fs-3",
+    "q": "What is goodwill and how is it created?",
+    "a": "Goodwill is created in an acquisition when the purchase price exceeds the fair value of the target's identifiable net assets, including identifiable intangibles like customer relationships and trademarks. It represents things like synergies, assembled workforce, and brand value that can't be separately identified. For example, if a buyer pays $500 for a company whose identifiable net assets are worth $350 at fair value, it records $150 of goodwill on its balance sheet.",
+    "keyPoints": [
+      "Purchase price above fair value of identifiable net assets",
+      "Identifiable intangibles are valued first, before goodwill",
+      "Represents synergies, workforce, brand",
+      "Example: pay $500 for $350 of net assets = $150 goodwill"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-041",
+    "number": "ACC-80",
+    "lesson": "acc-fs-3",
+    "q": "How is goodwill different from other intangible assets?",
+    "a": "Identifiable intangibles, like patents, customer lists, and trademarks, can be separated from the business or arise from contractual rights, so they can be valued individually. Most have finite lives and are amortized, although some, like certain trademarks, are indefinite-lived. Goodwill is the residual left over after all identifiable assets are valued, it's not amortized under US GAAP for public companies, and it's instead tested for impairment at least annually.",
+    "keyPoints": [
+      "Identifiable intangibles are separable or contractual",
+      "Most have finite lives and are amortized",
+      "Goodwill is the residual after all identifiable assets",
+      "Goodwill isn't amortized; it's tested for impairment annually"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-042",
+    "number": "ACC-81",
+    "lesson": "acc-fs-3",
+    "q": "Why isn't goodwill amortized, and what happens to it instead?",
+    "a": "Under US GAAP for public companies and under IFRS, goodwill is considered to have an indefinite life, so it isn't amortized. Instead, it's tested for impairment at least annually or when there's a triggering event, such as a sharp drop in the business's performance or market value. If the carrying value of the reporting unit exceeds its fair value, the company records an impairment charge, which is a non-cash expense that reduces goodwill and net income.",
+    "keyPoints": [
+      "Indefinite life under US GAAP (public) and IFRS",
+      "Tested for impairment annually or on a triggering event",
+      "Impair if carrying value exceeds reporting unit fair value",
+      "Impairment is a non-cash charge reducing goodwill and net income"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-043",
+    "number": "ACC-146",
+    "lesson": "acc-fs-3",
+    "q": "How does straight-line depreciation differ from accelerated depreciation, and why would a company choose one over the other?",
+    "a": "Straight-line spreads the cost evenly over the asset's life, while accelerated methods like double-declining balance recognize more depreciation early and less later. Total depreciation over the life is the same. Companies usually use straight-line for financial reporting because it produces smoother, higher near-term earnings, and use accelerated methods for tax purposes because they defer cash taxes. That mismatch is a common source of deferred tax liabilities.",
+    "keyPoints": [
+      "Straight-line: even; accelerated: front-loaded",
+      "Total depreciation over the life is the same",
+      "Book: straight-line for smoother, higher near-term earnings",
+      "Tax: accelerated to defer cash taxes, creating DTLs"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-044",
+    "number": "ACC-82",
+    "lesson": "acc-fs-3",
+    "q": "A company sells a piece of equipment with a book value of $50 for $70 in cash. Walk me through the statements with a 25% tax rate.",
+    "a": "Income statement: a $20 gain is recorded, so pre-tax income is up $20 and net income is up $15.\nCash flow statement: net income is up $15, but you subtract the $20 gain in operating activities since it's non-operating, then show $70 of proceeds in investing. Net cash change is +$65.\nBalance sheet: cash is up $65 and PP&E is down $50, so assets rise $15; retained earnings rise $15. The $5 of tax on the gain is paid in cash, which is why cash rises $65 rather than $70.",
+    "keyPoints": [
+      "IS: $20 gain, net income +$15",
+      "CFS: subtract $20 gain in CFO, +$70 proceeds in investing",
+      "Net cash +$65; $5 tax on the gain paid",
+      "BS: cash +$65, PP&E −$50; retained earnings +$15"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-045",
+    "number": "ACC-147",
+    "lesson": "acc-fs-3",
+    "q": "What does the ratio of capex to depreciation tell you about a company?",
+    "a": "It indicates whether a company is growing or shrinking its asset base. A ratio above 1x means the company is investing more than its assets are wearing out, which usually signals growth or a capacity build. A ratio persistently below 1x can mean the company is harvesting or underinvesting, which may flatter near-term free cash flow but hurt future competitiveness. Context matters, since inflation and asset mix also affect the ratio.",
+    "keyPoints": [
+      "Shows if the asset base is growing or shrinking",
+      "Above 1x: investing more than assets wear out, growth",
+      "Persistently below 1x: harvesting or underinvesting",
+      "Watch out: low ratio flatters near-term FCF at future cost"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-046",
+    "number": "ACC-194",
+    "lesson": "acc-fs-3",
+    "q": "Can goodwill be negative? What happens in that case?",
+    "a": "Yes, economically. If an acquirer pays less than the fair value of the target's identifiable net assets, it's called a bargain purchase. Under both US GAAP and IFRS, the buyer first reassesses its fair value estimates, and if a shortfall remains, it recognizes the difference as a gain on the income statement immediately rather than recording negative goodwill on the balance sheet. It typically happens in distressed or forced sales.",
+    "keyPoints": [
+      "Yes economically: a bargain purchase",
+      "Buyer first reassesses its fair value estimates",
+      "Remaining shortfall is an immediate gain on the IS",
+      "Watch out: it's not recorded as negative goodwill on the BS"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-047",
+    "number": "ACC-195",
+    "lesson": "acc-fs-3",
+    "q": "What happens if a company extends the estimated useful life of its assets?",
+    "a": "Annual depreciation falls, because the remaining book value is spread over more years. That raises operating income, net income, and EPS, but it doesn't change EBITDA or pre-tax cash flow, and cash taxes are unaffected if tax depreciation follows its own schedule. Analysts treat this as a potential earnings-quality flag, since it can boost reported profits without any operational improvement.",
+    "keyPoints": [
+      "Annual depreciation falls: remaining value spread over more years",
+      "Raises EBIT, net income, EPS",
+      "No change to EBITDA or pre-tax cash flow",
+      "Potential earnings-quality flag"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-048",
+    "number": "ACC-196",
+    "lesson": "acc-fs-3",
+    "q": "Why do many companies exclude amortization of acquired intangibles from their adjusted earnings?",
+    "a": "The argument is that it's a non-cash charge arising from purchase accounting, not from the ongoing economics of the business. An acquisitive company would otherwise look less profitable than a company that grew organically, even though the organic company expensed similar investments like marketing through operating expenses. Critics note that acquired intangibles like customer relationships do wear out and may need to be replaced, so excluding the amortization can overstate earnings.",
+    "keyPoints": [
+      "Non-cash charge from purchase accounting",
+      "Otherwise acquirers look worse than organic growers",
+      "Critics: acquired intangibles do wear out and need replacing",
+      "Watch out: excluding it can overstate earnings"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-049",
+    "number": "ACC-42",
+    "lesson": "acc-fs-3",
+    "q": "Is depreciation a cash expense? Does it affect cash at all?",
+    "a": "No, depreciation itself isn't a cash expense; the cash went out when the asset was bought and recorded as capex. But it does affect cash indirectly because it's tax-deductible. With a 25% tax rate, $10 of depreciation reduces taxes by $2.50, so cash is $2.50 higher than it would be otherwise. That tax shield is the only cash effect.",
+    "keyPoints": [
+      "Not a cash expense; cash left as capex",
+      "Affects cash only through the tax deduction",
+      "$10 depreciation at 25% saves $2.50 of taxes",
+      "Watch out: don't say depreciation has zero cash effect"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-050",
+    "number": "ACC-148",
+    "lesson": "acc-fs-3",
+    "q": "Why do acquired intangibles appear on the balance sheet, but internally developed ones usually don't?",
+    "a": "When a company acquires another business, it pays a price that can be allocated to specific identifiable intangibles, so there's an objective transaction to measure their value. Internally developed intangibles, like a brand built through advertising or know-how built through R&D, are mostly expensed as incurred because their future value is hard to measure reliably. As a result, a company that built its brand organically may show far fewer intangible assets than one that bought a similar brand.",
+    "keyPoints": [
+      "Acquisitions give an objective price to allocate to intangibles",
+      "Internally built brand or know-how is mostly expensed",
+      "Future value of internal intangibles is hard to measure",
+      "Organic builders show fewer intangible assets than acquirers"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-051",
+    "number": "ACC-8",
+    "lesson": "acc-fs-4",
+    "q": "What is working capital, and how do bankers usually define it?",
+    "a": "Working capital is current assets minus current liabilities. In practice, bankers usually focus on operating working capital, which excludes cash and debt-like items and captures the accounts tied to day-to-day operations: accounts receivable, inventory, and prepaid expenses minus accounts payable, accrued expenses, and deferred revenue. It measures how much cash is tied up in running the business.",
+    "keyPoints": [
+      "Formally: current assets − current liabilities",
+      "Bankers use operating working capital: exclude cash and debt",
+      "A/R + inventory + prepaids − A/P − accrued − deferred revenue",
+      "Measures cash tied up running the business"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-052",
+    "number": "ACC-9",
+    "lesson": "acc-fs-4",
+    "q": "Why does an increase in accounts receivable reduce cash flow?",
+    "a": "An increase in receivables means the company recognized revenue, which is in net income, but hasn't collected the cash yet. On the cash flow statement you subtract the increase in A/R to reverse the revenue that wasn't received in cash. Economically, the company is extending credit to its customers, so cash is tied up until they pay.",
+    "keyPoints": [
+      "Revenue is in net income but cash not yet collected",
+      "Subtract the A/R increase to reverse non-cash revenue",
+      "Company is extending credit to customers"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-053",
+    "number": "ACC-83",
+    "lesson": "acc-fs-4",
+    "q": "Walk me through a $100 sale on credit, and then the collection of that receivable, assuming a 25% tax rate and no COGS.",
+    "a": "At the sale: revenue is up $100, so net income is up $75. On the cash flow statement, the $100 increase in A/R is subtracted, so cash is down $25 (reflecting the tax). On the balance sheet, A/R is up $100 and cash down $25, so assets rise $75, matched by retained earnings up $75.\nAt collection: no income statement impact. The $100 decrease in A/R is a cash inflow, so cash rises $100 and A/R falls $100.",
+    "keyPoints": [
+      "Sale: revenue +$100, net income +$75",
+      "Subtract $100 A/R increase: cash −$25 (the tax)",
+      "BS: A/R +$100, cash −$25; retained earnings +$75",
+      "Collection: A/R −$100, cash +$100, no IS impact"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-054",
+    "number": "ACC-23",
+    "lesson": "acc-fs-4",
+    "q": "What is deferred revenue, and why is it a liability?",
+    "a": "Deferred revenue is cash a company has collected for products or services it hasn't delivered yet, such as annual software subscriptions billed upfront. It's a liability because the company owes the customer the service, or a refund if it doesn't deliver. As the company performs, deferred revenue is reduced and revenue is recognized. An increase in deferred revenue is a source of cash, which is why subscription businesses often have strong operating cash flow.",
+    "keyPoints": [
+      "Cash collected for goods or services not yet delivered",
+      "Liability: company owes the service or a refund",
+      "Recognized as revenue as the company performs",
+      "Increase in deferred revenue is a source of cash"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-055",
+    "number": "ACC-43",
+    "lesson": "acc-fs-4",
+    "q": "Why does an increase in accounts payable increase cash flow?",
+    "a": "An increase in payables means the company has recorded expenses or inventory purchases but hasn't paid its suppliers yet. The expense is already in net income, so on the cash flow statement you add back the increase in A/P because the cash hasn't left. Effectively, suppliers are financing the company for a short period.",
+    "keyPoints": [
+      "Expense recorded but supplier not paid yet",
+      "Add back the A/P increase since cash hasn't left",
+      "Suppliers are financing the company short term"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-056",
+    "number": "ACC-44",
+    "lesson": "acc-fs-4",
+    "q": "A company buys $10 of inventory with cash. Walk me through the three statements.",
+    "a": "Income statement: no change, because inventory isn't expensed until it's sold.\nCash flow statement: the $10 increase in inventory is a use of cash in operating activities, so cash is down $10.\nBalance sheet: cash is down $10 and inventory is up $10, so total assets are unchanged, and nothing on the liabilities and equity side moves.",
+    "keyPoints": [
+      "IS: no impact; inventory isn't expensed until sold",
+      "CFS: inventory increase is an operating use, cash −$10",
+      "BS: cash −$10, inventory +$10, total assets unchanged"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-057",
+    "number": "ACC-84",
+    "lesson": "acc-fs-4",
+    "q": "Inventory that cost $10 is sold for $15 on credit. Walk me through the statements with a 25% tax rate.",
+    "a": "Income statement: revenue of $15 and COGS of $10 give $5 of pre-tax income, so net income is up $3.75.\nCash flow statement: start with $3.75, subtract the $15 increase in A/R, and add back the $10 decrease in inventory, so cash is down $1.25, which is the tax paid.\nBalance sheet: A/R up $15, inventory down $10, cash down $1.25, so assets rise $3.75, matched by retained earnings up $3.75.",
+    "keyPoints": [
+      "IS: $15 revenue − $10 COGS = $5 pre-tax, net income +$3.75",
+      "CFS: $3.75 − $15 A/R + $10 inventory = cash −$1.25",
+      "BS: A/R +$15, inventory −$10, cash −$1.25; RE +$3.75",
+      "Watch out: the $1.25 cash drop is the tax paid"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-058",
+    "number": "ACC-85",
+    "lesson": "acc-fs-4",
+    "q": "How do FIFO and LIFO affect the financial statements when prices are rising?",
+    "a": "Under FIFO, the oldest, cheaper inventory is expensed first, so COGS is lower, gross margin and net income are higher, and ending inventory on the balance sheet reflects more recent, higher costs. Under LIFO, the newest, more expensive inventory is expensed first, so COGS is higher, profits and taxes are lower, and balance sheet inventory is understated. LIFO produces higher cash flow because of lower taxes. LIFO is allowed under US GAAP but not IFRS.",
+    "keyPoints": [
+      "FIFO: older, cheaper costs expensed; lower COGS, higher profit",
+      "LIFO: newer, pricier costs expensed; higher COGS, lower taxes",
+      "LIFO understates balance sheet inventory, gives higher cash flow",
+      "LIFO allowed under US GAAP, not IFRS"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-059",
+    "number": "ACC-197",
+    "lesson": "acc-fs-4",
+    "q": "Should deferred revenue be treated as a debt-like item in a valuation or M&A deal?",
+    "a": "It depends. Deferred revenue represents an obligation to deliver service, not to repay cash, and the cost to fulfill it is usually well below its face value, so it's generally treated as operating working capital. But in an acquisition, a buyer may argue the seller already collected cash for work the buyer will now have to perform, and negotiate a debt-like adjustment for the cost of fulfilling it. Purchase accounting can also reduce the deferred revenue balance to fair value, which temporarily lowers post-deal revenue.",
+    "keyPoints": [
+      "It depends; generally operating working capital",
+      "It's a service obligation, fulfillment cost below face value",
+      "Buyers may negotiate a debt-like adjustment for fulfillment cost",
+      "Purchase accounting can write it down, lowering post-deal revenue"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-060",
+    "number": "ACC-198",
+    "lesson": "acc-fs-4",
+    "q": "How does an allowance for doubtful accounts work, and how does a $10 bad debt expense flow through the statements with a 25% tax rate?",
+    "a": "The allowance is a contra-asset that reduces gross receivables to the amount the company expects to collect. Recording $10 of bad debt expense lowers pre-tax income by $10 and net income by $7.50. On the cash flow statement, it's non-cash, so it's added back, either directly or through the decrease in net A/R, and cash is up $2.50 from the tax savings. On the balance sheet, net A/R is down $10 and cash up $2.50, matched by a $7.50 decrease in retained earnings.",
+    "keyPoints": [
+      "Allowance is a contra-asset reducing gross receivables",
+      "$10 bad debt: pre-tax −$10, net income −$7.50",
+      "Non-cash, added back: cash +$2.50 from tax savings",
+      "BS: net A/R −$10, cash +$2.50; retained earnings −$7.50"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-061",
+    "number": "ACC-149",
+    "lesson": "acc-fs-4",
+    "q": "Why do we typically exclude cash and debt from working capital when analyzing a business?",
+    "a": "Cash and short-term debt are financing items, not operating ones. Including cash would make working capital change with capital structure decisions, like raising money, rather than with operations. Short-term debt, including the current portion of long-term debt, is part of how the company is financed and is accounted for separately in net debt. Excluding them keeps working capital focused on the cash tied up in running the business, which is what you want to forecast in a DCF.",
+    "keyPoints": [
+      "Cash and short-term debt are financing, not operating items",
+      "Including cash ties working capital to capital structure choices",
+      "Debt is captured separately in net debt",
+      "Keeps focus on operating cash needs for a DCF forecast"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-062",
+    "number": "ACC-150",
+    "lesson": "acc-fs-4",
+    "q": "What's the risk if a company is boosting cash flow by stretching its payables?",
+    "a": "Stretching payables increases operating cash flow in the short term, but it's a one-time benefit; once days payable stops rising, the boost disappears. It can also damage supplier relationships, leading to worse pricing, tighter credit terms, or supply interruptions. If a company's cash flow improvement comes mostly from rising DPO rather than from earnings, that's a sign the cash generation isn't sustainable.",
+    "keyPoints": [
+      "One-time CFO boost; disappears once DPO stops rising",
+      "Can hurt supplier relationships, pricing, credit terms",
+      "Risk of supply interruptions",
+      "Watch out: DPO-driven cash gains aren't sustainable"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-063",
+    "number": "ACC-120",
+    "lesson": "acc-fs-4",
+    "q": "What's the difference between accounts receivable and deferred revenue?",
+    "a": "Accounts receivable arises when the company has delivered and recognized revenue but hasn't been paid yet; it's an asset. Deferred revenue arises when the company has been paid but hasn't delivered yet; it's a liability. In other words, A/R is revenue before cash, and deferred revenue is cash before revenue. An increase in A/R uses cash, while an increase in deferred revenue provides cash.",
+    "keyPoints": [
+      "A/R: revenue before cash; an asset",
+      "Deferred revenue: cash before revenue; a liability",
+      "A/R increase uses cash; deferred revenue increase provides cash"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-064",
+    "number": "ACC-199",
+    "lesson": "acc-fs-4",
+    "q": "What is a LIFO liquidation, and why does it matter?",
+    "a": "A LIFO liquidation happens when a LIFO company sells more inventory than it buys, dipping into older, lower-cost inventory layers. Because those old layers carry outdated low costs, COGS drops and gross margin temporarily spikes, along with taxable income. The profit boost is non-recurring and doesn't reflect better operations, so analysts adjust for it. Companies disclose the LIFO reserve, which lets you estimate the effect.",
+    "keyPoints": [
+      "LIFO company sells more inventory than it buys",
+      "Dips into old, low-cost layers: COGS drops, margin spikes",
+      "Non-recurring profit boost; analysts adjust it out",
+      "LIFO reserve disclosure lets you estimate the effect"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-065",
+    "number": "ACC-151",
+    "lesson": "acc-fs-4",
+    "q": "A company buys $20 of inventory on credit, then pays the supplier the next quarter. Walk me through both steps.",
+    "a": "At purchase: no income statement impact. On the cash flow statement, inventory up $20 is a use of cash and A/P up $20 is a source of cash, so net cash is unchanged. On the balance sheet, inventory rises $20 and accounts payable rises $20.\nAt payment: still no income statement impact. The $20 decrease in A/P is a use of cash, so cash falls $20, and on the balance sheet cash and A/P each fall $20.",
+    "keyPoints": [
+      "Purchase: inventory +$20, A/P +$20, no net cash change",
+      "No IS impact at either step",
+      "Payment: A/P −$20 is a use of cash, cash −$20",
+      "Watch out: no expense until the inventory is sold"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-066",
+    "number": "ACC-200",
+    "lesson": "acc-fs-4",
+    "q": "How would you expect a retailer's working capital to behave around its peak holiday season?",
+    "a": "Heading into the season, the retailer builds inventory ahead of demand, and much of that is funded by payables, but inventory usually rises faster, so working capital increases and cash is consumed, often financed by a revolver. During and just after the peak, inventory is sold through, much of it for cash or card receipts that settle quickly, and payables get paid down. Working capital falls sharply and cash rebuilds. That's why you should compare the same quarter year-over-year rather than sequential quarters.",
+    "keyPoints": [
+      "Pre-season: inventory builds faster than payables, WC rises",
+      "Cash consumed, often funded by a revolver",
+      "Post-peak: inventory sold, payables paid, WC falls, cash rebuilds",
+      "Compare the same quarter year-over-year, not sequentially"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-067",
+    "number": "ACC-201",
+    "lesson": "acc-fs-4",
+    "q": "How can a company manipulate operating cash flow through working capital?",
+    "a": "Common tactics include factoring or selling receivables to accelerate collections, delaying payments to suppliers right before period-end, reducing inventory purchases temporarily, or using supply chain finance programs that stretch payables while suppliers get paid by a bank. Some of these shift cash flows between periods or reclassify what's really financing into operating cash flow. Analysts look for spikes in CFO near period-end, jumps in DPO, and disclosures about receivables sales or supplier financing.",
+    "keyPoints": [
+      "Factoring or selling receivables",
+      "Delaying supplier payments before period-end",
+      "Cutting inventory purchases temporarily; supply chain finance",
+      "Watch for CFO spikes at period-end and DPO jumps"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-068",
+    "number": "ACC-45",
+    "lesson": "acc-fs-5",
+    "q": "What are retained earnings, and what causes them to change?",
+    "a": "Retained earnings are the cumulative net income a company has earned over its life minus the cumulative dividends it has paid out. Each period, retained earnings increase by net income and decrease by net losses and dividends declared. They sit in shareholders' equity on the balance sheet and represent profits reinvested in the business, not a pile of cash.",
+    "keyPoints": [
+      "Cumulative net income minus cumulative dividends",
+      "Rise with net income; fall with losses and dividends",
+      "Sit in shareholders' equity",
+      "Watch out: retained earnings are not a pile of cash"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-069",
+    "number": "ACC-10",
+    "lesson": "acc-fs-5",
+    "q": "Walk me through how a $10 cash dividend affects the three statements.",
+    "a": "Income statement: no impact, because dividends are a distribution of profits, not an expense.\nCash flow statement: cash flow from financing is down $10, so cash falls $10.\nBalance sheet: cash is down $10 on the asset side and retained earnings are down $10 on the equity side, so it balances. Since dividends aren't tax-deductible, there's no tax effect for the company.",
+    "keyPoints": [
+      "IS: no impact; a dividend is not an expense",
+      "CFS: financing −$10, cash −$10",
+      "BS: cash −$10, retained earnings −$10",
+      "Watch out: not tax-deductible, so no tax effect"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-070",
+    "number": "ACC-11",
+    "lesson": "acc-fs-5",
+    "q": "How is EPS calculated, and what's the difference between basic and diluted EPS?",
+    "a": "Basic EPS is net income attributable to common shareholders, meaning after preferred dividends, divided by the weighted average number of common shares outstanding during the period. Diluted EPS adjusts the denominator, and sometimes the numerator, to include the effect of potentially dilutive securities like options, RSUs, warrants, and convertibles, as if they had been exercised or converted. Diluted EPS is always less than or equal to basic EPS.",
+    "keyPoints": [
+      "Basic: (net income − preferred dividends) ÷ weighted avg shares",
+      "Diluted: adds options, RSUs, warrants, convertibles",
+      "As if exercised or converted",
+      "Diluted EPS ≤ basic EPS"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-071",
+    "number": "ACC-86",
+    "lesson": "acc-fs-5",
+    "q": "Walk me through a $100 share buyback on the three statements.",
+    "a": "Income statement: no direct impact, although in later periods there's less interest income on the cash that was spent, or more interest expense if it was debt-funded.\nCash flow statement: cash flow from financing is down $100, so cash falls $100.\nBalance sheet: cash is down $100, and shareholders' equity is down $100, typically through treasury stock, which is a contra-equity account. Going forward, the lower share count raises EPS, all else equal.",
+    "keyPoints": [
+      "IS: no direct impact; later less interest income or more expense",
+      "CFS: financing −$100, cash −$100",
+      "BS: cash −$100, equity −$100 via treasury stock",
+      "Lower share count raises EPS, all else equal"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-072",
+    "number": "ACC-111",
+    "lesson": "acc-fs-5",
+    "q": "Does a share buyback always increase EPS? How do you tell whether it's accretive?",
+    "a": "Not always. A buyback reduces the share count, but it also reduces earnings by the after-tax cost of the cash used, either foregone interest income or new interest expense on debt. It's accretive if the company's earnings yield, net income divided by market cap or the inverse of the P/E, exceeds the after-tax cost of funding. For example, a company at a 20x P/E has a 5% earnings yield; funding with 4% pre-tax debt at a 25% tax rate costs 3% after tax, so the buyback is accretive.",
+    "keyPoints": [
+      "Not always: fewer shares, but lower earnings from funding cost",
+      "Accretive if earnings yield (1 ÷ P/E) > after-tax cost of funds",
+      "Example: 20x P/E = 5% yield vs. 4% × (1 − 25%) = 3%",
+      "Watch out: use the after-tax cost of cash or debt"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-073",
+    "number": "ACC-46",
+    "lesson": "acc-fs-5",
+    "q": "What happens to the financial statements when a company does a 2-for-1 stock split?",
+    "a": "Nothing changes on the income statement, cash flow statement, or in total shareholders' equity. The number of shares doubles and the price per share roughly halves, so market cap is unchanged. EPS is cut in half, and prior-period EPS and share counts are restated for comparability. At most, there's a reclassification within equity depending on the par value treatment.",
+    "keyPoints": [
+      "No change to IS, CFS, or total equity",
+      "Shares double, price roughly halves, market cap unchanged",
+      "EPS halves; prior periods restated",
+      "At most a reclassification within equity"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-074",
+    "number": "ACC-152",
+    "lesson": "acc-fs-5",
+    "q": "What's the difference between a stock dividend and a cash dividend?",
+    "a": "A cash dividend sends cash to shareholders, reducing cash and retained earnings. A stock dividend issues additional shares to existing shareholders instead, so no cash leaves the company and total equity doesn't change; value is simply reclassified from retained earnings to common stock and APIC. Each shareholder owns the same percentage of the company afterward, and the share price adjusts down to reflect the larger share count.",
+    "keyPoints": [
+      "Cash dividend: cash and retained earnings fall",
+      "Stock dividend: new shares, no cash leaves",
+      "Total equity unchanged; RE reclassified to common stock and APIC",
+      "Ownership percentages unchanged; share price adjusts down"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-075",
+    "number": "ACC-87",
+    "lesson": "acc-fs-5",
+    "q": "Walk me through $10 of stock-based compensation on the three statements, with a 25% tax rate.",
+    "a": "Income statement: operating expenses rise $10, so net income falls $7.50, assuming the expense is tax-deductible in the period for simplicity.\nCash flow statement: net income is down $7.50, but SBC is non-cash, so you add back $10 and cash is up $2.50.\nBalance sheet: cash is up $2.50 on the asset side. On the other side, retained earnings fall $7.50 and common stock and APIC rise $10, so equity is up $2.50 and it balances. In reality, the tax deduction often comes at vesting or exercise, creating deferred tax effects.",
+    "keyPoints": [
+      "IS: opex +$10, net income −$7.50",
+      "CFS: add back $10 non-cash SBC, cash +$2.50",
+      "BS: cash +$2.50; RE −$7.50, common stock/APIC +$10",
+      "Watch out: tax deduction often comes later, at vesting or exercise"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-076",
+    "number": "ACC-88",
+    "lesson": "acc-fs-5",
+    "q": "Is stock-based compensation a real expense, even though it's non-cash?",
+    "a": "Yes. SBC is a real economic cost because the company is paying employees with ownership that would otherwise belong to existing shareholders, which dilutes them. It's added back on the cash flow statement because no cash leaves, but ignoring it overstates profitability. A good way to see it: if the company paid employees in cash and then issued stock to raise that cash, nobody would call the wages non-cash. Many investors either treat SBC as an expense in their metrics or fully account for the dilution.",
+    "keyPoints": [
+      "Yes: paying employees with ownership dilutes shareholders",
+      "Added back on CFS only because no cash leaves",
+      "Analogy: pay cash wages, then issue stock to raise it",
+      "Watch out: ignoring SBC overstates profitability"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-077",
+    "number": "ACC-121",
+    "lesson": "acc-fs-5",
+    "q": "What are the main components of shareholders' equity?",
+    "a": "The main pieces are common stock and additional paid-in capital, which together represent the amount investors paid for shares issued; retained earnings, the cumulative profits not paid out as dividends; treasury stock, a negative balance for shares repurchased; and accumulated other comprehensive income, which captures certain unrealized gains and losses. Some companies also show preferred stock and noncontrolling interest within equity.",
+    "keyPoints": [
+      "Common stock and APIC: capital paid in for shares",
+      "Retained earnings: cumulative undistributed profits",
+      "Treasury stock: negative balance for buybacks",
+      "AOCI; sometimes preferred stock and noncontrolling interest"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-078",
+    "number": "ACC-153",
+    "lesson": "acc-fs-5",
+    "q": "Can shareholders' equity be negative? What would cause it?",
+    "a": "Yes. The most common causes are accumulated losses that exceed the capital invested, large share buybacks, or large dividends, especially dividend recapitalizations in leveraged buyouts. Negative equity isn't necessarily a sign of distress: many highly profitable, mature companies have negative equity because they've returned more cash to shareholders than their book equity. It does make ratios like ROE and debt-to-equity meaningless.",
+    "keyPoints": [
+      "Yes: accumulated losses, big buybacks, or big dividends",
+      "Dividend recaps in LBOs are a common cause",
+      "Not necessarily distress; many profitable mature firms have it",
+      "Makes ROE and debt-to-equity meaningless"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-079",
+    "number": "ACC-47",
+    "lesson": "acc-fs-5",
+    "q": "Walk me through a company issuing $100 of new common stock.",
+    "a": "Income statement: no impact.\nCash flow statement: cash flow from financing is up $100, so cash rises $100.\nBalance sheet: cash is up $100 on the asset side, and common stock and APIC are up $100 in shareholders' equity, so it balances. In future periods, the larger share count dilutes EPS unless the cash is invested in something that grows earnings proportionally.",
+    "keyPoints": [
+      "IS: no impact",
+      "CFS: financing +$100, cash +$100",
+      "BS: cash +$100, common stock and APIC +$100",
+      "Future EPS diluted unless the cash grows earnings"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-080",
+    "number": "ACC-154",
+    "lesson": "acc-fs-5",
+    "q": "Why is EPS calculated using weighted average shares instead of period-end shares?",
+    "a": "Net income is earned over the entire period, so the share count should reflect how many shares were outstanding during that period, not just on the last day. If a company issued a large block of shares one month before year-end, using the ending count would understate EPS because those new shares were only around for a small part of the year's earnings. Weighting by the time each share was outstanding matches the numerator and denominator.",
+    "keyPoints": [
+      "Net income is earned over the whole period",
+      "Share count should match the period, not the last day",
+      "Late-year issuance would understate EPS on ending shares",
+      "Weighting matches numerator and denominator"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-081",
+    "number": "ACC-155",
+    "lesson": "acc-fs-5",
+    "q": "How do preferred dividends affect EPS?",
+    "a": "Preferred dividends are subtracted from net income to get net income available to common shareholders, which is the numerator in EPS. They reduce EPS even though they aren't an expense on the income statement. For diluted EPS, if the preferred is convertible and conversion is dilutive, you add the preferred dividends back to the numerator and add the conversion shares to the denominator.",
+    "keyPoints": [
+      "Subtract preferred dividends to get income to common",
+      "Reduces EPS though not an IS expense",
+      "Diluted: if convertible and dilutive, add dividends back",
+      "And add conversion shares to the denominator"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-082",
+    "number": "ACC-156",
+    "lesson": "acc-fs-5",
+    "q": "A company declares a $10 dividend at year-end but pays it next year. How does that show up?",
+    "a": "At declaration, the company has a legal obligation, so retained earnings fall $10 and a dividends payable liability rises $10. There's no income statement impact and no cash impact yet, so total liabilities and equity are unchanged. When the dividend is paid next year, cash and dividends payable each fall $10, and the payment appears as a financing outflow on that year's cash flow statement.",
+    "keyPoints": [
+      "Declaration: RE −$10, dividends payable +$10",
+      "No IS impact and no cash impact yet",
+      "Payment next year: cash and dividends payable −$10",
+      "Shows as a financing outflow in the payment year"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-083",
+    "number": "ACC-202",
+    "lesson": "acc-fs-5",
+    "q": "What is accumulated other comprehensive income, and what goes into it?",
+    "a": "AOCI is a component of shareholders' equity that collects certain gains and losses that bypass the income statement. Common items include foreign currency translation adjustments from consolidating foreign subsidiaries, unrealized gains and losses on certain debt securities, gains and losses on cash flow hedges, and some pension adjustments. These items can be volatile and aren't considered part of operating performance, so they're reported in other comprehensive income. Some are reclassified into net income when realized.",
+    "keyPoints": [
+      "Equity component for gains and losses that bypass the IS",
+      "FX translation, unrealized gains on some debt securities",
+      "Cash flow hedges, some pension adjustments",
+      "Some items reclassified into net income when realized"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-084",
+    "number": "ACC-203",
+    "lesson": "acc-fs-5",
+    "q": "If a company reports a net loss, how do basic and diluted EPS compare?",
+    "a": "They're the same. When there's a net loss, including options, RSUs, or convertibles in the share count would make the loss per share smaller, which is anti-dilutive, and accounting rules exclude anti-dilutive securities from diluted EPS. So diluted loss per share equals basic loss per share. That doesn't mean there's no dilution economically; you'd still count those securities when calculating equity value.",
+    "keyPoints": [
+      "They're the same",
+      "Adding dilutive securities would shrink the loss per share",
+      "Anti-dilutive securities are excluded",
+      "Watch out: still count dilution when calculating equity value"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-statements-085",
+    "number": "ACC-157",
+    "lesson": "acc-fs-5",
+    "q": "Why might a company return cash through buybacks rather than dividends?",
+    "a": "Buybacks are more flexible: the market doesn't penalize a company as heavily for reducing buybacks as for cutting a dividend. They can also be more tax-efficient for shareholders in many jurisdictions, since only selling shareholders realize a gain. Buybacks offset dilution from stock compensation and raise EPS. On the other hand, dividends signal confidence in stable cash flow and appeal to income-focused investors, and buybacks destroy value if the company overpays for its stock.",
+    "keyPoints": [
+      "Flexibility: cutting buybacks is penalized less than dividend cuts",
+      "Often more tax-efficient; only sellers realize gains",
+      "Offsets SBC dilution and raises EPS",
+      "Watch out: buybacks destroy value if the stock is overpriced"
+    ],
+    "difficulty": "medium"
+  }
+]

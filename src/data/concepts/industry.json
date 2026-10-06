@@ -1,0 +1,2105 @@
+{
+  "concepts": [
+    {
+      "id": "ind-telecom-metrics",
+      "title": "Telecom: subscribers, ARPU and churn",
+      "lessons": ["ind-1"]
+    },
+    {
+      "id": "ind-arpu",
+      "title": "ARPU: users × monetization",
+      "lessons": ["ind-1"]
+    },
+    {
+      "id": "ind-telecom-capital-intensity",
+      "title": "Telecom: capital intensity and EBITDA − capex",
+      "lessons": ["ind-1"]
+    },
+    {
+      "id": "ind-tech-premium-multiples",
+      "title": "Why tech trades at premium multiples",
+      "lessons": ["ind-1"]
+    },
+    {
+      "id": "ind-unprofitable-tech-valuation",
+      "title": "Valuing unprofitable high-growth tech",
+      "lessons": ["ind-1"]
+    },
+    {
+      "id": "ind-semis-fabless-vs-idm",
+      "title": "Semis: fabless vs IDM",
+      "lessons": ["ind-1"]
+    },
+    {
+      "id": "ind-ad-vs-subscription",
+      "title": "Media: ad-supported vs subscription",
+      "lessons": ["ind-1"]
+    },
+    {
+      "id": "ind-digital-ad-drivers",
+      "title": "Digital ads: users × engagement × monetization",
+      "lessons": ["ind-1"]
+    },
+    {
+      "id": "ind-content-library",
+      "title": "Media: valuing content libraries",
+      "lessons": ["ind-1"]
+    },
+    {
+      "id": "ind-tower-economics",
+      "title": "Towers: leases, escalators and tenancy",
+      "lessons": ["ind-1"]
+    },
+    {
+      "id": "ind-marketplace-gmv",
+      "title": "Marketplaces: GMV and take rate",
+      "lessons": ["ind-1"]
+    },
+    {
+      "id": "ind-marketplace-vs-retailer",
+      "title": "Marketplace vs retailer economics",
+      "lessons": ["ind-1", "ind-dj-2"]
+    },
+    {
+      "id": "ind-arr",
+      "title": "SaaS: ARR vs revenue",
+      "lessons": ["ind-2"]
+    },
+    {
+      "id": "ind-saas-billings",
+      "title": "SaaS: deferred revenue and billings",
+      "lessons": ["ind-2"]
+    },
+    {
+      "id": "ind-net-retention",
+      "title": "SaaS: gross and net revenue retention",
+      "lessons": ["ind-2"]
+    },
+    {
+      "id": "ind-ltv-cac",
+      "title": "LTV/CAC",
+      "lessons": ["ind-2", "ind-dj-2"]
+    },
+    {
+      "id": "ind-cac-payback",
+      "title": "CAC payback",
+      "lessons": ["ind-2"]
+    },
+    {
+      "id": "ind-magic-number",
+      "title": "SaaS magic number",
+      "lessons": ["ind-2"]
+    },
+    {
+      "id": "ind-saas-gross-margin",
+      "title": "SaaS gross margin drivers",
+      "lessons": ["ind-2"]
+    },
+    {
+      "id": "ind-rule-of-40",
+      "title": "Rule of 40",
+      "lessons": ["ind-2"]
+    },
+    {
+      "id": "ind-saas-negative-ebitda",
+      "title": "Why SaaS losses can mask good economics",
+      "lessons": ["ind-2"]
+    },
+    {
+      "id": "ind-saas-valuation",
+      "title": "SaaS: EV/ARR and valuation",
+      "lessons": ["ind-2"]
+    },
+    {
+      "id": "ind-subscription-transition",
+      "title": "License-to-subscription transition",
+      "lessons": ["ind-2"]
+    },
+    {
+      "id": "ind-recurring-revenue-lbo",
+      "title": "Recurring-revenue loans for SaaS LBOs",
+      "lessons": ["ind-2"]
+    },
+    {
+      "id": "ind-bank-no-ev",
+      "title": "Banks: why EV and EBITDA do not work",
+      "lessons": ["ind-3"]
+    },
+    {
+      "id": "ind-bank-ptbv",
+      "title": "Banks: P/TBV and ROTCE",
+      "lessons": ["ind-3"]
+    },
+    {
+      "id": "ind-bank-ddm",
+      "title": "Banks: DDM on excess capital",
+      "lessons": ["ind-3"]
+    },
+    {
+      "id": "ind-nim",
+      "title": "Banks: net interest margin",
+      "lessons": ["ind-3"]
+    },
+    {
+      "id": "ind-efficiency-ratio",
+      "title": "Banks: efficiency ratio",
+      "lessons": ["ind-3"]
+    },
+    {
+      "id": "ind-credit-provisions",
+      "title": "Banks: provisions for credit losses",
+      "lessons": ["ind-3"]
+    },
+    {
+      "id": "ind-cet1",
+      "title": "Banks: CET1 and excess capital",
+      "lessons": ["ind-3"]
+    },
+    {
+      "id": "ind-bank-rate-sensitivity",
+      "title": "Banks: interest rate sensitivity",
+      "lessons": ["ind-3"]
+    },
+    {
+      "id": "ind-insurance-valuation",
+      "title": "Insurers: P/B, combined ratio and embedded value",
+      "lessons": ["ind-3"]
+    },
+    {
+      "id": "ind-combined-ratio",
+      "title": "Insurers: combined ratio",
+      "lessons": ["ind-3"]
+    },
+    {
+      "id": "ind-insurance-float",
+      "title": "Insurers: float",
+      "lessons": ["ind-3"]
+    },
+    {
+      "id": "ind-asset-manager",
+      "title": "Asset managers: AUM, fees and flows",
+      "lessons": ["ind-3"]
+    },
+    {
+      "id": "ind-healthcare-subsectors",
+      "title": "Healthcare subsectors and drivers",
+      "lessons": ["ind-4"]
+    },
+    {
+      "id": "ind-defensive-demand",
+      "title": "Defensive, non-discretionary demand",
+      "lessons": ["ind-4", "ind-5"]
+    },
+    {
+      "id": "ind-biotech-rnpv",
+      "title": "Biotech: risk-adjusted NPV",
+      "lessons": ["ind-4"]
+    },
+    {
+      "id": "ind-patent-cliff",
+      "title": "Pharma: patent cliffs and LOE",
+      "lessons": ["ind-4"]
+    },
+    {
+      "id": "ind-pharma-multiples",
+      "title": "Pharma: multiples and pipeline",
+      "lessons": ["ind-4"]
+    },
+    {
+      "id": "ind-devices-vs-pharma",
+      "title": "Devices vs pharma",
+      "lessons": ["ind-4"]
+    },
+    {
+      "id": "ind-hospital-metrics",
+      "title": "Hospitals: volumes, occupancy and labor",
+      "lessons": ["ind-4"]
+    },
+    {
+      "id": "ind-payor-mix",
+      "title": "Healthcare: payor mix",
+      "lessons": ["ind-4"]
+    },
+    {
+      "id": "ind-reimbursement-risk",
+      "title": "Healthcare: reimbursement risk",
+      "lessons": ["ind-4"]
+    },
+    {
+      "id": "ind-mlr",
+      "title": "Managed care: medical loss ratio",
+      "lessons": ["ind-4"]
+    },
+    {
+      "id": "ind-healthcare-rollups",
+      "title": "Healthcare services roll-ups",
+      "lessons": ["ind-4"]
+    },
+    {
+      "id": "ind-same-store-sales",
+      "title": "Retail: same-store sales",
+      "lessons": ["ind-5"]
+    },
+    {
+      "id": "ind-comp-drivers",
+      "title": "Comps: traffic × ticket",
+      "lessons": ["ind-5"]
+    },
+    {
+      "id": "ind-comps-vs-profit",
+      "title": "Positive comps, falling profit",
+      "lessons": ["ind-5"]
+    },
+    {
+      "id": "ind-retail-metrics",
+      "title": "Retail: sales per square foot and key metrics",
+      "lessons": ["ind-5"]
+    },
+    {
+      "id": "ind-inventory-turnover",
+      "title": "Retail: inventory turnover",
+      "lessons": ["ind-5"]
+    },
+    {
+      "id": "ind-four-wall-ebitda",
+      "title": "Four-wall EBITDA",
+      "lessons": ["ind-5"]
+    },
+    {
+      "id": "ind-new-store-economics",
+      "title": "Retail: new store economics",
+      "lessons": ["ind-5"]
+    },
+    {
+      "id": "ind-ecommerce-retail",
+      "title": "E-commerce and retail analysis",
+      "lessons": ["ind-5"]
+    },
+    {
+      "id": "ind-brand-value",
+      "title": "Consumer: brand strength and pricing power",
+      "lessons": ["ind-5"]
+    },
+    {
+      "id": "ind-staples-vs-discretionary",
+      "title": "Consumer staples vs discretionary",
+      "lessons": ["ind-5"]
+    },
+    {
+      "id": "ind-distress-warning-signs",
+      "title": "Distress warning signs",
+      "lessons": ["ind-6"]
+    },
+    {
+      "id": "ind-13-week-cash-flow",
+      "title": "13-week cash flow model",
+      "lessons": ["ind-6"]
+    },
+    {
+      "id": "ind-out-of-court",
+      "title": "Out-of-court vs Chapter 11",
+      "lessons": ["ind-6"]
+    },
+    {
+      "id": "ind-distressed-exchange",
+      "title": "Distressed debt exchanges",
+      "lessons": ["ind-6"]
+    },
+    {
+      "id": "ind-chapter-11-vs-7",
+      "title": "Chapter 11 vs Chapter 7",
+      "lessons": ["ind-6"]
+    },
+    {
+      "id": "ind-distressed-valuation",
+      "title": "Valuing a distressed company",
+      "lessons": ["ind-6"]
+    },
+    {
+      "id": "ind-dip-financing",
+      "title": "DIP financing",
+      "lessons": ["ind-6"]
+    },
+    {
+      "id": "ind-363-sale",
+      "title": "Section 363 sales",
+      "lessons": ["ind-6"]
+    },
+    {
+      "id": "ind-cramdown",
+      "title": "Chapter 11 cramdown",
+      "lessons": ["ind-6"]
+    },
+    {
+      "id": "ind-debtor-vs-creditor-advisory",
+      "title": "Debtor-side vs creditor-side advisory",
+      "lessons": ["ind-6"]
+    },
+    {
+      "id": "ind-reit-structure",
+      "title": "REIT structure and payout rules",
+      "lessons": ["ind-7"]
+    },
+    {
+      "id": "ind-noi",
+      "title": "Real estate NOI",
+      "lessons": ["ind-7"]
+    },
+    {
+      "id": "ind-cap-rate-drivers",
+      "title": "What moves cap rates",
+      "lessons": ["ind-7"]
+    },
+    {
+      "id": "ind-ffo",
+      "title": "REITs: FFO",
+      "lessons": ["ind-7"]
+    },
+    {
+      "id": "ind-affo",
+      "title": "REITs: AFFO",
+      "lessons": ["ind-7"]
+    },
+    {
+      "id": "ind-same-property-noi",
+      "title": "Same-property NOI",
+      "lessons": ["ind-7"]
+    },
+    {
+      "id": "ind-reit-operating-metrics",
+      "title": "REITs: occupancy, leasing spreads and WALT",
+      "lessons": ["ind-7"]
+    },
+    {
+      "id": "ind-reit-valuation",
+      "title": "REITs: P/FFO, NAV and yield",
+      "lessons": ["ind-7"]
+    },
+    {
+      "id": "ind-reit-nav",
+      "title": "REITs: net asset value",
+      "lessons": ["ind-7"]
+    },
+    {
+      "id": "ind-nav-premium-discount",
+      "title": "Trading premium or discount to NAV",
+      "lessons": ["ind-7"]
+    },
+    {
+      "id": "ind-reit-capital-recycling",
+      "title": "REITs: funding growth",
+      "lessons": ["ind-7"]
+    },
+    {
+      "id": "ind-reit-rate-sensitivity",
+      "title": "REITs and interest rates",
+      "lessons": ["ind-7"]
+    },
+    {
+      "id": "ind-re-strategies",
+      "title": "Core to opportunistic strategies",
+      "lessons": ["ind-8"]
+    },
+    {
+      "id": "ind-re-vs-corporate-pe",
+      "title": "Real estate PE vs corporate PE",
+      "lessons": ["ind-8"]
+    },
+    {
+      "id": "ind-re-underwriting",
+      "title": "Underwriting a property acquisition",
+      "lessons": ["ind-8"]
+    },
+    {
+      "id": "ind-exit-cap-rate",
+      "title": "The exit cap rate assumption",
+      "lessons": ["ind-8"]
+    },
+    {
+      "id": "ind-ltv-dscr",
+      "title": "Loan-to-value and DSCR",
+      "lessons": ["ind-8"]
+    },
+    {
+      "id": "ind-debt-yield",
+      "title": "Debt yield",
+      "lessons": ["ind-8"]
+    },
+    {
+      "id": "ind-levered-vs-unlevered-irr",
+      "title": "Levered vs unlevered IRR",
+      "lessons": ["ind-8"]
+    },
+    {
+      "id": "ind-negative-leverage",
+      "title": "Negative leverage",
+      "lessons": ["ind-8"]
+    },
+    {
+      "id": "ind-re-return-metrics",
+      "title": "Real estate return metrics",
+      "lessons": ["ind-8"]
+    },
+    {
+      "id": "ind-cash-on-cash",
+      "title": "Cash-on-cash return",
+      "lessons": ["ind-8"]
+    },
+    {
+      "id": "ind-re-promote-tiers",
+      "title": "Promote tiers and IRR hurdles",
+      "lessons": ["ind-8"]
+    },
+    {
+      "id": "ind-industrial-metrics",
+      "title": "Industrials: key operating metrics",
+      "lessons": ["ind-9"]
+    },
+    {
+      "id": "ind-backlog-book-to-bill",
+      "title": "Backlog and book-to-bill",
+      "lessons": ["ind-9"]
+    },
+    {
+      "id": "ind-aftermarket",
+      "title": "Aftermarket and installed base",
+      "lessons": ["ind-9"]
+    },
+    {
+      "id": "ind-mid-cycle",
+      "title": "Mid-cycle normalized earnings",
+      "lessons": ["ind-9"]
+    },
+    {
+      "id": "ind-cyclical-pe",
+      "title": "Cyclical P/E paradox",
+      "lessons": ["ind-9"]
+    },
+    {
+      "id": "ind-industrial-working-capital",
+      "title": "Industrials: working capital and FCF conversion",
+      "lessons": ["ind-9"]
+    },
+    {
+      "id": "ind-raw-material-pass-through",
+      "title": "Raw materials and pass-through",
+      "lessons": ["ind-9"]
+    },
+    {
+      "id": "ind-oil-gas-value-chain",
+      "title": "Upstream, midstream and downstream",
+      "lessons": ["ind-10"]
+    },
+    {
+      "id": "ind-boe",
+      "title": "Barrel of oil equivalent",
+      "lessons": ["ind-10"]
+    },
+    {
+      "id": "ind-reserve-categories",
+      "title": "Proved, probable and possible reserves",
+      "lessons": ["ind-10"]
+    },
+    {
+      "id": "ind-reserve-life",
+      "title": "Reserve life (R/P ratio)",
+      "lessons": ["ind-10"]
+    },
+    {
+      "id": "ind-fd-costs",
+      "title": "Finding and development costs",
+      "lessons": ["ind-10"]
+    },
+    {
+      "id": "ind-se-vs-full-cost",
+      "title": "Successful efforts vs full cost",
+      "lessons": ["ind-10"]
+    },
+    {
+      "id": "ind-ebitdax",
+      "title": "EBITDAX",
+      "lessons": ["ind-10"]
+    },
+    {
+      "id": "ind-ep-nav",
+      "title": "E&P: reserve-based NAV",
+      "lessons": ["ind-10"]
+    },
+    {
+      "id": "ind-ep-valuation",
+      "title": "E&P: per-unit multiples and price sensitivity",
+      "lessons": ["ind-10"]
+    },
+    {
+      "id": "ind-ep-hedging",
+      "title": "E&P hedging",
+      "lessons": ["ind-10"]
+    },
+    {
+      "id": "ind-midstream-valuation",
+      "title": "Midstream valuation",
+      "lessons": ["ind-10"]
+    },
+    {
+      "id": "ind-crack-spread",
+      "title": "Crack spread",
+      "lessons": ["ind-10"]
+    },
+    {
+      "id": "ind-deal-evaluation-framework",
+      "title": "Judging a deal: logic, price, execution",
+      "lessons": ["ind-dj-1"]
+    },
+    {
+      "id": "ind-synergy-types",
+      "title": "Cost vs revenue synergies",
+      "lessons": ["ind-dj-1", "ind-dj-3"]
+    },
+    {
+      "id": "ind-value-creation-test",
+      "title": "Deal return vs cost of capital",
+      "lessons": ["ind-dj-1"]
+    },
+    {
+      "id": "ind-risk-allocation-terms",
+      "title": "Earnouts, escrows and pricing in risk",
+      "lessons": ["ind-dj-1"]
+    },
+    {
+      "id": "ind-unit-economics",
+      "title": "Unit economics",
+      "lessons": ["ind-dj-2"]
+    },
+    {
+      "id": "ind-recurring-revenue",
+      "title": "Recurring vs transactional revenue",
+      "lessons": ["ind-dj-2"]
+    },
+    {
+      "id": "ind-moat",
+      "title": "Competitive moats",
+      "lessons": ["ind-1", "ind-dj-2"]
+    },
+    {
+      "id": "ind-network-effects",
+      "title": "Network effects",
+      "lessons": ["ind-1", "ind-dj-2"]
+    },
+    {
+      "id": "ind-switching-costs",
+      "title": "Switching costs",
+      "lessons": ["ind-dj-2"]
+    },
+    {
+      "id": "ind-pricing-power",
+      "title": "Pricing power",
+      "lessons": ["ind-dj-2"]
+    },
+    {
+      "id": "ind-moat-evidence",
+      "title": "Metrics that prove a moat",
+      "lessons": ["ind-dj-2"]
+    },
+    {
+      "id": "ind-five-forces",
+      "title": "Porter's Five Forces",
+      "lessons": ["ind-dj-2"]
+    },
+    {
+      "id": "ind-asset-light-vs-heavy",
+      "title": "Asset-light vs asset-heavy models",
+      "lessons": ["ind-dj-2"]
+    },
+    {
+      "id": "ind-cyclicality-assessment",
+      "title": "Gauging cyclicality",
+      "lessons": ["ind-dj-2"]
+    },
+    {
+      "id": "ind-growth-quality",
+      "title": "Quality and value of growth",
+      "lessons": ["ind-dj-2"]
+    },
+    {
+      "id": "ind-acquisition-pitch",
+      "title": "Structuring an acquisition pitch",
+      "lessons": ["ind-dj-3"]
+    },
+    {
+      "id": "ind-buyer-selection",
+      "title": "Picking the right buyer",
+      "lessons": ["ind-dj-3"]
+    },
+    {
+      "id": "ind-seller-case",
+      "title": "Making the case to the seller",
+      "lessons": ["ind-dj-3"]
+    },
+    {
+      "id": "ind-target-screening",
+      "title": "Building a target list",
+      "lessons": ["ind-dj-3"]
+    },
+    {
+      "id": "ind-pitch-book",
+      "title": "The M&A pitch book",
+      "lessons": ["ind-dj-3"]
+    },
+    {
+      "id": "ind-ability-to-pay",
+      "title": "Ability-to-pay analysis",
+      "lessons": ["ind-dj-3"]
+    },
+    {
+      "id": "ind-why-now",
+      "title": "Why now: deal timing",
+      "lessons": ["ind-dj-3"]
+    },
+    {
+      "id": "ind-tuck-in-vs-transformative",
+      "title": "Tuck-in vs transformative deals",
+      "lessons": ["ind-dj-3"]
+    },
+    {
+      "id": "ind-larger-target",
+      "title": "Acquiring a bigger target",
+      "lessons": ["ind-dj-3"]
+    },
+    {
+      "id": "ind-cross-border",
+      "title": "Cross-border deal issues",
+      "lessons": ["ind-dj-3"]
+    },
+    {
+      "id": "ind-deal-choice",
+      "title": "Choosing a deal that fits the group",
+      "lessons": ["ind-dj-4"]
+    },
+    {
+      "id": "ind-deal-facts",
+      "title": "Key deal facts to know",
+      "lessons": ["ind-dj-4"]
+    },
+    {
+      "id": "ind-deal-walkthrough",
+      "title": "Walking through a deal in two minutes",
+      "lessons": ["ind-dj-4"]
+    },
+    {
+      "id": "ind-deal-financing",
+      "title": "How financing shapes a deal",
+      "lessons": ["ind-dj-1", "ind-dj-4"]
+    },
+    {
+      "id": "ind-pro-forma-impact",
+      "title": "Pro forma impact of a deal",
+      "lessons": ["ind-dj-3", "ind-dj-4"]
+    },
+    {
+      "id": "ind-termination-fees",
+      "title": "Termination fees and go-shops",
+      "lessons": ["ind-dj-4"]
+    },
+    {
+      "id": "ind-failed-deals",
+      "title": "Terminated and blocked deals",
+      "lessons": ["ind-dj-4"]
+    },
+    {
+      "id": "ind-hindsight-critique",
+      "title": "What you would have done differently",
+      "lessons": ["ind-dj-4"]
+    },
+    {
+      "id": "ind-deal-pushback",
+      "title": "Handling pushback with candor",
+      "lessons": ["ind-dj-3", "ind-dj-4"]
+    }
+  ],
+  "tags": {
+    "IND-30": [
+      "ind-telecom-metrics",
+      "ind-telecom-capital-intensity",
+      "ind-telecom-capital-intensity"
+    ],
+    "IND-119": ["ev-ebitda-vs-pe", "capital-structure-neutral", "ind-telecom-capital-intensity"],
+    "IND-166": ["val-sotp", "ind-content-library", "ind-content-library"],
+    "IND-31": ["ind-arpu", "ind-arpu", "ind-arpu", "ind-arpu"],
+    "IND-23": ["val-ev-revenue", "ind-unprofitable-tech-valuation", "val-target-positioning"],
+    "IND-32": [
+      "ind-tech-premium-multiples",
+      "ind-tech-premium-multiples",
+      "ind-moat",
+      "ind-tech-premium-multiples"
+    ],
+    "IND-89": ["stock-based-comp", "val-sbc-in-valuation", "val-sbc-in-valuation"],
+    "IND-97": [
+      "ind-ad-vs-subscription",
+      "ind-ad-vs-subscription",
+      "ind-ad-vs-subscription",
+      "ind-ad-vs-subscription"
+    ],
+    "IND-120": [
+      "ind-telecom-capital-intensity",
+      "ind-telecom-capital-intensity",
+      "lbo-capex-intensity",
+      "val-multiple-drivers"
+    ],
+    "IND-121": [
+      "ind-semis-fabless-vs-idm",
+      "ind-semis-fabless-vs-idm",
+      "ind-semis-fabless-vs-idm",
+      "val-cyclical-companies"
+    ],
+    "IND-122": [
+      "ind-digital-ad-drivers",
+      "ind-digital-ad-drivers",
+      "ind-digital-ad-drivers",
+      "ind-digital-ad-drivers"
+    ],
+    "IND-167": [
+      "ind-tower-economics",
+      "ind-tower-economics",
+      "ind-tower-economics",
+      "ind-tower-economics"
+    ],
+    "IND-54": [
+      "ind-marketplace-gmv",
+      "ind-marketplace-gmv",
+      "ind-network-effects",
+      "ind-network-effects"
+    ],
+    "IND-1": ["ind-arr", "ind-arr", "revenue-recognition", "ind-arr"],
+    "IND-2": ["ind-ltv-cac", "ind-ltv-cac", "ind-ltv-cac"],
+    "IND-55": ["ind-net-retention", "ind-net-retention", "ind-net-retention", "ind-net-retention"],
+    "IND-33": ["ind-rule-of-40", "ind-rule-of-40", "ind-rule-of-40", "ind-rule-of-40"],
+    "IND-24": ["ind-saas-valuation", "ind-saas-valuation", "ind-rule-of-40", "ind-saas-valuation"],
+    "IND-56": ["ind-saas-billings", "deferred-revenue", "ind-saas-billings", "ind-saas-billings"],
+    "IND-57": ["ind-cac-payback", "ind-cac-payback", "ind-cac-payback"],
+    "IND-168": ["ind-magic-number", "ind-magic-number", "ind-magic-number"],
+    "IND-58": [
+      "ind-saas-negative-ebitda",
+      "ind-saas-negative-ebitda",
+      "ind-ltv-cac",
+      "ind-saas-negative-ebitda"
+    ],
+    "IND-169": [
+      "ind-subscription-transition",
+      "ind-subscription-transition",
+      "ind-subscription-transition",
+      "ind-subscription-transition"
+    ],
+    "IND-98": [
+      "ind-saas-gross-margin",
+      "ind-saas-gross-margin",
+      "ind-saas-gross-margin",
+      "ind-saas-gross-margin"
+    ],
+    "IND-170": [
+      "ind-recurring-revenue-lbo",
+      "ind-recurring-revenue-lbo",
+      "ind-recurring-revenue-lbo",
+      "lbo-returns-drivers"
+    ],
+    "IND-3": ["ind-bank-no-ev", "ind-bank-no-ev", "ind-bank-no-ev", "val-financials-valuation"],
+    "IND-4": ["val-financials-valuation", "ind-bank-ptbv", "ind-bank-ptbv", "ind-bank-ptbv"],
+    "IND-90": ["val-price-to-book", "val-price-to-book", "val-price-to-book", "ind-bank-ptbv"],
+    "IND-5": ["ind-nim", "ind-nim", "ind-nim", "ind-nim"],
+    "IND-99": [
+      "ind-efficiency-ratio",
+      "ind-efficiency-ratio",
+      "ind-efficiency-ratio",
+      "ind-efficiency-ratio"
+    ],
+    "IND-59": ["ind-cet1", "ind-cet1", "ind-cet1", "ind-cet1"],
+    "IND-60": [
+      "ind-insurance-valuation",
+      "ind-combined-ratio",
+      "ind-insurance-valuation",
+      "ind-insurance-valuation"
+    ],
+    "IND-61": [
+      "ind-combined-ratio",
+      "ind-combined-ratio",
+      "ind-combined-ratio",
+      "ind-insurance-float"
+    ],
+    "IND-123": ["ind-bank-ddm", "ind-bank-ddm", "ind-bank-ddm", "ind-bank-ddm"],
+    "IND-62": [
+      "ind-bank-rate-sensitivity",
+      "ind-bank-rate-sensitivity",
+      "ind-bank-rate-sensitivity"
+    ],
+    "IND-124": ["ind-credit-provisions", "ind-credit-provisions", "ind-credit-provisions"],
+    "IND-125": ["ind-asset-manager", "ind-asset-manager", "ind-asset-manager", "ind-asset-manager"],
+    "IND-171": [
+      "ind-insurance-float",
+      "ind-insurance-float",
+      "ind-insurance-float",
+      "ind-insurance-float"
+    ],
+    "IND-34": [
+      "ind-healthcare-subsectors",
+      "ind-healthcare-subsectors",
+      "ind-healthcare-subsectors",
+      "ind-healthcare-subsectors"
+    ],
+    "IND-25": ["ind-biotech-rnpv", "ind-biotech-rnpv", "ind-biotech-rnpv", "ind-biotech-rnpv"],
+    "IND-63": ["ind-patent-cliff", "ind-patent-cliff", "ind-patent-cliff", "ind-patent-cliff"],
+    "IND-126": [
+      "ind-hospital-metrics",
+      "ind-hospital-metrics",
+      "ind-payor-mix",
+      "ind-hospital-metrics"
+    ],
+    "IND-100": ["ind-payor-mix", "ind-payor-mix", "ind-payor-mix"],
+    "IND-127": [
+      "ind-reimbursement-risk",
+      "ind-reimbursement-risk",
+      "ind-reimbursement-risk",
+      "ind-reimbursement-risk"
+    ],
+    "IND-101": [
+      "ind-devices-vs-pharma",
+      "ind-devices-vs-pharma",
+      "ind-devices-vs-pharma",
+      "ind-patent-cliff"
+    ],
+    "IND-102": [
+      "ind-pharma-multiples",
+      "ind-patent-cliff",
+      "ind-pharma-multiples",
+      "ind-pharma-multiples"
+    ],
+    "IND-128": ["ind-mlr", "ind-mlr", "ind-mlr"],
+    "IND-35": ["ind-defensive-demand", "ind-defensive-demand", "ind-defensive-demand"],
+    "IND-172": ["ind-patent-cliff", "ind-patent-cliff", "ind-patent-cliff"],
+    "IND-173": [
+      "ind-healthcare-rollups",
+      "lbo-buy-and-build",
+      "lbo-buy-and-build",
+      "ind-healthcare-rollups"
+    ],
+    "IND-6": ["ind-same-store-sales", "ind-same-store-sales", "ind-same-store-sales"],
+    "IND-7": [
+      "ind-same-store-sales",
+      "ind-retail-metrics",
+      "ind-retail-metrics",
+      "lease-ebitda-effects"
+    ],
+    "IND-174": [
+      "lease-ebitda-effects",
+      "lease-ebitda-effects",
+      "lease-ebitda-effects",
+      "lease-accounting"
+    ],
+    "IND-36": [
+      "turnover-ratios",
+      "ind-inventory-turnover",
+      "ind-inventory-turnover",
+      "ind-inventory-turnover"
+    ],
+    "IND-64": ["ind-comp-drivers", "ind-comp-drivers", "ind-comp-drivers"],
+    "IND-129": ["ind-brand-value", "ind-brand-value", "ind-brand-value", "ind-brand-value"],
+    "IND-130": ["ind-new-store-economics", "ind-new-store-economics", "ind-new-store-economics"],
+    "IND-103": [
+      "ind-four-wall-ebitda",
+      "ind-four-wall-ebitda",
+      "ind-four-wall-ebitda",
+      "ind-four-wall-ebitda"
+    ],
+    "IND-131": [
+      "ind-comps-vs-profit",
+      "ind-comps-vs-profit",
+      "ind-comps-vs-profit",
+      "ind-comps-vs-profit"
+    ],
+    "IND-132": ["ind-ecommerce-retail", "ind-ecommerce-retail", "ind-ecommerce-retail"],
+    "IND-133": ["seasonal-working-capital", "seasonal-working-capital", "seasonal-working-capital"],
+    "IND-37": [
+      "ind-staples-vs-discretionary",
+      "ind-staples-vs-discretionary",
+      "ind-defensive-demand",
+      "ind-staples-vs-discretionary"
+    ],
+    "IND-8": [
+      "ind-chapter-11-vs-7",
+      "ind-chapter-11-vs-7",
+      "ind-chapter-11-vs-7",
+      "ind-chapter-11-vs-7"
+    ],
+    "IND-38": [
+      "ev-absolute-priority",
+      "ev-absolute-priority",
+      "ev-absolute-priority",
+      "ev-absolute-priority"
+    ],
+    "IND-65": ["ind-dip-financing", "ind-dip-financing", "ind-dip-financing", "ind-dip-financing"],
+    "IND-66": ["ind-out-of-court", "ind-out-of-court", "ind-out-of-court"],
+    "IND-134": [
+      "ind-distressed-exchange",
+      "ind-distressed-exchange",
+      "ind-distressed-exchange",
+      "ind-distressed-exchange"
+    ],
+    "IND-91": [
+      "ev-fulcrum-security",
+      "ev-fulcrum-security",
+      "ev-fulcrum-security",
+      "ev-fulcrum-security"
+    ],
+    "IND-92": ["ind-distressed-valuation", "val-asset-based-valuation", "ev-absolute-priority"],
+    "IND-104": [
+      "coverage-ratios",
+      "liquidity-vs-solvency",
+      "ind-distress-warning-signs",
+      "ind-distress-warning-signs"
+    ],
+    "IND-67": ["ind-363-sale", "ind-363-sale", "ind-363-sale", "ind-363-sale"],
+    "IND-68": [
+      "ebitda-cash-proxy",
+      "ind-distress-warning-signs",
+      "ind-distress-warning-signs",
+      "liquidity-vs-solvency"
+    ],
+    "IND-175": ["ind-cramdown", "ind-cramdown", "ind-cramdown", "ind-cramdown"],
+    "IND-135": [
+      "ind-13-week-cash-flow",
+      "ind-13-week-cash-flow",
+      "ind-13-week-cash-flow",
+      "ind-13-week-cash-flow"
+    ],
+    "IND-105": [
+      "ind-debtor-vs-creditor-advisory",
+      "ind-debtor-vs-creditor-advisory",
+      "ind-debtor-vs-creditor-advisory",
+      "ind-debtor-vs-creditor-advisory"
+    ],
+    "IND-39": [
+      "ind-reit-structure",
+      "ind-reit-structure",
+      "ind-reit-structure",
+      "ind-reit-structure"
+    ],
+    "IND-9": ["ind-ffo", "ind-ffo", "ind-ffo", "ind-ffo"],
+    "IND-26": ["ind-affo", "ind-affo", "ind-affo", "ind-affo"],
+    "IND-27": [
+      "ind-reit-valuation",
+      "ind-reit-nav",
+      "ind-nav-premium-discount",
+      "ind-reit-valuation"
+    ],
+    "IND-176": ["ind-reit-nav", "ind-reit-nav", "ind-reit-nav"],
+    "IND-10": ["bt-cap-rate", "bt-cap-rate", "ind-cap-rate-drivers", "ind-cap-rate-drivers"],
+    "IND-136": [
+      "ind-reit-structure",
+      "ind-reit-capital-recycling",
+      "ind-reit-capital-recycling",
+      "ind-reit-capital-recycling"
+    ],
+    "IND-137": [
+      "ind-same-property-noi",
+      "ind-same-property-noi",
+      "ind-same-property-noi",
+      "ind-same-property-noi"
+    ],
+    "IND-40": ["ind-noi", "ind-noi", "ind-noi", "ind-noi"],
+    "IND-106": [
+      "ind-reit-operating-metrics",
+      "ind-reit-operating-metrics",
+      "ind-reit-operating-metrics"
+    ],
+    "IND-138": [
+      "ind-reit-rate-sensitivity",
+      "ind-cap-rate-drivers",
+      "ind-reit-rate-sensitivity",
+      "ind-reit-rate-sensitivity"
+    ],
+    "IND-177": [
+      "ind-nav-premium-discount",
+      "ind-nav-premium-discount",
+      "ind-nav-premium-discount",
+      "ind-nav-premium-discount"
+    ],
+    "IND-41": ["ind-re-strategies", "ind-re-strategies", "ind-re-strategies", "ind-re-strategies"],
+    "IND-42": ["ind-re-return-metrics", "lbo-irr-vs-mom", "ind-cash-on-cash", "lbo-gross-vs-net"],
+    "IND-93": [
+      "lbo-distribution-waterfall",
+      "lbo-distribution-waterfall",
+      "lbo-distribution-waterfall",
+      "ind-re-promote-tiers"
+    ],
+    "IND-139": [
+      "lbo-preferred-return",
+      "lbo-preferred-return",
+      "lbo-preferred-return",
+      "lbo-preferred-return"
+    ],
+    "IND-94": [
+      "ind-re-underwriting",
+      "ind-re-underwriting",
+      "ind-re-underwriting",
+      "ind-exit-cap-rate"
+    ],
+    "IND-69": ["ind-exit-cap-rate", "ind-exit-cap-rate", "ind-exit-cap-rate"],
+    "IND-107": ["ind-ltv-dscr", "ind-ltv-dscr", "ind-ltv-dscr", "ind-ltv-dscr"],
+    "IND-140": ["ind-debt-yield", "ind-debt-yield", "ind-debt-yield", "ind-debt-yield"],
+    "IND-70": [
+      "ind-levered-vs-unlevered-irr",
+      "ind-levered-vs-unlevered-irr",
+      "lbo-leverage-magnifies"
+    ],
+    "IND-108": [
+      "ind-re-vs-corporate-pe",
+      "ind-re-vs-corporate-pe",
+      "ind-re-vs-corporate-pe",
+      "ind-re-vs-corporate-pe"
+    ],
+    "IND-141": ["ind-cash-on-cash", "ind-cash-on-cash", "ind-cash-on-cash"],
+    "IND-178": [
+      "ind-negative-leverage",
+      "ind-negative-leverage",
+      "ind-negative-leverage",
+      "ind-negative-leverage"
+    ],
+    "IND-11": [
+      "ind-industrial-metrics",
+      "ind-industrial-metrics",
+      "ind-aftermarket",
+      "ind-industrial-working-capital"
+    ],
+    "IND-43": [
+      "ind-backlog-book-to-bill",
+      "ind-backlog-book-to-bill",
+      "ind-backlog-book-to-bill",
+      "ind-backlog-book-to-bill"
+    ],
+    "IND-71": ["ind-mid-cycle", "val-cyclical-companies", "ind-mid-cycle", "ind-mid-cycle"],
+    "IND-72": [
+      "operating-leverage",
+      "operating-leverage",
+      "operating-leverage",
+      "ev-industry-leverage"
+    ],
+    "IND-142": ["ind-aftermarket", "ind-aftermarket", "ind-aftermarket", "ind-aftermarket"],
+    "IND-179": ["ind-cyclical-pe", "ind-cyclical-pe", "ind-cyclical-pe"],
+    "IND-143": [
+      "ind-industrial-working-capital",
+      "growth-consumes-cash",
+      "ind-industrial-working-capital",
+      "days-metrics"
+    ],
+    "IND-144": [
+      "ind-raw-material-pass-through",
+      "ind-raw-material-pass-through",
+      "ind-raw-material-pass-through",
+      "ind-raw-material-pass-through"
+    ],
+    "IND-145": ["val-ev-ebit", "lbo-capex-intensity", "val-ev-ebit", "val-ev-ebit"],
+    "IND-180": ["lbo-buy-and-build", "lbo-buy-and-build", "lbo-buy-and-build"],
+    "IND-12": [
+      "ind-oil-gas-value-chain",
+      "ind-oil-gas-value-chain",
+      "ind-oil-gas-value-chain",
+      "ind-crack-spread"
+    ],
+    "IND-28": ["ind-ep-nav", "ind-ebitdax", "ind-ep-valuation", "ind-ep-valuation"],
+    "IND-44": ["ind-ebitdax", "ind-se-vs-full-cost", "ind-ebitdax", "ind-ebitdax"],
+    "IND-73": [
+      "ind-reserve-categories",
+      "ind-reserve-categories",
+      "ind-reserve-categories",
+      "ind-reserve-categories"
+    ],
+    "IND-109": ["ind-reserve-life", "ind-reserve-life", "ind-reserve-life"],
+    "IND-146": ["ind-fd-costs", "ind-fd-costs", "ind-fd-costs", "ind-fd-costs"],
+    "IND-181": ["ind-se-vs-full-cost", "ind-se-vs-full-cost", "ind-se-vs-full-cost", "ind-ebitdax"],
+    "IND-147": [
+      "ind-midstream-valuation",
+      "ind-midstream-valuation",
+      "ind-midstream-valuation",
+      "ind-midstream-valuation"
+    ],
+    "IND-110": ["ind-crack-spread", "ind-crack-spread", "ind-crack-spread"],
+    "IND-182": ["ind-ep-hedging", "ind-ep-hedging", "ind-ep-hedging", "ind-ep-hedging"],
+    "IND-111": ["ind-boe", "ind-boe", "ind-boe"],
+    "IND-183": ["bt-finite-life", "bt-finite-life", "ind-ep-nav", "ind-ep-nav"],
+    "IND-13": [
+      "ind-deal-evaluation-framework",
+      "ind-deal-evaluation-framework",
+      "ind-deal-evaluation-framework"
+    ],
+    "IND-74": ["ma-justifying-premium", "ma-justifying-premium", "val-precedents-process"],
+    "IND-14": ["ind-synergy-types", "ind-synergy-types", "ind-synergy-types", "ind-synergy-types"],
+    "IND-75": ["ma-accretion-limits", "ma-accretion-limits", "ind-value-creation-test"],
+    "IND-76": [
+      "ma-acquirer-stock-reaction",
+      "ma-acquirer-stock-reaction",
+      "ma-acquirer-stock-reaction",
+      "ma-acquirer-stock-reaction"
+    ],
+    "IND-15": ["ma-why-deals-fail", "ma-integration-risk", "ma-why-deals-fail", "lbo-diligence"],
+    "IND-77": [
+      "ma-cash-vs-stock-tradeoffs",
+      "ma-cash-vs-stock-tradeoffs",
+      "ma-cash-vs-stock-tradeoffs",
+      "ma-cash-vs-stock-tradeoffs"
+    ],
+    "IND-148": [
+      "ind-deal-financing",
+      "ind-deal-financing",
+      "ind-deal-financing",
+      "ind-deal-financing"
+    ],
+    "IND-184": [
+      "roic-vs-wacc",
+      "ind-value-creation-test",
+      "ind-value-creation-test",
+      "ind-value-creation-test"
+    ],
+    "IND-185": [
+      "ma-antitrust-review",
+      "ma-antitrust-review",
+      "ma-antitrust-review",
+      "ma-antitrust-review"
+    ],
+    "IND-45": [
+      "ma-integration-risk",
+      "ma-integration-risk",
+      "ma-integration-risk",
+      "ma-integration-risk"
+    ],
+    "IND-186": [
+      "ind-value-creation-test",
+      "eps-accretion-dilution",
+      "ma-justifying-premium",
+      "ind-value-creation-test"
+    ],
+    "IND-149": ["ma-max-price", "lbo-diligence", "ma-max-price", "ma-max-price"],
+    "IND-112": ["lbo-quality-of-earnings", "lbo-diligence", "lbo-diligence", "lbo-diligence"],
+    "IND-150": [
+      "ma-conglomerate-discount",
+      "ma-conglomerate-discount",
+      "ma-conglomerate-discount",
+      "ma-conglomerate-discount"
+    ],
+    "IND-46": [
+      "lbo-cash-flow-stability",
+      "lbo-candidate-traits",
+      "lbo-solve-backwards",
+      "lbo-exit-routes"
+    ],
+    "IND-187": ["ma-valuing-synergies", "ma-valuing-synergies", "ma-valuing-synergies"],
+    "IND-151": ["lbo-diligence", "lbo-diligence", "ind-risk-allocation-terms"],
+    "IND-16": [
+      "mkt-business-model-analysis",
+      "ind-unit-economics",
+      "ind-moat",
+      "ind-asset-light-vs-heavy"
+    ],
+    "IND-17": ["ind-moat", "ind-moat", "ind-moat", "roic-vs-wacc"],
+    "IND-78": ["ind-moat-evidence", "ind-moat-evidence", "ind-moat-evidence", "ind-moat-evidence"],
+    "IND-18": [
+      "ind-recurring-revenue",
+      "ind-recurring-revenue",
+      "ind-recurring-revenue",
+      "ind-recurring-revenue"
+    ],
+    "IND-95": ["ind-growth-quality", "roic-vs-wacc", "ind-growth-quality", "ind-unit-economics"],
+    "IND-79": ["ind-pricing-power", "ind-pricing-power", "ind-pricing-power", "ind-pricing-power"],
+    "IND-80": ["ind-network-effects", "ind-network-effects", "ind-network-effects"],
+    "IND-47": [
+      "ind-switching-costs",
+      "ind-switching-costs",
+      "ind-switching-costs",
+      "ind-switching-costs"
+    ],
+    "IND-48": ["ind-unit-economics", "ind-ltv-cac", "ind-unit-economics"],
+    "IND-152": [
+      "ind-asset-light-vs-heavy",
+      "ind-asset-light-vs-heavy",
+      "ind-asset-light-vs-heavy",
+      "ind-asset-light-vs-heavy"
+    ],
+    "IND-49": ["lbo-diligence", "lbo-diligence", "lbo-diligence", "lbo-diligence"],
+    "IND-153": [
+      "operating-leverage",
+      "operating-leverage",
+      "operating-leverage",
+      "ev-industry-leverage"
+    ],
+    "IND-113": [
+      "ind-cyclicality-assessment",
+      "ind-cyclicality-assessment",
+      "ind-cyclicality-assessment",
+      "ind-cyclicality-assessment"
+    ],
+    "IND-96": ["roic-vs-wacc", "roic-vs-wacc", "roic-vs-wacc", "roic-vs-wacc"],
+    "IND-114": ["ind-five-forces", "ind-five-forces", "ind-five-forces", "ind-five-forces"],
+    "IND-188": ["negative-working-capital", "negative-working-capital", "negative-working-capital"],
+    "IND-189": ["ind-recurring-revenue", "ind-recurring-revenue", "ind-recurring-revenue"],
+    "IND-154": [
+      "ind-marketplace-vs-retailer",
+      "ind-marketplace-vs-retailer",
+      "ind-marketplace-vs-retailer",
+      "ind-marketplace-vs-retailer"
+    ],
+    "IND-155": ["ind-growth-quality", "ind-growth-quality", "ind-growth-quality"],
+    "IND-19": [
+      "ind-acquisition-pitch",
+      "ind-acquisition-pitch",
+      "ind-acquisition-pitch",
+      "ind-acquisition-pitch"
+    ],
+    "IND-50": [
+      "ind-buyer-selection",
+      "ind-buyer-selection",
+      "ind-buyer-selection",
+      "lbo-candidate-traits"
+    ],
+    "IND-20": [
+      "lbo-vs-strategic",
+      "lbo-vs-strategic",
+      "lbo-debt-capacity-price",
+      "lbo-vs-strategic"
+    ],
+    "IND-81": ["ind-seller-case", "ind-seller-case", "ind-seller-case", "ind-seller-case"],
+    "IND-51": ["ind-pitch-book", "ind-pitch-book", "val-football-field", "ind-pitch-book"],
+    "IND-156": [
+      "ind-target-screening",
+      "ind-target-screening",
+      "ind-target-screening",
+      "ind-target-screening"
+    ],
+    "IND-82": [
+      "val-football-field",
+      "val-football-field",
+      "ma-valuing-synergies",
+      "ind-pro-forma-impact"
+    ],
+    "IND-190": [
+      "ind-ability-to-pay",
+      "ind-ability-to-pay",
+      "ind-ability-to-pay",
+      "ind-ability-to-pay"
+    ],
+    "IND-157": [
+      "ma-antitrust-review",
+      "ma-antitrust-review",
+      "ma-antitrust-review",
+      "ma-antitrust-review"
+    ],
+    "IND-115": [
+      "ind-synergy-types",
+      "ind-synergy-types",
+      "ind-synergy-types",
+      "ma-justifying-premium"
+    ],
+    "IND-29": [
+      "lbo-cash-flow-stability",
+      "lbo-candidate-traits",
+      "lbo-value-creation-levers",
+      "lbo-investment-thesis"
+    ],
+    "IND-158": ["ind-why-now", "ind-why-now", "ind-why-now", "ind-why-now"],
+    "IND-191": ["ind-larger-target", "ind-larger-target", "ind-larger-target", "ind-larger-target"],
+    "IND-159": [
+      "ma-cash-vs-stock-tradeoffs",
+      "ma-cash-vs-stock-tradeoffs",
+      "ma-cash-vs-stock-tradeoffs",
+      "ma-cash-vs-stock-tradeoffs"
+    ],
+    "IND-52": ["ma-build-vs-buy", "ma-build-vs-buy", "ma-build-vs-buy", "ma-build-vs-buy"],
+    "IND-160": [
+      "ind-deal-pushback",
+      "ma-justifying-premium",
+      "ind-deal-pushback",
+      "ind-deal-pushback"
+    ],
+    "IND-192": ["ind-cross-border", "ind-cross-border", "ind-cross-border", "ind-cross-border"],
+    "IND-161": [
+      "ind-tuck-in-vs-transformative",
+      "ind-tuck-in-vs-transformative",
+      "ind-tuck-in-vs-transformative",
+      "ind-tuck-in-vs-transformative"
+    ],
+    "IND-83": [
+      "val-premiums-paid",
+      "ma-justifying-premium",
+      "val-control-premium",
+      "val-premiums-paid"
+    ],
+    "IND-21": [
+      "ind-deal-walkthrough",
+      "ind-deal-walkthrough",
+      "ind-deal-walkthrough",
+      "ind-deal-walkthrough"
+    ],
+    "IND-53": ["ind-deal-choice", "ind-deal-choice", "ind-deal-choice", "ind-deal-choice"],
+    "IND-22": ["ind-deal-facts", "ind-deal-facts", "ind-deal-facts", "ind-deal-facts"],
+    "IND-84": [
+      "val-precedents-process",
+      "val-multiple-drivers",
+      "ma-justifying-premium",
+      "ma-acquirer-stock-reaction"
+    ],
+    "IND-85": [
+      "ma-acquirer-stock-reaction",
+      "ma-acquirer-stock-reaction",
+      "ma-acquirer-stock-reaction",
+      "ma-acquirer-stock-reaction"
+    ],
+    "IND-162": ["ind-hindsight-critique", "ind-hindsight-critique", "ind-hindsight-critique"],
+    "IND-116": ["ind-deal-facts", "ind-deal-facts", "ind-deal-facts", "ind-deal-facts"],
+    "IND-86": ["treasury-stock-method", "ev-bridge", "ev-enterprise-value", "val-comps-periods"],
+    "IND-117": [
+      "beh-always-tell-truth",
+      "ind-deal-pushback",
+      "ind-deal-pushback",
+      "ind-deal-pushback"
+    ],
+    "IND-87": [
+      "ind-deal-financing",
+      "ind-deal-financing",
+      "ind-deal-financing",
+      "ind-deal-financing"
+    ],
+    "IND-163": ["ind-failed-deals", "ind-failed-deals", "ind-failed-deals", "ind-failed-deals"],
+    "IND-193": [
+      "ma-deal-success-measures",
+      "ma-deal-success-measures",
+      "ma-deal-success-measures",
+      "goodwill-impairment"
+    ],
+    "IND-164": [
+      "lbo-purchase-price",
+      "lbo-debt-tranches",
+      "lbo-investment-thesis",
+      "lbo-exit-routes"
+    ],
+    "IND-88": ["ind-deal-pushback", "ind-deal-pushback", "ind-deal-pushback", "ind-deal-pushback"],
+    "IND-118": ["ind-deal-choice", "ind-deal-choice", "ind-deal-choice", "ind-deal-choice"],
+    "IND-194": [
+      "ind-termination-fees",
+      "ind-termination-fees",
+      "ind-termination-fees",
+      "ind-termination-fees"
+    ],
+    "IND-195": [
+      "ma-deal-protections",
+      "ma-deal-protections",
+      "ma-deal-protections",
+      "ind-termination-fees"
+    ],
+    "IND-196": [
+      "ind-pro-forma-impact",
+      "ind-pro-forma-impact",
+      "ind-pro-forma-impact",
+      "ind-pro-forma-impact"
+    ],
+    "IND-165": [
+      "ma-signing-to-closing",
+      "ma-signing-to-closing",
+      "ma-signing-to-closing",
+      "ma-signing-to-closing"
+    ]
+  },
+  "syllabus": {
+    "ind-1": [
+      {
+        "concept": "ind-telecom-metrics",
+        "goal": "Telecom operators are analyzed on subscribers, net adds, ARPU and churn, alongside EBITDA margin and leverage."
+      },
+      {
+        "concept": "ind-arpu",
+        "goal": "ARPU is revenue divided by average users, so revenue splits into user growth and monetization growth, and rising ARPU carries high incremental margins."
+      },
+      {
+        "concept": "ind-telecom-capital-intensity",
+        "goal": "Telecom capex eats a large share of revenue every year, so EBITDA converts to free cash flow poorly and EV/(EBITDA − capex) or FCF yield matter."
+      },
+      {
+        "concept": "ind-tech-premium-multiples",
+        "goal": "Tech earns higher multiples because of faster growth, high gross margins, low capex and scalable costs, so investors pay today for much larger future cash flows."
+      },
+      {
+        "concept": "ind-unprofitable-tech-valuation",
+        "goal": "Unprofitable growth companies are valued on revenue or gross profit multiples, backed by a long DCF that runs until margins reach steady state."
+      },
+      {
+        "concept": "ind-semis-fabless-vs-idm",
+        "goal": "Fabless chip designers are asset-light with higher ROIC and multiples, while IDMs own fabs with huge fixed costs and utilization-driven, cyclical earnings."
+      },
+      {
+        "concept": "ind-ad-vs-subscription",
+        "goal": "Ad-supported media monetizes audience and is more cyclical, while subscription media depends on subscribers, pricing and churn and is more predictable."
+      },
+      {
+        "concept": "ind-digital-ad-drivers",
+        "goal": "Digital ad revenue is users times engagement times monetization, priced on targeting and advertiser ROI, with brand budgets cut before performance budgets."
+      },
+      {
+        "concept": "ind-content-library",
+        "goal": "A content library is valued on the cash flows from licensing, streaming and syndication over its remaining life, checking cash content spend against amortization."
+      },
+      {
+        "concept": "ind-tower-economics",
+        "goal": "Tower companies earn premiums from long escalating leases, sticky tenants, very high margins on added tenants and low maintenance capex."
+      },
+      {
+        "concept": "ind-marketplace-gmv",
+        "goal": "Marketplaces are analyzed on GMV, take rate, active buyers and sellers, repeat rates and CAC."
+      },
+      {
+        "concept": "ind-marketplace-vs-retailer",
+        "goal": "A retailer owns inventory and earns gross margin on the full sale, while a marketplace earns a take rate on GMV with higher margins and far less capital."
+      }
+    ],
+    "ind-2": [
+      {
+        "concept": "ind-arr",
+        "goal": "ARR is a point-in-time annualized value of active subscriptions, while GAAP revenue is recognized over a period and lags changes in ARR."
+      },
+      {
+        "concept": "ind-saas-billings",
+        "goal": "Upfront annual billing puts cash ahead of revenue, billings equal revenue plus the change in deferred revenue, and slowing deferred revenue flags weaker bookings."
+      },
+      {
+        "concept": "ind-net-retention",
+        "goal": "GRR measures what is kept after churn and downgrades and caps at 100%, while NRR adds expansion and above 100% means the base grows with no new customers."
+      },
+      {
+        "concept": "ind-ltv-cac",
+        "goal": "LTV/CAC compares lifetime gross profit per customer with the cost to acquire one, with about 3x or higher considered healthy."
+      },
+      {
+        "concept": "ind-cac-payback",
+        "goal": "CAC payback is the months of gross profit needed to recover acquisition cost, with under about 12 months excellent and 12–24 typical for enterprise."
+      },
+      {
+        "concept": "ind-magic-number",
+        "goal": "The magic number divides annualized new recurring revenue by prior-quarter S&M, with roughly 0.75+ supporting more spend and well below 0.5 inefficient."
+      },
+      {
+        "concept": "ind-saas-gross-margin",
+        "goal": "Mature SaaS gross margins run about 70–85%, driven by hosting, support and services mix, and lower margins usually mean lower multiples."
+      },
+      {
+        "concept": "ind-rule-of-40",
+        "goal": "The Rule of 40 adds revenue growth and profit margin to compare cash-burning growers with slower profitable companies on one score."
+      },
+      {
+        "concept": "ind-saas-negative-ebitda",
+        "goal": "SaaS losses often reflect upfront CAC on customers who pay for years, so strong retention and LTV/CAC mean margins expand as growth slows."
+      },
+      {
+        "concept": "ind-saas-valuation",
+        "goal": "SaaS companies are valued on EV/ARR or EV/NTM revenue, positioned by growth, NRR, gross margin and path to FCF, with mature ones moving to EBITDA or FCF."
+      },
+      {
+        "concept": "ind-subscription-transition",
+        "goal": "Moving from licenses to subscriptions temporarily depresses revenue, profit and cash flow, but builds a recurring base that earns a higher multiple."
+      },
+      {
+        "concept": "ind-recurring-revenue-lbo",
+        "goal": "SaaS LBOs with little EBITDA use recurring-revenue loans sized on ARR that later flip to EBITDA covenants, with returns from growth and margin expansion."
+      }
+    ],
+    "ind-3": [
+      {
+        "concept": "ind-bank-no-ev",
+        "goal": "For a bank, debt and interest are operating raw materials rather than financing, so operations cannot be separated from financing and EV and EBITDA break down."
+      },
+      {
+        "concept": "ind-bank-ptbv",
+        "goal": "Banks are valued mainly on P/TBV, where ROTCE above the cost of equity earns a premium to tangible book and below it a discount."
+      },
+      {
+        "concept": "ind-bank-ddm",
+        "goal": "A bank DDM projects earnings and balance sheet growth, treats capital above the required level as dividendable, and discounts at the cost of equity."
+      },
+      {
+        "concept": "ind-nim",
+        "goal": "Net interest margin is net interest income over average earning assets and is the main earnings driver of a traditional bank."
+      },
+      {
+        "concept": "ind-efficiency-ratio",
+        "goal": "The efficiency ratio is non-interest expense over total revenue, where lower is better and it is used to compare cost discipline and size merger savings."
+      },
+      {
+        "concept": "ind-credit-provisions",
+        "goal": "Loan loss provisions build reserves for expected losses and are the biggest earnings swing factor, checked against loans, charge-offs and reserve coverage."
+      },
+      {
+        "concept": "ind-cet1",
+        "goal": "CET1 over risk-weighted assets sets a bank's capacity to grow, pay dividends and absorb losses, and capital above the requirement is a key source of value."
+      },
+      {
+        "concept": "ind-bank-rate-sensitivity",
+        "goal": "Rising rates widen NIM when assets reprice faster than deposits, but fixed-rate securities and loans lose value and hurt tangible book."
+      },
+      {
+        "concept": "ind-insurance-valuation",
+        "goal": "Insurers are valued on P/B and P/E driven by ROE, with P&C judged on combined ratio and float income and life insurers on embedded value."
+      },
+      {
+        "concept": "ind-combined-ratio",
+        "goal": "The combined ratio divides losses and expenses by earned premiums, so below 100% is an underwriting profit and above 100% an underwriting loss."
+      },
+      {
+        "concept": "ind-insurance-float",
+        "goal": "Float is premium cash held before claims are paid, invested for the insurer's benefit, and costless when the combined ratio is below 100%."
+      },
+      {
+        "concept": "ind-asset-manager",
+        "goal": "Asset managers are valued on P/E and EV/EBITDA, with revenue equal to AUM times fee rate and value driven by net flows, market beta and pricing power."
+      }
+    ],
+    "ind-4": [
+      {
+        "concept": "ind-healthcare-subsectors",
+        "goal": "Healthcare splits into pharma, biotech, devices, services, managed care and HC IT, each with different drivers: pipelines, approvals, volumes, reimbursement or medical cost trends."
+      },
+      {
+        "concept": "ind-defensive-demand",
+        "goal": "Defensive sectors have non-discretionary demand, often funded by insurers or government, so revenue holds up better through the cycle."
+      },
+      {
+        "concept": "ind-biotech-rnpv",
+        "goal": "A pre-revenue biotech is valued asset by asset: peak sales and timing, multiplied by the probability of approval for its phase, discounted and summed with net cash."
+      },
+      {
+        "concept": "ind-patent-cliff",
+        "goal": "When a drug loses exclusivity, generics take most of its sales within a year or two, so drug revenue is modeled explicitly through launch, peak and post-LOE erosion."
+      },
+      {
+        "concept": "ind-pharma-multiples",
+        "goal": "Mature pharma trades on P/E and EV/EBITDA, lowered by patent expiry exposure and lifted by pipeline strength, with SOTP or product-level DCFs as support."
+      },
+      {
+        "concept": "ind-devices-vs-pharma",
+        "goal": "Device makers innovate incrementally on faster, cheaper regulatory paths and sell through surgeon relationships and recurring disposables, unlike pharma's long, risky R&D."
+      },
+      {
+        "concept": "ind-hospital-metrics",
+        "goal": "Hospital operators are tracked on admissions, occupancy, revenue per admission, payor mix and labor costs."
+      },
+      {
+        "concept": "ind-payor-mix",
+        "goal": "Commercial insurers pay far more than government payors for the same service, so a shift toward government or uninsured patients hurts provider margins."
+      },
+      {
+        "concept": "ind-reimbursement-risk",
+        "goal": "When rates are set by government or a few insurers, cuts hit revenue immediately, so investors stress-test rates and pay more for diversified payors."
+      },
+      {
+        "concept": "ind-mlr",
+        "goal": "The medical loss ratio is medical costs over premiums and is the most closely watched managed care metric, where lower leaves more for admin and profit."
+      },
+      {
+        "concept": "ind-healthcare-rollups",
+        "goal": "Sponsors roll up fragmented physician, dental and vet practices for scale and multiple arbitrage, but face reimbursement, regulatory, retention and leverage risks."
+      },
+      {
+        "concept": "lbo-buy-and-build",
+        "goal": "Buying small practices cheaply and exiting a larger platform at a higher multiple is the core of a roll-up's returns."
+      }
+    ],
+    "ind-5": [
+      {
+        "concept": "ind-same-store-sales",
+        "goal": "Same-store sales measure growth only from stores open a full comparable period, stripping out openings and closures."
+      },
+      {
+        "concept": "ind-comp-drivers",
+        "goal": "Comp growth is traffic times average ticket, and traffic-driven growth is higher quality than price or mix-driven growth."
+      },
+      {
+        "concept": "ind-comps-vs-profit",
+        "goal": "Comps measure revenue only, so discounting, rising wages and freight, or mix shift to low-margin channels can cut profit even as comps rise."
+      },
+      {
+        "concept": "ind-retail-metrics",
+        "goal": "Retailers are analyzed on sales per square foot, gross margin, store growth, SG&A, EBITDA margin and e-commerce penetration."
+      },
+      {
+        "concept": "ind-inventory-turnover",
+        "goal": "Higher inventory turnover ties up less cash with fewer markdowns, and falling turnover signals weak demand and future discounting."
+      },
+      {
+        "concept": "lease-ebitda-effects",
+        "goal": "Lease-heavy retailers are compared on EV/EBITDAR with capitalized leases added to EV so owners and leasers are consistent."
+      },
+      {
+        "concept": "ind-four-wall-ebitda",
+        "goal": "Four-wall EBITDA is store-level profit before corporate overhead, used to compare locations and judge new store returns."
+      },
+      {
+        "concept": "ind-new-store-economics",
+        "goal": "New store economics weigh upfront build-out and inventory against the ramp to mature four-wall EBITDA, with strong concepts paying back in about 2–3 years."
+      },
+      {
+        "concept": "ind-ecommerce-retail",
+        "goal": "E-commerce makes sales per square foot less meaningful and shifts focus to digital penetration and fulfillment, shipping and return costs."
+      },
+      {
+        "concept": "seasonal-working-capital",
+        "goal": "Retailers build inventory and draw the revolver before the holiday season, so working capital and debt peak pre-season and then unwind."
+      },
+      {
+        "concept": "ind-brand-value",
+        "goal": "Strong brands earn pricing power, higher gross margins and stable volumes, which supports premium multiples and large brand intangibles in deals."
+      },
+      {
+        "concept": "ind-staples-vs-discretionary",
+        "goal": "Staples sell necessities with stable demand and steady multiples, while discretionary purchases track confidence and income and are more cyclical."
+      }
+    ],
+    "ind-6": [
+      {
+        "concept": "ind-distress-warning-signs",
+        "goal": "Distress shows up as rising leverage, a maturity wall, tight liquidity, negative FCF, tighter supplier terms and bonds trading well below par, even with positive EBITDA."
+      },
+      {
+        "concept": "ind-13-week-cash-flow",
+        "goal": "A 13-week cash flow forecasts receipts and disbursements week by week on a direct cash basis to show when the company runs out of cash."
+      },
+      {
+        "concept": "ind-out-of-court",
+        "goal": "Out-of-court restructurings are faster and cheaper but need near-unanimous creditor support, while Chapter 11 binds dissenters and adds the automatic stay."
+      },
+      {
+        "concept": "ind-distressed-exchange",
+        "goal": "A distressed exchange swaps existing debt for lower principal, longer maturity, less cash interest or equity, which creditors accept to avoid a worse bankruptcy recovery."
+      },
+      {
+        "concept": "ind-chapter-11-vs-7",
+        "goal": "Chapter 11 reorganizes a still-operating company under court supervision, while Chapter 7 liquidates it, and Chapter 11 fits when going-concern value exceeds breakup value."
+      },
+      {
+        "concept": "ev-absolute-priority",
+        "goal": "The absolute priority rule pays senior classes in full before juniors receive anything and sets the baseline for restructuring negotiations."
+      },
+      {
+        "concept": "ind-distressed-valuation",
+        "goal": "A distressed company is valued on turnaround projections, compared with liquidation value, and the result is allocated down the capital structure by priority."
+      },
+      {
+        "concept": "ev-fulcrum-security",
+        "goal": "The fulcrum security is the most senior class not fully covered by enterprise value and typically receives most of the reorganized equity."
+      },
+      {
+        "concept": "ind-dip-financing",
+        "goal": "DIP loans fund operations in Chapter 11 with court-granted super-priority and security, high fees and significant influence over the case."
+      },
+      {
+        "concept": "ind-363-sale",
+        "goal": "A 363 sale delivers assets free and clear of liens, with a stalking horse bid setting the floor before an auction."
+      },
+      {
+        "concept": "ind-cramdown",
+        "goal": "A cramdown confirms a plan over dissenting impaired classes if at least one impaired class accepts and the plan is fair and equitable."
+      },
+      {
+        "concept": "ind-debtor-vs-creditor-advisory",
+        "goal": "Debtor-side advisors represent the company and run the process, while creditor-side advisors represent lenders and maximize recovery, often ending as owners."
+      }
+    ],
+    "ind-7": [
+      {
+        "concept": "ind-reit-structure",
+        "goal": "A REIT must hold mostly real estate and distribute at least 90% of taxable income, avoiding corporate tax but retaining very little cash."
+      },
+      {
+        "concept": "ind-noi",
+        "goal": "NOI is property income minus property operating expenses, excluding debt service, D&A and income taxes, and is the unlevered base for cap rate valuation."
+      },
+      {
+        "concept": "ind-cap-rate-drivers",
+        "goal": "A lower cap rate means a higher price for better locations, tenants and growth, and cap rates move with interest rates and perceived risk."
+      },
+      {
+        "concept": "ind-ffo",
+        "goal": "FFO adds real estate depreciation back to net income and removes gains on property sales to show recurring portfolio earnings."
+      },
+      {
+        "concept": "ind-affo",
+        "goal": "AFFO subtracts recurring capex, TIs and leasing commissions from FFO and adjusts for straight-line rent, getting closer to cash available for dividends."
+      },
+      {
+        "concept": "ind-same-property-noi",
+        "goal": "Same-property NOI shows organic growth from properties owned the full period, the real estate equivalent of same-store sales."
+      },
+      {
+        "concept": "ind-reit-operating-metrics",
+        "goal": "Office and retail REITs are tracked on occupancy, rent per square foot, leasing spreads, lease term and expirations, and tenant credit."
+      },
+      {
+        "concept": "ind-reit-valuation",
+        "goal": "REITs are valued on P/FFO or P/AFFO versus peers, premium or discount to NAV and dividend yield, with DCF or DDM secondary."
+      },
+      {
+        "concept": "ind-reit-nav",
+        "goal": "REIT NAV capitalizes forward NOI at a market cap rate, adds other assets and subtracts debt and preferred to get value per share."
+      },
+      {
+        "concept": "ind-nav-premium-discount",
+        "goal": "A REIT trading above NAV can issue stock for accretive deals, while one trading below NAV destroys value by issuing and should sell assets or buy back."
+      },
+      {
+        "concept": "ind-reit-capital-recycling",
+        "goal": "Because REITs retain little income, they grow by issuing equity and debt and recycling capital from mature assets, so cost of capital drives accretive deals."
+      },
+      {
+        "concept": "ind-reit-rate-sensitivity",
+        "goal": "Higher rates raise refinancing costs, push up cap rates and lower NAV, and make dividends less attractive versus bonds."
+      }
+    ],
+    "ind-8": [
+      {
+        "concept": "ind-re-strategies",
+        "goal": "Real estate strategies run from core to core-plus, value-add and opportunistic, rising in leasing, development and leverage risk and target return."
+      },
+      {
+        "concept": "ind-re-vs-corporate-pe",
+        "goal": "Real estate PE earns returns from NOI, leasing and cap rates using asset-level mortgages, while corporate PE uses EBITDA-based leverage and operating improvement."
+      },
+      {
+        "concept": "ind-re-underwriting",
+        "goal": "Underwriting projects NOI from leases and market rents, adds capital needs, layers in financing, and exits on forward NOI at an exit cap rate."
+      },
+      {
+        "concept": "ind-exit-cap-rate",
+        "goal": "Sale proceeds are a large share of returns, so small changes in the exit cap rate swing IRR significantly."
+      },
+      {
+        "concept": "ind-ltv-dscr",
+        "goal": "Lenders cap loan size with a maximum LTV and a minimum DSCR, and whichever test is more restrictive sets the loan."
+      },
+      {
+        "concept": "ind-debt-yield",
+        "goal": "Debt yield is NOI over the loan amount, the lender's return if it takes the property, unaffected by rates, amortization or appraisals."
+      },
+      {
+        "concept": "ind-levered-vs-unlevered-irr",
+        "goal": "Unlevered IRR is the return on the property and levered IRR the return to equity after debt, which leverage boosts when the property return beats the cost of debt."
+      },
+      {
+        "concept": "ind-negative-leverage",
+        "goal": "When the cap rate is below the cost of debt, each borrowed dollar lowers the equity cash yield unless NOI growth or a lower exit cap rate makes up for it."
+      },
+      {
+        "concept": "ind-re-return-metrics",
+        "goal": "Real estate returns are measured with IRR, equity multiple and cash-on-cash, on levered or unlevered and gross or net bases."
+      },
+      {
+        "concept": "ind-cash-on-cash",
+        "goal": "Cash-on-cash is annual cash flow over equity, showing current income separately from IRR and how much a deal relies on the sale."
+      },
+      {
+        "concept": "lbo-distribution-waterfall",
+        "goal": "A real estate waterfall returns capital plus a preferred return, then gives the sponsor a catch-up before splitting profits."
+      },
+      {
+        "concept": "ind-re-promote-tiers",
+        "goal": "Above the base split, further tiers raise the sponsor's promote as IRR hurdles are passed, rewarding outperformance."
+      }
+    ],
+    "ind-9": [
+      {
+        "concept": "ind-industrial-metrics",
+        "goal": "Industrials are analyzed on organic growth, backlog, margins, incremental margins, utilization and capex intensity."
+      },
+      {
+        "concept": "ind-backlog-book-to-bill",
+        "goal": "Backlog is booked but undelivered orders, and book-to-bill above 1.0 means backlog is growing while below 1.0 signals slowing demand."
+      },
+      {
+        "concept": "operating-leverage",
+        "goal": "High fixed costs make industrial profits move faster than revenue, so incremental and decremental margins are key."
+      },
+      {
+        "concept": "ind-aftermarket",
+        "goal": "Aftermarket parts and service on installed equipment are recurring, less cyclical and higher margin, so a large young installed base justifies a higher multiple."
+      },
+      {
+        "concept": "ind-mid-cycle",
+        "goal": "Cyclical companies are valued on normalized mid-cycle revenue and margins, because peak or trough earnings mislead."
+      },
+      {
+        "concept": "val-cyclical-companies",
+        "goal": "Applying a multiple to peak earnings overvalues a cyclical company and applying it to trough earnings undervalues it."
+      },
+      {
+        "concept": "ind-cyclical-pe",
+        "goal": "Cyclicals look expensive on P/E at the trough and cheap at the peak, because investors price the expected recovery or decline."
+      },
+      {
+        "concept": "ind-industrial-working-capital",
+        "goal": "Large inventories and receivables tie up cash in industrials, consuming cash in growth and releasing it in downturns, which drives FCF conversion."
+      },
+      {
+        "concept": "ind-raw-material-pass-through",
+        "goal": "Commodity input spikes squeeze margins unless passed through by contracts, surcharges or hedges, so check pass-through speed in past swings."
+      },
+      {
+        "concept": "val-ev-ebit",
+        "goal": "EV/EBIT treats depreciation as a proxy for real replacement capex, so it is fairer than EV/EBITDA for capital-intensive industrials."
+      },
+      {
+        "concept": "lbo-buy-and-build",
+        "goal": "Industrial distribution buy-and-builds buy small distributors at lower multiples and depend on real scale synergies and integration skill."
+      }
+    ],
+    "ind-10": [
+      {
+        "concept": "ind-oil-gas-value-chain",
+        "goal": "Upstream has direct commodity exposure, midstream earns fee-based income from pipelines and storage, and downstream refining earns the crude-to-product spread."
+      },
+      {
+        "concept": "ind-boe",
+        "goal": "BOE converts gas into oil terms at about 6,000 cubic feet per barrel so companies with different production mixes can be compared."
+      },
+      {
+        "concept": "ind-reserve-categories",
+        "goal": "Reserves are tiered by certainty into 1P, 2P and 3P, and producing reserves are worth more per unit than undeveloped ones that still need capital."
+      },
+      {
+        "concept": "ind-reserve-life",
+        "goal": "Reserve life is proved reserves over annual production, the years a company can produce without adding reserves."
+      },
+      {
+        "concept": "ind-fd-costs",
+        "goal": "F&D cost is capex per BOE of reserves added, compared with cash margin per barrel to judge whether growth is profitable."
+      },
+      {
+        "concept": "ind-se-vs-full-cost",
+        "goal": "Successful efforts expenses dry holes while full cost capitalizes all exploration, so full cost shows smoother, higher earnings and larger assets."
+      },
+      {
+        "concept": "ind-ebitdax",
+        "goal": "EBITDAX adds back exploration expense to make companies on different accounting methods comparable and is the standard E&P cash flow multiple."
+      },
+      {
+        "concept": "ind-ep-nav",
+        "goal": "E&P NAV models production to exhaustion from decline curves under a price deck, discounts with no terminal value and subtracts net debt."
+      },
+      {
+        "concept": "ind-ep-valuation",
+        "goal": "E&Ps are also compared on EV per daily production and per proved reserve, always shown against a range of commodity prices."
+      },
+      {
+        "concept": "ind-ep-hedging",
+        "goal": "Hedging locks in prices for part of production, protecting capex and debt service but capping upside, and hedged volumes are valued at hedge prices."
+      },
+      {
+        "concept": "ind-midstream-valuation",
+        "goal": "Midstream is valued on EV/EBITDA and distribution yield, judged on fee-based mix, volume commitments, customer credit and leverage."
+      },
+      {
+        "concept": "ind-crack-spread",
+        "goal": "The crack spread is refined product prices minus crude cost, approximating a refiner's gross margin per barrel."
+      }
+    ],
+    "ind-dj-1": [
+      {
+        "concept": "ind-deal-evaluation-framework",
+        "goal": "A good acquisition has real strategic logic, a price below standalone value plus realistic synergies, and a credible path through financing, regulation and integration."
+      },
+      {
+        "concept": "ind-synergy-types",
+        "goal": "Cost synergies from removing duplication are more credible than revenue synergies because they are within management's control."
+      },
+      {
+        "concept": "ma-valuing-synergies",
+        "goal": "Synergies are valued by estimating run-rate savings by source, phasing them in, netting integration costs and tax, and discounting or capitalizing them."
+      },
+      {
+        "concept": "ma-justifying-premium",
+        "goal": "A buyer overpays when the dollar premium exceeds the present value of net synergies, transferring value to the target's holders."
+      },
+      {
+        "concept": "ind-value-creation-test",
+        "goal": "A deal creates value if target NOPAT plus synergies, over the full price, beats WACC within a few years, or equivalently if cash flows plus synergies exceed the price."
+      },
+      {
+        "concept": "ma-accretion-limits",
+        "goal": "EPS accretion mostly reflects relative P/Es and financing, so a deal can be accretive while overpaying."
+      },
+      {
+        "concept": "ma-cash-vs-stock-tradeoffs",
+        "goal": "Cash gives sellers certainty while stock shares synergies and risk, and a buyer with richly valued stock gets an attractive but signal-heavy currency."
+      },
+      {
+        "concept": "ma-why-deals-fail",
+        "goal": "Deals fail through overpaying, inflated synergies, regulatory blocks, too much debt and problems diligence missed."
+      },
+      {
+        "concept": "ma-integration-risk",
+        "goal": "Most deal value depends on integration, and culture clashes, departures and customer disruption delay or erase synergies."
+      },
+      {
+        "concept": "ind-risk-allocation-terms",
+        "goal": "A risk such as customer concentration can be priced in through a lower valuation, an earnout, an escrow or closing conditions."
+      },
+      {
+        "concept": "ma-max-price",
+        "goal": "A buyer should walk away when the price to win exceeds value with realistic synergies, or when diligence, regulatory or financing risks weaken the case."
+      },
+      {
+        "concept": "ma-conglomerate-discount",
+        "goal": "Unrelated acquisitions deserve skepticism because shareholders can diversify themselves and conglomerates offer few synergies and trade at a discount."
+      }
+    ],
+    "ind-dj-2": [
+      {
+        "concept": "mkt-business-model-analysis",
+        "goal": "Evaluating a business model starts with who the customer is, what they pay for and how revenue is structured, then unit economics, moat, capital needs and cyclicality."
+      },
+      {
+        "concept": "ind-unit-economics",
+        "goal": "Unit economics measure the revenue and cost of one customer, order or store, and when each unit is profitable, scaling grows profits."
+      },
+      {
+        "concept": "ind-recurring-revenue",
+        "goal": "Recurring revenue is predictable, cheaper to grow, supports more debt and holds exit value, so it earns higher multiples than transactional revenue."
+      },
+      {
+        "concept": "ind-moat",
+        "goal": "A moat is a durable advantage, such as network effects, switching costs, scale, brand or patents, that keeps returns above the cost of capital for a long time."
+      },
+      {
+        "concept": "ind-network-effects",
+        "goal": "A network effect makes the product more valuable to each user as more join, shown by falling CAC, rising engagement and share, and higher take rates."
+      },
+      {
+        "concept": "ind-switching-costs",
+        "goal": "Embedded software, hard-to-migrate data and trained staff make switching costly, driving retention, pricing power and premium multiples."
+      },
+      {
+        "concept": "ind-pricing-power",
+        "goal": "Pricing power shows up as price increases without lost volume and gross margins that hold when input costs rise."
+      },
+      {
+        "concept": "ind-moat-evidence",
+        "goal": "A moat is proven by ROIC above the cost of capital for years, stable gross margins, high retention and margins that hold through downturns and new entrants."
+      },
+      {
+        "concept": "ind-five-forces",
+        "goal": "Five Forces judges an industry by rivalry, entrants, substitutes, and supplier and buyer power, with low rivalry and high barriers meaning higher profits."
+      },
+      {
+        "concept": "ind-asset-light-vs-heavy",
+        "goal": "Asset-light models need little growth capital and convert more to FCF, while asset-heavy ones need constant investment that can also act as a barrier to entry."
+      },
+      {
+        "concept": "ind-cyclicality-assessment",
+        "goal": "Cyclicality is judged by how revenue and margins behaved in past downturns and by what drives demand, with contracts and backlog smoothing the swings."
+      },
+      {
+        "concept": "ind-growth-quality",
+        "goal": "High-quality growth is organic, volume-driven and profitable, and growth only creates value when returns on reinvestment beat the cost of capital."
+      }
+    ],
+    "ind-dj-3": [
+      {
+        "concept": "ind-acquisition-pitch",
+        "goal": "An acquisition pitch names a target and a specific buyer, gives two or three rationale points, a rough valuation and financing, and the biggest risks."
+      },
+      {
+        "concept": "ind-buyer-selection",
+        "goal": "The best buyer creates the most value and can afford it, through overlap or a gap to fill, balance sheet capacity and integration record."
+      },
+      {
+        "concept": "ind-seller-case",
+        "goal": "A pitch must also give the seller a reason to sell now and to this buyer: a full premium, certainty of closing and the right non-price terms."
+      },
+      {
+        "concept": "ma-build-vs-buy",
+        "goal": "Buying is faster and less risky than building and removes a competitor, but costs a premium plus integration risk."
+      },
+      {
+        "concept": "ind-target-screening",
+        "goal": "A target list starts from the client's strategic goals, screens on size, geography, growth and margins, and narrows on fit, affordability and willingness to sell."
+      },
+      {
+        "concept": "ind-pitch-book",
+        "goal": "A pitch book covers the situation, target profiles and rationale, a valuation football field, pro forma impact and process."
+      },
+      {
+        "concept": "ind-ability-to-pay",
+        "goal": "Ability to pay finds the maximum price each bidder can pay within its EPS, leverage or IRR constraints, framing the negotiation."
+      },
+      {
+        "concept": "ma-antitrust-review",
+        "goal": "Antitrust risk depends on combined share and concentration in each relevant market, and is addressed with divestiture remedies, timelines and reverse termination fees."
+      },
+      {
+        "concept": "ind-why-now",
+        "goal": "A strong pitch names timing catalysts, such as depressed valuation, open financing markets, rival interest or a founder exit, and shows waiting has a cost."
+      },
+      {
+        "concept": "ind-tuck-in-vs-transformative",
+        "goal": "A tuck-in adds a product, geography or capability and pitches on fit, while a transformative deal faces a much higher bar on financing, ownership and integration."
+      },
+      {
+        "concept": "ind-larger-target",
+        "goal": "Buying a larger target needs heavy debt backed by stable cash flows or a share issuance that effectively becomes a merger."
+      },
+      {
+        "concept": "ind-cross-border",
+        "goal": "Cross-border deals add currency, tax structure, foreign investment approval and cultural, accounting and political risks."
+      }
+    ],
+    "ind-dj-4": [
+      {
+        "concept": "ind-deal-choice",
+        "goal": "Pick a deal you understand deeply, ideally in the group's sector or product area, with enough debate on price or risk to give a view."
+      },
+      {
+        "concept": "ind-deal-facts",
+        "goal": "Know the buyer, target, price, implied multiples, premium, consideration, financing, synergy targets, timeline, regulatory issues and advisors."
+      },
+      {
+        "concept": "ind-deal-walkthrough",
+        "goal": "A deal walkthrough covers who the parties are, key terms, rationale, market reaction and your own view and risks in about two minutes."
+      },
+      {
+        "concept": "ma-acquirer-stock-reaction",
+        "goal": "The target trades toward the offer with a spread for closing risk, while the buyer's move shows whether the market believes the price and synergies."
+      },
+      {
+        "concept": "ind-deal-financing",
+        "goal": "Debt-funded cash adds leverage but no dilution, stock shares risk and dilutes, and the choice signals the buyer's view of its valuation and balance sheet."
+      },
+      {
+        "concept": "ind-pro-forma-impact",
+        "goal": "Know the headline accretion or dilution, synergy size and timing, pro forma leverage and ownership split, and what drives them."
+      },
+      {
+        "concept": "ma-signing-to-closing",
+        "goal": "Regulatory approvals, shareholder votes and financing conditions set the timeline and explain the spread between offer and trading price."
+      },
+      {
+        "concept": "ind-termination-fees",
+        "goal": "Breakup and reverse termination fees allocate closing risk between the parties, and go-shops let a target seek better offers after signing."
+      },
+      {
+        "concept": "ind-failed-deals",
+        "goal": "A failed deal is discussed through its original rationale, why it broke, what each side lost, and what happened afterward."
+      },
+      {
+        "concept": "ma-deal-success-measures",
+        "goal": "Whether a deal created value shows in relative share price, synergies delivered, ROIC versus cost of capital, and later impairments or divestitures."
+      },
+      {
+        "concept": "ind-hindsight-critique",
+        "goal": "A good critique picks one or two specific changes, such as consideration mix, premium or earlier divestitures, and explains each trade-off."
+      },
+      {
+        "concept": "ind-deal-pushback",
+        "goal": "When challenged or unsure, be honest, engage with the argument, defend with evidence, and change your view when persuaded."
+      }
+    ]
+  }
+}

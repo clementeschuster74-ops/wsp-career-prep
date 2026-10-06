@@ -1,0 +1,1108 @@
+[
+  {
+    "id": "ma-concepts-001",
+    "number": "MA-1",
+    "lesson": "ma-c-1",
+    "q": "Why would one company want to acquire another?",
+    "a": "Because the buyer believes the combined company will be worth more than the two separately, and that it can capture that value for less than it would cost to build it alone. Common motives include cost savings from eliminating overlap, revenue growth through new customers, products, or geographies, acquiring technology or talent, gaining market share or pricing power, and vertical control of the supply chain. Sometimes the motive is defensive: keeping a competitor from buying the asset first.",
+    "keyPoints": [
+      "Combined company worth more than the two apart",
+      "Cheaper or faster than building it alone",
+      "Motives: cost synergies, revenue growth, tech/talent, market power",
+      "Can be defensive: block a competitor from the asset"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-002",
+    "number": "MA-2",
+    "lesson": "ma-c-1",
+    "q": "What's the difference between a horizontal, vertical, and conglomerate merger?",
+    "a": "A horizontal merger combines direct competitors in the same industry, such as two regional banks, and is usually driven by cost synergies and market share. A vertical merger combines companies at different stages of the same value chain, like a manufacturer buying a supplier or distributor, to secure inputs or capture margin. A conglomerate merger combines unrelated businesses. It offers the fewest operational synergies and is often justified by diversification, which shareholders can usually achieve more cheaply on their own.",
+    "keyPoints": [
+      "Horizontal: direct competitors, driven by cost synergies and share",
+      "Vertical: different stages of the same value chain",
+      "Conglomerate: unrelated businesses, fewest synergies",
+      "Watch out: diversification is something shareholders can do themselves"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-003",
+    "number": "MA-17",
+    "lesson": "ma-c-1",
+    "q": "Studies suggest many acquisitions fail to create value for the buyer. Why is that?",
+    "a": "The main reason is overpayment. Competitive auctions and optimistic synergy estimates push premiums above the value the buyer can actually capture, so most of the gain goes to the target's shareholders. Integration is the second big failure point: culture clashes, lost key employees, customer attrition, and IT or systems problems delay or wipe out the projected synergies. Other causes are weak due diligence, management empire-building, and deals done for strategic fit that never turns into cash flow.",
+    "keyPoints": [
+      "Main cause: overpaying, so target shareholders capture the gain",
+      "Auctions and optimistic synergy estimates inflate premiums",
+      "Integration failures: culture, talent loss, customers, IT",
+      "Also weak diligence and empire-building"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-004",
+    "number": "MA-18",
+    "lesson": "ma-c-1",
+    "q": "Who can usually pay more for a company, a strategic buyer or a financial buyer? Why?",
+    "a": "Usually a strategic buyer. A strategic can count on synergies such as cost cuts, cross-selling, and a lower combined cost of capital, which justify a higher price, and it often has a longer investment horizon and cheaper equity currency. A financial buyer like a PE firm is limited by the leverage it can raise and the return hurdle it needs to hit on exit, typically around 20%+ IRR. The exception is when credit markets are very loose and sponsors can use heavy leverage, or when the sponsor already owns a platform company that creates its own synergies.",
+    "keyPoints": [
+      "Usually the strategic buyer",
+      "Synergies justify a higher price",
+      "Sponsors are capped by leverage and ~20%+ IRR hurdle",
+      "Exceptions: loose credit markets or a sponsor platform with synergies"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-005",
+    "number": "MA-28",
+    "lesson": "ma-c-1",
+    "q": "What's the difference between a merger and an acquisition?",
+    "a": "In practice the terms are used interchangeably, but technically an acquisition is when one company buys another and clearly takes control, so the buyer's shareholders own most of the combined company and its management usually runs it. A merger implies two companies of broadly similar size combining, with ownership and board seats more evenly split. Legally, 'merger' also describes the mechanism in which one entity is absorbed into another, which can happen in either situation.",
+    "keyPoints": [
+      "Terms used interchangeably in practice",
+      "Acquisition: buyer clearly takes control, its holders own most",
+      "Merger: similar-size companies, ownership and board more evenly split",
+      "Legally, merger is also the mechanism of absorbing one entity"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-006",
+    "number": "MA-19",
+    "lesson": "ma-c-1",
+    "q": "What's the difference between a stock purchase and an asset purchase?",
+    "a": "In a stock purchase the buyer acquires the target's shares, so it takes the whole legal entity, including all its assets, liabilities, and contracts, known and unknown. In an asset purchase the buyer picks specific assets and liabilities, leaving unwanted liabilities with the seller. Buyers generally prefer asset deals because they limit liability exposure and give them a tax step-up. Sellers usually prefer stock deals because they get a clean exit and, for a C corporation, avoid double taxation. Asset deals are also more cumbersome because contracts and permits may have to be individually transferred.",
+    "keyPoints": [
+      "Stock purchase: buy shares, inherit the whole entity and all liabilities",
+      "Asset purchase: pick specific assets and liabilities",
+      "Buyers prefer asset deals: limited liability and tax step-up",
+      "Sellers prefer stock deals: clean exit, avoid C-corp double tax"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-007",
+    "number": "MA-29",
+    "lesson": "ma-c-1",
+    "q": "What is a control premium, and why do buyers pay one?",
+    "a": "A control premium is the amount paid above the target's unaffected share price, often somewhere around 20-40% for a public company. Buyers pay it because owning control is worth more than owning a minority stake: the acquirer can set strategy, replace management, redirect cash flows, and capture synergies. Target shareholders also won't agree to sell at market price, since that price already reflects the stand-alone company, so a premium is needed to win their votes or get them to tender.",
+    "keyPoints": [
+      "Price paid above the unaffected share price",
+      "Typically ~20–40% for a public company",
+      "Control lets the buyer set strategy and capture synergies",
+      "Market price reflects standalone value, so holders won't sell at it"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-008",
+    "number": "MA-144",
+    "lesson": "ma-c-1",
+    "q": "What's the difference between a one-step merger and a two-step tender offer structure for acquiring a public company?",
+    "a": "In a one-step merger the target's shareholders vote on the deal at a special meeting. That requires a proxy statement and regulatory review, so it usually takes several months. In a two-step deal the buyer first launches a tender offer directly to shareholders and, once it holds enough shares, completes a back-end merger to squeeze out the rest. Tender offers can close much faster, which reduces the risk of a competing bid. They are harder to use when the deal needs a long regulatory approval or when the consideration includes stock that must be registered.",
+    "keyPoints": [
+      "One-step: shareholder vote at a special meeting, proxy, months",
+      "Two-step: tender offer first, then back-end squeeze-out merger",
+      "Tender offers close faster, less risk of a competing bid",
+      "Harder with long regulatory reviews or stock needing registration"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-009",
+    "number": "MA-52",
+    "lesson": "ma-c-1",
+    "q": "What is the winner's curse in M&A?",
+    "a": "The winner's curse is the tendency of the winning bidder in a competitive auction to overpay. Every bidder estimates the target's value with some error, and the winner is usually the one with the most optimistic estimate of synergies or growth. So winning is itself a sign that you probably overestimated the value. Disciplined buyers guard against this by setting a walk-away price in advance and being skeptical of synergies they can't clearly identify.",
+    "keyPoints": [
+      "Winning bidder in an auction tends to overpay",
+      "Winner usually has the most optimistic synergy/growth estimate",
+      "Winning is itself a sign you overestimated value",
+      "Defense: set a walk-away price, be skeptical of vague synergies"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-010",
+    "number": "MA-53",
+    "lesson": "ma-c-1",
+    "q": "Why might a buyer rationally pay more than a target's standalone intrinsic value?",
+    "a": "Because the value to that specific buyer includes synergies. If a target is worth $1 billion on its own and the buyer can capture $300 million of present-valued cost and revenue synergies, paying up to $1.3 billion can still break even for the buyer. Other rational reasons are strategic scarcity (few comparable assets exist), defensive value (stopping a competitor from getting the asset), and the option value of entering a new market. The key is that the premium should not exceed the value the buyer can realistically capture.",
+    "keyPoints": [
+      "Value to this buyer includes synergies",
+      "E.g. $1bn standalone + $300m PV synergies = up to $1.3bn",
+      "Also scarcity, defensive value, option value of new markets",
+      "Watch out: premium can't exceed synergies the buyer can capture"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-011",
+    "number": "MA-90",
+    "lesson": "ma-c-1",
+    "q": "What is a tuck-in or bolt-on acquisition?",
+    "a": "A tuck-in, or bolt-on, is a small acquisition that gets folded into the buyer's existing business rather than run as a separate unit. The target usually adds a product line, a region, a customer base, or a capability, and the buyer can integrate it quickly on its existing infrastructure. These deals are common for strategic buyers and for PE platform companies because they are low risk, often bought at lower multiples, and synergies are easy to identify.",
+    "keyPoints": [
+      "Small acquisition folded into the existing business",
+      "Adds a product, region, customers, or capability",
+      "Low risk, often lower multiples, easy synergies",
+      "Common for strategics and PE platform companies"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-012",
+    "number": "MA-112",
+    "lesson": "ma-c-1",
+    "q": "What is a merger of equals, and what makes these deals difficult?",
+    "a": "A merger of equals combines two companies of similar size, typically through an all-stock exchange with little or no premium, with ownership, board seats, and senior roles split roughly evenly. They are hard to pull off because of the social issues: who becomes CEO, where headquarters goes, and whose name and culture win. Shared leadership often slows decision-making and integration. And since neither side's shareholders get much of a premium, both groups have to be convinced that synergies alone justify the deal.",
+    "keyPoints": [
+      "Similar-size companies, usually all-stock with little or no premium",
+      "Ownership, board, senior roles split roughly evenly",
+      "Hard part is social issues: CEO, HQ, name, culture",
+      "Shared leadership slows integration; synergies must justify it"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-013",
+    "number": "MA-91",
+    "lesson": "ma-c-1",
+    "q": "How does a company decide whether to buy or build a new capability?",
+    "a": "It compares the cost, speed, and risk of each path. Building organically avoids paying a premium and the risk of integration, but it can take years and may fail. Buying gets immediate access to products, customers, talent, and market position, but at a premium and with integration risk. Companies tend to buy when time-to-market matters, when the capability is hard to replicate (such as proprietary technology, licenses, or scarce talent), or when the target's price is reasonable compared with the cost and risk of building.",
+    "keyPoints": [
+      "Compare cost, speed, and risk of each path",
+      "Build: no premium or integration risk, but slow and may fail",
+      "Buy: immediate access, but premium plus integration risk",
+      "Buy when speed matters or the capability is hard to replicate"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-014",
+    "number": "MA-30",
+    "lesson": "ma-c-1",
+    "q": "When a buyer says it's acquiring a company for $1 billion, is that the equity value or the enterprise value?",
+    "a": "It depends, so it's worth asking. For public-company deals the headline number is usually the equity purchase price, meaning the offer price per share times diluted shares. For private deals, and when comparing to EBITDA multiples, the relevant figure is often enterprise value, which adds the target's debt and other claims and subtracts cash. In most deals the buyer effectively pays for both: it pays equity holders the purchase price and then assumes or refinances the target's debt, so the total economic cost is closer to enterprise value.",
+    "keyPoints": [
+      "It depends, so ask",
+      "Public deals: headline is usually equity value (price × diluted shares)",
+      "Private deals and EBITDA multiples: often enterprise value",
+      "Buyer pays equity and assumes/refinances debt, so true cost ≈ EV"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-015",
+    "number": "MA-113",
+    "lesson": "ma-c-1",
+    "q": "How would you judge whether an acquisition created value a few years after it closed?",
+    "a": "The best test is whether the acquirer earned a return on the total investment above its cost of capital. Compare ROIC on the full purchase price, including the premium and integration costs, with the WACC. You can also check whether the promised synergies were realized on schedule, whether the acquirer's stock beat peers or an index after the deal, and whether any goodwill impairments were taken. EPS accretion alone isn't proof, because a deal can raise EPS and still earn less than its cost of capital.",
+    "keyPoints": [
+      "Test: ROIC on full purchase price vs. WACC",
+      "Include the premium and integration costs",
+      "Check synergy delivery, stock vs. peers, goodwill impairments",
+      "Watch out: EPS accretion alone doesn't prove value creation"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-016",
+    "number": "MA-145",
+    "lesson": "ma-c-1",
+    "q": "What is a reverse merger?",
+    "a": "A reverse merger is when a private company becomes public by merging into an existing public shell company instead of doing an IPO. The private company's shareholders receive most of the shell's shares, so they end up controlling the combined public entity. It is faster and cheaper than a traditional IPO and doesn't depend on market windows. The downsides are less capital raised, limited analyst coverage and liquidity, and a risk of inheriting the shell's hidden liabilities. For accounting, the private company is usually treated as the acquirer.",
+    "keyPoints": [
+      "Private company goes public by merging into a public shell",
+      "Private holders get most shares and control the combined company",
+      "Faster and cheaper than an IPO, not tied to market windows",
+      "Downsides: little capital raised, thin coverage, shell's hidden liabilities"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-017",
+    "number": "MA-54",
+    "lesson": "ma-c-1",
+    "q": "Why does an acquirer's stock price often fall when it announces a deal?",
+    "a": "The market is judging whether the buyer overpaid. If investors believe the premium is larger than the synergies the buyer can realistically capture, value is being transferred from the acquirer's shareholders to the target's, and the stock drops by roughly that amount. Other reasons include worries about integration risk, higher leverage, dilution from issuing stock, a strategic move investors dislike, or a signal that management believes its own shares are overvalued if it pays with stock.",
+    "keyPoints": [
+      "Market judges whether the buyer overpaid",
+      "Premium above achievable synergies transfers value to target holders",
+      "Also integration risk, higher leverage, dilution",
+      "Paying in stock can signal management thinks its shares are overvalued"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-018",
+    "number": "MA-114",
+    "lesson": "ma-c-1",
+    "q": "Why are investors skeptical of diversification as a reason for an acquisition?",
+    "a": "Because shareholders can diversify on their own, cheaply, by holding a portfolio of stocks, so they don't need management to pay a control premium to do it for them. Combining unrelated businesses rarely produces real operating synergies, and it often leads to a conglomerate discount because the combined company is harder to analyze and capital may be misallocated across divisions. Diversification mostly reduces risk for management and employees, not for diversified investors, which is why it can look like empire-building.",
+    "keyPoints": [
+      "Shareholders can diversify cheaply on their own",
+      "No reason to pay a control premium for it",
+      "Few real synergies; often a conglomerate discount",
+      "Mainly reduces risk for management, looks like empire-building"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-019",
+    "number": "MA-146",
+    "lesson": "ma-c-1",
+    "q": "What is a reverse triangular merger and why is it so common?",
+    "a": "In a reverse triangular merger the acquirer sets up a merger subsidiary, which merges into the target. The target survives as a wholly owned subsidiary of the acquirer, and the target's shareholders receive the deal consideration. It is popular because the target's legal entity stays intact, so its contracts, licenses, and permits usually don't need to be reassigned, which avoids many consent requirements. It also keeps the target's liabilities inside a subsidiary rather than on the parent, and it requires only the target's shareholders to vote.",
+    "keyPoints": [
+      "Acquirer's merger sub merges into the target",
+      "Target survives as a wholly owned subsidiary",
+      "Contracts and permits stay intact, avoiding most consents",
+      "Liabilities stay in the sub; only target holders vote"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-020",
+    "number": "MA-55",
+    "lesson": "ma-c-1",
+    "q": "What role does antitrust review play in an M&A deal?",
+    "a": "Regulators review larger deals to make sure the combination won't substantially reduce competition. Parties above certain size thresholds must file before closing and wait for clearance, and regulators can clear the deal, ask for more information, require remedies such as divesting overlapping businesses, or sue to block it. For deal teams this creates timing risk and closing risk, which is why purchase agreements often include regulatory covenants and reverse termination fees that the buyer pays if approval fails.",
+    "keyPoints": [
+      "Regulators check the deal won't substantially reduce competition",
+      "Deals above size thresholds file and wait before closing",
+      "Outcomes: clear, second request, remedies/divestitures, or sue to block",
+      "Creates timing and closing risk: covenants, reverse termination fees"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-021",
+    "number": "MA-3",
+    "lesson": "ma-c-2",
+    "q": "Walk me through a typical sell-side M&A process.",
+    "a": "First is preparation, where the banker and the company prepare marketing materials, a financial model, and a buyer list.\nIn the first round, teasers go out, interested parties sign NDAs and receive the CIM, and then they submit non-binding indications of interest.\nIn the second round, a shortlist of bidders gets management presentations and data room access and does detailed diligence.\nThen come final bids, where bidders submit binding offers with a markup of the purchase agreement.\nFinally, the seller negotiates with the winner, signs a definitive agreement, and then closes after regulatory and shareholder approvals.",
+    "keyPoints": [
+      "Prep: materials, model, buyer list",
+      "Round 1: teaser, NDA, CIM, non-binding IOIs",
+      "Round 2: management presentations, data room, diligence",
+      "Final binding bids with agreement markup, then sign and close"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-022",
+    "number": "MA-20",
+    "lesson": "ma-c-2",
+    "q": "What are the pros and cons of a broad auction versus a negotiated sale?",
+    "a": "A broad auction contacts many potential buyers. Competitive tension tends to maximize price and helps the board show it met its fiduciary duties. The downsides are that it takes longer, costs more, risks leaks that unsettle employees and customers, and exposes sensitive information to competitors. A negotiated sale with one or two buyers is faster, more confidential, and less disruptive, but gives up competitive pressure on price. A targeted auction with a handful of likely buyers sits in between.",
+    "keyPoints": [
+      "Broad auction: competitive tension maximizes price",
+      "Also helps the board show it met fiduciary duties",
+      "Auction cons: slower, costlier, leak and confidentiality risk",
+      "Negotiated sale: fast and discreet, but less price pressure"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-023",
+    "number": "MA-31",
+    "lesson": "ma-c-2",
+    "q": "What is a teaser?",
+    "a": "A teaser is a short, usually one- or two-page, anonymous summary sent to potential buyers at the start of a sale process to gauge interest. It describes the business, its key investment highlights, and headline financials without naming the company. Parties that are interested sign an NDA, after which they receive the full Confidential Information Memorandum.",
+    "keyPoints": [
+      "Short, one- or two-page anonymous summary",
+      "Business, investment highlights, headline financials, no name",
+      "Sent at the start to gauge buyer interest",
+      "Interested parties sign an NDA, then get the CIM"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-024",
+    "number": "MA-4",
+    "lesson": "ma-c-2",
+    "q": "What is a CIM and what does it contain?",
+    "a": "A Confidential Information Memorandum is the main marketing document in a sale process, sent to potential buyers after they sign an NDA. It usually contains an executive summary and investment highlights, a description of the business, products, and customers, industry overview, management team, historical financials, and often management's projections. Its goal is to give buyers enough information to submit a first-round indication of interest while presenting the company in the best defensible light.",
+    "keyPoints": [
+      "Confidential Information Memorandum: main marketing document",
+      "Sent after the NDA",
+      "Contents: highlights, business, industry, management, financials, projections",
+      "Goal: enough information for a first-round IOI"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-025",
+    "number": "MA-92",
+    "lesson": "ma-c-2",
+    "q": "Why does a buyer sign an NDA before getting information in a sale process?",
+    "a": "The non-disclosure agreement protects the seller's confidential information, such as financials, customers, and projections, which could hurt it if leaked or used by a competitor. It restricts the buyer to using the information only to evaluate the deal and often includes non-solicitation of employees. For public targets it usually includes a standstill provision that bars the bidder from buying shares or launching a hostile bid for a set period.",
+    "keyPoints": [
+      "Protects the seller's confidential information",
+      "Use only to evaluate the deal; often non-solicit of employees",
+      "Public targets: standstill bars buying shares or going hostile",
+      "Leaked data could help competitors"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-026",
+    "number": "MA-32",
+    "lesson": "ma-c-2",
+    "q": "What's the difference between an IOI and an LOI?",
+    "a": "An indication of interest (IOI) is a non-binding first-round bid, usually a valuation range plus key assumptions, financing sources, and diligence needs, that the seller uses to narrow the field. A letter of intent (LOI) comes later and is more detailed. It sets out a specific price, structure, key terms, and conditions, and often grants exclusivity. The LOI's economic terms are still generally non-binding, but provisions such as exclusivity and confidentiality are typically binding.",
+    "keyPoints": [
+      "IOI: non-binding first-round bid, usually a valuation range",
+      "Seller uses IOIs to narrow the field",
+      "LOI: later, specific price, structure, terms; often exclusivity",
+      "Watch out: LOI price is non-binding, but exclusivity and confidentiality bind"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-027",
+    "number": "MA-33",
+    "lesson": "ma-c-2",
+    "q": "What happens during due diligence in an M&A deal?",
+    "a": "The buyer checks that the business is what the seller says it is and looks for risks that affect price or structure. That covers financial diligence (quality of earnings, working capital, debt-like items), commercial diligence (market, customers, competition), legal (contracts, litigation, IP), tax, HR and benefits, IT, and environmental issues. Most of it happens in a virtual data room plus management meetings and expert calls, and findings flow into the valuation, the reps and warranties, and indemnification.",
+    "keyPoints": [
+      "Confirm the business is as represented; find risks to price",
+      "Financial: quality of earnings, working capital, debt-like items",
+      "Also commercial, legal, tax, HR, IT, environmental",
+      "Findings feed valuation, reps and warranties, indemnification"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-028",
+    "number": "MA-34",
+    "lesson": "ma-c-2",
+    "q": "What is a no-shop clause?",
+    "a": "A no-shop clause in the merger agreement bars the target from soliciting, encouraging, or negotiating other acquisition proposals after signing. It protects the buyer's investment in the deal and makes it harder for a rival to swoop in. For public targets it almost always comes with a fiduciary out, which lets the board respond to an unsolicited superior proposal and terminate the agreement, usually after giving the original buyer matching rights and paying a breakup fee.",
+    "keyPoints": [
+      "Bars the target from soliciting other bids after signing",
+      "Protects the buyer's investment in the deal",
+      "Public targets keep a fiduciary out for superior proposals",
+      "Usually paired with matching rights and a breakup fee"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-029",
+    "number": "MA-56",
+    "lesson": "ma-c-2",
+    "q": "What is a go-shop provision and when would you see one?",
+    "a": "A go-shop lets the target actively solicit competing bids for a set window after signing, often 30 to 60 days, usually with a reduced breakup fee for any buyer that emerges in that window. It typically appears when the target signed with one buyer without a full auction, such as a quick negotiated deal with a private equity firm or a management buyout. It helps the board show it tested the market. In practice go-shops rarely produce a topping bid, because the first bidder has matching rights and a head start.",
+    "keyPoints": [
+      "Target can solicit competing bids after signing, often 30–60 days",
+      "Usually a reduced breakup fee in that window",
+      "Seen after no full auction: quick PE deal or MBO",
+      "Watch out: rarely produces a topping bid, first bidder can match"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-030",
+    "number": "MA-57",
+    "lesson": "ma-c-2",
+    "q": "What is a MAC clause?",
+    "a": "A material adverse change (MAC or MAE) clause lets the buyer walk away between signing and closing if the target suffers a significant, long-lasting deterioration in its business. It is usually tightly drafted, with carve-outs for general economic conditions, industry-wide changes, and changes in law, unless the target is hit disproportionately. Courts set a high bar for invoking a MAC, so buyers rarely succeed in using one. In practice it serves more as leverage to renegotiate the price.",
+    "keyPoints": [
+      "Lets buyer walk if target suffers a significant, lasting deterioration",
+      "Carve-outs: economy, industry changes, law, unless disproportionate",
+      "Courts set a very high bar to invoke it",
+      "In practice mostly leverage to renegotiate price"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-031",
+    "number": "MA-58",
+    "lesson": "ma-c-2",
+    "q": "What are breakup fees and reverse breakup fees?",
+    "a": "A breakup (termination) fee is paid by the target to the buyer if the deal falls through for reasons such as the target accepting a superior offer or its board changing its recommendation. For public deals it is typically a few percent of equity value, and it compensates the buyer for time and costs while discouraging interlopers. A reverse breakup fee is paid by the buyer to the target if the buyer can't close, commonly because financing fails or regulators block the deal. Sponsors and deals with antitrust risk tend to have larger reverse fees.",
+    "keyPoints": [
+      "Breakup fee: target pays buyer, e.g. superior offer accepted",
+      "Typically a few percent of equity value",
+      "Reverse breakup fee: buyer pays target if it can't close",
+      "Reverse fee triggers: financing failure or regulatory block"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-032",
+    "number": "MA-147",
+    "lesson": "ma-c-2",
+    "q": "What is stapled financing and why would a sell-side bank offer it?",
+    "a": "Stapled financing is a pre-arranged debt package, usually from the sell-side advisor's lending arm, offered to all bidders in an auction, especially financial buyers. It sets a floor on the leverage available, speeds up the process, and signals the amount of debt the business can support, which can push bids up. The criticism is the conflict of interest: the sell-side bank earns financing fees only if a leveraged buyer wins, which may bias its advice, so boards scrutinize it and bidders are free to use their own financing.",
+    "keyPoints": [
+      "Pre-arranged debt package from the sell-side bank's lending arm",
+      "Offered to all bidders, especially sponsors",
+      "Sets a leverage floor, speeds process, can push bids up",
+      "Watch out: conflict, bank earns fees only if a levered buyer wins"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-033",
+    "number": "MA-148",
+    "lesson": "ma-c-2",
+    "q": "What is a fiduciary out and why is it in almost every public merger agreement?",
+    "a": "A fiduciary out lets the target's board terminate the merger agreement or change its recommendation to accept an unsolicited superior proposal, usually after notifying the buyer, giving it a chance to match, and paying the breakup fee. It exists because the directors owe fiduciary duties to shareholders, and courts may not enforce a contract that completely locks the board into a worse deal. The negotiation is really over how strong the protections around it are: the size of the fee, the length of matching rights, and how 'superior proposal' is defined.",
+    "keyPoints": [
+      "Lets the board terminate for an unsolicited superior proposal",
+      "Conditions: notice, matching rights, pay the breakup fee",
+      "Exists because directors owe fiduciary duties to shareholders",
+      "Negotiation is over fee size, match period, 'superior' definition"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-034",
+    "number": "MA-93",
+    "lesson": "ma-c-2",
+    "q": "What does a sell-side banker do compared with a buy-side banker?",
+    "a": "A sell-side advisor represents the company being sold. It prepares the materials, identifies and contacts buyers, runs the process, and negotiates to get the best price and terms, and it often delivers a fairness opinion. A buy-side advisor represents the acquirer. It helps identify targets, values them, structures the offer and financing, advises on bid strategy, and helps with diligence and negotiation. Sell-side mandates are generally more process-driven and more likely to end in a completed deal.",
+    "keyPoints": [
+      "Sell-side represents the company being sold",
+      "Sell-side: materials, buyer outreach, runs process, fairness opinion",
+      "Buy-side represents the acquirer: targets, valuation, structure, bid strategy",
+      "Sell-side mandates are more likely to end in a completed deal"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-035",
+    "number": "MA-94",
+    "lesson": "ma-c-2",
+    "q": "What is a management presentation in a sale process?",
+    "a": "A management presentation is a meeting, usually in the second round, where the target's senior management presents the business directly to shortlisted bidders and answers their questions. It covers strategy, operations, financial performance, and projections in more depth than the CIM. For buyers it is a chance to evaluate the management team they would be backing. For the seller it is a chance to build credibility and competitive interest before final bids.",
+    "keyPoints": [
+      "Second-round meeting: management presents to shortlisted bidders",
+      "Deeper than the CIM: strategy, operations, projections",
+      "Buyers evaluate the team they'd be backing",
+      "Seller builds credibility and competitive tension before final bids"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-036",
+    "number": "MA-95",
+    "lesson": "ma-c-2",
+    "q": "Why are auctions usually run in two rounds rather than one?",
+    "a": "Two rounds let the seller balance reach against efficiency and confidentiality. The first round uses limited information, just the CIM, to collect non-binding bids from many parties cheaply and find out who is serious. Only the shortlisted bidders get the sensitive material, meaning full data room access, management meetings, and site visits. This limits disclosure to competitors, keeps management's time manageable, and keeps enough bidders in the final round to preserve competitive tension.",
+    "keyPoints": [
+      "Round 1: limited info (CIM) to many bidders, cheap filtering",
+      "Round 2: sensitive data only for the shortlist",
+      "Limits disclosure to competitors and management time",
+      "Keeps enough bidders to preserve competitive tension"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-037",
+    "number": "MA-59",
+    "lesson": "ma-c-2",
+    "q": "What are reps, warranties, and indemnification in a purchase agreement?",
+    "a": "Representations and warranties are statements of fact the seller makes about the business, such as the accuracy of its financials, absence of undisclosed liabilities, compliance with laws, and ownership of IP. If one turns out to be false, indemnification provisions let the buyer recover losses from the seller, subject to limits such as a deductible or basket, a cap, and a survival period. Part of the purchase price is often held in escrow to fund potential claims. These terms allocate risk between buyer and seller.",
+    "keyPoints": [
+      "Reps and warranties: seller's statements of fact about the business",
+      "Indemnification: buyer recovers losses if a rep is false",
+      "Limits: basket/deductible, cap, survival period",
+      "Escrow often funds claims; together they allocate risk"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-038",
+    "number": "MA-60",
+    "lesson": "ma-c-2",
+    "q": "Why is there often a gap between signing and closing, and what has to happen in between?",
+    "a": "Signing is when the definitive agreement is executed. Closing is when ownership and money actually change hands. The gap exists because conditions have to be satisfied first: antitrust and other regulatory approvals, shareholder votes, third-party consents, and financing. During the gap the target operates under interim covenants restricting major actions without the buyer's consent, and the buyer is exposed to the risk that the business deteriorates. Closing risk and the time value of money are why target shares usually trade at a discount to the offer price.",
+    "keyPoints": [
+      "Signing executes the agreement; closing transfers ownership and cash",
+      "Conditions: regulatory approvals, shareholder votes, consents, financing",
+      "Interim covenants restrict the target meanwhile",
+      "Closing risk is why targets trade below the offer price"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-039",
+    "number": "MA-61",
+    "lesson": "ma-c-2",
+    "q": "How does a seller pick between competing bids? Is it always the highest price?",
+    "a": "Not always. The seller looks at the highest value it can actually count on. Beyond headline price, that includes the form of consideration (cash is certain, stock depends on the buyer's share price), financing certainty, regulatory and antitrust risk, closing conditions and timing, how aggressive the markup of the purchase agreement is, and the size of indemnification and escrow. A slightly lower bid with committed financing and no antitrust issues can be worth more than a higher bid with real closing risk.",
+    "keyPoints": [
+      "Not always: highest value the seller can count on",
+      "Consider form of consideration: cash is certain, stock varies",
+      "Financing certainty, antitrust risk, conditions, timing",
+      "Also agreement markup, indemnification, escrow size"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-040",
+    "number": "MA-149",
+    "lesson": "ma-c-2",
+    "q": "What are matching rights and how do they affect competing bidders?",
+    "a": "Matching rights give the original buyer the right to be told about a superior proposal and a short window, often a few business days, to amend its offer to match or beat it before the target can terminate. They protect the first bidder's investment and discourage interlopers, since a rival knows it will likely have to bid twice and pay the breakup fee. Combined with a no-shop and breakup fee, matching rights make topping bids less likely. Courts generally accept them as long as they don't make a superior bid effectively impossible.",
+    "keyPoints": [
+      "Original buyer is told of a superior proposal and can match",
+      "Short window, often a few business days",
+      "Discourages rivals: must bid twice and fund the breakup fee",
+      "Courts accept them unless a topping bid becomes effectively impossible"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-041",
+    "number": "MA-150",
+    "lesson": "ma-c-2",
+    "q": "What is representations and warranties insurance and why has it become common?",
+    "a": "R&W insurance is a policy, usually bought by the buyer, that covers losses from breaches of the seller's representations in the purchase agreement. The buyer claims against the insurer instead of the seller, so the seller can accept a much smaller escrow or indemnity and get a cleaner exit. This is especially valuable for private equity sellers who want to distribute proceeds quickly. It makes bids more competitive in auctions. Coverage usually excludes known issues found in diligence and certain risks such as forward-looking projections.",
+    "keyPoints": [
+      "Policy covering losses from breaches of seller reps",
+      "Usually bought by the buyer, who claims against the insurer",
+      "Seller accepts smaller escrow/indemnity, cleaner exit (PE sellers)",
+      "Excludes known diligence issues and forward-looking projections"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-042",
+    "number": "MA-5",
+    "lesson": "ma-c-3",
+    "q": "What is a hostile takeover?",
+    "a": "A hostile takeover is an attempt to buy a company over the objection of its board. Rather than negotiating with directors, the bidder goes directly to shareholders, usually through a tender offer to buy their shares, a proxy fight to replace the board with directors who will approve the deal, or both. Many hostile situations start with an unsolicited offer and turn hostile only after the board rejects it.",
+    "keyPoints": [
+      "Attempt to buy a company over its board's objection",
+      "Bidder goes directly to shareholders",
+      "Tools: tender offer, proxy fight, or both",
+      "Often starts as an unsolicited offer the board rejects"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-043",
+    "number": "MA-96",
+    "lesson": "ma-c-3",
+    "q": "What is a bear hug?",
+    "a": "A bear hug is an unsolicited offer, often at a significant premium, sent to the target's board, and frequently made public, before any formal hostile action. It puts pressure on the directors because rejecting a generous offer can anger shareholders and raise questions about the board's fiduciary duties. It is often the first step in a hostile approach, used to get the board to negotiate before the bidder escalates to a tender offer or proxy fight.",
+    "keyPoints": [
+      "Unsolicited offer to the board, often at a big premium",
+      "Frequently made public to pressure directors",
+      "Rejecting it can anger shareholders and raise fiduciary questions",
+      "Often the first step before a tender offer or proxy fight"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-044",
+    "number": "MA-62",
+    "lesson": "ma-c-3",
+    "q": "What's the difference between a tender offer and a proxy fight in a hostile bid?",
+    "a": "A tender offer is a public offer to buy shares directly from shareholders at a fixed price, usually a premium, often conditioned on getting a minimum percentage. It goes around the board to shareholders. A proxy fight asks shareholders to vote the bidder's nominees onto the board, so the new directors can then approve the deal or remove defenses. Hostile bidders often combine them, because defenses like a poison pill can block a tender offer, and removing the pill requires control of the board.",
+    "keyPoints": [
+      "Tender offer: buy shares directly from holders at a premium",
+      "Proxy fight: elect the bidder's nominees to the board",
+      "New directors can approve the deal or remove defenses",
+      "Often combined, since a pill blocks a tender offer alone"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-045",
+    "number": "MA-21",
+    "lesson": "ma-c-3",
+    "q": "How does a poison pill work?",
+    "a": "A poison pill, or shareholder rights plan, gives every shareholder except the hostile bidder the right to buy additional shares at a steep discount, often half price, once someone acquires more than a trigger threshold, commonly 10-20%. If triggered, the flood of cheap shares massively dilutes the bidder's stake and makes the acquisition prohibitively expensive, so in practice pills are almost never triggered. Their purpose is to force bidders to negotiate with the board, which can redeem the pill for a deal it approves. Bidders counter by running a proxy fight to replace the board.",
+    "keyPoints": [
+      "Holders except the bidder can buy shares at a steep discount",
+      "Triggered above a threshold, commonly 10–20%",
+      "Massive dilution makes the deal prohibitively expensive",
+      "Purpose: force negotiation; board can redeem it; bidder counters with proxy fight"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-046",
+    "number": "MA-35",
+    "lesson": "ma-c-3",
+    "q": "What is a staggered board and why does it deter hostile bids?",
+    "a": "A staggered, or classified, board divides directors into classes, typically three, with only one class up for election each year. A hostile bidder who wins a proxy fight can replace only about a third of the board at one annual meeting, so it needs at least two annual meetings, often more than a year, to gain a majority. That delay, especially combined with a poison pill the existing board won't redeem, makes a hostile bid far more costly and uncertain.",
+    "keyPoints": [
+      "Directors split into classes, typically three",
+      "Only one class elected each year",
+      "Bidder needs two annual meetings, often over a year, for a majority",
+      "Combined with a pill, makes hostile bids far costlier"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-047",
+    "number": "MA-36",
+    "lesson": "ma-c-3",
+    "q": "What's the difference between a white knight and a white squire?",
+    "a": "A white knight is a friendlier third party that the target invites to acquire it instead of the hostile bidder, usually on better terms for management or shareholders. A white squire doesn't buy the whole company. It buys a significant minority stake, often with voting power or friendly terms, so that the hostile bidder can't easily gain control. Both let the target avoid the hostile acquirer, but a white squire lets the company stay independent.",
+    "keyPoints": [
+      "White knight: friendlier third party acquires the whole target",
+      "White squire: buys a significant minority stake only",
+      "Squire's stake blocks the hostile bidder's control",
+      "Squire lets the target stay independent"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-048",
+    "number": "MA-97",
+    "lesson": "ma-c-3",
+    "q": "What is the Pac-Man defense?",
+    "a": "In a Pac-Man defense the target responds to a hostile bid by launching its own bid to acquire the would-be acquirer. It is rare because the target needs the size and financing to make a credible counteroffer, and the result can be a bruising fight that leaves both companies heavily indebted. It works best when the two companies are of similar size and the target can argue that combining under its own management would be better for shareholders.",
+    "keyPoints": [
+      "Target counters by bidding for the would-be acquirer",
+      "Rare: target needs size and financing to be credible",
+      "Can leave both companies heavily indebted",
+      "Works best between companies of similar size"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-049",
+    "number": "MA-37",
+    "lesson": "ma-c-3",
+    "q": "What are golden parachutes, and do they actually deter takeovers?",
+    "a": "Golden parachutes are large severance packages, such as cash, accelerated equity vesting, and benefits, paid to senior executives if they lose their jobs after a change of control. In theory they add to the cost of an acquisition. In practice they are usually too small relative to deal size to deter a serious bidder. Their real effect is often to make executives more willing to support a sale, since their personal downside is covered. Very large packages attract criticism from shareholders and adverse tax treatment.",
+    "keyPoints": [
+      "Large severance for executives after a change of control",
+      "Cash, accelerated vesting, benefits",
+      "Usually too small relative to deal size to deter a bidder",
+      "Real effect: makes executives more willing to support a sale"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-050",
+    "number": "MA-115",
+    "lesson": "ma-c-3",
+    "q": "What is the crown jewel defense?",
+    "a": "In a crown jewel defense the target sells, or grants an option to sell, its most valuable business or asset, the thing the hostile bidder really wants, to a friendly third party. Without that asset the target becomes less attractive and the bidder may walk away. It is risky and can destroy shareholder value, so boards have to be able to justify it on its business merits. Courts scrutinize lock-up options that seem designed only to end an auction.",
+    "keyPoints": [
+      "Target sells or options its most valuable asset to a friendly party",
+      "Makes the target less attractive to the hostile bidder",
+      "Risky, can destroy shareholder value",
+      "Board must justify on business merits; courts scrutinize lock-ups"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-051",
+    "number": "MA-116",
+    "lesson": "ma-c-3",
+    "q": "How can a leveraged recapitalization be used as a takeover defense?",
+    "a": "The target borrows heavily and uses the proceeds to pay a large special dividend or buy back shares. Shareholders get immediate value, which weakens the argument for the hostile premium, and the heavy new debt leaves the company with less borrowing capacity for an acquirer to use in financing a bid. Buybacks can also concentrate ownership among insiders. The cost is a much riskier balance sheet, which is why it's sometimes called a scorched-earth tactic.",
+    "keyPoints": [
+      "Target borrows heavily to fund a big dividend or buyback",
+      "Gives holders value now, weakening the case for the premium",
+      "Uses up debt capacity a bidder would rely on",
+      "Cost: much riskier balance sheet, scorched earth"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-052",
+    "number": "MA-117",
+    "lesson": "ma-c-3",
+    "q": "How do hostile bidders build a stake before announcing a bid, and what limits them?",
+    "a": "A bidder may quietly accumulate a toehold stake in the open market before going public. This lowers the average cost of acquiring control, gives it votes in a proxy fight, and yields a profit if a rival outbids it. The main limit is disclosure: once an investor crosses 5% ownership with intent to influence control, it must publicly file a Schedule 13D disclosing its stake and plans, which alerts the market and the target. Antitrust filing thresholds and poison pill triggers also cap how much it can buy without disclosure.",
+    "keyPoints": [
+      "Quietly build a toehold stake in the open market",
+      "Lowers average cost, adds proxy votes, profit if outbid",
+      "Limit: crossing 5% with control intent requires a Schedule 13D",
+      "Antitrust filing thresholds and pill triggers also cap buying"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-053",
+    "number": "MA-63",
+    "lesson": "ma-c-3",
+    "q": "Why are hostile takeovers relatively rare today?",
+    "a": "Because target defenses and the legal framework give boards a lot of leverage. Poison pills can be adopted quickly, staggered boards delay proxy fights, and courts generally defer to directors' business judgment in rejecting offers they consider inadequate. Hostile bids also cost more, take longer, and deny the bidder full due diligence, which raises the risk of overpaying. As a result, most unsolicited approaches end up as negotiated deals, often at a higher price, rather than true hostile acquisitions.",
+    "keyPoints": [
+      "Defenses give boards leverage: pills, staggered boards",
+      "Courts defer to board business judgment",
+      "Hostile bids cost more, take longer, lack full diligence",
+      "Most end as negotiated deals, often at a higher price"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-054",
+    "number": "MA-151",
+    "lesson": "ma-c-3",
+    "q": "What are Revlon duties?",
+    "a": "Under Delaware case law, once a board decides to sell the company for cash or otherwise puts control up for sale, its duty shifts from protecting the corporation's long-term strategy to getting the best value reasonably available for shareholders. The board becomes something like an auctioneer. It can't favor one bidder through defenses or deal protections without a good reason tied to shareholder value. Revlon duties generally aren't triggered in a stock-for-stock merger where control stays in a large, fluid group of public shareholders.",
+    "keyPoints": [
+      "Delaware doctrine triggered when control is put up for sale",
+      "Duty shifts to best value reasonably available for shareholders",
+      "Board acts like an auctioneer; can't favor a bidder without reason",
+      "Watch out: generally not triggered in stock-for-stock deals with dispersed control"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-055",
+    "number": "MA-118",
+    "lesson": "ma-c-3",
+    "q": "How can a dual-class share structure act as a takeover defense?",
+    "a": "In a dual-class structure, founders or insiders hold a class of shares with super-voting rights, such as ten votes per share, while public investors hold low- or no-vote shares. Insiders can control the vote even with a minority of the economic ownership, so a hostile bidder can't win a tender offer or proxy fight without their support. It's the most effective defense there is, but investors often penalize it because it weakens accountability, and some index providers restrict these companies.",
+    "keyPoints": [
+      "Insiders hold super-voting shares, e.g. ten votes each",
+      "Public holds low- or no-vote shares",
+      "Insiders control the vote with a minority economic stake",
+      "Most effective defense, but investors and index providers penalize it"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-056",
+    "number": "MA-152",
+    "lesson": "ma-c-3",
+    "q": "Why is a poison pill combined with a staggered board considered so powerful?",
+    "a": "Each defense alone can be overcome. A pill can be removed by replacing the board through a proxy fight, and a staggered board only delays control, but a bidder could still buy a majority through a tender offer. Together, the bidder can't buy shares past the pill trigger, and it can't quickly elect a new board to redeem the pill, because only one class of directors is elected each year. The bidder must win two annual elections, often more than a year apart, which most bidders won't wait for.",
+    "keyPoints": [
+      "Each defense alone can be overcome",
+      "Pill blocks buying past the trigger",
+      "Staggered board blocks quickly electing directors to redeem the pill",
+      "Bidder must win two annual elections, often over a year"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-057",
+    "number": "MA-98",
+    "lesson": "ma-c-3",
+    "q": "What is greenmail?",
+    "a": "Greenmail is when a target buys back a hostile bidder's stake at a premium to the market price in exchange for the bidder dropping its takeover attempt, usually with a standstill agreement. It ends the threat, but it rewards the raider at the expense of other shareholders, who don't get the same price. It was common in the 1980s and has become rare because of tax penalties on greenmail profits, shareholder backlash, and charter provisions that prohibit it.",
+    "keyPoints": [
+      "Target buys back a raider's stake at a premium",
+      "In exchange the bidder drops the bid, usually with a standstill",
+      "Rewards the raider at other shareholders' expense",
+      "Rare now: tax penalties, backlash, charter bans"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-058",
+    "number": "MA-119",
+    "lesson": "ma-c-3",
+    "q": "What are supermajority and fair price provisions?",
+    "a": "They are charter-based defenses. A supermajority provision requires a high shareholder vote, such as two-thirds or 80%, to approve a merger or amend key charter terms, which makes it hard for a bidder to complete a back-end merger. A fair price provision requires that all shareholders receive at least the highest price the bidder paid for any shares in the takeover, which blocks two-tier, coercive tender offers where early tendering holders get more than those squeezed out later.",
+    "keyPoints": [
+      "Charter-based takeover defenses",
+      "Supermajority: e.g. two-thirds or 80% vote to approve a merger",
+      "Blocks the bidder's back-end merger",
+      "Fair price: all holders get the bidder's highest price, stops two-tier offers"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-059",
+    "number": "MA-153",
+    "lesson": "ma-c-3",
+    "q": "Why would a hostile bidder run a proxy fight alongside its tender offer instead of just the tender offer?",
+    "a": "Because a tender offer alone usually can't succeed against a poison pill. Crossing the pill's trigger threshold would massively dilute the bidder, so it needs the board to redeem the pill first. By nominating directors, or calling a special meeting where permitted, and winning a proxy contest, the bidder can put in directors who will remove the pill and approve the deal. The tender offer shows shareholders a concrete price, which strengthens the case in the proxy fight.",
+    "keyPoints": [
+      "Tender offer alone fails against a poison pill",
+      "Crossing the trigger would massively dilute the bidder",
+      "Win a proxy fight to install directors who redeem the pill",
+      "Tender offer's concrete price strengthens the proxy case"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-060",
+    "number": "MA-154",
+    "lesson": "ma-c-3",
+    "q": "Can a target's board simply refuse a hostile offer it considers inadequate?",
+    "a": "Largely yes, under the so-called 'just say no' approach, as long as it acts in good faith, is informed, and its response is reasonable relative to the threat. Delaware courts review defensive actions under an enhanced standard. The board must show it reasonably perceived a threat, such as an inadequate price, and that its defenses weren't coercive or preclusive. A board with a pill in place can generally maintain it against an underpriced offer. The main check is shareholders, who can replace directors through a proxy fight.",
+    "keyPoints": [
+      "Largely yes: 'just say no' if informed and in good faith",
+      "Delaware enhanced scrutiny: reasonable threat, e.g. inadequate price",
+      "Defenses can't be coercive or preclusive",
+      "Main check: shareholders can replace directors via proxy fight"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-061",
+    "number": "MA-6",
+    "lesson": "ma-c-4",
+    "q": "What's the difference between a divestiture, a spin-off, and an equity carve-out?",
+    "a": "A divestiture is a sale of a business unit to a third party for cash or stock. The parent gets proceeds and gives up control. A spin-off distributes shares of the subsidiary pro rata to the parent's existing shareholders, creating an independent public company with no cash changing hands, and it can often be done tax-free. An equity carve-out is an IPO of a minority stake in the subsidiary. The parent raises cash but keeps control, and a carve-out is often a first step toward a later full spin-off.",
+    "keyPoints": [
+      "Divestiture: sell unit to a third party for cash or stock",
+      "Spin-off: distribute sub shares pro rata, no cash, often tax-free",
+      "Carve-out: IPO of a minority stake, parent keeps control",
+      "Carve-out is often a first step to a full spin"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-062",
+    "number": "MA-7",
+    "lesson": "ma-c-4",
+    "q": "Why would a company divest a business?",
+    "a": "Common reasons are focus and value. The business may be non-core, underperforming, or worth more to another owner who can run it better or capture synergies. Divesting can also raise cash to pay down debt or fund core growth, satisfy an antitrust remedy, eliminate a conglomerate discount, or let management focus on the main business. Sometimes a segment has a very different risk or growth profile that confuses investors and depresses the overall valuation.",
+    "keyPoints": [
+      "Business is non-core, underperforming, or worth more to another owner",
+      "Raise cash to pay down debt or fund core growth",
+      "Antitrust remedy or eliminate a conglomerate discount",
+      "Different risk/growth profile confuses investors"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-063",
+    "number": "MA-38",
+    "lesson": "ma-c-4",
+    "q": "How does a spin-off work?",
+    "a": "The parent separates a business into a new legal entity, then distributes 100% (or at least a controlling share) of that entity's shares to its existing shareholders pro rata as a dividend. Shareholders end up owning stock in two separate public companies, with no cash paid by them or to the parent. The spun-off company gets its own management, board, and capital structure, and often pays a large dividend to the parent funded by new debt before separation. If structured properly, the distribution is tax-free to the parent and shareholders.",
+    "keyPoints": [
+      "Parent moves the business into a new legal entity",
+      "Distributes its shares pro rata to parent holders as a dividend",
+      "No cash changes hands; two separate public companies",
+      "Often a pre-spin debt-funded dividend to parent; tax-free if structured properly"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-064",
+    "number": "MA-64",
+    "lesson": "ma-c-4",
+    "q": "What is an equity carve-out and why might a company choose one?",
+    "a": "An equity carve-out is an IPO of a minority stake, often up to 20%, in a subsidiary, while the parent keeps control and consolidates it. The parent or the subsidiary raises cash, the market sets a public valuation for the business, and the subsidiary gets its own stock currency for incentives and acquisitions. It is useful when the parent wants to highlight a hidden-value business, needs capital, and wants to keep the option of a later tax-free spin-off of the remaining stake.",
+    "keyPoints": [
+      "IPO of a minority stake, often up to 20%",
+      "Parent keeps control and consolidates",
+      "Raises cash and sets a public valuation and stock currency",
+      "Preserves the option of a later tax-free spin"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-065",
+    "number": "MA-120",
+    "lesson": "ma-c-4",
+    "q": "What's the difference between a spin-off and a split-off?",
+    "a": "In a spin-off, subsidiary shares are distributed pro rata to all parent shareholders, who keep their parent shares too. In a split-off, parent shareholders are offered the choice to exchange their parent shares for subsidiary shares, usually at a small premium to encourage participation. Shareholders who exchange end up owning only the subsidiary. The parent effectively retires its own shares, similar to a buyback, and the two companies end up with different shareholder bases.",
+    "keyPoints": [
+      "Spin-off: pro rata to all holders, who keep parent shares",
+      "Split-off: holders choose to exchange parent shares for sub shares",
+      "Exchange usually offered at a small premium",
+      "Parent retires shares like a buyback; shareholder bases diverge"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-066",
+    "number": "MA-155",
+    "lesson": "ma-c-4",
+    "q": "What are the key requirements for a spin-off to be tax-free in the U.S.?",
+    "a": "Under Section 355, the parent must control at least 80% of the subsidiary before the spin and distribute that control to shareholders. Both the parent and the spun-off company must be engaged in an active trade or business that has been operated for at least five years. The spin must have a valid corporate business purpose beyond tax savings, and it can't be mainly a device to distribute earnings. Continuity of ownership also matters: a 50% or greater change in ownership of either company tied to the spin, such as a pre-arranged sale, can make it taxable to the parent.",
+    "keyPoints": [
+      "Section 355",
+      "Parent controls at least 80% and distributes control",
+      "Both run an active business for at least five years",
+      "Valid business purpose, not a device; watch 50%+ ownership change"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-067",
+    "number": "MA-65",
+    "lesson": "ma-c-4",
+    "q": "Why would a parent choose a spin-off over selling the business outright?",
+    "a": "The main advantage is tax. A qualifying spin-off is tax-free, while a cash sale triggers a corporate-level tax on the gain, which can be large for a business with low tax basis. A spin can also unlock more value if the market would value the separated company at a higher multiple than any buyer would pay, and it avoids an auction when there aren't natural buyers. The downsides are that the parent gets no cash (except through a pre-spin dividend), and separation costs and standalone overhead can be significant.",
+    "keyPoints": [
+      "Main advantage: tax-free vs. corporate tax on a sale gain",
+      "Matters most with low tax basis",
+      "Market may value the standalone company higher than any buyer",
+      "Downsides: no cash (except pre-spin dividend), separation costs"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-068",
+    "number": "MA-121",
+    "lesson": "ma-c-4",
+    "q": "What is tracking stock?",
+    "a": "Tracking stock is a separate class of the parent's shares designed to track the economic performance of a specific division, without legally separating it. Holders get exposure to that business's results, and the market assigns it its own valuation, but the division's assets remain owned by the parent and its board controls it. The parent keeps full control, tax consolidation, and shared financing. Tracking stock has fallen out of favor because holders have no direct claim on the assets and conflicts of interest between share classes are common.",
+    "keyPoints": [
+      "Separate share class tracking a division's performance",
+      "No legal separation: parent owns assets, board controls",
+      "Parent keeps control, tax consolidation, shared financing",
+      "Out of favor: no claim on assets, share class conflicts"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-069",
+    "number": "MA-122",
+    "lesson": "ma-c-4",
+    "q": "What SEC filings are typically involved in a spin-off versus a carve-out versus a sale?",
+    "a": "For a spin-off, the new company files a Form 10 registration statement, which contains the business description, standalone financials, risk factors, and management information, and then an information statement is sent to shareholders. For an equity carve-out, the subsidiary files an S-1 registration statement, like any IPO. For a sale of a business, the parent usually files an 8-K on signing if material, and a proxy statement if a shareholder vote is required, such as selling substantially all assets.",
+    "keyPoints": [
+      "Spin-off: Form 10 plus an information statement to holders",
+      "Carve-out: S-1, like any IPO",
+      "Sale: 8-K on signing if material",
+      "Proxy if a shareholder vote is needed, e.g. substantially all assets"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-070",
+    "number": "MA-39",
+    "lesson": "ma-c-4",
+    "q": "What is a conglomerate discount?",
+    "a": "A conglomerate discount is when a diversified company trades below the sum of the values of its individual businesses. Reasons include complexity that makes the company hard for analysts to value, a shareholder base that doesn't want all the segments, cross-subsidization of weaker divisions, and inefficient capital allocation. Separating businesses through spin-offs or divestitures is a common way to close the discount. A sum-of-the-parts analysis is used to estimate its size.",
+    "keyPoints": [
+      "Diversified company trades below the sum of its parts",
+      "Causes: complexity, mismatched holders, cross-subsidization",
+      "Inefficient capital allocation across divisions",
+      "Fix with spin-offs or divestitures; size it with SOTP"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-concepts-071",
+    "number": "MA-66",
+    "lesson": "ma-c-4",
+    "q": "What are stranded costs and transition services agreements in a divestiture?",
+    "a": "Stranded costs are corporate overhead, such as shared IT, HR, finance, and facilities, that was allocated to the divested business but stays with the parent after the sale, hurting the parent's margins unless it cuts them. A transition services agreement (TSA) is a contract where the seller keeps providing those shared services to the divested business for a set period, usually for a fee, while the buyer builds its own. TSAs help the deal close quickly and give the seller time to eliminate stranded costs.",
+    "keyPoints": [
+      "Stranded costs: overhead left with the parent after the sale",
+      "Hurts parent margins unless cut",
+      "TSA: seller provides shared services for a fee, for a period",
+      "TSAs speed closing and give time to cut stranded costs"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-072",
+    "number": "MA-156",
+    "lesson": "ma-c-4",
+    "q": "What is a Reverse Morris Trust?",
+    "a": "A Reverse Morris Trust lets a parent separate a business and combine it with another company tax-free. The parent spins off, or splits off, the unwanted business to its shareholders, and that new company immediately merges with a third party. The parent's shareholders must own more than 50% of the combined company for the transaction to stay tax-free, so the counterparty is typically smaller than the spun business. It's essentially a tax-efficient way to sell a division when a straight cash sale would trigger a large taxable gain.",
+    "keyPoints": [
+      "Parent spins off a business that then merges with a third party",
+      "Tax-free way to effectively sell a division",
+      "Parent holders must own more than 50% of the combined company",
+      "So the counterparty is usually smaller than the spun business"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-073",
+    "number": "MA-67",
+    "lesson": "ma-c-4",
+    "q": "How would you value a business that's about to be spun off?",
+    "a": "Value it as a standalone company. Adjust its historical and projected financials for standalone costs, such as new corporate overhead and the loss of shared services, plus any new debt it will take on in the separation. Then apply the usual methods: comparable public companies, precedent transactions, and a DCF. For the parent, a sum-of-the-parts analysis shows whether separating the two businesses should unlock value compared with the current combined market capitalization.",
+    "keyPoints": [
+      "Value it as a standalone company",
+      "Adjust for standalone overhead, lost shared services, new debt",
+      "Use comps, precedents, and a DCF",
+      "Parent SOTP shows whether separation unlocks value"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-074",
+    "number": "MA-157",
+    "lesson": "ma-c-4",
+    "q": "Why do equity carve-outs often sell 20% or less of the subsidiary?",
+    "a": "Keeping at least 80% ownership preserves important tax benefits. It lets the parent keep consolidating the subsidiary for tax purposes and, crucially, maintains the 80% control required to later distribute the rest of the shares in a tax-free spin-off. Selling a small stake also keeps accounting control and consolidation, while still establishing a public market valuation and raising some cash. Many carve-outs are planned as the first step in a two-step separation.",
+    "keyPoints": [
+      "Keeping at least 80% preserves tax benefits",
+      "Allows tax consolidation",
+      "Keeps the 80% control needed for a later tax-free spin",
+      "Still sets a market value and raises cash"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-075",
+    "number": "MA-123",
+    "lesson": "ma-c-4",
+    "q": "How does selling a division affect the parent's financial statements?",
+    "a": "If the division is a major line of business, its results are reported as discontinued operations, shown as a single line net of tax below income from continuing operations, and prior periods are restated so continuing results are comparable. On the balance sheet, before closing, its assets and liabilities may be classified as held for sale at the lower of carrying value and fair value less costs to sell. At closing, the parent removes the division's net assets, records the cash received, and books a gain or loss on sale.",
+    "keyPoints": [
+      "Major line of business: discontinued operations, one line net of tax",
+      "Prior periods restated",
+      "Before close: held for sale, lower of carrying or fair value less costs",
+      "At close: remove net assets, record cash, book gain or loss"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-076",
+    "number": "MA-124",
+    "lesson": "ma-c-4",
+    "q": "What is tax leakage in a divestiture, and how does it affect the decision to sell?",
+    "a": "When a parent sells a business for cash, it owes corporate tax on the gain, meaning the sale price minus its tax basis in the business. If the basis is low, for example because the business was built internally or bought long ago, the tax can consume a meaningful part of the proceeds. The parent should compare after-tax proceeds, not the headline price, with the value of keeping the business or doing a tax-free spin. That's why a buyer offering a higher price can still lose to a tax-free alternative.",
+    "keyPoints": [
+      "Parent owes corporate tax on the gain: price minus tax basis",
+      "Low basis means tax eats a big share of proceeds",
+      "Compare after-tax proceeds, not headline price",
+      "Watch out: a higher bid can lose to a tax-free spin"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-077",
+    "number": "MA-125",
+    "lesson": "ma-c-4",
+    "q": "What challenges does a buyer face when acquiring a carved-out business?",
+    "a": "The business has never operated on its own, so the historical financials are carve-out statements that rely on allocated costs, which may not reflect what standalone costs will actually be. The buyer has to rebuild functions the parent provided, such as IT, HR, finance, and procurement, often relying on a TSA in the meantime, and it may lose shared contracts, suppliers, or customer relationships. Diligence focuses on standalone cost estimates, one-time separation costs, and which assets and employees are actually transferring.",
+    "keyPoints": [
+      "Never operated alone; carve-out financials use allocated costs",
+      "Allocations may not reflect true standalone costs",
+      "Must rebuild IT, HR, finance, often via a TSA",
+      "Diligence: standalone costs, one-time costs, what actually transfers"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-078",
+    "number": "MA-158",
+    "lesson": "ma-c-4",
+    "q": "Why do newly spun-off stocks sometimes fall right after separation, then outperform later?",
+    "a": "Early selling pressure is often technical. Parent shareholders receive shares of a company they didn't choose to own. It may be too small for their mandate, outside their index, or in the wrong sector, so they sell regardless of value. The new company also usually has little analyst coverage at first. Once that forced selling ends and the business shows results under focused management and aligned incentives, the stock can re-rate. This is why some investors specifically look for spin-off opportunities.",
+    "keyPoints": [
+      "Early selling is technical: holders didn't choose to own it",
+      "Too small, off-index, or wrong sector for their mandate",
+      "Little analyst coverage at first",
+      "Later re-rates with focused management and aligned incentives"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-079",
+    "number": "MA-159",
+    "lesson": "ma-c-4",
+    "q": "How is debt typically allocated between the parent and the spun-off company?",
+    "a": "Before the spin, the new company commonly borrows new debt and uses the proceeds to pay a large cash dividend to the parent, or the parent transfers some of its existing debt to it. This lets the parent pull cash out of the separation tax-efficiently, within limits, and set each company's leverage based on its own cash flow and credit profile. The allocation matters for credit ratings and investors. Loading too much debt on the spun-off company can leave it weak at launch, which is a common criticism of spin-offs.",
+    "keyPoints": [
+      "SpinCo borrows new debt to pay a big dividend to the parent",
+      "Or parent transfers some existing debt",
+      "Pulls cash out tax-efficiently and sets leverage per credit profile",
+      "Watch out: overloading SpinCo with debt leaves it weak at launch"
+    ],
+    "difficulty": "hard"
+  }
+]

@@ -1,0 +1,1207 @@
+{
+  "concepts": [
+    {
+      "id": "bt-clarify-scope",
+      "title": "Clarify the scope first",
+      "lessons": ["bt-e-1", "bt-l-3"]
+    },
+    {
+      "id": "bt-top-down-vs-bottom-up",
+      "title": "Top-down vs bottom-up",
+      "lessons": ["bt-e-1"]
+    },
+    {
+      "id": "bt-population-chain",
+      "title": "Chain ratios from a base population",
+      "lessons": ["bt-e-1"]
+    },
+    {
+      "id": "bt-segment-the-market",
+      "title": "Segment the market",
+      "lessons": ["bt-e-1"]
+    },
+    {
+      "id": "bt-demand-vs-capacity",
+      "title": "Demand vs capacity per unit",
+      "lessons": ["bt-e-1", "bt-l-3"]
+    },
+    {
+      "id": "bt-stock-vs-flow",
+      "title": "Stock ÷ lifespan = annual flow",
+      "lessons": ["bt-e-1"]
+    },
+    {
+      "id": "bt-units-to-dollars",
+      "title": "Units × price for dollar markets",
+      "lessons": ["bt-e-1"]
+    },
+    {
+      "id": "bt-volume-conversions",
+      "title": "Volume and unit conversions",
+      "lessons": ["bt-e-1", "bt-l-3"]
+    },
+    {
+      "id": "bt-round-assumptions",
+      "title": "Round assumptions out loud",
+      "lessons": ["bt-e-1", "bt-l-3"]
+    },
+    {
+      "id": "bt-sanity-check",
+      "title": "Sanity-check the estimate",
+      "lessons": ["bt-e-1", "bt-l-1", "bt-l-3", "bt-m-1", "bt-m-2"]
+    },
+    {
+      "id": "bt-comparable-sales",
+      "title": "Comparable sales",
+      "lessons": ["bt-e-2"]
+    },
+    {
+      "id": "bt-cash-flow-valuation",
+      "title": "Value the cash flows",
+      "lessons": ["bt-e-2"]
+    },
+    {
+      "id": "bt-normalize-owner-earnings",
+      "title": "Normalize owner earnings",
+      "lessons": ["bt-e-2"]
+    },
+    {
+      "id": "bt-earnings-multiple",
+      "title": "Small-business earnings multiples",
+      "lessons": ["bt-e-2"]
+    },
+    {
+      "id": "bt-cap-rate",
+      "title": "NOI ÷ cap rate",
+      "lessons": ["bt-e-2"]
+    },
+    {
+      "id": "bt-asset-floor",
+      "title": "Asset and replacement value floor",
+      "lessons": ["bt-e-2"]
+    },
+    {
+      "id": "bt-value-driver",
+      "title": "Find what really drives value",
+      "lessons": ["bt-e-2"]
+    },
+    {
+      "id": "bt-risk-discount-rate",
+      "title": "Discount rate reflects risk",
+      "lessons": ["bt-e-2"]
+    },
+    {
+      "id": "bt-finite-life",
+      "title": "Finite life, no terminal value",
+      "lessons": ["bt-e-2"]
+    },
+    {
+      "id": "bt-strategic-premium",
+      "title": "Scarcity and strategic premiums",
+      "lessons": ["bt-e-2"]
+    },
+    {
+      "id": "bt-expected-value",
+      "title": "Expected value",
+      "lessons": ["bt-e-2", "bt-l-1"]
+    },
+    {
+      "id": "bt-count-outcomes",
+      "title": "Count equally likely outcomes",
+      "lessons": ["bt-l-1", "bt-l-3"]
+    },
+    {
+      "id": "bt-combinations",
+      "title": "Combinations and permutations",
+      "lessons": ["bt-l-1", "bt-l-2", "bt-l-3"]
+    },
+    {
+      "id": "bt-complement-rule",
+      "title": "Complement rule",
+      "lessons": ["bt-l-1", "bt-l-3"]
+    },
+    {
+      "id": "bt-inclusion-exclusion",
+      "title": "Inclusion-exclusion",
+      "lessons": ["bt-l-1"]
+    },
+    {
+      "id": "bt-conditional-probability",
+      "title": "Conditional probability",
+      "lessons": ["bt-l-1"]
+    },
+    {
+      "id": "bt-bayes-base-rates",
+      "title": "Base rates and Bayes",
+      "lessons": ["bt-l-1"]
+    },
+    {
+      "id": "bt-geometric-waiting",
+      "title": "Expected wait = 1/p",
+      "lessons": ["bt-l-1"]
+    },
+    {
+      "id": "bt-recursion-states",
+      "title": "Set up a recursion",
+      "lessons": ["bt-l-1"]
+    },
+    {
+      "id": "bt-risk-of-ruin",
+      "title": "Risk of ruin and bet sizing",
+      "lessons": ["bt-l-1", "bt-l-3"]
+    },
+    {
+      "id": "bt-hidden-lever",
+      "title": "Look for the hidden lever",
+      "lessons": ["bt-l-2"]
+    },
+    {
+      "id": "bt-maximize-information",
+      "title": "Get the most information per test",
+      "lessons": ["bt-l-2", "bt-l-3"]
+    },
+    {
+      "id": "bt-work-backwards",
+      "title": "Work backwards",
+      "lessons": ["bt-l-1", "bt-l-2"]
+    },
+    {
+      "id": "bt-sequence-under-constraints",
+      "title": "Sequence moves under constraints",
+      "lessons": ["bt-l-2"]
+    },
+    {
+      "id": "bt-deduce-by-elimination",
+      "title": "Deduce by elimination",
+      "lessons": ["bt-l-2"]
+    },
+    {
+      "id": "bt-pigeonhole",
+      "title": "Pigeonhole principle",
+      "lessons": ["bt-l-2"]
+    },
+    {
+      "id": "bt-count-systematically",
+      "title": "Count by structure, not brute force",
+      "lessons": ["bt-l-2", "bt-l-3"]
+    },
+    {
+      "id": "bt-work-in-rates",
+      "title": "Work in rates",
+      "lessons": ["bt-l-2", "bt-l-3"]
+    },
+    {
+      "id": "bt-translate-to-algebra",
+      "title": "Translate words into an equation",
+      "lessons": ["bt-l-2"]
+    },
+    {
+      "id": "bt-exponential-growth",
+      "title": "Doubling and exponential growth",
+      "lessons": ["bt-l-2", "bt-l-3"]
+    },
+    {
+      "id": "bt-hypothesis-first",
+      "title": "Lead with a hypothesis",
+      "lessons": ["bt-l-3"]
+    },
+    {
+      "id": "bt-narrate-reasoning",
+      "title": "Narrate every step",
+      "lessons": ["bt-l-3"]
+    },
+    {
+      "id": "bt-small-cases",
+      "title": "Try small or extreme cases",
+      "lessons": ["bt-l-3"]
+    },
+    {
+      "id": "bt-decompose",
+      "title": "Decompose the unknown",
+      "lessons": ["bt-l-3"]
+    },
+    {
+      "id": "bt-key-assumption",
+      "title": "Name the swing assumption",
+      "lessons": ["bt-e-1", "bt-l-3"]
+    },
+    {
+      "id": "bt-get-unstuck",
+      "title": "Ask for a targeted nudge",
+      "lessons": ["bt-l-3"]
+    },
+    {
+      "id": "bt-course-correct",
+      "title": "Correct course and handle pushback",
+      "lessons": ["bt-l-3"]
+    },
+    {
+      "id": "bt-symmetry",
+      "title": "Use symmetry",
+      "lessons": ["bt-l-1", "bt-l-3"]
+    },
+    {
+      "id": "bt-sampling-noise",
+      "title": "Sampling noise and √n",
+      "lessons": ["bt-l-3"]
+    },
+    {
+      "id": "bt-build-from-10-and-1",
+      "title": "Build percentages from 10% and 1%",
+      "lessons": ["bt-m-1"]
+    },
+    {
+      "id": "bt-friendly-fractions",
+      "title": "Use friendly fractions",
+      "lessons": ["bt-m-1"]
+    },
+    {
+      "id": "bt-round-and-adjust",
+      "title": "Round and adjust",
+      "lessons": ["bt-m-1"]
+    },
+    {
+      "id": "bt-difference-of-squares",
+      "title": "Difference of squares",
+      "lessons": ["bt-m-1"]
+    },
+    {
+      "id": "bt-binomial-squares",
+      "title": "Squares by expansion",
+      "lessons": ["bt-m-1"]
+    },
+    {
+      "id": "bt-percentage-base",
+      "title": "Choose the right base",
+      "lessons": ["bt-m-1"]
+    },
+    {
+      "id": "bt-compounding-percentages",
+      "title": "Compounding vs averaging percentages",
+      "lessons": ["bt-m-1", "bt-m-2"]
+    },
+    {
+      "id": "bt-points-vs-percent",
+      "title": "Percentage points vs percent",
+      "lessons": ["bt-m-1"]
+    },
+    {
+      "id": "bt-weighted-average",
+      "title": "Weighted averages",
+      "lessons": ["bt-m-1"]
+    },
+    {
+      "id": "bt-finance-ratios",
+      "title": "Quick finance ratios",
+      "lessons": ["bt-m-1"]
+    },
+    {
+      "id": "bt-compound-interest",
+      "title": "Compound vs simple interest",
+      "lessons": ["bt-m-2"]
+    },
+    {
+      "id": "bt-rule-of-72",
+      "title": "Rule of 72",
+      "lessons": ["bt-m-2"]
+    },
+    {
+      "id": "bt-count-doublings",
+      "title": "Count the doublings",
+      "lessons": ["bt-m-2"]
+    },
+    {
+      "id": "bt-bracket-and-interpolate",
+      "title": "Bracket and interpolate",
+      "lessons": ["bt-m-1", "bt-m-2"]
+    },
+    {
+      "id": "bt-rule-of-72-limits",
+      "title": "Where the Rule of 72 breaks",
+      "lessons": ["bt-m-2"]
+    },
+    {
+      "id": "bt-natural-log-shortcuts",
+      "title": "Natural log shortcuts",
+      "lessons": ["bt-m-2"]
+    },
+    {
+      "id": "bt-effective-annual-rate",
+      "title": "APR, EAR and compounding frequency",
+      "lessons": ["bt-m-2"]
+    },
+    {
+      "id": "bt-present-value",
+      "title": "Discounting to present value",
+      "lessons": ["bt-m-2"]
+    },
+    {
+      "id": "bt-perpetuity",
+      "title": "Perpetuity shortcut",
+      "lessons": ["bt-e-2", "bt-m-2"]
+    }
+  ],
+  "tags": {
+    "BT-8": ["bt-build-from-10-and-1", "bt-build-from-10-and-1", "bt-build-from-10-and-1"],
+    "BT-9": ["bt-difference-of-squares", "bt-difference-of-squares", "bt-difference-of-squares"],
+    "BT-22": ["bt-difference-of-squares", "bt-difference-of-squares", "bt-difference-of-squares"],
+    "BT-106": ["bt-friendly-fractions", "bt-friendly-fractions", "bt-friendly-fractions"],
+    "BT-107": ["bt-round-and-adjust", "bt-round-and-adjust", "bt-round-and-adjust"],
+    "BT-76": ["bt-binomial-squares", "bt-binomial-squares", "bt-binomial-squares"],
+    "BT-10": [
+      "bt-compounding-percentages",
+      "bt-compounding-percentages",
+      "bt-compounding-percentages"
+    ],
+    "BT-23": ["bt-percentage-base", "bt-percentage-base", "bt-percentage-base"],
+    "BT-108": ["bt-friendly-fractions", "bt-friendly-fractions", "bt-friendly-fractions"],
+    "BT-51": ["bt-percentage-base", "bt-percentage-base", "bt-percentage-base"],
+    "BT-143": ["bt-friendly-fractions", "bt-friendly-fractions", "bt-friendly-fractions"],
+    "BT-77": ["bt-percentage-base", "bt-percentage-base", "bt-percentage-base"],
+    "BT-109": ["bt-friendly-fractions", "bt-friendly-fractions", "bt-friendly-fractions"],
+    "BT-144": ["bt-build-from-10-and-1", "bt-build-from-10-and-1", "bt-build-from-10-and-1"],
+    "BT-52": ["bt-finance-ratios", "bt-finance-ratios", "bt-finance-ratios"],
+    "BT-53": ["bt-points-vs-percent", "bt-points-vs-percent", "bt-points-vs-percent"],
+    "BT-145": ["bt-binomial-squares", "bt-binomial-squares", "bt-binomial-squares"],
+    "BT-174": [
+      "bt-bracket-and-interpolate",
+      "bt-bracket-and-interpolate",
+      "bt-bracket-and-interpolate"
+    ],
+    "BT-54": ["bt-weighted-average", "bt-weighted-average", "bt-sanity-check"],
+    "BT-146": ["bt-build-from-10-and-1", "bt-build-from-10-and-1", "bt-build-from-10-and-1"],
+    "BT-55": [
+      "bt-finance-ratios",
+      "bt-finance-ratios",
+      "bt-finance-ratios",
+      "eps-accretion-dilution"
+    ],
+    "BT-56": ["bt-finance-ratios", "bt-finance-ratios", "bt-finance-ratios"],
+    "BT-147": [
+      "bt-build-from-10-and-1",
+      "bt-build-from-10-and-1",
+      "bt-build-from-10-and-1",
+      "bt-sanity-check"
+    ],
+    "BT-148": ["bt-friendly-fractions", "bt-friendly-fractions", "bt-friendly-fractions"],
+    "BT-175": [
+      "bt-round-and-adjust",
+      "bt-round-and-adjust",
+      "bt-round-and-adjust",
+      "bt-sanity-check"
+    ],
+    "BT-176": ["bt-friendly-fractions", "bt-friendly-fractions", "bt-friendly-fractions"],
+    "BT-78": [
+      "bt-compounding-percentages",
+      "bt-compounding-percentages",
+      "bt-compounding-percentages"
+    ],
+    "BT-79": [
+      "bt-compounding-percentages",
+      "bt-compounding-percentages",
+      "bt-compounding-percentages"
+    ],
+    "BT-80": [
+      "bt-compounding-percentages",
+      "bt-compounding-percentages",
+      "bt-compounding-percentages"
+    ],
+    "BT-177": ["bt-binomial-squares", "bt-round-and-adjust", "bt-binomial-squares"],
+    "BT-11": ["bt-rule-of-72", "bt-rule-of-72", "bt-rule-of-72"],
+    "BT-81": ["bt-rule-of-72", "bt-rule-of-72", "bt-sanity-check"],
+    "BT-24": ["bt-rule-of-72", "lbo-irr-benchmarks", "lbo-irr-benchmarks", "lbo-irr-benchmarks"],
+    "BT-25": [
+      "bt-bracket-and-interpolate",
+      "bt-bracket-and-interpolate",
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks"
+    ],
+    "BT-26": ["lbo-irr-benchmarks", "bt-bracket-and-interpolate", "lbo-irr-benchmarks"],
+    "BT-82": ["bt-rule-of-72", "lbo-irr-benchmarks", "lbo-irr-benchmarks"],
+    "BT-57": ["bt-compound-interest", "bt-compound-interest", "bt-compound-interest"],
+    "BT-149": ["bt-rule-of-72", "bt-compound-interest", "bt-compound-interest"],
+    "BT-110": ["bt-rule-of-72", "bt-natural-log-shortcuts", "bt-rule-of-72"],
+    "BT-178": [
+      "bt-natural-log-shortcuts",
+      "bt-natural-log-shortcuts",
+      "bt-rule-of-72-limits",
+      "bt-rule-of-72-limits"
+    ],
+    "BT-179": [
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks",
+      "lbo-irr-benchmarks"
+    ],
+    "BT-180": ["bt-rule-of-72", "bt-natural-log-shortcuts", "bt-rule-of-72-limits"],
+    "BT-150": ["bt-rule-of-72", "bt-rule-of-72-limits", "bt-effective-annual-rate"],
+    "BT-83": ["bt-present-value", "bt-present-value", "bt-present-value"],
+    "BT-58": ["bt-count-doublings", "bt-count-doublings", "bt-count-doublings"],
+    "BT-59": ["bt-rule-of-72", "lbo-irr-benchmarks", "lbo-irr-benchmarks"],
+    "BT-181": [
+      "lbo-irr-benchmarks",
+      "bt-natural-log-shortcuts",
+      "lbo-irr-benchmarks",
+      "bt-count-doublings"
+    ],
+    "BT-151": ["bt-rule-of-72", "bt-count-doublings", "bt-count-doublings"],
+    "BT-111": [
+      "bt-compound-interest",
+      "bt-compound-interest",
+      "bt-compound-interest",
+      "bt-compound-interest"
+    ],
+    "BT-182": [
+      "bt-effective-annual-rate",
+      "bt-effective-annual-rate",
+      "bt-effective-annual-rate",
+      "bt-effective-annual-rate"
+    ],
+    "BT-84": ["bt-perpetuity", "bt-perpetuity", "bt-perpetuity"],
+    "BT-85": ["bt-count-doublings", "lbo-irr-benchmarks", "lbo-irr-benchmarks"],
+    "BT-183": [
+      "bt-effective-annual-rate",
+      "bt-effective-annual-rate",
+      "bt-effective-annual-rate",
+      "bt-effective-annual-rate"
+    ],
+    "BT-86": [
+      "bt-compounding-percentages",
+      "bt-compounding-percentages",
+      "bt-compounding-percentages"
+    ],
+    "BT-184": [
+      "bt-count-doublings",
+      "bt-compounding-percentages",
+      "bt-rule-of-72",
+      "bt-compounding-percentages"
+    ],
+    "BT-112": ["bt-rule-of-72", "bt-bracket-and-interpolate", "bt-rule-of-72"],
+    "BT-87": ["lbo-irr-benchmarks", "lbo-irr-benchmarks", "lbo-irr-benchmarks", "bt-sanity-check"],
+    "BT-113": ["bt-rule-of-72", "bt-present-value", "bt-present-value"],
+    "BT-185": [
+      "bt-compound-interest",
+      "bt-natural-log-shortcuts",
+      "bt-compound-interest",
+      "bt-rule-of-72"
+    ],
+    "BT-4": ["bt-expected-value", "bt-expected-value", "bt-expected-value", "bt-risk-of-ruin"],
+    "BT-67": ["bt-work-backwards", "bt-work-backwards", "bt-expected-value", "bt-expected-value"],
+    "BT-38": ["bt-count-outcomes", "bt-count-outcomes", "bt-count-outcomes", "bt-count-outcomes"],
+    "BT-68": ["bt-complement-rule", "bt-complement-rule", "bt-complement-rule"],
+    "BT-39": ["bt-recursion-states", "bt-recursion-states", "bt-geometric-waiting"],
+    "BT-17": ["bt-complement-rule", "bt-complement-rule", "bt-combinations"],
+    "BT-40": ["bt-conditional-probability", "bt-conditional-probability", "bt-combinations"],
+    "BT-18": [
+      "bt-conditional-probability",
+      "bt-conditional-probability",
+      "bt-conditional-probability"
+    ],
+    "BT-127": ["bt-count-outcomes", "bt-conditional-probability", "bt-conditional-probability"],
+    "BT-99": ["bt-geometric-waiting", "bt-geometric-waiting", "bt-recursion-states"],
+    "BT-162": [
+      "bt-geometric-waiting",
+      "bt-geometric-waiting",
+      "bt-geometric-waiting",
+      "bt-geometric-waiting"
+    ],
+    "BT-163": ["bt-expected-value", "bt-risk-of-ruin", "bt-risk-of-ruin", "bt-risk-of-ruin"],
+    "BT-100": ["bt-count-outcomes", "bt-expected-value", "bt-expected-value", "bt-expected-value"],
+    "BT-164": ["bt-recursion-states", "bt-recursion-states", "bt-recursion-states"],
+    "BT-101": ["bt-inclusion-exclusion", "bt-inclusion-exclusion", "bt-inclusion-exclusion"],
+    "BT-41": ["bt-count-outcomes", "bt-combinations", "bt-count-outcomes", "bt-combinations"],
+    "BT-128": ["bt-expected-value", "bt-risk-of-ruin", "bt-risk-of-ruin"],
+    "BT-165": [
+      "bt-count-outcomes",
+      "bt-conditional-probability",
+      "bt-conditional-probability",
+      "bt-conditional-probability"
+    ],
+    "BT-129": ["bt-expected-value", "bt-expected-value", "bt-expected-value"],
+    "BT-166": ["bt-count-outcomes", "bt-expected-value", "bt-expected-value", "bt-sanity-check"],
+    "BT-130": [
+      "bt-conditional-probability",
+      "bt-conditional-probability",
+      "bt-conditional-probability"
+    ],
+    "BT-69": ["bt-bayes-base-rates", "bt-bayes-base-rates", "bt-bayes-base-rates"],
+    "BT-167": ["bt-symmetry", "bt-symmetry", "bt-symmetry", "bt-symmetry"],
+    "BT-19": ["bt-hidden-lever", "bt-hidden-lever", "bt-hidden-lever", "bt-hidden-lever"],
+    "BT-20": [
+      "bt-maximize-information",
+      "bt-maximize-information",
+      "bt-maximize-information",
+      "bt-maximize-information"
+    ],
+    "BT-168": [
+      "bt-maximize-information",
+      "bt-maximize-information",
+      "bt-maximize-information",
+      "bt-maximize-information"
+    ],
+    "BT-21": ["bt-hidden-lever", "bt-hidden-lever", "bt-hidden-lever"],
+    "BT-102": [
+      "bt-sequence-under-constraints",
+      "bt-sequence-under-constraints",
+      "bt-sequence-under-constraints",
+      "bt-hidden-lever"
+    ],
+    "BT-70": [
+      "bt-sequence-under-constraints",
+      "bt-sequence-under-constraints",
+      "bt-sequence-under-constraints"
+    ],
+    "BT-42": ["bt-pigeonhole", "bt-pigeonhole", "bt-pigeonhole", "bt-pigeonhole"],
+    "BT-169": [
+      "bt-count-systematically",
+      "bt-count-systematically",
+      "bt-count-systematically",
+      "bt-count-systematically"
+    ],
+    "BT-71": ["bt-work-in-rates", "bt-work-in-rates", "bt-work-in-rates"],
+    "BT-5": ["bt-work-in-rates", "bt-work-in-rates", "bt-work-in-rates"],
+    "BT-27": [
+      "bt-sequence-under-constraints",
+      "bt-sequence-under-constraints",
+      "bt-sequence-under-constraints"
+    ],
+    "BT-72": [
+      "bt-deduce-by-elimination",
+      "bt-deduce-by-elimination",
+      "bt-deduce-by-elimination",
+      "bt-deduce-by-elimination"
+    ],
+    "BT-170": ["bt-work-backwards", "bt-work-backwards", "bt-work-backwards"],
+    "BT-91": ["bt-maximize-information", "bt-maximize-information", "bt-deduce-by-elimination"],
+    "BT-171": ["bt-maximize-information", "bt-maximize-information", "bt-maximize-information"],
+    "BT-6": ["bt-translate-to-algebra", "bt-translate-to-algebra", "bt-translate-to-algebra"],
+    "BT-43": ["bt-exponential-growth", "bt-exponential-growth"],
+    "BT-103": [
+      "bt-count-systematically",
+      "bt-count-systematically",
+      "bt-count-systematically",
+      "bt-combinations"
+    ],
+    "BT-131": ["bt-count-systematically", "bt-count-systematically", "bt-count-systematically"],
+    "BT-132": ["bt-count-systematically", "bt-count-systematically", "bt-count-systematically"],
+    "BT-104": ["bt-hidden-lever", "bt-hidden-lever", "bt-hidden-lever", "bt-hidden-lever"],
+    "BT-133": ["bt-hidden-lever", "bt-deduce-by-elimination", "bt-deduce-by-elimination"],
+    "BT-134": ["bt-hidden-lever", "bt-hidden-lever", "bt-hidden-lever", "bt-maximize-information"],
+    "BT-7": ["bt-clarify-scope", "bt-hypothesis-first", "bt-small-cases", "bt-narrate-reasoning"],
+    "BT-44": ["bt-course-correct", "bt-course-correct", "bt-course-correct"],
+    "BT-135": ["bt-decompose", "bt-round-assumptions", "bt-round-assumptions", "bt-sanity-check"],
+    "BT-136": [
+      "bt-clarify-scope",
+      "bt-volume-conversions",
+      "bt-volume-conversions",
+      "bt-round-assumptions"
+    ],
+    "BT-137": [
+      "bt-decompose",
+      "bt-round-assumptions",
+      "bt-round-assumptions",
+      "bt-round-assumptions"
+    ],
+    "BT-138": ["bt-sampling-noise", "bt-sampling-noise", "bt-sampling-noise", "bt-sampling-noise"],
+    "BT-45": ["bt-narrate-reasoning", "bt-narrate-reasoning", "bt-small-cases", "bt-get-unstuck"],
+    "BT-73": [
+      "bt-exponential-growth",
+      "bt-exponential-growth",
+      "bt-exponential-growth",
+      "bt-exponential-growth"
+    ],
+    "BT-172": ["bt-decompose", "bt-round-assumptions", "bt-round-assumptions"],
+    "BT-139": [
+      "bt-demand-vs-capacity",
+      "bt-demand-vs-capacity",
+      "bt-demand-vs-capacity",
+      "bt-demand-vs-capacity"
+    ],
+    "BT-46": ["bt-course-correct", "bt-course-correct", "bt-course-correct", "bt-course-correct"],
+    "BT-173": ["bt-risk-of-ruin", "bt-risk-of-ruin", "bt-risk-of-ruin", "bt-risk-of-ruin"],
+    "BT-140": ["bt-count-outcomes", "bt-count-outcomes", "bt-count-outcomes", "bt-symmetry"],
+    "BT-74": [
+      "bt-maximize-information",
+      "bt-maximize-information",
+      "bt-maximize-information",
+      "bt-maximize-information"
+    ],
+    "BT-47": ["bt-count-systematically", "bt-count-systematically", "bt-count-systematically"],
+    "BT-48": ["bt-clarify-scope", "bt-clarify-scope", "bt-clarify-scope"],
+    "BT-49": ["bt-sanity-check", "bt-sanity-check", "bt-sanity-check", "bt-key-assumption"],
+    "BT-141": ["bt-combinations", "bt-combinations", "bt-combinations", "bt-combinations"],
+    "BT-75": ["bt-complement-rule", "bt-complement-rule", "bt-complement-rule"],
+    "BT-105": [
+      "bt-count-systematically",
+      "bt-count-systematically",
+      "bt-count-systematically",
+      "bt-count-systematically"
+    ],
+    "BT-142": [
+      "bt-exponential-growth",
+      "bt-exponential-growth",
+      "bt-exponential-growth",
+      "bt-exponential-growth"
+    ],
+    "BT-50": ["bt-work-in-rates", "bt-work-in-rates", "bt-work-in-rates"],
+    "BT-1": [
+      "bt-clarify-scope",
+      "bt-top-down-vs-bottom-up",
+      "bt-round-assumptions",
+      "bt-sanity-check"
+    ],
+    "BT-12": ["bt-demand-vs-capacity", "bt-demand-vs-capacity", "bt-demand-vs-capacity"],
+    "BT-13": [
+      "bt-volume-conversions",
+      "bt-volume-conversions",
+      "bt-volume-conversions",
+      "bt-volume-conversions"
+    ],
+    "BT-14": [
+      "bt-population-chain",
+      "bt-population-chain",
+      "bt-demand-vs-capacity",
+      "bt-demand-vs-capacity"
+    ],
+    "BT-28": ["bt-population-chain", "bt-demand-vs-capacity", "bt-demand-vs-capacity"],
+    "BT-60": [
+      "bt-top-down-vs-bottom-up",
+      "bt-top-down-vs-bottom-up",
+      "bt-top-down-vs-bottom-up",
+      "bt-sanity-check"
+    ],
+    "BT-61": [
+      "bt-population-chain",
+      "bt-units-to-dollars",
+      "bt-units-to-dollars",
+      "bt-segment-the-market"
+    ],
+    "BT-152": [
+      "bt-demand-vs-capacity",
+      "bt-demand-vs-capacity",
+      "bt-segment-the-market",
+      "bt-demand-vs-capacity"
+    ],
+    "BT-62": [
+      "bt-segment-the-market",
+      "bt-segment-the-market",
+      "bt-segment-the-market",
+      "bt-segment-the-market"
+    ],
+    "BT-29": ["bt-population-chain", "bt-stock-vs-flow", "bt-stock-vs-flow", "bt-stock-vs-flow"],
+    "BT-88": [
+      "bt-segment-the-market",
+      "bt-segment-the-market",
+      "bt-segment-the-market",
+      "bt-segment-the-market"
+    ],
+    "BT-114": [
+      "bt-units-to-dollars",
+      "bt-units-to-dollars",
+      "bt-segment-the-market",
+      "bt-key-assumption"
+    ],
+    "BT-63": [
+      "bt-top-down-vs-bottom-up",
+      "bt-demand-vs-capacity",
+      "bt-demand-vs-capacity",
+      "bt-key-assumption"
+    ],
+    "BT-30": [
+      "bt-population-chain",
+      "bt-population-chain",
+      "bt-population-chain",
+      "bt-sanity-check"
+    ],
+    "BT-92": [
+      "bt-population-chain",
+      "bt-population-chain",
+      "bt-population-chain",
+      "bt-population-chain"
+    ],
+    "BT-64": [
+      "bt-top-down-vs-bottom-up",
+      "bt-segment-the-market",
+      "bt-segment-the-market",
+      "bt-segment-the-market"
+    ],
+    "BT-115": [
+      "bt-population-chain",
+      "bt-stock-vs-flow",
+      "bt-units-to-dollars",
+      "bt-units-to-dollars"
+    ],
+    "BT-116": [
+      "bt-demand-vs-capacity",
+      "bt-demand-vs-capacity",
+      "bt-demand-vs-capacity",
+      "bt-demand-vs-capacity"
+    ],
+    "BT-31": ["bt-stock-vs-flow", "bt-stock-vs-flow", "bt-stock-vs-flow"],
+    "BT-117": [
+      "bt-population-chain",
+      "bt-segment-the-market",
+      "bt-round-assumptions",
+      "bt-sanity-check"
+    ],
+    "BT-93": [
+      "bt-population-chain",
+      "bt-units-to-dollars",
+      "bt-units-to-dollars",
+      "bt-key-assumption"
+    ],
+    "BT-153": [
+      "bt-population-chain",
+      "bt-round-assumptions",
+      "bt-segment-the-market",
+      "bt-round-assumptions"
+    ],
+    "BT-118": [
+      "bt-demand-vs-capacity",
+      "bt-demand-vs-capacity",
+      "bt-demand-vs-capacity",
+      "bt-segment-the-market"
+    ],
+    "BT-154": [
+      "bt-population-chain",
+      "bt-segment-the-market",
+      "bt-round-assumptions",
+      "bt-sanity-check"
+    ],
+    "BT-155": [
+      "bt-segment-the-market",
+      "bt-segment-the-market",
+      "bt-segment-the-market",
+      "bt-segment-the-market"
+    ],
+    "BT-94": ["bt-population-chain", "bt-stock-vs-flow", "bt-stock-vs-flow", "bt-stock-vs-flow"],
+    "BT-32": ["bt-stock-vs-flow", "bt-sanity-check", "bt-round-assumptions", "bt-stock-vs-flow"],
+    "BT-95": [
+      "bt-stock-vs-flow",
+      "bt-segment-the-market",
+      "bt-segment-the-market",
+      "bt-segment-the-market"
+    ],
+    "BT-119": [
+      "bt-population-chain",
+      "bt-population-chain",
+      "bt-units-to-dollars",
+      "bt-units-to-dollars"
+    ],
+    "BT-15": [
+      "bt-comparable-sales",
+      "bt-comparable-sales",
+      "bt-comparable-sales",
+      "bt-comparable-sales"
+    ],
+    "BT-16": [
+      "bt-comparable-sales",
+      "bt-cash-flow-valuation",
+      "bt-asset-floor",
+      "bt-strategic-premium"
+    ],
+    "BT-2": [
+      "bt-normalize-owner-earnings",
+      "bt-earnings-multiple",
+      "bt-risk-discount-rate",
+      "bt-asset-floor"
+    ],
+    "BT-33": [
+      "bt-cash-flow-valuation",
+      "bt-normalize-owner-earnings",
+      "bt-earnings-multiple",
+      "bt-asset-floor"
+    ],
+    "BT-34": [
+      "bt-cash-flow-valuation",
+      "bt-normalize-owner-earnings",
+      "bt-earnings-multiple",
+      "bt-value-driver"
+    ],
+    "BT-89": [
+      "bt-cash-flow-valuation",
+      "bt-comparable-sales",
+      "bt-risk-discount-rate",
+      "bt-value-driver"
+    ],
+    "BT-90": [
+      "bt-cash-flow-valuation",
+      "bt-value-driver",
+      "bt-finite-life",
+      "bt-risk-discount-rate"
+    ],
+    "BT-35": ["bt-comparable-sales", "bt-cap-rate", "bt-asset-floor", "bt-comparable-sales"],
+    "BT-65": [
+      "bt-value-driver",
+      "bt-value-driver",
+      "bt-risk-discount-rate",
+      "bt-cash-flow-valuation"
+    ],
+    "BT-156": [
+      "bt-cash-flow-valuation",
+      "bt-comparable-sales",
+      "bt-finite-life",
+      "bt-cash-flow-valuation"
+    ],
+    "BT-157": [
+      "bt-expected-value",
+      "bt-cash-flow-valuation",
+      "bt-risk-discount-rate",
+      "bt-expected-value"
+    ],
+    "BT-66": ["bt-cash-flow-valuation", "bt-cash-flow-valuation", "bt-cash-flow-valuation"],
+    "BT-36": ["bt-expected-value", "bt-expected-value", "bt-expected-value", "bt-expected-value"],
+    "BT-120": [
+      "bt-comparable-sales",
+      "bt-cash-flow-valuation",
+      "bt-value-driver",
+      "bt-strategic-premium"
+    ],
+    "BT-158": ["bt-finite-life", "bt-value-driver", "bt-value-driver", "bt-cash-flow-valuation"],
+    "BT-121": ["bt-cap-rate", "bt-cap-rate", "bt-cap-rate", "bt-asset-floor"],
+    "BT-96": [
+      "bt-cash-flow-valuation",
+      "bt-cash-flow-valuation",
+      "bt-earnings-multiple",
+      "bt-value-driver"
+    ],
+    "BT-122": [
+      "bt-cash-flow-valuation",
+      "bt-value-driver",
+      "bt-earnings-multiple",
+      "bt-value-driver"
+    ],
+    "BT-97": ["bt-comparable-sales", "bt-value-driver", "bt-value-driver", "bt-comparable-sales"],
+    "BT-159": [
+      "bt-cash-flow-valuation",
+      "bt-expected-value",
+      "bt-cash-flow-valuation",
+      "bt-expected-value"
+    ],
+    "BT-123": [
+      "bt-normalize-owner-earnings",
+      "bt-earnings-multiple",
+      "bt-value-driver",
+      "bt-earnings-multiple"
+    ],
+    "BT-124": [
+      "bt-value-driver",
+      "bt-value-driver",
+      "bt-comparable-sales",
+      "bt-risk-discount-rate"
+    ],
+    "BT-98": [
+      "bt-comparable-sales",
+      "bt-value-driver",
+      "bt-cash-flow-valuation",
+      "bt-strategic-premium"
+    ],
+    "BT-3": ["bt-perpetuity", "bt-perpetuity", "bt-perpetuity", "bt-risk-discount-rate"],
+    "BT-160": ["bt-expected-value", "bt-value-driver", "bt-expected-value", "bt-asset-floor"],
+    "BT-125": ["bt-cash-flow-valuation", "bt-value-driver", "bt-finite-life", "bt-value-driver"],
+    "BT-37": ["bt-cap-rate", "bt-cap-rate", "bt-cap-rate", "bt-cap-rate"],
+    "BT-161": ["bt-cash-flow-valuation", "bt-perpetuity", "bt-cash-flow-valuation"],
+    "BT-126": [
+      "bt-cash-flow-valuation",
+      "bt-risk-discount-rate",
+      "bt-expected-value",
+      "bt-cash-flow-valuation"
+    ]
+  },
+  "syllabus": {
+    "bt-e-1": [
+      {
+        "concept": "bt-clarify-scope",
+        "goal": "Before any math, pin down geography, units versus dollars, and the time period so the answer is to the right question."
+      },
+      {
+        "concept": "bt-top-down-vs-bottom-up",
+        "goal": "Pick a demand-side (top-down) or supply-side (bottom-up) path, and say why it fits the question better."
+      },
+      {
+        "concept": "bt-population-chain",
+        "goal": "Start from a number you know, like population or households, and narrow it with a short chain of penetration and usage ratios."
+      },
+      {
+        "concept": "bt-segment-the-market",
+        "goal": "Split the market into a few segments with different behavior, and remember the add-on segments like businesses and institutions."
+      },
+      {
+        "concept": "bt-demand-vs-capacity",
+        "goal": "Count supply by dividing total demand by what one unit, like a station, tuner, or course, can handle at realistic utilization."
+      },
+      {
+        "concept": "bt-stock-vs-flow",
+        "goal": "Annual purchases of a durable good roughly equal the installed base divided by its useful life."
+      },
+      {
+        "concept": "bt-units-to-dollars",
+        "goal": "Size a dollar market by estimating units first, then multiplying by a blended price."
+      },
+      {
+        "concept": "bt-volume-conversions",
+        "goal": "For physical-fit questions, estimate volumes in simple shapes, convert units carefully, and adjust for packing."
+      },
+      {
+        "concept": "bt-round-assumptions",
+        "goal": "State assumptions out loud in round numbers so the arithmetic stays quick and the interviewer can follow it."
+      },
+      {
+        "concept": "bt-sanity-check",
+        "goal": "Check the final number against a known anchor or a second approach before committing to it."
+      }
+    ],
+    "bt-e-2": [
+      {
+        "concept": "bt-comparable-sales",
+        "goal": "With no cash flows, value comes from recent sales of similar assets, adjusted for differences, and given as a range in thin markets."
+      },
+      {
+        "concept": "bt-cash-flow-valuation",
+        "goal": "When an asset produces cash, estimate revenue and costs and value the stream, and treat any investment as NPV of benefits less costs."
+      },
+      {
+        "concept": "bt-normalize-owner-earnings",
+        "goal": "For an owner-run business, replace the owner's pay and perks with a market wage to see the true economic earnings."
+      },
+      {
+        "concept": "bt-earnings-multiple",
+        "goal": "Small businesses with key-person risk and no moat trade at low multiples of normalized earnings, often 2x–4x."
+      },
+      {
+        "concept": "bt-cap-rate",
+        "goal": "Real assets with steady income are valued as net operating income divided by a cap rate, where a lower cap rate means a higher value."
+      },
+      {
+        "concept": "bt-asset-floor",
+        "goal": "Asset, replacement, or redevelopment value sets a floor under any cash-flow valuation."
+      },
+      {
+        "concept": "bt-value-driver",
+        "goal": "Identify the one thing that really carries value, like a permit, a location, a card's grade, or a lease term."
+      },
+      {
+        "concept": "bt-risk-discount-rate",
+        "goal": "Riskier cash flows deserve a higher discount rate, from monopoly-like infrastructure at the low end to venture bets at 40–60%."
+      },
+      {
+        "concept": "bt-finite-life",
+        "goal": "Assets that run out, like a mine, a patent, or a concession, are valued only over their remaining life, with no terminal value."
+      },
+      {
+        "concept": "bt-strategic-premium",
+        "goal": "Scarcity, prestige, and strategic or lifestyle buyers can push prices above what the cash flows alone justify."
+      }
+    ],
+    "bt-l-1": [
+      {
+        "concept": "bt-expected-value",
+        "goal": "The fair price of a game is its expected value, the sum of each payoff times its probability."
+      },
+      {
+        "concept": "bt-count-outcomes",
+        "goal": "When outcomes are equally likely, probability is favorable outcomes divided by total outcomes, so list the sample space."
+      },
+      {
+        "concept": "bt-combinations",
+        "goal": "Use C(n,k) to count selections, and divide out repeats when items are identical."
+      },
+      {
+        "concept": "bt-complement-rule",
+        "goal": "For \"at least one\" questions, compute one minus the probability of none instead of adding probabilities."
+      },
+      {
+        "concept": "bt-inclusion-exclusion",
+        "goal": "For \"A or B,\" add the two probabilities and subtract the overlap so nothing is double-counted."
+      },
+      {
+        "concept": "bt-conditional-probability",
+        "goal": "New information, like a host opening a door or a card drawn without replacement, changes the probabilities you should use."
+      },
+      {
+        "concept": "bt-bayes-base-rates",
+        "goal": "With a rare condition, false positives can swamp true positives, so work through a concrete population of 10,000."
+      },
+      {
+        "concept": "bt-geometric-waiting",
+        "goal": "The expected number of trials until a success with probability p is 1/p, and multi-stage waits add up."
+      },
+      {
+        "concept": "bt-recursion-states",
+        "goal": "Write expected values in terms of themselves, using states when needed, and solve the equation."
+      },
+      {
+        "concept": "bt-risk-of-ruin",
+        "goal": "Positive expected value is not enough when a bet can wipe you out, so size bets as a fraction of bankroll."
+      }
+    ],
+    "bt-l-2": [
+      {
+        "concept": "bt-hidden-lever",
+        "goal": "Many puzzles hinge on an overlooked property, like burning a rope from both ends, a bulb's heat, or a third dimension."
+      },
+      {
+        "concept": "bt-maximize-information",
+        "goal": "Design each test to split the possibilities as evenly as possible, since a balance has three outcomes and a guess can halve the range."
+      },
+      {
+        "concept": "bt-work-backwards",
+        "goal": "Solve from the end state backward, as with pirates or a reroll decision, to see what each earlier step must look like."
+      },
+      {
+        "concept": "bt-sequence-under-constraints",
+        "goal": "When moves are limited, find the bottleneck item or person and plan the order around it, including moves back."
+      },
+      {
+        "concept": "bt-deduce-by-elimination",
+        "goal": "Use the one observation that forces an answer, then let the remaining options resolve by elimination."
+      },
+      {
+        "concept": "bt-pigeonhole",
+        "goal": "If there are more items than categories, at least two must share a category, which gives worst-case guarantees."
+      },
+      {
+        "concept": "bt-count-systematically",
+        "goal": "Count with structure, like divisor pairs, eliminations per game, or squares by size, rather than listing every case."
+      },
+      {
+        "concept": "bt-work-in-rates",
+        "goal": "Turn clock, machine, and speed problems into rates per unit of time, and compare rates directly."
+      },
+      {
+        "concept": "bt-translate-to-algebra",
+        "goal": "Write the words as an equation before trusting an intuitive answer, as in the bat and ball."
+      },
+      {
+        "concept": "bt-exponential-growth",
+        "goal": "Something that doubles each period was half its size one period earlier, and doubling explodes at the end."
+      }
+    ],
+    "bt-l-3": [
+      {
+        "concept": "bt-clarify-scope",
+        "goal": "Restate the problem and ask brief clarifying questions only where the interpretation changes the answer."
+      },
+      {
+        "concept": "bt-hypothesis-first",
+        "goal": "Say your first instinct out loud, flagged as a hypothesis you will test."
+      },
+      {
+        "concept": "bt-narrate-reasoning",
+        "goal": "Keep talking through each step, including what you tried and why it failed, so the room never goes silent."
+      },
+      {
+        "concept": "bt-small-cases",
+        "goal": "Shrink the problem to a small or extreme case to find the pattern, then scale it back up."
+      },
+      {
+        "concept": "bt-decompose",
+        "goal": "Break an unfamiliar quantity, like a 747's weight or a billion counts, into parts you can estimate."
+      },
+      {
+        "concept": "bt-key-assumption",
+        "goal": "Name the assumption that moves the answer most, so the interviewer knows where the estimate is fragile."
+      },
+      {
+        "concept": "bt-get-unstuck",
+        "goal": "If you are still stuck after restating and simplifying, ask for a specific nudge rather than a general hint."
+      },
+      {
+        "concept": "bt-course-correct",
+        "goal": "When an approach or answer is wrong, say so, restart from the last correct step, and hold your ground calmly if your logic survives a retrace."
+      },
+      {
+        "concept": "bt-symmetry",
+        "goal": "Spot symmetry, like girls versus boys holding the majority, to confirm an answer or skip the casework."
+      },
+      {
+        "concept": "bt-sampling-noise",
+        "goal": "Judge whether a result is surprising using the spread, since a fair coin's head count has a standard deviation of √n / 2."
+      }
+    ],
+    "bt-m-1": [
+      {
+        "concept": "bt-build-from-10-and-1",
+        "goal": "Build any percentage from 10%, 5%, and 1% pieces, then add them up."
+      },
+      {
+        "concept": "bt-friendly-fractions",
+        "goal": "Swap awkward numbers for friendly fractions, like 25 as 100/4 or 1/16 as 6.25%, and memorize the common ones."
+      },
+      {
+        "concept": "bt-round-and-adjust",
+        "goal": "Round one factor to a clean number, multiply, then correct for the difference, as with 99 as 100 minus 1."
+      },
+      {
+        "concept": "bt-difference-of-squares",
+        "goal": "When two numbers sit an equal distance from a round midpoint, their product is the midpoint squared minus the distance squared."
+      },
+      {
+        "concept": "bt-binomial-squares",
+        "goal": "Square a number by expanding (a + b)² around a round base."
+      },
+      {
+        "concept": "bt-percentage-base",
+        "goal": "Growth is measured against the starting value, so undoing a gain or a discount needs a different percentage than the original change."
+      },
+      {
+        "concept": "bt-compounding-percentages",
+        "goal": "Successive percentage changes multiply rather than add, so equal ups and downs leave you behind."
+      },
+      {
+        "concept": "bt-points-vs-percent",
+        "goal": "A move from 20% to 25% is 5 percentage points, or 500 bps, but a 25% relative increase."
+      },
+      {
+        "concept": "bt-weighted-average",
+        "goal": "A blended return is a weighted average, which must land between the inputs and closer to the heavier weight."
+      },
+      {
+        "concept": "bt-finance-ratios",
+        "goal": "Get finance ratios like EV/EBITDA, P/E, and shares issued quickly by keeping units consistent and simplifying the division."
+      }
+    ],
+    "bt-m-2": [
+      {
+        "concept": "bt-compound-interest",
+        "goal": "Compound interest earns interest on interest, so it pulls away from simple interest over long horizons."
+      },
+      {
+        "concept": "bt-rule-of-72",
+        "goal": "Divide 72 by the annual rate to get the years to double, or by the years to get the rate."
+      },
+      {
+        "concept": "bt-count-doublings",
+        "goal": "Convert long horizons and big multiples into a count of doublings, like 8x as three doublings."
+      },
+      {
+        "concept": "lbo-irr-benchmarks",
+        "goal": "Turn a multiple and a holding period into an annual return with benchmarks like 2x in 5 years ≈ 15% and 2.5x ≈ 20%."
+      },
+      {
+        "concept": "bt-bracket-and-interpolate",
+        "goal": "Find a root or rate by bracketing it between two easy values and interpolating."
+      },
+      {
+        "concept": "bt-rule-of-72-limits",
+        "goal": "The Rule of 72 comes from ln 2 ≈ 0.693 and drifts at high rates, at very low rates, and for declines."
+      },
+      {
+        "concept": "bt-natural-log-shortcuts",
+        "goal": "Use ln(1 + r) ≈ r and anchors like ln 2 ≈ 0.69 and ln 3 ≈ 1.1 to solve growth and decay problems."
+      },
+      {
+        "concept": "bt-effective-annual-rate",
+        "goal": "More frequent compounding lifts the effective annual rate above the APR, with continuous compounding as the limit of e^(rt)."
+      },
+      {
+        "concept": "bt-present-value",
+        "goal": "Discount a future amount by (1 + r)ⁿ, and know the common factors like 0.909, 0.826, and 0.751 at 10%."
+      },
+      {
+        "concept": "bt-perpetuity",
+        "goal": "A cash flow forever is worth CF ÷ r, or CF ÷ (r − g) with growth, as long as g stays below r."
+      }
+    ]
+  }
+}

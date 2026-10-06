@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <title>Resume Builder | Wall Street Prep</title>
+    <link rel="icon" href="assets/brand/wsp-favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="modulepreload" href="voice-orb.bundle.js" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="crm.css" />
+    <link rel="stylesheet" href="docs-workspace.css" />
+  <link rel="stylesheet" href="embedded.css" />
+<script type="module" src="embedded.mjs"></script>
+</head>
+  <body data-workspace-mode="editor">
+    <section id="startup-status" role="status" aria-live="polite" aria-labelledby="startup-title">
+      <div class="startup-content">
+        <h1 id="startup-title">Opening your resumes…</h1>
+        <div class="startup-skeleton" aria-hidden="true"><div class="loading-paper"><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="loading-paper"><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="loading-paper"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+        <p id="startup-message" hidden></p>
+        <details id="startup-recovery">
+          <summary>Having trouble opening?</summary>
+          <p id="startup-help">Check your connection and try again. Your saved resumes have not been cleared.</p>
+          <form method="get"><button id="startup-retry" type="submit" class="primary">Try again</button></form>
+        </details>
+        <noscript>Enable JavaScript to open Resume Builder. Your saved resumes remain in this browser.</noscript>
+      </div>
+    </section>
+    <div id="app-shell" inert aria-busy="true">
+    <a class="skip-link" href="#editor-sections" data-skip-mode="editor">Skip to resume fields</a>
+    <a class="skip-link" href="#preview-pane" data-skip-mode="preview">Skip to preview</a>
+    <a class="skip-link" href="#inspector" data-skip-mode="inspector">Skip to review</a>
+    <header class="app-header">
+      <div class="brand">
+        <img src="assets/brand/wsp-logo-reverse.svg" width="160" height="21" alt="Wall Street Prep" />
+        <div>
+          <h1>Resume Builder</h1>
+        </div>
+      </div>
+    </header>
+
+
+
+    <div class="workspace-bar" role="region" aria-label="Resume workspace controls">
+      <div class="library-controls" role="group" aria-label="Resume library">
+        <button id="resume-picker" type="button" class="resume-library-trigger secondary" aria-haspopup="dialog" aria-controls="resume-library-dialog" aria-expanded="false">
+          <img class="figma-icon resume-library-back-icon" src="assets/figma/back.svg" width="36" height="36" alt="" aria-hidden="true" />
+          <span class="resume-library-trigger-copy">
+            <strong data-resume-picker-title>Opening resume…</strong>
+            <span>Back to resumes</span>
+          </span>
+        </button>
+      </div>
+      <button id="preview-edit" type="button" class="secondary" aria-pressed="false" aria-controls="preview"><img class="figma-icon" src="assets/figma/edit.svg" width="20" height="20" alt="" aria-hidden="true" /><span>Edit document</span></button>
+      <div class="workspace-view-switcher" role="group" aria-label="Document views">
+        <button id="workspace-tab-preview" type="button" data-workspace-view="preview" aria-controls="preview-pane" aria-label="Preview" title="Preview"><img class="figma-icon" src="assets/figma/preview.svg" width="20" height="20" alt="" aria-hidden="true" /><span>Preview</span></button>
+        <button id="workspace-tab-inspector" type="button" data-workspace-view="inspector" aria-controls="inspector" aria-label="Review" title="Review"><img class="figma-icon" src="assets/figma/review.svg" width="20" height="20" alt="" aria-hidden="true" /><span>Review</span></button>
+      </div>
+      <div class="export-controls" role="group" aria-label="Resume file actions">
+        <span id="save-state" class="save-state" role="status" aria-live="polite">Opening resume…</span>
+        <button id="toggle-download" type="button" class="primary" aria-label="Open download formats" title="Download resume" aria-expanded="false" aria-controls="download-menu"><img class="figma-icon" src="assets/figma/download.svg" width="20" height="20" alt="" aria-hidden="true" /><span>Download</span></button>
+        <div id="workspace-edit-actions" class="workspace-edit-actions" role="group" aria-label="Edit history">
+          <button id="undo" type="button" class="quiet" aria-label="Undo" title="Undo (⌘Z / Ctrl+Z)" disabled><img class="figma-icon" src="assets/figma/undo.svg" width="20" height="20" alt="" aria-hidden="true" /></button>
+          <button id="redo" type="button" class="quiet" aria-label="Redo" title="Redo (⌘⇧Z / Ctrl+Shift+Z)" disabled><img class="figma-icon" src="assets/figma/redo.svg" width="20" height="20" alt="" aria-hidden="true" /></button>
+        </div>
+        <button id="toggle-header-tools" type="button" class="quiet icon-button" aria-label="Open resume actions" title="More resume actions" aria-expanded="false" aria-controls="header-tools-menu"><img class="figma-icon" src="assets/figma/more.svg" width="20" height="20" alt="" aria-hidden="true" /></button>
+        <div id="download-menu" class="header-tools-menu" popover="manual" role="region" tabindex="-1" aria-label="Download resume" aria-describedby="download-state" hidden>
+          <p class="action-group-label">Download resume</p>
+          <div class="download-formats" role="group" aria-label="Download format" aria-describedby="download-state">
+            <button id="download-pdf" type="button" class="quiet header-menu-action" aria-label="Download PDF"><img class="figma-icon" src="assets/figma/export-pdf.svg" width="20" height="20" alt="" /><span>Download PDF</span></button>
+            <button id="download-docx" type="button" class="quiet header-menu-action" aria-label="Download DOCX"><img class="figma-icon" src="assets/figma/export-docx.svg" width="20" height="20" alt="" /><span>Download DOCX</span></button>
+            <p id="download-state" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+        <div id="header-tools-menu" class="header-tools-menu" popover="manual" role="region" tabindex="-1" aria-label="Resume actions" hidden>
+          <button id="rename-resume" type="button" class="quiet header-menu-action"><img class="figma-icon" src="assets/figma/menu-rename.svg" width="20" height="20" alt="" />Rename resume</button>
+          <button id="duplicate-resume" type="button" class="quiet header-menu-action"><img class="figma-icon" src="assets/figma/menu-duplicate.svg" width="20" height="20" alt="" />Duplicate resume</button>
+          <button id="clone-resume" type="button" class="quiet header-menu-action"><img class="figma-icon" src="assets/figma/menu-tailor.svg" width="20" height="20" alt="" />Tailor for job</button>
+          <div class="header-menu-section" role="group" aria-label="Edit and create">
+            <button id="docs-mode-docs" hidden type="button" class="quiet header-menu-action" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Open Docs editor</button>
+            <button id="docs-mode-ai" type="button" class="quiet header-menu-action" aria-pressed="true"><span class="workspace-coach-icon" aria-hidden="true"></span>Coach</button>
+            <button id="edit-resume-fields" type="button" class="quiet header-menu-action"><img class="figma-icon" src="assets/figma/menu-fields.svg" width="20" height="20" alt="" />Resume fields</button>
+            <button id="open-page-settings" type="button" class="quiet header-menu-action"><img class="figma-icon" src="assets/figma/menu-page-setup.svg" width="20" height="20" alt="" />Page setup</button>
+            <button id="standardize-resume" type="button" class="quiet header-menu-action" aria-haspopup="dialog" aria-controls="standardize-dialog"><img class="figma-icon" src="assets/figma/menu-upload.svg" width="20" height="20" alt="" />Upload resume</button>
+            <button id="new-resume" type="button" class="quiet header-menu-action" aria-haspopup="dialog" aria-controls="new-dialog"><img class="figma-icon" src="assets/figma/menu-new.svg" width="20" height="20" alt="" />New resume</button>
+          </div>
+          <div class="header-menu-section" role="group" aria-label="Versions">
+            <button id="open-version-history" type="button" class="quiet header-menu-action" aria-haspopup="dialog" aria-controls="version-history-dialog"><img class="figma-icon" src="assets/figma/menu-versions.svg" width="20" height="20" alt="" />Version history</button>
+            <button id="save-version" type="button" class="quiet header-menu-action"><img class="figma-icon" src="assets/figma/menu-save-version.svg" width="20" height="20" alt="" />Save version</button>
+          </div>
+          <details id="header-workspace-tools">
+            <summary class="header-menu-action"><img class="figma-icon" src="assets/figma/menu-library.svg" width="20" height="20" alt="" /><span>Library &amp; workspace</span><img class="figma-icon chevron-icon" src="assets/figma/menu-chevron.svg" width="14" height="14" alt="" /></summary>
+            <div class="workspace-menu-actions">
+              <button id="backup-json" type="button" class="quiet" aria-describedby="backup-scope">Back up library</button>
+              <p id="backup-scope">Includes resumes, versions, review notes and complete Docs documents with their Coach conversations. Legacy Coach chats, saved jobs and Networking records are separate; use Networking’s own backup for contacts and follow-ups.</p>
+              <button id="restore-json" type="button" class="quiet">Restore backup</button>
+              <button id="reset-workspace-layout" type="button" class="quiet">Reset workspace layout</button>
+              <input id="restore-file" type="file" accept="application/json,.json" hidden />
+            </div>
+          </details>
+          <div class="header-menu-delete"><button id="delete-resume" type="button" class="quiet header-menu-action"><img class="figma-icon" src="assets/figma/menu-delete.svg" width="20" height="20" alt="" />Delete resume</button></div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="save-notices">
+    <section id="storage-recovery" class="storage-recovery" aria-labelledby="storage-recovery-title" hidden>
+      <details class="sync-recovery-details">
+      <summary><span id="storage-recovery-title">Saving needs attention</span><span>Review</span></summary>
+      <p id="storage-recovery-message" role="alert"></p>
+      <div class="recovery-actions"><button id="recovery-draft" type="button" class="secondary" title="Download a backup of this tab’s resumes and unsaved edits">Back up this tab</button><button id="recovery-original" type="button" class="secondary">Download original data</button><button id="recovery-reload" type="button" class="secondary">Load saved resumes</button><button id="recovery-retry" type="button" class="secondary">Retry recovery</button><button id="recovery-safe-copy" type="button" class="secondary">Open safe copy</button><button id="recovery-reset" type="button" class="quiet danger">Reset library</button></div>
+      </details>
+    </section>
+      <section id="coach-save-recovery" class="storage-recovery coach-save-recovery" aria-label="Coach chat recovery" hidden></section>
+    </div>
+    <p id="field-draft-state" class="field-draft-state" role="alert" hidden></p>
+    <section id="document-draft-recovery" class="docs-notice" aria-label="Recovered document drafts" hidden></section>
+    <section id="docs-workspace" aria-label="Resume document workspace" hidden></section>
+    <main class="workspace">
+      <nav class="workspace-navigation" aria-label="Resume workspace">
+        <button id="tab-content" type="button" data-workspace-view="content" aria-controls="workspace-editor" aria-label="Resume" title="Resume"><img class="figma-icon" src="assets/figma/resume.svg" width="22" height="22" alt="" aria-hidden="true" /><span>Resume</span></button>
+        <button id="tab-ai" type="button" data-workspace-view="ai" aria-controls="workspace-editor" aria-label="Coach" title="Coach"><span class="workspace-coach-icon" aria-hidden="true"></span><span>Coach</span></button>
+        <button id="tab-design" type="button" data-workspace-view="design" aria-controls="workspace-editor" aria-label="Design" title="Design"><img class="figma-icon" src="assets/figma/design.svg" width="22" height="22" alt="" aria-hidden="true" /><span>Design</span></button>
+      </nav>
+      <output id="arrange-selection" class="visually-hidden" aria-live="polite">Entire resume selected.</output>
+      <section id="workspace-editor" class="editor-pane" role="region" aria-labelledby="tab-content" data-workspace-panel="editor">
+        <div id="editor-panels" class="pane-panels">
+          <section id="panel-content" class="editor-panel" role="group" aria-labelledby="tab-content">
+            <header class="workstation-heading visually-hidden"><h2 id="content-heading">Edit resume</h2></header>
+            <p id="outline-help" class="visually-hidden">Up arrow selects the parent. Down arrow selects a child: resume, section, activity, bullet or labeled text, visible line, then word. Left and right select the previous and next items at the current level. Enter edits; Escape leaves text editing. Shift plus up or down moves a whole item. Space expands or collapses an editor heading. Delete or Backspace removes a selected section, entry or bullet after confirmation. Section confirmation can be turned off.</p>
+            <div id="editor-sections" class="editor-sections" role="group" tabindex="-1" aria-label="Resume outline" aria-describedby="outline-help"></div>
+            <button id="add-section-bottom" type="button" class="secondary full add-section-bottom"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Add section</button>
+          </section>
+
+          <section id="panel-design" class="editor-panel design-panel" role="group" aria-labelledby="tab-design" hidden>
+            <header class="design-panel-heading"><p class="design-current-template"><span id="design-template-name">Finance</span> template</p><button id="design-templates" type="button" class="secondary" aria-label="Templates" title="Templates" aria-expanded="false" aria-controls="template-gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Templates</span></button></header>
+            <div id="design-controls"></div>
+            <button id="reset-design" type="button" class="quiet full">Reset formatting</button>
+          </section>
+
+          <section id="panel-ai" class="editor-panel" role="group" aria-labelledby="tab-ai" hidden>
+            <header class="coach-header">
+              <p id="coach-selection-description" class="coach-current-focus" hidden>Full resume available</p>
+              <div class="coach-conversation-actions" role="group" aria-label="Conversations">
+                <button id="coach-new-chat" type="button" class="quiet coach-toolbar-action" aria-label="New chat" title="Start a new chat. This conversation stays in History."><img class="figma-icon" src="assets/figma/new-chat.svg" width="20" height="20" alt="" aria-hidden="true" /></button>
+                <button id="coach-history" type="button" class="quiet coach-toolbar-action" aria-label="History" title="Reopen a previous chat" aria-haspopup="dialog" aria-controls="coach-history-dialog"><img class="figma-icon" src="assets/figma/chat-history.svg" width="20" height="20" alt="" aria-hidden="true" /></button>
+              </div>
+              <details id="coach-options" class="coach-options">
+                <summary class="coach-toolbar-action" aria-label="Coach settings" title="Voice colors, bullet length and focus"><img class="figma-icon" src="assets/figma/coach-settings.svg" width="20" height="20" alt="" aria-hidden="true" /></summary>
+                <div class="coach-options-content">
+                  <h2>Coach settings</h2>
+                  <label for="coach-voice-palette">Voice orb colors
+                    <select id="coach-voice-palette" aria-label="Voice orb colors">
+                      <option value="blue-mint">WSP blue &amp; mint</option>
+                      <option value="blue-white">WSP blue &amp; white</option>
+                      <option value="cyan-mint">WSP cyan &amp; mint</option>
+                      <option value="navy-sky">WSP navy &amp; sky</option>
+                    </select>
+                  </label>
+                  <details id="coach-focus-details" class="coach-focus-settings"><summary>Focus on a bullet</summary>
+              <div class="ai-source">
+                <label for="ai-target">Resume focus</label>
+                <select id="ai-target" aria-describedby="ai-source-text"></select>
+                <p id="ai-source-text"></p>
+              </div>
+              <div id="coach-bullet-length" class="ai-fit-controls" hidden>
+                <label for="ai-fit-mode">Measure length in<select id="ai-fit-mode"><option value="lines">Lines</option><option value="characters">Characters</option></select></label>
+                <label for="ai-line-target">Maximum lines<select id="ai-line-target"><option value="1">1 line</option><option value="2">2 lines</option><option value="3">3 lines</option><option value="4">4 lines</option><option value="5">5 lines</option><option value="6">6 lines</option></select></label>
+                <label for="ai-character-target">Maximum characters<input id="ai-character-target" type="number" min="1" max="500" inputmode="numeric" /></label>
+              </div>
+                    <button id="coach-fit-margin" type="button" class="quiet full" hidden>Fit selected bullet to margin</button>
+                  </details>
+                  <label class="coach-line-limit">Bullet length<select id="coach-line-limit" aria-label="Maximum lines per Coach bullet" aria-describedby="coach-length-help"><option value="0">Keep current length</option><option value="1">1 line</option><option value="2">2 lines</option><option value="3">3 lines</option><option value="4">4 lines</option><option value="5">5 lines</option><option value="6">6 lines</option></select><span id="coach-length-help" class="visually-hidden">Used when Coach drafts or rewrites bullets.</span></label>
+                </div>
+              </details>
+            </header>
+            <div id="coach-legacy-controls" hidden inert>
+              <textarea id="intake-notes"></textarea><p id="intake-guidance"></p>
+              <button id="intake-mic" type="button">Record notes</button><button id="build-draft" type="button">Build draft</button><p id="intake-state"></p>
+              <textarea id="ai-evidence"></textarea><button id="mic-toggle" type="button">Dictate facts</button><button id="generate-proposals" type="button">Draft proposals</button><p id="voice-state"></p>
+            </div>
+
+            <section id="coach-panel-ask" class="coach-tool coach-panel coach-chat" role="group" aria-label="Coach conversation">
+              <div id="coach-messages" class="coach-messages" role="log" aria-label="Coach conversation" aria-live="polite" aria-relevant="additions text" tabindex="0">
+              </div>
+              <div class="coach-composer-dock">
+                <p id="coach-response-status" class="visually-hidden" role="status"></p>
+                <p id="coach-storage-state" class="inline-status" role="alert" hidden></p>
+                <button id="coach-retry" type="button" class="quiet" hidden>Retry last message</button>
+                <div id="coach-voice-feedback" role="group" aria-labelledby="coach-voice-feedback-title" hidden>
+                  <div class="coach-voice-feedback-copy">
+                    <strong id="coach-voice-feedback-title">Voice unavailable</strong>
+                    <p id="coach-voice-state" role="status" aria-live="polite" hidden></p>
+                  </div>
+                  <button id="coach-voice-dismiss" class="quiet icon-button" type="button" aria-label="Dismiss voice message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+                  <div class="coach-voice-feedback-actions">
+                    <button id="coach-voice-retry" class="secondary" type="button">Try again</button>
+                    <button id="coach-voice-type" class="quiet" type="button">Keep typing</button>
+                  </div>
+                </div>
+                <div class="coach-composer">
+                  <div id="coach-live-session" role="group" aria-label="Coach voice" data-state="idle">
+                    <div class="voice-orb" aria-hidden="true"></div>
+                    <span id="coach-live-label" role="status">Voice ready</span>
+                  </div>
+                  <label class="visually-hidden" for="coach-input">Message Coach</label>
+                  <textarea id="coach-input" rows="1" placeholder="Ask Coach…" aria-describedby="coach-input-help coach-selection-description"></textarea>
+                  <div class="coach-composer-actions">
+                    <div class="coach-permission-picker">
+                      <button id="coach-permission" type="button" class="quiet" popovertarget="coach-permission-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Coach permissions: Ask before changes" aria-describedby="coach-permission-help" title="Ask before changes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 0 1 3 0V4a1.5 1.5 0 0 1 3 0v1.5a1.5 1.5 0 0 1 3 0V8a1.5 1.5 0 0 1 3 0v6.8c0 3.7-3 6.7-6.7 6.7h-1c-1.8 0-3.5-.8-4.6-2.2L3 13.2c-.6-.75-.5-1.83.25-2.42.71-.56 1.73-.47 2.35.19L8 13Z"/><path d="M11 6v5M14 5.5V11M17 8v4"/></svg></button>
+                      <div id="coach-permission-menu" popover="auto" aria-labelledby="coach-permission-heading">
+                        <p id="coach-permission-heading">How can Coach edit your resume?</p>
+                        <div role="menu" aria-labelledby="coach-permission-heading">
+                          <button type="button" role="menuitemradio" aria-checked="true" tabindex="0" data-coach-permission="ask"><svg class="permission-mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 0 1 3 0V4a1.5 1.5 0 0 1 3 0v1.5a1.5 1.5 0 0 1 3 0V8a1.5 1.5 0 0 1 3 0v6.8c0 3.7-3 6.7-6.7 6.7h-1c-1.8 0-3.5-.8-4.6-2.2L3 13.2c-.6-.75-.5-1.83.25-2.42.71-.56 1.73-.47 2.35.19L8 13Z"/><path d="M11 6v5M14 5.5V11M17 8v4"/></svg><span><strong>Ask before changes</strong><small>Review each draft before applying it.</small></span><svg class="permission-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+                          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-coach-permission="auto"><svg class="permission-mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L20 5.5v6.1c0 4.1-2.7 7.4-7.5 9.8a1.1 1.1 0 0 1-1 0C6.7 19 4 15.7 4 11.6V5.5Z"/><path d="m8.5 11.8 2.4 2.4 4.6-4.8"/></svg><span><strong>Full control</strong><small>Open app views and apply checked resume changes.</small></span><svg class="permission-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+                          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-coach-permission="read-only"><svg class="permission-mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5"/><rect x="4.5" y="10.5" width="15" height="11" rx="2.5"/><path d="M12 15v2"/></svg><span><strong>Read only</strong><small>Get advice without changing your resume.</small></span><svg class="permission-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+                        </div>
+                      </div>
+                      <p id="coach-permission-help" class="visually-hidden" role="status">Review and apply each proposed change. Undo is available.</p>
+                    </div>
+                    <button id="coach-orb-toggle" type="button" class="quiet icon-button" aria-label="Hide voice orb" title="Hide voice orb" aria-expanded="true" aria-controls="coach-live-session"><svg class="coach-orb-hide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg><svg class="coach-orb-show-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12h1l2-3 2 6 2-3h1"/></svg></button>
+                    <div class="voice-live-controls" role="group" aria-label="Voice controls" aria-describedby="coach-live-label" hidden>
+                      <button id="coach-live-mute" type="button" class="quiet icon-button" aria-label="Mute microphone" title="Mute microphone" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11v1a6 6 0 0 0 12 0v-1m-6 7v3m-3 0h6"/><path class="voice-mute-slash" d="m3 3 18 18"/></svg></button>
+                      <button id="coach-live-end" type="button" class="quiet icon-button" aria-label="End voice" title="End voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+                    </div>
+                    <button id="coach-live" type="button" class="quiet coach-live-start" aria-label="Start voice conversation" title="Start voice conversation"><img class="figma-icon" src="assets/figma/voice.svg" width="20" height="20" alt="" aria-hidden="true" /><span>Voice</span></button>
+                    <div id="coach-recording" hidden><span class="voice-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-voice-time>0:00</span><span id="coach-recording-label" class="visually-hidden" role="status"></span><button id="coach-recording-cancel" type="button" class="quiet icon-button" aria-label="Cancel recording"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
+                    <button id="coach-mic" type="button" class="quiet" aria-label="Dictate message" title="Dictate message">
+                      <img class="figma-icon" src="assets/figma/microphone.svg" width="20" height="20" alt="" aria-hidden="true" /><span class="visually-hidden">Dictate</span>
+                    </button>
+                    <button id="coach-send" type="button" class="secondary" aria-label="Send message to Coach" title="Send message">
+                      <img class="figma-icon coach-send-icon" src="assets/figma/send.svg" width="20" height="20" alt="" aria-hidden="true" />
+                      <svg class="coach-stop-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+                      <span class="visually-hidden" data-coach-send-label>Send</span>
+                    </button>
+                  </div>
+                </div>
+                <p id="ai-configuration" class="configuration-note visually-hidden" role="status" hidden></p>
+                <p id="coach-input-help" class="visually-hidden">Enter to send. Shift+Enter for a new line. Coach receives the current resume, its rendered page image, and your selected block when you send. Coach can draft bullets, delete sections, and change organization or formatting according to your permission setting. Ask before changes requires Apply; Full control opens app views and applies new validated drafts; Read only prevents edits. Undo restores applied changes.</p>
+              </div>
+            </section>
+          </section>
+        </div>
+      </section>
+
+      <button id="sidebar-toggle" type="button" aria-label="Collapse editor panel" title="Click to collapse. Drag to resize." aria-description="Drag left or right to resize the editor. Arrow keys adjust width; Enter or Space collapses or expands. Escape cancels a drag." aria-expanded="true" aria-controls="workspace-editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 7-5 5 5 5"/></svg></button>
+      <div id="editor-resizer" class="pane-resizer pane-resizer-editor" role="separator" aria-orientation="vertical" aria-label="Resize Resume workspace" aria-controls="workspace-editor" aria-valuemin="300" aria-valuemax="560" aria-valuenow="360" aria-valuetext="Resume workspace 360 pixels wide" tabindex="0" title="Drag to resize. Use arrow keys for precise control; double-click to reset.">
+        <span class="resize-grip" aria-hidden="true"></span>
+      </div>
+
+      <section id="preview-pane" class="preview-pane" role="region" aria-label="Resume preview" data-workspace-panel="preview" tabindex="-1">
+        <header class="preview-header">
+          <div class="preview-actions">
+            <button id="preview-refine" type="button" class="secondary" title="Rewrite with AI" hidden><span class="workspace-coach-icon" aria-hidden="true"></span><span>Rewrite with AI</span></button>
+            <button id="preview-fit-margin" type="button" class="secondary" aria-label="Fit selected bullet to margin with Coach" title="Fit selected bullet to margin with Coach" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4v16M20 4v16M7 12h10m-4-4 4 4-4 4"/></svg><span>Fit line</span></button>
+            <label class="preview-zoom" for="preview-zoom"><span>Zoom</span><select id="preview-zoom" aria-label="Resume zoom"><option value="fit">Fit page</option><option value="width">Fit width</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
+          </div>
+          <aside class="preview-quick-actions" aria-label="Resume review shortcut">
+            <button id="preview-score" type="button" class="secondary preview-score" aria-controls="panel-score" aria-label="Open resume checks"><span class="score-gauge" aria-hidden="true">…</span><span>Resume checks</span></button>
+          </aside>
+        </header>
+        <div id="page-toolbar" class="page-toolbar" role="group" aria-label="Document editing" hidden>
+          <div class="page-toolbar-main">
+          <div id="page-zoom-tools" class="page-format-actions"></div>
+          <div class="page-format-actions page-font-tools" role="group" aria-label="Document typography">
+            <select id="page-font" data-page-design="font" aria-label="Document font" title="Font for the whole resume"></select>
+            <div class="page-size-stepper">
+              <button type="button" class="quiet icon-button" data-page-size-step="-1" aria-label="Decrease body font size" title="Decrease body font size"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <input id="page-font-size" data-page-design="fontSize" type="number" aria-label="Document body font size" title="Body font size for the whole resume (pt)">
+              <button type="button" class="quiet icon-button" data-page-size-step="1" aria-label="Increase body font size" title="Increase body font size"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+          </div>
+          <div role="group" aria-label="Bullet formatting" class="page-format-actions">
+            <button type="button" class="quiet icon-button" data-page-command="bold" aria-label="Bold" title="Bold" aria-pressed="false" disabled><b>B</b></button>
+            <button type="button" class="quiet icon-button" data-page-command="italic" aria-label="Italic" title="Italic" aria-pressed="false" disabled><i>I</i></button>
+            <button type="button" class="quiet icon-button" data-page-command="underline" aria-label="Underline" title="Underline" aria-pressed="false" disabled><u>U</u></button>
+            <button type="button" class="quiet icon-button" data-page-command="strikeThrough" aria-label="Strikethrough" title="Strikethrough" aria-pressed="false" disabled><s>S</s></button>
+            <button type="button" class="quiet icon-button" data-page-command="link" aria-label="Insert or edit link" title="Insert or edit link (⌘K / Ctrl+K)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m0 12a4 4 0 0 0 6 0l5-5a4 4 0 0 0-6-6l-1 1" transform="translate(0 1)"/></svg></button>
+            <button type="button" class="quiet icon-button" data-page-command="removeFormat" aria-label="Clear bullet formatting" title="Clear bullet formatting" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13M11 5 7 19M5 19h4m7-5 5 5m0-5-5 5"/></svg></button>
+          </div>
+          <div class="page-format-actions" role="group" aria-label="Lists and alignment">
+            <select data-page-align aria-label="Bullet alignment" title="Alignment of the current bullet" disabled><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option><option value="justify">Justify</option></select>
+            <select id="page-list-style" data-page-design="bulletStyle" aria-label="Document list style" title="List style for the whole resume"></select>
+            <button type="button" class="quiet icon-button" data-page-command="outdent" aria-label="Decrease bullet indent" title="Decrease bullet indent" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16M10 9h10M10 15h10M4 20h16m2-12-4 4 4 4"/></svg></button>
+            <button type="button" class="quiet icon-button" data-page-command="indent" aria-label="Increase bullet indent" title="Increase bullet indent" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16M10 9h10M10 15h10M4 20h16M2 8l4 4-4 4"/></svg></button>
+          </div>
+          <details class="page-toolbar-menu">
+            <summary aria-label="Line and paragraph spacing" title="Line and paragraph spacing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5h11M10 12h11M10 19h11M4 4v16M1 7l3-3 3 3M1 17l3 3 3-3"/></svg></summary>
+            <div class="page-menu-panel"><strong>Resume spacing</strong>
+              <label>Line spacing<input id="page-line-height" data-page-design="lineHeight" type="number"></label>
+              <label>Between bullets (pt)<input id="page-bullet-gap" data-page-design="bulletGap" type="number"></label>
+              <label>Between entries (pt)<input id="page-entry-gap" data-page-design="entryGap" type="number"></label>
+              <label>Between sections (pt)<input id="page-section-gap" data-page-design="sectionGap" type="number"></label>
+            </div>
+          </details>
+          <div role="group" aria-label="Bullet actions" class="page-format-actions">
+            <button type="button" class="quiet icon-button" data-page-command="add" aria-label="Add bullet after current bullet" title="Add bullet" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button type="button" class="quiet icon-button" data-page-command="delete" aria-label="Delete current bullet" title="Delete bullet" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
+          </div>
+          <details class="page-toolbar-menu">
+            <summary aria-label="Page and text settings" title="Page and text settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6m-6 0v6"/></svg></summary>
+            <div class="page-menu-panel"><strong>Page and text</strong>
+              <label>Paper size<select id="page-paper" data-page-design="paper"></select></label>
+              <label>Side margins (in)<input id="page-margin-x" data-page-design="marginX" type="number"></label>
+              <label>Top / bottom (in)<input id="page-margin-y" data-page-design="marginY" type="number"></label>
+              <label>Name size (pt)<input id="page-name-size" data-page-design="nameSize" type="number"></label>
+              <label>Contact size (pt)<input id="page-contact-size" data-page-design="contactSize" type="number"></label>
+              <label>Section size (pt)<input id="page-section-size" data-page-design="sectionSize" type="number"></label>
+              <label>Section dividers<select id="page-heading-line" data-page-design="headingLine"></select></label>
+              <label>Date format<select id="page-date-style" data-page-design="dateStyle"></select></label>
+            </div>
+          </details>
+          </div>
+        </div>
+        <div class="paper-stage">
+          <article id="preview" class="paper" aria-label="Editable resume preview"></article>
+        </div>
+        <div id="preview-line-selection" aria-hidden="true" hidden></div>
+        <div id="preview-selection-frame" aria-hidden="true" hidden></div>
+        <div id="preview-refine-tools" class="preview-refine-tools" role="group" aria-label="Selected bullet actions" hidden>
+          <button id="selection-refine" type="button" class="quiet"><span class="workspace-coach-icon" aria-hidden="true"></span><span>Rewrite with AI</span></button>
+          <button id="selection-open-section" type="button" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M9 12h6M9 16h6"/></svg><span>Edit section</span></button>
+        </div>
+        <span id="fit-state" class="visually-hidden" role="status" aria-live="polite">Checking fit…</span>
+      </section>
+
+      <div id="inspector-resizer" class="pane-resizer pane-resizer-inspector" role="separator" aria-orientation="vertical" aria-label="Resize review workspace" aria-controls="inspector" aria-valuemin="280" aria-valuemax="520" aria-valuenow="320" aria-valuetext="Review workspace 320 pixels wide" tabindex="0" title="Drag to resize. Use arrow keys for precise control; double-click to reset.">
+        <span class="resize-grip" aria-hidden="true"></span>
+      </div>
+
+      <aside id="inspector" class="inspector" role="region" aria-labelledby="inspector-heading" data-workspace-panel="inspector" tabindex="-1">
+        <div class="inspector-rail">
+          <h2 id="inspector-heading" class="visually-hidden">Review</h2>
+          <div class="inspector-tabs" role="tablist" aria-label="Resume review" aria-orientation="horizontal">
+            <button id="tab-score" type="button" role="tab" aria-selected="true" aria-controls="panel-score">Resume checks</button>
+            <button id="tab-proposals" type="button" role="tab" aria-selected="false" aria-controls="panel-proposals" tabindex="-1" hidden>Proposals</button>
+          </div>
+        </div>
+
+        <div id="inspector-panels" class="pane-panels inspector-drawer">
+          <section id="panel-score" class="inspector-panel" role="tabpanel" aria-labelledby="tab-score">
+            <h2 class="review-report-heading visually-hidden">Resume review</h2>
+            <div class="review-score-card">
+              <div id="score-summary" class="score-summary" aria-live="polite"></div>
+              <div class="review-score-copy">
+                <h3 id="review-assessment-title" class="visually-hidden">Resume checks</h3>
+                <label class="review-selector" for="review-source"><span class="visually-hidden">Checklist view</span><select id="review-source"><option value="checks">Format &amp; structure</option><option value="ai">AI content &amp; layout</option></select></label>
+                <p id="review-score-caption" class="score-count" aria-live="polite"></p>
+              </div>
+              <div class="review-fix-action">
+                <button id="review-assess" type="button" class="primary" aria-describedby="review-assess-help">Assess resume with AI</button>
+                <p id="review-assess-help" role="status" aria-live="polite">Reviews your writing and finished page without editing the resume.</p>
+                <button id="review-with-ai" type="button" class="secondary" aria-describedby="review-fix-help"><img class="figma-icon" src="assets/figma/review-wand.svg" width="18" height="18" alt=""><span>Fix resume with AI</span></button>
+                <p id="review-fix-help" class="visually-hidden">Undo anytime.</p>
+              </div>
+            </div>
+            <div class="review-detail-tabs" role="tablist" aria-label="Review details">
+              <button id="review-analysis-tab" type="button" role="tab" aria-selected="true" aria-controls="issue-list" data-review-detail="analysis">Analysis</button>
+              <button id="review-guidance-tab" type="button" role="tab" aria-selected="false" aria-controls="issue-list" tabindex="-1" data-review-detail="guidance">Guidance</button>
+              <button id="tab-consistency" type="button" role="tab" aria-selected="false" aria-controls="panel-consistency" tabindex="-1" data-review-detail="consistency">Consistency</button>
+            </div>
+            <div id="review-detail-scroll">
+            <div role="tabpanel" aria-labelledby="review-analysis-tab" tabindex="0" id="issue-list" class="issue-list"></div>
+            <section id="panel-consistency" class="review-consistency" role="tabpanel" aria-labelledby="tab-consistency" tabindex="0" hidden>
+              <div class="panel-heading-row">
+                <h3>Across your resume</h3>
+                <button id="fix-all-consistency" type="button" class="secondary compact" disabled>Fix all safe</button>
+              </div>
+              <p id="consistency-summary" class="panel-summary" aria-live="polite"></p>
+              <div id="consistency-list" class="consistency-list"></div>
+              <details class="consistency-coverage">
+                <summary>What’s checked</summary>
+                <p>Equivalent headings, roles, dates, locations and bullets are compared for font, size, line height and letter spacing. Sections, entries and bullets are compared for margins, spacing and indentation; bullet alignment is also checked.</p>
+                <p>Page margins use one shared document setting. A single page has no other page to compare; left and right margins do not have to match.</p>
+                <p>Text checks cover state-name styles, date separators, month styles, extra spaces and bullet punctuation. Inline emphasis and differences between types of content are allowed.</p>
+                <p>These checks are not exhaustive. Uncertain differences require your review.</p>
+              </details>
+            </section>
+            <div class="score-footer">
+              <details id="review-import-details" class="review-import-details" hidden>
+                <summary id="review-import-summary">Import details</summary>
+                <div id="review-flags" class="review-flags" aria-live="polite"></div>
+              </details>
+              <details class="score-rubric"><summary>About these assessments</summary>
+                <p>No overall score is shown until the current writing, structure and finished page have been assessed. Format and structure checks list specific deductions; passing them alone never earns a resume 100.</p>
+                <p>WSP conventions include a LinkedIn profile, at most five main bullets per role, dated leadership activities and clear deal attribution. The bullet-end target reuses Refine’s 0.25–3 pt gap; short endings do not prove poor writing. Never invent details or add filler to satisfy a check.</p>
+                <p>Missing essentials can cap the score at 59. Import or page-overflow problems can cap it at 39.</p>
+                <p>The AI checklist reviews the writing, supporting evidence and rendered page. Every check is shown with its status and available evidence. Uncertain checks prevent a complete score. Job fit is not applicable without a job description.</p>
+                <p>Saved assessments apply to the resume, rubric and settings that were checked. Changes require a new assessment. The AI result cannot exceed the format and structure limit; neither is an employer ATS score or a prediction of hiring success.</p>
+              </details>
+              <button id="reanalyze" type="button" class="quiet compact">Check again</button>
+            </div>
+            </div>
+          </section>
+
+          <section id="panel-proposals" class="inspector-panel proposal-panel" role="tabpanel" aria-labelledby="tab-proposals" hidden>
+            <div class="panel-actions">
+              <div class="proposal-heading-wrap"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 1.4 4.6L18 9l-4.6 1.4L12 15l-1.4-4.6L6 9l4.6-1.4L12 3Z"/><path d="m18.5 14 .7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7.7-2.3Z"/></svg><h2 id="proposal-heading">Bullet Coach</h2></div><button id="close-proposals" type="button" class="quiet icon-button" aria-label="Close Bullet Coach"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="copilot-status-row"><p id="ai-state" class="inline-status" role="status" aria-live="polite"></p><button id="copilot-cancel" type="button" class="quiet compact" hidden>Cancel</button></div>
+            <details class="copilot-source"><summary>Original bullet</summary><p id="proposal-context" class="proposal-context"></p></details>
+            <div id="copilot-connection" class="copilot-connection"><p id="copilot-provider" role="status"></p></div>
+            <div id="proposal-list" class="proposal-list"></div>
+            <details id="copilot-settings" open><summary>Rewrite settings</summary>
+            <div id="copilot-controls">
+              <p id="copilot-margin-rule" class="copilot-margin-rule" hidden>Fit to the margin. Keep the current line count.</p>
+              <details id="copilot-facts" class="copilot-facts"><summary>Supporting facts <span id="copilot-facts-hint">Optional</span></summary>
+                <label for="copilot-evidence" class="visually-hidden">Supporting facts</label>
+                <textarea id="copilot-evidence" rows="4" placeholder="What did you do? Include your approach and any results." aria-describedby="copilot-facts-help"></textarea>
+                <p id="copilot-facts-help">Use details from your experience. Rough notes are fine.</p>
+              </details>
+              <details id="copilot-advanced" class="copilot-advanced"><summary>Customize rewrite <span id="copilot-settings-summary"></span></summary>
+                <div class="copilot-options">
+                  <label for="copilot-goal">Rewrite goal<select id="copilot-goal">
+                    <option value="improve">Improve wording</option><option value="grammar">Fix grammar</option>
+                    <option value="shorter">Make shorter</option><option value="professional">More professional</option>
+                    <option value="fit">Fit to margin</option><option value="custom">Follow my instructions</option>
+                  </select></label>
+                  <label for="copilot-lines">Maximum lines<select id="copilot-lines"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+                </div>
+                <label for="copilot-instruction">Instructions (optional)<textarea id="copilot-instruction" rows="2" placeholder="e.g. Lead with the analysis."></textarea></label>
+              </details>
+              <div class="copilot-run-actions"><button id="copilot-generate" type="button" class="primary full">Rewrite</button></div>
+            </div>
+            </details>
+          </section>
+        </div>
+      </aside>
+      <aside id="template-gallery" class="template-gallery" aria-labelledby="template-gallery-title" hidden>
+        <header><h2 id="template-gallery-title">Templates</h2><button id="template-gallery-close" type="button" class="quiet icon-button" aria-label="Close templates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+        <div id="template-gallery-grid" class="template-gallery-grid"></div>
+      </aside>
+    </main>
+    <main id="crm-workspace" aria-label="Recruiting CRM" hidden></main>
+    <dialog id="bullet-copilot" class="resume-dialog copilot-dialog" aria-labelledby="proposal-heading"></dialog>
+
+    <dialog id="resume-library-dialog" class="resume-dialog" aria-labelledby="resume-library-title">
+      <div class="dialog-shell resume-library-shell">
+        <div class="resume-library-navigation">
+          <nav class="crm-library-nav" aria-label="Application sections">
+            <div class="crm-section-switch">
+              <span class="crm-section-indicator" aria-hidden="true"></span>
+              <button type="button" data-crm-action="resumes" aria-current="page" aria-controls="resume-library-dialog"><img class="figma-icon" src="assets/figma/library-resumes.svg" width="20" height="20" alt=""><span>Resumes</span></button>
+              <button type="button" data-open-crm aria-controls="crm-workspace"><img class="figma-icon" src="assets/figma/library-networking.svg" width="20" height="20" alt=""><span>Networking</span></button>
+            </div>
+          </nav>
+        </div>
+        <header>
+          <h2 id="resume-library-title" tabindex="-1" autofocus>Your resumes</h2>
+          <div class="resume-library-create">
+            <button id="resume-library-jobs" type="button" class="secondary" aria-controls="clone-dialog" aria-haspopup="dialog"><img class="figma-icon" src="assets/figma/library-jobs.svg" width="18" height="18" alt=""><span>Find jobs</span></button>
+            <button id="resume-library-new" type="button" class="primary"><img class="figma-icon" src="assets/figma/library-add.svg" width="18" height="18" alt=""><span>New resume</span></button>
+            <button id="resume-library-dropzone" type="button" class="resume-library-dropzone secondary" aria-controls="resume-library-file" aria-describedby="resume-library-upload-description resume-library-state">
+              <img class="figma-icon" src="assets/figma/library-upload.svg" width="18" height="18" alt=""><span>Upload</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="resume-library-toolbar">
+          <div class="resume-library-tabs" role="tablist" aria-label="Resume type">
+            <button id="resume-library-tab-base" type="button" role="tab" aria-selected="true" aria-controls="resume-library-panel" data-library-kind="base">Base resumes <span id="resume-library-count-base">0</span></button>
+            <button id="resume-library-tab-tailored" type="button" role="tab" aria-selected="false" aria-controls="resume-library-panel" data-library-kind="tailored" tabindex="-1">Job tailored <span id="resume-library-count-tailored">0</span></button>
+          </div>
+          <label class="resume-library-search" for="resume-library-search">
+            <span class="visually-hidden">Search resumes</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
+            <input id="resume-library-search" type="search" placeholder="Search resumes" autocomplete="off" />
+          </label>
+        </div>
+        <p id="resume-library-upload-description" class="visually-hidden">Choose a PDF or DOCX, or drop it in this window.</p>
+        <input id="resume-library-file" type="file" accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx" hidden />
+        <p id="resume-library-state" class="inline-status" role="status" aria-live="polite"></p>
+
+        <section id="resume-library-panel" class="resume-library-panel" role="tabpanel" aria-labelledby="resume-library-tab-base">
+          <p id="resume-library-results" class="visually-hidden" role="status" aria-live="polite"></p>
+          <div id="resume-library-grid" class="resume-library-grid"></div>
+        </section>
+
+        <div class="resume-library-drop-overlay" aria-hidden="true"><strong>Drop to review this resume</strong><span>One PDF or DOCX</span></div>
+      </div>
+    </dialog>
+
+    <dialog id="coach-page-preview" class="resume-dialog" aria-labelledby="coach-page-title">
+      <div class="coach-page-shell">
+        <header><h2 id="coach-page-title">Preview changes</h2><button id="coach-page-close" type="button" class="quiet icon-button" aria-label="Close changes preview" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></header>
+        <div class="coach-comparison-switch" role="group" aria-label="Compare resume pages"><button type="button" data-coach-page-version="before" aria-pressed="false">Before</button><button type="button" data-coach-page-version="after" aria-pressed="true">After</button></div>
+        <!-- impeccable-disable-next-line broken-image -- openCoachPagePreview assigns src before showModal; closing removes private preview bytes. -->
+        <div class="coach-page-stage" tabindex="0" role="region" aria-label="Proposed resume page"><img id="coach-page-image" alt="Resume with the selected proposed changes" /></div>
+        <footer><button id="coach-page-zoom" type="button" class="quiet">Actual size</button></footer>
+      </div>
+    </dialog>
+
+    <dialog id="library-preview-dialog" class="resume-dialog library-preview-dialog" aria-labelledby="library-preview-title" aria-describedby="library-preview-document-title">
+      <div class="library-preview-shell">
+        <header>
+          <div class="library-preview-heading"><h2 id="library-preview-title">Preview</h2><p id="library-preview-document-title"></p></div>
+          <button id="library-preview-close" type="button" class="quiet icon-button" aria-label="Close preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        </header>
+        <div id="library-preview-stage" class="library-preview-stage" tabindex="0" role="region" aria-label="Resume preview">
+          <article id="library-preview-paper" class="paper resume-quick-view-paper" aria-label="Resume document"></article>
+        </div>
+        <p id="library-preview-state" class="inline-status" role="status" aria-live="polite"></p>
+        <footer>
+          <div class="library-preview-download">
+            <button id="library-preview-download" type="button" class="secondary" data-action="item-options" popovertarget="library-preview-download-menu" title="Choose PDF or Word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></svg><span id="library-preview-download-label">Download</span><svg class="download-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+            <div id="library-preview-download-menu" class="item-action-menu" popover role="group" aria-label="Download previewed resume">
+              <button type="button" class="quiet" data-preview-download="pdf"><strong>PDF</strong><span>Ready to share</span></button>
+              <button type="button" class="quiet" data-preview-download="docx"><strong>Word (DOCX)</strong><span>Editable document</span></button>
+            </div>
+          </div>
+          <button id="library-preview-zoom" type="button" class="quiet" aria-pressed="false" aria-label="Preview at actual size" title="Preview at actual size"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span>Actual size</span></button>
+          <button id="library-preview-open" type="button" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L21 7a2 2 0 0 0-4-4L5 15l-1 5Z"/></svg>Edit now</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog id="page-link-dialog" class="resume-dialog" aria-labelledby="page-link-title">
+      <form id="page-link-form" class="dialog-shell">
+        <header><h2 id="page-link-title">Edit link</h2><button type="button" class="quiet icon-button" data-page-link-cancel aria-label="Close link editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+        <label for="page-link-url">Link address<input id="page-link-url" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com" aria-describedby="page-link-help" autofocus></label>
+        <p id="page-link-help">Use a website address starting with https:// or http://, or an email link starting with mailto:.</p>
+        <footer><button id="page-link-remove" type="button" class="quiet">Remove link</button><button type="button" class="secondary" data-page-link-cancel>Cancel</button><button type="submit" class="primary">Apply</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="reload-library-dialog" class="resume-dialog" aria-labelledby="reload-library-title" aria-describedby="reload-library-description">
+      <form method="dialog" class="dialog-shell">
+        <header><h2 id="reload-library-title">Load the saved resumes?</h2><button id="reload-library-close" class="quiet icon-button" value="cancel" aria-label="Cancel loading saved resumes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+        <p id="reload-library-description">This replaces this tab’s unsaved edits with the version saved by the other tab. Back up this tab first if you want to keep those edits.</p>
+        <button id="reload-library-backup" type="button" class="secondary">Back up this tab</button>
+        <footer><button class="secondary" value="cancel" autofocus>Keep this tab</button><button class="primary" value="reload">Load saved resumes</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="rename-dialog" class="resume-dialog" aria-labelledby="rename-dialog-title">
+      <form method="dialog" class="dialog-shell">
+        <header><h2 id="rename-dialog-title">Rename resume</h2><button id="rename-close" class="quiet icon-button" aria-label="Close rename"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+        <label for="resume-title">Document title<input id="resume-title" autocomplete="off" autofocus aria-describedby="rename-help" /></label>
+        <p id="rename-state" role="alert" hidden></p>
+        <p id="rename-help">Changes save automatically.</p>
+        <button id="rename-done" class="primary">Done</button>
+      </form>
+    </dialog>
+
+    <dialog id="new-dialog" class="resume-dialog" aria-labelledby="new-dialog-title">
+      <form method="dialog" class="dialog-shell new-resume-shell" id="new-resume-form">
+        <header>
+          <h2 id="new-dialog-title">New resume</h2>
+          <button id="new-resume-close" type="button" value="cancel" class="quiet icon-button" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        </header>
+        <section id="new-resume-import" aria-label="Resume content">
+          <div id="new-resume-composer" class="new-resume-composer">
+            <label id="paste-resume-label" class="visually-hidden" for="paste-resume">Paste your resume text or drop a PDF or DOCX</label>
+            <textarea id="paste-resume" rows="5" placeholder="Paste your resume text here, or drop a PDF or DOCX." autofocus></textarea>
+            <div id="new-resume-attachment" class="new-resume-attachment" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5v18h14V8Zm0 0v5h5M8 12h8m-8 4h8"/></svg>
+              <div><strong id="new-resume-filename" aria-live="polite"></strong><span>Ready to import</span></div>
+              <button id="import-remove" type="button" class="quiet icon-button" aria-label="Remove file" title="Remove file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            </div>
+            <button id="import-upload" type="button" class="quiet" aria-label="Upload file, PDF or DOCX" title="Upload a PDF or DOCX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></svg></button>
+          </div>
+          <input id="import-file" type="file" accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx" hidden />
+        </section>
+        <label class="new-resume-name-label" for="new-resume-name">Resume name <span>(optional)</span><input id="new-resume-name" autocomplete="off" placeholder="Untitled resume" /></label>
+        <div id="import-state" class="inline-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+        <footer><button id="new-blank" type="submit" class="primary">Create blank resume</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="standardize-dialog" class="resume-dialog" aria-labelledby="standardize-dialog-title" aria-describedby="standardize-dialog-description">
+      <div class="dialog-shell standardize-shell">
+        <header>
+          <div>
+            <h2 id="standardize-dialog-title">Upload resume</h2>
+            <p id="standardize-dialog-description">Turn a PDF or Word file into an editable resume.</p>
+          </div>
+          <button id="standardize-cancel" type="button" class="quiet icon-button" aria-label="Close upload" title="Close upload">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+          </button>
+        </header>
+        <section class="standardize-import" aria-label="Choose a resume file">
+          <label id="standardize-dropzone" class="standardize-dropzone" for="standardize-file" tabindex="0">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5"/></svg>
+            <span class="standardize-dropzone-title">Choose a file</span>
+            <span>or drop a PDF or DOCX here</span>
+          </label>
+          <input id="standardize-file" type="file" accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx" hidden />
+          <div id="standardize-progress" class="standardize-progress" role="status" aria-live="polite" hidden>
+            <strong id="standardize-filename"></strong>
+            <progress aria-label="Converting your resume"></progress>
+            <p>Converting your file into an editable resume…</p>
+          </div>
+          <p id="standardize-state" class="inline-status" role="status" aria-live="polite" data-state="idle"></p>
+          <button id="standardize-retry" type="button" class="secondary" hidden>Try again</button>
+        </section>
+        <section id="standardize-audit" class="standardize-source" aria-labelledby="standardize-readiness" hidden>
+          <h3 id="standardize-readiness" tabindex="-1">Original file</h3>
+          <p id="standardize-source-meta"></p>
+          <p id="standardize-summary"></p>
+          <button id="standardize-source-download" type="button" class="secondary" disabled>Download original</button>
+          <details>
+            <summary>View extracted text</summary>
+            <pre id="standardize-parsed-text" class="standardize-parsed-text" tabindex="0"></pre>
+          </details>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog id="version-history-dialog" class="resume-dialog" aria-labelledby="version-history-title">
+      <div class="dialog-shell">
+        <header><h2 id="version-history-title">Version history</h2><button id="version-history-close" type="button" class="quiet icon-button" aria-label="Close version history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+          <section id="panel-history" aria-label="Saved versions">
+            <p>Autosave keeps the latest local copy. Saved versions can be restored at any time.</p>
+            <button id="save-version-panel" type="button" class="secondary full">Save named version</button>
+            <p id="version-history-status" class="inline-status" role="status"></p>
+            <div id="version-list" class="version-list"></div>
+          </section>
+      </div>
+    </dialog>
+
+    <dialog id="save-version-dialog" class="resume-dialog" aria-labelledby="save-version-title" aria-describedby="save-version-help">
+      <form id="save-version-form" class="dialog-shell">
+        <header><h2 id="save-version-title">Save named version</h2><button id="save-version-close" type="button" class="quiet icon-button" aria-label="Close save version"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+        <label for="version-name">Version name<input id="version-name" autocomplete="off" maxlength="200" required autofocus /></label>
+        <p id="save-version-help">Save a snapshot you can restore from Version history.</p>
+        <p id="save-version-state" role="alert"></p>
+        <footer><button id="save-version-cancel" type="button" class="secondary">Cancel</button><button type="submit" class="primary">Save version</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="job-match-dialog" class="resume-dialog" aria-labelledby="job-match-title">
+      <div class="dialog-shell">
+        <header><h2 id="job-match-title">Check job match</h2><button id="job-match-close" type="button" class="quiet icon-button" aria-label="Close job match"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+        <p>Compare this resume with a job description. Your resume wording stays unchanged.</p>
+          <section id="panel-job" aria-label="Job match">
+            <label for="target-role">Target role<input id="target-role" placeholder="Investment Banking Summer Analyst" /></label>
+            <label for="target-company">Target company<input id="target-company" placeholder="Company name" /></label>
+            <label for="job-text">Job description<textarea id="job-text" rows="10" placeholder="Paste the full job description"></textarea></label>
+            <button id="analyze-job" type="button" class="secondary full">Check match</button>
+            <div id="job-summary" class="job-summary" aria-live="polite"></div>
+            <div id="job-results" class="job-results"></div>
+          </section>
+
+      </div>
+    </dialog>
+
+    <dialog id="clone-dialog" class="resume-dialog" aria-labelledby="clone-dialog-title">
+      <form id="clone-form" class="dialog-shell tailor-shell">
+        <header>
+          <h2 id="clone-dialog-title">Find a job to tailor for</h2>
+          <button id="clone-close" type="button" class="quiet icon-button" aria-label="Close tailoring"><img class="figma-icon" src="assets/figma/job-close.svg" width="20" height="20" alt="" aria-hidden="true" /></button>
+        </header>
+        <section id="clone-jobs" aria-label="Find a job">
+          <div class="tailor-job-scopes" role="group" aria-label="Job source">
+            <button type="button" class="quiet" data-job-scope="all" aria-pressed="true">All jobs</button>
+            <button type="button" class="quiet" data-job-scope="ib" aria-pressed="false">Investment banking</button>
+            <button type="button" class="quiet" data-job-scope="pe" aria-pressed="false">Private equity</button>
+            <button type="button" class="quiet" data-job-scope="saved" aria-pressed="false">Saved jobs</button>
+          </div>
+          <div class="tailor-job-filters">
+            <label class="tailor-job-company-filter"><span class="visually-hidden">Filter by company</span><select id="clone-job-filter" aria-label="Filter by company"><option value="">All companies</option></select></label>
+            <label class="tailor-job-search"><img class="figma-icon" src="assets/figma/job-search.svg" width="20" height="20" alt="" aria-hidden="true" /><span class="visually-hidden">Search jobs</span><input id="clone-job-search" type="search" placeholder="Search jobs" autocomplete="off" /></label>
+            <button id="clone-refresh-jobs" type="button" class="quiet icon-button" aria-label="Refresh openings" title="Refresh openings"><img class="figma-icon job-refresh-image" src="assets/figma/job-refresh-generated.png" width="28" height="28" alt="" aria-hidden="true" /></button>
+          </div>
+          <div class="tailor-job-filters tailor-job-detail-filters">
+            <label for="clone-job-location">Location<select id="clone-job-location" aria-label="Location"><option value="">All cities</option></select></label>
+            <label for="clone-job-level">Seniority<select id="clone-job-level" aria-label="Seniority"><option value="">All levels</option></select></label>
+          </div>
+          <p id="clone-job-count" class="visually-hidden" role="status"></p>
+          <p id="clone-catalog-state" class="tailor-help" role="status"></p>
+          <div id="clone-job-list" class="tailor-job-list" aria-label="Jobs"></div>
+        </section>
+        <div id="clone-fields" hidden>
+          <p id="clone-posting-source" class="tailor-help" hidden></p>
+          <div id="clone-target-details" class="tailor-target-fields">
+            <label for="clone-role">Job title (optional for tailoring)<input id="clone-role" maxlength="200" placeholder="e.g. Investment Banking Analyst" /></label>
+            <label for="clone-company">Company (optional for tailoring)<input id="clone-company" maxlength="200" placeholder="Company name" /></label>
+          </div>
+          <label for="clone-job-text">Job description<textarea id="clone-job-text" rows="7" required minlength="30" maxlength="30000" placeholder="Paste the role, responsibilities and requirements…" aria-describedby="clone-job-help"></textarea></label>
+          <p id="clone-job-help" class="tailor-help">Include the responsibilities and requirements. AI uses your existing experience to tailor a new copy.</p>
+        </div>
+        <div id="clone-progress" class="tailor-progress" role="status" aria-live="polite" hidden>
+          <p id="clone-progress-title">Matching your experience to the job</p>
+          <progress aria-label="Tailoring in progress"></progress>
+          <p id="clone-progress-detail">AI is prioritizing relevant content and checking the copy. It will open when ready.</p>
+        </div>
+        <p id="clone-state" role="alert" class="inline-status"></p>
+        <footer class="tailor-footer">
+          <button id="clone-cancel" type="button" class="secondary">Cancel</button>
+          <button id="clone-back-jobs" type="button" class="quiet" hidden>Back to jobs</button>
+          <button id="clone-save-job" type="button" class="secondary" hidden>Save job</button>
+          <button id="clone-check-match" type="button" class="quiet">Check job match</button>
+          <button id="clone-new-job" type="button" class="primary"><img class="figma-icon" src="assets/figma/job-add.svg" width="20" height="20" alt="" aria-hidden="true" /><span>Create new job</span></button>
+          <button id="confirm-clone" type="submit" formnovalidate class="primary" hidden>Tailor and open copy</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="section-dialog" class="resume-dialog" aria-labelledby="section-dialog-title">
+      <form id="section-form" class="dialog-shell">
+        <header>
+          <h2 id="section-dialog-title">Add section</h2>
+          <button id="section-dialog-close" type="button" class="quiet icon-button" aria-label="Close add section" title="Close add section">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+          </button>
+        </header>
+        <div class="section-picker-content">
+          <fieldset id="section-preset" class="section-preset-options">
+            <legend>Choose a section</legend>
+            <div class="section-preset-grid">
+              <label><input type="radio" name="section-preset" value="custom" checked /><span>Custom section</span></label>
+              <label><input type="radio" name="section-preset" value="summary" /><span>Summary</span></label>
+              <label><input type="radio" name="section-preset" value="experience" /><span>Professional experience</span></label>
+              <label><input type="radio" name="section-preset" value="education" /><span>Education</span></label>
+              <label><input type="radio" name="section-preset" value="projects" /><span>Projects</span></label>
+              <label><input type="radio" name="section-preset" value="leadership" /><span>Leadership &amp; volunteering</span></label>
+              <label><input type="radio" name="section-preset" value="skills" /><span>Skills &amp; interests</span></label>
+              <label><input type="radio" name="section-preset" value="languages" /><span>Languages</span></label>
+              <label><input type="radio" name="section-preset" value="awards" /><span>Awards &amp; achievements</span></label>
+              <label><input type="radio" name="section-preset" value="certifications" /><span>Certifications</span></label>
+              <label><input type="radio" name="section-preset" value="publications" /><span>Publications</span></label>
+              <label><input type="radio" name="section-preset" value="links" /><span>Websites &amp; social links</span></label>
+            </div>
+          </fieldset>
+          <label class="section-title-field" for="section-title">Section title<input id="section-title" placeholder="e.g. Projects" required maxlength="120" /></label>
+          <fieldset id="section-type" class="section-layout-options">
+            <legend>What will this section contain?</legend>
+            <label><input type="radio" name="section-layout" value="experience" checked /><span><strong>Work &amp; activities</strong><small>Jobs, projects or leadership. Each item has a role, dates and bullets.</small></span></label>
+            <label><input type="radio" name="section-layout" value="education" /><span><strong>Education</strong><small>Schools, degrees, graduation dates and academic details.</small></span></label>
+            <label><input type="radio" name="section-layout" value="skills" /><span><strong>Skills &amp; short lists</strong><small>Named rows, such as Languages: English, Spanish.</small></span></label>
+          </fieldset>
+          <p id="section-layout-description" class="section-layout-description" aria-live="polite" hidden></p>
+        </div>
+        <button id="confirm-section" type="submit" class="primary full">Add section</button>
+      </form>
+    </dialog>
+
+    <dialog id="coach-history-dialog" class="resume-dialog" aria-labelledby="coach-history-title">
+      <div class="dialog-shell coach-history-shell">
+        <header><h2 id="coach-history-title">Chat history</h2><button id="coach-history-close" type="button" class="quiet icon-button" aria-label="Close chat history" title="Close chat history"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></header>
+        <p id="coach-history-storage-state" class="inline-status" role="alert" hidden></p>
+        <ul id="coach-history-list" aria-label="Saved conversations"></ul>
+      </div>
+    </dialog>
+
+    <dialog id="duplicate-resume-dialog" class="resume-dialog" aria-labelledby="duplicate-resume-title" aria-describedby="duplicate-resume-description">
+      <form method="dialog" class="dialog-shell">
+        <header><h2 id="duplicate-resume-title">Duplicate resume?</h2></header>
+        <p id="duplicate-resume-description">This copies the resume. Are you sure you want to do this?</p>
+        <label class="resume-duplicate-preference"><input id="skip-resume-duplicate" type="checkbox"><span>Don’t show again</span></label>
+        <footer><button class="secondary" value="cancel" autofocus>Cancel</button><button class="primary" value="duplicate">Duplicate</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="delete-section-dialog" class="resume-dialog" aria-labelledby="delete-section-title" aria-describedby="delete-section-description">
+      <form method="dialog" class="dialog-shell">
+        <header><h2 id="delete-section-title">Delete this section?</h2></header>
+        <p id="delete-section-description">This removes the section and everything in it. You can undo this until you switch resumes.</p>
+        <label class="section-delete-preference"><input id="skip-section-delete" type="checkbox"><span>Don’t ask again when deleting sections</span></label>
+        <footer><button class="secondary" value="cancel" autofocus>Cancel</button><button class="secondary danger" value="delete">Delete section</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="move-dialog" class="resume-dialog" aria-labelledby="move-dialog-title" aria-describedby="move-item-name">
+      <form id="move-form" class="dialog-shell">
+        <header>
+          <h2 id="move-dialog-title">Move to</h2>
+          <button type="button" id="move-dialog-close" class="quiet icon-button" aria-label="Close move" title="Close move"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+        </header>
+        <p id="move-item-name"></p>
+        <label for="move-destination">Destination<select id="move-destination" required aria-describedby="move-description"></select></label>
+        <p id="move-description" role="status"></p>
+        <button type="submit" class="primary full">Move item</button>
+      </form>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="resume-drop-indicator" hidden aria-hidden="true"></div>
+    <div id="resume-drag-label" hidden aria-hidden="true"></div>
+    </div>
+    <script type="module" src="startup.mjs"></script>
+  </body>
+</html>

@@ -1,0 +1,1360 @@
+[
+  {
+    "id": "ma-accretion-001",
+    "number": "MA-8",
+    "lesson": "ma-ad-1",
+    "q": "Walk me through a merger model.",
+    "a": "First, you project the acquirer's and the target's standalone income statements. Then you set the purchase price, which is the offer price per share times the target's diluted shares, plus any debt assumed or refinanced.\nNext, you decide how the deal is funded, whether with cash, new debt, or new stock, and calculate the foregone interest on cash, new interest expense, and new shares issued.\nThen you combine the income statements and add synergies, new D&A from asset write-ups, and the financing effects, all tax-effected.\nFinally, you divide pro forma net income by pro forma diluted shares and compare that with the acquirer's standalone EPS to see if the deal is accretive or dilutive.",
+    "keyPoints": [
+      "Project both standalone income statements",
+      "Purchase price and funding mix: cash, debt, stock",
+      "Combine, add synergies, new D&A, financing costs, all tax-effected",
+      "Pro forma NI ÷ pro forma shares vs. standalone EPS"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-002",
+    "number": "MA-9",
+    "lesson": "ma-ad-1",
+    "q": "What do accretion and dilution mean in M&A?",
+    "a": "They describe the deal's effect on the acquirer's earnings per share. If pro forma EPS after the deal is higher than the acquirer's standalone EPS, the deal is accretive. If it's lower, the deal is dilutive. It's a quick, widely watched test of whether the buyer's shareholders are better or worse off on an earnings basis, though it says nothing directly about whether the deal creates value, since that depends on returns versus cost of capital.",
+    "keyPoints": [
+      "Effect of the deal on the acquirer's EPS",
+      "Accretive: pro forma EPS above standalone EPS",
+      "Dilutive: pro forma EPS below standalone EPS",
+      "Watch out: accretion doesn't mean value creation (returns vs. cost of capital)"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-003",
+    "number": "MA-22",
+    "lesson": "ma-ad-1",
+    "q": "In an all-stock deal, how can you quickly tell if the deal will be accretive or dilutive?",
+    "a": "Compare P/E multiples. If the acquirer's P/E is higher than the P/E it pays for the target (purchase price divided by target net income), the deal is accretive before synergies. If it's lower, the deal is dilutive. Intuitively, a high-P/E acquirer gets more earnings per share issued: its currency is expensive relative to what it's buying. The rule ignores synergies, transaction costs, new D&A from write-ups, and differences in tax rates, so it's a first-pass check only.",
+    "keyPoints": [
+      "Compare acquirer P/E with the P/E paid for the target",
+      "Acquirer P/E higher: accretive before synergies",
+      "High P/E means expensive currency buying cheaper earnings",
+      "Watch out: ignores synergies, fees, new D&A, tax differences"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-004",
+    "number": "MA-23",
+    "lesson": "ma-ad-1",
+    "q": "Walk me through a simple accretion/dilution calculation for an all-stock deal.",
+    "a": "Say the acquirer has net income of $100 and 50 shares, so EPS is $2.00, and its stock trades at $40 (P/E of 20x). It buys a target with $20 of net income for $300 of equity (15x), paying all in stock.\nNew shares = $300 / $40 = 7.5\nPro forma net income = $100 + $20 = $120\nPro forma EPS = $120 / 57.5 = about $2.09\nThat's roughly 4% accretive, which is consistent with the acquirer's 20x P/E being higher than the 15x paid.",
+    "keyPoints": [
+      "New shares = $300 ÷ $40 = 7.5",
+      "Pro forma NI = $100 + $20 = $120",
+      "Pro forma EPS = $120 ÷ 57.5 ≈ $2.09, ~4% accretive",
+      "Consistent with 20x acquirer P/E above 15x paid"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-005",
+    "number": "MA-24",
+    "lesson": "ma-ad-1",
+    "q": "Walk me through accretion/dilution for an all-cash deal funded from the balance sheet.",
+    "a": "Say the acquirer has net income of $100 and 50 shares, so EPS is $2.00. It pays $300 of cash for a target earning $20. That cash was earning 4% interest pre-tax, and the tax rate is 25%.\nThe foregone interest after tax is $300 times 4% times 1 minus 25%, which is $9. So pro forma net income is $100 plus $20 minus $9, or $111. The share count stays at 50, so pro forma EPS is $2.22, about 11% accretive.\nThe deal is accretive because the target's earnings yield, 20 over 300 or 6.7%, is well above the 3% after-tax yield on the cash.",
+    "keyPoints": [
+      "Foregone interest after tax = $300 × 4% × (1 − 25%) = $9",
+      "Pro forma NI = $100 + $20 − $9 = $111",
+      "Shares unchanged at 50: EPS $2.22, ~11% accretive",
+      "Target earnings yield 6.7% beats 3% after-tax cash yield"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-006",
+    "number": "MA-40",
+    "lesson": "ma-ad-1",
+    "q": "How do you calculate the offer value for a public target?",
+    "a": "Start with the target's unaffected share price and apply the premium to get the offer price per share. Multiply by diluted shares outstanding, using the treasury stock method at the offer price, to get the equity purchase price. For example, a $20 stock with a 30% premium gives an offer of $26. With 10 million diluted shares, the equity value is $260 million. Add net debt and other claims, say $40 million, and the implied enterprise value is $300 million.",
+    "keyPoints": [
+      "Offer price = unaffected price × (1 + premium)",
+      "Multiply by diluted shares, TSM at the offer price",
+      "E.g. $20 × 1.3 = $26 × 10m shares = $260m equity",
+      "Add net debt ($40m) for implied EV of $300m"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-007",
+    "number": "MA-68",
+    "lesson": "ma-ad-1",
+    "q": "Why do bankers focus so much on EPS accretion/dilution, and what are its limitations?",
+    "a": "EPS is simple and widely followed, and acquirers' boards and investors watch it closely because a dilutive deal can pressure the share price. But it has real limitations. It ignores the time value of money and the cost of equity, so a stock deal can look accretive just because the acquirer's P/E is high. It depends on accounting choices like amortization of intangibles. It ignores balance sheet risk from new leverage. And it says nothing about whether the return on the purchase price exceeds the cost of capital.",
+    "keyPoints": [
+      "Simple, widely followed; dilution can pressure the stock",
+      "Ignores cost of equity and time value of money",
+      "Depends on accounting choices like intangible amortization",
+      "Ignores leverage risk and return vs. cost of capital"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-008",
+    "number": "MA-69",
+    "lesson": "ma-ad-1",
+    "q": "Can a deal be accretive and still destroy value?",
+    "a": "Yes. Accretion only means earnings per share go up, not that the acquirer earned an adequate return. A cash deal funded with cheap cash or debt is often accretive as long as the target's earnings yield beats the after-tax interest rate, even if the return on the total price is below the acquirer's WACC. Accretion can also come from extra leverage that raises risk, or from an acquirer with a high P/E buying lower-quality earnings. Conversely, a dilutive deal for a fast-growing target can create value over time.",
+    "keyPoints": [
+      "Yes: accretion only means EPS goes up",
+      "Cheap cash or debt makes deals accretive if target yield beats rate",
+      "Return on total price can still be below WACC",
+      "Also accretion from risky leverage or high-P/E buying weak earnings"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-009",
+    "number": "MA-88",
+    "lesson": "ma-ad-1",
+    "q": "How do you calculate the synergies needed for a dilutive deal to break even?",
+    "a": "Find the pro forma net income needed to match the acquirer's standalone EPS, then gross up the shortfall for taxes. Example: acquirer net income $100, 50 shares, EPS $2.00, stock at $30. It buys a target earning $20 for $400 in stock.\nNew shares = $400 / $30 = 13.33, total 63.33\nNet income needed = $2.00 x 63.33 = $126.67\nShortfall = $126.67 - $120 = $6.67 after tax\nPre-tax synergies needed = $6.67 / (1 - 25%) = about $8.9",
+    "keyPoints": [
+      "Needed NI = standalone EPS × pro forma shares",
+      "New shares = $400 ÷ $30 = 13.33; NI needed $126.67",
+      "Shortfall $6.67 after tax vs. $120",
+      "Gross up: $6.67 ÷ (1 − 25%) ≈ $8.9 pre-tax"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-010",
+    "number": "MA-99",
+    "lesson": "ma-ad-1",
+    "q": "What information do you need to calculate pro forma EPS in a merger model?",
+    "a": "You need both companies' projected net income, the acquirer's share count and share price, and the purchase price and funding mix. Then you need the cost of each funding source: the interest rate on cash, the rate on new debt, and the number of new shares. Also add the deal adjustments: synergies, new D&A or amortization from purchase accounting write-ups, amortization of financing fees, and the tax rate to apply to each.",
+    "keyPoints": [
+      "Both companies' projected net income",
+      "Acquirer share count, share price, purchase price, funding mix",
+      "Cost of each source: cash yield, debt rate, new shares",
+      "Deal adjustments: synergies, new D&A, financing fees, tax rate"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-011",
+    "number": "MA-160",
+    "lesson": "ma-ad-1",
+    "q": "How do you handle the target's stock options and restricted stock when calculating the purchase price?",
+    "a": "Use the treasury stock method at the offer price, not the current price, because that's the value holders will actually receive. At a higher offer price, more options are in the money, and each generates more net dilution. Also check the plan terms. Change-of-control provisions often accelerate vesting, so unvested options and RSUs may need to be included too. Convertible securities should be tested to see whether they convert at the offer price or are treated as debt.",
+    "keyPoints": [
+      "Treasury stock method at the offer price, not current price",
+      "Higher price puts more options in the money",
+      "Change-of-control may accelerate unvested options and RSUs",
+      "Test convertibles at the offer price: convert or treat as debt"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-012",
+    "number": "MA-41",
+    "lesson": "ma-ad-1",
+    "q": "What is a contribution analysis?",
+    "a": "A contribution analysis compares what each company contributes to the combined entity, in revenue, EBITDA, net income, and equity value, with the ownership each side's shareholders will receive. If the target contributes 40% of combined EBITDA but its shareholders get only 30% of the pro forma shares, the target is arguably underpaid. It's used most in stock-for-stock deals and mergers of equals to help negotiate the exchange ratio, though it ignores synergies, growth differences, and capital structure.",
+    "keyPoints": [
+      "Compare each side's contribution with its pro forma ownership",
+      "Metrics: revenue, EBITDA, net income, equity value",
+      "E.g. 40% of EBITDA but 30% ownership: target underpaid",
+      "Watch out: ignores synergies, growth, and capital structure"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-013",
+    "number": "MA-126",
+    "lesson": "ma-ad-1",
+    "q": "How does a target with negative net income affect an accretion/dilution analysis?",
+    "a": "Buying a company that loses money will almost always be dilutive in the near term, because you're adding losses to the acquirer's earnings while also paying financing costs or issuing shares. The P/E shortcut doesn't work since the target's P/E is meaningless. In these cases bankers focus on multi-year accretion as the target reaches profitability, on synergies, or on other metrics such as revenue growth, EBITDA accretion, or cash flow per share, and the strategic case carries more weight than year-one EPS.",
+    "keyPoints": [
+      "Almost always dilutive near term: adding losses plus financing costs",
+      "P/E shortcut doesn't work; target P/E is meaningless",
+      "Focus on multi-year accretion as target turns profitable",
+      "Use other metrics: EBITDA, cash flow per share, strategic case"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-014",
+    "number": "MA-100",
+    "lesson": "ma-ad-1",
+    "q": "How do you calculate pro forma ownership in a stock deal?",
+    "a": "Divide the new shares issued to target shareholders by total pro forma shares. If the acquirer has 50 million shares and issues 7.5 million to the target's holders, the combined company has 57.5 million shares. Target holders own 7.5 / 57.5, about 13%, and acquirer holders own about 87%. Ownership matters for governance, for the contribution analysis, and for how the benefit of synergies is shared between the two groups.",
+    "keyPoints": [
+      "Target ownership = new shares ÷ total pro forma shares",
+      "E.g. 7.5 ÷ 57.5 ≈ 13% target, ~87% acquirer",
+      "Matters for governance and contribution analysis",
+      "Determines how synergy benefits are shared"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-015",
+    "number": "MA-70",
+    "lesson": "ma-ad-1",
+    "q": "Why might a deal be dilutive in year one but accretive by year three?",
+    "a": "Several effects fade or build over time. Synergies usually phase in gradually while integration costs hit early. The target may be growing faster than the acquirer, so its earnings contribution rises each year. Debt used to fund the deal gets paid down, reducing interest expense. Some purchase accounting effects, such as write-ups of inventory or short-lived intangibles, are front-loaded. That's why merger models show accretion/dilution over several years, not just the first.",
+    "keyPoints": [
+      "Synergies phase in; integration costs hit early",
+      "Faster-growing target contributes more each year",
+      "Debt paydown reduces interest expense",
+      "Front-loaded purchase accounting: inventory, short-lived intangibles"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-016",
+    "number": "MA-127",
+    "lesson": "ma-ad-1",
+    "q": "Why would you look at accretion/dilution on a cash EPS basis as well as GAAP EPS?",
+    "a": "Purchase accounting often creates large amortization of acquired intangibles, which reduces GAAP EPS but is non-cash and doesn't reflect the economics of the business. Cash EPS adds back this deal-related amortization, and sometimes other non-cash charges, after tax, so it better reflects the cash earnings the deal produces. Many acquirers, especially in industries where acquisitions are frequent, report and guide to cash or adjusted EPS, so bankers show both.",
+    "keyPoints": [
+      "Deal amortization of intangibles cuts GAAP EPS",
+      "It's non-cash and doesn't reflect business economics",
+      "Cash EPS adds back deal amortization after tax",
+      "Many serial acquirers guide to cash or adjusted EPS"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-017",
+    "number": "MA-10",
+    "lesson": "ma-ad-2",
+    "q": "Why would an acquirer pay with stock instead of cash?",
+    "a": "An acquirer uses stock when it doesn't have enough cash or debt capacity for the deal, when it considers its own shares richly valued, when the deal is so large that debt would strain its balance sheet, or when it wants target shareholders to share in the risks and rewards of the combined company. Stock also lets target holders defer taxes in a qualifying reorganization. The cost is dilution of existing shareholders' ownership and a possible signal that management thinks its shares are overvalued.",
+    "keyPoints": [
+      "Not enough cash or debt capacity",
+      "Acquirer believes its shares are richly valued",
+      "Target holders share risk and upside; tax deferral in a reorganization",
+      "Cost: ownership dilution and a possible overvaluation signal"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-018",
+    "number": "MA-25",
+    "lesson": "ma-ad-2",
+    "q": "How do you compare the cost of cash, debt, and stock in an acquisition?",
+    "a": "Cost of cash is the foregone interest on it, after tax: interest rate times (1 - tax rate). Cost of debt is the interest rate on new borrowing, after tax. Cost of stock is the acquirer's earnings yield, which is net income divided by equity value, or 1 / P/E. Compare the weighted cost of the funding mix with the target's earnings yield at the purchase price. If the target's yield is higher, the deal is accretive before synergies.",
+    "keyPoints": [
+      "Cash: foregone interest × (1 − tax rate)",
+      "Debt: new interest rate × (1 − tax rate)",
+      "Stock: earnings yield = 1 ÷ P/E",
+      "Target earnings yield above weighted cost: accretive before synergies"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-019",
+    "number": "MA-71",
+    "lesson": "ma-ad-2",
+    "q": "Which is usually cheapest for an acquirer: cash, debt, or stock?",
+    "a": "Usually cash, then debt, then stock. Cash on the balance sheet earns very little interest, so giving it up costs little after tax. New debt costs more, since borrowing rates exceed the yield on cash, but interest is tax-deductible. Stock is typically the most expensive because the cost is the acquirer's earnings yield, and in reality its cost of equity is higher still. The order can flip: a company with a very high P/E may have a lower earnings yield than its after-tax cost of debt.",
+    "keyPoints": [
+      "Usually cash, then debt, then stock",
+      "Cash earns little, so low after-tax cost",
+      "Debt costs more but interest is tax-deductible",
+      "Watch out: order can flip if the acquirer's P/E is very high"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-020",
+    "number": "MA-11",
+    "lesson": "ma-ad-2",
+    "q": "What is an exchange ratio and how do you calculate it?",
+    "a": "The exchange ratio is the number of acquirer shares that target shareholders receive for each target share. It equals the offer price per target share divided by the acquirer's share price. If the offer is $26 per target share and the acquirer trades at $40, the ratio is 0.65. Multiply the ratio by the target's diluted shares to get the total new acquirer shares issued.",
+    "keyPoints": [
+      "Acquirer shares received per target share",
+      "Ratio = offer price per share ÷ acquirer share price",
+      "E.g. $26 ÷ $40 = 0.65",
+      "Ratio × target diluted shares = new shares issued"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-021",
+    "number": "MA-72",
+    "lesson": "ma-ad-2",
+    "q": "What's the difference between a fixed and a floating exchange ratio?",
+    "a": "With a fixed exchange ratio, target holders get a set number of acquirer shares per share, so the ownership split is locked in and the value they receive moves with the acquirer's stock price between signing and closing. With a floating ratio, the value per target share is fixed, and the number of shares adjusts at closing based on the acquirer's price, so ownership and dilution are uncertain. Fixed ratios put price risk on the target. Floating ratios put dilution risk on the acquirer.",
+    "keyPoints": [
+      "Fixed: set shares per target share, ownership locked",
+      "Fixed: value received moves with acquirer stock",
+      "Floating: fixed value, share count adjusts at closing",
+      "Fixed puts price risk on target; floating puts dilution risk on acquirer"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-022",
+    "number": "MA-161",
+    "lesson": "ma-ad-2",
+    "q": "What is a collar in a stock deal and why would the parties use one?",
+    "a": "A collar limits how much the value or share count can move between signing and closing. In a fixed-ratio deal with a value collar, the ratio holds as long as the acquirer's price stays in a range, say plus or minus 10%, but adjusts outside that range to protect the target from a big drop in value. In a floating-ratio deal, the collar caps and floors the number of shares issued to protect the acquirer from excessive dilution. Collars share market risk between the two sides, and they sometimes include walk-away rights if prices move too far.",
+    "keyPoints": [
+      "Limits movement in value or share count before closing",
+      "Fixed ratio: adjusts outside a range, e.g. ±10%, protecting the target",
+      "Floating ratio: caps and floors shares, protecting the acquirer",
+      "Shares market risk; may include walk-away rights"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-023",
+    "number": "MA-12",
+    "lesson": "ma-ad-2",
+    "q": "Would a seller prefer to receive cash or stock?",
+    "a": "Most sellers prefer cash because it's certain and immediate. They lock in the value and bear no risk of the acquirer's stock falling or the deal failing to deliver. Stock can be attractive if the seller believes in the combined company's upside and wants to share in synergies, or wants to defer tax by rolling into the buyer's shares in a qualifying reorganization. Large shareholders may also be concerned about liquidity and lock-ups with stock.",
+    "keyPoints": [
+      "Most prefer cash: certain and immediate",
+      "No risk of the acquirer's stock falling",
+      "Stock appeals for upside, synergies, or tax deferral",
+      "Large holders worry about liquidity and lock-ups"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-024",
+    "number": "MA-128",
+    "lesson": "ma-ad-2",
+    "q": "How does the form of consideration affect taxes for the target's shareholders?",
+    "a": "Cash consideration is generally taxable to target shareholders immediately, as a capital gain on the difference between the price and their basis. A stock-for-stock deal structured as a qualifying tax-free reorganization lets them defer the gain until they sell the acquirer shares they receive, and their basis carries over. Mixed deals are usually partly taxable: the cash portion, called boot, is taxed while the stock portion is deferred. Tax status can drive sellers' preferences between otherwise similar bids.",
+    "keyPoints": [
+      "Cash: taxable now as capital gain over basis",
+      "Qualifying stock-for-stock reorg: gain deferred, basis carries over",
+      "Mixed deals: cash portion (boot) taxed, stock deferred",
+      "Tax status can drive seller preference between bids"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-025",
+    "number": "MA-162",
+    "lesson": "ma-ad-2",
+    "q": "Walk me through accretion/dilution for a deal funded 50% with debt and 50% with stock.",
+    "a": "The acquirer has net income of $100, 50 shares, EPS of $2.00 and a $40 stock price. The target earns $20 and the equity purchase price is $300. New debt costs 6%, and tax is 25%.\nOn the debt half, $150 times 6% times 75% is $6.75 of after-tax interest. On the stock half, $150 over $40 is 3.75 new shares.\nPro forma net income is $100 plus $20 minus $6.75, or $113.25, on 53.75 pro forma shares. So pro forma EPS is about $2.11, roughly 5% accretive.\nAs a check, the weighted cost, 50% times 5% plus 50% times 4.5%, is 4.75%, below the target's 6.7% earnings yield.",
+    "keyPoints": [
+      "After-tax interest: $150 × 6% × 75% = $6.75",
+      "New shares: $150 ÷ $40 = 3.75",
+      "Pro forma EPS = $113.25 ÷ 53.75 ≈ $2.11, ~5% accretive",
+      "Check: 4.75% weighted cost below 6.7% target earnings yield"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-026",
+    "number": "MA-73",
+    "lesson": "ma-ad-2",
+    "q": "What does it signal when an acquirer pays with stock?",
+    "a": "It can signal that management thinks its shares are overvalued, since issuing expensive stock is cheap financing, and that it's less confident about the deal, since stock shares the risk with the target's holders. That's one reason acquirers' stock prices tend to react worse to stock deals than to cash deals. Conversely, paying cash signals confidence in the deal and in the value of the acquirer's own shares. The signal is weaker when stock is the only practical option for a very large deal.",
+    "keyPoints": [
+      "May signal management thinks its shares are overvalued",
+      "And less confidence, since risk is shared with target holders",
+      "Acquirers react worse to stock deals than cash deals",
+      "Weaker signal when stock is the only option for a huge deal"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-027",
+    "number": "MA-129",
+    "lesson": "ma-ad-2",
+    "q": "How does funding an acquisition with debt affect the acquirer beyond EPS?",
+    "a": "It raises leverage and interest expense, which can lower credit ratings, raise future borrowing costs, trigger covenants, and reduce flexibility for other investments or downturns. Rating agencies and lenders will look at pro forma debt/EBITDA and interest coverage, so a model should show those metrics alongside accretion. Debt also adds financial risk to equity, so the acquirer's cost of equity may rise, which EPS accretion doesn't capture. Acquirers often commit to deleveraging targets to reassure investors.",
+    "keyPoints": [
+      "Higher leverage and interest expense",
+      "Risk to credit ratings, borrowing costs, covenants, flexibility",
+      "Show pro forma debt/EBITDA and interest coverage",
+      "Raises financial risk and cost of equity, which EPS ignores"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-028",
+    "number": "MA-101",
+    "lesson": "ma-ad-2",
+    "q": "When would an acquirer use cash on hand rather than raising new debt?",
+    "a": "When it has excess cash that isn't needed for operations, because using it is usually the cheapest source of funding. It earns little interest, so the after-tax opportunity cost is low. Using cash also avoids financing fees and new leverage, and it lets the deal close without financing risk. The acquirer still needs to keep a minimum cash balance for operations, and cash held overseas may carry tax costs to bring home, so available cash isn't always the same as reported cash.",
+    "keyPoints": [
+      "When it has excess cash beyond operating needs",
+      "Cheapest source: low after-tax opportunity cost",
+      "Avoids financing fees, new leverage, and financing risk",
+      "Watch out: minimum cash needs and trapped overseas cash"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-029",
+    "number": "MA-130",
+    "lesson": "ma-ad-2",
+    "q": "In a fixed exchange ratio deal, what happens if the acquirer's stock falls 20% before closing?",
+    "a": "Target shareholders still receive the same number of acquirer shares, so the value of the deal to them falls about 20% and the implied premium shrinks or even disappears. The ownership split and the acquirer's dilution don't change. This can put the target vote at risk or prompt calls to renegotiate, which is why targets negotiate for collars or walk-away rights. The arbitrage spread in the target's stock will also track the acquirer's price.",
+    "keyPoints": [
+      "Target holders get the same number of shares",
+      "Value to them falls ~20%; premium shrinks or disappears",
+      "Ownership split and dilution unchanged",
+      "Vote risk and renegotiation, hence collars or walk-away rights"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-030",
+    "number": "MA-102",
+    "lesson": "ma-ad-2",
+    "q": "How do you find the implied offer price per share from an exchange ratio?",
+    "a": "Multiply the exchange ratio by the acquirer's share price. If target holders get 0.8 acquirer shares for each share and the acquirer trades at $50, the implied offer is $40 per target share. Compare that with the target's unaffected price to get the premium. If the target was at $32, the premium is $8 / $32 = 25%. Because the implied price moves with the acquirer's stock in a fixed-ratio deal, the premium changes daily until closing.",
+    "keyPoints": [
+      "Implied offer = exchange ratio × acquirer price",
+      "E.g. 0.8 × $50 = $40",
+      "Premium vs. unaffected: $8 ÷ $32 = 25%",
+      "In a fixed-ratio deal, the premium moves daily"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-031",
+    "number": "MA-163",
+    "lesson": "ma-ad-2",
+    "q": "The cost of stock in a merger model is the earnings yield. Why isn't it the cost of equity?",
+    "a": "The earnings yield is used because the model measures EPS impact: issuing shares at a given P/E dilutes EPS by exactly the earnings each new share represents. But economically, the true cost of issuing equity is the cost of equity from CAPM, which is usually higher than the earnings yield for a growing company. So the earnings yield understates what stock really costs, which is why a stock deal can look accretive yet still destroy value. It's an accounting cost, not the economic cost of capital.",
+    "keyPoints": [
+      "Earnings yield measures EPS impact of issuing shares",
+      "True economic cost is cost of equity (CAPM)",
+      "Cost of equity usually above earnings yield for growers",
+      "So stock deals can look accretive yet destroy value"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-032",
+    "number": "MA-74",
+    "lesson": "ma-ad-2",
+    "q": "How does paying with stock change who bears the risk of the deal?",
+    "a": "With cash, the acquirer's shareholders bear all the risk that synergies fail or the target underperforms, and target holders walk away with a fixed amount. With stock, target holders become shareholders of the combined company, so they share the downside if the deal disappoints and the upside if it succeeds, in proportion to their ownership. That's why stock is common when valuations are uncertain or when the target's holders are willing to bet on the combination.",
+    "keyPoints": [
+      "Cash: acquirer holders bear all the risk",
+      "Cash: target holders walk away with a fixed amount",
+      "Stock: target holders share upside and downside by ownership",
+      "Stock common when valuations are uncertain"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-033",
+    "number": "MA-26",
+    "lesson": "ma-ad-3",
+    "q": "Walk me through how you combine the balance sheets in an acquisition.",
+    "a": "Add the acquirer's and target's assets and liabilities together, then make the deal adjustments. Write the target's assets and liabilities up or down to fair value, and create new intangibles such as customer relationships and technology. Eliminate the target's existing shareholders' equity and any existing goodwill, then record new goodwill for the excess of the purchase price over the fair value of net identifiable assets. Reflect the funding: cash used, new debt, and new shares issued, which increase the acquirer's equity. Also reflect deal fees and any deferred tax liabilities created by write-ups.",
+    "keyPoints": [
+      "Add both balance sheets together",
+      "Write target assets to fair value; create new intangibles and DTLs",
+      "Eliminate target equity and old goodwill; record new goodwill",
+      "Reflect funding (cash, debt, new shares) and deal fees"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-034",
+    "number": "MA-13",
+    "lesson": "ma-ad-3",
+    "q": "What is goodwill and how is it created in an acquisition?",
+    "a": "Goodwill is the amount by which the purchase price exceeds the fair value of the target's identifiable net assets, meaning its assets minus liabilities after write-ups and after recognizing identifiable intangibles. It represents things that can't be separately identified, such as the assembled workforce, expected synergies, and the value of the business as a going concern. It's recorded as an asset on the acquirer's balance sheet, isn't amortized under U.S. GAAP, and is tested for impairment at least annually.",
+    "keyPoints": [
+      "Purchase price minus fair value of identifiable net assets",
+      "Net assets after write-ups and identified intangibles",
+      "Represents workforce, synergies, going-concern value",
+      "Not amortized under U.S. GAAP; tested for impairment annually"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-035",
+    "number": "MA-75",
+    "lesson": "ma-ad-3",
+    "q": "Walk me through a goodwill calculation with asset write-ups.",
+    "a": "Say the acquirer pays $500 for a target with book equity of $200 and no existing goodwill. PP&E is written up by $50 and new intangibles of $100 are recognized, so total write-ups are $150. In a stock deal those write-ups create a deferred tax liability of $150 x 25% = $37.5.\nFair value of net assets = $200 + $150 - $37.5 = $312.5\nGoodwill = $500 - $312.5 = $187.5",
+    "keyPoints": [
+      "Write-ups: $50 PP&E + $100 intangibles = $150",
+      "DTL = $150 × 25% = $37.5",
+      "Net assets = $200 + $150 − $37.5 = $312.5",
+      "Goodwill = $500 − $312.5 = $187.5"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-036",
+    "number": "MA-76",
+    "lesson": "ma-ad-3",
+    "q": "How do asset write-ups affect the acquirer's pro forma EPS?",
+    "a": "Writing up PP&E and recognizing new amortizable intangibles increases depreciation and amortization, which lowers pre-tax income and pro forma EPS. If PP&E is written up $50 with a 10-year life and new intangibles of $100 are amortized over 5 years, pre-tax D&A rises by $5 + $20 = $25 a year, or $18.75 after a 25% tax rate. Goodwill itself isn't amortized, so the more of the premium that's allocated to goodwill rather than intangibles, the less the EPS hit.",
+    "keyPoints": [
+      "Write-ups raise D&A, lowering pre-tax income and EPS",
+      "E.g. $50 ÷ 10 + $100 ÷ 5 = $25 pre-tax a year",
+      "$18.75 after 25% tax",
+      "Goodwill isn't amortized, so less EPS hit if allocated there"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-037",
+    "number": "MA-77",
+    "lesson": "ma-ad-3",
+    "q": "How are transaction fees treated in a merger model?",
+    "a": "Advisory, legal, and accounting fees for the acquisition are expensed as incurred. They reduce cash and retained earnings at closing and are typically excluded as one-time items from pro forma EPS going forward. Financing fees for new debt are treated differently. They're capitalized, usually netted against the debt, and amortized as interest expense over the life of the loan, so they reduce pro forma EPS each year. Equity issuance fees reduce the proceeds recorded in additional paid-in capital.",
+    "keyPoints": [
+      "Advisory, legal, accounting fees: expensed as incurred",
+      "Reduce cash and retained earnings; excluded from pro forma EPS",
+      "Financing fees: capitalized, amortized as interest over the loan",
+      "Equity issuance fees reduce proceeds in APIC"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-038",
+    "number": "MA-42",
+    "lesson": "ma-ad-3",
+    "q": "What is a goodwill impairment and what does it mean?",
+    "a": "A goodwill impairment is a write-down taken when the fair value of a reporting unit falls below its carrying value, including goodwill. It shows up as a non-cash expense on the income statement and reduces goodwill and equity on the balance sheet. It generally isn't tax-deductible. It's often an admission that the company overpaid for an acquisition or that the acquired business has underperformed. Because goodwill isn't amortized, impairment is the main way it gets reduced.",
+    "keyPoints": [
+      "Write-down when reporting unit fair value < carrying value",
+      "Non-cash expense; reduces goodwill and equity",
+      "Generally not tax-deductible",
+      "Often an admission of overpaying or underperformance"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-039",
+    "number": "MA-164",
+    "lesson": "ma-ad-3",
+    "q": "What happens if the purchase price is less than the fair value of the target's net assets?",
+    "a": "That's a bargain purchase, sometimes called negative goodwill. Before recording it, the acquirer must reassess whether it has correctly identified and measured all assets and liabilities, since true bargains are rare. If the gap remains, it's recognized immediately as a gain on the income statement, not as a negative asset. Bargain purchases usually happen in distressed or forced sales, where the seller needs to exit quickly.",
+    "keyPoints": [
+      "Bargain purchase, or negative goodwill",
+      "First reassess all assets and liabilities identified and measured",
+      "Remaining gap: immediate gain on the income statement",
+      "Usually in distressed or forced sales"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-040",
+    "number": "MA-131",
+    "lesson": "ma-ad-3",
+    "q": "Why is the target's existing goodwill written off in a new acquisition?",
+    "a": "The target's existing goodwill came from its own past acquisitions and reflects prices it paid, not the fair value of anything the acquirer can separately identify now. In the new deal, all of the target's identifiable assets are restated at fair value, and any remaining purchase price above that becomes new goodwill. Keeping the old goodwill would double count. It's eliminated and effectively replaced by the newly calculated goodwill.",
+    "keyPoints": [
+      "Old goodwill came from the target's past acquisitions",
+      "Not an identifiable asset at fair value today",
+      "All identifiable assets are restated; excess becomes new goodwill",
+      "Keeping old goodwill would double count"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-041",
+    "number": "MA-43",
+    "lesson": "ma-ad-3",
+    "q": "Why is the target's shareholders' equity eliminated when the balance sheets are combined?",
+    "a": "Because the acquirer bought it. The target's equity represented its shareholders' claim on the company, and the acquirer paid those shareholders to acquire that claim, with cash, stock, or both. After the deal, the target is a subsidiary owned by the acquirer, so its equity is replaced on the consolidated balance sheet by the purchase price and the resulting goodwill. The combined equity equals the acquirer's equity, plus any new shares issued, minus any expensed deal costs.",
+    "keyPoints": [
+      "The acquirer bought that equity claim",
+      "Paid target holders with cash, stock, or both",
+      "Replaced by the purchase price and resulting goodwill",
+      "Combined equity = acquirer equity + new shares − expensed costs"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-042",
+    "number": "MA-103",
+    "lesson": "ma-ad-3",
+    "q": "What's the difference between goodwill and other intangible assets created in a deal?",
+    "a": "Other intangibles are identifiable: they can be separated or arise from contracts or legal rights, such as customer relationships, trade names, technology, patents, and backlog. They're valued individually and most are amortized over their useful lives, though some, like certain trade names, are indefinite-lived. Goodwill is the residual left after all identifiable assets are valued. It isn't amortized for book purposes and is only tested for impairment.",
+    "keyPoints": [
+      "Intangibles are identifiable: separable or contractual/legal",
+      "E.g. customer relationships, trade names, technology, backlog",
+      "Most amortized; some trade names indefinite-lived",
+      "Goodwill is the residual, not amortized, impairment-tested only"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-043",
+    "number": "MA-78",
+    "lesson": "ma-ad-3",
+    "q": "What income statement adjustments do you make in a merger model?",
+    "a": "Start by adding the two companies' income statements together, then adjust for synergies (cost savings, revenue gains), new depreciation and amortization from asset write-ups and new intangibles, foregone interest income on cash used, new interest expense on debt raised, amortization of financing fees, and any interest saved if the target's debt is refinanced. Tax-effect each adjustment, then subtract any noncontrolling interest and divide by pro forma diluted shares, including new shares issued.",
+    "keyPoints": [
+      "Add both income statements",
+      "Synergies, new D&A from write-ups and intangibles",
+      "Foregone interest, new interest, fee amortization, refinanced debt savings",
+      "Tax-effect each, subtract NCI, divide by pro forma diluted shares"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-044",
+    "number": "MA-132",
+    "lesson": "ma-ad-3",
+    "q": "What happens to the target's existing debt in an acquisition?",
+    "a": "It depends on the debt's terms and the buyer's plans. Many debt agreements have change-of-control provisions that allow lenders to demand repayment, often at a premium, so the acquirer frequently refinances the target's debt at closing, which adds to the total cash needed. If the debt is cheap and portable, the acquirer may assume it instead. Either way, the target's debt is part of the true cost of the deal, which is why enterprise value is the right measure of total purchase price.",
+    "keyPoints": [
+      "Depends on debt terms and buyer plans",
+      "Change-of-control clauses often force repayment, sometimes at a premium",
+      "Refinancing adds to total cash needed; cheap portable debt may be assumed",
+      "Debt is part of the true cost: EV is the right measure"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-045",
+    "number": "MA-44",
+    "lesson": "ma-ad-3",
+    "q": "What is a purchase price allocation?",
+    "a": "Purchase price allocation is the process of assigning the total consideration paid to the target's assets and liabilities at fair value. Tangible assets like PP&E and inventory are revalued, identifiable intangibles such as customer relationships, technology, and trade names are recognized and valued, deferred taxes are recorded for the book-tax differences, and whatever is left over becomes goodwill. It is usually finalized after closing with help from valuation specialists.",
+    "keyPoints": [
+      "Assign the consideration to assets and liabilities at fair value",
+      "Revalue tangibles like PP&E and inventory",
+      "Recognize identifiable intangibles and deferred taxes",
+      "Residual becomes goodwill; finalized after closing"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-046",
+    "number": "MA-165",
+    "lesson": "ma-ad-3",
+    "q": "How do you account for buying 70% of a target instead of 100%?",
+    "a": "Owning more than 50% means the acquirer consolidates 100% of the target's assets, liabilities, revenue, and expenses, even though it owns only 70%. The 30% it doesn't own is recorded as noncontrolling interest, in the equity section of the balance sheet, at fair value. Goodwill is typically calculated on the full company. On the income statement, 30% of the target's net income is subtracted as net income attributable to noncontrolling interest before arriving at the acquirer's net income and EPS.",
+    "keyPoints": [
+      "Over 50% owned: consolidate 100% of the target",
+      "30% not owned: noncontrolling interest in equity, at fair value",
+      "Goodwill typically calculated on the full company",
+      "Subtract 30% of target NI as NCI before acquirer EPS"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-047",
+    "number": "MA-166",
+    "lesson": "ma-ad-3",
+    "q": "How is a minority stake of 20-50% accounted for, and how does it differ from an acquisition?",
+    "a": "A stake of roughly 20-50% with significant influence is accounted for under the equity method. The investor records a single asset for the investment, increases it by its share of the investee's net income, reduces it by dividends received, and records its share of the investee's income as one line on the income statement. There's no consolidation of revenue, assets, or debt and no goodwill line. Any premium paid is embedded in the investment balance. Control, usually above 50%, triggers full consolidation and purchase accounting.",
+    "keyPoints": [
+      "20–50% with significant influence: equity method",
+      "Single investment asset: plus share of NI, minus dividends",
+      "Share of income as one line on the income statement",
+      "No consolidation or goodwill line; control over 50% triggers purchase accounting"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-048",
+    "number": "MA-104",
+    "lesson": "ma-ad-3",
+    "q": "How do expensed deal fees flow through the three financial statements?",
+    "a": "Say the acquirer pays $10 of advisory fees. On the income statement they're an expense, reducing pre-tax income by $10, and if deductible, net income falls by $7.50 at a 25% tax rate. On the cash flow statement, net income falls $7.50 and cash falls by that amount after the tax benefit. On the balance sheet, cash is down $7.50 and retained earnings are down $7.50. In practice, many acquisition fees aren't fully deductible, and they're treated as one-time items excluded from pro forma EPS.",
+    "keyPoints": [
+      "IS: $10 expense, NI down $7.50 at 25% if deductible",
+      "CFS: cash down $7.50 after the tax benefit",
+      "BS: cash and retained earnings each down $7.50",
+      "Watch out: many deal fees aren't fully deductible"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-049",
+    "number": "MA-14",
+    "lesson": "ma-ad-4",
+    "q": "What's the difference between revenue synergies and cost synergies? Which are more reliable?",
+    "a": "Cost synergies come from eliminating overlap: duplicate headcount, facilities, corporate overhead, and procurement savings from greater scale. Revenue synergies come from selling more, through cross-selling, entering new markets, bundling, or pricing power. Cost synergies are more reliable because they're largely within management's control and easier to identify and track. Revenue synergies depend on customer behavior and competitors, take longer, and are often discounted heavily or excluded by investors and in fairness analysis.",
+    "keyPoints": [
+      "Cost synergies: eliminate overlap, headcount, facilities, procurement",
+      "Revenue synergies: cross-selling, new markets, bundling, pricing",
+      "Cost synergies more reliable: within management's control",
+      "Revenue synergies depend on customers; often discounted or excluded"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-050",
+    "number": "MA-45",
+    "lesson": "ma-ad-4",
+    "q": "Give some examples of cost synergies.",
+    "a": "Common cost synergies include eliminating duplicate corporate functions such as finance, HR, legal, and IT, consolidating offices, plants, warehouses, or branches, cutting overlapping sales and marketing, getting better pricing from suppliers through combined purchasing power, rationalizing technology systems and vendor contracts, and eliminating one set of public company costs like the board, audit, and listing fees. They typically take one to three years to fully realize.",
+    "keyPoints": [
+      "Eliminate duplicate corporate functions: finance, HR, legal, IT",
+      "Consolidate offices, plants, warehouses, branches",
+      "Better supplier pricing from combined purchasing",
+      "Remove duplicate public company costs; one to three years to realize"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-051",
+    "number": "MA-105",
+    "lesson": "ma-ad-4",
+    "q": "Give some examples of revenue synergies.",
+    "a": "Revenue synergies include cross-selling each company's products to the other's customers, using the acquirer's distribution to take the target's products into new regions or channels, bundling complementary products, combining technologies to create new offerings, and improving pricing through a stronger market position. They are harder to count on, since customers may react differently than expected, and a merger can actually lose revenue if overlapping customers move some business elsewhere.",
+    "keyPoints": [
+      "Cross-selling to each other's customers",
+      "Acquirer distribution for target products in new regions or channels",
+      "Bundling, new combined offerings, better pricing",
+      "Watch out: overlapping customers may move business elsewhere"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-052",
+    "number": "MA-79",
+    "lesson": "ma-ad-4",
+    "q": "How do you value synergies?",
+    "a": "Project the after-tax synergies over time, reflecting a realistic phase-in and subtracting one-time integration costs, and discount them at an appropriate rate, higher for revenue synergies to reflect more risk. A quick shortcut is to capitalize run-rate synergies at a multiple: for example, $50 million of pre-tax cost synergies at a 10x EBITDA multiple implies roughly $500 million of value before integration costs. Compare that value with the premium paid to judge whether the price is justified.",
+    "keyPoints": [
+      "Project after-tax synergies with realistic phase-in",
+      "Subtract one-time integration costs",
+      "Discount; higher rate for revenue synergies",
+      "Shortcut: $50m run-rate × 10x ≈ $500m; compare with premium"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-053",
+    "number": "MA-80",
+    "lesson": "ma-ad-4",
+    "q": "How do integration costs and phase-in affect synergy analysis?",
+    "a": "Synergies rarely appear at full run-rate on day one. They usually phase in, say 25-50% in year one and 100% by year two or three. Achieving them also costs money: severance, facility closures, systems integration, and consultants, which are often roughly equal to or greater than one year of run-rate synergies. A merger model should reflect both timing and costs, since ignoring them overstates early accretion and the value of synergies. Investors pay attention to management's track record in hitting integration targets.",
+    "keyPoints": [
+      "Phase-in: e.g. 25–50% year one, 100% by year two or three",
+      "Integration costs often ≥ one year of run-rate synergies",
+      "Model both timing and costs",
+      "Watch out: ignoring them overstates early accretion"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-054",
+    "number": "MA-81",
+    "lesson": "ma-ad-4",
+    "q": "How would you justify the premium paid in an acquisition?",
+    "a": "The core argument is that the value of synergies the buyer can realistically capture exceeds the premium. If the premium is $400 million and the present value of after-tax synergies, net of integration costs, is $600 million, the acquirer's shareholders keep $200 million of value. Bankers also support the premium with precedent transaction premiums and multiples, DCF valuations above the offer, and strategic considerations such as scarcity value or defensive benefits.",
+    "keyPoints": [
+      "PV of achievable synergies must exceed the premium",
+      "E.g. $600m synergies − $400m premium = $200m kept",
+      "Support with precedent premiums and multiples",
+      "Also DCF above the offer, scarcity, defensive value"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-055",
+    "number": "MA-46",
+    "lesson": "ma-ad-4",
+    "q": "What is a fairness opinion?",
+    "a": "A fairness opinion is a letter from a financial advisor, usually an investment bank, stating that the consideration in a transaction is fair, from a financial point of view, to a particular party, typically the target's shareholders or the acquirer. It's backed by valuation analyses such as comparables, precedents, a DCF, and premiums paid. Boards get one to support their decision and show they exercised informed business judgment. It doesn't say the price is the best available, only that it falls within a reasonable range.",
+    "keyPoints": [
+      "Advisor letter: consideration is fair from a financial point of view",
+      "Addressed to a specific party, usually target shareholders",
+      "Backed by comps, precedents, DCF, premiums paid",
+      "Watch out: says price is in a fair range, not the best"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-056",
+    "number": "MA-133",
+    "lesson": "ma-ad-4",
+    "q": "What are the criticisms of fairness opinions?",
+    "a": "The main criticism is conflict of interest. The bank giving the opinion is often the same advisor whose success fee depends on the deal closing, so it has an incentive to find the deal fair. Opinions also depend heavily on management's projections and chosen assumptions, and valuation ranges are often wide enough to cover almost any price. Boards sometimes address this by hiring a second, independent bank paid a flat fee for the opinion alone.",
+    "keyPoints": [
+      "Conflict: the opining bank's success fee depends on closing",
+      "Relies on management projections and chosen assumptions",
+      "Valuation ranges wide enough to cover almost any price",
+      "Fix: second independent bank on a flat fee"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-057",
+    "number": "MA-134",
+    "lesson": "ma-ad-4",
+    "q": "What are dis-synergies?",
+    "a": "Dis-synergies are negative effects of a combination. Examples include losing customers who don't want to depend on one supplier or who compete with the acquirer, key employees leaving, required divestitures to get antitrust approval, higher costs from moving to the acquirer's pay scales or systems, and cannibalization between overlapping products. They should be netted against expected synergies in the model, and they are a common reason deals underdeliver.",
+    "keyPoints": [
+      "Negative effects of a combination",
+      "Lost customers, departing key employees",
+      "Required antitrust divestitures, higher pay/system costs, cannibalization",
+      "Net against synergies; a common reason deals underdeliver"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-058",
+    "number": "MA-167",
+    "lesson": "ma-ad-4",
+    "q": "How do synergies set the maximum price an acquirer should pay?",
+    "a": "In theory the ceiling is the target's standalone value plus the present value of the synergies the acquirer can uniquely capture, net of integration costs. Paying that amount transfers all the value creation to the target's shareholders and leaves the acquirer at break-even. In practice, acquirers want to keep a meaningful share of synergy value, so they bid well below that ceiling. Competitive auctions push price toward the ceiling of the buyer with the most synergies, which is how the winner's curse happens.",
+    "keyPoints": [
+      "Ceiling: standalone value + PV of unique synergies, net of costs",
+      "Paying the ceiling gives all value to target holders",
+      "Acquirers bid well below to keep synergy value",
+      "Auctions push toward the ceiling: winner's curse"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-059",
+    "number": "MA-168",
+    "lesson": "ma-ad-4",
+    "q": "How is synergy value typically split between the acquirer's and the target's shareholders?",
+    "a": "It depends on bargaining power, but the target's shareholders often capture most of it through the premium, especially in competitive processes. The acquirer's shareholders keep whatever synergy value exceeds the premium paid. In a stock deal, target holders also share in the synergies after closing in proportion to their ownership of the combined company, while in a cash deal all post-closing upside and risk belongs to the acquirer. Market reactions on announcement often show this split: target stock rises, acquirer stock is flat or down.",
+    "keyPoints": [
+      "Depends on bargaining power",
+      "Target holders often capture most via the premium",
+      "Acquirer keeps synergy value above the premium paid",
+      "Stock deals share post-close synergies; cash leaves them with acquirer"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-060",
+    "number": "MA-135",
+    "lesson": "ma-ad-4",
+    "q": "How do synergies affect the EBITDA multiple paid for a target?",
+    "a": "Bankers often show the purchase multiple both before and after synergies. If a target with $100 million of EBITDA is bought at an enterprise value of $1.2 billion, the headline multiple is 12x. If the buyer expects $30 million of run-rate cost synergies, the synergy-adjusted multiple is $1.2 billion / $130 million, about 9.2x. That helps justify a price that looks high against standalone comparables, but it relies on the synergies being realized and ignores integration costs.",
+    "keyPoints": [
+      "Show the multiple before and after synergies",
+      "E.g. $1.2bn ÷ $100m = 12x headline",
+      "With $30m synergies: $1.2bn ÷ $130m ≈ 9.2x",
+      "Watch out: assumes synergies realized and ignores integration costs"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-061",
+    "number": "MA-136",
+    "lesson": "ma-ad-4",
+    "q": "What analyses typically support a fairness opinion?",
+    "a": "A fairness opinion is usually supported by a range of valuation analyses summarized on a football field chart: trading comparables, precedent transactions, a DCF based on management projections, premiums paid in similar deals, and sometimes an LBO analysis or 52-week trading range for reference. The bank shows where the offer price falls relative to these ranges. For stock deals it may also include a contribution analysis and pro forma accretion/dilution.",
+    "keyPoints": [
+      "Football field of valuation ranges",
+      "Trading comps, precedents, DCF on management projections",
+      "Premiums paid; sometimes LBO or 52-week range",
+      "Stock deals: contribution analysis and accretion/dilution"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-062",
+    "number": "MA-106",
+    "lesson": "ma-ad-4",
+    "q": "Should a buyer include synergies when valuing a target?",
+    "a": "It should value the target both ways. The standalone value tells the buyer what the business is worth to anyone, and synergies tell it how much more it's worth to this particular buyer. Keeping them separate is important because the buyer should avoid paying the target's shareholders for synergies that only the buyer can create and that carry execution risk. A disciplined buyer sets a bid based on standalone value plus only a portion of the synergies.",
+    "keyPoints": [
+      "Value it both ways: standalone and with synergies",
+      "Standalone is what it's worth to anyone",
+      "Synergies are what it's worth to this buyer, with execution risk",
+      "Bid standalone plus only a portion of synergies"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-063",
+    "number": "MA-107",
+    "lesson": "ma-ad-4",
+    "q": "How do you treat synergies in a pro forma EPS calculation?",
+    "a": "Add them to pre-tax income, then tax-effect them. Pre-tax synergies of $20 million at a 25% tax rate add $15 million to pro forma net income. Use the phased-in amount for each year, not the full run-rate, and model integration costs separately, usually excluded from adjusted EPS as one-time costs. Revenue synergies should be converted to profit by applying a margin, rather than adding the revenue itself.",
+    "keyPoints": [
+      "Add to pre-tax income, then tax-effect",
+      "E.g. $20m × (1 − 25%) = $15m to net income",
+      "Use the phased-in amount, not full run-rate",
+      "Watch out: apply a margin to revenue synergies, don't add revenue"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-064",
+    "number": "MA-169",
+    "lesson": "ma-ad-4",
+    "q": "What are financial synergies, and why are they viewed skeptically?",
+    "a": "Financial synergies come from the capital structure or tax position rather than operations: a lower cost of debt due to greater size, higher debt capacity, using one company's tax losses or credits against the other's profits, or a lower effective tax rate. They're viewed skeptically because many can be achieved without a merger, some are offset by higher risk, and diversification alone doesn't lower the cost of equity for diversified investors. Tax-based synergies are often limited by rules such as Section 382.",
+    "keyPoints": [
+      "From capital structure or taxes, not operations",
+      "Lower cost of debt, more debt capacity, using tax losses",
+      "Often achievable without a merger or offset by risk",
+      "Diversification doesn't lower cost of equity; Section 382 limits NOLs"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-065",
+    "number": "MA-27",
+    "lesson": "ma-ad-5",
+    "q": "What happens to a target's net operating losses in an acquisition?",
+    "a": "In a stock deal, the NOLs generally stay with the target and can be used against future income of the combined company, but they are limited after an ownership change. Under Section 382, the annual NOL usage is capped at the target's equity value times the long-term tax-exempt rate, which can mean some NOLs expire unused. In an asset deal, the NOLs stay with the seller, and the buyer doesn't get them at all. That's why NOLs are often worth less to an acquirer than their face value suggests.",
+    "keyPoints": [
+      "Stock deal: NOLs stay with the target, usable by the combined company",
+      "Section 382 caps annual use: equity value × long-term tax-exempt rate",
+      "Some may expire unused",
+      "Asset deal: NOLs stay with the seller"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-066",
+    "number": "MA-89",
+    "lesson": "ma-ad-5",
+    "q": "How do you calculate the Section 382 limit on a target's NOLs?",
+    "a": "Multiply the target's equity purchase price by the long-term tax-exempt rate, a rate published regularly by the IRS. If the equity value is $500 million and the rate is 3%, the acquirer can use up to $15 million of NOLs per year. With $100 million of NOLs, it would take about seven years to use them all, and any that expire before then are lost. At a 25% tax rate, the annual tax savings are $3.75 million, and the value of the NOLs is the present value of that stream.",
+    "keyPoints": [
+      "Limit = equity purchase price × long-term tax-exempt rate",
+      "E.g. $500m × 3% = $15m a year",
+      "$100m of NOLs takes ~7 years; expiring ones are lost",
+      "Tax savings $3.75m a year at 25%; value is the PV"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-067",
+    "number": "MA-82",
+    "lesson": "ma-ad-5",
+    "q": "Why do deferred tax liabilities get created in an acquisition?",
+    "a": "In a stock deal, the target's assets are written up to fair value for book purposes, but their tax basis doesn't change. So future book depreciation and amortization is higher than tax depreciation, and the company will pay more cash tax than its book tax expense suggests. A deferred tax liability is recorded for that difference, equal to the write-up times the tax rate. In an asset deal, or with a 338(h)(10) election, the tax basis steps up too, so no DTL is created.",
+    "keyPoints": [
+      "Stock deal: book basis written up, tax basis unchanged",
+      "Book D&A exceeds tax D&A, so cash taxes are higher",
+      "DTL = write-up × tax rate",
+      "No DTL in an asset deal or 338(h)(10): tax basis steps up"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-068",
+    "number": "MA-137",
+    "lesson": "ma-ad-5",
+    "q": "Walk me through the DTL created by an asset write-up and how it unwinds.",
+    "a": "Say PP&E is written up by $100 in a stock deal and the tax rate is 25%. A DTL of $100 x 25% = $25 is created at closing. If the write-up is depreciated over 10 years, book depreciation rises by $10 a year but tax depreciation doesn't, so the company pays about $2.50 more cash tax each year than its book tax expense. That $2.50 reduces the DTL each year until it reaches zero after 10 years.",
+    "keyPoints": [
+      "DTL = $100 × 25% = $25 at closing",
+      "Book depreciation up $10 a year; tax depreciation unchanged",
+      "Pays ~$2.50 more cash tax each year",
+      "DTL falls $2.50 a year to zero after 10 years"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-069",
+    "number": "MA-15",
+    "lesson": "ma-ad-5",
+    "q": "What's the difference between a stock deal and an asset deal from a tax perspective?",
+    "a": "In a stock deal, the buyer buys shares and the target's tax basis in its assets carries over unchanged, so the buyer gets no step-up and no extra tax depreciation, and the target's NOLs and tax history stay with it. In an asset deal, the buyer's tax basis steps up to the purchase price, so it can depreciate and amortize the written-up assets, including goodwill, for tax purposes, creating valuable tax savings. The seller, meanwhile, may face higher tax in an asset deal, especially a C corporation.",
+    "keyPoints": [
+      "Stock deal: tax basis carries over, no step-up",
+      "Stock deal: NOLs and tax history stay with the target",
+      "Asset deal: basis steps up; tax-deductible D&A including goodwill",
+      "Seller may pay more tax in an asset deal, especially C corps"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-070",
+    "number": "MA-170",
+    "lesson": "ma-ad-5",
+    "q": "What is a Section 338(h)(10) election?",
+    "a": "It's an election that lets a stock purchase be treated as an asset purchase for tax purposes. The buyer legally buys the stock, so it gets the simpler legal transfer of the whole entity, but for tax purposes it gets a step-up in the assets' basis and can deduct the amortization of the step-up, including goodwill. It's available when the target is a subsidiary of a corporation or an S corporation, and both parties must agree. The seller usually bears extra tax, so the buyer often pays a higher price to compensate.",
+    "keyPoints": [
+      "Stock purchase treated as an asset purchase for tax",
+      "Legal simplicity of buying stock, plus a basis step-up",
+      "Target must be a corporate subsidiary or an S corp; both agree",
+      "Seller bears extra tax, so buyer often pays more"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-071",
+    "number": "MA-47",
+    "lesson": "ma-ad-5",
+    "q": "Why does a buyer usually prefer an asset deal?",
+    "a": "Two reasons. First, taxes: the buyer gets a stepped-up tax basis in the acquired assets, so depreciation and amortization, including amortization of goodwill for tax purposes, lower its future taxes. Second, liability protection: the buyer chooses which assets and liabilities to assume and can leave unknown or unwanted liabilities, such as litigation, with the seller. The drawback is complexity, since individual assets, contracts, and permits may need to be transferred and consents obtained.",
+    "keyPoints": [
+      "Tax: stepped-up basis, deductible D&A including goodwill",
+      "Liability protection: choose which liabilities to assume",
+      "Leave unknown liabilities like litigation with the seller",
+      "Drawback: transferring assets, contracts, permits, consents"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-072",
+    "number": "MA-83",
+    "lesson": "ma-ad-5",
+    "q": "Why would a C corporation seller prefer a stock sale over an asset sale?",
+    "a": "Because an asset sale can mean double taxation. If a C corporation sells its assets, the corporation pays tax on the gain, and then shareholders pay tax again when the proceeds are distributed to them. In a stock sale, the shareholders sell their shares directly and pay a single capital gains tax. A stock sale also gives the seller a cleaner exit, since all liabilities go with the entity. For pass-through entities like S corporations, the gap is much smaller, so asset deals and 338(h)(10) elections are more common.",
+    "keyPoints": [
+      "Asset sale by a C corp means double taxation",
+      "Corporate tax on the gain, then shareholder tax on distribution",
+      "Stock sale: single capital gains tax and a clean exit",
+      "Gap much smaller for S corps, so asset deals more common there"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-073",
+    "number": "MA-108",
+    "lesson": "ma-ad-5",
+    "q": "What is a tax basis step-up and why is it valuable?",
+    "a": "A step-up means the buyer's tax basis in the acquired assets is raised to their fair value, based on the purchase price, rather than carrying over the seller's lower historical basis. The buyer can then depreciate and amortize the higher basis for tax, reducing taxable income and cash taxes for years. In the U.S., stepped-up goodwill and intangibles are generally amortized over 15 years for tax. The present value of these tax savings can be significant, which is why buyers may pay more for an asset deal.",
+    "keyPoints": [
+      "Buyer's tax basis raised to fair value from purchase price",
+      "Higher tax D&A reduces cash taxes for years",
+      "U.S.: goodwill and intangibles amortized over 15 years for tax",
+      "PV of savings can justify paying more for an asset deal"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-074",
+    "number": "MA-171",
+    "lesson": "ma-ad-5",
+    "q": "Why might an acquirer write down the target's deferred tax asset for NOLs?",
+    "a": "The target's DTA reflects the future tax savings from its NOLs. After an ownership change, Section 382 caps annual usage, and if the cap means some NOLs will expire before they can be used, that portion of the DTA can never be realized. The acquirer writes the DTA down to the value of the NOLs it can actually use. That reduces the fair value of net assets acquired, increasing goodwill. A valuation allowance may also be needed if the combined company isn't expected to generate enough taxable income.",
+    "keyPoints": [
+      "DTA reflects future tax savings from NOLs",
+      "Section 382 cap may mean some NOLs expire unused",
+      "Write DTA down to usable NOLs, which increases goodwill",
+      "Valuation allowance if taxable income is insufficient"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-075",
+    "number": "MA-172",
+    "lesson": "ma-ad-5",
+    "q": "What makes a stock-for-stock acquisition tax-free to the target's shareholders?",
+    "a": "It has to qualify as a tax-free reorganization under the tax code. The key requirements are continuity of interest, meaning a substantial portion of the consideration, typically at least around 40-50%, must be the acquirer's stock, continuity of business enterprise, meaning the acquirer continues the target's business or uses a significant portion of its assets, and a valid business purpose. Some structures require even more stock. Any cash received, called boot, is taxable, and the rest of the gain is deferred until the shares are sold.",
+    "keyPoints": [
+      "Must qualify as a tax-free reorganization",
+      "Continuity of interest: roughly 40–50%+ of consideration in stock",
+      "Continuity of business enterprise and a valid business purpose",
+      "Cash (boot) is taxable; the rest is deferred"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-076",
+    "number": "MA-84",
+    "lesson": "ma-ad-5",
+    "q": "Can goodwill be deducted for taxes?",
+    "a": "It depends on the deal structure. In an asset deal, or a stock deal with a 338(h)(10) or similar election, goodwill created is generally deductible for U.S. tax purposes, amortized over 15 years, even though it isn't amortized for book purposes. In a regular stock deal, the new goodwill isn't tax-deductible because the tax basis doesn't change. This difference is one of the main reasons buyers value asset deals more.",
+    "keyPoints": [
+      "Depends on the structure",
+      "Asset deal or 338(h)(10): deductible, amortized over 15 years",
+      "Regular stock deal: not deductible, basis doesn't change",
+      "Key reason buyers value asset deals more"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-077",
+    "number": "MA-109",
+    "lesson": "ma-ad-5",
+    "q": "What happens to a deferred tax liability created in a deal over time?",
+    "a": "It gradually unwinds as the written-up assets are depreciated and amortized. Each year, book D&A exceeds tax D&A by the amount of the write-up's depreciation, so book pre-tax income is lower than taxable income and cash taxes are higher than the book tax expense. The difference reduces the DTL. Once the write-ups are fully depreciated, the DTL is gone. On the cash flow statement, the decrease in the DTL shows up as a negative adjustment to cash from operations.",
+    "keyPoints": [
+      "Unwinds as written-up assets are depreciated",
+      "Book D&A exceeds tax D&A, so cash taxes exceed book tax",
+      "The difference reduces the DTL until it's gone",
+      "CFS: DTL decrease is a negative adjustment to CFO"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-078",
+    "number": "MA-110",
+    "lesson": "ma-ad-5",
+    "q": "Which tax rate should you use for foregone interest, new interest expense, and synergies in a merger model?",
+    "a": "Generally the acquirer's marginal tax rate, or the combined company's expected rate, since these adjustments change the combined company's taxable income at the margin. Foregone interest on cash reduces taxable income, new interest expense creates a tax shield, and synergies add to taxable income, so each is multiplied by (1 - tax rate). Using the effective rate can be misleading if it's affected by one-time items, and cross-border deals may require the rate of the jurisdiction where the item arises.",
+    "keyPoints": [
+      "Acquirer's or combined company's marginal tax rate",
+      "These items change taxable income at the margin",
+      "Multiply each by (1 − tax rate)",
+      "Watch out: effective rate can be distorted by one-time items"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-079",
+    "number": "MA-173",
+    "lesson": "ma-ad-5",
+    "q": "How are the target's existing deferred tax assets and liabilities treated in an acquisition?",
+    "a": "In a stock deal, they generally carry over, because the tax basis of the target's assets doesn't change. But they're remeasured as part of purchase accounting, along with new DTLs or DTAs created by fair value write-ups or write-downs. NOL-related DTAs may be reduced if Section 382 limits usage. In an asset deal, the old tax basis is replaced by the new stepped-up basis, so the target's existing deferred taxes are eliminated and new ones arise only if book and tax values still differ.",
+    "keyPoints": [
+      "Stock deal: they generally carry over",
+      "Remeasured in purchase accounting, plus new DTLs/DTAs from write-ups",
+      "NOL DTAs may be cut for Section 382",
+      "Asset deal: old deferred taxes eliminated with the new basis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-080",
+    "number": "MA-138",
+    "lesson": "ma-ad-5",
+    "q": "How would you value a target's NOLs when deciding how much to pay?",
+    "a": "Project the NOLs the combined company can actually use each year, applying the Section 382 annual limit and the expiration schedule, and considering whether there will be enough taxable income to absorb them. Multiply each year's usage by the tax rate to get the tax savings, then discount them, often at a rate near the cost of equity because the savings depend on the company being profitable. The result is usually well below the NOLs' face value times the tax rate.",
+    "keyPoints": [
+      "Project usable NOLs per year: 382 limit, expirations, taxable income",
+      "Tax savings = usage × tax rate",
+      "Discount near the cost of equity: depends on profitability",
+      "Watch out: value is well below face value × tax rate"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-081",
+    "number": "MA-16",
+    "lesson": "ma-ad-6",
+    "q": "What is an earnout?",
+    "a": "An earnout is contingent consideration: part of the purchase price is paid later, only if the acquired business hits specified performance targets, such as revenue or EBITDA levels, over a set period after closing. For example, a buyer might pay $100 million at closing plus up to $30 million more if EBITDA exceeds $20 million over the next two years. It's most common in private deals and in fast-growing or hard-to-value businesses.",
+    "keyPoints": [
+      "Contingent consideration paid later if targets are hit",
+      "Targets like revenue or EBITDA over a set period",
+      "E.g. $100m at close plus up to $30m if EBITDA > $20m",
+      "Common in private, fast-growing, or hard-to-value deals"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-082",
+    "number": "MA-48",
+    "lesson": "ma-ad-6",
+    "q": "Why would a buyer and seller agree to an earnout?",
+    "a": "To bridge a valuation gap. The seller believes in aggressive projections and wants a high price, while the buyer doesn't want to pay upfront for growth it hasn't seen. An earnout lets the seller get paid for that growth only if it actually happens, shifting risk back to the seller. It can also keep founders and management motivated to perform after closing, especially when they will keep running the business.",
+    "keyPoints": [
+      "Bridges a valuation gap",
+      "Seller paid for projected growth only if it happens",
+      "Shifts risk back to the seller",
+      "Keeps founders and management motivated post-closing"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-083",
+    "number": "MA-85",
+    "lesson": "ma-ad-6",
+    "q": "What are the downsides of earnouts?",
+    "a": "They often lead to disputes. Once the buyer owns the business, it controls decisions such as pricing, investment, cost allocations, and integration that affect whether targets are hit, and sellers may argue the buyer undermined the earnout, or the buyer may suspect the seller managed short-term results to hit it. Earnouts also make integration harder, since the business may need to be run separately to measure performance. Careful drafting of the metric, accounting definitions, and operating covenants reduces but doesn't eliminate these problems.",
+    "keyPoints": [
+      "Frequent disputes: buyer controls decisions that affect targets",
+      "Seller may claim buyer undermined it; buyer may suspect short-termism",
+      "Harder integration: business run separately to measure",
+      "Careful drafting reduces but doesn't eliminate problems"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-084",
+    "number": "MA-174",
+    "lesson": "ma-ad-6",
+    "q": "How are earnouts accounted for under purchase accounting?",
+    "a": "The earnout is recorded at fair value at closing as part of the purchase price, usually as a liability, which also increases goodwill. The fair value reflects the probability of hitting the targets and the time value of money. Each reporting period after closing, the liability is remeasured, and changes in fair value go through the income statement, not goodwill. So if the target outperforms and the expected payout rises, the acquirer records an expense, which can make earnings volatile.",
+    "keyPoints": [
+      "Recorded at fair value at closing as part of purchase price",
+      "Usually a liability; increases goodwill",
+      "Remeasured each period; changes go through the income statement",
+      "Watch out: outperformance creates an expense, making earnings volatile"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-085",
+    "number": "MA-139",
+    "lesson": "ma-ad-6",
+    "q": "How do you model an earnout in a merger model?",
+    "a": "Estimate the expected payment based on the probability of hitting each target, and include its fair value in the purchase price and goodwill at closing, recorded as a contingent liability. In the projection years, show the cash payments when they're due, and the financing for them, whether from cash, debt, or stock. Run scenarios where the earnout is fully paid, partly paid, and not paid, since the payout tends to be highest exactly when the business is performing well, which also affects accretion.",
+    "keyPoints": [
+      "Probability-weighted fair value in purchase price and goodwill",
+      "Record as a contingent liability",
+      "Show cash payments when due and how they're funded",
+      "Run full, partial, and no-payout scenarios"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-086",
+    "number": "MA-49",
+    "lesson": "ma-ad-6",
+    "q": "What is a seller note?",
+    "a": "A seller note is a loan from the seller to the buyer covering part of the purchase price. Instead of receiving all cash at closing, the seller gets a promissory note that the buyer repays over time with interest. It's common in smaller private deals and LBOs. It reduces the cash and third-party financing the buyer needs, and it's usually subordinated to the buyer's senior debt.",
+    "keyPoints": [
+      "Loan from the seller covering part of the price",
+      "Seller gets a promissory note repaid over time with interest",
+      "Reduces cash and third-party financing the buyer needs",
+      "Common in smaller private deals and LBOs; usually subordinated"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-087",
+    "number": "MA-140",
+    "lesson": "ma-ad-6",
+    "q": "Why would a seller agree to finance part of the purchase price with a seller note?",
+    "a": "Because it can make the deal happen or support a higher price. If the buyer can't raise enough bank debt, a seller note fills the financing gap. It also signals the seller's confidence in the business, since the seller is betting the company will generate enough cash to repay it, which makes lenders and buyers more comfortable. The seller earns interest and may get tax benefits from spreading the gain over time through installment treatment, at the cost of credit risk and delayed cash.",
+    "keyPoints": [
+      "Fills a financing gap or supports a higher price",
+      "Signals seller confidence to buyers and lenders",
+      "Seller earns interest; may get installment tax treatment",
+      "Cost: credit risk and delayed cash"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-088",
+    "number": "MA-141",
+    "lesson": "ma-ad-6",
+    "q": "How is a seller note typically structured and priced?",
+    "a": "It's usually subordinated to senior bank debt, with lenders requiring intercreditor terms that restrict payments to the seller if senior covenants are breached. Maturities are often several years, sometimes with interest that can be paid in kind rather than cash at first. The rate should reflect its junior position, so it's often higher than senior debt, though sellers sometimes accept below-market rates to get the deal done. The note may also be offset against indemnification claims if problems arise after closing.",
+    "keyPoints": [
+      "Subordinated to senior debt with intercreditor terms",
+      "Maturities of several years; sometimes PIK interest at first",
+      "Rate usually above senior debt for its junior position",
+      "Can be offset against indemnification claims"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-089",
+    "number": "MA-50",
+    "lesson": "ma-ad-6",
+    "q": "What is a working capital peg?",
+    "a": "A working capital peg is a target level of net working capital that the business must deliver at closing. The purchase price is adjusted dollar for dollar after closing if actual working capital differs from the peg: if it's higher, the buyer pays more, and if it's lower, the price is reduced. It ensures the buyer gets a business with a normal level of working capital needed to operate, rather than one drained of receivables and inventory or loaded with payables.",
+    "keyPoints": [
+      "Target level of net working capital at closing",
+      "Price adjusted dollar for dollar vs. the peg",
+      "Above peg: buyer pays more; below: price reduced",
+      "Ensures a normal working capital level, not a drained business"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-090",
+    "number": "MA-86",
+    "lesson": "ma-ad-6",
+    "q": "How is a working capital peg usually set?",
+    "a": "Usually as a normalized level of net working capital based on a historical average, commonly the trailing 12 months of monthly balances, to smooth out seasonality and one-time items. Working capital is typically defined excluding cash, debt, and debt-like items, which are handled separately in a cash-free, debt-free price. Buyers and sellers often negotiate hard over the peg and the definitions, because every dollar of difference is a dollar of purchase price.",
+    "keyPoints": [
+      "Normalized NWC, often a trailing 12-month average of monthly balances",
+      "Smooths seasonality and one-time items",
+      "Excludes cash, debt, and debt-like items",
+      "Heavily negotiated: every dollar is a dollar of price"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-091",
+    "number": "MA-87",
+    "lesson": "ma-ad-6",
+    "q": "The working capital peg is $50 million and actual net working capital at closing is $44 million. What happens?",
+    "a": "The purchase price is reduced by $6 million, since the buyer is getting $6 million less working capital than the normal level both sides agreed the business needs. If the headline price was $500 million on a cash-free, debt-free basis, the equity proceeds to the seller fall by $6 million. Typically the price is set with an estimate at closing and trued up within a few months once the final closing balance sheet is prepared, with disputes going to an independent accountant.",
+    "keyPoints": [
+      "Price reduced by $6m: $50m − $44m",
+      "Seller's equity proceeds fall $6m",
+      "Estimate at closing, trued up within a few months",
+      "Disputes go to an independent accountant"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-092",
+    "number": "MA-142",
+    "lesson": "ma-ad-6",
+    "q": "Why does a working capital peg matter for the buyer?",
+    "a": "Without a peg, the seller could boost the cash it takes out at closing by collecting receivables early, running down inventory, and delaying payments to suppliers. The buyer would then have to fund that shortfall right after closing to run the business normally, effectively paying more than the agreed price. The peg removes that incentive, since any shortfall reduces the price dollar for dollar, and it also protects the seller if working capital is higher than normal at closing.",
+    "keyPoints": [
+      "Stops the seller from draining working capital before closing",
+      "E.g. collecting receivables early, cutting inventory, delaying payables",
+      "Otherwise the buyer funds the shortfall, overpaying",
+      "Also protects the seller if NWC is above normal"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-093",
+    "number": "MA-111",
+    "lesson": "ma-ad-6",
+    "q": "What's the difference between an escrow or holdback and an earnout?",
+    "a": "An escrow or holdback is part of the purchase price the seller has already earned, but it's held back, often for 12 to 24 months, to secure the seller's indemnification obligations if reps and warranties turn out to be false. The seller expects to get it unless problems arise. An earnout is additional consideration that is only paid if future performance targets are met, so it's contingent on results, not on the absence of problems.",
+    "keyPoints": [
+      "Escrow/holdback: already-earned price held back, often 12–24 months",
+      "Secures indemnification for rep and warranty breaches",
+      "Earnout: extra consideration only if targets are met",
+      "Escrow depends on no problems; earnout on performance"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-094",
+    "number": "MA-175",
+    "lesson": "ma-ad-6",
+    "q": "Should an earnout be based on revenue, EBITDA, or net income?",
+    "a": "Each has trade-offs. Revenue is the hardest for the buyer to manipulate through cost allocations and integration choices, so sellers usually prefer it, but it doesn't guarantee profits, so the buyer may pay for unprofitable growth. EBITDA or net income better aligns the payout with value creation, but those metrics are affected by the buyer's decisions on overhead, pricing, and investment, so they need detailed accounting definitions. Some earnouts use non-financial milestones, such as a regulatory approval or product launch, which are easier to verify.",
+    "keyPoints": [
+      "Revenue: hardest to manipulate, sellers prefer it",
+      "Revenue risk: buyer pays for unprofitable growth",
+      "EBITDA/NI: better alignment, but needs detailed definitions",
+      "Non-financial milestones are easier to verify"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-095",
+    "number": "MA-143",
+    "lesson": "ma-ad-6",
+    "q": "How does rollover equity help bridge a valuation gap?",
+    "a": "Rollover equity means the seller reinvests part of its proceeds into the buyer's entity, keeping a minority stake instead of taking all cash. If the seller thinks the business is worth more than the buyer is paying, it can capture that upside through the retained stake when the business is sold again. It reduces the cash the buyer needs, aligns management with the new owner, and is common in PE deals. Rollovers can often be structured to defer tax on the rolled portion.",
+    "keyPoints": [
+      "Seller reinvests part of proceeds for a minority stake",
+      "Captures upside if the business is worth more at the next sale",
+      "Reduces cash needed; aligns management with the new owner",
+      "Common in PE deals; can defer tax on the rolled portion"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-096",
+    "number": "MA-51",
+    "lesson": "ma-ad-6",
+    "q": "What does it mean for a deal to be priced on a cash-free, debt-free basis?",
+    "a": "It means the headline price is effectively an enterprise value. The seller keeps any cash and pays off debt and debt-like items at closing, so the buyer gets the business with no cash and no debt. The equity proceeds to the seller equal the headline price, plus cash, minus debt and debt-like items, plus or minus the working capital adjustment against the peg. It's the standard convention in private-company deals and keeps valuation separate from capital structure.",
+    "keyPoints": [
+      "Headline price is effectively enterprise value",
+      "Seller keeps cash and pays off debt and debt-like items",
+      "Equity proceeds = price + cash − debt ± NWC adjustment",
+      "Standard in private deals; separates valuation from capital structure"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ma-accretion-097",
+    "number": "MA-176",
+    "lesson": "ma-ad-6",
+    "q": "How would you estimate the value of an earnout at closing?",
+    "a": "Use a probability-weighted, discounted expected payout. Suppose the earnout pays $50 million in one year if EBITDA hits a target, and you estimate a 40% chance of that. The expected payment is $50 million x 40% = $20 million. Discounting one year at 10% gives about $18.2 million, which is recorded as contingent consideration. For earnouts with sliding scales or multiple years, a scenario analysis or Monte Carlo simulation of the underlying metric is used instead.",
+    "keyPoints": [
+      "Probability-weighted, discounted expected payout",
+      "E.g. $50m × 40% = $20m expected",
+      "Discount one year at 10% ≈ $18.2m",
+      "Multi-year or sliding scale: scenarios or Monte Carlo"
+    ],
+    "difficulty": "hard"
+  }
+]

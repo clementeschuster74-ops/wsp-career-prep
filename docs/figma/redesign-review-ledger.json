@@ -1,0 +1,768 @@
+{
+  "fileKey": "fN4MJtZkng1SjjqL1kOhQf",
+  "workingPage": "49:6372",
+  "baseline": {
+    "baselinePage": "0:1",
+    "baselineStates": 80,
+    "expectedStates": 80,
+    "missing": [],
+    "added": [],
+    "components": 32
+  },
+  "states": [
+    {
+      "id": "49:6422",
+      "name": "Question Bank / questions",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:6565",
+      "name": "Question Bank / questions-light",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:6707",
+      "name": "Question Bank / questions-empty",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:6751",
+      "name": "Accounting / question-detail",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:6774",
+      "name": "Accounting / question-answer",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:6801",
+      "name": "Accounting / question-drill",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:6830",
+      "name": "Interview Coach / mocks",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:6873",
+      "name": "Interview Coach / mock-setup",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:6895",
+      "name": "Interview Coach / mock-ready",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:6912",
+      "name": "Mock Interview / mock-live",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:6943",
+      "name": "Study Sessions / sessions",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:7018",
+      "name": "Study Sessions / sessions-all",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:7126",
+      "name": "Financial Statements / session-live",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7145",
+      "name": "Report Card / report",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:7256",
+      "name": "Report Card / report-populated",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7367",
+      "name": "Resume Builder / resumes",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:7419",
+      "name": "Resume Builder / resumes-empty",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7437",
+      "name": "Resume Builder / resumes-light",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:7488",
+      "name": "Resume Builder / resume-editor",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7556",
+      "name": "Resume Builder / resume-coach",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7612",
+      "name": "Resume Builder / resume-design",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7676",
+      "name": "Resume Builder / resume-review",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7733",
+      "name": "Resume Builder / resume-preview",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7759",
+      "name": "Resume Builder / resume-docs",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7999",
+      "name": "Resume Builder / resume-loading",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8007",
+      "name": "Resume Builder / resume-unavailable",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8017",
+      "name": "Resume Builder / resume-ai-error",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8027",
+      "name": "Study Sessions / session-error",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8037",
+      "name": "Question Bank / drill-error",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8047",
+      "name": "Contacts / resume-networking",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:8096",
+      "name": "Firms / resume-firms",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8141",
+      "name": "Follow-ups / resume-followups",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8274",
+      "name": "Interview Coach / coach",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:8291",
+      "name": "Interview Coach / coach-light",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8318",
+      "name": "Interview Coach / coach-consent",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8332",
+      "name": "Interview Coach / coach-loading",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8340",
+      "name": "Interview Coach / coach-unavailable",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8351",
+      "name": "Books / books",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:8374",
+      "name": "Books reader / books-reader",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8406",
+      "name": "Books reader / books-reader-coach",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8441",
+      "name": "Interview Coach / coach-conversation",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8469",
+      "name": "Interview Coach / coach-working",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8501",
+      "name": "Interview Coach / coach-error",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8517",
+      "name": "Interview Coach / coach-history",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8558",
+      "name": "Voice Coach / coach-voice-ready",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8579",
+      "name": "Voice Coach / coach-voice-active",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8595",
+      "name": "Voice Coach / coach-voice-unavailable",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8633",
+      "name": "Legacy reference / tools",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8699",
+      "name": "Legacy reference / tools-answer",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8767",
+      "name": "Legacy reference / tools-progress",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8808",
+      "name": "Legacy reference / tools-resources",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8852",
+      "name": "Legacy reference / tools-playlists",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8885",
+      "name": "Legacy reference / tools-mocks",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8918",
+      "name": "Legacy reference / tools-settings",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8955",
+      "name": "Question Bank / tools-lbo",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:8984",
+      "name": "Question Bank / tools-lbo-result",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:9016",
+      "name": "Interview Coach / mock-live-setup",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:9049",
+      "name": "Study Sessions / sessions-filter-menu",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:9171",
+      "name": "Study Sessions / sessions-filtered-empty",
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:9213",
+      "name": "Interview Coach / coach-host-collapsed",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "60:13620",
+      "name": "Interview Coach / mock-catalog",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "60:13783",
+      "name": "Interview Coach / mock-catalog-empty",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "60:13933",
+      "name": "Interview Coach / mock-resume",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "61:13941",
+      "name": "Study Sessions / filter-root",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "61:14190",
+      "name": "Reduced motion / mock-home",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "61:14226",
+      "name": "Reduced motion / mock-catalog",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "63:14156",
+      "name": "Question Bank / host-collapsed",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "63:14405",
+      "name": "Question Bank / study-history-collapsed",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "64:14213",
+      "name": "Interview Coach / mock-difficulty",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:7831",
+      "name": "New resume / resume-new",
+      "w": 580,
+      "h": 424,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7846",
+      "name": "Upload resume / resume-import",
+      "w": 580,
+      "h": 306,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7860",
+      "name": "Upload resume / resume-importing",
+      "w": 580,
+      "h": 366,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7875",
+      "name": "Upload resume / resume-import-error",
+      "w": 580,
+      "h": 408,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7891",
+      "name": "Download resume / resume-export",
+      "w": 360,
+      "h": 208,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7899",
+      "name": "Download complete / resume-exported",
+      "w": 400,
+      "h": 224,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7908",
+      "name": "Resume actions / resume-actions",
+      "w": 420,
+      "h": 644,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7924",
+      "name": "Rename resume / resume-rename",
+      "w": 480,
+      "h": 244,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7933",
+      "name": "Version history / resume-versions",
+      "w": 540,
+      "h": 250,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7942",
+      "name": "Save named version / resume-save-version",
+      "w": 480,
+      "h": 280,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7952",
+      "name": "Tailor for a job / resume-tailor",
+      "w": 720,
+      "h": 426,
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "49:7963",
+      "name": "Filters / filters",
+      "w": 430,
+      "h": 528,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:7989",
+      "name": "Search history / search",
+      "w": 650,
+      "h": 292,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8188",
+      "name": "Add contact / network-contact",
+      "w": 580,
+      "h": 634,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8205",
+      "name": "Add firm / network-firm",
+      "w": 580,
+      "h": 438,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8218",
+      "name": "Add follow-up / network-followup",
+      "w": 580,
+      "h": 438,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8231",
+      "name": "Manage data / network-data",
+      "w": 580,
+      "h": 440,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8244",
+      "name": "Personal information / resume-fields",
+      "w": 620,
+      "h": 536,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8259",
+      "name": "Ideal answer / quick-view",
+      "w": 700,
+      "h": 208,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "49:8615",
+      "name": "Coach access / coach-access",
+      "w": 620,
+      "h": 522,
+      "created": true,
+      "review": "Retained previously reviewed baseline layout; shared navigation reviewed through master and seven representative destinations",
+      "prototype": "Retained baseline flow; not repeated in this phase"
+    },
+    {
+      "id": "76:14301",
+      "name": "Question Bank / inline-ACC-1",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "76:14561",
+      "name": "Question Bank / inline-ACC-6",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "76:14834",
+      "name": "Accounting / ACC-6-detail",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "76:14980",
+      "name": "Accounting / ACC-6-answer",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "84:14985",
+      "name": "Find jobs / resume-find-jobs",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "84:14992",
+      "name": "Find jobs / resume-find-jobs-light",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "91:14749",
+      "name": "Books / books-loading",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "91:14939",
+      "name": "Books / books-unavailable",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "91:15134",
+      "name": "Paper LBO / paper-lbo-loading",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Actual current Chrome prototype click exercised"
+    },
+    {
+      "id": "91:15328",
+      "name": "Paper LBO / paper-lbo-unavailable",
+      "created": true,
+      "review": "Direct current native export or actual prototype visual review",
+      "prototype": "Native recovery wiring inspected; not clicked in this bounded pass"
+    }
+  ],
+  "counts": {
+    "states": 99,
+    "laptopFrames": 77,
+    "overlays": 22,
+    "directCurrentVisualReviews": 40,
+    "currentPrototypeStates": 36
+  },
+  "scope": "Laptop only. All89 states have native editable nodes. Unchanged body/overlay evidence carries forward from prior complete80-state review; current shared variants reviewed as components plus all7destinations.",
+  "limitations": [
+    "Figma prototypes simulate selected navigation and states, not search typing, AI, persistence, voice transport, exports or account mutations.",
+    "180ms Dissolve approximates app anchored clip/opacity;220ms Smart Animate approximates layout disclosures and rail width. Transitional crossfade is a Figma approximation; settled states were inspected.",
+    "Reduced-motion example is an explicit instant catalog pair, manually selected. Figma does not read the operating system preference. No claim of Figma performance/focus equivalence to the app.",
+    "Synthetic profile/resume/message content only. Book interiors omitted. Tinos substitutes native document font; native Docs remains an editable toolbar/paper schematic.",
+    "WSMM reference is seven sanitized structural compositions with Source Serif4 replacing unavailable Noe Display; no working backend or private data copied."
+  ],
+  "latestDelta": "lifecycle-footer-coverage.md",
+  "progressComponent": {
+    "id": "80:14757",
+    "variants": 6,
+    "verified": "Weak\u2192Starred\u2192Mastered selection; no dataset filtering simulation"
+  }
+}

@@ -1,0 +1,1056 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import App from './App'
+import { recordDrill, recordSessionConcept, resetProgress, saveConversation } from '@/data/progress'
+import { syllabusFor } from '@/data/syllabus'
+import { questionByNumber } from '@/data/questions'
+import { findLesson } from '@/data/sessions'
+
+const main = () => within(screen.getByRole('main'))
+
+// The library, a topic at a time (Study Sessions opens on For you).
+const library = (path = '/sessions?topic=accounting&show=all') =>
+  window.history.replaceState(null, '', path)
+
+test('opens on For you; All shows Accounting with its Red Book sections', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Study Sessions')
+  expect(screen.getByRole('tab', { name: 'For you' })).toHaveAttribute('aria-selected', 'true')
+  // Status isn't a tab; it's a filter on All sessions
+  expect(screen.queryByRole('tab', { name: 'In progress' })).not.toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'For you' })).toBeInTheDocument()
+  expect(screen.queryByRole('tablist', { name: 'Topic' })).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole('tab', { name: 'All sessions' }))
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+    'Financial Statements & Accrual Concepts',
+    'Financial Statement Analysis',
+    'Advanced Accounting',
+  ])
+
+  // Status is in the Filters menu, and shows as a chip when on
+  await user.click(main().getByRole('button', { name: /^Filters/ }))
+  expect(main().queryByRole('menuitemcheckbox', { name: 'Starred' })).not.toBeInTheDocument()
+  await user.hover(main().getByRole('menuitem', { name: /^Status/ }))
+  await user.click(
+    within(main().getByRole('menu', { name: 'Status' })).getByRole('menuitemradio', {
+      name: 'Done',
+    }),
+  )
+  expect(window.location.search).toBe('?topic=accounting&show=all&status=complete')
+  await user.click(main().getByRole('button', { name: 'Remove Done' }))
+  expect(window.location.search).toBe('?topic=accounting&show=all')
+})
+
+test('each section shows its completion count and a card per session, from real progress', () => {
+  resetProgress()
+  // Every concept in one session understood makes it complete
+  for (const c of syllabusFor('acc-fs-1')) recordSessionConcept('acc-fs-1', c.id, 'understood')
+  library()
+  render(<App />)
+  const fs = screen.getByRole('region', { name: 'Financial Statements & Accrual Concepts' })
+  expect(within(fs).getByText('1 of 5 complete')).toBeInTheDocument()
+  expect(within(fs).getAllByRole('button')).toHaveLength(5)
+  expect(within(fs).getAllByRole('img', { name: 'Complete' })).toHaveLength(1)
+  resetProgress()
+})
+
+test('search filters cards within the chapter', async () => {
+  const user = userEvent.setup()
+  library()
+  render(<App />)
+  // A search box beside Filters, like the Question Bank's
+  const search = main().getByRole('searchbox', { name: 'Search all sessions' })
+  await user.type(search, 'deferred revenue')
+  expect(main().getByText('Working Capital Line Items')).toBeInTheDocument()
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+    'Financial Statements & Accrual Concepts',
+  ])
+
+  // Singular and plural match either way
+  await user.clear(search)
+  await user.type(search, 'DTL')
+  expect(main().getByText('Taxes: DTLs, DTAs & NOLs')).toBeInTheDocument()
+
+  await user.clear(search)
+  await user.type(search, 'SPAC mergers')
+  expect(screen.getByText(/No session covers “SPAC mergers” yet/)).toBeInTheDocument()
+
+  // Escape clears the search
+  await user.keyboard('{Escape}')
+  expect(search).toHaveValue('')
+  expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3)
+})
+
+test('searching from For you moves to All sessions', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/sessions')
+  render(<App />)
+  await user.type(main().getByRole('searchbox', { name: 'Search all sessions' }), 'W')
+  expect(screen.getByRole('tab', { name: 'All sessions' })).toHaveAttribute('aria-selected', 'true')
+  expect(window.location.search).toContain('show=all')
+  // the box keeps focus as it moves, so typing carries on
+  await user.keyboard('ACC')
+  expect(main().getByRole('searchbox', { name: 'Search all sessions' })).toHaveValue('WACC')
+})
+
+test('chapter tabs switch the curriculum', async () => {
+  const user = userEvent.setup()
+  library()
+  render(<App />)
+  const tabs = within(screen.getByRole('tablist', { name: 'Topic' }))
+  // The role picker sits at the top right of the page (one setting for the whole app)
+  expect(main().getByRole('combobox', { name: 'Role' })).toHaveValue('Investment Banking')
+
+  await user.click(tabs.getByRole('tab', { name: /^Valuation\d+$/ }))
+  expect(screen.getByRole('heading', { name: 'Intrinsic Valuation' })).toBeInTheDocument()
+
+  await user.click(tabs.getByRole('tab', { name: /^Industry \/ Deal Judgment\d+$/ }))
+  expect(screen.getByRole('heading', { name: 'Deal Judgment' })).toBeInTheDocument()
+
+  // Topics outside the Red Book
+  await user.click(tabs.getByRole('tab', { name: /^Brainteasers\d+$/ }))
+  expect(screen.getByRole('heading', { name: 'Mental Math' })).toBeInTheDocument()
+})
+
+test('clicking a card opens its coaching session, and back returns to the page', async () => {
+  const user = userEvent.setup()
+  library()
+  render(<App />)
+  // The library's card (it can also be suggested under For you)
+  await user.click(
+    main()
+      .getAllByRole('button', { name: /^Margins, EBITDA & Non-Recurring Items/ })
+      .at(-1)!,
+  )
+  expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
+    'Financial Statement Analysis/Margins, EBITDA & Non-Recurring Items',
+  )
+  expect(screen.getByText(/why do you think they prefer it over net income/)).toBeInTheDocument()
+
+  // Send is off until there's text; Enter sends and the coach answers
+  const input = screen.getByRole('textbox', { name: 'Your response' })
+  expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+  await user.type(input, 'It shows operating performance{Enter}')
+  expect(screen.getByText('It shows operating performance')).toBeInTheDocument()
+  expect(
+    await screen.findByText(/walk me through a quick example/, {}, { timeout: 2000 }),
+  ).toBeInTheDocument()
+
+  // Back returns to the library as it was (a real Back)
+  await user.click(screen.getByRole('button', { name: 'Back to all sessions' }))
+  await user.click(await main().findByRole('button', { name: /^Taxes: DTLs/ }))
+  await user.click(screen.getByRole('button', { name: 'Back to all sessions' }))
+  expect(await screen.findByRole('heading', { name: 'Advanced Accounting' })).toBeInTheDocument()
+  expect(window.location.search).toContain('show=all')
+})
+
+test('sidebar recents: study sessions and mock interviews accordions', async () => {
+  const user = userEvent.setup()
+  resetProgress()
+  // A fresh start has nothing; sessions appear once started (sample statuses are gone)
+  const { unmount } = render(<App />)
+  expect(
+    within(screen.getByRole('complementary')).getByText('No study sessions yet.'),
+  ).toBeInTheDocument()
+  unmount()
+
+  for (const c of syllabusFor('acc-fs-1')) recordSessionConcept('acc-fs-1', c.id, 'understood')
+  recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'shaky')
+  render(<App />)
+  const sidebar = within(screen.getByRole('complementary'))
+  const study = sidebar.getByRole('button', { name: /^Study Sessions/, expanded: true })
+  expect(study).toHaveAttribute('aria-expanded', 'true')
+  expect(study).toHaveTextContent('2')
+  // In progress first, then complete
+  const started = findLesson('acc-fs-4')!.lesson.title
+  const done = findLesson('acc-fs-1')!.lesson.title
+  const text = screen.getByRole('complementary').textContent!
+  expect(text.indexOf(started)).toBeGreaterThan(-1)
+  expect(text.indexOf(started)).toBeLessThan(text.indexOf(done))
+  expect(sidebar.getByText('No mock interviews yet.')).toBeInTheDocument()
+
+  await user.click(study)
+  expect(study).toHaveAttribute('aria-expanded', 'false')
+  expect(sidebar.getByText(started).closest('[inert]')).not.toBeNull()
+  expect(sidebar.queryByRole('button', { name: started })).not.toBeInTheDocument()
+  resetProgress()
+})
+
+test('a question reopened from the sidebar goes back to its list, not the page you were just on', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  const nav = within(screen.getByRole('navigation', { name: 'Main' }))
+  await openQuestionBank(user)
+  await user.click(screen.getByRole('button', { name: 'Open question ACC-1' }))
+  expect(window.location.pathname).toBe('/questions/ACC-1')
+
+  // Away to Mock Interviews, then back: the sidebar reopens the question
+  await user.click(nav.getByRole('button', { name: 'Interview Coach' }))
+  await screen.findByRole('heading', { level: 1, name: 'Interview Coach' })
+  await user.click(nav.getByRole('button', { name: 'Question Bank' }))
+  await waitFor(() => expect(window.location.pathname).toBe('/questions/ACC-1'))
+
+  // The breadcrumb goes to the Question Bank list
+  await user.click(
+    within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', {
+      name: 'Question Bank',
+    }),
+  )
+  await waitFor(() => expect(window.location.pathname).toBe('/questions'))
+  expect(screen.getByRole('heading', { level: 1, name: 'Question Bank' })).toBeInTheDocument()
+})
+
+test('main nav switches between Question Bank, Study Sessions, Interview Coach and Report Card', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  const nav = within(screen.getByRole('navigation', { name: 'Main' }))
+  expect(nav.getByRole('button', { name: 'Study Sessions' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+
+  await user.click(nav.getByRole('button', { name: 'Question Bank' }))
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Question Bank' }),
+  ).toBeInTheDocument()
+
+  await user.click(nav.getByRole('button', { name: 'Interview Coach' }))
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Interview Coach' }),
+  ).toBeInTheDocument()
+
+  await user.click(nav.getByRole('button', { name: 'Report Card' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Report Card' })).toBeInTheDocument()
+
+  await user.click(nav.getByRole('button', { name: 'Study Sessions' }))
+  expect(screen.getByRole('region', { name: 'For you' })).toBeInTheDocument()
+})
+
+test('sidebar collapses to just its toggle and expands again', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
+  expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Expand sidebar' }))
+  expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+})
+
+test('the theme switch toggles dark mode on the page', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  const sidebar = within(screen.getByRole('complementary'))
+  expect(sidebar.getByText('SM')).toBeInTheDocument()
+  expect(sidebar.getByText('Scott')).toBeInTheDocument()
+  const toggle = sidebar.getByRole('switch', { name: 'Dark theme' })
+  expect(toggle).toHaveAttribute('aria-checked', 'false')
+  await user.click(toggle)
+  expect(toggle).toHaveAttribute('aria-checked', 'true')
+  expect(document.documentElement).toHaveClass('dark')
+  await user.click(toggle)
+  expect(document.documentElement).not.toHaveClass('dark')
+})
+
+// Opens All questions (the Question Bank opens on your list), on Accounting.
+const openQuestionBank = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(screen.getByRole('button', { name: 'Question Bank' }))
+  await user.click(await screen.findByRole('tab', { name: 'All questions' }))
+  return screen.findByRole('button', {
+    name: /^ACC-1\s*Walk me through the three financial statements/,
+  })
+}
+// Presses one of a filter's buttons (in its set on the list page).
+// The list's Filters menu: opens it (if it isn't), then a facet's options beside it.
+type User = ReturnType<typeof userEvent.setup>
+const openFilters = async (user: User) => {
+  if (!main().queryByRole('menu', { name: 'Filters' }))
+    await user.click(main().getByRole('button', { name: /^Filters/ }))
+}
+const filterOption = async (user: User, facet: string, option: string) => {
+  await openFilters(user)
+  await user.hover(main().getByRole('menuitem', { name: new RegExp(`^${facet}`) }))
+  return within(main().getByRole('menu', { name: facet })).getByRole('menuitemradio', {
+    name: option,
+  })
+}
+const pick = async (user: User, facet: string, option: string) =>
+  user.click(await filterOption(user, facet, option))
+const starredToggle = async (user: User) => {
+  await openFilters(user)
+  return main().getByRole('menuitemcheckbox', { name: 'Starred' })
+}
+// How many questions the list shows: All questions' pager total, or your list's rows.
+const shownCount = () => {
+  const total = main().queryByText(/^[\d,]+–[\d,]+ of [\d,]+$/)?.textContent
+  return total
+    ? Number(total.split(' of ')[1].replace(',', ''))
+    : main().getAllByRole('button', { name: /^[A-Z]+-\d+/ }).length
+}
+
+test('question bank filters by difficulty and score', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  const first = await openQuestionBank(user)
+  // How often it's asked for the role, then how hard it is, sit under the question
+  expect(within(first).getByText('Always asked')).toBeInTheDocument()
+  expect(within(first).getByText('Easy')).toBeInTheDocument()
+  // Each question has a permanent number
+  expect(within(first).getByText('ACC-1')).toBeInTheDocument()
+
+  // Each filter is in the Filters menu, its options beside it
+  const all = shownCount()
+  await pick(user, 'Difficulty', 'Hard')
+  expect(await filterOption(user, 'Difficulty', 'Hard')).toHaveAttribute('aria-checked', 'true')
+  // and what's on shows beside the button
+  expect(main().getByRole('button', { name: 'Remove Hard' })).toBeInTheDocument()
+  const hard = shownCount()
+  expect(hard).toBeGreaterThan(0)
+  expect(hard).toBeLessThan(all)
+  // One at a time: another switches to it, and the one that's on turns the set off
+  await pick(user, 'Difficulty', 'Medium')
+  expect(await filterOption(user, 'Difficulty', 'Medium')).toHaveAttribute('aria-checked', 'true')
+  expect(await filterOption(user, 'Difficulty', 'Hard')).toHaveAttribute('aria-checked', 'false')
+  expect(window.location.search).toContain('difficulty=medium')
+  await pick(user, 'Difficulty', 'Medium')
+  expect(shownCount()).toBe(all)
+  await pick(user, 'Difficulty', 'Hard')
+  await pick(user, 'Score', 'Not drilled')
+  expect(shownCount()).toBeLessThanOrEqual(hard)
+  // Clear all resets every facet
+  await openFilters(user)
+  await user.click(main().getByRole('menuitem', { name: 'Clear all' }))
+  expect(shownCount()).toBe(all)
+  expect(main().queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
+
+  // Sort is in the menu too: by number by default; another shows as a chip, and goes in the URL
+  const numbers = () =>
+    main()
+      .getAllByRole('button', { name: /^ACC-\d+/ })
+      .map((b) => b.textContent!.match(/^ACC-\d+/)![0])
+  expect(numbers()[0]).toBe('ACC-1')
+  await pick(user, 'Sort', 'Difficulty: hardest first')
+  expect(window.location.search).toContain('sort=difficulty-desc')
+  expect(main().getAllByRole('button', { name: /^ACC-\d+/ })[0]).toHaveTextContent('Hard')
+  await user.click(main().getByRole('button', { name: 'Remove Difficulty: hardest first' }))
+  expect(numbers()[0]).toBe('ACC-1')
+
+  // One topic at a time; there's no All topics tab
+  expect(screen.queryByRole('tab', { name: 'All topics' })).not.toBeInTheDocument()
+})
+
+test('students star questions and filter to their starred ones', async () => {
+  resetProgress()
+  const user = userEvent.setup()
+  render(<App />)
+  await openQuestionBank(user)
+  await user.click(await starredToggle(user))
+  expect(screen.getByText(/No starred questions yet/)).toBeInTheDocument()
+  await user.click(await starredToggle(user))
+  await user.click(screen.getAllByRole('button', { name: 'Star question' })[0])
+  await user.click(await starredToggle(user))
+  expect(shownCount()).toBe(1)
+  expect(screen.getByRole('button', { name: 'Unstar question' })).toBeInTheDocument()
+})
+
+test('question bank shows 50 questions a page, with a choice of page size', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await openQuestionBank(user)
+  const rows = () => main().getAllByRole('button', { name: /^(Star|Unstar) question$/ }).length
+  const pages = within(screen.getByRole('navigation', { name: 'Pages' }))
+  const total = shownCount()
+  expect(rows()).toBe(50)
+  expect(pages.getByText(`1–50 of ${total}`)).toBeInTheDocument()
+
+  await user.click(pages.getByRole('button', { name: 'Next page' }))
+  expect(pages.getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
+  expect(pages.getByText(`51–100 of ${total}`)).toBeInTheDocument()
+
+  // A bigger page size shows the whole topic and hides the page buttons
+  await user.selectOptions(pages.getByRole('combobox'), '250')
+  expect(rows()).toBe(total)
+  expect(pages.queryByRole('button', { name: 'Next page' })).not.toBeInTheDocument()
+  await user.selectOptions(pages.getByRole('combobox'), '50')
+})
+
+test('row text and eye share an inline answer while starring and arrow navigation stay independent', async () => {
+  resetProgress()
+  const user = userEvent.setup()
+  render(<App />)
+  const row = await openQuestionBank(user)
+  const listItem = within(row.closest('li')!)
+  const eye = listItem.getByRole('button', { name: 'Quick view' })
+  const originalUrl = window.location.pathname + window.location.search
+  expect(row).toHaveAttribute('aria-expanded', 'false')
+  expect(row.getAttribute('aria-controls')).toBe(eye.getAttribute('aria-controls'))
+  const answer = document.getElementById(row.getAttribute('aria-controls')!)!
+  expect(answer).toHaveAttribute('inert')
+
+  await user.click(row)
+  expect(window.location.pathname + window.location.search).toBe(originalUrl)
+  expect(row).toHaveAttribute('aria-expanded', 'true')
+  expect(eye).toHaveAttribute('aria-expanded', 'true')
+  expect(answer).toHaveTextContent(/income statement/i)
+  expect(answer).not.toHaveAttribute('inert')
+  expect(listItem.getByRole('region')).toBeVisible()
+  await user.click(listItem.getByRole('button', { name: 'Star question' }))
+  expect(listItem.getByRole('button', { name: 'Unstar question' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  expect(row).toHaveAttribute('aria-expanded', 'true')
+  expect(window.location.pathname + window.location.search).toBe(originalUrl)
+
+  await user.click(row)
+  expect(row).toHaveAttribute('aria-expanded', 'false')
+  expect(answer).toHaveAttribute('aria-hidden', 'true')
+  expect(answer).toHaveAttribute('inert')
+  expect(listItem.queryByRole('region')).not.toBeInTheDocument()
+  await user.keyboard('{Enter}')
+  expect(row).toHaveAttribute('aria-expanded', 'true')
+  await user.keyboard('{Escape}')
+  expect(row).toHaveAttribute('aria-expanded', 'false')
+  expect(row).toHaveFocus()
+  await user.keyboard(' ')
+  expect(row).toHaveAttribute('aria-expanded', 'true')
+  await user.keyboard(' ')
+  expect(row).toHaveAttribute('aria-expanded', 'false')
+  await user.click(eye)
+  expect(row).toHaveAttribute('aria-expanded', 'true')
+  await user.keyboard('{Escape}')
+  expect(row).toHaveAttribute('aria-expanded', 'false')
+  expect(eye).toHaveFocus()
+  const secondRow = screen.getByRole('button', { name: /^ACC-2\D/ })
+  await user.click(row)
+  await user.click(secondRow)
+  expect(row).toHaveAttribute('aria-expanded', 'false')
+  expect(secondRow).toHaveAttribute('aria-expanded', 'true')
+  await user.click(eye)
+  expect(row).toHaveAttribute('aria-expanded', 'true')
+  expect(secondRow).toHaveAttribute('aria-expanded', 'false')
+  expect(document.getElementById(row.getAttribute('aria-controls')!)).toBe(answer)
+  expect(window.location.pathname + window.location.search).toBe(originalUrl)
+  await user.click(listItem.getByRole('button', { name: 'Open question ACC-1' }))
+  expect(window.location.pathname).toBe('/questions/ACC-1')
+  await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
+  const restoredRow = await screen.findByRole('button', { name: /^ACC-1\D/ })
+  expect(restoredRow).toHaveAttribute('aria-expanded', 'true')
+  await user.click(within(restoredRow.closest('li')!).getByRole('button', { name: 'Hide answer' }))
+  expect(restoredRow).toHaveAttribute('aria-expanded', 'false')
+  expect(restoredRow).toHaveFocus()
+})
+
+test('the eye reveals an inline answer; the arrow opens the question page', async () => {
+  resetProgress()
+  const user = userEvent.setup()
+  render(<App />)
+  await openQuestionBank(user)
+
+  // The eye shares the inline answer, and clicking again hides it.
+  const eye = screen.getAllByRole('button', { name: 'Quick view' })[0]
+  await user.click(eye)
+  const inlineAnswer = document.getElementById(eye.getAttribute('aria-controls')!)!
+  expect(inlineAnswer).toHaveTextContent(/income statement/i)
+  expect(inlineAnswer).toHaveAttribute('aria-hidden', 'false')
+  await user.click(eye)
+  expect(inlineAnswer).toHaveAttribute('aria-hidden', 'true')
+
+  // Only the arrow opens the question page, where the answer starts hidden.
+  await user.click(screen.getByRole('button', { name: 'Open question ACC-1' }))
+  const crumb = within(screen.getByRole('navigation', { name: 'Breadcrumb' }))
+  expect(
+    screen.getByRole('heading', {
+      level: 1,
+      name: /^Walk me through the three financial statements/,
+    }),
+  ).toBeInTheDocument()
+  expect(crumb.getByText('ACC-1')).toBeInTheDocument()
+  const h1 = () => screen.getByRole('heading', { level: 1 }).textContent
+  const showAnswer = screen.getByRole('button', { name: 'Show answer' })
+  expect(document.getElementById(showAnswer.getAttribute('aria-controls')!)).toHaveAttribute(
+    'aria-hidden',
+    'true',
+  )
+  await user.click(showAnswer)
+  expect(screen.getByText('Ideal answer')).toBeInTheDocument()
+
+  // Next hides the answer again; arrow keys step too
+  const first1 = h1()
+  await user.click(screen.getByRole('button', { name: 'Next question' }))
+  const second = h1()
+  expect(second).not.toBe(first1)
+  expect(screen.getByRole('button', { name: 'Show answer' })).toBeInTheDocument()
+  await user.keyboard('{ArrowRight}')
+  expect(h1()).not.toBe(second)
+  await user.keyboard('{ArrowLeft}')
+  expect(h1()).toBe(second)
+
+  // Contents jumps anywhere in the list
+  await user.click(screen.getByRole('button', { name: 'Contents' }))
+  const contents = within(screen.getByRole('dialog', { name: 'Contents' }))
+  await user.click(contents.getByRole('button', { name: /^ACC-10\D/ }))
+  expect(crumb.getByText('ACC-10')).toBeInTheDocument()
+  expect(screen.queryByRole('dialog', { name: 'Contents' })).not.toBeInTheDocument()
+
+  // Contents can narrow to starred questions
+  await user.click(screen.getByRole('button', { name: 'Star question' }))
+  await user.click(screen.getByRole('button', { name: 'Contents' }))
+  const panel = within(screen.getByRole('dialog', { name: 'Contents' }))
+  await user.click(panel.getByRole('button', { name: 'Starred' }))
+  expect(panel.getAllByRole('button', { name: /^[A-Z]+-\d+/ })).toHaveLength(1)
+  await user.click(panel.getByRole('button', { name: 'Starred' }))
+
+  // Contents can switch topic; picking a question there browses that topic
+  await user.selectOptions(panel.getByRole('combobox', { name: 'Topic' }), 'Valuation')
+  await user.click(panel.getAllByRole('button', { name: /^VAL-1\D/ })[0])
+  const crumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }))
+  expect(crumbs.getByText('VAL-1')).toBeInTheDocument()
+  expect(crumbs.getByText('Valuation')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Question Bank' }),
+  ).toBeInTheDocument()
+})
+
+test('a question opened from a filtered list says so, and can widen to the whole topic', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await openQuestionBank(user)
+  const all = shownCount()
+  await pick(user, 'Difficulty', 'Hard')
+  const hard = shownCount()
+  const firstHard = main().getAllByRole('button', { name: /^ACC-\d+/ })[0]
+  const title = firstHard.querySelector('.font-medium.text-ink-strong')!.textContent!
+  await user.click(
+    within(firstHard.closest('li')!).getByRole('button', { name: /^Open question ACC-/ }),
+  )
+
+  // The page says how many filters are on; the menu says which, and where you are in the list
+  await user.click(screen.getByRole('button', { name: 'Filters (1 on)' }))
+  const browsing = within(screen.getByRole('group', { name: 'Browsing' }))
+  expect(browsing.getByText('Accounting')).toBeInTheDocument()
+  expect(browsing.getByText('Hard')).toBeInTheDocument()
+  expect(browsing.getByText(`1 of ${hard}`)).toBeInTheDocument()
+
+  // Show all keeps the same question and walks the whole topic
+  await user.click(browsing.getByRole('button', { name: 'Show all in Accounting' }))
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
+  expect(browsing.queryByText('Hard')).not.toBeInTheDocument()
+  expect(browsing.getByText(new RegExp(` of ${all}$`))).toBeInTheDocument()
+  expect(browsing.queryByRole('button', { name: /^Show all/ })).not.toBeInTheDocument()
+
+  // Back on the list, the filters are cleared too
+  await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
+  await screen.findByRole('tab', { name: 'All questions' })
+  expect(shownCount()).toBe(all)
+})
+
+test('the URL records where you are, so links and reloads land in the same place', async () => {
+  const user = userEvent.setup()
+
+  // A filtered list
+  window.history.replaceState(null, '', '/questions?topic=valuation&difficulty=hard')
+  const { unmount } = render(<App />)
+  expect(await screen.findByRole('tab', { name: /^Valuation\d+$/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  expect(await filterOption(user, 'Difficulty', 'Hard')).toHaveAttribute('aria-checked', 'true')
+
+  // Filters write to the URL
+  await pick(user, 'Score', 'Not drilled')
+  expect(window.location.search).toBe('?topic=valuation&difficulty=hard&score=none')
+
+  // Opening a question adds a history entry; its back arrow is a real Back
+  await user.click(main().getAllByRole('button', { name: /^Open question VAL-\d+/ })[0])
+  expect(window.location.pathname).toMatch(/^\/questions\/VAL-\d+$/)
+  await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
+  await waitFor(() => expect(window.location.pathname).toBe('/questions'))
+  expect(window.location.search).toBe('?topic=valuation&difficulty=hard&score=none')
+  unmount()
+
+  // A shared link to one question opens it in its own topic
+  window.history.replaceState(null, '', '/questions/VAL-3')
+  const second = render(<App />)
+  const crumb = within(await screen.findByRole('navigation', { name: 'Breadcrumb' }))
+  expect(crumb.getByText('VAL-3')).toBeInTheDocument()
+  expect(crumb.getByText('Valuation')).toBeInTheDocument()
+  second.unmount()
+
+  // Study sessions have addresses too
+  window.history.replaceState(null, '', '/sessions/acc-fs-1')
+  render(<App />)
+  expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
+    'The Three Financial Statements',
+  )
+  await user.click(screen.getByRole('button', { name: 'Interview Coach' }))
+  expect(window.location.pathname).toBe('/mock-interviews')
+})
+
+test('"Always show answers" opens answers on the questions that follow, and is remembered', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions/ACC-1')
+  const { unmount } = render(<App />)
+  const toggle = await screen.findByRole('switch', { name: 'Always show answers' })
+  expect(toggle).toHaveAttribute('aria-checked', 'false')
+  expect(screen.getByRole('button', { name: 'Show answer' })).toBeInTheDocument()
+
+  // Switching it never changes the question on screen
+  await user.click(toggle)
+  expect(screen.getByRole('button', { name: 'Show answer' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Show answer' }))
+  await user.click(toggle)
+  await user.click(toggle)
+  expect(screen.getByText('Ideal answer')).toBeInTheDocument()
+  // Key points sit under the ideal answer
+  const points = within(screen.getByRole('region', { name: 'Key points to remember' }))
+  expect(points.getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
+  // Hide flips just this question
+  await user.click(screen.getByRole('button', { name: 'Hide answer' }))
+  expect(screen.getByRole('button', { name: 'Show answer' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Next question' }))
+  expect(screen.getByText('Ideal answer')).toBeInTheDocument()
+  unmount()
+
+  render(<App />)
+  expect(await screen.findByRole('switch', { name: 'Always show answers' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  expect(screen.getByText('Ideal answer')).toBeInTheDocument()
+})
+
+test('drilling a question in the side panel: answer, coaching and one retry, a result, then a handoff', async () => {
+  resetProgress()
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions/ACC-5')
+  render(<App />)
+  await user.click(await screen.findByRole('button', { name: 'Drill this question' }))
+  const drill = within(screen.getByRole('region', { name: 'Drill' }))
+  // The interviewer opens with one of the question's wordings, picked at random
+  const acc5 = questionByNumber('ACC-5')!
+  const opening = [acc5.q, ...(acc5.variants ?? [])]
+  expect(opening.some((w) => drill.queryByText(w))).toBe(true)
+
+  const box = drill.getByRole('textbox', { name: 'Message' })
+  // Short of a strong answer: coaching, then one more full attempt
+  await user.type(box, 'Depreciation lowers net income but is not a cash outflow.{Enter}')
+  expect(drill.getByText(/give me the whole answer again, start to finish/)).toBeInTheDocument()
+  await user.type(
+    box,
+    'Depreciation lowers net income but is not a cash outflow; the cash went out earlier as capex in investing.{Enter}',
+  )
+
+  const result = within(drill.getByRole('region', { name: 'Drill result' }))
+  // Written like a chat reply: the score out of 10 (and the first try's), what was missed, a
+  // stronger version, and what to do next
+  expect(result.getByText(/Score: 7\/10/)).toBeInTheDocument()
+  expect(result.getByText('First try: 3/10')).toBeInTheDocument()
+  expect(result.getByText('What you missed')).toBeInTheDocument()
+  expect(result.getByText('A stronger version would sound like:')).toBeInTheDocument()
+  expect(result.getByRole('button', { name: /Try again/ })).toBeInTheDocument()
+
+  // A question about this answer gets a focused reply
+  await user.type(box, 'Why does the tax shield matter for depreciation?{Enter}')
+  expect(drill.getByText(/The piece to land here/)).toBeInTheDocument()
+
+  // Wandering off twice earns the study-session offer, which converts in place
+  await user.type(box, 'What is the best city to live in as a banker?{Enter}')
+  expect(drill.getByText(/Let's keep this to answering the question well/)).toBeInTheDocument()
+  await user.type(box, 'And which bank has the best culture overall?{Enter}')
+  await user.click(
+    drill.getByRole('button', {
+      name: 'Continue as study session: Depreciation, Capex & Intangibles',
+    }),
+  )
+  const study = within(await screen.findByRole('region', { name: 'Study session' }))
+  // No header or concept list: the coach's first line says which session this is
+  expect(study.queryByRole('region', { name: 'Concepts in this session' })).not.toBeInTheDocument()
+  expect(
+    await study.findByText(
+      /^OK, this question is covered in our Depreciation, Capex & Intangibles study session\. You can always find it under Study Sessions, but we'll start it right here\./,
+    ),
+  ).toBeInTheDocument()
+
+  // The result is remembered on the question
+  await user.click(study.getByRole('button', { name: 'Close drill' }))
+  expect(screen.getByText(/Last score:/)).toHaveTextContent('Last score: 7/10')
+})
+
+test('filters can change from the question page without leaving the question', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions/ACC-111?topic=accounting&difficulty=hard')
+  render(<App />)
+  const title = (await screen.findByRole('heading', { level: 1 })).textContent
+
+  // Add a filter from the menu beside Contents
+  await user.click(screen.getByRole('button', { name: 'Filters (1 on)' }))
+  const panel = within(screen.getByRole('dialog', { name: 'Filters' }))
+  const browsing = within(panel.getByRole('group', { name: 'Browsing' }))
+  await user.click(
+    within(panel.getByRole('group', { name: 'Score' })).getByRole('button', {
+      name: 'Not drilled',
+    }),
+  )
+  expect(browsing.getByRole('button', { name: 'Remove Not drilled' })).toBeInTheDocument()
+  expect(window.location.search).toBe('?topic=accounting&difficulty=hard&score=none')
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title!)
+
+  // Remove one from its chip
+  await user.click(browsing.getByRole('button', { name: 'Remove Hard' }))
+  expect(browsing.queryByRole('button', { name: 'Remove Hard' })).not.toBeInTheDocument()
+  expect(window.location.search).toBe('?topic=accounting&score=none')
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title!)
+})
+
+test('search looks across every topic, current topic first, on both pages', async () => {
+  const user = userEvent.setup()
+
+  // Study Sessions: WACC isn't in Accounting, but Valuation covers it
+  window.history.replaceState(null, '', '/sessions?topic=accounting&q=WACC')
+  const { unmount } = render(<App />)
+  expect(screen.getByText('No matches in Accounting.')).toBeInTheDocument()
+  expect(screen.getByText('Also in other topics')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'Valuation' })).toBeInTheDocument()
+  unmount()
+
+  // Question Bank: same idea, and a result from another topic opens in its own topic
+  window.history.replaceState(null, '', '/questions?topic=accounting&q=WACC')
+  render(<App />)
+  expect(await screen.findByText('Also in other topics')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'Valuation' })).toBeInTheDocument()
+  await user.click(main().getAllByRole('button', { name: /^Open question VAL-\d+/ })[0])
+  expect(
+    within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByText('Valuation'),
+  ).toBeInTheDocument()
+  expect(window.location.search).toContain('topic=valuation')
+})
+
+test('the search box beside Filters searches your list, then offers all questions', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions')
+  render(<App />)
+  const search = await screen.findByRole('searchbox', { name: 'Search your list' })
+  // Every topic of your list, without leaving it
+  await user.type(search, 'WACC')
+  expect(window.location.search).toBe('?list=yours&topic=all&q=WACC')
+  expect(main().getAllByRole('button', { name: /^VAL-\d+/ }).length).toBeGreaterThan(0)
+  // The box shows the query, so there's no chip for it
+  expect(main().queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
+
+  // Nothing on your list: search the whole bank instead
+  await user.clear(search)
+  await user.type(search, 'zzzz')
+  expect(main().getByText(/No matches on your list/)).toBeInTheDocument()
+  await user.click(main().getByRole('button', { name: 'Search all questions' }))
+  expect(screen.getByRole('tab', { name: 'All questions' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  expect(screen.getByRole('searchbox', { name: 'Search all questions' })).toHaveValue('zzzz')
+})
+
+test('Report Card: readiness for the role, topic grades, and a weak concept to learn or test', async () => {
+  const user = userEvent.setup()
+  // Two drills that missed the same concept
+  const { recordDrill } = await import('@/data/progress')
+  recordDrill(questionByNumber('ACC-5')!.id, {
+    verdict: 'almost',
+    points: ['hit', 'hit', 'missed'],
+  })
+  recordDrill(questionByNumber('ACC-6')!.id, {
+    verdict: 'almost',
+    points: questionByNumber('ACC-6')!
+      .keyPoints!.filter((p) => !/^Watch out/.test(p))
+      .map(() => 'missed'),
+  })
+  // Old Focus Areas links land on the Report Card
+  window.history.replaceState(null, '', '/focus-areas')
+  render(<App />)
+  const readiness = within(await screen.findByRole('region', { name: 'Readiness' }))
+  // A level, not a number, with coverage and strength shown separately and what the next level takes
+  expect(readiness.getByText('Intern', { selector: 'p' })).toBeInTheDocument()
+  // Measured on the must-know questions on the role's list, the same list the Question Bank opens on
+  expect(readiness.getByText('0 of 47 always-asked questions')).toBeInTheDocument()
+  // The goal is the top level, with what's left to reach it
+  expect(readiness.getByText('Goal: Managing Director.')).toBeInTheDocument()
+  expect(
+    readiness.getByText(
+      /^Left: practice 40 more always-asked questions · raise your average to 8.5 · practice \d+ frequently-asked questions\.$/,
+    ),
+  ).toBeInTheDocument()
+  const topics = within(screen.getByRole('region', { name: 'Topics' }))
+  const row = (topic: string) =>
+    topics.getByRole('button', { name: topic }).closest('li') as HTMLElement
+  // No old Core / Light labels; each topic says where it stands and what to do next
+  expect(row('Accounting')).not.toHaveTextContent(/Core/)
+  expect(row('Accounting')).toHaveTextContent(
+    /Not tested.*0 of 6 always asked.*Start: 6 to practice/,
+  )
+  // A topic with only frequently-asked questions for the role isn't graded
+  expect(row('Brainteasers')).toHaveTextContent(
+    /Not graded.*0 of 3 frequently asked.*Practice 2 frequently asked/,
+  )
+  // "Not tested yet" is folded into the table
+  expect(screen.queryByRole('region', { name: 'Not tested yet' })).not.toBeInTheDocument()
+
+  // The action opens straight into practice: the first of those questions with its drill started,
+  // browsing Your list filtered to just them
+  await user.click(within(row('Accounting')).getByRole('button', { name: /^Start/ }))
+  expect(window.location.pathname).toBe('/questions/ACC-1')
+  expect(window.location.search).toBe(
+    '?list=yours&topic=accounting&tier=must-know&score=none&drill=1',
+  )
+  expect(await screen.findByRole('region', { name: 'Drill' })).toBeInTheDocument()
+  // Back goes to that short list
+  await user.click(screen.getByRole('button', { name: 'Close drill' }))
+  await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
+  await waitFor(() => expect(window.location.pathname).toBe('/questions'))
+  expect(
+    within(screen.getByRole('list', { name: 'Your list' })).getAllByRole('listitem'),
+  ).toHaveLength(6)
+  await user.click(
+    within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', {
+      name: 'Report Card',
+    }),
+  )
+  expect(
+    await screen.findByRole('region', { name: 'Topics' }, { timeout: 3000 }),
+  ).toBeInTheDocument()
+
+  // The role changes the list, and is remembered
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Role' }), 'Sales & Trading')
+  expect(
+    within(screen.getByRole('region', { name: 'Topics' }))
+      .getByRole('button', { name: 'Brainteasers' })
+      .closest('li'),
+  ).toHaveTextContent('0 of 8 always asked')
+  expect(localStorage.getItem('role')).toBe('Sales & Trading')
+
+  // No "next 3 things" for now
+  expect(screen.queryByRole('region', { name: 'Next steps' })).not.toBeInTheDocument()
+})
+
+test('leaving a section from the sidebar and coming back returns to where you were', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions/ACC-2')
+  render(<App />)
+  const heading = await screen.findByRole('heading', { level: 1 })
+  const question = heading.textContent
+  const sidebar = within(screen.getByRole('complementary'))
+
+  await user.click(sidebar.getByRole('button', { name: 'Study Sessions' }))
+  expect(window.location.pathname).toBe('/sessions')
+  await user.click(sidebar.getByRole('button', { name: 'Question Bank' }))
+  expect(window.location.pathname).toBe('/questions/ACC-2')
+  expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(question!)
+
+  // Clicking the section you're in goes to its top level
+  await user.click(sidebar.getByRole('button', { name: 'Question Bank' }))
+  expect(window.location.pathname).toBe('/questions')
+})
+
+test('search finds a past study conversation by what was said, and opens it there', async () => {
+  const user = userEvent.setup()
+  resetProgress()
+  saveConversation({
+    id: 'c1',
+    lessonId: 'acc-fs-3',
+    startedAt: 1,
+    origin: { kind: 'drill', number: 'ACC-40' },
+    messages: [
+      { from: 'coach', text: 'Okay, let’s do a guided study session on this next.' },
+      { from: 'student', text: 'Why is goodwill tested for impairment?' },
+    ],
+    current: null,
+    covered: [],
+  })
+  render(<App />)
+
+  // ⌘K (or the sidebar's Search) opens it
+  await user.keyboard('{Meta>}k{/Meta}')
+  const dialog = within(screen.getByRole('dialog', { name: 'Search your study history' }))
+  await user.type(dialog.getByRole('textbox', { name: 'Search' }), 'impairment')
+  const session = within(dialog.getByRole('region', { name: 'Depreciation, Capex & Intangibles' }))
+  expect(session.getByText(/from drill ACC-40/)).toBeInTheDocument()
+  expect(session.getByText('impairment')).toBeInTheDocument()
+
+  await user.click(session.getByText(/from drill ACC-40/))
+  expect(
+    screen.queryByRole('dialog', { name: 'Search your study history' }),
+  ).not.toBeInTheDocument()
+  expect(window.location.pathname).toBe('/sessions/acc-fs-3')
+  expect(window.location.search).toBe('?c=c1&m=1')
+  expect(await screen.findByText('Why is goodwill tested for impairment?')).toBeInTheDocument()
+})
+
+test('Weak, Starred and Mastered shortcuts use existing scores and saved stars', async () => {
+  const user = userEvent.setup()
+  resetProgress()
+  recordDrill(questionByNumber('ACC-5')!.id, {
+    verdict: 'needs-work',
+    points: ['missed', 'partial', 'missed'],
+  })
+  recordDrill(questionByNumber('ACC-6')!.id, {
+    verdict: 'ready',
+    points: ['hit', 'hit', 'hit'],
+  })
+  window.history.replaceState(null, '', '/questions?topic=accounting')
+  render(<App />)
+  const weakRow = await screen.findByRole('button', { name: /^ACC-5\D/ })
+  await user.click(within(weakRow.closest('li')!).getByRole('button', { name: 'Star question' }))
+  const shortcuts = within(screen.getByRole('group', { name: 'Question progress' }))
+  await user.click(shortcuts.getByRole('button', { name: 'Weak' }))
+  expect(main().getAllByRole('button', { name: /^ACC-\d+/ })).toHaveLength(1)
+  expect(window.location.search).toContain('score=0-4')
+  await user.click(shortcuts.getByRole('button', { name: 'Starred' }))
+  expect(screen.getByRole('button', { name: /^ACC-5\D/ })).toBeInTheDocument()
+  await user.click(shortcuts.getByRole('button', { name: 'Mastered' }))
+  expect(shortcuts.getByRole('button', { name: 'Weak' })).toHaveAttribute('aria-pressed', 'false')
+  expect(main().queryByRole('button', { name: /^ACC-\d+/ })).not.toBeInTheDocument()
+  await user.click(shortcuts.getByRole('button', { name: 'Starred' }))
+  expect(main().getAllByRole('button', { name: /^ACC-\d+/ })).toHaveLength(1)
+  expect(screen.getByRole('button', { name: /^ACC-6\D/ })).toBeInTheDocument()
+  expect(window.location.search).toContain('score=8-10')
+  await user.click(shortcuts.getByRole('button', { name: 'Mastered' }))
+  expect(window.location.search).not.toContain('score=')
+  expect(screen.getByRole('button', { name: /^ACC-5\D/ })).toBeInTheDocument()
+})
+
+test('the Score filter finds questions by how their latest drill went', async () => {
+  const user = userEvent.setup()
+  resetProgress()
+  recordDrill(questionByNumber('ACC-5')!.id, {
+    verdict: 'needs-work',
+    points: ['missed', 'partial', 'missed'],
+  })
+  window.history.replaceState(null, '', '/questions?topic=accounting')
+  render(<App />)
+  await screen.findByRole('button', { name: /^ACC-1\D/ })
+  await pick(user, 'Score', '<5')
+  expect(window.location.search).toBe('?topic=accounting&score=0-4')
+  expect(
+    main()
+      .getAllByRole('button', { name: /^ACC-\d+/ })
+      .map((b) => b.textContent),
+  ).toEqual([expect.stringMatching(/^ACC-5/)])
+})
+
+test('Study Sessions: For you points at sessions that teach your weak spots, without explaining it', async () => {
+  const user = userEvent.setup()
+  resetProgress()
+  // The same concept missed in two questions makes it a weak spot
+  recordDrill(questionByNumber('ACC-5')!.id, {
+    verdict: 'almost',
+    points: ['hit', 'hit', 'missed'],
+  })
+  recordDrill(questionByNumber('ACC-6')!.id, {
+    verdict: 'almost',
+    points: questionByNumber('ACC-6')!
+      .keyPoints!.filter((p) => !/^Watch out/.test(p))
+      .map(() => 'missed'),
+  })
+  render(<App />)
+  const forYou = within(screen.getByRole('region', { name: 'For you' }))
+  // The session that teaches the missed concept is suggested, with no "Covers your weak spot" line
+  const weakSession = findLesson(questionByNumber('ACC-6')!.lesson)!.lesson.title
+  expect(await forYou.findByText(weakSession)).toBeInTheDocument()
+  expect(forYou.queryByText(/your weak spot/)).not.toBeInTheDocument()
+  // Cards say nothing about why they're suggested
+  expect(forYou.queryByText(/^Teaches|Continue where/)).not.toBeInTheDocument()
+
+  // Library cards don't mention weak spots or progress either
+  await user.click(screen.getByRole('tab', { name: 'All sessions' }))
+  expect(main().queryByText(/your weak spot/)).not.toBeInTheDocument()
+  expect(main().queryByRole('progressbar')).not.toBeInTheDocument()
+  expect(screen.queryByText('Core for Investment Banking')).not.toBeInTheDocument()
+})
+
+test('All questions puts the topics in order of how much they matter for the role', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions?topic=lbo')
+  render(<App />)
+  const tabs = () => within(screen.getByRole('tablist', { name: 'Topic' })).getAllByRole('tab')
+  await screen.findByRole('tablist', { name: 'Topic' })
+  // Each topic says how many questions it has
+  expect(tabs()[0]).toHaveTextContent(/^Accounting\d+$/)
+  // Every topic can be browsed; your list (not a topic filter) is what narrows to what matters
+  expect(tabs().find((t) => /^LBO \/ Sponsors\d+$/.test(t.textContent!))).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  expect(main().queryByRole('button', { name: 'Core topics only' })).not.toBeInTheDocument()
+  expect(main().queryByRole('button', { name: /^Asked/ })).not.toBeInTheDocument()
+
+  await user.selectOptions(main().getByRole('combobox', { name: 'Role' }), 'Sales & Trading')
+  expect(tabs()[0]).toHaveTextContent('Corporate Finance / Markets')
+})
+
+test('the Question Bank opens on your list for the role, with everything under All questions', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions')
+  render(<App />)
+  expect(await screen.findByRole('tab', { name: 'Your list' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  // Opening on the role's first topic, Accounting, by number
+  const topics = within(main().getByRole('tablist', { name: 'Topic' }))
+  expect(topics.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true')
+  expect(topics.getAllByRole('tab')[0]).toHaveTextContent(/^Accounting\d+$/)
+  expect(topics.getAllByRole('tab').at(-1)).toHaveTextContent(/^All topics\d+$/)
+  // One list, no topic headers
+  const list = within(main().getByRole('list', { name: 'Your list' }))
+  const rows = list.getAllByRole('button', { name: /^[A-Z]+-\d+/ })
+  expect(rows.every((r) => r.textContent!.startsWith('ACC-'))).toBe(true)
+  expect(main().queryByRole('heading', { name: 'Accounting' })).not.toBeInTheDocument()
+  expect(rows[0]).toHaveTextContent(/^ACC-1\s*Walk me through.*Always asked/)
+  expect(rows[1]).toHaveTextContent(/^ACC-2\s*Walk me through.*Frequently asked/)
+  expect(main().queryByRole('group', { name: /: Always asked$/ })).not.toBeInTheDocument()
+
+  // A question opened from the list steps through the list
+  await user.click(list.getByRole('button', { name: 'Open question ACC-1' }))
+  expect(window.location.pathname).toBe('/questions/ACC-1')
+  expect(window.location.search).toBe('?list=yours&topic=accounting')
+  await user.click(screen.getByRole('button', { name: 'Next question' }))
+  expect(window.location.pathname).toBe('/questions/ACC-2')
+  await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
+  await waitFor(() => expect(window.location.pathname).toBe('/questions'))
+
+  // All topics, then the same filters as All questions plus Tier
+  await user.click(
+    within(main().getByRole('tablist', { name: 'Topic' })).getByRole('tab', {
+      name: /^All topics/,
+    }),
+  )
+  expect(window.location.search).toBe('?list=yours&topic=all')
+  const everything = shownCount()
+  // Pages of 50, like All questions
+  expect(everything).toBeGreaterThan(50)
+  expect(
+    within(main().getByRole('list', { name: 'Your list' })).getAllByRole('listitem'),
+  ).toHaveLength(50)
+  expect(main().getByRole('button', { name: 'Page 2' })).toBeInTheDocument()
+  await pick(user, 'Asked', 'Always asked')
+  expect(shownCount()).toBe(47)
+  expect(shownCount()).toBeLessThan(everything)
+  expect(window.location.search).toBe('?list=yours&topic=all&tier=must-know')
+  expect(
+    within(main().getByRole('list', { name: 'Your list' })).queryByText('Frequently asked'),
+  ).not.toBeInTheDocument()
+  await openFilters(user)
+  expect(main().getByRole('menuitem', { name: /^Difficulty/ })).toBeInTheDocument()
+  expect(main().getByRole('menuitem', { name: /^Score/ })).toBeInTheDocument()
+
+  // The role decides the list
+  await user.selectOptions(main().getByRole('combobox', { name: 'Role' }), 'Corporate FP&A')
+  expect(shownCount()).toBe(44)
+
+  // All questions is the whole bank, by topic, without the Asked filter
+  await user.click(screen.getByRole('tab', { name: 'All questions' }))
+  expect(window.location.search).toBe('?topic=accounting')
+  await openFilters(user)
+  expect(main().queryByRole('menuitem', { name: /^Asked/ })).not.toBeInTheDocument()
+})

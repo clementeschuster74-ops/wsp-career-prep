@@ -1,0 +1,112 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { resetProgress } from '@/data/progress'
+import { syllabusFor } from '@/data/syllabus'
+import { SessionView } from './SessionView'
+
+// A fake tutor standing in for server/session.ts: opens on the first concept, then marks it
+// understood after the student's answer and moves to the second.
+const syllabus = syllabusFor('acc-fs-3')
+const calls: { text: string; focus: { id: string } | null }[] = []
+beforeEach(() => {
+  resetProgress()
+  calls.length = 0
+  vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
+    const body = JSON.parse(init.body)
+    calls.push(body)
+    const opening = !body.text
+    return {
+      ok: true,
+      json: async () =>
+        opening
+          ? {
+              reply: 'Welcome. Why is depreciation called non-cash?',
+              current: syllabus[0].id,
+              updates: [],
+            }
+          : {
+              reply: 'Exactly. Next, the tax shield: what does it save?',
+              current: syllabus[1].id,
+              updates: [{ concept: syllabus[0].id, status: 'understood' }],
+            },
+    }
+  })
+})
+afterEach(() => vi.unstubAllGlobals())
+
+test('a study session works through its concepts, saving each check', async () => {
+  const user = userEvent.setup()
+  render(
+    <SessionView
+      session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
+      onBack={() => {}}
+      onOpenLesson={() => {}}
+    />,
+  )
+  // The concepts are tracked, not shown
+  expect(screen.queryByRole('region', { name: 'Concepts in this session' })).not.toBeInTheDocument()
+  // The tutor opens instead of the scripted opener
+  expect(
+    await screen.findByText('Welcome. Why is depreciation called non-cash?'),
+  ).toBeInTheDocument()
+  await user.type(screen.getByRole('textbox', { name: 'Your response' }), 'No cash leaves.{Enter}')
+  expect(await screen.findByText(/Next, the tax shield/)).toBeInTheDocument()
+  // Saved, so the Study Sessions card and Focus Areas can see it
+  const saved = JSON.parse(localStorage.getItem('question-progress') ?? '{}')
+  expect(saved.sessions['acc-fs-3'][syllabus[0].id].status).toBe('understood')
+})
+
+test('opened from Focus Areas, the tutor is told which concept to start with', async () => {
+  render(
+    <SessionView
+      session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
+      focus="depreciation-tax-shield"
+      onBack={() => {}}
+      onOpenLesson={() => {}}
+    />,
+  )
+  await screen.findByText('Welcome. Why is depreciation called non-cash?')
+  expect(calls[0].focus?.id).toBe('depreciation-tax-shield')
+})
+
+test('each time you study is a saved conversation: reopening resumes it, and you can start a new one', async () => {
+  const user = userEvent.setup()
+  const opened: string[] = []
+  const view = (conversation?: string) => (
+    <SessionView
+      session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
+      conversation={conversation}
+      onOpenConversation={(id) => opened.push(id)}
+      onBack={() => {}}
+      onOpenLesson={() => {}}
+    />
+  )
+  const first = render(view())
+  await screen.findByText('Welcome. Why is depreciation called non-cash?')
+  await user.type(screen.getByRole('textbox', { name: 'Your response' }), 'No cash leaves.{Enter}')
+  await screen.findByText(/Next, the tax shield/)
+  // The conversation's id goes in the URL, so a reload reopens it
+  const id = new URL(window.location.href).searchParams.get('c')
+  expect(id).toBeTruthy()
+  first.unmount()
+
+  // Coming back resumes it, without a new opening
+  const calledBefore = calls.length
+  const second = render(view())
+  expect(screen.getByText('No cash leaves.')).toBeInTheDocument()
+  expect(screen.getByText(/Next, the tax shield/)).toBeInTheDocument()
+  expect(calls.length).toBe(calledBefore)
+
+  // Start over begins a new one (there's no list of past conversations here)
+  expect(screen.queryByRole('button', { name: /^Conversations/ })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Start over' }))
+  expect(opened).toEqual(['new'])
+  second.unmount()
+
+  // A new one starts fresh with the tutor's opening
+  render(view('new'))
+  expect(
+    await screen.findByText('Welcome. Why is depreciation called non-cash?'),
+  ).toBeInTheDocument()
+  expect(screen.queryByText('No cash leaves.')).not.toBeInTheDocument()
+})

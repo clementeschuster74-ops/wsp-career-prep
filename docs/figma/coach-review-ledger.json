@@ -1,0 +1,198 @@
+{
+  "phase": "Final consolidated seven-destination design",
+  "newFrames": [
+    {
+      "id": "22:3671",
+      "name": "Coach / coach",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-coach.png"
+    },
+    {
+      "id": "22:3820",
+      "name": "Coach / coach-light",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-coach-light.png"
+    },
+    {
+      "id": "22:3969",
+      "name": "Coach / coach-consent",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-coach-consent.png"
+    },
+    {
+      "id": "22:4095",
+      "name": "Coach / coach-loading",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-coach-loading.png"
+    },
+    {
+      "id": "22:4192",
+      "name": "Coach / coach-unavailable",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-coach-unavailable.png"
+    },
+    {
+      "id": "23:4195",
+      "name": "Books / books",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-books.png"
+    },
+    {
+      "id": "23:4311",
+      "name": "Books reader / books-reader",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-books-reader.png"
+    },
+    {
+      "id": "23:4444",
+      "name": "Books reader / books-reader-coach",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-books-reader-coach.png"
+    },
+    {
+      "id": "24:4489",
+      "name": "Coach / coach-conversation",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-coach-conversation.png"
+    },
+    {
+      "id": "24:4646",
+      "name": "Coach / coach-working",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-coach-working.png"
+    },
+    {
+      "id": "24:4788",
+      "name": "Coach / coach-error",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-coach-error.png"
+    },
+    {
+      "id": "24:4935",
+      "name": "Coach / coach-history",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-coach-history.png"
+    },
+    {
+      "id": "25:5005",
+      "name": "Voice Coach / coach-voice-ready",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-coach-voice-ready.png"
+    },
+    {
+      "id": "25:5139",
+      "name": "Voice Coach / coach-voice-active",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-coach-voice-active.png"
+    },
+    {
+      "id": "25:5267",
+      "name": "Voice Coach / coach-voice-unavailable",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-coach-voice-unavailable.png"
+    },
+    {
+      "id": "25:5401",
+      "name": "Coach access / coach-access",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-coach-access.png"
+    },
+    {
+      "id": "26:5351",
+      "name": "Practice tools / tools",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-tools.png"
+    },
+    {
+      "id": "26:5520",
+      "name": "Practice tools / tools-answer",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-tools-answer.png"
+    },
+    {
+      "id": "26:5691",
+      "name": "Practice tools / tools-progress",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-tools-progress.png"
+    },
+    {
+      "id": "26:5829",
+      "name": "Practice tools / tools-resources",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-tools-resources.png"
+    },
+    {
+      "id": "26:5976",
+      "name": "Practice tools / tools-playlists",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-tools-playlists.png"
+    },
+    {
+      "id": "26:6106",
+      "name": "Practice tools / tools-mocks",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-tools-mocks.png"
+    },
+    {
+      "id": "26:6237",
+      "name": "Practice tools / tools-settings",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-tools-settings.png"
+    },
+    {
+      "id": "26:6371",
+      "name": "Practice tools / tools-lbo",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-tools-lbo.png"
+    },
+    {
+      "id": "26:6507",
+      "name": "Practice tools / tools-lbo-result",
+      "visuallyReviewed": true,
+      "evidence": "evidence/coach-update-tools-lbo-result.png"
+    }
+  ],
+  "changedOriginalFramesReviewed": [
+    {
+      "id": "4:947",
+      "name": "Mock Interviews / mocks"
+    },
+    {
+      "id": "4:69",
+      "name": "Question Bank / questions"
+    },
+    {
+      "id": "4:328",
+      "name": "Question Bank / questions-light"
+    },
+    {
+      "id": "4:1845",
+      "name": "Report Card / report"
+    }
+  ],
+  "prototypeVerified": [
+    "Coach sidebar \u2192 coach22:3671",
+    "Composer voice \u2192 coach-voice-ready25:5005",
+    "Book consent \u2192 voice unavailable25:5267",
+    "Keep typing \u2192 synthetic conversation24:4489",
+    "History/search control \u2192 history24:4935"
+  ],
+  "pending": null,
+  "finalAudit": "final-audit.json",
+  "finalPerStateLedger": "review-ledger.json",
+  "finalCount": 80,
+  "finalImportantPrototypeFlows": [
+    "All seven global destinations",
+    "Mock/Ask mode switch",
+    "Run a mock drill to original Mock setup",
+    "Original Mock setup to readiness to active transcript",
+    "Show interview setup open/close",
+    "Question Bank to Paper LBO solution/back",
+    "Networking Contacts/Firms/Follow-ups",
+    "Books reader Coach panel close/back",
+    "Voice unavailable to typing",
+    "Coach history/access overlay close",
+    "Study Status submenu to empty to Clear filters",
+    "Host collapse56px rail and expand"
+  ]
+}

@@ -1,0 +1,1167 @@
+{
+  "concepts": [
+    {
+      "id": "fm-cfs-from-balance-sheet",
+      "title": "Building the CFS from balance sheet changes",
+      "lessons": ["fm-3s-1"]
+    },
+    {
+      "id": "fm-roll-forward-links",
+      "title": "Roll-forward schedules",
+      "lessons": ["fm-3s-1"]
+    },
+    {
+      "id": "fm-ppe-schedule",
+      "title": "PP&E schedule",
+      "lessons": ["fm-3s-1"]
+    },
+    {
+      "id": "fm-share-count-forecast",
+      "title": "Forecasting dividends, buybacks and shares",
+      "lessons": ["fm-3s-1"]
+    },
+    {
+      "id": "fm-driver-based-revenue",
+      "title": "Growth-rate vs driver-based revenue",
+      "lessons": ["fm-3s-2"]
+    },
+    {
+      "id": "fm-top-down-bottom-up",
+      "title": "Top-down vs bottom-up forecasts",
+      "lessons": ["fm-3s-2"]
+    },
+    {
+      "id": "fm-subscription-revenue",
+      "title": "Subscription revenue build",
+      "lessons": ["fm-3s-2"]
+    },
+    {
+      "id": "fm-retail-revenue",
+      "title": "Retail revenue build",
+      "lessons": ["fm-3s-2"]
+    },
+    {
+      "id": "fm-cost-forecasting",
+      "title": "Forecasting COGS and opex",
+      "lessons": ["fm-3s-2"]
+    },
+    {
+      "id": "fm-capex-da-forecast",
+      "title": "Forecasting capex and D&A",
+      "lessons": ["fm-3s-2"]
+    },
+    {
+      "id": "fm-tax-forecast",
+      "title": "Forecasting taxes",
+      "lessons": ["fm-3s-2"]
+    },
+    {
+      "id": "fm-defensible-assumptions",
+      "title": "Defensible, consistent assumptions",
+      "lessons": ["fm-3s-2"]
+    },
+    {
+      "id": "fm-forecast-horizon",
+      "title": "Forecast horizon and steady state",
+      "lessons": ["fm-3s-2"]
+    },
+    {
+      "id": "fm-interest-forecast",
+      "title": "Forecasting interest",
+      "lessons": ["fm-3s-3"]
+    },
+    {
+      "id": "fm-average-vs-beginning-balance",
+      "title": "Average vs beginning balance interest",
+      "lessons": ["fm-3s-3"]
+    },
+    {
+      "id": "fm-iterative-calculation",
+      "title": "Iterative calculation",
+      "lessons": ["fm-3s-3"]
+    },
+    {
+      "id": "fm-circuit-breaker",
+      "title": "Circuit breakers",
+      "lessons": ["fm-3s-3"]
+    },
+    {
+      "id": "fm-copy-paste-macro",
+      "title": "Copy-paste macro",
+      "lessons": ["fm-3s-3"]
+    },
+    {
+      "id": "fm-circularity-convergence",
+      "title": "Why circularity converges",
+      "lessons": ["fm-3s-3"]
+    },
+    {
+      "id": "fm-revolver",
+      "title": "Revolver mechanics",
+      "lessons": ["fm-3s-3"]
+    },
+    {
+      "id": "fm-minimum-cash",
+      "title": "Minimum cash balance",
+      "lessons": ["fm-3s-3"]
+    },
+    {
+      "id": "fm-cash-sweep",
+      "title": "Cash sweep",
+      "lessons": ["fm-3s-3"]
+    },
+    {
+      "id": "fm-balance-check",
+      "title": "Balance check",
+      "lessons": ["fm-3s-4"]
+    },
+    {
+      "id": "fm-imbalance-debugging",
+      "title": "Debugging an imbalance",
+      "lessons": ["fm-3s-4"]
+    },
+    {
+      "id": "fm-imbalance-size",
+      "title": "Reading the size of the gap",
+      "lessons": ["fm-3s-4"]
+    },
+    {
+      "id": "fm-constant-vs-growing-gap",
+      "title": "Constant vs growing imbalance",
+      "lessons": ["fm-3s-4"]
+    },
+    {
+      "id": "fm-wc-signs",
+      "title": "Cash flow signs for balance sheet changes",
+      "lessons": ["fm-3s-4"]
+    },
+    {
+      "id": "fm-cash-link",
+      "title": "Linking cash to the CFS",
+      "lessons": ["fm-3s-4"]
+    },
+    {
+      "id": "fm-single-source-links",
+      "title": "One cell feeds every statement",
+      "lessons": ["fm-3s-4"]
+    },
+    {
+      "id": "fm-no-plugs",
+      "title": "Plugs vs funding plugs",
+      "lessons": ["fm-3s-4"]
+    },
+    {
+      "id": "fm-circularity-errors",
+      "title": "Errors trapped in a circular loop",
+      "lessons": ["fm-3s-4"]
+    },
+    {
+      "id": "fm-historical-bs-entry",
+      "title": "Entering historical balance sheets",
+      "lessons": ["fm-3s-4"]
+    },
+    {
+      "id": "fm-cell-references",
+      "title": "Relative, absolute and named references",
+      "lessons": ["fm-x-1"]
+    },
+    {
+      "id": "fm-vlookup-limits",
+      "title": "VLOOKUP and HLOOKUP limits",
+      "lessons": ["fm-x-1"]
+    },
+    {
+      "id": "fm-index-match",
+      "title": "INDEX/MATCH",
+      "lessons": ["fm-x-1"]
+    },
+    {
+      "id": "fm-xlookup",
+      "title": "XLOOKUP",
+      "lessons": ["fm-x-1"]
+    },
+    {
+      "id": "fm-match-types",
+      "title": "Exact vs approximate match",
+      "lessons": ["fm-x-1"]
+    },
+    {
+      "id": "fm-two-way-lookup",
+      "title": "Two-way lookups",
+      "lessons": ["fm-x-1"]
+    },
+    {
+      "id": "fm-multi-criteria-lookup",
+      "title": "Multi-criteria lookups",
+      "lessons": ["fm-x-1"]
+    },
+    {
+      "id": "fm-lookup-errors",
+      "title": "Diagnosing #N/A in lookups",
+      "lessons": ["fm-x-1"]
+    },
+    {
+      "id": "fm-sumifs",
+      "title": "SUMIFS as a lookup",
+      "lessons": ["fm-x-1"]
+    },
+    {
+      "id": "fm-calculation-speed",
+      "title": "Volatile functions and slow formulas",
+      "lessons": ["fm-x-1"]
+    },
+    {
+      "id": "fm-sensitivity-analysis",
+      "title": "Why sensitivity analysis",
+      "lessons": ["fm-x-2"]
+    },
+    {
+      "id": "fm-sensitivity-inputs",
+      "title": "Choosing inputs to sensitize",
+      "lessons": ["fm-x-2"]
+    },
+    {
+      "id": "fm-tornado-chart",
+      "title": "Tornado charts",
+      "lessons": ["fm-x-2"]
+    },
+    {
+      "id": "fm-sensitivity-ranges",
+      "title": "Sensitivity ranges and increments",
+      "lessons": ["fm-x-2"]
+    },
+    {
+      "id": "fm-data-table-setup",
+      "title": "Setting up data tables",
+      "lessons": ["fm-x-2"]
+    },
+    {
+      "id": "fm-data-table-limits",
+      "title": "Data table limitations",
+      "lessons": ["fm-x-2"]
+    },
+    {
+      "id": "fm-data-table-recalc",
+      "title": "Data table recalculation and speed",
+      "lessons": ["fm-x-2"]
+    },
+    {
+      "id": "fm-scenario-toggle",
+      "title": "Scenario toggles",
+      "lessons": ["fm-x-2"]
+    },
+    {
+      "id": "fm-scenario-design",
+      "title": "Building base, upside and downside cases",
+      "lessons": ["fm-x-2"]
+    },
+    {
+      "id": "fm-goal-seek",
+      "title": "Goal Seek",
+      "lessons": ["fm-x-2"]
+    },
+    {
+      "id": "fm-inputs-vs-calculations",
+      "title": "Separating inputs from calculations",
+      "lessons": ["fm-x-3"]
+    },
+    {
+      "id": "fm-hardcodes",
+      "title": "Hardcodes vs driver-linked formulas",
+      "lessons": ["fm-x-3"]
+    },
+    {
+      "id": "fm-color-conventions",
+      "title": "Color conventions",
+      "lessons": ["fm-x-3"]
+    },
+    {
+      "id": "fm-model-layout",
+      "title": "Model flow and tab structure",
+      "lessons": ["fm-x-3"]
+    },
+    {
+      "id": "fm-timeline-header",
+      "title": "Timeline, stubs and periodicity",
+      "lessons": ["fm-x-3"]
+    },
+    {
+      "id": "fm-consistent-formulas",
+      "title": "Consistent row formulas",
+      "lessons": ["fm-x-3"]
+    },
+    {
+      "id": "fm-flags",
+      "title": "Timing flags",
+      "lessons": ["fm-x-3"]
+    },
+    {
+      "id": "fm-simple-formulas",
+      "title": "Short, simple formulas",
+      "lessons": ["fm-x-3"]
+    },
+    {
+      "id": "fm-formatting",
+      "title": "Formatting and sign conventions",
+      "lessons": ["fm-x-3"]
+    },
+    {
+      "id": "fm-documentation",
+      "title": "Model documentation and versions",
+      "lessons": ["fm-x-3"]
+    },
+    {
+      "id": "fm-error-checks",
+      "title": "Building error checks",
+      "lessons": ["fm-x-4"]
+    },
+    {
+      "id": "fm-master-check",
+      "title": "Master error check",
+      "lessons": ["fm-x-4"]
+    },
+    {
+      "id": "fm-debt-schedule-checks",
+      "title": "Debt schedule checks",
+      "lessons": ["fm-x-4"]
+    },
+    {
+      "id": "fm-model-review",
+      "title": "Reviewing someone else's model",
+      "lessons": ["fm-x-4"]
+    },
+    {
+      "id": "fm-audit-tools",
+      "title": "Excel auditing tools and shortcuts",
+      "lessons": ["fm-x-4"]
+    },
+    {
+      "id": "fm-excel-error-values",
+      "title": "Excel error values",
+      "lessons": ["fm-x-4"]
+    },
+    {
+      "id": "fm-iferror-risk",
+      "title": "IFERROR risks",
+      "lessons": ["fm-x-4"]
+    },
+    {
+      "id": "fm-sanity-checks",
+      "title": "Sanity checking outputs",
+      "lessons": ["fm-x-4"]
+    },
+    {
+      "id": "fm-stress-testing",
+      "title": "Stress testing a model",
+      "lessons": ["fm-x-4"]
+    },
+    {
+      "id": "fm-external-links",
+      "title": "External workbook links",
+      "lessons": ["fm-x-4"]
+    }
+  ],
+  "tags": {
+    "FM-1": ["statement-linkages", "indirect-method", "statement-linkages"],
+    "FM-2": [
+      "after-tax-impact",
+      "depreciation-non-cash",
+      "balance-sheet-equation",
+      "depreciation-tax-shield"
+    ],
+    "FM-19": ["inventory-accounting", "working-capital-cash-flow", "balance-sheet-equation"],
+    "FM-23": ["statement-linkages", "statement-linkages", "retained-earnings-dividends"],
+    "FM-24": [
+      "capitalize-vs-expense",
+      "cfs-sections",
+      "balance-sheet-equation",
+      "capex-cash-timing"
+    ],
+    "FM-40": ["after-tax-impact", "stock-based-comp", "stock-based-comp"],
+    "FM-25": ["statement-linkages", "fm-cfs-from-balance-sheet", "cfs-sections"],
+    "FM-26": ["retained-earnings-dividends", "cfs-sections", "retained-earnings-dividends"],
+    "FM-41": [
+      "after-tax-impact",
+      "working-capital-cash-flow",
+      "accrued-vs-prepaid",
+      "after-tax-impact"
+    ],
+    "FM-95": ["after-tax-impact", "asset-write-downs", "balance-sheet-equation"],
+    "FM-122": ["deferred-revenue", "after-tax-impact", "deferred-revenue"],
+    "FM-42": ["financing-bypasses-is", "cfs-sections", "balance-sheet-equation"],
+    "FM-43": ["statement-linkages", "fm-cfs-from-balance-sheet", "statement-linkages"],
+    "FM-123": ["gain-on-sale", "gain-on-sale", "cfs-sections", "balance-sheet-equation"],
+    "FM-27": ["ar-cash-impact", "ar-cash-impact", "balance-sheet-equation", "growth-consumes-cash"],
+    "FM-28": ["retained-earnings-dividends", "fm-roll-forward-links", "statement-linkages"],
+    "FM-124": [
+      "goodwill-impairment",
+      "goodwill-impairment",
+      "indirect-method",
+      "balance-sheet-equation"
+    ],
+    "FM-44": [
+      "fm-ppe-schedule",
+      "statement-linkages",
+      "depreciation-non-cash",
+      "fm-roll-forward-links"
+    ],
+    "FM-3": [
+      "fm-driver-based-revenue",
+      "fm-driver-based-revenue",
+      "fm-driver-based-revenue",
+      "fm-defensible-assumptions"
+    ],
+    "FM-4": [
+      "fm-cost-forecasting",
+      "fm-cost-forecasting",
+      "fm-cost-forecasting",
+      "operating-leverage"
+    ],
+    "FM-5": ["days-metrics", "days-metrics", "working-capital-forecasting"],
+    "FM-45": [
+      "days-metrics",
+      "working-capital-forecasting",
+      "working-capital-forecasting",
+      "ar-cash-impact"
+    ],
+    "FM-46": ["fm-capex-da-forecast", "fm-capex-da-forecast", "fm-capex-da-forecast"],
+    "FM-47": [
+      "fm-defensible-assumptions",
+      "fm-defensible-assumptions",
+      "fm-defensible-assumptions"
+    ],
+    "FM-48": [
+      "fm-top-down-bottom-up",
+      "fm-driver-based-revenue",
+      "fm-top-down-bottom-up",
+      "fm-top-down-bottom-up"
+    ],
+    "FM-96": [
+      "working-capital-forecasting",
+      "working-capital-forecasting",
+      "days-metrics",
+      "working-capital-forecasting"
+    ],
+    "FM-125": [
+      "fm-capex-da-forecast",
+      "fm-defensible-assumptions",
+      "free-cash-flow",
+      "maintenance-vs-growth-capex"
+    ],
+    "FM-29": ["fm-tax-forecast", "nols", "book-vs-tax"],
+    "FM-49": [
+      "fm-subscription-revenue",
+      "fm-subscription-revenue",
+      "fm-subscription-revenue",
+      "fm-subscription-revenue"
+    ],
+    "FM-97": ["fm-retail-revenue", "fm-retail-revenue", "fm-retail-revenue", "fm-retail-revenue"],
+    "FM-126": [
+      "fm-forecast-horizon",
+      "fm-forecast-horizon",
+      "fm-defensible-assumptions",
+      "fm-forecast-horizon"
+    ],
+    "FM-77": ["fm-hardcodes", "fm-hardcodes", "fm-hardcodes", "fm-inputs-vs-calculations"],
+    "FM-50": [
+      "fm-interest-forecast",
+      "fm-average-vs-beginning-balance",
+      "circular-references",
+      "fm-interest-forecast"
+    ],
+    "FM-98": [
+      "fm-share-count-forecast",
+      "share-buybacks",
+      "fm-share-count-forecast",
+      "eps-calculation"
+    ],
+    "FM-127": ["fm-cost-forecasting", "fm-cost-forecasting", "operating-leverage"],
+    "FM-78": [
+      "fm-forecast-horizon",
+      "fm-forecast-horizon",
+      "fm-forecast-horizon",
+      "fm-forecast-horizon"
+    ],
+    "FM-99": [
+      "working-capital-forecasting",
+      "working-capital-forecasting",
+      "fm-cfs-from-balance-sheet"
+    ],
+    "FM-6": [
+      "circular-references",
+      "circular-references",
+      "circular-references",
+      "fm-average-vs-beginning-balance"
+    ],
+    "FM-7": [
+      "fm-iterative-calculation",
+      "fm-average-vs-beginning-balance",
+      "fm-circuit-breaker",
+      "fm-copy-paste-macro"
+    ],
+    "FM-51": [
+      "fm-circuit-breaker",
+      "fm-circuit-breaker",
+      "fm-circularity-errors",
+      "fm-circuit-breaker"
+    ],
+    "FM-52": [
+      "fm-average-vs-beginning-balance",
+      "fm-average-vs-beginning-balance",
+      "circular-references",
+      "fm-circuit-breaker"
+    ],
+    "FM-20": ["fm-revolver", "fm-revolver", "fm-revolver", "statement-linkages"],
+    "FM-128": ["fm-revolver", "fm-revolver", "fm-revolver"],
+    "FM-53": ["fm-cash-sweep", "fm-cash-sweep", "fm-cash-sweep"],
+    "FM-100": [
+      "fm-iterative-calculation",
+      "fm-circularity-errors",
+      "fm-circularity-errors",
+      "fm-circuit-breaker"
+    ],
+    "FM-79": ["fm-iterative-calculation", "fm-iterative-calculation", "fm-iterative-calculation"],
+    "FM-101": ["fm-interest-forecast", "circular-references", "fm-circuit-breaker"],
+    "FM-129": [
+      "fm-circularity-convergence",
+      "fm-circularity-convergence",
+      "fm-circularity-convergence",
+      "fm-circularity-errors"
+    ],
+    "FM-102": [
+      "fm-average-vs-beginning-balance",
+      "fm-average-vs-beginning-balance",
+      "fm-average-vs-beginning-balance"
+    ],
+    "FM-80": ["after-tax-impact", "pik-interest", "statement-linkages"],
+    "FM-130": [
+      "after-tax-impact",
+      "fm-revolver",
+      "fm-circularity-convergence",
+      "fm-circularity-convergence"
+    ],
+    "FM-103": ["fm-copy-paste-macro", "fm-copy-paste-macro", "fm-copy-paste-macro"],
+    "FM-131": ["pik-interest", "pik-interest", "pik-interest", "circular-references"],
+    "FM-81": ["fm-minimum-cash", "fm-minimum-cash", "fm-minimum-cash", "fm-revolver"],
+    "FM-82": ["circular-references", "fm-circuit-breaker", "circular-references"],
+    "FM-8": [
+      "fm-imbalance-debugging",
+      "fm-imbalance-size",
+      "fm-cfs-from-balance-sheet",
+      "fm-cash-link"
+    ],
+    "FM-9": ["fm-cfs-from-balance-sheet", "fm-wc-signs", "fm-cash-link", "fm-roll-forward-links"],
+    "FM-54": ["fm-imbalance-size", "fm-imbalance-size", "fm-imbalance-size", "fm-imbalance-size"],
+    "FM-55": [
+      "fm-constant-vs-growing-gap",
+      "fm-constant-vs-growing-gap",
+      "fm-constant-vs-growing-gap",
+      "fm-ppe-schedule"
+    ],
+    "FM-104": ["fm-wc-signs", "ap-cash-impact", "fm-imbalance-size", "fm-wc-signs"],
+    "FM-105": [
+      "fm-cfs-from-balance-sheet",
+      "fm-wc-signs",
+      "fm-cfs-from-balance-sheet",
+      "fm-cfs-from-balance-sheet"
+    ],
+    "FM-56": ["fm-balance-check", "fm-balance-check", "fm-balance-check", "fm-master-check"],
+    "FM-132": [
+      "fm-imbalance-debugging",
+      "fm-debt-schedule-checks",
+      "fm-debt-schedule-checks",
+      "fm-circularity-convergence"
+    ],
+    "FM-133": [
+      "fm-ppe-schedule",
+      "fm-ppe-schedule",
+      "fm-constant-vs-growing-gap",
+      "fm-single-source-links"
+    ],
+    "FM-83": [
+      "balance-sheet-equation",
+      "balance-sheet-equation",
+      "balance-sheet-equation",
+      "fm-imbalance-debugging"
+    ],
+    "FM-57": ["fm-no-plugs", "fm-no-plugs", "fm-no-plugs"],
+    "FM-58": [
+      "fm-cfs-from-balance-sheet",
+      "stock-based-comp",
+      "stock-based-comp",
+      "fm-single-source-links"
+    ],
+    "FM-30": ["fm-cash-link", "fm-cash-link", "fm-cash-link", "fm-audit-tools"],
+    "FM-134": [
+      "fm-circularity-errors",
+      "fm-circularity-errors",
+      "fm-circuit-breaker",
+      "fm-circuit-breaker"
+    ],
+    "FM-106": ["fm-wc-signs", "fm-wc-signs", "fm-wc-signs", "working-capital-cash-flow"],
+    "FM-84": ["fm-balance-check", "fm-balance-check", "fm-balance-check"],
+    "FM-135": [
+      "fm-model-review",
+      "fm-imbalance-debugging",
+      "fm-imbalance-size",
+      "fm-circuit-breaker"
+    ],
+    "FM-107": [
+      "fm-cfs-from-balance-sheet",
+      "fm-cfs-from-balance-sheet",
+      "fm-single-source-links",
+      "retained-earnings-dividends"
+    ],
+    "FM-136": [
+      "fm-cfs-from-balance-sheet",
+      "deferred-tax-liabilities",
+      "deferred-tax-liabilities",
+      "deferred-tax-liabilities"
+    ],
+    "FM-85": [
+      "fm-historical-bs-entry",
+      "fm-historical-bs-entry",
+      "fm-historical-bs-entry",
+      "fm-historical-bs-entry"
+    ],
+    "FM-10": ["fm-vlookup-limits", "fm-vlookup-limits", "fm-index-match", "fm-index-match"],
+    "FM-11": [
+      "fm-cell-references",
+      "fm-cell-references",
+      "fm-cell-references",
+      "fm-cell-references"
+    ],
+    "FM-12": ["fm-xlookup", "fm-xlookup", "fm-xlookup"],
+    "FM-59": ["fm-two-way-lookup", "fm-two-way-lookup", "fm-two-way-lookup", "fm-hardcodes"],
+    "FM-60": ["fm-match-types", "fm-match-types", "fm-match-types"],
+    "FM-108": [
+      "fm-cell-references",
+      "fm-cell-references",
+      "fm-cell-references",
+      "fm-cell-references"
+    ],
+    "FM-61": ["fm-multi-criteria-lookup", "fm-multi-criteria-lookup", "fm-multi-criteria-lookup"],
+    "FM-31": ["fm-lookup-errors", "fm-lookup-errors", "fm-iferror-risk"],
+    "FM-32": ["fm-match-types", "fm-match-types", "fm-match-types"],
+    "FM-137": [
+      "fm-calculation-speed",
+      "fm-calculation-speed",
+      "fm-calculation-speed",
+      "fm-calculation-speed"
+    ],
+    "FM-62": ["fm-sumifs", "fm-sumifs", "fm-sumifs"],
+    "FM-138": ["fm-calculation-speed", "fm-calculation-speed", "fm-audit-tools"],
+    "FM-86": ["fm-vlookup-limits", "fm-vlookup-limits", "fm-vlookup-limits", "fm-index-match"],
+    "FM-109": ["fm-xlookup", "fm-xlookup", "fm-multi-criteria-lookup", "fm-multi-criteria-lookup"],
+    "FM-63": ["fm-vlookup-limits", "fm-vlookup-limits", "fm-vlookup-limits", "fm-index-match"],
+    "FM-139": ["fm-lookup-errors", "fm-lookup-errors", "fm-lookup-errors"],
+    "FM-33": ["fm-cell-references", "fm-cell-references", "fm-cell-references"],
+    "FM-110": ["fm-index-match", "fm-match-types", "fm-timeline-header"],
+    "FM-140": [
+      "fm-calculation-speed",
+      "fm-calculation-speed",
+      "fm-calculation-speed",
+      "fm-calculation-speed"
+    ],
+    "FM-13": ["fm-data-table-setup", "fm-data-table-setup", "fm-data-table-setup"],
+    "FM-14": [
+      "fm-sensitivity-inputs",
+      "fm-sensitivity-inputs",
+      "fm-sensitivity-inputs",
+      "fm-sensitivity-inputs"
+    ],
+    "FM-34": [
+      "fm-sensitivity-inputs",
+      "fm-sensitivity-inputs",
+      "fm-sensitivity-inputs",
+      "fm-goal-seek"
+    ],
+    "FM-64": ["fm-data-table-limits", "fm-data-table-limits", "fm-data-table-limits"],
+    "FM-21": [
+      "fm-scenario-toggle",
+      "fm-scenario-toggle",
+      "fm-scenario-toggle",
+      "fm-scenario-toggle"
+    ],
+    "FM-111": ["fm-data-table-recalc", "fm-data-table-recalc", "fm-data-table-recalc"],
+    "FM-141": [
+      "fm-data-table-limits",
+      "fm-copy-paste-macro",
+      "fm-data-table-limits",
+      "fm-data-table-limits"
+    ],
+    "FM-65": ["fm-goal-seek", "fm-goal-seek", "fm-goal-seek"],
+    "FM-66": [
+      "fm-defensible-assumptions",
+      "fm-scenario-design",
+      "fm-scenario-design",
+      "fm-scenario-design"
+    ],
+    "FM-35": [
+      "fm-data-table-setup",
+      "fm-data-table-setup",
+      "fm-data-table-setup",
+      "fm-data-table-setup"
+    ],
+    "FM-142": [
+      "fm-data-table-recalc",
+      "fm-data-table-setup",
+      "fm-data-table-recalc",
+      "fm-data-table-recalc"
+    ],
+    "FM-36": [
+      "fm-sensitivity-analysis",
+      "fm-sensitivity-analysis",
+      "fm-sensitivity-analysis",
+      "fm-sensitivity-analysis"
+    ],
+    "FM-112": ["fm-tornado-chart", "fm-tornado-chart", "fm-tornado-chart", "fm-tornado-chart"],
+    "FM-143": ["fm-sensitivity-ranges", "fm-sensitivity-ranges", "fm-sensitivity-ranges"],
+    "FM-67": [
+      "fm-sensitivity-ranges",
+      "fm-sensitivity-ranges",
+      "fm-sensitivity-ranges",
+      "fm-sensitivity-ranges"
+    ],
+    "FM-87": [
+      "fm-scenario-toggle",
+      "fm-scenario-toggle",
+      "fm-scenario-toggle",
+      "fm-scenario-toggle"
+    ],
+    "FM-113": ["fm-data-table-limits", "fm-data-table-recalc", "fm-data-table-recalc"],
+    "FM-144": ["fm-data-table-limits", "fm-data-table-limits", "fm-data-table-limits"],
+    "FM-88": ["fm-data-table-setup", "fm-data-table-setup", "fm-data-table-setup"],
+    "FM-15": [
+      "fm-color-conventions",
+      "fm-color-conventions",
+      "fm-color-conventions",
+      "fm-color-conventions"
+    ],
+    "FM-16": [
+      "fm-inputs-vs-calculations",
+      "fm-hardcodes",
+      "fm-inputs-vs-calculations",
+      "fm-inputs-vs-calculations"
+    ],
+    "FM-37": [
+      "fm-color-conventions",
+      "fm-consistent-formulas",
+      "fm-model-layout",
+      "fm-simple-formulas"
+    ],
+    "FM-22": ["fm-hardcodes", "fm-hardcodes", "fm-hardcodes", "fm-hardcodes"],
+    "FM-68": [
+      "fm-consistent-formulas",
+      "fm-consistent-formulas",
+      "fm-consistent-formulas",
+      "fm-flags"
+    ],
+    "FM-69": ["fm-model-layout", "fm-model-layout", "fm-model-layout", "fm-model-layout"],
+    "FM-114": ["fm-formatting", "fm-formatting", "fm-formatting"],
+    "FM-89": ["fm-formatting", "fm-formatting", "fm-formatting", "fm-formatting"],
+    "FM-70": ["fm-audit-tools", "fm-audit-tools", "fm-audit-tools", "fm-audit-tools"],
+    "FM-145": ["fm-model-layout", "fm-model-layout", "fm-model-layout", "fm-model-layout"],
+    "FM-38": ["fm-formatting", "fm-formatting", "fm-formatting", "fm-formatting"],
+    "FM-90": [
+      "fm-timeline-header",
+      "fm-timeline-header",
+      "fm-timeline-header",
+      "fm-timeline-header"
+    ],
+    "FM-115": ["fm-external-links", "fm-external-links", "fm-external-links", "fm-external-links"],
+    "FM-146": ["fm-timeline-header", "fm-timeline-header", "fm-timeline-header"],
+    "FM-116": ["fm-flags", "fm-flags", "fm-flags", "fm-flags"],
+    "FM-91": ["fm-formatting", "fm-formatting", "fm-formatting"],
+    "FM-147": [
+      "fm-timeline-header",
+      "fm-timeline-header",
+      "fm-timeline-header",
+      "fm-timeline-header"
+    ],
+    "FM-92": [
+      "fm-simple-formulas",
+      "fm-simple-formulas",
+      "fm-simple-formulas",
+      "fm-simple-formulas"
+    ],
+    "FM-117": ["fm-documentation", "fm-documentation", "fm-documentation", "fm-documentation"],
+    "FM-17": ["fm-balance-check", "fm-cash-link", "fm-debt-schedule-checks", "fm-master-check"],
+    "FM-18": ["fm-model-review", "fm-model-review", "fm-model-review", "fm-sanity-checks"],
+    "FM-71": ["fm-audit-tools", "fm-audit-tools", "fm-audit-tools", "fm-audit-tools"],
+    "FM-72": ["fm-audit-tools", "fm-audit-tools", "fm-audit-tools"],
+    "FM-73": ["fm-master-check", "fm-master-check", "fm-master-check", "fm-master-check"],
+    "FM-39": [
+      "fm-excel-error-values",
+      "fm-excel-error-values",
+      "fm-excel-error-values",
+      "fm-excel-error-values"
+    ],
+    "FM-74": ["fm-iferror-risk", "fm-iferror-risk", "fm-iferror-risk", "fm-iferror-risk"],
+    "FM-75": ["fm-sanity-checks", "fm-sanity-checks", "fm-sanity-checks"],
+    "FM-148": [
+      "fm-calculation-speed",
+      "fm-circularity-convergence",
+      "fm-data-table-recalc",
+      "fm-circuit-breaker"
+    ],
+    "FM-118": ["fm-cash-link", "fm-cash-link", "fm-cash-link", "fm-imbalance-debugging"],
+    "FM-149": ["fm-balance-check", "fm-balance-check", "fm-balance-check"],
+    "FM-93": ["fm-error-checks", "fm-error-checks", "fm-error-checks", "fm-error-checks"],
+    "FM-76": [
+      "fm-debt-schedule-checks",
+      "fm-debt-schedule-checks",
+      "fm-debt-schedule-checks",
+      "fm-stress-testing"
+    ],
+    "FM-150": ["fm-sanity-checks", "fm-sanity-checks", "fm-sanity-checks", "fm-sanity-checks"],
+    "FM-119": [
+      "fm-iterative-calculation",
+      "fm-circularity-convergence",
+      "fm-circularity-convergence",
+      "fm-circuit-breaker"
+    ],
+    "FM-94": ["fm-error-checks", "fm-error-checks", "fm-error-checks"],
+    "FM-151": ["fm-audit-tools", "fm-audit-tools", "fm-consistent-formulas", "fm-flags"],
+    "FM-120": ["fm-stress-testing", "fm-stress-testing", "fm-stress-testing", "fm-stress-testing"],
+    "FM-121": ["fm-model-review", "fm-model-review", "fm-model-review", "fm-documentation"]
+  },
+  "syllabus": {
+    "fm-3s-1": [
+      {
+        "concept": "statement-linkages",
+        "goal": "Net income starts the cash flow statement and flows into retained earnings, and ending cash from the CFS becomes balance sheet cash."
+      },
+      {
+        "concept": "indirect-method",
+        "goal": "Operating cash flow starts with net income, adds back non-cash charges, and adjusts for working capital changes."
+      },
+      {
+        "concept": "after-tax-impact",
+        "goal": "A pre-tax change moves net income by the amount times one minus the tax rate, the first step in every three-statement walk-through."
+      },
+      {
+        "concept": "depreciation-tax-shield",
+        "goal": "A non-cash expense raises cash by its tax savings, so $10 of extra depreciation at 40% leaves cash up $4."
+      },
+      {
+        "concept": "working-capital-cash-flow",
+        "goal": "An increase in an operating asset uses cash and an increase in an operating liability provides it, with no income statement impact."
+      },
+      {
+        "concept": "fm-cfs-from-balance-sheet",
+        "goal": "Every non-cash balance sheet change must appear on the cash flow statement, so the CFS can be rebuilt from net income and two balance sheets."
+      },
+      {
+        "concept": "fm-roll-forward-links",
+        "goal": "Each schedule runs beginning balance plus additions minus reductions to ending balance, and every beginning balance links to the prior period's ending balance."
+      },
+      {
+        "concept": "fm-ppe-schedule",
+        "goal": "The PP&E roll-forward adds capex and subtracts depreciation and disposals, sending ending PP&E to the balance sheet, depreciation to the IS and CFS, and capex to investing."
+      },
+      {
+        "concept": "retained-earnings-dividends",
+        "goal": "Ending retained earnings equals beginning retained earnings plus net income from the IS minus dividends from the CFS."
+      },
+      {
+        "concept": "fm-share-count-forecast",
+        "goal": "Dividends come from a payout ratio or DPS, buyback shares equal dollars spent divided by share price, and the share count rolls forward with issuance and repurchases."
+      }
+    ],
+    "fm-3s-2": [
+      {
+        "concept": "fm-driver-based-revenue",
+        "goal": "A growth rate on prior-year revenue is the simplest forecast, but building revenue from drivers like price times volume is easier to defend."
+      },
+      {
+        "concept": "fm-top-down-bottom-up",
+        "goal": "Top-down forecasts start from market size and share, bottom-up from units, prices, and customers, and each is a sanity check on the other."
+      },
+      {
+        "concept": "fm-subscription-revenue",
+        "goal": "Subscription revenue rolls customers forward with new adds and churn, or bridges ARR with new, expansion, contraction, and churn."
+      },
+      {
+        "concept": "fm-retail-revenue",
+        "goal": "Retail revenue splits existing stores growing at same-store sales from new stores that open partway through the year and ramp to maturity."
+      },
+      {
+        "concept": "fm-cost-forecasting",
+        "goal": "Costs are usually forecast as a percentage of revenue, but splitting fixed and variable costs captures operating leverage."
+      },
+      {
+        "concept": "working-capital-forecasting",
+        "goal": "Working capital is forecast in days tied to revenue or COGS, while small operating items use percentages and non-operating items are often held flat."
+      },
+      {
+        "concept": "fm-capex-da-forecast",
+        "goal": "Capex and D&A are forecast from revenue, PP&E, or a capex waterfall, and a growing business should spend more on capex than it depreciates."
+      },
+      {
+        "concept": "fm-tax-forecast",
+        "goal": "Taxes are forecast as an effective rate on pre-tax income, with an NOL schedule for loss-makers and a current vs deferred split in detailed models."
+      },
+      {
+        "concept": "fm-defensible-assumptions",
+        "goal": "An assumption is defensible when it is anchored to history, peers, guidance, and consensus, any departure is explained, and the assumptions agree with each other."
+      },
+      {
+        "concept": "fm-forecast-horizon",
+        "goal": "Forecast long enough to reach a normalized steady state, typically five years, fading growth and margins toward mature levels by the final year."
+      }
+    ],
+    "fm-3s-3": [
+      {
+        "concept": "fm-interest-forecast",
+        "goal": "Interest expense is a rate times the debt balance and interest income a yield times cash, with floating debt priced off a base rate plus a spread."
+      },
+      {
+        "concept": "fm-average-vs-beginning-balance",
+        "goal": "Interest on the average balance is more accurate when debt is paid down, while interest on the beginning balance is simpler and avoids circularity."
+      },
+      {
+        "concept": "circular-references",
+        "goal": "Interest on average debt depends on ending debt, which depends on cash flow after interest, so the loop closes back on itself."
+      },
+      {
+        "concept": "fm-iterative-calculation",
+        "goal": "Iterative calculation lets Excel loop through a circularity until changes fall below a tolerance, set by maximum iterations and maximum change."
+      },
+      {
+        "concept": "fm-circuit-breaker",
+        "goal": "A circuit breaker toggle switches the circular interest calculation off so errors can be cleared, then back on."
+      },
+      {
+        "concept": "fm-copy-paste-macro",
+        "goal": "A copy-paste macro pastes calculated interest as a value until it matches, avoiding true circular references for a more stable, auditable model."
+      },
+      {
+        "concept": "fm-circularity-convergence",
+        "goal": "An interest loop converges because each pass is roughly half the rate times one minus the tax rate of the last, so instability comes from errors, not the math."
+      },
+      {
+        "concept": "fm-revolver",
+        "goal": "The revolver is the model's funding plug: it draws when cash falls below the minimum, up to its limit, and is repaid first from any surplus."
+      },
+      {
+        "concept": "fm-minimum-cash",
+        "goal": "A minimum cash balance keeps operating cash on hand, so only cash above it can repay debt and the revolver draws to restore it."
+      },
+      {
+        "concept": "fm-cash-sweep",
+        "goal": "A cash sweep uses cash left after operations, capex, mandatory repayments, and minimum cash to prepay debt tranche by tranche in seniority order."
+      }
+    ],
+    "fm-3s-4": [
+      {
+        "concept": "fm-balance-check",
+        "goal": "A balance check row subtracts liabilities and equity from assets each period, flags anything beyond a tiny tolerance, and ignores floating-point noise."
+      },
+      {
+        "concept": "fm-imbalance-debugging",
+        "goal": "Start at the first period where the check fails, then match every balance sheet change to a CFS line and confirm cash links from the CFS."
+      },
+      {
+        "concept": "fm-imbalance-size",
+        "goal": "A gap equal to a line item means it is missing from one statement, twice a line item means a sign error, and a tax-rate multiple points to a tax link."
+      },
+      {
+        "concept": "fm-constant-vs-growing-gap",
+        "goal": "A constant gap points to a one-time error like the opening balance sheet, while a gap that grows each year points to a recurring flow that is mislinked."
+      },
+      {
+        "concept": "fm-wc-signs",
+        "goal": "On the CFS, asset changes are prior minus current and liability changes are current minus prior, so an AR increase lowers operating cash flow."
+      },
+      {
+        "concept": "fm-cash-link",
+        "goal": "Balance sheet cash must link to CFS ending cash and beginning CFS cash to prior balance sheet cash, never be hardcoded."
+      },
+      {
+        "concept": "fm-single-source-links",
+        "goal": "One cell for depreciation, dividends, or SBC should feed every statement it touches, so no entry can land on only one side."
+      },
+      {
+        "concept": "fm-no-plugs",
+        "goal": "Never plug an arbitrary number to force the balance check, though a funding plug like cash or the revolver is legitimate."
+      },
+      {
+        "concept": "fm-circularity-errors",
+        "goal": "An error that enters a circular loop keeps feeding itself, so you turn the breaker off, fix the cause, and turn it back on."
+      },
+      {
+        "concept": "fm-historical-bs-entry",
+        "goal": "When historical data doesn't balance, check data entry, subtotals, and easy-to-miss items like NCI, preferred stock, and OCI against the filing."
+      }
+    ],
+    "fm-x-1": [
+      {
+        "concept": "fm-cell-references",
+        "goal": "Relative references shift when copied, absolute and named references stay fixed, and mixed references let one formula fill a whole grid."
+      },
+      {
+        "concept": "fm-vlookup-limits",
+        "goal": "VLOOKUP and HLOOKUP only search the first column or row and use a hardcoded index that silently breaks when columns or rows are inserted."
+      },
+      {
+        "concept": "fm-index-match",
+        "goal": "INDEX/MATCH looks in any direction and references the return range directly, so it survives inserted columns."
+      },
+      {
+        "concept": "fm-xlookup",
+        "goal": "XLOOKUP takes separate lookup and return ranges, defaults to exact match, handles not-found values, and can search from the bottom for the last match."
+      },
+      {
+        "concept": "fm-match-types",
+        "goal": "Exact match needs no sorting, while approximate match returns the nearest band value and requires sorted data, which suits tax brackets and timelines."
+      },
+      {
+        "concept": "fm-two-way-lookup",
+        "goal": "A two-way lookup uses INDEX with one MATCH for the row and one for the column, or nested XLOOKUPs, pointing to input cells."
+      },
+      {
+        "concept": "fm-multi-criteria-lookup",
+        "goal": "Lookups on two criteria use a helper column of concatenated keys or an array MATCH on multiplied conditions."
+      },
+      {
+        "concept": "fm-lookup-errors",
+        "goal": "#N/A means the value wasn't found, usually from typos, stray spaces, or numbers stored as text, and the cause should be fixed before suppressing it."
+      },
+      {
+        "concept": "fm-sumifs",
+        "goal": "SUMIFS pulls numeric values on multiple criteria quickly, but returns zero instead of an error when nothing matches."
+      },
+      {
+        "concept": "fm-calculation-speed",
+        "goal": "Volatile functions like OFFSET and INDIRECT and full-column references slow a model and hide what it references, so INDEX and bounded ranges are preferred."
+      }
+    ],
+    "fm-x-2": [
+      {
+        "concept": "fm-sensitivity-analysis",
+        "goal": "Sensitivity analysis shows how an output moves as uncertain inputs flex, replacing false precision with a range of outcomes."
+      },
+      {
+        "concept": "fm-sensitivity-inputs",
+        "goal": "Sensitize the inputs that drive most of the value, like WACC and terminal assumptions in a DCF or entry and exit multiples in an LBO, plus key operating drivers."
+      },
+      {
+        "concept": "fm-tornado-chart",
+        "goal": "A tornado chart flexes each input low and high and ranks the bars by impact, showing which assumptions deserve the most diligence."
+      },
+      {
+        "concept": "fm-sensitivity-ranges",
+        "goal": "Center the table on the base case, use realistic ranges in even steps, and keep terminal growth well below WACC so the grid stays meaningful."
+      },
+      {
+        "concept": "fm-data-table-setup",
+        "goal": "A two-variable data table links one output in the top-left corner with one input across the top and one down the side, while a one-variable table can show several outputs."
+      },
+      {
+        "concept": "fm-data-table-limits",
+        "goal": "Data table inputs must sit on the table's sheet and tables don't run macros, so circular models need iteration or beginning balances for tables to work."
+      },
+      {
+        "concept": "fm-data-table-recalc",
+        "goal": "Each data table cell recalculates the whole model, so large tables slow things down and Automatic Except for Data Tables needs F9 to refresh."
+      },
+      {
+        "concept": "fm-scenario-toggle",
+        "goal": "A case input feeds CHOOSE or INDEX to pick a live row of assumptions, keeping every case visible instead of hidden in Scenario Manager."
+      },
+      {
+        "concept": "fm-scenario-design",
+        "goal": "Base, upside, and downside cases flex the most uncertain drivers, each telling a coherent story benchmarked against past downturns and peers."
+      },
+      {
+        "concept": "fm-goal-seek",
+        "goal": "Goal Seek finds the single input value that makes a formula hit a target, like the purchase price for a 20% IRR."
+      }
+    ],
+    "fm-x-3": [
+      {
+        "concept": "fm-inputs-vs-calculations",
+        "goal": "Keeping inputs in one area means a driver changes once and flows through, calculations stay formulas, and reviewers check assumptions in one place."
+      },
+      {
+        "concept": "fm-hardcodes",
+        "goal": "Assumptions typed into formulas like =B10*1.05 are invisible and can't be sensitized, so every number should come from a separate input cell."
+      },
+      {
+        "concept": "fm-color-conventions",
+        "goal": "Blue marks hardcoded inputs, black same-sheet formulas, and green links to other sheets, so anyone can see what is typed and what is calculated."
+      },
+      {
+        "concept": "fm-model-layout",
+        "goal": "Time runs left to right in the same columns on every sheet, calculations flow top to bottom from inputs to outputs, and tabs follow a predictable order."
+      },
+      {
+        "concept": "fm-timeline-header",
+        "goal": "A timeline built once with real period-end dates and actual vs projected labels drives lookups, flags, stub fractions, and quarterly-to-annual roll-ups."
+      },
+      {
+        "concept": "fm-consistent-formulas",
+        "goal": "One formula copied across a row lets you check one cell to understand the whole row, while one-off overrides hide easily."
+      },
+      {
+        "concept": "fm-flags",
+        "goal": "1/0 flags switch logic on or off by period, keeping row formulas uniform while making timing visible."
+      },
+      {
+        "concept": "fm-simple-formulas",
+        "goal": "Breaking a long nested formula into labeled steps makes each piece testable and errors easier to find."
+      },
+      {
+        "concept": "fm-formatting",
+        "goal": "Consistent units, parentheses for negatives, one sign convention, and grouping instead of merged or hidden cells keep a model readable and safe."
+      },
+      {
+        "concept": "fm-documentation",
+        "goal": "A cover sheet, tab guide, sourced assumptions, error summary, and change log with sequential versions let others follow and trust the model."
+      }
+    ],
+    "fm-x-4": [
+      {
+        "concept": "fm-error-checks",
+        "goal": "Built-in checks for balance, cash, debt, and cross-footing catch mistakes the moment inputs change instead of after the output is wrong."
+      },
+      {
+        "concept": "fm-master-check",
+        "goal": "Every check returns zero when correct and rolls into one summary cell showing OK or ERROR, linked to the cover sheet."
+      },
+      {
+        "concept": "fm-debt-schedule-checks",
+        "goal": "A debt schedule should roll forward cleanly, never go negative, keep the revolver within its limit, and tie interest and flows to the statements."
+      },
+      {
+        "concept": "fm-audit-tools",
+        "goal": "Trace Precedents, Ctrl+[, Evaluate Formula, Show Formulas, and Go To Special let you follow logic and find hardcodes without the mouse."
+      },
+      {
+        "concept": "fm-excel-error-values",
+        "goal": "#DIV/0!, #REF!, #VALUE!, #N/A, and #NAME? each point to a specific cause, from a blank divisor to a deleted reference or a typo."
+      },
+      {
+        "concept": "fm-iferror-risk",
+        "goal": "IFERROR hides every error type behind a default, so handle the specific expected case with IFNA or an IF test instead."
+      },
+      {
+        "concept": "fm-model-review",
+        "goal": "Review someone else's model from the top down: purpose, structure, and checks first, then inputs, then logic traced from inputs to outputs."
+      },
+      {
+        "concept": "fm-sanity-checks",
+        "goal": "Compare growth, margins, implied multiples, and returns with history and peers to catch outputs that pass every mechanical check but make no sense."
+      },
+      {
+        "concept": "fm-stress-testing",
+        "goal": "Pushing inputs to extreme but possible values exposes negative balances, broken revolver limits, and missing MIN and MAX constraints."
+      },
+      {
+        "concept": "fm-external-links",
+        "goal": "Links to other workbooks break when files move and leave stale values, so paste source data into an inputs tab and note where it came from."
+      }
+    ]
+  }
+}

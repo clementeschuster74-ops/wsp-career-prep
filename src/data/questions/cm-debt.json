@@ -1,0 +1,1332 @@
+[
+  {
+    "id": "cm-debt-001",
+    "number": "MKT-1",
+    "lesson": "cm-d-1",
+    "q": "What's the difference between a leveraged loan and a high yield bond?",
+    "a": "Leveraged loans are typically senior secured, floating rate, prepayable at or near par, and carry maintenance covenants (at least on the pro rata tranches). High yield bonds are usually unsecured or junior to the loans, pay a fixed coupon, have call protection for the first few years, and include only incurrence covenants. Because bonds sit lower in the capital structure and lock in investors longer, they pay higher yields. Loans are held mainly by banks, CLOs and loan funds; bonds by high yield funds, insurers and other institutional investors.",
+    "keyPoints": [
+      "Loans: senior secured, floating rate, prepayable near par",
+      "Bonds: unsecured or junior, fixed coupon, call protection",
+      "Loans have maintenance covenants; bonds only incurrence",
+      "Bonds pay higher yields: lower ranking, longer lock-in"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-003",
+    "number": "MKT-56",
+    "lesson": "cm-d-1",
+    "q": "What's the difference between investment grade and high yield debt?",
+    "a": "The line is drawn by credit rating: BBB- or higher from S&P and Fitch (Baa3 or higher from Moody's) is investment grade; anything below is high yield, also called speculative grade or junk. Investment grade issuers pay lower spreads, often borrow unsecured, and face lighter covenant packages. High yield issuers pay higher spreads to compensate for greater default risk and usually agree to more restrictive terms. The distinction matters a lot because many institutional investors are restricted to investment grade holdings.",
+    "keyPoints": [
+      "Cutoff is BBB- (S&P/Fitch) or Baa3 (Moody's) and above",
+      "Below that is high yield, speculative grade or junk",
+      "HY pays wider spreads and accepts tighter terms",
+      "Many institutions can only hold investment grade"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-004",
+    "number": "MKT-57",
+    "lesson": "cm-d-1",
+    "q": "Why do senior secured lenders accept a lower interest rate than subordinated lenders?",
+    "a": "Because they take less risk. Senior secured lenders have first claim on the collateral and are paid first in a bankruptcy, so their expected recovery if things go wrong is much higher, historically well above what unsecured or subordinated creditors recover. They also typically get tighter covenants, earlier maturities and amortization, which give them more control and a faster path to getting repaid. Subordinated lenders absorb losses first after equity, so they demand a higher coupon to compensate.",
+    "keyPoints": [
+      "Less risk: first claim on collateral, paid first in bankruptcy",
+      "Much higher expected recovery in default",
+      "Tighter covenants, amortization and earlier maturities",
+      "Subordinated lenders absorb losses next after equity"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-005",
+    "number": "MKT-58",
+    "lesson": "cm-d-1",
+    "q": "What is mezzanine debt?",
+    "a": "Mezzanine debt is a layer of financing that sits between senior debt and equity. It is usually unsecured and subordinated, carries a high coupon that often mixes cash interest with PIK interest, and sometimes comes with equity kickers like warrants. Sponsors use it to stretch total leverage beyond what senior lenders will provide without contributing more equity. It is expensive, typically with all-in target returns well above senior debt, but cheaper than equity and more flexible on terms.",
+    "keyPoints": [
+      "Sits between senior debt and equity",
+      "Unsecured, subordinated; cash plus PIK coupon, sometimes warrants",
+      "Stretches leverage without more sponsor equity",
+      "Costlier than senior debt, cheaper than equity"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-006",
+    "number": "MKT-225",
+    "lesson": "cm-d-1",
+    "q": "What is structural subordination?",
+    "a": "Structural subordination happens when debt sits at a holding company while the operating assets and cash flows sit in subsidiaries. Creditors of the subsidiaries, including trade creditors, have a direct claim on those assets and are paid first; the holdco lenders only get what is left over as equity value flows up. So even a 'senior' note at the parent can be effectively junior to all opco liabilities. Lenders address this with upstream guarantees from the subsidiaries or by lending directly at the operating company.",
+    "keyPoints": [
+      "Holdco debt vs operating assets held in subsidiaries",
+      "Opco creditors, including trade creditors, are paid first",
+      "Fix: upstream guarantees or lending at the opco",
+      "Watch out: a \"senior\" holdco note can still be junior to opco debt"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-007",
+    "number": "MKT-114",
+    "lesson": "cm-d-1",
+    "q": "What's the difference between a Term Loan A and a Term Loan B?",
+    "a": "A Term Loan A is typically held by banks, has a shorter maturity of around five years, meaningful amortization, and is often packaged with the revolver as part of the 'pro rata' tranches with maintenance covenants. A Term Loan B is sold to institutional investors like CLOs, has a longer maturity of around seven years, only nominal amortization (about 1% per year) with a bullet at maturity, and usually carries covenant-lite terms. TLBs pay a higher spread in exchange for the longer, back-ended repayment profile.",
+    "keyPoints": [
+      "TLA: banks, ~5 years, meaningful amortization, maintenance covenants",
+      "TLB: institutions like CLOs, ~7 years, ~1% amortization, bullet",
+      "TLB usually covenant-lite",
+      "TLB pays a higher spread for back-ended repayment"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-008",
+    "number": "MKT-115",
+    "lesson": "cm-d-1",
+    "q": "What is PIK interest, and why would a borrower use a PIK toggle note?",
+    "a": "PIK stands for payment-in-kind: instead of paying cash interest, the borrower adds the interest to the principal balance, so the debt compounds over time. A PIK toggle note lets the issuer choose each period whether to pay cash or PIK, usually at a higher rate when it elects PIK. Borrowers use it to preserve cash for operations or growth, which is attractive in highly leveraged deals. The cost is higher and the debt balance grows, which raises leverage and risk for everyone junior to it.",
+    "keyPoints": [
+      "PIK: interest added to principal instead of paid in cash",
+      "Toggle: issuer picks cash or PIK each period",
+      "PIK election usually carries a higher rate",
+      "Preserves cash, but debt compounds and leverage rises"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-009",
+    "number": "MKT-40",
+    "lesson": "cm-d-1",
+    "q": "In an LBO, why might a sponsor use high yield bonds instead of more term loans?",
+    "a": "Bonds give the sponsor fixed-rate, longer-dated capital with incurrence covenants only, which means more operating flexibility and no maintenance tests. Bonds are also usually unsecured, so they let the company borrow beyond the amount senior secured lenders will provide. The trade-offs are higher cost, call protection that makes early repayment expensive, and a longer and more public execution process with offering documents and ratings. Sponsors often combine both: a secured TLB for the bulk and bonds for the junior layer.",
+    "keyPoints": [
+      "Fixed rate, longer dated, incurrence covenants only",
+      "Unsecured, so borrow beyond senior secured capacity",
+      "Costs: higher rate, call protection, slower public process",
+      "Often combined: secured TLB plus junior bonds"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-010",
+    "number": "MKT-307",
+    "lesson": "cm-d-1",
+    "q": "What is a unitranche facility, and why has it become popular?",
+    "a": "A unitranche combines senior and junior debt into a single loan with one blended interest rate and one set of documents, usually provided by a direct lender or a small club. Borrowers like the speed, certainty and simplicity: no syndication risk, no public rating, and one counterparty to negotiate with. Behind the scenes the lenders may split the loan into first-out and last-out pieces through an agreement among lenders. The cost is usually a higher spread than a syndicated first lien loan, but often lower than the blended cost of senior plus mezzanine.",
+    "keyPoints": [
+      "Senior and junior debt in one loan, one blended rate",
+      "Usually a direct lender or small club",
+      "Speed, certainty, no syndication risk or rating needed",
+      "Lenders may split first-out and last-out behind the scenes"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-011",
+    "number": "MKT-190",
+    "lesson": "cm-d-1",
+    "q": "What is a recovery rate, and how does it differ across the capital structure?",
+    "a": "The recovery rate is the percentage of par a creditor gets back after a default. It depends on seniority and collateral: first lien secured loans tend to recover the most, second lien and senior unsecured bonds meaningfully less, and subordinated debt the least, with equity often wiped out. Expected loss is roughly probability of default times one minus the recovery rate, which is why pricing reflects both how likely a default is and where the tranche sits.",
+    "keyPoints": [
+      "Percentage of par recovered after default",
+      "First lien highest, then second lien/unsecured, then subordinated",
+      "Expected loss ≈ PD × (1 − recovery rate)",
+      "Watch out: pricing reflects both default odds and recovery, not just one"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-012",
+    "number": "MKT-226",
+    "lesson": "cm-d-1",
+    "q": "How is a second lien loan different from senior unsecured notes?",
+    "a": "A second lien loan is secured by the same collateral as the first lien debt but ranks behind it in the waterfall on that collateral, governed by an intercreditor agreement. Senior unsecured notes have no collateral at all; they have a general claim on the assets that are left after secured creditors are satisfied. So second lien lenders are senior to unsecured noteholders on the value of the collateral. Second lien is usually floating rate and loan-style; senior notes are usually fixed-rate bonds with call protection.",
+    "keyPoints": [
+      "Second lien: same collateral as first lien, ranks behind it",
+      "Senior unsecured: no collateral, general claim on residual assets",
+      "Second lien is senior to unsecured on collateral value",
+      "Watch out: \"senior\" in senior notes doesn't mean secured"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-013",
+    "number": "MKT-308",
+    "lesson": "cm-d-1",
+    "q": "What is the absolute priority rule, and does it always hold in practice?",
+    "a": "The absolute priority rule says that in a bankruptcy each class of claims must be paid in full before any junior class gets anything, so equity should receive nothing unless all creditors are made whole. In practice there are frequent deviations. Senior creditors sometimes give junior classes or equity a small recovery to avoid litigation and speed up the process, and valuation disputes, plan negotiations and new-money rights can shift value. Out-of-court liability management deals can also reshuffle priority before any bankruptcy occurs.",
+    "keyPoints": [
+      "Each class paid in full before any junior class receives anything",
+      "Equity gets nothing unless creditors are made whole",
+      "In practice deviations are common: gifting, settlements, valuation fights",
+      "Watch out: don't claim it always holds strictly"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-014",
+    "number": "MKT-191",
+    "lesson": "cm-d-1",
+    "q": "What are a 'fallen angel' and a 'rising star'?",
+    "a": "A fallen angel is an issuer or bond that was investment grade and gets downgraded to high yield. A rising star goes the other way, from high yield up to investment grade. The transitions matter because many investors can only hold investment grade paper, so a fallen angel can face forced selling and a sharp price drop, while a rising star gains access to a much larger buyer base and lower borrowing costs.",
+    "keyPoints": [
+      "Fallen angel: downgraded from investment grade to high yield",
+      "Rising star: upgraded from high yield to investment grade",
+      "IG-only mandates drive forced selling of fallen angels",
+      "Rising stars gain a bigger buyer base and cheaper funding"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-015",
+    "number": "MKT-116",
+    "lesson": "cm-d-1",
+    "q": "How does private credit differ from the broadly syndicated loan market?",
+    "a": "In the syndicated market, a bank arranges a loan and sells it to many institutional investors such as CLOs, and the loan often trades in a secondary market. In private credit, a direct lender or small club originates and holds the loan. Private credit offers borrowers speed, confidentiality, certainty of execution and flexible structures like unitranche or PIK features, usually at a higher spread. Syndicated loans are typically cheaper for larger borrowers but carry market and flex risk during syndication.",
+    "keyPoints": [
+      "Syndicated: bank arranges and sells to many investors, trades",
+      "Private credit: direct lender or club originates and holds",
+      "Private credit: speed, confidentiality, certainty, flexible structures",
+      "Syndicated is cheaper for large borrowers but carries flex risk"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-016",
+    "number": "MKT-309",
+    "lesson": "cm-d-1",
+    "q": "Why would a sponsor issue a holdco PIK note on top of the operating company debt?",
+    "a": "A holdco PIK note lets the sponsor add another layer of leverage, often to fund a dividend recap or reduce the equity check, without breaching the debt limits in the opco credit agreement. Because it sits at the parent and pays in kind, it doesn't consume opco cash flow and is structurally subordinated to all opco debt. Investors demand a high rate for that risk, since they depend entirely on the equity value of the opco and have no claim on its assets.",
+    "keyPoints": [
+      "Extra leverage for a dividend recap or smaller equity check",
+      "Sits outside opco debt limits and doesn't use opco cash",
+      "Structurally subordinated to all opco debt",
+      "High rate: depends entirely on opco equity value"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-017",
+    "number": "MKT-59",
+    "lesson": "cm-d-1",
+    "q": "Who are the main buyers of leveraged loans versus high yield bonds?",
+    "a": "Leveraged loans, especially Term Loan Bs, are bought mainly by CLOs, which are the largest buyers, plus loan mutual funds, hedge funds and increasingly private credit funds; banks hold revolvers and Term Loan As. High yield bonds are bought by high yield mutual funds and ETFs, insurance companies, pension funds and hedge funds. The investor base matters because it shapes the terms: CLOs want floating-rate, rated, secured paper, while bond investors accept fixed rates and weaker security for higher coupons.",
+    "keyPoints": [
+      "Loans: CLOs are the largest buyers, plus loan funds and private credit",
+      "Banks hold revolvers and Term Loan As",
+      "Bonds: HY funds and ETFs, insurers, pensions, hedge funds",
+      "Investor base shapes terms: CLOs want floating, rated, secured"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-018",
+    "number": "MKT-2",
+    "lesson": "cm-d-2",
+    "q": "What's the difference between a bond's coupon and its yield?",
+    "a": "The coupon is the fixed interest rate set at issuance, applied to face value; a 6% coupon on a $1,000 bond pays $60 a year no matter what happens to the price. The yield is the return an investor earns based on the price they actually pay. If the bond trades below par, the yield is above the coupon; if it trades above par, the yield is below the coupon. The coupon is fixed; the yield moves with the market.",
+    "keyPoints": [
+      "Coupon: fixed rate on face value set at issuance",
+      "Yield: return based on the price actually paid",
+      "Below par → yield above coupon; above par → yield below coupon",
+      "Watch out: the coupon never changes, only the yield moves"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-019",
+    "number": "MKT-3",
+    "lesson": "cm-d-2",
+    "q": "Why do bond prices move inversely to interest rates?",
+    "a": "A bond's cash flows are fixed, so its price is the present value of those cash flows at the market's required yield. If rates rise, new bonds pay more, so an existing bond with a lower coupon must fall in price until its yield matches the market. If rates fall, the existing bond's higher coupon becomes more valuable and its price rises. Mathematically, a higher discount rate means a lower present value.",
+    "keyPoints": [
+      "Price = PV of fixed cash flows at the market yield",
+      "Rates rise → existing lower coupon less attractive → price falls",
+      "Rates fall → existing higher coupon worth more → price rises",
+      "Higher discount rate means lower present value"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-020",
+    "number": "MKT-60",
+    "lesson": "cm-d-2",
+    "q": "What is yield to maturity?",
+    "a": "Yield to maturity is the single discount rate that sets the present value of all of a bond's remaining coupons and principal equal to its current price. It is essentially the bond's internal rate of return, assuming the investor holds to maturity, the issuer doesn't default, and coupons are reinvested at the same rate. It is the standard way to compare bonds with different coupons, prices and maturities.",
+    "keyPoints": [
+      "Single discount rate that sets PV of cash flows equal to price",
+      "Essentially the bond's IRR",
+      "Standard way to compare bonds across coupons and maturities",
+      "Watch out: assumes hold to maturity, no default, reinvestment at YTM"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-021",
+    "number": "MKT-4",
+    "lesson": "cm-d-2",
+    "q": "What does it tell you when a bond trades at a premium versus a discount?",
+    "a": "A bond trades at a premium, above par, when its coupon is higher than the yield the market currently requires, so its YTM is below the coupon. It trades at a discount when its coupon is lower than the required yield, so its YTM is above the coupon. That can reflect a change in rates since issuance or a change in the issuer's credit quality. As the bond approaches maturity, its price pulls toward par either way.",
+    "keyPoints": [
+      "Premium: coupon above required yield, so YTM below coupon",
+      "Discount: coupon below required yield, so YTM above coupon",
+      "Driven by rate moves or credit changes since issuance",
+      "Price pulls to par as maturity approaches"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-022",
+    "number": "MKT-41",
+    "lesson": "cm-d-2",
+    "q": "Price a 3-year, $1,000 bond with a 5% annual coupon if the market yield is 6%.",
+    "a": "Discount each cash flow at 6%. Year 1 is 50 over 1.06, or 47.17. Year 2 is 50 over 1.06 squared, or 44.50. Year 3 is 1,050 over 1.06 cubed, or 881.60.\nThat adds up to a price of about $973.27. It trades at a discount because the 5% coupon is below the 6% market yield, and the roughly $27 discount makes up the yield shortfall over the three years.",
+    "keyPoints": [
+      "Discount each cash flow at 6%: 47.17 + 44.50 + 881.60",
+      "Price ≈ $973.27",
+      "Discount bond: 5% coupon is below the 6% market yield",
+      "Watch out: include the $1,000 principal in year 3"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-023",
+    "number": "MKT-117",
+    "lesson": "cm-d-2",
+    "q": "What is current yield, and how is it different from yield to maturity?",
+    "a": "Current yield is just annual coupon divided by current price. For a 6% coupon bond priced at $950, it is 60 / 950 = about 6.3%. It ignores the gain or loss from price converging to par at maturity and the timing of cash flows. YTM captures both, so for a discount bond YTM is higher than current yield (the $50 pull-to-par adds return), and for a premium bond YTM is lower.",
+    "keyPoints": [
+      "Current yield = annual coupon / current price",
+      "Example: 60 / 950 ≈ 6.3%",
+      "YTM adds pull to par and timing; discount bond YTM > current yield",
+      "Watch out: current yield ignores the gain or loss to par"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-024",
+    "number": "MKT-118",
+    "lesson": "cm-d-2",
+    "q": "What are yield to call and yield to worst?",
+    "a": "Yield to call is the yield calculated assuming the issuer redeems the bond on a call date at the call price, rather than holding to maturity. Yield to worst is the lowest yield across all possible call dates and maturity, so it is the conservative yield an investor can expect if the issuer acts in its own interest. For premium callable bonds, yield to worst is often a yield to call, because the issuer is likely to call and refinance at lower rates.",
+    "keyPoints": [
+      "Yield to call: assumes redemption at the call date and price",
+      "Yield to worst: lowest yield across all call dates and maturity",
+      "The conservative yield if the issuer acts in its own interest",
+      "Watch out: for premium callable bonds, YTW is usually a yield to call"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-025",
+    "number": "MKT-61",
+    "lesson": "cm-d-2",
+    "q": "What's the difference between fixed and floating rate debt?",
+    "a": "Fixed rate debt pays the same coupon for its life, so the borrower's interest cost is locked in and the investor bears interest rate risk. Floating rate debt resets periodically as a benchmark rate, such as SOFR, plus a fixed spread, so interest cost moves with short-term rates. Most leveraged loans are floating; most bonds are fixed. Floaters have little price sensitivity to rates, while borrowers carry the risk that rising rates increase their interest expense, which they often hedge with swaps.",
+    "keyPoints": [
+      "Fixed: same coupon for life, investor bears rate risk",
+      "Floating: benchmark such as SOFR plus a fixed spread, resets",
+      "Most leveraged loans float; most bonds are fixed",
+      "Floaters have little price sensitivity; borrowers often hedge with swaps"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-026",
+    "number": "MKT-227",
+    "lesson": "cm-d-2",
+    "q": "What is original issue discount (OID), and how does it affect the yield on a loan?",
+    "a": "OID means the lender funds less than face value at issuance; a loan issued at 98 means the lender pays $98 for every $100 the borrower must repay. That extra $2 raises the lender's return above the stated spread. A common rule of thumb is to spread the OID over an assumed life of about four years, so each point of OID adds roughly 25 basis points of yield. Arrangers use OID to adjust pricing during syndication without changing the headline spread.",
+    "keyPoints": [
+      "Lender funds below face, e.g. pays 98 for 100 owed",
+      "The discount adds return above the stated spread",
+      "Rule of thumb: ~4-year life, 1 point OID ≈ 25 bps of yield",
+      "Watch out: don't spread OID over full maturity; loans repay early"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-027",
+    "number": "MKT-62",
+    "lesson": "cm-d-2",
+    "q": "What is a credit spread, and what drives it?",
+    "a": "A credit spread is the extra yield a bond or loan pays over a risk-free benchmark of similar maturity, such as a Treasury or the swap rate. It compensates investors for default risk, expected loss given default, liquidity and market risk appetite. Company-specific drivers include leverage, cash flow stability, seniority and collateral; market drivers include the economic outlook, investor demand and fund flows. Spreads widen when perceived risk rises and tighten when investors are confident.",
+    "keyPoints": [
+      "Extra yield over a risk-free benchmark of similar maturity",
+      "Compensates for default risk, loss given default, liquidity",
+      "Company drivers: leverage, cash flow stability, seniority, collateral",
+      "Market drivers: outlook, demand, fund flows; widens as risk rises"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-028",
+    "number": "MKT-228",
+    "lesson": "cm-d-2",
+    "q": "Why would an investor prefer floating rate loans if they expect rates to rise?",
+    "a": "Because the coupon resets higher as the benchmark rises, so the loan's income increases and its price stays close to par, whereas a fixed-rate bond would lose value as yields rise. Floating rate loans have very low interest rate duration. The catch is credit risk: rising rates also raise the borrower's interest burden, which can weaken coverage ratios and increase defaults, so investors are swapping rate risk for somewhat more credit risk.",
+    "keyPoints": [
+      "Coupon resets higher as the benchmark rises",
+      "Very low duration, so price stays near par",
+      "Fixed-rate bonds would lose value as yields rise",
+      "Watch out: higher rates raise borrower interest burden and credit risk"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-029",
+    "number": "MKT-229",
+    "lesson": "cm-d-2",
+    "q": "What is an interest rate floor on a loan?",
+    "a": "A floor sets a minimum value for the benchmark rate used to calculate interest. If a loan pays SOFR plus 400 with a 0.50% floor and SOFR is 0.25%, the borrower pays 0.50% plus 4.00% = 4.50%, not 4.25%. Floors protect lenders' yield when short-term rates are very low and are only relevant when the benchmark is below the floor. From the borrower's side, a floor is like selling the lender an interest rate option.",
+    "keyPoints": [
+      "Minimum value for the benchmark rate in the coupon",
+      "Example: SOFR 0.25%, floor 0.50% + 400 spread = 4.50%",
+      "Only matters when the benchmark is below the floor",
+      "Watch out: the floor applies to the benchmark, not the all-in rate"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-030",
+    "number": "MKT-310",
+    "lesson": "cm-d-2",
+    "q": "An 8% coupon bond with 5 years to maturity trades at 105. Roughly what is its yield to maturity?",
+    "a": "I'd use the approximation: annual coupon plus the annualized price change, over the average of price and par.\nThe coupon is $80. The $50 premium amortizes over 5 years, so that's minus $10 a year. The average price is 1,050 plus 1,000, over 2, or 1,025.\nSo YTM is about 80 minus 10, over 1,025, or about 6.8%.\nIt makes sense that the yield is below the 8% coupon, because the investor pays a premium that disappears by maturity.",
+    "keyPoints": [
+      "Approx YTM = (coupon + annual price change) / average price",
+      "Coupon $80; $50 premium amortizes at −$10/year",
+      "Average price (1,050 + 1,000) / 2 = 1,025, so YTM ≈ 6.8%",
+      "Watch out: premium bond yield must come out below the 8% coupon"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-031",
+    "number": "MKT-63",
+    "lesson": "cm-d-2",
+    "q": "What is a zero-coupon bond, and how do you price one?",
+    "a": "A zero-coupon bond pays no interest; the investor buys it at a discount and receives face value at maturity, so the entire return comes from price accretion. Its price is just face value discounted at the yield: a 5-year $1,000 zero at a 5% yield is worth 1,000 / 1.05^5 = about $783.53. Because all the cash comes at the end, zeros are more sensitive to rate changes than coupon bonds of the same maturity.",
+    "keyPoints": [
+      "No coupons; bought at a discount, pays face at maturity",
+      "Price = face / (1 + yield)^n",
+      "5-year $1,000 at 5%: 1,000 / 1.05^5 ≈ $783.53",
+      "More rate-sensitive than coupon bonds of the same maturity"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-032",
+    "number": "MKT-311",
+    "lesson": "cm-d-2",
+    "q": "What's the difference between a bond's clean price and dirty price?",
+    "a": "The clean price is the quoted price excluding accrued interest; the dirty (full) price is what the buyer actually pays, clean price plus accrued interest. Because coupons are paid periodically, the seller has earned interest since the last coupon date, and the buyer compensates them for it. For example, a 6% semiannual bond halfway through a coupon period has accrued 1.5 points, so at a clean price of 99 the dirty price is 100.5. Quoting clean prices avoids the sawtooth pattern that accrued interest would create.",
+    "keyPoints": [
+      "Clean price: quoted, excludes accrued interest",
+      "Dirty price: clean plus accrued, what the buyer pays",
+      "Example: 6% semiannual, halfway through period → 1.5 accrued, 99 → 100.5",
+      "Clean quotes avoid the sawtooth from accrued interest"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-033",
+    "number": "MKT-230",
+    "lesson": "cm-d-2",
+    "q": "If market yields don't change, what happens to a premium bond's price as it approaches maturity?",
+    "a": "It declines steadily toward par. At maturity the bond pays exactly face value, so any premium must disappear over time. The investor still earns the yield they bought at: the high coupon is offset by the gradual loss of the premium. A discount bond does the opposite and accretes up to par. This convergence is called pull to par.",
+    "keyPoints": [
+      "Price declines steadily toward par",
+      "Premium must disappear since par is paid at maturity",
+      "Investor still earns the purchase yield: high coupon offsets premium loss",
+      "Discount bonds accrete up; this is pull to par"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-034",
+    "number": "MKT-5",
+    "lesson": "cm-d-3",
+    "q": "What is duration?",
+    "a": "Duration measures how sensitive a bond's price is to changes in interest rates, and it is also the weighted average time until the bond's cash flows are received. A bond with a duration of 5 will lose roughly 5% of its value if yields rise by 1 percentage point, and gain roughly 5% if yields fall by 1 point. Longer maturities and lower coupons mean higher duration and more interest rate risk.",
+    "keyPoints": [
+      "Price sensitivity to interest rate changes",
+      "Also the weighted average time to receive cash flows",
+      "Duration 5 → ~5% price drop for a 1-point rise in yields",
+      "Longer maturity and lower coupon mean higher duration"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-035",
+    "number": "MKT-119",
+    "lesson": "cm-d-3",
+    "q": "What's the difference between Macaulay duration and modified duration?",
+    "a": "Macaulay duration is the weighted average time, in years, to receive a bond's cash flows, where each cash flow's weight is its present value as a share of price. Modified duration converts that into price sensitivity: modified duration = Macaulay duration / (1 + yield per period). Modified duration tells you the approximate percentage price change for a 1% change in yield, so it is the one used for risk management. For a bond with Macaulay duration of 5.3 years and a 6% annual yield, modified duration is 5.3 / 1.06 = 5.0.",
+    "keyPoints": [
+      "Macaulay: PV-weighted average time to cash flows, in years",
+      "Modified = Macaulay / (1 + yield per period)",
+      "Modified gives % price change for a 1% yield change; 5.3 / 1.06 = 5.0",
+      "Watch out: use modified, not Macaulay, for price sensitivity"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-036",
+    "number": "MKT-42",
+    "lesson": "cm-d-3",
+    "q": "A bond has a modified duration of 6. If yields rise by 50 basis points, what happens to its price?",
+    "a": "Percentage price change ≈ -modified duration × change in yield = -6 × 0.50% = -3%. So a bond priced at 100 would fall to roughly 97. This is a first-order estimate; for larger moves you would add a convexity adjustment, which makes the actual loss slightly smaller than duration alone predicts for an option-free bond.",
+    "keyPoints": [
+      "%ΔP ≈ −modified duration × Δy",
+      "−6 × 0.50% = −3%",
+      "Price of 100 falls to roughly 97",
+      "Watch out: convexity makes the actual loss slightly smaller"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-037",
+    "number": "MKT-64",
+    "lesson": "cm-d-3",
+    "q": "What is convexity?",
+    "a": "Convexity measures how a bond's duration changes as yields change, capturing the curvature of the price-yield relationship. Duration assumes a straight line, but the true relationship is curved. For a normal option-free bond, convexity is positive, so prices rise more when yields fall than they drop when yields rise by the same amount. Convexity matters most for large rate moves and for long-duration bonds.",
+    "keyPoints": [
+      "How duration changes as yields change: price-yield curvature",
+      "Duration is a straight-line approximation of a curved relationship",
+      "Option-free bonds have positive convexity",
+      "Matters most for big rate moves and long-duration bonds"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-038",
+    "number": "MKT-231",
+    "lesson": "cm-d-3",
+    "q": "Why is positive convexity valuable to a bondholder?",
+    "a": "With positive convexity, a bond's gains from falling yields are larger than its losses from equal rises in yields. As yields fall, duration increases, so the price accelerates upward; as yields rise, duration shrinks, so losses decelerate. That asymmetry is valuable in volatile rate environments, so investors will pay for it by accepting a slightly lower yield on more convex bonds, all else equal.",
+    "keyPoints": [
+      "Gains when yields fall exceed losses when yields rise",
+      "Yields fall → duration rises → price accelerates up",
+      "Yields rise → duration shrinks → losses decelerate",
+      "Investors accept slightly lower yield for more convexity"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-039",
+    "number": "MKT-120",
+    "lesson": "cm-d-3",
+    "q": "Between two bonds with the same maturity, one with a 2% coupon and one with an 8% coupon, which has higher duration?",
+    "a": "The 2% coupon bond. With a lower coupon, a larger share of its total value comes from the principal repayment at maturity, so the weighted average timing of cash flows is later. The 8% bond returns more value earlier through coupons, which pulls its duration down. Higher duration means the 2% bond's price is more sensitive to rate changes.",
+    "keyPoints": [
+      "The 2% coupon bond has higher duration",
+      "More of its value comes from principal at maturity",
+      "8% bond returns more value earlier through coupons",
+      "Watch out: same maturity doesn't mean same duration"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-040",
+    "number": "MKT-192",
+    "lesson": "cm-d-3",
+    "q": "What is the duration of a zero-coupon bond?",
+    "a": "A zero-coupon bond's Macaulay duration equals its maturity, because there is only one cash flow, at the end. A 10-year zero has a Macaulay duration of 10 years. Its modified duration is slightly lower, 10 / (1 + yield). Zeros have the highest duration of any bond with a given maturity, which is why they are the most rate-sensitive.",
+    "keyPoints": [
+      "Macaulay duration equals maturity: one cash flow at the end",
+      "10-year zero → 10 years",
+      "Modified duration = 10 / (1 + yield), slightly lower",
+      "Highest duration of any bond with that maturity"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-041",
+    "number": "MKT-232",
+    "lesson": "cm-d-3",
+    "q": "How do maturity and the level of yields affect duration?",
+    "a": "Longer maturity generally increases duration, because cash flows are received further in the future. Higher yields decrease duration, because distant cash flows are discounted more heavily and so carry less weight relative to near-term coupons. Higher coupons also lower duration. So a long-dated, low-coupon bond in a low-yield environment has the most interest rate risk.",
+    "keyPoints": [
+      "Longer maturity → higher duration",
+      "Higher yields → lower duration: distant cash flows discounted more",
+      "Higher coupons → lower duration",
+      "Watch out: higher yields lower duration, not raise it"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-042",
+    "number": "MKT-312",
+    "lesson": "cm-d-3",
+    "q": "What is negative convexity, and which securities have it?",
+    "a": "Negative convexity means that as yields fall, a security's price rises less than duration predicts, and eventually caps out, while it still falls when yields rise. Callable bonds have it because as rates fall the issuer is more likely to call the bond at a fixed price, which limits upside. Mortgage-backed securities have it because homeowners refinance when rates fall, returning principal just when investors would prefer to keep it. Investors demand higher yields to compensate for this unfavorable asymmetry.",
+    "keyPoints": [
+      "Price rises less than duration predicts as yields fall, then caps",
+      "Callable bonds: issuer calls at a fixed price as rates fall",
+      "MBS: homeowners refinance and prepay when rates fall",
+      "Investors demand higher yields for this asymmetry"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-043",
+    "number": "MKT-313",
+    "lesson": "cm-d-3",
+    "q": "A bond has a modified duration of 7 and convexity of 60. Estimate the price change for a 100 basis point rise in yields.",
+    "a": "Using duration plus convexity, the percent price change is about minus duration times the yield change, plus half of convexity times the yield change squared.\nDuration gives minus 7 times 0.01, or -7.0%. Convexity gives 0.5 times 60 times 0.0001, or +0.3%. So the total is about -6.7%.\nConvexity cushions the loss, so the bond falls less than the 7% that duration alone would suggest.",
+    "keyPoints": [
+      "%ΔP ≈ −D × Δy + 0.5 × C × (Δy)²",
+      "Duration effect: −7 × 0.01 = −7.0%; convexity: 0.5 × 60 × 0.0001 = +0.3%",
+      "Total ≈ −6.7%",
+      "Watch out: the convexity term is positive whether yields rise or fall"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-044",
+    "number": "MKT-233",
+    "lesson": "cm-d-3",
+    "q": "What is DV01, and how would you calculate it?",
+    "a": "DV01 is the dollar value of a one basis point change in yield, meaning how many dollars a position gains or loses when yields move by 0.01%. It is roughly market value × modified duration × 0.0001. For a $10 million position priced at par with modified duration of 5, DV01 = 10,000,000 × 5 × 0.0001 = $5,000. Traders use DV01 to size hedges, matching the DV01 of the hedge to the position.",
+    "keyPoints": [
+      "Dollar change in value for a 1 basis point yield move",
+      "DV01 ≈ market value × modified duration × 0.0001",
+      "$10M × 5 × 0.0001 = $5,000",
+      "Used to size hedges by matching DV01s"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-045",
+    "number": "MKT-234",
+    "lesson": "cm-d-3",
+    "q": "What is the interest rate duration of a floating rate note?",
+    "a": "Very low, roughly the time until the next coupon reset, often a quarter of a year or less. Because the coupon resets to market rates periodically, the price stays near par when benchmark rates move. However, a floater still has credit spread duration: if the issuer's credit spread widens and the fixed spread on the note doesn't change, the price falls, so floating rate loans are not immune to price declines.",
+    "keyPoints": [
+      "Very low: roughly time to the next coupon reset",
+      "Coupon resets to market, so price stays near par",
+      "Still has credit spread duration",
+      "Watch out: floaters still fall in price if spreads widen"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-046",
+    "number": "MKT-314",
+    "lesson": "cm-d-3",
+    "q": "Calculate the Macaulay and modified duration of a 2-year bond with a 10% annual coupon priced to yield 10%.",
+    "a": "The bond is at par, $1,000.\nThe PV of year 1's cash flow is 100 over 1.10, or 90.91, and year 2's is 1,100 over 1.21, or 909.09.\nMacaulay duration is 1 times 90.91 plus 2 times 909.09, over 1,000, which is 1.909 years.\nModified duration is 1.909 over 1.10, or 1.74, so a 1% rise in yields reduces the price by about 1.74%.",
+    "keyPoints": [
+      "At par, price $1,000; PVs 90.91 and 909.09",
+      "Macaulay = (1 × 90.91 + 2 × 909.09) / 1,000 = 1.909 years",
+      "Modified = 1.909 / 1.10 = 1.74, so ~1.74% loss per 1% rise",
+      "Watch out: Macaulay is below 2 years, not equal to maturity"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-047",
+    "number": "MKT-193",
+    "lesson": "cm-d-3",
+    "q": "Why do investors and banks care about duration?",
+    "a": "Duration is the main measure of interest rate risk in a bond portfolio. Portfolio managers use it to position for rate views, lengthening duration if they expect rates to fall. Insurers and pension funds match the duration of their assets to their liabilities, called immunization, so rate moves affect both sides equally. Banks and trading desks use it to size hedges and set risk limits.",
+    "keyPoints": [
+      "Main measure of interest rate risk in a portfolio",
+      "Managers lengthen duration when expecting rates to fall",
+      "Insurers and pensions match asset and liability duration: immunization",
+      "Banks and desks use it to size hedges and set limits"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-048",
+    "number": "MKT-315",
+    "lesson": "cm-d-3",
+    "q": "What are the limitations of using duration to measure rate risk?",
+    "a": "Duration is a linear approximation, so it becomes inaccurate for large rate moves; convexity is needed to correct it. It also assumes a parallel shift in the yield curve, but real curves twist and steepen, so bonds or portfolios with the same duration can react very differently. Key rate durations address that by measuring sensitivity to specific points on the curve. Finally, for bonds with embedded options, cash flows change with rates, so you need effective duration from a model rather than a simple formula.",
+    "keyPoints": [
+      "Linear approximation; inaccurate for large moves without convexity",
+      "Assumes parallel curve shifts; key rate durations fix that",
+      "Bonds with embedded options need model-based effective duration",
+      "Watch out: same duration can still react differently to curve twists"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-049",
+    "number": "MKT-6",
+    "lesson": "cm-d-4",
+    "q": "What is a revolving credit facility, and how does it work?",
+    "a": "A revolver is a committed line of credit that a company can draw, repay and redraw up to a maximum amount over its life, like a corporate credit card. The company pays interest only on drawn amounts, typically a floating benchmark plus a spread, and a smaller commitment fee on the undrawn portion. It is used for working capital swings, liquidity backstops and general corporate purposes. Revolvers are usually senior secured, provided by banks, and carry a maintenance covenant or a springing covenant.",
+    "keyPoints": [
+      "Committed line: draw, repay and redraw up to a maximum",
+      "Interest on drawn amounts; commitment fee on undrawn",
+      "Used for working capital swings and liquidity backstop",
+      "Usually senior secured, bank-provided, maintenance or springing covenant"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-050",
+    "number": "MKT-65",
+    "lesson": "cm-d-4",
+    "q": "What is a commitment fee on a revolver?",
+    "a": "A commitment fee, or undrawn fee, is what the borrower pays on the unused portion of a revolver to compensate the banks for keeping the capital available. It is much lower than the drawn spread, often a fraction of a percent per year. For example, on a $100 million revolver with $20 million drawn and a 0.375% commitment fee, the fee would be 0.375% × $80 million = $300,000 per year, in addition to interest on the drawn $20 million.",
+    "keyPoints": [
+      "Fee on the unused portion of a revolver",
+      "Compensates banks for keeping capital available; well below drawn spread",
+      "$100M revolver, $20M drawn, 0.375% × $80M = $300,000 per year",
+      "Watch out: charge it on the undrawn amount, not the full commitment"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-051",
+    "number": "MKT-43",
+    "lesson": "cm-d-4",
+    "q": "How is a revolver used in an LBO model?",
+    "a": "The revolver acts as the funding plug. Each period, the model calculates cash available after operating needs, mandatory debt payments and a minimum cash balance. If there is a shortfall, the revolver is drawn to cover it; if there is excess cash, the revolver is repaid first before any optional prepayment of term debt. That creates circularity because revolver interest depends on the balance, which depends on cash flow after interest, so modelers use average balances with iterative calculation or a circuit breaker.",
+    "keyPoints": [
+      "The funding plug each period",
+      "Shortfall after mandatory payments and minimum cash → draw",
+      "Excess cash repays the revolver first, before optional paydown",
+      "Watch out: creates circularity; use iteration or a circuit breaker"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-052",
+    "number": "MKT-121",
+    "lesson": "cm-d-4",
+    "q": "What's the difference between mandatory amortization and optional prepayment?",
+    "a": "Mandatory amortization is scheduled principal repayment required by the credit agreement, such as 1% per year on a Term Loan B or larger annual amounts on a Term Loan A. Optional prepayment is when the borrower chooses to repay debt early with excess cash or refinancing proceeds, subject to any call protection. Loans also often have mandatory prepayments triggered by events, like an excess cash flow sweep or asset sale proceeds. In an LBO model, you pay mandatory amortization first, then use remaining cash for optional paydown.",
+    "keyPoints": [
+      "Mandatory: scheduled repayment, e.g. 1% per year on a TLB",
+      "Optional: borrower chooses to repay early, subject to call protection",
+      "Event-driven mandatory prepayments: cash sweep, asset sale proceeds",
+      "In a model, pay mandatory first, then optional"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-053",
+    "number": "MKT-194",
+    "lesson": "cm-d-4",
+    "q": "What does it mean for debt to have a bullet maturity?",
+    "a": "A bullet maturity means all or nearly all of the principal is repaid in one lump sum at the end of the term, rather than amortizing over time. Most high yield bonds are bullets, and Term Loan Bs are nearly bullets, with only about 1% annual amortization. Bullets keep annual debt service low, which frees up cash for the business, but they concentrate refinancing risk at maturity.",
+    "keyPoints": [
+      "All or most principal repaid in one lump sum at maturity",
+      "Most HY bonds are bullets; TLBs nearly so at ~1% amortization",
+      "Low annual debt service frees cash for the business",
+      "Watch out: concentrates refinancing risk at maturity"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-054",
+    "number": "MKT-122",
+    "lesson": "cm-d-4",
+    "q": "What is call protection, and how does it work for high yield bonds?",
+    "a": "Call protection restricts how soon and at what cost an issuer can redeem bonds early, protecting investors from losing a high-coupon bond when rates or spreads fall. A typical high yield bond is non-callable for the first few years, often with a make-whole payment if redeemed during that period, and then callable at a declining premium schedule, for example par plus half the coupon, stepping down each year until it reaches par. That gives investors a few years of guaranteed income and compensation if the bond is refinanced.",
+    "keyPoints": [
+      "Limits how soon and at what cost the issuer can redeem early",
+      "Non-call for first few years, often with a make-whole",
+      "Then declining premiums, e.g. par plus half the coupon, stepping to par",
+      "Protects investors when rates or spreads fall"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-055",
+    "number": "MKT-235",
+    "lesson": "cm-d-4",
+    "q": "What is a make-whole call?",
+    "a": "A make-whole call lets an issuer redeem a bond during its non-call period by paying investors the present value of the remaining payments they would have received through the first call date or maturity, discounted at a Treasury rate plus a small spread. Because the discount spread is low, the payment is usually well above par, which makes early redemption expensive. It protects investors' economics while giving the issuer an option to exit, for example if the company is acquired or wants to refinance its entire capital structure.",
+    "keyPoints": [
+      "Redeem during non-call by paying PV of remaining payments",
+      "Payments through first call date or maturity",
+      "Discounted at Treasury plus a small spread, so well above par",
+      "Makes early exit expensive but possible, e.g. in an acquisition"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-056",
+    "number": "MKT-236",
+    "lesson": "cm-d-4",
+    "q": "What is a 101 soft call on a term loan?",
+    "a": "A soft call requires the borrower to pay a 1% premium, so 101, if it reprices or refinances the loan to a lower spread within a set period after closing, usually six months. It doesn't prevent repayment from cash flow or a sale; it only penalizes opportunistic repricings. It is much weaker protection than bond call protection, which reflects that leveraged loans are generally prepayable at par.",
+    "keyPoints": [
+      "1% premium (101) to reprice or refinance to a lower spread",
+      "Applies within a short window, usually six months after closing",
+      "Much weaker than bond call protection",
+      "Watch out: it doesn't block repayment from cash flow or a sale"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-057",
+    "number": "MKT-66",
+    "lesson": "cm-d-4",
+    "q": "Why are leveraged loans easier to prepay than high yield bonds?",
+    "a": "Leveraged loans are usually prepayable at par at any time, apart from a short soft call period, because lenders are compensated through floating rates and senior security rather than locked-in income. High yield bonds are fixed rate, so investors bear rate risk and demand call protection, typically several years of non-call and then declining call premiums. That's why sponsors expecting a quick exit or rapid deleveraging prefer loans, and why bond-heavy structures are costlier to refinance early.",
+    "keyPoints": [
+      "Loans prepayable at par apart from a short soft call",
+      "Lenders compensated by floating rates and senior security",
+      "Fixed-rate bond investors demand non-call and call premiums",
+      "Sponsors eyeing a quick exit or deleveraging prefer loans"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-058",
+    "number": "MKT-316",
+    "lesson": "cm-d-4",
+    "q": "What is refinancing risk, and how do companies manage it?",
+    "a": "Refinancing risk is the risk that a company can't roll over maturing debt, or can only do so at much worse terms, because credit markets are closed, rates or spreads have risen, or its own credit has weakened. It is highest when large bullet maturities cluster together, often called a maturity wall. Companies manage it by staggering maturities, refinancing well ahead of time, maintaining revolver liquidity, extending maturities through amend-and-extend deals, and keeping leverage at levels that can be refinanced in weaker markets.",
+    "keyPoints": [
+      "Risk of not rolling maturing debt, or only on much worse terms",
+      "Causes: closed markets, higher rates/spreads, weaker credit",
+      "Highest when bullet maturities cluster: a maturity wall",
+      "Manage: stagger maturities, refinance early, revolver liquidity, A&E"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-059",
+    "number": "MKT-237",
+    "lesson": "cm-d-4",
+    "q": "What is an ABL revolver, and how is its availability determined?",
+    "a": "An asset-based lending revolver is secured by current assets, mainly receivables and inventory, and its availability is set by a borrowing base rather than a flat commitment. The borrowing base applies advance rates to eligible collateral, for example 85% of eligible receivables plus 60% of eligible inventory, and the company can draw up to the lesser of the borrowing base and the commitment. ABLs usually carry lower spreads and lighter financial covenants, but come with collateral reporting and field exams.",
+    "keyPoints": [
+      "Revolver secured by receivables and inventory",
+      "Availability set by a borrowing base, not a flat commitment",
+      "Advance rates, e.g. 85% of eligible AR + 60% of inventory",
+      "Watch out: draw is capped at the lesser of base and commitment"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-060",
+    "number": "MKT-317",
+    "lesson": "cm-d-4",
+    "q": "Why do companies sometimes fully draw their revolvers during a crisis, and why does it matter to lenders?",
+    "a": "In a liquidity scare, companies draw revolvers to hold cash on the balance sheet in case credit markets freeze or banks later restrict access through covenant tests. It is precautionary liquidity, even though it costs interest. For banks, sudden simultaneous draws consume capital and liquidity exactly when conditions are worst, which is why revolvers carry commitment fees and regulatory capital charges. For junior creditors, a fully drawn revolver adds senior secured debt ahead of them.",
+    "keyPoints": [
+      "Precautionary cash in case markets freeze or access is restricted",
+      "Hedges against covenant tests later blocking draws",
+      "Banks: simultaneous draws consume capital at the worst time",
+      "Junior creditors: more senior secured debt ahead of them"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-061",
+    "number": "MKT-123",
+    "lesson": "cm-d-4",
+    "q": "How does an excess cash flow sweep work?",
+    "a": "An excess cash flow sweep requires the borrower to use a percentage of its annual excess cash flow, defined in the credit agreement as roughly cash flow after capex, debt service and certain other items, to prepay term loans. The percentage often steps down as leverage falls, for example 50% above a certain leverage level and 0% below a lower one. If excess cash flow is $100 million and the sweep is 50%, the company must prepay $50 million. It speeds deleveraging for lenders.",
+    "keyPoints": [
+      "Required prepayment of a % of annual excess cash flow",
+      "ECF defined in the agreement: roughly after capex and debt service",
+      "Percentage steps down as leverage falls, e.g. 50% to 0%",
+      "$100M ECF × 50% sweep = $50M prepayment"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-062",
+    "number": "MKT-318",
+    "lesson": "cm-d-4",
+    "q": "What's the difference between repricing and refinancing a leveraged loan?",
+    "a": "A repricing amends the existing loan to lower its spread, keeping the same lenders and documents; lenders who don't agree are typically replaced. A refinancing replaces the loan with a new facility, which can also change maturity, size or terms. Borrowers reprice when credit spreads tighten or their credit improves, often right after the soft call period ends. For lenders, loans get repaid or repriced at par when conditions are good, which limits their upside in a strong market.",
+    "keyPoints": [
+      "Repricing: amend existing loan to a lower spread, same documents",
+      "Non-consenting lenders are typically replaced",
+      "Refinancing: new facility, can change maturity, size or terms",
+      "Often done right after the soft call expires"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-063",
+    "number": "MKT-238",
+    "lesson": "cm-d-4",
+    "q": "What is an amend-and-extend transaction?",
+    "a": "An amend-and-extend pushes out the maturity of existing loans by amending the credit agreement rather than refinancing in the market. Lenders who agree to extend usually receive a higher spread, a fee or tighter terms; those who don't keep their original maturity. Companies use it to address a near-term maturity wall when new-issue markets are difficult or expensive, and lenders often agree because it avoids a potential default.",
+    "keyPoints": [
+      "Pushes out maturities by amending the credit agreement",
+      "Extending lenders get a higher spread, fee or tighter terms",
+      "Non-extending lenders keep the original maturity",
+      "Addresses a maturity wall when new-issue markets are tough"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-064",
+    "number": "MKT-319",
+    "lesson": "cm-d-4",
+    "q": "What is an equity clawback provision in a high yield bond?",
+    "a": "An equity clawback lets the issuer redeem a portion of the bonds, commonly up to 35% or 40%, during the non-call period using proceeds from an equity offering, at a premium usually equal to par plus the coupon. It gives the company a way to deleverage after an IPO or equity raise without paying a full make-whole. Investors accept it because the redemption is funded with equity, which improves the credit profile of the bonds that remain.",
+    "keyPoints": [
+      "Redeem up to ~35–40% of bonds during the non-call period",
+      "Funded with equity offering proceeds, e.g. after an IPO",
+      "Premium usually par plus the coupon",
+      "Investors accept it: equity funding improves the remaining credit"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-065",
+    "number": "MKT-7",
+    "lesson": "cm-d-5",
+    "q": "Why do lenders include covenants in debt agreements?",
+    "a": "Covenants protect lenders by limiting what the borrower can do and by giving early warning when credit quality deteriorates. They restrict actions that would move value away from creditors, like adding more debt, paying large dividends or selling key assets, and they require ongoing reporting. Financial covenants give lenders a seat at the table before a default becomes a loss, letting them renegotiate terms, collect fees or tighten controls.",
+    "keyPoints": [
+      "Limit borrower actions that move value away from creditors",
+      "Restrict extra debt, big dividends, key asset sales",
+      "Require ongoing reporting",
+      "Early warning: seat at the table before default becomes a loss"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-066",
+    "number": "MKT-8",
+    "lesson": "cm-d-5",
+    "q": "What's the difference between maintenance and incurrence covenants?",
+    "a": "Maintenance covenants must be met on an ongoing basis, typically tested every quarter; for example, total leverage must stay below 5.0x. If the company fails the test, it is in default even if it hasn't done anything. Incurrence covenants are only tested when the company takes a specific action, like issuing debt, paying a dividend or making an acquisition; the action is blocked unless the company meets the ratio on a pro forma basis. Bank loans traditionally have maintenance covenants, while high yield bonds have incurrence covenants.",
+    "keyPoints": [
+      "Maintenance: tested every quarter, e.g. leverage below 5.0x",
+      "Incurrence: tested only when taking an action, pro forma",
+      "Loans traditionally maintenance; HY bonds incurrence",
+      "Watch out: failing maintenance is a default even with no action taken"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-067",
+    "number": "MKT-67",
+    "lesson": "cm-d-5",
+    "q": "What are affirmative and negative covenants?",
+    "a": "Affirmative covenants are things the borrower must do: deliver financial statements, pay taxes, maintain insurance, keep its properties in good condition, and comply with laws. Negative covenants are things it cannot do without lender consent, or can only do within limits: take on more debt, grant liens, pay dividends, make investments, sell assets or merge. Financial covenants, such as maximum leverage, are sometimes treated as a third category.",
+    "keyPoints": [
+      "Affirmative: must do, e.g. deliver financials, pay taxes, insure",
+      "Negative: cannot do without consent, e.g. debt, liens, dividends",
+      "Negative also limits investments, asset sales, mergers",
+      "Financial covenants sometimes treated as a third category"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-068",
+    "number": "MKT-124",
+    "lesson": "cm-d-5",
+    "q": "What are some common financial maintenance covenants?",
+    "a": "The most common are a maximum total or senior leverage ratio (debt / EBITDA), a minimum interest coverage ratio (EBITDA / interest expense), and a minimum fixed charge coverage ratio (roughly EBITDA less capex divided by interest, scheduled principal and other fixed charges). Some deals include a maximum capex limit or a minimum liquidity test. Covenant levels are usually set with a cushion to the company's projections, often 20% to 30% of EBITDA, and may step down over time as the company is expected to deleverage.",
+    "keyPoints": [
+      "Maximum leverage: debt / EBITDA",
+      "Minimum interest coverage: EBITDA / interest",
+      "Minimum fixed charge coverage; sometimes capex caps or liquidity tests",
+      "Set with ~20–30% EBITDA cushion, often stepping down"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-069",
+    "number": "MKT-125",
+    "lesson": "cm-d-5",
+    "q": "What does covenant-lite mean, and why has it become so common?",
+    "a": "A covenant-lite loan has no financial maintenance covenants; it relies only on incurrence-style covenants, similar to a high yield bond. It has become common in the institutional Term Loan B market because strong investor demand, especially from CLOs, gave sponsors leverage to negotiate looser terms. Borrowers get more flexibility through downturns. Lenders lose early warning and negotiating leverage, so problems surface later and recoveries can be lower. The revolver often still has a springing maintenance covenant.",
+    "keyPoints": [
+      "No financial maintenance covenants, only incurrence-style",
+      "Common in institutional TLBs thanks to strong CLO demand",
+      "Borrowers gain flexibility; lenders lose early warning, lower recoveries",
+      "Watch out: the revolver often still has a springing covenant"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-070",
+    "number": "MKT-126",
+    "lesson": "cm-d-5",
+    "q": "What happens when a company breaches a covenant?",
+    "a": "A breach is an event of default, which technically lets lenders accelerate the debt and demand immediate repayment, and can trigger cross-defaults on other debt. In practice lenders rarely accelerate right away. The usual outcome is a negotiation: the company requests a waiver or amendment, pays a fee, and often accepts a higher spread, tighter covenants, or restrictions on dividends and acquisitions. Sponsors may also inject equity to cure the breach if the agreement allows it.",
+    "keyPoints": [
+      "Event of default: lenders can accelerate, may trigger cross-defaults",
+      "Usual outcome: waiver or amendment, fee, higher spread, tighter terms",
+      "Sponsor may inject equity to cure if permitted",
+      "Watch out: lenders rarely accelerate right away"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-071",
+    "number": "MKT-127",
+    "lesson": "cm-d-5",
+    "q": "What is an equity cure?",
+    "a": "An equity cure lets the sponsor fix a financial covenant breach by contributing new equity, which is treated as if it were additional EBITDA, or used to pay down debt, for purposes of the covenant calculation. Credit agreements limit how often it can be used, for example no more than twice in any four quarters and a few times over the life of the loan, and cap the amount at what's needed to cure. It helps avoid a default when the sponsor believes the problem is temporary.",
+    "keyPoints": [
+      "Sponsor contributes equity to fix a financial covenant breach",
+      "Counted as EBITDA or debt paydown in the covenant test",
+      "Limited, e.g. no more than twice in four quarters",
+      "Capped at the amount needed to cure"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-072",
+    "number": "MKT-128",
+    "lesson": "cm-d-5",
+    "q": "A company has $400 million of debt, $100 million of EBITDA, and a 5.0x maximum leverage covenant. How much cushion does it have?",
+    "a": "Current leverage is 400 / 100 = 4.0x. With the covenant at 5.0x and debt unchanged, EBITDA can fall to 400 / 5.0 = $80 million before a breach. That's a $20 million, or 20%, EBITDA cushion. Alternatively, holding EBITDA constant, debt could rise by $100 million to $500 million. Lenders and sponsors track this headroom closely, especially if the covenant steps down over time.",
+    "keyPoints": [
+      "Current leverage 400 / 100 = 4.0x",
+      "Breach EBITDA = 400 / 5.0 = $80M",
+      "Cushion: $20M, or 20% of EBITDA; or $100M more debt",
+      "Watch out: solve for breach EBITDA; 1.0x headroom alone isn't the answer"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-073",
+    "number": "MKT-320",
+    "lesson": "cm-d-5",
+    "q": "Why do definitions like 'EBITDA' in a credit agreement matter so much?",
+    "a": "Covenants are tested using the agreement's own definition of EBITDA, not the reported number, and that definition often allows add-backs for restructuring costs, projected synergies, cost savings and one-time items. Generous add-backs inflate covenant EBITDA, which makes leverage look lower, increases the capacity to incur debt and pay dividends, and delays covenant breaches. Two deals with the same headline covenant level can offer very different protection depending on these definitions, so lenders scrutinize caps and time limits on add-backs.",
+    "keyPoints": [
+      "Covenants use the agreement's EBITDA, not reported EBITDA",
+      "Add-backs: restructuring, synergies, cost savings, one-offs",
+      "Inflated EBITDA lowers leverage and expands debt/dividend capacity",
+      "Watch out: same headline covenant can mean very different protection"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-074",
+    "number": "MKT-239",
+    "lesson": "cm-d-5",
+    "q": "What is a restricted payments covenant?",
+    "a": "It limits cash leaving the credit group to equity holders and junior creditors, including dividends, share buybacks, junior debt prepayments and certain investments. Typically there is a 'builder basket' that grows with a share of cumulative net income or equity contributions, plus fixed-dollar baskets and ratio-based permissions if leverage is below a threshold. The purpose is to stop the sponsor from extracting value that should support debt repayment.",
+    "keyPoints": [
+      "Limits cash leaving to equity holders and junior creditors",
+      "Covers dividends, buybacks, junior debt prepayments, some investments",
+      "Builder basket grows with cumulative net income; plus fixed and ratio baskets",
+      "Stops the sponsor extracting value meant for debt repayment"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-075",
+    "number": "MKT-321",
+    "lesson": "cm-d-5",
+    "q": "What is the difference between restricted and unrestricted subsidiaries, and why does it matter to lenders?",
+    "a": "Restricted subsidiaries are bound by the covenants and usually guarantee the debt; unrestricted subsidiaries are outside the covenant package and don't support the debt. If the documents allow broad investments into unrestricted subsidiaries, a borrower can move valuable assets, like intellectual property, out of lenders' reach and use them to raise new debt that ranks ahead in practice. Lenders protect themselves by tightening investment baskets and adding provisions that block transfers of material assets.",
+    "keyPoints": [
+      "Restricted subs: bound by covenants and usually guarantee debt",
+      "Unrestricted subs: outside the covenant package",
+      "Risk: moving assets like IP out of lenders' reach",
+      "Protection: tighter investment baskets, blocks on material asset transfers"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-076",
+    "number": "MKT-195",
+    "lesson": "cm-d-5",
+    "q": "How do covenant packages typically differ between high yield bonds and bank loans?",
+    "a": "High yield bonds have incurrence covenants only: limits on debt, liens, restricted payments, asset sales and affiliate transactions that apply when the company takes an action. Traditional bank loans, especially revolvers and Term Loan As, add maintenance tests like maximum leverage and minimum coverage checked every quarter. Term Loan Bs have increasingly moved to covenant-lite terms that resemble bonds. Bonds also often have covenants that fall away if the issuer reaches investment grade.",
+    "keyPoints": [
+      "HY bonds: incurrence only (debt, liens, RPs, asset sales, affiliates)",
+      "Bank loans: add quarterly maintenance tests",
+      "TLBs have moved to covenant-lite, bond-like terms",
+      "Bond covenants often fall away at investment grade"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-077",
+    "number": "MKT-240",
+    "lesson": "cm-d-5",
+    "q": "What is a springing covenant?",
+    "a": "A springing covenant is a maintenance test that only applies when a trigger is hit, usually when revolver usage exceeds a set percentage of commitments, such as 35% or 40%. If the revolver is lightly drawn, there's no quarterly test. It is common in covenant-lite structures, where the Term Loan B has no maintenance covenant but the revolver lenders want some protection if the company leans heavily on the facility.",
+    "keyPoints": [
+      "Maintenance test that applies only when triggered",
+      "Trigger: revolver usage above ~35–40% of commitments",
+      "Lightly drawn revolver means no quarterly test",
+      "Common in cov-lite deals to protect revolver lenders"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-078",
+    "number": "MKT-322",
+    "lesson": "cm-d-5",
+    "q": "Why would a borrower agree to tighter covenants?",
+    "a": "Tighter covenants can buy lower pricing, higher leverage, or access to lenders who wouldn't otherwise participate, such as banks providing a Term Loan A or a revolver. For a smaller or riskier credit, covenants may be the price of getting the deal done at all. Some borrowers also accept them when they're confident in their projections and the covenant has ample cushion. The trade-off is less operating flexibility and the risk of a costly amendment if performance slips.",
+    "keyPoints": [
+      "Buys lower pricing, higher leverage or access to more lenders",
+      "May be the price of getting a riskier deal done",
+      "Acceptable when confident in projections with ample cushion",
+      "Cost: less flexibility, risk of a costly amendment"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-079",
+    "number": "MKT-241",
+    "lesson": "cm-d-5",
+    "q": "What is a limitation on liens covenant, or negative pledge?",
+    "a": "It restricts the borrower from granting security interests on its assets to other creditors, apart from permitted liens like ordinary course liens and specified baskets. For unsecured bondholders, this is critical because it prevents the company from issuing new secured debt that would rank ahead of them on the collateral. Many investment grade bonds include a negative pledge requiring that if the issuer secures other debt, the bonds must be secured equally.",
+    "keyPoints": [
+      "Restricts granting security interests to other creditors",
+      "Permitted liens and baskets are carved out",
+      "Stops new secured debt from priming unsecured bondholders",
+      "IG bonds often require equal and ratable security"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-080",
+    "number": "MKT-323",
+    "lesson": "cm-d-5",
+    "q": "What is a change of control provision in a bond?",
+    "a": "A change of control put gives bondholders the right to require the issuer to repurchase their bonds, usually at 101% of par plus accrued interest, if the company is acquired or control changes hands. It protects investors from a new owner who might add leverage or weaken the credit. In M&A, acquirers must plan for it: if the bonds trade below 101, holders will put them, so the buyer needs committed financing to repay them; if they trade above, holders will keep them.",
+    "keyPoints": [
+      "Holders can put bonds back if control changes",
+      "Usually at 101% of par plus accrued interest",
+      "Protects against a new owner adding leverage",
+      "Watch out: holders only put if bonds trade below 101"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-081",
+    "number": "MKT-9",
+    "lesson": "cm-d-6",
+    "q": "What is a bridge loan?",
+    "a": "A bridge loan is short-term financing committed by banks to fund an acquisition or other transaction until permanent financing, such as bonds, term loans or equity, can be put in place. It gives the buyer certainty of funds at signing. Bridges are designed not to be used for long: they carry high fees and interest rates that step up over time to push the borrower to refinance quickly. Often the bridge is never funded because the takeout financing closes first.",
+    "keyPoints": [
+      "Short-term bank financing until permanent financing is in place",
+      "Gives the buyer certainty of funds at signing",
+      "High fees and step-up rates push quick refinancing",
+      "Often never funded because the takeout closes first"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-082",
+    "number": "MKT-129",
+    "lesson": "cm-d-6",
+    "q": "Why would an acquirer need a bridge commitment in an M&A deal?",
+    "a": "Sellers and their boards want certainty that the buyer can pay, and many deals can't include a financing condition. The buyer often can't issue permanent bonds or term loans until after signing, because the deal must be announced first and markets may move before closing. A committed bridge guarantees the money will be there at closing no matter what happens in the capital markets, so the buyer can sign with confidence and then raise permanent financing on its own timetable.",
+    "keyPoints": [
+      "Sellers want funding certainty; often no financing condition allowed",
+      "Permanent debt usually can't be raised until after announcement",
+      "Markets can move between signing and closing",
+      "Bridge guarantees funds at closing; raise permanent debt later"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-083",
+    "number": "MKT-68",
+    "lesson": "cm-d-6",
+    "q": "What is a commitment letter in acquisition financing?",
+    "a": "A commitment letter is a binding agreement from one or more banks to provide specified financing for a transaction, subject to limited conditions. It lays out the facilities, amounts and key terms, usually attaching a term sheet, and is paired with a fee letter covering fees and market flex. It gives the buyer and the seller certainty of funding. Once signed, the banks bear the risk of having to fund if markets deteriorate.",
+    "keyPoints": [
+      "Binding bank agreement to provide specified financing",
+      "Limited conditions; attaches a term sheet",
+      "Paired with a fee letter covering fees and market flex",
+      "Banks bear the risk if markets deteriorate"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-084",
+    "number": "MKT-130",
+    "lesson": "cm-d-6",
+    "q": "What is staple financing?",
+    "a": "Staple financing is a pre-arranged financing package offered by the sell-side advisor, or a bank working with it, to all potential buyers in an auction, figuratively stapled to the sale materials. It shows bidders how much leverage the business can support and on what terms, which speeds up the process and can support a higher price. Buyers aren't required to use it and often seek better terms elsewhere. It can create a conflict of interest, since the sell-side bank also earns financing fees if the buyer uses it.",
+    "keyPoints": [
+      "Pre-arranged financing package from the sell-side offered to all bidders",
+      "Shows supportable leverage and terms, speeds process, can lift price",
+      "Buyers aren't required to use it",
+      "Watch out: conflict, since the sell-side bank earns financing fees"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-085",
+    "number": "MKT-242",
+    "lesson": "cm-d-6",
+    "q": "What is market flex in a financing commitment?",
+    "a": "Market flex lets the arranging banks change certain terms, typically pricing, OID, structure or allocation between tranches, within agreed limits if needed to successfully syndicate the debt. It shifts some market risk from the banks back to the borrower. If investor demand is strong, flex can also work in reverse, with pricing tightened. Flex terms are set out in the fee letter and are heavily negotiated because they cap how bad the final terms can get.",
+    "keyPoints": [
+      "Arrangers can change pricing, OID, structure or tranche mix",
+      "Only within agreed limits, to syndicate successfully",
+      "Shifts some market risk from banks to the borrower",
+      "Can reverse-flex tighter if demand is strong; set in the fee letter"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-086",
+    "number": "MKT-324",
+    "lesson": "cm-d-6",
+    "q": "Why are bridge loans structured with interest rate step-ups and duration fees?",
+    "a": "Banks don't want to hold bridge loans on their balance sheets; they want the borrower to refinance into bonds or term loans quickly. Rates that increase every quarter and duration fees that accrue the longer the bridge is outstanding make staying in the bridge progressively more expensive. The bridge usually also converts into longer-term debt at a cap rate if not refinanced within a year. The structure aligns incentives and compensates the banks for tying up capital and taking market risk.",
+    "keyPoints": [
+      "Banks don't want bridges on their balance sheets",
+      "Quarterly rate step-ups and duration fees make staying costly",
+      "Converts to longer-term debt at a cap rate after about a year",
+      "Aligns incentives and compensates banks for capital and market risk"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-087",
+    "number": "MKT-69",
+    "lesson": "cm-d-6",
+    "q": "What is commercial paper?",
+    "a": "Commercial paper is short-term, unsecured debt issued by highly rated companies, usually sold at a discount to face value and maturing in anywhere from a few days to a few months. Companies use it to fund working capital and other short-term needs at rates close to money market rates, which is typically cheaper than drawing on a bank line. Buyers include money market funds and corporate treasurers looking for safe, liquid places to park cash.",
+    "keyPoints": [
+      "Short-term unsecured debt from highly rated companies",
+      "Sold at a discount; matures in days to months",
+      "Funds working capital near money market rates, cheaper than bank lines",
+      "Buyers: money market funds and corporate treasurers"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-088",
+    "number": "MKT-243",
+    "lesson": "cm-d-6",
+    "q": "Why is commercial paper usually backed by a revolving credit facility?",
+    "a": "Commercial paper has to be rolled over constantly as it matures, so issuers face the risk that the market shuts down and they can't reissue. A committed backup revolver guarantees that the company can repay maturing paper if that happens. Rating agencies and investors generally expect this backstop, and its presence is part of why CP gets top short-term ratings. The company pays a commitment fee but rarely draws on it.",
+    "keyPoints": [
+      "CP must be rolled constantly as it matures",
+      "Risk: market shuts and paper can't be reissued",
+      "Backup revolver guarantees repayment of maturing paper",
+      "Supports top short-term ratings; rarely drawn"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-089",
+    "number": "MKT-244",
+    "lesson": "cm-d-6",
+    "q": "Why do US commercial paper maturities usually stay under 270 days?",
+    "a": "In the US, commercial paper with a maturity of 270 days or less, used for current transactions, is exempt from SEC registration under the Securities Act. Staying within that limit lets issuers sell paper quickly and cheaply without filing a registration statement for each issuance. In practice most CP matures much sooner, often within 30 to 60 days, which also fits money market fund investment rules.",
+    "keyPoints": [
+      "270 days or less is exempt from SEC registration",
+      "Lets issuers sell paper quickly and cheaply",
+      "No registration statement for each issuance",
+      "Most CP matures within 30 to 60 days"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-090",
+    "number": "MKT-325",
+    "lesson": "cm-d-6",
+    "q": "What are 'certain funds' or SunGard provisions in acquisition financing?",
+    "a": "They limit the conditions banks can use to refuse funding at closing, so the financing is as certain as the acquisition agreement itself. The banks can generally only refuse funding if specified representations are untrue, such as those about the buyer's authority and certain seller representations that would let the buyer walk away, rather than any broader rep or a general material adverse change clause. Sellers insist on these terms so a buyer can't use a financing failure as an escape hatch.",
+    "keyPoints": [
+      "Limit conditions banks can use to refuse funding at closing",
+      "Only specified reps count, not broad reps or a general MAC",
+      "Financing as certain as the acquisition agreement",
+      "Stops buyers using financing failure as an escape hatch"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-091",
+    "number": "MKT-245",
+    "lesson": "cm-d-6",
+    "q": "What fees do banks typically earn on a bridge commitment?",
+    "a": "Banks usually earn a commitment fee when the letter is signed, a funding fee if the bridge is actually drawn, and duration or ticking fees that grow the longer the bridge stays outstanding. They may also earn a conversion fee if the bridge rolls into longer-term notes. If the bridge is taken out by bonds or term loans, the banks earn the underwriting fees on that permanent financing instead, which is usually the real prize for them.",
+    "keyPoints": [
+      "Commitment fee at signing; funding fee if drawn",
+      "Duration or ticking fees that grow over time",
+      "Possible conversion fee into longer-term notes",
+      "Real prize: underwriting fees on the takeout financing"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-092",
+    "number": "MKT-196",
+    "lesson": "cm-d-6",
+    "q": "What's the difference between a highly confident letter and a commitment letter?",
+    "a": "A highly confident letter is a non-binding statement from a bank that it is highly confident it can raise the needed financing based on market conditions. A commitment letter is a binding obligation to provide the money. Highly confident letters give the buyer less certainty and are weaker in a competitive auction, while commitment letters put the bank's balance sheet at risk and command higher fees.",
+    "keyPoints": [
+      "Highly confident letter: non-binding view that financing can be raised",
+      "Commitment letter: binding obligation to provide the money",
+      "HCL gives less certainty and is weaker in an auction",
+      "Commitments put bank capital at risk and earn higher fees"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-093",
+    "number": "MKT-326",
+    "lesson": "cm-d-6",
+    "q": "What happens if credit markets deteriorate between signing a financing commitment and syndicating the debt?",
+    "a": "The banks are still bound to fund, so they bear the risk. They will first use market flex to raise pricing, add OID or restructure tranches within the agreed limits. If that isn't enough to attract investors, they may have to sell the debt at a steep discount and absorb losses, or fund it and hold it on their balance sheet as a 'hung' deal until markets improve. That's why banks charge meaningful fees for underwritten commitments and negotiate flex carefully.",
+    "keyPoints": [
+      "Banks are still bound to fund",
+      "First use market flex: pricing, OID, tranche changes",
+      "If not enough: sell at a steep discount or hold a hung deal",
+      "Why underwritten commitments carry meaningful fees"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-094",
+    "number": "MKT-70",
+    "lesson": "cm-d-6",
+    "q": "How is a bridge loan typically taken out?",
+    "a": "It is usually refinanced after signing and before or shortly after closing by issuing permanent financing: high yield or investment grade bonds, a syndicated term loan, or equity or equity-linked securities. The banks that committed the bridge generally lead the takeout deals. In many transactions, the permanent financing is raised before closing, so the bridge is never drawn and just expires once the commitments are reduced.",
+    "keyPoints": [
+      "Refinanced with permanent financing: bonds, term loans or equity",
+      "Committing banks usually lead the takeout",
+      "Often raised before closing",
+      "Bridge frequently never drawn and just expires"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-095",
+    "number": "MKT-131",
+    "lesson": "cm-d-6",
+    "q": "What's the difference between an underwritten and a best-efforts debt syndication?",
+    "a": "In an underwritten deal, the arrangers commit to provide the full amount, so if they can't sell enough to investors they must hold the shortfall themselves, subject to flex. In a best-efforts deal, the arrangers only commit to try; if demand is weak, the deal may be downsized, repriced or pulled. Underwritten deals give the borrower certainty and earn higher fees, while best-efforts deals shift market risk to the borrower.",
+    "keyPoints": [
+      "Underwritten: arrangers commit to the full amount, hold any shortfall",
+      "Subject to flex",
+      "Best-efforts: only commit to try; deal can be downsized or pulled",
+      "Underwritten earns higher fees; best-efforts shifts risk to borrower"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-096",
+    "number": "MKT-197",
+    "lesson": "cm-d-6",
+    "q": "Which companies can issue commercial paper?",
+    "a": "Mainly large, highly rated companies, financial institutions and some municipalities with top-tier short-term ratings, such as A-1/P-1 or A-2/P-2. Because CP is unsecured and investors like money market funds face strict credit limits, weaker credits generally can't access the market or only at uncompetitive rates. Those companies typically rely on revolvers or asset-backed commercial paper programs instead.",
+    "keyPoints": [
+      "Large, highly rated companies, financial institutions, some municipalities",
+      "Need top short-term ratings, e.g. A-1/P-1 or A-2/P-2",
+      "Unsecured, and money funds face strict credit limits",
+      "Weaker credits use revolvers or asset-backed CP instead"
+    ],
+    "difficulty": "easy"
+  }
+]

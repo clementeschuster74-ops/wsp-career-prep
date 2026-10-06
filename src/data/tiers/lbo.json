@@ -1,0 +1,245 @@
+{
+  "LBO-1": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "must-know",
+      "Restructuring": "essential",
+      "Hedge Fund / Equity Research": "essential",
+      "Corporate FP&A": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "The definition. Opens almost every LBO conversation, in any role."
+  },
+  "LBO-3": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "must-know"
+    },
+    "why": "Returns drivers (debt paydown, EBITDA growth, multiple expansion) are the core of the topic."
+  },
+  "LBO-4": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "must-know"
+    },
+    "why": "The most-asked qualitative LBO question."
+  },
+  "LBO-5": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Exit routes are standard PE knowledge."
+  },
+  "LBO-6": {
+    "tiers": {
+      "Private Equity": "must-know",
+      "Corporate FP&A": "essential"
+    },
+    "why": "How sponsors create value; PE always, and FP&A at sponsor-backed companies."
+  },
+  "LBO-7": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Debt paydown as equity value creation."
+  },
+  "LBO-8": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "2 and 20: basic fund economics every PE candidate should know."
+  },
+  "LBO-9": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "must-know"
+    },
+    "why": "Sources and uses is the first schedule in every LBO."
+  },
+  "LBO-11": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "essential"
+    },
+    "why": "LBO vs DCF tests whether you see the LBO as a returns analysis, not a valuation."
+  },
+  "LBO-12": {
+    "tiers": {
+      "Private Equity": "must-know"
+    },
+    "why": "IRR is the language of PE."
+  },
+  "LBO-13": {
+    "tiers": {
+      "Private Equity": "must-know"
+    },
+    "why": "MoM is the other half of how PE measures returns."
+  },
+  "LBO-14": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "2x/3x in five years: PE expects instant mental math."
+  },
+  "LBO-16": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Purchase price vs IRR: a quick test of returns intuition."
+  },
+  "LBO-17": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "PE expects the leverage math with numbers; IB asks it less often."
+  },
+  "LBO-18": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Classic follow-up testing that you understand default risk and debt capacity."
+  },
+  "LBO-19": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Synergies vs sponsor returns: a staple in IB and in takeout analysis on the buy side."
+  },
+  "LBO-20": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "must-know",
+      "Restructuring": "must-know"
+    },
+    "why": "Debt sizing from leverage and coverage multiples; central to PE and restructuring."
+  },
+  "LBO-21": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "The capital structure stack; restructuring lives in it, credit desks trade it."
+  },
+  "LBO-22": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "must-know"
+    },
+    "why": "\"Walk me through an LBO\" is the single most common LBO question in IB and PE."
+  },
+  "LBO-24": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Why both IRR and MoM: a frequent conceptual follow-up."
+  },
+  "LBO-25": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "must-know"
+    },
+    "why": "Paper LBOs are near-universal in PE and increasingly common in IB."
+  },
+  "LBO-26": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Leverage vs IRR and MoM; the key trade-off in returns analysis."
+  },
+  "LBO-33": {
+    "tiers": {
+      "Restructuring": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "Seniority drives recovery and pricing; core for restructuring and credit."
+  },
+  "LBO-44": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Exit equity value: the last step of every LBO."
+  },
+  "LBO-50": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "The flip side of a good candidate."
+  },
+  "LBO-51": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Cash-burning growth company as an LBO: a common judgment test."
+  },
+  "LBO-52": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Diligence questions show investor judgment; a PE staple."
+  },
+  "LBO-53": {
+    "tiers": {
+      "Private Equity": "must-know"
+    },
+    "why": "\"Pitch me a company\" is asked in nearly every PE process."
+  },
+  "LBO-54": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "What an investment thesis should cover; pairs with the pitch."
+  },
+  "LBO-60": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Dividend recaps come up often in PE."
+  },
+  "LBO-63": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Rollover equity appears in most sponsor deals."
+  },
+  "LBO-77": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "3x in 5 vs 2x in 2: a classic IRR vs MoM test."
+  },
+  "LBO-84": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Rates vs debt capacity and valuations: current and frequently asked."
+  },
+  "LBO-87": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "A worked paper LBO with numbers; practice for the real thing."
+  },
+  "LBO-88": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Backsolving max purchase price for a target IRR."
+  },
+  "LBO-113": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Take-privates matter to event-driven and equity investors."
+  },
+  "LBO-155": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Returns attribution: breaking the IRR into its drivers."
+  },
+  "LBO-167": {
+    "tiers": {
+      "Restructuring": "must-know"
+    },
+    "why": "Cash flow that can't cover debt service is where restructuring work begins."
+  }
+}

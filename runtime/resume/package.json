@@ -1,0 +1,35 @@
+{
+  "name": "resume-builder",
+  "private": true,
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "type": "module",
+  "scripts": {
+    "build:coach": "node scripts/build-coach-rich-text.mjs",
+    "build:voice": "node scripts/build-voice-orb.mjs",
+    "test": "npm run test:offline",
+    "test:offline": "python3 test_render_deployment.py",
+    "test:browser": "node test_render_browser.mjs",
+    "build:docs": "node scripts/build-docs-editor.mjs"
+  },
+  "dependencies": {
+    "@paper-design/shaders-react": "0.0.76",
+    "katex": "0.16.47",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "rehype-katex": "7.0.1",
+    "rehype-stringify": "10.0.1",
+    "remark-gfm": "4.0.1",
+    "remark-math": "6.0.0",
+    "remark-parse": "11.0.0",
+    "remark-rehype": "11.1.2",
+    "superdoc": "2.16.0",
+    "unified": "11.0.5"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "playwright": "1.63.0",
+    "rolldown": "1.1.4"
+  }
+}

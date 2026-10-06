@@ -1,0 +1,1220 @@
+[
+  {
+    "id": "cm-hedge-funds-001",
+    "number": "MKT-51",
+    "lesson": "cm-h-1",
+    "q": "Pitch me a stock.",
+    "a": "I'd structure it in four parts. First, a one-line recommendation: long or short, the current price, my target, and the implied upside. Second, two or three thesis points explaining where I differ from consensus, each backed by evidence such as unit economics, margin drivers, or a mispriced segment. Third, valuation: how I got to the target using a multiple or DCF, with bull, base, and bear cases. Fourth, catalysts that will close the gap and the key risks, plus what would make me exit. A strong pitch fits in about two minutes and invites follow-up questions.",
+    "keyPoints": [
+      "Open with the call: long/short, price, target, upside",
+      "Two or three variant-view thesis points backed by evidence",
+      "Valuation method with bull, base, and bear cases",
+      "Watch out: skipping catalysts, risks, and exit triggers"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-002",
+    "number": "MKT-21",
+    "lesson": "cm-h-1",
+    "q": "What makes a stock pitch good versus mediocre?",
+    "a": "A good pitch has a clear variant view, meaning a specific reason the market is wrong, rather than just 'this is a great company.' It quantifies the upside with a defensible valuation, names catalysts that will make the market recognize the mispricing within a reasonable time frame, and honestly addresses risks. Mediocre pitches recite the business description, rely on consensus facts everyone already knows, and have no view on timing or downside. Conviction plus humility about what could go wrong is what interviewers look for.",
+    "keyPoints": [
+      "Clear variant view: a specific reason the market is wrong",
+      "Quantified upside with a defensible valuation",
+      "Catalysts with a time frame, plus honest risks",
+      "Watch out: reciting the business description or consensus facts"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-003",
+    "number": "MKT-87",
+    "lesson": "cm-h-1",
+    "q": "How do you come up with investment ideas?",
+    "a": "I use a mix of screens and reading. Quantitative screens flag stocks that look cheap on EV/EBITDA or FCF yield, have big price drops, or show improving returns on capital. Qualitatively, I read earnings transcripts, industry trade publications, and filings, and I watch for events like spin-offs, management changes, or index changes that can force selling. I also look at companies adjacent to ones I already know, such as suppliers and competitors. The goal is to find situations where there's a reason the price may be wrong, then do the deep work.",
+    "keyPoints": [
+      "Quant screens: cheap EV/EBITDA or FCF yield, big drops, rising ROIC",
+      "Reading: transcripts, trade press, filings",
+      "Events: spin-offs, management or index changes, forced selling",
+      "Goal: a reason the price may be wrong, then deep work"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-004",
+    "number": "MKT-88",
+    "lesson": "cm-h-1",
+    "q": "What is a catalyst, and why does it matter in a pitch?",
+    "a": "A catalyst is an identifiable event that should cause the market to re-price the stock toward your view, such as an earnings release showing margin expansion, a product launch, an asset sale, a spin-off, or a new management team. It matters because being right on value isn't enough; if nothing forces the market to recognize it, the stock can stay mispriced for years and your capital is tied up. Catalysts also give you checkpoints to test whether the thesis is playing out.",
+    "keyPoints": [
+      "An identifiable event that re-prices the stock toward your view",
+      "Examples: earnings, product launch, asset sale, spin-off, new CEO",
+      "Without one, a mispriced stock can stay mispriced for years",
+      "Gives checkpoints to test the thesis"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-005",
+    "number": "MKT-158",
+    "lesson": "cm-h-1",
+    "q": "What is your variant view, and how do you know it differs from consensus?",
+    "a": "A variant view is the specific belief I hold that the market doesn't. To confirm it's truly different, I compare my forecasts to sell-side consensus estimates for revenue, margins, and EPS, and I back out what growth or margin the current price implies with a reverse DCF. If my numbers are meaningfully above or below those implied expectations and I can point to evidence the market is under-weighting, I have a variant view. If my forecasts match consensus, the idea is probably already priced in.",
+    "keyPoints": [
+      "The specific belief you hold that the market doesn't",
+      "Compare your forecasts to sell-side consensus",
+      "Reverse DCF: back out what the price implies",
+      "Watch out: forecasts matching consensus means it's priced in"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-006",
+    "number": "MKT-159",
+    "lesson": "cm-h-1",
+    "q": "How would you value the company you're pitching?",
+    "a": "I'd use the method that best fits the business and triangulate with a second one. For a stable cash generator, I'd use a DCF plus EV/EBITDA or P/FCF compared with peers and the company's own history. For example, if I forecast EBITDA of $500 million next year and peers trade at 10x, that implies a $5 billion enterprise value; subtracting $1 billion of net debt gives $4 billion of equity, or $40 per share on 100 million shares. I'd then stress test the key assumptions to build bear and bull cases.",
+    "keyPoints": [
+      "Pick the best-fit method and triangulate with a second",
+      "DCF plus EV/EBITDA or P/FCF vs. peers and history",
+      "$500M EBITDA × 10x = $5B EV, less $1B net debt = $40/share",
+      "Stress test key assumptions for bull and bear cases"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-007",
+    "number": "MKT-52",
+    "lesson": "cm-h-1",
+    "q": "What are the biggest risks to your thesis, and how would you mitigate them?",
+    "a": "I'd name the two or three risks that would actually break the thesis, not generic ones like 'the market could fall.' For example, a key customer renegotiating pricing, a competitor entering the market, or input costs rising. For each, I'd estimate the downside to the stock if it happens and how likely I think it is. Mitigation can be position sizing, hedging with a short on a peer or sector ETF, or setting clear thesis-break triggers where I'd exit. Showing you've thought seriously about the bear case builds credibility.",
+    "keyPoints": [
+      "Name two or three risks that would actually break the thesis",
+      "Estimate downside and likelihood for each",
+      "Mitigate: sizing, hedging a peer or ETF, thesis-break triggers",
+      "Watch out: generic risks like \"the market could fall\""
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-008",
+    "number": "MKT-160",
+    "lesson": "cm-h-1",
+    "q": "What would make you exit the position?",
+    "a": "There are three exit triggers. First, the thesis plays out and the stock reaches my target, so the risk/reward is no longer attractive and I either trim or reset the target based on new information. Second, the thesis breaks: a key assumption proves wrong, such as margins failing to expand for reasons I didn't anticipate, and I sell regardless of price. Third, a better opportunity comes along for the same capital. I'd define these triggers before entering so I'm not rationalizing after the fact.",
+    "keyPoints": [
+      "Target reached: risk/reward no longer attractive, trim or reset",
+      "Thesis breaks: sell regardless of price",
+      "A better use of the capital comes along",
+      "Watch out: define triggers before entering, not after"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-009",
+    "number": "MKT-350",
+    "lesson": "cm-h-1",
+    "q": "How would you size a position in the stock you're pitching?",
+    "a": "Sizing depends on conviction, upside versus downside, liquidity, and how the name correlates with the rest of the book. A simple framework is to size so that the bear case loses an acceptable share of the portfolio. For example, if I'm willing to lose 1% of NAV and the bear case is a 25% drop, the position should be about 4% of NAV. I'd also check that the position is small relative to average daily volume so I can exit, and scale in over time as catalysts confirm the thesis.",
+    "keyPoints": [
+      "Drivers: conviction, upside vs. downside, liquidity, correlation",
+      "Size so the bear case loses an acceptable share of NAV",
+      "Willing to lose 1%, bear case −25% → about 4% of NAV",
+      "Check size vs. average daily volume; scale in on catalysts"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-010",
+    "number": "MKT-214",
+    "lesson": "cm-h-1",
+    "q": "How do you analyze a company's business model?",
+    "a": "I start with how the company makes money: who the customers are, what they pay for, and whether revenue is recurring, transactional, or project-based. Then I look at unit economics, including gross margin, customer acquisition cost, and retention, and at the cost structure, especially how much is fixed versus variable, which drives operating leverage. Finally, I assess capital intensity and cash conversion, since a business that needs heavy capex or working capital to grow is worth less than one that grows with little reinvestment.",
+    "keyPoints": [
+      "How it makes money: customers, what they pay, recurring or not",
+      "Unit economics: gross margin, CAC, retention",
+      "Fixed vs. variable costs drive operating leverage",
+      "Capital intensity and cash conversion affect value"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-011",
+    "number": "MKT-266",
+    "lesson": "cm-h-1",
+    "q": "What's your price target and how did you get there?",
+    "a": "I'd give a specific number, a time frame, and the method. For example: 'My 12-month target is $60, based on 14x my forward EPS estimate of $4.30, which is above consensus of $3.80 because I expect margin expansion from the cost program. The 14x is in line with the stock's five-year average and a slight discount to peers.' Then I'd show the range: a bear case at $38 and a bull case at $75, which gives an attractive upside-to-downside ratio from the current price.",
+    "keyPoints": [
+      "Give a specific number, time frame, and method",
+      "Example: 14x forward EPS of $4.30 ≈ $60",
+      "Explain why your estimate differs from consensus",
+      "Show the bear-to-bull range and the upside/downside skew"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-012",
+    "number": "MKT-187",
+    "lesson": "cm-h-1",
+    "q": "If this opportunity is so obvious, why hasn't the market already priced it in?",
+    "a": "You need a credible reason for the mispricing. Common ones: the company is under-followed or too small for large funds; a forced seller exists, such as index deletion or a spin-off shareholder base that doesn't want the stock; recent bad news has anchored investors to the past; accounting or segment reporting hides the value of a business; or the market is focused on the short term while the payoff is 18 to 24 months out. If I can't explain why others are wrong, I should question whether my view really is different.",
+    "keyPoints": [
+      "You need a credible reason for the mispricing",
+      "Under-followed, or forced sellers like index deletions and spin-offs",
+      "Anchoring on bad news, hidden segment value, short-term focus",
+      "Watch out: if you can't explain it, question your variant view"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-013",
+    "number": "MKT-267",
+    "lesson": "cm-h-1",
+    "q": "Pitch me a short.",
+    "a": "The structure matches a long pitch, but the bar is higher because losses are unlimited and you pay to borrow. I'd open with the recommendation and downside target, then explain why the stock is overvalued: for example, deteriorating fundamentals the market hasn't recognized, aggressive accounting, an unsustainable business model, or a valuation that assumes unrealistic growth. I'd name a catalyst that will expose the problem soon, since timing matters more on a short, and address borrow cost, short interest, and squeeze risk. Good shorts often focus on fundamental decline rather than just a high multiple.",
+    "keyPoints": [
+      "Same structure as a long, but a higher bar",
+      "Losses are unlimited and borrow costs money",
+      "A near-term catalyst matters more on a short",
+      "Watch out: a high multiple alone is a weak short thesis"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-014",
+    "number": "MKT-215",
+    "lesson": "cm-h-1",
+    "q": "How do you evaluate a management team when pitching a stock?",
+    "a": "I look at track record and incentives. Track record means whether they've hit past guidance, how their acquisitions have worked out, and how they've allocated capital between reinvestment, M&A, buybacks, and dividends. Incentives means how they're paid: compensation tied to return on capital or per-share value creation is better than pay tied to revenue growth or adjusted EBITDA. I also look at insider ownership and buying or selling, and how candid they are on earnings calls when things go badly.",
+    "keyPoints": [
+      "Track record: hitting guidance, M&A outcomes, capital allocation",
+      "Incentives: pay tied to ROIC or per-share value",
+      "Insider ownership and buying or selling",
+      "Watch out: pay tied to revenue or adjusted EBITDA is a red flag"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-015",
+    "number": "MKT-268",
+    "lesson": "cm-h-1",
+    "q": "What KPIs would you track to monitor your thesis?",
+    "a": "I'd track the few metrics that directly test my variant view, not every number the company reports. If my thesis is margin expansion from pricing power, I'd watch price realization, gross margin, and volume trends. For a subscription business, I'd track net revenue retention, churn, and customer acquisition cost payback. I'd also track consensus revisions, since a thesis working often shows up as estimates moving toward mine. Setting expected values for each KPI up front makes it clear when the thesis is off track.",
+    "keyPoints": [
+      "Track only the few metrics that test your variant view",
+      "Margin thesis: price realization, gross margin, volume",
+      "Subscription: net revenue retention, churn, CAC payback",
+      "Set expected KPI values up front; watch consensus revisions"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-016",
+    "number": "MKT-269",
+    "lesson": "cm-h-1",
+    "q": "Why might you focus on free cash flow rather than earnings in a pitch?",
+    "a": "Earnings can be distorted by accounting choices, while free cash flow shows the cash the business actually generates for shareholders after reinvestment. Two companies with the same EPS can have very different FCF if one has heavy capex, growing working capital, or large non-cash gains. A stock trading at a 7% FCF yield with stable cash generation is often a stronger case than one that looks cheap on P/E but converts little of its earnings to cash. Divergence between net income and FCF is also a useful red flag.",
+    "keyPoints": [
+      "Earnings can be distorted by accounting choices",
+      "FCF is cash generated after reinvestment",
+      "Same EPS can mean very different FCF: capex, working capital",
+      "Net income vs. FCF divergence is a red flag"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-017",
+    "number": "MKT-161",
+    "lesson": "cm-h-1",
+    "q": "How do you use bull, base, and bear cases in a pitch?",
+    "a": "Each case ties specific assumptions to a price, which shows the risk/reward instead of just a single target. For example, with the stock at $50: bear case $40 if margins stay flat, base case $65 if the cost program works, bull case $80 if a new product also succeeds. That gives $15 of base-case upside against $10 of downside, and I can attach rough probabilities to get an expected value. The skew matters more than the base case alone; I want situations where the downside is limited and the upside is large.",
+    "keyPoints": [
+      "Each case ties specific assumptions to a price",
+      "Example at $50: bear $40, base $65, bull $80",
+      "Attach probabilities to get an expected value",
+      "The skew matters more than the base case alone"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-018",
+    "number": "MKT-270",
+    "lesson": "cm-h-1",
+    "q": "If I gave you a company's annual report and two hours, how would you prepare a pitch?",
+    "a": "I'd budget time deliberately. Spend 20 minutes on the business overview, segment data, and MD&A to understand how the company makes money and what's changing. Spend 30 minutes on the financials: revenue growth, margins, cash conversion, and leverage over three years. Spend 30 minutes on a quick valuation using a multiple versus peers and a simple forecast. Use the rest to form a view, identify catalysts and risks, and write a one-page summary. The goal is a clear recommendation with support, not a perfect model.",
+    "keyPoints": [
+      "Budget time: business, financials, valuation, then view",
+      "Business overview, segments, MD&A first",
+      "Three years of growth, margins, cash conversion, leverage",
+      "Goal: clear recommendation with support, not a perfect model"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-019",
+    "number": "MKT-22",
+    "lesson": "cm-h-2",
+    "q": "What is a hedge fund, and how is it different from a mutual fund?",
+    "a": "A hedge fund is a private investment vehicle, open only to accredited or institutional investors, that can use a wide range of strategies including shorting, leverage, and derivatives. Mutual funds are offered to the public and are more heavily regulated: they generally have limits on leverage and shorting, must offer daily liquidity, and are usually judged against a benchmark. Hedge funds typically target absolute returns, offer less frequent liquidity with lockups, and charge a management fee plus a performance fee.",
+    "keyPoints": [
+      "Private vehicle for accredited or institutional investors",
+      "Can short, use leverage and derivatives",
+      "Mutual funds: public, regulated, daily liquidity, benchmarked",
+      "Hedge funds: absolute returns, lockups, management plus performance fee"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-020",
+    "number": "MKT-23",
+    "lesson": "cm-h-2",
+    "q": "Explain a long/short equity strategy.",
+    "a": "A long/short equity fund buys stocks it expects to outperform and shorts stocks it expects to underperform. The shorts reduce market exposure and can also generate alpha if they fall. Most long/short funds run net long, for example 130% long and 70% short, giving 60% net exposure, so they still benefit from rising markets while having some protection in downturns. Returns come from stock selection on both sides rather than just market direction.",
+    "keyPoints": [
+      "Long expected outperformers, short expected underperformers",
+      "Shorts cut market exposure and can generate alpha",
+      "Usually net long: 130% long, 70% short = 60% net",
+      "Returns come from stock selection on both sides"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-021",
+    "number": "MKT-162",
+    "lesson": "cm-h-2",
+    "q": "How is a market-neutral strategy different from a typical long/short fund?",
+    "a": "A market-neutral fund aims for close to zero net market exposure, usually on a beta-adjusted basis, so returns come almost entirely from the spread between longs and shorts. A typical long/short fund keeps a net long bias and therefore still has meaningful market exposure. Market-neutral funds often also neutralize sector, factor, and country exposures. The result is lower volatility and low correlation with the market, but because the returns per unit of gross exposure are small, they usually run higher leverage.",
+    "keyPoints": [
+      "Targets near-zero net exposure, usually beta-adjusted",
+      "Returns come from the long-short spread",
+      "Often neutralizes sector, factor, and country exposures",
+      "Lower volatility, so typically runs more leverage"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-022",
+    "number": "MKT-163",
+    "lesson": "cm-h-2",
+    "q": "What is merger arbitrage? Walk me through an example.",
+    "a": "Merger arbitrage bets on announced deals closing. In a cash deal, the target trades below the offer price because of the risk the deal fails and the time value of money. Say an acquirer offers $50 per share in cash and the target trades at $48. An arb buys the target and earns $2, or about 4.2%, if the deal closes. If closing is expected in six months, that's roughly an 8.5% annualized return. If the deal breaks, the stock might fall back to $38, a $10 loss, so the spread reflects the market's implied probability of completion.",
+    "keyPoints": [
+      "Bet that an announced deal closes",
+      "Offer $50, target at $48: $2 spread ≈ 4.2%",
+      "Six months to close ≈ 8.5% annualized",
+      "Watch out: break downside ($10) far exceeds the spread ($2)"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-023",
+    "number": "MKT-164",
+    "lesson": "cm-h-2",
+    "q": "What are the main risks in merger arbitrage?",
+    "a": "The main risk is the deal breaking, which causes a loss far bigger than the spread, so the payoff is like selling insurance. Deals break due to regulatory or antitrust blocks, financing failures, a material adverse change, shareholder votes, or the buyer walking away. There's also timing risk: a delay lowers the annualized return even if the deal closes. Deal risk is also correlated in a market sell-off, when financing dries up and many spreads widen together. Arbs manage this with diligence on regulatory issues and diversification across deals.",
+    "keyPoints": [
+      "Deal break loss is far bigger than the spread",
+      "Payoff resembles selling insurance",
+      "Causes: antitrust, financing, MAC, votes, buyer walks",
+      "Also timing risk and correlated breaks in sell-offs"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-024",
+    "number": "MKT-89",
+    "lesson": "cm-h-2",
+    "q": "What is activist investing?",
+    "a": "An activist investor buys a significant stake in a company and pushes for changes to unlock value, such as a sale of the company, a spin-off, cost cuts, a buyback, or management and board changes. Tactics range from private talks with management to public letters and proxy fights for board seats. The thesis is that the company is undervalued because of fixable problems. Activism requires a concentrated position, a long time horizon, and the ability to build support among other shareholders.",
+    "keyPoints": [
+      "Buy a significant stake and push for change",
+      "Asks: sale, spin-off, cost cuts, buyback, board changes",
+      "Tactics: private talks up to public letters and proxy fights",
+      "Needs concentration, a long horizon, and shareholder support"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-025",
+    "number": "MKT-216",
+    "lesson": "cm-h-2",
+    "q": "What is a global macro strategy?",
+    "a": "Global macro funds take positions based on views of macroeconomic trends: interest rates, currencies, inflation, growth, and policy across countries. They trade liquid instruments like government bond futures, FX, equity index futures, and commodities, often with leverage. An example is going long a country's bonds if you expect its central bank to cut rates faster than the market prices. Macro funds are flexible across asset classes, and their returns tend to have low correlation with equity-focused strategies.",
+    "keyPoints": [
+      "Positions on rates, FX, inflation, growth, and policy",
+      "Liquid instruments: bond and index futures, FX, commodities",
+      "Example: long bonds if expecting faster rate cuts than priced",
+      "Flexible across assets, low correlation to equity strategies"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-026",
+    "number": "MKT-217",
+    "lesson": "cm-h-2",
+    "q": "What is a momentum strategy, and why might it work?",
+    "a": "Momentum strategies buy assets that have recently performed well and short those that have performed poorly, on the premise that trends persist over roughly 3 to 12 months. Explanations include investors under-reacting to news at first, herding, and slow diffusion of information. Trend-following funds apply the same idea across futures markets. The main risk is sharp momentum crashes when trends reverse suddenly, often right after a market bottom, when the recently beaten-down stocks rebound hardest.",
+    "keyPoints": [
+      "Buy recent winners, short recent losers",
+      "Trends persist over roughly 3 to 12 months",
+      "Why: under-reaction, herding, slow information diffusion",
+      "Watch out: momentum crashes when trends reverse after bottoms"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-027",
+    "number": "MKT-271",
+    "lesson": "cm-h-2",
+    "q": "What is statistical arbitrage?",
+    "a": "Statistical arbitrage is a quantitative strategy that uses models to find short-term mispricings among many securities, often by betting that the relationship between related stocks will revert to its historical norm. A simple example is a pairs trade: if two historically correlated stocks diverge, you short the outperformer and buy the underperformer. Real stat-arb books hold hundreds or thousands of small positions, are market-neutral, trade at high turnover, and depend heavily on low transaction costs and good risk models.",
+    "keyPoints": [
+      "Quant models find short-term mispricings across many securities",
+      "Bets relationships revert to historical norms",
+      "Pairs trade: short the outperformer, buy the underperformer",
+      "Hundreds of positions, market-neutral, high turnover, low costs"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-028",
+    "number": "MKT-90",
+    "lesson": "cm-h-2",
+    "q": "What does event-driven investing mean?",
+    "a": "Event-driven funds invest around corporate events that can cause a stock or bond to re-price, such as mergers, spin-offs, restructurings, bankruptcies, index changes, and activist campaigns. The edge comes from analyzing the event's likely outcome and timing better than the market, often in situations where regular investors are forced or reluctant to hold the security. Merger arbitrage and distressed investing are both subsets. Returns are driven more by the event than by the overall market direction.",
+    "keyPoints": [
+      "Invest around corporate events that re-price securities",
+      "Mergers, spin-offs, restructurings, bankruptcies, index changes",
+      "Edge: judging outcome and timing better than the market",
+      "Returns driven by the event, not market direction"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-029",
+    "number": "MKT-165",
+    "lesson": "cm-h-2",
+    "q": "What's the difference between gross and net exposure? Give an example.",
+    "a": "Gross exposure is longs plus shorts as a percent of capital, and shows total leverage and risk. Net exposure is longs minus shorts, and shows directional market exposure. For example, a $100 million fund with $150 million long and $90 million short has gross exposure of 240% and net exposure of 60%. Two funds with the same net exposure can have very different risk if one runs much higher gross. Many funds also report beta-adjusted net, since shorting low-beta stocks against high-beta longs leaves more market risk than the headline net suggests.",
+    "keyPoints": [
+      "Gross = longs + shorts; net = longs − shorts",
+      "$150M long, $90M short on $100M: 240% gross, 60% net",
+      "Same net can hide very different risk at higher gross",
+      "Watch out: beta-adjusted net can differ from headline net"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-030",
+    "number": "MKT-91",
+    "lesson": "cm-h-2",
+    "q": "How do hedge funds typically get paid?",
+    "a": "The classic structure is '2 and 20': a 2% annual management fee on assets and a 20% performance fee on profits, though many funds now charge less. A high-water mark means the manager earns performance fees only on new highs, so after a loss they must recover it first. Some funds also have a hurdle rate, meaning the performance fee applies only to returns above a set benchmark. For example, on a $100 million fund that returns 15%, the fees would be $2 million in management fees plus $3 million in performance fees.",
+    "keyPoints": [
+      "Classic \"2 and 20\": 2% management, 20% performance fee",
+      "High-water mark: fees only on new highs",
+      "Hurdle rate: performance fee only above a benchmark",
+      "$100M fund up 15%: $2M + $3M in fees"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-031",
+    "number": "MKT-351",
+    "lesson": "cm-h-2",
+    "q": "How does convertible arbitrage work?",
+    "a": "A convertible arb buys a convertible bond and shorts the issuer's stock to hedge the equity sensitivity, based on the delta of the embedded option. The goal is to profit from the convertible being cheap relative to its components, from collecting the coupon plus the short rebate, and from gamma: as the stock moves, the arb rebalances the hedge, selling stock high and buying low. Risks include credit risk on the issuer, rising borrow costs, liquidity crunches when many arbs sell at once, and volatility falling, which cheapens the embedded option.",
+    "keyPoints": [
+      "Long the convertible, short stock at the option delta",
+      "Profit from cheap convert, coupon plus short rebate, and gamma",
+      "Rebalancing the hedge sells stock high and buys low",
+      "Risks: credit, borrow costs, liquidity crunches, falling volatility"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-032",
+    "number": "MKT-352",
+    "lesson": "cm-h-2",
+    "q": "How would you set up a merger arb trade on a stock-for-stock deal?",
+    "a": "In a stock deal you buy the target and short the acquirer in the exchange ratio to lock in the spread regardless of where the acquirer's stock moves. Say each target share gets 0.5 acquirer shares, the acquirer trades at $80, and the target at $37. The implied deal value is $40, so the spread is $3. Buy 1,000 target shares and short 500 acquirer shares. At closing, the 1,000 target shares convert into 500 acquirer shares, which you deliver to cover the short, locking in $3,000 whatever the acquirer's price. The risk remaining is the deal breaking.",
+    "keyPoints": [
+      "Buy the target, short the acquirer at the exchange ratio",
+      "0.5 × $80 = $40 implied value vs. $37 = $3 spread",
+      "Buy 1,000 target, short 500 acquirer",
+      "Locks in $3,000 at close; remaining risk is a deal break"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-033",
+    "number": "MKT-24",
+    "lesson": "cm-h-2",
+    "q": "Which hedge fund strategy interests you most, and why?",
+    "a": "Pick one and connect it to your skills and experience. For example: 'Long/short equity, because I enjoy digging into businesses and forming a view the market doesn't hold. I've done that in my own stock research and investment club, and I like that the short side forces you to be rigorous about what can go wrong.' Show that you understand how the strategy makes money, its risks, and what a day in the job looks like. Avoid picking a strategy just because it sounds sophisticated.",
+    "keyPoints": [
+      "Pick one strategy and tie it to your skills and experience",
+      "Show how it makes money and its risks",
+      "Show you know what the day-to-day job looks like",
+      "Watch out: picking one just because it sounds sophisticated"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-034",
+    "number": "MKT-272",
+    "lesson": "cm-h-2",
+    "q": "How do multi-manager platforms differ from single-manager hedge funds?",
+    "a": "Multi-manager platforms allocate capital to many independent portfolio managers or teams, each running a market-neutral book with strict risk limits on drawdowns, factor exposure, and net exposure. Managers who breach loss limits get their capital cut or are let go. The platform aims for steady, low-volatility returns through diversification across many uncorrelated books, often with high leverage. A single-manager fund reflects one CIO's process and conviction, typically with more concentrated positions and a higher tolerance for volatility.",
+    "keyPoints": [
+      "Capital split across many independent PMs or teams",
+      "Each book is market-neutral with strict risk limits",
+      "Breach loss limits and capital gets cut",
+      "Single-manager: one CIO, more concentrated, more volatility"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-035",
+    "number": "MKT-273",
+    "lesson": "cm-h-2",
+    "q": "What do credit and distressed debt hedge funds do?",
+    "a": "Credit funds invest in corporate bonds, loans, and credit derivatives, going long issuers they think are undervalued and short those likely to deteriorate, often through CDS. Distressed funds buy the debt of companies in or near bankruptcy at deep discounts, betting that recoveries will exceed the purchase price. The analysis focuses on the capital structure, asset value, covenants, and the likely restructuring outcome. Some distressed funds take control positions, converting their debt into equity of the reorganized company.",
+    "keyPoints": [
+      "Credit: long or short bonds, loans, CDS",
+      "Distressed: buy debt near bankruptcy at deep discounts",
+      "Analyze capital structure, asset value, covenants, restructuring",
+      "Some take control by converting debt into new equity"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-036",
+    "number": "MKT-353",
+    "lesson": "cm-h-2",
+    "q": "What is capital structure arbitrage?",
+    "a": "Capital structure arbitrage exploits inconsistent pricing between different securities of the same company, such as its bonds, CDS, and equity. If the equity is falling sharply but the bonds and CDS barely move, one market is probably wrong, so the trader might buy CDS protection and go long the stock, or the reverse. Models linking equity value and volatility to default probability help identify these gaps. The risk is that the relationship doesn't converge, or a corporate event like an LBO helps one part of the capital structure while hurting another.",
+    "keyPoints": [
+      "Exploit inconsistent pricing across one company's securities",
+      "Bonds, CDS, and equity should tell the same story",
+      "Example: buy CDS protection and go long the stock",
+      "Risks: no convergence, or an LBO helps one layer and hurts another"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-037",
+    "number": "MKT-92",
+    "lesson": "cm-h-3",
+    "q": "What is modern portfolio theory?",
+    "a": "Modern portfolio theory says investors should judge assets by how they affect a portfolio's overall risk and return, not in isolation. Because assets aren't perfectly correlated, combining them reduces portfolio volatility without necessarily reducing expected return. For any level of risk there's a portfolio with the highest expected return, and the set of those portfolios is the efficient frontier. Rational investors should hold efficient portfolios, choosing their position based on risk tolerance.",
+    "keyPoints": [
+      "Judge assets by their effect on the whole portfolio",
+      "Imperfect correlation cuts volatility without cutting return",
+      "Efficient frontier: highest return for each risk level",
+      "Choose your point on it by risk tolerance"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-038",
+    "number": "MKT-25",
+    "lesson": "cm-h-3",
+    "q": "What is the Sharpe ratio? Calculate one for me.",
+    "a": "The Sharpe ratio measures excess return per unit of total risk: portfolio return minus the risk-free rate, divided by the standard deviation of returns. For example, if a fund returns 12%, the risk-free rate is 4%, and volatility is 16%, the Sharpe ratio is (12% - 4%) / 16% = 0.5. Higher is better, and it lets you compare strategies with different risk levels. Its weaknesses are that it treats upside and downside volatility equally and assumes returns are roughly normally distributed.",
+    "keyPoints": [
+      "(Return − risk-free rate) ÷ standard deviation",
+      "(12% − 4%) ÷ 16% = 0.5",
+      "Higher is better; compares different risk levels",
+      "Watch out: treats upside and downside volatility the same"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-039",
+    "number": "MKT-274",
+    "lesson": "cm-h-3",
+    "q": "How is the Sortino ratio different from the Sharpe ratio?",
+    "a": "The Sortino ratio uses only downside deviation in the denominator instead of total standard deviation, so it doesn't penalize upside volatility. That makes it better suited to strategies with skewed returns, such as a fund that has occasional large gains but limited losses. For example, two funds with the same Sharpe could have very different Sortinos if one's volatility is mostly upside. Neither ratio fully captures tail risk, so it's worth looking at drawdowns and skew as well.",
+    "keyPoints": [
+      "Sortino uses only downside deviation in the denominator",
+      "Doesn't penalize upside volatility",
+      "Better for skewed return strategies",
+      "Neither captures tail risk: check drawdowns and skew"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-040",
+    "number": "MKT-93",
+    "lesson": "cm-h-3",
+    "q": "Why does diversification reduce risk?",
+    "a": "Diversification works because assets don't move in perfect lockstep, so losses in some holdings are offset by gains in others. It eliminates idiosyncratic, company-specific risk, which roughly disappears once you hold 20 to 30 stocks across different industries. What it can't remove is systematic, market-wide risk, since all stocks are exposed to the economy and interest rates. That's why CAPM says investors are compensated only for systematic risk, measured by beta.",
+    "keyPoints": [
+      "Assets don't move in perfect lockstep",
+      "Removes idiosyncratic risk: roughly 20 to 30 stocks",
+      "Can't remove systematic, market-wide risk",
+      "CAPM: only systematic risk (beta) is compensated"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-041",
+    "number": "MKT-26",
+    "lesson": "cm-h-3",
+    "q": "What is the efficient market hypothesis? Describe the three forms.",
+    "a": "The EMH says prices fully reflect available information, so you can't consistently earn above-market risk-adjusted returns. The weak form says prices reflect all past price and volume data, so technical analysis doesn't work. The semi-strong form says prices reflect all public information, so fundamental analysis of public filings doesn't produce an edge either. The strong form says prices reflect all information, public and private, so even insiders couldn't profit, which is contradicted by the fact that insider trading is profitable enough to be illegal.",
+    "keyPoints": [
+      "Prices reflect available information: no consistent excess returns",
+      "Weak: past prices, so technical analysis fails",
+      "Semi-strong: all public info, so fundamental analysis fails",
+      "Strong: all info incl. private; contradicted by insider profits"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-042",
+    "number": "MKT-53",
+    "lesson": "cm-h-3",
+    "q": "If markets are efficient, why do hedge funds exist?",
+    "a": "Markets are mostly but not perfectly efficient, and the inefficiencies are what active managers compete for. Mispricings arise from behavioral biases, forced sellers, limits to arbitrage like borrowing costs and capital constraints, and information that's costly to gather and analyze. There's also a paradox: markets become efficient because investors do the research, so someone must be paid for doing it. Hedge funds can also add value through diversification, low correlation, and downside protection even without huge alpha.",
+    "keyPoints": [
+      "Markets are mostly, not perfectly, efficient",
+      "Mispricings: behavioral biases, forced sellers, limits to arbitrage",
+      "Paradox: someone must be paid to make markets efficient",
+      "Also value from diversification and downside protection"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-043",
+    "number": "MKT-94",
+    "lesson": "cm-h-3",
+    "q": "What is beta, and how does it fit into CAPM?",
+    "a": "Beta measures a stock's sensitivity to market moves: a beta of 1.3 means the stock tends to move 1.3% for every 1% move in the market. CAPM uses beta to estimate expected return: risk-free rate plus beta times the market risk premium. For example, with a 4% risk-free rate, a 5% market risk premium, and a beta of 1.3, the expected return is 4% + 1.3 x 5% = 10.5%. Beta captures only systematic risk, since CAPM assumes diversified investors aren't rewarded for company-specific risk.",
+    "keyPoints": [
+      "Beta = sensitivity to market moves",
+      "CAPM: risk-free + beta × market risk premium",
+      "4% + 1.3 × 5% = 10.5%",
+      "Watch out: beta captures only systematic risk"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-044",
+    "number": "MKT-166",
+    "lesson": "cm-h-3",
+    "q": "What is alpha? Calculate it for a fund.",
+    "a": "Alpha is the return a manager earns above what's expected for the market risk they took. Using CAPM: alpha equals actual return minus (risk-free rate + beta x (market return - risk-free rate)). Say a fund returned 14%, its beta is 1.2, the market returned 10%, and the risk-free rate is 3%. Expected return is 3% + 1.2 x 7% = 11.4%, so alpha is 14% - 11.4% = 2.6%. Positive alpha suggests skill, but you'd want it to persist over time and hold up after controlling for other factors.",
+    "keyPoints": [
+      "Return above what CAPM predicts for the risk taken",
+      "Expected: 3% + 1.2 × 7% = 11.4%",
+      "Alpha: 14% − 11.4% = 2.6%",
+      "Watch out: it should persist and survive factor controls"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-045",
+    "number": "MKT-275",
+    "lesson": "cm-h-3",
+    "q": "What is the efficient frontier, and how does the capital market line relate to it?",
+    "a": "The efficient frontier is the curve of risky portfolios offering the highest expected return for each level of volatility. When you add a risk-free asset, the best combinations lie on a straight line from the risk-free rate that is tangent to the frontier: the capital market line. The tangency point is the portfolio with the highest Sharpe ratio, which in theory is the market portfolio. Every investor should hold some mix of that portfolio and the risk-free asset, borrowing to go beyond it or lending to hold less risk.",
+    "keyPoints": [
+      "Frontier: highest return for each volatility level",
+      "CML: line from risk-free rate tangent to the frontier",
+      "Tangency = highest Sharpe, in theory the market portfolio",
+      "Everyone mixes it with the risk-free asset, borrowing or lending"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-046",
+    "number": "MKT-354",
+    "lesson": "cm-h-3",
+    "q": "How does correlation affect the volatility of a two-asset portfolio? Walk me through a calculation.",
+    "a": "Portfolio variance is w1^2 s1^2 + w2^2 s2^2 + 2 w1 w2 rho s1 s2. Take a 50/50 portfolio of two assets, each with 20% volatility. If the correlation is 1, the portfolio volatility is 20%, so there's no benefit. If the correlation is 0, the variance is 0.25 x 0.04 + 0.25 x 0.04 = 0.02, giving a volatility of about 14.1%. If the correlation is -1, the volatility drops to 0%. So the lower the correlation, the bigger the diversification benefit, while the expected return stays the same.",
+    "keyPoints": [
+      "Variance = w1²σ1² + w2²σ2² + 2·w1·w2·ρ·σ1·σ2",
+      "50/50, 20% vol each: ρ = 1 → 20%, ρ = 0 → ~14.1%",
+      "ρ = −1 drops volatility to 0%",
+      "Lower correlation cuts risk; expected return unchanged"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-047",
+    "number": "MKT-276",
+    "lesson": "cm-h-3",
+    "q": "What are the information ratio and tracking error?",
+    "a": "Tracking error is the standard deviation of the difference between a portfolio's return and its benchmark's, which measures how far the manager deviates from the benchmark. The information ratio is the average active return divided by tracking error, or how much excess return the manager earns per unit of active risk. For example, a manager who beats the benchmark by 3% a year with 6% tracking error has an information ratio of 0.5. It's the key metric for judging benchmark-relative managers, while the Sharpe ratio suits absolute-return funds.",
+    "keyPoints": [
+      "Tracking error: std. dev. of return minus benchmark",
+      "Information ratio: active return ÷ tracking error",
+      "3% excess with 6% tracking error = 0.5",
+      "IR for benchmark-relative, Sharpe for absolute-return funds"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-048",
+    "number": "MKT-95",
+    "lesson": "cm-h-3",
+    "q": "What is maximum drawdown, and why do investors care about it?",
+    "a": "Maximum drawdown is the largest peak-to-trough decline in a portfolio's value before a new high. If a fund grows from $100 to $150 and then falls to $105, the drawdown is 30%. Investors care because it captures the real pain of losses in a way volatility doesn't, and because losses need larger gains to recover: a 30% loss needs about a 43% gain to break even. Large drawdowns also trigger redemptions and, at multi-manager platforms, can get a PM's capital cut.",
+    "keyPoints": [
+      "Largest peak-to-trough decline before a new high",
+      "$150 to $105 = 30% drawdown",
+      "A 30% loss needs about a 43% gain to recover",
+      "Triggers redemptions and PM capital cuts"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-049",
+    "number": "MKT-355",
+    "lesson": "cm-h-3",
+    "q": "Does using leverage change a portfolio's Sharpe ratio?",
+    "a": "In theory, no. If you borrow at the risk-free rate, leverage scales both the excess return and the volatility by the same factor, so the Sharpe ratio stays the same. For example, a 6% excess return with 10% volatility has a Sharpe of 0.6; at 2x leverage, it's 12% over 20%, still 0.6. In practice, the ratio falls because borrowing costs exceed the risk-free rate, and leverage adds risks the Sharpe ratio doesn't capture: margin calls, forced selling at bad prices, and fatter tails.",
+    "keyPoints": [
+      "In theory no: excess return and volatility scale equally",
+      "6%/10% = 0.6; at 2x, 12%/20% still 0.6",
+      "In practice it falls: borrowing costs exceed risk-free",
+      "Watch out: Sharpe misses margin calls and forced selling"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-050",
+    "number": "MKT-277",
+    "lesson": "cm-h-3",
+    "q": "What does behavioral finance say about market efficiency?",
+    "a": "Behavioral finance argues that investors make systematic errors that can push prices away from fundamental value. Examples include overconfidence, loss aversion, anchoring on past prices, herding, and under-reaction to news. These biases help explain anomalies like momentum, post-earnings drift, and bubbles. Mispricings can persist because arbitrage is limited: betting against them requires capital, involves borrowing costs, and the mispricing can get worse before it corrects. That's the opening active investors try to exploit.",
+    "keyPoints": [
+      "Investors make systematic errors that move prices from value",
+      "Biases: overconfidence, loss aversion, anchoring, herding",
+      "Explains momentum, post-earnings drift, bubbles",
+      "Limits to arbitrage let mispricings persist"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-051",
+    "number": "MKT-278",
+    "lesson": "cm-h-3",
+    "q": "How would you evaluate a portfolio manager's performance beyond raw returns?",
+    "a": "I'd look at risk-adjusted returns such as the Sharpe ratio and alpha after adjusting for market and factor exposure, since high returns might just come from high beta or leverage. I'd examine drawdowns, how consistent returns are across market regimes, and whether performance comes from a few lucky bets or many positions. I'd also check the hit rate and the ratio of average win to average loss, and whether results match the stated process. A long track record matters, since short periods can easily reflect luck.",
+    "keyPoints": [
+      "Risk-adjusted: Sharpe and alpha after factor exposure",
+      "Drawdowns and consistency across market regimes",
+      "Hit rate and average win vs. average loss",
+      "Watch out: short track records can reflect luck"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-052",
+    "number": "MKT-356",
+    "lesson": "cm-h-3",
+    "q": "What are factor models, and how do they extend CAPM?",
+    "a": "Factor models explain returns using several systematic drivers rather than just market beta. The Fama-French three-factor model adds size (small minus big) and value (high book-to-market minus low), and later versions add profitability, investment, and momentum. For hedge funds, factor models help separate true stock-picking alpha from cheap factor exposure. If a manager's outperformance disappears after controlling for value and momentum, investors could get similar returns more cheaply through factor funds.",
+    "keyPoints": [
+      "Explain returns with several systematic factors, not just beta",
+      "Fama-French: adds size (SMB) and value (HML)",
+      "Later: profitability, investment, momentum",
+      "Separates true alpha from cheap factor exposure"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-053",
+    "number": "MKT-357",
+    "lesson": "cm-h-3",
+    "q": "Why can diversification fail during a market crisis?",
+    "a": "In crises, correlations between risky assets tend to rise toward one as investors sell everything at once to raise cash or cut leverage. Portfolios built using normal-period correlations then turn out much riskier than expected. Crowded positions make it worse, since funds holding similar trades are forced to unwind together. That's why risk managers stress test portfolios using crisis-period correlations, hold assets that do well in panics, and watch liquidity, not just historical volatility.",
+    "keyPoints": [
+      "Correlations rise toward one in a crisis",
+      "Everyone sells to raise cash or cut leverage",
+      "Crowded trades unwind together",
+      "Stress test with crisis correlations and watch liquidity"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-054",
+    "number": "MKT-27",
+    "lesson": "cm-h-4",
+    "q": "Walk me through how a short sale works.",
+    "a": "To short, you borrow shares through your broker from an owner and sell them at the current price, planning to buy them back later at a lower price and return them. For example, you borrow and sell 1,000 shares at $50, receiving $50,000. If the stock falls to $40, you buy back 1,000 shares for $40,000 and return them, making $10,000 before costs. While short, you pay a borrow fee, owe any dividends to the lender, and must post margin. If the stock rises instead, you lose money.",
+    "keyPoints": [
+      "Borrow shares via broker, sell now, buy back later",
+      "Sell 1,000 at $50, cover at $40: $10,000 profit",
+      "Costs: borrow fee, dividends owed, margin",
+      "Watch out: you lose if the stock rises"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-055",
+    "number": "MKT-28",
+    "lesson": "cm-h-4",
+    "q": "What are the main risks of short selling?",
+    "a": "First, losses are theoretically unlimited because a stock's price can keep rising, while the maximum gain is 100% if the stock goes to zero. Second, a short squeeze can force you to buy back at high prices. Third, the lender can recall the shares, forcing you to close at a bad time. Fourth, borrow costs can rise sharply for hard-to-borrow names. Finally, the market tends to rise over time, so shorts fight the long-term trend, and a position can go against you for a long time even if you're right in the end.",
+    "keyPoints": [
+      "Losses theoretically unlimited; max gain is 100%",
+      "Short squeeze forces buybacks at high prices",
+      "Share recall and rising borrow costs",
+      "Market drifts up over time, fighting the short"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-056",
+    "number": "MKT-96",
+    "lesson": "cm-h-4",
+    "q": "What is a short squeeze?",
+    "a": "A short squeeze happens when a heavily shorted stock rises sharply, forcing short sellers to buy shares to cover their losses or meet margin calls, and that buying pushes the price even higher. It's most likely when short interest is high relative to the float, days to cover is high, and the borrow is tight. A positive surprise like strong earnings or a takeover bid can start one, as can coordinated retail buying. Squeezes can drive prices far above fundamental value for a while, which is why short positions are usually sized smaller.",
+    "keyPoints": [
+      "Heavily shorted stock rises, shorts forced to cover",
+      "Covering pushes the price even higher",
+      "Risk: high short interest, high days to cover, tight borrow",
+      "Triggers: positive surprise, takeover bid, retail buying"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-057",
+    "number": "MKT-279",
+    "lesson": "cm-h-4",
+    "q": "What is borrow cost, and what does it mean if a stock is hard to borrow?",
+    "a": "Borrow cost is the annual fee a short seller pays to the lender of the shares. For most large, liquid stocks it's minimal, but when demand to short a stock exceeds the available supply of lendable shares, the stock becomes 'hard to borrow' and the fee can climb to 10%, 50%, or higher per year. A high borrow fee eats directly into returns: if you expect a stock to fall 20% over a year but borrow costs 25%, the trade loses money. It also signals a crowded short and higher squeeze and recall risk.",
+    "keyPoints": [
+      "Annual fee paid to the share lender",
+      "Hard to borrow: short demand exceeds lendable supply",
+      "Fees can climb to 10%, 50%, or more a year",
+      "Expect a 20% drop but pay 25% borrow: trade loses"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-058",
+    "number": "MKT-167",
+    "lesson": "cm-h-4",
+    "q": "What's the difference between an index short and an alpha short?",
+    "a": "An index short is a hedge: you short an index future or ETF to reduce market exposure, not because you expect the index to fall in particular. It's cheap, liquid, and has no squeeze risk, but it only offsets beta. An alpha short is a short on a specific stock you expect to underperform, which can generate returns on its own while also hedging. For example, if the market rises 10% and your alpha short rises only 2%, you've earned 8% of relative return. Alpha shorts require much more research and carry company-specific risks.",
+    "keyPoints": [
+      "Index short: hedge via futures or ETF, offsets beta only",
+      "Cheap, liquid, no squeeze risk",
+      "Alpha short: a specific stock you expect to underperform",
+      "Market +10%, alpha short +2%: 8% relative return"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-059",
+    "number": "MKT-168",
+    "lesson": "cm-h-4",
+    "q": "What makes a good short candidate?",
+    "a": "The best shorts combine deteriorating fundamentals with a catalyst. Common traits include declining revenue or market share, margins under pressure, aggressive accounting, rising leverage or cash burn, insider selling, and a valuation that assumes growth the business can't deliver. A high valuation alone is a weak thesis, because expensive stocks can stay expensive. You also want manageable borrow costs and short interest, and a catalyst like an earnings miss, debt maturity, or loss of a key customer to force a re-rating.",
+    "keyPoints": [
+      "Deteriorating fundamentals plus a catalyst",
+      "Falling revenue or share, margin pressure, aggressive accounting",
+      "Rising leverage or cash burn, insider selling",
+      "Watch out: a high valuation alone is a weak thesis"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-060",
+    "number": "MKT-280",
+    "lesson": "cm-h-4",
+    "q": "Why is shorting harder than going long?",
+    "a": "There are several asymmetries. Your upside is capped at 100% while losses are unlimited. A losing short becomes a larger share of your portfolio as the stock rises, whereas a losing long shrinks, so shorts need active risk management. You pay borrow fees and dividends, face recall and squeeze risk, and fight the market's long-term upward drift. Management teams also work to push the stock up and may attack short sellers publicly. The result is that shorts usually need a shorter time horizon and smaller position sizes.",
+    "keyPoints": [
+      "Upside capped at 100%, losses unlimited",
+      "Losing shorts grow as a share of the portfolio",
+      "Borrow fees, dividends, recall and squeeze risk, upward drift",
+      "So shorter horizons and smaller position sizes"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-061",
+    "number": "MKT-97",
+    "lesson": "cm-h-4",
+    "q": "What are short interest and days to cover?",
+    "a": "Short interest is the number of shares sold short, often shown as a percentage of the float. Days to cover is short interest divided by average daily trading volume, which estimates how many days it would take all shorts to buy back their shares. For example, 10 million shares short with 1 million shares of daily volume means 10 days to cover. High readings mean a crowded short: bearish sentiment is already priced in to some degree, and the squeeze risk is higher.",
+    "keyPoints": [
+      "Short interest: shares sold short, often % of float",
+      "Days to cover = short interest ÷ average daily volume",
+      "10M short ÷ 1M daily volume = 10 days",
+      "High readings mean a crowded short and squeeze risk"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-062",
+    "number": "MKT-218",
+    "lesson": "cm-h-4",
+    "q": "What happens if a stock you're short pays a dividend?",
+    "a": "You owe the dividend to the investor you borrowed the shares from, since they'd have received it if they still held the stock. So if you're short 1,000 shares and the company pays a $1 dividend, $1,000 comes out of your account. The stock price typically drops by about the dividend amount on the ex-date, so the net effect is roughly neutral, but it's still a real cost to consider, especially for high-yield stocks or when a special dividend is announced.",
+    "keyPoints": [
+      "You owe the dividend to the share lender",
+      "Short 1,000 shares, $1 dividend: $1,000 out",
+      "Price drops about the dividend on the ex-date",
+      "Roughly neutral, but watch high-yield and special dividends"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-063",
+    "number": "MKT-98",
+    "lesson": "cm-h-4",
+    "q": "What are special situations, and why do investors focus on them?",
+    "a": "Special situations are investments driven by a specific corporate event rather than general market moves: spin-offs, mergers, restructurings, bankruptcies, rights offerings, tender offers, and index changes. They attract attention because the event often creates mispricing, such as forced selling or complexity that keeps many investors away. The payoff is also tied to the event's outcome and timing, which makes returns less correlated with the market. The edge comes from careful work on legal, structural, and valuation details.",
+    "keyPoints": [
+      "Driven by a specific corporate event, not the market",
+      "Spin-offs, mergers, restructurings, bankruptcies, tenders, index changes",
+      "Forced selling and complexity create mispricing",
+      "Returns less correlated with the market"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-064",
+    "number": "MKT-169",
+    "lesson": "cm-h-4",
+    "q": "Why do spin-offs often create investment opportunities?",
+    "a": "When a parent company spins off a subsidiary, it distributes the new shares to its existing shareholders, many of whom didn't choose to own that business. Index funds may have to sell if the spin-off doesn't fit their index, and large funds may sell because the new company is too small. That forced selling can depress the price early on. Spin-offs also often come with new, better-incentivized management, and the business may get more focus once it's independent. Both the spin-off and the remaining parent can be interesting to analyze.",
+    "keyPoints": [
+      "Shares go to holders who didn't choose the business",
+      "Index funds and large funds forced or inclined to sell",
+      "Forced selling depresses the early price",
+      "New incentivized management and sharper focus"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-065",
+    "number": "MKT-358",
+    "lesson": "cm-h-4",
+    "q": "Why can equity of a company emerging from bankruptcy be attractive?",
+    "a": "When a company exits Chapter 11, its old debt is often converted into new equity, which lands with creditors, many of whom are bond or loan funds that can't or don't want to hold stock. They sell, which pressures the price. The reorganized company usually has a cleaner balance sheet, lower interest costs, and sometimes tax assets, but little sell-side coverage and no trading history, so it's under-followed. Investors who analyze the new capital structure and normalized earnings can find stocks priced well below fair value.",
+    "keyPoints": [
+      "Old debt converts to new equity held by creditors",
+      "Bond and loan funds sell, pressuring the price",
+      "Cleaner balance sheet, lower interest, possible tax assets",
+      "Under-followed: little coverage, no trading history"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-066",
+    "number": "MKT-359",
+    "lesson": "cm-h-4",
+    "q": "How would you analyze a tender offer from a special situations perspective?",
+    "a": "In a tender offer, a company or acquirer offers to buy shares at a set price, usually a premium, within a limited window. The key questions are the offer price versus the market price, the conditions, and proration. If the company is buying back only 20% of shares and more are tendered, each holder gets only a portion bought at the offer price, and the rest stay at the market price, which may fall after the offer closes. So your blended return depends on expected proration and the likely post-tender price, not just the headline premium.",
+    "keyPoints": [
+      "Offer to buy shares at a premium in a limited window",
+      "Key: offer vs. market price, conditions, proration",
+      "Oversubscribed: only part of your shares bought",
+      "Watch out: judging it on the headline premium alone"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-067",
+    "number": "MKT-281",
+    "lesson": "cm-h-4",
+    "q": "You short 2,000 shares at $80 and cover at $95. What's your P&L, and what else affects it?",
+    "a": "The gross loss is 2,000 x ($95 - $80) = $30,000. You'd also subtract borrow costs; at a 3% annual fee on a $160,000 position held for six months, that's about $2,400. Add any dividends paid, say $1,000, for a total loss of about $33,400. As a percentage of the initial short value of $160,000, that's roughly a 21% loss. Notice the position also grew from $160,000 to $190,000 of exposure as it went against you, which is why losing shorts need to be resized.",
+    "keyPoints": [
+      "Gross loss: 2,000 × ($95 − $80) = $30,000",
+      "Add borrow (~$2,400) and dividends (~$1,000): ~$33,400",
+      "About 21% of the $160,000 initial short",
+      "Watch out: exposure grew to $190,000 as it moved against you"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-068",
+    "number": "MKT-282",
+    "lesson": "cm-h-4",
+    "q": "Why do index additions and deletions create trading opportunities?",
+    "a": "When a stock is added to a major index, index funds must buy it by the effective date regardless of price, and when it's removed they must sell. That creates predictable, price-insensitive demand or supply. Traders can position ahead of expected changes or provide liquidity to index funds on the rebalance date. Deleted stocks can be oversold by forced sellers and then rebound. Because the effect is well known, much of the move is often priced in early, so the edge comes from predicting changes before they're announced.",
+    "keyPoints": [
+      "Index funds must buy adds and sell deletes regardless of price",
+      "Predictable, price-insensitive demand or supply",
+      "Deleted stocks can be oversold then rebound",
+      "Watch out: much is priced in early; edge is predicting changes"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-069",
+    "number": "MKT-360",
+    "lesson": "cm-h-4",
+    "q": "What is a locate, and what is naked short selling?",
+    "a": "Before shorting, a broker must have a locate, meaning reasonable grounds to believe the shares can be borrowed and delivered on settlement. Naked short selling means selling without borrowing or arranging to borrow the shares, which can lead to failures to deliver. It's largely restricted in the US and other markets because it can create artificial supply and drive prices down. Short sellers also face disclosure rules in some countries, and regulators can impose temporary bans on shorting certain stocks during periods of market stress.",
+    "keyPoints": [
+      "Locate: reasonable grounds shares can be borrowed and delivered",
+      "Naked shorting: selling without borrowing or arranging to",
+      "Can cause failures to deliver and artificial supply",
+      "Largely restricted; regulators can ban shorting in stress"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-070",
+    "number": "MKT-361",
+    "lesson": "cm-h-4",
+    "q": "What accounting red flags would you look for in a potential short?",
+    "a": "Key red flags include net income consistently exceeding operating cash flow, receivables growing much faster than revenue, which suggests aggressive revenue recognition, rising inventory relative to sales, and frequent one-time charges that turn into recurring adjustments. I'd also watch for capitalized expenses that should be operating costs, changes in auditors or accounting policies, related-party transactions, and a growing gap between GAAP and adjusted earnings. These don't prove fraud, but they suggest earnings quality is weaker than reported.",
+    "keyPoints": [
+      "Net income consistently above operating cash flow",
+      "Receivables or inventory growing faster than sales",
+      "Recurring \"one-time\" charges and capitalized expenses",
+      "Auditor or policy changes, related parties, GAAP vs. adjusted gap"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-071",
+    "number": "MKT-29",
+    "lesson": "cm-h-5",
+    "q": "What is value investing?",
+    "a": "Value investing means buying securities for less than their intrinsic value, meaning what the business is truly worth based on its cash flows and assets. The investor estimates intrinsic value independently, buys only when the market price is well below it, and waits for the gap to close. The approach treats stocks as partial ownership of a business rather than trading instruments, focuses on avoiding permanent capital loss, and requires patience, since mispricings can take years to correct.",
+    "keyPoints": [
+      "Buy for less than intrinsic value",
+      "Estimate value independently from cash flows and assets",
+      "Stocks as partial ownership of a business",
+      "Avoid permanent loss; be patient for the gap to close"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-072",
+    "number": "MKT-30",
+    "lesson": "cm-h-5",
+    "q": "What is a margin of safety?",
+    "a": "A margin of safety is the discount between the price you pay and your estimate of intrinsic value. If you think a stock is worth $100 and buy it at $65, you have a 35% margin of safety. It protects you because valuation is imprecise: if your assumptions are too optimistic or something goes wrong, the cushion reduces the chance of a permanent loss. The more uncertain the business, the bigger the margin of safety you should require.",
+    "keyPoints": [
+      "Discount between price and intrinsic value",
+      "Worth $100, buy at $65: 35% margin of safety",
+      "Cushion for imprecise valuation and mistakes",
+      "More uncertainty means require a bigger margin"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-073",
+    "number": "MKT-99",
+    "lesson": "cm-h-5",
+    "q": "What is an economic moat? Give some examples.",
+    "a": "An economic moat is a durable competitive advantage that lets a company earn returns above its cost of capital for a long time, protecting it from competitors. Common sources are network effects, where a product becomes more valuable as more people use it; switching costs, like enterprise software embedded in workflows; cost advantages from scale or unique assets; intangible assets such as brands, patents, and licenses; and efficient scale in markets that only support one or two players. Evidence of a moat is sustained high returns on capital.",
+    "keyPoints": [
+      "Durable advantage: returns above cost of capital for years",
+      "Network effects and switching costs",
+      "Cost advantages, intangibles, efficient scale",
+      "Evidence: sustained high returns on capital"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-074",
+    "number": "MKT-170",
+    "lesson": "cm-h-5",
+    "q": "What is a value trap?",
+    "a": "A value trap is a stock that looks cheap on metrics like P/E or price-to-book but keeps getting cheaper because the business is in structural decline. The low multiple reflects falling future earnings, not mispricing. Typical causes include technological disruption, loss of pricing power, secular demand decline, or a poor management team destroying value. An investor who buys on the multiple alone ends up watching earnings and the stock fall together, so the stock never re-rates.",
+    "keyPoints": [
+      "Looks cheap on P/E or P/B but keeps getting cheaper",
+      "Low multiple reflects falling future earnings",
+      "Causes: disruption, lost pricing power, secular decline, bad management",
+      "Watch out: buying on the multiple alone"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-075",
+    "number": "MKT-188",
+    "lesson": "cm-h-5",
+    "q": "How do you tell a genuinely undervalued stock from a value trap?",
+    "a": "I focus on whether the earnings power is stable or shrinking. I check revenue and margin trends, market share, and whether problems are cyclical or temporary versus structural. I look at free cash flow and the balance sheet, since strong cash generation and low debt give a company time to recover, while leverage turns a decline into a crisis. I assess capital allocation: are they reinvesting in a dying business or returning cash? Finally, I want a catalyst. A cheap stock with stable cash flows and a catalyst is value; a cheap stock with falling cash flows is usually a trap.",
+    "keyPoints": [
+      "Is earnings power stable or shrinking?",
+      "Cyclical or temporary vs. structural problems",
+      "FCF and balance sheet buy time; leverage turns decline into crisis",
+      "Look at capital allocation and require a catalyst"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-076",
+    "number": "MKT-283",
+    "lesson": "cm-h-5",
+    "q": "How do value investors think about volatility?",
+    "a": "Value investors generally don't treat volatility as risk. Risk to them is permanent loss of capital from overpaying or misjudging the business. Price swings are seen as opportunities: the 'Mr. Market' idea from Benjamin Graham describes the market as a moody partner offering prices that are sometimes irrational, which you can take advantage of or ignore. A stock falling 30% with no change in intrinsic value lowers the price and increases the margin of safety. In practice, this requires patient capital and a strong stomach.",
+    "keyPoints": [
+      "Volatility isn't risk; permanent capital loss is",
+      "Graham's \"Mr. Market\": prices you can use or ignore",
+      "A drop with no change in value widens the margin of safety",
+      "Requires patient capital"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-077",
+    "number": "MKT-284",
+    "lesson": "cm-h-5",
+    "q": "How would you estimate a company's intrinsic value?",
+    "a": "Intrinsic value is the present value of the cash the business will generate for its owners. The main tool is a DCF using conservative forecasts and a realistic discount rate, and I'd cross-check it with normalized earnings times a reasonable multiple, asset value for asset-heavy companies, or what a strategic buyer would pay. Because the estimate is sensitive to assumptions, I'd think in terms of a range and focus on the key drivers. For example, normalized free cash flow of $5 per share at a 10x multiple suggests roughly $50 of value.",
+    "keyPoints": [
+      "Present value of cash the business generates for owners",
+      "DCF with conservative forecasts and realistic discount rate",
+      "Cross-check: normalized earnings multiple, assets, strategic value",
+      "Think in a range: $5 FCF/share × 10x ≈ $50"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-078",
+    "number": "MKT-100",
+    "lesson": "cm-h-5",
+    "q": "What's the difference between value and growth investing?",
+    "a": "Value investors buy stocks trading at low prices relative to current earnings, cash flow, or assets, betting the market is too pessimistic. Growth investors pay higher multiples for companies they expect to grow earnings quickly, betting the market underestimates that growth. The line is blurry, since growth is a component of value: a fast-growing company can be undervalued if its growth is worth more than the price implies. The real question for both is whether the price is below what the business is worth.",
+    "keyPoints": [
+      "Value: low price vs. current earnings, cash flow, assets",
+      "Growth: higher multiples for fast earnings growth",
+      "Growth is a component of value; the line is blurry",
+      "The real question: is price below business value?"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-hedge-funds-079",
+    "number": "MKT-171",
+    "lesson": "cm-h-5",
+    "q": "Why isn't a low P/E stock always cheap?",
+    "a": "A low P/E can reflect real problems rather than mispricing. Earnings may be at a cyclical peak and about to fall, so the multiple on normalized earnings is much higher. Earnings may be inflated by one-time gains, or the company may have heavy debt, so the P/E looks cheap while EV/EBITDA doesn't. Low growth, poor capital returns, or high risk also justify a lower multiple. You need to understand why the multiple is low before concluding the stock is undervalued.",
+    "keyPoints": [
+      "Earnings may be at a cyclical peak",
+      "One-time gains can inflate earnings",
+      "Heavy debt: cheap P/E but not cheap EV/EBITDA",
+      "Watch out: understand why the multiple is low first"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-080",
+    "number": "MKT-285",
+    "lesson": "cm-h-5",
+    "q": "How does return on invested capital relate to value creation and moats?",
+    "a": "A company creates value only when its return on invested capital exceeds its cost of capital. If ROIC is 20% and the cost of capital is 9%, every dollar reinvested creates value, and growth is highly valuable. If ROIC is below the cost of capital, growth actually destroys value. Consistently high ROIC over many years is strong evidence of a moat, since competition normally drives excess returns down. Value investors look for businesses with high ROIC and room to reinvest at those rates.",
+    "keyPoints": [
+      "Value created only when ROIC exceeds cost of capital",
+      "20% ROIC vs. 9% cost: growth is valuable",
+      "ROIC below cost of capital: growth destroys value",
+      "Sustained high ROIC is evidence of a moat"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-081",
+    "number": "MKT-362",
+    "lesson": "cm-h-5",
+    "q": "What are owner earnings?",
+    "a": "Owner earnings, a concept popularized by Warren Buffett, estimate the cash a business can distribute to owners while maintaining its competitive position. It's roughly net income plus depreciation and amortization and other non-cash charges, minus the maintenance capex needed to sustain the business, and adjusted for working capital needs. The key difference from standard free cash flow is separating maintenance capex from growth capex, which requires judgment. It gives a better picture of true earning power for companies investing heavily in growth.",
+    "keyPoints": [
+      "Buffett's measure of cash distributable to owners",
+      "Net income + D&A and non-cash charges − maintenance capex",
+      "Adjust for working capital needs",
+      "Key: separate maintenance from growth capex"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-082",
+    "number": "MKT-363",
+    "lesson": "cm-h-5",
+    "q": "What is deep value or net-net investing?",
+    "a": "Net-net investing, from Benjamin Graham, means buying stocks trading below net current asset value: current assets minus all liabilities, with no value given to long-term assets. For example, if a company has $200 million of current assets, $80 million of total liabilities, and a $90 million market cap, it trades below its $120 million NCAV. The idea is that even a liquidation would return more than the price. Such stocks tend to be small, troubled, and illiquid, so investors hold a diversified basket rather than a few names.",
+    "keyPoints": [
+      "Graham: buy below net current asset value",
+      "NCAV = current assets − all liabilities",
+      "$200M − $80M = $120M NCAV vs. $90M market cap",
+      "Small, troubled, illiquid: hold a diversified basket"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-083",
+    "number": "MKT-172",
+    "lesson": "cm-h-5",
+    "q": "When should a value investor sell?",
+    "a": "A value investor sells in three cases. First, when the price approaches or exceeds intrinsic value, so the margin of safety is gone. Second, when the thesis is wrong, for example if the moat is weaker than thought or management is destroying value; then selling is right even at a loss. Third, when a clearly better opportunity appears for the capital. A stock being down or up a lot isn't itself a reason to sell. The decision should always compare price to updated intrinsic value.",
+    "keyPoints": [
+      "Price nears or exceeds intrinsic value",
+      "Thesis is wrong: sell even at a loss",
+      "A clearly better opportunity appears",
+      "Watch out: a big move up or down isn't a reason by itself"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-084",
+    "number": "MKT-286",
+    "lesson": "cm-h-5",
+    "q": "Should you average down when a stock you own falls?",
+    "a": "Only if the thesis still holds. If intrinsic value hasn't changed, a lower price means a bigger margin of safety, and buying more can be rational. The danger is anchoring on your original price and throwing good money after bad in a value trap. Before adding, I'd re-underwrite the thesis as if I didn't own the stock: has anything in the fundamentals changed to explain the drop? I'd also respect position-size limits so a single mistake can't hurt the portfolio too much.",
+    "keyPoints": [
+      "Only if the thesis still holds",
+      "Re-underwrite as if you didn't own it",
+      "Respect position-size limits",
+      "Watch out: anchoring on your entry price in a value trap"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-085",
+    "number": "MKT-287",
+    "lesson": "cm-h-5",
+    "q": "What's the difference between buying quality compounders and buying cheap 'cigar butt' stocks?",
+    "a": "Cigar butt investing, Graham's original approach, means buying mediocre businesses at very low prices and selling once the price rises toward fair value, capturing one last puff of value. Quality compounding, associated with Buffett's later approach, means buying excellent businesses with durable moats and high returns on capital at fair prices and holding them for years as value compounds. Cigar butts need frequent turnover and new ideas; compounders let time work in your favor, but you must judge moat durability correctly.",
+    "keyPoints": [
+      "Cigar butt: mediocre business at a very low price (Graham)",
+      "Sell as price approaches fair value; needs frequent turnover",
+      "Compounders: excellent moated business at a fair price (Buffett)",
+      "Hold for years, but moat durability must be judged right"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-hedge-funds-086",
+    "number": "MKT-364",
+    "lesson": "cm-h-5",
+    "q": "What signs would suggest a company's moat is eroding?",
+    "a": "Warning signs include declining returns on capital, gross margin pressure, market share losses, and the need to spend more on marketing or discounts to keep customers. Rising customer churn or falling pricing power suggests switching costs or brand strength are weakening. New entrants with a different business model, technology shifts that reduce switching costs, and regulatory changes can also threaten moats. The key is to monitor these indicators, since the market often keeps paying a premium multiple well after a moat starts to weaken.",
+    "keyPoints": [
+      "Declining returns on capital and gross margin pressure",
+      "Share losses and rising marketing or discounting",
+      "Rising churn or falling pricing power",
+      "Watch out: the market often keeps paying a premium too long"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-087",
+    "number": "MKT-365",
+    "lesson": "cm-h-5",
+    "q": "Value investing can underperform for long periods. How should a value investor handle that?",
+    "a": "A value investor needs a process that holds up when the style is out of favor. That means re-checking that the underperformance comes from multiples compressing on cheap stocks rather than flawed analysis, since the valuation gap between cheap and expensive stocks can widen for years. It also means adapting the definition of value, for example by accounting for intangibles like R&D that traditional book value misses. Finally, it depends on patient capital and clear communication with investors, since forced redemptions at the wrong time can turn a temporary loss into a permanent one.",
+    "keyPoints": [
+      "Confirm underperformance is multiple compression, not bad analysis",
+      "Cheap-vs-expensive valuation gaps can widen for years",
+      "Adapt value definitions, e.g. intangibles like R&D",
+      "Patient capital and clear investor communication"
+    ],
+    "difficulty": "hard"
+  }
+]

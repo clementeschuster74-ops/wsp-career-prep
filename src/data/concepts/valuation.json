@@ -1,0 +1,1730 @@
+{
+  "concepts": [
+    {
+      "id": "val-methods-overview",
+      "title": "Main valuation methods",
+      "lessons": ["val-cft-1"]
+    },
+    {
+      "id": "val-intrinsic-vs-relative",
+      "title": "Intrinsic vs relative valuation",
+      "lessons": ["val-cft-1"]
+    },
+    {
+      "id": "val-dcf-pros-cons",
+      "title": "DCF strengths and weaknesses",
+      "lessons": ["val-cft-1"]
+    },
+    {
+      "id": "val-dcf-vs-comps",
+      "title": "When to lean on DCF vs comps",
+      "lessons": ["val-cft-1", "val-rel-1"]
+    },
+    {
+      "id": "val-method-ranking",
+      "title": "Which method values highest",
+      "lessons": ["val-cft-1"]
+    },
+    {
+      "id": "val-unlevered-dcf-ev",
+      "title": "Unlevered DCF gives enterprise value",
+      "lessons": ["val-cft-1", "val-dcf-1"]
+    },
+    {
+      "id": "val-reverse-dcf",
+      "title": "Reverse DCF and market expectations",
+      "lessons": ["val-cft-1"]
+    },
+    {
+      "id": "val-private-company-valuation",
+      "title": "Valuing private companies",
+      "lessons": ["val-cft-1"]
+    },
+    {
+      "id": "val-sotp",
+      "title": "Sum-of-the-parts valuation",
+      "lessons": ["val-cft-1"]
+    },
+    {
+      "id": "val-lbo-floor",
+      "title": "LBO analysis as a price floor",
+      "lessons": ["val-cft-1", "val-rel-2"]
+    },
+    {
+      "id": "val-ufcf-build",
+      "title": "Unlevered FCF build",
+      "lessons": ["val-cft-2", "val-dcf-1"]
+    },
+    {
+      "id": "val-ufcf-excludes-financing",
+      "title": "Keeping financing out of UFCF",
+      "lessons": ["val-cft-2"]
+    },
+    {
+      "id": "val-ufcf-vs-lfcf",
+      "title": "Unlevered vs levered FCF",
+      "lessons": ["val-cft-1", "val-cft-2"]
+    },
+    {
+      "id": "val-lfcf-build",
+      "title": "Levered FCF build",
+      "lessons": ["val-cft-2"]
+    },
+    {
+      "id": "val-growth-reinvestment",
+      "title": "Reinvestment consistent with growth",
+      "lessons": ["val-cft-2", "val-dcf-1", "val-dcf-4"]
+    },
+    {
+      "id": "val-sbc-in-valuation",
+      "title": "SBC in FCF and multiples",
+      "lessons": ["val-cft-2", "val-rel-3"]
+    },
+    {
+      "id": "val-acquisitions-in-fcf",
+      "title": "Acquisitions and free cash flow",
+      "lessons": ["val-cft-2"]
+    },
+    {
+      "id": "val-negative-fcf",
+      "title": "Reading negative free cash flow",
+      "lessons": ["val-cft-2"]
+    },
+    {
+      "id": "val-fcf-metrics",
+      "title": "FCF yield and conversion",
+      "lessons": ["val-cft-2"]
+    },
+    {
+      "id": "val-cagr",
+      "title": "CAGR calculation",
+      "lessons": ["val-cft-3"]
+    },
+    {
+      "id": "val-cagr-limits",
+      "title": "What CAGR misses",
+      "lessons": ["val-cft-3"]
+    },
+    {
+      "id": "val-cagr-sanity-check",
+      "title": "CAGR as a projection check",
+      "lessons": ["val-cft-3"]
+    },
+    {
+      "id": "val-irr-npv",
+      "title": "IRR vs NPV",
+      "lessons": ["val-cft-3"]
+    },
+    {
+      "id": "val-cagr-vs-irr",
+      "title": "When CAGR and IRR diverge",
+      "lessons": ["val-cft-3"]
+    },
+    {
+      "id": "val-irr-limits",
+      "title": "IRR pitfalls and MIRR",
+      "lessons": ["val-cft-3"]
+    },
+    {
+      "id": "val-dcf-steps",
+      "title": "Steps of a DCF",
+      "lessons": ["val-dcf-1"]
+    },
+    {
+      "id": "val-time-value",
+      "title": "Time value and discounting",
+      "lessons": ["val-dcf-1"]
+    },
+    {
+      "id": "val-npv",
+      "title": "Net present value",
+      "lessons": ["val-dcf-1"]
+    },
+    {
+      "id": "val-line-item-projections",
+      "title": "Building the projections",
+      "lessons": ["val-dcf-1"]
+    },
+    {
+      "id": "val-mid-year-convention",
+      "title": "Mid-year convention and stub periods",
+      "lessons": ["val-dcf-1"]
+    },
+    {
+      "id": "val-levered-dcf",
+      "title": "Levered vs unlevered DCF",
+      "lessons": ["val-dcf-1"]
+    },
+    {
+      "id": "val-dcf-key-drivers",
+      "title": "Most sensitive DCF assumptions",
+      "lessons": ["val-cft-1", "val-dcf-1"]
+    },
+    {
+      "id": "val-sensitivity-tables",
+      "title": "Sensitivity tables",
+      "lessons": ["val-dcf-1"]
+    },
+    {
+      "id": "val-dcf-sanity-checks",
+      "title": "Sanity-checking DCF output",
+      "lessons": ["val-cft-1", "val-dcf-1"]
+    },
+    {
+      "id": "val-wacc",
+      "title": "WACC formula",
+      "lessons": ["val-dcf-1", "val-dcf-2"]
+    },
+    {
+      "id": "val-capm",
+      "title": "CAPM cost of equity",
+      "lessons": ["val-dcf-2", "val-dcf-3"]
+    },
+    {
+      "id": "val-capm-inputs",
+      "title": "Risk-free rate and equity risk premium",
+      "lessons": ["val-dcf-2"]
+    },
+    {
+      "id": "val-cost-of-debt",
+      "title": "Pre-tax and after-tax cost of debt",
+      "lessons": ["val-dcf-2"]
+    },
+    {
+      "id": "val-ke-vs-kd",
+      "title": "Why equity costs more than debt",
+      "lessons": ["val-dcf-2"]
+    },
+    {
+      "id": "val-wacc-weights",
+      "title": "Market and target capital weights",
+      "lessons": ["val-dcf-2"]
+    },
+    {
+      "id": "val-rates-and-value",
+      "title": "Interest rates and DCF value",
+      "lessons": ["val-dcf-2"]
+    },
+    {
+      "id": "val-extra-risk-premiums",
+      "title": "Size, specific and country premiums",
+      "lessons": ["val-cft-1", "val-dcf-2", "val-dcf-3"]
+    },
+    {
+      "id": "val-wacc-limits",
+      "title": "When one WACC does not fit",
+      "lessons": ["val-dcf-2"]
+    },
+    {
+      "id": "val-beta",
+      "title": "What beta measures",
+      "lessons": ["val-dcf-3"]
+    },
+    {
+      "id": "val-systematic-risk",
+      "title": "Systematic vs unsystematic risk",
+      "lessons": ["val-cft-1", "val-dcf-3"]
+    },
+    {
+      "id": "val-regression-beta",
+      "title": "Regression beta",
+      "lessons": ["val-dcf-3"]
+    },
+    {
+      "id": "val-adjusted-beta",
+      "title": "Adjusted (Blume) beta",
+      "lessons": ["val-dcf-3"]
+    },
+    {
+      "id": "val-industry-beta",
+      "title": "Industry vs regression beta",
+      "lessons": ["val-dcf-3"]
+    },
+    {
+      "id": "val-unlever-relever",
+      "title": "Unlevering and relevering beta",
+      "lessons": ["val-dcf-2", "val-dcf-3"]
+    },
+    {
+      "id": "val-beta-formula",
+      "title": "Unlevering formula and its assumptions",
+      "lessons": ["val-dcf-3"]
+    },
+    {
+      "id": "val-business-risk",
+      "title": "Business risk and beta",
+      "lessons": ["val-dcf-3"]
+    },
+    {
+      "id": "val-beta-vs-volatility",
+      "title": "Beta vs total volatility",
+      "lessons": ["val-dcf-3"]
+    },
+    {
+      "id": "val-terminal-value",
+      "title": "Why a DCF needs terminal value",
+      "lessons": ["val-dcf-1", "val-dcf-4"]
+    },
+    {
+      "id": "val-tv-share",
+      "title": "Terminal value share of EV",
+      "lessons": ["val-cft-1", "val-dcf-1", "val-dcf-4"]
+    },
+    {
+      "id": "val-perpetuity-growth",
+      "title": "Perpetuity growth method",
+      "lessons": ["val-dcf-4"]
+    },
+    {
+      "id": "val-terminal-growth-rate",
+      "title": "Choosing the terminal growth rate",
+      "lessons": ["val-dcf-4"]
+    },
+    {
+      "id": "val-exit-multiple",
+      "title": "Exit multiple method",
+      "lessons": ["val-dcf-4"]
+    },
+    {
+      "id": "val-tv-methods-compared",
+      "title": "Perpetuity vs exit multiple",
+      "lessons": ["val-dcf-4"]
+    },
+    {
+      "id": "val-discount-tv",
+      "title": "Discounting terminal value",
+      "lessons": ["val-dcf-4"]
+    },
+    {
+      "id": "val-tv-sanity-check",
+      "title": "Implied multiple and implied growth",
+      "lessons": ["val-dcf-4"]
+    },
+    {
+      "id": "val-terminal-year-normalization",
+      "title": "Normalized terminal-year cash flow",
+      "lessons": ["val-cft-2", "val-dcf-4"]
+    },
+    {
+      "id": "val-roic-growth-tv",
+      "title": "ROIC, growth and terminal value",
+      "lessons": ["val-dcf-4"]
+    },
+    {
+      "id": "val-bridge-consistency",
+      "title": "Keeping FCF, bridge and WACC consistent",
+      "lessons": ["val-dcf-5"]
+    },
+    {
+      "id": "val-tax-rate-change",
+      "title": "Tax rate changes and DCF value",
+      "lessons": ["val-dcf-5"]
+    },
+    {
+      "id": "val-dcf-limits",
+      "title": "When a DCF breaks down",
+      "lessons": ["val-cft-1", "val-dcf-6"]
+    },
+    {
+      "id": "val-financials-valuation",
+      "title": "Valuing banks and insurers",
+      "lessons": ["val-dcf-6", "val-rel-3"]
+    },
+    {
+      "id": "val-ddm",
+      "title": "Dividend discount model",
+      "lessons": ["val-dcf-6"]
+    },
+    {
+      "id": "val-ddm-vs-dcf",
+      "title": "DDM vs DCF",
+      "lessons": ["val-dcf-6"]
+    },
+    {
+      "id": "val-ddm-growth",
+      "title": "DDM growth stages and sustainable growth",
+      "lessons": ["val-dcf-6"]
+    },
+    {
+      "id": "val-residual-income",
+      "title": "Residual income model",
+      "lessons": ["val-dcf-6"]
+    },
+    {
+      "id": "val-startup-valuation",
+      "title": "Valuing startups and the VC method",
+      "lessons": ["val-dcf-6"]
+    },
+    {
+      "id": "val-scenario-valuation",
+      "title": "Probability-weighted valuation",
+      "lessons": ["val-dcf-6"]
+    },
+    {
+      "id": "val-asset-based-valuation",
+      "title": "Asset-based and liquidation valuation",
+      "lessons": ["val-cft-1", "val-dcf-6"]
+    },
+    {
+      "id": "val-cyclical-companies",
+      "title": "Valuing cyclical companies",
+      "lessons": ["val-cft-1", "val-dcf-6"]
+    },
+    {
+      "id": "val-comps-process",
+      "title": "Building trading comps",
+      "lessons": ["val-rel-1", "val-rel-2"]
+    },
+    {
+      "id": "val-peer-selection",
+      "title": "Choosing the peer group",
+      "lessons": ["val-rel-1"]
+    },
+    {
+      "id": "val-comps-pros-cons",
+      "title": "Trading comps pros and cons",
+      "lessons": ["val-rel-1"]
+    },
+    {
+      "id": "val-control-vs-minority",
+      "title": "Minority vs control value",
+      "lessons": ["val-cft-1", "val-rel-1", "val-rel-2"]
+    },
+    {
+      "id": "val-multiple-drivers",
+      "title": "Why multiples differ",
+      "lessons": ["val-rel-1", "val-rel-3"]
+    },
+    {
+      "id": "val-comps-periods",
+      "title": "LTM, forward and calendarized figures",
+      "lessons": ["val-rel-1"]
+    },
+    {
+      "id": "val-comps-adjustments",
+      "title": "Scrubbing comps financials",
+      "lessons": ["val-rel-1"]
+    },
+    {
+      "id": "val-implied-value",
+      "title": "Implied value from a multiple",
+      "lessons": ["val-rel-1"]
+    },
+    {
+      "id": "val-target-positioning",
+      "title": "Positioning the target in the range",
+      "lessons": ["val-rel-1", "val-rel-3"]
+    },
+    {
+      "id": "val-football-field",
+      "title": "Football field chart",
+      "lessons": ["val-cft-1", "val-dcf-1", "val-rel-1"]
+    },
+    {
+      "id": "val-precedents-process",
+      "title": "Precedent transactions analysis",
+      "lessons": ["val-rel-2"]
+    },
+    {
+      "id": "val-precedent-data",
+      "title": "Precedent transaction data",
+      "lessons": ["val-rel-2"]
+    },
+    {
+      "id": "val-deal-selection",
+      "title": "Choosing precedent deals",
+      "lessons": ["val-rel-2"]
+    },
+    {
+      "id": "val-deal-context",
+      "title": "Reading each deal in context",
+      "lessons": ["val-rel-2"]
+    },
+    {
+      "id": "val-control-premium",
+      "title": "Control premium and unaffected price",
+      "lessons": ["val-cft-1", "val-rel-2"]
+    },
+    {
+      "id": "val-premiums-paid",
+      "title": "Premiums paid analysis",
+      "lessons": ["val-rel-2"]
+    },
+    {
+      "id": "val-synergies-multiples",
+      "title": "Synergies and transaction multiples",
+      "lessons": ["val-rel-2"]
+    },
+    {
+      "id": "val-precedents-pros-cons",
+      "title": "Precedent transactions pros and cons",
+      "lessons": ["val-rel-2"]
+    },
+    {
+      "id": "val-ev-ebit",
+      "title": "EV/EBIT vs EV/EBITDA",
+      "lessons": ["val-rel-3"]
+    },
+    {
+      "id": "val-ev-revenue",
+      "title": "EV/Revenue and unprofitable companies",
+      "lessons": ["val-cft-1", "val-rel-3"]
+    },
+    {
+      "id": "val-pe-ratio",
+      "title": "What P/E tells you",
+      "lessons": ["val-rel-3"]
+    },
+    {
+      "id": "val-peg",
+      "title": "PEG ratio",
+      "lessons": ["val-rel-3"]
+    },
+    {
+      "id": "val-price-to-book",
+      "title": "Price-to-book and ROE",
+      "lessons": ["val-dcf-6", "val-rel-3"]
+    },
+    {
+      "id": "val-leverage-and-multiples",
+      "title": "Leverage and multiples",
+      "lessons": ["val-rel-3"]
+    },
+    {
+      "id": "val-industry-multiples",
+      "title": "Industry-specific multiples",
+      "lessons": ["val-cft-1", "val-rel-3"]
+    },
+    {
+      "id": "val-multiple-fundamentals",
+      "title": "Fundamental drivers of EV/EBITDA",
+      "lessons": ["val-rel-3"]
+    }
+  ],
+  "tags": {
+    "VAL-1": [
+      "val-intrinsic-vs-relative",
+      "val-methods-overview",
+      "val-lbo-floor",
+      "val-methods-overview"
+    ],
+    "VAL-2": ["val-intrinsic-vs-relative", "val-intrinsic-vs-relative", "val-dcf-pros-cons"],
+    "VAL-22": [
+      "val-method-ranking",
+      "val-control-vs-minority",
+      "val-method-ranking",
+      "val-lbo-floor"
+    ],
+    "VAL-61": ["val-dcf-vs-comps", "val-dcf-vs-comps", "val-dcf-vs-comps", "val-dcf-vs-comps"],
+    "VAL-23": ["val-dcf-pros-cons", "val-dcf-pros-cons", "val-dcf-key-drivers", "val-tv-share"],
+    "VAL-35": [
+      "val-football-field",
+      "val-football-field",
+      "val-football-field",
+      "val-football-field"
+    ],
+    "VAL-62": [
+      "val-unlevered-dcf-ev",
+      "val-unlevered-dcf-ev",
+      "net-debt-items",
+      "val-ufcf-vs-lfcf"
+    ],
+    "VAL-63": ["val-reverse-dcf", "val-dcf-sanity-checks", "val-reverse-dcf"],
+    "VAL-64": [
+      "val-private-company-valuation",
+      "val-extra-risk-premiums",
+      "val-private-company-valuation",
+      "val-private-company-valuation"
+    ],
+    "VAL-65": [
+      "val-private-company-valuation",
+      "val-private-company-valuation",
+      "val-private-company-valuation",
+      "val-private-company-valuation"
+    ],
+    "VAL-189": [
+      "val-private-company-valuation",
+      "val-control-vs-minority",
+      "val-private-company-valuation",
+      "val-private-company-valuation"
+    ],
+    "VAL-116": ["val-sotp", "val-sotp", "val-sotp", "val-sotp"],
+    "VAL-117": [
+      "val-asset-based-valuation",
+      "val-asset-based-valuation",
+      "val-asset-based-valuation",
+      "val-asset-based-valuation"
+    ],
+    "VAL-150": ["val-lbo-floor", "val-lbo-floor", "val-lbo-floor", "val-lbo-floor"],
+    "VAL-118": [
+      "val-intrinsic-vs-relative",
+      "val-intrinsic-vs-relative",
+      "val-intrinsic-vs-relative"
+    ],
+    "VAL-36": ["val-dcf-key-drivers", "val-dcf-key-drivers", "val-tv-share", "val-dcf-key-drivers"],
+    "VAL-66": ["val-ev-revenue", "val-ev-revenue", "val-dcf-limits"],
+    "VAL-190": ["val-cyclical-companies", "val-cyclical-companies", "val-cyclical-companies"],
+    "VAL-151": [
+      "val-asset-based-valuation",
+      "val-asset-based-valuation",
+      "val-asset-based-valuation",
+      "val-industry-multiples"
+    ],
+    "VAL-191": [
+      "val-systematic-risk",
+      "val-extra-risk-premiums",
+      "val-extra-risk-premiums",
+      "val-extra-risk-premiums"
+    ],
+    "VAL-119": [
+      "val-control-vs-minority",
+      "val-control-vs-minority",
+      "val-control-vs-minority",
+      "val-control-premium"
+    ],
+    "VAL-152": ["val-dcf-vs-comps", "val-ev-revenue", "val-ev-revenue", "val-reverse-dcf"],
+    "VAL-192": ["val-reverse-dcf", "val-reverse-dcf", "val-reverse-dcf", "val-reverse-dcf"],
+    "VAL-3": ["free-cash-flow", "free-cash-flow", "free-cash-flow", "free-cash-flow"],
+    "VAL-4": [
+      "val-ufcf-excludes-financing",
+      "val-ufcf-build",
+      "val-ufcf-build",
+      "val-ufcf-vs-lfcf"
+    ],
+    "VAL-24": [
+      "val-ufcf-vs-lfcf",
+      "val-ufcf-vs-lfcf",
+      "val-ufcf-vs-lfcf",
+      "capital-structure-neutral"
+    ],
+    "VAL-67": ["val-lfcf-build", "val-lfcf-build", "val-lfcf-build", "val-lfcf-build"],
+    "VAL-25": [
+      "val-ufcf-excludes-financing",
+      "val-ufcf-excludes-financing",
+      "val-ufcf-excludes-financing"
+    ],
+    "VAL-112": [
+      "val-ufcf-excludes-financing",
+      "val-ufcf-excludes-financing",
+      "val-ufcf-excludes-financing"
+    ],
+    "VAL-37": [
+      "depreciation-non-cash",
+      "depreciation-tax-shield",
+      "depreciation-tax-shield",
+      "capex-cash-timing"
+    ],
+    "VAL-68": [
+      "working-capital-cash-flow",
+      "working-capital-cash-flow",
+      "working-capital-cash-flow",
+      "growth-consumes-cash"
+    ],
+    "VAL-69": ["val-ufcf-build", "val-ufcf-build", "val-ufcf-build", "val-ufcf-build"],
+    "VAL-113": ["val-sbc-in-valuation", "val-sbc-in-valuation", "val-sbc-in-valuation"],
+    "VAL-153": [
+      "non-recurring-items",
+      "non-recurring-items",
+      "val-terminal-year-normalization",
+      "net-debt-items"
+    ],
+    "VAL-154": ["val-acquisitions-in-fcf", "val-acquisitions-in-fcf", "val-acquisitions-in-fcf"],
+    "VAL-193": [
+      "val-ufcf-excludes-financing",
+      "net-debt-items",
+      "val-ufcf-excludes-financing",
+      "val-ufcf-excludes-financing"
+    ],
+    "VAL-120": ["free-cash-flow", "free-cash-flow", "net-income-vs-cash", "free-cash-flow"],
+    "VAL-121": ["val-negative-fcf", "val-negative-fcf", "roic-vs-wacc", "val-negative-fcf"],
+    "VAL-70": ["ebitda-cash-proxy", "ebitda-cash-proxy", "ebitda-cash-proxy", "ebitda-cash-proxy"],
+    "VAL-155": ["book-vs-tax", "deferred-tax-liabilities", "book-vs-tax"],
+    "VAL-156": [
+      "maintenance-vs-growth-capex",
+      "maintenance-vs-growth-capex",
+      "val-growth-reinvestment"
+    ],
+    "VAL-122": [
+      "capex-cash-timing",
+      "capitalize-vs-expense",
+      "capex-cash-timing",
+      "depreciation-non-cash"
+    ],
+    "VAL-194": ["val-ufcf-build", "net-debt-items", "net-debt-items"],
+    "VAL-157": [
+      "working-capital-cash-flow",
+      "working-capital-cash-flow",
+      "cash-flow-manipulation",
+      "cash-flow-manipulation"
+    ],
+    "VAL-123": ["val-fcf-metrics", "val-fcf-metrics", "val-fcf-metrics", "val-fcf-metrics"],
+    "VAL-124": ["val-fcf-metrics", "val-fcf-metrics", "val-fcf-metrics", "val-fcf-metrics"],
+    "VAL-38": ["val-cagr", "val-cagr", "val-cagr", "val-cagr"],
+    "VAL-5": ["lbo-irr", "lbo-irr", "lbo-irr", "lbo-irr-vs-mom"],
+    "VAL-26": ["val-cagr-vs-irr", "val-cagr-vs-irr", "val-cagr-vs-irr"],
+    "VAL-71": ["val-cagr", "val-cagr", "bt-rule-of-72"],
+    "VAL-72": ["val-cagr-vs-irr", "lbo-irr", "lbo-irr", "bt-rule-of-72"],
+    "VAL-73": ["val-cagr-vs-irr", "val-cagr-vs-irr", "val-cagr-vs-irr", "val-cagr-limits"],
+    "VAL-195": ["lbo-cash-flow-timing", "lbo-irr-vs-mom", "lbo-cash-flow-timing"],
+    "VAL-74": ["bt-rule-of-72", "bt-rule-of-72", "bt-rule-of-72", "bt-rule-of-72"],
+    "VAL-39": ["lbo-irr-vs-mom", "lbo-irr-vs-mom", "lbo-irr-vs-mom", "lbo-irr-vs-mom"],
+    "VAL-196": ["val-irr-limits", "val-irr-limits", "val-irr-limits", "val-irr-limits"],
+    "VAL-158": ["lbo-cash-flow-timing", "lbo-cash-flow-timing", "lbo-cash-flow-timing"],
+    "VAL-125": ["val-cagr-limits", "val-cagr-limits", "val-cagr-limits", "val-cagr-limits"],
+    "VAL-197": ["val-cagr-vs-irr", "val-cagr-vs-irr", "val-cagr-vs-irr", "val-cagr-vs-irr"],
+    "VAL-40": ["lbo-irr", "val-irr-npv", "val-irr-npv", "val-irr-npv"],
+    "VAL-126": ["lbo-irr", "lbo-irr", "lbo-irr", "lbo-irr-vs-mom"],
+    "VAL-114": [
+      "lbo-cash-flow-timing",
+      "lbo-cash-flow-timing",
+      "lbo-cash-flow-timing",
+      "lbo-cash-flow-timing"
+    ],
+    "VAL-159": ["val-cagr-vs-irr", "val-cagr-limits", "val-cagr-limits", "val-cagr-vs-irr"],
+    "VAL-198": ["val-irr-limits", "val-irr-limits", "val-irr-limits", "val-irr-limits"],
+    "VAL-127": [
+      "val-cagr-sanity-check",
+      "val-cagr-sanity-check",
+      "val-cagr-sanity-check",
+      "val-cagr-sanity-check"
+    ],
+    "VAL-160": ["val-cagr", "val-cagr-limits", "val-cagr-limits", "val-cagr-limits"],
+    "VAL-128": ["val-irr-limits", "val-irr-limits", "val-irr-limits", "val-irr-limits"],
+    "VAL-6": ["val-ufcf-build", "val-wacc", "val-terminal-value", "val-dcf-steps"],
+    "VAL-7": ["val-time-value", "val-time-value", "val-time-value", "val-time-value"],
+    "VAL-41": [
+      "fm-forecast-horizon",
+      "fm-forecast-horizon",
+      "fm-forecast-horizon",
+      "fm-forecast-horizon"
+    ],
+    "VAL-27": ["net-debt-items", "net-debt-items", "diluted-share-count", "circular-references"],
+    "VAL-75": [
+      "val-line-item-projections",
+      "val-line-item-projections",
+      "val-line-item-projections"
+    ],
+    "VAL-42": [
+      "val-mid-year-convention",
+      "val-mid-year-convention",
+      "val-mid-year-convention",
+      "val-mid-year-convention"
+    ],
+    "VAL-129": ["val-time-value", "val-time-value", "val-mid-year-convention"],
+    "VAL-76": [
+      "val-dcf-sanity-checks",
+      "val-tv-share",
+      "val-dcf-sanity-checks",
+      "val-sensitivity-tables"
+    ],
+    "VAL-199": [
+      "val-mid-year-convention",
+      "val-mid-year-convention",
+      "val-mid-year-convention",
+      "val-mid-year-convention"
+    ],
+    "VAL-77": ["val-unlevered-dcf-ev", "val-levered-dcf", "val-levered-dcf", "val-levered-dcf"],
+    "VAL-43": ["val-dcf-key-drivers", "val-tv-share", "val-dcf-key-drivers", "val-dcf-key-drivers"],
+    "VAL-130": [
+      "val-sensitivity-tables",
+      "val-sensitivity-tables",
+      "val-sensitivity-tables",
+      "val-football-field"
+    ],
+    "VAL-161": [
+      "val-line-item-projections",
+      "val-line-item-projections",
+      "val-growth-reinvestment",
+      "val-line-item-projections"
+    ],
+    "VAL-200": ["val-levered-dcf", "val-levered-dcf", "val-levered-dcf", "val-levered-dcf"],
+    "VAL-131": ["val-npv", "val-npv", "val-npv", "val-npv"],
+    "VAL-8": ["val-wacc", "val-wacc", "val-wacc", "val-wacc"],
+    "VAL-9": ["val-capm", "val-capm-inputs", "val-capm", "val-extra-risk-premiums"],
+    "VAL-44": ["val-cost-of-debt", "val-cost-of-debt", "val-cost-of-debt", "val-cost-of-debt"],
+    "VAL-45": ["val-ke-vs-kd", "val-ke-vs-kd", "val-ke-vs-kd", "val-cost-of-debt"],
+    "VAL-46": ["val-cost-of-debt", "val-cost-of-debt", "val-cost-of-debt"],
+    "VAL-47": ["val-wacc-weights", "val-wacc-weights", "val-wacc-weights", "val-wacc-weights"],
+    "VAL-78": ["val-wacc", "val-wacc", "val-wacc"],
+    "VAL-28": [
+      "ev-optimal-capital-structure",
+      "ev-optimal-capital-structure",
+      "ev-optimal-capital-structure",
+      "ev-optimal-capital-structure"
+    ],
+    "VAL-29": [
+      "val-rates-and-value",
+      "val-rates-and-value",
+      "val-rates-and-value",
+      "val-rates-and-value"
+    ],
+    "VAL-48": ["val-capm-inputs", "val-capm-inputs", "val-capm-inputs", "val-capm-inputs"],
+    "VAL-49": ["val-capm-inputs", "val-capm-inputs", "val-capm-inputs", "val-capm-inputs"],
+    "VAL-162": ["val-wacc", "val-wacc", "val-wacc", "val-wacc"],
+    "VAL-201": ["val-wacc-weights", "val-wacc-weights", "val-wacc-weights", "val-wacc-weights"],
+    "VAL-202": ["val-extra-risk-premiums", "val-extra-risk-premiums", "val-extra-risk-premiums"],
+    "VAL-163": ["val-wacc-limits", "val-wacc-limits", "val-wacc-limits", "val-wacc-limits"],
+    "VAL-203": ["val-wacc-limits", "val-wacc-limits", "val-wacc-limits", "val-wacc-limits"],
+    "VAL-132": ["val-wacc", "val-wacc", "val-unlever-relever", "val-wacc"],
+    "VAL-10": ["val-beta", "val-systematic-risk", "val-beta", "val-capm"],
+    "VAL-50": [
+      "val-systematic-risk",
+      "val-systematic-risk",
+      "val-systematic-risk",
+      "val-systematic-risk"
+    ],
+    "VAL-30": [
+      "val-unlever-relever",
+      "val-unlever-relever",
+      "val-unlever-relever",
+      "val-unlever-relever"
+    ],
+    "VAL-79": ["val-beta-formula", "val-beta-formula", "val-beta-formula", "val-beta-formula"],
+    "VAL-80": [
+      "val-beta-formula",
+      "val-beta-formula",
+      "val-beta-formula",
+      "ev-leverage-cost-of-equity"
+    ],
+    "VAL-81": ["val-industry-beta", "val-industry-beta", "val-industry-beta", "val-industry-beta"],
+    "VAL-164": ["val-regression-beta", "val-regression-beta", "val-regression-beta"],
+    "VAL-204": ["val-adjusted-beta", "val-adjusted-beta", "val-adjusted-beta", "val-adjusted-beta"],
+    "VAL-133": ["val-beta", "val-capm", "val-beta", "val-capm"],
+    "VAL-82": [
+      "ev-leverage-cost-of-equity",
+      "ev-leverage-cost-of-equity",
+      "ev-leverage-cost-of-equity",
+      "val-beta-formula"
+    ],
+    "VAL-205": ["val-beta-formula", "val-beta-formula", "val-beta-formula", "val-beta-formula"],
+    "VAL-83": [
+      "val-industry-beta",
+      "val-unlever-relever",
+      "val-unlever-relever",
+      "val-extra-risk-premiums"
+    ],
+    "VAL-134": ["val-business-risk", "val-business-risk", "val-business-risk", "val-business-risk"],
+    "VAL-206": [
+      "val-unlever-relever",
+      "val-unlever-relever",
+      "val-unlever-relever",
+      "val-unlever-relever"
+    ],
+    "VAL-207": [
+      "val-business-risk",
+      "operating-leverage",
+      "val-business-risk",
+      "val-business-risk"
+    ],
+    "VAL-84": ["val-beta-vs-volatility", "val-beta-vs-volatility", "val-beta-vs-volatility"],
+    "VAL-11": ["val-terminal-value", "val-terminal-value", "val-tv-share", "val-tv-share"],
+    "VAL-12": [
+      "val-perpetuity-growth",
+      "val-exit-multiple",
+      "val-exit-multiple",
+      "val-tv-sanity-check"
+    ],
+    "VAL-31": ["val-perpetuity-growth", "val-discount-tv", "val-discount-tv"],
+    "VAL-85": [
+      "val-tv-methods-compared",
+      "val-tv-methods-compared",
+      "val-tv-methods-compared",
+      "val-tv-methods-compared"
+    ],
+    "VAL-86": [
+      "val-terminal-growth-rate",
+      "val-terminal-growth-rate",
+      "val-terminal-growth-rate",
+      "val-terminal-growth-rate"
+    ],
+    "VAL-87": [
+      "val-tv-sanity-check",
+      "val-tv-sanity-check",
+      "val-tv-share",
+      "val-terminal-year-normalization"
+    ],
+    "VAL-165": [
+      "val-tv-sanity-check",
+      "val-tv-sanity-check",
+      "val-tv-sanity-check",
+      "val-tv-sanity-check"
+    ],
+    "VAL-88": ["val-tv-share", "val-tv-share", "fm-forecast-horizon", "val-tv-sanity-check"],
+    "VAL-208": [
+      "val-perpetuity-growth",
+      "val-perpetuity-growth",
+      "val-perpetuity-growth",
+      "val-terminal-growth-rate"
+    ],
+    "VAL-209": [
+      "val-terminal-year-normalization",
+      "val-terminal-year-normalization",
+      "val-growth-reinvestment"
+    ],
+    "VAL-89": [
+      "val-tv-methods-compared",
+      "val-tv-methods-compared",
+      "val-tv-methods-compared",
+      "val-tv-methods-compared"
+    ],
+    "VAL-135": ["val-discount-tv", "val-discount-tv", "val-discount-tv"],
+    "VAL-210": ["val-discount-tv", "val-discount-tv", "val-discount-tv"],
+    "VAL-166": [
+      "val-terminal-growth-rate",
+      "val-terminal-growth-rate",
+      "val-terminal-growth-rate",
+      "val-terminal-growth-rate"
+    ],
+    "VAL-90": ["val-exit-multiple", "val-exit-multiple", "val-exit-multiple", "val-exit-multiple"],
+    "VAL-211": ["roic-vs-wacc", "val-roic-growth-tv", "val-roic-growth-tv", "val-roic-growth-tv"],
+    "VAL-51": [
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count"
+    ],
+    "VAL-13": [
+      "treasury-stock-method",
+      "treasury-stock-method",
+      "treasury-stock-method",
+      "treasury-stock-method"
+    ],
+    "VAL-167": [
+      "circular-references",
+      "circular-references",
+      "circular-references",
+      "circular-references"
+    ],
+    "VAL-168": [
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count"
+    ],
+    "VAL-91": ["if-converted", "if-converted", "if-converted"],
+    "VAL-169": ["if-converted", "if-converted", "if-converted", "if-converted"],
+    "VAL-212": ["if-converted", "if-converted", "if-converted", "if-converted"],
+    "VAL-170": [
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count"
+    ],
+    "VAL-213": ["val-bridge-consistency", "val-bridge-consistency", "val-bridge-consistency"],
+    "VAL-92": [
+      "val-tax-rate-change",
+      "val-tax-rate-change",
+      "val-tax-rate-change",
+      "deferred-tax-assets"
+    ],
+    "VAL-93": ["nols", "nols", "nols"],
+    "VAL-214": [
+      "val-bridge-consistency",
+      "investment-accounting",
+      "consolidation-nci",
+      "val-bridge-consistency"
+    ],
+    "VAL-136": [
+      "treasury-stock-method",
+      "treasury-stock-method",
+      "treasury-stock-method",
+      "diluted-share-count"
+    ],
+    "VAL-171": [
+      "effective-vs-marginal-tax",
+      "effective-vs-marginal-tax",
+      "effective-vs-marginal-tax",
+      "effective-vs-marginal-tax"
+    ],
+    "VAL-137": [
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count"
+    ],
+    "VAL-14": ["val-dcf-limits", "val-dcf-limits", "val-financials-valuation", "val-dcf-limits"],
+    "VAL-94": [
+      "val-financials-valuation",
+      "val-financials-valuation",
+      "val-financials-valuation",
+      "val-price-to-book"
+    ],
+    "VAL-52": ["val-ddm", "val-ddm", "val-ddm", "val-ddm"],
+    "VAL-95": ["val-ddm", "val-ddm"],
+    "VAL-96": ["val-startup-valuation", "val-startup-valuation", "val-scenario-valuation"],
+    "VAL-172": ["val-startup-valuation", "val-startup-valuation", "val-startup-valuation"],
+    "VAL-173": ["val-ddm-vs-dcf", "val-ddm-vs-dcf", "val-ddm-vs-dcf", "val-ddm-vs-dcf"],
+    "VAL-215": ["val-ddm-vs-dcf", "val-ddm-vs-dcf", "val-ddm-vs-dcf", "val-financials-valuation"],
+    "VAL-174": [
+      "val-financials-valuation",
+      "val-financials-valuation",
+      "val-price-to-book",
+      "val-financials-valuation"
+    ],
+    "VAL-216": [
+      "val-residual-income",
+      "val-residual-income",
+      "val-residual-income",
+      "val-residual-income"
+    ],
+    "VAL-138": ["val-ddm", "val-ddm", "val-ddm", "val-ddm"],
+    "VAL-217": ["val-scenario-valuation", "val-scenario-valuation", "val-scenario-valuation"],
+    "VAL-175": ["val-dcf-limits", "val-dcf-limits", "val-dcf-limits", "val-asset-based-valuation"],
+    "VAL-139": ["val-ddm-growth", "val-ddm-growth", "val-ddm-growth", "val-ddm-growth"],
+    "VAL-176": ["val-ddm-growth", "val-ddm-growth", "val-ddm-growth", "val-ddm-growth"],
+    "VAL-140": ["val-ddm", "val-ddm", "val-ddm", "val-ddm"],
+    "VAL-15": [
+      "val-peer-selection",
+      "val-comps-process",
+      "val-comps-process",
+      "val-target-positioning"
+    ],
+    "VAL-16": [
+      "val-peer-selection",
+      "val-peer-selection",
+      "val-peer-selection",
+      "val-peer-selection"
+    ],
+    "VAL-32": [
+      "val-comps-pros-cons",
+      "val-comps-pros-cons",
+      "val-comps-pros-cons",
+      "val-control-vs-minority"
+    ],
+    "VAL-33": [
+      "val-multiple-drivers",
+      "val-multiple-drivers",
+      "val-multiple-drivers",
+      "val-multiple-drivers"
+    ],
+    "VAL-53": [
+      "val-target-positioning",
+      "val-target-positioning",
+      "val-target-positioning",
+      "val-target-positioning"
+    ],
+    "VAL-97": [
+      "val-peer-selection",
+      "val-peer-selection",
+      "val-peer-selection",
+      "val-dcf-vs-comps"
+    ],
+    "VAL-54": ["val-comps-periods", "val-comps-periods", "val-comps-periods", "val-comps-periods"],
+    "VAL-55": ["val-comps-periods", "val-comps-periods", "val-comps-periods", "val-comps-periods"],
+    "VAL-98": ["val-comps-periods", "val-comps-periods", "val-comps-periods", "val-comps-periods"],
+    "VAL-99": [
+      "val-comps-adjustments",
+      "non-recurring-items",
+      "val-comps-adjustments",
+      "val-comps-adjustments"
+    ],
+    "VAL-218": [
+      "val-comps-adjustments",
+      "val-comps-adjustments",
+      "val-comps-adjustments",
+      "val-comps-periods"
+    ],
+    "VAL-100": [
+      "val-implied-value",
+      "val-implied-value",
+      "val-implied-value",
+      "val-target-positioning"
+    ],
+    "VAL-141": [
+      "val-implied-value",
+      "val-target-positioning",
+      "val-target-positioning",
+      "val-football-field"
+    ],
+    "VAL-142": [
+      "val-control-vs-minority",
+      "val-control-vs-minority",
+      "val-control-vs-minority",
+      "val-control-vs-minority"
+    ],
+    "VAL-115": [
+      "val-target-positioning",
+      "val-target-positioning",
+      "val-target-positioning",
+      "val-target-positioning"
+    ],
+    "VAL-101": ["val-multiple-drivers", "val-multiple-drivers", "val-multiple-drivers"],
+    "VAL-219": [
+      "val-comps-adjustments",
+      "lease-ebitda-effects",
+      "lease-ebitda-effects",
+      "val-comps-adjustments"
+    ],
+    "VAL-177": [
+      "val-multiple-drivers",
+      "val-multiple-drivers",
+      "val-multiple-drivers",
+      "val-multiple-drivers"
+    ],
+    "VAL-143": ["val-comps-process", "val-comps-process", "val-comps-process"],
+    "VAL-220": [
+      "val-target-positioning",
+      "val-target-positioning",
+      "val-target-positioning",
+      "val-target-positioning"
+    ],
+    "VAL-102": ["treasury-stock-method", "net-debt-items", "net-debt-items"],
+    "VAL-56": ["val-multiple-drivers", "val-multiple-drivers", "val-multiple-drivers"],
+    "VAL-17": [
+      "val-deal-selection",
+      "val-precedent-data",
+      "val-precedents-process",
+      "val-control-premium"
+    ],
+    "VAL-18": [
+      "val-control-premium",
+      "val-control-premium",
+      "val-synergies-multiples",
+      "val-deal-context"
+    ],
+    "VAL-103": [
+      "val-precedents-pros-cons",
+      "val-precedents-pros-cons",
+      "val-precedents-pros-cons",
+      "val-precedents-pros-cons"
+    ],
+    "VAL-104": [
+      "val-deal-selection",
+      "val-deal-selection",
+      "val-deal-selection",
+      "val-deal-selection"
+    ],
+    "VAL-105": ["lbo-vs-strategic", "val-deal-context", "val-deal-context", "val-deal-context"],
+    "VAL-57": ["lbo-vs-strategic", "lbo-vs-strategic", "lbo-vs-strategic", "lbo-vs-strategic"],
+    "VAL-178": [
+      "val-control-premium",
+      "val-control-premium",
+      "val-control-premium",
+      "val-control-premium"
+    ],
+    "VAL-144": [
+      "val-control-premium",
+      "val-control-premium",
+      "val-control-premium",
+      "val-control-premium"
+    ],
+    "VAL-179": [
+      "val-deal-selection",
+      "val-deal-selection",
+      "val-deal-selection",
+      "val-deal-selection"
+    ],
+    "VAL-221": ["val-deal-context", "val-deal-context", "val-deal-context", "val-deal-context"],
+    "VAL-145": [
+      "val-precedent-data",
+      "val-precedent-data",
+      "val-precedent-data",
+      "val-precedent-data"
+    ],
+    "VAL-180": [
+      "val-precedent-data",
+      "val-precedent-data",
+      "val-precedent-data",
+      "val-precedent-data"
+    ],
+    "VAL-181": ["val-precedent-data", "val-precedent-data", "val-precedent-data"],
+    "VAL-58": ["val-premiums-paid", "val-premiums-paid", "val-premiums-paid", "val-premiums-paid"],
+    "VAL-182": ["val-deal-context", "val-deal-context", "val-deal-context", "val-deal-context"],
+    "VAL-222": ["val-deal-context", "val-deal-context", "val-deal-context", "val-deal-context"],
+    "VAL-19": [
+      "val-comps-process",
+      "val-control-vs-minority",
+      "val-precedents-process",
+      "val-control-premium"
+    ],
+    "VAL-223": ["val-synergies-multiples", "val-synergies-multiples", "val-synergies-multiples"],
+    "VAL-183": [
+      "val-deal-selection",
+      "val-deal-selection",
+      "val-deal-selection",
+      "val-deal-selection"
+    ],
+    "VAL-106": [
+      "diluted-share-count",
+      "net-debt-items",
+      "val-precedents-process",
+      "val-precedent-data"
+    ],
+    "VAL-224": [
+      "val-deal-selection",
+      "val-deal-selection",
+      "val-deal-selection",
+      "val-deal-selection"
+    ],
+    "VAL-225": ["val-deal-context", "val-deal-context", "val-deal-context"],
+    "VAL-20": ["capital-structure-neutral", "ev-vs-equity-pairing", "val-pe-ratio", "val-ev-ebit"],
+    "VAL-21": ["ev-vs-equity-pairing", "ev-vs-equity-pairing", "ev-vs-equity-pairing"],
+    "VAL-107": [
+      "ev-vs-equity-pairing",
+      "ev-vs-equity-pairing",
+      "ev-vs-equity-pairing",
+      "ev-vs-equity-pairing"
+    ],
+    "VAL-34": ["val-ev-revenue", "val-ev-revenue", "val-ev-revenue"],
+    "VAL-59": ["val-peg", "val-peg", "val-peg"],
+    "VAL-184": ["val-peg", "val-peg", "val-peg"],
+    "VAL-60": ["val-price-to-book", "val-price-to-book", "val-price-to-book", "val-price-to-book"],
+    "VAL-108": ["val-ev-ebit", "val-ev-ebit", "val-ev-ebit"],
+    "VAL-109": ["val-pe-ratio", "val-pe-ratio", "val-pe-ratio", "val-pe-ratio"],
+    "VAL-185": [
+      "val-leverage-and-multiples",
+      "val-leverage-and-multiples",
+      "val-leverage-and-multiples",
+      "val-leverage-and-multiples"
+    ],
+    "VAL-226": [
+      "val-leverage-and-multiples",
+      "val-leverage-and-multiples",
+      "val-leverage-and-multiples"
+    ],
+    "VAL-146": [
+      "val-industry-multiples",
+      "val-industry-multiples",
+      "val-industry-multiples",
+      "val-industry-multiples"
+    ],
+    "VAL-227": ["lease-ebitda-effects", "lease-ebitda-effects", "lease-ebitda-effects"],
+    "VAL-186": [
+      "val-price-to-book",
+      "book-value-distortions",
+      "book-value-distortions",
+      "val-price-to-book"
+    ],
+    "VAL-147": ["val-pe-ratio", "val-pe-ratio", "val-pe-ratio", "val-peg"],
+    "VAL-228": ["val-price-to-book", "val-price-to-book", "val-price-to-book", "val-price-to-book"],
+    "VAL-110": [
+      "val-financials-valuation",
+      "val-financials-valuation",
+      "val-financials-valuation",
+      "val-price-to-book"
+    ],
+    "VAL-187": [
+      "val-multiple-fundamentals",
+      "val-multiple-fundamentals",
+      "val-multiple-fundamentals",
+      "roic-vs-wacc"
+    ],
+    "VAL-148": ["val-multiple-drivers", "val-multiple-drivers", "val-multiple-drivers"],
+    "VAL-229": ["val-sbc-in-valuation", "val-sbc-in-valuation", "val-sbc-in-valuation"],
+    "VAL-188": ["val-ev-revenue", "val-ev-revenue", "val-ev-revenue", "val-ev-revenue"],
+    "VAL-149": [
+      "val-target-positioning",
+      "val-target-positioning",
+      "val-target-positioning",
+      "val-ev-revenue"
+    ],
+    "VAL-111": [
+      "val-industry-multiples",
+      "val-industry-multiples",
+      "val-industry-multiples",
+      "val-sbc-in-valuation"
+    ]
+  },
+  "syllabus": {
+    "val-cft-1": [
+      {
+        "concept": "val-methods-overview",
+        "goal": "Companies are valued with a DCF, trading comps, and precedent transactions, plus LBO analysis and, in special cases, sum-of-the-parts or liquidation analysis."
+      },
+      {
+        "concept": "val-intrinsic-vs-relative",
+        "goal": "Intrinsic valuation derives value from a company's own cash flows and risk, while relative valuation applies the multiples the market pays for similar companies."
+      },
+      {
+        "concept": "val-dcf-pros-cons",
+        "goal": "A DCF rests on the company's own cash flows rather than market sentiment, but it is highly sensitive to the discount rate and terminal value."
+      },
+      {
+        "concept": "val-dcf-vs-comps",
+        "goal": "Lean on a DCF when cash flows are predictable or peers are scarce, and on comps when cash flows are hard to forecast and close peers exist, ideally using both."
+      },
+      {
+        "concept": "val-method-ranking",
+        "goal": "Precedent transactions usually give the highest values because they include control premiums and synergies, while trading comps reflect minority stakes."
+      },
+      {
+        "concept": "val-unlevered-dcf-ev",
+        "goal": "Unlevered free cash flow belongs to all capital providers and is discounted at WACC, so an unlevered DCF produces enterprise value, not equity value."
+      },
+      {
+        "concept": "val-reverse-dcf",
+        "goal": "A reverse DCF starts from the current market value and solves for the growth and margins the market is pricing in, which tests whether those expectations are reasonable."
+      },
+      {
+        "concept": "val-private-company-valuation",
+        "goal": "Private companies use the same methods with different inputs: normalized financials, peer betas plus extra premiums, and a discount for lack of marketability."
+      },
+      {
+        "concept": "val-sotp",
+        "goal": "Sum-of-the-parts values each segment separately with its own method or multiple, which suits conglomerates and can reveal a conglomerate discount."
+      },
+      {
+        "concept": "val-lbo-floor",
+        "goal": "An LBO analysis solves for the highest price a sponsor can pay and still hit its target IRR, which often sets a floor on value."
+      }
+    ],
+    "val-cft-2": [
+      {
+        "concept": "free-cash-flow",
+        "goal": "Free cash flow is the cash left after operating costs, taxes, and reinvestment, available to repay debt or return to shareholders."
+      },
+      {
+        "concept": "val-ufcf-build",
+        "goal": "Unlevered FCF is EBIT × (1 − t) plus D&A, minus CapEx, minus the increase in net working capital."
+      },
+      {
+        "concept": "val-ufcf-excludes-financing",
+        "goal": "UFCF starts from EBIT and taxes it as if the company had no debt, because interest and its tax shield are captured in WACC instead."
+      },
+      {
+        "concept": "val-ufcf-vs-lfcf",
+        "goal": "Unlevered FCF goes to debt and equity and is discounted at WACC for enterprise value, while levered FCF goes to equity and is discounted at the cost of equity."
+      },
+      {
+        "concept": "val-lfcf-build",
+        "goal": "Levered FCF starts from net income, adds back D&A, subtracts working capital and CapEx, then adjusts for mandatory debt repayments and new borrowing."
+      },
+      {
+        "concept": "val-growth-reinvestment",
+        "goal": "Projected CapEx and working capital must be large enough to support the growth rate assumed, or the forecast overstates cash flow."
+      },
+      {
+        "concept": "val-sbc-in-valuation",
+        "goal": "Stock-based compensation is non-cash but a real, dilutive cost, so adding it back to FCF or EBITDA overstates value unless the dilution is modeled."
+      },
+      {
+        "concept": "val-acquisitions-in-fcf",
+        "goal": "A standard DCF assumes organic growth, so acquisition spending is left out of FCF along with the growth it would buy."
+      },
+      {
+        "concept": "val-negative-fcf",
+        "goal": "Negative free cash flow can reflect heavy investment in growth, and it is only a bad sign if those investments fail to earn their cost of capital or margins are falling."
+      },
+      {
+        "concept": "val-fcf-metrics",
+        "goal": "FCF yield divides free cash flow by market value and FCF conversion divides it by earnings, giving quick reads on value and earnings quality."
+      }
+    ],
+    "val-cft-3": [
+      {
+        "concept": "val-cagr",
+        "goal": "CAGR is the constant annual rate that grows a starting value into an ending value: (End / Begin)^(1/years) − 1."
+      },
+      {
+        "concept": "val-cagr-limits",
+        "goal": "CAGR uses only the first and last values, so it ignores volatility, interim cash flows, and the choice of start and end years, and it sits below the simple average growth rate."
+      },
+      {
+        "concept": "val-cagr-sanity-check",
+        "goal": "Comparing a projected CAGR with historical, peer, and industry growth quickly flags forecasts that need a clear justification."
+      },
+      {
+        "concept": "lbo-irr",
+        "goal": "IRR is the discount rate that sets the NPV of all cash flows, including the initial outlay, to zero."
+      },
+      {
+        "concept": "val-irr-npv",
+        "goal": "An IRR above the cost of capital means a positive NPV, but NPV is the better guide when the two disagree because it measures value created."
+      },
+      {
+        "concept": "val-cagr-vs-irr",
+        "goal": "CAGR and IRR are equal with one cash flow in and one out, but IRR captures interim cash flows and their timing while CAGR ignores them."
+      },
+      {
+        "concept": "bt-rule-of-72",
+        "goal": "Dividing 72 by the years to double gives a quick return estimate: doubling in five years is about 15% and in three years about 26%."
+      },
+      {
+        "concept": "lbo-irr-vs-mom",
+        "goal": "MOIC measures how many times the money comes back regardless of timing, while IRR is an annualized rate that depends heavily on timing."
+      },
+      {
+        "concept": "lbo-cash-flow-timing",
+        "goal": "Returning cash earlier, through an early exit or a dividend recap, usually raises IRR while leaving MOIC flat or lower."
+      },
+      {
+        "concept": "val-irr-limits",
+        "goal": "IRR needs at least one negative and one positive cash flow and can have multiple solutions when signs change more than once, which modified IRR resolves."
+      }
+    ],
+    "val-dcf-1": [
+      {
+        "concept": "val-dcf-steps",
+        "goal": "A DCF projects unlevered FCF, discounts it and a terminal value at WACC to get enterprise value, then bridges to equity value and divides by diluted shares."
+      },
+      {
+        "concept": "val-time-value",
+        "goal": "Future cash flows are discounted because a dollar today can earn a return and future cash is uncertain, with present value equal to CF / (1 + r)^n."
+      },
+      {
+        "concept": "val-npv",
+        "goal": "NPV is the present value of inflows minus outflows at the required return, and a positive NPV means an investment creates value."
+      },
+      {
+        "concept": "fm-forecast-horizon",
+        "goal": "Projections usually run five to ten years, long enough for the company to reach a steady, mature state."
+      },
+      {
+        "concept": "val-line-item-projections",
+        "goal": "Projections come from management or consensus estimates or are built from drivers, with revenue first, then margins, D&A, CapEx, working capital, and taxes."
+      },
+      {
+        "concept": "val-mid-year-convention",
+        "goal": "The mid-year convention assumes cash arrives mid-period, discounting at 0.5, 1.5, 2.5 years, and a stub period counts only the part of the year the buyer owns."
+      },
+      {
+        "concept": "val-levered-dcf",
+        "goal": "An unlevered DCF separates operations from financing and needs no debt schedule, while a levered DCF values equity directly and is mostly used for financial institutions."
+      },
+      {
+        "concept": "val-dcf-key-drivers",
+        "goal": "The discount rate and terminal assumptions move a DCF the most, followed by revenue growth, margins, and reinvestment."
+      },
+      {
+        "concept": "val-sensitivity-tables",
+        "goal": "Sensitivity tables show value as two key inputs change together, typically WACC against terminal growth or exit multiple, turning a point estimate into a range."
+      },
+      {
+        "concept": "val-dcf-sanity-checks",
+        "goal": "A DCF is checked by its implied exit multiple or growth rate, the terminal value share of EV, and comparison with comps."
+      }
+    ],
+    "val-dcf-2": [
+      {
+        "concept": "val-wacc",
+        "goal": "WACC is the blended required return of all capital providers, E/(D+E) × Ke + D/(D+E) × Kd × (1 − t), and it is the rate used to discount UFCF."
+      },
+      {
+        "concept": "val-capm",
+        "goal": "CAPM sets the cost of equity as the risk-free rate plus beta times the equity risk premium."
+      },
+      {
+        "concept": "val-capm-inputs",
+        "goal": "The risk-free rate is a long-term government bond yield in the cash flows' currency, and the equity risk premium is the extra return expected from stocks, typically about 4% to 7%."
+      },
+      {
+        "concept": "val-cost-of-debt",
+        "goal": "The cost of debt is today's borrowing rate, from bond yields or rating spreads, and it is taken after tax because interest is deductible."
+      },
+      {
+        "concept": "val-ke-vs-kd",
+        "goal": "Equity costs more than debt because shareholders hold a residual claim with no guaranteed return, while lenders get contractual, senior payments."
+      },
+      {
+        "concept": "val-wacc-weights",
+        "goal": "WACC uses market-value weights or a target capital structure, never book equity, because it should reflect what investors require over the life of the cash flows."
+      },
+      {
+        "concept": "ev-optimal-capital-structure",
+        "goal": "Adding debt first lowers WACC through cheaper, tax-deductible financing, then raises it as the cost of equity and default risk climb."
+      },
+      {
+        "concept": "val-rates-and-value",
+        "goal": "Rising interest rates lift the cost of equity and debt, which lowers DCF value, hitting long-dated, high-growth companies hardest."
+      },
+      {
+        "concept": "val-extra-risk-premiums",
+        "goal": "Small, private, or emerging-market companies may need a size, company-specific, or country risk premium added to the CAPM cost of equity."
+      },
+      {
+        "concept": "val-wacc-limits",
+        "goal": "One constant WACC misprices divisions with different risk and companies whose leverage changes a lot, where divisional rates or APV fit better."
+      }
+    ],
+    "val-dcf-3": [
+      {
+        "concept": "val-beta",
+        "goal": "Beta measures how much a stock moves with the market, so a beta of 1.5 means it tends to move 50% more than the market."
+      },
+      {
+        "concept": "val-systematic-risk",
+        "goal": "Only systematic, market-wide risk earns a premium because company-specific risk can be diversified away."
+      },
+      {
+        "concept": "val-regression-beta",
+        "goal": "A regression beta is the slope of stock returns against index returns, and it changes with the look-back period, return frequency, and index chosen."
+      },
+      {
+        "concept": "val-adjusted-beta",
+        "goal": "An adjusted beta pulls the raw beta toward 1.0, using 2/3 × raw + 1/3 × 1.0, because betas tend to revert over time."
+      },
+      {
+        "concept": "val-industry-beta",
+        "goal": "An industry beta from peers smooths the noise in a single regression beta and is the only option for private or newly listed companies."
+      },
+      {
+        "concept": "val-unlever-relever",
+        "goal": "Peer betas are unlevered one by one to strip out financial risk, then the median asset beta is relevered at the target's capital structure."
+      },
+      {
+        "concept": "val-beta-formula",
+        "goal": "Unlevered beta = levered beta / (1 + (1 − t) × D/E), a formula that assumes a debt beta of zero and usable tax shields."
+      },
+      {
+        "concept": "ev-leverage-cost-of-equity",
+        "goal": "More debt raises levered beta because fixed interest claims make equity returns more volatile, while the unlevered business beta stays the same."
+      },
+      {
+        "concept": "val-business-risk",
+        "goal": "Cyclical demand and high fixed costs raise a company's unlevered beta, so a young tech company has a higher beta than a regulated utility."
+      },
+      {
+        "concept": "val-beta-vs-volatility",
+        "goal": "Beta measures co-movement with the market, not total volatility, so a very volatile stock can still have a low beta."
+      }
+    ],
+    "val-dcf-4": [
+      {
+        "concept": "val-terminal-value",
+        "goal": "Terminal value captures all cash flows beyond the projection period because the company is assumed to operate indefinitely."
+      },
+      {
+        "concept": "val-tv-share",
+        "goal": "Terminal value is often 60% to 80% of DCF enterprise value, so its assumptions deserve the most scrutiny."
+      },
+      {
+        "concept": "val-perpetuity-growth",
+        "goal": "The perpetuity growth method sets TV = FCF × (1 + g) / (WACC − g), which only works when g stays well below WACC."
+      },
+      {
+        "concept": "val-terminal-growth-rate",
+        "goal": "The terminal growth rate should sit at or below long-term nominal economic growth, around 2% to 3%, and can be negative for a declining business."
+      },
+      {
+        "concept": "val-exit-multiple",
+        "goal": "The exit multiple method applies a comps-based multiple, usually EV/EBITDA, to final-year results, which imports market pricing into the DCF."
+      },
+      {
+        "concept": "val-tv-methods-compared",
+        "goal": "The perpetuity method is grounded in fundamentals but sensitive to g and WACC, while the exit multiple is intuitive but market-driven, and neither always gives a higher value."
+      },
+      {
+        "concept": "val-discount-tv",
+        "goal": "Terminal value is stated as of the end of the projection period, so it is discounted back at WACC before being added to the PV of projected cash flows."
+      },
+      {
+        "concept": "val-tv-sanity-check",
+        "goal": "Each terminal value method is checked with the other: the implied exit multiple from the perpetuity method and the implied growth rate from the exit multiple."
+      },
+      {
+        "concept": "val-terminal-year-normalization",
+        "goal": "The terminal-year cash flow must reflect a steady state, with sustainable margins and reinvestment that matches the terminal growth rate."
+      },
+      {
+        "concept": "val-roic-growth-tv",
+        "goal": "Growth adds terminal value only when ROIC exceeds WACC, as shown by TV = NOPAT × (1 − g / ROIC) / (WACC − g)."
+      }
+    ],
+    "val-dcf-5": [
+      {
+        "concept": "diluted-share-count",
+        "goal": "Implied share price uses diluted shares because in-the-money options, warrants, RSUs, and convertibles share in equity value."
+      },
+      {
+        "concept": "treasury-stock-method",
+        "goal": "The treasury stock method assumes in-the-money options and warrants are exercised and the proceeds buy back shares, adding only the net new shares."
+      },
+      {
+        "concept": "if-converted",
+        "goal": "In-the-money convertibles are treated as shares and removed from debt, while out-of-the-money ones stay as debt."
+      },
+      {
+        "concept": "circular-references",
+        "goal": "Diluted shares depend on the share price and the share price depends on diluted shares, so a DCF solves for both iteratively."
+      },
+      {
+        "concept": "val-bridge-consistency",
+        "goal": "Items like leases, equity investments, and NCI must be treated the same way in FCF, the equity bridge, and WACC."
+      },
+      {
+        "concept": "consolidation-nci",
+        "goal": "Noncontrolling interest is subtracted in the bridge because 100% of a partly owned subsidiary's results sit in consolidated FCF."
+      },
+      {
+        "concept": "nols",
+        "goal": "NOLs add value by cutting future cash taxes, modeled in projected taxes or added as the present value of the tax savings."
+      },
+      {
+        "concept": "val-tax-rate-change",
+        "goal": "A lower tax rate raises NOPAT and UFCF every year and in terminal value, partly offset by a smaller interest tax shield in WACC."
+      },
+      {
+        "concept": "effective-vs-marginal-tax",
+        "goal": "Near-term projections can use the effective tax rate, but the terminal period and the WACC tax shield use the marginal rate."
+      }
+    ],
+    "val-dcf-6": [
+      {
+        "concept": "val-dcf-limits",
+        "goal": "A DCF breaks down when cash flows are hard to forecast or the going-concern assumption fails, as with startups, distressed companies, and banks."
+      },
+      {
+        "concept": "val-financials-valuation",
+        "goal": "Banks and insurers treat debt and float as operations, so they are valued on equity directly with DDMs, excess-capital models, P/E, and P/B."
+      },
+      {
+        "concept": "val-ddm",
+        "goal": "The dividend discount model values equity as the present value of future dividends at the cost of equity, with Gordon growth giving Price = D1 / (Ke − g)."
+      },
+      {
+        "concept": "val-ddm-vs-dcf",
+        "goal": "A DCF values the cash a company generates while a DDM values what it distributes, so the two match only when dividends equal free cash flow to equity."
+      },
+      {
+        "concept": "val-ddm-growth",
+        "goal": "A multi-stage DDM lets dividend growth change over time, and sustainable growth equals ROE × retention ratio."
+      },
+      {
+        "concept": "val-residual-income",
+        "goal": "The residual income model values equity as book value plus the present value of earnings above the cost of equity, suiting financials."
+      },
+      {
+        "concept": "val-startup-valuation",
+        "goal": "Early-stage startups are valued with revenue or operating-metric multiples and the VC method, which discounts an exit value at a high target return."
+      },
+      {
+        "concept": "val-scenario-valuation",
+        "goal": "Binary or highly uncertain outcomes, like drug approval, are valued by weighting scenarios by their probabilities rather than with one average DCF."
+      },
+      {
+        "concept": "val-asset-based-valuation",
+        "goal": "Asset-based and liquidation valuations estimate what each asset is worth, often below book, and subtract liabilities by priority."
+      },
+      {
+        "concept": "val-cyclical-companies",
+        "goal": "Cyclical companies are valued on normalized mid-cycle earnings because P/E looks lowest at the peak and highest at the trough."
+      }
+    ],
+    "val-rel-1": [
+      {
+        "concept": "val-comps-process",
+        "goal": "Trading comps gather market and financial data for a peer group, calculate EV and multiples, and apply a range to the target's metrics."
+      },
+      {
+        "concept": "val-peer-selection",
+        "goal": "Peers should share the target's economics, filtered by size, growth, margins, and geography, balancing closeness against having enough companies."
+      },
+      {
+        "concept": "val-comps-pros-cons",
+        "goal": "Trading comps reflect current market pricing from public data, but true comparables are rare and market sentiment carries straight through."
+      },
+      {
+        "concept": "val-control-vs-minority",
+        "goal": "Trading comps come from small, non-controlling trades, so they give minority values below what an acquirer pays for control."
+      },
+      {
+        "concept": "val-multiple-drivers",
+        "goal": "Companies trade at different multiples because of differences in growth, margins, ROIC, risk, size, and liquidity."
+      },
+      {
+        "concept": "val-comps-periods",
+        "goal": "Comps show LTM and forward multiples on calendarized figures so every peer covers the same period."
+      },
+      {
+        "concept": "val-comps-adjustments",
+        "goal": "Peer financials are scrubbed of one-time items, put on consistent accounting definitions, and adjusted pro forma for recent deals."
+      },
+      {
+        "concept": "val-implied-value",
+        "goal": "Applying a peer multiple to the target's metric gives implied EV, which is bridged to equity value and divided by diluted shares."
+      },
+      {
+        "concept": "val-target-positioning",
+        "goal": "The median and 25th to 75th percentile range limit the effect of outliers, and the target is placed in that range based on its growth and margins."
+      },
+      {
+        "concept": "val-football-field",
+        "goal": "A football field chart shows each method's valuation range as a floating bar so overlaps support a recommended price range."
+      }
+    ],
+    "val-rel-2": [
+      {
+        "concept": "val-precedents-process",
+        "goal": "Precedent transactions screen comparable past deals, calculate the multiples paid, and apply that range to the target to get a control value."
+      },
+      {
+        "concept": "val-precedent-data",
+        "goal": "Deal data comes from merger proxies, filings, and databases, and multiples are usually LTM because deal-time projections are rarely public."
+      },
+      {
+        "concept": "val-deal-selection",
+        "goal": "Good precedents are recent, comparable control deals, with distressed sales and minority stakes excluded or flagged."
+      },
+      {
+        "concept": "val-deal-context",
+        "goal": "Each deal's multiple reflects its buyer, process, form of payment, market conditions, and any unusual assets, which must be understood before comparing."
+      },
+      {
+        "concept": "val-control-premium",
+        "goal": "Acquirers typically pay a 20% to 40% premium over the unaffected share price, measured before rumors or leaks pushed the price up."
+      },
+      {
+        "concept": "val-premiums-paid",
+        "goal": "A premiums paid analysis applies the range of premiums from past public deals to the target's unaffected share price."
+      },
+      {
+        "concept": "val-synergies-multiples",
+        "goal": "Transaction multiples are usually on standalone EBITDA, so prices justified by synergies make them look higher than the post-synergy multiple."
+      },
+      {
+        "concept": "lbo-vs-strategic",
+        "goal": "Strategic buyers can usually pay more because of synergies, while sponsors are limited by debt capacity and their return targets."
+      },
+      {
+        "concept": "val-lbo-floor",
+        "goal": "Working backward from a sponsor's target IRR gives the price a financial buyer can pay, which strategic buyers with synergies can exceed."
+      },
+      {
+        "concept": "val-precedents-pros-cons",
+        "goal": "Precedents reflect actual prices paid, including control premiums, but data is often incomplete and each deal has its own circumstances."
+      }
+    ],
+    "val-rel-3": [
+      {
+        "concept": "ev-vs-equity-pairing",
+        "goal": "Enterprise value pairs with pre-interest metrics like EBITDA and revenue, while equity value pairs with post-interest metrics like net income."
+      },
+      {
+        "concept": "capital-structure-neutral",
+        "goal": "EV/EBITDA is independent of capital structure, while P/E is moved by leverage, taxes, D&A, and impairments."
+      },
+      {
+        "concept": "val-ev-ebit",
+        "goal": "EV/EBIT replaces EV/EBITDA when capital intensity varies across peers because EBITDA ignores the cost of maintaining assets."
+      },
+      {
+        "concept": "val-ev-revenue",
+        "goal": "EV/Revenue works when EBITDA is negative or not yet representative, but it ignores profitability and cost structure."
+      },
+      {
+        "concept": "val-pe-ratio",
+        "goal": "A high P/E signals expected growth or durable earnings but can also reflect depressed earnings, and P/E breaks with negative earnings."
+      },
+      {
+        "concept": "val-peg",
+        "goal": "The PEG ratio divides P/E by expected growth, so a lower PEG means paying less per unit of growth."
+      },
+      {
+        "concept": "val-price-to-book",
+        "goal": "Price-to-book suits companies whose balance sheet is the business, like banks, and rises above 1.0x when ROE exceeds the cost of equity."
+      },
+      {
+        "concept": "val-leverage-and-multiples",
+        "goal": "More debt leaves EV/EBITDA unchanged but moves P/E, and a debt-funded buyback raises EPS when the after-tax cost of debt is below the earnings yield."
+      },
+      {
+        "concept": "val-industry-multiples",
+        "goal": "Some sectors use their own multiples, like EV/EBITDAR for airlines, P/FFO for REITs, and EV/ARR for subscription software."
+      },
+      {
+        "concept": "val-multiple-fundamentals",
+        "goal": "In steady state EV/EBITDA is roughly FCF conversion / (WACC − g), so it rises with growth, lower risk, and better cash conversion."
+      }
+    ]
+  }
+}

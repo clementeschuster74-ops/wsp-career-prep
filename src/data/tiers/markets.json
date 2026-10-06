@@ -1,0 +1,664 @@
+{
+  "MKT-1": {
+    "tiers": {
+      "Investment Banking": "must-know"
+    },
+    "why": "Loans vs bonds: the basic leveraged finance distinction bankers are expected to know."
+  },
+  "MKT-2": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "Coupon vs yield: the basic bond distinction behind every rates conversation."
+  },
+  "MKT-3": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "essential",
+      "Restructuring": "essential",
+      "Sales & Trading": "must-know"
+    },
+    "why": "Price and yield move inversely; fumbling this ends a markets interview."
+  },
+  "MKT-5": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Duration is the core measure of rate risk; S&T always asks it."
+  },
+  "MKT-7": {
+    "tiers": {
+      "Investment Banking": "must-know"
+    },
+    "why": "Why covenants exist; the standard opener on debt terms in banking."
+  },
+  "MKT-8": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Maintenance vs incurrence: the standard covenant follow-up in banking."
+  },
+  "MKT-9": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Bridge loans come up in every acquisition financing discussion."
+  },
+  "MKT-14": {
+    "tiers": {
+      "Investment Banking": "must-know"
+    },
+    "why": "The IPO walk-through is the canonical ECM question in banking interviews."
+  },
+  "MKT-15": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Lockups and the overhang they create; a quick ECM detail question."
+  },
+  "MKT-16": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "What the Fed does and its dual mandate; the base for every macro question."
+  },
+  "MKT-17": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Fed funds is the policy rate everything else keys off; follows the Fed mandate question."
+  },
+  "MKT-18": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "QE is a standard macro question on any trading floor."
+  },
+  "MKT-19": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "The yield curve is the most-asked rates concept in S&T."
+  },
+  "MKT-20": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Inverted curve and recession signal: the standard follow-up to the yield curve."
+  },
+  "MKT-22": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Hedge fund vs mutual fund: the basic framing question for buy-side interviews."
+  },
+  "MKT-23": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "Long/short equity is the default hedge fund strategy candidates must explain."
+  },
+  "MKT-24": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Which strategy interests you: a near-certain fit question in HF interviews."
+  },
+  "MKT-25": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "Sharpe ratio with a calculation; standard risk-adjusted return question."
+  },
+  "MKT-26": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "EMH and its three forms; a common investing-theory question."
+  },
+  "MKT-27": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "How a short sale works; basic mechanics for any long/short role."
+  },
+  "MKT-28": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Risks of shorting: the standard follow-up to short-sale mechanics."
+  },
+  "MKT-31": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "What S&T does; asked early in most S&T first rounds."
+  },
+  "MKT-32": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Sales vs trading tests whether you know which seat you want; asked constantly."
+  },
+  "MKT-33": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Bid-ask spread and how market makers earn it is the core trading concept."
+  },
+  "MKT-34": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Sales & Trading": "must-know"
+    },
+    "why": "What is going on in the markets: every S&T interview asks some version."
+  },
+  "MKT-35": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Calls vs puts is the entry point to every options question."
+  },
+  "MKT-36": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Option price drivers set up the Greeks; the canonical options fundamentals question."
+  },
+  "MKT-37": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Delta is the Greek interviewers always ask first."
+  },
+  "MKT-38": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Forwards vs futures is the basic derivatives distinction."
+  },
+  "MKT-39": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "What securitization is; standard for securitized products and credit desks."
+  },
+  "MKT-40": {
+    "tiers": {
+      "Private Equity": "must-know"
+    },
+    "why": "HY bonds vs term loans in an LBO: the sponsor financing trade-off."
+  },
+  "MKT-41": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Pricing a bond with numbers; the worked example of price vs yield."
+  },
+  "MKT-42": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Modified duration price change: the standard duration calculation."
+  },
+  "MKT-46": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "IPO discount and first-day pop; the common follow-up to the IPO process."
+  },
+  "MKT-48": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "How a SPAC works; still a staple ECM question."
+  },
+  "MKT-49": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "How a rate hike moves through the economy; the transmission follow-up."
+  },
+  "MKT-50": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "CPI vs PCE and headline vs core; inflation data every macro desk tracks."
+  },
+  "MKT-51": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "Pitch me a stock is the defining HF / ER interview question."
+  },
+  "MKT-52": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Risks to the thesis is the standard follow-up to any pitch."
+  },
+  "MKT-54": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Give me a trade idea is the S&T equivalent of the stock pitch."
+  },
+  "MKT-55": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Put-call parity, used to price an option; a common options follow-up."
+  },
+  "MKT-56": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "essential",
+      "Restructuring": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "IG vs HY: the basic credit-quality split across debt markets."
+  },
+  "MKT-57": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Seniority and pricing of risk in the capital structure; a credit fundamental."
+  },
+  "MKT-61": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Corporate FP&A": "essential"
+    },
+    "why": "Fixed vs floating rate debt determines rate exposure and hedging needs."
+  },
+  "MKT-62": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "essential",
+      "Restructuring": "essential",
+      "Sales & Trading": "must-know"
+    },
+    "why": "Credit spreads and what drives them; the core credit pricing concept."
+  },
+  "MKT-64": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Convexity: the standard follow-up to duration."
+  },
+  "MKT-66": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Why loans prepay more easily than bonds; shapes sponsor refinancing choices."
+  },
+  "MKT-76": {
+    "tiers": {
+      "Investment Banking": "must-know"
+    },
+    "why": "Pros and cons of going public; the judgment half of ECM questions."
+  },
+  "MKT-78": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Follow-ons and dilution; common ECM follow-up."
+  },
+  "MKT-79": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Direct listing vs IPO; the common alternative-route question."
+  },
+  "MKT-83": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Monetary vs fiscal policy; basic macro framing."
+  },
+  "MKT-84": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Where are rates headed: tests how you form and defend a macro view."
+  },
+  "MKT-87": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Where ideas come from; asked alongside the pitch."
+  },
+  "MKT-88": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "Catalysts separate a real pitch from a cheap-stock observation."
+  },
+  "MKT-101": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Market making vs agency vs prop: how the desk makes money."
+  },
+  "MKT-102": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Order types; basic market-structure knowledge."
+  },
+  "MKT-103": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "FICC vs equities: tests that you understand the floor."
+  },
+  "MKT-104": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Call P&L at expiry with numbers; the worked example of options payoffs."
+  },
+  "MKT-105": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Intrinsic vs time value; standard follow-up to option pricing drivers."
+  },
+  "MKT-106": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Theta; part of the Greeks set."
+  },
+  "MKT-109": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Interest rate swaps are the most important rates derivative."
+  },
+  "MKT-110": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "CDS is the core credit derivative."
+  },
+  "MKT-116": {
+    "tiers": {
+      "Private Equity": "must-know"
+    },
+    "why": "Private credit vs syndicated loans is now central to how sponsors finance deals."
+  },
+  "MKT-122": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Call protection affects refinancing flexibility in sponsor deals."
+  },
+  "MKT-123": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Excess cash flow sweeps drive debt paydown in an LBO."
+  },
+  "MKT-125": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Restructuring": "essential"
+    },
+    "why": "Cov-lite explains how much protection lenders really have today."
+  },
+  "MKT-126": {
+    "tiers": {
+      "Restructuring": "must-know"
+    },
+    "why": "Covenant breaches are where restructuring work starts."
+  },
+  "MKT-127": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Equity cures: a standard tool in covenant negotiations."
+  },
+  "MKT-128": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Restructuring": "essential",
+      "Corporate FP&A": "essential"
+    },
+    "why": "Covenant cushion with numbers; the worked example of a leverage test."
+  },
+  "MKT-130": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Staple financing comes up in sponsor-side auction processes."
+  },
+  "MKT-142": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Greenshoe; a common ECM detail question."
+  },
+  "MKT-151": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "must-know"
+    },
+    "why": "How Fed policy moves M&A and leveraged finance activity."
+  },
+  "MKT-154": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "What shapes the yield curve; the follow-up to the curve itself."
+  },
+  "MKT-156": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Nominal vs real rates; basic macro."
+  },
+  "MKT-158": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "Variant view: the test of whether a pitch has an edge."
+  },
+  "MKT-161": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Bull / base / bear framing for a pitch."
+  },
+  "MKT-163": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Merger arb with an example; the classic event-driven strategy."
+  },
+  "MKT-165": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Gross vs net exposure with numbers; basic hedge fund risk language."
+  },
+  "MKT-168": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "What makes a good short; asked with the short pitch."
+  },
+  "MKT-170": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Value traps; common follow-up when a pitch is a cheap stock."
+  },
+  "MKT-174": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Implied vs historical vol; core volatility concept."
+  },
+  "MKT-175": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Gamma and when it peaks; common Greeks follow-up."
+  },
+  "MKT-176": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Vega; part of the Greeks set."
+  },
+  "MKT-177": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Straddles: the standard options strategy question."
+  },
+  "MKT-179": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Forward pricing by cost of carry, with an example."
+  },
+  "MKT-180": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Contango and backwardation; core futures curve vocabulary."
+  },
+  "MKT-182": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Prepayment risk and MBS negative convexity; key for rates and securitized desks."
+  },
+  "MKT-186": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Why issue converts; a DCM / ECM financing choice question."
+  },
+  "MKT-187": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Why has the market missed it: the hardest common pitch follow-up."
+  },
+  "MKT-189": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Delta hedging walk-through; asked on derivatives desks."
+  },
+  "MKT-191": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Fallen angels and forced selling across the IG / HY line."
+  },
+  "MKT-225": {
+    "tiers": {
+      "Restructuring": "must-know"
+    },
+    "why": "Structural subordination determines who really gets paid in a restructuring."
+  },
+  "MKT-233": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "DV01 is how rates traders size risk."
+  },
+  "MKT-237": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "ABL availability and borrowing bases matter in stressed liquidity."
+  },
+  "MKT-238": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Amend-and-extend is a common out-of-court restructuring tool."
+  },
+  "MKT-239": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Restricted payments covenants limit leakage to equity, a key creditor protection."
+  },
+  "MKT-261": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Bull / bear steepening and flattening: curve vocabulary rates desks use daily."
+  },
+  "MKT-262": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "TIPS and breakevens: how markets price inflation expectations."
+  },
+  "MKT-267": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Pitch me a short; commonly asked after the long pitch."
+  },
+  "MKT-273": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "What credit and distressed funds do; the buy-side destination for RX bankers."
+  },
+  "MKT-297": {
+    "tiers": {
+      "Corporate FP&A": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "Fixed-for-floating swaps with an example; how companies hedge rate exposure."
+  },
+  "MKT-307": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Unitranche is a common private credit structure for sponsor deals."
+  },
+  "MKT-316": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Restructuring": "must-know"
+    },
+    "why": "Refinancing risk and maturity walls drive many restructurings."
+  },
+  "MKT-317": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Revolver draws in a crisis and why lenders care; a liquidity stress question."
+  },
+  "MKT-320": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Restructuring": "essential"
+    },
+    "why": "Credit-agreement EBITDA definitions and add-backs set covenant headroom."
+  },
+  "MKT-321": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Unrestricted subsidiaries underpin liability management transactions."
+  },
+  "MKT-340": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Equity vs debt vs converts for a $500mm raise; the financing judgment question."
+  }
+}

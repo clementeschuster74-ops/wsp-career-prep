@@ -1,0 +1,1729 @@
+{
+  "concepts": [
+    {
+      "id": "ma-deal-rationale",
+      "title": "Why companies acquire",
+      "lessons": ["ma-c-1"]
+    },
+    {
+      "id": "ma-deal-types",
+      "title": "Horizontal, vertical and conglomerate deals",
+      "lessons": ["ma-c-1"]
+    },
+    {
+      "id": "ma-build-vs-buy",
+      "title": "Build vs buy",
+      "lessons": ["ma-c-1"]
+    },
+    {
+      "id": "ma-strategic-value",
+      "title": "Standalone vs strategic value",
+      "lessons": ["ma-c-1", "ma-ad-4"]
+    },
+    {
+      "id": "ma-bolt-on",
+      "title": "Bolt-on acquisitions",
+      "lessons": ["ma-c-1"]
+    },
+    {
+      "id": "ma-merger-vs-acquisition",
+      "title": "Mergers, acquisitions and MOEs",
+      "lessons": ["ma-c-1"]
+    },
+    {
+      "id": "ma-merger-structures",
+      "title": "One-step, two-step and triangular mergers",
+      "lessons": ["ma-c-1"]
+    },
+    {
+      "id": "ma-reverse-merger",
+      "title": "Reverse mergers",
+      "lessons": ["ma-c-1"]
+    },
+    {
+      "id": "ma-why-deals-fail",
+      "title": "Why deals destroy value",
+      "lessons": ["ma-c-1"]
+    },
+    {
+      "id": "ma-integration-risk",
+      "title": "Integration risk",
+      "lessons": ["ma-c-1"]
+    },
+    {
+      "id": "ma-winners-curse",
+      "title": "Winner's curse",
+      "lessons": ["ma-c-1", "ma-ad-4"]
+    },
+    {
+      "id": "ma-antitrust-review",
+      "title": "Antitrust review",
+      "lessons": ["ma-c-1"]
+    },
+    {
+      "id": "ma-auction-process",
+      "title": "Stages of a sell-side auction",
+      "lessons": ["ma-c-2"]
+    },
+    {
+      "id": "ma-auction-vs-negotiated",
+      "title": "Auction vs negotiated sale",
+      "lessons": ["ma-c-2"]
+    },
+    {
+      "id": "ma-teaser-cim",
+      "title": "Teaser and CIM",
+      "lessons": ["ma-c-2"]
+    },
+    {
+      "id": "ma-nda",
+      "title": "NDAs and standstills",
+      "lessons": ["ma-c-2"]
+    },
+    {
+      "id": "ma-ioi-vs-loi",
+      "title": "IOI vs LOI",
+      "lessons": ["ma-c-2"]
+    },
+    {
+      "id": "ma-due-diligence",
+      "title": "Due diligence",
+      "lessons": ["ma-c-2"]
+    },
+    {
+      "id": "ma-sell-side-vs-buy-side",
+      "title": "Sell-side vs buy-side mandates",
+      "lessons": ["ma-c-2"]
+    },
+    {
+      "id": "ma-bid-evaluation",
+      "title": "Evaluating competing bids",
+      "lessons": ["ma-c-2"]
+    },
+    {
+      "id": "ma-deal-protections",
+      "title": "No-shops, go-shops, fiduciary outs and matching rights",
+      "lessons": ["ma-c-2"]
+    },
+    {
+      "id": "ma-breakup-fees",
+      "title": "Breakup and reverse breakup fees",
+      "lessons": ["ma-c-1", "ma-c-2"]
+    },
+    {
+      "id": "ma-mac-clause",
+      "title": "MAC clauses",
+      "lessons": ["ma-c-2"]
+    },
+    {
+      "id": "ma-signing-to-closing",
+      "title": "Signing to closing and closing risk",
+      "lessons": ["ma-c-2"]
+    },
+    {
+      "id": "ma-hostile-takeover",
+      "title": "Hostile bids and bear hugs",
+      "lessons": ["ma-c-3"]
+    },
+    {
+      "id": "ma-tender-offer-vs-proxy-fight",
+      "title": "Tender offers vs proxy fights",
+      "lessons": ["ma-c-3"]
+    },
+    {
+      "id": "ma-toehold",
+      "title": "Toehold stakes and 13D limits",
+      "lessons": ["ma-c-3"]
+    },
+    {
+      "id": "ma-poison-pill",
+      "title": "Poison pills",
+      "lessons": ["ma-c-3"]
+    },
+    {
+      "id": "ma-staggered-board",
+      "title": "Staggered boards",
+      "lessons": ["ma-c-3"]
+    },
+    {
+      "id": "ma-charter-defenses",
+      "title": "Supermajority, fair price and dual-class",
+      "lessons": ["ma-c-3"]
+    },
+    {
+      "id": "ma-golden-parachute",
+      "title": "Golden parachutes",
+      "lessons": ["ma-c-3"]
+    },
+    {
+      "id": "ma-white-knight-squire",
+      "title": "White knights and white squires",
+      "lessons": ["ma-c-3"]
+    },
+    {
+      "id": "ma-pac-man",
+      "title": "Pac-Man defense",
+      "lessons": ["ma-c-3"]
+    },
+    {
+      "id": "ma-scorched-earth",
+      "title": "Crown jewel and scorched-earth defenses",
+      "lessons": ["ma-c-3"]
+    },
+    {
+      "id": "ma-greenmail",
+      "title": "Greenmail",
+      "lessons": ["ma-c-3"]
+    },
+    {
+      "id": "ma-board-duties",
+      "title": "Board duties: Revlon and just say no",
+      "lessons": ["ma-c-2", "ma-c-3"]
+    },
+    {
+      "id": "ma-separation-types",
+      "title": "Divestiture vs spin-off vs carve-out",
+      "lessons": ["ma-c-4"]
+    },
+    {
+      "id": "ma-divestiture-rationale",
+      "title": "Why companies divest",
+      "lessons": ["ma-c-4"]
+    },
+    {
+      "id": "ma-spin-off",
+      "title": "Spin-off mechanics",
+      "lessons": ["ma-c-4"]
+    },
+    {
+      "id": "ma-carve-out",
+      "title": "Equity carve-outs and the 80% line",
+      "lessons": ["ma-c-4"]
+    },
+    {
+      "id": "ma-other-separation-structures",
+      "title": "Split-offs and tracking stock",
+      "lessons": ["ma-c-4"]
+    },
+    {
+      "id": "ma-section-355",
+      "title": "Section 355 tax-free spins",
+      "lessons": ["ma-c-4"]
+    },
+    {
+      "id": "ma-reverse-morris-trust",
+      "title": "Reverse Morris Trust",
+      "lessons": ["ma-c-4"]
+    },
+    {
+      "id": "ma-spin-vs-sale",
+      "title": "Spin-off vs taxable sale",
+      "lessons": ["ma-c-4"]
+    },
+    {
+      "id": "ma-divestiture-reporting",
+      "title": "Separation filings and discontinued ops",
+      "lessons": ["ma-c-4"]
+    },
+    {
+      "id": "ma-conglomerate-discount",
+      "title": "Diversification and the conglomerate discount",
+      "lessons": ["ma-c-1", "ma-c-4"]
+    },
+    {
+      "id": "ma-stranded-costs-tsa",
+      "title": "Stranded costs and TSAs",
+      "lessons": ["ma-c-4"]
+    },
+    {
+      "id": "ma-standalone-carve-out",
+      "title": "Valuing a business as a standalone",
+      "lessons": ["ma-c-4"]
+    },
+    {
+      "id": "ma-merger-model-steps",
+      "title": "Steps of a merger model",
+      "lessons": ["ma-ad-1"]
+    },
+    {
+      "id": "ma-offer-value",
+      "title": "Offer value and headline price",
+      "lessons": ["ma-c-1", "ma-ad-1"]
+    },
+    {
+      "id": "ma-pe-shortcut",
+      "title": "P/E accretion shortcut",
+      "lessons": ["ma-ad-1"]
+    },
+    {
+      "id": "ma-new-shares-issued",
+      "title": "New shares and pro forma ownership",
+      "lessons": ["ma-ad-1", "ma-ad-2"]
+    },
+    {
+      "id": "ma-pro-forma-eps",
+      "title": "Pro forma EPS calculation",
+      "lessons": ["ma-ad-1", "ma-ad-2"]
+    },
+    {
+      "id": "ma-breakeven-synergies",
+      "title": "Synergies needed to break even",
+      "lessons": ["ma-ad-1"]
+    },
+    {
+      "id": "ma-contribution-analysis",
+      "title": "Contribution analysis",
+      "lessons": ["ma-ad-1", "ma-ad-4"]
+    },
+    {
+      "id": "ma-accretion-limits",
+      "title": "Limits of accretion/dilution",
+      "lessons": ["ma-ad-1", "ma-ad-2"]
+    },
+    {
+      "id": "ma-unprofitable-target",
+      "title": "Buying an unprofitable target",
+      "lessons": ["ma-ad-1"]
+    },
+    {
+      "id": "ma-multi-year-accretion",
+      "title": "Accretion over time",
+      "lessons": ["ma-ad-1"]
+    },
+    {
+      "id": "ma-cash-eps",
+      "title": "Cash EPS and deal amortization",
+      "lessons": ["ma-ad-1"]
+    },
+    {
+      "id": "ma-why-pay-stock",
+      "title": "Why pay with stock",
+      "lessons": ["ma-ad-2"]
+    },
+    {
+      "id": "ma-stock-deal-signaling",
+      "title": "Signaling in stock deals",
+      "lessons": ["ma-c-1", "ma-ad-2"]
+    },
+    {
+      "id": "ma-cash-vs-stock-tradeoffs",
+      "title": "Cash vs stock: risk and seller preference",
+      "lessons": ["ma-ad-2"]
+    },
+    {
+      "id": "ma-cost-of-cash",
+      "title": "Cost of cash: foregone interest",
+      "lessons": ["ma-ad-1", "ma-ad-2"]
+    },
+    {
+      "id": "ma-cost-of-debt-funding",
+      "title": "Cost of new debt",
+      "lessons": ["ma-ad-2"]
+    },
+    {
+      "id": "ma-cost-of-stock",
+      "title": "Cost of stock: earnings yield",
+      "lessons": ["ma-ad-2"]
+    },
+    {
+      "id": "ma-weighted-cost-test",
+      "title": "Weighted cost vs target earnings yield",
+      "lessons": ["ma-ad-1", "ma-ad-2"]
+    },
+    {
+      "id": "ma-exchange-ratio",
+      "title": "Exchange ratio",
+      "lessons": ["ma-ad-2"]
+    },
+    {
+      "id": "ma-fixed-vs-floating-ratio",
+      "title": "Fixed vs floating exchange ratios",
+      "lessons": ["ma-ad-2"]
+    },
+    {
+      "id": "ma-collars",
+      "title": "Collars",
+      "lessons": ["ma-ad-2"]
+    },
+    {
+      "id": "ma-debt-financing-risk",
+      "title": "Leverage risk in debt-funded deals",
+      "lessons": ["ma-ad-2"]
+    },
+    {
+      "id": "ma-staple-financing",
+      "title": "Staple financing",
+      "lessons": ["ma-c-2", "ma-ad-2"]
+    },
+    {
+      "id": "ma-pro-forma-balance-sheet",
+      "title": "Pro forma balance sheet",
+      "lessons": ["ma-ad-3"]
+    },
+    {
+      "id": "ma-purchase-price-allocation",
+      "title": "Purchase price allocation",
+      "lessons": ["ma-ad-3"]
+    },
+    {
+      "id": "ma-write-up-dtl",
+      "title": "DTL from asset write-ups",
+      "lessons": ["ma-ad-3", "ma-ad-5"]
+    },
+    {
+      "id": "ma-write-up-da",
+      "title": "New D&A from write-ups",
+      "lessons": ["ma-ad-3"]
+    },
+    {
+      "id": "ma-eliminate-target-equity",
+      "title": "Eliminating target equity and old goodwill",
+      "lessons": ["ma-ad-3"]
+    },
+    {
+      "id": "ma-negative-goodwill",
+      "title": "Negative goodwill",
+      "lessons": ["ma-ad-3"]
+    },
+    {
+      "id": "ma-pro-forma-income-statement",
+      "title": "Pro forma income statement",
+      "lessons": ["ma-ad-3"]
+    },
+    {
+      "id": "ma-target-debt-treatment",
+      "title": "Refinancing vs assuming target debt",
+      "lessons": ["ma-ad-3"]
+    },
+    {
+      "id": "ma-cost-synergies",
+      "title": "Cost synergies",
+      "lessons": ["ma-ad-4"]
+    },
+    {
+      "id": "ma-revenue-synergies",
+      "title": "Revenue synergies",
+      "lessons": ["ma-ad-4"]
+    },
+    {
+      "id": "ma-synergy-phase-in",
+      "title": "Synergy phase-in and integration costs",
+      "lessons": ["ma-ad-4"]
+    },
+    {
+      "id": "ma-valuing-synergies",
+      "title": "Valuing synergies",
+      "lessons": ["ma-ad-4"]
+    },
+    {
+      "id": "ma-dis-synergies",
+      "title": "Dis-synergies",
+      "lessons": ["ma-ad-4"]
+    },
+    {
+      "id": "ma-financial-synergies",
+      "title": "Financial synergies",
+      "lessons": ["ma-ad-4"]
+    },
+    {
+      "id": "ma-justifying-premium",
+      "title": "Justifying the premium",
+      "lessons": ["ma-ad-4"]
+    },
+    {
+      "id": "ma-max-price",
+      "title": "Maximum price and walk-away",
+      "lessons": ["ma-ad-4"]
+    },
+    {
+      "id": "ma-synergy-split",
+      "title": "Who captures the synergies",
+      "lessons": ["ma-ad-4"]
+    },
+    {
+      "id": "ma-fairness-opinion",
+      "title": "Fairness opinions and their critics",
+      "lessons": ["ma-ad-4"]
+    },
+    {
+      "id": "ma-acquirer-stock-reaction",
+      "title": "Why acquirers' stocks fall",
+      "lessons": ["ma-c-1", "ma-ad-4"]
+    },
+    {
+      "id": "ma-deal-success-measures",
+      "title": "Judging whether a deal worked",
+      "lessons": ["ma-c-1", "ma-ad-4"]
+    },
+    {
+      "id": "ma-stock-vs-asset-deal",
+      "title": "Stock vs asset purchase: liabilities",
+      "lessons": ["ma-c-1", "ma-ad-5"]
+    },
+    {
+      "id": "ma-tax-basis-step-up",
+      "title": "Tax basis step-up",
+      "lessons": ["ma-ad-5"]
+    },
+    {
+      "id": "ma-tax-deductible-goodwill",
+      "title": "Tax-deductible goodwill",
+      "lessons": ["ma-ad-5"]
+    },
+    {
+      "id": "ma-338h10",
+      "title": "338(h)(10) election",
+      "lessons": ["ma-ad-5"]
+    },
+    {
+      "id": "ma-c-corp-double-tax",
+      "title": "C corp double tax on asset sales",
+      "lessons": ["ma-c-1", "ma-ad-5"]
+    },
+    {
+      "id": "ma-dtl-unwind",
+      "title": "Unwinding the deal DTL",
+      "lessons": ["ma-ad-5"]
+    },
+    {
+      "id": "ma-deferred-taxes-in-deals",
+      "title": "Target's deferred taxes in a deal",
+      "lessons": ["ma-ad-5"]
+    },
+    {
+      "id": "ma-valuing-nols",
+      "title": "Valuing a target's NOLs",
+      "lessons": ["ma-ad-5"]
+    },
+    {
+      "id": "ma-tax-free-reorg",
+      "title": "Tax-free reorganizations and boot",
+      "lessons": ["ma-ad-2", "ma-ad-5"]
+    },
+    {
+      "id": "ma-earnout",
+      "title": "Earnouts",
+      "lessons": ["ma-ad-6"]
+    },
+    {
+      "id": "ma-earnout-rationale",
+      "title": "Why use an earnout",
+      "lessons": ["ma-ad-6"]
+    },
+    {
+      "id": "ma-earnout-disputes",
+      "title": "Earnout disputes",
+      "lessons": ["ma-ad-6"]
+    },
+    {
+      "id": "ma-earnout-metrics",
+      "title": "Choosing earnout metrics",
+      "lessons": ["ma-ad-6"]
+    },
+    {
+      "id": "ma-earnout-accounting",
+      "title": "Earnout accounting",
+      "lessons": ["ma-ad-6"]
+    },
+    {
+      "id": "ma-modeling-earnouts",
+      "title": "Valuing and modeling earnouts",
+      "lessons": ["ma-ad-6"]
+    },
+    {
+      "id": "ma-seller-note-terms",
+      "title": "Seller note terms",
+      "lessons": ["ma-ad-6"]
+    },
+    {
+      "id": "ma-nwc-peg-mechanics",
+      "title": "Setting the peg and the true-up",
+      "lessons": ["ma-ad-6"]
+    },
+    {
+      "id": "ma-escrow-holdback",
+      "title": "Escrows and holdbacks",
+      "lessons": ["ma-c-2", "ma-ad-6"]
+    },
+    {
+      "id": "ma-cash-free-debt-free",
+      "title": "Cash-free, debt-free deals",
+      "lessons": ["ma-ad-6"]
+    },
+    {
+      "id": "ma-reps-indemnification",
+      "title": "Reps, warranties and indemnification",
+      "lessons": ["ma-c-2", "ma-ad-6"]
+    },
+    {
+      "id": "ma-rw-insurance",
+      "title": "R&W insurance",
+      "lessons": ["ma-c-2", "ma-ad-6"]
+    }
+  ],
+  "tags": {
+    "MA-1": ["ma-deal-rationale", "ma-build-vs-buy", "ma-deal-rationale", "ma-strategic-value"],
+    "MA-2": ["ma-deal-types", "ma-deal-types", "ma-deal-types"],
+    "MA-17": ["ma-why-deals-fail", "ma-winners-curse", "ma-integration-risk", "ma-why-deals-fail"],
+    "MA-18": ["lbo-vs-strategic", "lbo-vs-strategic", "lbo-vs-strategic", "lbo-vs-strategic"],
+    "MA-28": [
+      "ma-merger-vs-acquisition",
+      "ma-merger-vs-acquisition",
+      "ma-merger-vs-acquisition",
+      "ma-merger-structures"
+    ],
+    "MA-19": [
+      "ma-stock-vs-asset-deal",
+      "ma-stock-vs-asset-deal",
+      "acquisition-tax-structure",
+      "ma-c-corp-double-tax"
+    ],
+    "MA-29": [
+      "val-control-premium",
+      "val-control-premium",
+      "val-control-vs-minority",
+      "val-control-vs-minority"
+    ],
+    "MA-144": [
+      "ma-merger-structures",
+      "ma-merger-structures",
+      "ma-merger-structures",
+      "ma-merger-structures"
+    ],
+    "MA-52": ["ma-winners-curse", "ma-winners-curse", "ma-winners-curse", "ma-winners-curse"],
+    "MA-53": ["ma-strategic-value", "ma-strategic-value", "ma-strategic-value"],
+    "MA-90": ["ma-bolt-on", "ma-bolt-on", "ma-bolt-on", "lbo-buy-and-build"],
+    "MA-112": [
+      "ma-merger-vs-acquisition",
+      "ma-merger-vs-acquisition",
+      "ma-merger-vs-acquisition",
+      "ma-merger-vs-acquisition"
+    ],
+    "MA-91": ["ma-build-vs-buy", "ma-build-vs-buy", "ma-integration-risk", "ma-build-vs-buy"],
+    "MA-30": ["ma-offer-value", "ev-equity-value", "ev-enterprise-value", "ev-purchase-price"],
+    "MA-113": ["roic-vs-wacc", "ma-deal-success-measures", "ma-deal-success-measures"],
+    "MA-145": ["ma-reverse-merger", "ma-reverse-merger", "ma-reverse-merger", "ma-reverse-merger"],
+    "MA-54": [
+      "ma-acquirer-stock-reaction",
+      "ma-acquirer-stock-reaction",
+      "ma-acquirer-stock-reaction",
+      "ma-stock-deal-signaling"
+    ],
+    "MA-114": [
+      "ma-conglomerate-discount",
+      "ma-conglomerate-discount",
+      "ma-conglomerate-discount",
+      "ev-agency-costs"
+    ],
+    "MA-146": [
+      "ma-merger-structures",
+      "ma-merger-structures",
+      "ma-merger-structures",
+      "ma-merger-structures"
+    ],
+    "MA-55": [
+      "ma-antitrust-review",
+      "ma-antitrust-review",
+      "ma-antitrust-review",
+      "ma-breakup-fees"
+    ],
+    "MA-3": [
+      "ma-auction-process",
+      "ma-auction-process",
+      "ma-auction-process",
+      "ma-auction-process"
+    ],
+    "MA-20": [
+      "ma-auction-vs-negotiated",
+      "ma-auction-vs-negotiated",
+      "ma-auction-vs-negotiated",
+      "ma-auction-vs-negotiated"
+    ],
+    "MA-31": ["ma-teaser-cim", "ma-teaser-cim", "ma-teaser-cim", "ma-nda"],
+    "MA-4": ["ma-teaser-cim", "ma-teaser-cim", "ma-teaser-cim", "ma-ioi-vs-loi"],
+    "MA-92": ["ma-nda", "ma-nda", "ma-nda", "ma-nda"],
+    "MA-32": ["ma-ioi-vs-loi", "ma-ioi-vs-loi", "ma-ioi-vs-loi"],
+    "MA-33": [
+      "ma-due-diligence",
+      "lbo-quality-of-earnings",
+      "ma-due-diligence",
+      "ma-reps-indemnification"
+    ],
+    "MA-34": [
+      "ma-deal-protections",
+      "ma-deal-protections",
+      "ma-deal-protections",
+      "ma-breakup-fees"
+    ],
+    "MA-56": ["ma-deal-protections", "ma-deal-protections", "ma-deal-protections"],
+    "MA-57": ["ma-mac-clause", "ma-mac-clause", "ma-mac-clause", "ma-mac-clause"],
+    "MA-58": ["ma-breakup-fees", "ma-breakup-fees", "ma-breakup-fees", "ma-breakup-fees"],
+    "MA-147": ["ma-staple-financing", "ma-staple-financing", "ma-staple-financing"],
+    "MA-148": [
+      "ma-deal-protections",
+      "ma-deal-protections",
+      "ma-board-duties",
+      "ma-deal-protections"
+    ],
+    "MA-93": [
+      "ma-sell-side-vs-buy-side",
+      "ma-sell-side-vs-buy-side",
+      "ma-sell-side-vs-buy-side",
+      "ma-sell-side-vs-buy-side"
+    ],
+    "MA-94": [
+      "ma-auction-process",
+      "ma-auction-process",
+      "ma-auction-process",
+      "ma-auction-process"
+    ],
+    "MA-95": [
+      "ma-auction-process",
+      "ma-auction-process",
+      "ma-auction-process",
+      "ma-auction-process"
+    ],
+    "MA-59": [
+      "ma-reps-indemnification",
+      "ma-reps-indemnification",
+      "ma-reps-indemnification",
+      "ma-escrow-holdback"
+    ],
+    "MA-60": [
+      "ma-signing-to-closing",
+      "ma-signing-to-closing",
+      "ma-signing-to-closing",
+      "ma-signing-to-closing"
+    ],
+    "MA-61": ["ma-bid-evaluation", "ma-bid-evaluation", "ma-bid-evaluation", "ma-bid-evaluation"],
+    "MA-149": [
+      "ma-deal-protections",
+      "ma-deal-protections",
+      "ma-deal-protections",
+      "ma-deal-protections"
+    ],
+    "MA-150": ["ma-rw-insurance", "ma-rw-insurance", "ma-rw-insurance", "ma-rw-insurance"],
+    "MA-5": [
+      "ma-hostile-takeover",
+      "ma-hostile-takeover",
+      "ma-tender-offer-vs-proxy-fight",
+      "ma-hostile-takeover"
+    ],
+    "MA-96": [
+      "ma-hostile-takeover",
+      "ma-hostile-takeover",
+      "ma-hostile-takeover",
+      "ma-hostile-takeover"
+    ],
+    "MA-62": [
+      "ma-tender-offer-vs-proxy-fight",
+      "ma-tender-offer-vs-proxy-fight",
+      "ma-tender-offer-vs-proxy-fight",
+      "ma-tender-offer-vs-proxy-fight"
+    ],
+    "MA-21": ["ma-poison-pill", "ma-poison-pill", "ma-poison-pill", "ma-poison-pill"],
+    "MA-35": [
+      "ma-staggered-board",
+      "ma-staggered-board",
+      "ma-staggered-board",
+      "ma-staggered-board"
+    ],
+    "MA-36": [
+      "ma-white-knight-squire",
+      "ma-white-knight-squire",
+      "ma-white-knight-squire",
+      "ma-white-knight-squire"
+    ],
+    "MA-97": ["ma-pac-man", "ma-pac-man", "ma-pac-man", "ma-pac-man"],
+    "MA-37": [
+      "ma-golden-parachute",
+      "ma-golden-parachute",
+      "ma-golden-parachute",
+      "ma-golden-parachute"
+    ],
+    "MA-115": ["ma-scorched-earth", "ma-scorched-earth", "ma-scorched-earth", "ma-scorched-earth"],
+    "MA-116": ["ev-leveraged-recap", "ma-scorched-earth", "ma-scorched-earth", "ma-scorched-earth"],
+    "MA-117": ["ma-toehold", "ma-toehold", "ma-toehold", "ma-toehold"],
+    "MA-63": ["ma-board-duties", "ma-board-duties", "ma-board-duties", "ma-board-duties"],
+    "MA-151": ["ma-board-duties", "ma-board-duties", "ma-board-duties"],
+    "MA-118": [
+      "ma-charter-defenses",
+      "ma-charter-defenses",
+      "ma-charter-defenses",
+      "ma-charter-defenses"
+    ],
+    "MA-152": ["ma-staggered-board", "ma-poison-pill", "ma-staggered-board", "ma-staggered-board"],
+    "MA-98": ["ma-greenmail", "ma-greenmail", "ma-greenmail", "ma-greenmail"],
+    "MA-119": [
+      "ma-charter-defenses",
+      "ma-charter-defenses",
+      "ma-charter-defenses",
+      "ma-charter-defenses"
+    ],
+    "MA-153": [
+      "ma-tender-offer-vs-proxy-fight",
+      "ma-poison-pill",
+      "ma-tender-offer-vs-proxy-fight",
+      "ma-tender-offer-vs-proxy-fight"
+    ],
+    "MA-154": ["ma-board-duties", "ma-board-duties", "ma-board-duties", "ma-board-duties"],
+    "MA-6": ["ma-separation-types", "ma-separation-types", "ma-separation-types", "ma-carve-out"],
+    "MA-7": [
+      "ma-divestiture-rationale",
+      "ma-divestiture-rationale",
+      "ma-conglomerate-discount",
+      "ma-divestiture-rationale"
+    ],
+    "MA-38": ["ma-spin-off", "ma-spin-off", "ma-spin-off", "ma-spin-off"],
+    "MA-64": ["ma-carve-out", "ma-carve-out", "ma-carve-out", "ma-carve-out"],
+    "MA-120": [
+      "ma-spin-off",
+      "ma-other-separation-structures",
+      "ma-other-separation-structures",
+      "ma-other-separation-structures"
+    ],
+    "MA-155": ["ma-section-355", "ma-section-355", "ma-section-355", "ma-section-355"],
+    "MA-65": ["ma-spin-vs-sale", "ma-spin-vs-sale", "ma-spin-vs-sale", "ma-spin-vs-sale"],
+    "MA-121": [
+      "ma-other-separation-structures",
+      "ma-other-separation-structures",
+      "ma-other-separation-structures",
+      "ma-other-separation-structures"
+    ],
+    "MA-122": [
+      "ma-divestiture-reporting",
+      "ma-divestiture-reporting",
+      "ma-divestiture-reporting",
+      "ma-divestiture-reporting"
+    ],
+    "MA-39": [
+      "ma-conglomerate-discount",
+      "ma-conglomerate-discount",
+      "ma-conglomerate-discount",
+      "val-sotp"
+    ],
+    "MA-66": [
+      "ma-stranded-costs-tsa",
+      "ma-stranded-costs-tsa",
+      "ma-stranded-costs-tsa",
+      "ma-stranded-costs-tsa"
+    ],
+    "MA-156": [
+      "ma-reverse-morris-trust",
+      "ma-reverse-morris-trust",
+      "ma-reverse-morris-trust",
+      "ma-reverse-morris-trust"
+    ],
+    "MA-67": [
+      "ma-standalone-carve-out",
+      "ma-standalone-carve-out",
+      "val-methods-overview",
+      "val-sotp"
+    ],
+    "MA-157": ["ma-carve-out", "ma-carve-out", "ma-carve-out", "ma-carve-out"],
+    "MA-123": [
+      "ma-divestiture-reporting",
+      "ma-divestiture-reporting",
+      "ma-divestiture-reporting",
+      "ma-divestiture-reporting"
+    ],
+    "MA-124": ["ma-spin-vs-sale", "ma-spin-vs-sale", "ma-spin-vs-sale"],
+    "MA-125": [
+      "ma-standalone-carve-out",
+      "ma-standalone-carve-out",
+      "ma-stranded-costs-tsa",
+      "ma-standalone-carve-out"
+    ],
+    "MA-158": ["ma-spin-off", "ma-spin-off", "ma-spin-off", "ma-spin-off"],
+    "MA-159": ["ma-spin-off", "ma-spin-off", "ma-spin-off"],
+    "MA-8": [
+      "ma-merger-model-steps",
+      "ma-merger-model-steps",
+      "ma-merger-model-steps",
+      "ma-merger-model-steps"
+    ],
+    "MA-9": ["eps-accretion-dilution", "eps-accretion-dilution", "eps-accretion-dilution"],
+    "MA-22": ["ma-pe-shortcut", "ma-pe-shortcut", "ma-pe-shortcut"],
+    "MA-23": ["ma-new-shares-issued", "ma-pro-forma-eps", "ma-pro-forma-eps", "ma-pe-shortcut"],
+    "MA-24": ["ma-cost-of-cash", "ma-pro-forma-eps", "ma-pro-forma-eps", "ma-weighted-cost-test"],
+    "MA-40": ["ma-offer-value", "treasury-stock-method", "ma-offer-value", "ma-offer-value"],
+    "MA-68": [
+      "ma-accretion-limits",
+      "ma-accretion-limits",
+      "ma-accretion-limits",
+      "ma-accretion-limits"
+    ],
+    "MA-69": [
+      "ma-accretion-limits",
+      "ma-weighted-cost-test",
+      "roic-vs-wacc",
+      "ma-accretion-limits"
+    ],
+    "MA-88": [
+      "ma-breakeven-synergies",
+      "ma-breakeven-synergies",
+      "ma-breakeven-synergies",
+      "ma-breakeven-synergies"
+    ],
+    "MA-99": [
+      "ma-merger-model-steps",
+      "ma-merger-model-steps",
+      "ma-merger-model-steps",
+      "ma-merger-model-steps"
+    ],
+    "MA-160": [
+      "treasury-stock-method",
+      "ev-dilution-share-price",
+      "ev-vesting-change-of-control",
+      "if-converted"
+    ],
+    "MA-41": ["ma-contribution-analysis", "ma-contribution-analysis", "ma-contribution-analysis"],
+    "MA-126": [
+      "ma-unprofitable-target",
+      "ma-unprofitable-target",
+      "ma-unprofitable-target",
+      "ma-unprofitable-target"
+    ],
+    "MA-100": [
+      "ma-new-shares-issued",
+      "ma-new-shares-issued",
+      "ma-contribution-analysis",
+      "ma-new-shares-issued"
+    ],
+    "MA-70": [
+      "ma-multi-year-accretion",
+      "ma-multi-year-accretion",
+      "ma-multi-year-accretion",
+      "ma-multi-year-accretion"
+    ],
+    "MA-127": ["ma-cash-eps", "ma-cash-eps", "ma-cash-eps", "ma-cash-eps"],
+    "MA-10": [
+      "ma-why-pay-stock",
+      "ma-why-pay-stock",
+      "ma-why-pay-stock",
+      "ma-stock-deal-signaling"
+    ],
+    "MA-25": [
+      "ma-cost-of-cash",
+      "ma-cost-of-debt-funding",
+      "ma-cost-of-stock",
+      "ma-weighted-cost-test"
+    ],
+    "MA-71": ["ma-cost-of-cash", "ma-cost-of-cash", "ma-cost-of-debt-funding"],
+    "MA-11": [
+      "ma-exchange-ratio",
+      "ma-exchange-ratio",
+      "ma-exchange-ratio",
+      "ma-new-shares-issued"
+    ],
+    "MA-72": [
+      "ma-fixed-vs-floating-ratio",
+      "ma-fixed-vs-floating-ratio",
+      "ma-fixed-vs-floating-ratio",
+      "ma-fixed-vs-floating-ratio"
+    ],
+    "MA-161": ["ma-collars", "ma-collars", "ma-collars", "ma-collars"],
+    "MA-12": [
+      "ma-cash-vs-stock-tradeoffs",
+      "ma-cash-vs-stock-tradeoffs",
+      "ma-cash-vs-stock-tradeoffs",
+      "ma-cash-vs-stock-tradeoffs"
+    ],
+    "MA-128": [
+      "ma-tax-free-reorg",
+      "ma-tax-free-reorg",
+      "ma-tax-free-reorg",
+      "ma-cash-vs-stock-tradeoffs"
+    ],
+    "MA-162": [
+      "ma-cost-of-debt-funding",
+      "ma-new-shares-issued",
+      "ma-pro-forma-eps",
+      "ma-weighted-cost-test"
+    ],
+    "MA-73": [
+      "ma-stock-deal-signaling",
+      "ma-stock-deal-signaling",
+      "ma-stock-deal-signaling",
+      "ma-stock-deal-signaling"
+    ],
+    "MA-129": [
+      "ma-debt-financing-risk",
+      "ma-debt-financing-risk",
+      "leverage-ratios",
+      "ma-debt-financing-risk"
+    ],
+    "MA-101": ["ma-cost-of-cash", "ma-cost-of-cash", "ma-cost-of-cash"],
+    "MA-130": [
+      "ma-fixed-vs-floating-ratio",
+      "ma-fixed-vs-floating-ratio",
+      "ma-fixed-vs-floating-ratio",
+      "ma-collars"
+    ],
+    "MA-102": [
+      "ma-exchange-ratio",
+      "ma-exchange-ratio",
+      "val-control-premium",
+      "ma-fixed-vs-floating-ratio"
+    ],
+    "MA-163": ["ma-cost-of-stock", "val-capm", "ma-accretion-limits", "ma-accretion-limits"],
+    "MA-74": [
+      "ma-cash-vs-stock-tradeoffs",
+      "ma-cash-vs-stock-tradeoffs",
+      "ma-cash-vs-stock-tradeoffs",
+      "ma-cash-vs-stock-tradeoffs"
+    ],
+    "MA-26": [
+      "ma-pro-forma-balance-sheet",
+      "ma-purchase-price-allocation",
+      "ma-eliminate-target-equity",
+      "ma-pro-forma-balance-sheet"
+    ],
+    "MA-13": ["goodwill-creation", "goodwill-creation", "goodwill-creation", "goodwill-impairment"],
+    "MA-75": [
+      "ma-purchase-price-allocation",
+      "ma-write-up-dtl",
+      "goodwill-creation",
+      "goodwill-creation"
+    ],
+    "MA-76": ["ma-write-up-da", "ma-write-up-da", "ma-write-up-da", "ma-write-up-da"],
+    "MA-77": ["lbo-fee-treatment", "lbo-fee-treatment", "lbo-fee-treatment", "lbo-fee-treatment"],
+    "MA-42": [
+      "goodwill-impairment",
+      "goodwill-impairment",
+      "goodwill-impairment",
+      "goodwill-impairment"
+    ],
+    "MA-164": [
+      "ma-negative-goodwill",
+      "ma-negative-goodwill",
+      "ma-negative-goodwill",
+      "ma-negative-goodwill"
+    ],
+    "MA-131": [
+      "ma-eliminate-target-equity",
+      "ma-eliminate-target-equity",
+      "ma-eliminate-target-equity",
+      "ma-eliminate-target-equity"
+    ],
+    "MA-43": [
+      "ma-eliminate-target-equity",
+      "ma-eliminate-target-equity",
+      "ma-eliminate-target-equity",
+      "ma-eliminate-target-equity"
+    ],
+    "MA-103": [
+      "identifiable-intangibles",
+      "identifiable-intangibles",
+      "identifiable-intangibles",
+      "goodwill-creation"
+    ],
+    "MA-78": [
+      "ma-pro-forma-income-statement",
+      "ma-pro-forma-income-statement",
+      "ma-pro-forma-income-statement",
+      "ma-pro-forma-income-statement"
+    ],
+    "MA-132": [
+      "ma-target-debt-treatment",
+      "ma-target-debt-treatment",
+      "ma-target-debt-treatment",
+      "ev-purchase-price"
+    ],
+    "MA-44": [
+      "ma-purchase-price-allocation",
+      "ma-purchase-price-allocation",
+      "ma-purchase-price-allocation",
+      "goodwill-creation"
+    ],
+    "MA-165": ["consolidation-nci", "consolidation-nci", "consolidation-nci", "consolidation-nci"],
+    "MA-166": [
+      "investment-accounting",
+      "investment-accounting",
+      "investment-accounting",
+      "investment-accounting"
+    ],
+    "MA-104": ["lbo-fee-treatment", "after-tax-impact", "statement-linkages"],
+    "MA-14": [
+      "ma-cost-synergies",
+      "ma-revenue-synergies",
+      "ma-cost-synergies",
+      "ma-revenue-synergies"
+    ],
+    "MA-45": ["ma-cost-synergies", "ma-cost-synergies", "ma-cost-synergies", "ma-cost-synergies"],
+    "MA-105": ["ma-revenue-synergies", "ma-revenue-synergies", "ma-revenue-synergies"],
+    "MA-79": [
+      "ma-valuing-synergies",
+      "ma-valuing-synergies",
+      "ma-valuing-synergies",
+      "ma-valuing-synergies"
+    ],
+    "MA-80": ["ma-synergy-phase-in", "ma-synergy-phase-in", "ma-synergy-phase-in"],
+    "MA-81": [
+      "ma-justifying-premium",
+      "ma-justifying-premium",
+      "val-premiums-paid",
+      "ma-justifying-premium"
+    ],
+    "MA-46": ["ma-fairness-opinion", "ma-fairness-opinion", "ma-fairness-opinion"],
+    "MA-133": [
+      "ma-fairness-opinion",
+      "ma-fairness-opinion",
+      "ma-fairness-opinion",
+      "ma-fairness-opinion"
+    ],
+    "MA-134": ["ma-dis-synergies", "ma-dis-synergies", "ma-dis-synergies", "ma-dis-synergies"],
+    "MA-167": ["ma-max-price", "ma-max-price", "ma-max-price", "ma-winners-curse"],
+    "MA-168": ["ma-synergy-split", "ma-synergy-split", "ma-synergy-split", "ma-synergy-split"],
+    "MA-135": ["val-synergies-multiples", "val-synergies-multiples", "val-synergies-multiples"],
+    "MA-136": [
+      "val-football-field",
+      "val-football-field",
+      "val-premiums-paid",
+      "ma-contribution-analysis"
+    ],
+    "MA-106": ["ma-strategic-value", "ma-strategic-value", "ma-strategic-value", "ma-max-price"],
+    "MA-107": ["after-tax-impact", "after-tax-impact", "ma-synergy-phase-in"],
+    "MA-169": [
+      "ma-financial-synergies",
+      "ma-financial-synergies",
+      "ma-financial-synergies",
+      "nols"
+    ],
+    "MA-27": ["acquisition-tax-structure", "nols", "nols", "acquisition-tax-structure"],
+    "MA-89": ["nols", "nols", "nols", "ma-valuing-nols"],
+    "MA-82": [
+      "acquisition-tax-structure",
+      "ma-write-up-dtl",
+      "ma-write-up-dtl",
+      "ma-tax-basis-step-up"
+    ],
+    "MA-137": ["ma-write-up-dtl", "ma-dtl-unwind", "ma-dtl-unwind", "ma-dtl-unwind"],
+    "MA-15": [
+      "acquisition-tax-structure",
+      "acquisition-tax-structure",
+      "ma-tax-basis-step-up",
+      "ma-c-corp-double-tax"
+    ],
+    "MA-170": ["ma-338h10", "ma-338h10", "ma-338h10", "ma-338h10"],
+    "MA-47": [
+      "ma-tax-basis-step-up",
+      "ma-stock-vs-asset-deal",
+      "ma-stock-vs-asset-deal",
+      "ma-stock-vs-asset-deal"
+    ],
+    "MA-83": [
+      "ma-c-corp-double-tax",
+      "ma-c-corp-double-tax",
+      "ma-c-corp-double-tax",
+      "ma-c-corp-double-tax"
+    ],
+    "MA-108": [
+      "ma-tax-basis-step-up",
+      "ma-tax-basis-step-up",
+      "ma-tax-deductible-goodwill",
+      "ma-tax-basis-step-up"
+    ],
+    "MA-171": ["deferred-tax-assets", "nols", "ma-deferred-taxes-in-deals", "deferred-tax-assets"],
+    "MA-172": ["ma-tax-free-reorg", "ma-tax-free-reorg", "ma-tax-free-reorg", "ma-tax-free-reorg"],
+    "MA-84": [
+      "ma-tax-deductible-goodwill",
+      "ma-tax-deductible-goodwill",
+      "ma-tax-deductible-goodwill",
+      "ma-tax-deductible-goodwill"
+    ],
+    "MA-109": ["ma-dtl-unwind", "ma-dtl-unwind", "ma-dtl-unwind", "ma-dtl-unwind"],
+    "MA-110": ["effective-vs-marginal-tax", "effective-vs-marginal-tax", "after-tax-impact"],
+    "MA-173": [
+      "ma-deferred-taxes-in-deals",
+      "ma-deferred-taxes-in-deals",
+      "ma-deferred-taxes-in-deals",
+      "ma-deferred-taxes-in-deals"
+    ],
+    "MA-138": ["ma-valuing-nols", "ma-valuing-nols", "ma-valuing-nols"],
+    "MA-16": ["ma-earnout", "ma-earnout", "ma-earnout", "ma-earnout"],
+    "MA-48": [
+      "ma-earnout-rationale",
+      "ma-earnout-rationale",
+      "ma-earnout-rationale",
+      "ma-earnout-rationale"
+    ],
+    "MA-85": [
+      "ma-earnout-disputes",
+      "ma-earnout-disputes",
+      "ma-earnout-disputes",
+      "ma-earnout-disputes"
+    ],
+    "MA-174": ["ma-earnout-accounting", "ma-earnout-accounting", "ma-earnout-accounting"],
+    "MA-139": [
+      "ma-earnout-accounting",
+      "ma-earnout-accounting",
+      "ma-modeling-earnouts",
+      "ma-modeling-earnouts"
+    ],
+    "MA-49": ["lbo-seller-note", "lbo-seller-note", "lbo-seller-note", "lbo-seller-note"],
+    "MA-140": [
+      "lbo-seller-note",
+      "ma-seller-note-terms",
+      "ma-seller-note-terms",
+      "ma-seller-note-terms"
+    ],
+    "MA-141": [
+      "ma-seller-note-terms",
+      "ma-seller-note-terms",
+      "ma-seller-note-terms",
+      "ma-seller-note-terms"
+    ],
+    "MA-50": [
+      "working-capital-peg",
+      "working-capital-peg",
+      "working-capital-peg",
+      "working-capital-peg"
+    ],
+    "MA-86": [
+      "ma-nwc-peg-mechanics",
+      "ma-nwc-peg-mechanics",
+      "ma-nwc-peg-mechanics",
+      "ma-nwc-peg-mechanics"
+    ],
+    "MA-87": [
+      "working-capital-peg",
+      "working-capital-peg",
+      "ma-nwc-peg-mechanics",
+      "ma-nwc-peg-mechanics"
+    ],
+    "MA-142": [
+      "working-capital-peg",
+      "working-capital-peg",
+      "working-capital-peg",
+      "working-capital-peg"
+    ],
+    "MA-111": ["ma-escrow-holdback", "ma-reps-indemnification", "ma-earnout", "ma-escrow-holdback"],
+    "MA-175": [
+      "ma-earnout-metrics",
+      "ma-earnout-metrics",
+      "ma-earnout-metrics",
+      "ma-earnout-metrics"
+    ],
+    "MA-143": [
+      "lbo-management-equity",
+      "lbo-management-equity",
+      "lbo-management-equity",
+      "lbo-management-equity"
+    ],
+    "MA-51": [
+      "ma-cash-free-debt-free",
+      "ma-cash-free-debt-free",
+      "ma-cash-free-debt-free",
+      "ma-cash-free-debt-free"
+    ],
+    "MA-176": [
+      "ma-modeling-earnouts",
+      "ma-modeling-earnouts",
+      "ma-modeling-earnouts",
+      "ma-modeling-earnouts"
+    ]
+  },
+  "syllabus": {
+    "ma-c-1": [
+      {
+        "concept": "ma-deal-rationale",
+        "goal": "A deal makes sense when the combined company is worth more than the two apart, through cost synergies, growth, capabilities or market power, and sometimes to keep an asset from a competitor."
+      },
+      {
+        "concept": "ma-deal-types",
+        "goal": "Horizontal deals combine competitors for cost synergies and share, vertical deals join stages of a value chain, and conglomerate deals join unrelated businesses with the fewest synergies."
+      },
+      {
+        "concept": "ma-build-vs-buy",
+        "goal": "Buying gives immediate access but costs a premium and integration risk, so it wins over building when speed matters or the capability is hard to replicate."
+      },
+      {
+        "concept": "ma-strategic-value",
+        "goal": "A target's value to a specific buyer is its standalone value plus the PV of synergies, scarcity and defensive value, which is why buyers can justify different prices."
+      },
+      {
+        "concept": "ma-bolt-on",
+        "goal": "Bolt-ons are small, low-risk acquisitions folded into an existing business, common for strategics and PE platforms."
+      },
+      {
+        "concept": "ma-merger-vs-acquisition",
+        "goal": "The terms are used loosely, but an acquisition means one side clearly takes control, while a merger of equals splits ownership, board and roles and lives or dies on social issues."
+      },
+      {
+        "concept": "ma-merger-structures",
+        "goal": "A deal closes either by a one-step shareholder vote or a faster two-step tender offer and squeeze-out, and a reverse triangular merger keeps the target alive as a subsidiary with its contracts intact."
+      },
+      {
+        "concept": "ma-reverse-merger",
+        "goal": "In a reverse merger a private company merges into a public shell to go public faster and cheaper than an IPO, but raises little capital and inherits shell risks."
+      },
+      {
+        "concept": "ma-why-deals-fail",
+        "goal": "Most value-destroying deals fail because the buyer overpaid, handing the gain to target shareholders, compounded by weak diligence and empire-building."
+      },
+      {
+        "concept": "ma-integration-risk",
+        "goal": "Culture clashes, talent loss, customer attrition and IT problems can erase the synergies that justified the price."
+      },
+      {
+        "concept": "ma-winners-curse",
+        "goal": "The winning bidder in an auction usually has the most optimistic estimate, so winning is itself a warning sign, and a firm walk-away price is the defense."
+      },
+      {
+        "concept": "ma-antitrust-review",
+        "goal": "Deals above size thresholds must file and wait for antitrust clearance, which can bring second requests, remedies or a suit to block, creating timing and closing risk."
+      }
+    ],
+    "ma-c-2": [
+      {
+        "concept": "ma-auction-process",
+        "goal": "A sell-side auction runs from preparation through a first round of IOIs on limited information to a second round of diligence and binding bids for a shortlist, then signing and closing."
+      },
+      {
+        "concept": "ma-auction-vs-negotiated",
+        "goal": "A broad auction maximizes price and supports the board's fiduciary case but is slower and leakier, while a negotiated sale is fast and discreet with less price pressure."
+      },
+      {
+        "concept": "ma-teaser-cim",
+        "goal": "The anonymous teaser gauges interest, and after an NDA the CIM gives enough on the business, industry and projections for a first-round bid."
+      },
+      {
+        "concept": "ma-nda",
+        "goal": "An NDA protects confidential information and limits its use to evaluating the deal, and for public targets often includes a standstill against buying shares or going hostile."
+      },
+      {
+        "concept": "ma-ioi-vs-loi",
+        "goal": "An IOI is a non-binding first-round valuation range used to narrow the field, while an LOI later sets specific price, structure and terms and often grants exclusivity."
+      },
+      {
+        "concept": "ma-due-diligence",
+        "goal": "Diligence confirms the business is as represented and finds risks to price across financial, commercial, legal and tax areas, feeding the valuation and the reps and indemnities."
+      },
+      {
+        "concept": "ma-sell-side-vs-buy-side",
+        "goal": "Sell-side bankers run the process for the company being sold and are more likely to close a deal, while buy-side bankers help an acquirer find, value and bid for targets."
+      },
+      {
+        "concept": "ma-bid-evaluation",
+        "goal": "The best bid is the highest value the seller can count on, weighing form of consideration, financing and antitrust certainty, conditions and contract terms."
+      },
+      {
+        "concept": "ma-deal-protections",
+        "goal": "A no-shop bars soliciting other bids after signing, a go-shop allows it for a window, and public targets keep a fiduciary out for superior proposals subject to the buyer's matching rights."
+      },
+      {
+        "concept": "ma-breakup-fees",
+        "goal": "A breakup fee of a few percent compensates the buyer if the target takes a better offer, while a reverse fee makes the buyer pay if financing or regulators block the deal."
+      },
+      {
+        "concept": "ma-mac-clause",
+        "goal": "A MAC lets the buyer walk on a significant, lasting deterioration in the target, but carve-outs and a high legal bar make it mostly leverage to renegotiate."
+      },
+      {
+        "concept": "ma-signing-to-closing",
+        "goal": "Between signing and closing the deal waits on approvals and consents while covenants restrict the target, and that closing risk is why targets trade below the offer price."
+      }
+    ],
+    "ma-c-3": [
+      {
+        "concept": "ma-hostile-takeover",
+        "goal": "A hostile bid tries to buy a company over its board's objection, often starting with a public bear hug that pressures directors before going to shareholders."
+      },
+      {
+        "concept": "ma-tender-offer-vs-proxy-fight",
+        "goal": "A tender offer buys shares directly while a proxy fight replaces the board, and bidders combine them because a pill blocks a tender offer on its own."
+      },
+      {
+        "concept": "ma-toehold",
+        "goal": "A toehold stake lowers the average cost and adds votes, but 13D disclosure at 5%, antitrust thresholds and pill triggers cap how much a bidder can quietly buy."
+      },
+      {
+        "concept": "ma-poison-pill",
+        "goal": "A poison pill lets every holder but the bidder buy discounted shares once a threshold is crossed, making the deal prohibitively dilutive and forcing negotiation with the board."
+      },
+      {
+        "concept": "ma-staggered-board",
+        "goal": "A staggered board means a bidder needs two annual elections to win control, and paired with a pill it blocks a quick path to redeeming the pill."
+      },
+      {
+        "concept": "ma-charter-defenses",
+        "goal": "Supermajority and fair price provisions block back-end mergers and two-tier offers, and dual-class shares give insiders voting control with a minority economic stake."
+      },
+      {
+        "concept": "ma-golden-parachute",
+        "goal": "Golden parachutes pay executives on a change of control but are too small to deter bidders, and mainly make management more willing to sell."
+      },
+      {
+        "concept": "ma-white-knight-squire",
+        "goal": "A white knight acquires the whole target on friendlier terms, while a white squire buys a blocking minority stake so the target stays independent."
+      },
+      {
+        "concept": "ma-pac-man",
+        "goal": "In a Pac-Man defense the target bids for the acquirer, which only works between similar-size companies and can leave both heavily indebted."
+      },
+      {
+        "concept": "ma-scorched-earth",
+        "goal": "Selling the crown jewel or borrowing to fund a big payout makes the target less attractive, but can destroy shareholder value and draws court scrutiny."
+      },
+      {
+        "concept": "ma-greenmail",
+        "goal": "Greenmail buys back a raider's stake at a premium in exchange for a standstill, rewarding the raider at other holders' expense, and is now rare."
+      },
+      {
+        "concept": "ma-board-duties",
+        "goal": "Boards can generally just say no if informed and acting in good faith with non-preclusive defenses, but once control is for sale Revlon duties require seeking the best value."
+      }
+    ],
+    "ma-c-4": [
+      {
+        "concept": "ma-separation-types",
+        "goal": "A divestiture sells a unit for cash, a spin-off distributes its shares pro rata with no cash, and a carve-out IPOs a minority stake while the parent keeps control."
+      },
+      {
+        "concept": "ma-divestiture-rationale",
+        "goal": "Companies separate businesses that are non-core, worth more to another owner or confusing to investors, or to raise cash and satisfy antitrust remedies."
+      },
+      {
+        "concept": "ma-conglomerate-discount",
+        "goal": "Diversification is something shareholders can do cheaply themselves, so conglomerates often trade below the sum of their parts, and separations aim to close that gap."
+      },
+      {
+        "concept": "ma-spin-off",
+        "goal": "In a spin-off the parent distributes the new company's shares as a dividend, often after a debt-funded payout to the parent, and early index-driven selling can depress the price."
+      },
+      {
+        "concept": "ma-section-355",
+        "goal": "A spin-off is tax-free under Section 355 if the parent distributes at least 80% control, both businesses stay active and there is a real business purpose."
+      },
+      {
+        "concept": "ma-spin-vs-sale",
+        "goal": "A sale triggers corporate tax on the gain over basis, so a low-basis business may be worth more spun off tax-free, even though a spin raises no cash."
+      },
+      {
+        "concept": "ma-carve-out",
+        "goal": "A carve-out of up to 20% raises cash and sets a public value while keeping the 80% control needed for tax consolidation and a later tax-free spin."
+      },
+      {
+        "concept": "ma-other-separation-structures",
+        "goal": "A split-off lets holders exchange parent shares for subsidiary shares, while tracking stock follows a division's results without any legal separation."
+      },
+      {
+        "concept": "ma-reverse-morris-trust",
+        "goal": "A Reverse Morris Trust spins off a business that then merges with a smaller company, letting the parent effectively sell a division tax-free."
+      },
+      {
+        "concept": "ma-standalone-carve-out",
+        "goal": "A divested business must be valued as a standalone, adjusting allocated carve-out financials for real overhead, lost shared services and new debt."
+      },
+      {
+        "concept": "ma-stranded-costs-tsa",
+        "goal": "Overhead left behind after a sale hurts the parent's margins, and a TSA provides shared services for a fee while the buyer and parent separate."
+      },
+      {
+        "concept": "ma-divestiture-reporting",
+        "goal": "Spin-offs file a Form 10 and carve-outs an S-1, and a sold major business is reported as discontinued operations with a gain or loss at close."
+      }
+    ],
+    "ma-ad-1": [
+      {
+        "concept": "ma-merger-model-steps",
+        "goal": "A merger model projects both companies, sets the price and funding mix, combines the income statements with tax-effected adjustments and compares pro forma EPS with standalone EPS."
+      },
+      {
+        "concept": "eps-accretion-dilution",
+        "goal": "A deal is accretive if pro forma EPS is above the acquirer's standalone EPS and dilutive if below."
+      },
+      {
+        "concept": "ma-offer-value",
+        "goal": "Offer value is the unaffected price plus the premium times diluted shares at the offer price, and adding net debt gives implied enterprise value."
+      },
+      {
+        "concept": "ma-new-shares-issued",
+        "goal": "A stock deal issues purchase price divided by acquirer share price in new shares, which sets the target holders' pro forma ownership."
+      },
+      {
+        "concept": "ma-pro-forma-eps",
+        "goal": "Pro forma EPS is combined net income after tax-effected deal adjustments divided by the acquirer's shares plus any new shares."
+      },
+      {
+        "concept": "ma-pe-shortcut",
+        "goal": "In an all-stock deal, buying a target at a lower P/E than the acquirer's own is accretive before synergies, because expensive currency buys cheaper earnings."
+      },
+      {
+        "concept": "ma-breakeven-synergies",
+        "goal": "Breakeven synergies are the pre-tax amount that closes the gap between needed and pro forma net income, grossed up for tax."
+      },
+      {
+        "concept": "ma-contribution-analysis",
+        "goal": "Contribution analysis compares what each side brings in revenue, EBITDA and earnings with its pro forma ownership to test whether the split is fair."
+      },
+      {
+        "concept": "ma-accretion-limits",
+        "goal": "Accretion only means EPS rises, so cheap funding can make a deal accretive while its return on the full price is still below the cost of capital."
+      },
+      {
+        "concept": "ma-multi-year-accretion",
+        "goal": "Accretion usually improves over time as synergies phase in, one-time costs fade, debt is repaid and front-loaded purchase accounting rolls off."
+      },
+      {
+        "concept": "ma-unprofitable-target",
+        "goal": "Buying a loss-making target is dilutive near term and breaks the P/E shortcut, so the case rests on multi-year accretion and other metrics."
+      },
+      {
+        "concept": "ma-cash-eps",
+        "goal": "Cash EPS adds back after-tax deal amortization because it is non-cash, which is why serial acquirers guide to adjusted EPS."
+      }
+    ],
+    "ma-ad-2": [
+      {
+        "concept": "ma-why-pay-stock",
+        "goal": "Acquirers pay in stock when cash and debt capacity fall short or their shares look richly valued, sharing risk with target holders at the cost of ownership dilution."
+      },
+      {
+        "concept": "ma-cost-of-cash",
+        "goal": "The cost of using cash is the foregone interest after tax, usually the cheapest source, which is why cash comes first when it is available."
+      },
+      {
+        "concept": "ma-cost-of-debt-funding",
+        "goal": "New debt costs its interest rate times one minus the tax rate, more than cash but still cheap because interest is deductible."
+      },
+      {
+        "concept": "ma-cost-of-stock",
+        "goal": "The EPS cost of issuing stock is the acquirer's earnings yield, one over its P/E."
+      },
+      {
+        "concept": "ma-weighted-cost-test",
+        "goal": "A deal is accretive before synergies when the target's earnings yield at the offer price exceeds the weighted after-tax cost of the funding mix."
+      },
+      {
+        "concept": "ma-exchange-ratio",
+        "goal": "The exchange ratio is the offer price per share divided by the acquirer share price, and times target diluted shares gives the new shares issued."
+      },
+      {
+        "concept": "ma-fixed-vs-floating-ratio",
+        "goal": "A fixed ratio locks ownership and puts price risk on target holders, while a floating ratio fixes value and puts dilution risk on the acquirer."
+      },
+      {
+        "concept": "ma-collars",
+        "goal": "Collars limit how far value or share count can move before closing, sharing market risk and sometimes adding walk-away rights."
+      },
+      {
+        "concept": "ma-cash-vs-stock-tradeoffs",
+        "goal": "Cash gives target holders a certain exit and leaves the acquirer with all the risk, while stock lets them share upside and downside and can defer tax."
+      },
+      {
+        "concept": "ma-stock-deal-signaling",
+        "goal": "Paying in stock can signal management thinks its shares are overvalued, so markets often react worse to stock deals than cash deals."
+      },
+      {
+        "concept": "ma-debt-financing-risk",
+        "goal": "Debt funding raises leverage, ratings and covenant risk and the cost of equity, none of which shows up in EPS."
+      },
+      {
+        "concept": "ma-staple-financing",
+        "goal": "Staple financing is a pre-arranged debt package offered to all bidders that sets a leverage floor, speeds the process and can push bids up."
+      }
+    ],
+    "ma-ad-3": [
+      {
+        "concept": "ma-pro-forma-balance-sheet",
+        "goal": "The pro forma balance sheet adds both companies, writes target assets to fair value, eliminates target equity and reflects the funding and fees."
+      },
+      {
+        "concept": "ma-purchase-price-allocation",
+        "goal": "Purchase price allocation assigns the price to the target's assets and liabilities at fair value, recognizes intangibles and deferred taxes, and leaves goodwill as the residual."
+      },
+      {
+        "concept": "identifiable-intangibles",
+        "goal": "Identifiable intangibles like customer relationships and technology are separable or contractual, recognized at fair value and mostly amortized."
+      },
+      {
+        "concept": "ma-write-up-dtl",
+        "goal": "In a stock deal, asset write-ups raise book but not tax basis, creating a DTL equal to the write-up times the tax rate that reduces net assets."
+      },
+      {
+        "concept": "goodwill-creation",
+        "goal": "Goodwill is the purchase price minus the fair value of identifiable net assets after write-ups, intangibles and the DTL."
+      },
+      {
+        "concept": "ma-eliminate-target-equity",
+        "goal": "Target equity and old goodwill are eliminated because the buyer bought that claim and every identifiable asset is restated, so keeping them would double count."
+      },
+      {
+        "concept": "ma-negative-goodwill",
+        "goal": "If the price is below fair value of net assets, the buyer rechecks the allocation and books any remaining gap as an immediate gain."
+      },
+      {
+        "concept": "goodwill-impairment",
+        "goal": "Goodwill is not amortized but is written down when a reporting unit's fair value falls below carrying value, often an admission of overpaying."
+      },
+      {
+        "concept": "ma-write-up-da",
+        "goal": "Write-ups and new intangibles add D&A that lowers pro forma EPS, while value allocated to goodwill does not."
+      },
+      {
+        "concept": "lbo-fee-treatment",
+        "goal": "Advisory fees are expensed and excluded from pro forma EPS, financing fees are capitalized and amortized, and equity issuance fees reduce APIC."
+      },
+      {
+        "concept": "ma-pro-forma-income-statement",
+        "goal": "The pro forma income statement adds both companies, then synergies, new D&A and financing effects, each tax-effected, less NCI, divided by pro forma shares."
+      },
+      {
+        "concept": "ma-target-debt-treatment",
+        "goal": "Target debt is refinanced or assumed depending on change-of-control terms, and either way it is part of the true cost, so EV is the right measure."
+      }
+    ],
+    "ma-ad-4": [
+      {
+        "concept": "ma-cost-synergies",
+        "goal": "Cost synergies come from removing duplicate functions, facilities and public company costs and from purchasing power, and are more reliable because management controls them."
+      },
+      {
+        "concept": "ma-revenue-synergies",
+        "goal": "Revenue synergies come from cross-selling, new channels and bundling, but depend on customers and are often discounted or excluded."
+      },
+      {
+        "concept": "ma-synergy-phase-in",
+        "goal": "Synergies phase in over one to three years and one-time integration costs often equal a year of run-rate, so the model uses the phased amount tax-effected."
+      },
+      {
+        "concept": "ma-valuing-synergies",
+        "goal": "Synergies are valued as the PV of after-tax phased-in savings net of integration costs, with a higher rate for revenue synergies or a run-rate multiple as a shortcut."
+      },
+      {
+        "concept": "ma-dis-synergies",
+        "goal": "Lost customers and staff, required divestitures and higher costs are dis-synergies that must be netted against synergies."
+      },
+      {
+        "concept": "ma-financial-synergies",
+        "goal": "Financial synergies from cheaper debt or tax losses are often achievable without a merger and limited by risk and Section 382."
+      },
+      {
+        "concept": "ma-justifying-premium",
+        "goal": "A premium is justified only if the PV of achievable synergies exceeds it, supported by precedent premiums, multiples and a DCF above the offer."
+      },
+      {
+        "concept": "ma-max-price",
+        "goal": "The most a buyer should pay is standalone value plus the PV of its unique synergies, and bidding well below keeps some of that value."
+      },
+      {
+        "concept": "ma-synergy-split",
+        "goal": "Bargaining power decides the split: target holders capture synergies through the premium, while stock deals share post-close synergies with them."
+      },
+      {
+        "concept": "ma-fairness-opinion",
+        "goal": "A fairness opinion says the consideration is fair from a financial point of view based on comps, precedents and a DCF, but success fees and wide ranges limit its independence."
+      },
+      {
+        "concept": "ma-acquirer-stock-reaction",
+        "goal": "An acquirer's stock often falls on announcement when the market judges it overpaid, adding integration risk, leverage or dilution."
+      },
+      {
+        "concept": "ma-deal-success-measures",
+        "goal": "Whether a deal worked shows in ROIC on the full price versus WACC, synergy delivery, relative stock performance and goodwill impairments."
+      }
+    ],
+    "ma-ad-5": [
+      {
+        "concept": "acquisition-tax-structure",
+        "goal": "In a stock deal tax basis and NOLs carry over and write-ups create a DTL, while an asset deal steps up the tax basis."
+      },
+      {
+        "concept": "ma-stock-vs-asset-deal",
+        "goal": "A stock purchase inherits the whole entity and its liabilities, while an asset purchase picks assets and liabilities but needs contract and permit transfers."
+      },
+      {
+        "concept": "ma-tax-basis-step-up",
+        "goal": "A step-up raises the buyer's tax basis to fair value, so higher tax D&A cuts cash taxes for years and can justify a higher price."
+      },
+      {
+        "concept": "ma-tax-deductible-goodwill",
+        "goal": "Goodwill is tax-deductible over 15 years in an asset deal or 338(h)(10), but not in a regular stock deal."
+      },
+      {
+        "concept": "ma-c-corp-double-tax",
+        "goal": "A C corp asset sale is taxed twice, at the corporate and shareholder level, so sellers prefer stock sales unless the target is an S corp."
+      },
+      {
+        "concept": "ma-338h10",
+        "goal": "A 338(h)(10) election treats a stock purchase as an asset purchase for tax, giving the buyer a step-up while the seller bears extra tax."
+      },
+      {
+        "concept": "ma-dtl-unwind",
+        "goal": "The deal DTL unwinds as book D&A on written-up assets exceeds tax D&A, raising cash taxes and reducing CFO until it reaches zero."
+      },
+      {
+        "concept": "nols",
+        "goal": "A target's NOLs survive a stock deal but Section 382 caps annual use at equity value times the long-term tax-exempt rate, so some may expire."
+      },
+      {
+        "concept": "ma-valuing-nols",
+        "goal": "NOLs are valued by projecting usable amounts under the 382 cap, multiplying by the tax rate and discounting near the cost of equity."
+      },
+      {
+        "concept": "ma-deferred-taxes-in-deals",
+        "goal": "Target deferred taxes carry over in a stock deal and are remeasured, with NOL DTAs written down for Section 382, which increases goodwill."
+      },
+      {
+        "concept": "ma-tax-free-reorg",
+        "goal": "A stock deal is tax-free to target holders only if it qualifies as a reorganization, with continuity of interest and business, and any cash boot is taxed."
+      },
+      {
+        "concept": "effective-vs-marginal-tax",
+        "goal": "Merger model adjustments are tax-effected at the marginal rate because they change taxable income at the margin."
+      }
+    ],
+    "ma-ad-6": [
+      {
+        "concept": "ma-earnout",
+        "goal": "An earnout is contingent consideration paid later if revenue or EBITDA targets are hit, common in private, fast-growing or hard-to-value deals."
+      },
+      {
+        "concept": "ma-earnout-rationale",
+        "goal": "Earnouts bridge a valuation gap by paying for projected growth only if it happens, shifting risk to the seller and keeping management motivated."
+      },
+      {
+        "concept": "ma-earnout-metrics",
+        "goal": "Revenue targets are hard to manipulate but can reward unprofitable growth, while EBITDA aligns better but needs detailed definitions."
+      },
+      {
+        "concept": "ma-earnout-disputes",
+        "goal": "Because the buyer controls decisions that affect the targets, earnouts often lead to disputes and complicate integration."
+      },
+      {
+        "concept": "ma-earnout-accounting",
+        "goal": "An earnout is recorded at fair value at closing as a liability that increases goodwill, then remeasured with changes through the income statement."
+      },
+      {
+        "concept": "ma-modeling-earnouts",
+        "goal": "An earnout is valued as a probability-weighted, discounted payout and modeled with full, partial and no-payout scenarios."
+      },
+      {
+        "concept": "ma-seller-note-terms",
+        "goal": "Seller notes are subordinated with multi-year maturities and higher rates, signal seller confidence and can be offset against indemnity claims."
+      },
+      {
+        "concept": "ma-cash-free-debt-free",
+        "goal": "In a cash-free, debt-free deal the headline price is effectively EV, and equity proceeds are price plus cash minus debt, adjusted for working capital."
+      },
+      {
+        "concept": "ma-nwc-peg-mechanics",
+        "goal": "The peg is normalized NWC, often a trailing average excluding cash and debt, estimated at closing and trued up afterward dollar for dollar."
+      },
+      {
+        "concept": "ma-reps-indemnification",
+        "goal": "Reps and warranties state facts about the business, and indemnification lets the buyer recover losses if one is false, within baskets, caps and survival periods."
+      },
+      {
+        "concept": "ma-escrow-holdback",
+        "goal": "An escrow holds back earned price to secure indemnification, unlike an earnout, which pays extra only if performance targets are met."
+      },
+      {
+        "concept": "ma-rw-insurance",
+        "goal": "R&W insurance lets the buyer claim against an insurer for rep breaches, so the seller accepts a smaller escrow and gets a cleaner exit."
+      }
+    ]
+  }
+}

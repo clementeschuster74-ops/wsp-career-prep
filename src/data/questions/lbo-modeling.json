@@ -1,0 +1,1232 @@
+[
+  {
+    "id": "lbo-modeling-001",
+    "number": "LBO-22",
+    "lesson": "lbo-m-1",
+    "q": "Walk me through a basic LBO model.",
+    "a": "First, you make entry assumptions: the purchase price, usually a multiple of EBITDA, the debt and equity mix, interest rates, and fees. Then you build sources and uses, with sponsor equity as the plug.\nNext, you project the income statement and free cash flow over the holding period, typically five years, and build the debt schedule, using free cash flow to pay interest, mandatory amortization, and optional prepayments.\nFinally, at exit, you apply a multiple to final-year EBITDA, subtract net debt to get equity value, and calculate IRR and MoM against the initial equity.",
+    "keyPoints": [
+      "Entry assumptions: price as EBITDA multiple, debt/equity mix, rates, fees",
+      "Sources and uses with sponsor equity as the plug",
+      "Project income statement and FCF, typically five years",
+      "Debt schedule, then exit: multiple × EBITDA − net debt; IRR and MoM"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-002",
+    "number": "LBO-9",
+    "lesson": "lbo-m-1",
+    "q": "What goes into the sources and uses table?",
+    "a": "Uses show where the money goes: the purchase of the target's equity, refinancing its existing debt, and transaction and financing fees, sometimes plus cash funded to the balance sheet. Sources show where it comes from: the various debt tranches, sponsor equity, and sometimes rollover equity, seller notes, or the target's existing cash. Total sources must equal total uses. In most models the sponsor equity is the plug that makes them balance.",
+    "keyPoints": [
+      "Uses: equity purchase price, refinanced debt, fees, cash to balance sheet",
+      "Sources: debt tranches, sponsor equity, rollover, seller notes, target cash",
+      "Total sources must equal total uses",
+      "Sponsor equity is usually the plug"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-003",
+    "number": "LBO-39",
+    "lesson": "lbo-m-1",
+    "q": "How do you calculate the purchase price in an LBO?",
+    "a": "For a private company, it's usually expressed as a multiple of LTM or forward EBITDA: for example, 10x $50M of EBITDA is a $500M enterprise value. For a public company, you start with the offer price per share, including the control premium, multiplied by diluted shares to get equity purchase price, then add net debt to get enterprise value. The uses side then includes the equity purchase price plus refinanced debt and fees.",
+    "keyPoints": [
+      "Private: multiple of LTM or forward EBITDA",
+      "Example: 10x $50M EBITDA = $500M EV",
+      "Public: offer price (incl. premium) × diluted shares = equity price",
+      "Add net debt for EV; uses add refinanced debt and fees"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-004",
+    "number": "LBO-40",
+    "lesson": "lbo-m-1",
+    "q": "In an LBO model, why is sponsor equity usually the plug in sources and uses?",
+    "a": "Because the debt is sized first, based on what lenders will provide, typically as multiples of EBITDA for each tranche. Once you know total uses (purchase price, refinanced debt, and fees) and total debt raised, the remaining funding gap has to come from the sponsor. Making equity the plug ensures sources equal uses, and it also defines the initial equity investment used to calculate returns.",
+    "keyPoints": [
+      "Debt is sized first from what lenders will provide",
+      "Total uses minus debt leaves the funding gap",
+      "Sponsor fills the gap, so sources equal uses",
+      "Plug defines the initial equity for returns"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-005",
+    "number": "LBO-64",
+    "lesson": "lbo-m-1",
+    "q": "How is goodwill created in an LBO?",
+    "a": "Goodwill is the excess of the purchase price of equity over the fair value of the target's identifiable net assets. You first write off the target's existing goodwill, then write up tangible and intangible assets to fair value and record any related deferred tax liability. Whatever premium remains becomes new goodwill on the pro forma balance sheet. Goodwill isn't amortized for book purposes, but it's tested for impairment.",
+    "keyPoints": [
+      "Purchase price of equity minus fair value of identifiable net assets",
+      "Write off existing goodwill first",
+      "Write up assets to fair value and record the DTL",
+      "Not amortized for book; tested for impairment"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-006",
+    "number": "LBO-65",
+    "lesson": "lbo-m-1",
+    "q": "How are transaction fees and financing fees treated differently in an LBO model?",
+    "a": "Both are funded in the uses at close, but they're accounted for differently. Transaction or M&A advisory fees are expensed at closing, reducing the pro forma equity on the balance sheet (and hitting retained earnings), rather than being capitalized. Financing fees, paid to lenders and underwriters to raise the debt, are capitalized and amortized over the life of the debt, usually as a non-cash addition to interest expense. That amortization is added back in the cash flow statement.",
+    "keyPoints": [
+      "Both funded in the uses at close",
+      "Transaction/advisory fees: expensed, reduce pro forma equity",
+      "Financing fees: capitalized, amortized over the debt's life",
+      "Amortization is non-cash interest, added back on the CFS"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-007",
+    "number": "LBO-131",
+    "lesson": "lbo-m-1",
+    "q": "How does amortization of financing fees flow through the three statements?",
+    "a": "On the income statement, the annual amortization is a non-cash expense, usually included in interest expense, which lowers pre-tax income and taxes. On the cash flow statement, it's added back as a non-cash item, so cash increases by the tax savings. On the balance sheet, the capitalized financing fee asset, or the debt discount, declines, and retained earnings fall by the after-tax expense. The net effect is a small positive to cash because of the tax deduction.",
+    "keyPoints": [
+      "IS: non-cash expense in interest, lowers pre-tax income and taxes",
+      "CFS: added back, so cash rises by the tax savings",
+      "BS: capitalized fee asset (or debt discount) declines",
+      "Retained earnings fall by the after-tax expense"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-008",
+    "number": "LBO-23",
+    "lesson": "lbo-m-1",
+    "q": "Walk me through how the debt schedule works in an LBO model.",
+    "a": "For each tranche, you start with the beginning balance, subtract mandatory amortization and any optional prepayments, and add any draws or PIK accruals to get the ending balance. Interest is calculated on each tranche using its rate, often on the average or beginning balance. Free cash flow after mandatory payments, adjusted for the minimum cash balance, becomes cash available for optional repayment, which is swept to tranches in order of seniority. The resulting interest expense feeds back into net income and cash flow.",
+    "keyPoints": [
+      "Beginning balance − mandatory amortization − prepayments + draws/PIK = ending",
+      "Interest on beginning or average balance by tranche",
+      "FCF after mandatory payments, above minimum cash, is swept",
+      "Sweep goes in order of seniority; interest feeds back into net income"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-009",
+    "number": "LBO-10",
+    "lesson": "lbo-m-1",
+    "q": "What is a cash sweep?",
+    "a": "A cash sweep uses excess free cash flow, beyond what's needed for operations, mandatory amortization, and a minimum cash balance, to repay debt early. Many loan agreements require a sweep of a percentage of excess cash flow, often 50-75%, stepping down as leverage falls. In a model, the sweep is usually applied to the most senior prepayable debt first. It accelerates deleveraging, reduces interest expense, and boosts equity value.",
+    "keyPoints": [
+      "Excess FCF used to repay debt early",
+      "After operations, mandatory amortization, and minimum cash",
+      "Often 50–75% of excess cash flow, stepping down with leverage",
+      "Applied to most senior prepayable debt first; boosts equity value"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-010",
+    "number": "LBO-66",
+    "lesson": "lbo-m-1",
+    "q": "How do you calculate the cash available for debt repayment each year?",
+    "a": "Start with beginning cash plus free cash flow for the period, where free cash flow is net income plus non-cash charges, minus capex and increases in working capital. Subtract the minimum cash balance the company must hold and required mandatory amortization. What remains is cash available for optional prepayment, which goes through the sweep, typically to the revolver first and then to the term loans. If the result is negative, the model draws on the revolver to cover the shortfall.",
+    "keyPoints": [
+      "Beginning cash + FCF (NI + non-cash − capex − ΔNWC)",
+      "Subtract minimum cash and mandatory amortization",
+      "Remainder goes to optional prepayment via the sweep",
+      "If negative, draw on the revolver"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-011",
+    "number": "LBO-41",
+    "lesson": "lbo-m-1",
+    "q": "What's the difference between mandatory amortization and optional repayment?",
+    "a": "Mandatory amortization is the principal the company is contractually required to repay each period, such as 1% per year on a Term Loan B or a larger percentage on a Term Loan A. Optional repayment, or prepayment, is additional principal repaid with excess cash, either voluntarily or through a required cash sweep. Mandatory payments come first in the model, and optional repayments use whatever cash is left after minimum cash requirements.",
+    "keyPoints": [
+      "Mandatory: contractual principal, e.g. 1% per year on a TLB",
+      "TLA amortizes at a larger percentage",
+      "Optional: extra paydown from excess cash, voluntary or sweep",
+      "Mandatory comes first; optional uses cash above the minimum"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-012",
+    "number": "LBO-67",
+    "lesson": "lbo-m-1",
+    "q": "Why is there often a circular reference in an LBO model, and how do you deal with it?",
+    "a": "Interest expense depends on the debt balance, the debt balance depends on how much cash is available to repay it, and cash available depends on net income, which depends on interest expense. If interest is calculated on average balances, this creates a loop. You can handle it by enabling iterative calculation in Excel with a circuit-breaker toggle to reset errors, or by calculating interest on beginning balances to avoid the circularity altogether, which is slightly less precise.",
+    "keyPoints": [
+      "Interest → net income → cash available → debt balance → interest",
+      "Loop arises when interest uses average balances",
+      "Fix: iterative calculation with a circuit-breaker toggle",
+      "Or use beginning balances: no circularity, slightly less precise"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-013",
+    "number": "LBO-132",
+    "lesson": "lbo-m-1",
+    "q": "What's the trade-off between calculating interest on beginning versus average debt balances?",
+    "a": "Average balances are more accurate because debt is repaid throughout the year, so interest on the beginning balance overstates interest when debt is being paid down. But average balances create a circular reference, since interest depends on repayments that depend on cash flow after interest. Beginning balances avoid the circularity and keep the model more stable, at the cost of slightly understating returns. The difference is usually small, so many quick models use beginning balances.",
+    "keyPoints": [
+      "Average balance is more accurate as debt is repaid during the year",
+      "Average creates a circular reference",
+      "Beginning balance avoids circularity and keeps the model stable",
+      "Beginning overstates interest and slightly understates returns; difference small"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-014",
+    "number": "LBO-68",
+    "lesson": "lbo-m-1",
+    "q": "How does the revolver work in an LBO model?",
+    "a": "The revolver acts as a liquidity backstop. If cash generated in a period isn't enough to cover mandatory debt payments while maintaining the minimum cash balance, the model draws on the revolver for the shortfall, up to its committed capacity. When excess cash is available, the revolver is typically repaid first, since it's the most senior and flexible facility. The model also charges interest on drawn balances and a commitment fee on the undrawn portion.",
+    "keyPoints": [
+      "Liquidity backstop for cash shortfalls",
+      "Drawn to cover mandatory payments while keeping minimum cash, up to capacity",
+      "Repaid first when excess cash is available",
+      "Interest on drawn balance plus commitment fee on undrawn"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-015",
+    "number": "LBO-69",
+    "lesson": "lbo-m-1",
+    "q": "Why do LBO models include a minimum cash balance?",
+    "a": "A company needs a certain amount of cash on hand to run the business, pay suppliers and payroll, and handle timing mismatches. The minimum cash balance ensures the model doesn't sweep every dollar to debt repayment and leave the company with no operating cash. It's typically set as a fixed amount or a percentage of revenue. Raising the minimum cash reduces cash available for debt paydown, which slightly lowers returns.",
+    "keyPoints": [
+      "Company needs operating cash for suppliers, payroll, timing gaps",
+      "Stops the model from sweeping every dollar to debt",
+      "Set as a fixed amount or % of revenue",
+      "Higher minimum cash means less paydown, slightly lower returns"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-016",
+    "number": "LBO-100",
+    "lesson": "lbo-m-1",
+    "q": "How do you project the income statement in an LBO?",
+    "a": "You typically start with revenue growth assumptions, then project EBITDA through margin assumptions, reflecting the sponsor's plan, such as margin expansion from cost initiatives. Then subtract D&A to get EBIT, subtract interest expense from the debt schedule, and apply the tax rate to get net income. Most assumptions come from management's projections, adjusted by the sponsor, and are usually run across base, upside, and downside cases.",
+    "keyPoints": [
+      "Revenue growth assumptions, then EBITDA via margins",
+      "Reflect the sponsor's plan, e.g. margin expansion",
+      "EBITDA − D&A = EBIT; − interest from debt schedule; apply taxes",
+      "Management projections adjusted by sponsor; base, upside, downside"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-017",
+    "number": "LBO-42",
+    "lesson": "lbo-m-1",
+    "q": "What are the key assumptions in an LBO model?",
+    "a": "The most important ones fall into four groups. On entry, it's the purchase multiple and EBITDA, and fees. On financing, it's the debt amount by tranche, interest rates, amortization, and cash sweep terms. On operations, it's revenue growth, EBITDA margins, capex, working capital, and taxes. And on exit, it's the holding period and exit multiple.\nReturns are most sensitive to purchase price, exit multiple, leverage, and EBITDA growth, so those are usually the focus of sensitivity tables.",
+    "keyPoints": [
+      "Entry: purchase multiple, EBITDA, fees",
+      "Financing: tranche sizes, rates, amortization, sweep terms",
+      "Operations: growth, margins, capex, NWC, taxes; exit: hold period, multiple",
+      "Most sensitive: price, exit multiple, leverage, EBITDA growth"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-018",
+    "number": "LBO-43",
+    "lesson": "lbo-m-1",
+    "q": "How does the target's existing debt show up in sources and uses?",
+    "a": "In most LBOs, the target's existing debt is refinanced because change-of-control provisions require repayment or the sponsor wants to replace it with its new capital structure. So repaying existing debt appears as a use of funds, alongside the equity purchase price and fees. If some existing debt is assumed rather than refinanced, it isn't a use; instead it stays on the balance sheet and counts toward total leverage and the effective purchase price.",
+    "keyPoints": [
+      "Usually refinanced: change-of-control provisions or new capital structure",
+      "Repaying existing debt is a use of funds",
+      "Sits alongside equity purchase price and fees",
+      "If assumed instead, not a use but counts toward leverage and effective price"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-019",
+    "number": "LBO-70",
+    "lesson": "lbo-m-1",
+    "q": "What does it mean when a deal is structured on a cash-free, debt-free basis?",
+    "a": "It means the buyer pays an agreed enterprise value, and the seller keeps any cash but is responsible for repaying all debt at closing. The equity purchase price is then enterprise value minus debt plus cash, usually adjusted for a normalized working capital target. In the model, the uses show enterprise value, and the target's existing cash isn't a source. It simplifies negotiations because the parties agree on EV and let the balance sheet adjustments follow.",
+    "keyPoints": [
+      "Buyer pays an agreed enterprise value",
+      "Seller keeps cash and repays all debt at close",
+      "Equity price = EV − debt + cash, adjusted to a NWC target",
+      "In the model, target's cash isn't a source"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-020",
+    "number": "LBO-71",
+    "lesson": "lbo-m-1",
+    "q": "How does PIK interest flow through the three statements in an LBO model?",
+    "a": "PIK interest is recorded as interest expense on the income statement, reducing pre-tax income and, if deductible, taxes. Because it isn't paid in cash, it's added back as a non-cash item on the cash flow statement. On the balance sheet, the PIK debt balance increases by the accrued interest. So PIK debt preserves cash for other repayment but grows the amount owed at exit, reducing exit equity value.",
+    "keyPoints": [
+      "IS: recorded as interest expense, lowers pre-tax income and taxes",
+      "CFS: added back as non-cash",
+      "BS: PIK debt balance grows by the accrued interest",
+      "Preserves cash but increases debt at exit, lowering exit equity"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-021",
+    "number": "LBO-101",
+    "lesson": "lbo-m-1",
+    "q": "In what order is debt typically repaid in an LBO cash sweep?",
+    "a": "Generally by seniority and prepayability: the revolver is repaid first, then the senior secured term loans, typically Term Loan A before Term Loan B. Bonds and subordinated notes are usually not swept because they have call protection or fixed maturities, so they remain outstanding until maturity or refinancing. The specific order depends on the credit agreements, which may require pro rata repayment among certain tranches.",
+    "keyPoints": [
+      "Revolver repaid first",
+      "Then senior secured term loans, TLA before TLB",
+      "Bonds and sub notes usually not swept: call protection, fixed maturities",
+      "Actual order set by credit agreements; may be pro rata"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-022",
+    "number": "LBO-44",
+    "lesson": "lbo-m-1",
+    "q": "How do you calculate the sponsor's equity value at exit?",
+    "a": "Multiply exit-year EBITDA by the assumed exit multiple to get enterprise value. Then subtract the remaining debt, including any accrued PIK, and add the cash on the balance sheet, which gives equity value. If there's preferred equity, management options, or rollover equity, deduct those claims or apply the sponsor's ownership percentage to get the sponsor's share. That figure, compared against the initial equity check, drives IRR and MoM.",
+    "keyPoints": [
+      "Exit EV = exit-year EBITDA × exit multiple",
+      "Subtract remaining debt, including accrued PIK; add cash",
+      "Deduct preferred, options, or apply sponsor ownership %",
+      "Compare to initial equity for IRR and MoM"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-023",
+    "number": "LBO-72",
+    "lesson": "lbo-m-1",
+    "q": "How do you model the purchase of a public company in an LBO?",
+    "a": "Start with the offer price per share, typically the current price plus a premium, then calculate diluted shares at that price using the treasury stock method for options and RSUs, since in-the-money securities will be cashed out. Offer price times diluted shares is the equity purchase price. Add refinanced debt and fees for total uses. Convertible debt either converts or is refinanced depending on whether it's in the money at the offer price.",
+    "keyPoints": [
+      "Offer price = current price + premium",
+      "Diluted shares via treasury stock method at the offer price",
+      "Offer price × diluted shares = equity purchase price",
+      "Add refinanced debt and fees; convertibles convert or refinance"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-024",
+    "number": "LBO-133",
+    "lesson": "lbo-m-1",
+    "q": "How does management rollover equity appear in the sources and uses?",
+    "a": "Rolled equity appears as a source of funds, because the seller is reinvesting part of their proceeds rather than taking cash. The full purchase price still appears in the uses. For example, if the equity purchase price is $400M and management rolls $40M, the sponsor only needs to fund the remaining gap after debt, and management owns a proportional share of the new company. When calculating the sponsor's returns, you apply its ownership percentage to exit equity value.",
+    "keyPoints": [
+      "Rolled equity is a source of funds",
+      "Full purchase price stays in the uses",
+      "Example: $400M equity price, management rolls $40M",
+      "Apply sponsor ownership % to exit equity for its returns"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-025",
+    "number": "LBO-161",
+    "lesson": "lbo-m-1",
+    "q": "How do you build the pro forma balance sheet at closing?",
+    "a": "Start with the target's balance sheet and apply the transaction adjustments. On the assets side: reduce cash if it's used as a source, write off the existing goodwill, write up assets to fair value, add new goodwill, and add capitalized financing fees. On the liabilities side: remove refinanced debt, add the new debt tranches, and record any deferred tax liability from asset write-ups. On the equity side: eliminate the target's existing equity, add sponsor and rollover equity, and deduct expensed transaction fees. The adjusted balance sheet must balance.",
+    "keyPoints": [
+      "Start with target balance sheet, apply transaction adjustments",
+      "Assets: use of cash, write off old goodwill, write-ups, new goodwill, capitalized financing fees",
+      "Liabilities: remove refinanced debt, add new tranches, add DTL",
+      "Equity: eliminate old equity, add sponsor/rollover, deduct expensed fees; must balance"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-026",
+    "number": "LBO-162",
+    "lesson": "lbo-m-1",
+    "q": "Why does writing up assets in an LBO create a deferred tax liability?",
+    "a": "In a typical stock purchase, assets are written up to fair value for book purposes but their tax basis stays the same. The higher book basis means higher book depreciation and amortization than for taxes, so book taxes are lower than cash taxes going forward. A deferred tax liability equal to the write-up times the tax rate captures that difference and unwinds over the assets' lives. In an asset deal or certain elections, the tax basis steps up too, so there's no DTL and the buyer gets real tax savings.",
+    "keyPoints": [
+      "Stock deal: book basis written up, tax basis unchanged",
+      "Book D&A exceeds tax D&A, so book taxes < cash taxes",
+      "DTL = write-up × tax rate, unwinds over asset lives",
+      "Asset deal or step-up election: no DTL, real tax savings"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-027",
+    "number": "LBO-102",
+    "lesson": "lbo-m-1",
+    "q": "How do depreciation and amortization affect free cash flow in an LBO model?",
+    "a": "D&A is a non-cash expense, so it reduces taxable income and taxes, then gets added back in the cash flow statement. The net effect is that higher D&A increases free cash flow by the tax savings, D&A times the tax rate. It doesn't affect EBITDA, so it doesn't directly change the exit value if you're using an EBITDA multiple. The real cash cost of maintaining the asset base shows up in capex, not D&A.",
+    "keyPoints": [
+      "D&A is non-cash: lowers taxes, then added back",
+      "Net FCF effect = D&A × tax rate",
+      "Doesn't change EBITDA or EBITDA-based exit value",
+      "Watch out: the real cash cost of assets is capex, not D&A"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-028",
+    "number": "LBO-134",
+    "lesson": "lbo-m-1",
+    "q": "If D&A increases by $10 in an LBO model, how does that affect exit equity value, assuming a 25% tax rate?",
+    "a": "EBITDA doesn't change, so enterprise value at exit, based on an EBITDA multiple, doesn't change. But net income falls by $7.50, and adding back the $10 of D&A increases cash flow by $2.50 from the tax savings. That extra $2.50 either pays down debt or builds cash, so exit equity value rises by $2.50 for each year the extra D&A occurs, and returns tick up slightly. D&A matters only through its tax effect.",
+    "keyPoints": [
+      "EBITDA and exit EV unchanged",
+      "Net income falls by $7.50; add back $10",
+      "Cash up $2.50 per year from the tax savings",
+      "Exit equity rises $2.50 per year of extra D&A; returns tick up"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-029",
+    "number": "LBO-163",
+    "lesson": "lbo-m-1",
+    "q": "How do you model preferred equity in an LBO?",
+    "a": "Preferred equity is included as a source of funds at close. It typically accrues a fixed dividend, often paid in kind, so its balance compounds over the holding period. At exit, the preferred holders receive their accreted balance, and sometimes a share of upside if it's participating or convertible, before common holders. So you subtract the accreted preferred claim from exit equity value before calculating common equity returns, and model the preferred's own return separately.",
+    "keyPoints": [
+      "Included as a source of funds at close",
+      "Accrues a fixed dividend, often PIK, so the balance compounds",
+      "Paid its accreted balance before common at exit, maybe plus upside",
+      "Subtract accreted preferred from exit equity before common returns"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-030",
+    "number": "LBO-135",
+    "lesson": "lbo-m-1",
+    "q": "How would you model a dividend recap in an LBO?",
+    "a": "In the recap year, add a new debt tranche or increase an existing one, and use the proceeds to pay a dividend to shareholders, net of any financing fees. The debt schedule then includes the new tranche's interest and amortization. For returns, the dividend is an interim cash inflow to the sponsor in that year, so the IRR calculation needs cash flows by year rather than just entry and exit. Exit equity value is lower because more debt remains outstanding.",
+    "keyPoints": [
+      "New or larger debt tranche in the recap year",
+      "Proceeds, net of fees, paid as a dividend",
+      "Dividend is an interim sponsor inflow: IRR needs yearly cash flows",
+      "More debt outstanding lowers exit equity value"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-031",
+    "number": "LBO-164",
+    "lesson": "lbo-m-1",
+    "q": "How would you model an add-on acquisition within an LBO?",
+    "a": "In the acquisition year, add the add-on's purchase price as a use of funds, funded by incremental debt (often a delayed-draw term loan or incremental facility), cash on hand, or new sponsor equity. Then consolidate the add-on's revenue, EBITDA, capex, and working capital into projections from the closing date, plus any synergies and integration costs. Update the debt schedule for the new borrowing. Returns should reflect any additional equity contributed as a cash outflow, and exit value includes the add-on's EBITDA at the exit multiple.",
+    "keyPoints": [
+      "Purchase price is a use: funded by DDTL/incremental debt, cash, or new equity",
+      "Consolidate add-on revenue, EBITDA, capex, NWC from close",
+      "Include synergies and integration costs; update the debt schedule",
+      "New equity is a cash outflow; exit value includes add-on EBITDA"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-032",
+    "number": "LBO-11",
+    "lesson": "lbo-m-1",
+    "q": "How is an LBO model different from a DCF?",
+    "a": "A DCF values a company by discounting its unlevered free cash flows at the WACC to get enterprise value today. An LBO model takes the purchase price as an input and asks what return a sponsor would earn on its equity, based on levered cash flows, debt paydown, and an exit value. So a DCF solves for value given a discount rate, while an LBO solves for IRR given a price, or for the price that achieves a target IRR. LBOs are also much more focused on capital structure.",
+    "keyPoints": [
+      "DCF: discount unlevered FCF at WACC to get value today",
+      "LBO: price is an input; solves for equity IRR",
+      "Or solve for the price that hits a target IRR",
+      "LBO focuses on levered cash flows and capital structure"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-033",
+    "number": "LBO-45",
+    "lesson": "lbo-m-1",
+    "q": "Why does an LBO model focus on levered free cash flow?",
+    "a": "Because the sponsor's return depends on cash available after servicing debt. Levered free cash flow, after interest, taxes, capex, and working capital, is what's available to repay principal or accumulate on the balance sheet, which directly increases equity value. Unlevered free cash flow ignores the capital structure, which is fine for valuing a business, but the whole point of an LBO is to model how the debt interacts with the cash flows.",
+    "keyPoints": [
+      "Sponsor return depends on cash after servicing debt",
+      "Levered FCF: after interest, taxes, capex, NWC",
+      "It repays principal or builds cash, increasing equity value",
+      "Unlevered FCF ignores capital structure, the point of an LBO"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-034",
+    "number": "LBO-136",
+    "lesson": "lbo-m-1",
+    "q": "Can the target's existing cash be used to fund an LBO?",
+    "a": "Yes. Excess cash on the target's balance sheet, above what the business needs to operate, can be listed as a source of funds, reducing the debt or equity needed. In a cash-free, debt-free deal, though, the seller keeps the cash, so it isn't a source. The model should leave the business with enough cash to meet its minimum operating balance after closing, which is why only excess cash is used.",
+    "keyPoints": [
+      "Yes: excess cash is a source, reducing debt or equity needed",
+      "Only cash above the minimum operating balance",
+      "Watch out: in a cash-free, debt-free deal the seller keeps the cash"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-035",
+    "number": "LBO-73",
+    "lesson": "lbo-m-1",
+    "q": "How does working capital affect debt paydown in an LBO model?",
+    "a": "An increase in net working capital, such as higher receivables or inventory from growth, is a use of cash that reduces free cash flow and therefore debt repayment. A decrease releases cash. So a fast-growing company with high working capital needs pays down debt more slowly than its EBITDA would suggest. Sponsors often target working capital improvements, like faster collections or leaner inventory, to free up cash for deleveraging.",
+    "keyPoints": [
+      "Increase in NWC is a use of cash, reducing FCF and paydown",
+      "Decrease in NWC releases cash",
+      "Fast growers with high NWC delever slower than EBITDA suggests",
+      "Sponsors target faster collections, leaner inventory"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-036",
+    "number": "LBO-103",
+    "lesson": "lbo-m-1",
+    "q": "What checks would you build into an LBO model to make sure it works?",
+    "a": "The key ones are that the balance sheet balances every period, sources equal uses, cash never falls below the minimum balance and the revolver stays within its limit, debt balances never go negative, and the cash flow statement's ending cash ties to the balance sheet. It's also good to include a circularity breaker and to sanity-check outputs like credit statistics and implied multiples to make sure the results are reasonable.",
+    "keyPoints": [
+      "Balance sheet balances every period; sources equal uses",
+      "Cash ≥ minimum; revolver within its limit",
+      "Debt balances never negative; CFS ending cash ties to BS",
+      "Circularity breaker and sanity checks on credit stats and multiples"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-037",
+    "number": "LBO-137",
+    "lesson": "lbo-m-1",
+    "q": "How does interest income on cash affect an LBO model?",
+    "a": "If the company holds cash, it can earn interest income, which is added to net income and increases cash flow. Modeling it on average cash balances creates a circular reference, similar to interest expense. In most LBOs, excess cash is swept to debt repayment, so cash balances stay near the minimum and interest income is small. But if cash builds up because debt can't be prepaid, such as with bonds, interest income becomes more meaningful.",
+    "keyPoints": [
+      "Interest income on cash adds to net income and cash flow",
+      "Average-balance calculation creates a circular reference",
+      "Usually small since excess cash is swept to debt",
+      "Matters if cash builds up, e.g. non-prepayable bonds"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-038",
+    "number": "LBO-165",
+    "lesson": "lbo-m-1",
+    "q": "How do you handle a stub period in an LBO model?",
+    "a": "If the deal closes partway through the fiscal year, the first projection period is a partial, or stub, period. You pro-rate the income statement and cash flow items for the fraction of the year remaining, so free cash flow, interest, and amortization reflect only that portion. Then full annual periods follow. For returns, the timing of cash flows matters, so you'd use XIRR with actual dates, or time fractions in the IRR calculation, rather than assuming whole years.",
+    "keyPoints": [
+      "Deal closes mid-year: first period is a partial stub",
+      "Pro-rate IS and cash flow items for the remaining fraction",
+      "FCF, interest, amortization reflect only that portion",
+      "Use XIRR with dates or time fractions for returns"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-039",
+    "number": "LBO-104",
+    "lesson": "lbo-m-1",
+    "q": "Where do the debt assumptions in an LBO model typically come from?",
+    "a": "They come from the financing market and the lenders. Bankers and private credit lenders provide terms, often in a financing commitment or term sheet, that specify amounts, interest rates or spreads over a base rate, fees, amortization, maturity, and covenants. Early on, analysts benchmark against comparable recent deals and leverage levels for similar companies. As a deal progresses, the model is updated with the actual committed terms.",
+    "keyPoints": [
+      "From lenders: bankers and private credit",
+      "Commitment letter or term sheet: amounts, spreads, fees, amortization, maturity, covenants",
+      "Early: benchmark comparable deals and leverage levels",
+      "Update with actual committed terms as the deal progresses"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-040",
+    "number": "LBO-138",
+    "lesson": "lbo-m-1",
+    "q": "How do you model floating-rate debt in an LBO?",
+    "a": "Floating-rate debt pays a base rate plus a fixed spread, for example the base rate plus 4.0%. You project the base rate for each period, often from the forward curve, then add the spread, and apply any floor, such as a minimum base rate of 0.5%. Because interest changes with rates, you usually sensitize returns and coverage ratios to rate increases. Sponsors often hedge part of the floating exposure with interest rate swaps or caps.",
+    "keyPoints": [
+      "Base rate plus fixed spread, e.g. base + 4.0%",
+      "Project base rate, often from the forward curve",
+      "Apply any floor, e.g. 0.5% minimum base rate",
+      "Sensitize to rate increases; hedge with swaps or caps"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-041",
+    "number": "LBO-166",
+    "lesson": "lbo-m-1",
+    "q": "How does a limit on interest deductibility change an LBO model?",
+    "a": "If interest is only deductible up to a cap, such as a percentage of EBITDA or EBIT, you calculate taxable income using the lower of actual interest and the cap, rather than all interest. Taxes are therefore higher than in an uncapped model, reducing free cash flow and debt paydown. Disallowed interest may often be carried forward and deducted later when there's capacity. Highly levered deals are hit hardest, which reduces the benefit of adding more debt.",
+    "keyPoints": [
+      "Deduct the lower of actual interest and the cap",
+      "Cap is a % of EBITDA or EBIT",
+      "Higher taxes reduce FCF and debt paydown",
+      "Disallowed interest often carried forward; highly levered deals hit hardest"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-042",
+    "number": "LBO-139",
+    "lesson": "lbo-m-1",
+    "q": "How do you calculate the sponsor's ownership when there's rollover equity and a management option pool?",
+    "a": "At close, ownership is based on each party's contribution: if the sponsor invests $360M and management rolls $40M, the sponsor owns 90%. A management option pool, say 10%, dilutes everyone at exit, typically only if options are in the money or vested. So at exit, you subtract the value of the option pool from equity value, then apply the sponsor's 90% ownership to the remainder. That drives the sponsor's actual proceeds and returns.",
+    "keyPoints": [
+      "Close: ownership by contribution, $360M sponsor + $40M rollover = 90%",
+      "Option pool, e.g. 10%, dilutes everyone at exit",
+      "Typically only if in the money or vested",
+      "Subtract option value from exit equity, then apply 90%"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-043",
+    "number": "LBO-105",
+    "lesson": "lbo-m-1",
+    "q": "What's the difference between cash interest and total interest in an LBO model?",
+    "a": "Total interest expense on the income statement includes cash interest plus non-cash items like PIK interest and amortization of financing fees or OID. Only cash interest actually reduces cash available for debt repayment. Non-cash interest still lowers taxable income, if deductible, but is added back on the cash flow statement. Distinguishing the two matters for coverage ratios, which lenders usually calculate on cash interest, and for accurately modeling debt paydown.",
+    "keyPoints": [
+      "Total interest = cash interest + PIK + fee/OID amortization",
+      "Only cash interest reduces cash for repayment",
+      "Non-cash interest lowers taxes but is added back",
+      "Lenders usually calculate coverage on cash interest"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-044",
+    "number": "LBO-167",
+    "lesson": "lbo-m-1",
+    "q": "How would you model a company whose projected cash flow isn't enough to cover its debt service?",
+    "a": "First, the model draws on the revolver to cover the shortfall, up to its capacity. If the gap persists, you'd see revolver balances rising and coverage ratios falling below covenant levels, which signals the capital structure is too aggressive. The solutions are to reduce leverage, shift some debt to PIK or longer-dated tranches with less amortization, add equity, or lower the purchase price. In a downside case, it's a useful test of how much cushion the company has before default.",
+    "keyPoints": [
+      "Model draws the revolver for the shortfall, up to capacity",
+      "Rising revolver and falling coverage signal too much leverage",
+      "Fixes: less leverage, PIK or longer-dated debt, more equity, lower price",
+      "Useful downside test of cushion before default"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-045",
+    "number": "LBO-12",
+    "lesson": "lbo-m-2",
+    "q": "What is IRR, and how is it used in private equity?",
+    "a": "IRR, or internal rate of return, is the discount rate that sets the net present value of all cash flows from an investment to zero, meaning the annualized return on the equity invested. In PE, the cash flows are the initial equity investment as an outflow and any dividends plus exit proceeds as inflows. Sponsors use it to compare deals and evaluate whether an investment clears the fund's target return, often in the 20-25% range for LBOs.",
+    "keyPoints": [
+      "Discount rate that sets NPV of all cash flows to zero",
+      "Annualized return on equity invested",
+      "Cash flows: equity outflow; dividends and exit proceeds inflows",
+      "LBO targets often 20–25%"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-046",
+    "number": "LBO-13",
+    "lesson": "lbo-m-2",
+    "q": "What is the multiple of money, and how do you calculate it?",
+    "a": "The multiple of money (MoM), also called MOIC or cash-on-cash, is total cash returned to equity holders divided by total equity invested. For example, investing $100M and receiving $250M at exit is a 2.5x MoM. It measures the absolute return per dollar invested but ignores how long it took. A 2.5x MoM is excellent over three years but much less impressive over ten.",
+    "keyPoints": [
+      "MoM (MOIC, cash-on-cash) = total cash returned / equity invested",
+      "$100M in, $250M out = 2.5x",
+      "Measures absolute return per dollar",
+      "Watch out: ignores time; 2.5x in 3 years ≠ 2.5x in 10"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-047",
+    "number": "LBO-24",
+    "lesson": "lbo-m-2",
+    "q": "Why do private equity firms look at both IRR and MoM?",
+    "a": "Each captures something the other misses. IRR measures the annualized rate of return and rewards returning money quickly, but a high IRR on a very short hold may mean little absolute profit. MoM measures total money made per dollar invested but ignores timing. A deal returning 1.3x in six months has a great IRR but barely moves the fund, while 3.0x over ten years has a strong MoM but a mediocre IRR. LPs want both a good annualized return and a meaningful multiple on their capital.",
+    "keyPoints": [
+      "IRR: annualized, rewards returning money quickly",
+      "MoM: total money made, ignores timing",
+      "1.3x in six months: great IRR, barely moves the fund",
+      "3.0x over ten years: strong MoM, mediocre IRR; LPs want both"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-048",
+    "number": "LBO-25",
+    "lesson": "lbo-m-2",
+    "q": "Walk me through a simple paper LBO.",
+    "a": "Buy a company with $100M of EBITDA at 10x, a $1,000M purchase price, funded with $600M of debt and $400M of equity. Over five years, EBITDA grows to $150M and cumulative free cash flow of $300M pays down debt to $300M. Exit at 10x: enterprise value is $1,500M, minus $300M of debt, gives $1,200M of equity. MoM is $1,200M / $400M = 3.0x, which over five years is about a 25% IRR. Returns come from EBITDA growth ($500M) and debt paydown ($300M).",
+    "keyPoints": [
+      "$100M EBITDA × 10x = $1,000M: $600M debt, $400M equity",
+      "EBITDA to $150M; $300M FCF cuts debt to $300M",
+      "Exit 10x: $1,500M EV − $300M = $1,200M equity",
+      "3.0x, about 25% IRR; growth $500M, paydown $300M"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-049",
+    "number": "LBO-14",
+    "lesson": "lbo-m-2",
+    "q": "What IRR does 2x in 5 years imply, and what about 3x in 5 years?",
+    "a": "2x over five years is roughly a 15% IRR, and 3x over five years is roughly 25%. Other useful benchmarks: 2x over three years is about 26%, 2x over seven years is about 10%, 2.5x over five years is about 20%, and 3x over three years is about 44%. Memorizing these lets you estimate returns quickly without a calculator.",
+    "keyPoints": [
+      "2x in 5 years ≈ 15% IRR",
+      "3x in 5 years ≈ 25% IRR",
+      "2x in 3 ≈ 26%, 2x in 7 ≈ 10%, 2.5x in 5 ≈ 20%, 3x in 3 ≈ 44%",
+      "Memorize benchmarks to estimate without a calculator"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-050",
+    "number": "LBO-46",
+    "lesson": "lbo-m-2",
+    "q": "How can you use the Rule of 72 to estimate IRR?",
+    "a": "The Rule of 72 says the number of years to double your money is roughly 72 divided by the annual return. So if an investment doubles in four years, the IRR is about 72 / 4 = 18% (the precise answer is about 19%). If it doubles in six years, the IRR is about 12%. For multiples above 2x, you can chain it: 4x is two doublings, so 4x in eight years means doubling every four years, roughly 18%.",
+    "keyPoints": [
+      "Years to double ≈ 72 / annual return",
+      "Double in 4 years: 72 / 4 ≈ 18% (precise ≈ 19%)",
+      "Double in 6 years ≈ 12%",
+      "Chain for bigger multiples: 4x in 8 years ≈ 18%"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-051",
+    "number": "LBO-87",
+    "lesson": "lbo-m-2",
+    "q": "Walk me through a paper LBO: $50M of EBITDA bought at 8x with 5x leverage, EBITDA growing 10% per year, $20M of annual debt paydown, and exit at 8x after three years.",
+    "a": "The purchase price is 8 times $50M, or $400M, with $250M of debt and $150M of equity.\nYear 3 EBITDA is $50M times 1.1 cubed, about $66.5M. At 8x, the exit EV is about $532M. Debt at exit is $250M minus $60M of paydown, or $190M. So exit equity is $532M minus $190M, which is $342M.\nThat's a MoM of $342M over $150M, about 2.3x. Over three years that's roughly a 31-32% IRR, since 1.3 cubed is about 2.2 and 1.32 cubed is about 2.3.",
+    "keyPoints": [
+      "Price 8 × $50M = $400M: $250M debt, $150M equity",
+      "Year 3 EBITDA $50M × 1.1³ ≈ $66.5M; exit EV ≈ $532M",
+      "Debt $250M − $60M = $190M; exit equity ≈ $342M",
+      "About 2.3x, roughly 31–32% IRR over three years"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-052",
+    "number": "LBO-15",
+    "lesson": "lbo-m-2",
+    "q": "What IRR do private equity firms typically target?",
+    "a": "Most buyout funds target gross IRRs of roughly 20-25% on individual deals, often paired with a MoM target of around 2.0-3.0x over a three-to-seven-year hold. Targets vary with risk: larger, more stable deals may accept high-teens IRRs, while riskier or smaller deals may require higher returns. Net returns to LPs are lower after fees and carry. The exact hurdle a firm uses depends on its strategy and cost of capital.",
+    "keyPoints": [
+      "Gross deal IRR of roughly 20–25%",
+      "MoM target around 2.0–3.0x over 3–7 years",
+      "Stable large deals accept high teens; riskier deals need more",
+      "Net returns to LPs are lower after fees and carry"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-053",
+    "number": "LBO-47",
+    "lesson": "lbo-m-2",
+    "q": "If you hold an investment longer and achieve the same MoM, what happens to the IRR?",
+    "a": "The IRR falls. IRR is an annualized measure, so spreading the same total return over more years lowers the annual rate. For example, 2.0x over three years is about a 26% IRR, but 2.0x over five years is about 15%, and over seven years about 10%. That's why sponsors focus on exit timing and why holding an asset too long can hurt fund returns even if the absolute gain grows.",
+    "keyPoints": [
+      "IRR falls: same return spread over more years",
+      "2.0x over 3 years ≈ 26%",
+      "2.0x over 5 years ≈ 15%; over 7 ≈ 10%",
+      "Why holding too long hurts fund returns"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-054",
+    "number": "LBO-74",
+    "lesson": "lbo-m-2",
+    "q": "How does a dividend recap affect IRR and MoM?",
+    "a": "A dividend recap generally increases IRR because some cash is returned to the sponsor earlier, and IRR heavily rewards early cash flows. The effect on MoM is usually neutral to slightly negative: the dividend is funded with new debt, which must be repaid at exit and adds interest expense, reducing total exit proceeds. So total dollars returned may be similar or slightly lower, but they arrive sooner. It also de-risks the investment since part of the equity is already recovered.",
+    "keyPoints": [
+      "IRR usually rises: cash returned earlier",
+      "MoM neutral to slightly negative",
+      "New debt repaid at exit and adds interest, cutting exit proceeds",
+      "Also de-risks by recovering part of the equity"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-055",
+    "number": "LBO-75",
+    "lesson": "lbo-m-2",
+    "q": "Which sensitivity tables would you typically show in an LBO returns analysis?",
+    "a": "The most common are IRR and MoM sensitized to a few pairs: entry multiple vs. exit multiple, leverage vs. entry multiple or leverage vs. interest rate, EBITDA growth or margin vs. exit multiple, and exit year vs. exit multiple.\nThese show how returns change with the variables that matter most and help identify which assumptions the deal depends on. Investment committees typically focus on the downside ranges, not just the base case.",
+    "keyPoints": [
+      "IRR and MoM vs entry multiple and exit multiple",
+      "Leverage vs entry multiple or interest rate",
+      "EBITDA growth or margin vs exit multiple; exit year vs exit multiple",
+      "IC focuses on downside ranges, not just base case"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-056",
+    "number": "LBO-76",
+    "lesson": "lbo-m-2",
+    "q": "Which assumptions typically have the biggest impact on LBO returns?",
+    "a": "Purchase price and exit multiple usually matter most, since they directly set entry and exit enterprise values and a turn of EBITDA can shift equity value substantially. EBITDA growth is next, because it affects both exit value and cash available for paydown. Leverage has a large effect because it changes the size of the equity check. Interest rates, capex, and working capital matter less at the margin, though high rates can matter a lot for highly levered deals.",
+    "keyPoints": [
+      "Purchase price and exit multiple matter most",
+      "One turn of EBITDA shifts equity value substantially",
+      "Then EBITDA growth (exit value and paydown) and leverage (equity check size)",
+      "Rates, capex, NWC matter less, except rates on highly levered deals"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-057",
+    "number": "LBO-16",
+    "lesson": "lbo-m-2",
+    "q": "What happens to IRR if the purchase price increases, holding everything else constant?",
+    "a": "IRR decreases. A higher purchase price, with debt held constant, means the sponsor must contribute more equity for the same exit proceeds, lowering both MoM and IRR. Even if some extra debt is raised to fund it, the company carries more debt and interest, reducing cash flow and exit equity. That's why sponsors are disciplined about entry price: overpaying is hard to fix later through operations.",
+    "keyPoints": [
+      "IRR decreases",
+      "With debt constant, the sponsor contributes more equity for the same exit",
+      "Lower MoM and IRR",
+      "Extra debt instead adds interest and reduces exit equity"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-058",
+    "number": "LBO-26",
+    "lesson": "lbo-m-2",
+    "q": "What happens to IRR and MoM if you increase leverage?",
+    "a": "Typically both increase, as long as the business performs as planned and the cost of debt is below the return on the business. More debt means a smaller equity check, so the same growth in equity value produces a higher return on that equity. But more leverage also increases interest expense, reducing cash flow and debt paydown, and raises risk: in a downside case, returns fall more sharply and the chance of losing the equity rises. At high leverage levels, expensive debt can start to reduce returns.",
+    "keyPoints": [
+      "Typically both rise if cost of debt < return on the business",
+      "Smaller equity check magnifies equity growth",
+      "But more interest cuts cash flow and paydown",
+      "Watch out: more downside risk; expensive debt can reduce returns"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-059",
+    "number": "LBO-77",
+    "lesson": "lbo-m-2",
+    "q": "Would you rather earn 3x your money in 5 years or 2x in 2 years?",
+    "a": "It depends on what you're optimizing. 3x over five years is about a 25% IRR, while 2x over two years is about 41%, so the second has the higher IRR. But the first generates more absolute profit per dollar and doesn't require finding a new deal to reinvest proceeds. If the fund could reinvest proceeds from the two-year deal at strong returns, the second may be better; if reinvestment is uncertain, many sponsors prefer the larger MoM. A good answer names this trade-off rather than picking one mechanically.",
+    "keyPoints": [
+      "3x in 5 years ≈ 25% IRR; 2x in 2 years ≈ 41% IRR",
+      "First makes more absolute profit, no need to redeploy",
+      "Second wins if proceeds can be reinvested at strong returns",
+      "Watch out: name the trade-off rather than picking mechanically"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-060",
+    "number": "LBO-168",
+    "lesson": "lbo-m-2",
+    "q": "What's the IRR if you invest $100 and receive $60 at the end of year one and $60 at the end of year two?",
+    "a": "Solve for the rate where 100 = 60 / (1 + r) + 60 / (1 + r)^2. Try 13%: 60 / 1.13 is about 53.1, and 60 / 1.2769 is about 47.0, summing to about 100.1. So the IRR is roughly 13%. Note the MoM is only 1.2x, but because cash comes back quickly, the IRR is respectable. This illustrates how interim cash flows raise IRR relative to MoM.",
+    "keyPoints": [
+      "Solve 100 = 60 / (1 + r) + 60 / (1 + r)²",
+      "At 13%: 53.1 + 47.0 ≈ 100.1",
+      "IRR ≈ 13%",
+      "Only 1.2x MoM, but quick cash lifts IRR"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-061",
+    "number": "LBO-106",
+    "lesson": "lbo-m-2",
+    "q": "What's the difference between the IRR and XIRR functions in Excel?",
+    "a": "IRR assumes cash flows occur at equal, regular intervals, like annually, so it only needs the series of cash flows. XIRR takes specific dates for each cash flow and computes an annualized return using actual time elapsed. In PE, where investments, dividends, and exits happen on irregular dates, XIRR is more accurate. Using IRR on irregularly timed cash flows can materially misstate returns.",
+    "keyPoints": [
+      "IRR assumes equal, regular periods, just the cash flows",
+      "XIRR uses actual dates for each cash flow",
+      "PE cash flows are irregular, so XIRR is more accurate",
+      "Watch out: IRR on irregular timing can misstate returns"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-062",
+    "number": "LBO-88",
+    "lesson": "lbo-m-2",
+    "q": "How would you calculate the maximum purchase price a sponsor can pay to hit a target IRR?",
+    "a": "Work backwards from exit. Suppose the target is 20% over five years, about a 2.5x MoM. If exit EBITDA is $150M at 10x, EV is $1,500M; with $300M of debt remaining, exit equity is $1,200M. The maximum equity today is $1,200M / 2.5, about $480M. Add the debt raised at entry, say $500M, and the maximum purchase price is roughly $980M, or about 9.8x $100M of entry EBITDA, before fees. In practice you'd solve iteratively, since debt paydown depends on the structure.",
+    "keyPoints": [
+      "Work backwards from exit: 20% over five years ≈ 2.5x",
+      "Exit $150M × 10x = $1,500M − $300M debt = $1,200M equity",
+      "Max equity today = $1,200M / 2.5 ≈ $480M",
+      "Plus $500M debt ≈ $980M, about 9.8x before fees"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-063",
+    "number": "LBO-78",
+    "lesson": "lbo-m-2",
+    "q": "Can a sponsor still make money if the exit multiple is lower than the entry multiple?",
+    "a": "Yes, if EBITDA growth and debt paydown are strong enough to offset multiple contraction. For example, buying at 10x $100M of EBITDA with $600M of debt and exiting at 9x $140M, with debt paid down to $350M, gives exit equity of $1,260M - $350M = $910M versus $400M invested, about 2.3x. Many sponsors deliberately underwrite some multiple compression when they buy at high multiples, so the deal still works without market help.",
+    "keyPoints": [
+      "Yes, if EBITDA growth and paydown offset contraction",
+      "Buy 10x $100M, $600M debt, $400M equity",
+      "Exit 9x $140M = $1,260M − $350M = $910M equity",
+      "About 2.3x; sponsors often underwrite compression"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-064",
+    "number": "LBO-169",
+    "lesson": "lbo-m-2",
+    "q": "What are the limitations of IRR as a return measure?",
+    "a": "IRR is a rate, not a dollar amount, so it can favor small, quick wins over larger absolute gains. It implicitly assumes interim cash flows can be reinvested at the same IRR, which is often unrealistic for high-return deals. It's also sensitive to timing and can be managed, for example through subscription lines or early dividend recaps. For unusual cash flow patterns with multiple sign changes, there can be multiple IRRs. That's why it's paired with MoM, DPI, and absolute profit.",
+    "keyPoints": [
+      "A rate, not dollars: favors small quick wins",
+      "Assumes reinvestment at the IRR, often unrealistic",
+      "Can be managed via sub lines or early dividend recaps",
+      "Multiple IRRs with sign changes; pair with MoM, DPI, profit"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-065",
+    "number": "LBO-79",
+    "lesson": "lbo-m-2",
+    "q": "How do transaction fees affect LBO returns?",
+    "a": "Fees paid at closing, such as advisory and financing fees, are uses of funds, so they increase the total amount that has to be financed. Since debt is usually sized on EBITDA, the extra cost typically falls on equity, increasing the sponsor's check without increasing exit value. That lowers both MoM and IRR. For example, $20M of fees on a $400M equity check reduces MoM by about 5%, all else equal.",
+    "keyPoints": [
+      "Fees are uses, increasing total funding needed",
+      "Debt sized on EBITDA, so fees fall on equity",
+      "Bigger equity check without higher exit value lowers MoM and IRR",
+      "$20M fees on $400M equity cuts MoM about 5%"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-066",
+    "number": "LBO-140",
+    "lesson": "lbo-m-2",
+    "q": "How does a management option pool affect the sponsor's returns?",
+    "a": "The option pool dilutes the sponsor's share of exit equity value. If management holds options representing 10% of equity at exit, the sponsor receives only its share of the remaining 90% (less any exercise proceeds), even though its equity check was unchanged. So sponsor MoM and IRR are lower than the returns on total equity. Options often vest based on hitting return hurdles, so the dilution is largest in the best outcomes.",
+    "keyPoints": [
+      "Option pool dilutes sponsor's share of exit equity",
+      "10% pool: sponsor shares only in the remaining 90%",
+      "Sponsor returns below returns on total equity",
+      "Hurdle-based vesting means most dilution in best outcomes"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-067",
+    "number": "LBO-80",
+    "lesson": "lbo-m-2",
+    "q": "If exit EBITDA is $150M, how much does a one-turn increase in the exit multiple add to equity value and MoM on a $400M equity investment?",
+    "a": "A one-turn increase adds 1.0 x $150M = $150M of enterprise value. Since debt is fixed, the full $150M flows to equity value. On a $400M equity check, that's an extra $150M / $400M = 0.375x of MoM. So if the base case were 3.0x, it would rise to about 3.4x. This shows why exit multiple assumptions have such a large effect on returns.",
+    "keyPoints": [
+      "One turn × $150M = $150M more EV",
+      "Debt fixed, so all $150M goes to equity",
+      "$150M / $400M = +0.375x MoM",
+      "E.g. 3.0x base becomes about 3.4x"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-068",
+    "number": "LBO-81",
+    "lesson": "lbo-m-2",
+    "q": "Walk me through a paper LBO: buy $80M of EBITDA at 10x with 50% debt, generate $40M of free cash flow per year for five years, grow EBITDA to $100M, and exit at 10x.",
+    "a": "Purchase price is $800M, with $400M of debt and $400M of equity.\nFree cash flow of $40M per year for five years repays $200M, leaving $200M of debt.\nExit EV is 10 x $100M = $1,000M.\nExit equity is $1,000M - $200M = $800M.\nMoM is $800M / $400M = 2.0x, roughly a 15% IRR over five years.\nOf the $400M gain, $200M comes from EBITDA growth and $200M from debt paydown.",
+    "keyPoints": [
+      "$80M × 10x = $800M: $400M debt, $400M equity",
+      "$40M FCF × 5 years repays $200M, leaving $200M",
+      "Exit 10x × $100M = $1,000M − $200M = $800M equity",
+      "2.0x, ~15% IRR; $200M from growth, $200M from paydown"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-069",
+    "number": "LBO-141",
+    "lesson": "lbo-m-2",
+    "q": "What's the approximate IRR on 2.5x over four years?",
+    "a": "Roughly 26%. You need (1 + r)^4 = 2.5. Taking square roots twice: the square root of 2.5 is about 1.58, and the square root of 1.58 is about 1.26, so r is about 26%. A quick sanity check: 25% compounds to about 1.25^4, or 2.44x, so slightly above 25% makes sense.",
+    "keyPoints": [
+      "Solve (1 + r)⁴ = 2.5",
+      "Square root twice: √2.5 ≈ 1.58, √1.58 ≈ 1.26",
+      "About 26% IRR",
+      "Sanity check: 1.25⁴ ≈ 2.44x"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-070",
+    "number": "LBO-48",
+    "lesson": "lbo-m-2",
+    "q": "What MoM corresponds to a 20% IRR over five years?",
+    "a": "About 2.5x. Compounding 20% for five years gives 1.2^5, which is roughly 2.49. You can get there step by step: 1.2^2 is 1.44, 1.2^4 is about 2.07, and multiplying by 1.2 again gives about 2.49. For comparison, a 25% IRR over five years is roughly 3.0x, and a 15% IRR is roughly 2.0x.",
+    "keyPoints": [
+      "About 2.5x",
+      "1.2⁵ ≈ 2.49: 1.44, then ≈ 2.07, then × 1.2",
+      "Compare: 25% over five ≈ 3.0x, 15% ≈ 2.0x"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-071",
+    "number": "LBO-170",
+    "lesson": "lbo-m-2",
+    "q": "Why might a very high IRR on a quick exit not be good news for a fund?",
+    "a": "Because a quick flip at, say, 1.4x in one year shows a 40% IRR but only generates a 0.4x gain on the capital. The fund must then find, diligence, and close a new deal to redeploy the proceeds, which takes time and may earn lower returns. LPs ultimately care about total dollars returned and net multiples, and fund-level MoM depends on generating strong multiples on each deal. So sponsors weigh a quick exit's IRR against the MoM they'd earn by holding and compounding.",
+    "keyPoints": [
+      "1.4x in one year: 40% IRR but only 0.4x gain",
+      "Fund must find and close a new deal to redeploy",
+      "Redeployment takes time and may earn less",
+      "LPs care about total dollars and net multiples"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-072",
+    "number": "LBO-171",
+    "lesson": "lbo-m-2",
+    "q": "What is the break-even exit multiple, and how would you calculate it?",
+    "a": "It's the exit multiple at which the sponsor just gets its equity back, a 1.0x MoM. Example: $400M of equity invested, exit EBITDA of $120M, and $400M of debt remaining. To get $400M of equity back, exit EV must equal $800M ($400M equity plus $400M debt), so the break-even multiple is $800M / $120M, about 6.7x. If the entry multiple was 10x, the deal can withstand substantial compression, which is a useful downside metric.",
+    "keyPoints": [
+      "Exit multiple at which sponsor gets 1.0x MoM",
+      "Exit EV must equal equity invested + remaining debt",
+      "$400M + $400M = $800M / $120M EBITDA ≈ 6.7x",
+      "Vs 10x entry, shows room for compression; downside metric"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-073",
+    "number": "LBO-82",
+    "lesson": "lbo-m-2",
+    "q": "How do higher interest rates affect LBO returns, holding the purchase price constant?",
+    "a": "Higher rates increase interest expense on floating-rate debt or new fixed-rate debt, reducing free cash flow and slowing debt paydown, so exit equity value falls and IRR drops. Lenders may also offer less leverage because coverage ratios tighten, requiring a larger equity check and further lowering returns. The effect is largest for highly levered deals with floating-rate debt. That's why sponsors sensitize returns to rates and often hedge with swaps or caps.",
+    "keyPoints": [
+      "Higher interest on floating or new debt reduces FCF",
+      "Slower paydown lowers exit equity and IRR",
+      "Tighter coverage means less leverage, bigger equity check",
+      "Largest effect on highly levered floating-rate deals; hedge with swaps/caps"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-074",
+    "number": "LBO-142",
+    "lesson": "lbo-m-2",
+    "q": "How does a lower tax rate affect LBO returns?",
+    "a": "A lower tax rate reduces cash taxes, increasing net income and free cash flow available to repay debt, so exit equity value and returns go up. It also slightly reduces the value of the interest tax shield, but the direct cash savings usually dominate. If exit multiples are based on EBITDA, the exit enterprise value itself doesn't change, only the amount of debt remaining. So the impact is meaningful but usually smaller than changes in EBITDA or multiples.",
+    "keyPoints": [
+      "Lower cash taxes raise net income and FCF",
+      "More debt paydown, higher exit equity and returns",
+      "Slightly smaller interest tax shield; direct savings dominate",
+      "EBITDA-based exit EV unchanged, only remaining debt changes"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-075",
+    "number": "LBO-172",
+    "lesson": "lbo-m-2",
+    "q": "Walk me through solving for the EBITDA growth needed to hit a target return.",
+    "a": "Say the target is 2.5x over five years, about 20% IRR. Entry: $100M of EBITDA at 10x, funded with $500M of debt and $500M of equity. Assume $250M of cumulative debt paydown, leaving $250M. Required exit equity is 2.5 x $500M = $1,250M, so exit EV must be $1,500M. At a 10x exit multiple, that's $150M of exit EBITDA, 50% cumulative growth, or about 8.4% per year. If that growth rate looks unrealistic, the price or structure needs to change.",
+    "keyPoints": [
+      "2.5x over five years ≈ 20%; entry $1,000M, $500M debt/$500M equity",
+      "Required exit equity 2.5 × $500M = $1,250M",
+      "Plus $250M remaining debt = $1,500M EV; at 10x = $150M EBITDA",
+      "50% cumulative, about 8.4% per year"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-076",
+    "number": "LBO-107",
+    "lesson": "lbo-m-2",
+    "q": "What is the IRR if an investment returns exactly the amount invested?",
+    "a": "It's 0%, regardless of how long the investment was held, because a 1.0x MoM means no gain. Any return below 1.0x produces a negative IRR, and the longer the hold, the less negative the annualized figure looks. For example, getting back $80 on $100 after one year is a -20% IRR, but after five years it's about -4% annualized. That's why MoM is essential alongside IRR for understanding losses.",
+    "keyPoints": [
+      "0%, regardless of holding period",
+      "Below 1.0x gives a negative IRR",
+      "Longer holds make losses look less negative annualized",
+      "$80 on $100: −20% after one year, about −4% after five"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-077",
+    "number": "LBO-108",
+    "lesson": "lbo-m-2",
+    "q": "If the sponsor has to fund a larger equity check, what happens to returns?",
+    "a": "Holding exit proceeds constant, a larger equity check lowers both MoM and IRR, because the same exit value is spread over more invested capital. This can happen when lenders offer less debt, fees are higher, or the price rises. Sometimes a bigger equity check does come with lower interest expense and faster debt paydown, which partly offsets the effect, but it rarely fully compensates. Minimizing the equity check is one of the main reasons sponsors seek leverage.",
+    "keyPoints": [
+      "Same exit spread over more capital: lower MoM and IRR",
+      "Causes: less debt available, higher fees, higher price",
+      "Lower interest and faster paydown only partly offset",
+      "Minimizing the equity check is why sponsors use leverage"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-078",
+    "number": "LBO-173",
+    "lesson": "lbo-m-2",
+    "q": "How does preferred equity with a fixed accreting return affect the common equity's returns?",
+    "a": "Preferred equity reduces the common equity check, which can boost common returns if the business performs well, much like debt. But the preferred's claim compounds, often at 10-15% PIK, and must be paid before common holders at exit. If the business's equity value grows faster than the preferred's accretion rate, common returns increase; if it grows slower, the preferred absorbs a larger share of value and common returns fall sharply. It's leverage on the equity, with similar risk trade-offs.",
+    "keyPoints": [
+      "Reduces the common equity check, like debt",
+      "Claim compounds, often 10–15% PIK, paid before common",
+      "Common wins if equity value grows faster than the accretion rate",
+      "If slower, preferred takes more value and common returns fall sharply"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-079",
+    "number": "LBO-109",
+    "lesson": "lbo-m-2",
+    "q": "Do rollover investors and the sponsor earn the same return?",
+    "a": "If they invest in the same security at the same price and time, yes: each owns a pro rata share of the equity, so their MoM and IRR are identical. Differences arise if the sponsor holds preferred equity while management holds common, if management receives an option pool on top of its rollover, or if fees are charged only to the sponsor's fund. In practice, management often earns higher returns overall because of incentive equity.",
+    "keyPoints": [
+      "Same security, price, and timing: identical MoM and IRR",
+      "Differ if sponsor holds preferred and management common",
+      "Or if management gets options on top, or fees hit only the fund",
+      "Management often earns more overall due to incentive equity"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-080",
+    "number": "LBO-143",
+    "lesson": "lbo-m-2",
+    "q": "Why are the returns LPs actually earn lower than the deal-level IRR and MoM a sponsor reports?",
+    "a": "The deal-level MoM and IRR are gross returns on the investment itself. LPs experience net returns, after management fees, fund expenses, and carried interest, so their MoM and IRR are lower. For example, a deal that returns 3.0x gross might deliver closer to 2.5x net to LPs after carry and fees. The gap is larger for funds with high fees relative to performance, which is why LPs focus on net figures when comparing funds.",
+    "keyPoints": [
+      "Deal-level MoM and IRR are gross",
+      "LPs earn net: after management fees, expenses, carry",
+      "E.g. 3.0x gross ≈ 2.5x net",
+      "LPs compare funds on net figures"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-081",
+    "number": "LBO-83",
+    "lesson": "lbo-m-2",
+    "q": "How would you use a downside case in an LBO returns analysis?",
+    "a": "A downside case models a plausible bad outcome, such as lower revenue growth, margin compression, a recession, or a lower exit multiple. You check whether the company can still service its debt and stay within covenants, and whether equity returns remain positive, ideally at least around 1.0x. If the downside case shows default or a total loss, the deal may need lower leverage or a lower price. Investment committees often weigh the downside as heavily as the base case.",
+    "keyPoints": [
+      "Model a plausible bad outcome: slower growth, margin compression, recession, lower exit multiple",
+      "Can the company service debt and stay within covenants?",
+      "Do equity returns stay positive, ideally ~1.0x?",
+      "If default or total loss: lower leverage or price"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-082",
+    "number": "LBO-144",
+    "lesson": "lbo-m-2",
+    "q": "How does the minimum cash balance affect returns?",
+    "a": "Cash held above what is swept to debt doesn't reduce leverage or earn much, so a higher minimum cash requirement slows debt paydown and increases interest expense. At exit, the cash is added back to equity value, so the effect on exit equity is partially offset, but lost interest savings reduce returns slightly. The impact is usually small, but for highly levered deals with expensive debt, holding excess cash is a drag on returns.",
+    "keyPoints": [
+      "Cash above what's swept doesn't reduce debt or earn much",
+      "Higher minimum cash slows paydown, raises interest",
+      "Cash is added back to exit equity, partially offsetting",
+      "Small effect overall; drag on highly levered, expensive-debt deals"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-083",
+    "number": "LBO-110",
+    "lesson": "lbo-m-2",
+    "q": "Why do sponsors model multiple cases like base, upside, and downside?",
+    "a": "No single forecast is right, so multiple cases show the range of outcomes and what drives them. The base case reflects the sponsor's expected plan; the upside shows the potential if initiatives succeed; the downside tests resilience if things go wrong. Comparing them helps set leverage and price at levels where the downside is survivable. Lenders often have their own, more conservative, case too.",
+    "keyPoints": [
+      "No single forecast is right; show the range",
+      "Base: expected plan; upside: initiatives succeed; downside: resilience",
+      "Set leverage and price so the downside is survivable",
+      "Lenders run their own, more conservative case"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-084",
+    "number": "LBO-174",
+    "lesson": "lbo-m-2",
+    "q": "What is a public market equivalent, and why do LPs use it?",
+    "a": "A PME compares a PE fund's returns to what the same cash flows would have earned in a public index. The simplest version invests each capital call into the index and withdraws each distribution, then compares ending values. A PME above 1.0 means the fund outperformed the public market. LPs use it because IRR alone doesn't show whether the fund beat what they could have earned passively, especially when public markets rose strongly over the same period.",
+    "keyPoints": [
+      "Compares fund cash flows to the same flows in a public index",
+      "Invest each capital call in the index, withdraw each distribution",
+      "PME above 1.0 means the fund beat the market",
+      "IRR alone can't show outperformance vs passive investing"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-085",
+    "number": "LBO-145",
+    "lesson": "lbo-m-2",
+    "q": "How does the timing of cash flows affect IRR, holding total cash returned constant?",
+    "a": "Earlier cash flows increase IRR, while later ones reduce it, even when the total dollars returned are the same. For example, receiving part of your return through a year-two dividend and the rest at exit gives a higher IRR than receiving the same total at exit. That's because IRR discounts each cash flow by time. MoM is unaffected, since it only looks at the total. Sponsors therefore value early distributions, like dividend recaps, when they're measured on IRR.",
+    "keyPoints": [
+      "Earlier cash flows raise IRR, later ones lower it",
+      "Same total dollars, different IRR",
+      "Year-two dividend plus exit beats the same total at exit",
+      "MoM unchanged; sponsors value early distributions"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-086",
+    "number": "LBO-175",
+    "lesson": "lbo-m-2",
+    "q": "In an LBO returns analysis, why might a strategy of lower leverage produce a higher expected IRR than higher leverage?",
+    "a": "If the incremental debt is expensive, such as mezzanine or PIK at rates above the business's return on capital, it can reduce returns even in the base case. Heavier interest also slows paydown and can force covenant breaches or distressed refinancing in weaker scenarios. When you weigh outcomes by probability, a more modestly levered deal with a smaller chance of losing the equity can have a higher expected return. Base-case IRR alone can overstate the benefit of leverage.",
+    "keyPoints": [
+      "Incremental debt (mezz, PIK) may cost more than the business returns",
+      "Heavier interest slows paydown, risks covenant breaches",
+      "Probability-weighted: less chance of losing equity",
+      "Watch out: base-case IRR overstates the benefit of leverage"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "lbo-modeling-087",
+    "number": "LBO-146",
+    "lesson": "lbo-m-2",
+    "q": "How would you estimate IRR for a deal with a dividend paid in the middle of the hold?",
+    "a": "Treat the dividend as an interim cash flow and solve for the rate that sets NPV to zero, or approximate. For example: invest $100, receive a $40 dividend in year two, and $200 at exit in year five. Total MoM is 2.4x. Without the dividend timing, 2.4x over five years is about 19%. Because $40 comes back early, the actual IRR is a bit higher, around 22%. In a model, you'd use IRR or XIRR on the full cash flow series.",
+    "keyPoints": [
+      "Treat the dividend as an interim cash flow; solve NPV = 0",
+      "$100 in, $40 in year two, $200 in year five: 2.4x",
+      "2.4x over five years alone ≈ 19%",
+      "Early $40 lifts IRR to about 22%; use IRR/XIRR in a model"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-088",
+    "number": "LBO-111",
+    "lesson": "lbo-m-2",
+    "q": "What is cash-on-cash return?",
+    "a": "Cash-on-cash return is another name for the multiple of money: the total cash received by the equity investor divided by the cash invested. For example, if a sponsor invests $200M and receives $500M in dividends and exit proceeds, the cash-on-cash return is 2.5x. Like MoM, it doesn't account for timing. In real estate, the term sometimes refers to annual cash income divided by equity invested, so it's worth clarifying which definition is meant.",
+    "keyPoints": [
+      "Another name for MoM: cash received / cash invested",
+      "$200M in, $500M dividends plus exit = 2.5x",
+      "Doesn't account for timing",
+      "Watch out: in real estate it can mean annual cash income / equity"
+    ],
+    "difficulty": "easy"
+  }
+]

@@ -1,0 +1,904 @@
+{
+  "concepts": [
+    {
+      "id": "beh-story-arc",
+      "title": "Tell a logical career arc",
+      "lessons": ["bh-s-1"]
+    },
+    {
+      "id": "beh-explain-decisions",
+      "title": "Explain the why behind each move",
+      "lessons": ["bh-s-1", "bh-s-2"]
+    },
+    {
+      "id": "beh-land-on-this-role",
+      "title": "End on why this role",
+      "lessons": ["bh-s-1"]
+    },
+    {
+      "id": "beh-stay-concise",
+      "title": "Stay concise",
+      "lessons": ["bh-s-1", "bh-s-3", "bh-j-5"]
+    },
+    {
+      "id": "beh-personal-detail",
+      "title": "Show something genuine and personal",
+      "lessons": ["bh-s-1", "bh-s-3"]
+    },
+    {
+      "id": "beh-address-weak-spots",
+      "title": "Address weak spots head-on",
+      "lessons": ["bh-s-1"]
+    },
+    {
+      "id": "beh-move-toward",
+      "title": "Moving toward, not running from",
+      "lessons": ["bh-s-1", "bh-s-2"]
+    },
+    {
+      "id": "beh-prove-interest",
+      "title": "Prove interest with actions",
+      "lessons": ["bh-s-1", "bh-s-2"]
+    },
+    {
+      "id": "beh-know-it-in-depth",
+      "title": "Know your deals and pitches in depth",
+      "lessons": ["bh-s-1"]
+    },
+    {
+      "id": "beh-make-role-clear",
+      "title": "Make your role clear, not inflated",
+      "lessons": ["bh-s-1", "bh-s-3", "bh-j-3"]
+    },
+    {
+      "id": "beh-transferable-skills",
+      "title": "Tie experience to transferable skills",
+      "lessons": ["bh-s-1"]
+    },
+    {
+      "id": "beh-ground-in-the-work",
+      "title": "Ground reasons in the actual work",
+      "lessons": ["bh-s-2"]
+    },
+    {
+      "id": "beh-firm-specific",
+      "title": "Specific reasons for this firm",
+      "lessons": ["bh-s-1", "bh-s-2", "bh-j-5"]
+    },
+    {
+      "id": "beh-cite-conversations",
+      "title": "Cite real conversations",
+      "lessons": ["bh-s-2", "bh-j-5"]
+    },
+    {
+      "id": "beh-know-the-job",
+      "title": "Know what the analyst job involves",
+      "lessons": ["bh-s-2", "bh-s-3", "bh-j-5"]
+    },
+    {
+      "id": "beh-sustain-the-pace",
+      "title": "Sustain quality through long hours",
+      "lessons": ["bh-s-2", "bh-j-1"]
+    },
+    {
+      "id": "beh-fit-not-quality",
+      "title": "Compare paths as fit, not quality",
+      "lessons": ["bh-s-2"]
+    },
+    {
+      "id": "beh-sector-knowledge",
+      "title": "Back sector interest with knowledge",
+      "lessons": ["bh-s-2"]
+    },
+    {
+      "id": "beh-follow-deals",
+      "title": "Follow deals and markets",
+      "lessons": ["bh-s-2", "bh-j-5"]
+    },
+    {
+      "id": "beh-growth-goals",
+      "title": "Frame goals around growth here",
+      "lessons": ["bh-s-2"]
+    },
+    {
+      "id": "beh-consistent-search",
+      "title": "Keep your search story consistent",
+      "lessons": ["bh-s-2"]
+    },
+    {
+      "id": "beh-star-structure",
+      "title": "Structure: situation, action, result",
+      "lessons": ["bh-s-1", "bh-s-3", "bh-j-1", "bh-j-3", "bh-j-4"]
+    },
+    {
+      "id": "beh-back-claims",
+      "title": "Back every claim with an example",
+      "lessons": ["bh-s-1", "bh-s-3", "bh-j-3"]
+    },
+    {
+      "id": "beh-quantify-impact",
+      "title": "Quantify the impact",
+      "lessons": ["bh-s-1", "bh-s-3"]
+    },
+    {
+      "id": "beh-job-relevant-strengths",
+      "title": "Pick strengths the job needs",
+      "lessons": ["bh-s-3"]
+    },
+    {
+      "id": "beh-real-weakness",
+      "title": "Pick a real, safe weakness",
+      "lessons": ["bh-s-3", "bh-j-3"]
+    },
+    {
+      "id": "beh-show-progress",
+      "title": "Show concrete steps and progress",
+      "lessons": ["bh-s-3"]
+    },
+    {
+      "id": "beh-own-the-mistake",
+      "title": "Own the mistake",
+      "lessons": ["bh-s-3", "bh-j-1", "bh-j-2", "bh-j-3"]
+    },
+    {
+      "id": "beh-focus-on-lessons",
+      "title": "Spend the time on the lesson",
+      "lessons": ["bh-s-1", "bh-s-3", "bh-j-1", "bh-j-2", "bh-j-3"]
+    },
+    {
+      "id": "beh-take-feedback",
+      "title": "Take criticism well",
+      "lessons": ["bh-s-3", "bh-j-2"]
+    },
+    {
+      "id": "beh-humble-confidence",
+      "title": "Confident but humble self-assessment",
+      "lessons": ["bh-s-3"]
+    },
+    {
+      "id": "beh-persuade-with-evidence",
+      "title": "Persuade with evidence, not force",
+      "lessons": ["bh-s-3", "bh-j-3"]
+    },
+    {
+      "id": "beh-clarify-scope",
+      "title": "Clarify scope, deadline and audience",
+      "lessons": ["bh-j-1"]
+    },
+    {
+      "id": "beh-size-the-work",
+      "title": "Size the work before committing",
+      "lessons": ["bh-j-1"]
+    },
+    {
+      "id": "beh-escalate-early",
+      "title": "Escalate early",
+      "lessons": ["bh-j-1"]
+    },
+    {
+      "id": "beh-let-seniors-prioritize",
+      "title": "Let seniors set the priority",
+      "lessons": ["bh-j-1"]
+    },
+    {
+      "id": "beh-bring-options",
+      "title": "Bring options, not just problems",
+      "lessons": ["bh-j-1", "bh-j-2"]
+    },
+    {
+      "id": "beh-weigh-stakes",
+      "title": "Client work outranks internal work",
+      "lessons": ["bh-j-1"]
+    },
+    {
+      "id": "beh-accuracy-over-polish",
+      "title": "Accuracy never flexes; polish does",
+      "lessons": ["bh-j-1", "bh-j-2"]
+    },
+    {
+      "id": "beh-task-system",
+      "title": "Run a task list and daily plan",
+      "lessons": ["bh-s-3", "bh-j-1"]
+    },
+    {
+      "id": "beh-capacity-updates",
+      "title": "Keep staffers updated on capacity",
+      "lessons": ["bh-j-1"]
+    },
+    {
+      "id": "beh-work-through-team",
+      "title": "Work through the team, not around it",
+      "lessons": ["bh-j-1"]
+    },
+    {
+      "id": "beh-confirm-the-error",
+      "title": "Confirm the error and its impact",
+      "lessons": ["bh-j-2"]
+    },
+    {
+      "id": "beh-tell-right-away",
+      "title": "Tell your senior right away",
+      "lessons": ["bh-j-2"]
+    },
+    {
+      "id": "beh-bring-the-fix",
+      "title": "Arrive with a complete fix",
+      "lessons": ["bh-j-2"]
+    },
+    {
+      "id": "beh-seniors-own-client",
+      "title": "Seniors decide what the client hears",
+      "lessons": ["bh-j-2", "bh-j-4"]
+    },
+    {
+      "id": "beh-check-your-work",
+      "title": "Check your work systematically",
+      "lessons": ["bh-s-3", "bh-j-1", "bh-j-2"]
+    },
+    {
+      "id": "beh-prevent-repeats",
+      "title": "Build a system to prevent repeats",
+      "lessons": ["bh-j-2"]
+    },
+    {
+      "id": "beh-flag-senior-errors",
+      "title": "Flag a senior's error respectfully",
+      "lessons": ["bh-j-2"]
+    },
+    {
+      "id": "beh-plain-bad-news",
+      "title": "Deliver bad news plainly",
+      "lessons": ["bh-j-2"]
+    },
+    {
+      "id": "beh-try-then-ask",
+      "title": "Try first, then ask specific questions",
+      "lessons": ["bh-s-3", "bh-j-2"]
+    },
+    {
+      "id": "beh-about-the-work",
+      "title": "Keep it about the work, not the person",
+      "lessons": ["bh-j-2", "bh-j-3"]
+    },
+    {
+      "id": "beh-understand-their-view",
+      "title": "Understand the other side first",
+      "lessons": ["bh-j-3"]
+    },
+    {
+      "id": "beh-raise-privately",
+      "title": "Raise issues privately first",
+      "lessons": ["bh-j-2", "bh-j-3", "bh-j-4"]
+    },
+    {
+      "id": "beh-disagree-and-commit",
+      "title": "Disagree, then commit",
+      "lessons": ["bh-j-2", "bh-j-3"]
+    },
+    {
+      "id": "beh-escalate-for-deliverable",
+      "title": "Escalate only for the deliverable",
+      "lessons": ["bh-j-3"]
+    },
+    {
+      "id": "beh-stay-composed",
+      "title": "Stay calm and professional",
+      "lessons": ["bh-s-3", "bh-j-3"]
+    },
+    {
+      "id": "beh-adapt-to-others",
+      "title": "Adapt to how others work",
+      "lessons": ["bh-j-3"]
+    },
+    {
+      "id": "beh-help-teammates",
+      "title": "Support a struggling teammate",
+      "lessons": ["bh-j-3"]
+    },
+    {
+      "id": "beh-build-trust",
+      "title": "Build trust through reliable work",
+      "lessons": ["bh-j-3"]
+    },
+    {
+      "id": "beh-confidentiality",
+      "title": "Keep deal information confidential",
+      "lessons": ["bh-j-4"]
+    },
+    {
+      "id": "beh-mnpi-to-compliance",
+      "title": "Take MNPI issues to compliance",
+      "lessons": ["bh-j-4"]
+    },
+    {
+      "id": "beh-information-barriers",
+      "title": "Respect information barriers",
+      "lessons": ["bh-j-4"]
+    },
+    {
+      "id": "beh-pause-and-understand",
+      "title": "Understand the request before reacting",
+      "lessons": ["bh-j-4"]
+    },
+    {
+      "id": "beh-seek-guidance",
+      "title": "Seek guidance from seniors or compliance",
+      "lessons": ["bh-j-4"]
+    },
+    {
+      "id": "beh-hold-the-line",
+      "title": "Decline respectfully when it crosses a line",
+      "lessons": ["bh-j-4"]
+    },
+    {
+      "id": "beh-framing-vs-misleading",
+      "title": "Framing vs misleading",
+      "lessons": ["bh-j-4"]
+    },
+    {
+      "id": "beh-report-misconduct",
+      "title": "Report misconduct through proper channels",
+      "lessons": ["bh-j-4"]
+    },
+    {
+      "id": "beh-always-tell-truth",
+      "title": "Tell the truth, even about small things",
+      "lessons": ["bh-j-4"]
+    },
+    {
+      "id": "beh-always-have-questions",
+      "title": "Always have questions ready",
+      "lessons": ["bh-j-5"]
+    },
+    {
+      "id": "beh-open-questions",
+      "title": "Ask open questions the website can't answer",
+      "lessons": ["bh-j-5"]
+    },
+    {
+      "id": "beh-tailor-to-interviewer",
+      "title": "Tailor questions to the interviewer",
+      "lessons": ["bh-j-5"]
+    },
+    {
+      "id": "beh-avoid-red-flag-questions",
+      "title": "Avoid pay, hours and exit questions",
+      "lessons": ["bh-j-5"]
+    },
+    {
+      "id": "beh-ask-about-them",
+      "title": "Ask about their experience",
+      "lessons": ["bh-j-5"]
+    },
+    {
+      "id": "beh-listen-and-follow-up",
+      "title": "Listen and follow up",
+      "lessons": ["bh-j-5"]
+    },
+    {
+      "id": "beh-concrete-culture",
+      "title": "Ask about behavior, not \"culture\"",
+      "lessons": ["bh-j-5"]
+    },
+    {
+      "id": "beh-finish-strong",
+      "title": "Finish strong after a stumble",
+      "lessons": ["bh-j-5"]
+    },
+    {
+      "id": "beh-close-professionally",
+      "title": "Close professionally",
+      "lessons": ["bh-j-5"]
+    }
+  ],
+  "tags": {
+    "BEH-1": ["beh-story-arc", "beh-explain-decisions", "beh-land-on-this-role"],
+    "BEH-2": ["beh-story-arc", "beh-story-arc", "beh-personal-detail"],
+    "BEH-44": ["beh-story-arc", "beh-stay-concise", "beh-stay-concise"],
+    "BEH-23": ["beh-explain-decisions", "beh-transferable-skills", "beh-land-on-this-role"],
+    "BEH-73": ["beh-explain-decisions", "beh-prove-interest", "beh-stay-concise"],
+    "BEH-24": ["beh-explain-decisions", "beh-prove-interest", "beh-story-arc"],
+    "BEH-45": ["beh-explain-decisions", "beh-explain-decisions", "beh-land-on-this-role"],
+    "BEH-25": ["beh-make-role-clear", "beh-make-role-clear", "beh-make-role-clear"],
+    "BEH-46": ["beh-transferable-skills", "beh-back-claims", "beh-prove-interest"],
+    "BEH-130": ["beh-address-weak-spots", "beh-address-weak-spots", "beh-stay-concise"],
+    "BEH-68": ["beh-move-toward", "beh-move-toward", "beh-land-on-this-role"],
+    "BEH-131": ["beh-address-weak-spots", "beh-story-arc", "beh-prove-interest"],
+    "BEH-74": ["beh-know-it-in-depth", "beh-star-structure", "beh-know-it-in-depth"],
+    "BEH-95": ["beh-personal-detail", "beh-personal-detail", "beh-stay-concise"],
+    "BEH-47": ["beh-know-it-in-depth", "beh-make-role-clear", "beh-know-it-in-depth"],
+    "BEH-96": ["beh-know-it-in-depth", "beh-know-it-in-depth", "beh-know-it-in-depth"],
+    "BEH-132": ["beh-address-weak-spots", "beh-address-weak-spots", "beh-stay-concise"],
+    "BEH-48": ["beh-address-weak-spots", "beh-focus-on-lessons", "beh-firm-specific"],
+    "BEH-97": ["beh-story-arc", "beh-story-arc", "beh-land-on-this-role"],
+    "BEH-133": ["beh-address-weak-spots", "beh-focus-on-lessons", "beh-focus-on-lessons"],
+    "BEH-98": ["beh-prove-interest", "beh-quantify-impact", "beh-move-toward"],
+    "BEH-26": ["beh-prove-interest", "beh-prove-interest", "beh-know-it-in-depth"],
+    "BEH-75": ["beh-know-it-in-depth", "beh-back-claims", "beh-transferable-skills"],
+    "BEH-3": ["beh-ground-in-the-work", "beh-ground-in-the-work", "beh-sustain-the-pace"],
+    "BEH-11": ["beh-firm-specific", "beh-cite-conversations", "beh-firm-specific"],
+    "BEH-49": ["beh-sector-knowledge", "beh-prove-interest", "beh-sector-knowledge"],
+    "BEH-50": ["beh-fit-not-quality", "beh-fit-not-quality", "beh-fit-not-quality"],
+    "BEH-99": ["beh-ground-in-the-work", "beh-ground-in-the-work", "beh-growth-goals"],
+    "BEH-100": ["beh-fit-not-quality", "beh-fit-not-quality", "beh-fit-not-quality"],
+    "BEH-51": ["beh-firm-specific", "beh-firm-specific", "beh-fit-not-quality"],
+    "BEH-101": ["beh-firm-specific", "beh-firm-specific", "beh-firm-specific"],
+    "BEH-27": ["beh-know-the-job", "beh-know-the-job", "beh-know-the-job"],
+    "BEH-52": ["beh-sustain-the-pace", "beh-sustain-the-pace", "beh-sustain-the-pace"],
+    "BEH-12": ["beh-growth-goals", "beh-growth-goals", "beh-growth-goals"],
+    "BEH-69": ["beh-consistent-search", "beh-consistent-search", "beh-firm-specific"],
+    "BEH-134": ["beh-consistent-search", "beh-firm-specific", "beh-firm-specific"],
+    "BEH-53": ["beh-follow-deals", "beh-follow-deals", "beh-follow-deals"],
+    "BEH-28": ["beh-cite-conversations", "beh-cite-conversations", "beh-cite-conversations"],
+    "BEH-76": ["beh-consistent-search", "beh-consistent-search", "beh-consistent-search"],
+    "BEH-4": ["beh-ground-in-the-work", "beh-ground-in-the-work", "beh-prove-interest"],
+    "BEH-77": ["beh-ground-in-the-work", "beh-follow-deals", "beh-ground-in-the-work"],
+    "BEH-102": ["beh-know-the-job", "beh-sustain-the-pace", "beh-know-the-job"],
+    "BEH-135": ["beh-explain-decisions", "beh-fit-not-quality", "beh-move-toward"],
+    "BEH-136": ["beh-growth-goals", "beh-growth-goals", "beh-growth-goals"],
+    "BEH-103": ["beh-firm-specific", "beh-firm-specific", "beh-firm-specific"],
+    "BEH-5": ["beh-job-relevant-strengths", "beh-back-claims", "beh-job-relevant-strengths"],
+    "BEH-21": ["beh-real-weakness", "beh-back-claims", "beh-show-progress"],
+    "BEH-6": ["beh-quantify-impact", "beh-make-role-clear", "beh-job-relevant-strengths"],
+    "BEH-70": ["beh-own-the-mistake", "beh-own-the-mistake", "beh-focus-on-lessons"],
+    "BEH-54": ["beh-back-claims", "beh-show-progress", "beh-back-claims"],
+    "BEH-78": ["beh-job-relevant-strengths", "beh-back-claims", "beh-stay-concise"],
+    "BEH-55": ["beh-take-feedback", "beh-take-feedback", "beh-show-progress"],
+    "BEH-13": ["beh-back-claims", "beh-job-relevant-strengths", "beh-stay-concise"],
+    "BEH-56": ["beh-star-structure", "beh-make-role-clear", "beh-quantify-impact"],
+    "BEH-57": ["beh-star-structure", "beh-task-system", "beh-stay-composed"],
+    "BEH-79": ["beh-personal-detail", "beh-personal-detail", "beh-personal-detail"],
+    "BEH-137": ["beh-real-weakness", "beh-show-progress", "beh-stay-composed"],
+    "BEH-80": ["beh-show-progress", "beh-show-progress", "beh-show-progress"],
+    "BEH-81": ["beh-star-structure", "beh-make-role-clear", "beh-quantify-impact"],
+    "BEH-82": ["beh-star-structure", "beh-try-then-ask", "beh-star-structure"],
+    "BEH-104": ["beh-own-the-mistake", "beh-own-the-mistake", "beh-focus-on-lessons"],
+    "BEH-138": ["beh-take-feedback", "beh-take-feedback", "beh-show-progress"],
+    "BEH-105": ["beh-know-the-job", "beh-check-your-work", "beh-back-claims"],
+    "BEH-106": ["beh-star-structure", "beh-persuade-with-evidence", "beh-focus-on-lessons"],
+    "BEH-107": [
+      "beh-job-relevant-strengths",
+      "beh-job-relevant-strengths",
+      "beh-humble-confidence"
+    ],
+    "BEH-108": ["beh-humble-confidence", "beh-humble-confidence", "beh-show-progress"],
+    "BEH-139": ["beh-star-structure", "beh-own-the-mistake", "beh-focus-on-lessons"],
+    "BEH-14": ["beh-size-the-work", "beh-escalate-early", "beh-let-seniors-prioritize"],
+    "BEH-15": ["beh-weigh-stakes", "beh-clarify-scope", "beh-escalate-early"],
+    "BEH-58": ["beh-size-the-work", "beh-escalate-early", "beh-bring-options"],
+    "BEH-7": ["beh-task-system", "beh-task-system", "beh-capacity-updates"],
+    "BEH-109": ["beh-clarify-scope", "beh-bring-options", "beh-let-seniors-prioritize"],
+    "BEH-29": ["beh-star-structure", "beh-escalate-early", "beh-focus-on-lessons"],
+    "BEH-140": ["beh-clarify-scope", "beh-escalate-early", "beh-bring-options"],
+    "BEH-110": ["beh-accuracy-over-polish", "beh-bring-options", "beh-let-seniors-prioritize"],
+    "BEH-111": ["beh-clarify-scope", "beh-accuracy-over-polish", "beh-accuracy-over-polish"],
+    "BEH-71": ["beh-own-the-mistake", "beh-escalate-early", "beh-focus-on-lessons"],
+    "BEH-59": ["beh-work-through-team", "beh-work-through-team", "beh-let-seniors-prioritize"],
+    "BEH-83": ["beh-capacity-updates", "beh-capacity-updates", "beh-capacity-updates"],
+    "BEH-30": ["beh-clarify-scope", "beh-clarify-scope", "beh-clarify-scope"],
+    "BEH-84": ["beh-task-system", "beh-task-system", "beh-task-system"],
+    "BEH-112": ["beh-clarify-scope", "beh-bring-options", "beh-escalate-early"],
+    "BEH-141": ["beh-sustain-the-pace", "beh-sustain-the-pace", "beh-check-your-work"],
+    "BEH-60": ["beh-star-structure", "beh-bring-options", "beh-bring-options"],
+    "BEH-16": ["beh-confirm-the-error", "beh-tell-right-away", "beh-seniors-own-client"],
+    "BEH-17": ["beh-own-the-mistake", "beh-own-the-mistake", "beh-focus-on-lessons"],
+    "BEH-61": ["beh-confirm-the-error", "beh-flag-senior-errors", "beh-bring-the-fix"],
+    "BEH-113": ["beh-confirm-the-error", "beh-tell-right-away", "beh-bring-the-fix"],
+    "BEH-31": ["beh-check-your-work", "beh-check-your-work", "beh-check-your-work"],
+    "BEH-32": ["beh-confirm-the-error", "beh-confirm-the-error", "beh-bring-the-fix"],
+    "BEH-142": ["beh-confirm-the-error", "beh-flag-senior-errors", "beh-disagree-and-commit"],
+    "BEH-114": ["beh-tell-right-away", "beh-plain-bad-news", "beh-bring-options"],
+    "BEH-62": ["beh-take-feedback", "beh-take-feedback", "beh-prevent-repeats"],
+    "BEH-33": ["beh-prevent-repeats", "beh-prevent-repeats", "beh-prevent-repeats"],
+    "BEH-143": ["beh-bring-the-fix", "beh-raise-privately", "beh-about-the-work"],
+    "BEH-115": ["beh-confirm-the-error", "beh-tell-right-away", "beh-plain-bad-news"],
+    "BEH-34": ["beh-plain-bad-news", "beh-bring-the-fix", "beh-prevent-repeats"],
+    "BEH-144": ["beh-own-the-mistake", "beh-own-the-mistake", "beh-focus-on-lessons"],
+    "BEH-85": ["beh-try-then-ask", "beh-try-then-ask", "beh-try-then-ask"],
+    "BEH-116": ["beh-flag-senior-errors", "beh-flag-senior-errors", "beh-seniors-own-client"],
+    "BEH-35": ["beh-accuracy-over-polish", "beh-accuracy-over-polish", "beh-check-your-work"],
+    "BEH-8": ["beh-star-structure", "beh-make-role-clear", "beh-make-role-clear"],
+    "BEH-18": ["beh-about-the-work", "beh-persuade-with-evidence", "beh-disagree-and-commit"],
+    "BEH-22": ["beh-about-the-work", "beh-understand-their-view", "beh-star-structure"],
+    "BEH-19": ["beh-raise-privately", "beh-help-teammates", "beh-escalate-for-deliverable"],
+    "BEH-9": ["beh-adapt-to-others", "beh-adapt-to-others", "beh-adapt-to-others"],
+    "BEH-63": ["beh-raise-privately", "beh-star-structure", "beh-disagree-and-commit"],
+    "BEH-145": ["beh-stay-composed", "beh-stay-composed", "beh-raise-privately"],
+    "BEH-36": ["beh-help-teammates", "beh-help-teammates", "beh-help-teammates"],
+    "BEH-146": ["beh-stay-composed", "beh-raise-privately", "beh-make-role-clear"],
+    "BEH-37": ["beh-adapt-to-others", "beh-adapt-to-others", "beh-star-structure"],
+    "BEH-117": ["beh-star-structure", "beh-own-the-mistake", "beh-focus-on-lessons"],
+    "BEH-86": ["beh-adapt-to-others", "beh-adapt-to-others", "beh-adapt-to-others"],
+    "BEH-87": ["beh-build-trust", "beh-build-trust", "beh-build-trust"],
+    "BEH-118": ["beh-star-structure", "beh-raise-privately", "beh-help-teammates"],
+    "BEH-119": ["beh-about-the-work", "beh-raise-privately", "beh-escalate-for-deliverable"],
+    "BEH-38": ["beh-back-claims", "beh-back-claims", "beh-real-weakness"],
+    "BEH-120": ["beh-understand-their-view", "beh-raise-privately", "beh-persuade-with-evidence"],
+    "BEH-39": ["beh-confidentiality", "beh-confidentiality", "beh-confidentiality"],
+    "BEH-20": ["beh-star-structure", "beh-pause-and-understand", "beh-seek-guidance"],
+    "BEH-64": ["beh-mnpi-to-compliance", "beh-mnpi-to-compliance", "beh-mnpi-to-compliance"],
+    "BEH-72": ["beh-framing-vs-misleading", "beh-pause-and-understand", "beh-hold-the-line"],
+    "BEH-121": ["beh-pause-and-understand", "beh-raise-privately", "beh-report-misconduct"],
+    "BEH-88": ["beh-information-barriers", "beh-information-barriers", "beh-mnpi-to-compliance"],
+    "BEH-147": ["beh-information-barriers", "beh-information-barriers", "beh-seek-guidance"],
+    "BEH-89": ["beh-confidentiality", "beh-confidentiality", "beh-confidentiality"],
+    "BEH-148": ["beh-pause-and-understand", "beh-hold-the-line", "beh-seek-guidance"],
+    "BEH-149": ["beh-raise-privately", "beh-report-misconduct", "beh-report-misconduct"],
+    "BEH-122": ["beh-confidentiality", "beh-confidentiality", "beh-confidentiality"],
+    "BEH-150": ["beh-mnpi-to-compliance", "beh-mnpi-to-compliance", "beh-mnpi-to-compliance"],
+    "BEH-65": ["beh-pause-and-understand", "beh-pause-and-understand", "beh-seek-guidance"],
+    "BEH-90": ["beh-confidentiality", "beh-confidentiality", "beh-confidentiality"],
+    "BEH-91": ["beh-always-tell-truth", "beh-always-tell-truth", "beh-always-tell-truth"],
+    "BEH-123": ["beh-seniors-own-client", "beh-seniors-own-client", "beh-framing-vs-misleading"],
+    "BEH-124": ["beh-always-tell-truth", "beh-always-tell-truth", "beh-always-tell-truth"],
+    "BEH-10": ["beh-always-have-questions", "beh-open-questions", "beh-tailor-to-interviewer"],
+    "BEH-66": ["beh-always-have-questions", "beh-always-have-questions", "beh-ask-about-them"],
+    "BEH-40": [
+      "beh-avoid-red-flag-questions",
+      "beh-avoid-red-flag-questions",
+      "beh-avoid-red-flag-questions",
+      "beh-ask-about-them"
+    ],
+    "BEH-92": ["beh-open-questions", "beh-open-questions", "beh-close-professionally"],
+    "BEH-41": [
+      "beh-tailor-to-interviewer",
+      "beh-tailor-to-interviewer",
+      "beh-tailor-to-interviewer"
+    ],
+    "BEH-42": [
+      "beh-tailor-to-interviewer",
+      "beh-tailor-to-interviewer",
+      "beh-avoid-red-flag-questions"
+    ],
+    "BEH-67": [
+      "beh-avoid-red-flag-questions",
+      "beh-avoid-red-flag-questions",
+      "beh-avoid-red-flag-questions"
+    ],
+    "BEH-151": ["beh-finish-strong", "beh-finish-strong", "beh-finish-strong"],
+    "BEH-125": [
+      "beh-tailor-to-interviewer",
+      "beh-tailor-to-interviewer",
+      "beh-tailor-to-interviewer"
+    ],
+    "BEH-152": ["beh-finish-strong", "beh-know-the-job", "beh-avoid-red-flag-questions"],
+    "BEH-93": ["beh-ask-about-them", "beh-ask-about-them", "beh-listen-and-follow-up"],
+    "BEH-126": ["beh-concrete-culture", "beh-concrete-culture", "beh-cite-conversations"],
+    "BEH-127": ["beh-follow-deals", "beh-follow-deals", "beh-follow-deals"],
+    "BEH-128": ["beh-firm-specific", "beh-cite-conversations", "beh-firm-specific"],
+    "BEH-43": ["beh-close-professionally", "beh-close-professionally", "beh-close-professionally"],
+    "BEH-153": ["beh-close-professionally", "beh-close-professionally", "beh-close-professionally"],
+    "BEH-94": ["beh-open-questions", "beh-concrete-culture", "beh-listen-and-follow-up"],
+    "BEH-129": ["beh-stay-concise", "beh-open-questions", "beh-close-professionally"]
+  },
+  "syllabus": {
+    "bh-s-1": [
+      {
+        "concept": "beh-story-arc",
+        "goal": "Tell your background as a chronological story with a common thread, built around two or three experiences rather than every resume line."
+      },
+      {
+        "concept": "beh-explain-decisions",
+        "goal": "Explain why you made each move, so the interviewer hears your motivations and not just a list of titles."
+      },
+      {
+        "concept": "beh-land-on-this-role",
+        "goal": "Finish every version of your story on why this role and this group are the logical next step."
+      },
+      {
+        "concept": "beh-stay-concise",
+        "goal": "Deliver the full story in about two minutes, and have a separate 30-second version that keeps only who you are, your top experience and why this job."
+      },
+      {
+        "concept": "beh-prove-interest",
+        "goal": "Show your interest in finance through concrete actions like courses, models, clubs and networking rather than claims of passion."
+      },
+      {
+        "concept": "beh-transferable-skills",
+        "goal": "Name the skills the job needs and point to where your background, finance or not, already built them."
+      },
+      {
+        "concept": "beh-know-it-in-depth",
+        "goal": "Pick resume items, deals and pitches you can discuss in depth, and be ready for detailed follow-ups on any of them."
+      },
+      {
+        "concept": "beh-address-weak-spots",
+        "goal": "Address a gap, low grade, career change or missing offer briefly and honestly, then point to evidence and move on."
+      },
+      {
+        "concept": "beh-move-toward",
+        "goal": "Frame any change as moving toward something this seat offers, never as escaping pay, hours or a manager."
+      },
+      {
+        "concept": "beh-personal-detail",
+        "goal": "Add one genuine personal detail that makes you memorable without restating your resume."
+      }
+    ],
+    "bh-s-2": [
+      {
+        "concept": "beh-ground-in-the-work",
+        "goal": "Give two or three reasons for the role grounded in the actual work, each backed by something you've experienced, not pay or prestige."
+      },
+      {
+        "concept": "beh-know-the-job",
+        "goal": "Describe what an analyst really does day to day, including the checking, the iteration and the unpredictable hours."
+      },
+      {
+        "concept": "beh-sustain-the-pace",
+        "goal": "Show with past examples that you understand the lifestyle, can keep quality high through long stretches, and have a plan to stay sustainable."
+      },
+      {
+        "concept": "beh-fit-not-quality",
+        "goal": "Compare banking with consulting, trading, PE or a different bank type in terms of fit, without criticizing the other path."
+      },
+      {
+        "concept": "beh-firm-specific",
+        "goal": "Give reasons that apply only to this firm, such as its sector focus, deal model or people, and tie each one to your goals."
+      },
+      {
+        "concept": "beh-cite-conversations",
+        "goal": "Name the people you've spoken with and what you learned from each, without inventing or inflating anything."
+      },
+      {
+        "concept": "beh-sector-knowledge",
+        "goal": "Back interest in a group with real sector knowledge: the main players, value drivers and current themes."
+      },
+      {
+        "concept": "beh-follow-deals",
+        "goal": "Walk through a recent public deal or market move with its rationale, the advisors' roles and your own view."
+      },
+      {
+        "concept": "beh-consistent-search",
+        "goal": "Explain where else you're interviewing and how you chose this firm and office so your search reads as one coherent story."
+      },
+      {
+        "concept": "beh-growth-goals",
+        "goal": "Frame long-term goals around becoming a strong analyst and learning the business here, without naming an exit."
+      }
+    ],
+    "bh-s-3": [
+      {
+        "concept": "beh-job-relevant-strengths",
+        "goal": "Pick two or three strengths an analyst actually needs, such as attention to detail, fast learning and reliability."
+      },
+      {
+        "concept": "beh-back-claims",
+        "goal": "Back every strength or trait with a specific example or real feedback, since adjectives alone don't convince."
+      },
+      {
+        "concept": "beh-star-structure",
+        "goal": "Tell accomplishment and leadership stories as situation, action and result, keeping the setup short and the actions specific."
+      },
+      {
+        "concept": "beh-make-role-clear",
+        "goal": "Make your personal contribution clear in team stories without inflating it beyond what you did."
+      },
+      {
+        "concept": "beh-quantify-impact",
+        "goal": "End each story on a measurable result whenever you can."
+      },
+      {
+        "concept": "beh-real-weakness",
+        "goal": "Name a real weakness that won't disqualify you from the job, and a second one of a different kind if asked."
+      },
+      {
+        "concept": "beh-show-progress",
+        "goal": "Describe the concrete steps you're taking on a weakness or skill gap and how you're measuring progress."
+      },
+      {
+        "concept": "beh-humble-confidence",
+        "goal": "Rate yourself and argue why you should be hired with specific, provable points and a realistic view of your gaps."
+      },
+      {
+        "concept": "beh-focus-on-lessons",
+        "goal": "Pick a real failure with genuine stakes, own your part, and spend most of the answer on what you learned and how you've applied it since."
+      },
+      {
+        "concept": "beh-take-feedback",
+        "goal": "Share real critical feedback, your honest first reaction, and what you changed as a result."
+      }
+    ],
+    "bh-j-1": [
+      {
+        "concept": "beh-clarify-scope",
+        "goal": "Ask about purpose, audience, format and the true deadline before starting, and check direction early with an outline."
+      },
+      {
+        "concept": "beh-size-the-work",
+        "goal": "Estimate how long each task will really take before promising a delivery time."
+      },
+      {
+        "concept": "beh-weigh-stakes",
+        "goal": "Rank live client work above internal updates when deciding what comes first."
+      },
+      {
+        "concept": "beh-escalate-early",
+        "goal": "Flag a conflict or likely miss to the people involved as soon as you see it, not at midnight."
+      },
+      {
+        "concept": "beh-let-seniors-prioritize",
+        "goal": "Let your staffer or VP set priority when two seniors' requests collide, rather than silently picking one."
+      },
+      {
+        "concept": "beh-bring-options",
+        "goal": "Come with options such as a simpler version, partial delivery or a later deadline whenever you raise a problem."
+      },
+      {
+        "concept": "beh-accuracy-over-polish",
+        "goal": "Keep the numbers accurate no matter what, and let formatting and extra analysis flex when time is short."
+      },
+      {
+        "concept": "beh-work-through-team",
+        "goal": "Respond promptly to a senior request while keeping your associate or VP informed, never working around your team."
+      },
+      {
+        "concept": "beh-task-system",
+        "goal": "Run a task list with deadlines and requesters, plan daily, and block focused time for model work."
+      },
+      {
+        "concept": "beh-capacity-updates",
+        "goal": "Keep staffers updated on your live projects and capacity, including when you have room for more."
+      }
+    ],
+    "bh-j-2": [
+      {
+        "concept": "beh-confirm-the-error",
+        "goal": "Double-check that an error is real, find its cause, and work out which outputs it changes and by how much."
+      },
+      {
+        "concept": "beh-tell-right-away",
+        "goal": "Tell your associate or VP the same day, never hoping the error goes unnoticed."
+      },
+      {
+        "concept": "beh-own-the-mistake",
+        "goal": "Own an error in your work right away, without hiding it, shrinking it or blaming anyone."
+      },
+      {
+        "concept": "beh-bring-the-fix",
+        "goal": "Arrive with corrected numbers already prepared, updated on every page and analysis the error touches."
+      },
+      {
+        "concept": "beh-plain-bad-news",
+        "goal": "Deliver the news plainly: the error, its impact, and the fix, with no over-apologizing or excuses."
+      },
+      {
+        "concept": "beh-seniors-own-client",
+        "goal": "Leave the decision on what and how to tell the client to the senior banker."
+      },
+      {
+        "concept": "beh-flag-senior-errors",
+        "goal": "Raise an error in a senior's work quickly and respectfully, framed as a question, without hesitating out of deference."
+      },
+      {
+        "concept": "beh-check-your-work",
+        "goal": "Check that numbers tie to the model and sources, and check more carefully when rushed or tired."
+      },
+      {
+        "concept": "beh-prevent-repeats",
+        "goal": "Log every correction, build a personal checklist from your errors, and fix the process behind them."
+      },
+      {
+        "concept": "beh-try-then-ask",
+        "goal": "Investigate first, then ask your associate a specific question with your own hypothesis."
+      }
+    ],
+    "bh-j-3": [
+      {
+        "concept": "beh-build-trust",
+        "goal": "Build trust with a new team mainly by doing consistently good work and following through on commitments."
+      },
+      {
+        "concept": "beh-about-the-work",
+        "goal": "Frame conflict stories around the work, describing behavior objectively rather than making anyone the villain."
+      },
+      {
+        "concept": "beh-understand-their-view",
+        "goal": "Seek out the other person's perspective and pressures before deciding how to respond."
+      },
+      {
+        "concept": "beh-persuade-with-evidence",
+        "goal": "Make your case with data and reasoning rather than forcefulness, and listen as much as you argue."
+      },
+      {
+        "concept": "beh-raise-privately",
+        "goal": "Raise a concern with the person privately first, assuming there may be a reason behind it."
+      },
+      {
+        "concept": "beh-disagree-and-commit",
+        "goal": "Accept the final decision once you've made your case, and commit to it fully."
+      },
+      {
+        "concept": "beh-escalate-for-deliverable",
+        "goal": "Escalate a colleague issue only when it keeps hurting the deliverable, and keep the focus on the work."
+      },
+      {
+        "concept": "beh-stay-composed",
+        "goal": "Stay calm and professional when criticized or slighted in front of others, and follow up privately later."
+      },
+      {
+        "concept": "beh-adapt-to-others",
+        "goal": "Adjust to how different colleagues like to work, and be flexible about leading or executing."
+      },
+      {
+        "concept": "beh-help-teammates",
+        "goal": "Help a struggling teammate in practical ways while balancing your own work and protecting their dignity."
+      }
+    ],
+    "bh-j-4": [
+      {
+        "concept": "beh-confidentiality",
+        "goal": "Keep deal details, client names and proprietary files confidential everywhere, with friends, family and in public."
+      },
+      {
+        "concept": "beh-information-barriers",
+        "goal": "Never pass one client's nonpublic information to another, and stop reading and notify the sender if something reaches you by mistake."
+      },
+      {
+        "concept": "beh-mnpi-to-compliance",
+        "goal": "Report possible material nonpublic information or insider trading to compliance promptly instead of investigating yourself."
+      },
+      {
+        "concept": "beh-pause-and-understand",
+        "goal": "Pause to understand a request that feels off and its purpose before either complying or refusing."
+      },
+      {
+        "concept": "beh-seek-guidance",
+        "goal": "Ask a trusted senior, legal or compliance when a situation has no clean answer."
+      },
+      {
+        "concept": "beh-framing-vs-misleading",
+        "goal": "Tell legitimate judgment, like adjusting assumptions or framing a risk, apart from misleading someone or omitting a material fact."
+      },
+      {
+        "concept": "beh-hold-the-line",
+        "goal": "Decline respectfully, and offer a legitimate alternative, when a request would misrepresent facts."
+      },
+      {
+        "concept": "beh-report-misconduct",
+        "goal": "Use proper channels like HR or compliance when misconduct is clear, rather than ignoring it or gossiping."
+      },
+      {
+        "concept": "beh-always-tell-truth",
+        "goal": "Tell the truth immediately, even about something small like pages you didn't check, because one lie undermines all your work."
+      }
+    ],
+    "bh-j-5": [
+      {
+        "concept": "beh-always-have-questions",
+        "goal": "Always have more thoughtful questions ready than you need, even late in a long interview day."
+      },
+      {
+        "concept": "beh-open-questions",
+        "goal": "Ask open questions that the website can't answer and that invite a real but quick answer."
+      },
+      {
+        "concept": "beh-tailor-to-interviewer",
+        "goal": "Tailor your questions to the interviewer's seniority and role: strategy for MDs, the day-to-day for analysts, investing for PE."
+      },
+      {
+        "concept": "beh-ask-about-them",
+        "goal": "Ask about the interviewer's own path, deals and what has kept them at the firm."
+      },
+      {
+        "concept": "beh-listen-and-follow-up",
+        "goal": "Listen to the answer and ask a follow-up built on what they said."
+      },
+      {
+        "concept": "beh-concrete-culture",
+        "goal": "Ask about concrete behavior like feedback, staffing and busy stretches instead of asking about \"the culture.\""
+      },
+      {
+        "concept": "beh-avoid-red-flag-questions",
+        "goal": "Leave pay, bonuses, exits and complaint-style hours questions out of the interview."
+      },
+      {
+        "concept": "beh-finish-strong",
+        "goal": "Stay engaged after a rough interview, briefly correct a stumble, and avoid repeated apologies."
+      },
+      {
+        "concept": "beh-close-professionally",
+        "goal": "Close by thanking them and asking about next steps briefly, without asking how you did."
+      }
+    ]
+  }
+}

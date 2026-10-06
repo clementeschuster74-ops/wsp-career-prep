@@ -1,0 +1,6 @@
+{
+  "superdoc": "2.16.0",
+  "engine": "0.15.0",
+  "documentWorker": "./engine/assets/browser-worker-entry-CsWhwFNb.js",
+  "reviewWorker": "./engine/assets/review-index-worker-entry-B-MDAFnP.js"
+}

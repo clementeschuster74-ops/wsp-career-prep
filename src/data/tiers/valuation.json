@@ -1,0 +1,429 @@
+{
+  "VAL-1": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "must-know",
+      "Restructuring": "must-know",
+      "Hedge Fund / Equity Research": "must-know",
+      "Sales & Trading": "must-know"
+    },
+    "why": "The opener: DCF, trading comps, precedents (plus LBO). Asked in every role."
+  },
+  "VAL-4": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "must-know",
+      "Restructuring": "must-know",
+      "Hedge Fund / Equity Research": "must-know",
+      "Corporate FP&A": "must-know"
+    },
+    "why": "Unlevered FCF is the input to every DCF; fumbling the build ends the technical round."
+  },
+  "VAL-5": {
+    "tiers": {
+      "Corporate FP&A": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "IRR as a hurdle-rate concept; FP&A for capital budgeting, S&T as basic returns literacy. PE gets IRR from the LBO topic."
+  },
+  "VAL-6": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "must-know",
+      "Restructuring": "must-know",
+      "Hedge Fund / Equity Research": "must-know",
+      "Corporate FP&A": "essential",
+      "Sales & Trading": "must-know"
+    },
+    "why": "\"Walk me through a DCF\" is the single most-asked valuation question."
+  },
+  "VAL-7": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Time value of money; the discounting intuition S&T interviewers check."
+  },
+  "VAL-8": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "must-know",
+      "Restructuring": "must-know",
+      "Hedge Fund / Equity Research": "must-know",
+      "Corporate FP&A": "must-know",
+      "Sales & Trading": "essential"
+    },
+    "why": "WACC: the discount rate behind every DCF and corporate hurdle rate."
+  },
+  "VAL-9": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "CAPM cost of equity; the standard follow-up to WACC."
+  },
+  "VAL-10": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Beta as market sensitivity; S&T thinks in beta every day."
+  },
+  "VAL-12": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "essential",
+      "Restructuring": "essential",
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "Perpetuity growth vs exit multiple; the canonical terminal value question."
+  },
+  "VAL-15": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "essential",
+      "Restructuring": "essential",
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "Building trading comps: core to banking and to how the buy side benchmarks a stock."
+  },
+  "VAL-17": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "essential",
+      "Restructuring": "essential"
+    },
+    "why": "Precedent transactions walk-through; standard in deal roles."
+  },
+  "VAL-18": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "essential"
+    },
+    "why": "Control premium and synergies explain why precedents run high; a classic IB follow-up."
+  },
+  "VAL-20": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Hedge Fund / Equity Research": "must-know",
+      "Sales & Trading": "essential"
+    },
+    "why": "EV/EBITDA vs P/E: capital-structure neutrality. HF/ER lives in both multiples."
+  },
+  "VAL-22": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "essential"
+    },
+    "why": "Which method gives the highest value; football-field reasoning that ties back to sponsor vs strategic."
+  },
+  "VAL-23": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "DCF pros and cons; tests whether you trust the model too much."
+  },
+  "VAL-24": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "must-know",
+      "Restructuring": "must-know",
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Unlevered vs levered FCF; PE and restructuring care what is left after debt service."
+  },
+  "VAL-27": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Restructuring": "essential"
+    },
+    "why": "EV to implied share price: the bridge every DCF ends with."
+  },
+  "VAL-28": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Restructuring": "essential"
+    },
+    "why": "More debt lowers WACC until distress costs bite; restructuring sees the far side of that curve."
+  },
+  "VAL-29": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Hedge Fund / Equity Research": "essential",
+      "Sales & Trading": "must-know"
+    },
+    "why": "Rates up, valuation down: the macro-to-valuation link S&T and HF are expected to make instantly."
+  },
+  "VAL-30": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Unlevering and relevering beta; the standard WACC follow-up in banking."
+  },
+  "VAL-31": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Worked terminal value with numbers; the paper version of the TV question."
+  },
+  "VAL-33": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "Why peers trade at different multiples (growth, margins, risk): the heart of a relative-value pitch."
+  },
+  "VAL-34": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "EV/Revenue for unprofitable or early growth names."
+  },
+  "VAL-35": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "The football field is how banks present valuation to clients."
+  },
+  "VAL-36": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Which assumptions move value most; HF/ER expects you to know where models break."
+  },
+  "VAL-38": {
+    "tiers": {
+      "Corporate FP&A": "must-know"
+    },
+    "why": "CAGR is how FP&A states every growth trend and plan target."
+  },
+  "VAL-40": {
+    "tiers": {
+      "Corporate FP&A": "essential"
+    },
+    "why": "IRR and NPV together: the two capital-budgeting decision rules."
+  },
+  "VAL-49": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Equity risk premium; a markets concept S&T is asked about directly."
+  },
+  "VAL-50": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Systematic vs unsystematic risk: the logic of diversification and hedging."
+  },
+  "VAL-54": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Trailing vs forward multiples; public-equity investors quote forward."
+  },
+  "VAL-59": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "PEG adjusts P/E for growth; a common equity-desk and stock-pitch shorthand."
+  },
+  "VAL-61": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "When to trust a DCF over comps; judgment about which method fits the stock."
+  },
+  "VAL-62": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Unlevered DCF gives enterprise value; restructuring then splits it across the capital structure."
+  },
+  "VAL-63": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "DCF above market cap: buy signal or bad assumptions? The core stock-pitch judgment test."
+  },
+  "VAL-65": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Normalizing private-company financials (owner comp, one-offs); quality-of-earnings thinking PE uses on every deal."
+  },
+  "VAL-66": {
+    "tiers": {
+      "Restructuring": "essential",
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Valuing a company with negative earnings; common for distressed and growth names."
+  },
+  "VAL-68": {
+    "tiers": {
+      "Corporate FP&A": "essential"
+    },
+    "why": "Why rising working capital consumes cash; FP&A forecasts and manages it."
+  },
+  "VAL-69": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Worked unlevered FCF with numbers; the paper version PE likes to test."
+  },
+  "VAL-70": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "must-know",
+      "Corporate FP&A": "essential"
+    },
+    "why": "EBITDA vs free cash flow: capex, working capital and taxes. PE and HF/ER won't let you confuse them."
+  },
+  "VAL-85": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Pros and cons of the two terminal value methods; the standard follow-up to VAL-12."
+  },
+  "VAL-86": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Choosing the long-term growth rate; terminal value judgment."
+  },
+  "VAL-109": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "P/E weaknesses (leverage, accounting, one-offs); HF/ER uses P/E but must know where it misleads."
+  },
+  "VAL-110": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Why banks are valued on equity multiples; financials are a large part of any coverage universe."
+  },
+  "VAL-111": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Valuing subscription software: the multiples a large share of pitches use."
+  },
+  "VAL-113": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Stock-based comp in FCF: a live debate in tech valuations. Hard, but a frequent buy-side follow-up."
+  },
+  "VAL-116": {
+    "tiers": {
+      "Restructuring": "essential",
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Sum-of-the-parts for conglomerates, spin-offs and asset sales; common in restructuring and event-driven investing."
+  },
+  "VAL-117": {
+    "tiers": {
+      "Restructuring": "must-know"
+    },
+    "why": "Liquidation value sets the floor in any restructuring."
+  },
+  "VAL-123": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "FCF yield: the cash-return lens public-equity investors compare to bond yields."
+  },
+  "VAL-124": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Corporate FP&A": "essential"
+    },
+    "why": "FCF conversion measures earnings quality; FP&A reports it, HF/ER screens on it."
+  },
+  "VAL-131": {
+    "tiers": {
+      "Corporate FP&A": "must-know"
+    },
+    "why": "NPV is the capital-budgeting rule every FP&A project review runs on."
+  },
+  "VAL-147": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "must-know",
+      "Sales & Trading": "must-know"
+    },
+    "why": "What a high P/E means: growth expectations priced in. The basic read of any stock."
+  },
+  "VAL-150": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "LBO analysis as a valuation floor: what a sponsor can pay at its target return."
+  },
+  "VAL-156": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Maintenance vs growth capex changes how much cash a business really throws off."
+  },
+  "VAL-160": {
+    "tiers": {
+      "Corporate FP&A": "essential"
+    },
+    "why": "CAGR vs average growth; a trap FP&A analysts hit in plan reviews."
+  },
+  "VAL-163": {
+    "tiers": {
+      "Corporate FP&A": "essential"
+    },
+    "why": "One WACC for different divisions misprices projects; a real capital-allocation issue in corporate finance."
+  },
+  "VAL-175": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Why a standard DCF breaks for distressed companies: going-concern and discount-rate assumptions fail."
+  },
+  "VAL-183": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Distressed sales in a precedent set; restructuring needs to know when to keep or strip them."
+  },
+  "VAL-184": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "PEG worked example: which stock is cheaper once growth is priced in."
+  },
+  "VAL-185": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Same operations, different leverage: EV/EBITDA holds, P/E moves. Tests multiple mechanics."
+  },
+  "VAL-187": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "What drives EV/EBITDA (growth, ROIC, risk); the foundation of arguing a stock is cheap or rich."
+  },
+  "VAL-190": {
+    "tiers": {
+      "Restructuring": "essential",
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Valuing cyclicals on normalized earnings; a frequent pitch and distressed-credit question."
+  },
+  "VAL-192": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Reverse DCF: what the price implies. A standard buy-side way to frame a pitch."
+  },
+  "VAL-226": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Debt-funded buybacks and P/E: a classic buy-side mechanics question."
+  }
+}

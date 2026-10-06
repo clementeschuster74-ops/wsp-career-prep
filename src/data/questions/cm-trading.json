@@ -1,0 +1,1066 @@
+[
+  {
+    "id": "cm-trading-001",
+    "number": "MKT-31",
+    "lesson": "cm-t-1",
+    "q": "What does a sales and trading division do?",
+    "a": "Sales and trading sits between institutional clients, like asset managers, hedge funds, pension funds, and corporates, and the markets. Salespeople manage client relationships, share market color and trade ideas, and bring in orders. Traders execute those orders and make markets, quoting prices at which the bank will buy or sell and managing the risk of the positions they take on. Structurers design customized products, and research supports both. The bank earns money mainly from bid-ask spreads, commissions, and managing inventory risk well.",
+    "keyPoints": [
+      "Sits between institutional clients and the markets",
+      "Sales: relationships, market color, trade ideas, orders",
+      "Traders: execute, make markets, manage position risk",
+      "Earns from spreads, commissions, and managing inventory"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-002",
+    "number": "MKT-32",
+    "lesson": "cm-t-1",
+    "q": "What's the difference between a salesperson and a trader?",
+    "a": "A salesperson is client-facing: they understand each client's portfolio and goals, pitch trade ideas, relay market information, and bring client orders to the desk. A trader prices and executes those trades, manages the desk's inventory and risk, and decides how aggressively to quote. Sales is about relationships, communication, and understanding client needs; trading is about pricing, speed, quantitative judgment, and risk management. The two work together constantly, since sales brings the flow and traders provide the prices.",
+    "keyPoints": [
+      "Sales is client-facing: needs, ideas, orders",
+      "Traders price, execute, and manage inventory risk",
+      "Sales: relationships and communication",
+      "Trading: pricing, speed, quantitative judgment, risk"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-003",
+    "number": "MKT-101",
+    "lesson": "cm-t-1",
+    "q": "What's the difference between market making, agency trading, and proprietary trading?",
+    "a": "In market making, the bank acts as principal, quoting two-way prices and taking the other side of client trades, earning the bid-ask spread while managing inventory risk. In agency trading, the bank executes an order on the client's behalf in the market and earns a commission, without taking the position onto its own book. Proprietary trading means trading the firm's own capital purely for profit, unrelated to client activity; post-crisis regulation like the Volcker Rule largely limited it at US banks.",
+    "keyPoints": [
+      "Market making: principal, two-way prices, earn the spread",
+      "Agency: execute for the client, earn a commission, no position",
+      "Prop: firm's own capital, unrelated to clients",
+      "Volcker Rule largely limited prop trading at US banks"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-004",
+    "number": "MKT-33",
+    "lesson": "cm-t-1",
+    "q": "What is the bid-ask spread, and how do market makers make money from it?",
+    "a": "The bid is the highest price a buyer will pay and the ask is the lowest price a seller will accept; the gap is the spread. A market maker quoting $50.00 bid and $50.05 ask buys from sellers at $50.00 and sells to buyers at $50.05, earning $0.05 per share if it can match flows. Spreads are wider for less liquid or more volatile securities because the market maker takes on more risk holding inventory. The real challenge is managing the position between trades so price moves don't wipe out the spread.",
+    "keyPoints": [
+      "Bid: highest buy price; ask: lowest sell price",
+      "$50.00 bid, $50.05 ask: earn $0.05 by matching flows",
+      "Wider spreads for illiquid or volatile securities",
+      "Watch out: inventory moves between trades can wipe out the spread"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-005",
+    "number": "MKT-102",
+    "lesson": "cm-t-1",
+    "q": "Explain market, limit, and stop orders.",
+    "a": "A market order executes immediately at the best available price, guaranteeing execution but not price. A limit order sets a maximum buy price or minimum sell price, guaranteeing the price but not execution. A stop order becomes a market order once the price hits a trigger level, often used to limit losses; for example, a stop at $45 on a stock bought at $50 sells if it falls to $45. A stop-limit order becomes a limit order at the trigger, which avoids selling at a terrible price in a gap but risks not executing.",
+    "keyPoints": [
+      "Market order: guarantees execution, not price",
+      "Limit order: guarantees price, not execution",
+      "Stop: becomes a market order at the trigger",
+      "Stop-limit: becomes a limit order; may not execute in a gap"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-006",
+    "number": "MKT-288",
+    "lesson": "cm-t-1",
+    "q": "How does an equity order get routed and executed?",
+    "a": "When a client sends an order, the broker's routing system decides where to send it based on best execution, looking at price, speed, likelihood of fill, and cost. Options include public exchanges, the broker's own internal crossing engine, dark pools, and wholesale market makers. Large orders are usually broken into smaller pieces by algorithms that trade over time to reduce market impact. After execution, the trade is confirmed, then cleared and settled through a clearing house, with cash and shares exchanged on the settlement date.",
+    "keyPoints": [
+      "Router seeks best execution: price, speed, fill, cost",
+      "Venues: exchanges, internal crossing, dark pools, wholesalers",
+      "Algorithms slice large orders to reduce impact",
+      "Then confirmed, cleared, and settled via clearing house"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-007",
+    "number": "MKT-289",
+    "lesson": "cm-t-1",
+    "q": "What is a dark pool, and why would someone use one?",
+    "a": "A dark pool is a private trading venue where orders aren't displayed publicly before execution. Institutional investors use them to trade large blocks without revealing their intentions, which could move the price against them if other traders saw a big buy or sell order coming. Trades are usually matched at the midpoint of the public bid and offer. The drawbacks are less transparency, uncertain fills, and the risk of trading against better-informed counterparties, which has drawn regulatory attention.",
+    "keyPoints": [
+      "Private venue with no pre-trade order display",
+      "Trade large blocks without revealing intentions",
+      "Usually matched at the public bid-offer midpoint",
+      "Drawbacks: less transparency, uncertain fills, informed counterparties"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-008",
+    "number": "MKT-366",
+    "lesson": "cm-t-1",
+    "q": "How does the ETF creation and redemption process work?",
+    "a": "Authorized participants, usually large dealers, can create new ETF shares by delivering a basket of the underlying securities to the ETF sponsor in exchange for ETF shares, or redeem ETF shares for the underlying basket. That keeps the ETF price close to its net asset value: if the ETF trades above NAV, an AP buys the underlying basket, creates ETF shares, and sells them for a profit, pushing the price down. If it trades below NAV, the AP does the reverse. The in-kind process also makes ETFs tax-efficient, since it avoids selling securities for cash.",
+    "keyPoints": [
+      "Authorized participants create or redeem in kind with the basket",
+      "ETF above NAV: buy basket, create, sell ETF shares",
+      "ETF below NAV: buy ETF, redeem, sell basket",
+      "In-kind process makes ETFs tax-efficient"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-009",
+    "number": "MKT-173",
+    "lesson": "cm-t-1",
+    "q": "What's the difference between a price-weighted and a market-cap-weighted index?",
+    "a": "A price-weighted index, like the Dow Jones Industrial Average, weights stocks by share price, so a $300 stock has three times the influence of a $100 stock regardless of company size. A market-cap-weighted index, like the S&P 500, weights stocks by market value, so the largest companies dominate. For example, if a $300 stock rises 10%, it moves a price-weighted index far more than a 10% rise in a $30 stock, even if the $30 stock's company is larger. Cap weighting better reflects the overall value of the market.",
+    "keyPoints": [
+      "Price-weighted (Dow): weight by share price",
+      "Cap-weighted (S&P 500): weight by market value",
+      "A $300 stock moves the Dow more than a $30 stock",
+      "Cap weighting better reflects the market's total value"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-010",
+    "number": "MKT-219",
+    "lesson": "cm-t-1",
+    "q": "What's the difference between an ETF and a mutual fund?",
+    "a": "Both pool investor money into a portfolio, but ETFs trade on an exchange throughout the day at market prices, while mutual funds are bought and sold once a day at the closing NAV. ETFs are usually passive and index-tracking with lower fees, though active ETFs exist. ETFs are generally more tax-efficient thanks to in-kind creation and redemption, and they can be shorted or traded with options. Mutual funds may have minimum investments and sales loads, and are more often actively managed.",
+    "keyPoints": [
+      "ETFs trade intraday at market prices",
+      "Mutual funds trade once a day at closing NAV",
+      "ETFs: usually passive, lower fees, more tax-efficient",
+      "ETFs can be shorted and optioned; mutual funds may have loads"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-011",
+    "number": "MKT-290",
+    "lesson": "cm-t-1",
+    "q": "What is the Volcker Rule, and how did it affect trading desks?",
+    "a": "The Volcker Rule, part of the post-2008 Dodd-Frank Act, largely bans US banks that take insured deposits from proprietary trading and limits their investments in hedge funds and private equity funds. Banks can still make markets, hedge, and trade on behalf of clients, but must show that inventory is tied to reasonably expected client demand. The result was that prop desks were shut down or spun out, many prop traders moved to hedge funds, and bank trading desks became more focused on client flow, with more compliance and lower risk-taking.",
+    "keyPoints": [
+      "Dodd-Frank rule banning prop trading at deposit-taking banks",
+      "Limits bank investments in hedge and PE funds",
+      "Market making and hedging allowed, tied to client demand",
+      "Prop desks shut or spun out; desks focus on client flow"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-012",
+    "number": "MKT-291",
+    "lesson": "cm-t-1",
+    "q": "What are VWAP and TWAP algorithms, and why do traders use them?",
+    "a": "They're execution algorithms that break large orders into smaller trades to reduce market impact. VWAP, volume-weighted average price, trades in proportion to the market's volume through the day, trading more at the open and close when volume is heavy, with the goal of matching the day's VWAP. TWAP, time-weighted average price, spreads the order evenly over a set time period. Clients often measure execution quality against VWAP. The tradeoff is that slow execution reduces impact but increases the risk the price moves while you're still trading.",
+    "keyPoints": [
+      "Algorithms that slice large orders to cut market impact",
+      "VWAP: trade in line with market volume",
+      "TWAP: spread evenly over a set time",
+      "Tradeoff: slower means less impact but more price risk"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-013",
+    "number": "MKT-367",
+    "lesson": "cm-t-1",
+    "q": "A client wants to sell a large block of stock immediately. How would you price a risk bid?",
+    "a": "In a risk trade, the bank buys the whole block onto its own book at a discount to the market price and takes on the risk of selling it off. To price it, I'd consider the block's size relative to average daily volume, since a block equal to several days of volume takes longer to unwind; the stock's volatility; whether hedges like index futures or peer shorts are available; and the expected market impact of selling. For example, a block equal to three days of volume in a volatile stock might require a discount of several percent, while a small block in a liquid name might need only a small one.",
+    "keyPoints": [
+      "Bank buys the whole block at a discount and takes the risk",
+      "Size vs. average daily volume drives unwind time",
+      "Volatility, available hedges, and expected impact",
+      "Several days' volume in a volatile name: several percent discount"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-014",
+    "number": "MKT-220",
+    "lesson": "cm-t-1",
+    "q": "What does liquidity mean in markets, and why does it matter?",
+    "a": "Liquidity is the ability to buy or sell an asset quickly in size without moving its price much. Liquid markets have tight bid-ask spreads, deep order books, and high trading volume, like large-cap stocks or major government bonds. Illiquid assets have wide spreads and can require big price concessions to trade. Liquidity matters because it determines trading costs, how quickly positions can be exited in a crisis, and how much risk a market maker takes when holding inventory. It can also disappear suddenly in stress.",
+    "keyPoints": [
+      "Trade quickly in size without moving the price much",
+      "Liquid: tight spreads, deep books, high volume",
+      "Drives trading costs and crisis exit speed",
+      "Watch out: liquidity can disappear suddenly in stress"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-015",
+    "number": "MKT-54",
+    "lesson": "cm-t-1",
+    "q": "Give me a trade idea.",
+    "a": "Structure it clearly: the trade, the rationale, the entry and target, the risk, and the catalyst. For example: 'I'd go long X versus short Y because I expect the spread between them to narrow, since the market is pricing in a divergence that fundamentals don't support. I'd enter at the current spread, target a narrowing of a given amount, and stop out if it widens beyond a set level. The catalyst is an upcoming data release.' Use a relative-value or hedged structure where possible, and be ready to defend why the market is mispricing it and how you'd size and hedge it.",
+    "keyPoints": [
+      "Structure: trade, rationale, entry and target, risk, catalyst",
+      "Prefer relative-value or hedged structures",
+      "Set a stop level where you'd exit",
+      "Be ready to say why the market is mispricing it"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-016",
+    "number": "MKT-34",
+    "lesson": "cm-t-1",
+    "q": "How do you follow the markets, and how would you answer 'What's going on in the markets?'",
+    "a": "I'd describe a daily routine: reading financial news in the morning, checking the major equity indices, government bond yields, the dollar, oil, and gold, and noting the key economic data and central bank events coming up. In the interview I'd answer with a structured summary: what moved, by roughly how much, and the reason, then connect it to one theme I'm following and what I'd watch next. Being specific and showing a view on why things moved matters more than covering every market.",
+    "keyPoints": [
+      "Describe a daily routine: news, indices, yields, dollar, oil, gold",
+      "Note upcoming data and central bank events",
+      "Answer: what moved, by how much, and why",
+      "Connect to one theme you follow and what's next"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-017",
+    "number": "MKT-368",
+    "lesson": "cm-t-1",
+    "q": "What is payment for order flow, and what are the arguments for and against it?",
+    "a": "Payment for order flow is when a retail broker routes customer orders to a wholesale market maker that pays the broker for that flow. Market makers value retail orders because they're typically small and uninformed, so they can profitably fill them while often giving slight price improvement over the public quote. Supporters argue it lets brokers offer zero-commission trading and better prices. Critics argue it creates a conflict of interest, since brokers may route for payment rather than best execution, and that it reduces transparency on exchanges.",
+    "keyPoints": [
+      "Wholesaler pays the broker to route retail orders",
+      "Retail flow is small and uninformed, so profitable to fill",
+      "For: zero commissions and price improvement",
+      "Against: conflict with best execution, less exchange transparency"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-018",
+    "number": "MKT-103",
+    "lesson": "cm-t-1",
+    "q": "What's the difference between FICC and equities?",
+    "a": "FICC stands for fixed income, currencies, and commodities. It covers government and corporate bonds, interest rate derivatives, FX, commodities, and securitized products, and much of it trades over the counter between dealers and clients. Equities covers cash stocks, equity derivatives like options and swaps, and prime brokerage for hedge funds, with more trading on exchanges. FICC is often more macro-driven and sensitive to rates and central banks, while equities is more company- and flow-driven.",
+    "keyPoints": [
+      "FICC: fixed income, currencies, commodities",
+      "FICC: bonds, rates derivatives, FX, securitized; much OTC",
+      "Equities: cash stocks, derivatives, prime brokerage; more exchange",
+      "FICC more macro-driven; equities more company- and flow-driven"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-019",
+    "number": "MKT-292",
+    "lesson": "cm-t-1",
+    "q": "What drives a market maker's P&L?",
+    "a": "Mainly three things. First, the bid-ask spread captured on client trades, which depends on client volume and how competitively the desk prices. Second, inventory P&L, meaning gains or losses on positions held between trades as prices move, which is managed by hedging. Third, funding and carry, such as the cost of financing inventory or income earned from holding it. A good desk earns steady spread income while keeping inventory risk controlled, and a bad day usually comes from being caught holding a large unhedged position in a sharp move.",
+    "keyPoints": [
+      "Bid-ask spread captured on client flow",
+      "Inventory P&L from price moves, managed by hedging",
+      "Funding and carry on held inventory",
+      "Bad days come from large unhedged positions in sharp moves"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-020",
+    "number": "MKT-35",
+    "lesson": "cm-t-2",
+    "q": "What's the difference between a call option and a put option?",
+    "a": "A call gives the buyer the right, but not the obligation, to buy the underlying at the strike price before or at expiry; a put gives the right to sell at the strike. Call buyers profit when the price rises above the strike plus the premium paid, while put buyers profit when it falls below the strike minus the premium. The buyer's maximum loss is the premium. The seller receives the premium and takes on the obligation, with potentially large losses: unlimited for an uncovered call, and down to zero on the underlying for a put.",
+    "keyPoints": [
+      "Call: right to buy at the strike; put: right to sell",
+      "Call profits above strike + premium; put below strike − premium",
+      "Buyer's max loss is the premium",
+      "Seller: uncovered call loss unlimited; put loss to zero on stock"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-021",
+    "number": "MKT-104",
+    "lesson": "cm-t-2",
+    "q": "You buy a call with a $100 strike for a $5 premium. What's your P&L if the stock is at $112 at expiry? At $95?",
+    "a": "At $112, the call is worth $12 of intrinsic value, so the P&L is $12 - $5 = $7 per share, or $700 on a standard 100-share contract. At $95, the call expires worthless, and you lose the $5 premium, or $500 per contract. The breakeven at expiry is the strike plus the premium, $105. Your loss is capped at the premium while your upside is unlimited, which is the key appeal of buying calls.",
+    "keyPoints": [
+      "At $112: $12 intrinsic − $5 = $7/share, $700/contract",
+      "At $95: expires worthless, lose $500",
+      "Breakeven = strike + premium = $105",
+      "Loss capped at premium, upside unlimited"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-022",
+    "number": "MKT-36",
+    "lesson": "cm-t-2",
+    "q": "What factors affect the price of an option?",
+    "a": "There are six main inputs: the underlying price, the strike price, time to expiry, volatility, interest rates, and dividends. For a call, value rises with a higher underlying price, lower strike, longer time, higher volatility, and higher interest rates, and falls with higher expected dividends. For a put, the price and strike effects reverse, higher rates lower the value, and higher dividends raise it, while more time and more volatility generally increase both. Volatility is the only input that isn't directly observable, which is why options are often quoted in implied volatility.",
+    "keyPoints": [
+      "Six inputs: spot, strike, time, volatility, rates, dividends",
+      "Call rises with spot, time, vol, rates; falls with dividends",
+      "Put: spot and strike reverse; rates lower it, dividends raise it",
+      "Volatility is the only unobservable input: quoted as implied vol"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-023",
+    "number": "MKT-105",
+    "lesson": "cm-t-2",
+    "q": "What's the difference between an option's intrinsic value and time value?",
+    "a": "Intrinsic value is what the option would be worth if exercised right now: for a call, the stock price minus the strike, if positive; for a put, the strike minus the stock price, if positive. Time value is everything above that, reflecting the chance the option becomes more valuable before expiry. For example, a $50-strike call trading at $7 with the stock at $55 has $5 of intrinsic value and $2 of time value. Time value is highest for at-the-money options and decays to zero at expiry.",
+    "keyPoints": [
+      "Intrinsic: value if exercised now (S − K for a call)",
+      "Time value: everything above intrinsic",
+      "$50 call at $7, stock $55: $5 intrinsic, $2 time",
+      "Time value highest at the money, decays to zero at expiry"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-024",
+    "number": "MKT-55",
+    "lesson": "cm-t-2",
+    "q": "What is put-call parity? Use it to price an option.",
+    "a": "Put-call parity links European call and put prices with the same strike and expiry: call - put = stock - present value of the strike. If it doesn't hold, there's an arbitrage. For example, the stock is $100, the strike is $100, the present value of the strike is $97, and the put costs $4. Then call = 100 - 97 + 4 = $7. If the call traded at $8, you'd sell the call, buy the put, buy the stock, and borrow $97, locking in $1 of riskless profit.",
+    "keyPoints": [
+      "Call − put = stock − PV(strike), European options",
+      "100 − 97 + 4 = $7 call",
+      "Call at $8: sell call, buy put, buy stock, borrow $97",
+      "Locks in $1 riskless profit"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-025",
+    "number": "MKT-174",
+    "lesson": "cm-t-2",
+    "q": "What's the difference between implied and historical volatility?",
+    "a": "Historical, or realized, volatility is the annualized standard deviation of the underlying's past returns, which you calculate from price data. Implied volatility is the volatility that, plugged into an option pricing model, makes the model price equal the option's market price, so it reflects the market's expectation of future volatility plus a risk premium. Implied volatility typically trades above realized volatility on average, because option sellers demand compensation for tail risk. Traders compare the two to judge whether options look cheap or expensive.",
+    "keyPoints": [
+      "Historical: annualized std. dev. of past returns",
+      "Implied: vol that makes the model price match market",
+      "Implied usually above realized: sellers want tail compensation",
+      "Compare the two to judge cheap or expensive options"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-026",
+    "number": "MKT-37",
+    "lesson": "cm-t-2",
+    "q": "What is delta?",
+    "a": "Delta measures how much an option's price changes for a $1 move in the underlying. A call's delta ranges from 0 to 1 and a put's from -1 to 0. An at-the-money call has a delta around 0.5, so if the stock rises $1, the call gains about $0.50. Deep in-the-money calls approach 1 and far out-of-the-money calls approach 0. Delta also tells you the hedge ratio: to hedge 10 calls with delta 0.5 on 100-share contracts, you'd short 500 shares. It's also sometimes used as a rough probability of finishing in the money.",
+    "keyPoints": [
+      "Option price change per $1 move in the underlying",
+      "Call 0 to 1, put −1 to 0; ATM ≈ 0.5",
+      "Hedge ratio: 10 calls × 100 × 0.5 = short 500 shares",
+      "Rough probability of finishing in the money"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-027",
+    "number": "MKT-175",
+    "lesson": "cm-t-2",
+    "q": "What is gamma, and when is it highest?",
+    "a": "Gamma is the rate of change of delta for a $1 move in the underlying, so it measures how quickly your hedge ratio changes. Long options have positive gamma: as the stock rises, a call's delta increases, so you gain more on the way up and lose less on the way down. Gamma is highest for at-the-money options close to expiry, because delta swings quickly from near 0 to near 1 as the stock crosses the strike. That makes short-dated at-the-money options the hardest to hedge.",
+    "keyPoints": [
+      "Rate of change of delta per $1 move",
+      "Long options = positive gamma: gain more up, lose less down",
+      "Highest for at-the-money options near expiry",
+      "Short-dated ATM options are hardest to hedge"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-028",
+    "number": "MKT-106",
+    "lesson": "cm-t-2",
+    "q": "What is theta?",
+    "a": "Theta measures how much an option's value decreases as one day passes, holding everything else constant. Long options usually have negative theta, since time value erodes as expiry approaches, while option sellers collect that decay. For example, a theta of -0.05 means the option loses about $0.05 per share per day. Time decay accelerates as expiry nears, especially for at-the-money options. Theta is the cost of owning gamma: long-option holders pay theta for the chance to profit from large moves.",
+    "keyPoints": [
+      "Value lost as one day passes, all else equal",
+      "Long options: negative theta; sellers collect decay",
+      "Theta −0.05 = lose $0.05/share per day",
+      "Theta is the cost of owning gamma; accelerates near expiry"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-029",
+    "number": "MKT-176",
+    "lesson": "cm-t-2",
+    "q": "What is vega, and which options have the most of it?",
+    "a": "Vega measures how much an option's price changes for a one-percentage-point change in implied volatility. Long calls and long puts both have positive vega, since higher volatility increases the chance of a large payoff. For example, an option with a vega of 0.20 gains $0.20 if implied volatility rises from 25% to 26%. Vega is highest for at-the-money, longer-dated options, because they have the most time value. Traders who want to bet on volatility itself, not direction, take vega exposure while staying delta-neutral.",
+    "keyPoints": [
+      "Price change per 1-point change in implied vol",
+      "Long calls and puts both have positive vega",
+      "Vega 0.20: +$0.20 if implied vol goes 25% to 26%",
+      "Highest for at-the-money, longer-dated options"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-030",
+    "number": "MKT-189",
+    "lesson": "cm-t-2",
+    "q": "Walk me through delta hedging an option position.",
+    "a": "Say you sell 100 at-the-money call contracts on 100 shares each, with a delta of 0.5. Your position delta is -100 x 100 x 0.5 = -5,000 shares, so you buy 5,000 shares to be delta-neutral. If the stock rises and delta goes to 0.6, your short calls now represent -6,000 shares, so you buy 1,000 more. If it falls and delta drops to 0.4, you sell 1,000. Because you're short gamma, you're always buying high and selling low when rehedging; you profit only if the theta you collect exceeds those rehedging losses, meaning realized volatility comes in below the implied volatility you sold.",
+    "keyPoints": [
+      "Short 100 contracts × 100 × 0.5 delta = −5,000 shares",
+      "Buy 5,000 shares to be delta-neutral",
+      "Delta to 0.6: buy 1,000 more; to 0.4: sell 1,000",
+      "Short gamma: profit only if realized vol < implied vol sold"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-031",
+    "number": "MKT-177",
+    "lesson": "cm-t-2",
+    "q": "What is a straddle, and when would you use one?",
+    "a": "A long straddle is buying a call and a put with the same strike and expiry, usually at the money. It profits from a large move in either direction and loses if the stock stays near the strike. For example, with the stock at $100, buying a $100 call for $4 and a $100 put for $4 costs $8, so you need the stock above $108 or below $92 at expiry to profit. It's used ahead of events like earnings when you expect a big move but aren't sure of the direction, essentially betting that realized volatility will exceed implied volatility.",
+    "keyPoints": [
+      "Buy a call and a put, same strike and expiry",
+      "Profits from a big move either way",
+      "$4 + $4 = $8 cost: need above $108 or below $92",
+      "Bet realized vol exceeds implied; used around earnings"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-032",
+    "number": "MKT-107",
+    "lesson": "cm-t-2",
+    "q": "What are a covered call and a protective put?",
+    "a": "A covered call means owning the stock and selling a call against it. You collect the premium, which adds income, but give up upside above the strike; it suits a neutral to mildly bullish view. A protective put means owning the stock and buying a put, which works like insurance: you keep the upside but losses below the strike are limited, at the cost of the premium. For example, owning a stock at $100 with a $90 put bought for $2 caps your maximum loss at $12 per share.",
+    "keyPoints": [
+      "Covered call: own stock, sell a call",
+      "Collect premium, give up upside above the strike",
+      "Protective put: own stock, buy a put as insurance",
+      "$100 stock, $90 put for $2: max loss $12/share"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-033",
+    "number": "MKT-369",
+    "lesson": "cm-t-2",
+    "q": "What is volatility skew, and why does it exist in equity markets?",
+    "a": "Skew means implied volatility differs across strikes for the same expiry. In equity index options, lower-strike puts usually have higher implied volatility than at-the-money or higher-strike options. This reflects the fact that markets tend to fall faster than they rise, that volatility spikes in sell-offs, and that investors consistently pay up for downside protection. Black-Scholes assumes constant volatility, so skew shows where the model's assumptions break down. In some commodities, the skew can tilt the other way, since price spikes are the bigger risk.",
+    "keyPoints": [
+      "Implied vol differs across strikes for the same expiry",
+      "Equity index: low-strike puts have higher implied vol",
+      "Markets fall faster than they rise; vol spikes in sell-offs",
+      "Shows where Black-Scholes' constant-vol assumption breaks"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-034",
+    "number": "MKT-293",
+    "lesson": "cm-t-2",
+    "q": "Why would you never early-exercise an American call on a stock that doesn't pay dividends?",
+    "a": "Because the call is always worth at least as much alive as exercised. Exercising early captures only intrinsic value and throws away the remaining time value. It also means paying the strike sooner, giving up interest on that cash, and losing the protection the option provides if the stock later falls. If you want to lock in gains, selling the call in the market is better than exercising. With dividends, early exercise just before the ex-dividend date can make sense if the dividend exceeds the remaining time value.",
+    "keyPoints": [
+      "A call is worth at least as much alive as exercised",
+      "Early exercise throws away time value",
+      "Also pays the strike sooner and loses downside protection",
+      "Exception: just before ex-dividend if dividend > time value"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-035",
+    "number": "MKT-294",
+    "lesson": "cm-t-2",
+    "q": "How do interest rates affect option prices?",
+    "a": "Higher interest rates increase call values and decrease put values; the sensitivity is called rho. Intuitively, buying a call lets you defer paying the strike, which is more valuable when rates are high, since you can earn interest on the cash in the meantime. A put, by contrast, means receiving the strike later, and a delayed receipt is worth less when rates are higher. The effect is small for short-dated options but more meaningful for long-dated options, like LEAPS.",
+    "keyPoints": [
+      "Higher rates raise calls, lower puts; sensitivity is rho",
+      "Call defers paying the strike: worth more when rates are high",
+      "Put receives the strike later: worth less",
+      "Small for short-dated, bigger for long-dated like LEAPS"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-036",
+    "number": "MKT-295",
+    "lesson": "cm-t-2",
+    "q": "How do the Greeks of an at-the-money option change as expiry approaches?",
+    "a": "As expiry nears, an at-the-money option's delta stays around 0.5, but gamma rises sharply, because a small move now determines whether the option finishes in or out of the money. Theta also becomes more negative, since the remaining time value decays faster in the final days. Vega falls, because there's little time left for volatility changes to matter. So near-dated at-the-money options are the most sensitive to price moves and time decay, and the least sensitive to changes in implied volatility.",
+    "keyPoints": [
+      "Delta stays around 0.5",
+      "Gamma rises sharply",
+      "Theta becomes more negative",
+      "Vega falls: little time left for vol to matter"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-037",
+    "number": "MKT-370",
+    "lesson": "cm-t-2",
+    "q": "What's the difference between being long gamma and short gamma, and how does each make money?",
+    "a": "A long-gamma trader owns options and delta hedges. As the stock rallies, delta rises, so they sell stock; as it drops, they buy, which means they're buying low and selling high. They make money if realized volatility exceeds the implied volatility they paid, with theta decay as the cost. A short-gamma trader has sold options and must buy high and sell low when rehedging; they collect theta and profit if the market stays calm. Short gamma earns steady income but faces large losses in big moves.",
+    "keyPoints": [
+      "Long gamma: own options, delta hedge, buy low and sell high",
+      "Wins if realized vol exceeds implied paid; pays theta",
+      "Short gamma: buy high and sell low when rehedging",
+      "Short gamma collects theta but faces big losses in large moves"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-038",
+    "number": "MKT-296",
+    "lesson": "cm-t-2",
+    "q": "You buy a $50 call for $4 and sell a $60 call for $1. What are your max profit, max loss, and breakeven?",
+    "a": "This is a bull call spread with a net cost of $3. The maximum loss is the $3 premium, which happens if the stock ends below $50. The maximum profit is the width of the strikes minus the cost: $10 - $3 = $7, which happens at or above $60. The breakeven at expiry is $50 + $3 = $53. Compared with buying the $50 call outright, the spread is cheaper and has lower breakeven, but caps the upside, which suits a moderately bullish view.",
+    "keyPoints": [
+      "Bull call spread, net cost $3",
+      "Max loss $3 below $50",
+      "Max profit $10 − $3 = $7 at or above $60",
+      "Breakeven $50 + $3 = $53"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-039",
+    "number": "MKT-221",
+    "lesson": "cm-t-2",
+    "q": "What do in-the-money, at-the-money, and out-of-the-money mean?",
+    "a": "They describe the relationship between the strike and the underlying price. A call is in the money when the stock is above the strike, at the money when they're roughly equal, and out of the money when the stock is below the strike. For puts, it's the reverse: a put is in the money when the stock is below the strike. For example, with a stock at $100, a $90 call and a $110 put are both in the money. Out-of-the-money options have only time value, while in-the-money options also have intrinsic value.",
+    "keyPoints": [
+      "Call ITM when stock above strike; put ITM when below",
+      "ATM: stock roughly equals strike",
+      "Stock $100: $90 call and $110 put both in the money",
+      "OTM options have only time value"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-040",
+    "number": "MKT-38",
+    "lesson": "cm-t-3",
+    "q": "What's the difference between a forward and a futures contract?",
+    "a": "Both are agreements to buy or sell an asset at a set price on a future date. Forwards are private, customized contracts traded over the counter between two parties, usually settled at maturity, which creates counterparty credit risk. Futures are standardized contracts traded on exchanges and cleared through a clearing house, marked to market daily with margin posted and exchanged, which nearly eliminates counterparty risk. Futures are more liquid and easy to close out, while forwards can be tailored to exact amounts and dates.",
+    "keyPoints": [
+      "Both: buy or sell at a set price on a future date",
+      "Forwards: private, customized, OTC, settled at maturity",
+      "Futures: standardized, exchange-traded, cleared, marked daily",
+      "Forwards carry counterparty risk; futures nearly eliminate it"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-041",
+    "number": "MKT-178",
+    "lesson": "cm-t-3",
+    "q": "How do initial and maintenance margin work on a futures contract? Give an example.",
+    "a": "Initial margin is the collateral you post to open a position; maintenance margin is the minimum balance you must keep. Daily gains and losses are credited or debited to your margin account. Say initial margin is $10,000 and maintenance is $7,500. You go long, and the contract loses $3,000 over two days, leaving $7,000. That's below maintenance, so you get a margin call to top the account back up to the initial $10,000, meaning you post $3,000. If you can't meet the call, the broker closes out your position.",
+    "keyPoints": [
+      "Initial margin opens; maintenance is the minimum balance",
+      "$10,000 initial, $7,500 maintenance, −$3,000 → $7,000",
+      "Margin call: top back up to initial, post $3,000",
+      "Watch out: top up to initial, not just to maintenance"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-042",
+    "number": "MKT-108",
+    "lesson": "cm-t-3",
+    "q": "What role does a clearing house play?",
+    "a": "A clearing house steps in as the counterparty to both sides of every trade: buyer to every seller and seller to every buyer. That means traders face the clearing house instead of each other, which removes most counterparty risk. The clearing house manages that risk by collecting initial margin, marking positions to market daily, collecting variation margin, and holding a default fund contributed by its members. Post-2008 regulation pushed many standardized OTC derivatives, like interest rate swaps, into central clearing for this reason.",
+    "keyPoints": [
+      "Counterparty to both sides of every trade",
+      "Removes most bilateral counterparty risk",
+      "Tools: initial margin, daily marks, variation margin, default fund",
+      "Post-2008: standardized OTC swaps pushed into clearing"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-043",
+    "number": "MKT-179",
+    "lesson": "cm-t-3",
+    "q": "How do you price a forward contract? Walk me through an example.",
+    "a": "A forward price equals the spot price adjusted for the cost of carrying the asset until delivery: spot times one plus the financing rate, minus income from the asset like dividends, plus storage costs for commodities. For example, a stock trading at $100 with a 5% annual interest rate and no dividends has a one-year forward price of about $105. If the forward traded at $108, you'd borrow $100, buy the stock, and sell the forward at $108, locking in a $3 riskless profit after repaying $105. That arbitrage keeps forward prices aligned with the cost of carry.",
+    "keyPoints": [
+      "Forward = spot × (1 + rate) − income + storage costs",
+      "$100 stock, 5% rate, no dividends: ~$105 forward",
+      "Forward at $108: borrow, buy stock, sell forward",
+      "Locks in $3 riskless profit; arbitrage enforces cost of carry"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-044",
+    "number": "MKT-180",
+    "lesson": "cm-t-3",
+    "q": "What are contango and backwardation?",
+    "a": "Contango is when futures prices are above the spot price, with longer-dated contracts priced higher, which typically reflects storage and financing costs. Backwardation is when futures prices are below spot, often because of a current supply shortage or a high benefit to holding the physical asset now, called convenience yield. It matters for investors who roll futures: in contango, rolling means selling the cheaper expiring contract and buying a pricier one, which drags on returns, while backwardation produces a positive roll yield.",
+    "keyPoints": [
+      "Contango: futures above spot, reflects storage and financing",
+      "Backwardation: futures below spot, shortages, convenience yield",
+      "Rolling in contango drags on returns",
+      "Backwardation produces positive roll yield"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-045",
+    "number": "MKT-109",
+    "lesson": "cm-t-3",
+    "q": "What is an interest rate swap?",
+    "a": "An interest rate swap is an agreement between two parties to exchange interest payments on a notional principal amount, most commonly fixed for floating. One party pays a fixed rate and receives a floating rate, such as a benchmark overnight rate, while the other does the reverse. The notional itself isn't exchanged; only the net interest difference is paid on each date. Swaps are used to hedge interest rate risk, change the character of debt from fixed to floating or the reverse, and to speculate on rate moves.",
+    "keyPoints": [
+      "Exchange interest payments on a notional, usually fixed for floating",
+      "One pays fixed and receives floating; the other the reverse",
+      "Notional isn't exchanged, only net interest",
+      "Uses: hedge rate risk, change debt profile, speculate"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-046",
+    "number": "MKT-297",
+    "lesson": "cm-t-3",
+    "q": "Why would a company enter into a fixed-for-floating interest rate swap? Give an example.",
+    "a": "Companies use swaps to change their interest rate exposure without refinancing. Say a company has a $100 million floating-rate loan and worries rates will rise. It enters a swap paying 4% fixed and receiving floating. If the floating rate rises to 6%, the company pays 6% on the loan but receives 6% on the swap and pays 4%, so its net cost is effectively fixed at 4% plus any loan spread. The company gives up the benefit if rates fall, but gains certainty over its interest costs.",
+    "keyPoints": [
+      "Changes rate exposure without refinancing",
+      "$100M floating loan: pay 4% fixed, receive floating",
+      "Floating at 6%: net cost fixed at 4% plus loan spread",
+      "Tradeoff: gives up the benefit if rates fall"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-047",
+    "number": "MKT-110",
+    "lesson": "cm-t-3",
+    "q": "What is a credit default swap?",
+    "a": "A CDS is a contract that works like insurance against a borrower defaulting. The protection buyer pays a regular premium, quoted as a spread in basis points per year on the notional, to the protection seller. If the reference entity has a credit event, like a default or bankruptcy, the seller pays the buyer the loss, which equals the notional minus the recovery value. Investors use CDS to hedge bond holdings, to take a short credit position without owning the bond, or to take credit exposure as a seller.",
+    "keyPoints": [
+      "Insurance against a borrower defaulting",
+      "Buyer pays a spread in bp per year on notional",
+      "Credit event: seller pays notional − recovery",
+      "Uses: hedge bonds, short credit, or sell protection for exposure"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-048",
+    "number": "MKT-298",
+    "lesson": "cm-t-3",
+    "q": "You buy $10 million of CDS protection at 200 basis points, and the company defaults with 40% recovery. What happens?",
+    "a": "You'd pay 2% of $10 million, or $200,000 a year, typically in quarterly installments of $50,000, until maturity or a credit event. When the company defaults, the protection seller pays you the notional times one minus recovery: $10 million x 60% = $6 million. So your net gain is $6 million minus the premiums you've paid up to that point. A rough rule is that the CDS spread approximately equals the annual default probability times the loss given default, so 200 bp with 60% loss implies about a 3.3% annual default probability.",
+    "keyPoints": [
+      "Premium: 2% × $10M = $200,000/year, $50,000 quarterly",
+      "Payout: $10M × (1 − 40%) = $6M",
+      "Net gain: $6M minus premiums paid",
+      "Spread ≈ default probability × LGD: 200 bp ÷ 60% ≈ 3.3%"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-049",
+    "number": "MKT-299",
+    "lesson": "cm-t-3",
+    "q": "How would a wheat farmer hedge with futures, and what are the tradeoffs?",
+    "a": "A farmer who will harvest wheat in six months is exposed to falling prices, so they sell wheat futures now to lock in a price. If prices fall, the loss on the physical crop is offset by gains on the short futures position; if prices rise, the farmer gains on the crop but loses on the futures. The net effect is price certainty. The tradeoffs are giving up upside, the need to post margin and fund losses on the futures before the crop is sold, and basis risk if the local price moves differently from the futures price.",
+    "keyPoints": [
+      "Sell wheat futures now to lock in a price",
+      "Futures gains offset crop losses if prices fall",
+      "Tradeoff: gives up upside if prices rise",
+      "Must fund margin; basis risk if local price diverges"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-050",
+    "number": "MKT-300",
+    "lesson": "cm-t-3",
+    "q": "What is basis risk?",
+    "a": "Basis is the difference between the spot price of the asset being hedged and the price of the futures contract used to hedge it. Basis risk is the risk that this difference changes unexpectedly, so the hedge doesn't perfectly offset the exposure. It arises when the hedged asset differs from the contract's underlying, such as hedging jet fuel with crude oil futures, when locations or grades differ, or when the hedge's expiry doesn't match the exposure's timing. Hedging reduces price risk but replaces it with this smaller basis risk.",
+    "keyPoints": [
+      "Basis = spot price of hedged asset − futures price",
+      "Risk the basis changes, so the hedge is imperfect",
+      "Sources: different asset, location, grade, or timing",
+      "Hedging swaps price risk for smaller basis risk"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-051",
+    "number": "MKT-301",
+    "lesson": "cm-t-3",
+    "q": "How is counterparty risk managed in OTC derivatives?",
+    "a": "The main tools are netting, collateral, and central clearing. Under an ISDA master agreement, all trades between two counterparties are netted, so in a default only the net amount is owed. A credit support annex requires posting collateral as the mark-to-market value of trades changes, reducing uncollateralized exposure. Many standardized OTC derivatives are now centrally cleared, putting a clearing house between the parties, and uncleared trades face mandatory initial margin rules. Banks also price the remaining risk through credit valuation adjustments.",
+    "keyPoints": [
+      "Netting under an ISDA master agreement",
+      "Collateral posted under a credit support annex",
+      "Central clearing and mandatory margin for uncleared trades",
+      "Remaining risk priced via CVA"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-052",
+    "number": "MKT-111",
+    "lesson": "cm-t-3",
+    "q": "What does it mean that futures are marked to market daily?",
+    "a": "At the end of each trading day, every futures position is revalued at the settlement price, and gains or losses are paid in cash between the parties' margin accounts. If you're long a contract that rose $2,000 in value today, $2,000 is credited to your account, and the short's account is debited. This daily settlement prevents losses from accumulating, which limits counterparty risk, and it's why futures require cash on hand to meet margin calls even if the position eventually makes money.",
+    "keyPoints": [
+      "Revalued at the settlement price every day",
+      "Gains and losses paid in cash between margin accounts",
+      "Stops losses from accumulating, limiting counterparty risk",
+      "Watch out: need cash for margin even if it eventually wins"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-053",
+    "number": "MKT-371",
+    "lesson": "cm-t-3",
+    "q": "How do you calculate a currency forward rate? Give an example.",
+    "a": "Covered interest rate parity says the forward rate reflects the interest rate differential between the two currencies. The formula is forward = spot x (1 + domestic rate) / (1 + foreign rate). Say EUR/USD spot is 1.10, the US one-year rate is 5%, and the euro rate is 3%. The one-year forward is 1.10 x 1.05 / 1.03, which is about 1.121. The higher-yielding currency, here the dollar, trades at a forward discount, so you can't earn a riskless profit by borrowing in the low-rate currency and investing in the high-rate one while hedging the FX.",
+    "keyPoints": [
+      "Covered interest parity: F = spot × (1 + r_dom) ÷ (1 + r_for)",
+      "1.10 × 1.05 ÷ 1.03 ≈ 1.121",
+      "Higher-yielding currency trades at a forward discount",
+      "Watch out: hedged carry earns no riskless profit"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-054",
+    "number": "MKT-372",
+    "lesson": "cm-t-3",
+    "q": "What's the value of an interest rate swap at inception, and how does it change afterward?",
+    "a": "At inception, a swap is typically priced so it has zero value to both parties: the fixed rate is set so the present value of the fixed payments equals the present value of expected floating payments. After that, its value changes as rates move. If rates rise, the fixed-rate payer gains, since they're locked into paying below-market fixed while receiving higher floating payments; the value equals the present value of the difference between the new market swap rate and the contract rate over the remaining life. The fixed-rate receiver loses the same amount.",
+    "keyPoints": [
+      "Zero value at inception: PV fixed = PV expected floating",
+      "Value changes as rates move afterward",
+      "Rates rise: fixed payer gains, receiver loses equally",
+      "Value = PV of (market swap rate − contract rate) over remaining life"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-055",
+    "number": "MKT-222",
+    "lesson": "cm-t-3",
+    "q": "What's the difference between physical and cash settlement?",
+    "a": "With physical settlement, the underlying asset is actually delivered at expiry: a crude oil futures holder who doesn't close out receives barrels of oil at a designated location. With cash settlement, no asset changes hands; the contract is settled with a cash payment equal to the difference between the contract price and the final reference price. Equity index futures are cash-settled, since delivering every stock in the index would be impractical. Most traders close or roll futures before expiry to avoid delivery.",
+    "keyPoints": [
+      "Physical: the asset is delivered at expiry",
+      "Cash: pay the difference vs. final reference price",
+      "Equity index futures are cash-settled",
+      "Most traders close or roll before expiry"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-056",
+    "number": "MKT-373",
+    "lesson": "cm-t-3",
+    "q": "What is the CDS-bond basis, and how could a trader exploit it?",
+    "a": "The CDS-bond basis is the CDS spread minus the bond's credit spread, typically measured over the swap rate. In theory, owning a bond and buying CDS protection should be riskless, so the basis should be near zero. A negative basis means the bond's spread is wider than the CDS, so a trader can buy the bond and buy protection to earn the difference with little credit risk. A positive basis would suggest the opposite. Basis trades carry funding, liquidity, and counterparty risk, and the basis can widen further in stress before converging.",
+    "keyPoints": [
+      "Basis = CDS spread − bond credit spread",
+      "Bond plus CDS should be riskless, so basis near zero",
+      "Negative basis: buy bond and buy protection",
+      "Risks: funding, liquidity, counterparty; can widen before converging"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-057",
+    "number": "MKT-302",
+    "lesson": "cm-t-3",
+    "q": "What is DV01, and how would you use it for an interest rate swap?",
+    "a": "DV01 is the dollar change in a position's value for a one-basis-point move in rates. For a swap, it approximately equals notional times duration times 0.0001. For example, a $100 million five-year swap with a duration of about 4.5 has a DV01 of roughly $45,000: a receive-fixed position gains about $45,000 if rates fall 1 bp. Traders use DV01 to size hedges so exposures offset, for example matching the DV01 of a bond portfolio with an opposite swap position, and to set risk limits by maturity bucket.",
+    "keyPoints": [
+      "Dollar value change per 1 bp move in rates",
+      "≈ notional × duration × 0.0001",
+      "$100M × 4.5 × 0.0001 ≈ $45,000",
+      "Use it to size offsetting hedges and set risk limits"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-058",
+    "number": "MKT-303",
+    "lesson": "cm-t-3",
+    "q": "A portfolio manager has $50 million of stocks with a beta of 1.2 and wants to hedge market exposure with index futures. How many contracts should they sell?",
+    "a": "The number of contracts is portfolio value times beta, divided by the notional value of one futures contract. Suppose the index is at 5,000 and the contract multiplier is $50, so each contract has a notional of $250,000. The hedge is $50 million x 1.2 / $250,000 = 240 contracts sold short. That brings the portfolio's beta to roughly zero. The hedge is imperfect because beta is an estimate and can change, and the portfolio still carries stock-specific risk.",
+    "keyPoints": [
+      "Contracts = portfolio value × beta ÷ contract notional",
+      "Notional: 5,000 × $50 = $250,000",
+      "$50M × 1.2 ÷ $250,000 = 240 contracts short",
+      "Watch out: beta is an estimate; stock-specific risk remains"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-059",
+    "number": "MKT-39",
+    "lesson": "cm-t-4",
+    "q": "What is securitization?",
+    "a": "Securitization is the process of pooling income-generating assets, like mortgages, auto loans, or credit card receivables, and turning them into tradable securities backed by the cash flows from those assets. The originator sells the pool to a special purpose vehicle, which issues bonds to investors, often in several tranches with different levels of risk. Investors are paid from borrowers' payments. It turns illiquid loans into securities that can be sold to a broad investor base.",
+    "keyPoints": [
+      "Pool income-generating assets like mortgages and auto loans",
+      "Originator sells the pool to an SPV",
+      "SPV issues bonds in tranches of differing risk",
+      "Turns illiquid loans into tradable securities"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-060",
+    "number": "MKT-112",
+    "lesson": "cm-t-4",
+    "q": "Why do banks and other lenders securitize loans?",
+    "a": "Securitization lets lenders move loans off their balance sheet, freeing up capital to make more loans and reducing regulatory capital requirements. It also provides funding that's often cheaper than other sources, transfers credit and interest rate risk to investors who want it, and generates fee income from originating and servicing the loans. For investors, it creates securities with a range of risk and return profiles. The main criticism is that originators who don't keep the risk may have less incentive to underwrite carefully.",
+    "keyPoints": [
+      "Moves loans off balance sheet, freeing capital",
+      "Often cheaper funding",
+      "Transfers credit and rate risk; earns origination and servicing fees",
+      "Watch out: weaker underwriting incentives if risk isn't retained"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-061",
+    "number": "MKT-181",
+    "lesson": "cm-t-4",
+    "q": "What is a special purpose vehicle, and why is it used in securitization?",
+    "a": "An SPV is a separate legal entity created to hold the pooled assets and issue the securities. The originator sells the assets to the SPV in a 'true sale,' so if the originator later goes bankrupt, its creditors can't claim the assets and investors are protected. This bankruptcy remoteness means the securities' credit quality depends on the asset pool, not the originator, which can let the securities achieve a higher rating than the originator itself. The SPV typically has no employees and is run under contracts with a servicer and trustee.",
+    "keyPoints": [
+      "Separate legal entity holding the assets and issuing securities",
+      "True sale: originator's creditors can't claim the assets",
+      "Bankruptcy remoteness: credit depends on the pool",
+      "Can be rated higher than the originator itself"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-062",
+    "number": "MKT-113",
+    "lesson": "cm-t-4",
+    "q": "What is a mortgage-backed security, and what's the difference between agency and non-agency MBS?",
+    "a": "An MBS is a bond backed by a pool of mortgage loans, where investors receive the principal and interest payments homeowners make. Agency MBS are issued or guaranteed by government-sponsored enterprises or a government agency, so investors face essentially no credit risk; the main risks are interest rate and prepayment risk. Non-agency, or private-label, MBS are issued by banks without that guarantee, often backed by loans that don't meet agency standards, so investors also bear credit risk and rely on structure and tranching for protection.",
+    "keyPoints": [
+      "Bond backed by mortgage principal and interest payments",
+      "Agency: GSE or agency guarantee, no real credit risk",
+      "Agency risks: interest rate and prepayment",
+      "Non-agency: no guarantee, credit risk, relies on tranching"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-063",
+    "number": "MKT-182",
+    "lesson": "cm-t-4",
+    "q": "What is prepayment risk, and why do MBS have negative convexity?",
+    "a": "Prepayment risk is the risk that homeowners pay off mortgages early, usually by refinancing when rates fall. That returns principal to MBS investors just when they'd have to reinvest it at lower rates, and it caps the bond's price gains. So when rates fall, MBS prices rise less than comparable bonds, and when rates rise, prepayments slow and the bond's duration extends, so prices fall more. That asymmetric behavior is negative convexity. Investors are compensated with a higher yield than similar-duration Treasuries.",
+    "keyPoints": [
+      "Homeowners prepay when rates fall, by refinancing",
+      "Principal returns when reinvestment rates are lower",
+      "Rates fall: price gains capped; rates rise: duration extends",
+      "That asymmetry is negative convexity; paid via higher yield"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-064",
+    "number": "MKT-304",
+    "lesson": "cm-t-4",
+    "q": "What's the difference between a pass-through MBS and a CMO?",
+    "a": "In a pass-through, all investors receive a pro-rata share of the pool's principal and interest payments, including prepayments, so everyone bears the same prepayment risk. A collateralized mortgage obligation takes those cash flows and splits them into tranches with different rules for receiving principal. For example, sequential tranches pay principal to the first tranche until it's retired, then the next, creating short, medium, and long bonds. Other structures like planned amortization classes give some tranches more stable cash flows while support tranches absorb the prepayment volatility.",
+    "keyPoints": [
+      "Pass-through: pro-rata share of all principal and interest",
+      "Everyone bears the same prepayment risk",
+      "CMO: splits cash flows into tranches with principal rules",
+      "Sequential and PAC structures; support tranches absorb volatility"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-065",
+    "number": "MKT-223",
+    "lesson": "cm-t-4",
+    "q": "What are asset-backed securities? Give some examples.",
+    "a": "ABS are securities backed by pools of non-mortgage assets that generate cash flows. Common examples include auto loans, credit card receivables, student loans, equipment leases, and more specialized collateral like aircraft leases or royalty streams. Structures differ by asset: auto loans amortize over a fixed schedule, while credit card ABS use a revolving period where principal payments are reinvested in new receivables. Like MBS, they're usually tranched to create senior bonds with high credit ratings.",
+    "keyPoints": [
+      "Backed by non-mortgage assets that generate cash",
+      "Auto loans, credit cards, student loans, equipment leases",
+      "Auto amortizes; credit card ABS use a revolving period",
+      "Tranched to create highly rated senior bonds"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-066",
+    "number": "MKT-183",
+    "lesson": "cm-t-4",
+    "q": "What's the difference between a CDO and a CLO?",
+    "a": "Both are securitizations that pool debt and issue tranches. A CLO, collateralized loan obligation, is backed by a diversified pool of senior secured leveraged loans to companies, usually managed actively by a CLO manager who can buy and sell loans. A CDO, collateralized debt obligation, is a broader term; the ones that caused trouble in the 2008 crisis were backed by other structured products, such as subprime MBS tranches, which concentrated correlated housing risk. CLOs benefit from senior secured collateral, corporate diversification, and structural protection tests.",
+    "keyPoints": [
+      "Both pool debt and issue tranches",
+      "CLO: senior secured leveraged loans, actively managed",
+      "Crisis CDOs: backed by subprime MBS tranches, correlated housing risk",
+      "CLOs: senior collateral, diversification, coverage tests"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-067",
+    "number": "MKT-184",
+    "lesson": "cm-t-4",
+    "q": "How does a securitization waterfall work across senior, mezzanine, and equity tranches?",
+    "a": "Cash from the asset pool is paid out in order of seniority. The senior tranche gets its interest and principal first, then mezzanine, and the equity tranche receives whatever is left. Losses flow the other way: they hit equity first, then mezzanine, and senior only after the junior tranches are wiped out. For example, in a $100 million pool with $80 million senior, $15 million mezzanine, and $5 million equity, the first $5 million of losses falls on the equity. That's why senior tranches carry high ratings and low yields while equity earns the highest expected return.",
+    "keyPoints": [
+      "Cash paid top-down: senior, mezzanine, then equity",
+      "Losses hit bottom-up: equity first",
+      "$80M / $15M / $5M: first $5M of losses hits equity",
+      "Senior: high rating, low yield; equity: highest expected return"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-068",
+    "number": "MKT-305",
+    "lesson": "cm-t-4",
+    "q": "What forms of credit enhancement are used in securitizations?",
+    "a": "Internal credit enhancements include subordination, where junior tranches absorb losses before senior ones; overcollateralization, where the collateral pool exceeds the securities issued; excess spread, where the interest earned on the assets exceeds interest paid on the bonds, providing a cushion; and reserve accounts funded with cash. External enhancements include guarantees or insurance from third parties, such as bond insurers. These protections allow senior tranches to achieve higher ratings than the underlying loans would on their own.",
+    "keyPoints": [
+      "Subordination: junior tranches absorb losses first",
+      "Overcollateralization and excess spread",
+      "Reserve accounts funded with cash",
+      "External: third-party guarantees or bond insurance"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-069",
+    "number": "MKT-185",
+    "lesson": "cm-t-4",
+    "q": "How did securitized products contribute to the 2008 financial crisis?",
+    "a": "Originators made increasingly risky subprime mortgages because they could sell them into securitizations, weakening incentives to underwrite carefully. Those mortgages were packaged into MBS, and the risky tranches were repackaged again into CDOs, many of which received high ratings based on models that underestimated how correlated housing defaults could be. When home prices fell nationally, defaults surged together, senior tranches thought to be safe took losses, and banks and investors holding them with leverage suffered huge write-downs, triggering a funding crisis.",
+    "keyPoints": [
+      "Originate-to-sell weakened underwriting of subprime loans",
+      "Risky MBS tranches repackaged into CDOs",
+      "Ratings models underestimated housing default correlation",
+      "National price drop hit senior tranches; leverage caused a funding crisis"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-070",
+    "number": "MKT-374",
+    "lesson": "cm-t-4",
+    "q": "Why have CLOs generally performed better than the CDOs of the financial crisis?",
+    "a": "CLOs are backed by senior secured corporate loans, which rank first in the capital structure and historically have had relatively high recoveries. The loans come from many companies across different industries, giving real diversification, unlike CDOs whose housing-related collateral was highly correlated. CLOs are actively managed and include coverage tests that divert cash to senior tranches when collateral quality deteriorates. Their structure also generally avoids forced liquidation from market price drops, so managers can ride out downturns.",
+    "keyPoints": [
+      "Backed by senior secured loans with higher recoveries",
+      "Diversified across companies and industries",
+      "Active management and coverage tests divert cash to seniors",
+      "No forced liquidation on price drops"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-071",
+    "number": "MKT-306",
+    "lesson": "cm-t-4",
+    "q": "What is extension risk in MBS?",
+    "a": "Extension risk is the risk that when interest rates rise, homeowners refinance less and stay in their homes longer, so prepayments slow and the MBS's expected life lengthens. The investor is stuck holding a below-market coupon for longer, and the bond's duration increases just as rates rise, causing larger price declines than a comparable fixed-maturity bond. It's the flip side of prepayment risk, and together they create the negative convexity of MBS. Longer tranches in a CMO structure bear more of it.",
+    "keyPoints": [
+      "Rates rise, refinancing slows, prepayments slow",
+      "Expected life lengthens at a below-market coupon",
+      "Duration rises just as rates rise: bigger price drops",
+      "Flip side of prepayment risk; worst in longer CMO tranches"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-trading-072",
+    "number": "MKT-375",
+    "lesson": "cm-t-4",
+    "q": "What are interest-only and principal-only strips, and how do they react to rate changes?",
+    "a": "An MBS can be split into an IO strip, which receives only the interest payments, and a PO strip, which receives only the principal payments. POs are bought at a deep discount and benefit from faster prepayments, since principal comes back sooner, so they gain a lot when rates fall. IOs lose when prepayments speed up, because interest payments stop when principal is repaid, so their value can rise as rates rise and prepayments slow, which is unusual for a fixed-income security. Investors use IOs to hedge MBS portfolios or bet on prepayment speeds.",
+    "keyPoints": [
+      "IO gets only interest; PO gets only principal",
+      "PO bought at deep discount, gains when prepayments speed up",
+      "IO loses when prepayments speed up",
+      "IO can gain as rates rise: unusual for fixed income"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-073",
+    "number": "MKT-376",
+    "lesson": "cm-t-4",
+    "q": "What are the overcollateralization and interest coverage tests in a CLO?",
+    "a": "These tests protect senior investors. The overcollateralization test compares the par value of the loan pool, with haircuts for defaulted or low-rated loans, to the principal of a tranche and those senior to it; the interest coverage test compares interest earned on the pool to interest due on those tranches. If a test falls below its threshold, cash that would normally flow to junior tranches and equity is diverted to pay down the senior notes until the test is back in compliance. This self-correcting mechanism is a key reason CLO senior tranches have been resilient.",
+    "keyPoints": [
+      "OC test: haircut pool par vs. tranche and senior principal",
+      "IC test: pool interest vs. interest due",
+      "Failure diverts cash from junior and equity to pay down seniors",
+      "Self-correcting mechanism behind CLO senior resilience"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-074",
+    "number": "MKT-377",
+    "lesson": "cm-t-4",
+    "q": "What are CPR and SMM, and how do they relate?",
+    "a": "CPR, the conditional prepayment rate, is the annualized percentage of a mortgage pool's remaining principal expected to prepay. SMM, the single monthly mortality rate, is the monthly equivalent. They're related by SMM = 1 - (1 - CPR)^(1/12). For example, a CPR of 12% gives an SMM of about 1.06%, meaning roughly 1.06% of the remaining balance, beyond scheduled principal, prepays each month. Investors use prepayment assumptions like these to project MBS cash flows, average life, and yield.",
+    "keyPoints": [
+      "CPR: annualized share of remaining principal prepaid",
+      "SMM: the monthly equivalent",
+      "SMM = 1 − (1 − CPR)^(1/12)",
+      "12% CPR ≈ 1.06% SMM"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-075",
+    "number": "MKT-378",
+    "lesson": "cm-t-4",
+    "q": "How does default correlation affect the value of different tranches?",
+    "a": "Higher default correlation means loans tend to default together, which spreads outcomes toward the extremes: either very few defaults or many. That tends to help the equity tranche, which is wiped out in moderate and severe scenarios alike, because it raises the chance of the low-default outcome where equity survives. Senior tranches are hurt, because higher correlation raises the chance of an extreme scenario where losses eat through the junior tranches and reach them. Underestimating correlation is what made senior CDO tranches look safer than they were.",
+    "keyPoints": [
+      "Higher correlation pushes outcomes to extremes",
+      "Helps equity: raises the chance of few defaults",
+      "Hurts senior: raises the chance losses reach it",
+      "Watch out: underestimated correlation made senior CDOs look safe"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-076",
+    "number": "MKT-224",
+    "lesson": "cm-t-4",
+    "q": "Who typically buys each tranche of a securitization?",
+    "a": "Senior, highly rated tranches are bought by investors seeking safety and yield above government bonds, such as banks, insurance companies, pension funds, and money managers with rating constraints. Mezzanine tranches attract investors willing to take more credit risk for higher yields, like credit hedge funds, insurers, and asset managers. Equity tranches, which absorb the first losses but receive residual cash flows, are bought by hedge funds, private credit funds, specialist managers, and often the originator or manager itself, which helps align incentives.",
+    "keyPoints": [
+      "Senior: banks, insurers, pensions, rating-constrained managers",
+      "Mezzanine: credit hedge funds, insurers, asset managers",
+      "Equity: hedge funds, private credit, specialists",
+      "Originator or manager often holds equity to align incentives"
+    ],
+    "difficulty": "easy"
+  }
+]

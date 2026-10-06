@@ -1,0 +1,441 @@
+{
+  "EV-1": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "must-know",
+      "Restructuring": "must-know",
+      "Hedge Fund / Equity Research": "must-know",
+      "Corporate FP&A": "must-know",
+      "Sales & Trading": "must-know"
+    },
+    "why": "The most-asked question in the topic, in every role."
+  },
+  "EV-2": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "must-know",
+      "Restructuring": "must-know",
+      "Hedge Fund / Equity Research": "must-know",
+      "Corporate FP&A": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "The bridge itself; every other bridge question builds on it."
+  },
+  "EV-3": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "must-know",
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "Matching multiples to EV or equity value; a classic trap in comps."
+  },
+  "EV-5": {
+    "tiers": {
+      "Investment Banking": "must-know"
+    },
+    "why": "Raising debt held as cash: the canonical \"what happens to EV\" test."
+  },
+  "EV-8": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "essential",
+      "Corporate FP&A": "essential",
+      "Sales & Trading": "must-know"
+    },
+    "why": "Why debt is cheaper than equity: risk, seniority and the tax shield."
+  },
+  "EV-9": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Restructuring": "essential"
+    },
+    "why": "The interest tax shield, and what it is worth."
+  },
+  "EV-10": {
+    "tiers": {
+      "Private Equity": "must-know",
+      "Restructuring": "must-know",
+      "Sales & Trading": "must-know"
+    },
+    "why": "The capital stack from senior to junior; the base of every credit discussion."
+  },
+  "EV-11": {
+    "tiers": {
+      "Corporate FP&A": "must-know"
+    },
+    "why": "Uses of excess cash; FP&A frames capital allocation for the CFO."
+  },
+  "EV-12": {
+    "tiers": {
+      "Restructuring": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "Preferred stock and where it sits in the stack."
+  },
+  "EV-13": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "essential",
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "A worked EV calculation with numbers."
+  },
+  "EV-14": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "DCF enterprise value to implied share price; how a price target is built."
+  },
+  "EV-15": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Worked treasury stock method example."
+  },
+  "EV-16": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Buyback effects on EV, equity value and share price; a standard follow-up."
+  },
+  "EV-17": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "must-know",
+      "Restructuring": "essential",
+      "Corporate FP&A": "essential"
+    },
+    "why": "Why not all debt: distress costs and debt capacity, central to sponsors."
+  },
+  "EV-19": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Corporate FP&A": "must-know"
+    },
+    "why": "Buyback vs dividend; the capital-return choice FP&A models."
+  },
+  "EV-21": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Corporate FP&A": "essential"
+    },
+    "why": "Buyback EPS math; analysts and FP&A get asked this with numbers."
+  },
+  "EV-28": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Restructuring": "essential"
+    },
+    "why": "What counts as debt in the bridge; for Restructuring, what counts as a claim."
+  },
+  "EV-29": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Net debt vs total debt; the basis of net leverage."
+  },
+  "EV-31": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "essential",
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "The treasury stock method; the canonical diluted-shares question."
+  },
+  "EV-39": {
+    "tiers": {
+      "Private Equity": "must-know",
+      "Restructuring": "must-know",
+      "Corporate FP&A": "essential"
+    },
+    "why": "Debt/EBITDA and credit metrics; the language of leverage."
+  },
+  "EV-40": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Restructuring": "must-know",
+      "Corporate FP&A": "essential"
+    },
+    "why": "Covenants: what trips a default and constrains the borrower."
+  },
+  "EV-41": {
+    "tiers": {
+      "Corporate FP&A": "essential"
+    },
+    "why": "Estimating cost of debt and equity; feeds hurdle rates in planning."
+  },
+  "EV-43": {
+    "tiers": {
+      "Restructuring": "must-know"
+    },
+    "why": "Secured vs unsecured: the first cut in any recovery analysis."
+  },
+  "EV-44": {
+    "tiers": {
+      "Restructuring": "must-know"
+    },
+    "why": "Seniority in bankruptcy; absolute priority drives every recovery."
+  },
+  "EV-45": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Why equity is last in line and earns the most."
+  },
+  "EV-49": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Convertible bonds and where they sit; core product knowledge on a desk."
+  },
+  "EV-52": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Negative EV; tests understanding of what EV measures."
+  },
+  "EV-53": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Negative equity value: the starting point for distressed situations."
+  },
+  "EV-55": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Equity-method investments vs noncontrolling interest; the bridge follow-up bankers get."
+  },
+  "EV-56": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Leases as debt; lease claims matter in a restructuring."
+  },
+  "EV-58": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Convertibles in diluted shares and EV; a common follow-up."
+  },
+  "EV-60": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Debt-funded buyback; combines two financing effects."
+  },
+  "EV-69": {
+    "tiers": {
+      "Restructuring": "must-know",
+      "Sales & Trading": "must-know"
+    },
+    "why": "Why senior debt prices tighter; risk and recovery set the coupon."
+  },
+  "EV-70": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Restructuring": "must-know",
+      "Sales & Trading": "essential"
+    },
+    "why": "Term loans vs high-yield bonds: the two main debt instruments."
+  },
+  "EV-71": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Restructuring": "essential"
+    },
+    "why": "Mezzanine financing and where it sits."
+  },
+  "EV-72": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "Why stocks fall on equity offerings; signaling and dilution."
+  },
+  "EV-74": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "EPS accretion vs value creation; a judgment question analysts get."
+  },
+  "EV-75": {
+    "tiers": {
+      "Corporate FP&A": "essential"
+    },
+    "why": "Pay down debt vs buy back stock; a real treasury decision."
+  },
+  "EV-86": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Restructuring": "essential"
+    },
+    "why": "PIK interest; common in sponsor deals and stressed credits."
+  },
+  "EV-87": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "The revolver and its place in the stack; often the first claim drawn in distress."
+  },
+  "EV-89": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Corporate FP&A": "must-know"
+    },
+    "why": "ROIC as the test for capital allocation."
+  },
+  "EV-91": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Cumulative vs non-cumulative preferred; accrued dividends become a claim."
+  },
+  "EV-92": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Same EV, different equity value: capital structure in practice."
+  },
+  "EV-97": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Unfunded pensions as a debt-like claim."
+  },
+  "EV-98": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Operating vs excess cash; analysts adjust for trapped or required cash."
+  },
+  "EV-99": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Market vs book value of debt; matters once debt trades below par."
+  },
+  "EV-100": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Restructuring": "essential"
+    },
+    "why": "Debt-like items in M&A negotiations; they move the equity check."
+  },
+  "EV-108": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "How multiples move with the share price."
+  },
+  "EV-109": {
+    "tiers": {
+      "Restructuring": "must-know"
+    },
+    "why": "Costs of financial distress; why Restructuring exists."
+  },
+  "EV-110": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Restructuring": "essential"
+    },
+    "why": "Maintenance vs incurrence covenants."
+  },
+  "EV-111": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Restructuring": "essential"
+    },
+    "why": "TLA vs TLB; standard leveraged finance knowledge."
+  },
+  "EV-112": {
+    "tiers": {
+      "Restructuring": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "YTM vs YTW; how bonds are quoted."
+  },
+  "EV-113": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Second-lien positioning and why lenders accept it."
+  },
+  "EV-114": {
+    "tiers": {
+      "Corporate FP&A": "essential"
+    },
+    "why": "Reinvest vs return capital; the core capital allocation framework."
+  },
+  "EV-115": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Buybacks and credit profile; the creditor view of shareholder returns."
+  },
+  "EV-123": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "EV/EBITDA vs P/E gap; a common analyst follow-up."
+  },
+  "EV-135": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Bonds at 70 cents: EV, trading debt and distress in one question."
+  },
+  "EV-139": {
+    "tiers": {
+      "Restructuring": "must-know"
+    },
+    "why": "The recovery waterfall with numbers; the canonical Restructuring case."
+  },
+  "EV-140": {
+    "tiers": {
+      "Restructuring": "must-know"
+    },
+    "why": "The fulcrum security; defines who controls a restructuring."
+  },
+  "EV-141": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Unitranche and its place in direct lending."
+  },
+  "EV-142": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Priming and liability management; a live topic in Restructuring."
+  },
+  "EV-143": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Intercreditor agreements set how lien classes share recoveries."
+  },
+  "EV-144": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Dividend recaps: sponsor returns vs added credit risk."
+  },
+  "EV-148": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Liquidation preference with numbers; a waterfall at the equity level."
+  },
+  "EV-150": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Convertible arbitrage; a classic trading strategy."
+  }
+}

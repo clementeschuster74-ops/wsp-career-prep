@@ -1,0 +1,3404 @@
+{
+  "concepts": [
+    {
+      "id": "mkt-tla-vs-tlb",
+      "title": "Term Loan A vs Term Loan B",
+      "lessons": ["cm-d-1"]
+    },
+    {
+      "id": "mkt-credit-ratings",
+      "title": "Investment grade vs high yield",
+      "lessons": ["cm-d-1"]
+    },
+    {
+      "id": "mkt-recovery-rates",
+      "title": "Recovery rates and expected loss",
+      "lessons": ["cm-d-1"]
+    },
+    {
+      "id": "mkt-structural-subordination",
+      "title": "Structural subordination",
+      "lessons": ["cm-d-1"]
+    },
+    {
+      "id": "mkt-private-credit",
+      "title": "Private credit vs syndicated loans",
+      "lessons": ["cm-d-1"]
+    },
+    {
+      "id": "mkt-debt-investor-base",
+      "title": "Who buys loans and bonds",
+      "lessons": ["cm-d-1", "cm-d-5"]
+    },
+    {
+      "id": "mkt-bond-pricing",
+      "title": "Bond price as PV of cash flows",
+      "lessons": ["cm-d-2"]
+    },
+    {
+      "id": "mkt-coupon-vs-yield",
+      "title": "Coupon vs yield",
+      "lessons": ["cm-d-2"]
+    },
+    {
+      "id": "mkt-price-yield-inverse",
+      "title": "Price and yield move inversely",
+      "lessons": ["cm-d-2", "cm-m-2"]
+    },
+    {
+      "id": "mkt-ytm",
+      "title": "Yield to maturity",
+      "lessons": ["cm-d-2"]
+    },
+    {
+      "id": "mkt-premium-discount",
+      "title": "Premium and discount bonds",
+      "lessons": ["cm-d-2"]
+    },
+    {
+      "id": "mkt-zero-coupon-bonds",
+      "title": "Zero-coupon bonds",
+      "lessons": ["cm-d-2"]
+    },
+    {
+      "id": "mkt-clean-dirty-price",
+      "title": "Clean vs dirty price",
+      "lessons": ["cm-d-2"]
+    },
+    {
+      "id": "mkt-fixed-vs-floating",
+      "title": "Fixed vs floating rate debt",
+      "lessons": ["cm-d-2"]
+    },
+    {
+      "id": "mkt-credit-spreads",
+      "title": "Credit spreads and their drivers",
+      "lessons": ["cm-d-2"]
+    },
+    {
+      "id": "mkt-duration",
+      "title": "What duration measures",
+      "lessons": ["cm-d-3"]
+    },
+    {
+      "id": "mkt-macaulay-vs-modified",
+      "title": "Macaulay vs modified duration",
+      "lessons": ["cm-d-3"]
+    },
+    {
+      "id": "mkt-duration-price-change",
+      "title": "Estimating price change from duration",
+      "lessons": ["cm-d-3"]
+    },
+    {
+      "id": "mkt-duration-drivers",
+      "title": "What drives duration",
+      "lessons": ["cm-d-2", "cm-d-3"]
+    },
+    {
+      "id": "mkt-convexity",
+      "title": "Convexity",
+      "lessons": ["cm-d-3"]
+    },
+    {
+      "id": "mkt-negative-convexity",
+      "title": "Negative convexity",
+      "lessons": ["cm-d-3", "cm-t-4"]
+    },
+    {
+      "id": "mkt-dv01",
+      "title": "DV01",
+      "lessons": ["cm-d-3", "cm-t-3"]
+    },
+    {
+      "id": "mkt-floater-duration",
+      "title": "Floating rate note duration",
+      "lessons": ["cm-d-2", "cm-d-3"]
+    },
+    {
+      "id": "mkt-duration-uses",
+      "title": "Using duration to manage rate risk",
+      "lessons": ["cm-d-3"]
+    },
+    {
+      "id": "mkt-duration-limits",
+      "title": "Limits of duration",
+      "lessons": ["cm-d-3"]
+    },
+    {
+      "id": "mkt-abl-borrowing-base",
+      "title": "ABL revolvers and borrowing bases",
+      "lessons": ["cm-d-4"]
+    },
+    {
+      "id": "mkt-crisis-revolver-draws",
+      "title": "Crisis revolver draws",
+      "lessons": ["cm-d-4"]
+    },
+    {
+      "id": "mkt-amortization-vs-prepayment",
+      "title": "Amortization, bullets and prepayment",
+      "lessons": ["cm-d-4"]
+    },
+    {
+      "id": "mkt-make-whole",
+      "title": "Make-whole calls",
+      "lessons": ["cm-d-4"]
+    },
+    {
+      "id": "mkt-equity-clawback",
+      "title": "Equity clawbacks",
+      "lessons": ["cm-d-4"]
+    },
+    {
+      "id": "mkt-soft-call",
+      "title": "Soft calls, repricings and refinancings",
+      "lessons": ["cm-d-4"]
+    },
+    {
+      "id": "mkt-refinancing-risk",
+      "title": "Refinancing risk and maturity walls",
+      "lessons": ["cm-d-4"]
+    },
+    {
+      "id": "mkt-amend-and-extend",
+      "title": "Amend and extend",
+      "lessons": ["cm-d-4"]
+    },
+    {
+      "id": "mkt-affirmative-negative-covenants",
+      "title": "Affirmative vs negative covenants",
+      "lessons": ["cm-d-5"]
+    },
+    {
+      "id": "mkt-financial-covenants",
+      "title": "Financial maintenance covenants",
+      "lessons": ["cm-d-5"]
+    },
+    {
+      "id": "mkt-covenant-cushion",
+      "title": "Covenant cushion math",
+      "lessons": ["cm-d-5"]
+    },
+    {
+      "id": "mkt-covenant-breach",
+      "title": "Covenant breaches and waivers",
+      "lessons": ["cm-d-5"]
+    },
+    {
+      "id": "mkt-equity-cure",
+      "title": "Equity cures",
+      "lessons": ["cm-d-5"]
+    },
+    {
+      "id": "mkt-credit-agreement-ebitda",
+      "title": "Credit agreement EBITDA",
+      "lessons": ["cm-d-5"]
+    },
+    {
+      "id": "mkt-restricted-payments",
+      "title": "Restricted payments covenant",
+      "lessons": ["cm-d-5"]
+    },
+    {
+      "id": "mkt-unrestricted-subs",
+      "title": "Restricted vs unrestricted subsidiaries",
+      "lessons": ["cm-d-5"]
+    },
+    {
+      "id": "mkt-springing-covenant",
+      "title": "Springing covenants",
+      "lessons": ["cm-d-5"]
+    },
+    {
+      "id": "mkt-negative-pledge",
+      "title": "Negative pledge and lien limits",
+      "lessons": ["cm-d-5"]
+    },
+    {
+      "id": "mkt-change-of-control-put",
+      "title": "Change of control puts",
+      "lessons": ["cm-d-5"]
+    },
+    {
+      "id": "mkt-bridge-loans",
+      "title": "Bridge loans and certainty of funds",
+      "lessons": ["cm-d-6"]
+    },
+    {
+      "id": "mkt-bridge-economics",
+      "title": "Bridge step-ups and fees",
+      "lessons": ["cm-d-6"]
+    },
+    {
+      "id": "mkt-commitment-letters",
+      "title": "Commitment letters",
+      "lessons": ["cm-d-6"]
+    },
+    {
+      "id": "mkt-certain-funds",
+      "title": "Certain funds (SunGard) provisions",
+      "lessons": ["cm-d-6"]
+    },
+    {
+      "id": "mkt-market-flex",
+      "title": "Market flex",
+      "lessons": ["cm-d-6"]
+    },
+    {
+      "id": "mkt-underwritten-vs-best-efforts",
+      "title": "Underwritten vs best-efforts syndication",
+      "lessons": ["cm-d-6"]
+    },
+    {
+      "id": "mkt-commercial-paper",
+      "title": "Commercial paper",
+      "lessons": ["cm-d-6"]
+    },
+    {
+      "id": "mkt-cp-backstop",
+      "title": "CP backstop revolvers",
+      "lessons": ["cm-d-6"]
+    },
+    {
+      "id": "mkt-funding-stages",
+      "title": "Venture funding stages",
+      "lessons": ["cm-e-1"]
+    },
+    {
+      "id": "mkt-pre-post-money",
+      "title": "Pre-money vs post-money",
+      "lessons": ["cm-e-1"]
+    },
+    {
+      "id": "mkt-round-dilution",
+      "title": "Dilution across rounds",
+      "lessons": ["cm-e-1"]
+    },
+    {
+      "id": "mkt-fully-diluted-cap-table",
+      "title": "Fully diluted cap table",
+      "lessons": ["cm-e-1"]
+    },
+    {
+      "id": "mkt-option-pool-shuffle",
+      "title": "Option pool shuffle",
+      "lessons": ["cm-e-1"]
+    },
+    {
+      "id": "mkt-vc-power-law",
+      "title": "Power-law VC returns",
+      "lessons": ["cm-e-1"]
+    },
+    {
+      "id": "mkt-convertible-notes-safes",
+      "title": "Convertible notes and SAFEs",
+      "lessons": ["cm-e-1"]
+    },
+    {
+      "id": "mkt-down-rounds",
+      "title": "Down rounds and headline valuation",
+      "lessons": ["cm-e-1"]
+    },
+    {
+      "id": "mkt-growth-equity",
+      "title": "Growth equity vs venture capital",
+      "lessons": ["cm-e-1"]
+    },
+    {
+      "id": "mkt-growth-metrics",
+      "title": "Growth investor metrics",
+      "lessons": ["cm-e-1"]
+    },
+    {
+      "id": "mkt-venture-debt",
+      "title": "Venture debt",
+      "lessons": ["cm-e-1"]
+    },
+    {
+      "id": "mkt-vc-preferred",
+      "title": "Why VCs buy preferred",
+      "lessons": ["cm-e-1", "cm-e-2"]
+    },
+    {
+      "id": "mkt-conversion-breakpoint",
+      "title": "When preferred converts",
+      "lessons": ["cm-e-2"]
+    },
+    {
+      "id": "mkt-preference-stacking",
+      "title": "Stacked vs pari passu preferences",
+      "lessons": ["cm-e-1", "cm-e-2"]
+    },
+    {
+      "id": "mkt-anti-dilution-protection",
+      "title": "Anti-dilution protection",
+      "lessons": ["cm-e-2"]
+    },
+    {
+      "id": "mkt-pro-rata-rights",
+      "title": "Pro rata rights and pay-to-play",
+      "lessons": ["cm-e-2"]
+    },
+    {
+      "id": "mkt-control-rights",
+      "title": "Protective provisions and board control",
+      "lessons": ["cm-e-2"]
+    },
+    {
+      "id": "mkt-drag-tag",
+      "title": "Drag-along and tag-along rights",
+      "lessons": ["cm-e-2"]
+    },
+    {
+      "id": "mkt-redemption-rights",
+      "title": "Redemption rights",
+      "lessons": ["cm-e-2"]
+    },
+    {
+      "id": "mkt-founder-vesting",
+      "title": "Founder vesting and acceleration",
+      "lessons": ["cm-e-2"]
+    },
+    {
+      "id": "mkt-common-vs-preferred-value",
+      "title": "Common vs preferred value (409A)",
+      "lessons": ["cm-e-2"]
+    },
+    {
+      "id": "mkt-term-sheet",
+      "title": "Term sheets",
+      "lessons": ["cm-e-2"]
+    },
+    {
+      "id": "mkt-ipo-pros-cons",
+      "title": "Pros and cons of going public",
+      "lessons": ["cm-e-3"]
+    },
+    {
+      "id": "mkt-ipo-process",
+      "title": "The IPO process",
+      "lessons": ["cm-e-3"]
+    },
+    {
+      "id": "mkt-underwriting-syndicate",
+      "title": "Underwriting syndicate",
+      "lessons": ["cm-e-3"]
+    },
+    {
+      "id": "mkt-sec-registration",
+      "title": "S-1, SEC review and quiet period",
+      "lessons": ["cm-e-3"]
+    },
+    {
+      "id": "mkt-roadshow-bookbuild",
+      "title": "Roadshow, bookbuilding and allocation",
+      "lessons": ["cm-e-3"]
+    },
+    {
+      "id": "mkt-ipo-pricing",
+      "title": "Setting the IPO price",
+      "lessons": ["cm-e-3"]
+    },
+    {
+      "id": "mkt-ipo-pop",
+      "title": "IPO discount and first-day pop",
+      "lessons": ["cm-e-3"]
+    },
+    {
+      "id": "mkt-greenshoe",
+      "title": "Greenshoe and stabilization",
+      "lessons": ["cm-e-3"]
+    },
+    {
+      "id": "mkt-lockups",
+      "title": "Lockups",
+      "lessons": ["cm-e-3"]
+    },
+    {
+      "id": "mkt-primary-vs-secondary",
+      "title": "Primary vs secondary shares",
+      "lessons": ["cm-e-1", "cm-e-3", "cm-e-4"]
+    },
+    {
+      "id": "mkt-dual-class",
+      "title": "Dual-class shares",
+      "lessons": ["cm-e-3"]
+    },
+    {
+      "id": "mkt-follow-on-offerings",
+      "title": "Follow-on offerings",
+      "lessons": ["cm-e-4"]
+    },
+    {
+      "id": "mkt-accelerated-bookbuild",
+      "title": "Marketed vs accelerated offerings",
+      "lessons": ["cm-e-4"]
+    },
+    {
+      "id": "mkt-block-trades",
+      "title": "Block trades and risk bids",
+      "lessons": ["cm-e-4", "cm-t-1"]
+    },
+    {
+      "id": "mkt-shelf-registration",
+      "title": "Shelf registrations",
+      "lessons": ["cm-e-4"]
+    },
+    {
+      "id": "mkt-atm-offerings",
+      "title": "At-the-market offerings",
+      "lessons": ["cm-e-4"]
+    },
+    {
+      "id": "mkt-rights-offerings",
+      "title": "Rights offerings",
+      "lessons": ["cm-e-4"]
+    },
+    {
+      "id": "mkt-private-placements",
+      "title": "Private placements and PIPEs",
+      "lessons": ["cm-e-4"]
+    },
+    {
+      "id": "mkt-direct-listings",
+      "title": "Direct listings",
+      "lessons": ["cm-e-4"]
+    },
+    {
+      "id": "mkt-spacs",
+      "title": "SPACs",
+      "lessons": ["cm-e-4"]
+    },
+    {
+      "id": "mkt-fed-mandate",
+      "title": "The Fed's mandate and independence",
+      "lessons": ["cm-m-1"]
+    },
+    {
+      "id": "mkt-fomc",
+      "title": "The FOMC",
+      "lessons": ["cm-m-1"]
+    },
+    {
+      "id": "mkt-fed-funds-rate",
+      "title": "Federal funds rate",
+      "lessons": ["cm-m-1"]
+    },
+    {
+      "id": "mkt-ample-reserves",
+      "title": "Ample reserves, IORB and reverse repo",
+      "lessons": ["cm-m-1"]
+    },
+    {
+      "id": "mkt-qe-qt",
+      "title": "Quantitative easing and tightening",
+      "lessons": ["cm-m-1", "cm-m-2"]
+    },
+    {
+      "id": "mkt-policy-transmission",
+      "title": "How policy reaches the economy",
+      "lessons": ["cm-m-1"]
+    },
+    {
+      "id": "mkt-forward-guidance",
+      "title": "Forward guidance and the dot plot",
+      "lessons": ["cm-m-1"]
+    },
+    {
+      "id": "mkt-lender-of-last-resort",
+      "title": "Discount window and lender of last resort",
+      "lessons": ["cm-m-1"]
+    },
+    {
+      "id": "mkt-inflation-target",
+      "title": "Why target 2%, not zero",
+      "lessons": ["cm-m-1", "cm-m-2"]
+    },
+    {
+      "id": "mkt-monetary-vs-fiscal",
+      "title": "Monetary vs fiscal policy",
+      "lessons": ["cm-m-1"]
+    },
+    {
+      "id": "mkt-taylor-rule",
+      "title": "Taylor rule",
+      "lessons": ["cm-m-1"]
+    },
+    {
+      "id": "mkt-rates-view",
+      "title": "Forming a view on rates",
+      "lessons": ["cm-m-1"]
+    },
+    {
+      "id": "mkt-yield-curve",
+      "title": "The yield curve and its shape",
+      "lessons": ["cm-m-1", "cm-m-2"]
+    },
+    {
+      "id": "mkt-term-premium",
+      "title": "Term premium",
+      "lessons": ["cm-m-1", "cm-m-2"]
+    },
+    {
+      "id": "mkt-curve-inversion",
+      "title": "Inverted curves and 2s10s",
+      "lessons": ["cm-m-2"]
+    },
+    {
+      "id": "mkt-curve-moves",
+      "title": "Bull and bear steepeners and flatteners",
+      "lessons": ["cm-m-2"]
+    },
+    {
+      "id": "mkt-forward-rates",
+      "title": "Implied forward rates",
+      "lessons": ["cm-m-2"]
+    },
+    {
+      "id": "mkt-real-rates",
+      "title": "Real rates and TIPS breakevens",
+      "lessons": ["cm-m-2"]
+    },
+    {
+      "id": "mkt-inflation-measures",
+      "title": "CPI, PCE and inflation gauges",
+      "lessons": ["cm-m-2"]
+    },
+    {
+      "id": "mkt-inflation-causes",
+      "title": "Demand-pull, cost-push and stagflation",
+      "lessons": ["cm-m-2"]
+    },
+    {
+      "id": "mkt-fighting-inflation",
+      "title": "Fighting inflation and expectations",
+      "lessons": ["cm-m-2"]
+    },
+    {
+      "id": "mkt-inflation-and-assets",
+      "title": "Inflation and asset classes",
+      "lessons": ["cm-m-2"]
+    },
+    {
+      "id": "mkt-curve-and-banks",
+      "title": "Curve shape and bank margins",
+      "lessons": ["cm-m-2"]
+    },
+    {
+      "id": "mkt-rates-for-dcm",
+      "title": "Rates and debt issuance strategy",
+      "lessons": ["cm-m-2"]
+    },
+    {
+      "id": "mkt-pitch-structure",
+      "title": "Stock pitch structure",
+      "lessons": ["cm-h-1"]
+    },
+    {
+      "id": "mkt-idea-generation",
+      "title": "Generating investment ideas",
+      "lessons": ["cm-h-1"]
+    },
+    {
+      "id": "mkt-variant-view",
+      "title": "Variant view",
+      "lessons": ["cm-h-1"]
+    },
+    {
+      "id": "mkt-catalysts",
+      "title": "Catalysts",
+      "lessons": ["cm-h-1"]
+    },
+    {
+      "id": "mkt-business-model-analysis",
+      "title": "Analyzing the business model",
+      "lessons": ["cm-h-1"]
+    },
+    {
+      "id": "mkt-management-quality",
+      "title": "Evaluating management",
+      "lessons": ["cm-h-1"]
+    },
+    {
+      "id": "mkt-price-target",
+      "title": "Valuation and price target",
+      "lessons": ["cm-h-1"]
+    },
+    {
+      "id": "mkt-scenario-skew",
+      "title": "Bull, base and bear cases",
+      "lessons": ["cm-h-1"]
+    },
+    {
+      "id": "mkt-thesis-risks",
+      "title": "Thesis risks and KPIs",
+      "lessons": ["cm-h-1"]
+    },
+    {
+      "id": "mkt-position-sizing",
+      "title": "Position sizing",
+      "lessons": ["cm-h-1"]
+    },
+    {
+      "id": "mkt-sell-discipline",
+      "title": "When to exit a position",
+      "lessons": ["cm-h-1", "cm-h-5"]
+    },
+    {
+      "id": "mkt-pitch-prep",
+      "title": "Building a pitch quickly",
+      "lessons": ["cm-h-1"]
+    },
+    {
+      "id": "mkt-hedge-vs-mutual-fund",
+      "title": "Hedge funds vs mutual funds",
+      "lessons": ["cm-h-2"]
+    },
+    {
+      "id": "mkt-hf-fees",
+      "title": "Hedge fund fees",
+      "lessons": ["cm-h-2"]
+    },
+    {
+      "id": "mkt-long-short-equity",
+      "title": "Long/short equity",
+      "lessons": ["cm-h-2"]
+    },
+    {
+      "id": "mkt-gross-net-exposure",
+      "title": "Gross vs net exposure",
+      "lessons": ["cm-h-2"]
+    },
+    {
+      "id": "mkt-market-neutral",
+      "title": "Market-neutral strategies",
+      "lessons": ["cm-h-2"]
+    },
+    {
+      "id": "mkt-merger-arb",
+      "title": "Merger arbitrage",
+      "lessons": ["cm-h-2"]
+    },
+    {
+      "id": "mkt-activism",
+      "title": "Activist investing",
+      "lessons": ["cm-h-2"]
+    },
+    {
+      "id": "mkt-global-macro",
+      "title": "Global macro",
+      "lessons": ["cm-h-2"]
+    },
+    {
+      "id": "mkt-quant-strategies",
+      "title": "Momentum and statistical arbitrage",
+      "lessons": ["cm-h-2"]
+    },
+    {
+      "id": "mkt-distressed-investing",
+      "title": "Credit and distressed investing",
+      "lessons": ["cm-h-2"]
+    },
+    {
+      "id": "mkt-capital-structure-arb",
+      "title": "Capital structure and convertible arb",
+      "lessons": ["cm-h-2"]
+    },
+    {
+      "id": "mkt-multi-manager",
+      "title": "Multi-manager platforms",
+      "lessons": ["cm-h-2"]
+    },
+    {
+      "id": "mkt-mpt",
+      "title": "Modern portfolio theory",
+      "lessons": ["cm-h-3"]
+    },
+    {
+      "id": "mkt-diversification",
+      "title": "Diversification and its limits",
+      "lessons": ["cm-h-3"]
+    },
+    {
+      "id": "mkt-portfolio-correlation",
+      "title": "Correlation and portfolio volatility",
+      "lessons": ["cm-h-3"]
+    },
+    {
+      "id": "mkt-alpha",
+      "title": "Alpha",
+      "lessons": ["cm-h-3"]
+    },
+    {
+      "id": "mkt-factor-models",
+      "title": "Factor models",
+      "lessons": ["cm-h-3"]
+    },
+    {
+      "id": "mkt-sharpe-ratio",
+      "title": "Sharpe ratio",
+      "lessons": ["cm-h-3"]
+    },
+    {
+      "id": "mkt-sortino-information-ratio",
+      "title": "Sortino and information ratios",
+      "lessons": ["cm-h-3"]
+    },
+    {
+      "id": "mkt-max-drawdown",
+      "title": "Maximum drawdown",
+      "lessons": ["cm-h-3"]
+    },
+    {
+      "id": "mkt-pm-evaluation",
+      "title": "Evaluating a portfolio manager",
+      "lessons": ["cm-h-3"]
+    },
+    {
+      "id": "mkt-emh",
+      "title": "Efficient market hypothesis",
+      "lessons": ["cm-h-3"]
+    },
+    {
+      "id": "mkt-behavioral-finance",
+      "title": "Behavioral finance and limits to arbitrage",
+      "lessons": ["cm-h-3"]
+    },
+    {
+      "id": "mkt-short-sale-mechanics",
+      "title": "How a short sale works",
+      "lessons": ["cm-h-4"]
+    },
+    {
+      "id": "mkt-short-risks",
+      "title": "Why shorting is harder",
+      "lessons": ["cm-h-1", "cm-h-4"]
+    },
+    {
+      "id": "mkt-borrow-cost",
+      "title": "Borrow cost and hard-to-borrow stocks",
+      "lessons": ["cm-h-4"]
+    },
+    {
+      "id": "mkt-short-squeeze",
+      "title": "Short squeezes and short interest",
+      "lessons": ["cm-h-4"]
+    },
+    {
+      "id": "mkt-locates",
+      "title": "Locates and naked shorting",
+      "lessons": ["cm-h-4"]
+    },
+    {
+      "id": "mkt-index-vs-alpha-short",
+      "title": "Index vs alpha shorts",
+      "lessons": ["cm-h-4"]
+    },
+    {
+      "id": "mkt-short-candidates",
+      "title": "What makes a good short",
+      "lessons": ["cm-h-1", "cm-h-4"]
+    },
+    {
+      "id": "mkt-event-driven",
+      "title": "Special situations and event-driven investing",
+      "lessons": ["cm-h-2", "cm-h-4"]
+    },
+    {
+      "id": "mkt-spin-offs",
+      "title": "Spin-offs",
+      "lessons": ["cm-h-4"]
+    },
+    {
+      "id": "mkt-post-reorg-equity",
+      "title": "Post-reorganization equity",
+      "lessons": ["cm-h-4"]
+    },
+    {
+      "id": "mkt-tender-offers",
+      "title": "Tender offers",
+      "lessons": ["cm-h-4"]
+    },
+    {
+      "id": "mkt-index-rebalancing",
+      "title": "Index additions and deletions",
+      "lessons": ["cm-h-4"]
+    },
+    {
+      "id": "mkt-value-investing",
+      "title": "Value investing",
+      "lessons": ["cm-h-5"]
+    },
+    {
+      "id": "mkt-intrinsic-value",
+      "title": "Estimating intrinsic value",
+      "lessons": ["cm-h-5"]
+    },
+    {
+      "id": "mkt-margin-of-safety",
+      "title": "Margin of safety",
+      "lessons": ["cm-h-5"]
+    },
+    {
+      "id": "mkt-value-traps",
+      "title": "Value traps",
+      "lessons": ["cm-h-5"]
+    },
+    {
+      "id": "mkt-owner-earnings",
+      "title": "Owner earnings",
+      "lessons": ["cm-h-5"]
+    },
+    {
+      "id": "mkt-deep-value-vs-compounders",
+      "title": "Deep value vs quality compounders",
+      "lessons": ["cm-h-5"]
+    },
+    {
+      "id": "mkt-value-vs-growth",
+      "title": "Value vs growth investing",
+      "lessons": ["cm-h-5"]
+    },
+    {
+      "id": "mkt-volatility-vs-risk",
+      "title": "Volatility vs permanent loss",
+      "lessons": ["cm-h-5"]
+    },
+    {
+      "id": "mkt-averaging-down",
+      "title": "Averaging down",
+      "lessons": ["cm-h-5"]
+    },
+    {
+      "id": "mkt-st-roles",
+      "title": "Sales vs trading",
+      "lessons": ["cm-t-1"]
+    },
+    {
+      "id": "mkt-ficc-vs-equities",
+      "title": "FICC vs equities",
+      "lessons": ["cm-t-1"]
+    },
+    {
+      "id": "mkt-market-making",
+      "title": "Market making, agency and prop trading",
+      "lessons": ["cm-t-1"]
+    },
+    {
+      "id": "mkt-bid-ask-spread",
+      "title": "Bid-ask spread and liquidity",
+      "lessons": ["cm-t-1"]
+    },
+    {
+      "id": "mkt-inventory-risk",
+      "title": "Market maker inventory risk",
+      "lessons": ["cm-t-1"]
+    },
+    {
+      "id": "mkt-order-types",
+      "title": "Market, limit and stop orders",
+      "lessons": ["cm-t-1"]
+    },
+    {
+      "id": "mkt-order-routing",
+      "title": "Order routing, dark pools and PFOF",
+      "lessons": ["cm-t-1"]
+    },
+    {
+      "id": "mkt-execution-algos",
+      "title": "VWAP and TWAP algorithms",
+      "lessons": ["cm-t-1"]
+    },
+    {
+      "id": "mkt-etfs",
+      "title": "ETFs and creation/redemption",
+      "lessons": ["cm-t-1"]
+    },
+    {
+      "id": "mkt-index-weighting",
+      "title": "Price- vs cap-weighted indices",
+      "lessons": ["cm-t-1"]
+    },
+    {
+      "id": "mkt-trade-idea",
+      "title": "Pitching a trade idea",
+      "lessons": ["cm-t-1"]
+    },
+    {
+      "id": "mkt-market-awareness",
+      "title": "Following the markets",
+      "lessons": ["cm-t-1"]
+    },
+    {
+      "id": "mkt-calls-puts",
+      "title": "Calls, puts and payoffs",
+      "lessons": ["cm-t-2"]
+    },
+    {
+      "id": "mkt-intrinsic-time-value",
+      "title": "Moneyness, intrinsic and time value",
+      "lessons": ["cm-t-2"]
+    },
+    {
+      "id": "mkt-option-pricing-inputs",
+      "title": "What drives option prices",
+      "lessons": ["cm-t-2"]
+    },
+    {
+      "id": "mkt-implied-vol",
+      "title": "Implied vs historical volatility and skew",
+      "lessons": ["cm-t-2"]
+    },
+    {
+      "id": "mkt-put-call-parity",
+      "title": "Put-call parity",
+      "lessons": ["cm-t-2"]
+    },
+    {
+      "id": "mkt-delta",
+      "title": "Delta",
+      "lessons": ["cm-t-2"]
+    },
+    {
+      "id": "mkt-gamma",
+      "title": "Gamma",
+      "lessons": ["cm-t-2"]
+    },
+    {
+      "id": "mkt-theta",
+      "title": "Theta",
+      "lessons": ["cm-t-2"]
+    },
+    {
+      "id": "mkt-vega",
+      "title": "Vega",
+      "lessons": ["cm-t-2"]
+    },
+    {
+      "id": "mkt-delta-hedging",
+      "title": "Delta hedging and long vs short gamma",
+      "lessons": ["cm-t-2"]
+    },
+    {
+      "id": "mkt-option-strategies",
+      "title": "Option strategies",
+      "lessons": ["cm-t-2"]
+    },
+    {
+      "id": "mkt-early-exercise",
+      "title": "Early exercise of American options",
+      "lessons": ["cm-t-2"]
+    },
+    {
+      "id": "mkt-forwards-vs-futures",
+      "title": "Forwards vs futures",
+      "lessons": ["cm-t-3"]
+    },
+    {
+      "id": "mkt-futures-margin",
+      "title": "Futures margin and daily marks",
+      "lessons": ["cm-t-3"]
+    },
+    {
+      "id": "mkt-clearing-counterparty",
+      "title": "Clearing houses and counterparty risk",
+      "lessons": ["cm-t-3"]
+    },
+    {
+      "id": "mkt-forward-pricing",
+      "title": "Cost of carry forward pricing",
+      "lessons": ["cm-t-3"]
+    },
+    {
+      "id": "mkt-contango-backwardation",
+      "title": "Contango and backwardation",
+      "lessons": ["cm-t-3"]
+    },
+    {
+      "id": "mkt-futures-hedging",
+      "title": "Hedging with futures",
+      "lessons": ["cm-t-3"]
+    },
+    {
+      "id": "mkt-basis-risk",
+      "title": "Basis risk",
+      "lessons": ["cm-t-3"]
+    },
+    {
+      "id": "mkt-interest-rate-swaps",
+      "title": "Interest rate swaps",
+      "lessons": ["cm-t-3"]
+    },
+    {
+      "id": "mkt-swap-valuation",
+      "title": "Swap valuation",
+      "lessons": ["cm-t-3"]
+    },
+    {
+      "id": "mkt-cds",
+      "title": "Credit default swaps",
+      "lessons": ["cm-t-3"]
+    },
+    {
+      "id": "mkt-cds-bond-basis",
+      "title": "CDS-bond basis",
+      "lessons": ["cm-t-3"]
+    },
+    {
+      "id": "mkt-securitization",
+      "title": "Securitization",
+      "lessons": ["cm-t-4"]
+    },
+    {
+      "id": "mkt-spvs",
+      "title": "SPVs and bankruptcy remoteness",
+      "lessons": ["cm-t-4"]
+    },
+    {
+      "id": "mkt-securitization-waterfall",
+      "title": "Tranches and the waterfall",
+      "lessons": ["cm-t-4"]
+    },
+    {
+      "id": "mkt-credit-enhancement",
+      "title": "Credit enhancement",
+      "lessons": ["cm-t-4"]
+    },
+    {
+      "id": "mkt-mbs",
+      "title": "Agency vs non-agency MBS",
+      "lessons": ["cm-t-4"]
+    },
+    {
+      "id": "mkt-prepayment-risk",
+      "title": "Prepayment and extension risk",
+      "lessons": ["cm-t-4"]
+    },
+    {
+      "id": "mkt-cmos",
+      "title": "Pass-throughs, CMOs and IO/PO strips",
+      "lessons": ["cm-t-4"]
+    },
+    {
+      "id": "mkt-abs",
+      "title": "Asset-backed securities",
+      "lessons": ["cm-t-4"]
+    },
+    {
+      "id": "mkt-cdo-vs-clo",
+      "title": "CDOs vs CLOs",
+      "lessons": ["cm-t-4"]
+    },
+    {
+      "id": "mkt-clo-coverage-tests",
+      "title": "CLO coverage tests",
+      "lessons": ["cm-t-4"]
+    },
+    {
+      "id": "mkt-default-correlation",
+      "title": "Default correlation and tranches",
+      "lessons": ["cm-t-4"]
+    },
+    {
+      "id": "mkt-2008-crisis",
+      "title": "Securitization and the 2008 crisis",
+      "lessons": ["cm-t-4"]
+    }
+  ],
+  "tags": {
+    "MKT-1": [
+      "ev-loans-vs-bonds",
+      "ev-loans-vs-bonds",
+      "ev-loans-vs-bonds",
+      "ev-seniority-risk-return"
+    ],
+    "MKT-56": [
+      "mkt-credit-ratings",
+      "mkt-credit-ratings",
+      "mkt-credit-ratings",
+      "mkt-debt-investor-base"
+    ],
+    "MKT-57": [
+      "ev-seniority-risk-return",
+      "mkt-recovery-rates",
+      "ev-seniority-risk-return",
+      "ev-capital-stack"
+    ],
+    "MKT-58": ["ev-mezzanine", "ev-mezzanine", "ev-mezzanine", "ev-mezzanine"],
+    "MKT-225": [
+      "mkt-structural-subordination",
+      "mkt-structural-subordination",
+      "mkt-structural-subordination"
+    ],
+    "MKT-114": ["mkt-tla-vs-tlb", "mkt-tla-vs-tlb", "mkt-tla-vs-tlb", "mkt-tla-vs-tlb"],
+    "MKT-115": ["pik-interest", "pik-interest", "pik-interest", "pik-interest"],
+    "MKT-40": [
+      "ev-loans-vs-bonds",
+      "ev-secured-vs-unsecured",
+      "lbo-call-protection",
+      "lbo-debt-tranches"
+    ],
+    "MKT-307": ["ev-unitranche", "mkt-private-credit", "ev-unitranche", "ev-unitranche"],
+    "MKT-190": ["mkt-recovery-rates", "ev-seniority-risk-return", "mkt-recovery-rates"],
+    "MKT-226": ["ev-secured-vs-unsecured", "ev-secured-vs-unsecured", "ev-secured-vs-unsecured"],
+    "MKT-308": ["ev-absolute-priority", "ev-absolute-priority", "ev-absolute-priority"],
+    "MKT-191": [
+      "mkt-credit-ratings",
+      "mkt-credit-ratings",
+      "mkt-credit-ratings",
+      "mkt-credit-ratings"
+    ],
+    "MKT-116": [
+      "mkt-private-credit",
+      "mkt-private-credit",
+      "mkt-private-credit",
+      "mkt-private-credit"
+    ],
+    "MKT-309": [
+      "lbo-dividend-recap",
+      "mkt-structural-subordination",
+      "mkt-structural-subordination",
+      "mkt-structural-subordination"
+    ],
+    "MKT-59": [
+      "mkt-debt-investor-base",
+      "mkt-debt-investor-base",
+      "mkt-debt-investor-base",
+      "mkt-debt-investor-base"
+    ],
+    "MKT-2": ["mkt-coupon-vs-yield", "mkt-coupon-vs-yield", "mkt-premium-discount"],
+    "MKT-3": [
+      "mkt-bond-pricing",
+      "mkt-price-yield-inverse",
+      "mkt-price-yield-inverse",
+      "mkt-price-yield-inverse"
+    ],
+    "MKT-60": ["mkt-ytm", "mkt-ytm", "mkt-ytm"],
+    "MKT-4": [
+      "mkt-premium-discount",
+      "mkt-premium-discount",
+      "mkt-premium-discount",
+      "mkt-premium-discount"
+    ],
+    "MKT-41": ["mkt-bond-pricing", "mkt-bond-pricing", "mkt-premium-discount"],
+    "MKT-117": ["mkt-coupon-vs-yield", "mkt-coupon-vs-yield", "mkt-ytm"],
+    "MKT-118": ["ev-ytm-vs-ytw", "ev-ytm-vs-ytw", "ev-ytm-vs-ytw"],
+    "MKT-61": [
+      "mkt-fixed-vs-floating",
+      "mkt-fixed-vs-floating",
+      "mkt-fixed-vs-floating",
+      "mkt-fixed-vs-floating"
+    ],
+    "MKT-227": ["oid", "oid", "oid"],
+    "MKT-62": [
+      "mkt-credit-spreads",
+      "mkt-credit-spreads",
+      "mkt-credit-spreads",
+      "mkt-credit-spreads"
+    ],
+    "MKT-228": ["mkt-fixed-vs-floating", "mkt-floater-duration", "mkt-price-yield-inverse"],
+    "MKT-229": ["mkt-fixed-vs-floating", "mkt-fixed-vs-floating", "mkt-fixed-vs-floating"],
+    "MKT-310": ["mkt-ytm", "mkt-ytm", "mkt-ytm"],
+    "MKT-63": [
+      "mkt-zero-coupon-bonds",
+      "mkt-bond-pricing",
+      "mkt-zero-coupon-bonds",
+      "mkt-duration-drivers"
+    ],
+    "MKT-311": [
+      "mkt-clean-dirty-price",
+      "mkt-clean-dirty-price",
+      "mkt-clean-dirty-price",
+      "mkt-clean-dirty-price"
+    ],
+    "MKT-230": [
+      "mkt-premium-discount",
+      "mkt-premium-discount",
+      "mkt-premium-discount",
+      "mkt-premium-discount"
+    ],
+    "MKT-5": ["mkt-duration", "mkt-duration", "mkt-duration", "mkt-duration-drivers"],
+    "MKT-119": ["mkt-macaulay-vs-modified", "mkt-macaulay-vs-modified", "mkt-macaulay-vs-modified"],
+    "MKT-42": [
+      "mkt-duration-price-change",
+      "mkt-duration-price-change",
+      "mkt-duration-price-change"
+    ],
+    "MKT-64": ["mkt-convexity", "mkt-convexity", "mkt-convexity", "mkt-convexity"],
+    "MKT-231": ["mkt-convexity", "mkt-convexity", "mkt-convexity", "mkt-convexity"],
+    "MKT-120": ["mkt-duration-drivers", "mkt-duration-drivers", "mkt-duration-drivers"],
+    "MKT-192": [
+      "mkt-duration-drivers",
+      "mkt-duration-drivers",
+      "mkt-macaulay-vs-modified",
+      "mkt-duration-drivers"
+    ],
+    "MKT-232": ["mkt-duration-drivers", "mkt-duration-drivers", "mkt-duration-drivers"],
+    "MKT-312": [
+      "mkt-negative-convexity",
+      "mkt-negative-convexity",
+      "mkt-negative-convexity",
+      "mkt-negative-convexity"
+    ],
+    "MKT-313": [
+      "mkt-duration-price-change",
+      "mkt-duration-price-change",
+      "mkt-duration-price-change"
+    ],
+    "MKT-233": ["mkt-dv01", "mkt-dv01", "mkt-dv01", "mkt-dv01"],
+    "MKT-234": ["mkt-floater-duration", "mkt-floater-duration", "mkt-floater-duration"],
+    "MKT-314": ["mkt-macaulay-vs-modified", "mkt-macaulay-vs-modified", "mkt-macaulay-vs-modified"],
+    "MKT-193": ["mkt-duration-uses", "mkt-duration-uses", "mkt-duration-uses", "mkt-duration-uses"],
+    "MKT-315": ["mkt-duration-limits", "mkt-duration-limits", "mkt-duration-limits"],
+    "MKT-6": ["ev-revolver", "ev-revolver", "ev-revolver", "ev-revolver"],
+    "MKT-65": ["ev-revolver", "ev-revolver", "ev-revolver"],
+    "MKT-43": ["fm-revolver", "fm-revolver", "fm-revolver"],
+    "MKT-121": [
+      "mkt-amortization-vs-prepayment",
+      "mkt-amortization-vs-prepayment",
+      "fm-cash-sweep",
+      "mkt-amortization-vs-prepayment"
+    ],
+    "MKT-194": [
+      "mkt-amortization-vs-prepayment",
+      "mkt-amortization-vs-prepayment",
+      "mkt-amortization-vs-prepayment"
+    ],
+    "MKT-122": [
+      "lbo-call-protection",
+      "mkt-make-whole",
+      "lbo-call-protection",
+      "lbo-call-protection"
+    ],
+    "MKT-235": ["mkt-make-whole", "mkt-make-whole", "mkt-make-whole", "mkt-make-whole"],
+    "MKT-236": ["mkt-soft-call", "mkt-soft-call", "mkt-soft-call"],
+    "MKT-66": ["mkt-soft-call", "ev-loans-vs-bonds", "lbo-call-protection", "ev-loans-vs-bonds"],
+    "MKT-316": [
+      "mkt-refinancing-risk",
+      "mkt-refinancing-risk",
+      "mkt-refinancing-risk",
+      "mkt-amend-and-extend"
+    ],
+    "MKT-237": ["mkt-abl-borrowing-base", "mkt-abl-borrowing-base", "mkt-abl-borrowing-base"],
+    "MKT-317": [
+      "mkt-crisis-revolver-draws",
+      "mkt-crisis-revolver-draws",
+      "mkt-crisis-revolver-draws",
+      "mkt-crisis-revolver-draws"
+    ],
+    "MKT-123": ["fm-cash-sweep", "fm-cash-sweep", "fm-cash-sweep", "fm-cash-sweep"],
+    "MKT-318": ["mkt-soft-call", "mkt-soft-call", "mkt-soft-call", "mkt-soft-call"],
+    "MKT-238": [
+      "mkt-amend-and-extend",
+      "mkt-amend-and-extend",
+      "mkt-amend-and-extend",
+      "mkt-amend-and-extend"
+    ],
+    "MKT-319": [
+      "mkt-equity-clawback",
+      "mkt-equity-clawback",
+      "mkt-equity-clawback",
+      "mkt-equity-clawback"
+    ],
+    "MKT-7": [
+      "ev-covenants",
+      "mkt-affirmative-negative-covenants",
+      "mkt-affirmative-negative-covenants",
+      "ev-covenants"
+    ],
+    "MKT-8": ["ev-covenants", "ev-covenants", "ev-covenants"],
+    "MKT-67": [
+      "mkt-affirmative-negative-covenants",
+      "mkt-affirmative-negative-covenants",
+      "mkt-affirmative-negative-covenants",
+      "mkt-financial-covenants"
+    ],
+    "MKT-124": [
+      "mkt-financial-covenants",
+      "mkt-financial-covenants",
+      "mkt-financial-covenants",
+      "mkt-covenant-cushion"
+    ],
+    "MKT-125": ["ev-covenants", "mkt-debt-investor-base", "ev-covenants"],
+    "MKT-126": ["mkt-covenant-breach", "mkt-covenant-breach", "mkt-equity-cure"],
+    "MKT-127": ["mkt-equity-cure", "mkt-equity-cure", "mkt-equity-cure", "mkt-equity-cure"],
+    "MKT-128": ["leverage-ratios", "mkt-covenant-cushion", "mkt-covenant-cushion"],
+    "MKT-320": [
+      "mkt-credit-agreement-ebitda",
+      "mkt-credit-agreement-ebitda",
+      "mkt-credit-agreement-ebitda"
+    ],
+    "MKT-239": [
+      "mkt-restricted-payments",
+      "mkt-restricted-payments",
+      "mkt-restricted-payments",
+      "mkt-restricted-payments"
+    ],
+    "MKT-321": [
+      "mkt-unrestricted-subs",
+      "mkt-unrestricted-subs",
+      "mkt-unrestricted-subs",
+      "mkt-unrestricted-subs"
+    ],
+    "MKT-195": ["ev-covenants", "mkt-financial-covenants", "ev-covenants", "ev-covenants"],
+    "MKT-240": [
+      "mkt-springing-covenant",
+      "mkt-springing-covenant",
+      "mkt-springing-covenant",
+      "mkt-springing-covenant"
+    ],
+    "MKT-322": ["ev-covenants", "ev-covenants", "mkt-covenant-cushion", "mkt-covenant-breach"],
+    "MKT-241": [
+      "mkt-negative-pledge",
+      "mkt-negative-pledge",
+      "mkt-negative-pledge",
+      "mkt-negative-pledge"
+    ],
+    "MKT-323": [
+      "mkt-change-of-control-put",
+      "mkt-change-of-control-put",
+      "mkt-change-of-control-put"
+    ],
+    "MKT-9": ["mkt-bridge-loans", "mkt-bridge-loans", "mkt-bridge-economics", "mkt-bridge-loans"],
+    "MKT-129": ["mkt-bridge-loans", "mkt-bridge-loans", "mkt-bridge-loans", "mkt-bridge-loans"],
+    "MKT-68": [
+      "mkt-commitment-letters",
+      "mkt-commitment-letters",
+      "mkt-market-flex",
+      "mkt-commitment-letters"
+    ],
+    "MKT-130": ["ma-staple-financing", "ma-staple-financing", "ma-staple-financing"],
+    "MKT-242": ["mkt-market-flex", "mkt-market-flex", "mkt-market-flex", "mkt-market-flex"],
+    "MKT-324": [
+      "mkt-bridge-economics",
+      "mkt-bridge-economics",
+      "mkt-bridge-economics",
+      "mkt-bridge-economics"
+    ],
+    "MKT-69": [
+      "mkt-commercial-paper",
+      "mkt-commercial-paper",
+      "mkt-commercial-paper",
+      "mkt-commercial-paper"
+    ],
+    "MKT-243": ["mkt-cp-backstop", "mkt-cp-backstop", "mkt-cp-backstop", "mkt-cp-backstop"],
+    "MKT-244": [
+      "mkt-commercial-paper",
+      "mkt-commercial-paper",
+      "mkt-commercial-paper",
+      "mkt-commercial-paper"
+    ],
+    "MKT-325": ["mkt-certain-funds", "mkt-certain-funds", "mkt-certain-funds", "mkt-certain-funds"],
+    "MKT-245": [
+      "mkt-bridge-economics",
+      "mkt-bridge-economics",
+      "mkt-bridge-economics",
+      "mkt-bridge-economics"
+    ],
+    "MKT-196": [
+      "mkt-commitment-letters",
+      "mkt-commitment-letters",
+      "mkt-commitment-letters",
+      "mkt-commitment-letters"
+    ],
+    "MKT-326": [
+      "mkt-underwritten-vs-best-efforts",
+      "mkt-market-flex",
+      "mkt-underwritten-vs-best-efforts",
+      "mkt-underwritten-vs-best-efforts"
+    ],
+    "MKT-70": ["mkt-bridge-loans", "mkt-bridge-loans", "mkt-bridge-loans", "mkt-bridge-loans"],
+    "MKT-131": [
+      "mkt-underwritten-vs-best-efforts",
+      "mkt-market-flex",
+      "mkt-underwritten-vs-best-efforts",
+      "mkt-underwritten-vs-best-efforts"
+    ],
+    "MKT-197": [
+      "mkt-commercial-paper",
+      "mkt-commercial-paper",
+      "mkt-commercial-paper",
+      "mkt-cp-backstop"
+    ],
+    "MKT-10": ["mkt-pre-post-money", "mkt-pre-post-money", "mkt-pre-post-money"],
+    "MKT-11": ["mkt-pre-post-money", "mkt-pre-post-money", "mkt-round-dilution"],
+    "MKT-71": [
+      "mkt-funding-stages",
+      "mkt-funding-stages",
+      "mkt-funding-stages",
+      "mkt-round-dilution"
+    ],
+    "MKT-44": ["mkt-growth-equity", "mkt-growth-equity", "mkt-growth-equity", "mkt-growth-equity"],
+    "MKT-132": ["mkt-round-dilution", "mkt-round-dilution", "mkt-round-dilution"],
+    "MKT-133": [
+      "mkt-option-pool-shuffle",
+      "mkt-option-pool-shuffle",
+      "mkt-option-pool-shuffle",
+      "mkt-option-pool-shuffle"
+    ],
+    "MKT-134": ["val-startup-valuation", "val-startup-valuation", "mkt-funding-stages"],
+    "MKT-327": ["val-startup-valuation", "mkt-round-dilution", "val-startup-valuation"],
+    "MKT-72": [
+      "mkt-convertible-notes-safes",
+      "mkt-convertible-notes-safes",
+      "mkt-convertible-notes-safes",
+      "mkt-convertible-notes-safes"
+    ],
+    "MKT-246": [
+      "mkt-convertible-notes-safes",
+      "mkt-convertible-notes-safes",
+      "mkt-convertible-notes-safes"
+    ],
+    "MKT-73": ["mkt-down-rounds", "mkt-down-rounds", "mkt-down-rounds", "mkt-down-rounds"],
+    "MKT-328": [
+      "mkt-down-rounds",
+      "ev-liquidation-preference",
+      "mkt-preference-stacking",
+      "mkt-down-rounds"
+    ],
+    "MKT-198": ["mkt-growth-equity", "mkt-growth-equity", "mkt-growth-equity", "mkt-vc-preferred"],
+    "MKT-199": [
+      "mkt-primary-vs-secondary",
+      "mkt-primary-vs-secondary",
+      "mkt-primary-vs-secondary",
+      "mkt-primary-vs-secondary"
+    ],
+    "MKT-329": [
+      "mkt-fully-diluted-cap-table",
+      "mkt-fully-diluted-cap-table",
+      "mkt-fully-diluted-cap-table"
+    ],
+    "MKT-135": [
+      "mkt-growth-metrics",
+      "mkt-growth-metrics",
+      "mkt-growth-metrics",
+      "mkt-growth-metrics"
+    ],
+    "MKT-200": ["mkt-venture-debt", "mkt-venture-debt", "mkt-venture-debt", "mkt-venture-debt"],
+    "MKT-247": ["mkt-vc-power-law", "mkt-vc-power-law", "mkt-vc-power-law", "mkt-vc-power-law"],
+    "MKT-330": [
+      "mkt-convertible-notes-safes",
+      "mkt-convertible-notes-safes",
+      "mkt-convertible-notes-safes"
+    ],
+    "MKT-12": [
+      "mkt-vc-preferred",
+      "ev-liquidation-preference",
+      "mkt-vc-preferred",
+      "mkt-vc-preferred"
+    ],
+    "MKT-13": [
+      "ev-liquidation-preference",
+      "ev-liquidation-preference",
+      "ev-liquidation-preference"
+    ],
+    "MKT-45": [
+      "ev-liquidation-preference",
+      "ev-liquidation-preference",
+      "ev-liquidation-preference"
+    ],
+    "MKT-136": [
+      "mkt-anti-dilution-protection",
+      "mkt-anti-dilution-protection",
+      "mkt-anti-dilution-protection",
+      "mkt-anti-dilution-protection"
+    ],
+    "MKT-331": [
+      "mkt-anti-dilution-protection",
+      "mkt-anti-dilution-protection",
+      "mkt-anti-dilution-protection"
+    ],
+    "MKT-248": [
+      "ev-liquidation-preference",
+      "ev-liquidation-preference",
+      "ev-liquidation-preference",
+      "mkt-conversion-breakpoint"
+    ],
+    "MKT-74": [
+      "mkt-pro-rata-rights",
+      "mkt-pro-rata-rights",
+      "mkt-pro-rata-rights",
+      "mkt-pro-rata-rights"
+    ],
+    "MKT-137": ["mkt-drag-tag", "mkt-drag-tag", "mkt-drag-tag", "mkt-drag-tag"],
+    "MKT-138": [
+      "mkt-control-rights",
+      "mkt-control-rights",
+      "mkt-control-rights",
+      "mkt-control-rights"
+    ],
+    "MKT-201": [
+      "mkt-control-rights",
+      "mkt-control-rights",
+      "mkt-control-rights",
+      "mkt-control-rights"
+    ],
+    "MKT-249": [
+      "mkt-redemption-rights",
+      "mkt-redemption-rights",
+      "mkt-redemption-rights",
+      "mkt-redemption-rights"
+    ],
+    "MKT-332": [
+      "mkt-preference-stacking",
+      "mkt-preference-stacking",
+      "mkt-preference-stacking",
+      "mkt-preference-stacking"
+    ],
+    "MKT-139": [
+      "mkt-conversion-breakpoint",
+      "mkt-conversion-breakpoint",
+      "mkt-conversion-breakpoint"
+    ],
+    "MKT-75": [
+      "mkt-founder-vesting",
+      "mkt-founder-vesting",
+      "mkt-founder-vesting",
+      "mkt-founder-vesting"
+    ],
+    "MKT-250": [
+      "mkt-founder-vesting",
+      "mkt-founder-vesting",
+      "mkt-founder-vesting",
+      "mkt-founder-vesting"
+    ],
+    "MKT-333": [
+      "mkt-common-vs-preferred-value",
+      "mkt-common-vs-preferred-value",
+      "mkt-common-vs-preferred-value",
+      "mkt-common-vs-preferred-value"
+    ],
+    "MKT-251": [
+      "ev-cumulative-preferred",
+      "ev-cumulative-preferred",
+      "ev-cumulative-preferred",
+      "ev-cumulative-preferred"
+    ],
+    "MKT-334": [
+      "mkt-pro-rata-rights",
+      "mkt-pro-rata-rights",
+      "mkt-pro-rata-rights",
+      "mkt-pro-rata-rights"
+    ],
+    "MKT-202": ["mkt-term-sheet", "mkt-term-sheet", "mkt-term-sheet", "mkt-term-sheet"],
+    "MKT-14": ["mkt-ipo-process", "mkt-ipo-process", "mkt-roadshow-bookbuild", "mkt-ipo-process"],
+    "MKT-76": ["mkt-ipo-pros-cons", "mkt-ipo-pros-cons", "mkt-ipo-pros-cons", "mkt-ipo-pros-cons"],
+    "MKT-140": [
+      "mkt-underwriting-syndicate",
+      "mkt-underwriting-syndicate",
+      "mkt-underwriting-syndicate",
+      "mkt-underwriting-syndicate"
+    ],
+    "MKT-77": [
+      "mkt-sec-registration",
+      "mkt-sec-registration",
+      "mkt-sec-registration",
+      "mkt-sec-registration"
+    ],
+    "MKT-141": [
+      "mkt-roadshow-bookbuild",
+      "mkt-roadshow-bookbuild",
+      "mkt-roadshow-bookbuild",
+      "mkt-roadshow-bookbuild"
+    ],
+    "MKT-46": ["mkt-ipo-pop", "mkt-ipo-pop", "mkt-ipo-pop"],
+    "MKT-15": ["mkt-lockups", "mkt-lockups", "mkt-lockups", "mkt-lockups"],
+    "MKT-142": ["mkt-greenshoe", "mkt-greenshoe", "mkt-greenshoe", "mkt-greenshoe"],
+    "MKT-335": ["mkt-greenshoe", "mkt-greenshoe", "mkt-greenshoe", "mkt-greenshoe"],
+    "MKT-203": [
+      "mkt-underwriting-syndicate",
+      "mkt-underwriting-syndicate",
+      "mkt-underwriting-syndicate"
+    ],
+    "MKT-47": ["mkt-ipo-pricing", "mkt-ipo-pop", "mkt-ipo-pricing", "mkt-ipo-pricing"],
+    "MKT-204": [
+      "mkt-sec-registration",
+      "mkt-sec-registration",
+      "mkt-sec-registration",
+      "mkt-sec-registration"
+    ],
+    "MKT-205": [
+      "mkt-primary-vs-secondary",
+      "mkt-primary-vs-secondary",
+      "mkt-primary-vs-secondary",
+      "mkt-primary-vs-secondary"
+    ],
+    "MKT-336": ["mkt-dual-class", "mkt-dual-class", "mkt-dual-class", "mkt-dual-class"],
+    "MKT-252": [
+      "mkt-sec-registration",
+      "mkt-sec-registration",
+      "mkt-sec-registration",
+      "mkt-sec-registration"
+    ],
+    "MKT-337": ["mkt-ipo-pricing", "mkt-ipo-pricing", "mkt-ipo-pricing", "mkt-ipo-pop"],
+    "MKT-253": [
+      "mkt-roadshow-bookbuild",
+      "mkt-roadshow-bookbuild",
+      "mkt-roadshow-bookbuild",
+      "mkt-roadshow-bookbuild"
+    ],
+    "MKT-206": ["mkt-ipo-pop", "mkt-ipo-pop", "mkt-ipo-pop", "mkt-ipo-pop"],
+    "MKT-338": [
+      "mkt-roadshow-bookbuild",
+      "mkt-ipo-pricing",
+      "mkt-sec-registration",
+      "mkt-ipo-pricing"
+    ],
+    "MKT-78": [
+      "mkt-follow-on-offerings",
+      "mkt-primary-vs-secondary",
+      "mkt-primary-vs-secondary",
+      "mkt-follow-on-offerings"
+    ],
+    "MKT-79": [
+      "mkt-direct-listings",
+      "mkt-direct-listings",
+      "mkt-direct-listings",
+      "mkt-direct-listings"
+    ],
+    "MKT-48": ["mkt-spacs", "mkt-spacs", "mkt-spacs", "mkt-spacs"],
+    "MKT-143": [
+      "mkt-private-placements",
+      "mkt-private-placements",
+      "mkt-private-placements",
+      "mkt-private-placements"
+    ],
+    "MKT-144": [
+      "mkt-accelerated-bookbuild",
+      "mkt-accelerated-bookbuild",
+      "mkt-accelerated-bookbuild",
+      "mkt-accelerated-bookbuild"
+    ],
+    "MKT-207": [
+      "mkt-private-placements",
+      "mkt-private-placements",
+      "mkt-private-placements",
+      "mkt-private-placements"
+    ],
+    "MKT-80": [
+      "ev-equity-offering-reaction",
+      "ev-equity-offering-reaction",
+      "ev-equity-offering-reaction",
+      "ev-equity-offering-reaction"
+    ],
+    "MKT-339": ["mkt-spacs", "mkt-spacs", "mkt-spacs", "mkt-spacs"],
+    "MKT-254": [
+      "mkt-rights-offerings",
+      "mkt-rights-offerings",
+      "mkt-rights-offerings",
+      "mkt-rights-offerings"
+    ],
+    "MKT-255": ["mkt-atm-offerings", "mkt-atm-offerings", "mkt-atm-offerings", "mkt-atm-offerings"],
+    "MKT-186": [
+      "ev-why-convertibles",
+      "ev-conversion-terms",
+      "ev-why-convertibles",
+      "ev-why-convertibles"
+    ],
+    "MKT-145": [
+      "ev-equity-offering-reaction",
+      "ev-equity-offering-reaction",
+      "ev-equity-offering-reaction",
+      "ev-equity-offering-reaction"
+    ],
+    "MKT-208": [
+      "mkt-shelf-registration",
+      "mkt-shelf-registration",
+      "mkt-shelf-registration",
+      "mkt-shelf-registration"
+    ],
+    "MKT-146": ["mkt-block-trades", "mkt-block-trades", "mkt-block-trades", "mkt-block-trades"],
+    "MKT-256": [
+      "mkt-direct-listings",
+      "mkt-direct-listings",
+      "mkt-direct-listings",
+      "mkt-direct-listings"
+    ],
+    "MKT-257": [
+      "mkt-accelerated-bookbuild",
+      "mkt-accelerated-bookbuild",
+      "mkt-accelerated-bookbuild",
+      "mkt-accelerated-bookbuild"
+    ],
+    "MKT-340": [
+      "ev-equity-vs-debt-raise",
+      "ev-equity-vs-debt-raise",
+      "ev-equity-vs-debt-raise",
+      "ev-why-convertibles"
+    ],
+    "MKT-147": [
+      "eps-accretion-dilution",
+      "eps-accretion-dilution",
+      "eps-accretion-dilution",
+      "eps-accretion-dilution"
+    ],
+    "MKT-16": ["mkt-fed-mandate", "mkt-fed-mandate", "mkt-fed-mandate", "mkt-inflation-target"],
+    "MKT-17": [
+      "mkt-fed-funds-rate",
+      "mkt-fed-funds-rate",
+      "mkt-fed-funds-rate",
+      "mkt-policy-transmission"
+    ],
+    "MKT-81": ["mkt-fomc", "mkt-fomc", "mkt-fomc", "mkt-fomc"],
+    "MKT-148": ["mkt-ample-reserves", "mkt-ample-reserves", "mkt-ample-reserves"],
+    "MKT-18": ["mkt-qe-qt", "mkt-qe-qt", "mkt-qe-qt", "mkt-qe-qt"],
+    "MKT-149": ["mkt-qe-qt", "mkt-qe-qt", "mkt-qe-qt", "mkt-policy-transmission"],
+    "MKT-150": ["mkt-qe-qt", "mkt-qe-qt", "mkt-term-premium"],
+    "MKT-258": [
+      "mkt-lender-of-last-resort",
+      "mkt-lender-of-last-resort",
+      "mkt-lender-of-last-resort",
+      "mkt-lender-of-last-resort"
+    ],
+    "MKT-49": [
+      "mkt-policy-transmission",
+      "mkt-policy-transmission",
+      "mkt-policy-transmission",
+      "mkt-policy-transmission"
+    ],
+    "MKT-341": [
+      "mkt-ample-reserves",
+      "mkt-ample-reserves",
+      "mkt-ample-reserves",
+      "mkt-ample-reserves"
+    ],
+    "MKT-82": [
+      "mkt-inflation-target",
+      "mkt-inflation-target",
+      "mkt-inflation-target",
+      "mkt-inflation-target"
+    ],
+    "MKT-151": [
+      "lbo-interest-rates",
+      "lbo-interest-rates",
+      "lbo-interest-rates",
+      "lbo-interest-rates"
+    ],
+    "MKT-152": [
+      "mkt-forward-guidance",
+      "mkt-yield-curve",
+      "mkt-forward-guidance",
+      "mkt-forward-guidance"
+    ],
+    "MKT-342": ["mkt-yield-curve", "mkt-yield-curve", "mkt-term-premium"],
+    "MKT-153": [
+      "val-rates-and-value",
+      "val-rates-and-value",
+      "mkt-policy-transmission",
+      "mkt-policy-transmission"
+    ],
+    "MKT-259": ["mkt-forward-guidance", "mkt-forward-guidance", "mkt-forward-guidance"],
+    "MKT-343": ["mkt-fed-mandate", "mkt-fed-mandate", "mkt-fed-mandate", "mkt-fed-mandate"],
+    "MKT-209": [
+      "mkt-ample-reserves",
+      "mkt-ample-reserves",
+      "mkt-ample-reserves",
+      "mkt-ample-reserves"
+    ],
+    "MKT-260": [
+      "mkt-policy-transmission",
+      "mkt-policy-transmission",
+      "mkt-policy-transmission",
+      "mkt-policy-transmission"
+    ],
+    "MKT-344": ["mkt-taylor-rule", "mkt-taylor-rule", "mkt-taylor-rule"],
+    "MKT-83": [
+      "mkt-monetary-vs-fiscal",
+      "mkt-monetary-vs-fiscal",
+      "mkt-monetary-vs-fiscal",
+      "mkt-monetary-vs-fiscal"
+    ],
+    "MKT-84": ["mkt-rates-view", "mkt-rates-view", "mkt-rates-view", "mkt-rates-view"],
+    "MKT-345": [
+      "mkt-lender-of-last-resort",
+      "mkt-lender-of-last-resort",
+      "mkt-lender-of-last-resort",
+      "mkt-lender-of-last-resort"
+    ],
+    "MKT-19": ["mkt-yield-curve", "mkt-yield-curve", "mkt-yield-curve", "mkt-yield-curve"],
+    "MKT-20": ["mkt-curve-inversion", "mkt-curve-inversion", "mkt-curve-inversion"],
+    "MKT-154": ["mkt-yield-curve", "mkt-term-premium", "mkt-yield-curve", "mkt-term-premium"],
+    "MKT-85": ["mkt-term-premium", "mkt-term-premium", "mkt-yield-curve", "mkt-yield-curve"],
+    "MKT-50": [
+      "mkt-inflation-measures",
+      "mkt-inflation-measures",
+      "mkt-inflation-measures",
+      "mkt-inflation-measures"
+    ],
+    "MKT-155": [
+      "mkt-fighting-inflation",
+      "mkt-qe-qt",
+      "mkt-fighting-inflation",
+      "mkt-fighting-inflation"
+    ],
+    "MKT-261": ["mkt-curve-moves", "mkt-curve-moves", "mkt-curve-moves", "mkt-curve-moves"],
+    "MKT-156": ["mkt-real-rates", "mkt-real-rates", "mkt-real-rates", "mkt-real-rates"],
+    "MKT-262": ["mkt-real-rates", "mkt-real-rates", "mkt-real-rates"],
+    "MKT-346": [
+      "mkt-curve-inversion",
+      "mkt-curve-inversion",
+      "mkt-curve-inversion",
+      "mkt-curve-inversion"
+    ],
+    "MKT-86": ["mkt-inflation-causes", "mkt-inflation-causes", "mkt-inflation-causes"],
+    "MKT-210": [
+      "mkt-curve-inversion",
+      "mkt-curve-inversion",
+      "mkt-curve-inversion",
+      "mkt-curve-inversion"
+    ],
+    "MKT-347": ["mkt-curve-moves", "mkt-curve-moves", "mkt-curve-moves", "mkt-curve-moves"],
+    "MKT-263": [
+      "mkt-inflation-and-assets",
+      "mkt-price-yield-inverse",
+      "mkt-inflation-and-assets",
+      "mkt-inflation-and-assets"
+    ],
+    "MKT-211": [
+      "mkt-inflation-causes",
+      "mkt-inflation-causes",
+      "mkt-inflation-causes",
+      "mkt-inflation-causes"
+    ],
+    "MKT-264": [
+      "mkt-curve-and-banks",
+      "mkt-curve-and-banks",
+      "mkt-curve-and-banks",
+      "mkt-curve-and-banks"
+    ],
+    "MKT-348": ["mkt-term-premium", "mkt-term-premium", "mkt-term-premium", "mkt-term-premium"],
+    "MKT-265": [
+      "mkt-fighting-inflation",
+      "mkt-fighting-inflation",
+      "mkt-fighting-inflation",
+      "mkt-fighting-inflation"
+    ],
+    "MKT-212": [
+      "mkt-inflation-target",
+      "mkt-inflation-target",
+      "mkt-inflation-target",
+      "mkt-inflation-target"
+    ],
+    "MKT-349": ["mkt-forward-rates", "mkt-forward-rates", "mkt-forward-rates"],
+    "MKT-157": ["mkt-rates-for-dcm", "mkt-rates-for-dcm", "mkt-rates-for-dcm", "mkt-rates-for-dcm"],
+    "MKT-213": [
+      "mkt-inflation-measures",
+      "mkt-inflation-measures",
+      "mkt-inflation-measures",
+      "mkt-inflation-measures"
+    ],
+    "MKT-31": ["mkt-st-roles", "mkt-st-roles", "mkt-st-roles", "mkt-inventory-risk"],
+    "MKT-32": ["mkt-st-roles", "mkt-st-roles", "mkt-st-roles", "mkt-st-roles"],
+    "MKT-101": ["mkt-market-making", "mkt-market-making", "mkt-market-making", "mkt-market-making"],
+    "MKT-33": ["mkt-bid-ask-spread", "mkt-bid-ask-spread", "mkt-bid-ask-spread"],
+    "MKT-102": ["mkt-order-types", "mkt-order-types", "mkt-order-types", "mkt-order-types"],
+    "MKT-288": [
+      "mkt-order-routing",
+      "mkt-order-routing",
+      "mkt-execution-algos",
+      "mkt-order-routing"
+    ],
+    "MKT-289": ["mkt-order-routing", "mkt-order-routing", "mkt-order-routing", "mkt-order-routing"],
+    "MKT-366": ["mkt-etfs", "mkt-etfs", "mkt-etfs", "mkt-etfs"],
+    "MKT-173": [
+      "mkt-index-weighting",
+      "mkt-index-weighting",
+      "mkt-index-weighting",
+      "mkt-index-weighting"
+    ],
+    "MKT-219": ["mkt-etfs", "mkt-etfs", "mkt-etfs", "mkt-etfs"],
+    "MKT-290": ["mkt-market-making", "mkt-market-making", "mkt-market-making", "mkt-market-making"],
+    "MKT-291": [
+      "mkt-execution-algos",
+      "mkt-execution-algos",
+      "mkt-execution-algos",
+      "mkt-execution-algos"
+    ],
+    "MKT-367": ["mkt-block-trades", "mkt-block-trades", "mkt-inventory-risk", "mkt-block-trades"],
+    "MKT-220": ["mkt-bid-ask-spread", "mkt-bid-ask-spread", "mkt-bid-ask-spread"],
+    "MKT-54": ["mkt-trade-idea", "mkt-trade-idea", "mkt-trade-idea", "mkt-trade-idea"],
+    "MKT-34": [
+      "mkt-market-awareness",
+      "mkt-market-awareness",
+      "mkt-market-awareness",
+      "mkt-market-awareness"
+    ],
+    "MKT-368": ["mkt-order-routing", "mkt-order-routing", "mkt-order-routing", "mkt-order-routing"],
+    "MKT-103": [
+      "mkt-ficc-vs-equities",
+      "mkt-ficc-vs-equities",
+      "mkt-ficc-vs-equities",
+      "mkt-ficc-vs-equities"
+    ],
+    "MKT-292": [
+      "mkt-inventory-risk",
+      "mkt-inventory-risk",
+      "mkt-inventory-risk",
+      "mkt-inventory-risk"
+    ],
+    "MKT-35": ["mkt-calls-puts", "mkt-calls-puts", "mkt-calls-puts", "mkt-calls-puts"],
+    "MKT-104": ["mkt-calls-puts", "mkt-calls-puts", "mkt-calls-puts", "mkt-calls-puts"],
+    "MKT-36": [
+      "mkt-option-pricing-inputs",
+      "mkt-option-pricing-inputs",
+      "mkt-option-pricing-inputs",
+      "mkt-implied-vol"
+    ],
+    "MKT-105": [
+      "mkt-intrinsic-time-value",
+      "mkt-intrinsic-time-value",
+      "mkt-intrinsic-time-value",
+      "mkt-intrinsic-time-value"
+    ],
+    "MKT-55": [
+      "mkt-put-call-parity",
+      "mkt-put-call-parity",
+      "mkt-put-call-parity",
+      "mkt-put-call-parity"
+    ],
+    "MKT-174": ["mkt-implied-vol", "mkt-implied-vol", "mkt-implied-vol", "mkt-implied-vol"],
+    "MKT-37": ["mkt-delta", "mkt-delta", "mkt-delta", "mkt-delta"],
+    "MKT-175": ["mkt-gamma", "mkt-gamma", "mkt-gamma", "mkt-gamma"],
+    "MKT-106": ["mkt-theta", "mkt-theta", "mkt-theta", "mkt-theta"],
+    "MKT-176": ["mkt-vega", "mkt-vega", "mkt-vega", "mkt-vega"],
+    "MKT-189": ["mkt-delta-hedging", "mkt-delta-hedging", "mkt-delta-hedging", "mkt-delta-hedging"],
+    "MKT-177": [
+      "mkt-option-strategies",
+      "mkt-option-strategies",
+      "mkt-option-strategies",
+      "mkt-option-strategies"
+    ],
+    "MKT-107": [
+      "mkt-option-strategies",
+      "mkt-option-strategies",
+      "mkt-option-strategies",
+      "mkt-option-strategies"
+    ],
+    "MKT-369": ["mkt-implied-vol", "mkt-implied-vol", "mkt-implied-vol", "mkt-implied-vol"],
+    "MKT-293": [
+      "mkt-early-exercise",
+      "mkt-early-exercise",
+      "mkt-early-exercise",
+      "mkt-early-exercise"
+    ],
+    "MKT-294": [
+      "mkt-option-pricing-inputs",
+      "mkt-option-pricing-inputs",
+      "mkt-option-pricing-inputs",
+      "mkt-option-pricing-inputs"
+    ],
+    "MKT-295": ["mkt-delta", "mkt-gamma", "mkt-theta", "mkt-vega"],
+    "MKT-370": ["mkt-delta-hedging", "mkt-delta-hedging", "mkt-delta-hedging", "mkt-delta-hedging"],
+    "MKT-296": [
+      "mkt-option-strategies",
+      "mkt-option-strategies",
+      "mkt-option-strategies",
+      "mkt-option-strategies"
+    ],
+    "MKT-221": [
+      "mkt-intrinsic-time-value",
+      "mkt-intrinsic-time-value",
+      "mkt-intrinsic-time-value",
+      "mkt-intrinsic-time-value"
+    ],
+    "MKT-38": [
+      "mkt-forwards-vs-futures",
+      "mkt-forwards-vs-futures",
+      "mkt-forwards-vs-futures",
+      "mkt-forwards-vs-futures"
+    ],
+    "MKT-178": ["mkt-futures-margin", "mkt-futures-margin", "mkt-futures-margin"],
+    "MKT-108": [
+      "mkt-clearing-counterparty",
+      "mkt-clearing-counterparty",
+      "mkt-clearing-counterparty",
+      "mkt-clearing-counterparty"
+    ],
+    "MKT-179": [
+      "mkt-forward-pricing",
+      "mkt-forward-pricing",
+      "mkt-forward-pricing",
+      "mkt-forward-pricing"
+    ],
+    "MKT-180": [
+      "mkt-contango-backwardation",
+      "mkt-contango-backwardation",
+      "mkt-contango-backwardation",
+      "mkt-contango-backwardation"
+    ],
+    "MKT-109": [
+      "mkt-interest-rate-swaps",
+      "mkt-interest-rate-swaps",
+      "mkt-interest-rate-swaps",
+      "mkt-interest-rate-swaps"
+    ],
+    "MKT-297": [
+      "mkt-interest-rate-swaps",
+      "mkt-interest-rate-swaps",
+      "mkt-interest-rate-swaps",
+      "mkt-interest-rate-swaps"
+    ],
+    "MKT-110": ["mkt-cds", "mkt-cds", "mkt-cds", "mkt-cds"],
+    "MKT-298": ["mkt-cds", "mkt-cds", "mkt-cds", "mkt-cds"],
+    "MKT-299": [
+      "mkt-futures-hedging",
+      "mkt-futures-hedging",
+      "mkt-futures-hedging",
+      "mkt-basis-risk"
+    ],
+    "MKT-300": ["mkt-basis-risk", "mkt-basis-risk", "mkt-basis-risk", "mkt-basis-risk"],
+    "MKT-301": [
+      "mkt-clearing-counterparty",
+      "mkt-clearing-counterparty",
+      "mkt-clearing-counterparty",
+      "mkt-clearing-counterparty"
+    ],
+    "MKT-111": ["mkt-futures-margin", "mkt-futures-margin", "mkt-futures-margin"],
+    "MKT-371": ["mkt-forward-pricing", "mkt-forward-pricing", "mkt-forward-pricing"],
+    "MKT-372": [
+      "mkt-swap-valuation",
+      "mkt-swap-valuation",
+      "mkt-swap-valuation",
+      "mkt-swap-valuation"
+    ],
+    "MKT-222": [
+      "mkt-forwards-vs-futures",
+      "mkt-forwards-vs-futures",
+      "mkt-forwards-vs-futures",
+      "mkt-forwards-vs-futures"
+    ],
+    "MKT-373": [
+      "mkt-cds-bond-basis",
+      "mkt-cds-bond-basis",
+      "mkt-cds-bond-basis",
+      "mkt-cds-bond-basis"
+    ],
+    "MKT-302": ["mkt-dv01", "mkt-dv01", "mkt-dv01", "mkt-dv01"],
+    "MKT-303": ["mkt-futures-hedging", "mkt-futures-hedging", "mkt-futures-hedging"],
+    "MKT-39": [
+      "mkt-securitization",
+      "mkt-spvs",
+      "mkt-securitization-waterfall",
+      "mkt-securitization"
+    ],
+    "MKT-112": ["mkt-securitization", "mkt-securitization", "mkt-securitization"],
+    "MKT-181": ["mkt-spvs", "mkt-spvs", "mkt-spvs", "mkt-spvs"],
+    "MKT-113": ["mkt-mbs", "mkt-mbs", "mkt-mbs", "mkt-mbs"],
+    "MKT-182": [
+      "mkt-prepayment-risk",
+      "mkt-prepayment-risk",
+      "mkt-negative-convexity",
+      "mkt-negative-convexity"
+    ],
+    "MKT-304": ["mkt-cmos", "mkt-cmos", "mkt-cmos", "mkt-cmos"],
+    "MKT-223": ["mkt-abs", "mkt-abs", "mkt-abs", "mkt-securitization-waterfall"],
+    "MKT-183": ["mkt-cdo-vs-clo", "mkt-cdo-vs-clo", "mkt-cdo-vs-clo", "mkt-cdo-vs-clo"],
+    "MKT-184": [
+      "mkt-securitization-waterfall",
+      "mkt-securitization-waterfall",
+      "mkt-securitization-waterfall",
+      "mkt-securitization-waterfall"
+    ],
+    "MKT-305": [
+      "mkt-credit-enhancement",
+      "mkt-credit-enhancement",
+      "mkt-credit-enhancement",
+      "mkt-credit-enhancement"
+    ],
+    "MKT-185": ["mkt-2008-crisis", "mkt-2008-crisis", "mkt-2008-crisis", "mkt-2008-crisis"],
+    "MKT-374": ["mkt-cdo-vs-clo", "mkt-cdo-vs-clo", "mkt-clo-coverage-tests", "mkt-cdo-vs-clo"],
+    "MKT-306": [
+      "mkt-prepayment-risk",
+      "mkt-prepayment-risk",
+      "mkt-prepayment-risk",
+      "mkt-prepayment-risk"
+    ],
+    "MKT-375": ["mkt-cmos", "mkt-cmos", "mkt-cmos", "mkt-cmos"],
+    "MKT-376": [
+      "mkt-clo-coverage-tests",
+      "mkt-clo-coverage-tests",
+      "mkt-clo-coverage-tests",
+      "mkt-clo-coverage-tests"
+    ],
+    "MKT-377": [
+      "mkt-prepayment-risk",
+      "mkt-prepayment-risk",
+      "mkt-prepayment-risk",
+      "mkt-prepayment-risk"
+    ],
+    "MKT-378": ["mkt-default-correlation", "mkt-default-correlation", "mkt-default-correlation"],
+    "MKT-224": [
+      "mkt-securitization-waterfall",
+      "mkt-securitization-waterfall",
+      "mkt-securitization-waterfall",
+      "mkt-securitization-waterfall"
+    ],
+    "MKT-51": ["mkt-pitch-structure", "mkt-variant-view", "mkt-scenario-skew"],
+    "MKT-21": ["mkt-variant-view", "mkt-price-target", "mkt-catalysts"],
+    "MKT-87": [
+      "mkt-idea-generation",
+      "mkt-idea-generation",
+      "mkt-idea-generation",
+      "mkt-variant-view"
+    ],
+    "MKT-88": ["mkt-catalysts", "mkt-catalysts", "mkt-catalysts", "mkt-catalysts"],
+    "MKT-158": ["mkt-variant-view", "mkt-variant-view", "val-reverse-dcf"],
+    "MKT-159": ["mkt-price-target", "mkt-price-target", "mkt-price-target", "mkt-scenario-skew"],
+    "MKT-52": ["mkt-thesis-risks", "mkt-thesis-risks", "mkt-thesis-risks"],
+    "MKT-160": ["mkt-sell-discipline", "mkt-sell-discipline", "mkt-sell-discipline"],
+    "MKT-350": [
+      "mkt-position-sizing",
+      "mkt-position-sizing",
+      "mkt-position-sizing",
+      "mkt-position-sizing"
+    ],
+    "MKT-214": [
+      "mkt-business-model-analysis",
+      "mkt-business-model-analysis",
+      "operating-leverage",
+      "mkt-business-model-analysis"
+    ],
+    "MKT-266": ["mkt-price-target", "mkt-price-target", "mkt-price-target", "mkt-scenario-skew"],
+    "MKT-187": ["mkt-variant-view", "mkt-variant-view", "mkt-variant-view"],
+    "MKT-267": ["mkt-short-candidates", "mkt-short-risks", "mkt-short-candidates"],
+    "MKT-215": ["mkt-management-quality", "mkt-management-quality", "mkt-management-quality"],
+    "MKT-268": ["mkt-thesis-risks", "mkt-thesis-risks", "mkt-thesis-risks", "mkt-thesis-risks"],
+    "MKT-269": [
+      "earnings-quality-red-flags",
+      "free-cash-flow",
+      "mkt-business-model-analysis",
+      "net-income-vs-cash"
+    ],
+    "MKT-161": ["mkt-scenario-skew", "mkt-scenario-skew", "mkt-scenario-skew", "mkt-scenario-skew"],
+    "MKT-270": ["mkt-pitch-prep", "mkt-pitch-prep", "mkt-pitch-prep", "mkt-pitch-prep"],
+    "MKT-22": [
+      "mkt-hedge-vs-mutual-fund",
+      "mkt-hedge-vs-mutual-fund",
+      "mkt-hedge-vs-mutual-fund",
+      "mkt-hf-fees"
+    ],
+    "MKT-23": [
+      "mkt-long-short-equity",
+      "mkt-long-short-equity",
+      "mkt-gross-net-exposure",
+      "mkt-long-short-equity"
+    ],
+    "MKT-162": [
+      "mkt-market-neutral",
+      "mkt-market-neutral",
+      "mkt-market-neutral",
+      "mkt-market-neutral"
+    ],
+    "MKT-163": ["mkt-merger-arb", "mkt-merger-arb", "mkt-merger-arb"],
+    "MKT-164": ["mkt-merger-arb", "mkt-merger-arb", "mkt-merger-arb", "mkt-merger-arb"],
+    "MKT-89": ["mkt-activism", "mkt-activism", "mkt-activism", "mkt-activism"],
+    "MKT-216": ["mkt-global-macro", "mkt-global-macro", "mkt-global-macro", "mkt-global-macro"],
+    "MKT-217": ["mkt-quant-strategies", "mkt-quant-strategies", "mkt-quant-strategies"],
+    "MKT-271": [
+      "mkt-quant-strategies",
+      "mkt-quant-strategies",
+      "mkt-quant-strategies",
+      "mkt-quant-strategies"
+    ],
+    "MKT-90": ["mkt-event-driven", "mkt-event-driven", "mkt-event-driven", "mkt-event-driven"],
+    "MKT-165": ["mkt-gross-net-exposure", "mkt-gross-net-exposure", "mkt-gross-net-exposure"],
+    "MKT-91": ["mkt-hf-fees", "mkt-hf-fees", "mkt-hf-fees", "mkt-hf-fees"],
+    "MKT-351": [
+      "mkt-capital-structure-arb",
+      "mkt-capital-structure-arb",
+      "mkt-capital-structure-arb",
+      "mkt-capital-structure-arb"
+    ],
+    "MKT-352": ["mkt-merger-arb", "mkt-merger-arb", "mkt-merger-arb", "mkt-merger-arb"],
+    "MKT-24": ["beh-transferable-skills", "mkt-long-short-equity", "beh-know-the-job"],
+    "MKT-272": ["mkt-multi-manager", "mkt-multi-manager", "mkt-multi-manager", "mkt-multi-manager"],
+    "MKT-273": [
+      "mkt-distressed-investing",
+      "mkt-distressed-investing",
+      "mkt-distressed-investing",
+      "mkt-distressed-investing"
+    ],
+    "MKT-353": [
+      "mkt-capital-structure-arb",
+      "mkt-capital-structure-arb",
+      "mkt-capital-structure-arb",
+      "mkt-capital-structure-arb"
+    ],
+    "MKT-92": ["mkt-mpt", "mkt-diversification", "mkt-mpt", "mkt-mpt"],
+    "MKT-25": ["mkt-sharpe-ratio", "mkt-sharpe-ratio", "mkt-sharpe-ratio"],
+    "MKT-274": [
+      "mkt-sortino-information-ratio",
+      "mkt-sortino-information-ratio",
+      "mkt-sortino-information-ratio",
+      "mkt-max-drawdown"
+    ],
+    "MKT-93": [
+      "mkt-diversification",
+      "mkt-diversification",
+      "val-systematic-risk",
+      "val-systematic-risk"
+    ],
+    "MKT-26": ["mkt-emh", "mkt-emh", "mkt-emh", "mkt-emh"],
+    "MKT-53": [
+      "mkt-behavioral-finance",
+      "mkt-behavioral-finance",
+      "mkt-behavioral-finance",
+      "mkt-behavioral-finance"
+    ],
+    "MKT-94": ["val-beta", "val-capm", "val-capm"],
+    "MKT-166": ["mkt-alpha", "val-capm", "mkt-alpha"],
+    "MKT-275": ["mkt-mpt", "mkt-mpt", "mkt-mpt", "mkt-mpt"],
+    "MKT-354": [
+      "mkt-portfolio-correlation",
+      "mkt-portfolio-correlation",
+      "mkt-portfolio-correlation",
+      "mkt-portfolio-correlation"
+    ],
+    "MKT-276": [
+      "mkt-sortino-information-ratio",
+      "mkt-sortino-information-ratio",
+      "mkt-sortino-information-ratio",
+      "mkt-sortino-information-ratio"
+    ],
+    "MKT-95": ["mkt-max-drawdown", "mkt-max-drawdown", "mkt-max-drawdown", "mkt-max-drawdown"],
+    "MKT-355": ["mkt-sharpe-ratio", "mkt-sharpe-ratio", "mkt-sharpe-ratio"],
+    "MKT-277": [
+      "mkt-behavioral-finance",
+      "mkt-behavioral-finance",
+      "mkt-behavioral-finance",
+      "mkt-behavioral-finance"
+    ],
+    "MKT-278": ["mkt-pm-evaluation", "mkt-pm-evaluation", "mkt-pm-evaluation"],
+    "MKT-356": ["mkt-factor-models", "mkt-factor-models", "mkt-factor-models", "mkt-factor-models"],
+    "MKT-357": [
+      "mkt-diversification",
+      "mkt-diversification",
+      "mkt-diversification",
+      "mkt-diversification"
+    ],
+    "MKT-27": ["mkt-short-sale-mechanics", "mkt-short-sale-mechanics", "mkt-borrow-cost"],
+    "MKT-28": ["mkt-short-risks", "mkt-short-squeeze", "mkt-borrow-cost", "mkt-short-risks"],
+    "MKT-96": ["mkt-short-squeeze", "mkt-short-squeeze", "mkt-short-squeeze", "mkt-short-squeeze"],
+    "MKT-279": ["mkt-borrow-cost", "mkt-borrow-cost", "mkt-borrow-cost", "mkt-borrow-cost"],
+    "MKT-167": [
+      "mkt-index-vs-alpha-short",
+      "mkt-index-vs-alpha-short",
+      "mkt-index-vs-alpha-short",
+      "mkt-index-vs-alpha-short"
+    ],
+    "MKT-168": ["mkt-short-candidates", "mkt-short-candidates", "mkt-short-candidates"],
+    "MKT-280": ["mkt-short-risks", "mkt-short-risks", "mkt-short-risks", "mkt-short-risks"],
+    "MKT-97": ["mkt-short-squeeze", "mkt-short-squeeze", "mkt-short-squeeze", "mkt-short-squeeze"],
+    "MKT-218": [
+      "mkt-short-sale-mechanics",
+      "mkt-short-sale-mechanics",
+      "mkt-short-sale-mechanics",
+      "mkt-short-sale-mechanics"
+    ],
+    "MKT-98": ["mkt-event-driven", "mkt-event-driven", "mkt-event-driven", "mkt-event-driven"],
+    "MKT-169": ["mkt-spin-offs", "mkt-spin-offs", "mkt-spin-offs", "mkt-spin-offs"],
+    "MKT-358": [
+      "mkt-post-reorg-equity",
+      "mkt-post-reorg-equity",
+      "mkt-post-reorg-equity",
+      "mkt-post-reorg-equity"
+    ],
+    "MKT-359": ["mkt-tender-offers", "mkt-tender-offers", "mkt-tender-offers"],
+    "MKT-281": ["mkt-short-sale-mechanics", "mkt-short-sale-mechanics", "mkt-short-sale-mechanics"],
+    "MKT-282": ["mkt-index-rebalancing", "mkt-index-rebalancing", "mkt-index-rebalancing"],
+    "MKT-360": ["mkt-locates", "mkt-locates", "mkt-locates", "mkt-locates"],
+    "MKT-361": [
+      "earnings-quality-red-flags",
+      "working-capital-cash-flow",
+      "non-recurring-items",
+      "mkt-short-candidates"
+    ],
+    "MKT-29": [
+      "mkt-value-investing",
+      "mkt-value-investing",
+      "mkt-value-investing",
+      "mkt-value-investing"
+    ],
+    "MKT-30": [
+      "mkt-margin-of-safety",
+      "mkt-margin-of-safety",
+      "mkt-margin-of-safety",
+      "mkt-margin-of-safety"
+    ],
+    "MKT-99": ["ind-moat", "ind-moat", "ind-moat", "ind-moat"],
+    "MKT-170": ["mkt-value-traps", "mkt-value-traps", "mkt-value-traps"],
+    "MKT-188": ["mkt-value-traps", "mkt-value-traps", "mkt-value-traps", "mkt-value-traps"],
+    "MKT-283": [
+      "mkt-volatility-vs-risk",
+      "mkt-volatility-vs-risk",
+      "mkt-volatility-vs-risk",
+      "mkt-volatility-vs-risk"
+    ],
+    "MKT-284": [
+      "mkt-intrinsic-value",
+      "mkt-intrinsic-value",
+      "mkt-intrinsic-value",
+      "mkt-intrinsic-value"
+    ],
+    "MKT-100": [
+      "mkt-value-vs-growth",
+      "mkt-value-vs-growth",
+      "mkt-value-vs-growth",
+      "mkt-value-vs-growth"
+    ],
+    "MKT-171": ["mkt-value-traps", "non-recurring-items", "val-leverage-and-multiples"],
+    "MKT-285": ["roic-vs-wacc", "roic-vs-wacc", "roic-vs-wacc", "ind-moat"],
+    "MKT-362": [
+      "mkt-owner-earnings",
+      "mkt-owner-earnings",
+      "mkt-owner-earnings",
+      "maintenance-vs-growth-capex"
+    ],
+    "MKT-363": [
+      "mkt-deep-value-vs-compounders",
+      "mkt-deep-value-vs-compounders",
+      "mkt-deep-value-vs-compounders",
+      "mkt-deep-value-vs-compounders"
+    ],
+    "MKT-172": ["mkt-sell-discipline", "mkt-sell-discipline", "mkt-sell-discipline"],
+    "MKT-286": ["mkt-averaging-down", "mkt-averaging-down", "mkt-averaging-down"],
+    "MKT-287": [
+      "mkt-deep-value-vs-compounders",
+      "mkt-deep-value-vs-compounders",
+      "mkt-deep-value-vs-compounders",
+      "mkt-deep-value-vs-compounders"
+    ],
+    "MKT-364": ["ind-moat", "ind-moat", "ind-moat"],
+    "MKT-365": [
+      "mkt-volatility-vs-risk",
+      "mkt-volatility-vs-risk",
+      "mkt-volatility-vs-risk",
+      "mkt-volatility-vs-risk"
+    ]
+  },
+  "syllabus": {
+    "cm-d-1": [
+      {
+        "concept": "ev-capital-stack",
+        "goal": "Debt runs from the revolver and first-lien term loans through second-lien, unsecured and subordinated debt down to preferred and common equity."
+      },
+      {
+        "concept": "ev-loans-vs-bonds",
+        "goal": "Leveraged loans are senior secured, floating rate and prepayable with maintenance covenants, while high yield bonds are junior, fixed rate and call protected with incurrence covenants only."
+      },
+      {
+        "concept": "mkt-tla-vs-tlb",
+        "goal": "Term Loan As are bank-held, shorter and amortizing with maintenance covenants, while Term Loan Bs go to institutions, run about seven years with 1% amortization and are usually covenant-lite."
+      },
+      {
+        "concept": "mkt-credit-ratings",
+        "goal": "BBB-/Baa3 is the investment grade cutoff, and crossing it in either direction (fallen angels, rising stars) changes the buyer base and funding cost because many mandates can only hold IG."
+      },
+      {
+        "concept": "ev-seniority-risk-return",
+        "goal": "Senior secured lenders accept lower rates because they have first claim on collateral, higher recoveries and tighter terms, while junior lenders are paid more to absorb losses first."
+      },
+      {
+        "concept": "ev-secured-vs-unsecured",
+        "goal": "Second-lien lenders share the first lien's collateral but rank behind it, while senior unsecured holders have no collateral and only a general claim."
+      },
+      {
+        "concept": "mkt-recovery-rates",
+        "goal": "Recovery is the share of par recovered after default, highest for first lien and lowest for subordinated debt, and expected loss is roughly default probability times one minus recovery."
+      },
+      {
+        "concept": "mkt-structural-subordination",
+        "goal": "Holdco debt sits behind every opco creditor because the assets live in the subsidiaries, which is why holdco PIK notes carry high rates and lenders want upstream guarantees."
+      },
+      {
+        "concept": "ev-mezzanine",
+        "goal": "Mezzanine sits between senior debt and equity, pays cash plus PIK interest and sometimes warrants, and stretches leverage at a cost between senior debt and equity."
+      },
+      {
+        "concept": "mkt-private-credit",
+        "goal": "Syndicated loans are arranged by banks and sold to many investors who trade them, while direct lenders originate and hold, offering speed, certainty and flexible structures like unitranche at a higher price."
+      },
+      {
+        "concept": "mkt-debt-investor-base",
+        "goal": "CLOs are the biggest buyers of leveraged loans and banks hold revolvers and TLAs, while HY funds, insurers and pensions buy bonds, and each investor base shapes the terms."
+      },
+      {
+        "concept": "ev-absolute-priority",
+        "goal": "The absolute priority rule pays each class in full before juniors get anything, though settlements and valuation fights often bend it in practice."
+      }
+    ],
+    "cm-d-2": [
+      {
+        "concept": "mkt-bond-pricing",
+        "goal": "A bond's price is the present value of its coupons and principal discounted at the market yield, so you can price any bond by discounting each cash flow."
+      },
+      {
+        "concept": "mkt-coupon-vs-yield",
+        "goal": "The coupon is the fixed rate on face value set at issuance, while yield is the return on the price actually paid, and current yield is just coupon divided by price."
+      },
+      {
+        "concept": "mkt-price-yield-inverse",
+        "goal": "When market rates rise, existing fixed coupons are worth less and prices fall; when rates fall, prices rise, because a higher discount rate means a lower present value."
+      },
+      {
+        "concept": "mkt-ytm",
+        "goal": "YTM is the single discount rate that sets the PV of a bond's cash flows equal to its price, essentially its IRR, and can be approximated as coupon plus annual price change over average price."
+      },
+      {
+        "concept": "ev-ytm-vs-ytw",
+        "goal": "Yield to call assumes redemption at a call date, and yield to worst is the lowest yield across all call dates and maturity, the conservative measure for callable bonds."
+      },
+      {
+        "concept": "mkt-premium-discount",
+        "goal": "A bond trades at a premium when its coupon exceeds the required yield and at a discount when it falls short, and either way its price pulls to par as maturity nears."
+      },
+      {
+        "concept": "mkt-zero-coupon-bonds",
+        "goal": "A zero pays no coupons, is bought at a discount and priced as face divided by (1 + yield)^n, which makes it more rate-sensitive than a coupon bond of the same maturity."
+      },
+      {
+        "concept": "mkt-clean-dirty-price",
+        "goal": "Bonds are quoted clean, excluding accrued interest, but the buyer pays the dirty price, clean plus accrued interest since the last coupon."
+      },
+      {
+        "concept": "mkt-fixed-vs-floating",
+        "goal": "Fixed-rate debt pays the same coupon for life, while floating-rate debt pays a benchmark like SOFR plus a spread, often with a floor, so floaters hold their price when rates rise."
+      },
+      {
+        "concept": "mkt-credit-spreads",
+        "goal": "A credit spread is the extra yield over a risk-free benchmark, paying for default risk, loss given default and liquidity, and widens with leverage, weak cash flows and risk-off markets."
+      },
+      {
+        "concept": "oid",
+        "goal": "OID means the lender funds below face value, adding yield above the stated spread, roughly 25 bps a year per point of OID on a four-year life."
+      }
+    ],
+    "cm-d-3": [
+      {
+        "concept": "mkt-duration",
+        "goal": "Duration measures a bond's price sensitivity to rates and its weighted average time to cash flows, so a duration of 5 means about a 5% price drop for a 1-point rise in yields."
+      },
+      {
+        "concept": "mkt-macaulay-vs-modified",
+        "goal": "Macaulay duration is the PV-weighted average time to cash flows in years, and modified duration divides it by (1 + yield) to give the percentage price change per 1% yield move."
+      },
+      {
+        "concept": "mkt-duration-price-change",
+        "goal": "Percentage price change is about negative modified duration times the yield change, plus half of convexity times the yield change squared for larger moves."
+      },
+      {
+        "concept": "mkt-duration-drivers",
+        "goal": "Longer maturity, lower coupons and lower yields all raise duration, which is why a zero-coupon bond has duration equal to its maturity, the highest for that maturity."
+      },
+      {
+        "concept": "mkt-convexity",
+        "goal": "Convexity is the curvature of the price-yield relationship; positive convexity means gains when yields fall beat losses when yields rise, so investors pay for it."
+      },
+      {
+        "concept": "mkt-negative-convexity",
+        "goal": "Callable bonds and MBS have negative convexity because issuers call or homeowners prepay as rates fall, capping price gains, so investors demand a higher yield."
+      },
+      {
+        "concept": "mkt-dv01",
+        "goal": "DV01 is the dollar value change for a 1 bp yield move, roughly market value times modified duration times 0.0001, and hedges are sized by matching DV01s."
+      },
+      {
+        "concept": "mkt-floater-duration",
+        "goal": "A floating rate note has interest rate duration of only about the time to its next reset because the coupon resets to market, though it still carries credit spread duration."
+      },
+      {
+        "concept": "mkt-duration-uses",
+        "goal": "Managers lengthen or shorten duration to express rate views, insurers and pensions match asset and liability duration, and desks use it to size hedges and set limits."
+      },
+      {
+        "concept": "mkt-duration-limits",
+        "goal": "Duration is a linear approximation that assumes parallel curve shifts, so big moves need convexity, curve twists need key rate durations, and embedded options need effective duration."
+      }
+    ],
+    "cm-d-4": [
+      {
+        "concept": "ev-revolver",
+        "goal": "A revolver is a committed line the borrower can draw, repay and redraw, paying interest on drawn amounts and a commitment fee on the undrawn rest."
+      },
+      {
+        "concept": "fm-revolver",
+        "goal": "In an LBO model the revolver is the funding plug: it is drawn to cover shortfalls after mandatory payments and minimum cash, and repaid first from excess cash."
+      },
+      {
+        "concept": "mkt-abl-borrowing-base",
+        "goal": "An ABL revolver is secured by receivables and inventory, and availability is set by a borrowing base of advance rates on eligible collateral rather than a flat commitment."
+      },
+      {
+        "concept": "mkt-crisis-revolver-draws",
+        "goal": "Companies fully draw revolvers in a crisis to hoard cash before markets or covenants shut them out, which drains bank capital and adds senior debt ahead of junior creditors."
+      },
+      {
+        "concept": "mkt-amortization-vs-prepayment",
+        "goal": "Mandatory amortization is scheduled, optional prepayment is the borrower's choice subject to call protection, and bullet maturities repay most principal in one lump sum at the end."
+      },
+      {
+        "concept": "fm-cash-sweep",
+        "goal": "An excess cash flow sweep requires prepaying a set percentage of annual excess cash flow, stepping down as leverage falls."
+      },
+      {
+        "concept": "lbo-call-protection",
+        "goal": "High yield bonds are non-call for the first few years and then callable at declining premiums, protecting investors when rates or spreads fall."
+      },
+      {
+        "concept": "mkt-make-whole",
+        "goal": "A make-whole lets an issuer redeem during the non-call period by paying the PV of remaining payments at Treasuries plus a small spread, making early exit possible but expensive."
+      },
+      {
+        "concept": "mkt-equity-clawback",
+        "goal": "An equity clawback lets an issuer redeem up to about 35–40% of its bonds during the non-call period with equity offering proceeds, usually at par plus the coupon."
+      },
+      {
+        "concept": "mkt-soft-call",
+        "goal": "Loans are prepayable at par apart from a short 101 soft call, so borrowers reprice to a lower spread or refinance with a new facility once it expires."
+      },
+      {
+        "concept": "mkt-refinancing-risk",
+        "goal": "Refinancing risk is the chance maturing debt can't be rolled or only on worse terms, highest when bullets cluster in a maturity wall, and managed by staggering and refinancing early."
+      },
+      {
+        "concept": "mkt-amend-and-extend",
+        "goal": "An amend-and-extend pushes out maturities by amending the credit agreement, paying extending lenders a higher spread or fee while non-extending lenders keep the original maturity."
+      }
+    ],
+    "cm-d-5": [
+      {
+        "concept": "ev-covenants",
+        "goal": "Covenants limit borrower actions that shift value away from creditors; maintenance tests apply every quarter, incurrence tests only when the borrower acts, and cov-lite loans drop maintenance tests."
+      },
+      {
+        "concept": "mkt-affirmative-negative-covenants",
+        "goal": "Affirmative covenants are things the borrower must do, like deliver financials, while negative covenants bar actions like new debt, liens, dividends and asset sales without consent."
+      },
+      {
+        "concept": "mkt-financial-covenants",
+        "goal": "The common maintenance tests are maximum leverage, minimum interest coverage and fixed charge coverage, set with a 20–30% EBITDA cushion that often steps down."
+      },
+      {
+        "concept": "mkt-covenant-cushion",
+        "goal": "Cushion is how far EBITDA can fall or debt can rise before a breach, found by dividing debt by the covenant multiple to get breach EBITDA."
+      },
+      {
+        "concept": "mkt-covenant-breach",
+        "goal": "A breach is an event of default that lets lenders accelerate, but the usual outcome is a waiver or amendment bought with a fee, a higher spread and tighter terms."
+      },
+      {
+        "concept": "mkt-equity-cure",
+        "goal": "An equity cure lets the sponsor inject equity that counts as EBITDA or debt paydown to fix a breach, limited in frequency and capped at the amount needed."
+      },
+      {
+        "concept": "mkt-credit-agreement-ebitda",
+        "goal": "Covenants use the agreement's defined EBITDA, and generous add-backs for synergies and one-offs lower reported leverage and expand debt and dividend capacity."
+      },
+      {
+        "concept": "mkt-restricted-payments",
+        "goal": "The restricted payments covenant limits cash leaving to equity and junior creditors through dividends, buybacks and investments, with builder, fixed and ratio baskets."
+      },
+      {
+        "concept": "mkt-unrestricted-subs",
+        "goal": "Restricted subsidiaries are bound by covenants and guarantee the debt, while unrestricted ones sit outside, so moving assets like IP there can strip them from lenders."
+      },
+      {
+        "concept": "mkt-springing-covenant",
+        "goal": "A springing covenant is a maintenance test that applies only when revolver usage passes a trigger, protecting revolver lenders in otherwise cov-lite deals."
+      },
+      {
+        "concept": "mkt-negative-pledge",
+        "goal": "A limitation on liens restricts granting security to other creditors so new secured debt can't prime unsecured bondholders, subject to permitted lien baskets."
+      },
+      {
+        "concept": "mkt-change-of-control-put",
+        "goal": "A change of control provision lets bondholders put their bonds back at 101% of par if ownership changes, protecting them from a new owner who adds leverage."
+      }
+    ],
+    "cm-d-6": [
+      {
+        "concept": "mkt-bridge-loans",
+        "goal": "A bridge loan is committed short-term financing that gives a buyer certainty of funds at signing, usually taken out by bonds or loans before it is ever drawn."
+      },
+      {
+        "concept": "mkt-bridge-economics",
+        "goal": "Bridges carry commitment, funding and duration fees plus rate step-ups so they are costly to keep, and the banks' real prize is underwriting the takeout."
+      },
+      {
+        "concept": "mkt-commitment-letters",
+        "goal": "A commitment letter is a binding promise to provide financing on a term sheet with limited conditions, much stronger than a non-binding highly confident letter."
+      },
+      {
+        "concept": "mkt-certain-funds",
+        "goal": "SunGard provisions limit the conditions banks can use to refuse funding, making the financing as certain as the acquisition agreement."
+      },
+      {
+        "concept": "mkt-market-flex",
+        "goal": "Market flex lets arrangers change pricing, OID and structure within agreed limits to clear syndication, shifting some market risk back to the borrower."
+      },
+      {
+        "concept": "mkt-underwritten-vs-best-efforts",
+        "goal": "In an underwritten deal the arrangers commit to the full amount and hold any shortfall, so weak markets can leave hung deals, while best efforts only commits to try."
+      },
+      {
+        "concept": "ma-staple-financing",
+        "goal": "Staple financing is a pre-arranged package the sell side offers every bidder, showing supportable leverage and speeding the process, though buyers needn't use it."
+      },
+      {
+        "concept": "mkt-commercial-paper",
+        "goal": "Commercial paper is short-term unsecured debt sold at a discount by highly rated issuers, kept under 270 days to avoid SEC registration and bought by money market funds."
+      },
+      {
+        "concept": "mkt-cp-backstop",
+        "goal": "CP must be rolled constantly, so issuers keep a backup revolver to repay maturing paper if the market shuts, which supports top short-term ratings."
+      }
+    ],
+    "cm-e-1": [
+      {
+        "concept": "mkt-funding-stages",
+        "goal": "Startups move from pre-seed and seed through Series A, B and C, each round priced higher and diluting existing holders until an exit by sale or IPO."
+      },
+      {
+        "concept": "mkt-pre-post-money",
+        "goal": "Post-money equals pre-money plus the new cash, and the investor's ownership is the investment divided by post-money."
+      },
+      {
+        "concept": "mkt-round-dilution",
+        "goal": "Each round dilutes all existing holders proportionally, so ownership after several rounds is the product of what each round leaves."
+      },
+      {
+        "concept": "mkt-fully-diluted-cap-table",
+        "goal": "Ownership and price per share use fully diluted shares, including as-converted preferred, options, warrants and the unissued pool, not just issued common."
+      },
+      {
+        "concept": "mkt-option-pool-shuffle",
+        "goal": "Requiring a new option pool in the pre-money dilutes only existing holders, so the founders' effective pre-money is lower than the headline."
+      },
+      {
+        "concept": "val-startup-valuation",
+        "goal": "Early-stage companies are valued off comparable rounds and the VC method, which divides exit value by the target multiple and adjusts for future dilution."
+      },
+      {
+        "concept": "mkt-vc-power-law",
+        "goal": "VC returns follow a power law where a few winners drive the fund, so every deal must be able to return the whole fund."
+      },
+      {
+        "concept": "mkt-convertible-notes-safes",
+        "goal": "Notes and SAFEs raise money without pricing the shares and convert at the next priced round at the lower of the cap price and the discount price."
+      },
+      {
+        "concept": "mkt-down-rounds",
+        "goal": "A down round prices below the last round, triggering heavy dilution and anti-dilution, which is why the highest headline valuation with tough terms isn't always best."
+      },
+      {
+        "concept": "mkt-growth-equity",
+        "goal": "Growth equity takes minority preferred stakes in proven, often profitable companies with little debt, trading business-model risk for execution and valuation risk."
+      },
+      {
+        "concept": "mkt-growth-metrics",
+        "goal": "Growth investors focus on ARR growth, net revenue retention, gross margin, unit economics like LTV/CAC, and the Rule of 40."
+      },
+      {
+        "concept": "mkt-venture-debt",
+        "goal": "Venture debt lends to VC-backed startups with warrants attached, extending runway with less dilution and relying on the strength of the equity backers."
+      }
+    ],
+    "cm-e-2": [
+      {
+        "concept": "mkt-vc-preferred",
+        "goal": "VCs buy preferred for downside protection and control rights common lacks, which justifies paying a higher price per share."
+      },
+      {
+        "concept": "ev-liquidation-preference",
+        "goal": "A 1x non-participating preference pays the greater of money back or the as-converted share, while participating preferred gets both, sometimes up to a cap."
+      },
+      {
+        "concept": "mkt-conversion-breakpoint",
+        "goal": "Non-participating preferred converts once its as-converted share of the exit exceeds its preference, which sets a breakpoint exit value."
+      },
+      {
+        "concept": "mkt-preference-stacking",
+        "goal": "Stacked seniority pays later series first, while pari passu shares proceeds pro rata to preference amounts, which matters most in disappointing exits."
+      },
+      {
+        "concept": "mkt-anti-dilution-protection",
+        "goal": "Anti-dilution lowers the preferred conversion price after a cheaper round: full ratchet resets to the new price, while broad-based weighted average adjusts for price and size."
+      },
+      {
+        "concept": "mkt-pro-rata-rights",
+        "goal": "Pro rata rights let investors buy into future rounds to hold their stake, and pay-to-play penalizes those who don't support the company in down rounds."
+      },
+      {
+        "concept": "mkt-control-rights",
+        "goal": "Protective provisions give preferred vetoes over sales, new senior securities and debt, and board seats shift toward investors over successive rounds."
+      },
+      {
+        "concept": "mkt-drag-tag",
+        "goal": "Drag-along lets a majority force minority holders into a sale, and tag-along lets minority holders join when a major holder sells."
+      },
+      {
+        "concept": "mkt-redemption-rights",
+        "goal": "Redemption rights let preferred force a buyback after several years, rarely exercised but useful negotiating leverage if no exit arrives."
+      },
+      {
+        "concept": "mkt-founder-vesting",
+        "goal": "Founders typically vest over four years with a one-year cliff, and buyers prefer double-trigger acceleration to keep key people incentivized."
+      },
+      {
+        "concept": "mkt-common-vs-preferred-value",
+        "goal": "Common is worth less than preferred because it lacks preferences and rights, so 409A valuations set a lower common value for option strikes."
+      },
+      {
+        "concept": "mkt-term-sheet",
+        "goal": "A term sheet summarizes the key economic and control terms and is mostly non-binding, apart from confidentiality and exclusivity."
+      }
+    ],
+    "cm-e-3": [
+      {
+        "concept": "mkt-ipo-pros-cons",
+        "goal": "Going public brings capital, liquidity and a stock currency but adds fees, disclosure, quarterly pressure and loss of control."
+      },
+      {
+        "concept": "mkt-ipo-process",
+        "goal": "An IPO runs from picking underwriters and drafting the S-1 through SEC review, the roadshow and bookbuild, pricing the night before trading, and aftermarket support."
+      },
+      {
+        "concept": "mkt-underwriting-syndicate",
+        "goal": "The lead left bookrunner runs the deal, other bookrunners and co-managers add distribution and research, and in a firm commitment the banks buy the shares and take the risk."
+      },
+      {
+        "concept": "mkt-sec-registration",
+        "goal": "The S-1 lays out the business, risks, use of proceeds and financials, goes through rounds of SEC comments, and quiet period rules limit publicity around the offering."
+      },
+      {
+        "concept": "mkt-roadshow-bookbuild",
+        "goal": "Management pitches investors on the roadshow while banks build a book of orders by price and size, then allocate to long-term holders over flippers."
+      },
+      {
+        "concept": "mkt-ipo-pricing",
+        "goal": "The price starts from comps less an IPO discount and is set by book demand and market conditions, balancing the issuer's price against investors' need for a return."
+      },
+      {
+        "concept": "mkt-ipo-pop",
+        "goal": "IPOs are priced at a discount to clear the deal and reward investors, and the first-day pop times shares sold is the money left on the table."
+      },
+      {
+        "concept": "mkt-greenshoe",
+        "goal": "Underwriters sell 115% of the deal, creating a short they cover by buying in the market if the stock falls or exercising the greenshoe if it rises."
+      },
+      {
+        "concept": "mkt-lockups",
+        "goal": "Lockups bar insiders from selling for about 180 days, reassuring new investors and limiting supply, and the stock can come under pressure at expiry."
+      },
+      {
+        "concept": "mkt-primary-vs-secondary",
+        "goal": "Primary shares are new and send cash to the company, diluting holders, while secondary shares are sold by existing holders and leave the share count unchanged."
+      },
+      {
+        "concept": "mkt-dual-class",
+        "goal": "Dual-class structures give founders super-voting shares to keep control as their economic stake shrinks, at a cost to governance."
+      }
+    ],
+    "cm-e-4": [
+      {
+        "concept": "mkt-follow-on-offerings",
+        "goal": "A follow-on is any public equity sale by a listed company, dilutive if primary, non-dilutive if secondary, and often a mix."
+      },
+      {
+        "concept": "ev-equity-offering-reaction",
+        "goal": "Follow-ons are priced at a discount to absorb new supply and price risk, and the stock often falls on dilution and the signal that the shares may be fully valued."
+      },
+      {
+        "concept": "mkt-accelerated-bookbuild",
+        "goal": "Marketed deals run a short roadshow, while overnight bookbuilds and CMPOs launch and price quickly to limit market risk at the cost of a bigger discount."
+      },
+      {
+        "concept": "mkt-block-trades",
+        "goal": "In a bought deal or risk bid the bank buys the block at a discount and takes the risk, sized by the block relative to daily volume and volatility."
+      },
+      {
+        "concept": "mkt-shelf-registration",
+        "goal": "A shelf registration pre-registers securities so issuers can sell quickly by prospectus supplement, enabling overnight deals and ATMs."
+      },
+      {
+        "concept": "mkt-atm-offerings",
+        "goal": "An ATM program sells new shares gradually at market prices through a bank agent, cheap and flexible but slow."
+      },
+      {
+        "concept": "mkt-rights-offerings",
+        "goal": "A rights offering lets existing holders buy new shares pro rata at a discount, so participants avoid dilution and others can sell their rights."
+      },
+      {
+        "concept": "mkt-private-placements",
+        "goal": "Private placements and PIPEs sell shares to a limited group of institutions, exempt from full registration, fast and certain but at a discount."
+      },
+      {
+        "concept": "mkt-direct-listings",
+        "goal": "A direct listing lists existing shares with an auction opening and no underwritten offering, avoiding fees and underpricing but giving up stabilization and, historically, new capital."
+      },
+      {
+        "concept": "mkt-spacs",
+        "goal": "A SPAC raises cash in trust to merge with a private company within about two years, and the sponsor promote, warrants and redemptions make it costly for targets."
+      },
+      {
+        "concept": "ev-why-convertibles",
+        "goal": "Convertibles pay a lower coupon than straight debt and dilute less and later than equity, suiting volatile stocks and issuers with poor high yield access."
+      },
+      {
+        "concept": "ev-equity-vs-debt-raise",
+        "goal": "The choice between debt, equity and converts starts with use of proceeds and existing leverage: low leverage favors debt, high leverage favors equity, and converts sit between."
+      }
+    ],
+    "cm-m-1": [
+      {
+        "concept": "mkt-fed-mandate",
+        "goal": "The Fed has a dual mandate of maximum employment and stable prices, and its independence from politics is what anchors inflation expectations."
+      },
+      {
+        "concept": "mkt-fomc",
+        "goal": "The FOMC sets policy at eight scheduled meetings a year, with 12 voters: seven governors, the New York Fed president and four rotating regional presidents."
+      },
+      {
+        "concept": "mkt-fed-funds-rate",
+        "goal": "Fed funds is the overnight rate banks charge each other on reserves, the FOMC's main policy target, and it anchors SOFR, prime and other short rates."
+      },
+      {
+        "concept": "mkt-ample-reserves",
+        "goal": "With abundant reserves the Fed steers fed funds with interest on reserve balances and the reverse repo facility rather than by changing reserve supply."
+      },
+      {
+        "concept": "mkt-qe-qt",
+        "goal": "QE buys long-term bonds with new reserves to lower term premiums and push investors into risk when short rates are at zero, and QT reverses it by letting bonds run off."
+      },
+      {
+        "concept": "mkt-policy-transmission",
+        "goal": "Rate hikes raise borrowing costs, lower asset prices and strengthen the dollar, cooling spending, hiring and inflation with long and variable lags."
+      },
+      {
+        "concept": "mkt-forward-guidance",
+        "goal": "Forward guidance and the dot plot signal the expected rate path, moving long yields today because they reflect expected future short rates."
+      },
+      {
+        "concept": "mkt-lender-of-last-resort",
+        "goal": "The Fed lends freely to solvent banks against good collateral at a penalty rate through the discount window and emergency facilities to stop runs."
+      },
+      {
+        "concept": "mkt-inflation-target",
+        "goal": "The Fed targets 2% PCE inflation because deflation raises real debt burdens and leaves no room to cut rates, and measured inflation overstates true inflation."
+      },
+      {
+        "concept": "mkt-monetary-vs-fiscal",
+        "goal": "Monetary policy is the central bank's rates and balance sheet, fiscal policy is government taxes and spending, and they can reinforce or offset each other."
+      },
+      {
+        "concept": "mkt-taylor-rule",
+        "goal": "The Taylor rule sets a guideline policy rate from the neutral real rate, inflation, the inflation gap and the output gap."
+      },
+      {
+        "concept": "mkt-rates-view",
+        "goal": "Answer where rates are headed with a framework: policy vs inflation and jobs, Fed signals vs market pricing, key risks, then a view tied to the job."
+      }
+    ],
+    "cm-m-2": [
+      {
+        "concept": "mkt-yield-curve",
+        "goal": "The yield curve plots same-credit yields across maturities and normally slopes up, with its shape set by expected future short rates plus the term premium."
+      },
+      {
+        "concept": "mkt-term-premium",
+        "goal": "The term premium is the extra yield for holding long bonds instead of rolling short ones, rising with inflation uncertainty, heavy issuance, QT and fiscal doubts."
+      },
+      {
+        "concept": "mkt-curve-inversion",
+        "goal": "An inverted curve, short yields above long, signals expected cuts and has preceded most recessions, though QE-suppressed term premiums make it less reliable."
+      },
+      {
+        "concept": "mkt-curve-moves",
+        "goal": "Bull means yields falling and bear rising, steepening widens the long-short spread and flattening narrows it, and long yields can fall while the Fed hikes if it is credible."
+      },
+      {
+        "concept": "mkt-forward-rates",
+        "goal": "No-arbitrage links spot rates to implied forwards, so (1 + 2-year)² = (1 + 1-year) × (1 + 1-year forward)."
+      },
+      {
+        "concept": "mkt-real-rates",
+        "goal": "Real rates are nominal rates minus expected inflation, and the breakeven is the nominal Treasury yield minus the TIPS yield of the same maturity."
+      },
+      {
+        "concept": "mkt-inflation-measures",
+        "goal": "CPI uses a fixed basket while PCE is broader and runs lower, the Fed targets PCE, core strips out food and energy, and markets also watch PPI, wages and breakevens."
+      },
+      {
+        "concept": "mkt-inflation-causes",
+        "goal": "Demand-pull inflation comes from excess demand and responds well to hikes, while cost-push comes from input costs and can produce stagflation, a policy dilemma."
+      },
+      {
+        "concept": "mkt-fighting-inflation",
+        "goal": "The Fed fights inflation with hikes, QT and communication that anchors expectations, aiming for a soft landing and avoiding a wage-price spiral."
+      },
+      {
+        "concept": "mkt-inflation-and-assets",
+        "goal": "Inflation hurts fixed-rate bondholders most, while floaters, inflation-linked bonds and companies with pricing power hold up better."
+      },
+      {
+        "concept": "mkt-curve-and-banks",
+        "goal": "Banks borrow short and lend long, so a steeper curve widens net interest margin and a flat or inverted curve squeezes it."
+      },
+      {
+        "concept": "mkt-rates-for-dcm",
+        "goal": "The level and shape of the curve drive whether DCM clients term out fixed-rate debt or borrow short and floating, with swaps converting between the two."
+      }
+    ],
+    "cm-h-1": [
+      {
+        "concept": "mkt-pitch-structure",
+        "goal": "A pitch opens with the call and target, gives two or three evidence-backed thesis points, then valuation, catalysts and risks."
+      },
+      {
+        "concept": "mkt-idea-generation",
+        "goal": "Ideas come from screens, reading and corporate events, and the goal is a reason the price may be wrong before doing the deep work."
+      },
+      {
+        "concept": "mkt-variant-view",
+        "goal": "A variant view is the specific belief you hold that consensus doesn't, backed by a credible reason the market has mispriced the stock."
+      },
+      {
+        "concept": "mkt-catalysts",
+        "goal": "A catalyst is an identifiable event that re-prices the stock toward your view; without one a cheap stock can stay cheap for years."
+      },
+      {
+        "concept": "mkt-business-model-analysis",
+        "goal": "Understand how the company makes money, its unit economics, cost structure and capital intensity, and focus on free cash flow over accounting earnings."
+      },
+      {
+        "concept": "mkt-management-quality",
+        "goal": "Judge management by its track record on guidance and capital allocation, its incentives and its insider ownership and trading."
+      },
+      {
+        "concept": "mkt-price-target",
+        "goal": "Give a specific price target with a time frame, built from a best-fit method triangulated with a second, and explain why your numbers differ from consensus."
+      },
+      {
+        "concept": "mkt-scenario-skew",
+        "goal": "Tie each case to specific assumptions and a price, weight them by probability, and focus on the upside-downside skew rather than the base case alone."
+      },
+      {
+        "concept": "mkt-thesis-risks",
+        "goal": "Name the few risks that would break the thesis, size their downside, mitigate with sizing and hedges, and track the KPIs that test your view."
+      },
+      {
+        "concept": "mkt-position-sizing",
+        "goal": "Size a position so the bear case loses an acceptable share of NAV, adjusted for conviction, liquidity and correlation."
+      },
+      {
+        "concept": "mkt-sell-discipline",
+        "goal": "Exit when the price reaches value, when the thesis breaks regardless of price, or when a clearly better use of capital appears."
+      },
+      {
+        "concept": "mkt-pitch-prep",
+        "goal": "With limited time, budget it across business, financials, valuation and view, and aim for a clear supported recommendation rather than a perfect model."
+      }
+    ],
+    "cm-h-2": [
+      {
+        "concept": "mkt-hedge-vs-mutual-fund",
+        "goal": "Hedge funds are private, can short and use leverage and target absolute returns, while mutual funds are public, regulated, daily-liquid and benchmarked."
+      },
+      {
+        "concept": "mkt-hf-fees",
+        "goal": "The classic 2 and 20 pays a management fee plus a performance fee, limited by high-water marks and hurdles."
+      },
+      {
+        "concept": "mkt-long-short-equity",
+        "goal": "Long/short funds buy expected outperformers and short underperformers, usually net long, earning returns from stock selection on both sides."
+      },
+      {
+        "concept": "mkt-gross-net-exposure",
+        "goal": "Gross exposure is longs plus shorts and net is longs minus shorts, and the same net exposure can hide very different risk at higher gross."
+      },
+      {
+        "concept": "mkt-market-neutral",
+        "goal": "Market-neutral funds target near-zero beta-adjusted net exposure and earn the long-short spread, running more leverage given lower volatility."
+      },
+      {
+        "concept": "mkt-merger-arb",
+        "goal": "Merger arb buys the target (and shorts the acquirer in stock deals) to capture the spread to the offer, a payoff that resembles selling insurance against a deal break."
+      },
+      {
+        "concept": "mkt-activism",
+        "goal": "Activists buy significant stakes and push for sales, spin-offs, buybacks or board changes, escalating from private talks to proxy fights."
+      },
+      {
+        "concept": "mkt-global-macro",
+        "goal": "Global macro takes positions on rates, FX, commodities and growth through liquid futures and currencies, with low correlation to equity strategies."
+      },
+      {
+        "concept": "mkt-quant-strategies",
+        "goal": "Momentum buys recent winners and shorts losers because trends persist, while stat arb bets that relationships across many securities revert to norms."
+      },
+      {
+        "concept": "mkt-distressed-investing",
+        "goal": "Credit funds trade bonds, loans and CDS, while distressed funds buy debt near bankruptcy and analyze the capital structure, sometimes converting into control."
+      },
+      {
+        "concept": "mkt-capital-structure-arb",
+        "goal": "These strategies exploit inconsistent pricing across one company's securities, such as a cheap convertible hedged with short stock or CDS against equity."
+      },
+      {
+        "concept": "mkt-multi-manager",
+        "goal": "Multi-manager platforms split capital across many market-neutral PMs with strict loss limits, unlike concentrated single-manager funds."
+      }
+    ],
+    "cm-h-3": [
+      {
+        "concept": "mkt-mpt",
+        "goal": "MPT judges assets by their effect on the whole portfolio, with the efficient frontier showing the best return for each level of risk and the capital market line touching it at the highest Sharpe."
+      },
+      {
+        "concept": "mkt-diversification",
+        "goal": "Diversification removes idiosyncratic risk with about 20–30 stocks but not systematic risk, and it can fail in crises when correlations jump toward one."
+      },
+      {
+        "concept": "mkt-portfolio-correlation",
+        "goal": "Two-asset variance is w1²σ1² + w2²σ2² + 2w1w2ρσ1σ2, so lower correlation cuts risk without cutting expected return."
+      },
+      {
+        "concept": "val-beta",
+        "goal": "Beta measures a stock's sensitivity to the market, and CAPM sets expected return as the risk-free rate plus beta times the market risk premium."
+      },
+      {
+        "concept": "mkt-alpha",
+        "goal": "Alpha is the return above what CAPM or a factor model predicts for the risk taken."
+      },
+      {
+        "concept": "mkt-factor-models",
+        "goal": "Factor models like Fama-French add size, value and later momentum and profitability to beta, separating true alpha from cheap factor exposure."
+      },
+      {
+        "concept": "mkt-sharpe-ratio",
+        "goal": "The Sharpe ratio is excess return over standard deviation, and leverage leaves it unchanged in theory but lowers it in practice through borrowing costs."
+      },
+      {
+        "concept": "mkt-sortino-information-ratio",
+        "goal": "Sortino uses only downside deviation, and the information ratio divides active return by tracking error for benchmark-relative managers."
+      },
+      {
+        "concept": "mkt-max-drawdown",
+        "goal": "Max drawdown is the largest peak-to-trough fall, and losses compound against you: a 30% loss needs a 43% gain to recover."
+      },
+      {
+        "concept": "mkt-pm-evaluation",
+        "goal": "Judge a PM on risk-adjusted returns and alpha, drawdowns and consistency across regimes, and hit rate versus average win and loss."
+      },
+      {
+        "concept": "mkt-emh",
+        "goal": "EMH says prices reflect available information, with weak, semi-strong and strong forms depending on which information is priced in."
+      },
+      {
+        "concept": "mkt-behavioral-finance",
+        "goal": "Systematic investor biases and limits to arbitrage let mispricings persist, which is why markets are mostly but not perfectly efficient and hedge funds can exist."
+      }
+    ],
+    "cm-h-4": [
+      {
+        "concept": "mkt-short-sale-mechanics",
+        "goal": "A short seller borrows shares, sells them and buys back later, paying borrow fees and any dividends owed to the lender."
+      },
+      {
+        "concept": "mkt-short-risks",
+        "goal": "Shorts have capped upside and unlimited losses, losing positions grow in the portfolio, and borrow costs, recalls and upward drift work against them."
+      },
+      {
+        "concept": "mkt-borrow-cost",
+        "goal": "Borrow cost is the fee paid to the share lender, and hard-to-borrow names can cost so much that a correct short still loses money."
+      },
+      {
+        "concept": "mkt-short-squeeze",
+        "goal": "A squeeze forces shorts to cover into a rising price, and high short interest and days to cover flag a crowded short."
+      },
+      {
+        "concept": "mkt-locates",
+        "goal": "A locate confirms shares can be borrowed before shorting, while naked shorting sells without one and is largely restricted."
+      },
+      {
+        "concept": "mkt-index-vs-alpha-short",
+        "goal": "Index shorts hedge beta cheaply through futures or ETFs, while alpha shorts target specific stocks you expect to underperform."
+      },
+      {
+        "concept": "mkt-short-candidates",
+        "goal": "A good short pairs deteriorating fundamentals, aggressive accounting or rising leverage with a near-term catalyst, and needs a higher bar than a long."
+      },
+      {
+        "concept": "mkt-event-driven",
+        "goal": "Event-driven investors trade around mergers, spin-offs, restructurings and index changes, where forced selling and complexity create mispricing independent of the market."
+      },
+      {
+        "concept": "mkt-spin-offs",
+        "goal": "Spin-off shares land with holders who didn't choose them, and forced selling by index and large funds often depresses the early price."
+      },
+      {
+        "concept": "mkt-post-reorg-equity",
+        "goal": "Equity emerging from bankruptcy is held by creditors who tend to sell, under-followed, and backed by a cleaner balance sheet."
+      },
+      {
+        "concept": "mkt-tender-offers",
+        "goal": "Analyze a tender by the premium to market, its conditions and proration, since an oversubscribed offer buys only part of your shares."
+      },
+      {
+        "concept": "mkt-index-rebalancing",
+        "goal": "Index funds must buy additions and sell deletions regardless of price, creating predictable demand and supply that can overshoot."
+      }
+    ],
+    "cm-h-5": [
+      {
+        "concept": "mkt-value-investing",
+        "goal": "Value investors buy businesses for less than an independently estimated intrinsic value and patiently wait for the gap to close while avoiding permanent loss."
+      },
+      {
+        "concept": "mkt-intrinsic-value",
+        "goal": "Intrinsic value is the PV of cash a business generates for owners, estimated with a conservative DCF and cross-checked with multiples and assets, as a range."
+      },
+      {
+        "concept": "mkt-margin-of-safety",
+        "goal": "The margin of safety is the discount between price and intrinsic value, a cushion for valuation error that should grow with uncertainty."
+      },
+      {
+        "concept": "ind-moat",
+        "goal": "A moat is a durable advantage, like network effects or switching costs, that sustains returns above the cost of capital, and falling returns and pricing power signal erosion."
+      },
+      {
+        "concept": "roic-vs-wacc",
+        "goal": "Growth creates value only when ROIC exceeds the cost of capital, and sustained high ROIC is the evidence of a moat."
+      },
+      {
+        "concept": "mkt-value-traps",
+        "goal": "A value trap looks cheap on P/E or P/B but keeps getting cheaper because earnings power is shrinking from structural decline, not a temporary problem."
+      },
+      {
+        "concept": "mkt-owner-earnings",
+        "goal": "Owner earnings are net income plus D&A and non-cash charges less maintenance capex and working capital needs: the cash distributable to owners."
+      },
+      {
+        "concept": "mkt-deep-value-vs-compounders",
+        "goal": "Graham-style net-nets and cigar butts buy mediocre businesses very cheaply and sell near fair value, while compounders buy moated businesses at fair prices and hold for years."
+      },
+      {
+        "concept": "mkt-value-vs-growth",
+        "goal": "Value buys low multiples of current earnings and growth pays up for fast growth, but growth is part of value and the real question is price versus business value."
+      },
+      {
+        "concept": "mkt-volatility-vs-risk",
+        "goal": "Value investors treat permanent capital loss, not volatility, as risk, using Mr. Market's swings and patient capital to sit through long stretches of underperformance."
+      },
+      {
+        "concept": "mkt-averaging-down",
+        "goal": "Average down only if the thesis still holds after re-underwriting as if you didn't own it, within position-size limits."
+      },
+      {
+        "concept": "mkt-sell-discipline",
+        "goal": "Sell when price reaches intrinsic value, when the thesis is wrong even at a loss, or when a clearly better opportunity appears."
+      }
+    ],
+    "cm-t-1": [
+      {
+        "concept": "mkt-st-roles",
+        "goal": "S&T sits between institutional clients and markets: sales owns relationships, ideas and orders, while traders price, execute and manage inventory risk."
+      },
+      {
+        "concept": "mkt-ficc-vs-equities",
+        "goal": "FICC covers bonds, rates, FX, commodities and securitized products, much of it OTC and macro-driven, while equities is more exchange-traded and company-driven."
+      },
+      {
+        "concept": "mkt-market-making",
+        "goal": "Market makers trade as principal and earn the spread, agency traders earn commissions without positions, and the Volcker Rule largely ended prop trading at US banks."
+      },
+      {
+        "concept": "mkt-bid-ask-spread",
+        "goal": "The bid-ask spread is what market makers earn by matching flows, and it widens for illiquid or volatile securities where size moves the price."
+      },
+      {
+        "concept": "mkt-inventory-risk",
+        "goal": "A market maker's P&L combines spread capture with inventory gains and losses, funding and carry, so risk is hedged and large unhedged positions cause bad days."
+      },
+      {
+        "concept": "mkt-order-types",
+        "goal": "Market orders guarantee execution not price, limit orders guarantee price not execution, and stops become market or limit orders at a trigger."
+      },
+      {
+        "concept": "mkt-order-routing",
+        "goal": "Routers seek best execution across exchanges, dark pools and wholesalers, which pay brokers for retail order flow, raising conflict-of-interest questions."
+      },
+      {
+        "concept": "mkt-execution-algos",
+        "goal": "Execution algorithms slice large orders to cut market impact, trading in line with volume (VWAP) or evenly over time (TWAP), trading impact for price risk."
+      },
+      {
+        "concept": "mkt-etfs",
+        "goal": "ETFs trade intraday while mutual funds trade at the daily NAV, and authorized participants keep ETF prices near NAV through in-kind creation and redemption."
+      },
+      {
+        "concept": "mkt-index-weighting",
+        "goal": "Price-weighted indices like the Dow weight by share price, while cap-weighted indices like the S&P 500 weight by market value."
+      },
+      {
+        "concept": "mkt-trade-idea",
+        "goal": "A trade idea gives the trade, rationale, entry and target, stop, catalyst and why the market is mispricing it, ideally in a hedged structure."
+      },
+      {
+        "concept": "mkt-market-awareness",
+        "goal": "Answer what's going on in the markets with what moved, by how much and why, then connect to a theme you follow and what comes next."
+      }
+    ],
+    "cm-t-2": [
+      {
+        "concept": "mkt-calls-puts",
+        "goal": "A call is the right to buy and a put the right to sell at the strike, the buyer's loss is capped at the premium, and breakeven is strike plus or minus premium."
+      },
+      {
+        "concept": "mkt-intrinsic-time-value",
+        "goal": "Intrinsic value is what an option is worth exercised now, time value is the rest, and time value peaks at the money and decays to zero at expiry."
+      },
+      {
+        "concept": "mkt-option-pricing-inputs",
+        "goal": "Option value depends on spot, strike, time, volatility, rates and dividends, and volatility is the only input you can't observe."
+      },
+      {
+        "concept": "mkt-implied-vol",
+        "goal": "Implied vol is the volatility that makes the model price match the market, usually above realized, and in equities it is higher for low-strike puts."
+      },
+      {
+        "concept": "mkt-put-call-parity",
+        "goal": "For European options, call minus put equals stock minus the PV of the strike, and any deviation is a riskless arbitrage."
+      },
+      {
+        "concept": "mkt-delta",
+        "goal": "Delta is the option price change per $1 move in the underlying, about 0.5 at the money, and serves as the hedge ratio and a rough probability of finishing in the money."
+      },
+      {
+        "concept": "mkt-gamma",
+        "goal": "Gamma is the rate of change of delta, highest for at-the-money options near expiry, and long options are long gamma."
+      },
+      {
+        "concept": "mkt-theta",
+        "goal": "Theta is the value an option loses each day, negative for owners, and it is the cost of holding gamma, accelerating near expiry."
+      },
+      {
+        "concept": "mkt-vega",
+        "goal": "Vega is the price change per one-point move in implied vol, positive for long calls and puts and highest for at-the-money, longer-dated options."
+      },
+      {
+        "concept": "mkt-delta-hedging",
+        "goal": "Delta hedging rebalances shares as delta moves; long gamma profits when realized vol beats implied, and short gamma collects theta but loses in big moves."
+      },
+      {
+        "concept": "mkt-option-strategies",
+        "goal": "Straddles bet on big moves, spreads cap cost and profit, covered calls trade upside for premium, and protective puts insure a long position."
+      },
+      {
+        "concept": "mkt-early-exercise",
+        "goal": "An American call on a non-dividend stock should never be exercised early because that throws away time value, except just before a large dividend."
+      }
+    ],
+    "cm-t-3": [
+      {
+        "concept": "mkt-forwards-vs-futures",
+        "goal": "Forwards are private, customized OTC contracts settled at maturity, while futures are standardized, exchange-traded, cleared and marked daily, cash or physically settled."
+      },
+      {
+        "concept": "mkt-futures-margin",
+        "goal": "Futures are marked to market daily, with gains and losses moving between margin accounts and a margin call when the balance falls below maintenance."
+      },
+      {
+        "concept": "mkt-clearing-counterparty",
+        "goal": "Clearing houses stand between both sides of a trade using margin and default funds, while OTC trades rely on ISDA netting, collateral and CVA."
+      },
+      {
+        "concept": "mkt-forward-pricing",
+        "goal": "A forward equals spot grown at the financing rate less income plus storage, enforced by arbitrage, and FX forwards follow covered interest parity."
+      },
+      {
+        "concept": "mkt-contango-backwardation",
+        "goal": "Contango is futures above spot from storage and financing, backwardation is futures below spot from shortages, and they drive negative or positive roll yield."
+      },
+      {
+        "concept": "mkt-futures-hedging",
+        "goal": "Producers sell futures to lock in prices, and portfolio managers hedge beta by selling portfolio value times beta divided by contract notional."
+      },
+      {
+        "concept": "mkt-basis-risk",
+        "goal": "Basis is spot minus futures, and hedging swaps outright price risk for the smaller risk that the basis changes."
+      },
+      {
+        "concept": "mkt-interest-rate-swaps",
+        "goal": "A swap exchanges fixed for floating interest on a notional that never changes hands, letting companies change rate exposure without refinancing."
+      },
+      {
+        "concept": "mkt-swap-valuation",
+        "goal": "A swap is worth zero at inception, then the fixed payer gains when rates rise, with value equal to the PV of the market rate less the contract rate."
+      },
+      {
+        "concept": "mkt-dv01",
+        "goal": "DV01 is the dollar value change per basis point, roughly notional times duration times 0.0001, used to size swap hedges and set risk limits."
+      },
+      {
+        "concept": "mkt-cds",
+        "goal": "A CDS buyer pays an annual spread for protection and receives notional minus recovery on a credit event, with the spread roughly default probability times loss given default."
+      },
+      {
+        "concept": "mkt-cds-bond-basis",
+        "goal": "The CDS-bond basis is the CDS spread minus the bond spread, and a negative basis can be traded by buying the bond and buying protection."
+      }
+    ],
+    "cm-t-4": [
+      {
+        "concept": "mkt-securitization",
+        "goal": "Securitization pools cash-generating loans, sells them to an SPV that issues tranched bonds, and frees lender capital while turning illiquid loans into tradable securities."
+      },
+      {
+        "concept": "mkt-spvs",
+        "goal": "The SPV holds the assets after a true sale, so the originator's creditors can't reach them and the bonds can be rated above the originator."
+      },
+      {
+        "concept": "mkt-securitization-waterfall",
+        "goal": "Cash pays senior first and losses hit equity first, so seniors get high ratings and low yields, equity the highest expected return, each with its own buyer base."
+      },
+      {
+        "concept": "mkt-credit-enhancement",
+        "goal": "Securitizations protect seniors with subordination, overcollateralization, excess spread, reserve accounts and external guarantees."
+      },
+      {
+        "concept": "mkt-mbs",
+        "goal": "Agency MBS carry a government-backed guarantee and only rate and prepayment risk, while non-agency MBS carry credit risk and rely on tranching."
+      },
+      {
+        "concept": "mkt-prepayment-risk",
+        "goal": "Homeowners prepay when rates fall and slow down when rates rise, giving MBS negative convexity, measured with CPR and its monthly SMM."
+      },
+      {
+        "concept": "mkt-cmos",
+        "goal": "Pass-throughs share prepayment risk pro rata, CMOs carve it into tranches, and IO and PO strips react in opposite directions to prepayment speeds."
+      },
+      {
+        "concept": "mkt-abs",
+        "goal": "ABS are backed by non-mortgage assets like auto loans, credit cards and student loans, tranched to create highly rated senior bonds."
+      },
+      {
+        "concept": "mkt-cdo-vs-clo",
+        "goal": "CLOs are actively managed pools of senior secured leveraged loans, while crisis-era CDOs pooled subprime MBS tranches with correlated housing risk."
+      },
+      {
+        "concept": "mkt-clo-coverage-tests",
+        "goal": "CLO overcollateralization and interest coverage tests divert cash from junior tranches to pay down seniors when breached, a self-correcting protection."
+      },
+      {
+        "concept": "mkt-default-correlation",
+        "goal": "Higher default correlation pushes outcomes to extremes, helping equity tranches and hurting seniors."
+      },
+      {
+        "concept": "mkt-2008-crisis",
+        "goal": "Originate-to-sell lending, CDOs of risky MBS tranches and ratings that underestimated correlation turned a national housing drop into a funding crisis."
+      }
+    ]
+  }
+}
