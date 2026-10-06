@@ -28,10 +28,17 @@ The Dockerfile builds one self-contained web service: a public gateway and three
 raw licensed Book inputs, credentials, browser storage and review captures are excluded from Git.
 Coach uses the verified publication artifact already packaged in `coach/index.html`.
 
-Deploy `render.yaml` from this private repository. The default plan is free, the health path is
-`/healthz`, and the HTTPS origin comes from Render's `RENDER_EXTERNAL_URL`. The Blueprint generates
-a password for the `wsp` Basic login; find it in the service's Environment settings. Existing
-Resume Builder services are independent and should not be changed.
+The requested rollout replaces the existing `resume-builder` service in Muffin's workspace with
+`clementeschuster74-ops/wsp-career-prep`, branch `career-workspace-release`. Confirm that target
+before saving Render's Source change. Preserve its current URL, compute plan, secrets, environment
+groups and any disk; retain Dockerfile `./Dockerfile`, context `.`, and health path `/healthz`.
+The HTTPS origin comes from Render's `RENDER_EXTERNAL_URL`. Add `WORKSPACE_USERNAME` and a strong
+`WORKSPACE_PASSWORD` if absent, without replacing the existing provider settings. No live service
+replacement or Linux Docker build has been verified yet.
+
+`render.yaml` is the optional configuration for a separate new free service, not a command to
+replace the existing service. Do not apply that Blueprint for the requested replacement. Its
+generated Basic-login password would be available in the new service's Environment settings.
 
 Provider keys are server-only Render settings: `DEEPSEEK_API_KEY` for text Coach and Resume AI,
 `GEMINI_API_KEY` for live voice, `ANTHROPIC_API_KEY` for interview drills/study/mock AI, and optional
@@ -40,8 +47,8 @@ editing, practice and browser persistence still work, but provider-backed featur
 or use the existing explicit offline fallbacks. The hosted supervisor refuses paid keys without the
 access gate. Do not copy a local `.env` or Keychain credentials into the repository.
 
-Free services can cold-start and have constrained memory; verify Linux Chromium exports on the
-actual deployment before promising capacity. No plan upgrade is automatic. Local and hosted browser
+Free services can cold-start and have constrained memory; verify Linux Chromium exports and memory
+on the actual deployment before promising capacity. No plan change is automatic. Local and hosted browser
 storage belong to different origins: export/import resumes to transfer work. Hosted Gmail is disabled
 by the existing privacy guard.
 

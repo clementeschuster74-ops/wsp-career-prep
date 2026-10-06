@@ -425,6 +425,9 @@ select {
 /* One neutral composer focus treatment, not a nested outline around the text itself. */
 .ai-composer {
   --composer-text-size: 15px;
+  min-height: 66px;
+  padding: 12px;
+  gap: 12px;
   border: 1px solid var(--color-field-border);
   border-radius: 12px;
   background: var(--color-surface);
@@ -446,6 +449,12 @@ select {
   min-width: 40px;
   min-height: 40px;
   border-radius: 10px;
+}
+.ai-composer > button[aria-label='Send']:disabled {
+  border: 1px solid var(--color-field-border);
+  background: var(--color-row);
+  color: var(--color-muted);
+  opacity: 1;
 }
 @media (max-width: 600px) {
   .ai-composer {
