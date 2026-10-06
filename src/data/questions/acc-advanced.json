@@ -1,0 +1,940 @@
+[
+  {
+    "id": "acc-advanced-001",
+    "number": "ACC-60",
+    "lesson": "acc-adv-1",
+    "q": "What's the difference between a company's effective tax rate and its statutory or marginal tax rate?",
+    "a": "The statutory, or marginal, rate is the rate set by law that applies to the next dollar of taxable income. The effective tax rate is the company's reported income tax expense divided by its pre-tax book income, so it reflects everything that makes actual taxes differ from the headline rate: foreign income taxed at different rates, tax credits, non-deductible expenses, and other permanent differences. In a model you often use the effective rate for forecasting net income and the marginal rate for interest tax shields.",
+    "keyPoints": [
+      "Statutory or marginal: legal rate on the next dollar of income",
+      "Effective: tax expense ÷ pre-tax book income",
+      "Effective reflects foreign rates, credits, permanent differences",
+      "Effective for net income forecasts; marginal for interest tax shields"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-002",
+    "number": "ACC-61",
+    "lesson": "acc-adv-1",
+    "q": "Why might a company's effective tax rate differ from the statutory rate?",
+    "a": "Common reasons include earning income in lower- or higher-tax foreign jurisdictions, tax credits like R&D credits, state and local taxes on top of the federal rate, non-deductible expenses like certain fines or goodwill impairments, tax-exempt income, and changes in valuation allowances on deferred tax assets. One-time items like settlements with tax authorities can also swing the rate in a given year. Persistent differences matter for forecasting; one-time ones should be normalized.",
+    "keyPoints": [
+      "Foreign income taxed at different rates",
+      "Tax credits, state and local taxes",
+      "Non-deductible expenses, tax-exempt income",
+      "Valuation allowance changes; normalize one-time items"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-003",
+    "number": "ACC-29",
+    "lesson": "acc-adv-1",
+    "q": "What is a deferred tax liability, and how is one typically created?",
+    "a": "A deferred tax liability arises when a company's book income exceeds its taxable income today because of a temporary difference, meaning it will pay more taxes in the future. The classic example is depreciation: companies use straight-line depreciation for book purposes but accelerated depreciation for taxes, so early on tax depreciation is higher, taxable income is lower, and cash taxes are lower than book tax expense. The difference is recorded as a DTL, which reverses as tax depreciation falls below book depreciation later.",
+    "keyPoints": [
+      "Book income exceeds taxable income from a temporary difference",
+      "More taxes owed in the future",
+      "Classic case: straight-line for books, accelerated for taxes",
+      "Reverses when tax depreciation falls below book"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-004",
+    "number": "ACC-30",
+    "lesson": "acc-adv-1",
+    "q": "What is a deferred tax asset? Give some examples.",
+    "a": "A deferred tax asset arises when a company pays more tax today than its book tax expense, or has tax benefits it can use in the future, so it expects lower taxes later. Examples include net operating loss carryforwards, expenses accrued for book purposes but deducted for taxes only when paid, like warranty reserves, bad debt allowances, and some compensation, and asset write-downs that aren't deductible until the asset is sold. DTAs are recorded only to the extent they're likely to be realized.",
+    "keyPoints": [
+      "Pays more tax now, or holds future tax benefits",
+      "NOL carryforwards",
+      "Book accruals deducted for tax only when paid: warranties, bad debts",
+      "Recorded only to the extent likely to be realized"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-005",
+    "number": "ACC-18",
+    "lesson": "acc-adv-1",
+    "q": "What is a net operating loss, and how does a company use it?",
+    "a": "A net operating loss arises when a company's tax-deductible expenses exceed its taxable revenue in a year. Instead of losing that benefit, the company can generally carry the NOL forward to offset taxable income in future years, reducing future cash taxes. Some jurisdictions also allow carrybacks to past years for refunds. Rules on how long NOLs last and how much income they can offset each year vary by jurisdiction. On the balance sheet, NOLs are recorded as a deferred tax asset.",
+    "keyPoints": [
+      "Tax-deductible expenses exceed taxable revenue",
+      "Carried forward to offset future taxable income",
+      "Some jurisdictions allow carrybacks for refunds",
+      "Recorded as a deferred tax asset"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-006",
+    "number": "ACC-113",
+    "lesson": "acc-adv-1",
+    "q": "How are a target's NOLs treated in an acquisition?",
+    "a": "In a stock acquisition, the target's NOLs generally carry over to the buyer, but in the US, Section 382 limits how much can be used each year after an ownership change. The annual limit is roughly the target's equity purchase price multiplied by the long-term tax-exempt rate, so a large NOL at a cheaply acquired company may take years to use or expire unused. You'd value the NOLs as the present value of the tax savings under that annual cap. In an asset deal, the NOLs typically stay with the seller.",
+    "keyPoints": [
+      "Stock deal: NOLs carry over to the buyer",
+      "Section 382 caps annual usage after an ownership change",
+      "Limit ≈ equity purchase price × long-term tax-exempt rate",
+      "Asset deal: NOLs typically stay with the seller"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-007",
+    "number": "ACC-62",
+    "lesson": "acc-adv-1",
+    "q": "Why do companies keep separate books for financial reporting and taxes?",
+    "a": "Financial reporting and tax reporting have different goals. GAAP or IFRS aims to present economic performance fairly to investors, while tax rules are set by governments to raise revenue and encourage certain behavior, like investment through accelerated depreciation. Because the rules differ on timing and on what's deductible, a company's book income and taxable income diverge. Deferred tax assets and liabilities are how the financial statements reconcile the two.",
+    "keyPoints": [
+      "GAAP/IFRS: present economic performance to investors",
+      "Tax rules: raise revenue and encourage behavior",
+      "Rules differ on timing and deductibility",
+      "Deferred tax assets and liabilities reconcile the two"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-008",
+    "number": "ACC-172",
+    "lesson": "acc-adv-1",
+    "q": "A company buys a $100 asset. For books it depreciates $20 a year, but for taxes it takes $40 in year one. With a 25% tax rate, what's the deferred tax impact in year one?",
+    "a": "Tax depreciation exceeds book depreciation by $40 - $20 = $20, so taxable income is $20 lower than book pre-tax income. At 25%, cash taxes are $5 lower than the book tax expense. The company records a $5 deferred tax liability on the balance sheet. On the cash flow statement, the $5 increase in the DTL is added back as a non-cash item, because the book tax expense included $5 that wasn't paid. The DTL reverses in later years when book depreciation exceeds tax depreciation.",
+    "keyPoints": [
+      "Tax depreciation exceeds book by $40 − $20 = $20",
+      "Cash taxes $5 lower than book tax expense",
+      "Record a $5 DTL",
+      "CFS: add back the $5 DTL increase as non-cash"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-009",
+    "number": "ACC-131",
+    "lesson": "acc-adv-1",
+    "q": "How do changes in deferred taxes show up on the cash flow statement?",
+    "a": "They appear in cash flow from operations as an adjustment to net income. An increase in a DTL, or a decrease in a DTA, is added back, because the book tax expense was higher than the cash taxes actually paid. A decrease in a DTL, or an increase in a DTA, is subtracted, because the company paid more cash tax than it expensed. Many companies show this on a single line called deferred income taxes.",
+    "keyPoints": [
+      "Adjustment to net income in cash flow from operations",
+      "DTL increase or DTA decrease: add back",
+      "DTL decrease or DTA increase: subtract",
+      "Often a single line: deferred income taxes"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-010",
+    "number": "ACC-173",
+    "lesson": "acc-adv-1",
+    "q": "What is a valuation allowance on deferred tax assets?",
+    "a": "A valuation allowance reduces a deferred tax asset when it's more likely than not that some or all of it won't be realized, usually because the company doesn't expect enough future taxable income to use NOLs or other deductions before they expire. Recording or increasing an allowance raises income tax expense and lowers net income without affecting cash. Releasing it, when a company becomes consistently profitable, creates a tax benefit that can make net income spike. Analysts normalize these swings.",
+    "keyPoints": [
+      "Reduces a DTA when realization is more likely than not to fail",
+      "Usually insufficient future taxable income to use NOLs",
+      "Increasing it raises tax expense, no cash impact",
+      "Releasing it can spike net income; normalize these swings"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-011",
+    "number": "ACC-63",
+    "lesson": "acc-adv-1",
+    "q": "When does a deferred tax liability reverse?",
+    "a": "It reverses when the temporary difference that created it unwinds. With depreciation, that happens in the later years of an asset's life, when accelerated tax depreciation falls below straight-line book depreciation. At that point, taxable income exceeds book income, cash taxes exceed book tax expense, and the DTL shrinks. For a growing company that keeps buying new assets, the overall DTL balance may keep rising because new timing differences offset the reversals.",
+    "keyPoints": [
+      "When the originating temporary difference unwinds",
+      "Later asset years: tax depreciation below book",
+      "Cash taxes then exceed book tax expense",
+      "Growing companies' DTL may keep rising from new assets"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-012",
+    "number": "ACC-103",
+    "lesson": "acc-adv-1",
+    "q": "What's the difference between a permanent and a temporary difference between book and tax income?",
+    "a": "A temporary difference is a timing difference: the item is recognized in both book and tax income, just in different periods, like depreciation methods or warranty accruals, and it creates a deferred tax asset or liability. A permanent difference is an item that affects one but never the other, such as tax-exempt municipal bond interest, certain fines and penalties, or non-deductible goodwill impairment. Permanent differences don't create deferred taxes; they change the effective tax rate instead.",
+    "keyPoints": [
+      "Temporary: same item, different periods",
+      "Temporary differences create DTAs or DTLs",
+      "Permanent: hits book or tax, never both",
+      "Permanent differences change the effective rate, no deferred taxes"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-013",
+    "number": "ACC-218",
+    "lesson": "acc-adv-1",
+    "q": "Should a deferred tax liability be treated as debt when calculating enterprise value?",
+    "a": "Usually not. A DTL doesn't carry interest or a fixed repayment date, and for a growing company that keeps investing, the balance may never reverse in aggregate, so it's closer to a permanent source of financing. In a DCF, its effect is already reflected in the lower projected cash taxes. There are exceptions: if a DTL is expected to reverse soon, for example because capex is winding down or there's a large deferred gain, some analysts treat the present value of the future cash tax payment as a debt-like item.",
+    "keyPoints": [
+      "Usually not",
+      "No interest or fixed repayment date",
+      "For growing firms it may never reverse in aggregate",
+      "Exception: near-term reversal, count PV of cash tax as debt-like"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-014",
+    "number": "ACC-104",
+    "lesson": "acc-adv-1",
+    "q": "A company has a $100 NOL and expects $60 of taxable income each year at a 25% tax rate. How much tax does it pay over the next three years?",
+    "a": "Year 1: the company uses $60 of the NOL, so taxable income is zero and taxes are $0; $40 of NOL remains.\nYear 2: it uses the remaining $40, so taxable income is $20 and taxes are $5.\nYear 3: no NOL left, so taxes are $60 x 25% = $15.\nTotal taxes are $20 versus $45 without the NOL, a $25 savings, which is the NOL times the tax rate. Some jurisdictions cap annual NOL usage at a percentage of taxable income, which would stretch this out.",
+    "keyPoints": [
+      "Year 1: $60 of NOL used, $0 tax, $40 left",
+      "Year 2: $40 used, $20 taxable, $5 tax",
+      "Year 3: $60 × 25% = $15 tax",
+      "Total $20 vs. $45; savings $25 = NOL × tax rate"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-015",
+    "number": "ACC-132",
+    "lesson": "acc-adv-1",
+    "q": "Why would a warranty reserve create a deferred tax asset?",
+    "a": "For book purposes, the company accrues the estimated warranty cost as an expense when the product is sold, under the matching principle. For tax purposes, the deduction is usually allowed only when the warranty claim is actually paid. So book income is lower than taxable income today, and the company pays more cash tax now than its book tax expense. That prepaid tax is recorded as a DTA, which reverses when the claims are paid and deducted.",
+    "keyPoints": [
+      "Books accrue warranty cost at the sale (matching)",
+      "Tax deduction only when claims are paid",
+      "Book income below taxable income today",
+      "Extra tax paid now is a DTA; reverses when claims paid"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-016",
+    "number": "ACC-114",
+    "lesson": "acc-adv-1",
+    "q": "How can an acquisition create a deferred tax liability?",
+    "a": "In a stock purchase, the buyer writes up the target's assets, like PP&E and intangibles, to fair value for book purposes, but the tax basis carries over unchanged. The higher book depreciation and amortization on the write-ups won't be tax-deductible, so future book tax expense will exceed cash taxes and the difference is recorded as a DTL. It's calculated as the asset write-up times the tax rate. For example, a $100 intangible write-up at 25% creates a $25 DTL, which also increases goodwill by the same amount.",
+    "keyPoints": [
+      "Stock deal: book basis written up, tax basis carries over",
+      "Extra book D&A on write-ups isn't tax-deductible",
+      "DTL = asset write-up × tax rate",
+      "Example: $100 write-up at 25% = $25 DTL, goodwill up $25"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-017",
+    "number": "ACC-219",
+    "lesson": "acc-adv-1",
+    "q": "How does the tax treatment differ between an asset purchase and a stock purchase?",
+    "a": "In a stock purchase, the buyer acquires the target's shares, and the tax basis of the assets carries over, so asset write-ups aren't tax-deductible and a DTL is created. In an asset purchase, the buyer steps up the tax basis of the assets to the purchase price, so depreciation and amortization of the write-ups, including goodwill, are tax-deductible, creating valuable future tax savings. Sellers often prefer stock deals because asset deals can create more tax for them, and some structures like a 338(h)(10) election let a stock deal be treated as an asset deal for tax.",
+    "keyPoints": [
+      "Stock purchase: tax basis carries over, write-ups create DTL",
+      "Asset purchase: tax basis stepped up to purchase price",
+      "Asset deal write-ups, incl. goodwill, are tax-deductible",
+      "Sellers prefer stock deals; 338(h)(10) can bridge them"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-018",
+    "number": "ACC-64",
+    "lesson": "acc-adv-1",
+    "q": "Why can income tax expense on the income statement differ from cash taxes paid?",
+    "a": "Income tax expense is based on book pre-tax income under accrual accounting and includes both current and deferred tax. Cash taxes are based on taxable income under tax rules and on the timing of tax payments. Differences in depreciation methods, NOL usage, stock compensation deductions, and other timing differences create deferred tax assets and liabilities that bridge the two. Timing of estimated payments and refunds also causes cash taxes to differ from the current tax expense.",
+    "keyPoints": [
+      "Tax expense: book pre-tax income, current plus deferred",
+      "Cash taxes: taxable income and payment timing",
+      "Depreciation, NOLs, SBC deductions create the gap",
+      "DTAs and DTLs bridge book and cash taxes"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-019",
+    "number": "ACC-133",
+    "lesson": "acc-adv-1",
+    "q": "What's the difference between current tax expense and deferred tax expense?",
+    "a": "Current tax expense is the tax a company owes to tax authorities for the period, based on taxable income. Deferred tax expense, or benefit, reflects the change in deferred tax assets and liabilities during the period, representing taxes that will be paid or saved in the future due to temporary differences. Together they make up total income tax expense on the income statement. Only the current portion is roughly a cash cost in the period.",
+    "keyPoints": [
+      "Current: owed to authorities for the period on taxable income",
+      "Deferred: change in DTAs and DTLs in the period",
+      "Together they equal total income tax expense",
+      "Only current is roughly a cash cost"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-020",
+    "number": "ACC-174",
+    "lesson": "acc-adv-1",
+    "q": "Why is a deferred tax asset from NOLs usually worth less than its face value to an acquirer?",
+    "a": "Several reasons. The tax savings arrive over time, so they must be discounted to present value. The company needs enough future taxable income to use them, which is uncertain, and NOLs may expire first in some jurisdictions. After an ownership change, rules like Section 382 in the US cap annual usage, which can push benefits far into the future. And annual usage may be limited to a percentage of taxable income. So buyers typically value NOLs at a steep discount to the nominal balance times the tax rate.",
+    "keyPoints": [
+      "Savings arrive over time, so discount to present value",
+      "Needs uncertain future taxable income; NOLs may expire",
+      "Section 382 caps annual usage after ownership change",
+      "Watch out: don't value at NOL × tax rate face value"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-021",
+    "number": "ACC-175",
+    "lesson": "acc-adv-1",
+    "q": "Which tax rate should you use when calculating unlevered free cash flow in a DCF?",
+    "a": "Generally the rate that reflects the company's expected long-run cash taxes on operating income. Many analysts use the effective tax rate for near-term projections, adjusted for one-time items, and trend toward the marginal statutory rate over the long term, since special benefits tend to fade. The interest tax shield is captured in WACC using the marginal rate. If the company has NOLs or other tax attributes, you model their cash tax benefit explicitly rather than lowering the tax rate.",
+    "keyPoints": [
+      "Rate reflecting long-run cash taxes on operating income",
+      "Effective rate near term, trending to marginal long term",
+      "Interest tax shield captured in WACC at the marginal rate",
+      "Watch out: model NOLs explicitly, don't lower the rate"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-022",
+    "number": "ACC-220",
+    "lesson": "acc-adv-1",
+    "q": "What happens to a company's deferred tax balances if the statutory tax rate changes?",
+    "a": "Deferred tax assets and liabilities are measured at the rate expected to apply when they reverse, so a rate change forces the company to remeasure them immediately, with the adjustment running through income tax expense in the period the law is enacted. A rate cut shrinks DTLs, creating a one-time tax benefit that boosts net income, and shrinks DTAs, creating a one-time charge. Companies with large DTAs, like those with big NOLs, can take sizable non-cash hits from a rate cut.",
+    "keyPoints": [
+      "DTAs and DTLs measured at the rate when they reverse",
+      "Remeasured immediately through tax expense at enactment",
+      "Rate cut: smaller DTLs give a one-time benefit",
+      "Rate cut shrinks DTAs: non-cash hit for big-NOL firms"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-023",
+    "number": "ACC-134",
+    "lesson": "acc-adv-1",
+    "q": "How can a company report positive pre-tax income but pay little or no cash tax?",
+    "a": "Several ways: it can be using NOL carryforwards from prior losses, taking accelerated tax depreciation on heavy capex, deducting stock compensation when employees exercise or vest at higher values, using tax credits like R&D credits, or earning income in low-tax jurisdictions. Many of these are timing differences that create deferred tax liabilities or use up deferred tax assets, so cash taxes may rise later.",
+    "keyPoints": [
+      "Using NOL carryforwards",
+      "Accelerated tax depreciation on heavy capex",
+      "SBC deductions at vesting or exercise; R&D credits",
+      "Low-tax jurisdictions; many are timing, cash taxes may rise later"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-024",
+    "number": "ACC-31",
+    "lesson": "acc-adv-2",
+    "q": "Walk me through a $10 asset write-down on the three statements, assuming a 25% tax rate.",
+    "a": "Income statement: a $10 impairment charge reduces pre-tax income by $10, and net income falls by $7.50, assuming the write-down is tax-deductible.\nCash flow statement: net income is down $7.50, but the write-down is non-cash, so you add back $10, and cash is up $2.50.\nBalance sheet: cash is up $2.50 and the asset is down $10, so assets fall $7.50, matched by a $7.50 drop in retained earnings. In practice, write-downs often aren't deductible until the asset is sold, so a DTA is created instead of the cash savings.",
+    "keyPoints": [
+      "IS: pre-tax −$10, net income −$7.50 if deductible",
+      "CFS: add back $10 non-cash, cash +$2.50",
+      "BS: cash +$2.50, asset −$10; retained earnings −$7.50",
+      "Watch out: often not deductible until sale, creating a DTA"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-025",
+    "number": "ACC-105",
+    "lesson": "acc-adv-2",
+    "q": "Walk me through a $10 inventory write-down, with a 25% tax rate.",
+    "a": "Income statement: COGS, or a separate write-down line, rises $10, so pre-tax income falls $10 and net income falls $7.50.\nCash flow statement: net income is down $7.50, and the $10 reduction in inventory is added back as a non-cash item, so cash is up $2.50 from lower taxes.\nBalance sheet: inventory is down $10 and cash up $2.50, so assets fall $7.50, matched by retained earnings down $7.50. It happens when inventory's net realizable value drops below cost, such as obsolete or damaged goods.",
+    "keyPoints": [
+      "IS: COGS or write-down +$10, net income −$7.50",
+      "CFS: add back $10 inventory reduction, cash +$2.50",
+      "BS: inventory −$10, cash +$2.50; retained earnings −$7.50",
+      "Triggered when net realizable value falls below cost"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-026",
+    "number": "ACC-106",
+    "lesson": "acc-adv-2",
+    "q": "What happens when a company impairs goodwill, and is the charge tax-deductible?",
+    "a": "The company records a non-cash impairment charge on the income statement, reducing goodwill on the balance sheet and net income, and the charge is added back on the cash flow statement. In most stock acquisitions, goodwill isn't tax-deductible, so there's no tax savings: a $10 impairment reduces net income by the full $10 and has no cash impact. Goodwill from an asset purchase can be tax-deductible, in which case the tax treatment is different. Analysts usually exclude impairments from adjusted earnings.",
+    "keyPoints": [
+      "Non-cash charge cuts goodwill and net income, added back on CFS",
+      "Stock-deal goodwill usually not tax-deductible",
+      "$10 impairment cuts net income the full $10, no cash impact",
+      "Watch out: don't apply a tax shield by default"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-027",
+    "number": "ACC-221",
+    "lesson": "acc-adv-2",
+    "q": "Can asset write-downs be reversed later if values recover?",
+    "a": "Under US GAAP, no: once a long-lived asset, goodwill, or inventory is written down, the new lower value becomes its cost basis, and recoveries aren't recognized until the asset is sold. Under IFRS, impairments of most assets other than goodwill can be reversed if circumstances improve, up to the carrying value the asset would have had without the impairment, and inventory write-downs can be reversed too. Goodwill impairments can't be reversed under either framework.",
+    "keyPoints": [
+      "US GAAP: no, the written-down value is the new cost basis",
+      "IFRS: most non-goodwill impairments can reverse",
+      "IFRS reversal capped at the no-impairment carrying value",
+      "Goodwill impairments never reverse under either"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-028",
+    "number": "ACC-32",
+    "lesson": "acc-adv-2",
+    "q": "What's the difference between an operating lease and a finance lease under US GAAP?",
+    "a": "Both put a right-of-use asset and a lease liability on the balance sheet. The difference is the income statement and cash flow treatment. An operating lease records a single, straight-line lease expense within operating expenses, and the cash payments are operating cash outflows. A finance lease is treated like a financed purchase: the ROU asset is amortized and interest is charged on the liability, so expense is front-loaded, and the principal portion of payments is a financing outflow. Finance leases generally transfer most of the asset's economic life or ownership to the lessee.",
+    "keyPoints": [
+      "Both put an ROU asset and lease liability on the BS",
+      "Operating: single straight-line expense, operating cash outflow",
+      "Finance: amortization plus interest, front-loaded expense",
+      "Finance lease principal payments are financing outflows"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-029",
+    "number": "ACC-135",
+    "lesson": "acc-adv-2",
+    "q": "A company signs a new lease with a present value of payments of $100. Walk me through the initial impact.",
+    "a": "At signing, there's no income statement or cash flow statement impact, since no cash has moved and no expense has been incurred. On the balance sheet, the company records a $100 right-of-use asset and a $100 lease liability, so both sides rise equally. The lease signing is disclosed as a non-cash investing and financing activity. Over time, lease expense or amortization plus interest hit the income statement, and the payments reduce the lease liability.",
+    "keyPoints": [
+      "No IS or CFS impact at signing",
+      "BS: $100 ROU asset and $100 lease liability",
+      "Disclosed as non-cash investing and financing activity",
+      "Later: expense hits IS, payments reduce the liability"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-030",
+    "number": "ACC-115",
+    "lesson": "acc-adv-2",
+    "q": "How does lease accounting affect EBITDA under IFRS versus US GAAP?",
+    "a": "Under IFRS 16, nearly all leases are treated like finance leases, so the expense is split into depreciation of the right-of-use asset and interest on the lease liability, both below EBITDA. That makes EBITDA higher. Under US GAAP, operating leases keep a single lease cost within operating expenses, so rent reduces EBITDA. As a result, the same company can report meaningfully higher EBITDA under IFRS, and you need to adjust for consistency when comparing peers, including whether lease liabilities are counted as debt.",
+    "keyPoints": [
+      "IFRS 16: depreciation plus interest, both below EBITDA",
+      "IFRS EBITDA is higher",
+      "US GAAP operating leases: single lease cost reduces EBITDA",
+      "Watch out: adjust for consistency when comparing peers"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-031",
+    "number": "ACC-222",
+    "lesson": "acc-adv-2",
+    "q": "Should lease liabilities be included in net debt when calculating enterprise value?",
+    "a": "It depends, but consistency is what matters. If you include lease liabilities in enterprise value, you must use an EBITDA figure that excludes lease costs, like EBITDAR or IFRS-style EBITDA, so the multiple is apples to apples. If you use US GAAP EBITDA, which already deducts operating lease costs, you should exclude operating lease liabilities from net debt. Finance lease liabilities are usually treated as debt in both cases. Mixing the two approaches distorts the multiple.",
+    "keyPoints": [
+      "Consistency between EV and EBITDA is what matters",
+      "Include leases in EV only with lease-cost-free EBITDA (EBITDAR, IFRS)",
+      "With US GAAP EBITDA, exclude operating lease liabilities",
+      "Finance leases usually treated as debt either way"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-032",
+    "number": "ACC-65",
+    "lesson": "acc-adv-2",
+    "q": "What is restricted cash, and how should it be treated in an analysis?",
+    "a": "Restricted cash is cash the company can't freely use, because it's set aside for a specific purpose, such as collateral for a loan or letter of credit, escrow for a legal settlement, or funds required by regulation. It's usually reported separately from cash and cash equivalents. In valuation and credit analysis, it's usually excluded from the cash subtracted in net debt, since it can't be used to repay debt or distribute to shareholders, unless the restriction is about to lapse.",
+    "keyPoints": [
+      "Cash set aside for a purpose: collateral, escrow, regulation",
+      "Reported separately from cash and equivalents",
+      "Usually excluded from cash in net debt",
+      "Exception: restriction about to lapse"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-033",
+    "number": "ACC-19",
+    "lesson": "acc-adv-2",
+    "q": "When does a company use the equity method to account for an investment, and how does it work?",
+    "a": "The equity method is used when a company has significant influence but not control over another company, typically a 20% to 50% ownership stake. The investment is recorded on the balance sheet at cost, then increased by the investor's share of the investee's net income and reduced by its share of losses and by dividends received. The share of net income appears as a single line on the income statement, and it isn't consolidated line by line.",
+    "keyPoints": [
+      "Significant influence, not control: typically 20% to 50%",
+      "Recorded at cost, then + share of income, − losses and dividends",
+      "Share of net income is a single IS line",
+      "Watch out: it is not consolidated line by line"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-034",
+    "number": "ACC-107",
+    "lesson": "acc-adv-2",
+    "q": "A company owns 30% of another company that earns $100 of net income and pays no dividends. Walk me through the investor's statements, ignoring taxes.",
+    "a": "Income statement: the investor records $30 of equity method income, its 30% share, so net income is up $30.\nCash flow statement: net income is up $30, but no cash was received, so you subtract the $30 as a non-cash item, and cash is unchanged.\nBalance sheet: the equity investment asset rises $30 and retained earnings rise $30, so it balances. If the investee later paid dividends, the investor's cash would rise and the investment balance would fall by the same amount.",
+    "keyPoints": [
+      "IS: $30 equity income (30% × $100), net income +$30",
+      "CFS: subtract $30 non-cash, cash unchanged",
+      "BS: investment +$30, retained earnings +$30",
+      "Later dividends: cash up, investment down"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-035",
+    "number": "ACC-66",
+    "lesson": "acc-adv-2",
+    "q": "When does a company consolidate a subsidiary, and what is noncontrolling interest?",
+    "a": "A company consolidates a subsidiary when it controls it, usually by owning more than 50% of the voting shares. Consolidation means including 100% of the subsidiary's revenue, expenses, assets, and liabilities in the parent's financial statements, even if the parent owns less than 100%. The portion owned by outside shareholders is shown as noncontrolling interest, both in equity on the balance sheet and as net income attributable to NCI, which is subtracted to get net income to the parent.",
+    "keyPoints": [
+      "Consolidate with control, usually >50% of voting shares",
+      "Include 100% of the sub's revenue, expenses, assets, liabilities",
+      "Outside owners' share is noncontrolling interest",
+      "NCI in equity; NCI net income subtracted to reach parent's"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-036",
+    "number": "ACC-33",
+    "lesson": "acc-adv-2",
+    "q": "Why do you add noncontrolling interest when calculating enterprise value?",
+    "a": "Because the parent consolidates 100% of the subsidiary's financials, its EBITDA and revenue include the entire subsidiary, including the part owned by minority shareholders. To keep the numerator and denominator consistent, enterprise value must also include the value attributable to those minority shareholders. Adding noncontrolling interest to equity value does that. Otherwise the EV/EBITDA multiple would be understated.",
+    "keyPoints": [
+      "Parent's EBITDA includes 100% of the subsidiary",
+      "EV must include minority shareholders' value too",
+      "Adding NCI keeps numerator and denominator consistent",
+      "Otherwise EV/EBITDA is understated"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-037",
+    "number": "ACC-108",
+    "lesson": "acc-adv-2",
+    "q": "Why do you subtract equity method investments when calculating enterprise value?",
+    "a": "Equity method investments aren't consolidated, so the investee's revenue and EBITDA are not included in the parent's operating metrics; only its share of net income appears, below EBITDA. But the market value of the parent's equity does reflect the value of that stake. To keep EV consistent with EBITDA, you subtract the value of the investments, similar to subtracting cash, since they're non-operating assets relative to the EBITDA being measured.",
+    "keyPoints": [
+      "Investee's EBITDA isn't in the parent's EBITDA",
+      "Only share of net income appears, below EBITDA",
+      "Equity value still reflects the stake's value",
+      "Subtract it, like cash, to keep EV/EBITDA consistent"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-038",
+    "number": "ACC-136",
+    "lesson": "acc-adv-2",
+    "q": "How are small investments, below about 20% ownership, typically accounted for?",
+    "a": "When the investor doesn't have significant influence, the investment is usually carried at fair value if it's publicly traded or readily valued, with changes in value flowing through net income under US GAAP. If fair value isn't readily determinable, companies can carry it at cost less impairment, adjusted for observable price changes. Dividends received are recorded as income. The investor doesn't record any share of the investee's earnings.",
+    "keyPoints": [
+      "No significant influence: no share of investee earnings",
+      "Readily valued: fair value, changes through net income (US GAAP)",
+      "Otherwise cost less impairment, adjusted for observable prices",
+      "Dividends received recorded as income"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-039",
+    "number": "ACC-223",
+    "lesson": "acc-adv-2",
+    "q": "What happens to intercompany transactions when a parent consolidates a subsidiary?",
+    "a": "They're eliminated. Sales, purchases, loans, interest, and dividends between the parent and its subsidiary are removed so the consolidated statements show only transactions with outside parties. For example, if the subsidiary sells $50 of goods to the parent, both the $50 of revenue and the corresponding COGS are eliminated, along with any intercompany receivables and payables. Unrealized profit on inventory still held within the group is also removed, otherwise the group could inflate earnings by selling to itself.",
+    "keyPoints": [
+      "They're eliminated",
+      "Show only transactions with outside parties",
+      "Remove intercompany sales, COGS, receivables, payables",
+      "Remove unrealized profit on inventory still in the group"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-040",
+    "number": "ACC-224",
+    "lesson": "acc-adv-2",
+    "q": "How does a $100 impairment of PP&E affect the company's future income statements?",
+    "a": "After the write-down, the asset's carrying value is $100 lower, so future depreciation is lower over its remaining useful life. For example, if the asset had five years left, annual depreciation falls by $20. That boosts future operating income and net income, even though nothing changed operationally. Cash flow is unaffected except through taxes, and if the impairment wasn't tax-deductible, a deferred tax asset unwinds as the tax depreciation continues on the original basis.",
+    "keyPoints": [
+      "Carrying value $100 lower means lower future depreciation",
+      "Example: five years left, depreciation falls $20 a year",
+      "Boosts future operating and net income with no operational change",
+      "Cash affected only via taxes; DTA unwinds if non-deductible"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-041",
+    "number": "ACC-176",
+    "lesson": "acc-adv-2",
+    "q": "What is a sale-leaseback, and how does it affect the financial statements?",
+    "a": "In a sale-leaseback, a company sells an asset, often real estate, to a buyer and simultaneously leases it back. It raises cash immediately while keeping use of the asset. If the transaction qualifies as a sale, the company removes the asset, records a gain or loss, and books a right-of-use asset and lease liability. If it doesn't qualify, for example because the seller keeps effective control, it's treated as a financing, with the proceeds recorded as debt. Either way, the company takes on a long-term payment obligation, so it's economically similar to borrowing.",
+    "keyPoints": [
+      "Sell an asset and lease it back simultaneously",
+      "Raises cash while keeping use of the asset",
+      "Qualifies as sale: remove asset, gain/loss, ROU asset and liability",
+      "Fails as sale: treated as financing, proceeds as debt"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-042",
+    "number": "ACC-177",
+    "lesson": "acc-adv-2",
+    "q": "Where do unrealized gains and losses on investments show up in the financial statements?",
+    "a": "It depends on the type of investment. Under US GAAP, unrealized gains and losses on equity securities with readily determinable fair values go through net income. For debt securities classified as available-for-sale, they go through other comprehensive income and accumulate in AOCI until sold, while trading securities go through net income. Held-to-maturity debt securities are carried at amortized cost, so unrealized changes aren't recognized. Unrealized gains running through net income are non-cash and are subtracted on the cash flow statement.",
+    "keyPoints": [
+      "Equity securities with readily determinable fair value: net income",
+      "Available-for-sale debt: OCI, accumulating in AOCI",
+      "Trading securities: net income; held-to-maturity: amortized cost",
+      "Unrealized gains in net income subtracted on the CFS"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-043",
+    "number": "ACC-178",
+    "lesson": "acc-adv-2",
+    "q": "A company acquires 80% of a target. How does the consolidated balance sheet reflect that?",
+    "a": "The acquirer consolidates 100% of the target's assets and liabilities at fair value, plus any goodwill, even though it owns only 80%. On the funding side, it records the cash paid or debt raised for its 80% stake, and the remaining 20% owned by outside shareholders is recorded as noncontrolling interest in equity, typically at fair value. Going forward, the income statement includes all of the target's results, and 20% of the target's net income is allocated to NCI.",
+    "keyPoints": [
+      "Consolidate 100% of assets and liabilities at fair value, plus goodwill",
+      "Funding side: cash or debt for the 80% stake",
+      "Remaining 20% recorded as NCI in equity, usually fair value",
+      "Future IS includes all results; 20% of NI to NCI"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-044",
+    "number": "ACC-179",
+    "lesson": "acc-adv-2",
+    "q": "Why might a company take a large write-down all at once, sometimes called a big bath?",
+    "a": "Management may take a large write-down in a single period, often after a CEO change or in an already bad year, to reset expectations. Since the charge is non-cash and excluded from adjusted earnings, the market may look past it, and writing down assets lowers future depreciation and amortization, which boosts future earnings. It can also clear the way for easier comparisons. Analysts should be skeptical when write-downs are followed by suspiciously strong margins.",
+    "keyPoints": [
+      "Reset expectations, often after a CEO change or bad year",
+      "Non-cash and excluded from adjusted earnings",
+      "Lowers future D&A, boosting future earnings",
+      "Watch out: be skeptical of strong margins after the write-down"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-045",
+    "number": "ACC-180",
+    "lesson": "acc-adv-2",
+    "q": "A company receives a $10 cash dividend from an equity method investee. How does that affect its statements?",
+    "a": "Under the equity method, dividends aren't income, because the investor already recognized its share of the investee's earnings. So there's no income statement impact. On the balance sheet, cash rises $10 and the equity investment balance falls $10. On the cash flow statement, the dividend is typically shown in operating cash flow, as part of the adjustment reversing non-cash equity income, or in investing if it exceeds cumulative earnings.",
+    "keyPoints": [
+      "No IS impact: income already recognized under equity method",
+      "BS: cash +$10, equity investment −$10",
+      "CFS: typically operating, reversing non-cash equity income",
+      "Investing if dividends exceed cumulative earnings"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-046",
+    "number": "ACC-67",
+    "lesson": "acc-adv-3",
+    "q": "What is PIK interest?",
+    "a": "PIK, or paid-in-kind, interest is interest that's paid by adding to the principal balance of the debt instead of paying cash. For example, a $100 note with 10% PIK interest grows to $110 after one year, and the next year's interest accrues on $110. It's recorded as interest expense on the income statement but is non-cash, so it's added back on the cash flow statement. It's common in mezzanine debt, holdco notes, and leveraged buyouts.",
+    "keyPoints": [
+      "Interest added to principal instead of paid in cash",
+      "Example: $100 at 10% PIK becomes $110, then accrues on $110",
+      "Interest expense on IS but non-cash, added back on CFS",
+      "Common in mezzanine, holdco notes, LBOs"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-047",
+    "number": "ACC-34",
+    "lesson": "acc-adv-3",
+    "q": "Walk me through $10 of PIK interest on the three statements, with a 25% tax rate.",
+    "a": "Income statement: interest expense rises $10, so net income falls $7.50, assuming the interest is deductible.\nCash flow statement: net income is down $7.50, but PIK interest is non-cash, so you add back $10, and cash is up $2.50 from the tax savings.\nBalance sheet: cash is up $2.50 on the asset side. On the other side, debt rises $10 because the interest is added to principal, and retained earnings fall $7.50, so liabilities and equity are up $2.50, and it balances.",
+    "keyPoints": [
+      "IS: interest +$10, net income −$7.50",
+      "CFS: add back $10 non-cash, cash +$2.50",
+      "BS: cash +$2.50; debt +$10, retained earnings −$7.50",
+      "Watch out: the $10 goes onto the debt balance, not out as cash"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-048",
+    "number": "ACC-137",
+    "lesson": "acc-adv-3",
+    "q": "Why would a borrower or lender use PIK interest?",
+    "a": "For the borrower, PIK preserves cash in the near term, which is valuable in high-growth companies, turnarounds, or highly levered LBOs where cash flow is committed to senior debt service. It's also useful at holding companies without direct access to operating cash flow. For lenders, PIK is compensated with a higher interest rate, and the compounding boosts the eventual payoff. The trade-off is that debt balloons over time, increasing leverage and risk at maturity.",
+    "keyPoints": [
+      "Borrower preserves near-term cash",
+      "Useful in growth, turnarounds, levered LBOs, holdcos",
+      "Lenders get a higher rate and compounding",
+      "Watch out: debt balloons, raising risk at maturity"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-049",
+    "number": "ACC-68",
+    "lesson": "acc-adv-3",
+    "q": "What is original issue discount, or OID?",
+    "a": "OID is the difference between a bond's face value and the lower price at which it's issued. For example, a $100 face value loan issued at 98 gives the borrower $98 of cash, but it must repay $100 at maturity, so the $2 discount is effectively additional interest. Lenders use OID to increase their yield without raising the coupon. It's amortized as non-cash interest expense over the life of the debt.",
+    "keyPoints": [
+      "Face value minus the lower issue price",
+      "Example: issued at 98, repay $100; $2 is extra interest",
+      "Raises lender yield without raising the coupon",
+      "Amortized as non-cash interest expense over the life"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-050",
+    "number": "ACC-181",
+    "lesson": "acc-adv-3",
+    "q": "A company issues $100 of five-year debt at a price of 98. Walk me through how the OID is accounted for.",
+    "a": "At issuance, cash rises $98 and the debt is recorded at $98, with the $2 discount netted against the $100 face value; the cash flow statement shows $98 of financing inflow. Each year, the discount is amortized, roughly $0.40 per year on a straight-line basis, though technically under the effective interest method. The amortization is recorded as additional interest expense but is non-cash, so it's added back on the cash flow statement, and the debt's carrying value accretes toward $100 by maturity.",
+    "keyPoints": [
+      "At issuance: cash +$98, debt carried at $98",
+      "CFS: $98 financing inflow",
+      "Amortize ~$0.40 a year ($2 ÷ 5), technically effective interest",
+      "Non-cash interest added back; carrying value accretes to $100"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-051",
+    "number": "ACC-225",
+    "lesson": "acc-adv-3",
+    "q": "Is OID tax-deductible for the issuer, and how is it taxed for the holder?",
+    "a": "Generally, yes for the issuer: OID is treated as additional interest and is deductible as it accrues over the life of the debt, not all at maturity, subject to the usual interest deduction limits. For the holder, OID is taxable as it accrues, even though no cash is received until maturity, which is sometimes called phantom income. That mismatch is one reason tax-exempt or tax-deferred investors are natural buyers of deep-discount instruments.",
+    "keyPoints": [
+      "Issuer: deductible as it accrues, like interest",
+      "Subject to usual interest deduction limits",
+      "Holder: taxed as it accrues, before cash (phantom income)",
+      "Makes tax-exempt investors natural buyers"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-052",
+    "number": "ACC-69",
+    "lesson": "acc-adv-3",
+    "q": "What causes circular references in financial models, and where do they typically show up?",
+    "a": "A circular reference arises when a calculation depends, directly or indirectly, on its own result. The classic example is interest expense calculated on average debt balances: interest affects net income, net income affects cash flow, cash flow determines how much debt is repaid, and the ending debt balance feeds back into interest. Similar loops occur with interest income on average cash, revolver draws, and cash sweeps in LBO models.",
+    "keyPoints": [
+      "A calculation depends on its own result",
+      "Classic: interest on average debt balance",
+      "Interest → net income → cash flow → debt paydown → interest",
+      "Also interest income on cash, revolvers, cash sweeps"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-053",
+    "number": "ACC-182",
+    "lesson": "acc-adv-3",
+    "q": "How do you handle circularity in a model?",
+    "a": "One approach is to enable iterative calculation in Excel, which lets the loop converge, paired with a circuit breaker toggle that zeroes out the circular item so errors don't propagate and break the model. Another is to avoid the circularity by calculating interest on beginning-of-period balances, which is simpler and more stable at the cost of some precision. Some modelers also use a copy-paste macro that iterates values. The key is making the model stable and easy to audit.",
+    "keyPoints": [
+      "Enable iterative calculation in Excel",
+      "Add a circuit breaker toggle to zero out the loop",
+      "Or use beginning-of-period balances to avoid it",
+      "Goal: stable and easy to audit"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-054",
+    "number": "ACC-35",
+    "lesson": "acc-adv-3",
+    "q": "Walk me through the treasury stock method with an example.",
+    "a": "The treasury stock method assumes in-the-money options are exercised and the company uses the exercise proceeds to buy back shares at the current share price. Say a company has 100 shares outstanding at $20 per share and 10 options with a $10 strike. Exercise creates 10 new shares and $100 of proceeds, which buys back $100 / $20 = 5 shares. Net new shares are 10 - 5 = 5, so diluted shares are 105. Out-of-the-money options are excluded.",
+    "keyPoints": [
+      "Assume ITM options exercised, proceeds buy back shares at market",
+      "10 options × $10 strike = $100 proceeds",
+      "$100 ÷ $20 = 5 shares repurchased; net 5 new shares",
+      "Diluted shares = 105; exclude out-of-the-money options"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-055",
+    "number": "ACC-70",
+    "lesson": "acc-adv-3",
+    "q": "Why do we use the treasury stock method rather than just adding all options to the share count?",
+    "a": "Because simply adding all options would overstate dilution. When options are exercised, the company receives cash equal to the strike price, which offsets part of the value transferred to option holders. The treasury stock method captures that by assuming the proceeds are used to repurchase shares at the market price, so only the net new shares count. It also excludes out-of-the-money options, which wouldn't be exercised.",
+    "keyPoints": [
+      "Adding all options overstates dilution",
+      "Exercise brings in cash at the strike price",
+      "Proceeds assumed to repurchase shares; count only net new",
+      "Also excludes out-of-the-money options"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-056",
+    "number": "ACC-109",
+    "lesson": "acc-adv-3",
+    "q": "How do you account for convertible bonds in the diluted share count?",
+    "a": "Under the if-converted method, if the convertible is in the money, meaning the share price exceeds the conversion price, you assume it converts into shares. You add the conversion shares, which equal the face value divided by the conversion price, to the share count and remove the bond from debt. For diluted EPS, you also add back the after-tax interest expense on the convertible to net income, since it wouldn't be paid after conversion. If it's out of the money, you treat it as debt.",
+    "keyPoints": [
+      "If-converted method when share price exceeds conversion price",
+      "Conversion shares = face value ÷ conversion price",
+      "Remove the bond from debt; add after-tax interest back for EPS",
+      "Out of the money: treat as debt"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-057",
+    "number": "ACC-71",
+    "lesson": "acc-adv-3",
+    "q": "Why are out-of-the-money options excluded from the diluted share count?",
+    "a": "An option is out of the money when the share price is below its strike price, so no rational holder would exercise it; they could buy the stock more cheaply in the market. Since it wouldn't be exercised, it creates no dilution today. Including it under the treasury stock method would also produce a nonsensical result, with the company buying back more shares than it issued. The options could still become dilutive if the share price rises.",
+    "keyPoints": [
+      "Share price below strike: no rational exercise",
+      "Holder could buy cheaper in the market",
+      "TSM would give a nonsensical net buyback",
+      "Could still become dilutive if price rises"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-058",
+    "number": "ACC-110",
+    "lesson": "acc-adv-3",
+    "q": "How are RSUs treated differently from options in the diluted share count?",
+    "a": "RSUs have no exercise price; employees simply receive shares when the units vest. So there are no exercise proceeds to repurchase shares under the treasury stock method, and each RSU generally adds a full share to the diluted count. For valuation, many analysts include all outstanding unvested RSUs, while diluted EPS under accounting rules applies a modified treasury stock method that accounts for unrecognized compensation cost. Options, by contrast, only add the net shares after exercise proceeds.",
+    "keyPoints": [
+      "No exercise price, so no proceeds to repurchase shares",
+      "Each RSU generally adds a full share",
+      "Valuation: often include all unvested RSUs",
+      "Options add only net shares after proceeds"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-059",
+    "number": "ACC-20",
+    "lesson": "acc-adv-3",
+    "q": "Why do you use diluted rather than basic shares when calculating a company's equity value or share price?",
+    "a": "Diluted shares include the effect of in-the-money options, RSUs, warrants, and convertibles that could become common shares. Those securities represent claims on the company's equity, so ignoring them would overstate value per share. In an acquisition, the buyer must pay the holders of those securities too, so the purchase price has to be based on the fully diluted share count. Using basic shares understates both equity value and the true cost of an acquisition.",
+    "keyPoints": [
+      "Includes ITM options, RSUs, warrants, convertibles",
+      "They're claims on equity; ignoring them overstates per-share value",
+      "Acquirers must pay those holders too",
+      "Watch out: basic shares understate the true acquisition cost"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-060",
+    "number": "ACC-226",
+    "lesson": "acc-adv-3",
+    "q": "Why can calculating a DCF-implied share price create a circular reference with the diluted share count?",
+    "a": "Under the treasury stock method, the number of dilutive shares depends on the share price, since more options are in the money and fewer shares are repurchased at higher prices. But in a DCF, the implied share price is equity value divided by diluted shares, so the share count depends on the price you're solving for. You can resolve it with iterative calculation, by solving algebraically, or approximately by using the current share price for the TSM. In M&A, you use the offer price, which is known, so there's no circularity.",
+    "keyPoints": [
+      "TSM dilution depends on share price",
+      "DCF price = equity value ÷ diluted shares",
+      "Share count depends on the price you're solving for",
+      "Fix: iterate, solve algebraically, or use current price; M&A uses offer price"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-061",
+    "number": "ACC-183",
+    "lesson": "acc-adv-3",
+    "q": "How would you forecast a company's diluted share count in a model?",
+    "a": "Start with the current basic share count, then project increases from stock-based compensation, meaning new option and RSU grants that will vest or be exercised, and from any planned equity issuances or convertible conversions. Subtract shares repurchased through buybacks, estimated as the buyback dollars divided by an assumed future share price. Then layer on dilution from outstanding options, RSUs, and convertibles using the treasury stock and if-converted methods. Many models simply grow the share count at a historical net rate for simplicity.",
+    "keyPoints": [
+      "Start with current basic shares",
+      "Add SBC grants, planned issuances, conversions",
+      "Subtract buyback dollars ÷ assumed future share price",
+      "Layer TSM and if-converted dilution; or grow at historical rate"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-062",
+    "number": "ACC-227",
+    "lesson": "acc-adv-3",
+    "q": "What is net share settlement for a convertible bond, and how does it affect dilution?",
+    "a": "With net share settlement, the issuer pays the bond's principal in cash at conversion and delivers shares only for the value above the principal. For example, a $100 bond convertible into 5 shares, a $20 conversion price, with the stock at $25 has a conversion value of $125; the company pays $100 in cash and issues $25 / $25 = 1 share, rather than 5 shares. Dilution is much lower than under full physical settlement, and it's calculated similarly to the treasury stock method.",
+    "keyPoints": [
+      "Principal paid in cash; shares only for value above principal",
+      "Example: 5 shares × $25 = $125 conversion value",
+      "Pay $100 cash, issue $25 ÷ $25 = 1 share, not 5",
+      "Much less dilution; similar to the treasury stock method"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-063",
+    "number": "ACC-184",
+    "lesson": "acc-adv-3",
+    "q": "Should you use all outstanding options or only exercisable options when calculating diluted shares?",
+    "a": "It depends on context. For a public company trading valuation, many analysts use all outstanding in-the-money options, since unvested options are likely to vest and represent a real claim on equity. Others use only exercisable, meaning vested, options, because unvested ones may be forfeited. In an M&A transaction, you usually include all options that vest on a change of control, which under many plans means acceleration of unvested awards. The key is to check the plan terms and be consistent.",
+    "keyPoints": [
+      "Depends on context",
+      "Trading valuation: often all outstanding ITM options",
+      "Some use only exercisable (vested) options",
+      "M&A: include options that vest on change of control; check plan terms"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-064",
+    "number": "ACC-185",
+    "lesson": "acc-adv-3",
+    "q": "What is a PIK toggle note?",
+    "a": "A PIK toggle note lets the borrower choose, each interest period, whether to pay interest in cash or in kind by adding it to principal, usually with a higher rate if it chooses PIK. It gives the borrower flexibility to preserve cash during weaker periods while paying cash when it can. For lenders, the toggle adds risk because the borrower is most likely to choose PIK exactly when its credit is deteriorating. In a model, you'd build a switch that determines the cash versus PIK split.",
+    "keyPoints": [
+      "Borrower chooses cash or PIK each period",
+      "PIK option usually carries a higher rate",
+      "Preserves cash in weaker periods",
+      "Watch out: borrowers pick PIK when credit is deteriorating"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-065",
+    "number": "ACC-138",
+    "lesson": "acc-adv-3",
+    "q": "A company issues a $100 note with 10% PIK interest. What's the balance after three years?",
+    "a": "PIK interest compounds, so the balance grows by 10% each year on the new, higher principal.\nYear 1: $100 x 1.10 = $110.\nYear 2: $110 x 1.10 = $121.\nYear 3: $121 x 1.10 = $133.10.\nSo the company owes $133.10 at the end of year three, all of it paid at maturity. The $33.10 of cumulative interest was expensed on the income statement over the three years, but none was paid in cash.",
+    "keyPoints": [
+      "PIK compounds on the growing principal",
+      "$100 → $110 → $121 → $133.10",
+      "All paid at maturity; $33.10 expensed but not paid in cash",
+      "Watch out: not $130; interest accrues on interest"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-advanced-066",
+    "number": "ACC-186",
+    "lesson": "acc-adv-3",
+    "q": "Where does OID show up on the cash flow statement?",
+    "a": "At issuance, the financing section shows the net cash proceeds, meaning face value less the discount. For example, $100 of debt issued at 98 shows a $98 inflow. In each subsequent period, amortization of the discount is a non-cash component of interest expense, so it's added back in cash flow from operations. At maturity, the repayment of the full $100 face value appears as a financing outflow. Debt issuance fees are often treated similarly to OID.",
+    "keyPoints": [
+      "Issuance: net proceeds in financing, e.g. $98 inflow",
+      "Each period: OID amortization added back in CFO",
+      "Maturity: full $100 face value as financing outflow",
+      "Debt issuance fees treated similarly"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-067",
+    "number": "ACC-187",
+    "lesson": "acc-adv-3",
+    "q": "How do you account for warrants and performance-based stock units in the diluted share count?",
+    "a": "Warrants are treated like options: if they're in the money, you apply the treasury stock method, assuming exercise and using the proceeds to buy back shares at the current price. Performance-based units depend on hitting targets, so you include the shares that would be issued based on current or expected performance, or on change-of-control terms in an M&A context. If performance conditions haven't been met and aren't likely, those shares are often excluded or included at target, depending on the plan's terms.",
+    "keyPoints": [
+      "Warrants: like options, treasury stock method if in the money",
+      "Performance units: shares based on current or expected performance",
+      "M&A: use change-of-control terms",
+      "Unlikely targets: excluded or included at target, per plan terms"
+    ],
+    "difficulty": "medium"
+  }
+]

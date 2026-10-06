@@ -1,0 +1,1535 @@
+{
+  "concepts": [
+    {
+      "id": "income-statement-structure",
+      "title": "Income statement structure",
+      "lessons": ["acc-fs-1"]
+    },
+    {
+      "id": "balance-sheet-equation",
+      "title": "Assets = liabilities + equity",
+      "lessons": ["acc-fs-1"]
+    },
+    {
+      "id": "cfs-sections",
+      "title": "Cash flow statement sections",
+      "lessons": ["acc-fs-1"]
+    },
+    {
+      "id": "statement-linkages",
+      "title": "How the statements link",
+      "lessons": ["acc-fs-1"]
+    },
+    {
+      "id": "indirect-method",
+      "title": "Indirect method and add-backs",
+      "lessons": ["acc-fs-1"]
+    },
+    {
+      "id": "net-income-vs-cash",
+      "title": "Net income vs cash flow",
+      "lessons": ["acc-fs-1"]
+    },
+    {
+      "id": "free-cash-flow",
+      "title": "Free cash flow",
+      "lessons": ["acc-fs-1", "acc-fsa-1"]
+    },
+    {
+      "id": "financing-bypasses-is",
+      "title": "Financing flows skip the IS",
+      "lessons": ["acc-fs-1", "acc-fs-5"]
+    },
+    {
+      "id": "after-tax-impact",
+      "title": "After-tax net income impact",
+      "lessons": ["acc-fs-1"]
+    },
+    {
+      "id": "balance-sheet-only-transactions",
+      "title": "Balance-sheet-only transactions",
+      "lessons": ["acc-fs-1"]
+    },
+    {
+      "id": "accrual-vs-cash",
+      "title": "Accrual vs cash accounting",
+      "lessons": ["acc-fs-2"]
+    },
+    {
+      "id": "revenue-recognition",
+      "title": "Revenue recognition criteria",
+      "lessons": ["acc-fs-2"]
+    },
+    {
+      "id": "matching-principle",
+      "title": "The matching principle",
+      "lessons": ["acc-fs-2"]
+    },
+    {
+      "id": "capitalize-vs-expense",
+      "title": "Capitalizing vs expensing",
+      "lessons": ["acc-fs-2"]
+    },
+    {
+      "id": "rd-expensing",
+      "title": "R&D and internal intangibles expensed",
+      "lessons": ["acc-fs-2"]
+    },
+    {
+      "id": "accrued-vs-prepaid",
+      "title": "Accrued and prepaid expenses",
+      "lessons": ["acc-fs-2"]
+    },
+    {
+      "id": "earnings-quality-red-flags",
+      "title": "Earnings quality red flags",
+      "lessons": ["acc-fs-2"]
+    },
+    {
+      "id": "conservatism",
+      "title": "Conservatism principle",
+      "lessons": ["acc-fs-2"]
+    },
+    {
+      "id": "depreciation-non-cash",
+      "title": "Depreciation is non-cash",
+      "lessons": ["acc-fs-3"]
+    },
+    {
+      "id": "capex-cash-timing",
+      "title": "Capex timing vs depreciation",
+      "lessons": ["acc-fs-3"]
+    },
+    {
+      "id": "depreciation-tax-shield",
+      "title": "Depreciation's tax shield",
+      "lessons": ["acc-fs-3"]
+    },
+    {
+      "id": "maintenance-vs-growth-capex",
+      "title": "Maintenance vs growth capex",
+      "lessons": ["acc-fs-3"]
+    },
+    {
+      "id": "goodwill-creation",
+      "title": "Goodwill creation",
+      "lessons": ["acc-fs-3"]
+    },
+    {
+      "id": "identifiable-intangibles",
+      "title": "Identifiable intangibles and amortization",
+      "lessons": ["acc-fs-3"]
+    },
+    {
+      "id": "goodwill-impairment",
+      "title": "Goodwill impairment",
+      "lessons": ["acc-fs-3", "acc-adv-2"]
+    },
+    {
+      "id": "depreciation-methods",
+      "title": "Depreciation methods and useful lives",
+      "lessons": ["acc-fs-3"]
+    },
+    {
+      "id": "gain-on-sale",
+      "title": "Gains on asset sales",
+      "lessons": ["acc-fs-3", "acc-fsa-1"]
+    },
+    {
+      "id": "working-capital-definition",
+      "title": "Defining working capital",
+      "lessons": ["acc-fs-4"]
+    },
+    {
+      "id": "working-capital-cash-flow",
+      "title": "Working capital and cash flow",
+      "lessons": ["acc-fs-4", "acc-fsa-2"]
+    },
+    {
+      "id": "ar-cash-impact",
+      "title": "Receivables and cash",
+      "lessons": ["acc-fs-4"]
+    },
+    {
+      "id": "deferred-revenue",
+      "title": "Deferred revenue",
+      "lessons": ["acc-fs-4"]
+    },
+    {
+      "id": "ap-cash-impact",
+      "title": "Payables and cash",
+      "lessons": ["acc-fs-4"]
+    },
+    {
+      "id": "inventory-accounting",
+      "title": "Inventory and COGS timing",
+      "lessons": ["acc-fs-4"]
+    },
+    {
+      "id": "fifo-lifo",
+      "title": "FIFO vs LIFO",
+      "lessons": ["acc-fs-4"]
+    },
+    {
+      "id": "bad-debt-allowance",
+      "title": "Allowance for doubtful accounts",
+      "lessons": ["acc-fs-4"]
+    },
+    {
+      "id": "cash-flow-manipulation",
+      "title": "Working capital cash flow manipulation",
+      "lessons": ["acc-fs-4", "acc-fsa-2"]
+    },
+    {
+      "id": "seasonal-working-capital",
+      "title": "Seasonal working capital",
+      "lessons": ["acc-fs-4", "acc-fsa-2"]
+    },
+    {
+      "id": "retained-earnings-dividends",
+      "title": "Retained earnings and dividends",
+      "lessons": ["acc-fs-5"]
+    },
+    {
+      "id": "eps-calculation",
+      "title": "Basic and diluted EPS",
+      "lessons": ["acc-fs-5"]
+    },
+    {
+      "id": "share-buybacks",
+      "title": "Share buyback mechanics",
+      "lessons": ["acc-fs-5"]
+    },
+    {
+      "id": "eps-accretion-dilution",
+      "title": "EPS accretion and dilution",
+      "lessons": ["acc-fs-5"]
+    },
+    {
+      "id": "stock-splits-dividends",
+      "title": "Stock splits and stock dividends",
+      "lessons": ["acc-fs-5"]
+    },
+    {
+      "id": "stock-based-comp",
+      "title": "Stock-based compensation",
+      "lessons": ["acc-fs-5", "acc-fsa-1"]
+    },
+    {
+      "id": "equity-components",
+      "title": "Shareholders' equity components",
+      "lessons": ["acc-fs-5"]
+    },
+    {
+      "id": "negative-equity",
+      "title": "Negative shareholders' equity",
+      "lessons": ["acc-fs-5"]
+    },
+    {
+      "id": "anti-dilution",
+      "title": "Anti-dilutive securities",
+      "lessons": ["acc-fs-5", "acc-adv-3"]
+    },
+    {
+      "id": "ebitda-vs-ebit",
+      "title": "What EBITDA and EBIT measure",
+      "lessons": ["acc-fsa-1"]
+    },
+    {
+      "id": "ebitda-cash-proxy",
+      "title": "EBITDA vs cash flow",
+      "lessons": ["acc-fsa-1", "acc-fsa-4"]
+    },
+    {
+      "id": "capital-structure-neutral",
+      "title": "Capital-structure-neutral metrics",
+      "lessons": ["acc-fsa-1"]
+    },
+    {
+      "id": "ev-vs-equity-pairing",
+      "title": "Matching metrics to EV or equity",
+      "lessons": ["acc-fsa-1", "acc-adv-2"]
+    },
+    {
+      "id": "profit-margins",
+      "title": "Profitability margins",
+      "lessons": ["acc-fsa-1"]
+    },
+    {
+      "id": "non-recurring-items",
+      "title": "Adjusted earnings and EBITDA",
+      "lessons": ["acc-fsa-1"]
+    },
+    {
+      "id": "operating-leverage",
+      "title": "Operating leverage and incremental margin",
+      "lessons": ["acc-fsa-1"]
+    },
+    {
+      "id": "lease-ebitda-effects",
+      "title": "Leases, EBITDA and EBITDAR",
+      "lessons": ["acc-fsa-1", "acc-adv-2"]
+    },
+    {
+      "id": "negative-working-capital",
+      "title": "Negative working capital models",
+      "lessons": ["acc-fsa-2"]
+    },
+    {
+      "id": "cash-conversion-cycle",
+      "title": "Cash conversion cycle",
+      "lessons": ["acc-fsa-2"]
+    },
+    {
+      "id": "days-metrics",
+      "title": "DSO, DIO and DPO",
+      "lessons": ["acc-fsa-2"]
+    },
+    {
+      "id": "working-capital-forecasting",
+      "title": "Forecasting working capital",
+      "lessons": ["acc-fsa-2"]
+    },
+    {
+      "id": "growth-consumes-cash",
+      "title": "Growth consuming cash",
+      "lessons": ["acc-fsa-2"]
+    },
+    {
+      "id": "working-capital-peg",
+      "title": "Working capital peg in M&A",
+      "lessons": ["acc-fsa-2"]
+    },
+    {
+      "id": "roe",
+      "title": "ROE and leverage",
+      "lessons": ["acc-fsa-3"]
+    },
+    {
+      "id": "roa",
+      "title": "Return on assets",
+      "lessons": ["acc-fsa-3"]
+    },
+    {
+      "id": "roic",
+      "title": "ROIC and NOPAT",
+      "lessons": ["acc-fsa-3"]
+    },
+    {
+      "id": "roic-vs-wacc",
+      "title": "ROIC vs WACC value creation",
+      "lessons": ["acc-fsa-3"]
+    },
+    {
+      "id": "dupont",
+      "title": "DuPont analysis",
+      "lessons": ["acc-fsa-3"]
+    },
+    {
+      "id": "turnover-ratios",
+      "title": "Asset turnover ratios",
+      "lessons": ["acc-fsa-3"]
+    },
+    {
+      "id": "book-value-distortions",
+      "title": "Book value distortions in ratios",
+      "lessons": ["acc-fsa-3"]
+    },
+    {
+      "id": "bank-returns",
+      "title": "Bank return metrics",
+      "lessons": ["acc-fsa-3"]
+    },
+    {
+      "id": "liquidity-ratios",
+      "title": "Liquidity measures",
+      "lessons": ["acc-fsa-4"]
+    },
+    {
+      "id": "liquidity-vs-solvency",
+      "title": "Liquidity, solvency and distress",
+      "lessons": ["acc-fsa-4"]
+    },
+    {
+      "id": "coverage-ratios",
+      "title": "Interest and debt service coverage",
+      "lessons": ["acc-fsa-4"]
+    },
+    {
+      "id": "leverage-ratios",
+      "title": "Leverage and credit capacity",
+      "lessons": ["acc-fsa-4"]
+    },
+    {
+      "id": "effective-vs-marginal-tax",
+      "title": "Effective vs marginal tax rate",
+      "lessons": ["acc-adv-1"]
+    },
+    {
+      "id": "book-vs-tax",
+      "title": "Book taxes vs cash taxes",
+      "lessons": ["acc-adv-1"]
+    },
+    {
+      "id": "deferred-tax-liabilities",
+      "title": "Deferred tax liabilities",
+      "lessons": ["acc-adv-1"]
+    },
+    {
+      "id": "deferred-tax-assets",
+      "title": "Deferred tax assets",
+      "lessons": ["acc-adv-1"]
+    },
+    {
+      "id": "permanent-vs-temporary",
+      "title": "Permanent vs temporary differences",
+      "lessons": ["acc-adv-1"]
+    },
+    {
+      "id": "nols",
+      "title": "NOLs and their limits",
+      "lessons": ["acc-adv-1"]
+    },
+    {
+      "id": "acquisition-tax-structure",
+      "title": "Asset vs stock deal taxes",
+      "lessons": ["acc-adv-1"]
+    },
+    {
+      "id": "asset-write-downs",
+      "title": "Asset write-downs",
+      "lessons": ["acc-adv-2"]
+    },
+    {
+      "id": "lease-accounting",
+      "title": "Operating vs finance leases",
+      "lessons": ["acc-adv-2"]
+    },
+    {
+      "id": "net-debt-items",
+      "title": "What belongs in net debt",
+      "lessons": ["acc-adv-2"]
+    },
+    {
+      "id": "investment-accounting",
+      "title": "Equity method and passive investments",
+      "lessons": ["acc-adv-2"]
+    },
+    {
+      "id": "consolidation-nci",
+      "title": "Consolidation and noncontrolling interest",
+      "lessons": ["acc-adv-2"]
+    },
+    {
+      "id": "pik-interest",
+      "title": "PIK interest",
+      "lessons": ["acc-adv-3"]
+    },
+    {
+      "id": "oid",
+      "title": "Original issue discount",
+      "lessons": ["acc-adv-3"]
+    },
+    {
+      "id": "circular-references",
+      "title": "Model circularity",
+      "lessons": ["acc-adv-3"]
+    },
+    {
+      "id": "treasury-stock-method",
+      "title": "Treasury stock method",
+      "lessons": ["acc-adv-3"]
+    },
+    {
+      "id": "if-converted",
+      "title": "Convertible dilution",
+      "lessons": ["acc-adv-3"]
+    },
+    {
+      "id": "diluted-share-count",
+      "title": "Diluted share count",
+      "lessons": ["acc-adv-3"]
+    }
+  ],
+  "tags": {
+    "ACC-1": ["income-statement-structure", "balance-sheet-equation", "cfs-sections"],
+    "ACC-21": ["statement-linkages", "indirect-method", "statement-linkages"],
+    "ACC-72": [
+      "net-income-vs-cash",
+      "net-income-vs-cash",
+      "statement-linkages",
+      "statement-linkages"
+    ],
+    "ACC-73": ["statement-linkages", "statement-linkages", "statement-linkages"],
+    "ACC-36": [
+      "income-statement-structure",
+      "income-statement-structure",
+      "income-statement-structure",
+      "income-statement-structure"
+    ],
+    "ACC-37": ["indirect-method", "cfs-sections", "cfs-sections", "cfs-sections"],
+    "ACC-116": ["indirect-method", "indirect-method", "indirect-method", "statement-linkages"],
+    "ACC-38": [
+      "balance-sheet-equation",
+      "balance-sheet-equation",
+      "balance-sheet-equation",
+      "balance-sheet-equation"
+    ],
+    "ACC-139": ["indirect-method", "indirect-method", "indirect-method", "indirect-method"],
+    "ACC-74": ["after-tax-impact", "indirect-method", "balance-sheet-equation"],
+    "ACC-2": [
+      "financing-bypasses-is",
+      "cfs-sections",
+      "balance-sheet-equation",
+      "statement-linkages"
+    ],
+    "ACC-22": [
+      "net-income-vs-cash",
+      "growth-consumes-cash",
+      "capex-cash-timing",
+      "financing-bypasses-is"
+    ],
+    "ACC-75": [
+      "net-income-vs-cash",
+      "indirect-method",
+      "working-capital-cash-flow",
+      "net-income-vs-cash"
+    ],
+    "ACC-117": ["balance-sheet-equation", "statement-linkages", "statement-linkages"],
+    "ACC-76": ["free-cash-flow", "free-cash-flow", "free-cash-flow"],
+    "ACC-188": [
+      "balance-sheet-only-transactions",
+      "balance-sheet-only-transactions",
+      "balance-sheet-only-transactions",
+      "balance-sheet-only-transactions"
+    ],
+    "ACC-140": ["net-income-vs-cash", "capex-cash-timing", "accrued-vs-prepaid", "indirect-method"],
+    "ACC-3": ["accrual-vs-cash", "accrual-vs-cash", "matching-principle", "accrual-vs-cash"],
+    "ACC-39": ["revenue-recognition", "revenue-recognition", "revenue-recognition"],
+    "ACC-40": [
+      "matching-principle",
+      "matching-principle",
+      "matching-principle",
+      "matching-principle"
+    ],
+    "ACC-77": [
+      "capitalize-vs-expense",
+      "capitalize-vs-expense",
+      "capitalize-vs-expense",
+      "rd-expensing"
+    ],
+    "ACC-141": ["rd-expensing", "rd-expensing", "rd-expensing", "rd-expensing"],
+    "ACC-78": ["revenue-recognition", "deferred-revenue", "balance-sheet-equation"],
+    "ACC-41": ["accrued-vs-prepaid", "accrued-vs-prepaid", "accrued-vs-prepaid"],
+    "ACC-142": [
+      "after-tax-impact",
+      "accrued-vs-prepaid",
+      "balance-sheet-equation",
+      "accrued-vs-prepaid"
+    ],
+    "ACC-143": ["accrued-vs-prepaid", "accrued-vs-prepaid", "accrued-vs-prepaid"],
+    "ACC-189": ["revenue-recognition", "revenue-recognition", "revenue-recognition"],
+    "ACC-190": [
+      "earnings-quality-red-flags",
+      "earnings-quality-red-flags",
+      "earnings-quality-red-flags",
+      "earnings-quality-red-flags"
+    ],
+    "ACC-191": [
+      "revenue-recognition",
+      "revenue-recognition",
+      "revenue-recognition",
+      "revenue-recognition"
+    ],
+    "ACC-144": [
+      "capitalize-vs-expense",
+      "capitalize-vs-expense",
+      "capitalize-vs-expense",
+      "capitalize-vs-expense"
+    ],
+    "ACC-192": [
+      "capitalize-vs-expense",
+      "capitalize-vs-expense",
+      "capitalize-vs-expense",
+      "capitalize-vs-expense"
+    ],
+    "ACC-118": ["accrual-vs-cash", "accrual-vs-cash", "ar-cash-impact", "accrual-vs-cash"],
+    "ACC-193": ["revenue-recognition", "revenue-recognition", "revenue-recognition"],
+    "ACC-119": ["conservatism", "conservatism", "conservatism", "conservatism"],
+    "ACC-4": ["after-tax-impact", "depreciation-tax-shield", "balance-sheet-equation"],
+    "ACC-5": ["depreciation-non-cash", "capex-cash-timing", "depreciation-tax-shield"],
+    "ACC-6": [
+      "capex-cash-timing",
+      "after-tax-impact",
+      "depreciation-tax-shield",
+      "balance-sheet-equation"
+    ],
+    "ACC-79": [
+      "maintenance-vs-growth-capex",
+      "maintenance-vs-growth-capex",
+      "maintenance-vs-growth-capex",
+      "maintenance-vs-growth-capex"
+    ],
+    "ACC-145": [
+      "maintenance-vs-growth-capex",
+      "maintenance-vs-growth-capex",
+      "maintenance-vs-growth-capex"
+    ],
+    "ACC-7": [
+      "goodwill-creation",
+      "identifiable-intangibles",
+      "goodwill-creation",
+      "goodwill-creation"
+    ],
+    "ACC-80": [
+      "identifiable-intangibles",
+      "identifiable-intangibles",
+      "goodwill-creation",
+      "goodwill-impairment"
+    ],
+    "ACC-81": [
+      "goodwill-impairment",
+      "goodwill-impairment",
+      "goodwill-impairment",
+      "goodwill-impairment"
+    ],
+    "ACC-146": [
+      "depreciation-methods",
+      "depreciation-methods",
+      "depreciation-methods",
+      "deferred-tax-liabilities"
+    ],
+    "ACC-82": ["gain-on-sale", "gain-on-sale", "gain-on-sale", "balance-sheet-equation"],
+    "ACC-147": [
+      "maintenance-vs-growth-capex",
+      "maintenance-vs-growth-capex",
+      "maintenance-vs-growth-capex"
+    ],
+    "ACC-194": ["goodwill-creation", "goodwill-creation", "goodwill-creation"],
+    "ACC-195": [
+      "depreciation-methods",
+      "depreciation-methods",
+      "depreciation-non-cash",
+      "earnings-quality-red-flags"
+    ],
+    "ACC-196": ["identifiable-intangibles", "identifiable-intangibles", "identifiable-intangibles"],
+    "ACC-148": [
+      "identifiable-intangibles",
+      "rd-expensing",
+      "rd-expensing",
+      "identifiable-intangibles"
+    ],
+    "ACC-8": [
+      "working-capital-definition",
+      "working-capital-definition",
+      "working-capital-definition",
+      "working-capital-cash-flow"
+    ],
+    "ACC-9": ["ar-cash-impact", "ar-cash-impact", "ar-cash-impact"],
+    "ACC-83": ["after-tax-impact", "ar-cash-impact", "balance-sheet-equation", "ar-cash-impact"],
+    "ACC-23": ["deferred-revenue", "deferred-revenue", "deferred-revenue", "deferred-revenue"],
+    "ACC-43": ["ap-cash-impact", "ap-cash-impact", "ap-cash-impact"],
+    "ACC-44": ["inventory-accounting", "working-capital-cash-flow", "balance-sheet-equation"],
+    "ACC-84": ["inventory-accounting", "working-capital-cash-flow", "balance-sheet-equation"],
+    "ACC-85": ["fifo-lifo", "fifo-lifo", "fifo-lifo", "fifo-lifo"],
+    "ACC-197": [
+      "working-capital-definition",
+      "deferred-revenue",
+      "net-debt-items",
+      "deferred-revenue"
+    ],
+    "ACC-198": [
+      "bad-debt-allowance",
+      "after-tax-impact",
+      "indirect-method",
+      "balance-sheet-equation"
+    ],
+    "ACC-149": [
+      "working-capital-definition",
+      "working-capital-definition",
+      "net-debt-items",
+      "working-capital-definition"
+    ],
+    "ACC-150": ["cash-flow-manipulation", "ap-cash-impact", "ap-cash-impact"],
+    "ACC-120": ["ar-cash-impact", "deferred-revenue", "working-capital-cash-flow"],
+    "ACC-199": ["fifo-lifo", "fifo-lifo", "non-recurring-items", "fifo-lifo"],
+    "ACC-151": ["balance-sheet-only-transactions", "inventory-accounting", "ap-cash-impact"],
+    "ACC-200": [
+      "seasonal-working-capital",
+      "seasonal-working-capital",
+      "seasonal-working-capital",
+      "seasonal-working-capital"
+    ],
+    "ACC-201": [
+      "cash-flow-manipulation",
+      "cash-flow-manipulation",
+      "cash-flow-manipulation",
+      "cash-flow-manipulation"
+    ],
+    "ACC-45": [
+      "retained-earnings-dividends",
+      "retained-earnings-dividends",
+      "retained-earnings-dividends"
+    ],
+    "ACC-10": ["financing-bypasses-is", "cfs-sections", "retained-earnings-dividends"],
+    "ACC-11": ["eps-calculation", "eps-calculation", "eps-calculation", "eps-calculation"],
+    "ACC-86": ["financing-bypasses-is", "cfs-sections", "share-buybacks", "eps-accretion-dilution"],
+    "ACC-111": ["eps-accretion-dilution", "eps-accretion-dilution", "eps-accretion-dilution"],
+    "ACC-46": [
+      "stock-splits-dividends",
+      "stock-splits-dividends",
+      "stock-splits-dividends",
+      "stock-splits-dividends"
+    ],
+    "ACC-152": [
+      "retained-earnings-dividends",
+      "stock-splits-dividends",
+      "stock-splits-dividends",
+      "stock-splits-dividends"
+    ],
+    "ACC-87": ["after-tax-impact", "stock-based-comp", "balance-sheet-equation"],
+    "ACC-88": ["stock-based-comp", "stock-based-comp", "stock-based-comp"],
+    "ACC-121": ["equity-components", "equity-components", "equity-components", "equity-components"],
+    "ACC-153": ["negative-equity", "negative-equity", "negative-equity", "book-value-distortions"],
+    "ACC-47": [
+      "financing-bypasses-is",
+      "cfs-sections",
+      "balance-sheet-equation",
+      "eps-accretion-dilution"
+    ],
+    "ACC-154": ["eps-calculation", "eps-calculation", "eps-calculation", "eps-calculation"],
+    "ACC-155": ["eps-calculation", "eps-calculation", "if-converted", "if-converted"],
+    "ACC-156": [
+      "retained-earnings-dividends",
+      "retained-earnings-dividends",
+      "retained-earnings-dividends",
+      "retained-earnings-dividends"
+    ],
+    "ACC-202": ["equity-components", "equity-components", "equity-components", "equity-components"],
+    "ACC-203": ["anti-dilution", "anti-dilution", "anti-dilution"],
+    "ACC-157": ["share-buybacks", "share-buybacks", "eps-accretion-dilution"],
+    "ACC-12": [
+      "ebitda-vs-ebit",
+      "ebitda-vs-ebit",
+      "capital-structure-neutral",
+      "ev-vs-equity-pairing"
+    ],
+    "ACC-24": ["ebitda-cash-proxy", "ebitda-cash-proxy", "free-cash-flow"],
+    "ACC-13": ["profit-margins", "profit-margins", "profit-margins", "capital-structure-neutral"],
+    "ACC-158": ["profit-margins", "profit-margins", "capitalize-vs-expense", "non-recurring-items"],
+    "ACC-25": ["non-recurring-items", "non-recurring-items", "non-recurring-items"],
+    "ACC-89": [
+      "ebitda-vs-ebit",
+      "ebitda-vs-ebit",
+      "maintenance-vs-growth-capex",
+      "identifiable-intangibles"
+    ],
+    "ACC-48": [
+      "operating-leverage",
+      "operating-leverage",
+      "operating-leverage",
+      "operating-leverage"
+    ],
+    "ACC-204": [
+      "non-recurring-items",
+      "non-recurring-items",
+      "stock-based-comp",
+      "non-recurring-items"
+    ],
+    "ACC-112": ["stock-based-comp", "stock-based-comp", "stock-based-comp"],
+    "ACC-159": [
+      "non-recurring-items",
+      "non-recurring-items",
+      "non-recurring-items",
+      "gain-on-sale"
+    ],
+    "ACC-90": ["profit-margins", "profit-margins", "profit-margins", "profit-margins"],
+    "ACC-205": [
+      "lease-ebitda-effects",
+      "lease-ebitda-effects",
+      "lease-ebitda-effects",
+      "lease-ebitda-effects"
+    ],
+    "ACC-122": ["ebitda-vs-ebit", "ebitda-vs-ebit", "ebitda-vs-ebit", "ebitda-vs-ebit"],
+    "ACC-206": ["non-recurring-items", "non-recurring-items", "non-recurring-items"],
+    "ACC-49": [
+      "capital-structure-neutral",
+      "profit-margins",
+      "non-recurring-items",
+      "profit-margins"
+    ],
+    "ACC-160": ["operating-leverage", "operating-leverage", "operating-leverage"],
+    "ACC-123": [
+      "non-recurring-items",
+      "non-recurring-items",
+      "non-recurring-items",
+      "non-recurring-items"
+    ],
+    "ACC-91": ["free-cash-flow", "free-cash-flow", "free-cash-flow"],
+    "ACC-50": [
+      "capital-structure-neutral",
+      "capital-structure-neutral",
+      "capital-structure-neutral",
+      "ev-vs-equity-pairing"
+    ],
+    "ACC-14": [
+      "working-capital-cash-flow",
+      "growth-consumes-cash",
+      "negative-working-capital",
+      "days-metrics"
+    ],
+    "ACC-92": [
+      "negative-working-capital",
+      "negative-working-capital",
+      "negative-working-capital",
+      "negative-working-capital"
+    ],
+    "ACC-15": [
+      "cash-conversion-cycle",
+      "cash-conversion-cycle",
+      "cash-conversion-cycle",
+      "negative-working-capital"
+    ],
+    "ACC-51": ["days-metrics", "days-metrics", "days-metrics", "days-metrics"],
+    "ACC-52": ["days-metrics", "days-metrics", "days-metrics"],
+    "ACC-93": [
+      "working-capital-forecasting",
+      "working-capital-forecasting",
+      "working-capital-forecasting",
+      "working-capital-cash-flow"
+    ],
+    "ACC-161": [
+      "working-capital-forecasting",
+      "deferred-revenue",
+      "working-capital-forecasting",
+      "deferred-revenue"
+    ],
+    "ACC-94": [
+      "growth-consumes-cash",
+      "growth-consumes-cash",
+      "maintenance-vs-growth-capex",
+      "growth-consumes-cash"
+    ],
+    "ACC-162": [
+      "cash-conversion-cycle",
+      "cash-conversion-cycle",
+      "days-metrics",
+      "cash-conversion-cycle"
+    ],
+    "ACC-163": ["days-metrics", "days-metrics", "days-metrics"],
+    "ACC-124": ["days-metrics", "days-metrics", "days-metrics", "days-metrics"],
+    "ACC-207": ["days-metrics", "working-capital-forecasting", "working-capital-forecasting"],
+    "ACC-208": [
+      "seasonal-working-capital",
+      "seasonal-working-capital",
+      "seasonal-working-capital",
+      "working-capital-peg"
+    ],
+    "ACC-95": ["days-metrics", "days-metrics", "days-metrics", "earnings-quality-red-flags"],
+    "ACC-209": ["cash-flow-manipulation", "cash-flow-manipulation", "cash-flow-manipulation"],
+    "ACC-210": [
+      "working-capital-peg",
+      "working-capital-peg",
+      "working-capital-peg",
+      "working-capital-peg"
+    ],
+    "ACC-164": [
+      "working-capital-cash-flow",
+      "working-capital-cash-flow",
+      "working-capital-cash-flow",
+      "working-capital-cash-flow"
+    ],
+    "ACC-53": [
+      "negative-working-capital",
+      "negative-working-capital",
+      "negative-working-capital",
+      "negative-working-capital"
+    ],
+    "ACC-165": [
+      "days-metrics",
+      "working-capital-cash-flow",
+      "bad-debt-allowance",
+      "working-capital-cash-flow"
+    ],
+    "ACC-16": ["roe", "roe", "roe"],
+    "ACC-54": ["roa", "roa", "roa", "roa"],
+    "ACC-26": ["roic", "roic", "roe", "roic-vs-wacc"],
+    "ACC-27": ["dupont", "dupont", "dupont", "dupont"],
+    "ACC-96": ["roe", "book-value-distortions", "negative-equity", "book-value-distortions"],
+    "ACC-97": ["roic-vs-wacc", "roic-vs-wacc", "roic-vs-wacc"],
+    "ACC-125": ["roic", "roic", "roic-vs-wacc"],
+    "ACC-126": ["turnover-ratios", "turnover-ratios", "turnover-ratios", "dupont"],
+    "ACC-127": ["turnover-ratios", "turnover-ratios", "turnover-ratios", "turnover-ratios"],
+    "ACC-128": ["roa", "bank-returns", "book-value-distortions", "roa"],
+    "ACC-211": ["roic", "roic", "roic", "roic"],
+    "ACC-212": ["book-value-distortions", "rd-expensing", "book-value-distortions", "roic-vs-wacc"],
+    "ACC-166": ["roic", "roic", "roic", "roe"],
+    "ACC-98": ["roe", "dupont", "bank-returns", "roe"],
+    "ACC-129": ["turnover-ratios", "turnover-ratios", "turnover-ratios", "turnover-ratios"],
+    "ACC-213": ["roic-vs-wacc", "roic-vs-wacc", "roic-vs-wacc"],
+    "ACC-99": ["share-buybacks", "roe", "roa"],
+    "ACC-214": ["negative-working-capital", "roic", "roic-vs-wacc", "negative-working-capital"],
+    "ACC-167": ["bank-returns", "bank-returns", "bank-returns", "bank-returns"],
+    "ACC-55": ["liquidity-ratios", "liquidity-ratios", "liquidity-ratios"],
+    "ACC-56": ["liquidity-ratios", "liquidity-ratios", "liquidity-ratios", "liquidity-ratios"],
+    "ACC-28": [
+      "liquidity-vs-solvency",
+      "growth-consumes-cash",
+      "liquidity-vs-solvency",
+      "liquidity-vs-solvency"
+    ],
+    "ACC-17": ["coverage-ratios", "coverage-ratios", "coverage-ratios", "coverage-ratios"],
+    "ACC-100": ["coverage-ratios", "coverage-ratios", "coverage-ratios", "coverage-ratios"],
+    "ACC-57": ["coverage-ratios", "coverage-ratios", "coverage-ratios", "coverage-ratios"],
+    "ACC-58": ["leverage-ratios", "leverage-ratios", "leverage-ratios", "leverage-ratios"],
+    "ACC-101": [
+      "liquidity-ratios",
+      "negative-working-capital",
+      "deferred-revenue",
+      "liquidity-ratios"
+    ],
+    "ACC-102": ["leverage-ratios", "coverage-ratios", "leverage-ratios", "leverage-ratios"],
+    "ACC-130": ["liquidity-ratios", "liquidity-ratios", "liquidity-ratios", "liquidity-ratios"],
+    "ACC-168": ["ebitda-cash-proxy", "ebitda-cash-proxy", "coverage-ratios", "ebitda-cash-proxy"],
+    "ACC-169": ["coverage-ratios", "coverage-ratios", "coverage-ratios"],
+    "ACC-215": ["coverage-ratios", "coverage-ratios", "leverage-ratios", "leverage-ratios"],
+    "ACC-59": [
+      "liquidity-vs-solvency",
+      "liquidity-ratios",
+      "liquidity-vs-solvency",
+      "liquidity-vs-solvency"
+    ],
+    "ACC-170": ["leverage-ratios", "leverage-ratios", "book-value-distortions", "leverage-ratios"],
+    "ACC-171": ["leverage-ratios", "leverage-ratios", "free-cash-flow", "leverage-ratios"],
+    "ACC-216": ["liquidity-ratios", "liquidity-ratios", "liquidity-ratios"],
+    "ACC-217": [
+      "liquidity-vs-solvency",
+      "liquidity-vs-solvency",
+      "liquidity-vs-solvency",
+      "liquidity-vs-solvency"
+    ],
+    "ACC-60": [
+      "effective-vs-marginal-tax",
+      "effective-vs-marginal-tax",
+      "permanent-vs-temporary",
+      "effective-vs-marginal-tax"
+    ],
+    "ACC-61": [
+      "effective-vs-marginal-tax",
+      "effective-vs-marginal-tax",
+      "effective-vs-marginal-tax",
+      "deferred-tax-assets"
+    ],
+    "ACC-29": [
+      "deferred-tax-liabilities",
+      "deferred-tax-liabilities",
+      "deferred-tax-liabilities",
+      "deferred-tax-liabilities"
+    ],
+    "ACC-30": ["deferred-tax-assets", "nols", "deferred-tax-assets", "deferred-tax-assets"],
+    "ACC-18": ["nols", "nols", "nols", "deferred-tax-assets"],
+    "ACC-113": ["acquisition-tax-structure", "nols", "nols", "acquisition-tax-structure"],
+    "ACC-62": ["book-vs-tax", "book-vs-tax", "book-vs-tax", "book-vs-tax"],
+    "ACC-172": [
+      "deferred-tax-liabilities",
+      "book-vs-tax",
+      "deferred-tax-liabilities",
+      "book-vs-tax"
+    ],
+    "ACC-131": ["book-vs-tax", "book-vs-tax", "book-vs-tax", "book-vs-tax"],
+    "ACC-173": [
+      "deferred-tax-assets",
+      "deferred-tax-assets",
+      "deferred-tax-assets",
+      "deferred-tax-assets"
+    ],
+    "ACC-63": [
+      "deferred-tax-liabilities",
+      "deferred-tax-liabilities",
+      "deferred-tax-liabilities",
+      "deferred-tax-liabilities"
+    ],
+    "ACC-103": [
+      "permanent-vs-temporary",
+      "permanent-vs-temporary",
+      "permanent-vs-temporary",
+      "permanent-vs-temporary"
+    ],
+    "ACC-218": ["net-debt-items", "net-debt-items", "net-debt-items", "net-debt-items"],
+    "ACC-104": ["nols", "nols", "nols", "nols"],
+    "ACC-132": [
+      "deferred-tax-assets",
+      "deferred-tax-assets",
+      "deferred-tax-assets",
+      "deferred-tax-assets"
+    ],
+    "ACC-114": [
+      "acquisition-tax-structure",
+      "acquisition-tax-structure",
+      "deferred-tax-liabilities",
+      "deferred-tax-liabilities"
+    ],
+    "ACC-219": [
+      "acquisition-tax-structure",
+      "acquisition-tax-structure",
+      "acquisition-tax-structure",
+      "acquisition-tax-structure"
+    ],
+    "ACC-64": ["book-vs-tax", "book-vs-tax", "book-vs-tax", "book-vs-tax"],
+    "ACC-133": ["book-vs-tax", "book-vs-tax", "book-vs-tax", "book-vs-tax"],
+    "ACC-174": ["nols", "nols", "nols"],
+    "ACC-175": ["free-cash-flow", "effective-vs-marginal-tax", "effective-vs-marginal-tax"],
+    "ACC-220": [
+      "deferred-tax-liabilities",
+      "deferred-tax-liabilities",
+      "deferred-tax-liabilities",
+      "deferred-tax-assets"
+    ],
+    "ACC-134": ["nols", "book-vs-tax", "book-vs-tax", "book-vs-tax"],
+    "ACC-31": ["after-tax-impact", "asset-write-downs", "balance-sheet-equation"],
+    "ACC-105": ["after-tax-impact", "asset-write-downs", "balance-sheet-equation", "conservatism"],
+    "ACC-106": ["goodwill-impairment", "acquisition-tax-structure", "goodwill-impairment"],
+    "ACC-221": [
+      "asset-write-downs",
+      "asset-write-downs",
+      "asset-write-downs",
+      "goodwill-impairment"
+    ],
+    "ACC-32": ["lease-accounting", "lease-accounting", "lease-accounting", "lease-accounting"],
+    "ACC-135": [
+      "lease-accounting",
+      "lease-accounting",
+      "balance-sheet-only-transactions",
+      "lease-accounting"
+    ],
+    "ACC-115": ["lease-ebitda-effects", "lease-ebitda-effects", "lease-ebitda-effects"],
+    "ACC-222": [
+      "ev-vs-equity-pairing",
+      "lease-ebitda-effects",
+      "lease-ebitda-effects",
+      "net-debt-items"
+    ],
+    "ACC-65": ["net-debt-items", "net-debt-items", "net-debt-items", "net-debt-items"],
+    "ACC-19": ["investment-accounting", "investment-accounting", "investment-accounting"],
+    "ACC-107": [
+      "investment-accounting",
+      "investment-accounting",
+      "investment-accounting",
+      "investment-accounting"
+    ],
+    "ACC-66": ["consolidation-nci", "consolidation-nci", "consolidation-nci", "consolidation-nci"],
+    "ACC-33": [
+      "consolidation-nci",
+      "ev-vs-equity-pairing",
+      "ev-vs-equity-pairing",
+      "ev-vs-equity-pairing"
+    ],
+    "ACC-108": [
+      "investment-accounting",
+      "investment-accounting",
+      "ev-vs-equity-pairing",
+      "ev-vs-equity-pairing"
+    ],
+    "ACC-136": [
+      "investment-accounting",
+      "investment-accounting",
+      "investment-accounting",
+      "investment-accounting"
+    ],
+    "ACC-223": ["consolidation-nci", "consolidation-nci", "consolidation-nci", "consolidation-nci"],
+    "ACC-224": [
+      "asset-write-downs",
+      "asset-write-downs",
+      "asset-write-downs",
+      "deferred-tax-assets"
+    ],
+    "ACC-176": ["lease-accounting", "lease-accounting", "lease-accounting", "lease-accounting"],
+    "ACC-177": [
+      "investment-accounting",
+      "equity-components",
+      "investment-accounting",
+      "indirect-method"
+    ],
+    "ACC-178": ["consolidation-nci", "consolidation-nci", "consolidation-nci", "consolidation-nci"],
+    "ACC-179": ["asset-write-downs", "non-recurring-items", "asset-write-downs"],
+    "ACC-180": [
+      "investment-accounting",
+      "investment-accounting",
+      "investment-accounting",
+      "investment-accounting"
+    ],
+    "ACC-67": ["pik-interest", "pik-interest", "pik-interest", "pik-interest"],
+    "ACC-34": ["after-tax-impact", "pik-interest", "balance-sheet-equation"],
+    "ACC-137": ["pik-interest", "pik-interest", "pik-interest"],
+    "ACC-68": ["oid", "oid", "oid", "oid"],
+    "ACC-181": ["oid", "oid", "oid", "oid"],
+    "ACC-225": ["oid", "oid", "oid", "oid"],
+    "ACC-69": [
+      "circular-references",
+      "circular-references",
+      "circular-references",
+      "circular-references"
+    ],
+    "ACC-182": [
+      "circular-references",
+      "circular-references",
+      "circular-references",
+      "circular-references"
+    ],
+    "ACC-35": [
+      "treasury-stock-method",
+      "treasury-stock-method",
+      "treasury-stock-method",
+      "anti-dilution"
+    ],
+    "ACC-70": [
+      "treasury-stock-method",
+      "treasury-stock-method",
+      "treasury-stock-method",
+      "anti-dilution"
+    ],
+    "ACC-109": ["if-converted", "if-converted", "if-converted", "anti-dilution"],
+    "ACC-71": ["anti-dilution", "anti-dilution", "anti-dilution", "anti-dilution"],
+    "ACC-110": [
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count",
+      "treasury-stock-method"
+    ],
+    "ACC-20": ["diluted-share-count", "diluted-share-count", "diluted-share-count"],
+    "ACC-226": [
+      "treasury-stock-method",
+      "diluted-share-count",
+      "circular-references",
+      "circular-references"
+    ],
+    "ACC-183": [
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count",
+      "treasury-stock-method"
+    ],
+    "ACC-227": ["if-converted", "if-converted", "if-converted", "treasury-stock-method"],
+    "ACC-184": [
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count"
+    ],
+    "ACC-185": ["pik-interest", "pik-interest", "pik-interest"],
+    "ACC-138": ["pik-interest", "pik-interest", "pik-interest"],
+    "ACC-186": ["oid", "oid", "oid", "oid"],
+    "ACC-187": [
+      "treasury-stock-method",
+      "diluted-share-count",
+      "diluted-share-count",
+      "diluted-share-count"
+    ]
+  },
+  "syllabus": {
+    "acc-fs-1": [
+      {
+        "concept": "income-statement-structure",
+        "goal": "The income statement shows revenue, expenses, and net income over a period, flowing from gross profit to operating income to net income."
+      },
+      {
+        "concept": "balance-sheet-equation",
+        "goal": "The balance sheet is a point-in-time snapshot where assets always equal liabilities plus equity."
+      },
+      {
+        "concept": "cfs-sections",
+        "goal": "The cash flow statement splits cash movements into operating, investing, and financing activities to reach the net change in cash."
+      },
+      {
+        "concept": "financing-bypasses-is",
+        "goal": "Raising or repaying debt or equity moves cash and the balance sheet but never touches the income statement; only the interest expense on debt does."
+      },
+      {
+        "concept": "indirect-method",
+        "goal": "Operating cash flow starts with net income, adds back non-cash charges like depreciation, and adjusts for working capital changes."
+      },
+      {
+        "concept": "statement-linkages",
+        "goal": "Net income flows into retained earnings and the cash flow statement, and ending cash lands back on the balance sheet."
+      },
+      {
+        "concept": "net-income-vs-cash",
+        "goal": "Net income and cash flow differ because of non-cash items, working capital timing, and capex, so profitable firms can burn cash."
+      },
+      {
+        "concept": "after-tax-impact",
+        "goal": "A pre-tax change moves net income by the amount times one minus the tax rate, which is the first step of every three-statement walk-through."
+      },
+      {
+        "concept": "balance-sheet-only-transactions",
+        "goal": "Some transactions, like a debt-to-equity conversion or equipment bought with a note, only move balance sheet accounts and never touch the income statement or cash."
+      },
+      {
+        "concept": "free-cash-flow",
+        "goal": "Free cash flow is operating cash flow minus capex, the cash left over to repay debt, pay dividends, buy back shares, or build cash."
+      }
+    ],
+    "acc-fs-2": [
+      {
+        "concept": "accrual-vs-cash",
+        "goal": "Accrual accounting records revenue and expenses when earned or incurred, not when cash changes hands."
+      },
+      {
+        "concept": "revenue-recognition",
+        "goal": "Revenue is recognized when the company delivers the good or service it promised, regardless of when the customer pays."
+      },
+      {
+        "concept": "matching-principle",
+        "goal": "Expenses are recorded in the same period as the revenue they help generate."
+      },
+      {
+        "concept": "accrued-vs-prepaid",
+        "goal": "Accrued expenses are costs incurred but not yet paid; prepaid expenses are cash paid before the cost is incurred."
+      },
+      {
+        "concept": "capitalize-vs-expense",
+        "goal": "Costs that benefit multiple years are capitalized and depreciated; costs that benefit only the current period are expensed immediately."
+      },
+      {
+        "concept": "rd-expensing",
+        "goal": "R&D and internally built intangibles are generally expensed as incurred, so they rarely appear as assets on the balance sheet."
+      },
+      {
+        "concept": "conservatism",
+        "goal": "Under uncertainty, accountants recognize probable losses right away but book gains only once they're realized, so assets and income aren't overstated."
+      },
+      {
+        "concept": "earnings-quality-red-flags",
+        "goal": "Receivables outgrowing revenue, end-of-quarter sales spikes, policy changes, and net income outpacing operating cash flow suggest earnings are being pulled forward."
+      }
+    ],
+    "acc-fs-3": [
+      {
+        "concept": "depreciation-non-cash",
+        "goal": "Depreciation reduces net income without using cash, so it's added back on the cash flow statement."
+      },
+      {
+        "concept": "depreciation-tax-shield",
+        "goal": "Because depreciation is tax-deductible, it lowers taxes paid, so a dollar of depreciation raises cash by the tax rate."
+      },
+      {
+        "concept": "capex-cash-timing",
+        "goal": "Capex is a cash outflow up front, then spread across the asset's useful life on the income statement through depreciation."
+      },
+      {
+        "concept": "maintenance-vs-growth-capex",
+        "goal": "Maintenance capex sustains existing operations while growth capex expands capacity; depreciation roughly approximates maintenance capex."
+      },
+      {
+        "concept": "goodwill-creation",
+        "goal": "Goodwill is the purchase price paid above the fair value of a target's identifiable net assets."
+      },
+      {
+        "concept": "identifiable-intangibles",
+        "goal": "Acquired intangibles like customer lists and patents are recorded at fair value and amortized over their useful lives, unlike goodwill."
+      },
+      {
+        "concept": "goodwill-impairment",
+        "goal": "Goodwill isn't amortized; it's tested for impairment and written down when the acquired business is worth less than its carrying value."
+      },
+      {
+        "concept": "depreciation-methods",
+        "goal": "Straight-line spreads an asset's cost evenly while accelerated methods front-load it, and a longer useful life lowers annual depreciation and raises earnings."
+      },
+      {
+        "concept": "gain-on-sale",
+        "goal": "Selling an asset above book value books a gain on the income statement, which is subtracted in operating cash flow while the full proceeds show up in investing."
+      }
+    ],
+    "acc-fs-4": [
+      {
+        "concept": "working-capital-definition",
+        "goal": "Working capital is current operating assets minus current operating liabilities, usually excluding cash and debt."
+      },
+      {
+        "concept": "working-capital-cash-flow",
+        "goal": "An increase in an operating asset uses cash, while an increase in an operating liability provides cash."
+      },
+      {
+        "concept": "ar-cash-impact",
+        "goal": "Rising accounts receivable means revenue was booked but not yet collected, so it reduces cash flow."
+      },
+      {
+        "concept": "deferred-revenue",
+        "goal": "Deferred revenue is cash collected before the service is delivered, so it's a liability that boosts cash ahead of revenue."
+      },
+      {
+        "concept": "ap-cash-impact",
+        "goal": "Rising accounts payable means expenses were incurred but not yet paid, so the company holds onto cash longer."
+      },
+      {
+        "concept": "inventory-accounting",
+        "goal": "Inventory purchases use cash immediately but only hit COGS when the goods are sold."
+      },
+      {
+        "concept": "fifo-lifo",
+        "goal": "When prices are rising, LIFO expenses the newest, costliest inventory first, lowering profit and taxes, while FIFO expenses older, cheaper costs and leaves a higher inventory balance."
+      },
+      {
+        "concept": "bad-debt-allowance",
+        "goal": "The allowance for doubtful accounts is a contra-asset that reduces receivables, and bad debt expense is a non-cash charge that lowers net income."
+      }
+    ],
+    "acc-fs-5": [
+      {
+        "concept": "equity-components",
+        "goal": "Shareholders' equity combines contributed capital, retained earnings, treasury stock, and other comprehensive income."
+      },
+      {
+        "concept": "retained-earnings-dividends",
+        "goal": "Retained earnings grow with net income and shrink with dividends, accumulating profits the company has kept."
+      },
+      {
+        "concept": "financing-bypasses-is",
+        "goal": "Dividends, debt, and equity raises flow through financing cash flow and the balance sheet without touching the income statement."
+      },
+      {
+        "concept": "eps-calculation",
+        "goal": "EPS is net income divided by shares outstanding; diluted EPS also counts shares from options, warrants, and convertibles."
+      },
+      {
+        "concept": "share-buybacks",
+        "goal": "Buybacks use cash to reduce share count and equity, which can raise EPS without changing net income."
+      },
+      {
+        "concept": "eps-accretion-dilution",
+        "goal": "A buyback or share issuance is accretive only if the earnings it adds or keeps outweigh the change in share count; a buyback is accretive when the earnings yield exceeds the after-tax cost of funds."
+      },
+      {
+        "concept": "stock-splits-dividends",
+        "goal": "Stock splits and stock dividends add shares without moving cash or total equity, so the share price and EPS adjust down while ownership stays the same."
+      },
+      {
+        "concept": "stock-based-comp",
+        "goal": "Stock-based compensation is a real expense paid in shares instead of cash, so it's added back on the cash flow statement but dilutes shareholders."
+      },
+      {
+        "concept": "negative-equity",
+        "goal": "Shareholders' equity can turn negative from accumulated losses, large buybacks, or dividend recaps, which doesn't always mean distress."
+      }
+    ],
+    "acc-fsa-1": [
+      {
+        "concept": "profit-margins",
+        "goal": "Gross, operating, EBITDA, and net margins show how much of each revenue dollar survives each layer of cost."
+      },
+      {
+        "concept": "ebitda-vs-ebit",
+        "goal": "EBIT measures operating profit after depreciation; EBITDA adds back D&A to approximate operating profit before capital costs."
+      },
+      {
+        "concept": "capital-structure-neutral",
+        "goal": "EBIT and EBITDA sit above interest, so they compare operating performance across companies with different leverage."
+      },
+      {
+        "concept": "ebitda-cash-proxy",
+        "goal": "EBITDA ignores capex, working capital, interest, and taxes, so it can overstate the cash a business actually generates."
+      },
+      {
+        "concept": "non-recurring-items",
+        "goal": "One-time items like restructuring charges or asset-sale gains are stripped out to show sustainable, recurring earnings."
+      },
+      {
+        "concept": "operating-leverage",
+        "goal": "A high share of fixed costs makes margins expand quickly as revenue grows and shrink sharply when it falls, and incremental margin measures that effect."
+      },
+      {
+        "concept": "lease-ebitda-effects",
+        "goal": "EBITDAR adds back rent so lease-heavy companies can be compared with companies that own their assets, paired with lease-adjusted leverage."
+      }
+    ],
+    "acc-fsa-2": [
+      {
+        "concept": "working-capital-cash-flow",
+        "goal": "Growth in net working capital ties up cash, while shrinking net working capital releases it."
+      },
+      {
+        "concept": "days-metrics",
+        "goal": "DSO, DIO, and DPO express receivables, inventory, and payables in days of sales or COGS, making them comparable."
+      },
+      {
+        "concept": "cash-conversion-cycle",
+        "goal": "The cash conversion cycle, DSO plus DIO minus DPO, is how long cash is tied up in operations."
+      },
+      {
+        "concept": "negative-working-capital",
+        "goal": "Businesses that collect from customers before paying suppliers run negative working capital, so growth actually generates cash."
+      },
+      {
+        "concept": "growth-consumes-cash",
+        "goal": "For most businesses, rising sales require more receivables and inventory, so fast growth can drain cash."
+      },
+      {
+        "concept": "working-capital-forecasting",
+        "goal": "Working capital is forecast by holding days metrics or percent-of-revenue drivers steady and applying them to projected sales."
+      },
+      {
+        "concept": "cash-flow-manipulation",
+        "goal": "Stretching payables, factoring receivables, or using supply chain finance can boost operating cash flow once, without improving the underlying business."
+      },
+      {
+        "concept": "seasonal-working-capital",
+        "goal": "Seasonal businesses build working capital before their peak and release it after, so compare like quarters and size liquidity for the intra-year peak."
+      },
+      {
+        "concept": "working-capital-peg",
+        "goal": "In M&A, the working capital peg sets a normalized level the seller must deliver at closing, and the price adjusts dollar for dollar above or below it."
+      }
+    ],
+    "acc-fsa-3": [
+      {
+        "concept": "roa",
+        "goal": "ROA divides net income by total assets, showing how much profit the company earns on everything it owns."
+      },
+      {
+        "concept": "turnover-ratios",
+        "goal": "Turnover ratios measure how many dollars of revenue each dollar of assets, receivables, or inventory generates."
+      },
+      {
+        "concept": "roe",
+        "goal": "ROE measures profit per dollar of shareholder equity, and leverage can inflate it without improving the underlying business."
+      },
+      {
+        "concept": "dupont",
+        "goal": "DuPont splits ROE into profit margin, asset turnover, and leverage to show what's actually driving returns."
+      },
+      {
+        "concept": "roic",
+        "goal": "ROIC divides after-tax operating profit by debt plus equity invested, measuring operating returns independent of capital structure."
+      },
+      {
+        "concept": "roic-vs-wacc",
+        "goal": "A company creates value only when its ROIC exceeds its WACC, the return investors require."
+      },
+      {
+        "concept": "book-value-distortions",
+        "goal": "Ratios built on book values can mislead when buybacks, write-downs, old depreciated assets, or unrecorded intangibles distort the denominator."
+      },
+      {
+        "concept": "bank-returns",
+        "goal": "Banks are judged on ROE, ROA, and return on tangible common equity, not ROIC, because deposits and interest are part of their operations."
+      }
+    ],
+    "acc-fsa-4": [
+      {
+        "concept": "liquidity-ratios",
+        "goal": "The current ratio and quick ratio test whether short-term assets can cover short-term obligations, with the quick ratio excluding inventory."
+      },
+      {
+        "concept": "leverage-ratios",
+        "goal": "Debt to EBITDA and debt to capital show how much debt a company carries relative to earnings and capital."
+      },
+      {
+        "concept": "coverage-ratios",
+        "goal": "Interest coverage, DSCR, and FCCR test whether operating earnings or cash can cover interest, principal, and fixed charges."
+      },
+      {
+        "concept": "ebitda-cash-proxy",
+        "goal": "Lenders use EBITDA in credit ratios, but capex, taxes, and working capital mean actual debt-paying cash is lower."
+      },
+      {
+        "concept": "liquidity-vs-solvency",
+        "goal": "A profitable company can still go bankrupt if cash runs out before it can pay debts coming due."
+      }
+    ],
+    "acc-adv-1": [
+      {
+        "concept": "effective-vs-marginal-tax",
+        "goal": "The marginal rate applies to the next dollar of income; the effective rate is total tax expense divided by pretax income."
+      },
+      {
+        "concept": "book-vs-tax",
+        "goal": "Companies keep separate books for investors and tax authorities, so reported tax expense often differs from cash taxes paid."
+      },
+      {
+        "concept": "permanent-vs-temporary",
+        "goal": "Temporary differences reverse over time and create deferred taxes; permanent differences never reverse and only shift the effective rate."
+      },
+      {
+        "concept": "deferred-tax-liabilities",
+        "goal": "A DTL arises when taxable income is lower than book income today, such as accelerated tax depreciation, deferring taxes owed."
+      },
+      {
+        "concept": "deferred-tax-assets",
+        "goal": "A DTA arises when a company pays more tax now than book expense implies, creating a future tax benefit."
+      },
+      {
+        "concept": "nols",
+        "goal": "Net operating losses carry forward to offset future taxable income, recorded as a DTA, but usage is capped and can be limited."
+      },
+      {
+        "concept": "acquisition-tax-structure",
+        "goal": "In a stock deal the target's tax basis and NOLs carry over and book write-ups create a DTL; in an asset deal the tax basis steps up and write-ups, including goodwill, are tax-deductible."
+      }
+    ],
+    "acc-adv-2": [
+      {
+        "concept": "asset-write-downs",
+        "goal": "A write-down cuts an asset's carrying value and hits pretax income as a non-cash charge, with the tax effect flowing through deferred taxes."
+      },
+      {
+        "concept": "goodwill-impairment",
+        "goal": "Goodwill impairment is a non-cash write-down of acquisition premium, usually not tax-deductible, and can't be reversed under US GAAP."
+      },
+      {
+        "concept": "lease-accounting",
+        "goal": "Both lease types create a right-of-use asset and lease liability; finance leases split cost into depreciation and interest, operating leases show one rent expense."
+      },
+      {
+        "concept": "lease-ebitda-effects",
+        "goal": "Under IFRS all lease costs sit below EBITDA, while US GAAP operating lease rent reduces EBITDA, so lease treatment must be consistent."
+      },
+      {
+        "concept": "net-debt-items",
+        "goal": "Net debt subtracts only cash that's freely available, so restricted cash is excluded unless it can repay the debt."
+      },
+      {
+        "concept": "investment-accounting",
+        "goal": "Passive stakes are held at fair value, while 20-50% stakes use the equity method, recording a share of the investee's net income."
+      },
+      {
+        "concept": "consolidation-nci",
+        "goal": "Above 50% ownership, the parent consolidates 100% of the subsidiary and shows the portion it doesn't own as noncontrolling interest."
+      },
+      {
+        "concept": "ev-vs-equity-pairing",
+        "goal": "Enterprise value pairs with metrics available to all capital providers, like EBITDA, so NCI is added and equity investments are subtracted to keep EV and EBITDA consistent."
+      }
+    ],
+    "acc-adv-3": [
+      {
+        "concept": "pik-interest",
+        "goal": "PIK interest is accrued to the loan balance instead of paid in cash, so it's expensed but added back on the cash flow statement."
+      },
+      {
+        "concept": "oid",
+        "goal": "OID is the discount between face value and issue price, amortized as non-cash interest expense over the debt's life."
+      },
+      {
+        "concept": "circular-references",
+        "goal": "Interest depends on average debt, which depends on cash flow after interest, creating a circularity models break or iterate."
+      },
+      {
+        "concept": "treasury-stock-method",
+        "goal": "The treasury stock method assumes in-the-money options are exercised and the proceeds buy back shares at the current price."
+      },
+      {
+        "concept": "if-converted",
+        "goal": "The if-converted method adds shares from in-the-money convertibles and removes their after-tax interest from the EPS calculation."
+      },
+      {
+        "concept": "anti-dilution",
+        "goal": "Securities that would increase EPS, such as out-of-the-money options, are excluded from the diluted share count."
+      },
+      {
+        "concept": "diluted-share-count",
+        "goal": "Diluted shares add net new shares from options, RSUs, and convertibles to basic shares, which feeds equity value per share."
+      }
+    ]
+  }
+}

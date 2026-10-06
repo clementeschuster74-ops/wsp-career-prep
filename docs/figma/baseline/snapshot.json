@@ -1,0 +1,672 @@
+{
+  "pages": [
+    {
+      "id": "0:1",
+      "name": "00 · WSP baseline · 2026-10-06",
+      "frames": [
+        {
+          "id": "4:69",
+          "name": "Question Bank / questions"
+        },
+        {
+          "id": "4:328",
+          "name": "Question Bank / questions-light"
+        },
+        {
+          "id": "4:511",
+          "name": "Question Bank / questions-empty"
+        },
+        {
+          "id": "4:639",
+          "name": "Accounting / question-detail"
+        },
+        {
+          "id": "4:738",
+          "name": "Accounting / question-answer"
+        },
+        {
+          "id": "4:841",
+          "name": "Accounting / question-drill"
+        },
+        {
+          "id": "4:947",
+          "name": "Interview Coach / mocks"
+        },
+        {
+          "id": "4:1140",
+          "name": "Interview Coach / mock-setup"
+        },
+        {
+          "id": "4:1240",
+          "name": "Interview Coach / mock-ready"
+        },
+        {
+          "id": "4:1328",
+          "name": "Mock Interview / mock-live"
+        },
+        {
+          "id": "4:1423",
+          "name": "Study Sessions / sessions"
+        },
+        {
+          "id": "4:1616",
+          "name": "Study Sessions / sessions-all"
+        },
+        {
+          "id": "4:1750",
+          "name": "Financial Statements / session-live"
+        },
+        {
+          "id": "4:1845",
+          "name": "Report Card / report"
+        },
+        {
+          "id": "4:2038",
+          "name": "Report Card / report-populated"
+        },
+        {
+          "id": "7:1363",
+          "name": "Resume Builder / resumes"
+        },
+        {
+          "id": "7:1634",
+          "name": "Resume Builder / resumes-empty"
+        },
+        {
+          "id": "7:1737",
+          "name": "Resume Builder / resumes-light"
+        },
+        {
+          "id": "7:1932",
+          "name": "Resume Builder / resume-editor"
+        },
+        {
+          "id": "7:2102",
+          "name": "Resume Builder / resume-coach"
+        },
+        {
+          "id": "7:2263",
+          "name": "Resume Builder / resume-design"
+        },
+        {
+          "id": "7:2428",
+          "name": "Resume Builder / resume-review"
+        },
+        {
+          "id": "7:2585",
+          "name": "Resume Builder / resume-preview"
+        },
+        {
+          "id": "7:2709",
+          "name": "Resume Builder / resume-docs"
+        },
+        {
+          "id": "9:2350",
+          "name": "New resume / resume-new"
+        },
+        {
+          "id": "9:2370",
+          "name": "Upload resume / resume-import"
+        },
+        {
+          "id": "9:2384",
+          "name": "Upload resume / resume-importing"
+        },
+        {
+          "id": "9:2400",
+          "name": "Upload resume / resume-import-error"
+        },
+        {
+          "id": "9:2417",
+          "name": "Download resume / resume-export"
+        },
+        {
+          "id": "9:2427",
+          "name": "Download complete / resume-exported"
+        },
+        {
+          "id": "9:2437",
+          "name": "Resume actions / resume-actions"
+        },
+        {
+          "id": "9:2463",
+          "name": "Rename resume / resume-rename"
+        },
+        {
+          "id": "9:2477",
+          "name": "Version history / resume-versions"
+        },
+        {
+          "id": "9:2487",
+          "name": "Save named version / resume-save-version"
+        },
+        {
+          "id": "9:2502",
+          "name": "Tailor for a job / resume-tailor"
+        },
+        {
+          "id": "9:2518",
+          "name": "Filters / filters"
+        },
+        {
+          "id": "9:2556",
+          "name": "Search history / search"
+        },
+        {
+          "id": "9:2571",
+          "name": "Resume Builder / resume-loading"
+        },
+        {
+          "id": "9:2654",
+          "name": "Resume Builder / resume-unavailable"
+        },
+        {
+          "id": "9:2740",
+          "name": "Resume Builder / resume-ai-error"
+        },
+        {
+          "id": "9:2826",
+          "name": "Study Sessions / session-error"
+        },
+        {
+          "id": "9:2912",
+          "name": "Question Bank / drill-error"
+        },
+        {
+          "id": "9:2998",
+          "name": "Contacts / resume-networking"
+        },
+        {
+          "id": "9:3103",
+          "name": "Firms / resume-firms"
+        },
+        {
+          "id": "9:3196",
+          "name": "Follow-ups / resume-followups"
+        },
+        {
+          "id": "9:3289",
+          "name": "Add contact / network-contact"
+        },
+        {
+          "id": "9:3327",
+          "name": "Add firm / network-firm"
+        },
+        {
+          "id": "9:3353",
+          "name": "Add follow-up / network-followup"
+        },
+        {
+          "id": "9:3379",
+          "name": "Manage data / network-data"
+        },
+        {
+          "id": "9:3395",
+          "name": "Personal information / resume-fields"
+        },
+        {
+          "id": "13:3085",
+          "name": "Ideal answer / quick-view"
+        },
+        {
+          "id": "22:3671",
+          "name": "Interview Coach / coach"
+        },
+        {
+          "id": "22:3820",
+          "name": "Interview Coach / coach-light"
+        },
+        {
+          "id": "22:3969",
+          "name": "Interview Coach / coach-consent"
+        },
+        {
+          "id": "22:4095",
+          "name": "Interview Coach / coach-loading"
+        },
+        {
+          "id": "22:4192",
+          "name": "Interview Coach / coach-unavailable"
+        },
+        {
+          "id": "23:4195",
+          "name": "Books / books"
+        },
+        {
+          "id": "23:4311",
+          "name": "Books reader / books-reader"
+        },
+        {
+          "id": "23:4444",
+          "name": "Books reader / books-reader-coach"
+        },
+        {
+          "id": "24:4489",
+          "name": "Interview Coach / coach-conversation"
+        },
+        {
+          "id": "24:4646",
+          "name": "Interview Coach / coach-working"
+        },
+        {
+          "id": "24:4788",
+          "name": "Interview Coach / coach-error"
+        },
+        {
+          "id": "24:4935",
+          "name": "Interview Coach / coach-history"
+        },
+        {
+          "id": "25:5005",
+          "name": "Voice Coach / coach-voice-ready"
+        },
+        {
+          "id": "25:5139",
+          "name": "Voice Coach / coach-voice-active"
+        },
+        {
+          "id": "25:5267",
+          "name": "Voice Coach / coach-voice-unavailable"
+        },
+        {
+          "id": "25:5401",
+          "name": "Coach access / coach-access"
+        },
+        {
+          "id": "26:5351",
+          "name": "Legacy reference / tools"
+        },
+        {
+          "id": "26:5520",
+          "name": "Legacy reference / tools-answer"
+        },
+        {
+          "id": "26:5691",
+          "name": "Legacy reference / tools-progress"
+        },
+        {
+          "id": "26:5829",
+          "name": "Legacy reference / tools-resources"
+        },
+        {
+          "id": "26:5976",
+          "name": "Legacy reference / tools-playlists"
+        },
+        {
+          "id": "26:6106",
+          "name": "Legacy reference / tools-mocks"
+        },
+        {
+          "id": "26:6237",
+          "name": "Legacy reference / tools-settings"
+        },
+        {
+          "id": "26:6371",
+          "name": "Question Bank / tools-lbo"
+        },
+        {
+          "id": "26:6507",
+          "name": "Question Bank / tools-lbo-result"
+        },
+        {
+          "id": "39:6071",
+          "name": "Interview Coach / mock-live-setup"
+        },
+        {
+          "id": "44:6187",
+          "name": "Study Sessions / sessions-filter-menu"
+        },
+        {
+          "id": "44:6412",
+          "name": "Study Sessions / sessions-filtered-empty"
+        },
+        {
+          "id": "46:6316",
+          "name": "Interview Coach / coach-host-collapsed"
+        }
+      ]
+    },
+    {
+      "id": "49:6372",
+      "name": "01 · WSP redesign working copy",
+      "frames": [
+        {
+          "id": "49:6422",
+          "name": "Question Bank / questions"
+        },
+        {
+          "id": "49:6565",
+          "name": "Question Bank / questions-light"
+        },
+        {
+          "id": "49:6707",
+          "name": "Question Bank / questions-empty"
+        },
+        {
+          "id": "49:6751",
+          "name": "Accounting / question-detail"
+        },
+        {
+          "id": "49:6774",
+          "name": "Accounting / question-answer"
+        },
+        {
+          "id": "49:6801",
+          "name": "Accounting / question-drill"
+        },
+        {
+          "id": "49:6830",
+          "name": "Interview Coach / mocks"
+        },
+        {
+          "id": "49:6873",
+          "name": "Interview Coach / mock-setup"
+        },
+        {
+          "id": "49:6895",
+          "name": "Interview Coach / mock-ready"
+        },
+        {
+          "id": "49:6912",
+          "name": "Mock Interview / mock-live"
+        },
+        {
+          "id": "49:6943",
+          "name": "Study Sessions / sessions"
+        },
+        {
+          "id": "49:7018",
+          "name": "Study Sessions / sessions-all"
+        },
+        {
+          "id": "49:7126",
+          "name": "Financial Statements / session-live"
+        },
+        {
+          "id": "49:7145",
+          "name": "Report Card / report"
+        },
+        {
+          "id": "49:7256",
+          "name": "Report Card / report-populated"
+        },
+        {
+          "id": "49:7367",
+          "name": "Resume Builder / resumes"
+        },
+        {
+          "id": "49:7419",
+          "name": "Resume Builder / resumes-empty"
+        },
+        {
+          "id": "49:7437",
+          "name": "Resume Builder / resumes-light"
+        },
+        {
+          "id": "49:7488",
+          "name": "Resume Builder / resume-editor"
+        },
+        {
+          "id": "49:7556",
+          "name": "Resume Builder / resume-coach"
+        },
+        {
+          "id": "49:7612",
+          "name": "Resume Builder / resume-design"
+        },
+        {
+          "id": "49:7676",
+          "name": "Resume Builder / resume-review"
+        },
+        {
+          "id": "49:7733",
+          "name": "Resume Builder / resume-preview"
+        },
+        {
+          "id": "49:7759",
+          "name": "Resume Builder / resume-docs"
+        },
+        {
+          "id": "49:7831",
+          "name": "New resume / resume-new"
+        },
+        {
+          "id": "49:7846",
+          "name": "Upload resume / resume-import"
+        },
+        {
+          "id": "49:7860",
+          "name": "Upload resume / resume-importing"
+        },
+        {
+          "id": "49:7875",
+          "name": "Upload resume / resume-import-error"
+        },
+        {
+          "id": "49:7891",
+          "name": "Download resume / resume-export"
+        },
+        {
+          "id": "49:7899",
+          "name": "Download complete / resume-exported"
+        },
+        {
+          "id": "49:7908",
+          "name": "Resume actions / resume-actions"
+        },
+        {
+          "id": "49:7924",
+          "name": "Rename resume / resume-rename"
+        },
+        {
+          "id": "49:7933",
+          "name": "Version history / resume-versions"
+        },
+        {
+          "id": "49:7942",
+          "name": "Save named version / resume-save-version"
+        },
+        {
+          "id": "49:7952",
+          "name": "Tailor for a job / resume-tailor"
+        },
+        {
+          "id": "49:7963",
+          "name": "Filters / filters"
+        },
+        {
+          "id": "49:7989",
+          "name": "Search history / search"
+        },
+        {
+          "id": "49:7999",
+          "name": "Resume Builder / resume-loading"
+        },
+        {
+          "id": "49:8007",
+          "name": "Resume Builder / resume-unavailable"
+        },
+        {
+          "id": "49:8017",
+          "name": "Resume Builder / resume-ai-error"
+        },
+        {
+          "id": "49:8027",
+          "name": "Study Sessions / session-error"
+        },
+        {
+          "id": "49:8037",
+          "name": "Question Bank / drill-error"
+        },
+        {
+          "id": "49:8047",
+          "name": "Contacts / resume-networking"
+        },
+        {
+          "id": "49:8096",
+          "name": "Firms / resume-firms"
+        },
+        {
+          "id": "49:8141",
+          "name": "Follow-ups / resume-followups"
+        },
+        {
+          "id": "49:8188",
+          "name": "Add contact / network-contact"
+        },
+        {
+          "id": "49:8205",
+          "name": "Add firm / network-firm"
+        },
+        {
+          "id": "49:8218",
+          "name": "Add follow-up / network-followup"
+        },
+        {
+          "id": "49:8231",
+          "name": "Manage data / network-data"
+        },
+        {
+          "id": "49:8244",
+          "name": "Personal information / resume-fields"
+        },
+        {
+          "id": "49:8259",
+          "name": "Ideal answer / quick-view"
+        },
+        {
+          "id": "49:8274",
+          "name": "Interview Coach / coach"
+        },
+        {
+          "id": "49:8291",
+          "name": "Interview Coach / coach-light"
+        },
+        {
+          "id": "49:8318",
+          "name": "Interview Coach / coach-consent"
+        },
+        {
+          "id": "49:8332",
+          "name": "Interview Coach / coach-loading"
+        },
+        {
+          "id": "49:8340",
+          "name": "Interview Coach / coach-unavailable"
+        },
+        {
+          "id": "49:8351",
+          "name": "Books / books"
+        },
+        {
+          "id": "49:8374",
+          "name": "Books reader / books-reader"
+        },
+        {
+          "id": "49:8406",
+          "name": "Books reader / books-reader-coach"
+        },
+        {
+          "id": "49:8441",
+          "name": "Interview Coach / coach-conversation"
+        },
+        {
+          "id": "49:8469",
+          "name": "Interview Coach / coach-working"
+        },
+        {
+          "id": "49:8501",
+          "name": "Interview Coach / coach-error"
+        },
+        {
+          "id": "49:8517",
+          "name": "Interview Coach / coach-history"
+        },
+        {
+          "id": "49:8558",
+          "name": "Voice Coach / coach-voice-ready"
+        },
+        {
+          "id": "49:8579",
+          "name": "Voice Coach / coach-voice-active"
+        },
+        {
+          "id": "49:8595",
+          "name": "Voice Coach / coach-voice-unavailable"
+        },
+        {
+          "id": "49:8615",
+          "name": "Coach access / coach-access"
+        },
+        {
+          "id": "49:8633",
+          "name": "Legacy reference / tools"
+        },
+        {
+          "id": "49:8699",
+          "name": "Legacy reference / tools-answer"
+        },
+        {
+          "id": "49:8767",
+          "name": "Legacy reference / tools-progress"
+        },
+        {
+          "id": "49:8808",
+          "name": "Legacy reference / tools-resources"
+        },
+        {
+          "id": "49:8852",
+          "name": "Legacy reference / tools-playlists"
+        },
+        {
+          "id": "49:8885",
+          "name": "Legacy reference / tools-mocks"
+        },
+        {
+          "id": "49:8918",
+          "name": "Legacy reference / tools-settings"
+        },
+        {
+          "id": "49:8955",
+          "name": "Question Bank / tools-lbo"
+        },
+        {
+          "id": "49:8984",
+          "name": "Question Bank / tools-lbo-result"
+        },
+        {
+          "id": "49:9016",
+          "name": "Interview Coach / mock-live-setup"
+        },
+        {
+          "id": "49:9049",
+          "name": "Study Sessions / sessions-filter-menu"
+        },
+        {
+          "id": "49:9171",
+          "name": "Study Sessions / sessions-filtered-empty"
+        },
+        {
+          "id": "49:9213",
+          "name": "Interview Coach / coach-host-collapsed"
+        }
+      ]
+    }
+  ],
+  "baselinePreserved": true,
+  "baselinePage": "0:1",
+  "workingPage": "49:6372",
+  "unchangedVariableCollections": [
+    {
+      "id": "VariableCollectionId:2:2",
+      "name": "WSP theme",
+      "variableCount": 29
+    },
+    {
+      "id": "VariableCollectionId:2:3",
+      "name": "WSP primitives",
+      "variableCount": 30
+    }
+  ],
+  "preservationRule": "Do not mutate baseline component masters, variables or styles; redesign uses working overrides and newly scoped local assets."
+}

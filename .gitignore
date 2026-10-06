@@ -1,0 +1,48 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+dist-api/
+*.local
+__pycache__/
+*.py[cod]
+
+# Local captures and review artifacts; keep them on disk, out of a clean source branch.
+output/
+.playwright-cli/
+.workspace-port
+**/evidence/
+.private/
+runtime/resume/tmp/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+.env
+.env.local
+.env.*
+!.env.example
+
+# Licensed source documents (watermarked per licensee); keep out of the repo
+docs/*.pdf
+docs/*.html
+
+# QA run reports (transcripts from npm run qa)
+qa/reports/
+.vercel

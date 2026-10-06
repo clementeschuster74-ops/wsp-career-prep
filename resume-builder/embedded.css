@@ -1,0 +1,236 @@
+/* The outer WSP shell owns product navigation; document geometry stays untouched. */
+:root {
+  --header-height: 0px;
+  --wsp-page: #fafbfa;
+  --wsp-content: #ffffff;
+  --wsp-secondary: #f0f4f1;
+  --wsp-border: #d5dfd8;
+  --wsp-divider: #d5dfd8;
+  --wsp-ink: #26332b;
+  --wsp-navy: #17271d;
+  --wsp-program-blue: #236747;
+  --wsp-corporate-slate: #52675a;
+  --wsp-metadata: #52675a;
+  --color-foreground: #26332b;
+  --color-strong-foreground: #17271d;
+  --color-muted-foreground: #52675a;
+  --color-placeholder: #52675a;
+  --color-brand: #236747;
+  --color-brand-strong: #236747;
+  --color-brand-border: #718878;
+  --color-brand-hover: #1b5037;
+  --color-focus: #236747;
+  --color-soft-brand: #dceee3;
+  --color-soft-action: #dceee3;
+  --soft-blue-bg: #dceee3;
+  --color-selected-surface: #dceee3;
+  --color-success: #236747;
+  --color-warning: #825719;
+  --color-danger: #a02e37;
+  --button-secondary-bg: #f0f4f1;
+  --button-secondary-fg: #26332b;
+  --color-action: #236747;
+  --button-primary-fg: #fafbfa;
+  --input-bg: #f0f4f1;
+  --input-border: #718878;
+  --color-modal-overlay: rgb(16 28 21 / 30%);
+  --resume-dialog-surface: #ffffff;
+  --resume-control-border: #718878;
+}
+.app-header { display: none; }
+.crm-library-nav, .resume-library-navigation { display: none !important; }
+body[data-app-section="crm"] #docs-workspace { display: none !important; }
+html { scrollbar-color: #53616c transparent; }
+body { min-width: 0; }
+/* One neutral boundary and one keyboard ring for each AI entry surface. */
+:root .coach-composer, :root #docs-coach-form, :root .new-resume-composer {
+  border: 1px solid var(--color-border); border-radius: 12px; box-shadow: none;
+}
+:root .coach-composer:focus-within { border-color: var(--color-border); }
+:root .coach-composer :is(#coach-send, #coach-mic, #coach-live, #coach-orb-toggle, #coach-permission) {
+  width: 40px; min-width: 40px; height: 40px; min-height: 40px; border-radius: 10px;
+}
+:root .coach-composer #coach-orb-toggle { flex-basis: 40px; }
+:root .coach-composer #coach-live > span { display: none; }
+:root :is(.coach-composer, #docs-coach-form, .new-resume-composer):has(textarea:focus-visible) {
+  outline: 2px solid var(--color-muted-foreground); outline-offset: 2px;
+}
+:root .coach-composer #coach-input, :root #docs-coach-input, :root .new-resume-composer textarea {
+  border: 0; background: transparent; outline: none; box-shadow: none; font-size: 15px;
+}
+:root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea) {
+  border: 1px solid var(--color-border); border-radius: 12px; font-size: 15px;
+}
+:root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea):focus-visible {
+  border-color: var(--color-border); outline: 2px solid var(--color-muted-foreground); outline-offset: 2px; box-shadow: none;
+}
+@media (max-width: 700px) {
+  :root .coach-composer #coach-input, :root #docs-coach-input, :root .new-resume-composer textarea,
+  :root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea) { font-size: 16px; }
+}
+.resume-library-shell { max-width: 1480px; margin-inline: auto; }
+.resume-library-shell > header { gap: 24px; }
+.resume-library-shell h2 { font-weight: 650; letter-spacing: -.025em; }
+#resume-library-title { font-size: 28px; line-height: 36px; }
+.resume-library-create button, .resume-library-tabs button, .crm-library-nav button { font-size: 13px; }
+.resume-library-card-copy > strong { font-size: 16px; font-weight: 600; }
+.resume-library-card-copy > span, .resume-library-card-copy .library-edited { font-size: 12px; }
+.library-card-actions > button { font-size: 13px; }
+.library-card-actions > button:not(.library-card-preview):not(.library-card-more) { grid-template-columns: 18px minmax(0, 1fr); justify-items: initial; }
+.resume-library-search input { background: var(--color-surface-subordinate); font-size: 14px; }
+.crm-section-switch { background: var(--color-surface-subordinate); }
+.crm-library-nav button[aria-current="page"] { color: var(--color-brand-strong); }
+.resume-library-navigation { padding-top: 0; }
+.resume-library-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.workspace-bar { padding-inline: 20px; }
+.paper-stage { background: var(--color-preview); }
+@media screen and (min-width: 901px) {
+  .preview-pane { padding-inline-end: 20px; }
+  .preview-quick-actions { position: static; width: auto; padding: 0; border: 0; background: transparent; }
+  .preview-score { width: auto; min-height: 44px; flex-direction: row; padding: 6px 12px; gap: 8px; font-size: 13px; }
+  .preview-score .score-gauge { width: 32px; height: 32px; flex-basis: 32px; font-size: 13px; }
+}
+/* Printed document tokens are independent of interface theme, including measurement fixtures. */
+.paper, #docs-host .superdoc-page {
+  --sd-layout-page-bg: #fff;
+  --sd-layout-page-color: #000;
+  --color-surface: #fff;
+  --color-foreground: #303030;
+  --color-strong-foreground: #0a2540;
+  --wsp-ink: #303030;
+  --wsp-navy: #0a2540;
+  --wsp-program-blue: #203766;
+  --wsp-corporate-slate: #22384e;
+  --wsp-content: #fff;
+  --wsp-secondary: #f0f4f6;
+  background: #fff;
+  color: #303030;
+}
+:root[data-wsp-theme="dark"] {
+  color-scheme: dark;
+  --wsp-page: #101614;
+  --wsp-secondary: #151d1a;
+  --wsp-content: #1b2420;
+  --wsp-ink: #f0f4f1;
+  --wsp-metadata: #b3bfb7;
+  --wsp-disabled: #87988d;
+  --wsp-border: #34433b;
+  --wsp-divider: #34433b;
+  --wsp-navy: #f0f4f1;
+  --wsp-program-blue: #98dcb3;
+  --wsp-corporate-slate: #b3bfb7;
+  --wsp-focus: #98dcb3;
+  --button-secondary-bg: #151d1a;
+  --button-secondary-fg: #f0f4f1;
+  --color-action: #98dcb3;
+  --button-primary-fg: #122019;
+  --color-foreground: #f0f4f1;
+  --color-muted-foreground: #b3bfb7;
+  --color-placeholder: #a7b5ac;
+  --color-strong-foreground: #f0f4f1;
+  --color-brand: #98dcb3;
+  --color-brand-strong: #98dcb3;
+  --color-brand-border: #687e70;
+  --color-brand-hover: #b4e8c8;
+  --color-focus: #98dcb3;
+  --color-selected-surface: #243e31;
+  --color-soft-brand: #243e31;
+  --color-soft-action: #243e31;
+  --soft-blue-bg: #243e31;
+  --color-success: #98dcb3;
+  --color-warning: #efc684;
+  --color-danger: #ffabb0;
+  --color-reverse: #122019;
+  --color-preview: #101614;
+  --input-bg: #151d1a;
+  --input-border: #687e70;
+  --color-modal-overlay: rgb(3 9 6 / 44%);
+  --resume-dialog-surface: #222b28;
+  --resume-control-border: #687e70;
+}
+:root[data-wsp-theme="dark"] .figma-icon { filter: brightness(0) invert(.83); }
+.primary .figma-icon { filter: brightness(0) invert(1); }
+:root[data-wsp-theme="dark"] .resume-library-back-icon { filter: none; }
+:root[data-wsp-theme="dark"] .primary .figma-icon { filter: brightness(0) invert(.12); }
+:root[data-wsp-theme="dark"] .primary { color: var(--button-primary-fg); }
+:root[data-wsp-theme="dark"] :is(.crm-section-switch, .resume-library-search input) { background: var(--color-surface-subordinate); }
+:root[data-wsp-theme="dark"] .crm-section-indicator { background: #333c44; box-shadow: none; }
+:root[data-wsp-theme="dark"] #resume-library-dialog { background: var(--color-background); }
+:root[data-wsp-theme="dark"] :is(.section-editor-row, .detail-editor.draggable, .design-group, .header-tools-menu, #clone-dialog[data-coach="true"]) { background: var(--color-surface); }
+:root[data-wsp-theme="dark"] :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher, .workspace-edit-actions button, .coach-starters button, .design-number, #download-menu .header-menu-action, .review-score-copy select) { background: var(--color-surface-subordinate); }
+:root[data-wsp-theme="dark"] :is(.workspace-navigation, .workspace-view-switcher) button[aria-current="page"] { background: var(--color-selected-surface); color: var(--color-brand-strong); box-shadow: none; }
+:root[data-wsp-theme="dark"] :is(.paper, .resume-library-thumbnail, .library-preview-paper, .superdoc) { color-scheme: light; }
+:root[data-wsp-theme="dark"] :is(.resume-library-card, .editor-pane, .inspector-pane, .workspace-bar) { background: var(--color-surface); }
+:root[data-wsp-theme="dark"] :is(input, textarea, select) { caret-color: var(--color-focus); }
+::selection { background: var(--color-soft-action); color: var(--color-foreground); }
+@media print { .app-header { display: none; } }
+
+/* A programmatically focused section heading is not an editable field. */
+#crm-heading { font-size: 28px; line-height: 36px; letter-spacing: -.025em; }
+#crm-heading:focus { outline: none; }
+/* Shared disclosure language; document content and native keyboard controls stay intact. */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::marker { content: ''; }
+:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .editor-disclosure > .editor-disclosure-summary::before {
+  content: '+'; width: 16px; height: 16px; top: calc(var(--disclosure-icon-y) - 8px); border: 0; transform: none; line-height: 16px; text-align: center; font-size: 18px; font-weight: 400;
+}
+:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .editor-disclosure[open] > .editor-disclosure-summary::before { content: '−'; transform: none; top: calc(var(--disclosure-icon-y) - 8px); }
+:is(#coach-focus-details, .coach-grade-details, #panel-score .issue) > summary::after { content: '+'; background: none; border: 0; width: 16px; height: 16px; transform: none; rotate: none; line-height: 16px; font-size: 18px; font-weight: 400; }
+:is(#coach-focus-details, .coach-grade-details, #panel-score .issue)[open] > summary::after { content: '−'; transform: none; rotate: none; }
+select:not([multiple]):not([size]), #clone-dialog select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237b8d80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.5zM15 5l4 4'/%3E%3C/svg%3E"); background-size: 14px 14px; }
+/* Reuse the editor's existing menu fade and disclosure transitions. */
+:root { --motion-control: 180ms; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (appearance: base-select) { select::picker(select) { animation: action-surface-in 180ms ease-out; } }
+}
+
+/* Color hierarchy: quiet canvas, raised dialogs, inset controls and scarce mint actions. */
+.resume-dialog:not(#resume-library-dialog):not(.library-preview-dialog),
+:root[data-wsp-theme="dark"] #clone-dialog[data-coach="true"] {
+  background-color: var(--resume-dialog-surface);
+}
+.resume-dialog:not(#resume-library-dialog):not(.library-preview-dialog) {
+  --color-surface: var(--resume-dialog-surface);
+}
+:is(.resume-library-search, .tailor-job-search) {
+  border-color: var(--resume-control-border);
+  background-color: var(--input-bg);
+}
+#clone-dialog select {
+  border-color: var(--resume-control-border);
+  background-color: var(--input-bg);
+}
+.tailor-job-scopes {
+  background-color: var(--input-bg);
+}
+.tailor-job-scopes button {
+  color: var(--color-muted-foreground);
+}
+.tailor-job-scopes button[aria-pressed="true"] {
+  background: var(--color-selected-surface);
+  color: var(--color-brand-strong);
+  box-shadow: none;
+}
+button.secondary, .tailor-posting-link {
+  border-color: var(--resume-control-border);
+}
+:is(.tailor-job-filters, .tailor-target-fields) label {
+  color: var(--color-muted-foreground);
+}
+#clone-dialog :is(.tailor-footer, .tailor-job-row) {
+  border-color: var(--color-divider);
+}
+#clone-state[data-state="error"], #crm-dialog-error, .crm-notice.is-error {
+  color: var(--color-danger);
+}
+.crm-dialog { background-color: var(--resume-dialog-surface); }
+.crm-search { background-color: var(--input-bg); border-color: var(--resume-control-border); }
+:is(.crm-filter, .crm-sort) select { background-color: var(--input-bg); }
+
+/* Short laptop windows: filters/footer stay fixed; only the openings list scrolls. */
+@media (min-width: 901px) and (min-height: 601px) and (max-height: 800px) {
+  #clone-dialog[data-view="jobs"] .tailor-shell { overflow: hidden; }
+  #clone-dialog[data-view="jobs"] #clone-jobs { min-height: 0; flex: 1 1 auto; }
+  #clone-dialog[data-view="jobs"] .tailor-job-list { min-height: 0; flex: 1 1 auto; }
+}

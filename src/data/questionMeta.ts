@@ -1,0 +1,68 @@
+// Question Bank types and labels, apart from the questions themselves so screens and URLs can use
+// them without loading ~2,000 questions.
+export type Difficulty = 'easy' | 'medium' | 'hard'
+
+export type Question = {
+  id: string
+  // Permanent reference like "ACC-12", stored in the data so links and mentions never shift.
+  number: string
+  // The study session that covers this question; `lessons` lists more when several do (the first
+  // is the main one, used for the drill's hand-off).
+  lesson: string
+  lessons?: string[]
+  q: string
+  a: string
+  // What the interviewer listens for: 3–4 short must-say points, the last optionally a
+  // "Watch out: " trap. Shown under the ideal answer on the question page.
+  keyPoints?: string[]
+  difficulty: Difficulty
+  // Other ways interviewers really ask this same question (same answer). The drill picks among
+  // the main wording and these. Empty or absent when it's only asked one way.
+  variants?: string[]
+  // Numbers of duplicate questions merged into this one, so old links still find it.
+  aliases?: string[]
+}
+
+// The tiers that make up a role's list (see data/relevance). Students see them as how often a
+// question comes up in interviews for the role: must-know is "Always asked", essential "Frequently
+// asked". `word` is the label inside a sentence ("47 always-asked questions").
+export type ListTier = 'must-know' | 'essential'
+export const LIST_TIERS: { id: ListTier; label: string; word: string }[] = [
+  { id: 'must-know', label: 'Always asked', word: 'always-asked' },
+  { id: 'essential', label: 'Frequently asked', word: 'frequently-asked' },
+]
+export const TIER_LABEL = Object.fromEntries(LIST_TIERS.map((t) => [t.id, t])) as Record<
+  ListTier,
+  (typeof LIST_TIERS)[number]
+>
+
+// The Question Bank's sort orders; by number, low to high, is the default. Asked is how often it
+// comes up for the role (always, then frequently, then the rest). Ties go by number. Questions
+// without a score go last in either score order.
+export const SORTS = [
+  { id: 'number', label: '#: low to high' },
+  { id: 'number-desc', label: '#: high to low' },
+  { id: 'asked', label: 'Asked: most often first' },
+  { id: 'asked-asc', label: 'Asked: least often first' },
+  { id: 'difficulty-desc', label: 'Difficulty: hardest first' },
+  { id: 'difficulty-asc', label: 'Difficulty: easiest first' },
+  { id: 'score-desc', label: 'Score: high to low' },
+  { id: 'score-asc', label: 'Score: low to high' },
+] as const
+export type SortId = (typeof SORTS)[number]['id']
+
+export const DIFFICULTIES: { id: Difficulty; label: string }[] = [
+  { id: 'easy', label: 'Easy' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'hard', label: 'Hard' },
+]
+
+// Score bands for filtering by how a question's latest drill went (out of 10). "Not drilled" is any
+// question without a score yet: never drilled, or drilled before scores were kept.
+export const SCORE_BANDS = [
+  { id: 'none', label: 'Not drilled', min: -1, max: -1 },
+  { id: '0-4', label: '<5', min: 0, max: 4 },
+  { id: '5-7', label: '5–7', min: 5, max: 7 },
+  { id: '8-10', label: '8–10', min: 8, max: 10 },
+] as const
+export type ScoreBand = (typeof SCORE_BANDS)[number]['id']

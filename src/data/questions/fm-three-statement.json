@@ -1,0 +1,1048 @@
+[
+  {
+    "id": "fm-three-statement-001",
+    "number": "FM-1",
+    "lesson": "fm-3s-1",
+    "q": "Walk me through how the three financial statements link together.",
+    "a": "Net income from the bottom of the income statement is the first line of the cash flow statement and also flows into retained earnings on the balance sheet. On the cash flow statement, you add back non-cash expenses like D&A and adjust for changes in working capital to get cash from operations, then add investing and financing flows. The net change in cash is added to beginning cash to get ending cash, which becomes the cash line on the balance sheet. Changes in balance sheet items such as PP&E, debt, and equity are all driven by lines on the cash flow statement, which is why the balance sheet balances.",
+    "keyPoints": [
+      "Net income starts the CFS and flows to retained earnings",
+      "CFS: add back non-cash items, adjust for working capital",
+      "Ending cash on the CFS becomes balance sheet cash",
+      "Watch out: don't forget the retained earnings link"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-002",
+    "number": "FM-2",
+    "lesson": "fm-3s-1",
+    "q": "If depreciation increases by $10, walk me through the three statements. Assume a 40% tax rate.",
+    "a": "On the income statement, operating income falls by $10 and, at a 40% tax rate, net income falls by $6.\nOn the cash flow statement, net income is down $6, but you add back the extra $10 of depreciation, so cash from operations and ending cash go up by $4.\nAnd on the balance sheet, cash is up $4 and PP&E is down $10, so assets fall by $6. On the other side, retained earnings are down $6 through net income, so the balance sheet balances. That net cash gain is the tax shield on the extra depreciation.",
+    "keyPoints": [
+      "IS: operating income down $10, net income down $6",
+      "CFS: add back $10 depreciation, cash up $4",
+      "BS: cash +$4, PP&E −$10, retained earnings −$6",
+      "The $4 is the tax shield: $10 × 40%"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-003",
+    "number": "FM-19",
+    "lesson": "fm-3s-1",
+    "q": "A company buys $100 of inventory with cash. How does that affect the three statements?",
+    "a": "There is no income statement impact at purchase, because inventory is only expensed as COGS when it is sold. On the cash flow statement, the increase in inventory is a use of working capital, so cash from operations falls by $100. On the balance sheet, cash is down $100 and inventory is up $100. Total assets are unchanged, and liabilities and equity are untouched, so it balances. If the company had bought on credit instead, accounts payable would rise by $100 and cash would not change.",
+    "keyPoints": [
+      "No income statement impact until inventory is sold as COGS",
+      "CFS: inventory increase is a $100 use of cash",
+      "BS: cash −$100, inventory +$100, total assets unchanged",
+      "Watch out: don't expense the inventory at purchase"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-004",
+    "number": "FM-23",
+    "lesson": "fm-3s-1",
+    "q": "Once you calculate net income, where does it go?",
+    "a": "Net income goes to two places. It is the starting line of the cash flow statement, where it is adjusted for non-cash items and working capital to get cash from operations. It also flows into retained earnings on the balance sheet: ending retained earnings equal beginning retained earnings plus net income minus dividends. Those two links, together with ending cash flowing from the cash flow statement to the balance sheet, are the core connections in a three-statement model.",
+    "keyPoints": [
+      "First line of the cash flow statement",
+      "Into retained earnings on the balance sheet",
+      "Ending RE = beginning RE + net income − dividends"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-005",
+    "number": "FM-24",
+    "lesson": "fm-3s-1",
+    "q": "A company buys $100 of PP&E and funds it entirely with new debt. Walk me through the statements at the moment of purchase.",
+    "a": "At purchase there is no income statement impact. On the cash flow statement, capex is a $100 outflow in investing and the debt issuance is a $100 inflow in financing, so net cash is unchanged. On the balance sheet, PP&E rises by $100 on the assets side and debt rises by $100 on the liabilities side. It balances. In later periods, depreciation and interest expense both hit the income statement and reduce net income, while depreciation is added back on the cash flow statement.",
+    "keyPoints": [
+      "No income statement impact at purchase",
+      "CFS: −$100 capex in investing, +$100 debt in financing",
+      "BS: PP&E +$100, debt +$100, cash unchanged",
+      "Later: depreciation and interest hit net income"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-006",
+    "number": "FM-40",
+    "lesson": "fm-3s-1",
+    "q": "Stock-based compensation goes up by $10. Walk me through the three statements with a 25% tax rate.",
+    "a": "On the income statement, operating expenses rise by $10, so pre-tax income falls by $10 and net income falls by $7.50, assuming the expense is tax-deductible.\nOn the cash flow statement, net income is down $7.50, but SBC is non-cash, so you add back $10, and cash goes up by $2.50.\nAnd on the balance sheet, cash is up $2.50. In equity, retained earnings are down $7.50 and common stock and APIC are up $10, so equity is up $2.50 net. Both sides rise by $2.50.",
+    "keyPoints": [
+      "IS: expense +$10, net income down $7.50",
+      "CFS: add back $10 non-cash SBC, cash up $2.50",
+      "BS: RE −$7.50, APIC +$10, equity net +$2.50",
+      "Watch out: don't forget the APIC offset in equity"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-007",
+    "number": "FM-25",
+    "lesson": "fm-3s-1",
+    "q": "What is the link between the cash flow statement and the balance sheet?",
+    "a": "The main link is cash. Beginning cash plus the net change in cash from the cash flow statement gives ending cash, and that feeds the cash line on the balance sheet. More generally, every change in a non-cash balance sheet account shows up somewhere on the cash flow statement: working capital changes in operations, capex and asset sales in investing, and debt and equity activity in financing. That is why the balance sheet balances when the cash flow statement is built correctly.",
+    "keyPoints": [
+      "Ending cash on the CFS feeds balance sheet cash",
+      "Every non-cash balance sheet change appears on the CFS",
+      "Working capital in operations, capex in investing, debt/equity in financing"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-008",
+    "number": "FM-26",
+    "lesson": "fm-3s-1",
+    "q": "A company pays a $20 dividend. How does that flow through the statements?",
+    "a": "Dividends do not touch the income statement because they are a distribution to shareholders, not an expense, so net income is unchanged. On the cash flow statement, the dividend is a $20 outflow in financing activities, so cash falls by $20. On the balance sheet, cash is down $20 on the assets side and retained earnings are down $20 in equity. Both sides fall by the same amount, so it balances.",
+    "keyPoints": [
+      "No income statement impact: a distribution, not an expense",
+      "CFS: $20 outflow in financing",
+      "BS: cash −$20, retained earnings −$20",
+      "Watch out: dividends never reduce net income"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-009",
+    "number": "FM-41",
+    "lesson": "fm-3s-1",
+    "q": "A company records $10 of accrued expenses that it hasn't paid yet. Walk me through it with a 40% tax rate.",
+    "a": "On the income statement, operating expenses rise by $10, so net income falls by $6.\nOn the cash flow statement, net income is down $6, but the increase in accrued expenses is a $10 source of working capital, so cash goes up by $4. That $4 is the tax savings, since no cash has actually gone out for the expense.\nAnd on the balance sheet, cash is up $4. Accrued liabilities are up $10 and retained earnings are down $6, so liabilities plus equity are up $4, and it balances.",
+    "keyPoints": [
+      "IS: expense +$10, net income down $6",
+      "CFS: accrued expense increase is a $10 source, cash up $4",
+      "BS: cash +$4, accrued liabilities +$10, RE −$6",
+      "The $4 is the tax savings; no cash left yet"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-010",
+    "number": "FM-95",
+    "lesson": "fm-3s-1",
+    "q": "A company writes down $50 of PP&E. Assuming the write-down is tax-deductible at 40%, walk through the statements.",
+    "a": "On the income statement, the $50 write-down lowers pre-tax income by $50 and net income by $30.\nOn the cash flow statement, net income is down $30, but the write-down is non-cash, so you add back $50. Cash goes up by $20 because of the lower tax bill.\nAnd on the balance sheet, cash is up $20 and PP&E is down $50, so assets fall by $30. Retained earnings are down $30, so it balances. If the write-down weren't deductible for taxes, the tax savings would show up instead as a change in deferred taxes.",
+    "keyPoints": [
+      "IS: pre-tax income −$50, net income −$30",
+      "CFS: add back $50 non-cash write-down, cash up $20",
+      "BS: cash +$20, PP&E −$50, RE −$30",
+      "Watch out: if not deductible, tax effect goes to deferred taxes"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-011",
+    "number": "FM-122",
+    "lesson": "fm-3s-1",
+    "q": "A customer prepays $120 for a 12-month service contract. Walk through the statements when the cash is received and after the first month of service.",
+    "a": "When the cash is received, nothing hits the income statement. Cash rises by $120 on the balance sheet and deferred revenue, a liability, rises by $120. On the cash flow statement it shows up as an increase in deferred revenue within operating cash flow.\nAfter one month, $10 of revenue is recognized. Assuming no associated costs and a 25% tax rate, net income rises by $7.50. On the cash flow statement, the $10 decrease in deferred revenue is a use of cash, so cash falls $2.50 (the tax paid). Deferred revenue is down $10 and retained earnings are up $7.50, which matches assets being down $2.50.",
+    "keyPoints": [
+      "At receipt: cash +$120, deferred revenue +$120, no IS impact",
+      "After one month: $10 revenue, net income +$7.50 at 25% tax",
+      "CFS: $10 deferred revenue decrease, cash down $2.50 (tax paid)",
+      "Watch out: cash in upfront isn't revenue yet"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-012",
+    "number": "FM-42",
+    "lesson": "fm-3s-1",
+    "q": "A company repays $50 of debt principal and pays $5 of interest. Assume a 25% tax rate. How does this flow through?",
+    "a": "On the income statement, only the interest is an expense, so pre-tax income falls by $5 and net income falls by $3.75.\nOn the cash flow statement, net income is down $3.75 in operations, and the $50 principal repayment is a financing outflow, so total cash falls by $53.75.\nAnd on the balance sheet, cash is down $53.75. Debt is down $50 and retained earnings are down $3.75, a total of $53.75, so it balances. Principal repayment never hits the income statement.",
+    "keyPoints": [
+      "Only the $5 interest hits the IS: net income −$3.75",
+      "CFS: −$3.75 in operations, −$50 principal in financing",
+      "BS: cash −$53.75, debt −$50, RE −$3.75",
+      "Watch out: principal repayment never hits the income statement"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-014",
+    "number": "FM-43",
+    "lesson": "fm-3s-1",
+    "q": "If you could have two of the three statements, which two would you choose?",
+    "a": "I would pick the income statement and the balance sheet, specifically a beginning and ending balance sheet plus the income statement for the period. With those, you can rebuild the cash flow statement: start with net income, add back non-cash items like D&A, and use the change in each balance sheet account to get working capital, capex, and financing flows. You cannot rebuild the balance sheet or the income statement from the other two with the same precision.",
+    "keyPoints": [
+      "Income statement plus beginning and ending balance sheets",
+      "Rebuild the CFS from net income and balance sheet changes",
+      "Can't rebuild the IS or BS from the other two as precisely"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-015",
+    "number": "FM-123",
+    "lesson": "fm-3s-1",
+    "q": "A company sells equipment with a book value of $100 for $120 in cash. Walk through the statements with a 25% tax rate.",
+    "a": "On the income statement, the company records a $20 gain, so pre-tax income goes up by $20 and net income goes up by $15.\nOn the cash flow statement, net income is up $15, but the gain is subtracted in operating activities because the actual cash shows up in investing. So operating cash flow changes by $15 minus $20, or negative $5, which is the tax paid on the gain. Investing includes the $120 of proceeds, so net cash rises by $115.\nAnd on the balance sheet, cash is up $115 and PP&E is down $100, so assets are up $15. Retained earnings are up $15, so it balances.",
+    "keyPoints": [
+      "IS: $20 gain, net income +$15",
+      "CFS operations: +$15 − $20 gain = −$5 (tax on gain)",
+      "Investing: +$120 proceeds, net cash +$115",
+      "BS: cash +$115, PP&E −$100, RE +$15"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-016",
+    "number": "FM-27",
+    "lesson": "fm-3s-1",
+    "q": "Accounts receivable increases by $30. How does that affect the three statements?",
+    "a": "There is no direct income statement effect from the change in the balance itself. Revenue was already recorded when earned, and higher AR just means the cash hasn't been collected yet. On the cash flow statement, the increase in AR is a use of cash, so cash from operations falls by $30. On the balance sheet, AR is up $30 and cash is down $30, so total assets are unchanged and it balances. The practical point is that fast revenue growth with rising AR can consume a lot of cash.",
+    "keyPoints": [
+      "No IS impact: revenue was already recorded",
+      "CFS: AR increase is a $30 use of cash",
+      "BS: AR +$30, cash −$30, total assets unchanged",
+      "Fast growth with rising AR consumes cash"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-017",
+    "number": "FM-28",
+    "lesson": "fm-3s-1",
+    "q": "How do you roll forward retained earnings in a model?",
+    "a": "Ending retained earnings equal beginning retained earnings plus net income minus dividends. In a model, beginning retained earnings for each period link to the prior period's ending balance, net income links to the income statement, and dividends link to the financing section of the cash flow statement, with the sign flipped as needed. Other items like share buybacks are usually tracked in treasury stock or common stock, not retained earnings, so keep those separate unless the company reports them that way.",
+    "keyPoints": [
+      "Ending RE = beginning RE + net income − dividends",
+      "Beginning links to prior period's ending balance",
+      "Net income from the IS, dividends from the CFS",
+      "Watch out: buybacks usually sit in treasury stock, not RE"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-018",
+    "number": "FM-124",
+    "lesson": "fm-3s-1",
+    "q": "A company records a $50 goodwill impairment that is not tax-deductible. Walk me through the three statements.",
+    "a": "On the income statement, pre-tax income falls by $50. Because the impairment isn't deductible, cash taxes don't change, so net income falls by the full $50, at least in a simple model that ignores deferred taxes.\nOn the cash flow statement, net income is down $50 and you add back the $50 non-cash impairment, so cash is unchanged.\nAnd on the balance sheet, goodwill is down $50 and retained earnings are down $50, so it balances. The point is that a non-deductible, non-cash charge hurts earnings but has no cash impact at all.",
+    "keyPoints": [
+      "IS: pre-tax and net income both fall by the full $50",
+      "Not deductible, so no tax savings",
+      "CFS: add back $50, cash unchanged",
+      "BS: goodwill −$50, retained earnings −$50"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-019",
+    "number": "FM-44",
+    "lesson": "fm-3s-1",
+    "q": "How do you build a PP&E schedule and link it to the three statements?",
+    "a": "Build a roll-forward: beginning PP&E plus capex minus depreciation minus any asset sales or write-downs equals ending PP&E.\nEach piece links out. Ending PP&E goes to the balance sheet. Depreciation goes to the income statement, or into COGS and opex if it's embedded there, and is added back on the cash flow statement. Capex is an outflow in investing activities. Beginning PP&E for each year links to the prior year's ending balance, so the schedule ties across periods.",
+    "keyPoints": [
+      "Roll-forward: beginning PP&E + capex − depreciation − sales/write-downs",
+      "Ending PP&E to the balance sheet",
+      "Depreciation to the IS and added back on the CFS",
+      "Capex as an investing outflow; beginning links to prior ending"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-020",
+    "number": "FM-3",
+    "lesson": "fm-3s-2",
+    "q": "How would you forecast revenue in a three-statement model?",
+    "a": "It depends on the business and how much data you have. The simplest approach is a growth rate applied to prior-year revenue, based on history, guidance, and consensus. A better approach is to break revenue into its real drivers, such as price times volume, units times average selling price, store count times sales per store, or customers times revenue per customer. Driver-based builds are easier to defend because each assumption can be checked against history, peers, and management commentary.",
+    "keyPoints": [
+      "Simplest: growth rate on prior year, from history, guidance, consensus",
+      "Better: build from drivers like price × volume",
+      "Examples: stores × sales per store, customers × revenue per customer",
+      "Driver-based builds are easier to defend"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-021",
+    "number": "FM-4",
+    "lesson": "fm-3s-2",
+    "q": "How do you typically forecast COGS and operating expenses?",
+    "a": "Most models forecast COGS and operating expenses as a percentage of revenue, using historical margins adjusted for guidance or known changes. For more precision, split costs into fixed and variable pieces: variable costs scale with revenue or volume, while fixed costs like rent or corporate overhead grow with inflation or step up at certain capacity levels. Modeling that split captures operating leverage, which is how margins expand as revenue grows faster than fixed costs.",
+    "keyPoints": [
+      "Usually as a percentage of revenue, from historical margins",
+      "Split fixed and variable costs for precision",
+      "Fixed costs grow with inflation or step up with capacity",
+      "The split captures operating leverage"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-022",
+    "number": "FM-5",
+    "lesson": "fm-3s-2",
+    "q": "How do you forecast working capital items like receivables, inventory, and payables?",
+    "a": "The standard approach uses days metrics based on history.\nAR = revenue / 365 x DSO\nInventory = COGS / 365 x DIO\nAP = COGS / 365 x DPO\nYou calculate historical DSO, DIO, and DPO, then hold them flat or trend them toward a target. Smaller items like prepaid expenses and accrued liabilities are usually forecast as a percentage of revenue or operating expenses. The change in each balance then flows to operating cash flow on the cash flow statement.",
+    "keyPoints": [
+      "AR = revenue / 365 × DSO",
+      "Inventory = COGS / 365 × DIO; AP = COGS / 365 × DPO",
+      "Hold historical days flat or trend to a target",
+      "Watch out: inventory and AP are driven by COGS, not revenue"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-023",
+    "number": "FM-45",
+    "lesson": "fm-3s-2",
+    "q": "Last year's revenue was $365 million and accounts receivable was $50 million. If revenue grows to $438 million and DSO stays flat, what is next year's AR and the cash impact?",
+    "a": "Historical DSO = 50 / 365 x 365 = 50 days, which means revenue per day was $1 million.\nNext year's revenue per day = 438 / 365 = $1.2 million, so AR = 1.2 x 50 = $60 million.\nAR rises by $10 million, which is a $10 million use of cash in operating activities. Even with collections unchanged in days, growth ties up more cash in receivables.",
+    "keyPoints": [
+      "Historical DSO = 50 / 365 × 365 = 50 days",
+      "New revenue per day = $1.2 million",
+      "New AR = 1.2 × 50 = $60 million",
+      "AR up $10 million, a $10 million use of cash"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-024",
+    "number": "FM-46",
+    "lesson": "fm-3s-2",
+    "q": "How do you forecast capex and depreciation, and how do you keep them consistent?",
+    "a": "Capex is usually forecast as a percentage of revenue, based on history and management guidance, sometimes split between maintenance and growth capex. Depreciation can be forecast as a percentage of revenue, a percentage of beginning PP&E, or with a waterfall that depreciates each year's capex over its useful life. The consistency check is that in a growing business capex should exceed depreciation, and in a mature steady-state business the two should converge. If depreciation outruns capex for years while revenue grows, the PP&E base is shrinking and the forecast doesn't hold together.",
+    "keyPoints": [
+      "Capex as % of revenue, maybe maintenance vs. growth",
+      "Depreciation as % of revenue, % of PP&E, or a capex waterfall",
+      "Growing business: capex should exceed depreciation",
+      "Watch out: mature steady state means capex and D&A converge"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-025",
+    "number": "FM-47",
+    "lesson": "fm-3s-2",
+    "q": "What makes a forecast assumption defensible?",
+    "a": "A defensible assumption is anchored to evidence and consistent with the rest of the model. That means it lines up with the company's own history, peer benchmarks, management guidance, and industry or consensus data. You also need to explain any departure from history, such as a new product, a pricing change, or a cost program. Finally, the assumptions have to agree with each other: high growth with falling capex, or margin expansion with no operating leverage, invites pushback even if each number looks fine on its own.",
+    "keyPoints": [
+      "Anchored to history, peers, guidance, and consensus",
+      "Explain any departure from history",
+      "Assumptions must be consistent with each other",
+      "Watch out: high growth with falling capex invites pushback"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-026",
+    "number": "FM-48",
+    "lesson": "fm-3s-2",
+    "q": "What's the difference between a top-down and a bottom-up revenue forecast, and when would you use each?",
+    "a": "A top-down forecast starts with the total market, applies a market growth rate, and then applies an assumed market share to get company revenue. A bottom-up forecast builds revenue from operating drivers such as units, price, customers, stores, or capacity. Top-down fits early-stage companies or new markets where operating data is thin. Bottom-up is usually better for established businesses and is easier to diligence. A good model often uses both: bottom-up for the forecast, top-down as a sanity check on implied market share.",
+    "keyPoints": [
+      "Top-down: market size × growth × market share",
+      "Bottom-up: units, price, customers, stores, capacity",
+      "Top-down for early-stage or new markets; bottom-up for established",
+      "Use top-down to sanity check implied market share"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-027",
+    "number": "FM-96",
+    "lesson": "fm-3s-2",
+    "q": "Why do models forecast working capital using days instead of simply as a percentage of revenue?",
+    "a": "Days metrics tie each balance to the operating cycle it represents. DSO shows how long customers take to pay, DIO how long inventory sits, and DPO how long the company takes to pay suppliers, so the assumptions are intuitive and easy to compare with peers. They also use the right base: inventory and payables relate to COGS, not revenue, so a days approach keeps those balances correct if gross margins change. Percentage of revenue is still fine for smaller or less predictable items like prepaid expenses.",
+    "keyPoints": [
+      "Days tie balances to the operating cycle",
+      "Intuitive and easy to compare with peers",
+      "Inventory and payables use COGS as the right base",
+      "Percent of revenue still fine for small items"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-028",
+    "number": "FM-125",
+    "lesson": "fm-3s-2",
+    "q": "You're reviewing a model where revenue grows 8% a year but capex falls below D&A in every forecast year. What's the issue?",
+    "a": "The assumptions are inconsistent. If capex stays below depreciation, net PP&E shrinks each year, so the company is running down its asset base while supposedly growing 8% a year. That is rarely sustainable unless the business is very asset-light or has a lot of excess capacity. The effect is to overstate free cash flow and valuation. I would ask what capacity supports the growth, compare capex as a percentage of revenue with history and peers, and raise capex to at least cover D&A plus growth capex.",
+    "keyPoints": [
+      "Capex below D&A means net PP&E shrinks every year",
+      "Inconsistent with 8% annual growth",
+      "Overstates free cash flow and valuation",
+      "Fix: capex at least D&A plus growth capex"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-029",
+    "number": "FM-29",
+    "lesson": "fm-3s-2",
+    "q": "How do you forecast income taxes in a three-statement model?",
+    "a": "The usual approach applies an effective tax rate to pre-tax income, based on historical effective rates, management guidance, or the statutory rate adjusted for the company's geographic mix. If the company has net operating losses, you would build an NOL schedule that reduces taxable income until the losses are used up. More detailed models also split current and deferred taxes when book and tax depreciation differ materially. Either way, taxes should be zero or minimal in loss-making years, not negative, unless the losses can be carried back or used against other income.",
+    "keyPoints": [
+      "Effective tax rate × pre-tax income",
+      "Build an NOL schedule if the company has losses",
+      "Detailed models split current and deferred taxes",
+      "Watch out: taxes shouldn't go negative in loss years"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-030",
+    "number": "FM-49",
+    "lesson": "fm-3s-2",
+    "q": "How would you forecast revenue for a subscription software business?",
+    "a": "I would build it from the customer base. Start with beginning customers, add new customers, and subtract churned customers to get ending customers. Then multiply average customers by average revenue per customer, or ARPU, which can grow with price increases and upsell. An alternative is a recurring revenue bridge: beginning ARR plus new, expansion, less contraction and churn, equals ending ARR. The key assumptions are gross new adds, churn rate, and net revenue retention, all of which you can check against history and peers.",
+    "keyPoints": [
+      "Customers: beginning + new − churned = ending",
+      "Revenue = average customers × ARPU",
+      "Alternative: ARR bridge with new, expansion, contraction, churn",
+      "Key drivers: new adds, churn, net revenue retention"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-031",
+    "number": "FM-97",
+    "lesson": "fm-3s-2",
+    "q": "How would you build a revenue forecast for a retailer?",
+    "a": "A retail revenue build usually splits existing and new stores. Existing stores grow at a same-store sales rate, which reflects traffic and ticket size. New stores add revenue based on the number of openings, with a partial-year convention in the opening year and a ramp period before they reach mature sales per store. You subtract closures, and e-commerce is often modeled as a separate line with its own growth rate. The assumptions to defend are same-store sales growth, the opening pipeline, and new-store productivity relative to the existing fleet.",
+    "keyPoints": [
+      "Split existing and new stores",
+      "Existing stores grow at same-store sales (traffic, ticket)",
+      "New stores: openings, partial-year convention, ramp to maturity",
+      "Subtract closures; model e-commerce separately"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-032",
+    "number": "FM-126",
+    "lesson": "fm-3s-2",
+    "q": "A company is growing 30% a year today. How should you handle growth and margins over a ten-year forecast?",
+    "a": "You should not hold 30% growth flat. The normal approach is to fade growth over the forecast toward a sustainable long-term rate, close to nominal GDP or industry growth, by the final year. Margins should also move toward a steady-state level supported by mature peers, and reinvestment should fall in line with slower growth so capex and working capital don't stay at high-growth levels. The goal is for the last forecast year to represent a normalized steady state, because a DCF's terminal value is built on it.",
+    "keyPoints": [
+      "Fade growth toward nominal GDP or industry rate",
+      "Move margins toward mature peer levels",
+      "Reinvestment should fall as growth slows",
+      "Final year must be steady state for terminal value"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-033",
+    "number": "FM-77",
+    "lesson": "fm-3s-2",
+    "q": "What's the difference between hardcoding a forecast and using a driver-based forecast?",
+    "a": "A hardcoded forecast types the projected numbers directly into each cell, for example revenue of 500, 550, and 600. A driver-based forecast calculates each number from an explicit assumption, such as prior revenue times one plus a growth rate. Driver-based models are much easier to audit, sensitize, and update, since you change one input and everything flows through. Hardcodes hide the logic and break easily. Inputs belong in a clearly marked assumptions area, with calculations referencing them.",
+    "keyPoints": [
+      "Hardcode: projected numbers typed directly into cells",
+      "Driver-based: each number calculated from an explicit assumption",
+      "Drivers are easier to audit, sensitize, and update",
+      "Inputs belong in a clearly marked assumptions area"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-034",
+    "number": "FM-50",
+    "lesson": "fm-3s-2",
+    "q": "How do you forecast interest expense and interest income?",
+    "a": "Interest expense equals the interest rate on each tranche of debt times its balance, and interest income equals the yield on cash times the cash balance. The main decision is which balance to use. Using the beginning balance keeps the model simple and avoids circularity. Using the average of beginning and ending balances is more accurate when debt or cash changes a lot during the year, but it creates a circular reference because interest affects net income, cash, and therefore debt. Floating-rate debt uses a base rate plus a spread, often from a forward curve.",
+    "keyPoints": [
+      "Interest expense = rate × debt balance; income = yield × cash",
+      "Beginning balance: simple, no circularity",
+      "Average balance: more accurate but creates circularity",
+      "Floating rate: base rate plus spread, often forward curve"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-035",
+    "number": "FM-98",
+    "lesson": "fm-3s-2",
+    "q": "How do you forecast share count, dividends, and share buybacks?",
+    "a": "Dividends are usually forecast as a payout ratio times net income or as dividends per share times the share count, based on company policy. Buybacks can be forecast as a dollar amount from guidance, and the shares repurchased equal that amount divided by an assumed share price. The diluted share count then rolls forward: beginning shares plus shares issued for stock compensation minus shares repurchased. Diluted EPS uses the weighted-average count, which matters when buybacks happen mid-year.",
+    "keyPoints": [
+      "Dividends: payout ratio × net income, or DPS × shares",
+      "Buyback shares = dollar amount / assumed share price",
+      "Shares: beginning + SBC issuance − repurchases",
+      "Diluted EPS uses weighted-average shares"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-036",
+    "number": "FM-127",
+    "lesson": "fm-3s-2",
+    "q": "A company has $100 of revenue, variable costs equal to 40% of revenue, and $40 of fixed costs. If revenue grows 20%, what happens to the EBIT margin, and why does this matter for forecasting?",
+    "a": "In the base case, EBIT is 100 minus 40 minus 40, which is 20, a 20% margin.\nWith $120 of revenue, variable costs are 48 and fixed costs stay at 40, so EBIT is 32, a 26.7% margin.\nSo revenue grew 20% but EBIT grew 60%, and that's operating leverage. If the model forecasts all costs as a flat percentage of revenue, it misses this effect and understates margin expansion in upside cases and margin compression in downside cases. Splitting fixed and variable costs makes sensitivities much more realistic.",
+    "keyPoints": [
+      "Base EBIT = 100 − 40 − 40 = 20, a 20% margin",
+      "At $120 revenue: EBIT = 120 − 48 − 40 = 32, 26.7%",
+      "Revenue up 20%, EBIT up 60%: operating leverage",
+      "Watch out: flat % of revenue costs miss this effect"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-037",
+    "number": "FM-78",
+    "lesson": "fm-3s-2",
+    "q": "How many years do you typically forecast in a three-statement model, and why?",
+    "a": "Typically five years, and sometimes up to ten for high-growth or cyclical businesses. The forecast should run until the company reaches a normalized steady state, meaning stable growth, margins, and reinvestment, because valuation outputs like a DCF terminal value depend on the final year. Going much further adds little precision since the assumptions get more speculative. For an LBO, the forecast usually matches the expected holding period plus some cushion, often five to seven years.",
+    "keyPoints": [
+      "Typically five years, up to ten for high-growth or cyclical",
+      "Run until the business reaches a normalized steady state",
+      "DCF terminal value depends on the final year",
+      "LBO: holding period plus cushion, often 5–7 years"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-038",
+    "number": "FM-99",
+    "lesson": "fm-3s-2",
+    "q": "How do you forecast smaller balance sheet items like prepaid expenses, other assets, and accrued liabilities?",
+    "a": "For items tied to operations, like prepaid expenses and accrued liabilities, the typical approach is a percentage of revenue or operating expenses based on history. For items that aren't really driven by operations, like other long-term assets or other long-term liabilities, most modelers just hold the balance flat, which means no cash flow impact. What matters is that any change you forecast in these balances flows through the cash flow statement. Otherwise the balance sheet won't balance.",
+    "keyPoints": [
+      "Operating items as % of revenue or opex",
+      "Non-operating items often held flat, no cash impact",
+      "Every forecast change must flow through the CFS",
+      "Watch out: missing CFS lines break the balance"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-039",
+    "number": "FM-6",
+    "lesson": "fm-3s-3",
+    "q": "Why does calculating interest on average debt create a circular reference?",
+    "a": "Interest expense depends on the average debt balance, and the ending debt balance depends on how much cash the company has to pay it down. That cash depends on net income, which depends on interest expense. So interest drives net income, net income drives cash, cash drives ending debt, and ending debt drives interest again. Excel sees a formula that refers back to itself and flags a circular reference. Using the beginning balance breaks the loop, because it comes from the prior period and doesn't depend on current-period cash.",
+    "keyPoints": [
+      "Interest depends on average debt, including ending debt",
+      "Ending debt depends on cash, which depends on net income",
+      "Net income depends on interest: the loop closes",
+      "Beginning balance breaks the loop"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-040",
+    "number": "FM-7",
+    "lesson": "fm-3s-3",
+    "q": "What are the main ways to handle a circular reference in a financial model?",
+    "a": "There are a few common approaches. First, you can turn on iterative calculation so Excel solves the loop numerically. Second, you can calculate interest on beginning balances, which removes the circularity at the cost of some accuracy. Third, you can add a circuit breaker toggle that switches interest to zero or to a hardcoded value, so you can reset the model if errors appear. And fourth, you can use a copy-paste macro that calculates interest, pastes it as a value, and repeats until it converges.\nMost banking models use iterative calculation with a circuit breaker.",
+    "keyPoints": [
+      "Turn on iterative calculation",
+      "Calculate interest on beginning balances",
+      "Add a circuit breaker toggle",
+      "Copy-paste macro; banks usually use iteration plus breaker"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-041",
+    "number": "FM-51",
+    "lesson": "fm-3s-3",
+    "q": "What is a circuit breaker in a model with a circular reference, and how do you build one?",
+    "a": "A circuit breaker is a toggle that lets you cut the circular loop temporarily. You set up an input cell, say CB, where 1 means circularity on and 0 means off, and wrap the interest formula in it:\n=IF(CB=1, Rate*AVERAGE(BegDebt, EndDebt), 0)\nIf an error like #REF! or #DIV/0! gets into the loop, it keeps circulating even after you fix the cause. Flipping the switch to 0 clears the errors, and flipping it back to 1 recalculates cleanly. Some modelers switch to beginning-balance interest instead of zero when the breaker is off.",
+    "keyPoints": [
+      "A toggle input that switches the circular loop on or off",
+      "=IF(CB=1, Rate*AVERAGE(BegDebt, EndDebt), 0)",
+      "Errors in the loop persist even after fixing the cause",
+      "Flip to 0 to clear, then back to 1"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-042",
+    "number": "FM-52",
+    "lesson": "fm-3s-3",
+    "q": "What are the pros and cons of calculating interest on the average balance versus the beginning balance?",
+    "a": "Average balance is more accurate. If a company pays down a lot of debt during the year, beginning-balance interest overstates interest expense and understates cash flow. The cost is a circular reference, which makes the model slower, less stable, and harder to audit. Beginning-balance interest is simple and has no circularity, but it's less precise when balances change a lot, as in an LBO with an aggressive cash sweep. Many modelers use average balances with a circuit breaker, or beginning balances when simplicity matters more.",
+    "keyPoints": [
+      "Average balance is more accurate",
+      "Beginning balance overstates interest when debt is paid down",
+      "Average creates circularity: slower, less stable, harder to audit",
+      "Common compromise: average with a circuit breaker"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-043",
+    "number": "FM-20",
+    "lesson": "fm-3s-3",
+    "q": "How does a revolver work in a three-statement model?",
+    "a": "The revolver acts as the funding plug for cash. Each period you calculate cash available after operations, investing, mandatory debt repayments, and a minimum cash balance. If that figure is negative, the company draws on the revolver to cover the shortfall, up to the facility limit. If it's positive, the excess repays any outstanding revolver balance first. The draw or repayment then flows to financing on the cash flow statement and to the revolver balance on the balance sheet. Interest on the revolver, and often an undrawn commitment fee, flows to the income statement.",
+    "keyPoints": [
+      "The revolver is the funding plug for cash",
+      "Shortfall below minimum cash: draw, up to the limit",
+      "Surplus: repay the revolver first",
+      "Flows to financing, the BS balance, and interest on the IS"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-044",
+    "number": "FM-128",
+    "lesson": "fm-3s-3",
+    "q": "Write the Excel logic for a revolver draw or repayment.",
+    "a": "First, calculate the cash available: beginning cash plus free cash flow, minus mandatory debt repayment, minus minimum cash. Call that Surplus, and a negative value means a shortfall.\nThen the revolver draw, which is positive, or repayment, which is negative, is =MIN(-MIN(Surplus, RevolverBeg), RevolverLimit - RevolverBeg).\nSo if Surplus is -30 with nothing drawn, -MIN(-30, 0) is 30, and the company draws 30. If Surplus is 50 with 20 outstanding, it repays 20. The outer MIN stops draws from exceeding the facility limit, and a separate check should flag it if the shortfall exceeds available capacity.",
+    "keyPoints": [
+      "Surplus = beginning cash + FCF − mandatory repayment − minimum cash",
+      "=MIN(−MIN(Surplus, RevolverBeg), RevolverLimit − RevolverBeg)",
+      "Positive result is a draw, negative a repayment",
+      "Watch out: cap draws at the facility limit"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-045",
+    "number": "FM-53",
+    "lesson": "fm-3s-3",
+    "q": "What is a cash sweep and how do you model it?",
+    "a": "A cash sweep uses excess cash to pay down prepayable debt, usually term loans, in order of seniority. You calculate cash available for optional repayment after operations, capex, mandatory amortization, revolver repayment, and a minimum cash balance, and then multiply by the sweep percentage from the credit agreement. For each tranche, the optional repayment is:\n=MIN(CashAvailableForSweep, DebtBeg - MandatoryRepay)\nCash that's still left over flows to the next tranche. Sweeps are central to LBO models and usually create circularity when interest is calculated on average balances.",
+    "keyPoints": [
+      "Excess cash pays down prepayable debt in seniority order",
+      "Cash available after operations, capex, mandatory amortization, minimum cash",
+      "Per tranche: MIN(cash available, DebtBeg − MandatoryRepay)",
+      "Watch out: with average-balance interest, it's circular"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-046",
+    "number": "FM-100",
+    "lesson": "fm-3s-3",
+    "q": "Why can iterative calculation make a model unstable?",
+    "a": "With iterative calculation on, Excel recalculates the loop repeatedly until changes are smaller than the tolerance. The risk is that any error inside the loop, such as a #REF! or #DIV/0! from a bad input or deleted cell, keeps feeding itself and stays even after you fix the original cause. Iterative calculation also hides accidental circular references elsewhere in the workbook, because Excel stops warning you about them. That's why modelers add a circuit breaker and keep the intentional loop small and well-documented.",
+    "keyPoints": [
+      "Excel loops until changes fall below the tolerance",
+      "Errors inside the loop keep feeding themselves",
+      "Iteration hides accidental circular references",
+      "Hence a circuit breaker and a small documented loop"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-047",
+    "number": "FM-79",
+    "lesson": "fm-3s-3",
+    "q": "How do you enable iterative calculation in Excel, and what do the settings mean?",
+    "a": "In Excel on Windows, go to File > Options > Formulas and check Enable iterative calculation. On a Mac, it's under Excel > Preferences > Calculation. Maximum Iterations sets how many times Excel will cycle through the loop per recalculation, often 100. Maximum Change is the convergence tolerance: Excel stops when values change by less than this amount, often 0.001. The setting is saved with the workbook but applies to the Excel session, so a model opened alongside another workbook can behave differently.",
+    "keyPoints": [
+      "Windows: File > Options > Formulas; Mac: Preferences > Calculation",
+      "Maximum Iterations: cycles per recalculation, often 100",
+      "Maximum Change: convergence tolerance, often 0.001",
+      "Watch out: the setting applies to the whole Excel session"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-048",
+    "number": "FM-101",
+    "lesson": "fm-3s-3",
+    "q": "Can interest income on cash create a circular reference, even if debt interest is on beginning balances?",
+    "a": "Yes. If interest income is calculated on the average cash balance, it increases net income, which increases cash flow and ending cash, which feeds back into average cash and interest income. That is the same kind of loop as interest expense on average debt. To avoid it, you can calculate interest income on beginning cash, or include it in the same circuit breaker that controls interest expense. Either way, the modeler should decide on purpose rather than end up with a hidden circularity.",
+    "keyPoints": [
+      "Yes, if interest income uses average cash",
+      "Interest income raises net income and ending cash",
+      "Use beginning cash or put it under the circuit breaker",
+      "Watch out: avoid a hidden, unintended circularity"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-049",
+    "number": "FM-129",
+    "lesson": "fm-3s-3",
+    "q": "Why does an interest circularity in a model converge rather than blow up?",
+    "a": "Each pass through the loop is much smaller than the last. With interest on average debt, if ending debt rises by $1, interest rises by about half the interest rate, and net income falls by that amount times (1 - tax rate), which raises debt again by that smaller amount. With a 10% rate and 25% tax, each cycle is about 0.05 x 0.75 = 3.75% of the previous one, so the series converges within a few iterations. It would only diverge if that feedback factor reached 1, which realistic rates never do. Instability usually comes from errors in the loop, not the math.",
+    "keyPoints": [
+      "Each pass through the loop is much smaller than the last",
+      "Feedback ≈ (rate / 2) × (1 − tax rate)",
+      "At 10% and 25%: 0.05 × 0.75 = 3.75% per cycle",
+      "Instability comes from errors, not the math"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-050",
+    "number": "FM-102",
+    "lesson": "fm-3s-3",
+    "q": "Beginning debt is $100, mandatory repayment is $20 during the year, and the interest rate is 8%. What is interest expense on the average balance, and how does it differ from the beginning balance?",
+    "a": "Ending debt = 100 - 20 = 80, so the average balance = (100 + 80) / 2 = 90.\nInterest on average = 8% x 90 = $7.2.\nInterest on beginning = 8% x 100 = $8.0.\nThe beginning-balance method overstates interest by $0.8. In this case there's no circularity, because the repayment is fixed. The circularity appears only when the repayment depends on cash flow, such as a cash sweep or revolver.",
+    "keyPoints": [
+      "Ending debt = 80, average = 90",
+      "Average-balance interest = 8% × 90 = $7.2",
+      "Beginning-balance interest = 8% × 100 = $8.0, overstated $0.8",
+      "Watch out: fixed repayment means no circularity here"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-051",
+    "number": "FM-80",
+    "lesson": "fm-3s-3",
+    "q": "Where does interest expense show up across the three statements?",
+    "a": "Interest expense appears on the income statement below operating income, reducing pre-tax income and net income, with a tax shield at the company's tax rate. On the cash flow statement, cash interest is already inside net income, so there's no separate line unless part of it is non-cash, like PIK interest or amortization of financing fees, which gets added back. On the balance sheet, the lower net income reduces retained earnings, and the cash paid reduces cash, or increases the revolver if the company needs to borrow.",
+    "keyPoints": [
+      "IS: below operating income, reduces pre-tax income, tax shield",
+      "CFS: already in net income; add back only non-cash (PIK, fees)",
+      "BS: lower retained earnings, lower cash or higher revolver"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-052",
+    "number": "FM-130",
+    "lesson": "fm-3s-3",
+    "q": "Walk me through what happens in the loop if the interest rate on a revolver rises and the company has a cash shortfall.",
+    "a": "Higher interest expense lowers net income by the after-tax amount. Lower net income means lower operating cash flow, so the cash shortfall gets bigger and the company draws more on the revolver. A larger revolver balance raises average-balance interest again, which lowers net income a bit further, and so on. Each cycle is smaller than the last, so the model converges to a slightly higher revolver balance and interest expense than a single pass would suggest. On the balance sheet, the higher revolver balance is offset by lower retained earnings plus any cash change.",
+    "keyPoints": [
+      "Higher rate lowers net income by the after-tax amount",
+      "Lower cash flow widens the shortfall, so more revolver draw",
+      "More revolver raises interest again, in smaller steps",
+      "Converges to a slightly higher revolver and interest"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-053",
+    "number": "FM-103",
+    "lesson": "fm-3s-3",
+    "q": "What is the copy-paste macro approach to handling circularity, and why would you use it?",
+    "a": "Instead of iterative calculation, the model calculates interest with a formula in a helper row, and a macro repeatedly copies that result and pastes it as a value into the row the income statement actually uses. The macro loops until the pasted values and the calculated values match within a tolerance. It keeps the workbook free of true circular references, which makes it more stable and easier to audit, and some banks prefer it for that reason. The downsides are that you must rerun the macro after every change, and data tables won't trigger it.",
+    "keyPoints": [
+      "Helper row calculates interest; macro pastes it as a value",
+      "Loops until pasted and calculated values match",
+      "No true circular references: more stable, easier to audit",
+      "Watch out: rerun after every change; data tables won't trigger it"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-054",
+    "number": "FM-131",
+    "lesson": "fm-3s-3",
+    "q": "How do you model PIK interest, and does it create circularity?",
+    "a": "PIK (payment-in-kind) interest is not paid in cash. It accrues to the principal balance. In the debt schedule, ending balance = beginning balance + PIK interest - repayments. On the income statement it's still interest expense and reduces pre-tax income, and on the cash flow statement it's added back as a non-cash charge. If you calculate PIK on the beginning balance, there's no circularity, and that's typical because PIK usually compounds on the opening balance. If you use average balances, it becomes circular because interest depends on the ending balance, which includes the interest itself.",
+    "keyPoints": [
+      "PIK accrues to principal instead of being paid in cash",
+      "Ending debt = beginning + PIK − repayments",
+      "Interest expense on IS, added back on CFS",
+      "On beginning balance: no circularity; on average: circular"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-055",
+    "number": "FM-81",
+    "lesson": "fm-3s-3",
+    "q": "Why do models include a minimum cash balance, and how does it interact with the revolver?",
+    "a": "Companies need a certain amount of cash on hand to run day-to-day operations, so models set a minimum cash balance as an input, either a fixed amount or a percentage of revenue. The revolver and cash sweep logic only treat cash above that minimum as available. If cash would fall below the minimum, the revolver draws enough to restore it. If there's cash above the minimum, the excess repays the revolver and then any prepayable debt. Without a minimum, the model might sweep cash to zero, which isn't realistic.",
+    "keyPoints": [
+      "Companies need operating cash on hand",
+      "Input as a fixed amount or % of revenue",
+      "Only cash above the minimum is available to sweep",
+      "Revolver draws to restore the minimum"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-056",
+    "number": "FM-82",
+    "lesson": "fm-3s-3",
+    "q": "Is a circular reference in a model always an error?",
+    "a": "No. Some circular references are intentional, like interest calculated on average debt or cash balances, and they're a legitimate modeling choice when iterative calculation is on and a circuit breaker is in place. Accidental circular references, like a total that includes its own cell or a link that loops back through another sheet, are errors and should be fixed. The risk is that turning on iterative calculation stops Excel from warning you about new accidental loops, so good models document where the intentional circularity sits.",
+    "keyPoints": [
+      "No: intentional loops like average-balance interest are fine",
+      "Needs iterative calculation and a circuit breaker",
+      "Accidental loops are errors and should be fixed",
+      "Watch out: iteration stops Excel warning about new loops"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-057",
+    "number": "FM-8",
+    "lesson": "fm-3s-4",
+    "q": "Your balance sheet doesn't balance. What do you do?",
+    "a": "First, find the size and timing of the imbalance: look at the balance check row and find the first period where it isn't zero. Then check whether the difference equals a specific line item, or twice one, which suggests a sign error. Next, go line by line and make sure every change in a balance sheet account has a matching entry on the cash flow statement, and that ending cash on the balance sheet links to the cash flow statement. The most common culprits are missing links, sign errors, and items that appear on one statement but not the other.",
+    "keyPoints": [
+      "Find the first period where the check isn't zero",
+      "Does the gap equal a line item, or twice one (sign error)?",
+      "Match every balance sheet change to a CFS line",
+      "Confirm ending cash links from the CFS"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-058",
+    "number": "FM-9",
+    "lesson": "fm-3s-4",
+    "q": "What are the most common reasons a three-statement model doesn't balance?",
+    "a": "The usual suspect is a balance sheet item that changes but has no matching line on the cash flow statement, or the other way around. Then there are sign errors, like adding an increase in receivables instead of subtracting it. Balance sheet cash might be hardcoded or not linked to ending cash on the cash flow statement. Retained earnings might not pick up net income or dividends correctly. Non-cash items like D&A or SBC might be added back on the cash flow statement but not reflected on the balance sheet. And beginning balances might not link to the prior period's ending balances.",
+    "keyPoints": [
+      "Balance sheet change with no matching CFS line",
+      "Sign errors, like adding an AR increase",
+      "Cash hardcoded or not linked to the CFS",
+      "Retained earnings, non-cash items, or beginning balances mislinked"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-059",
+    "number": "FM-54",
+    "lesson": "fm-3s-4",
+    "q": "How can the size of the imbalance help you find the error?",
+    "a": "The amount is often the best clue. If the imbalance equals a line item exactly, like depreciation or a dividend, that item is probably missing from one statement. If it equals twice a line item, that usually means a sign error: the item was added when it should have been subtracted. You can divide the imbalance by two and search for that number. If it equals a line item times the tax rate or times one minus the tax rate, the problem is likely in how taxes or a tax-affected item are linked. Searching for the number with Ctrl+F in values can narrow things down fast.",
+    "keyPoints": [
+      "Equal to a line item: that item missing from one statement",
+      "Twice a line item: a sign error",
+      "Times tax rate or (1 − tax rate): a tax link problem",
+      "Search for the number with Ctrl+F"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-060",
+    "number": "FM-55",
+    "lesson": "fm-3s-4",
+    "q": "The balance sheet is off by the same amount in every forecast year. What does that tell you, compared with an imbalance that grows each year?",
+    "a": "A constant imbalance starting in the first forecast year usually means a one-time error: often the opening balance sheet doesn't balance, or a first-year link is wrong, and because cash carries forward the gap stays constant. An imbalance that grows or changes each year means a recurring flow is mislinked, for example depreciation not reducing PP&E, or a working capital change not hitting the cash flow statement, so the error builds each period. So: check the historical and opening balance sheet for a constant gap, and the period-by-period links for a changing one.",
+    "keyPoints": [
+      "Constant gap: one-time error, often opening balance sheet",
+      "Cash carries forward, so the gap stays constant",
+      "Growing gap: a recurring flow is mislinked",
+      "Example: depreciation not reducing PP&E"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-061",
+    "number": "FM-104",
+    "lesson": "fm-3s-4",
+    "q": "The difference is exactly twice the change in accounts payable. What's likely wrong?",
+    "a": "It's almost certainly a sign error on accounts payable in the cash flow statement. An increase in payables is a source of cash and should be added, while a decrease should be subtracted. If the model subtracts the increase instead of adding it, cash moves the wrong way by the amount of the change, so the gap between assets and liabilities plus equity is double the change. The fix is to make the cash flow line equal current AP minus prior AP for liabilities, and prior minus current for assets.",
+    "keyPoints": [
+      "A sign error on accounts payable in the CFS",
+      "An AP increase is a source of cash and should be added",
+      "Subtracting it moves cash the wrong way: gap = 2× change",
+      "Fix: liabilities = current − prior; assets = prior − current"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-062",
+    "number": "FM-105",
+    "lesson": "fm-3s-4",
+    "q": "How do you systematically check that every balance sheet item is reflected on the cash flow statement?",
+    "a": "Go through the balance sheet line by line and make sure each change has a home on the cash flow statement. Asset increases should be uses of cash, and liability and equity increases should be sources. A good test is to compute each account's change directly on the balance sheet and compare it with the corresponding cash flow line, with the right sign. Non-cash items should show up on both statements, like depreciation reducing PP&E and being added back. Any account with a change but no cash flow line, apart from cash itself, is the likely culprit.",
+    "keyPoints": [
+      "Go line by line through the balance sheet",
+      "Asset increases are uses; liability and equity increases are sources",
+      "Compare each account's change with its CFS line",
+      "Non-cash items must show up on both statements"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-063",
+    "number": "FM-56",
+    "lesson": "fm-3s-4",
+    "q": "How do you build a balance check in a model?",
+    "a": "Add a row under the balance sheet that calculates total assets minus total liabilities and equity for every period, for example:\n=ROUND(TotalAssets - TotalLiabilitiesAndEquity, 3)\nRounding avoids floating-point noise showing as a tiny nonzero value. Then add conditional formatting to highlight nonzero cells and a summary check at the top of the model, like =IF(SUMPRODUCT(ABS(CheckRow))>0.001, \"ERROR\", \"OK\"), so anyone opening the model sees instantly whether it balances in all periods.",
+    "keyPoints": [
+      "Row of total assets − total liabilities and equity each period",
+      "Round to avoid floating-point noise",
+      "Conditional formatting to flag nonzero cells",
+      "Summary check at the top: ERROR or OK"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-064",
+    "number": "FM-132",
+    "lesson": "fm-3s-4",
+    "q": "The balance sheet balances in most years but is off only in the years when the revolver is drawn. What would you look at?",
+    "a": "That points to the revolver logic. First, check that the revolver draw or repayment on the cash flow statement links to the same number that increases the revolver balance on the balance sheet, with the correct sign. Second, check whether the revolver balance on the balance sheet picks up both draws and repayments, not just one. Third, if interest is circular, make sure the loop has converged and that revolver interest actually flows into the income statement. A revolver that is calculated but not linked on one side is a classic cause.",
+    "keyPoints": [
+      "Points to the revolver logic",
+      "CFS draw links to the BS revolver balance with the right sign",
+      "BS balance picks up both draws and repayments",
+      "Check the loop converged and revolver interest hits the IS"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-065",
+    "number": "FM-133",
+    "lesson": "fm-3s-4",
+    "q": "The balance sheet imbalance grows each year by exactly that year's depreciation. What's wrong, and how do you fix it?",
+    "a": "Depreciation is being handled on only one side. Most likely it is expensed on the income statement and added back on the cash flow statement, but the PP&E roll-forward on the balance sheet does not subtract it. Assets are overstated by that year's depreciation, and because PP&E carries forward, the gap accumulates, so the imbalance grows by each year's depreciation. The fix is to have the PP&E schedule subtract depreciation from the same cell that feeds the income statement and cash flow statement, so all three stay consistent.",
+    "keyPoints": [
+      "Depreciation is missing from the PP&E roll-forward",
+      "It's expensed and added back, but PP&E isn't reduced",
+      "PP&E carries forward, so the gap accumulates",
+      "Fix: one depreciation cell feeds all three statements"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-066",
+    "number": "FM-83",
+    "lesson": "fm-3s-4",
+    "q": "Why does the balance sheet have to balance?",
+    "a": "Because of double-entry accounting. Every transaction affects at least two accounts so that assets always equal liabilities plus shareholders' equity. Assets are what the company owns, and liabilities and equity show how those assets were funded, by creditors or by owners. In a model, if the statements are linked correctly, every flow on the cash flow statement changes cash and one other balance sheet item, so the identity holds automatically. A model that doesn't balance has a linking error somewhere.",
+    "keyPoints": [
+      "Double-entry accounting: every transaction hits two accounts",
+      "Assets = liabilities + shareholders' equity",
+      "Liabilities and equity show how assets were funded",
+      "A model that doesn't balance has a linking error"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-067",
+    "number": "FM-57",
+    "lesson": "fm-3s-4",
+    "q": "Is it ever acceptable to plug a number to make the balance sheet balance?",
+    "a": "You should never plug an arbitrary number just to force the check to zero. It hides the real error, which usually distorts cash, debt, and valuation. What is legitimate is a funding plug built into the model's logic, such as cash or the revolver absorbing surplus or shortfall, because that reflects how the company actually funds itself. Even then, the model has to balance for the right reason: every flow must be linked properly, and the plug only balances funding, not errors. If someone hardcodes a figure called 'other' to fix a gap, that's a red flag in review.",
+    "keyPoints": [
+      "Never plug an arbitrary number to force the check",
+      "It hides the error and distorts cash, debt, and valuation",
+      "A funding plug like cash or revolver is legitimate",
+      "Watch out: a hardcoded 'other' line is a red flag"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-068",
+    "number": "FM-58",
+    "lesson": "fm-3s-4",
+    "q": "The model adds back stock-based compensation on the cash flow statement, but the balance sheet doesn't balance. What's likely missing?",
+    "a": "The equity side of the SBC entry. SBC is an expense that reduces net income and retained earnings, and it's added back on the cash flow statement because no cash left the business. The offset is an increase in common stock or APIC, since the company issued equity to employees. If the model adds it back on the cash flow statement but doesn't increase equity, cash is higher than liabilities plus equity by the SBC amount. The fix is to link SBC into the equity roll-forward.",
+    "keyPoints": [
+      "The equity side of the SBC entry is missing",
+      "SBC reduces net income and retained earnings",
+      "Offset: common stock/APIC increases by the SBC amount",
+      "Fix: link SBC into the equity roll-forward"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-069",
+    "number": "FM-30",
+    "lesson": "fm-3s-4",
+    "q": "What happens if the cash balance on the balance sheet is hardcoded or not linked to the cash flow statement?",
+    "a": "The model will almost never balance, or it will balance by accident in one period and break as soon as an input changes. Balance sheet cash must equal ending cash from the cash flow statement: beginning cash plus net change in cash. If cash is hardcoded, every change in net income, working capital, capex, or financing changes liabilities plus equity or other assets without changing cash, so an imbalance appears. It's one of the first links to check, and a quick way to confirm is to trace precedents on the balance sheet cash cell.",
+    "keyPoints": [
+      "The model will almost never balance",
+      "BS cash must equal beginning cash + net change in cash",
+      "Any input change breaks a hardcoded cash balance",
+      "Check by tracing precedents on the cash cell"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-070",
+    "number": "FM-134",
+    "lesson": "fm-3s-4",
+    "q": "The model has a circular reference, and now the balance check and many cells show errors. What happened, and how do you fix it?",
+    "a": "An error, such as a #REF! or #DIV/0! from a bad input or a deleted cell, got into the circular loop. With iterative calculation on, the error keeps feeding through interest, net income, cash, and debt, so it spreads everywhere and stays even after you fix the source. The fix is to set the circuit breaker to off so interest no longer depends on the loop, which clears the errors, then fix the original cause, then turn the breaker back on. If there's no circuit breaker, you may need to temporarily replace the interest formula with a hardcode.",
+    "keyPoints": [
+      "An error like #REF! or #DIV/0! got into the loop",
+      "Iteration keeps feeding it, so it spreads and persists",
+      "Turn the breaker off, fix the cause, turn it back on",
+      "No breaker: temporarily hardcode the interest formula"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-071",
+    "number": "FM-106",
+    "lesson": "fm-3s-4",
+    "q": "Where do working capital sign errors usually come from, and how do you avoid them?",
+    "a": "They usually come from mixing up assets and liabilities. For operating assets like receivables and inventory, an increase uses cash, so the cash flow line is prior balance minus current balance. For operating liabilities like payables and accrued expenses, an increase is a source of cash, so the line is current minus prior. A common mistake is using the same formula for both. A simple habit is to label each line clearly and check that when receivables go up, operating cash flow goes down.",
+    "keyPoints": [
+      "They come from mixing up assets and liabilities",
+      "Assets: prior − current (increase uses cash)",
+      "Liabilities: current − prior (increase is a source)",
+      "Sanity check: AR up should mean operating cash flow down"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-072",
+    "number": "FM-84",
+    "lesson": "fm-3s-4",
+    "q": "What should the balance check show, and how much of a difference is acceptable?",
+    "a": "It should show zero in every period. In practice, Excel's floating-point arithmetic can produce tiny differences like 0.0000001, so the check should round the difference or use a tolerance, such as flagging only when the absolute value exceeds 0.001. Anything larger than rounding noise, even a small amount, means something isn't linked properly and should be investigated, since small errors often grow in later periods or signal a missing line.",
+    "keyPoints": [
+      "Zero in every period",
+      "Allow for floating-point noise with rounding or a tolerance",
+      "Flag only when the absolute value exceeds ~0.001",
+      "Watch out: any real difference, however small, needs investigating"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-073",
+    "number": "FM-135",
+    "lesson": "fm-3s-4",
+    "q": "You've inherited a large model from someone else and the balance sheet doesn't balance. How do you approach it?",
+    "a": "Start by understanding the structure: find the balance check, the input sheets, and the order the model calculates in. Then find the first period where the check fails, since later periods often inherit that error. In that period, compare the change in each balance sheet account with the matching cash flow statement line, and look for items that only appear on one statement. Use the size of the imbalance as a clue, trace precedents on suspicious lines, and check for hardcodes or broken links. If there's a circularity, turn the circuit breaker off first to isolate the loop from the imbalance.",
+    "keyPoints": [
+      "Understand structure: balance check, inputs, calculation order",
+      "Find the first period the check fails",
+      "Compare each BS change with its CFS line; use the gap size",
+      "If circular, turn the breaker off first"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-074",
+    "number": "FM-107",
+    "lesson": "fm-3s-4",
+    "q": "The model forecasts dividends, but the balance sheet is off by the dividend amount. What's wrong?",
+    "a": "The dividend is being recorded on only one statement. Either it's an outflow on the cash flow statement but isn't subtracted in the retained earnings roll-forward, which leaves equity too high, or it reduces retained earnings but isn't on the cash flow statement, which leaves cash too high. The fix is to link both to a single dividend calculation: a financing outflow on the cash flow statement and a reduction in retained earnings, both driven by the same cell.",
+    "keyPoints": [
+      "The dividend is recorded on only one statement",
+      "CFS only: equity too high; RE only: cash too high",
+      "Fix: one dividend cell drives both",
+      "Financing outflow and a reduction in retained earnings"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-075",
+    "number": "FM-136",
+    "lesson": "fm-3s-4",
+    "q": "A model shows a deferred tax liability that grows each year, and the balance sheet is off by that change. What's missing?",
+    "a": "The change in the deferred tax liability isn't on the cash flow statement. A rising DTL means book taxes on the income statement are higher than cash taxes paid, usually because tax depreciation is faster than book depreciation. The income statement already reflects the higher book tax expense, so the increase in the DTL has to be added back in operating activities as a non-cash item. Without that line, cash is understated by the change in the DTL each year, so the balance sheet doesn't balance.",
+    "keyPoints": [
+      "The DTL change is missing from the CFS",
+      "Rising DTL: book taxes exceed cash taxes",
+      "Usually from faster tax depreciation",
+      "Add the DTL increase back in operations"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-three-statement-076",
+    "number": "FM-85",
+    "lesson": "fm-3s-4",
+    "q": "The historical balance sheet you entered doesn't balance. What would you check?",
+    "a": "First, check data entry: transposed digits, numbers entered in the wrong units, or a line typed into the wrong row. Second, check your subtotals, to make sure total assets and total liabilities and equity sum the right rows without double-counting a subtotal. Third, look for items that are easy to miss, like noncontrolling interest, preferred stock, or other comprehensive income. Compare your totals directly with the reported totals in the filing to find which side is off.",
+    "keyPoints": [
+      "Data entry: transposed digits, units, wrong rows",
+      "Subtotals: correct rows, no double-counting",
+      "Easy-to-miss items: NCI, preferred stock, OCI",
+      "Compare totals with the filing to find which side is off"
+    ],
+    "difficulty": "easy"
+  }
+]

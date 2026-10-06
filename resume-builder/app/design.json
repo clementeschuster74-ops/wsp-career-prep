@@ -1,0 +1,359 @@
+{
+  "paper": {
+    "group": "Page",
+    "label": "Paper size",
+    "default": "letter",
+    "options": {
+      "letter": "US Letter",
+      "a4": "A4"
+    }
+  },
+  "marginX": {
+    "group": "Page",
+    "label": "Side margins",
+    "default": 0.5625,
+    "min": 0.25,
+    "max": 1.25,
+    "step": 0.0625,
+    "unit": "in"
+  },
+  "marginY": {
+    "group": "Page",
+    "label": "Top & bottom margins",
+    "default": 0.5,
+    "min": 0.25,
+    "max": 1.25,
+    "step": 0.0625,
+    "unit": "in"
+  },
+  "font": {
+    "group": "Typography",
+    "label": "Font",
+    "default": "garamond",
+    "options": {
+      "garamond": "Garamond",
+      "times": "Times New Roman",
+      "georgia": "Georgia",
+      "arial": "Arial",
+      "verdana": "Verdana",
+      "courier": "Courier New"
+    }
+  },
+  "fontSize": {
+    "group": "Typography",
+    "label": "Body size",
+    "default": 11,
+    "min": 8,
+    "max": 14,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "lineHeight": {
+    "group": "Typography",
+    "label": "Line height",
+    "default": 1.125,
+    "min": 1,
+    "max": 2,
+    "step": 0.025,
+    "unit": "\u00d7"
+  },
+  "nameSize": {
+    "group": "Typography",
+    "label": "Name size",
+    "default": 20,
+    "min": 14,
+    "max": 30,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "contactSize": {
+    "group": "Typography",
+    "label": "Contact size",
+    "default": 11,
+    "min": 8,
+    "max": 14,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "sectionSize": {
+    "group": "Typography",
+    "label": "Section title size",
+    "default": 11,
+    "min": 8,
+    "max": 16,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "roleStyle": {
+    "group": "Typography",
+    "label": "Role style",
+    "default": "italic",
+    "options": {
+      "normal": "Regular",
+      "italic": "Italic",
+      "bold": "Bold",
+      "underline": "Underline",
+      "strike": "Strikethrough"
+    }
+  },
+  "headerAlign": {
+    "group": "Headings & details",
+    "label": "Header alignment",
+    "default": "auto",
+    "options": {
+      "auto": "Template default",
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    }
+  },
+  "nameCase": {
+    "group": "Headings & details",
+    "label": "Name case",
+    "default": "original",
+    "options": {
+      "original": "As written",
+      "capitalize": "Capitalize",
+      "upper": "UPPERCASE",
+      "lower": "lowercase"
+    }
+  },
+  "headingCase": {
+    "group": "Headings & details",
+    "label": "Section title case",
+    "default": "auto",
+    "options": {
+      "auto": "Template default",
+      "original": "As written",
+      "upper": "UPPERCASE"
+    }
+  },
+  "headingLine": {
+    "group": "Headings & details",
+    "label": "Section divider",
+    "default": "solid",
+    "options": {
+      "solid": "Line",
+      "none": "None"
+    }
+  },
+  "delimiter": {
+    "group": "Headings & details",
+    "label": "Contact separator",
+    "default": "bar",
+    "options": {
+      "bar": "|",
+      "dot": "\u2022",
+      "dash": "\u2013",
+      "diamond": "\u25c7",
+      "floral": "\u2756 Floral diamond",
+      "none": "None"
+    }
+  },
+  "dateStyle": {
+    "group": "Headings & details",
+    "label": "Dates",
+    "default": "original",
+    "options": {
+      "original": "As written",
+      "long": "January 2026",
+      "short": "Jan 2026",
+      "numeric": "01/2026",
+      "dotted": "01.2026",
+      "shortYear": "Jan \u201926",
+      "slash": "Jan/2026",
+      "year": "2026"
+    }
+  },
+  "sectionGap": {
+    "group": "Spacing",
+    "label": "Between sections",
+    "default": 6.2,
+    "min": 0,
+    "max": 18,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "sectionAfter": {
+    "group": "Spacing",
+    "label": "Title to content",
+    "default": 1.5,
+    "min": 0,
+    "max": 12,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "entryGap": {
+    "group": "Spacing",
+    "label": "Between entries",
+    "default": 6.2,
+    "min": 0,
+    "max": 18,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "contactGap": {
+    "group": "Spacing",
+    "label": "Name to contact",
+    "default": 8,
+    "min": 0,
+    "max": 18,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "detailGap": {
+    "group": "Spacing",
+    "label": "Between details",
+    "default": 0,
+    "min": 0,
+    "max": 10,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "roleGap": {
+    "group": "Spacing",
+    "label": "Role to bullets",
+    "default": 0,
+    "min": 0,
+    "max": 12,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "bulletGap": {
+    "group": "Spacing",
+    "label": "Between bullets",
+    "default": 0,
+    "min": 0,
+    "max": 12,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "bulletStyle": {
+    "group": "Bullets",
+    "label": "List style",
+    "default": "square",
+    "options": {
+      "square": "\u25aa Square",
+      "disc": "\u2022 Bullet",
+      "circle": "\u25cb Circle",
+      "dash": "\u2013 Dash",
+      "number": "1. Numbered",
+      "none": "None"
+    }
+  },
+  "bulletAlign": {
+    "group": "Bullets",
+    "label": "Text alignment",
+    "default": "justify",
+    "options": {
+      "justify": "Justified",
+      "left": "Left"
+    }
+  },
+  "bulletIndent": {
+    "group": "Bullets",
+    "label": "Bullet indent",
+    "default": 10.5,
+    "min": 8,
+    "max": 30,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "subBulletIndent": {
+    "group": "Bullets",
+    "label": "Nested indent",
+    "default": 18,
+    "min": 14,
+    "max": 40,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "accentColor": {
+    "group": "Headings & details",
+    "label": "Custom accent",
+    "default": "#303030",
+    "color": true
+  },
+  "linkColor": {
+    "group": "Headings & details",
+    "label": "Link color",
+    "default": "#303030",
+    "color": true
+  },
+  "contactSpacing": {
+    "group": "Horizontal spacing",
+    "label": "Between header details",
+    "default": 0,
+    "min": 0,
+    "max": 18,
+    "step": 0.5,
+    "unit": "pt"
+  },
+  "groupWorkPreferences": {
+    "group": "Personal information",
+    "label": "Group work preferences",
+    "default": "off",
+    "options": {
+      "off": "Off",
+      "on": "On"
+    }
+  },
+  "experienceGrouping": {
+    "group": "Work experience",
+    "label": "Show work experience by",
+    "default": "position",
+    "options": {
+      "organization": "Group by organization",
+      "position": "Group by position"
+    }
+  },
+  "educationCurrentDate": {
+    "group": "Education",
+    "label": "Use current date instead of Present",
+    "default": "off",
+    "options": {
+      "off": "Off",
+      "on": "On"
+    }
+  },
+  "roleBold": {
+    "group": "Work experience",
+    "label": "Bold",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "unit": "",
+    "binary": true
+  },
+  "roleItalic": {
+    "group": "Work experience",
+    "label": "Italic",
+    "default": 1,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "unit": "",
+    "binary": true
+  },
+  "roleUnderline": {
+    "group": "Work experience",
+    "label": "Underline",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "unit": "",
+    "binary": true
+  },
+  "roleStrike": {
+    "group": "Work experience",
+    "label": "Strikethrough",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "unit": "",
+    "binary": true
+  }
+}

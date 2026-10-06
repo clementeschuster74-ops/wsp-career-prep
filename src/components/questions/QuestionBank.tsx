@@ -1,0 +1,848 @@
+import {
+  ArrowDownUp,
+  Calculator,
+  ChartNoAxesColumnIncreasing,
+  CircleCheck,
+  ChevronLeft,
+  Flame,
+  Gauge,
+  ChevronRight,
+  Goal,
+  LibraryBig,
+  Star,
+} from 'lucide-react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { ChapterTabs } from '@/components/home/ChapterTabs'
+import { RolePicker } from '@/components/shared/RolePicker'
+import { useRole } from '@/lib/role'
+import { DifficultyIcon, TierIcon } from '@/components/questions/MetaIcons'
+import { QuestionDetail, type Browsing } from '@/components/questions/QuestionDetail'
+import { QuestionRow } from '@/components/questions/QuestionRow'
+import { YourList } from '@/components/questions/YourList'
+import {
+  FilterButtons,
+  FilterMenu,
+  toggledIn,
+  type Facet,
+} from '@/components/questions/FilterControls'
+import { ListSearch } from '@/components/shared/ListSearch'
+import { chaptersFor, type Chapter } from '@/data/curriculum'
+import { CONCEPTS, conceptsOf } from '@/data/focus'
+import { lastScore, scoreBandOf, useProgress } from '@/data/progress'
+import { LIST_TIERS, SCORE_BANDS, SORTS, type ScoreBand, type SortId } from '@/data/questionMeta'
+import { tierOf, topicQuestionsFor, yourList, type ListTopic, type Tier } from '@/data/relevance'
+import {
+  DIFFICULTIES,
+  chapterOf,
+  numberOf,
+  questionByNumber,
+  type Question,
+} from '@/data/questions'
+import { historyState, navigate, useLocation } from '@/lib/router'
+import { questionsUrl, readQuestionView, subpath, type QuestionView } from '@/lib/routes'
+import { cn, normalize } from '@/lib/utils'
+
+export function QuestionBank({
+  onOpenLesson,
+}: {
+  onOpenLesson: (lessonId: string, from?: string) => void
+}) {
+  const progress = useProgress()
+  // Everything the list shows lives in the URL (see lib/routes), so reload, Back, and shared links
+  // land in the same place. /questions/ACC-12 opens that question over the same filters.
+  const role = useRole()
+  const { path, params } = useLocation()
+  const view = readQuestionView(params)
+  const open = questionByNumber(subpath(path, 'question-bank') ?? '')
+  // A bare /questions opens on your list (the questions that matter most for the role), and so
+  // does list=yours, with its filters; a question opened from it keeps stepping through it.
+  // Otherwise it's All questions.
+  const yours = open ? view.yours : view.yours || [...params.keys()].length === 0
+  const yoursUrl = questionsUrl({ ...EMPTY_VIEW, yours: true })
+  // All questions shows one topic at a time (an old link's topic=all falls back to the default);
+  // on your list a topic is a filter, null for every topic.
+  const urlTopic = view.topic === 'all' ? null : view.topic
+  const chapter: Chapter = urlTopic ?? (open ? chapterOf(open) : 'Accounting')
+  // Your list opens on the role's first topic; topic=all shows every topic.
+  const fullList = yourList(role)
+  const listTopic: Chapter | null = !yours
+    ? null
+    : view.topic === 'all'
+      ? null
+      : (urlTopic ?? fullList[0]?.topic ?? null)
+  // How your list's topic filter goes in the URL.
+  const listTopicParam: Chapter | 'all' = listTopic ?? 'all'
+  const query = view.q
+  const tiers = view.tiers
+  const difficulties = view.difficulties
+  const scores = view.scores
+  const starredOnly = view.starred
+  const sort: SortId = view.sort ?? 'number'
+  // Filter changes replace the history entry and go back to page 1.
+  const update = (patch: Partial<QuestionView>) =>
+    navigate(
+      questionsUrl({ ...view, yours, topic: yours ? listTopicParam : chapter, page: 1, ...patch }),
+      {
+        replace: true,
+      },
+    )
+  // Search looks through what you're on: your list (every topic of it, since people search when
+  // they don't know where something lives), or on All questions the whole bank.
+  const setQuery = (q: string) => update(yours && q ? { q, topic: 'all' } : { q })
+  const setChapter = (topic: Chapter) => update({ topic })
+  const [quickId, setQuickId] = useState<string | null>(null)
+  // Coming back from a question returns to where you were in the list.
+  const listScroll = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    if (open || listScroll.current === null) return
+    window.scrollTo(0, listScroll.current)
+    listScroll.current = null
+  })
+
+  // Each topic's questions for the role: must-know, then essential, then the rest.
+  const topicQuestions = (c: Chapter) => topicQuestionsFor(role, c)
+  const q = normalize(query.trim())
+  // Whether a question passes a set of filters (the current ones, or them with a change).
+  type Filters = Pick<QuestionView, 'tiers' | 'difficulties' | 'scores' | 'starred'>
+  const passes = (x: Question, f: Filters) =>
+    (!f.tiers.length || f.tiers.some((t) => t === tierOf(role, x))) &&
+    (!f.difficulties.length || f.difficulties.includes(x.difficulty)) &&
+    (!f.scores.length || f.scores.includes(scoreBandOf(progress.drills[x.id]))) &&
+    (!f.starred || !!progress.starred[x.id]) &&
+    (!view.concept || conceptsOf(x).includes(view.concept)) &&
+    (!q || normalize(`${numberOf(x)} ${x.q} ${(x.variants ?? []).join(' ')} ${x.a}`).includes(q))
+  const current: Filters = { tiers, difficulties, scores, starred: starredOnly }
+  const matches = (x: Question) => passes(x, current)
+  const byRole = chaptersFor(role)
+  // Puts questions in the chosen sort, ties by number.
+  const order = (xs: Question[]) => {
+    const [by, dir] = sort.split('-') as [string, string | undefined]
+    const key = (x: Question): number | undefined =>
+      by === 'asked'
+        ? TIER_RANK[tierOf(role, x)]
+        : by === 'difficulty'
+          ? DIFFICULTY_RANK[x.difficulty]
+          : by === 'score'
+            ? lastScore(progress.drills[x.id])
+            : 0
+    // Asked counts up from most often; number, difficulty, and score count up from low.
+    const up = by === 'asked' ? dir !== 'asc' : by === 'number' ? dir !== 'desc' : dir === 'asc'
+    // By number: topics in the role's order, then number within each.
+    const byNumber = (a: Question, b: Question) =>
+      (byRole.indexOf(chapterOf(a)) - byRole.indexOf(chapterOf(b)) ||
+        a.number.localeCompare(b.number, undefined, { numeric: true })) *
+      (by === 'number' && !up ? -1 : 1)
+    return [...xs].sort((a, b) => {
+      const ka = key(a)
+      const kb = key(b)
+      if (ka === kb) return byNumber(a, b)
+      // Unscored questions go last either way.
+      if (ka === undefined) return 1
+      if (kb === undefined) return -1
+      return up ? ka - kb : kb - ka
+    })
+  }
+
+  const chapters = [chapter]
+  // A search looks in every topic (people often search because they don't know where something
+  // lives): the current topic first, then the rest in their usual order. Otherwise, just this one.
+  // Other topics follow in order of how much they matter for the role.
+  const listChapters = q ? [chapter, ...byRole.filter((c) => c !== chapter)] : chapters
+  // One list per topic, sorted across the whole topic rather than by section.
+  const groups = listChapters
+    .map((c) => ({
+      chapter: c,
+      questions: order(topicQuestions(c).filter(matches)),
+    }))
+    .filter((g) => g.questions.length > 0)
+  const shown = groups.reduce((n, g) => n + g.questions.length, 0)
+
+  // Your list: its topics (or the one picked), each must-know then essential, filtered.
+  const inScope = fullList.filter((t) => !listTopic || t.topic === listTopic)
+  const scopeQuestions = (keep: (x: Question) => boolean) =>
+    inScope
+      .map((t) => ({
+        topic: t.topic,
+        mustKnow: t.mustKnow.filter(keep),
+        essential: t.essential.filter(keep),
+      }))
+      .filter((t) => t.mustKnow.length + t.essential.length > 0)
+  const shownList = scopeQuestions(matches)
+  // Your list as one list in the chosen sort.
+  const sorted = (list: ListTopic[]) => order(list.flatMap((t) => [...t.mustKnow, ...t.essential]))
+
+  const yourQuestions = sorted(shownList)
+
+  // Both views page through their list (your list as one list; All questions in order, then
+  // regrouped, so a topic can run across two pages).
+  const [pageSize, setPageSize] = useState(loadPageSize)
+  const topRef = useRef<HTMLDivElement>(null)
+  const total = yours ? yourQuestions.length : shown
+  const pageCount = Math.max(1, Math.ceil(total / pageSize))
+  const page = Math.min(view.page, pageCount)
+  const goTo = (next: number) => {
+    navigate(
+      questionsUrl({
+        ...view,
+        ...(yours ? { yours: true, topic: listTopicParam } : { topic: chapter }),
+        page: next,
+      }),
+      { replace: true },
+    )
+    topRef.current?.scrollIntoView({ block: 'start' })
+  }
+  const first = (page - 1) * pageSize
+  let offset = 0
+  const pageGroups = groups
+    .map((g) => {
+      const start = offset
+      offset += g.questions.length
+      return {
+        ...g,
+        total: g.questions.length,
+        questions: g.questions.slice(
+          Math.max(0, first - start),
+          Math.max(0, first + pageSize - start),
+        ),
+      }
+    })
+    .filter((g) => g.questions.length > 0)
+
+  const narrowed =
+    !!q ||
+    tiers.length > 0 ||
+    difficulties.length > 0 ||
+    scores.length > 0 ||
+    starredOnly ||
+    !!view.concept
+  const cleared = {
+    q: '',
+    tiers: [],
+    difficulties: [],
+    scores: [],
+    starred: false,
+    concept: null,
+  }
+  const clear = () => update(cleared)
+
+  // Opening a question adds a history entry marked as coming from the list, so the page's own back
+  // arrow can be a real Back (keeping scroll and page) rather than a fresh visit.
+  const openQuestion = (x: Question) => {
+    listScroll.current = window.scrollY
+    // Keep the expanded answer so Back restores the same list height and scroll position.
+    // Opened from another topic's search results, it browses that topic (same search and filters).
+    navigate(
+      questionsUrl(
+        yours ? { ...view, yours: true, topic: listTopicParam } : { ...view, topic: chapterOf(x) },
+        x.number,
+      ),
+      { state: { fromList: true } },
+    )
+    window.scrollTo(0, 0)
+  }
+
+  // The filters as facets (Tier on your list, Difficulty, Score), each a set of buttons with
+  // icons. `set` applies a change: on the list it narrows the list, on a question it narrows the
+  // list being stepped through without leaving it.
+  const tierFacet: Facet & { icon: ReactNode } = {
+    key: 'tiers',
+    label: 'Asked',
+    icon: <Flame className="size-4" strokeWidth={1.75} />,
+    selected: tiers,
+    options: LIST_TIERS.map((t) => ({
+      id: t.id,
+      label: t.label,
+      icon: <TierIcon tier={t.id} />,
+    })),
+  }
+  const facets: (Facet & { icon: ReactNode })[] = [
+    ...(yours ? [tierFacet] : []),
+    {
+      key: 'difficulties',
+      label: 'Difficulty',
+      icon: <ChartNoAxesColumnIncreasing className="size-4" strokeWidth={1.75} />,
+      selected: difficulties,
+      options: DIFFICULTIES.map((d) => ({
+        id: d.id,
+        label: d.label,
+        icon: <DifficultyIcon level={d.id} />,
+      })),
+    },
+    {
+      key: 'scores',
+      label: 'Score',
+      icon: <Gauge className="size-4" strokeWidth={1.75} />,
+      selected: scores,
+      options: SCORE_BANDS.map((b) => ({
+        id: b.id,
+        label: b.label,
+        icon: <ScoreDot band={b.id} />,
+      })),
+    },
+  ]
+  const on = tiers.length + difficulties.length + scores.length + (starredOnly ? 1 : 0)
+  const toggleIn = (set: (patch: Partial<QuestionView>) => void, key: string, id: string) =>
+    set({
+      [key]: toggledIn(
+        facets.find((f) => f.key === key)!,
+        id,
+      ),
+    } as Partial<QuestionView>)
+  const clearButtons = (set: (patch: Partial<QuestionView>) => void) =>
+    set({ tiers: [], difficulties: [], scores: [], starred: false })
+  const filterButtons = (set: (patch: Partial<QuestionView>) => void) => (
+    <FilterButtons
+      facets={facets}
+      starred={starredOnly}
+      onToggle={(key, id) => toggleIn(set, key, id)}
+      onStarred={() => set({ starred: !starredOnly })}
+    />
+  )
+  // The question page's Filters menu: the same buttons, and Clear all.
+  const allFilters = (set: (patch: Partial<QuestionView>) => void) => (
+    <div className="space-y-3">
+      {filterButtons(set)}
+      {on > 0 && (
+        <button
+          type="button"
+          onClick={() => clearButtons(set)}
+          className="text-[12px] text-muted underline-offset-2 hover:text-ink-strong hover:underline"
+        >
+          Clear all
+        </button>
+      )}
+    </div>
+  )
+
+  // The filters behind the open question's list, for its "Browsing" line, each removable there.
+  const scope = yours ? (listTopic ? `Your list: ${listTopic}` : 'Your list') : chapter
+  const browsingFor = (set: (patch: Partial<QuestionView>) => void): Browsing => ({
+    scope,
+    filters: [
+      ...(view.concept && CONCEPTS[view.concept]
+        ? [
+            {
+              key: 'concept',
+              label: `Testing: ${CONCEPTS[view.concept].title}`,
+              icon: <Goal className="size-3.5" strokeWidth={2} />,
+              remove: () => set({ concept: null }),
+            },
+          ]
+        : []),
+      ...(q ? [{ key: 'q', label: `“${query.trim()}”`, remove: () => set({ q: '' }) }] : []),
+      ...LIST_TIERS.filter((t) => tiers.includes(t.id)).map((t) => ({
+        key: `tier-${t.id}`,
+        label: t.label,
+        icon: <TierIcon tier={t.id} />,
+        remove: () => set({ tiers: tiers.filter((x) => x !== t.id) }),
+      })),
+      ...DIFFICULTIES.filter((d) => difficulties.includes(d.id)).map((d) => ({
+        key: d.id,
+        label: d.label,
+        icon: <DifficultyIcon level={d.id} />,
+        remove: () => set({ difficulties: difficulties.filter((x) => x !== d.id) }),
+      })),
+      ...SCORE_BANDS.filter((b) => scores.includes(b.id)).map((b) => ({
+        key: `score-${b.id}`,
+        label: b.id === 'none' ? b.label : `Score ${b.label}`,
+        icon: <ScoreDot band={b.id} />,
+        remove: () => set({ scores: scores.filter((x) => x !== b.id) }),
+      })),
+      ...(starredOnly
+        ? [
+            {
+              key: 'starred',
+              label: 'Starred',
+              icon: <Star className="size-3.5" strokeWidth={2} />,
+              remove: () => set({ starred: false }),
+            },
+          ]
+        : []),
+    ],
+    controls: allFilters(set),
+  })
+
+  const listFor = (t: Chapter) => topicQuestions(t).filter(matches)
+
+  if (open) {
+    // From your list, Previous and Next walk your list as filtered (unless the question has left
+    // it, say after a role change). Either way the open question stays in its own list, even if it
+    // no longer matches (say it was unstarred while browsing starred ones), so they keep their
+    // place.
+    const keep = (x: Question) => x.id === open.id || matches(x)
+    const mine = sorted(scopeQuestions(keep))
+    const fromYours = yours && mine.some((x) => x.id === open.id)
+    const list = fromYours ? mine : chapters.flatMap((c) => order(topicQuestions(c).filter(keep)))
+    const go = (x: Question, patch: Partial<QuestionView> = {}, keepState = true) => {
+      const where = fromYours
+        ? { yours: true, topic: listTopicParam }
+        : { yours: false, topic: chapter }
+      navigate(questionsUrl({ ...view, ...where, ...patch }, x.number), {
+        replace: true,
+        state: keepState ? historyState() : null,
+      })
+      window.scrollTo(0, 0)
+    }
+    return (
+      <QuestionDetail
+        autoDrill={params.get('drill') === '1'}
+        list={list}
+        index={list.indexOf(open)}
+        browsing={browsingFor((patch) => go(open, patch, false))}
+        topic={chapter}
+        listFor={listFor}
+        // Switching topic or showing all changes the list, so Back goes to that list, not the old one.
+        onSwitch={(t, x) => go(x, { topic: t, yours: false }, false)}
+        onShowAll={narrowed ? () => go(open, cleared, false) : undefined}
+        chapterOf={chapterOf}
+        onGo={(index) => go(list[index])}
+        onBack={() =>
+          historyState()?.fromList
+            ? window.history.back()
+            : navigate(
+                questionsUrl({
+                  ...view,
+                  ...(fromYours ? { topic: listTopicParam } : { topic: chapter }),
+                }),
+              )
+        }
+        onOpenLesson={onOpenLesson}
+      />
+    )
+  }
+
+  // An empty starred view explains how to fill it, unless other filters are what emptied it.
+  const emptyHint =
+    starredOnly && !q && !difficulties.length
+      ? 'No starred questions yet. Star a question to save it here.'
+      : null
+
+  return (
+    <div className="question-bank mx-auto max-w-[1120px] pt-[47px] pb-16">
+      <div className="question-bank-header flex items-start justify-between gap-4">
+        <h1 className="flex items-center gap-3 text-[26px] leading-8 font-semibold text-ink-strong">
+          <LibraryBig className="size-[26px] shrink-0" strokeWidth={1.75} />
+          Question Bank
+        </h1>
+        <div className="flex shrink-0 items-center gap-3">
+          <RolePicker />
+        </div>
+      </div>
+      {/* Your list first; everything, with topics and filters, behind it */}
+      <div role="tablist" aria-label="Questions" className="mt-8 flex gap-6">
+        {[
+          { label: 'Your list', on: yours, url: yoursUrl },
+          {
+            label: 'All questions',
+            on: !yours,
+            url: questionsUrl({ ...view, yours: false, topic: chapter, tiers: [], page: 1 }),
+          },
+        ].map((t) => (
+          <button
+            key={t.label}
+            type="button"
+            role="tab"
+            aria-selected={t.on}
+            onClick={() => !t.on && navigate(t.url)}
+            className={cn(
+              'h-9 rounded-full px-[17px] text-[14px] whitespace-nowrap transition-colors',
+              t.on
+                ? 'bg-tab font-medium text-ink-strong'
+                : 'text-track-inactive hover:bg-row hover:text-ink-strong',
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="question-topics mt-6">
+        {yours ? (
+          // Your list's topics, with how many questions each has on it; the first topic by default
+          <ChapterTabs
+            size="small"
+            value={listTopic}
+            onChange={setChapter}
+            order={fullList.map((t) => t.topic)}
+            all={{
+              label: 'All topics',
+              count: listSize(fullList),
+              onSelect: () => update({ topic: 'all' }),
+            }}
+            count={(c) => listSize(fullList.filter((t) => t.topic === c))}
+          />
+        ) : (
+          // Every topic, with how many questions it has
+          <ChapterTabs
+            size="small"
+            value={chapter}
+            onChange={setChapter}
+            order={byRole}
+            count={(c) => topicQuestions(c).length}
+          />
+        )}
+      </div>
+
+      {/* Search, then one Filters menu; what's on shows beside it as removable chips */}
+      <div className="question-toolbar mt-6 flex flex-wrap items-center gap-2">
+        <ListSearch
+          value={query}
+          onChange={setQuery}
+          label={yours ? 'Search your list' : 'Search all questions'}
+        />
+        <FilterMenu
+          facets={facets}
+          starred={starredOnly}
+          sort={{
+            options: SORTS,
+            value: sort,
+            onChange: (id) => update({ sort: id as SortId }),
+          }}
+          chips={[
+            // The search box shows its own query.
+            ...browsingFor(update).filters.filter((f) => f.key !== 'q'),
+            ...(sort !== 'number'
+              ? [
+                  {
+                    key: 'sort',
+                    label: SORTS.find((o) => o.id === sort)!.label,
+                    icon: <ArrowDownUp className="size-3.5" strokeWidth={2} />,
+                    remove: () => update({ sort: 'number' }),
+                  },
+                ]
+              : []),
+          ]}
+          onToggle={(key, id) => toggleIn(update, key, id)}
+          onStarred={() => update({ starred: !starredOnly })}
+          onClear={() => update({ ...cleared, q: query, sort: 'number' })}
+        />
+        <div
+          role="group"
+          aria-label="Question progress"
+          className="flex h-[38px] items-center gap-1 rounded-lg border border-card-border-hover p-1"
+        >
+          {[
+            {
+              label: 'Weak',
+              hint: 'Latest score below 5 out of 10',
+              icon: Gauge,
+              on: scores.includes('0-4'),
+              toggle: () => update({ scores: scores.includes('0-4') ? [] : ['0-4'] }),
+            },
+            {
+              label: 'Starred',
+              hint: 'Your saved questions',
+              icon: Star,
+              on: starredOnly,
+              toggle: () => update({ starred: !starredOnly }),
+            },
+            {
+              label: 'Mastered',
+              hint: 'Latest score 8–10 out of 10',
+              icon: CircleCheck,
+              on: scores.includes('8-10'),
+              toggle: () => update({ scores: scores.includes('8-10') ? [] : ['8-10'] }),
+            },
+          ].map(({ label, hint, icon: Icon, on, toggle }) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={on}
+              title={hint}
+              onClick={toggle}
+              className={cn(
+                'flex h-full items-center gap-1.5 rounded-md px-2 text-[12px] transition-colors',
+                on
+                  ? 'bg-brand-soft font-medium text-brand'
+                  : 'text-muted hover:bg-row hover:text-ink',
+              )}
+            >
+              <Icon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/paper-lbo')}
+          className="ml-auto flex h-[38px] items-center gap-2 rounded-lg border border-card-border-hover px-3 text-[13px] text-ink transition-colors hover:bg-row"
+        >
+          <Calculator className="size-4" aria-hidden="true" />
+          Paper LBO
+        </button>
+      </div>
+
+      <div ref={topRef} className="scroll-mt-4" />
+      {yours ? (
+        shownList.length === 0 ? (
+          <p className="mx-auto mt-12 max-w-md text-center text-[13.5px] leading-normal text-card-body">
+            {q ? (
+              <>
+                No matches on your list for &ldquo;{query.trim()}&rdquo;.{' '}
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(questionsUrl({ ...EMPTY_VIEW, q: query, topic: chapter }), {
+                      replace: true,
+                    })
+                  }
+                  className="font-medium text-ink-strong underline underline-offset-2"
+                >
+                  Search all questions
+                </button>
+              </>
+            ) : (
+              <>
+                {emptyHint ?? 'No questions on your list match these filters.'}{' '}
+                <button
+                  type="button"
+                  onClick={clear}
+                  className="font-medium text-ink-strong underline underline-offset-2"
+                >
+                  Clear filters
+                </button>
+              </>
+            )}
+          </p>
+        ) : (
+          <YourList
+            role={role}
+            questions={yourQuestions.slice(first, first + pageSize)}
+            quickId={quickId}
+            onQuickToggle={setQuickId}
+            onOpen={openQuestion}
+          />
+        )
+      ) : (
+        <>
+          {groups.length === 0 ? (
+            <p className="mx-auto mt-12 max-w-md text-center text-[13.5px] leading-normal text-card-body">
+              {emptyHint ?? (
+                <>
+                  No questions match
+                  {q ? <> &ldquo;{query.trim()}&rdquo;</> : ' these filters'}.{' '}
+                  <button
+                    type="button"
+                    onClick={clear}
+                    className="font-medium text-ink-strong underline underline-offset-2"
+                  >
+                    Clear filters
+                  </button>
+                </>
+              )}
+            </p>
+          ) : (
+            pageGroups.map((g, i) => (
+              <section key={g.chapter} aria-label={g.chapter} className="mt-5">
+                {/* Searching: each topic labeled, with the other topics' results set apart */}
+                {q &&
+                  g.chapter !== chapter &&
+                  (i === 0 || pageGroups[i - 1].chapter === chapter) && (
+                    <>
+                      {i === 0 && page === 1 && (
+                        <p className="mt-2 text-[13px] text-card-body">No matches in {chapter}.</p>
+                      )}
+                      <p className="mt-8 mb-1 text-[12px] font-medium text-muted">
+                        Also in other topics
+                      </p>
+                    </>
+                  )}
+                {q && (
+                  <div className="mb-2.5 flex items-baseline justify-between gap-4">
+                    <h2 className="text-[15px] font-semibold text-ink-strong">{g.chapter}</h2>
+                    <span className="text-[11.5px] text-card-body">
+                      {g.total} {g.total === 1 ? 'question' : 'questions'}
+                    </span>
+                  </div>
+                )}
+                <ul className="question-list divide-y divide-card-border border-y border-card-border">
+                  {g.questions.map((x) => (
+                    <QuestionRow
+                      key={x.id}
+                      question={x}
+                      tier={tierOf(role, x)}
+                      starred={!!progress.starred[x.id]}
+                      quickOpen={quickId === x.id}
+                      onQuickToggle={(on) => setQuickId(on ? x.id : null)}
+                      onOpen={() => openQuestion(x)}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))
+          )}
+        </>
+      )}
+
+      {total > 0 && (
+        <Pager
+          page={page}
+          pageCount={pageCount}
+          pageSize={pageSize}
+          total={total}
+          onPage={goTo}
+          onPageSize={(size) => {
+            setPageSize(size)
+            savePageSize(size)
+            update({})
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+const PAGE_SIZES = [50, 100, 150, 250, 500]
+const PAGE_SIZE_KEY = 'question-page-size'
+
+// The chosen page size is a per-browser convenience, so it's remembered across visits.
+function loadPageSize() {
+  try {
+    const saved = Number(localStorage.getItem(PAGE_SIZE_KEY))
+    return PAGE_SIZES.includes(saved) ? saved : PAGE_SIZES[0]
+  } catch {
+    return PAGE_SIZES[0]
+  }
+}
+
+function savePageSize(size: number) {
+  try {
+    localStorage.setItem(PAGE_SIZE_KEY, String(size))
+  } catch {
+    // Storage can be blocked; the size still applies for this visit.
+  }
+}
+
+// Page numbers near the current page, plus the first and last, with gaps between.
+function pageNumbers(page: number, count: number): (number | 'gap')[] {
+  const near = new Set([1, count, page - 1, page, page + 1].filter((n) => n >= 1 && n <= count))
+  const sorted = [...near].sort((a, b) => a - b)
+  return sorted.flatMap((n, i) => (i > 0 && n - sorted[i - 1] > 1 ? ['gap' as const, n] : [n]))
+}
+
+function Pager({
+  page,
+  pageCount,
+  pageSize,
+  total,
+  onPage,
+  onPageSize,
+}: {
+  page: number
+  pageCount: number
+  pageSize: number
+  total: number
+  onPage: (page: number) => void
+  onPageSize: (size: number) => void
+}) {
+  const from = (page - 1) * pageSize + 1
+  const to = Math.min(page * pageSize, total)
+  const arrow =
+    'flex size-8 items-center justify-center rounded-md text-ink transition-colors hover:bg-row disabled:pointer-events-none disabled:text-icon-faint'
+  return (
+    <nav
+      aria-label="Pages"
+      className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-card-body"
+    >
+      <label className="flex items-center gap-2">
+        Show
+        <select
+          value={pageSize}
+          onChange={(e) => onPageSize(Number(e.target.value))}
+          className="h-8 rounded-md border border-field-border bg-surface px-2 text-ink"
+        >
+          {PAGE_SIZES.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+        per page
+      </label>
+      <span>
+        {from.toLocaleString()}–{to.toLocaleString()} of {total.toLocaleString()}
+      </span>
+      {pageCount > 1 && (
+        <div className="flex items-center gap-0.5">
+          <button
+            type="button"
+            aria-label="Previous page"
+            disabled={page === 1}
+            onClick={() => onPage(page - 1)}
+            className={arrow}
+          >
+            <ChevronLeft className="size-4" strokeWidth={2} />
+          </button>
+          {pageNumbers(page, pageCount).map((n, i) =>
+            n === 'gap' ? (
+              <span key={`gap${i}`} className="px-1 text-muted">
+                …
+              </span>
+            ) : (
+              <button
+                key={n}
+                type="button"
+                aria-label={`Page ${n}`}
+                aria-current={n === page ? 'page' : undefined}
+                onClick={() => onPage(n)}
+                className={cn(
+                  'h-8 min-w-8 rounded-md px-2 transition-colors',
+                  n === page ? 'bg-tab font-medium text-ink-strong' : 'text-ink hover:bg-row',
+                )}
+              >
+                {n}
+              </button>
+            ),
+          )}
+          <button
+            type="button"
+            aria-label="Next page"
+            disabled={page === pageCount}
+            onClick={() => onPage(page + 1)}
+            className={arrow}
+          >
+            <ChevronRight className="size-4" strokeWidth={2} />
+          </button>
+        </div>
+      )}
+    </nav>
+  )
+}
+
+const listSize = (list: ListTopic[]) =>
+  list.reduce((n, t) => n + t.mustKnow.length + t.essential.length, 0)
+
+// A list with nothing narrowed, for links that start fresh.
+const EMPTY_VIEW: QuestionView = {
+  yours: false,
+  topic: null,
+  tiers: [],
+  q: '',
+  difficulties: [],
+  scores: [],
+  starred: false,
+  concept: null,
+  page: 1,
+}
+
+// A colored dot for a score band (hollow for not drilled), matching the difficulty colors.
+function ScoreDot({ band }: { band: ScoreBand }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'size-2 shrink-0 rounded-full',
+        band === 'none'
+          ? 'border border-icon-muted'
+          : band === '0-4'
+            ? 'bg-level-hard'
+            : band === '5-7'
+              ? 'bg-level-medium'
+              : 'bg-level-easy',
+      )}
+    />
+  )
+}
+
+const TIER_RANK: Record<Tier, number> = { 'must-know': 0, essential: 1, other: 2 }
+const DIFFICULTY_RANK = { easy: 0, medium: 1, hard: 2 }

@@ -1,0 +1,125 @@
+"""Run the four packaged services together; stop this process if any child fails."""
+from http.client import HTTPConnection
+from pathlib import Path
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'resume-builder'))
+from server import credentials, public_origin
+
+
+def configuration(environment):
+    origin = public_origin(environment.get('WSP_PUBLIC_ORIGIN') or environment.get('RENDER_EXTERNAL_URL', ''))
+    auth = credentials(environment)
+    if not origin:
+        raise ValueError('Set WSP_PUBLIC_ORIGIN or RENDER_EXTERNAL_URL to the hosted HTTPS origin.')
+    if not auth and any(value for name, value in environment.items() if name.endswith('_API_KEY')):
+        raise ValueError('Provider credentials require WORKSPACE_USERNAME and WORKSPACE_PASSWORD before hosting this workspace.')
+    port = int(environment.get('PORT', '10000'))
+    if not 1 <= port <= 65535 or port in {18895, 18896, 4194}:
+        raise ValueError('PORT must be a valid public port distinct from the private service ports.')
+    return origin, port
+
+
+def healthy(port, path, key):
+    connection = HTTPConnection('127.0.0.1', port, timeout=2)
+    try:
+        connection.request('GET', path)
+        response = connection.getresponse()
+        if response.status != 200:
+            return False
+        if key == 'X-WSP-Release':
+            return response.getheader(key) in {'dist', 'standalone'}
+        data = json.loads(response.read(2 * 1024 * 1024))
+        return isinstance(data, dict) and key in data
+    except (OSError, ValueError):
+        return False
+    finally:
+        connection.close()
+
+
+def check_children(children):
+    for name, process in children:
+        if process.poll() is not None:
+            raise RuntimeError(f'{name} exited with status {process.returncode}.')
+
+
+def await_ready(children, checks, timeout=90):
+    deadline = time.monotonic() + timeout
+    pending = list(checks)
+    while pending:
+        check_children(children)
+        pending = [check for check in pending if not healthy(*check)]
+        if not pending:
+            check_children(children)
+            return
+        if time.monotonic() >= deadline:
+            raise RuntimeError('Workspace services did not become ready before the startup timeout.')
+        time.sleep(.25)
+
+
+def stop_children(children):
+    # Each child owns a fresh process group, including its rendering workers.
+    for _, process in reversed(children):
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    deadline = time.monotonic() + 10
+    for _, process in reversed(children):
+        try:
+            process.wait(timeout=max(0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            pass
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait()
+
+
+def main():
+    children = []
+    previous_handlers = {}
+    try:
+        origin, port = configuration(os.environ)
+        environment = dict(os.environ, WSP_PUBLIC_ORIGIN=origin, PYTHONUNBUFFERED='1')
+        private_environment = {key: value for key, value in environment.items() if key not in {'WORKSPACE_USERNAME', 'WORKSPACE_PASSWORD'}}
+        def stop(signum, _frame):
+            raise SystemExit(128 + signum)
+        for signum in (signal.SIGTERM, signal.SIGINT):
+            previous_handlers[signum] = signal.signal(signum, stop)
+        def start(name, command, cwd, child_environment):
+            children.append((name, subprocess.Popen(command, cwd=cwd, env=child_environment, start_new_session=True)))
+        start('Resume Builder', [sys.executable, 'server.py'], ROOT / 'runtime/resume',
+              dict(private_environment, PORT='18895', RESUME_APP_PORT='18895', RESUME_BIND_HOST='127.0.0.1', RESUME_PUBLIC_ORIGIN=origin))
+        start('Coach', ['node', 'scripts/serve-dist.mjs', '--host', '127.0.0.1', '--port', '4194'], ROOT / 'runtime/coach',
+              dict(private_environment, PORT='4194'))
+        start('Interview API', ['node', 'dist-api/server.mjs'], ROOT,
+              dict(private_environment, PORT='18896'))
+        await_ready(children, [(18895, '/api/bootstrap', 'canonicalResume'), (4194, '/coach-config.js', 'X-WSP-Release'), (18896, '/healthz', 'service')])
+        # Bind the public listener only after every private service is healthy.
+        start('Workspace gateway', [sys.executable, 'resume-builder/server.py', '--host', '0.0.0.0', '--port', str(port)], ROOT, environment)
+        await_ready(children, [(port, '/healthz', 'workspace')], timeout=15)
+        print('WSP Career Prep is ready.', flush=True)
+        while True:
+            check_children(children)
+            time.sleep(.5)
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f'Workspace startup failed: {error}', file=sys.stderr)
+        return 1
+    finally:
+        for signum in previous_handlers:
+            signal.signal(signum, signal.SIG_IGN)
+        stop_children(children)
+        for signum, handler in previous_handlers.items():
+            signal.signal(signum, handler)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

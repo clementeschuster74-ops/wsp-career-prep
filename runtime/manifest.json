@@ -1,0 +1,276 @@
+{
+  "sources": {
+    "resume": "render-deploy-wsp current compatible runtime",
+    "coach": "WSP - HTML release runtime"
+  },
+  "exclusions": [
+    "credentials",
+    "private data",
+    "raw Book packs",
+    "browser storage",
+    "outputs",
+    "local dependencies"
+  ],
+  "adaptations": [
+    "Coach loads pinned publication catalog",
+    "Resume serves embedded navigation adapters",
+    "Resume supports validated private bind override"
+  ],
+  "files": [
+    {
+      "path": "resume/ai_service.py",
+      "sourceSha256": "7fd3aa3d3d0b37b362a13cd6a00f797feb4225d1300e7d67d8c8c4d59a32e5a5",
+      "packagedSha256": "7fd3aa3d3d0b37b362a13cd6a00f797feb4225d1300e7d67d8c8c4d59a32e5a5"
+    },
+    {
+      "path": "resume/bb_job_feeds.py",
+      "sourceSha256": "306d013ee6bceceec6e9bab51d9399ca93626451ed4c3eb2a0922df24cbd1fc0",
+      "packagedSha256": "306d013ee6bceceec6e9bab51d9399ca93626451ed4c3eb2a0922df24cbd1fc0"
+    },
+    {
+      "path": "resume/coach_edits.py",
+      "sourceSha256": "e8b3047bbc1ddd7dfe9515d5a4086d03941dd855de614c39d2b4b0b59d20a39e",
+      "packagedSha256": "e8b3047bbc1ddd7dfe9515d5a4086d03941dd855de614c39d2b4b0b59d20a39e"
+    },
+    {
+      "path": "resume/coach_run.py",
+      "sourceSha256": "0240155be0cc61b1c56606d61fae60724f0ec4a0fa1a170f86921734a984bbe9",
+      "packagedSha256": "0240155be0cc61b1c56606d61fae60724f0ec4a0fa1a170f86921734a984bbe9"
+    },
+    {
+      "path": "resume/deployment.py",
+      "sourceSha256": "763af2da076fd426ef35a50230982529a3cb6c16f16a18d4d6d1c550363623dd",
+      "packagedSha256": "50c5de7bd4a02c769229569ce9430ae173c7e4cae8b3ccf91a82dbaab8d9ef00"
+    },
+    {
+      "path": "resume/docs_service.py",
+      "sourceSha256": "1ab98baa10bfa9f30df287ec29e1e178d66eb0e8e46321b79f0d16b54cb369d5",
+      "packagedSha256": "1ab98baa10bfa9f30df287ec29e1e178d66eb0e8e46321b79f0d16b54cb369d5"
+    },
+    {
+      "path": "resume/document_io.py",
+      "sourceSha256": "d7e96189cf577ae8f2476a39da07fc9b2b6e1a93df7a0c3d4f899dca54cc3819",
+      "packagedSha256": "d7e96189cf577ae8f2476a39da07fc9b2b6e1a93df7a0c3d4f899dca54cc3819"
+    },
+    {
+      "path": "resume/gmail_service.py",
+      "sourceSha256": "9b7f66889b0ec6b5b83c5d829792dd853d8a641a986cb04b7ac10654ccb914cb",
+      "packagedSha256": "9b7f66889b0ec6b5b83c5d829792dd853d8a641a986cb04b7ac10654ccb914cb"
+    },
+    {
+      "path": "resume/job_catalog.py",
+      "sourceSha256": "bf738ea2c9ef0d707fb08a2819a692a58c16bd70c9fbce875058df13c54add06",
+      "packagedSha256": "bf738ea2c9ef0d707fb08a2819a692a58c16bd70c9fbce875058df13c54add06"
+    },
+    {
+      "path": "resume/job_web_search.py",
+      "sourceSha256": "ce36e712582e46b5bb4d731ad233defa46ccd0d6e8f9e5060cf0ff0b9e394191",
+      "packagedSha256": "ce36e712582e46b5bb4d731ad233defa46ccd0d6e8f9e5060cf0ff0b9e394191"
+    },
+    {
+      "path": "resume/line_refine.py",
+      "sourceSha256": "1e1e5f8bb8d6d6f608fb9a729a097d270d3c901e8cc210f1e9706efdf5da860f",
+      "packagedSha256": "1e1e5f8bb8d6d6f608fb9a729a097d270d3c901e8cc210f1e9706efdf5da860f"
+    },
+    {
+      "path": "resume/public_job_feeds.py",
+      "sourceSha256": "6f2488b8c318d636b8282cb52d270e0910024f8479ba813f46523c2ead8db37b",
+      "packagedSha256": "6f2488b8c318d636b8282cb52d270e0910024f8479ba813f46523c2ead8db37b"
+    },
+    {
+      "path": "resume/resume_core.py",
+      "sourceSha256": "c94dd5af19c1a7dd7dd00994000973ca1c6e1aa81cb28518c2b56904b755095b",
+      "packagedSha256": "c94dd5af19c1a7dd7dd00994000973ca1c6e1aa81cb28518c2b56904b755095b"
+    },
+    {
+      "path": "resume/resume_vision.py",
+      "sourceSha256": "42a1a3aab2ba056f75f80c4a09bbf29f12825b29b16a26c4497456daa12ec053",
+      "packagedSha256": "42a1a3aab2ba056f75f80c4a09bbf29f12825b29b16a26c4497456daa12ec053"
+    },
+    {
+      "path": "resume/server.py",
+      "sourceSha256": "0f23443ff41162928de30a43cb11f6220bd98fdf8a20bb8001c65d2914a928d6",
+      "packagedSha256": "6481966c0de6989c4cb5d92062914f8a450532b95d01c1bd9806dd414d70f8d6"
+    },
+    {
+      "path": "resume/tailor_service.py",
+      "sourceSha256": "91e4ce3b3ba0624d4529ed86a9ee0d14467420d73a9f860ee8c5af43223a3cf3",
+      "packagedSha256": "91e4ce3b3ba0624d4529ed86a9ee0d14467420d73a9f860ee8c5af43223a3cf3"
+    },
+    {
+      "path": "resume/voice_service.py",
+      "sourceSha256": "7f62be5c9fa348969ad796d2ff05c6a2881966c20740949093f6a1a7049b9061",
+      "packagedSha256": "7f62be5c9fa348969ad796d2ff05c6a2881966c20740949093f6a1a7049b9061"
+    },
+    {
+      "path": "resume/watch_jobs.py",
+      "sourceSha256": "24ce542fefe28ec0f06820db5e5523a58cdb4ebd0938ff0a45f698ae784b45b0",
+      "packagedSha256": "24ce542fefe28ec0f06820db5e5523a58cdb4ebd0938ff0a45f698ae784b45b0"
+    },
+    {
+      "path": "resume/snapshot_resume.mjs",
+      "sourceSha256": "c87eb9e539462d850a66f691edb432c569c593de4c0fdeb8ca757130917f0fb9",
+      "packagedSha256": "c87eb9e539462d850a66f691edb432c569c593de4c0fdeb8ca757130917f0fb9"
+    },
+    {
+      "path": "resume/snapshot_document.mjs",
+      "sourceSha256": "78f720b5d817318361f92664031e2bb1725147f1e813c5e49624302028343679",
+      "packagedSha256": "78f720b5d817318361f92664031e2bb1725147f1e813c5e49624302028343679"
+    },
+    {
+      "path": "resume/resume_guidance.md",
+      "sourceSha256": "ce2719ecfeb3833116909b1832b821e63ef0695d460298ea73ba2349efbc5ed1",
+      "packagedSha256": "ce2719ecfeb3833116909b1832b821e63ef0695d460298ea73ba2349efbc5ed1"
+    },
+    {
+      "path": "resume/design.json",
+      "sourceSha256": "b6175476b9f447f9ab2ff4b6c288e007d9a3d2c82abe8f648d0dfd93f5440980",
+      "packagedSha256": "b6175476b9f447f9ab2ff4b6c288e007d9a3d2c82abe8f648d0dfd93f5440980"
+    },
+    {
+      "path": "resume/requirements.txt",
+      "sourceSha256": "c48bdbbf1cc7f802dfd1c8adf6c8cd27ab988201a83ad19b96a8e8d3163b5089",
+      "packagedSha256": "c48bdbbf1cc7f802dfd1c8adf6c8cd27ab988201a83ad19b96a8e8d3163b5089"
+    },
+    {
+      "path": "resume/package.json",
+      "sourceSha256": "dcc392ba8c420869aee3fbd766111c5d9ee5650a047fed6b96cc7334babef0bd",
+      "packagedSha256": "dcc392ba8c420869aee3fbd766111c5d9ee5650a047fed6b96cc7334babef0bd"
+    },
+    {
+      "path": "resume/package-lock.json",
+      "sourceSha256": "629ff1be57294e2784d400249585ad178bfce782e40ed58f254b9c1bda8a9e3e",
+      "packagedSha256": "629ff1be57294e2784d400249585ad178bfce782e40ed58f254b9c1bda8a9e3e"
+    },
+    {
+      "path": "resume/template/Anonymized_Random_Resume.docx",
+      "sourceSha256": "e7656e2c6395a646c43159ef58c8a01e4d6ce38f463735e535fa07fdf1f45361",
+      "packagedSha256": "e7656e2c6395a646c43159ef58c8a01e4d6ce38f463735e535fa07fdf1f45361"
+    },
+    {
+      "path": "resume/scripts/verify-renderer.mjs",
+      "sourceSha256": "7d6ec7d89309e0eb75f010b081bdc9720b2b83d871d77203d1a4359b492ff738",
+      "packagedSha256": "7d6ec7d89309e0eb75f010b081bdc9720b2b83d871d77203d1a4359b492ff738"
+    },
+    {
+      "path": "coach/scripts/book-api.mjs",
+      "sourceSha256": "824f42456bb43f5e23b928d7d023bd328444d9e5c6e021226e0daf177d2a238d",
+      "packagedSha256": "824f42456bb43f5e23b928d7d023bd328444d9e5c6e021226e0daf177d2a238d"
+    },
+    {
+      "path": "coach/scripts/coach-web-search.mjs",
+      "sourceSha256": "ee6a110323075bb52e68bb995e2b1b30d27b0bdd4361d89f021513e24a07c757",
+      "packagedSha256": "ee6a110323075bb52e68bb995e2b1b30d27b0bdd4361d89f021513e24a07c757"
+    },
+    {
+      "path": "coach/scripts/deepseek-coach.mjs",
+      "sourceSha256": "f4405fca968e880dd6f8405ae99f57eb2c64fa6f7a788c77c3f98afd409f10e9",
+      "packagedSha256": "f4405fca968e880dd6f8405ae99f57eb2c64fa6f7a788c77c3f98afd409f10e9"
+    },
+    {
+      "path": "coach/scripts/deepseek-usage.mjs",
+      "sourceSha256": "effa2799ae8bb4ab2e3b699184affacd7462d636783ecd2fadb5a7e0bf3e1966",
+      "packagedSha256": "effa2799ae8bb4ab2e3b699184affacd7462d636783ecd2fadb5a7e0bf3e1966"
+    },
+    {
+      "path": "coach/scripts/local-request-origin.mjs",
+      "sourceSha256": "1eb8b60e2c5cd3ebba90475a37e4dcd50ad2ebf3d45658f4bf337a0ccd10c1df",
+      "packagedSha256": "1eb8b60e2c5cd3ebba90475a37e4dcd50ad2ebf3d45658f4bf337a0ccd10c1df"
+    },
+    {
+      "path": "coach/scripts/question-bank-core.mjs",
+      "sourceSha256": "b1c16c65aed47e86ebcb25133cd06ffceaafe5e2b5a8523a46b633b965a5acfa",
+      "packagedSha256": "b1c16c65aed47e86ebcb25133cd06ffceaafe5e2b5a8523a46b633b965a5acfa"
+    },
+    {
+      "path": "coach/scripts/question-bank-retrieval.mjs",
+      "sourceSha256": "d728a79c49aa83d6e5406047f26ad521426654e635f5dc8ac6d43c3a616e09e6",
+      "packagedSha256": "d728a79c49aa83d6e5406047f26ad521426654e635f5dc8ac6d43c3a616e09e6"
+    },
+    {
+      "path": "coach/scripts/serve-dist.mjs",
+      "sourceSha256": "f7abfcefa16de11b590b16ae68ffdd99f2389d2257e7982a0cb8e8acaa56b94a",
+      "packagedSha256": "8b715b2825858d63f5e9c8c6d53f0eb06669e9790c07f12e4fd5bd97f213db62"
+    },
+    {
+      "path": "coach/scripts/study-playlist-generation.mjs",
+      "sourceSha256": "74a979bb32c065e592441e9f7509345819f91f8bb14440bdb5309e4deacf86d2",
+      "packagedSha256": "74a979bb32c065e592441e9f7509345819f91f8bb14440bdb5309e4deacf86d2"
+    },
+    {
+      "path": "coach/scripts/text-coach-provider.mjs",
+      "sourceSha256": "13b82823ec8abcca909024e7a0e4d01bc08eb152e39a6796989cb02f4efd86ce",
+      "packagedSha256": "13b82823ec8abcca909024e7a0e4d01bc08eb152e39a6796989cb02f4efd86ce"
+    },
+    {
+      "path": "coach/scripts/publication-text.mjs",
+      "sourceSha256": "65b7a5dda506b74988db26de526c2c52e1501b6305eb7ccf62a629117f84ecd2",
+      "packagedSha256": "65b7a5dda506b74988db26de526c2c52e1501b6305eb7ccf62a629117f84ecd2"
+    },
+    {
+      "path": "coach/src/features/books/bookKnowledgeRuntime.js",
+      "sourceSha256": "1e77ffd28c09c04e63be6fb6398c2a32c7bfae0c4c800335b962236097093fe6",
+      "packagedSha256": "1e77ffd28c09c04e63be6fb6398c2a32c7bfae0c4c800335b962236097093fe6"
+    },
+    {
+      "path": "coach/src/features/books/bookPassageSummaryContract.js",
+      "sourceSha256": "98f0c04021cf2969ddbe015eb3cba30b41fc39b237eff4a347518b22d2b8d099",
+      "packagedSha256": "98f0c04021cf2969ddbe015eb3cba30b41fc39b237eff4a347518b22d2b8d099"
+    },
+    {
+      "path": "coach/src/features/coach/coachTitleContract.js",
+      "sourceSha256": "09ddcea219ce073b280fdf2d8bc5255330c057ac23cd18223efad7d2701912ef",
+      "packagedSha256": "09ddcea219ce073b280fdf2d8bc5255330c057ac23cd18223efad7d2701912ef"
+    },
+    {
+      "path": "coach/src/services/bankQuestionRetriever.js",
+      "sourceSha256": "7f521a9e72013e1638c17f9206c1f88bed2cf539495302a15e336afdcd2c0eb3",
+      "packagedSha256": "7f521a9e72013e1638c17f9206c1f88bed2cf539495302a15e336afdcd2c0eb3"
+    },
+    {
+      "path": "coach/src/services/financeQueryNormalization.js",
+      "sourceSha256": "50ec400e6cb3c1803a283122b0e04aa4406986301925f269babebaf61011d93a",
+      "packagedSha256": "50ec400e6cb3c1803a283122b0e04aa4406986301925f269babebaf61011d93a"
+    },
+    {
+      "path": "coach/src/data/bookKnowledge.generated.json",
+      "sourceSha256": "a77ae225fda8c6d8c2a06f4fac27487124d873ad17ad02b6c6f1d16084f0e3ac",
+      "packagedSha256": "a77ae225fda8c6d8c2a06f4fac27487124d873ad17ad02b6c6f1d16084f0e3ac"
+    },
+    {
+      "path": "coach/src/data/questions.json",
+      "sourceSha256": "05e4a026fc5ac501f52e2985ff25420f3063401b994630dc0268bddeb8f72155",
+      "packagedSha256": "05e4a026fc5ac501f52e2985ff25420f3063401b994630dc0268bddeb8f72155"
+    },
+    {
+      "path": "coach/src/data/questionBankManifest.generated.json",
+      "sourceSha256": "ceb747c03a799cbb12ea04cd478cef79757d4bef6708ab1ff97341e272dcac85",
+      "packagedSha256": "ceb747c03a799cbb12ea04cd478cef79757d4bef6708ab1ff97341e272dcac85"
+    },
+    {
+      "path": "coach/src/data/questionBankCatalog.lock.json",
+      "sourceSha256": "c590ccdacc8e537b8543934843ad9c5ca63209a1af6ca8ff59ebe3d57e440fe0",
+      "packagedSha256": "c590ccdacc8e537b8543934843ad9c5ca63209a1af6ca8ff59ebe3d57e440fe0"
+    },
+    {
+      "path": "coach/src/data/bankQuestionIndex.generated.json",
+      "sourceSha256": "8d20d070c457ec8e71341db155c3730494b954d2e81a36f7f445cda861b3b476",
+      "packagedSha256": "8d20d070c457ec8e71341db155c3730494b954d2e81a36f7f445cda861b3b476"
+    },
+    {
+      "path": "coach/src/data/questionBankAliases.json",
+      "sourceSha256": "7caa75850fe9b41f264e25b70339c196cdf895e76dd3eb23aa2b90b5e14686a9",
+      "packagedSha256": "7caa75850fe9b41f264e25b70339c196cdf895e76dd3eb23aa2b90b5e14686a9"
+    },
+    {
+      "path": "coach/package.json",
+      "sourceSha256": "fcd915963d3c66593bdbd94bd24025061da155eb90b2751bfec5771a1be6d8a7",
+      "packagedSha256": "fcd915963d3c66593bdbd94bd24025061da155eb90b2751bfec5771a1be6d8a7"
+    },
+    {
+      "path": "coach/package-lock.json",
+      "sourceSha256": "311c23dd0320a220f7eb621cded6cba9541edce38d1e7526cd42373f74d32bed",
+      "packagedSha256": "311c23dd0320a220f7eb621cded6cba9541edce38d1e7526cd42373f74d32bed"
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+import type { Chapter } from '@/data/curriculum'
+import type { Page } from '@/data/nav'
+import {
+  DIFFICULTIES,
+  LIST_TIERS,
+  SCORE_BANDS,
+  SORTS,
+  type Difficulty,
+  type ListTier,
+  type ScoreBand,
+  type SortId,
+} from '@/data/questionMeta'
+
+// Every screen's address. Pages:
+//   /questions                  Question Bank list (filters in the query, below)
+//   /questions/ACC-12           one question (same query: the list it's stepping through)
+//   /sessions?topic=valuation   Study Sessions, on a topic tab
+//   /sessions/acc-fs-1          one study session
+//   /mock-interviews, /report-card (old /focus-areas links land there too)
+// "/" and anything unknown show Study Sessions.
+export const PAGE_PATH: Record<Page, string> = {
+  'question-bank': '/questions',
+  coaching: '/sessions',
+  'mock-interviews': '/mock-interviews',
+  'report-card': '/report-card',
+  'resume-builder': '/resume-builder',
+  coach: '/coach',
+  books: '/books',
+  'practice-tools': '/practice-tools',
+  'paper-lbo': '/paper-lbo',
+  networking: '/networking',
+}
+
+export function pageOf(path: string): Page {
+  if (path === '/focus-areas') return 'report-card'
+  const hit = (Object.entries(PAGE_PATH) as [Page, string][]).find(
+    ([, p]) => path === p || path.startsWith(`${p}/`),
+  )
+  return hit ? hit[0] : 'coaching'
+}
+
+// The part of the path after a page's own, e.g. "ACC-12" in /questions/ACC-12.
+export const subpath = (path: string, page: Page) =>
+  decodeURIComponent(path.slice(PAGE_PATH[page].length + 1)) || null
+
+// Short, readable topic names for URLs.
+const TOPIC_SLUG: Record<Chapter, string> = {
+  Accounting: 'accounting',
+  'EV / Equity Value / Capital Structure': 'ev',
+  Valuation: 'valuation',
+  'M&A': 'ma',
+  'LBO / Sponsors': 'lbo',
+  'Financial Modeling / Excel Logic': 'modeling',
+  'Corporate Finance / Markets': 'markets',
+  Brainteasers: 'brainteasers',
+  'Industry / Deal Judgment': 'industry',
+  'Behavioral / Practical Judgment': 'behavioral',
+}
+const SLUG_TOPIC = Object.fromEntries(
+  Object.entries(TOPIC_SLUG).map(([c, s]) => [s, c as Chapter]),
+) as Record<string, Chapter>
+
+export const topicSlug = (t: Chapter | 'all') => (t === 'all' ? 'all' : TOPIC_SLUG[t])
+export const topicFromSlug = (slug: string | null): Chapter | 'all' | null =>
+  slug === 'all' ? 'all' : (slug && SLUG_TOPIC[slug]) || null
+
+// What the Question Bank list is showing. `yours` is the role's list (see data/relevance); a bare
+// /questions opens on it. On All questions `topic` is the topic shown (null when the URL doesn't
+// say, so a question link without one can default to the question's own topic); on your list it's
+// a topic filter, null for every topic.
+export type QuestionView = {
+  yours: boolean
+  topic: Chapter | 'all' | null
+  // Your list only: must-know, essential, or both when empty.
+  tiers: ListTier[]
+  q: string
+  difficulties: Difficulty[]
+  // By the latest drill's score (see SCORE_BANDS).
+  scores: ScoreBand[]
+  starred: boolean
+  // A concept drill: only the questions that test this concept (from the Report Card).
+  concept: string | null
+  // How the list is ordered (see SORTS); left out, by number, low to high.
+  sort?: SortId
+  page: number
+}
+
+// One value per filter (an older link with several keeps the first).
+const pick = <T extends string>(raw: string | null, allowed: readonly { id: T }[]) =>
+  allowed
+    .map((a) => a.id)
+    .filter((id) => raw?.split(',').includes(id))
+    .slice(0, 1)
+
+export function readQuestionView(params: URLSearchParams): QuestionView {
+  return {
+    yours: params.get('list') === 'yours',
+    topic: topicFromSlug(params.get('topic')),
+    tiers: pick(params.get('tier'), LIST_TIERS),
+    q: params.get('q') ?? '',
+    difficulties: pick(params.get('difficulty'), DIFFICULTIES),
+    scores: pick(params.get('score'), SCORE_BANDS),
+    starred: params.get('starred') === '1',
+    concept: params.get('concept'),
+    sort: SORTS.find((s) => s.id === params.get('sort'))?.id ?? 'number',
+    page: Math.max(1, Number(params.get('page')) || 1),
+  }
+}
+
+// Only what's set goes in the URL, so an unfiltered list is just /questions?topic=accounting.
+// `drill` opens the question with its drill already started (from the Report Card).
+export function questionsUrl(view: QuestionView, number?: string, drill = false) {
+  const params = new URLSearchParams()
+  // Your list unfiltered is just /questions; filtered, or a question opened from it, says so.
+  const filtered =
+    !!view.topic ||
+    view.tiers.length > 0 ||
+    view.difficulties.length > 0 ||
+    view.scores.length > 0 ||
+    view.starred ||
+    (!!view.sort && view.sort !== 'number')
+  if (view.yours && (number || filtered)) params.set('list', 'yours')
+  if (view.topic) params.set('topic', topicSlug(view.topic))
+  if (view.yours && view.tiers.length) params.set('tier', view.tiers.join(','))
+  if (view.q) params.set('q', view.q)
+  if (view.difficulties.length) params.set('difficulty', view.difficulties.join(','))
+  if (view.scores.length) params.set('score', view.scores.join(','))
+  if (view.starred) params.set('starred', '1')
+  if (view.concept) params.set('concept', view.concept)
+  if (view.sort && view.sort !== 'number') params.set('sort', view.sort)
+  if (number && drill) params.set('drill', '1')
+  if (!number && view.page > 1) params.set('page', String(view.page))
+  const query = params.toString()
+  return `${PAGE_PATH['question-bank']}${number ? `/${number}` : ''}${query ? `?${query}` : ''}`
+}

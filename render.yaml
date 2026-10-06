@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: wsp-career-prep
+    runtime: docker
+    plan: free
+    region: ohio
+    branch: career-workspace-release
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: WORKSPACE_USERNAME
+        value: wsp
+      - key: WORKSPACE_PASSWORD
+        generateValue: true
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ELEVENLABS_VOICE_ID
+        sync: false

@@ -1,0 +1,947 @@
+[
+  {
+    "id": "bt-logic-001",
+    "number": "BT-4",
+    "lesson": "bt-l-1",
+    "q": "I'll roll a fair six-sided die and pay you whatever number comes up, in dollars. What's the most you'd pay to play?",
+    "a": "Find the expected value.\nEV = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 21 / 6 = $3.50.\nA risk-neutral player would pay up to $3.50. That's the fair price. At any price below $3.50 the game has positive EV. You might mention that a risk-averse player would pay slightly less, but for a small stake like this, $3.50 is the answer.",
+    "keyPoints": [
+      "Fair price = expected value",
+      "EV = 21 ÷ 6 = $3.50",
+      "Pay up to $3.50; below that the game is positive EV",
+      "Risk aversion lowers it slightly, not much at small stakes"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-002",
+    "number": "BT-67",
+    "lesson": "bt-l-1",
+    "q": "Same die game, but now after your first roll you can choose to roll once more and take the second result instead. What's the game worth?",
+    "a": "I'd work backward. If I reroll, I expect $3.50, so I should only keep the first roll if it beats 3.5, meaning a 4, 5 or 6.\nHalf the time I keep a 4, 5 or 6, which averages 5. The other half I reroll and get 3.5 on average. So the EV is 0.5 times 5 plus 0.5 times 3.5, which is 2.5 plus 1.75, or $4.25.\nSo the option to reroll adds $0.75 of value. Deciding by comparing with the continuation value is the core idea behind option pricing and optimal stopping.",
+    "keyPoints": [
+      "Work backward: a reroll is worth $3.50",
+      "Keep only a 4, 5 or 6 (average 5)",
+      "EV = 0.5 × 5 + 0.5 × 3.5 = $4.25",
+      "The option to reroll adds $0.75"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-003",
+    "number": "BT-38",
+    "lesson": "bt-l-1",
+    "q": "You roll two dice. What's the probability the sum is 7?",
+    "a": "There are 36 equally likely outcomes. The ways to make 7 are 1 and 6, 2 and 5, 3 and 4, 4 and 3, 5 and 2, and 6 and 1, so that's 6 ways.\nSo the probability is 6 out of 36, which is 1/6, about 16.7%.\n7 is actually the most likely sum, because every value of the first die has exactly one partner that makes 7. Sums further from 7 have fewer combinations, and 2 and 12 have just 1 each.",
+    "keyPoints": [
+      "36 equally likely outcomes",
+      "6 ways to make 7",
+      "Answer: 6/36 = 1/6, about 16.7%",
+      "7 is the most likely sum"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-004",
+    "number": "BT-68",
+    "lesson": "bt-l-1",
+    "q": "What's the probability of rolling at least one 6 in four rolls of a die?",
+    "a": "I'd use the complement: the chance of at least one 6 is 1 minus the chance of no 6s.\nThe chance of no 6 on one roll is 5/6, so no 6 in four rolls is 5/6 to the fourth power, which is 625/1296, about 48.2%.\nSo the chance of at least one 6 is 1 minus 625/1296, which is 671/1296, about 51.8%.\nThat's slightly better than even. A classic follow-up is at least one double-six in 24 rolls of two dice, which is 1 minus 35/36 to the 24th, about 49.1%, so slightly worse than even.",
+    "keyPoints": [
+      "Use the complement: 1 − P(no 6s)",
+      "P(no 6 in four) = (5/6)⁴ ≈ 48.2%",
+      "Answer: about 51.8%, slightly better than even",
+      "Watch out: don't add 1/6 four times"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-005",
+    "number": "BT-39",
+    "lesson": "bt-l-1",
+    "q": "You flip a fair coin until you get heads. What's the expected number of flips?",
+    "a": "Let E be the expected number of flips.\nYou always make one flip. With probability 1/2 it's heads and you stop. With probability 1/2 it's tails and you start over.\nE = 1 + 0.5 x 0 + 0.5 x E, so 0.5E = 1, and E = 2.\nIn general, the expected number of trials until the first success with probability p is 1/p. This setup-a-recursion approach works for many expected-value puzzles.",
+    "keyPoints": [
+      "Set up a recursion: E = 1 + 0.5 × E",
+      "Solve: E = 2 flips",
+      "General rule: expected trials to first success = 1/p"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-006",
+    "number": "BT-17",
+    "lesson": "bt-l-1",
+    "q": "How many people need to be in a room for there to be better than a 50% chance that two share a birthday?",
+    "a": "I'd compute the probability that nobody shares a birthday, then take the complement.\nWith n people, the chance they're all different is 365/365 times 364/365, and so on down to (365 minus n plus 1) over 365.\nThat drops below 50% at n = 23. The chance they're all different is about 49.3%, so the chance of a shared birthday is about 50.7%.\nThe intuition is that with 23 people there are 23 times 22 over 2, or 253 pairs, and each pair has a 1/365 chance of matching. That's why the answer is far lower than most people guess.",
+    "keyPoints": [
+      "Compute P(all different), then take the complement",
+      "Crosses 50% at n = 23 (about 50.7%)",
+      "Intuition: 23 people make 253 pairs",
+      "Watch out: it's any pair, not a match with you"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-007",
+    "number": "BT-40",
+    "lesson": "bt-l-1",
+    "q": "You draw two cards from a standard deck without replacement. What's the probability both are aces?",
+    "a": "The chance the first card is an ace is 4/52. Given the first was an ace, the chance the second is too is 3/51.\nSo the chance of both is 4/52 times 3/51, which is 12/2652, or 1/221, about 0.45%.\nI can check it with combinations: 4 choose 2 over 52 choose 2 is 6 over 1,326, which is also 1/221. The two methods agree.",
+    "keyPoints": [
+      "P(first ace) = 4/52, P(second ace) = 3/51",
+      "(4/52) × (3/51) = 1/221, about 0.45%",
+      "Check: C(4,2) ÷ C(52,2) = 6/1326",
+      "Watch out: without replacement, the second draw is 3/51"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-008",
+    "number": "BT-18",
+    "lesson": "bt-l-1",
+    "q": "There are three doors. One hides a car, two hide goats. You pick a door, then the host, who knows where the car is, opens one of the other two doors to show a goat. Should you switch?",
+    "a": "Yes, you should switch. Switching wins 2/3 of the time.\nYour first pick is the car with probability 1/3 and a goat with probability 2/3. If you picked a goat, which happens 2/3 of the time, the host has to open the other goat door, so the remaining door is the car and switching wins. If you picked the car, which is 1/3 of the time, switching loses.\nThe host's choice gives you information because he never reveals the car. Staying just keeps your original 1/3.",
+    "keyPoints": [
+      "Switch: it wins 2/3 of the time",
+      "First pick is a goat 2/3 of the time; then switching wins",
+      "The host knows and never reveals the car",
+      "Watch out: it's not 50/50 with two doors left"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-009",
+    "number": "BT-127",
+    "lesson": "bt-l-1",
+    "q": "A family has two children, and at least one is a boy. What's the probability both are boys?",
+    "a": "I'd list the equally likely families: boy-boy, boy-girl, girl-boy and girl-girl.\n\"At least one boy\" rules out girl-girl, leaving boy-boy, boy-girl and girl-boy. Only one of those three is two boys, so the probability is 1/3.\nBy contrast, if you're told the older child is a boy, the options are just boy-boy and boy-girl, so the answer is 1/2. You have to be precise about what information you've been given. That's usually the point of the question.",
+    "keyPoints": [
+      "List BB, BG, GB, GG; rule out GG",
+      "Answer: 1/3",
+      "If the older child is a boy, it's 1/2",
+      "Watch out: be precise about what information you were given"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-010",
+    "number": "BT-99",
+    "lesson": "bt-l-1",
+    "q": "On average, how many rolls of a die does it take to get a 6?",
+    "a": "Each roll is a 6 with probability 1/6, independent of earlier rolls.\nThe number of rolls until the first success is geometric, with an expected value of 1 over p. So that's 1 divided by 1/6, which is 6 rolls.\nAs a recursive check, E equals 1 plus 5/6 of E, so 1/6 of E is 1, and E is 6.",
+    "keyPoints": [
+      "Geometric: expected rolls = 1/p",
+      "Answer: 6 rolls",
+      "Recursive check: E = 1 + (5/6)E"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-011",
+    "number": "BT-162",
+    "lesson": "bt-l-1",
+    "q": "What's the expected number of rolls of a die until you've seen all six faces?",
+    "a": "I'd split it into stages, waiting for each new face.\nThe first new face takes 1 roll. For the second, the success probability is 5/6, so I expect 6/5 rolls. Then the third takes 6/4, the fourth 6/3, the fifth 6/2 and the sixth 6/1.\nSo the total is 6 times the sum of 1/6, 1/5, 1/4, 1/3, 1/2 and 1. That's 6 times 1 plus 1/2 plus 1/3 plus 1/4 plus 1/5 plus 1/6, which is 6 times 2.45, about 14.7 rolls.\nThis is the coupon collector problem, and the last face takes the longest, 6 rolls on average.",
+    "keyPoints": [
+      "Split into stages: wait for each new face",
+      "Stage waits: 6/6, 6/5, 6/4, 6/3, 6/2, 6/1",
+      "Total = 6 × (1 + 1/2 + … + 1/6) ≈ 14.7 rolls",
+      "Coupon collector problem; the last face takes longest"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-012",
+    "number": "BT-163",
+    "lesson": "bt-l-1",
+    "q": "I flip a coin until it comes up heads and pay you $2 if that's on flip 1, $4 on flip 2, $8 on flip 3, and so on, doubling each time. How much would you pay to play?",
+    "a": "Let's start with expected value. Each outcome has probability 1 over 2 to the n and pays 2 to the n dollars, so each term contributes $1. The EV is 1 plus 1 plus 1 and so on, which is infinite.\nYet almost nobody would pay more than about $10 to $20, and there are a few reasons why. First, diminishing marginal utility: extra dollars matter less and less. Second, the payer can't actually pay out unlimited amounts. If the bank has $1B, the realistic EV is only about $30. And third, most of the EV comes from outcomes that are extremely unlikely.\nThis is the St. Petersburg paradox, and it shows why EV alone doesn't settle a decision.",
+    "keyPoints": [
+      "Each outcome adds $1 to EV, so EV is infinite",
+      "Yet people pay only ~$10–20",
+      "Reasons: diminishing utility, finite bankroll of the payer",
+      "St. Petersburg paradox: EV alone doesn't settle decisions"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-013",
+    "number": "BT-100",
+    "lesson": "bt-l-1",
+    "q": "You pay $1 to roll two dice. If you roll doubles, you win $5. Do you take the bet?",
+    "a": "P(doubles) = 6/36 = 1/6.\nExpected payout = (1/6) x $5, about $0.83.\nNet EV = $0.83 - $1.00, about -$0.17 per game.\nDon't take it. The break-even payout is $6 (1/6 x $6 = $1). Counter by offering to play if the payout is above $6. Interviewers like it when you name the price at which the bet becomes fair.",
+    "keyPoints": [
+      "P(doubles) = 6/36 = 1/6",
+      "Expected payout ≈ $0.83; net EV ≈ −$0.17",
+      "Don't take it",
+      "Break-even payout is $6; name that price"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-014",
+    "number": "BT-164",
+    "lesson": "bt-l-1",
+    "q": "What's the expected number of coin flips until you get two heads in a row?",
+    "a": "I'd set up states. Call E0 the expected flips from the start, or after a tails, and E1 the expected flips when the last flip was heads.\nE0 is 1 plus half of E1 plus half of E0. E1 is 1 plus half of zero plus half of E0.\nSubstituting, E0 is 1 plus half of (1 plus half of E0) plus half of E0, which is 1.5 plus 0.75 E0. So 0.25 E0 is 1.5, and E0 is 6 flips.\nAs a follow-up, heads-then-tails takes only 4 on average, because a failed attempt at HT doesn't reset you to the start.",
+    "keyPoints": [
+      "Set up states: E0 (start or after T), E1 (after H)",
+      "E0 = 1 + 0.5 E1 + 0.5 E0; E1 = 1 + 0.5 E0",
+      "Answer: 6 flips",
+      "Watch out: HT takes only 4, since a miss doesn't reset"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-015",
+    "number": "BT-101",
+    "lesson": "bt-l-1",
+    "q": "You draw one card from a standard deck. What's the probability it's a heart or a face card?",
+    "a": "I'd use inclusion-exclusion: the chance of A or B is the chance of A plus the chance of B minus the chance of both.\nThere are 13 hearts and 12 face cards, the jacks, queens and kings, and 3 of the face cards are hearts. So the count is 13 plus 12 minus 3, which is 22.\nThat gives 22/52, or 11/26, about 42.3%.\nThe common mistake is just adding 13 and 12 and double-counting the three heart face cards.",
+    "keyPoints": [
+      "Inclusion-exclusion: P(A) + P(B) − P(A and B)",
+      "13 hearts + 12 face cards − 3 overlap = 22",
+      "Answer: 22/52 = 11/26, about 42.3%",
+      "Watch out: don't double-count the heart face cards"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-016",
+    "number": "BT-41",
+    "lesson": "bt-l-1",
+    "q": "You flip three fair coins. What's the probability of getting exactly two heads?",
+    "a": "There are 2 cubed, or 8, equally likely outcomes. Exactly two heads happens with HHT, HTH and THH, so that's 3 outcomes, which matches 3 choose 2 = 3.\nSo the probability is 3/8, or 37.5%.\nIn general, the chance of exactly k heads in n flips is n choose k over 2 to the n. Listing outcomes works for small n, but for larger n I'd go straight to the formula.",
+    "keyPoints": [
+      "8 equally likely outcomes",
+      "Exactly two heads: C(3,2) = 3",
+      "Answer: 3/8 = 37.5%",
+      "General: C(n,k) ÷ 2ⁿ"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-017",
+    "number": "BT-128",
+    "lesson": "bt-l-1",
+    "q": "I'll flip a coin. Heads, I pay you $2. Tails, you pay me $1. Do you play, and how much of your money would you bet if we scaled it up?",
+    "a": "EV per $1 risked = 0.5 x $2 - 0.5 x $1 = +$0.50. Play.\nSizing matters because repeated bets of your whole bankroll eventually lead to ruin. The Kelly criterion gives the fraction of bankroll that maximizes long-run growth:\nf = (b x p - q) / b, where b = 2 (payout odds), p = 0.5, q = 0.5.\nf = (1 - 0.5) / 2 = 25% of your bankroll per bet.\nShowing that you separate whether to bet (EV) from how much to bet (risk) is what interviewers want to hear.",
+    "keyPoints": [
+      "EV = 0.5 × $2 − 0.5 × $1 = +$0.50; play",
+      "Kelly: f = (b × p − q) ÷ b with b = 2",
+      "Bet 25% of bankroll per flip",
+      "Watch out: betting everything repeatedly leads to ruin"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-018",
+    "number": "BT-165",
+    "lesson": "bt-l-1",
+    "q": "A six-chamber revolver has two bullets in adjacent chambers. The cylinder is spun, the gun is pointed at you, and the trigger clicks on an empty chamber. Before the second pull, do you want the cylinder spun again?",
+    "a": "I'd compare the survival probabilities.\nIf I spin again, there are 4 empty chambers out of 6, so survival is 2/3, about 66.7%.\nIf I don't spin, I know I'm on one of the 4 empty chambers. Label the bullets 1 and 2 and the empties 3, 4, 5 and 6 in firing order. The chamber after 3, 4 or 5 is empty, but after 6 comes bullet 1. So survival is 3/4, or 75%.\nSo don't spin. The information from the first click, that you're in the empty block, helps you.",
+    "keyPoints": [
+      "Spin again: survival = 4/6 = 2/3",
+      "Don't spin: only 1 of 4 empties is followed by a bullet",
+      "Survival without spinning = 3/4",
+      "Answer: don't spin; the first click is information"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-019",
+    "number": "BT-129",
+    "lesson": "bt-l-1",
+    "q": "I roll a die and pay you the square of the number that comes up. What's the fair price?",
+    "a": "EV = (1 + 4 + 9 + 16 + 25 + 36) / 6 = 91 / 6, about $15.17.\nNote that this is more than (average roll)^2 = 3.5^2 = 12.25. The average of a convex function is higher than the function of the average (Jensen's inequality). The gap equals the variance of one roll: 91/6 - 12.25 = 35/12, about 2.92.\nThis connects to why convex payoffs, like options, gain value from volatility.",
+    "keyPoints": [
+      "EV = (1 + 4 + 9 + 16 + 25 + 36) ÷ 6 = 91/6",
+      "Fair price ≈ $15.17",
+      "Above 3.5² = 12.25 by the variance (Jensen's inequality)",
+      "Watch out: don't just square the average roll"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-020",
+    "number": "BT-166",
+    "lesson": "bt-l-1",
+    "q": "You roll two dice and I pay you the higher of the two numbers. What's the expected payout?",
+    "a": "Find the distribution of the maximum.\nP(max <= k) = (k/6)^2, so P(max = k) = (k^2 - (k-1)^2) / 36 = (2k - 1) / 36.\nProbabilities for k = 1 to 6: 1, 3, 5, 7, 9, 11 (out of 36).\nEV = (1x1 + 2x3 + 3x5 + 4x7 + 5x9 + 6x11) / 36 = (1 + 6 + 15 + 28 + 45 + 66) / 36 = 161/36, about $4.47.\nIt makes sense that this is above 3.5, since taking the max favors high numbers.",
+    "keyPoints": [
+      "P(max ≤ k) = (k/6)², so P(max = k) = (2k − 1)/36",
+      "EV = 161/36",
+      "Answer: about $4.47",
+      "Sanity check: above 3.5 since max favors high numbers"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-021",
+    "number": "BT-130",
+    "lesson": "bt-l-1",
+    "q": "There are three cards in a hat: one red on both sides, one white on both sides, and one red on one side and white on the other. You draw a card and see a red face. What's the probability the other side is red?",
+    "a": "The trick is to count faces, not cards.\nThere are 3 red faces: two on the red-red card and one on the red-white card, and each is equally likely to be the one I'm looking at.\nIf the red face is on the red-red card, which is 2 of the 3 cases, the other side is red. If it's on the red-white card, 1 of the 3, the other side is white.\nSo the answer is 2/3, not the intuitive 1/2. Bayes' rule gives the same result.",
+    "keyPoints": [
+      "Count red faces, not cards: there are 3",
+      "2 of the 3 red faces are on the red-red card",
+      "Answer: 2/3",
+      "Watch out: the intuitive 1/2 is wrong"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-022",
+    "number": "BT-69",
+    "lesson": "bt-l-1",
+    "q": "A disease affects 1% of the population. A test is 99% accurate for both sick and healthy people. You test positive. What's the probability you actually have the disease?",
+    "a": "I'd use a concrete population of 10,000.\n100 of them are sick, and the test catches 99 of those, so that's 99 true positives. The other 9,900 are healthy, and 1% of them test positive by mistake, which is 99 false positives.\nSo there are 99 plus 99, or 198, positives in total, and the chance you're sick given a positive is 99 out of 198, which is 50%.\nEven with a 99% accurate test, a rare condition means false positives are as common as true ones. That's Bayes' rule, and it shows why base rates matter.",
+    "keyPoints": [
+      "Use 10,000 people: 100 sick, 9,900 healthy",
+      "99 true positives, 99 false positives",
+      "Answer: 99 ÷ 198 = 50%",
+      "Watch out: base rates matter; it's not 99%"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-023",
+    "number": "BT-167",
+    "lesson": "bt-l-1",
+    "q": "You break a stick at two points chosen uniformly at random. What's the probability the three pieces can form a triangle?",
+    "a": "Three pieces form a triangle if and only if no piece is longer than half the stick.\nConsider the chance that a particular piece is longer than 1/2. For the left piece, both break points must fall in the right half: (1/2)^2 = 1/4. The same holds for the right piece. For the middle piece, the two break points must be more than 1/2 apart, which also has probability 1/4.\nThese events can't overlap (only one piece can exceed 1/2), so P(no triangle) = 3 x 1/4 = 3/4.\nP(triangle) = 1/4.",
+    "keyPoints": [
+      "Triangle iff no piece exceeds half the stick",
+      "Each piece exceeds 1/2 with probability 1/4",
+      "Events don't overlap: P(no triangle) = 3/4",
+      "Answer: 1/4"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-024",
+    "number": "BT-19",
+    "lesson": "bt-l-2",
+    "q": "You have two ropes. Each takes exactly one hour to burn, but they burn unevenly. How do you measure exactly 45 minutes?",
+    "a": "At time zero, I'd light rope A at both ends and rope B at one end.\nBurning from both ends, A finishes in exactly 30 minutes, however unevenly it burns. The moment A finishes, I light the other end of B. B has 30 minutes of burn left, and burning from both ends it takes 15.\nSo when B finishes, 30 plus 15, or 45 minutes, have passed.\nThe key insight is that lighting both ends halves the remaining time, whatever the burn pattern.",
+    "keyPoints": [
+      "Light rope A at both ends and rope B at one end",
+      "A burns out at 30 minutes; then light B's other end",
+      "B's remaining 30 minutes burns in 15; total 45",
+      "Key: lighting both ends halves the time, however uneven"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-025",
+    "number": "BT-20",
+    "lesson": "bt-l-2",
+    "q": "You have 8 identical-looking balls. One is slightly heavier. With a balance scale, how do you find it in two weighings?",
+    "a": "First, I'd put 3 balls on each side and leave 2 aside.\nIf it balances, the heavy ball is one of the 2 I set aside, so I weigh them against each other and the heavier one is it.\nIf one side is heavier, the heavy ball is among those 3. Then I weigh 1 against 1 of them. If they balance, it's the third; otherwise it's the heavier one.\nIt works because each weighing has three outcomes, left, right or balance, so two weighings can tell apart up to 3 squared, or 9, balls.",
+    "keyPoints": [
+      "Weigh 3 vs 3, leave 2 aside",
+      "Balanced: weigh the 2; else 1 vs 1 from the heavy 3",
+      "Found in two weighings",
+      "Why: each weighing has 3 outcomes, so 3² = 9 balls"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-026",
+    "number": "BT-168",
+    "lesson": "bt-l-2",
+    "q": "You have 12 balls. One is either heavier or lighter than the rest, and you don't know which. Find it and say whether it's heavy or light in three weighings.",
+    "a": "I'd start by weighing 1, 2, 3 and 4 against 5, 6, 7 and 8.\nIf that balances, the odd ball is in 9 to 12. Then I weigh 9, 10 and 11 against 1, 2 and 3, which I know are good. If that balances, it's 12, and one weighing against a good ball tells me heavy or light. If 9, 10 and 11 come out heavy, or light, I weigh 9 against 10 to find which one.\nIf 1 through 4 is heavier, I weigh 1, 2 and 5 against 3, 6 and 9. If that balances, either 4 is heavy or 7 or 8 is light, so I weigh 7 against 8. The lighter one is it, and if they balance, it's 4. If the left side is heavy, either 1 or 2 is heavy or 6 is light, so I weigh 1 against 2. The heavier one is it, and if they balance, it's 6. If the left side is light, then 5 is light or 3 is heavy, so I weigh 3 against 9, and if they balance, it's 5.\nAnd if 1 through 4 is lighter, I use the mirror image of the same logic.",
+    "keyPoints": [
+      "Weigh 4 vs 4 first",
+      "If balanced, test 3 unknowns against 3 known good balls",
+      "If unbalanced, rotate balls between sides and swap in good ones",
+      "Each weighing has 3 outcomes; 3 weighings cover 24 cases"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-027",
+    "number": "BT-21",
+    "lesson": "bt-l-2",
+    "q": "There are three light switches outside a closed room. One controls a bulb inside. You can flip the switches as you like, but can enter the room only once. How do you find the right switch?",
+    "a": "I'd use heat as well as light.\nFirst, I turn switch 1 on and leave it for about 10 minutes. Then I turn switch 1 off, turn switch 2 on, and go into the room.\nIf the bulb is on, it's switch 2. If it's off but warm, it's switch 1. And if it's off and cold, it's switch 3.\nThe lesson is that when a binary signal like on or off can't separate three options, you look for a second signal.",
+    "keyPoints": [
+      "Use heat as a second signal",
+      "Switch 1 on for 10 minutes, then off; switch 2 on",
+      "On = 2, off and warm = 1, off and cold = 3"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-028",
+    "number": "BT-102",
+    "lesson": "bt-l-2",
+    "q": "A farmer needs to get a fox, a chicken and a bag of grain across a river. The boat holds him and one item. Left alone, the fox eats the chicken, and the chicken eats the grain. How does he do it?",
+    "a": "The chicken is the problem item, since it conflicts with both the others. So I'd move it first and be willing to bring it back.\nFirst, he takes the chicken across and returns alone. Then he takes the fox across and brings the chicken back. Next, he takes the grain across, leaves it with the fox and returns alone. Finally, he takes the chicken across.\nThat's seven crossings, and nothing is ever left unsafe. The insight is that bringing an item back is allowed.",
+    "keyPoints": [
+      "The chicken conflicts with both, so move it first",
+      "Bring the chicken back after taking the fox",
+      "Seven crossings; nothing is left unsafe",
+      "Key insight: bringing an item back is allowed"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-029",
+    "number": "BT-70",
+    "lesson": "bt-l-2",
+    "q": "You have a 3-gallon jug and a 5-gallon jug and unlimited water. How do you measure exactly 4 gallons?",
+    "a": "First, I fill the 5-gallon jug and pour it into the 3-gallon jug until it's full. That leaves 2 gallons in the 5.\nThen I empty the 3-gallon jug and pour the 2 gallons into it. I fill the 5-gallon jug again and top off the 3-gallon jug, which only needs 1 more. That leaves exactly 4 in the 5-gallon jug.\nAlternatively, I could fill the 3, pour it into the 5, and repeat. When the 5 is full, 1 is left in the 3. Empty the 5, pour in the 1, add 3, and that gives 4. Any amount that's a combination of 3s and 5s is reachable.",
+    "keyPoints": [
+      "Fill 5, pour into 3: 2 left in the 5",
+      "Empty 3, pour in the 2, refill the 5",
+      "Top off the 3 with 1: the 5 holds exactly 4"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-030",
+    "number": "BT-42",
+    "lesson": "bt-l-2",
+    "q": "A drawer has 10 black socks and 10 white socks. It's dark. How many socks do you need to take out to be sure of a matching pair?",
+    "a": "Three.\nWith only two colors, the first two socks could be one of each, so the third sock has to match one of them. That's the pigeonhole principle.\nIf you wanted to be sure of a black pair specifically, you'd need 12, because in the worst case you draw all 10 white first, then 2 black.\nAnd in general, with k colors you need k plus 1 socks to guarantee a pair.",
+    "keyPoints": [
+      "Answer: three socks",
+      "Pigeonhole: two colors, so the third must match",
+      "For a black pair specifically: 12",
+      "General: k colors need k + 1 socks"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-031",
+    "number": "BT-169",
+    "lesson": "bt-l-2",
+    "q": "There are 100 closed lockers. Student 1 opens every locker. Student 2 toggles every 2nd locker, student 3 every 3rd, and so on through student 100. How many lockers are open at the end?",
+    "a": "Locker n gets toggled once for each divisor of n.\nDivisors usually come in pairs. For 12, that's 1 and 12, 2 and 6, and 3 and 4. That gives an even count, so the locker ends up closed.\nPerfect squares have one unpaired divisor, like 4 times 4 for 16, so they have an odd number of divisors and end up open.\nThe perfect squares up to 100 are 1, 4, 9, 16, 25, 36, 49, 64, 81 and 100, so 10 lockers are open.",
+    "keyPoints": [
+      "Locker n is toggled once per divisor of n",
+      "Divisors pair up except for perfect squares",
+      "Perfect squares have an odd count and end open",
+      "Answer: 10 lockers (1, 4, 9, … 100)"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-032",
+    "number": "BT-71",
+    "lesson": "bt-l-2",
+    "q": "How many times do the hour and minute hands of a clock overlap in a 24-hour day?",
+    "a": "The minute hand gains on the hour hand by 360 minus 30, or 330 degrees an hour.\nTo lap it once, it needs 360 over 330, which is 12/11 hours, about 65.45 minutes.\nSo in 12 hours there are 12 divided by 12/11, or 11 overlaps. It's not 12, because the overlap near 11 is really the one at 12:00.\nThat means in 24 hours there are 22 overlaps.",
+    "keyPoints": [
+      "Minute hand gains 330 degrees an hour",
+      "One lap every 12/11 hours",
+      "11 overlaps per 12 hours; answer: 22",
+      "Watch out: not 24; the overlap near 11 is really 12:00"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-033",
+    "number": "BT-5",
+    "lesson": "bt-l-2",
+    "q": "What is the angle between the hour and minute hands at 3:15?",
+    "a": "The minute hand is at 15 minutes times 6 degrees a minute, which is 90 degrees.\nThe hour hand moves 0.5 degrees a minute. At 3:00 it's at 90 degrees, and by 3:15 it has moved another 15 times 0.5, or 7.5 degrees, so it's at 97.5 degrees.\nSo the angle is 97.5 minus 90, which is 7.5 degrees.\nThe trap is answering zero. The general formula is the absolute value of 30H minus 5.5M degrees, which here is 90 minus 82.5, or 7.5.",
+    "keyPoints": [
+      "Minute hand: 15 × 6 = 90 degrees",
+      "Hour hand: 90 + 15 × 0.5 = 97.5 degrees",
+      "Answer: 7.5 degrees",
+      "Watch out: it's not 0; the hour hand moves too"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-034",
+    "number": "BT-27",
+    "lesson": "bt-l-2",
+    "q": "Four people must cross a bridge at night with one flashlight. At most two can cross at once, and a pair walks at the slower person's pace. They take 1, 2, 5 and 10 minutes. What's the fastest crossing?",
+    "a": "17 minutes.\nFirst, 1 and 2 cross, which takes 2 minutes. Then 1 comes back, 1 minute, so 3 total. Then 5 and 10 cross together, 10 minutes, so 13 total. Then 2 comes back, 2 minutes, for 15 total. And finally 1 and 2 cross again, 2 minutes, for 17 total.\nThe intuitive plan has 1 escort everyone, which is 10 plus 1 plus 5 plus 1 plus 2, or 19. The insight is to send the two slowest people together so the 10-minute walk also covers the 5.",
+    "keyPoints": [
+      "Answer: 17 minutes",
+      "1+2 cross, 1 back, 5+10 cross, 2 back, 1+2 cross",
+      "Send the two slowest together",
+      "Watch out: 1 escorting everyone takes 19"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-035",
+    "number": "BT-72",
+    "lesson": "bt-l-2",
+    "q": "Three boxes are labeled \"Apples,\" \"Oranges\" and \"Apples and Oranges.\" Every label is wrong. You can take out one fruit from one box without looking inside. How do you relabel all three correctly?",
+    "a": "Take a fruit from the box labeled \"Apples and Oranges.\"\nIts label is wrong, so it holds only one kind of fruit. Say you pull an apple: that box is Apples.\nThe box labeled \"Oranges\" can't be oranges (its label is wrong) and can't be apples (already assigned), so it's the mixed box.\nThe box labeled \"Apples\" must be Oranges.\nIf you had pulled an orange, the same logic works in reverse. Starting from the mixed label is the only choice that guarantees an answer from one fruit.",
+    "keyPoints": [
+      "Draw from the box labeled \"Apples and Oranges\"",
+      "It's wrong, so it holds only the fruit you draw",
+      "The other two labels then resolve by elimination",
+      "Only the mixed label guarantees an answer from one fruit"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-036",
+    "number": "BT-170",
+    "lesson": "bt-l-2",
+    "q": "Five pirates, ranked by seniority, split 100 gold coins. The most senior proposes a split, and everyone votes. If at least half vote yes, it passes. Otherwise the proposer is thrown overboard and the next one proposes. Pirates are rational, want to survive, then want gold. What does the senior pirate propose?",
+    "a": "I'd work backward from two pirates, ranking them A to E.\nWith just D and E, D proposes 100 for himself and 0 for E, and his own vote is half, so it passes.\nWith C, D and E, C needs one more vote. E gets 0 under D, so C offers E 1: that's C 99, D 0, E 1.\nWith B through E, B needs one more vote. D gets 0 under C, so B offers D 1: B 99, C 0, D 1, E 0.\nWith all five, A needs two more votes. C and E get 0 under B, so A offers each of them 1.\nSo the answer is A 98, B 0, C 1, D 0, E 1.",
+    "keyPoints": [
+      "Work backward from two pirates",
+      "Each proposer buys votes of those who'd get 0 next round",
+      "Answer: A 98, B 0, C 1, D 0, E 1",
+      "Watch out: a tie passes, so D keeps all with two left"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-037",
+    "number": "BT-91",
+    "lesson": "bt-l-2",
+    "q": "You have 25 horses and a track that races 5 at a time. There's no stopwatch, only finishing order. What's the minimum number of races to find the 3 fastest horses?",
+    "a": "7 races.\nFirst, I'd run races 1 to 5, racing each group of 5. In race 6, I race the five group winners, and the winner, call it A1, is the fastest horse overall.\nThe candidates for 2nd and 3rd are A2 and A3 from A1's group, B1 and B2 from the group of race 6's runner-up, and C1, the third-place finisher in race 6. Everyone else already has at least three horses known to be faster.\nSo in race 7, I race those 5, and the top two are 2nd and 3rd overall.",
+    "keyPoints": [
+      "Answer: 7 races",
+      "Races 1–5 by group; race 6 the winners gives the fastest",
+      "Race 7: A2, A3, B1, B2, C1 for 2nd and 3rd",
+      "Watch out: eliminate horses with three known faster"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-038",
+    "number": "BT-171",
+    "lesson": "bt-l-2",
+    "q": "You have two identical eggs and a 100-floor building. Find the highest floor from which an egg survives a drop, with the fewest drops in the worst case. What's your strategy?",
+    "a": "14 drops in the worst case.\nOnce the first egg breaks, I have to check floor by floor with the second egg. So I drop the first egg at shrinking intervals: floor 14, then 27, which is 13 more, then 39, 50, 60, 69, 77, 84, 90, 95, 99 and 100.\nIf it breaks on the k-th drop, the second egg needs at most 14 minus k more drops, so the worst case is always 14.\nWhy 14? I need n plus (n minus 1) and so on down to 1, which is n times (n plus 1) over 2, to be at least 100. n = 13 gives 91, and n = 14 gives 105.",
+    "keyPoints": [
+      "Answer: 14 drops worst case",
+      "Drop egg 1 at shrinking gaps: 14, 27, 39, 50…",
+      "Need n(n + 1)/2 ≥ 100, so n = 14",
+      "Watch out: equal gaps of 10 give 19, not optimal"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-039",
+    "number": "BT-6",
+    "lesson": "bt-l-2",
+    "q": "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?",
+    "a": "Five cents.\nLet the ball = x. Then the bat = x + 1.00.\nx + (x + 1.00) = 1.10, so 2x = 0.10, and x = $0.05. The bat is $1.05.\nThe intuitive answer, $0.10, is wrong: the bat would then be $1.10 and the total $1.20. Interviewers use this to see whether you check your first instinct.",
+    "keyPoints": [
+      "Set ball = x, bat = x + 1.00",
+      "2x + 1.00 = 1.10, so x = $0.05",
+      "Answer: 5 cents; the bat is $1.05",
+      "Watch out: 10 cents makes the total $1.20"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-040",
+    "number": "BT-43",
+    "lesson": "bt-l-2",
+    "q": "A lily pad patch doubles in size every day. It covers the whole pond on day 48. On what day did it cover half the pond?",
+    "a": "Day 47.\nIt doubles every day, so one day before it covers the full pond, it covered half.\nThe tempting wrong answer is day 24. It comes from treating the growth as linear. Exponential growth packs most of the absolute change into the last few periods, the same idea behind compounding.",
+    "keyPoints": [
+      "It doubles daily, so half was one day earlier",
+      "Answer: day 47",
+      "Watch out: day 24 treats growth as linear"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-041",
+    "number": "BT-103",
+    "lesson": "bt-l-2",
+    "q": "Ten people are at a party, and everyone shakes hands with everyone else exactly once. How many handshakes are there?",
+    "a": "Each person shakes 9 hands, so 10 times 9 is 90. But that counts each handshake twice, once for each person, so I divide by 2.\nThat gives 45.\nIn general, n people give n times (n minus 1) over 2 handshakes, which is n choose 2. It's the same logic as counting the pairs among 23 people in the birthday problem.",
+    "keyPoints": [
+      "Each person shakes 9 hands: 10 × 9 = 90",
+      "Divide by 2 for double-counting",
+      "Answer: 45",
+      "General: n(n − 1)/2 = C(n,2)"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-042",
+    "number": "BT-131",
+    "lesson": "bt-l-2",
+    "q": "How many squares of any size are there on a standard 8x8 chessboard?",
+    "a": "Count by size. A k x k square can start in (9 - k) positions across and (9 - k) down.\n1x1: 64. 2x2: 49. 3x3: 36. 4x4: 25. 5x5: 16. 6x6: 9. 7x7: 4. 8x8: 1.\nTotal = 64 + 49 + 36 + 25 + 16 + 9 + 4 + 1 = 204.\nThe pattern is the sum of the first 8 squares: 8 x 9 x 17 / 6 = 204.",
+    "keyPoints": [
+      "Count by size: a k×k square fits (9 − k)² ways",
+      "Add 64 + 49 + … + 1",
+      "Answer: 204",
+      "Watch out: 64 is only the 1×1 squares"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-043",
+    "number": "BT-132",
+    "lesson": "bt-l-2",
+    "q": "How many zeros are at the end of 100 factorial?",
+    "a": "Each trailing zero comes from a factor of 10, which is 2 times 5. There are far more 2s than 5s, so I just count the 5s.\nThere are 100 divided by 5, or 20, multiples of 5 up to 100. Multiples of 25 add an extra 5, and there are 100 divided by 25, or 4, of those. There are no multiples of 125.\nSo the total is 20 plus 4, which is 24 trailing zeros.",
+    "keyPoints": [
+      "Each zero needs a 2 × 5; count the 5s",
+      "100 ÷ 5 = 20, plus 100 ÷ 25 = 4",
+      "Answer: 24 trailing zeros",
+      "Watch out: multiples of 25 contribute an extra 5"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-044",
+    "number": "BT-104",
+    "lesson": "bt-l-2",
+    "q": "How do you cut a round cake into 8 equal pieces with only 3 straight cuts?",
+    "a": "First, I'd make two vertical cuts through the center at right angles. That gives 4 equal wedges.\nThen I make one horizontal cut through the middle of the cake's height, parallel to the table. That splits every wedge into a top half and a bottom half, so I end up with 8 equal pieces.\nThe lesson is to think in three dimensions rather than only in the plane the question suggests. Stacking the pieces between cuts also works.",
+    "keyPoints": [
+      "Two vertical cuts through the center at right angles",
+      "One horizontal cut through the middle of the height",
+      "Result: 8 equal pieces",
+      "Key: think in three dimensions"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-045",
+    "number": "BT-133",
+    "lesson": "bt-l-2",
+    "q": "You reach a fork in the road with two guards. One always tells the truth, one always lies, and you don't know which is which. You can ask one question to one guard. How do you find the road to the village?",
+    "a": "I'd ask either guard, \"If I asked the other guard which road leads to the village, which would he point to?\" Then I take the other road.\nHere's why it works. If I'm asking the truth-teller, he truthfully reports the liar's wrong answer. If I'm asking the liar, he lies about the truth-teller's correct answer, so he also points the wrong way.\nEither way, I hear the wrong road. The trick is building the question so both kinds of guard give the same answer.",
+    "keyPoints": [
+      "Ask: \"Which road would the other guard point to?\"",
+      "Take the opposite road",
+      "Both guards give the same wrong answer"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-046",
+    "number": "BT-134",
+    "lesson": "bt-l-2",
+    "q": "Five machines make coins that should weigh 10 grams each. One machine is faulty and makes 9-gram coins. With a single weighing on a digital scale, how do you find the faulty machine?",
+    "a": "I'd take a different number of coins from each machine: 1 from machine 1, 2 from machine 2, and so on up to 5 from machine 5. That's 15 coins.\nIf all of them were good, they'd weigh 150 grams. Each faulty coin is 1 gram light, so the shortfall equals the number of coins from the bad machine.\nFor example, if the scale reads 147 grams, that's 3 grams short, so machine 3 is faulty.\nThe insight is to give each machine a unique signature so one measurement tells them apart.",
+    "keyPoints": [
+      "Take 1, 2, 3, 4, 5 coins from machines 1–5",
+      "15 good coins would weigh 150 grams",
+      "Grams short = number of the faulty machine",
+      "Key: give each machine a unique signature"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-047",
+    "number": "BT-7",
+    "lesson": "bt-l-3",
+    "q": "The interviewer gives you a brainteaser you've never seen. How do you handle it?",
+    "a": "First, I'd repeat the question back and ask clarifying questions to confirm the rules and what the answer should look like.\nThen I'd say my first instinct out loud, but flag that I want to test it. Next I'd simplify by trying a small case, like 2 items instead of 100, or an extreme case, to find the pattern. Throughout, I'd talk through each step so the interviewer can follow and nudge me. And at the end, I'd state an answer and then sanity check it.\nThe interviewer is mostly assessing your process and composure. A structured partial answer beats a silent guess.",
+    "keyPoints": [
+      "Restate and clarify rules and the answer format",
+      "Say your first instinct, flagged as a hypothesis",
+      "Try a small or extreme case to find the pattern",
+      "Narrate each step, then state and sanity check an answer"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-048",
+    "number": "BT-44",
+    "lesson": "bt-l-3",
+    "q": "Halfway through a brainteaser, you realize your approach is wrong. What do you do?",
+    "a": "I'd say so directly and course-correct.\nFirst, I'd name the problem, something like, \"I think I'm double-counting here. Let me redo this step.\" Then I'd explain briefly why the first approach fails, which shows understanding, not just a different answer. Next I'd restart from the last correct step instead of starting over completely. And then I'd finish and check the new answer.\nCatching your own mistake calmly counts in your favor. Pushing on with an answer you know is wrong, or going quiet, counts against you. On a finance team, catching errors is part of the job.",
+    "keyPoints": [
+      "Say so directly and name the problem",
+      "Briefly explain why the first approach fails",
+      "Restart from the last correct step and finish",
+      "Watch out: don't push on with a known-wrong answer"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-049",
+    "number": "BT-135",
+    "lesson": "bt-l-3",
+    "q": "How much does a fully loaded Boeing 747 weigh at takeoff? Think out loud.",
+    "a": "I'd break it into components.\nFirst, passengers and bags. About 400 people times 80 kg plus 20 kg each is about 40 metric tons. Add about 20 tons of cargo in the hold.\nThen there's fuel. A long-haul flight of about 12 hours burns about 10 tons an hour, plus reserves, so about 150 tons.\nThen the empty aircraft. It's huge, about 70 m long with four engines, so I'd guess about 180 tons.\nThat's a total of about 390 tons, or roughly 850,000 pounds. A reasonable answer is about 350 to 400 metric tons. It's fine not to know. Structure and plausibility checks are what's being assessed.",
+    "keyPoints": [
+      "Break into passengers and cargo, fuel, empty aircraft",
+      "~60 tons payload, ~150 tons fuel, ~180 tons empty",
+      "Answer: roughly 350–400 metric tons",
+      "Structure and plausibility checks matter more than knowing it"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-050",
+    "number": "BT-136",
+    "lesson": "bt-l-3",
+    "q": "How long would it take to move Mount Fuji? Walk me through your thinking.",
+    "a": "First I'd clarify: move it where, with what, and with how many people? Let's assume trucks move it about 50 km.\nFor volume, I'd model it as a cone about 3.5 km high above the surrounding land with a base radius of about 20 km. A third times pi times r squared times h is about a third times 3.14 times 400 times 3.5, which is about 1,500 cubic km, or 1.5 trillion cubic meters. I'd call it about 1,000 cubic km to allow for its concave shape.\nFor capacity, 10,000 trucks times 20 cubic meters times 10 trips a day is 2M cubic meters a day.\nSo the time is 1 trillion divided by 2M, which is 500,000 days, about 1,400 years.\nThe exact number doesn't matter. Defining the task and choosing a unit to divide by does.",
+    "keyPoints": [
+      "Clarify: move it where, with what, how many people",
+      "Volume as a cone: ~1,000 cubic km",
+      "10,000 trucks move ~2M cubic meters a day",
+      "Answer: ~500,000 days, roughly 1,400 years"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-051",
+    "number": "BT-137",
+    "lesson": "bt-l-3",
+    "q": "About how many times does a person's heart beat in a lifetime?",
+    "a": "I'd start with a resting heart rate of about 70 beats a minute. Exercise raises it and sleep lowers it, so 70 is a fair average.\nThat's 70 times 60, or 4,200 an hour. Times 24 is about 100,000 a day. Times 365 is about 36.5M a year. And over 80 years, 36.5M times 80 is about 2.9B.\nSo the answer is roughly 3 billion heartbeats. Round at each step and say so, which keeps the math fast and easy to follow.",
+    "keyPoints": [
+      "~70 beats a minute as the average",
+      "≈ 100,000 a day, ≈ 36.5M a year",
+      "× 80 years ≈ 3 billion",
+      "Round at each step and say so"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-052",
+    "number": "BT-138",
+    "lesson": "bt-l-3",
+    "q": "How would you figure out whether a coin is fair?",
+    "a": "I'd flip it many times and count the heads.\nIf the coin is fair, heads in n flips averages n over 2, with a standard deviation of the square root of n over 2. For 100 flips, that's a mean of 50 and a standard deviation of 5. About 95% of fair-coin outcomes fall between 40 and 60 heads, so 65 heads is 3 standard deviations out, which is strong evidence of bias.\nThe tradeoff is that detecting a small bias, say 51%, takes thousands of flips, because the standard deviation shrinks only with the square root of n.\nI'd also mention checking for other issues, such as dependence between flips.",
+    "keyPoints": [
+      "Flip many times and count heads",
+      "Fair coin: mean n/2, standard deviation √n / 2",
+      "100 flips: 40–60 heads is the ~95% range",
+      "Small biases need thousands of flips"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-053",
+    "number": "BT-45",
+    "lesson": "bt-l-3",
+    "q": "You're completely stuck on a puzzle and the room goes quiet. What should you say?",
+    "a": "Never go silent for long. I'd narrate where I am.\nFirst, \"Here's what I know so far,\" and restate the constraints. Then, \"Here's what I've tried and why it doesn't work.\" Then, \"Let me try a smaller version,\" or \"Let me work backward from the end state.\" And if I'm still stuck, I'd ask for a nudge: \"Am I right to focus on X?\"\nInterviewers often give hints to candidates who show organized thinking. Showing how you work through being stuck is often more valuable than solving the puzzle quickly.",
+    "keyPoints": [
+      "Never go silent; restate what you know",
+      "Say what you tried and why it fails",
+      "Try a smaller version or work backward",
+      "Ask for a targeted nudge if still stuck"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-054",
+    "number": "BT-73",
+    "lesson": "bt-l-3",
+    "q": "Would you rather have $1 million today or a penny that doubles every day for 30 days?",
+    "a": "First I'd clarify: take the penny as $0.01 on day 1, doubling each day, so day 30 is 2 to the 29th cents.\nThinking out loud with the shortcut that 2 to the 10th is about 1,000, 2 to the 29th is 2 to the 9th times 2 to the 20th, which is about 512 times 1M, or about 512M cents. That's about $5.1M. Exactly, it's 536,870,912 cents, about $5.37M.\nIf you get the cumulative total of all 30 days, it's 2 to the 30th minus 1 cents, about $10.7M.\nEither way, I'd take the penny, unless I needed the money now or doubted the promise would be kept. The lesson is how fast compounding grows at the end.",
+    "keyPoints": [
+      "Day 30 = 2²⁹ cents",
+      "Shortcut: 2¹⁰ ≈ 1,000, so ≈ 512M cents",
+      "≈ $5.4M on day 30 (≈ $10.7M cumulative)",
+      "Take the penny; compounding explodes at the end"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-055",
+    "number": "BT-172",
+    "lesson": "bt-l-3",
+    "q": "How long would it take to count out loud to one billion?",
+    "a": "Most numbers on the way are large. Something like \"six hundred forty-two million, three hundred eighteen thousand, five hundred seventy-one\" takes about 4 to 5 seconds to say. Small numbers are faster, but they're a tiny share of the total.\nSo I'd average about 4 seconds a number. 1B times 4 seconds is 4B seconds.\nA year is about 31.5M seconds, which is 365 times 86,400. So 4B divided by 31.5M is about 127 years nonstop. Counting 8 hours a day triples it, to about 380 years.\nThe insight to say out loud is that the average number is large, not small.",
+    "keyPoints": [
+      "Most numbers are long: ~4 seconds each",
+      "1B × 4 = 4B seconds",
+      "A year ≈ 31.5M seconds, so ≈ 127 years nonstop",
+      "Watch out: the average number is large, not small"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-056",
+    "number": "BT-139",
+    "lesson": "bt-l-3",
+    "q": "A bank branch has very long lines at lunchtime. How would you figure out why, and what to do?",
+    "a": "I'd structure it as demand vs. capacity.\nOn demand, how many customers arrive, and when? Is the lunch spike driven by nearby office workers? Are certain transactions concentrated then?\nOn capacity, how many tellers are on shift at lunch, since they may be on their own lunch breaks? What's the average service time, and are a few complex transactions slowing the line?\nThen I'd diagnose with data, comparing arrivals per hour with transactions served per teller-hour.\nFor solutions, I'd look at staggering staff lunches, adding a quick-transaction line, pushing simple tasks to ATMs or mobile, and scheduling complex services by appointment. A clear framework counts for more than the specific fix.",
+    "keyPoints": [
+      "Frame as demand vs. capacity",
+      "Demand: lunch arrivals and transaction mix",
+      "Capacity: tellers on shift, service time",
+      "Fixes: stagger breaks, quick line, push to ATM or mobile"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-057",
+    "number": "BT-46",
+    "lesson": "bt-l-3",
+    "q": "You give your answer, and the interviewer says, \"That's wrong.\" How do you respond?",
+    "a": "I wouldn't cave immediately, and I wouldn't get defensive.\nFirst, I'd calmly retrace my logic out loud and check each step. If I find an error, I own it and correct it. If my reasoning holds, I'd say so politely: \"I've rechecked it and I still get X, because of Y. Am I missing an assumption?\"\nInterviewers sometimes push back on correct answers to test your conviction and composure under pressure. That's a skill you'll need when a senior banker or client challenges your numbers.",
+    "keyPoints": [
+      "Stay calm; don't cave or get defensive",
+      "Retrace your logic out loud",
+      "Own and fix a real error",
+      "If it holds, politely restate it and ask about assumptions"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-058",
+    "number": "BT-173",
+    "lesson": "bt-l-3",
+    "q": "Would you take a bet with positive expected value that also carries a real chance of losing everything?",
+    "a": "Not necessarily. Positive EV isn't enough.\nTake an example: a 90% chance to double your net worth and a 10% chance to lose everything. The EV is plus 80%, but if you bet everything repeatedly, your chance of surviving n bets is 0.9 to the n, which goes to zero.\nRuin is permanent. Once you're wiped out, you can't benefit from future positive-EV bets.\nA better approach is to bet a fraction. Kelly for an even-money bet is p minus q, so 0.9 minus 0.1, or 80% of bankroll, and many people bet less for safety.\nUtility matters too: losing your house hurts more than doubling it helps. The answer shows judgment about risk, not just arithmetic.",
+    "keyPoints": [
+      "Positive EV isn't enough when ruin is possible",
+      "Survival over n all-in bets is 0.9ⁿ, going to zero",
+      "Bet a fraction: Kelly for even money is p − q",
+      "Utility: losses hurt more than equal gains help"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-059",
+    "number": "BT-140",
+    "lesson": "bt-l-3",
+    "q": "A family has three children. What's the probability that at least two are girls? Talk me through it as if you'd never seen it.",
+    "a": "I'd start by listing, then look for a shortcut.\nThere are 2 cubed, or 8, equally likely orderings. Exactly two girls happens with GGB, GBG and BGG, which is 3, and three girls is just GGG, which is 1. That's 4 in total, so the probability is 4 out of 8, or 1/2.\nThen I'd show the symmetry out loud: with 3 children, either girls or boys are in the majority, and the two cases are equally likely. So the probability of at least two girls has to be 1/2.\nConfirming with a second method builds the interviewer's confidence in you.",
+    "keyPoints": [
+      "8 equally likely orderings",
+      "3 with two girls + 1 with three = 4",
+      "Answer: 4/8 = 1/2",
+      "Confirm by symmetry: girls or boys hold the majority"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-060",
+    "number": "BT-74",
+    "lesson": "bt-l-3",
+    "q": "I'm thinking of a number between 1 and 100. After each guess, I'll tell you higher or lower. What's your strategy, and how many guesses do you need in the worst case?",
+    "a": "I'd use binary search, always guessing the middle of the remaining range.\nI'd guess 50. If you say \"higher,\" the range is 51 to 100, so I guess 75, and so on. Each guess cuts the remaining possibilities about in half.\nFor the worst case, I need the smallest k where 2 to the k is at least 100. 2 to the 6th is 64, which is too few, and 2 to the 7th is 128, which is enough. So it's 7 guesses in the worst case.\nThe general principle is that each yes/no answer is one bit of information, so n possibilities need about log base 2 of n questions.",
+    "keyPoints": [
+      "Binary search: guess the middle each time",
+      "Each guess halves the range",
+      "Smallest k with 2ᵏ ≥ 100 is 7",
+      "Answer: 7 guesses worst case"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-061",
+    "number": "BT-47",
+    "lesson": "bt-l-3",
+    "q": "What's the sum of the numbers from 1 to 100? Explain how you'd get there if you didn't remember a formula.",
+    "a": "I'd pair the numbers from the ends. 1 plus 100 is 101, 2 plus 99 is 101, 3 plus 98 is 101, and so on.\nThere are 50 of those pairs, each summing to 101, so 50 times 101 is 5,050.\nThe general formula is n times (n plus 1) over 2, which here is 100 times 101 over 2, or 5,050. Rebuilding the method out loud instead of just recalling it shows the interviewer you can reason, not just memorize.",
+    "keyPoints": [
+      "Pair the ends: 1 + 100 = 101",
+      "50 pairs × 101 = 5,050",
+      "General formula: n(n + 1)/2"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-062",
+    "number": "BT-48",
+    "lesson": "bt-l-3",
+    "q": "When should you ask clarifying questions in a brainteaser or estimation question?",
+    "a": "At the start, and briefly.\nI'd ask when the answer changes with the interpretation: \"Do you mean the US or globally? Units or dollars? Per day or per year?\" In puzzles, I'd ask about the rules: \"Can I cut the pieces after stacking? Does the host always open a goat door?\" And if the interviewer says \"You decide,\" I'd state my assumption and move on.\nDon't ask for data you're expected to estimate yourself, and don't use questions to stall. One or two sharp questions show judgment. Five show hesitation.",
+    "keyPoints": [
+      "Ask at the start, briefly",
+      "Ask when the interpretation changes the answer",
+      "If told \"you decide,\" state an assumption and move on",
+      "Watch out: don't ask for data you're meant to estimate"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-063",
+    "number": "BT-49",
+    "lesson": "bt-l-3",
+    "q": "You've reached an answer to an estimation question. How do you check whether it's reasonable?",
+    "a": "First, I'd compare it with a known anchor: \"That implies 1 per 100 people. Does that feel right?\"\nSecond, I'd estimate it a different way, using the supply side if I used the demand side, or per person instead of per household.\nThird, I'd check the order of magnitude. Is the answer in thousands when it should be millions?\nAnd finally, I'd test the key assumption: which input, if doubled, would change the answer most? I'd say that out loud.\nSaying \"Let me sanity check that\" before the interviewer asks is one of the best habits you can show.",
+    "keyPoints": [
+      "Compare with a known anchor",
+      "Re-estimate a different way",
+      "Check the order of magnitude",
+      "Name the assumption that moves the answer most"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-064",
+    "number": "BT-141",
+    "lesson": "bt-l-3",
+    "q": "How many different ways can you arrange the letters in the word BANANA?",
+    "a": "I'd start with the simple case, then correct for repeats.\nIf all 6 letters were distinct, there'd be 6 factorial, or 720, arrangements. But the 3 A's are identical, so each distinct word has been counted 3 factorial, or 6, times, so I divide by 6. The 2 N's are identical too, so I also divide by 2 factorial, which is 2.\nThat's 720 divided by 6 times 2, which is 60.\nSo the answer is 60. Explaining why you divide, not just quoting the formula n factorial over a factorial times b factorial, shows you understand it.",
+    "keyPoints": [
+      "Treat letters as distinct: 6! = 720",
+      "Divide by 3! for the A's and 2! for the N's",
+      "Answer: 720 ÷ 12 = 60",
+      "Explain why you divide, not just the formula"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-065",
+    "number": "BT-75",
+    "lesson": "bt-l-3",
+    "q": "Whenever you see \"at least one\" in a probability question, how should you approach it? Show me with three dice and at least one 6.",
+    "a": "Use the complement. \"At least one\" means 1 minus P(none), which is usually much easier to calculate.\nExample, three dice:\nP(no 6 on a die) = 5/6, so P(no 6 on any of three) = (5/6)^3 = 125/216.\nP(at least one 6) = 1 - 125/216 = 91/216, about 42%.\nThe common mistake is adding 1/6 three times to get 50%. That double-counts outcomes with more than one 6, and the approach breaks completely at 7 dice (7/6 > 1).",
+    "keyPoints": [
+      "\"At least one\" means 1 − P(none)",
+      "P(no 6 on three dice) = (5/6)³ = 125/216",
+      "Answer: 91/216, about 42%",
+      "Watch out: adding 1/6 three times double-counts"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-066",
+    "number": "BT-105",
+    "lesson": "bt-l-3",
+    "q": "A single-elimination tournament has 64 teams. How many games are played to crown a champion?",
+    "a": "Quick approach: every game eliminates exactly one team. To end with one champion, 63 teams must be eliminated, so there are 63 games.\nCheck by rounds: 32 + 16 + 8 + 4 + 2 + 1 = 63.\nThe first approach works for any number of teams, even when it's not a power of 2 and some teams get byes. Look for the invariant (one elimination per game) instead of adding up rounds.",
+    "keyPoints": [
+      "Each game eliminates exactly one team",
+      "63 teams must be eliminated",
+      "Answer: 63 games",
+      "Check by rounds: 32 + 16 + 8 + 4 + 2 + 1"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-067",
+    "number": "BT-142",
+    "lesson": "bt-l-3",
+    "q": "Which is bigger: 2^100 or 100^10? Reason it out without a calculator.",
+    "a": "I'd convert both to powers of 10.\n100 to the 10th is 10 squared to the 10th, which is 10 to the 20th.\n2 to the 10th is 1,024, about 10 cubed, so 2 to the 100th is 2 to the 10th, to the 10th, which is about 10 cubed to the 10th, or 10 to the 30th. It's slightly more, since 1,024 is more than 1,000.\nSo 2 to the 100th is about 10 to the 10th, ten billion, times larger.\nThe useful move to say out loud is rewriting both in a common base. And 2 to the 10th being about 1,000 is one of the most useful mental math anchors.",
+    "keyPoints": [
+      "Rewrite both in powers of 10",
+      "100¹⁰ = 10²⁰",
+      "2¹⁰ ≈ 10³, so 2¹⁰⁰ ≈ 10³⁰",
+      "Answer: 2¹⁰⁰ is bigger by about 10¹⁰"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-068",
+    "number": "BT-50",
+    "lesson": "bt-l-3",
+    "q": "If 5 machines make 5 widgets in 5 minutes, how long do 100 machines take to make 100 widgets?",
+    "a": "5 minutes.\nWork out the rate per machine: 5 machines make 5 widgets in 5 minutes, so each machine makes 1 widget in 5 minutes.\n100 machines working in parallel each make 1 widget in 5 minutes, which gives 100 widgets in 5 minutes.\nThe intuitive answer, 100 minutes, comes from matching the pattern of the numbers. Stating the rate per unit out loud avoids the trap.",
+    "keyPoints": [
+      "Find the rate: one machine makes 1 widget in 5 minutes",
+      "100 machines in parallel make 100 in 5 minutes",
+      "Answer: 5 minutes",
+      "Watch out: 100 minutes comes from pattern-matching the numbers"
+    ],
+    "difficulty": "easy"
+  }
+]

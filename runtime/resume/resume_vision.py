@@ -1,0 +1,51 @@
+"""Capture the actual resume HTML for Coach without changing the user's browser."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+from threading import BoundedSemaphore
+from deployment import app_port
+
+_RENDER_SLOTS = BoundedSemaphore(2)
+
+
+def renderer_status() -> dict:
+    node = os.environ.get('RESUME_NODE') or shutil.which('node')
+    if not node:
+        return {"available": False, "code": "RENDERER_NODE_MISSING", "message": "Install Node.js or set RESUME_NODE."}
+    try:
+        result = subprocess.run([node, '--input-type=module', '-e',
+            "import { chromium } from 'playwright'; import { existsSync } from 'node:fs'; process.exit(existsSync(chromium.executablePath()) ? 0 : 2)"],
+            cwd=Path(__file__).parent, capture_output=True, timeout=5, check=False)
+        if result.returncode == 0:
+            return {"available": True, "code": None, "message": "Renderer dependencies available; rendering verified per request."}
+        code = "RENDERER_BROWSER_MISSING" if result.returncode == 2 else "RENDERER_PLAYWRIGHT_MISSING"
+        return {"available": False, "code": code, "message": "Run npm ci and npx playwright install chromium."}
+    except (OSError, subprocess.SubprocessError):
+        return {"available": False, "code": "RENDERER_UNAVAILABLE", "message": "Check RESUME_NODE and the local renderer installation."}
+
+
+def capture_resume(resume: dict) -> dict:
+    node = os.environ.get('RESUME_NODE') or shutil.which('node')
+    if not node:
+        raise ValueError('Node.js is required to render the resume for Coach.')
+    environment = {key: value for key, value in os.environ.items() if key not in {'DEEPSEEK_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY'}}
+    if not _RENDER_SLOTS.acquire(timeout=5):
+        raise ValueError('Coach is rendering another resume. Try again shortly.')
+    try:
+        result = subprocess.run(
+            [node, str(Path(__file__).with_name('snapshot_resume.mjs'))],
+            input=json.dumps({'resume': resume, 'port': app_port()}),
+            capture_output=True, text=True, timeout=30, check=True, env=environment,
+        )
+        image = json.loads(result.stdout)
+        if not image.get('image', '').startswith('data:image/png;base64,') or len(image['image']) > 4_000_000:
+            raise ValueError('Invalid preview image')
+        image['sha256'] = hashlib.sha256(image['image'].encode()).hexdigest()
+        return image
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError, ValueError) as exc:
+        raise ValueError('The current resume preview could not be rendered. Reopen the app and try again.') from exc
+    finally:
+        _RENDER_SLOTS.release()

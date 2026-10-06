@@ -1,0 +1,1356 @@
+[
+  {
+    "id": "acc-analysis-c01",
+    "number": "ACC-12",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "What EBITDA is and why it's used",
+    "q": "What is EBITDA, and why is it so widely used?",
+    "variants": [
+      "What is EBITDA, conceptually?",
+      "What is EBITDA?",
+      "What is EBITDA, and how do you calculate it?",
+      "Why do bankers use EBITDA so much?"
+    ],
+    "a": "EBITDA is earnings before interest, taxes, depreciation, and amortization, usually calculated as operating income plus D&A. It's popular because it approximates the operating profitability of the core business independent of capital structure, tax jurisdiction, and accounting choices around depreciation. That makes it useful for comparing companies and as the denominator in EV/EBITDA multiples and leverage ratios like Debt/EBITDA.",
+    "keyPoints": [
+      "Earnings before interest, taxes, D&A: EBIT + D&A",
+      "Proxy for core operating profit",
+      "Independent of capital structure, taxes, depreciation choices",
+      "Denominator for EV/EBITDA and Debt/EBITDA"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c02",
+    "number": "ACC-24",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "EBITDA as a proxy for cash flow",
+    "q": "Is EBITDA a good proxy for cash flow?",
+    "variants": [
+      "Why might EBITDA be an imperfect measure of cash flow?",
+      "Why might EBITDA differ meaningfully from free cash flow?",
+      "How can a company have negative cash flow but still report positive EBITDA?"
+    ],
+    "a": "Only a rough one. EBITDA ignores capital expenditures, which can be huge for capital-intensive businesses, and it ignores changes in working capital, cash taxes, and interest. Two companies with the same EBITDA can generate very different free cash flow if one needs heavy capex or has growing working capital needs. It's more reasonable as a proxy for asset-light businesses with stable working capital, but for most analysis you'd look at EBITDA minus capex or actual free cash flow.",
+    "keyPoints": [
+      "Only a rough proxy",
+      "Ignores capex, working capital, cash taxes, interest",
+      "Same EBITDA can mean very different FCF",
+      "Watch out: capital-intensive firms make EBITDA misleading"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c03",
+    "number": "ACC-13",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "Gross, operating, and net margin",
+    "q": "What's the difference between gross margin, operating margin, and net margin?",
+    "variants": [
+      "How do gross margin, operating margin, and net margin differ?",
+      "What do gross, operating, and net margins each tell you?"
+    ],
+    "a": "Gross margin is gross profit divided by revenue, showing how much is left after direct production costs, which reflects pricing power and production efficiency. Operating margin is operating income divided by revenue, which also captures SG&A, R&D, and D&A, so it measures the profitability of the whole operating business. Net margin is net income divided by revenue, which is after interest, taxes, and non-operating items, so it's affected by capital structure and tax situation.",
+    "keyPoints": [
+      "Gross margin: after direct costs; pricing power, efficiency",
+      "Operating margin: also after SG&A, R&D, D&A",
+      "Net margin: after interest, taxes, non-operating items",
+      "Net margin reflects capital structure and taxes"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c04",
+    "number": "ACC-158",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "Same revenue, different EBITDA margins",
+    "q": "Why might two companies with the same revenue have very different EBITDA margins?",
+    "variants": [
+      "Two companies have the same revenue. Why might their EBITDA margins be very different?"
+    ],
+    "a": "Differences in business model and cost structure are the main drivers: one might have higher pricing power or a premium product, lower input costs, or better scale economies. Operating choices matter too, like outsourcing versus owning production, which shifts costs between COGS and depreciation. Accounting differences also play a role, such as capitalizing software costs, leasing versus owning assets, or how aggressively the company adjusts for one-time items.",
+    "keyPoints": [
+      "Pricing power, input costs, scale economies",
+      "Outsourcing vs. owning shifts costs between COGS and D&A",
+      "Accounting: capitalized software, leasing vs. owning",
+      "How aggressively one-time items are adjusted"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c05",
+    "number": "ACC-25",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "Treating non-recurring items",
+    "q": "How do you treat non-recurring items like restructuring charges when analyzing a company?",
+    "variants": [
+      "How should significant one-time gains or losses be handled when evaluating a company's ongoing profitability?",
+      "When should non-recurring charges be added back to EBITDA, and when should they stay in?",
+      "How do you adjust for one-time charges when analyzing a company?"
+    ],
+    "a": "You generally add them back to get normalized or adjusted EBITDA and earnings, since the goal is to measure the ongoing earning power of the business. Examples include restructuring costs, litigation settlements, asset impairments, and gains or losses on asset sales. You adjust on an after-tax basis for net income and EPS. But you should be skeptical: if a company has restructuring charges every year, they're really a recurring cost of doing business and shouldn't be added back.",
+    "keyPoints": [
+      "Add back to get normalized or adjusted EBITDA and earnings",
+      "Restructuring, litigation, impairments, asset sale gains/losses",
+      "Adjust after-tax for net income and EPS",
+      "Watch out: charges that recur every year aren't one-time"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c06",
+    "number": "ACC-89",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "EBIT vs. EBITDA",
+    "q": "What's the difference between EBIT and EBITDA, and when would you prefer EBIT?",
+    "variants": [
+      "What's the difference between EBIT and EBITDA?",
+      "When is EBIT a better metric than EBITDA?"
+    ],
+    "a": "EBIT is operating income after depreciation and amortization, while EBITDA adds D&A back. EBIT is better when comparing companies with different capital intensity, because depreciation is a proxy for the ongoing cost of maintaining the asset base. For a capital-heavy business like a manufacturer or telecom company, EBITDA can overstate earning power, so EBIT or EBITDA minus capex gives a more realistic picture. EBITDA is more useful when D&A differences mostly reflect acquisition accounting rather than economics.",
+    "keyPoints": [
+      "EBIT is after D&A; EBITDA adds it back",
+      "Prefer EBIT for capital-intensive businesses",
+      "Depreciation proxies the cost of maintaining assets",
+      "EBITDA better when D&A is mostly acquisition accounting"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c07",
+    "number": "ACC-48",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "Operating leverage and margins",
+    "q": "What is operating leverage, and how does it affect margins?",
+    "variants": [
+      "What is operating leverage?",
+      "Explain operating leverage and its effect on margins."
+    ],
+    "a": "Operating leverage refers to how much of a company's cost base is fixed versus variable. A business with high fixed costs, like a software company or an airline, sees margins expand quickly as revenue grows, because incremental revenue drops mostly to profit. The flip side is that margins contract sharply when revenue falls. A useful way to measure it is the percentage change in operating income divided by the percentage change in revenue.",
+    "keyPoints": [
+      "Share of fixed vs. variable costs",
+      "High fixed costs: margins expand fast as revenue grows",
+      "Margins contract sharply when revenue falls",
+      "Measure: % change in operating income ÷ % change in revenue"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c08",
+    "number": "ACC-204",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "Red flags in adjusted EBITDA",
+    "q": "What are some red flags when reviewing a company's adjusted EBITDA?",
+    "variants": [
+      "What should make you skeptical of a company's adjusted EBITDA?",
+      "What are warning signs in adjusted EBITDA add-backs?"
+    ],
+    "a": "Red flags include large and recurring adjustments that are called non-recurring, a widening gap between reported and adjusted EBITDA over time, and add-backs for items that are clearly operating costs, like ongoing stock compensation, recurring restructuring, or normal customer acquisition costs. Aggressive pro forma adjustments, such as synergies not yet achieved or annualized cost savings, are another. Always compare adjusted EBITDA with free cash flow; if cash flow never catches up to the adjusted numbers, the adjustments are likely overstated.",
+    "keyPoints": [
+      "Large, recurring \"non-recurring\" adjustments",
+      "Widening gap between reported and adjusted EBITDA",
+      "Adding back real operating costs like ongoing SBC",
+      "Pro forma synergies not achieved; FCF never catches up"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c09",
+    "number": "ACC-112",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "Adding back SBC in adjusted EBITDA",
+    "q": "Should stock-based compensation be added back when calculating adjusted EBITDA?",
+    "variants": [
+      "Is it appropriate to exclude stock-based compensation from adjusted EBITDA?",
+      "A software company adds back stock-based compensation to adjusted EBITDA. Would you accept that adjustment?"
+    ],
+    "a": "Many companies add it back because it's non-cash, but there's a strong case against doing so. SBC is a real cost of compensating employees; if it weren't paid in stock, it would be paid in cash. Adding it back overstates profitability, especially at tech companies where SBC can be a large share of revenue. If you do add it back, you should make sure the resulting dilution is fully reflected in the share count, otherwise you're ignoring the cost entirely.",
+    "keyPoints": [
+      "Many companies add it back as non-cash",
+      "Strong case against: it's real compensation cost",
+      "Overstates profitability, especially in tech",
+      "Watch out: if added back, reflect full dilution in share count"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c10",
+    "number": "ACC-159",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "Gain on sale of a building",
+    "q": "A company recorded a large gain on the sale of a building this year. How should that affect your view of its EBITDA and earnings?",
+    "variants": [
+      "A company booked a large one-time gain from selling a building. How do you treat it when looking at EBITDA and earnings?"
+    ],
+    "a": "You should exclude it. A gain on an asset sale is non-operating and non-recurring, so it inflates net income and, if included in operating income, EBITDA, without reflecting the core business. You'd remove the pre-tax gain from EBITDA and EBIT and remove the after-tax gain from net income and EPS. On the cash flow statement, the gain is subtracted in operating activities and the full proceeds appear in investing.",
+    "keyPoints": [
+      "Exclude it: non-operating and non-recurring",
+      "Remove the pre-tax gain from EBITDA and EBIT",
+      "Remove the after-tax gain from net income and EPS",
+      "CFS: subtract gain in CFO, full proceeds in investing"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c11",
+    "number": "ACC-90",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "Gross margin up, operating margin down",
+    "q": "A company's gross margin is expanding but its operating margin is shrinking. What might explain that?",
+    "variants": ["Why could gross margin rise while operating margin falls?"],
+    "a": "The company is getting more profitable at the product level, perhaps through better pricing, mix shift, or lower input costs, but operating expenses are growing faster than revenue. That could be deliberate investment in sales and marketing or R&D ahead of growth, or it could be cost bloat, rising SG&A, or higher D&A from recent capex. It could also be accounting: costs being reclassified from COGS into operating expenses. You'd dig into each opex line as a percentage of revenue.",
+    "keyPoints": [
+      "Product-level profit improving: pricing, mix, input costs",
+      "Opex growing faster than revenue",
+      "Could be deliberate investment or cost bloat, higher D&A",
+      "Could be reclassification from COGS to opex"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c12",
+    "number": "ACC-205",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "What EBITDAR is and when it's used",
+    "q": "What is EBITDAR, and when is it used?",
+    "variants": ["What does EBITDAR measure, and which industries use it?"],
+    "a": "EBITDAR is EBITDA before rent expense. It's used for businesses where leasing is a major part of the cost structure, like retailers, restaurants, airlines, and hotels, so you can compare companies that lease their assets with those that own them. It's often paired with lease-adjusted leverage, which adds capitalized lease obligations to debt. Accounting standards that put leases on the balance sheet have reduced, but not eliminated, the need for it, especially when comparing across GAAP and IFRS reporters.",
+    "keyPoints": [
+      "EBITDA before rent expense",
+      "For lease-heavy sectors: retail, restaurants, airlines, hotels",
+      "Compares lessees with asset owners",
+      "Paired with lease-adjusted leverage"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c13",
+    "number": "ACC-122",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "Operating income vs. EBIT",
+    "q": "Is operating income always the same as EBIT?",
+    "variants": ["Are EBIT and operating income the same thing?"],
+    "a": "Not always. Operating income is the reported subtotal after operating expenses, while EBIT is earnings before interest and taxes, which can include non-operating items like investment income, equity method income, or foreign exchange gains that sit below operating income. In most interview contexts they're used interchangeably, but in a model you should decide deliberately which items to include, typically keeping EBIT to recurring core operations for valuation.",
+    "keyPoints": [
+      "Not always",
+      "Operating income: reported subtotal after operating expenses",
+      "EBIT can include investment income, equity income, FX",
+      "Usually interchangeable; in models, choose items deliberately"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c14",
+    "number": "ACC-206",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "Pro forma EBITDA adjustments in sell-sides",
+    "q": "In a sell-side process, what kinds of adjustments go into normalized or pro forma EBITDA?",
+    "variants": [],
+    "a": "Typical adjustments include removing one-time costs like restructuring, litigation, or deal fees; normalizing owner compensation to market rates for private companies; adding the full-year contribution of recently completed acquisitions; and annualizing cost savings already implemented. More aggressive sellers add run-rate synergies or projected savings not yet achieved. Buyers and lenders scrutinize these through quality-of-earnings diligence, since leverage and purchase price are set as multiples of this number.",
+    "keyPoints": [
+      "Remove one-time costs: restructuring, litigation, deal fees",
+      "Normalize owner compensation to market",
+      "Full-year contribution of recent acquisitions; implemented savings",
+      "Watch out: run-rate synergies not yet achieved get scrutinized"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c15",
+    "number": "ACC-49",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "Limits of net margin for comparisons",
+    "q": "Why isn't net margin ideal for comparing profitability across companies?",
+    "variants": ["Why is net margin a poor metric for comparing companies?"],
+    "a": "Net margin is affected by factors unrelated to operations: capital structure through interest expense, tax jurisdictions and tax planning, and non-operating or one-time items. A heavily levered company can have a much lower net margin than an unlevered peer even if they operate identically. For comparing the core business, operating margin or EBITDA margin is cleaner, while net margin is more relevant for equity holders.",
+    "keyPoints": [
+      "Distorted by interest from capital structure",
+      "Tax jurisdictions and planning",
+      "Non-operating and one-time items",
+      "Use operating or EBITDA margin for the core business"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c16",
+    "number": "ACC-160",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "What incremental margin shows",
+    "q": "What is incremental margin, and why is it useful?",
+    "variants": ["What is incremental margin?"],
+    "a": "Incremental margin is the change in profit divided by the change in revenue between two periods. For example, if revenue rises from $100 to $120 and EBITDA rises from $20 to $28, the incremental EBITDA margin is $8 / $20, or 40%, well above the 20% base margin. It shows how profitable new revenue is and reveals operating leverage. It's especially useful when forecasting margins, because new revenue rarely carries the same margin as the existing base.",
+    "keyPoints": [
+      "Change in profit ÷ change in revenue",
+      "Example: $8 ÷ $20 = 40% vs. 20% base margin",
+      "Shows profitability of new revenue and operating leverage",
+      "Watch out: new revenue rarely carries the base margin"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c17",
+    "number": "ACC-123",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "Finding non-recurring items in filings",
+    "q": "Where would you look to find non-recurring items for a public company?",
+    "variants": [],
+    "a": "Start with the income statement for line items like restructuring, impairment, or gains and losses on sales. The cash flow statement is useful because non-cash charges and gains show up as adjustments in operating activities. Then read the footnotes and MD&A, where companies explain unusual items, and the earnings release, which usually contains a reconciliation from GAAP to adjusted metrics listing each add-back.",
+    "keyPoints": [
+      "Income statement line items: restructuring, impairments, gains",
+      "CFS operating adjustments for non-cash items",
+      "Footnotes and MD&A",
+      "Earnings release GAAP-to-adjusted reconciliation"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c18",
+    "number": "ACC-91",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "EBITDA to unlevered free cash flow",
+    "q": "How do you get from EBITDA to unlevered free cash flow?",
+    "variants": [
+      "Walk me from EBITDA to unlevered free cash flow.",
+      "How do you calculate unlevered free cash flow starting from EBITDA?"
+    ],
+    "a": "Start with EBITDA, subtract taxes calculated on EBIT, not on pre-tax income, so the tax figure ignores the interest tax shield. Then subtract capital expenditures and subtract the increase in net working capital, or add a decrease. Some models start from EBIT instead: EBIT times one minus the tax rate gives NOPAT, then add back D&A, subtract capex, and subtract the change in working capital. Both routes give the same answer.",
+    "keyPoints": [
+      "EBITDA − taxes on EBIT − capex − increase in NWC",
+      "Taxes on EBIT, ignoring the interest tax shield",
+      "Alternative: EBIT × (1 − t) = NOPAT, + D&A − capex − ΔNWC",
+      "Watch out: don't use taxes on pre-tax income"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c19",
+    "number": "ACC-50",
+    "aliases": [],
+    "lesson": "acc-fsa-1",
+    "title": "EBITDA is capital-structure neutral",
+    "q": "Why is EBITDA described as capital-structure neutral?",
+    "variants": ["Why is EBITDA independent of capital structure?"],
+    "a": "Because it's calculated before interest expense, EBITDA is the same regardless of how the company is financed. A company funded entirely with equity and an identical company funded mostly with debt will report the same EBITDA but very different net income. That's why EBITDA pairs with enterprise value, which also represents all capital providers, while net income pairs with equity value in metrics like P/E.",
+    "keyPoints": [
+      "Calculated before interest, so financing doesn't change it",
+      "Equity- and debt-funded twins have the same EBITDA",
+      "Net income differs with leverage",
+      "Pairs with enterprise value; net income pairs with equity value"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c20",
+    "number": "ACC-14",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "What working capital reveals",
+    "q": "What does a company's working capital tell you about its business?",
+    "variants": ["What can you learn about a business from its working capital?"],
+    "a": "Working capital shows how much cash is tied up in running day-to-day operations. High working capital, like large receivables and inventory relative to sales, means the business needs to fund its customers and stock before getting paid, so growth consumes cash. Low or negative working capital means customers or suppliers are effectively funding operations. Trends matter too: rising receivable days can signal collection problems, and rising inventory days can signal slowing demand.",
+    "keyPoints": [
+      "Cash tied up in day-to-day operations",
+      "High WC: growth consumes cash",
+      "Low or negative: customers or suppliers fund operations",
+      "Trends: rising DSO or DIO can signal problems"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c21",
+    "number": "ACC-92",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Is negative working capital bad",
+    "q": "Is negative working capital a good or bad sign?",
+    "variants": [
+      "Is negative working capital necessarily a bad thing?",
+      "What does negative net working capital mean, and is it necessarily bad?",
+      "When might negative net working capital be a good thing?"
+    ],
+    "a": "It depends on why it's negative. For businesses like subscription software, retailers with fast inventory turns, or restaurants, negative working capital is a strength: they collect cash from customers before paying suppliers, so growth actually generates cash. But negative working capital can also signal distress, such as a company that can't pay its suppliers on time or has large current debt maturities. You have to look at the components to tell the difference.",
+    "keyPoints": [
+      "Depends on why it's negative",
+      "Good: subscription, fast-turn retail, restaurants collect first",
+      "For those, growth generates cash",
+      "Bad: can't pay suppliers or big current debt maturities"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c22",
+    "number": "ACC-15",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Cash conversion cycle",
+    "q": "What is the cash conversion cycle, and how do you calculate it?",
+    "variants": [
+      "What is the cash conversion cycle?",
+      "How do you calculate the cash conversion cycle?"
+    ],
+    "a": "The cash conversion cycle measures how many days it takes a company to turn cash spent on inventory back into cash collected from customers. It's calculated as days inventory outstanding plus days sales outstanding minus days payable outstanding. A shorter cycle means less cash tied up in operations. A negative cycle means the company collects from customers before it pays suppliers.",
+    "keyPoints": [
+      "Days to turn cash spent on inventory back into cash",
+      "CCC = DIO + DSO − DPO",
+      "Shorter means less cash tied up",
+      "Negative: collects from customers before paying suppliers"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c23",
+    "number": "ACC-51",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "DSO with $50 A/R, $365 revenue",
+    "q": "A company has $50 of accounts receivable and $365 of annual revenue. What's its DSO, and what does it mean?",
+    "variants": [
+      "Accounts receivable is $50 and annual revenue is $365. Calculate DSO and explain what it means."
+    ],
+    "a": "DSO equals accounts receivable divided by revenue, times 365, so $50 / $365 x 365 = 50 days. That means it takes the company about 50 days on average to collect from customers after making a sale. You'd compare that to its stated payment terms and to peers; if terms are net 30 and DSO is 50, customers are paying late or the company is being lenient.",
+    "keyPoints": [
+      "DSO = A/R ÷ revenue × 365",
+      "$50 ÷ $365 × 365 = 50 days",
+      "Average 50 days to collect",
+      "Compare to terms: net 30 vs. 50 days means late payment"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c24",
+    "number": "ACC-52",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Calculating DIO and DPO",
+    "q": "How do you calculate days inventory outstanding and days payable outstanding?",
+    "variants": ["How do you calculate inventory days and payable days?"],
+    "a": "DIO equals inventory divided by COGS, times 365, and measures how many days of inventory the company holds before selling it. DPO equals accounts payable divided by COGS, times 365, and measures how long the company takes to pay its suppliers. For example, $60 of inventory and $365 of COGS give 60 days DIO; $30 of payables give 30 days DPO. Some analysts use purchases instead of COGS for DPO when the data is available.",
+    "keyPoints": [
+      "DIO = inventory ÷ COGS × 365",
+      "DPO = A/P ÷ COGS × 365",
+      "Example: $60 inventory, $365 COGS = 60 days DIO",
+      "Watch out: use COGS, not revenue, for DIO and DPO"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c25",
+    "number": "ACC-93",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Forecasting working capital",
+    "q": "How would you forecast working capital in a financial model?",
+    "variants": ["How do you project working capital in a three-statement model?"],
+    "a": "The usual approach is to forecast each item using a driver tied to the income statement. Receivables are projected with DSO against revenue, inventory and payables with DIO and DPO against COGS, and other items like accrued expenses, prepaid expenses, and deferred revenue as a percentage of revenue or operating expenses. You base the assumptions on historical averages and adjust for expected changes. Then the year-over-year change in the resulting balances flows into the cash flow statement.",
+    "keyPoints": [
+      "Forecast each item with an income statement driver",
+      "A/R via DSO on revenue; inventory, A/P via DIO, DPO on COGS",
+      "Other items as % of revenue or opex",
+      "Year-over-year balance changes flow to the CFS"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c26",
+    "number": "ACC-161",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Forecasting subscription deferred revenue",
+    "q": "How would you forecast deferred revenue for a subscription business?",
+    "variants": ["How do you model deferred revenue for a SaaS company?"],
+    "a": "Deferred revenue is driven by billings, not just revenue, so ideally you model billings, meaning the amount invoiced in the period, and revenue recognized separately. Deferred revenue then equals the prior balance plus billings minus revenue recognized. If that level of detail isn't available, you can forecast it as a percentage of revenue, informed by billing terms: annual upfront billing produces a much larger balance than monthly billing. Changes in billing terms can swing cash flow meaningfully.",
+    "keyPoints": [
+      "Driven by billings, not just revenue",
+      "Ending = prior balance + billings − revenue recognized",
+      "Fallback: % of revenue informed by billing terms",
+      "Annual upfront billing builds a much bigger balance"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c27",
+    "number": "ACC-94",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Fast growth draining cash",
+    "q": "Why can a fast-growing company run short of cash even when it's profitable?",
+    "variants": [
+      "Why do high-growth companies often run low on cash even when they're profitable?"
+    ],
+    "a": "Growth usually requires investing in working capital ahead of cash collection. As sales grow, receivables and inventory grow with them, and the cash to fund those balances goes out before customers pay. Growth often also requires capex for new capacity. So a company can report rising profits while its cash balance shrinks, and if it can't access financing, it can run out of liquidity. This is why growth companies often rely on revolvers or equity raises.",
+    "keyPoints": [
+      "Working capital must be funded ahead of collection",
+      "Receivables and inventory grow with sales",
+      "Growth also needs capex",
+      "Without financing, rising profits can still run out of cash"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c28",
+    "number": "ACC-162",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "CCC with 45/60/30 days",
+    "q": "A company has DSO of 45 days, DIO of 60 days, and DPO of 30 days. What's its cash conversion cycle, and how would you interpret it?",
+    "variants": [
+      "DSO is 45 days, DIO is 60 days, and DPO is 30 days. Calculate the cash conversion cycle and interpret it."
+    ],
+    "a": "The CCC is 45 + 60 - 30 = 75 days. That means the company has roughly 75 days of cash tied up between paying suppliers and collecting from customers. To gauge the dollar impact, if annual COGS is $365, each day of inventory or payables is worth about $1, so shortening the cycle by 10 days through faster collections, leaner inventory, or longer payables would free up roughly $10 of cash. You'd compare the 75 days to peers and to the company's history.",
+    "keyPoints": [
+      "CCC = 45 + 60 − 30 = 75 days",
+      "75 days of cash tied up",
+      "At $365 COGS, each day ≈ $1; 10 days ≈ $10 freed",
+      "Compare to peers and company history"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c29",
+    "number": "ACC-163",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Cash freed by cutting DSO",
+    "q": "If a company with $365 million of revenue cuts its DSO from 50 days to 40 days, how much cash does that free up?",
+    "variants": [],
+    "a": "Each day of sales is $365 million / 365 = $1 million. Cutting DSO by 10 days reduces receivables by about $10 million, from $50 million to $40 million, which is a one-time $10 million cash inflow through the working capital line on the cash flow statement. It's a one-time release, not a recurring increase in annual cash flow, unless DSO keeps falling.",
+    "keyPoints": [
+      "One day of sales = $365M ÷ 365 = $1M",
+      "10-day DSO cut frees about $10M",
+      "Receivables fall from $50M to $40M",
+      "Watch out: one-time release, not recurring annual cash"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c30",
+    "number": "ACC-124",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Why DIO and DPO use COGS",
+    "q": "Why do you use COGS rather than revenue to calculate inventory days and payable days?",
+    "variants": ["Why are inventory days and payable days based on COGS instead of revenue?"],
+    "a": "Inventory and payables are recorded at cost, not at selling price, so COGS is the consistent denominator. Using revenue would include the company's profit margin in the denominator and understate the days, especially for high-margin businesses. Receivables, by contrast, are recorded at the selling price, which is why DSO uses revenue.",
+    "keyPoints": [
+      "Inventory and payables are recorded at cost",
+      "COGS is the consistent denominator",
+      "Revenue would include margin and understate days",
+      "Receivables are at selling price, so DSO uses revenue"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c31",
+    "number": "ACC-207",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Average vs. ending balances",
+    "q": "Should you use average or ending balances when calculating working capital ratios?",
+    "variants": [],
+    "a": "Average balances, typically the average of beginning and ending, better match a balance sheet figure to a flow over the whole period, particularly for a growing company where year-end balances overstate the typical level. Ending balances are simpler and more consistent with how you forecast, since models usually project period-end balances. The key is consistency: use the same method historically and in projections, and be careful with seasonal businesses, where both approaches can mislead.",
+    "keyPoints": [
+      "Average balances match a stock to a period flow",
+      "Ending balances are simpler and match how models forecast",
+      "Consistency matters: same method historically and projected",
+      "Watch out: seasonality can mislead either way"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c32",
+    "number": "ACC-208",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Seasonality in working capital",
+    "q": "What problems does seasonality create when analyzing or forecasting working capital?",
+    "variants": ["How does seasonality complicate working capital analysis?"],
+    "a": "Balance sheet snapshots can be unrepresentative. A retailer's year-end balance may be taken just after the holiday season when inventory is low and cash is high, understating its typical working capital needs. Annual models based on year-end balances miss the intra-year peak, which may require revolver borrowing. To address this, you look at quarterly balances, compare like quarters, and size liquidity for the peak. In M&A, the working capital peg is often set on a trailing twelve-month average for this reason.",
+    "keyPoints": [
+      "Year-end snapshots can be unrepresentative",
+      "Annual models miss the intra-year peak and revolver needs",
+      "Use quarterly balances, compare like quarters, size for peak",
+      "M&A peg often set on a trailing twelve-month average"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c33",
+    "number": "ACC-95",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "DSO rising from 40 to 60 days",
+    "q": "A company's DSO has risen from 40 to 60 days over two years. What could be going on?",
+    "variants": ["DSO has increased from 40 to 60 days over two years. What might explain it?"],
+    "a": "There are several possibilities. Customers could be paying more slowly, maybe because they're under financial stress. The company may have loosened credit terms to drive sales. The revenue mix may have shifted toward larger or slower-paying customers. Or, more concerning, revenue could be recognized aggressively, like pulling sales forward or booking revenue that may never be collected. To figure it out, I'd check the aging schedule, the bad debt allowance, and whether there are end-of-quarter revenue spikes.",
+    "keyPoints": [
+      "Customers paying slower, possibly stressed",
+      "Loosened credit terms to drive sales",
+      "Mix shift to larger or slower-paying customers",
+      "Worst case: aggressive revenue recognition; check aging, allowance"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c34",
+    "number": "ACC-209",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Supply chain finance distortions",
+    "q": "How can supply chain finance programs distort a company's working capital metrics?",
+    "variants": [],
+    "a": "In supply chain finance, a bank pays the company's suppliers early, and the company pays the bank later on extended terms. The company's DPO rises and operating cash flow improves, but economically it's closer to short-term borrowing. Because it's often still classified as accounts payable, it can inflate operating cash flow and hide debt-like obligations. If the bank pulls the program, the company faces a sudden cash outflow, so analysts adjust DPO and net debt when these programs are disclosed.",
+    "keyPoints": [
+      "Bank pays suppliers early; company pays bank later",
+      "DPO rises and operating cash flow improves",
+      "Economically short-term borrowing hidden in payables",
+      "Watch out: sudden cash outflow if the program is pulled"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c35",
+    "number": "ACC-210",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Working capital peg in M&A",
+    "q": "What is a working capital peg in an M&A transaction?",
+    "variants": [
+      "What is a net working capital peg?",
+      "What is a working capital target in a purchase agreement?"
+    ],
+    "a": "The peg is a target level of net working capital that the seller agrees to deliver at closing, usually based on a normalized historical average. If actual working capital at closing is above the peg, the buyer pays the seller the difference; if it's below, the purchase price is reduced. It prevents the seller from draining working capital before closing, for example by aggressively collecting receivables or delaying payables, which would otherwise shift cash to the seller at the buyer's expense.",
+    "keyPoints": [
+      "Target net working capital delivered at closing",
+      "Usually a normalized historical average",
+      "Above peg: buyer pays more; below: price reduced",
+      "Stops the seller from draining working capital pre-close"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c36",
+    "number": "ACC-164",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Working capital when revenue declines",
+    "q": "What happens to working capital and cash flow when a company's revenue declines?",
+    "variants": ["How does a revenue decline affect working capital and cash flow?"],
+    "a": "Often working capital becomes a source of cash. As sales fall, receivables and inventory shrink, releasing cash, which partially cushions the decline in earnings. This is why cyclical companies sometimes show surprisingly resilient cash flow in the early part of a downturn. However, payables also shrink as purchases fall, which uses cash, and if customers pay more slowly in a downturn, DSO can rise and offset the benefit.",
+    "keyPoints": [
+      "Working capital often becomes a source of cash",
+      "Shrinking receivables and inventory release cash",
+      "Cushions early-downturn cash flow",
+      "Offsets: shrinking payables use cash; slower customer payments"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c37",
+    "number": "ACC-53",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Businesses with negative cash cycles",
+    "q": "What kinds of businesses tend to have a negative cash conversion cycle?",
+    "variants": ["Which types of companies have negative cash conversion cycles?"],
+    "a": "Businesses that collect from customers before they pay suppliers. Examples include grocery and big-box retailers that sell inventory quickly for cash while paying suppliers on 30- to 60-day terms, restaurants, subscription software companies that bill annually upfront, and marketplaces that collect payments from buyers before remitting to sellers. For these companies, growth generates cash rather than consuming it.",
+    "keyPoints": [
+      "Collect from customers before paying suppliers",
+      "Grocery and big-box retailers, restaurants",
+      "Upfront-billing subscription software; marketplaces",
+      "For them, growth generates cash"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c38",
+    "number": "ACC-165",
+    "aliases": [],
+    "lesson": "acc-fsa-2",
+    "title": "Extending customer terms to net 60",
+    "q": "A company moves its customers from net 30 to net 60 payment terms. How does that affect your model?",
+    "variants": [],
+    "a": "DSO would rise by roughly 30 days, so receivables increase by about 30 days of revenue, a one-time cash outflow in the year the change takes effect. For a company with $365 of revenue, that's about $30 of cash absorbed. Revenue might increase if the looser terms help win customers, but you'd also consider higher bad debt risk. After the transition, receivables grow in line with revenue again, so the ongoing impact is smaller.",
+    "keyPoints": [
+      "DSO rises about 30 days",
+      "One-time outflow: ~30 days of revenue, $30 on $365",
+      "Possible revenue lift but higher bad debt risk",
+      "After transition, receivables grow in line with revenue"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c39",
+    "number": "ACC-16",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "Return on equity",
+    "q": "What is return on equity, and how is it calculated?",
+    "variants": ["What is ROE?", "How do you calculate ROE?"],
+    "a": "Return on equity is net income divided by average shareholders' equity. It measures how much profit a company generates for each dollar of book equity invested by shareholders. For example, net income of $15 on average equity of $100 gives a 15% ROE. It's a key metric for equity investors and especially for financial institutions, but it's heavily influenced by leverage.",
+    "keyPoints": [
+      "ROE = net income ÷ average shareholders' equity",
+      "Profit per dollar of book equity",
+      "Example: $15 ÷ $100 = 15%",
+      "Watch out: heavily influenced by leverage"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c40",
+    "number": "ACC-54",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "Return on assets",
+    "q": "What is return on assets, and what does it tell you?",
+    "variants": [
+      "What is ROA?",
+      "How do you calculate return on assets, and what does it measure?"
+    ],
+    "a": "Return on assets is net income divided by average total assets. It measures how efficiently a company uses its entire asset base to generate profit, regardless of how the assets are financed. It's useful for comparing companies within asset-heavy industries. One refinement is to add back after-tax interest expense to the numerator, so the metric isn't distorted by capital structure.",
+    "keyPoints": [
+      "ROA = net income ÷ average total assets",
+      "Efficiency of the whole asset base",
+      "Useful within asset-heavy industries",
+      "Refinement: add back after-tax interest"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c41",
+    "number": "ACC-26",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "ROIC and why it beats ROE",
+    "q": "What is ROIC, and why do many investors prefer it to ROE?",
+    "variants": [
+      "What is return on invested capital, and how do you calculate it?",
+      "Why is ROIC often preferred to ROE?"
+    ],
+    "a": "ROIC is NOPAT, or EBIT times one minus the tax rate, divided by invested capital, which is typically debt plus equity minus excess cash, or equivalently net working capital plus net fixed assets. It measures returns to all capital providers on the capital actually used in operations. Investors prefer it because, unlike ROE, it isn't inflated by leverage and it focuses on operating performance. Comparing ROIC to WACC tells you whether the company creates value.",
+    "keyPoints": [
+      "ROIC = NOPAT ÷ invested capital",
+      "NOPAT = EBIT × (1 − t); capital = debt + equity − excess cash",
+      "Returns to all capital providers, not inflated by leverage",
+      "Compare to WACC to judge value creation"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c42",
+    "number": "ACC-27",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "DuPont analysis of ROE",
+    "q": "Walk me through a DuPont analysis of ROE.",
+    "variants": [
+      "What is DuPont analysis?",
+      "How do you break down ROE using the DuPont framework?"
+    ],
+    "a": "DuPont breaks ROE into three drivers: net margin, which is net income over revenue, times asset turnover, which is revenue over assets, times the equity multiplier, which is assets over equity. When you multiply them together, revenue and assets cancel, leaving net income over equity. For example, a 5% margin, 1.5x turnover, and a 2.0x equity multiplier give you a 15% ROE. It shows whether ROE comes from profitability, efficiency, or leverage, and two companies with the same ROE can have very different quality of returns.",
+    "keyPoints": [
+      "ROE = net margin × asset turnover × equity multiplier",
+      "NI/revenue × revenue/assets × assets/equity",
+      "Example: 5% × 1.5x × 2.0x = 15%",
+      "Shows if ROE comes from profit, efficiency, or leverage"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c43",
+    "number": "ACC-96",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "How ROE can mislead",
+    "q": "How can ROE be misleading?",
+    "variants": ["What are the limitations of ROE?", "Why can a high ROE be misleading?"],
+    "a": "ROE rises with leverage, so a company can increase ROE simply by borrowing more or buying back stock, even though it's riskier. Buybacks and write-downs shrink the equity base, inflating ROE without any operational improvement, and companies with negative equity produce meaningless ROE figures. Book equity also reflects historical costs, not market values. That's why ROE should be looked at alongside leverage and ROIC.",
+    "keyPoints": [
+      "Rises with leverage and buybacks",
+      "Write-downs shrink equity and inflate ROE",
+      "Negative equity makes it meaningless",
+      "Book equity is historical cost; pair with ROIC"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c44",
+    "number": "ACC-97",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "ROIC vs. WACC and value creation",
+    "q": "How do you use ROIC and WACC together to judge whether a company creates value?",
+    "variants": [
+      "How do you know if a company is creating value using ROIC and WACC?",
+      "Why does the spread between ROIC and WACC matter?"
+    ],
+    "a": "If ROIC exceeds WACC, the company earns more on its invested capital than its capital providers require, so it creates value, and growth amplifies that value. If ROIC is below WACC, the company destroys value, and growing faster actually makes things worse because each new dollar invested earns less than its cost. The spread between ROIC and WACC, multiplied by invested capital, is sometimes called economic profit.",
+    "keyPoints": [
+      "ROIC > WACC creates value; growth amplifies it",
+      "ROIC < WACC destroys value",
+      "Economic profit = (ROIC − WACC) × invested capital",
+      "Watch out: growing faster below WACC makes it worse"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c45",
+    "number": "ACC-125",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "ROIC with $100 EBIT, $500 capital",
+    "q": "A company has EBIT of $100, a 25% tax rate, and $500 of invested capital. What's its ROIC?",
+    "variants": [
+      "EBIT is $100, the tax rate is 25%, and invested capital is $500. Calculate ROIC."
+    ],
+    "a": "NOPAT is EBIT times one minus the tax rate: $100 x (1 - 25%) = $75. ROIC is NOPAT divided by invested capital: $75 / $500 = 15%. If the company's WACC were 9%, it would be earning a 6-point spread over its cost of capital, which indicates value creation.",
+    "keyPoints": [
+      "NOPAT = $100 × (1 − 25%) = $75",
+      "ROIC = $75 ÷ $500 = 15%",
+      "Vs. 9% WACC: 6-point spread, creates value",
+      "Watch out: use NOPAT, not pre-tax EBIT"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c46",
+    "number": "ACC-126",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "What asset turnover measures",
+    "q": "What does asset turnover measure?",
+    "variants": ["What is asset turnover?"],
+    "a": "Asset turnover is revenue divided by average total assets, and it measures how efficiently a company uses its assets to generate sales. A retailer or distributor typically has high turnover, maybe 2x or more, with thin margins, while utilities and telecom companies have low turnover because they require massive asset bases. It's one of the three DuPont components, alongside margin and leverage.",
+    "keyPoints": [
+      "Revenue ÷ average total assets",
+      "Efficiency of assets at generating sales",
+      "Retailers high (2x+), utilities and telecom low",
+      "One of the three DuPont components"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c47",
+    "number": "ACC-127",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "Inventory turnover and declines",
+    "q": "What is inventory turnover, and what does a declining turnover suggest?",
+    "variants": ["What does a falling inventory turnover ratio tell you?"],
+    "a": "Inventory turnover is COGS divided by average inventory, showing how many times a company sells through its inventory in a year; 365 divided by turnover gives days inventory outstanding. Declining turnover means inventory is building faster than sales, which could signal weakening demand, poor inventory management, or obsolete stock that may need to be written down. It can also be deliberate, such as stocking up ahead of a product launch or expected price increases.",
+    "keyPoints": [
+      "COGS ÷ average inventory; 365 ÷ turnover = DIO",
+      "Declining: inventory building faster than sales",
+      "Could signal weak demand, poor management, obsolescence",
+      "Can be deliberate: pre-launch or pre-price-increase stocking"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c48",
+    "number": "ACC-128",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "Comparing ROA across industries",
+    "q": "Why is ROA hard to compare across industries?",
+    "variants": ["Why can't you easily compare ROA across different industries?"],
+    "a": "Industries have fundamentally different asset intensities. A bank holds huge balance sheets of loans and securities, so an ROA of 1% can be good, while a software company with few tangible assets may have an ROA of 15% or more. ROA also depends on accounting: acquired goodwill inflates assets, and older, heavily depreciated assets lower them. ROA is most useful for comparing companies within the same industry or tracking one company over time.",
+    "keyPoints": [
+      "Asset intensity varies hugely by industry",
+      "Banks: 1% ROA can be good; software 15%+",
+      "Goodwill inflates assets; old assets deflate them",
+      "Best within one industry or over time"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c49",
+    "number": "ACC-211",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "Goodwill in invested capital",
+    "q": "Should goodwill be included in invested capital when calculating ROIC?",
+    "variants": [],
+    "a": "It depends on the question you're answering. Excluding goodwill measures the operating returns of the underlying business, which is useful for judging business quality and the returns on organic reinvestment. Including goodwill measures returns on the total capital shareholders actually paid, including acquisition premiums, which tells you whether management's acquisitions created value. Many analysts calculate both, since a large gap between them shows how much value was paid away in M&A.",
+    "keyPoints": [
+      "Depends on the question",
+      "Excluding goodwill: underlying business quality",
+      "Including goodwill: returns on total capital paid, incl. M&A",
+      "Calculate both; the gap shows value paid away"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c50",
+    "number": "ACC-212",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "Limitations of ROIC",
+    "q": "What are the main limitations of ROIC?",
+    "variants": [],
+    "a": "ROIC relies on book values, which reflect historical costs, so a company with old, heavily depreciated assets can show an inflated ROIC. It also depends on accounting choices like capitalizing versus expensing, so companies that expense big investments such as R&D or marketing look like they have very high returns on small capital bases. Acquisitions, write-downs, and leases also distort invested capital. And ROIC is backward-looking; the return on new investment matters more for valuation.",
+    "keyPoints": [
+      "Book values: old, depreciated assets inflate ROIC",
+      "Expensing R&D or marketing flatters returns",
+      "Acquisitions, write-downs, leases distort capital",
+      "Backward-looking; returns on new investment matter more"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c51",
+    "number": "ACC-166",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "Why ROIC uses NOPAT",
+    "q": "Why does ROIC use NOPAT rather than net income?",
+    "variants": ["Why is the numerator of ROIC NOPAT and not net income?"],
+    "a": "ROIC measures returns to all capital providers, both debt and equity, so the numerator should be the profit available to all of them before financing costs. NOPAT, which is EBIT after taxes, excludes interest expense and its tax shield. Using net income would mix a post-debt-holder profit with a denominator that includes debt, which is inconsistent. Net income is the right numerator for ROE because equity is the denominator.",
+    "keyPoints": [
+      "ROIC measures returns to debt and equity holders",
+      "NOPAT is profit before financing costs",
+      "Net income is post-debt-holder, inconsistent with debt in denominator",
+      "Net income pairs with equity in ROE"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c52",
+    "number": "ACC-98",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "High ROE but low ROA",
+    "q": "A company has a high ROE but a low ROA. What does that tell you?",
+    "variants": ["What does it mean if a company's ROE is high but its ROA is low?"],
+    "a": "It tells you the company is highly levered. ROE equals ROA times the equity multiplier, assets divided by equity, so a big gap means assets are much larger than equity and most of the balance sheet is financed with debt or other liabilities. Banks are the classic example, with ROA around 1% and ROE around 10% or more. High leverage magnifies returns in good times but also magnifies losses and risk.",
+    "keyPoints": [
+      "The company is highly levered",
+      "ROE = ROA × equity multiplier (assets ÷ equity)",
+      "Banks: ~1% ROA, 10%+ ROE",
+      "Leverage magnifies both returns and losses"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c53",
+    "number": "ACC-129",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "Fixed asset turnover",
+    "q": "What is fixed asset turnover, and when is it most useful?",
+    "variants": ["What does fixed asset turnover tell you?"],
+    "a": "Fixed asset turnover is revenue divided by average net PP&E. It measures how much revenue the company generates per dollar of property, plant, and equipment. It's most useful in capital-intensive industries like manufacturing, airlines, and telecom, where the efficiency of the physical asset base is a key driver of returns. A rising ratio can reflect better utilization, while a falling one may mean the company has added capacity ahead of demand.",
+    "keyPoints": [
+      "Revenue ÷ average net PP&E",
+      "Revenue per dollar of physical assets",
+      "Most useful in manufacturing, airlines, telecom",
+      "Falling ratio can mean capacity added ahead of demand"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c54",
+    "number": "ACC-213",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "Incremental ROIC vs. average ROIC",
+    "q": "What is incremental ROIC, and why can it matter more than average ROIC?",
+    "variants": [],
+    "a": "Incremental ROIC is the change in NOPAT divided by the change in invested capital over a period. It measures the return on the new capital the company is investing, rather than the average across its entire history. A company with a great legacy business can have a high average ROIC while earning poor returns on new investments. Since future value depends on returns on future reinvestment, incremental ROIC is often more relevant for valuation, though it's volatile year to year.",
+    "keyPoints": [
+      "Change in NOPAT ÷ change in invested capital",
+      "Return on new capital, not the historical average",
+      "Legacy business can mask poor new investments",
+      "Watch out: it's volatile year to year"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c55",
+    "number": "ACC-99",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "Buybacks and ROE and ROA",
+    "q": "How do share buybacks affect ROE and ROA?",
+    "variants": ["What happens to ROE and ROA when a company buys back stock?"],
+    "a": "A buyback reduces cash and shareholders' equity by the same amount. ROE rises because the equity base shrinks, while net income falls only slightly from lost interest income, or from new interest expense if it's debt-funded. ROA also rises modestly because total assets fall. Neither improvement reflects better operations, which is why you should adjust for buybacks when evaluating trends in these ratios.",
+    "keyPoints": [
+      "Buyback cuts cash and equity equally",
+      "ROE rises as equity shrinks; NI falls only slightly",
+      "ROA rises modestly as assets fall",
+      "Watch out: neither reflects better operations"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c56",
+    "number": "ACC-214",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "ROIC with negative invested capital",
+    "q": "How would you interpret ROIC for a company with negative invested capital?",
+    "variants": [],
+    "a": "Negative invested capital usually means the company has large negative working capital, like a subscription or marketplace business that collects cash before delivering, and very few fixed assets. ROIC then becomes negative or meaningless even though the business is excellent. In that case, you'd focus on other metrics, like free cash flow margin, returns on incremental capital, or ROIC calculated with fixed assets only, and recognize that growth in such businesses generates cash rather than consuming it.",
+    "keyPoints": [
+      "Usually large negative working capital, few fixed assets",
+      "ROIC becomes negative or meaningless",
+      "Use FCF margin, incremental returns, fixed-asset ROIC",
+      "Growth generates cash in these businesses"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c57",
+    "number": "ACC-167",
+    "aliases": [],
+    "lesson": "acc-fsa-3",
+    "title": "Return metrics for banks",
+    "q": "Which return metric is most relevant for a bank, and why not ROIC?",
+    "variants": ["Why don't you use ROIC to evaluate banks?"],
+    "a": "For banks, ROE and ROA are most relevant, often measured as return on tangible common equity. ROIC doesn't work well because debt, in the form of deposits and borrowings, is part of a bank's operations, not just its financing, and interest is its main operating cost. So you can't cleanly separate operating and financing activities. Regulators also constrain leverage through capital requirements, which makes return on equity the key measure of how profitably a bank uses its capital.",
+    "keyPoints": [
+      "ROE and ROA, often return on tangible common equity",
+      "Debt (deposits) is part of bank operations",
+      "Interest is the main operating cost",
+      "Can't separate operating and financing, so ROIC fails"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c58",
+    "number": "ACC-55",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "The current ratio",
+    "q": "What is the current ratio, and what does it tell you?",
+    "variants": ["What does the current ratio measure?"],
+    "a": "The current ratio is current assets divided by current liabilities. It measures whether a company has enough short-term assets, like cash, receivables, and inventory, to cover obligations due within a year. A ratio above 1x generally means it can meet near-term obligations, while below 1x can signal liquidity pressure. What counts as healthy varies by industry, though, and the ratio doesn't account for how quickly assets can actually be converted into cash.",
+    "keyPoints": [
+      "Current assets ÷ current liabilities",
+      "Can short-term assets cover obligations due within a year",
+      "Above 1x generally fine; below may signal pressure",
+      "Watch out: ignores how fast assets convert to cash"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c59",
+    "number": "ACC-56",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "Quick ratio and excluding inventory",
+    "q": "What is the quick ratio, and why does it exclude inventory?",
+    "variants": ["What is the acid-test ratio, and why does it leave out inventory?"],
+    "a": "The quick ratio, or acid-test ratio, is cash, marketable securities, and receivables divided by current liabilities. It excludes inventory and prepaid expenses because they can't be converted into cash quickly or at full value; selling inventory in a hurry often requires big discounts. It's a more conservative measure of liquidity than the current ratio, and it matters most for companies with large or slow-moving inventory.",
+    "keyPoints": [
+      "(Cash + marketable securities + receivables) ÷ current liabilities",
+      "Excludes inventory and prepaids",
+      "Inventory can't convert to cash quickly at full value",
+      "More conservative than the current ratio"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c60",
+    "number": "ACC-28",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "How profitable companies go bankrupt",
+    "q": "How can a profitable company go bankrupt?",
+    "variants": [
+      "Can a profitable company go bankrupt? How?",
+      "Can a company be profitable but still run out of cash? How?",
+      "Under what circumstances might a company have positive net income but be unable to pay its bills?",
+      "How can a profitable company run out of cash and go bankrupt?"
+    ],
+    "a": "Bankruptcy happens when a company can't pay its obligations as they come due, and that's about cash, not accounting profit. A profitable company can run out of cash if growth ties up cash in receivables and inventory, if it spends heavily on capex, or if it has large debt maturities it can't refinance. A covenant breach or a lender pulling a credit line can also trigger a liquidity crisis. Net income can look healthy while cash is draining.",
+    "keyPoints": [
+      "Bankruptcy is about cash, not accounting profit",
+      "Growth ties up cash in receivables and inventory",
+      "Heavy capex or debt maturities it can't refinance",
+      "Covenant breach or lost credit line triggers a crisis"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c61",
+    "number": "ACC-17",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "Interest coverage ratio",
+    "q": "What is the interest coverage ratio, and what's a healthy level?",
+    "variants": [
+      "What is interest coverage, and what level is considered healthy?",
+      "How do you calculate the interest coverage ratio?"
+    ],
+    "a": "Interest coverage is typically EBIT or EBITDA divided by interest expense, measuring how many times over a company can pay its interest from operating earnings. For example, EBITDA of $60 and interest of $10 give 6.0x coverage. Higher is safer; investment-grade companies often have coverage well above 5x, while coverage below about 2x signals that a small drop in earnings could make it hard to service debt. The right threshold depends on earnings stability.",
+    "keyPoints": [
+      "EBIT or EBITDA ÷ interest expense",
+      "Example: $60 ÷ $10 = 6.0x",
+      "Investment grade often well above 5x",
+      "Below about 2x is risky; depends on earnings stability"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c62",
+    "number": "ACC-100",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "DSCR vs. interest coverage",
+    "q": "What is the debt service coverage ratio, and how is it different from interest coverage?",
+    "variants": ["How is DSCR different from interest coverage?"],
+    "a": "DSCR measures whether a company's cash flow can cover all of its required debt payments, meaning both interest and scheduled principal amortization. It's usually calculated as cash flow available for debt service, often EBITDA minus capex and cash taxes, divided by interest plus principal. Interest coverage only looks at interest, so it can look fine for a company facing large amortization payments. Lenders, especially in real estate and project finance, often require DSCR above a minimum like 1.2x to 1.5x.",
+    "keyPoints": [
+      "Covers interest and scheduled principal",
+      "Often (EBITDA − capex − cash taxes) ÷ (interest + principal)",
+      "Interest coverage ignores amortization",
+      "Lenders often require 1.2x to 1.5x minimum"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c63",
+    "number": "ACC-57",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "Fixed charge coverage ratio",
+    "q": "What is the fixed charge coverage ratio?",
+    "variants": ["What is fixed charge coverage, and how is it used?"],
+    "a": "The fixed charge coverage ratio measures a company's ability to cover all of its fixed obligations, not just interest. A common definition is EBITDA minus capex and cash taxes, divided by fixed charges, which include interest, scheduled principal payments, and sometimes lease payments. It's frequently used as a maintenance covenant in leveraged loans and asset-based facilities, often set at a minimum like 1.0x to 1.25x. Definitions vary by credit agreement, so you have to read the specific terms.",
+    "keyPoints": [
+      "Covers all fixed obligations, not just interest",
+      "Often (EBITDA − capex − cash taxes) ÷ fixed charges",
+      "Fixed charges: interest, principal, sometimes leases",
+      "Common covenant, 1.0x to 1.25x; definitions vary"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c64",
+    "number": "ACC-58",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "Debt/EBITDA and why lenders use it",
+    "q": "What is the Debt/EBITDA ratio, and why do lenders focus on it?",
+    "variants": ["What is the leverage ratio?", "Why do lenders care so much about Debt/EBITDA?"],
+    "a": "Debt/EBITDA, or leverage, is total debt divided by EBITDA; net leverage subtracts cash from debt. It indicates roughly how many years of EBITDA it would take to repay the debt. Lenders focus on it because it's a quick measure of debt capacity and default risk, and it's the most common way to size debt in leveraged finance and set covenants. A mature, stable business might support 4x to 6x, while a cyclical business would support much less.",
+    "keyPoints": [
+      "Total debt ÷ EBITDA; net leverage subtracts cash",
+      "Roughly years of EBITDA to repay debt",
+      "Main tool to size debt and set covenants",
+      "Stable firms 4x to 6x; cyclicals much less"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c65",
+    "number": "ACC-101",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "Current ratio below 1.0x",
+    "q": "Is a current ratio below 1.0x always a bad sign?",
+    "variants": ["Can a current ratio below 1x ever be a good sign?"],
+    "a": "No. Some very healthy businesses operate with a current ratio below 1.0x by design. Retailers and restaurants collect cash from customers immediately but pay suppliers on terms, and subscription businesses carry large deferred revenue balances, which are current liabilities that won't be settled in cash. For these companies, a low ratio reflects strong bargaining power, not distress. It's a concern when it's driven by near-term debt maturities or overdue payables and the company lacks liquidity to cover them.",
+    "keyPoints": [
+      "No, some healthy businesses run below 1.0x by design",
+      "Retailers and restaurants collect now, pay on terms",
+      "Deferred revenue is a current liability not settled in cash",
+      "Concern if driven by debt maturities or overdue payables"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c66",
+    "number": "ACC-102",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "Ratios a lender checks first",
+    "q": "If you were a lender evaluating a company, which ratios would you look at first?",
+    "variants": [
+      "As a lender, which ratios would you focus on?",
+      "What credit metrics would you look at first when evaluating a borrower?"
+    ],
+    "a": "I'd start with leverage, meaning total and net Debt/EBITDA, to judge how much debt the business carries relative to its earnings. Then coverage ratios, like EBITDA to interest and fixed charge coverage, to see whether cash flow can service the debt. I'd look at free cash flow relative to debt to judge the ability to delever, and liquidity, meaning cash plus revolver availability against near-term maturities. Finally, I'd stress-test these under a downside scenario, since lenders care about the downside.",
+    "keyPoints": [
+      "Leverage: total and net Debt/EBITDA",
+      "Coverage: EBITDA/interest, fixed charge coverage",
+      "FCF to debt and liquidity vs. near-term maturities",
+      "Stress-test a downside scenario"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c67",
+    "number": "ACC-130",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "The cash ratio",
+    "q": "What is the cash ratio, and when is it useful?",
+    "variants": ["What does the cash ratio measure?"],
+    "a": "The cash ratio is cash and marketable securities divided by current liabilities. It's the most conservative liquidity ratio because it ignores receivables and inventory entirely, asking whether the company could pay its short-term obligations with the cash it has on hand right now. It's useful for evaluating companies in distress or in uncertain environments, where receivables may not be collected on time.",
+    "keyPoints": [
+      "(Cash + marketable securities) ÷ current liabilities",
+      "Most conservative liquidity ratio",
+      "Ignores receivables and inventory",
+      "Useful for distress or uncertain environments"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c68",
+    "number": "ACC-168",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "EBITDA minus capex in coverage",
+    "q": "Why do some lenders use EBITDA minus capex, rather than EBITDA, in coverage ratios?",
+    "variants": ["Why would a lender look at EBITDA minus capex instead of EBITDA?"],
+    "a": "Because capex is a real, recurring cash need that competes with debt service. For a capital-intensive business, EBITDA can significantly overstate the cash available to pay interest; if a company has $100 of EBITDA but needs $60 of capex to sustain operations, only $40 is truly available. Using EBITDA minus capex gives a more realistic picture of debt-servicing capacity, especially for manufacturers, telecom, and energy companies.",
+    "keyPoints": [
+      "Capex is a real recurring cash need competing with debt service",
+      "EBITDA overstates cash available for interest",
+      "Example: $100 EBITDA − $60 capex = only $40 available",
+      "Most relevant for manufacturing, telecom, energy"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c69",
+    "number": "ACC-169",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "Calculating DSCR from given figures",
+    "q": "A company has EBITDA of $50, capex of $10, cash taxes of $5, interest of $10, and required principal payments of $10. What's its DSCR?",
+    "variants": [],
+    "a": "Cash flow available for debt service is $50 - $10 - $5 = $35. Total debt service is interest plus principal, $10 + $10 = $20. DSCR is $35 / $20 = 1.75x. That means the company generates 75% more cash than it needs to meet its scheduled debt payments, which would comfortably clear a typical 1.25x covenant.",
+    "keyPoints": [
+      "Cash for debt service: $50 − $10 − $5 = $35",
+      "Debt service: $10 interest + $10 principal = $20",
+      "DSCR = $35 ÷ $20 = 1.75x",
+      "Watch out: include principal, not just interest"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c70",
+    "number": "ACC-215",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "Leverage vs. coverage puzzle",
+    "q": "Company A has 3.0x leverage and 3.0x interest coverage; Company B has 5.0x leverage and 5.0x coverage. How can that be, and which is the better credit?",
+    "variants": [],
+    "a": "The difference is the cost of debt. Company A's coverage is low relative to its leverage, implying a high interest rate on its debt, around 11%, while Company B pays a low rate, about 4%. You can't tell which is safer from these two ratios alone. B has more debt relative to earnings, so it's more exposed to refinancing risk if rates rise, while A has less debt but a thinner cushion today. You'd look at maturities, fixed versus floating rates, free cash flow, and earnings stability.",
+    "keyPoints": [
+      "Difference is the cost of debt",
+      "A pays about 11%; B about 4%",
+      "B has more debt relative to earnings, refinancing risk",
+      "Can't judge from two ratios: check maturities, rates, FCF"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c71",
+    "number": "ACC-59",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "Liquidity vs. solvency",
+    "q": "What's the difference between liquidity and solvency?",
+    "variants": ["How is liquidity different from solvency?"],
+    "a": "Liquidity is a company's ability to meet its short-term obligations with available cash and assets that can quickly become cash; it's measured with ratios like current, quick, and cash ratios. Solvency is the ability to meet long-term obligations and remain a going concern, measured with leverage and coverage ratios like Debt/EBITDA and interest coverage. A company can be solvent but illiquid, with a strong business but a cash crunch, or liquid but insolvent, with cash today but unsustainable debt.",
+    "keyPoints": [
+      "Liquidity: meeting short-term obligations",
+      "Measured by current, quick, cash ratios",
+      "Solvency: meeting long-term obligations, staying a going concern",
+      "Can be solvent but illiquid, or liquid but insolvent"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-analysis-c72",
+    "number": "ACC-170",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "Debt-to-capitalization and its limits",
+    "q": "What does debt-to-capitalization measure, and why can it be misleading?",
+    "variants": [],
+    "a": "Debt-to-capitalization is total debt divided by debt plus shareholders' equity, showing what share of the company's capital comes from debt. It can mislead because it uses book equity, which reflects historical costs and can be depressed by buybacks, write-downs, or accumulated losses; some strong companies even have negative book equity. Using market capitalization instead of book equity, or cash-flow-based metrics like Debt/EBITDA, often gives a better sense of credit risk.",
+    "keyPoints": [
+      "Debt ÷ (debt + shareholders' equity)",
+      "Share of capital from debt",
+      "Book equity distorted by buybacks, write-downs, losses",
+      "Market cap or Debt/EBITDA often better"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c73",
+    "number": "ACC-171",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "Free cash flow to debt",
+    "q": "Why do credit analysts look at free cash flow to debt?",
+    "variants": ["Why is FCF to debt a useful credit metric?"],
+    "a": "FCF to debt measures how quickly a company could repay its debt from internally generated cash. For example, $20 of annual free cash flow against $100 of debt is a 20% ratio, implying about five years to repay if all FCF went to debt. Unlike EBITDA-based leverage, it captures capex, working capital, interest, and taxes, so it reflects actual deleveraging capacity. Rating agencies use variations of this ratio heavily.",
+    "keyPoints": [
+      "How fast debt could be repaid from internal cash",
+      "Example: $20 ÷ $100 = 20%, about five years",
+      "Captures capex, working capital, interest, taxes",
+      "Heavily used by rating agencies"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-analysis-c74",
+    "number": "ACC-216",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "Revolvers in liquidity analysis",
+    "q": "How does a revolving credit facility factor into a liquidity analysis?",
+    "variants": [],
+    "a": "Liquidity is usually measured as cash on hand plus undrawn revolver availability, since the revolver can be drawn to fund shortfalls. But availability isn't guaranteed: borrowing may be limited by a borrowing base tied to receivables and inventory, by springing leverage covenants that restrict draws, or by letters of credit that reduce capacity. It also typically matures before the term debt. So you'd check how much can actually be drawn without breaching covenants and when the facility expires.",
+    "keyPoints": [
+      "Liquidity = cash + undrawn revolver availability",
+      "Borrowing base can limit availability",
+      "Springing covenants and letters of credit reduce capacity",
+      "Watch out: revolver often matures before the term debt"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-analysis-c75",
+    "number": "ACC-217",
+    "aliases": [],
+    "lesson": "acc-fsa-4",
+    "title": "Warning signs of financial distress",
+    "q": "What warning signs on the financial statements might suggest a company is heading toward distress?",
+    "variants": [
+      "What red flags on the financial statements signal a company may be heading for distress?",
+      "How can you tell from the financial statements that a company might be in trouble?"
+    ],
+    "a": "Key signs include operating cash flow that consistently trails net income, declining interest coverage and rising leverage, shrinking cash along with growing revolver draws, and large debt maturities without a clear refinancing plan. Working capital red flags include rising DSO, bloated inventory, and stretched payables. Other signals are covenant amendments or waivers, going-concern language from auditors, asset sales to raise cash, and dividend cuts.",
+    "keyPoints": [
+      "Operating cash flow consistently trails net income",
+      "Falling coverage, rising leverage, growing revolver draws",
+      "Rising DSO, bloated inventory, stretched payables",
+      "Covenant waivers, going-concern language, asset sales, dividend cuts"
+    ],
+    "difficulty": "hard"
+  }
+]

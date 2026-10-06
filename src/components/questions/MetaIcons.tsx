@@ -1,0 +1,122 @@
+import { Flame, MessagesSquare, Repeat } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questions'
+import { TIER_LABEL, type ListTier } from '@/data/questionMeta'
+import { cn } from '@/lib/utils'
+
+// Small dark label beside its child on hover: above it, or to its left where rows would clip it.
+// The child carries the accessible name itself; the bubble is decoration.
+export function Tooltip({
+  label,
+  side = 'top',
+  children,
+}: {
+  label: string
+  side?: 'top' | 'left' | 'bottom'
+  children: ReactNode
+}) {
+  return (
+    <span className="group/tip relative inline-flex">
+      {children}
+      <span
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute z-30 rounded-md bg-ink-strong px-2 py-1 text-[11px] font-medium whitespace-nowrap text-on-ink opacity-0 transition-opacity delay-150 group-focus-within/tip:opacity-100 group-hover/tip:opacity-100',
+          side === 'top'
+            ? 'bottom-full left-1/2 mb-1.5 -translate-x-1/2'
+            : side === 'bottom'
+              ? 'top-full left-1/2 mt-1.5 -translate-x-1/2'
+              : 'top-1/2 right-full mr-1.5 -translate-y-1/2',
+        )}
+      >
+        {label}
+      </span>
+    </span>
+  )
+}
+
+const LEVEL: Record<Difficulty, { bars: number; color: string }> = {
+  easy: { bars: 1, color: 'text-level-easy' },
+  medium: { bars: 2, color: 'text-level-medium' },
+  hard: { bars: 3, color: 'text-level-hard' },
+}
+
+// Three rising bars; how many are filled is the difficulty.
+export function DifficultyIcon({ level, className }: { level: Difficulty; className?: string }) {
+  const { bars, color } = LEVEL[level]
+  return (
+    <svg viewBox="0 0 14 14" aria-hidden="true" className={cn('size-3.5', color, className)}>
+      {[
+        { x: 1, h: 5 },
+        { x: 5.5, h: 8.5 },
+        { x: 10, h: 12 },
+      ].map((b, i) => (
+        <rect
+          key={b.x}
+          x={b.x}
+          y={13 - b.h}
+          width={3}
+          height={b.h}
+          rx={0.75}
+          fill="currentColor"
+          opacity={i < bars ? 1 : 0.22}
+        />
+      ))}
+    </svg>
+  )
+}
+
+// How often a question is asked for the role: a flame for always, a loop for frequently.
+export function TierIcon({ tier, className }: { tier: ListTier; className?: string }) {
+  const Icon = tier === 'must-know' ? Flame : Repeat
+  return (
+    <Icon
+      aria-hidden="true"
+      className={cn('size-3.5', tier === 'must-know' ? 'text-level-hard' : 'text-meter', className)}
+      strokeWidth={2}
+    />
+  )
+}
+
+const DIFFICULTY_LABEL = Object.fromEntries(DIFFICULTIES.map((d) => [d.id, d.label]))
+
+// A thin divider between metadata items.
+export const MetaPipe = () => (
+  <span aria-hidden="true" className="h-3 w-px shrink-0 bg-card-border-hover" />
+)
+
+// How often it's asked for the role (when it's on the role's list), how hard it is, and how many
+// ways it's asked. Sits under the question. `hideWays` leaves out "Asked N ways", for pages that
+// show it as a control of their own.
+export function QuestionMeta({
+  question: x,
+  tier,
+  hideWays = false,
+  className,
+}: {
+  question: Question
+  tier?: ListTier | 'other'
+  hideWays?: boolean
+  className?: string
+}) {
+  return (
+    <span className={cn('flex items-center gap-3 text-[13px] text-muted', className)}>
+      {tier && tier !== 'other' && (
+        <span className="flex items-center gap-1.5">
+          <TierIcon tier={tier} />
+          {TIER_LABEL[tier].label}
+        </span>
+      )}
+      <span className="flex items-center gap-1.5">
+        <DifficultyIcon level={x.difficulty} />
+        {DIFFICULTY_LABEL[x.difficulty]}
+      </span>
+      {!hideWays && x.variants && x.variants.length > 0 && (
+        <span className="flex items-center gap-1.5">
+          <MessagesSquare aria-hidden="true" className="size-3.5 text-icon-muted" strokeWidth={2} />
+          Asked {x.variants.length + 1} ways
+        </span>
+      )}
+    </span>
+  )
+}

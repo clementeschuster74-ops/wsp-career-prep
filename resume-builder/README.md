@@ -1,0 +1,41 @@
+# Resume Builder integration
+
+The WSP sidebar embeds the complete existing Resume Builder frontend, including structured resumes, complete DOCX documents, Coach, Design, Review, Networking, job tools, import and export. It preserves the original application logic and public assets. `embedded.css` only adapts chrome to the shared shell; document paper geometry remains owned by the original renderer.
+
+## Open the combined workspace
+
+Double-click `Start WSP Workspace.command` in the parent folder and use the HTTP browser tab it opens. On first use the gateway scans18897–18906 without stopping unrelated listeners. Its chosen port is persisted in `.workspace-port` and reused across restarts, preserving the browser storage origin. If that saved port is occupied by another service, startup reports the conflict rather than silently moving saved work to a different origin. Keep the local services running.
+
+The launcher reuses the original service at port 18895. If absent, it starts the existing `render-deploy-wsp/server.py` using the installed Python 3.12 runtime. It never restarts an existing process or copies credentials. The Coach launcher delegates to its existing server wrapper, which uses the original configured Keychain connection. `WSP_RESUME_SOURCE` and `RESUME_PYTHON` can point to another complete installation. An occupied, unhealthy port is an explicit error, not grounds to stop that process.
+
+Manual gateway command from the WSP project: `python3 resume-builder/server.py --port 18897 --backend-port 18895`.
+
+## Saved resumes and original data
+
+Browser storage belongs to an origin. The existing library at **127.0.0.1:18895** stays there unchanged; the merged workspace has its own library at the gateway origin selected by the launcher. A healthy gateway for this checkout is reused to keep that origin stable. A fresh origin displays the original app's 20 clearly fictional demo resumes from its checked-in bootstrap dataset. No user resumes, conversations, browser storage, credentials, outputs or private files were copied into this build.
+
+To bring an existing library across, open the original Resume Builder, open any resume, and choose **More resume actions → Library & workspace → Back up library**. In the combined workspace use **Restore backup** from the same menu and follow the existing validation/recovery flow. The original remains untouched. That backup includes structured resumes, versions, review notes, complete Docs documents and their Coach conversations. Legacy Coach chats, saved jobs and Networking records are separate; use Networking's own backup for contacts/follow-ups. Do not clear the old origin before checking all desired records in the combined workspace.
+
+## Runtime and portability boundary
+
+This is a full frontend integration, not an offline rewrite of the Python application. The HTML loads the packaged Resume Builder assets from the gateway. Imports, analysis, actual PDF/DOCX exports, job services and AI use the existing backend at 18895. AI/voice also need the original provider connection and account availability. No capabilities are simulated. If the backend is unavailable, the app shows its recovery state rather than an empty replacement library.
+
+The copied frontend is approximately 50 MiB, including the 32 MiB SuperDoc engine/workers and synthetic resume corpus. Its exact files and hashes are in `manifest.json`. Distributing only the main HTML is insufficient for Resume Builder; include this folder and a compatible original backend installation. Backend Python dependencies, native document rendering, fonts and provider configuration remain requirements of that installation.
+
+The resume page allows framing only by the same origin. Open the compiled HTML through the launcher-selected HTTP origin, not directly as `file://` or from another preview port. Local Host and Origin checks are retained, and the gateway forwards `/api/` and `/fonts/` to the fixed Resume backend, and the separate `/coach-api/` namespace to the fixed Coach backend; it is not a general proxy.
+
+The gateway routes interview `/api/drill`, `/api/session`, `/api/interview` and interview voice endpoints to the packaged API at18896. Build it with `npm run build:api`; provider keys remain server-side and the existing offline fallback remains available. Resume `/api/voice/live` stays on the Resume backend. For a self-contained Render runtime, see the parent README and Dockerfile.
+
+## Rebuild and verify
+
+`node scripts/build-resume.mjs [path-to-original-resume-checkout]` copies only the original public allowlist and approved asset folders. It does not modify the original checkout. Application builds stay owned by the parent WSP build scripts.
+
+`python3 resume-builder/check.py` checks the running gateway, asset integrity, upstream bootstrap, rejected foreign origins/hosts, traversal rejection and frame restriction. Browser verification uses isolated synthetic storage so original and user libraries remain unchanged.
+
+`node resume-builder/check-browser.mjs` exercises editing, save/reload, real PDF/DOCX export, DOCX import and the native SuperDoc runtime. The verified synthetic export artifacts and sizes are in `evidence/exports.json`: one-page PDF (117,144 bytes) and DOCX (462,582 bytes), with the exported DOCX re-imported successfully into six sections. Provider AI, microphone/audio, Gmail and live jobs were preserved but not exercised with live accounts during this integration.
+
+Leaving this section sends a validated inactive-state message that invokes the original voice cancellation function. The document editor remains mounted so switching sections preserves editing context.
+
+Networking is a separate outer sidebar destination and shares the one retained Resume iframe. The duplicate Resumes/Networking switch is hidden; Contacts, Firms and Follow-ups remain inside Networking. Host navigation sends `{type:'wsp-resume-navigate',view:'resume'|'networking',requestId:number}`. The child replies `{type:'wsp-resume-view',view:actualView,requestId}` only after the existing save/navigation flow commits or declines the request. Startup waits for the original app, and newer requests supersede older ones. Open forms block switching without discarding their draft. Native Docs is flushed and retained, so returning resumes the same editor rather than opening the library. Voice is canceled on a Networking navigation intent.
+
+`node resume-builder/check-navigation.mjs` checks direct Networking startup, correlated replies/latest intent, native document identity and immediate edit preservation, and an unfinished CRM form blocking navigation. All test data is isolated.

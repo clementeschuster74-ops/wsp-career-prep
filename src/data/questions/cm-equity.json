@@ -1,0 +1,1052 @@
+[
+  {
+    "id": "cm-equity-001",
+    "number": "MKT-10",
+    "lesson": "cm-e-1",
+    "q": "What's the difference between pre-money and post-money valuation?",
+    "a": "Pre-money valuation is what the company is worth immediately before a new investment; post-money valuation is pre-money plus the new cash invested. The investor's ownership equals the investment divided by the post-money valuation. So if a startup raises $5 million at a $20 million pre-money, the post-money is $25 million and the new investor owns 20%. Price per share is pre-money divided by fully diluted shares outstanding before the round.",
+    "keyPoints": [
+      "Pre-money: value right before the new investment",
+      "Post-money = pre-money + new cash",
+      "Investor ownership = investment / post-money",
+      "Watch out: divide by post-money, not pre-money"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-002",
+    "number": "MKT-11",
+    "lesson": "cm-e-1",
+    "q": "A VC invests $8 million at a $32 million pre-money valuation. What percentage does the VC own?",
+    "a": "Post-money = $32 million + $8 million = $40 million. Ownership = $8 million / $40 million = 20%. A common mistake is dividing by the pre-money, which would give 25%. The existing shareholders collectively go from 100% to 80%, so they are diluted by 20%.",
+    "keyPoints": [
+      "Post-money = $32M + $8M = $40M",
+      "Ownership = $8M / $40M = 20%",
+      "Existing holders go from 100% to 80%",
+      "Watch out: $8M / $32M = 25% is the classic mistake"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-003",
+    "number": "MKT-71",
+    "lesson": "cm-e-1",
+    "q": "Walk me through the typical funding stages of a venture-backed startup.",
+    "a": "It usually starts with pre-seed and seed money from founders, angels and seed funds to build a product and find early customers, often via SAFEs or convertible notes. A Series A funds scaling once there is product-market fit, followed by Series B and C rounds to expand go-to-market, geographies and products, led by larger VCs and later crossover or growth investors. Each round is typically priced higher and dilutes existing holders. The endgame is an exit through an acquisition or IPO.",
+    "keyPoints": [
+      "Pre-seed/seed: founders, angels, seed funds, often SAFEs or notes",
+      "Series A: scale after product-market fit",
+      "Series B, C+: expand go-to-market, geographies, products",
+      "Each round priced higher, dilutes holders; exit via sale or IPO"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-004",
+    "number": "MKT-44",
+    "lesson": "cm-e-1",
+    "q": "How is growth equity different from venture capital?",
+    "a": "Venture capital backs early-stage companies with unproven business models, accepting high failure rates in hopes of a few big winners. Growth equity invests in more mature companies with proven products, meaningful revenue and often profitability or a clear path to it, typically taking minority stakes to fund expansion or buy out early shareholders. Growth investors take less business-model risk and more execution and valuation risk, use little or no leverage unlike buyouts, and expect fewer write-offs but lower multiples on their winners.",
+    "keyPoints": [
+      "VC: early stage, unproven models, high failure rate, few big winners",
+      "Growth: mature, proven, meaningful revenue, often profitable",
+      "Growth takes minority stakes, little or no leverage",
+      "Less business-model risk, more execution and valuation risk"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-005",
+    "number": "MKT-132",
+    "lesson": "cm-e-1",
+    "q": "A founder owns 100% of a company, sells 20% in a Series A, then the company sells 25% in a Series B. What does the founder own now?",
+    "a": "Each round dilutes all existing holders proportionally. After the Series A, the founder owns 100% × (1 - 20%) = 80%. After the Series B, the founder owns 80% × (1 - 25%) = 60%. The Series A investor goes from 20% to 20% × 75% = 15%, and the Series B investor owns 25%. That adds up to 100%, which is a good sanity check.",
+    "keyPoints": [
+      "Each round dilutes all existing holders proportionally",
+      "After A: 100% × 80% = 80%",
+      "After B: 80% × 75% = 60%",
+      "Watch out: don't subtract percentages (100 − 20 − 25 = 55%)"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-006",
+    "number": "MKT-133",
+    "lesson": "cm-e-1",
+    "q": "What is the 'option pool shuffle'?",
+    "a": "It's when a VC requires the company to create or expand its employee option pool as part of the pre-money valuation, rather than the post-money. Because the new pool is carved out before the investment, it dilutes only the existing shareholders, not the new investor. So a headline $20 million pre-money with a required 15% post-money pool has a lower effective pre-money for the founders. Founders negotiate this by sizing the pool to a realistic hiring plan.",
+    "keyPoints": [
+      "VC requires the option pool be created in the pre-money",
+      "New pool dilutes only existing holders, not the new investor",
+      "Effective pre-money for founders is lower than the headline",
+      "Counter by sizing the pool to a realistic hiring plan"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-007",
+    "number": "MKT-134",
+    "lesson": "cm-e-1",
+    "q": "How do venture investors value an early-stage company with no earnings?",
+    "a": "Mostly by comparing to recent rounds of similar companies and by working back from a potential exit. The VC method estimates an exit value, often a revenue or ARR multiple applied to projected metrics, then divides by the target return multiple to get today's post-money valuation. In practice, round size and pricing also reflect how much capital the company needs to reach the next milestone and how competitive the round is. Traditional DCFs are rarely useful this early because cash flows are too uncertain.",
+    "keyPoints": [
+      "Comparable recent rounds for similar companies",
+      "VC method: exit value / target multiple = post-money today",
+      "Capital needed to reach the next milestone and round competition",
+      "Watch out: DCFs rarely work this early; cash flows too uncertain"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-008",
+    "number": "MKT-327",
+    "lesson": "cm-e-1",
+    "q": "Use the VC method: a company could be worth $500 million in 5 years, the VC targets 10x, and it's investing $10 million. What valuation can it offer?",
+    "a": "Required post-money today = exit value / target multiple = $500 million / 10 = $50 million, so the pre-money is $40 million and the VC gets 20%. But future rounds will dilute that stake; if you expect 40% dilution before exit, the VC would only hold 12% at exit and receive $60 million, or 6x. To still get 10x, it needs 20% / 0.60 = about 33% today, implying a $30 million post-money and $20 million pre-money.",
+    "keyPoints": [
+      "Post-money = $500M / 10 = $50M; pre-money $40M; 20% stake",
+      "40% future dilution → 12% at exit → $60M, only 6x",
+      "To get 10x: 20% / 0.60 ≈ 33% today: ~$30M post, $20M pre",
+      "Watch out: ignoring future dilution overpays"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-009",
+    "number": "MKT-72",
+    "lesson": "cm-e-1",
+    "q": "What are a convertible note and a SAFE?",
+    "a": "Both are ways to raise early money without setting a price per share yet. A convertible note is debt that accrues interest and converts into equity at the next priced round, usually with a valuation cap and/or discount, and has a maturity date. A SAFE (simple agreement for future equity) is not debt: no interest and no maturity, but it converts in the same way. They are faster and cheaper to document than a priced round, which is why they dominate pre-seed and seed.",
+    "keyPoints": [
+      "Both raise early money without pricing the shares",
+      "Convertible note: debt, accrues interest, has a maturity",
+      "SAFE: not debt, no interest, no maturity",
+      "Both convert at the next priced round with a cap and/or discount"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-010",
+    "number": "MKT-246",
+    "lesson": "cm-e-1",
+    "q": "A $1 million convertible note has a $10 million cap and a 20% discount. The Series A is priced at $2.00 per share on a $20 million pre-money. How does the note convert?",
+    "a": "The note converts at the lower of the discounted price and the cap price.\nThe discount price is $2.00 times 1 minus 20%, which is $1.60. The cap price is $2.00 times $10 million over $20 million, which is $1.00.\nThe cap is better, so it converts at $1.00 per share. That's $1 million divided by $1.00, or 1 million shares, versus 500,000 shares for the same amount of new Series A money. Accrued interest would also convert.",
+    "keyPoints": [
+      "Converts at the lower of discount price and cap price",
+      "Discount: $2.00 × 80% = $1.60; cap: $2.00 × 10/20 = $1.00",
+      "Cap wins: $1M / $1.00 = 1 million shares",
+      "Watch out: accrued interest converts too"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-011",
+    "number": "MKT-73",
+    "lesson": "cm-e-1",
+    "q": "What is a down round, and why does it matter?",
+    "a": "A down round is a financing priced at a lower valuation per share than the previous round. It hurts existing shareholders through heavy dilution, can trigger anti-dilution adjustments for earlier preferred investors that dilute common holders further, and can damage morale and recruiting since employee options may end up underwater. It also signals to the market that growth hasn't justified the prior valuation. Companies sometimes accept tougher structured terms to avoid a headline down round.",
+    "keyPoints": [
+      "Round priced below the prior round's price per share",
+      "Heavy dilution; anti-dilution adjustments hit common further",
+      "Employee options can go underwater, hurting morale and recruiting",
+      "Signals growth didn't justify the prior valuation"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-012",
+    "number": "MKT-328",
+    "lesson": "cm-e-1",
+    "q": "Why isn't the highest possible valuation always best for a founder in a funding round?",
+    "a": "A very high valuation sets a bar the company must beat in the next round, raising the risk of a painful down round with anti-dilution adjustments. It may come with investor-friendly terms like higher liquidation preferences, participation or ratchets that shift value away from common shareholders in modest exits. A large preference stack also means the company must sell for a lot before founders and employees see anything. The quality of the investor and clean terms often matter more than the headline number.",
+    "keyPoints": [
+      "Sets a high bar for the next round: down round risk",
+      "Often comes with investor-friendly terms: bigger prefs, participation, ratchets",
+      "Larger preference stack means common gets less in modest exits",
+      "Investor quality and clean terms can matter more than headline price"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-013",
+    "number": "MKT-198",
+    "lesson": "cm-e-1",
+    "q": "What does a typical growth equity deal look like?",
+    "a": "A growth equity investor usually buys a minority stake, often 10% to 40%, in a fast-growing company that is profitable or close to it, typically founder-owned or venture-backed. The money may fund expansion, acquisitions or partial liquidity for founders and early investors. There's little to no debt involved. The investor usually takes preferred stock with protections like a liquidation preference, board seats and consent rights, since it doesn't control the company.",
+    "keyPoints": [
+      "Minority stake, often 10–40%",
+      "Fast-growing company, profitable or close to it",
+      "Funds expansion, acquisitions or founder liquidity; little or no debt",
+      "Preferred stock with liquidation preference, board seats, consent rights"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-014",
+    "number": "MKT-199",
+    "lesson": "cm-e-1",
+    "q": "What's the difference between primary and secondary shares in a private funding round?",
+    "a": "Primary shares are newly issued by the company, so the cash goes to the company's balance sheet and existing holders are diluted. Secondary shares are existing shares bought from current holders like founders, employees or early investors, so the cash goes to the sellers and the company's share count doesn't change. Later-stage and growth rounds often mix both, giving the company growth capital while providing liquidity to early holders.",
+    "keyPoints": [
+      "Primary: new shares, cash to the company, dilutes holders",
+      "Secondary: existing shares bought from holders, cash to sellers",
+      "Secondary doesn't change the share count",
+      "Later rounds often mix both: growth capital plus liquidity"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-015",
+    "number": "MKT-329",
+    "lesson": "cm-e-1",
+    "q": "Why should you use fully diluted shares when calculating ownership and price per share in a venture round?",
+    "a": "Fully diluted shares include common stock, preferred stock on an as-converted basis, all outstanding options and warrants, and usually the unissued option pool. Using only issued common would overstate each holder's ownership and understate the true price per share investors are paying. For example, if there are 8 million common shares plus 2 million options and pool, a $20 million pre-money implies $2.00 per share on a 10 million fully diluted base, not $2.50. VC term sheets almost always define price on a fully diluted basis.",
+    "keyPoints": [
+      "Include common, as-converted preferred, options, warrants, unissued pool",
+      "Issued common alone overstates ownership",
+      "Example: $20M / 10M fully diluted = $2.00, not $2.50",
+      "Watch out: VC term sheets price on a fully diluted basis"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-016",
+    "number": "MKT-135",
+    "lesson": "cm-e-1",
+    "q": "What metrics do growth equity investors focus on?",
+    "a": "They focus first on revenue growth and its quality: recurring revenue or ARR, net revenue retention, gross margins and customer concentration. Unit economics like customer acquisition cost, lifetime value to CAC, and payback period show whether growth is efficient. For software, the 'rule of 40', growth rate plus profit margin, is a common shorthand. They also look at the path to profitability, cash burn, market size, and competitive position, since returns depend on continued growth at a reasonable entry valuation.",
+    "keyPoints": [
+      "Revenue growth and quality: ARR, net revenue retention, gross margin",
+      "Unit economics: CAC, LTV / CAC, payback period",
+      "Rule of 40: growth rate + profit margin",
+      "Path to profitability, burn, market size, competitive position"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-017",
+    "number": "MKT-200",
+    "lesson": "cm-e-1",
+    "q": "What is venture debt?",
+    "a": "Venture debt is a loan to a venture-backed startup, usually provided by specialized lenders or banks alongside or shortly after an equity round. It typically has a term of a few years, interest-only periods, and warrants that give the lender a small equity upside. Companies use it to extend runway between rounds with less dilution than equity. Lenders rely heavily on the strength of the equity investors, since the company often has little cash flow to service the debt.",
+    "keyPoints": [
+      "Loan to a venture-backed startup, alongside or after an equity round",
+      "Few-year term, interest-only periods, warrants for lender upside",
+      "Extends runway with less dilution than equity",
+      "Lenders rely on the strength of the equity investors"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-018",
+    "number": "MKT-247",
+    "lesson": "cm-e-1",
+    "q": "Why do VC funds need a few big winners?",
+    "a": "VC returns follow a power law: most startups fail or return little, so a small number of breakout companies generate most of a fund's returns. Each investment must therefore have the potential to return the entire fund on its own. That's why VCs focus on huge markets and scalable businesses, invest in follow-on rounds of winners, and accept high failure rates. It also explains why they prefer companies that can grow into very large outcomes over steady but modest businesses.",
+    "keyPoints": [
+      "Returns follow a power law",
+      "Most startups fail; a few winners drive fund returns",
+      "Each deal must be able to return the whole fund",
+      "Hence huge markets, scalability, follow-ons in winners"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-019",
+    "number": "MKT-330",
+    "lesson": "cm-e-1",
+    "q": "What's the difference between a pre-money SAFE and a post-money SAFE?",
+    "a": "With a pre-money SAFE, the valuation cap refers to the company's value before the SAFE money converts, so if the company raises more on SAFEs, every SAFE holder's ownership gets diluted by the others, and the final ownership is uncertain. With a post-money SAFE, the cap includes all SAFE money, so each holder's ownership is fixed: a $1 million SAFE at a $10 million post-money cap will own 10% before the priced round. That clarity comes at the founders' expense, because additional SAFEs dilute only the existing shareholders.",
+    "keyPoints": [
+      "Pre-money SAFE: cap excludes SAFE money, holders dilute each other",
+      "Post-money SAFE: cap includes all SAFE money, ownership fixed",
+      "$1M at $10M post-money cap = 10% before the priced round",
+      "Watch out: post-money SAFEs shift extra SAFE dilution to founders"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-020",
+    "number": "MKT-12",
+    "lesson": "cm-e-2",
+    "q": "Why do venture capitalists invest using preferred stock instead of common stock?",
+    "a": "Preferred stock gives investors downside protection and control rights that common stock doesn't. The main feature is a liquidation preference, so investors get their money back before common holders in a sale. Preferred also typically comes with anti-dilution protection, protective provisions or veto rights, board seats, and information rights. This lets VCs pay a higher price per share than common holders because they are buying a safer, more structured security.",
+    "keyPoints": [
+      "Downside protection and control rights common lacks",
+      "Key feature: liquidation preference paid before common",
+      "Also anti-dilution, protective provisions, board seats, information rights",
+      "Justifies a higher price per share than common"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-021",
+    "number": "MKT-13",
+    "lesson": "cm-e-2",
+    "q": "What is a liquidation preference?",
+    "a": "A liquidation preference determines how much preferred holders receive before common holders in a sale, liquidation or other exit. A standard 1x non-participating preference means the investor gets the greater of its original investment back or what it would receive by converting to common. Higher multiples, like 2x, or participation features make the preference more investor-friendly. It protects investors in lower-value exits, while in large exits preferred holders generally convert to common.",
+    "keyPoints": [
+      "What preferred receives before common in an exit",
+      "1x non-participating: greater of money back or as-converted share",
+      "Higher multiples or participation are more investor-friendly",
+      "Watch out: non-participating gets one or the other, not both"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-022",
+    "number": "MKT-45",
+    "lesson": "cm-e-2",
+    "q": "An investor puts in $10 million for 25% with a 1x liquidation preference. The company sells for $30 million. What does the investor receive if the preference is non-participating versus participating?",
+    "a": "If it's non-participating, the investor takes the greater of its $10 million preference or its as-converted share, which is 25% of $30 million, or $7.5 million. So it takes the $10 million, and common gets $20 million.\nIf it's participating, the investor first takes its $10 million, then shares in the remaining $20 million pro rata, so 25% of $20 million is another $5 million, for $15 million total, leaving $15 million for common.\nSo participation significantly shifts value to the investor in modest exits.",
+    "keyPoints": [
+      "Non-participating: greater of $10M or 25% × $30M = $7.5M → $10M",
+      "Common gets $20M in the non-participating case",
+      "Participating: $10M + 25% × $20M = $15M; common gets $15M",
+      "Watch out: participation applies to proceeds after the preference"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-023",
+    "number": "MKT-136",
+    "lesson": "cm-e-2",
+    "q": "What's the difference between full ratchet and weighted average anti-dilution protection?",
+    "a": "Both adjust the conversion price of preferred stock if the company later issues shares at a lower price. Full ratchet resets the earlier investor's conversion price all the way down to the new, lower price, regardless of how many shares are issued, which is very punitive for founders. Weighted average adjusts the conversion price based on both the lower price and the number of new shares, so a small down round causes only a small adjustment. Broad-based weighted average is the market standard; full ratchet is rare.",
+    "keyPoints": [
+      "Both lower preferred conversion price after a cheaper issuance",
+      "Full ratchet: resets to the new price regardless of size",
+      "Weighted average: adjusts for both price and number of new shares",
+      "Broad-based weighted average is standard; full ratchet is rare"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-024",
+    "number": "MKT-331",
+    "lesson": "cm-e-2",
+    "q": "Walk me through a broad-based weighted average anti-dilution adjustment with numbers.",
+    "a": "The formula is CP2 = CP1 × (A + B) / (A + C), where A is fully diluted shares before the new issue, B is the shares the new money would buy at the old price, and C is the shares actually issued.\nSay CP1 = $2.00, A = 10 million, and the company raises $2 million at $1.00.\nB = 2,000,000 / 2.00 = 1 million; C = 2 million.\nCP2 = 2.00 × 11 / 12 = about $1.83, versus $1.00 under full ratchet.",
+    "keyPoints": [
+      "CP2 = CP1 × (A + B) / (A + C)",
+      "B = $2M / $2.00 = 1M; C = $2M / $1.00 = 2M; A = 10M",
+      "CP2 = 2.00 × 11 / 12 ≈ $1.83, vs $1.00 under full ratchet",
+      "Watch out: B uses the old price, C the new price"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-025",
+    "number": "MKT-248",
+    "lesson": "cm-e-2",
+    "q": "What is a participation cap?",
+    "a": "A participation cap limits the total amount a participating preferred holder can receive, usually expressed as a multiple of its investment, such as 3x. Below the cap, the investor gets its preference and then shares pro rata with common. Once total proceeds hit the cap, the investor stops participating; in a large enough exit, it will instead convert to common if that gives more. It is a compromise between non-participating and fully participating preferred.",
+    "keyPoints": [
+      "Limits total payout to participating preferred, e.g. 3x",
+      "Below cap: preference plus pro rata share with common",
+      "At cap: stops participating",
+      "In a big enough exit, converts to common instead"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-026",
+    "number": "MKT-74",
+    "lesson": "cm-e-2",
+    "q": "What are pro rata rights?",
+    "a": "Pro rata rights, or preemptive rights, give an existing investor the right to buy enough shares in future rounds to maintain its percentage ownership. For example, an investor owning 10% can buy 10% of the next round. This lets early investors double down on winners and avoid dilution. For founders, extensive pro rata rights can limit room for new lead investors, so they're sometimes restricted to major investors.",
+    "keyPoints": [
+      "Right to buy into future rounds to keep ownership percentage",
+      "10% owner can buy 10% of the next round",
+      "Lets early investors double down and avoid dilution",
+      "Can crowd out new leads, so often limited to major investors"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-027",
+    "number": "MKT-137",
+    "lesson": "cm-e-2",
+    "q": "What are drag-along and tag-along rights?",
+    "a": "A drag-along right lets a specified majority of shareholders, often the board plus a majority of preferred holders, force minority holders to join a sale of the company on the same terms, so a few holdouts can't block an exit. A tag-along, or co-sale, right lets minority holders join when a major holder, such as a founder, sells shares to a third party, so they aren't left behind while insiders cash out. Together they help ensure clean exits and fair treatment.",
+    "keyPoints": [
+      "Drag-along: majority can force minority to join a sale on same terms",
+      "Stops holdouts from blocking an exit",
+      "Tag-along (co-sale): minority can join when a major holder sells",
+      "Ensures clean exits and fair treatment"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-028",
+    "number": "MKT-138",
+    "lesson": "cm-e-2",
+    "q": "What are protective provisions in a VC term sheet?",
+    "a": "Protective provisions are veto rights that require the approval of preferred holders, usually a majority, before the company takes certain major actions. Typical examples include selling the company, issuing new senior or pari passu securities, changing the charter in ways that affect preferred rights, taking on significant debt, paying dividends or changing the board size. They protect minority investors from being harmed by decisions they don't control, even if they don't hold a board majority.",
+    "keyPoints": [
+      "Veto rights requiring preferred approval for major actions",
+      "E.g. sale, new senior or pari passu securities, charter changes",
+      "Also significant debt, dividends, board size changes",
+      "Protects minority investors without a board majority"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-029",
+    "number": "MKT-201",
+    "lesson": "cm-e-2",
+    "q": "How is the board of a venture-backed company typically structured?",
+    "a": "A common early-stage board has seats for the founders or common holders, seats for lead preferred investors, and sometimes one or more independent directors agreed on by both sides. For example, after a Series A a board might be two common, one investor, or two common, two investor and one independent. Board composition matters because the board approves budgets, executive hires, option grants and exits. Control often shifts toward investors over successive rounds.",
+    "keyPoints": [
+      "Seats for founders/common, lead investors, sometimes independents",
+      "Example post-Series A: 2 common, 1 investor, or 2-2-1",
+      "Board approves budgets, executive hires, option grants, exits",
+      "Control tends to shift toward investors over rounds"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-030",
+    "number": "MKT-249",
+    "lesson": "cm-e-2",
+    "q": "What are redemption rights?",
+    "a": "Redemption rights let preferred holders require the company to buy back their shares, usually at the original price plus any accrued dividends, after a set number of years, often five or more. They give investors a potential exit if the company is stable but never sells or goes public. In practice they are rarely exercised because the company often lacks the cash, but they can give investors leverage in negotiations. Founders generally resist them.",
+    "keyPoints": [
+      "Preferred can force the company to buy back shares",
+      "Usually original price plus accrued dividends after ~5+ years",
+      "Exit path if the company never sells or IPOs",
+      "Rarely exercised since cash is lacking, but gives negotiating leverage"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-031",
+    "number": "MKT-332",
+    "lesson": "cm-e-2",
+    "q": "What's the difference between standard (stacked) seniority and pari passu seniority across preferred series?",
+    "a": "With stacked seniority, later series are paid their liquidation preference first, so the Series C gets paid in full before the Series B, and so on, which gives later investors more protection. With pari passu seniority, all series share proceeds proportionally to their preference amounts, so in a low exit every series takes the same percentage haircut. Seniority terms matter most in a disappointing exit, where the order of payment determines who recovers anything.",
+    "keyPoints": [
+      "Stacked: later series paid their preference first",
+      "Pari passu: all series share proportionally to preference amounts",
+      "Pari passu means equal percentage haircuts in a low exit",
+      "Matters most in disappointing exits"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-032",
+    "number": "MKT-139",
+    "lesson": "cm-e-2",
+    "q": "At what exit value would a 1x non-participating preferred investor convert to common?",
+    "a": "It converts when its as-converted share of proceeds exceeds its preference. If an investor put in $10 million for 20% of the company, it would convert when 20% × exit value > $10 million, so above a $50 million exit (ignoring other preferences). Below $50 million it takes its $10 million preference; above, it converts and takes 20%. With multiple series and seniority, you calculate each class's breakpoint in turn.",
+    "keyPoints": [
+      "Converts when as-converted share exceeds the preference",
+      "$10M for 20%: convert when 20% × exit > $10M",
+      "Breakpoint: above a $50M exit",
+      "Watch out: with multiple series, compute each breakpoint in turn"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-033",
+    "number": "MKT-75",
+    "lesson": "cm-e-2",
+    "q": "How does founder vesting typically work?",
+    "a": "The standard is four-year vesting with a one-year cliff: no shares vest in the first year, then 25% vests at the one-year mark, and the rest vests monthly over the next three years. If a founder leaves early, the company can repurchase the unvested shares. Investors want this because they are backing the team; it ensures a founder who leaves doesn't keep a large stake they haven't earned. Founders sometimes get credit for time already spent before the round.",
+    "keyPoints": [
+      "Four-year vesting with a one-year cliff",
+      "25% vests at year one, rest monthly over three years",
+      "Company can repurchase unvested shares if a founder leaves",
+      "Protects investors backing the team; credit for prior time possible"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-034",
+    "number": "MKT-250",
+    "lesson": "cm-e-2",
+    "q": "What's the difference between single-trigger and double-trigger acceleration?",
+    "a": "Acceleration speeds up the vesting of unvested shares or options. Single-trigger acceleration vests shares upon one event, usually a change of control. Double-trigger requires two events: a change of control and the employee being terminated without cause or resigning for good reason within a set period. Acquirers and investors prefer double-trigger, because single-trigger can leave a buyer with key employees who are fully vested and have little incentive to stay.",
+    "keyPoints": [
+      "Acceleration speeds up vesting",
+      "Single-trigger: one event, usually change of control",
+      "Double-trigger: change of control plus termination without cause or good reason",
+      "Buyers prefer double-trigger to keep key employees incentivized"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-035",
+    "number": "MKT-333",
+    "lesson": "cm-e-2",
+    "q": "Why is common stock typically valued below the price investors paid for preferred stock in a startup?",
+    "a": "Preferred stock carries a liquidation preference, anti-dilution protection, seniority and control rights that common stock lacks, so each preferred share is worth more than a common share. Independent 409A valuations use this, often through option pricing or probability-weighted models, to set a lower fair market value for common, which becomes the strike price for employee options. The gap narrows as the company matures and approaches an IPO, when preferred converts to common and the extra rights disappear.",
+    "keyPoints": [
+      "Preferred has preference, anti-dilution, seniority, control rights",
+      "So each preferred share is worth more than common",
+      "409A valuations set a lower common FMV, the option strike price",
+      "Gap narrows toward IPO when preferred converts"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-036",
+    "number": "MKT-251",
+    "lesson": "cm-e-2",
+    "q": "What's the difference between cumulative and non-cumulative dividends on preferred stock?",
+    "a": "Cumulative dividends accrue every year whether or not they're paid, and all unpaid amounts must be paid, typically at exit or before any common distributions. That increases the investor's effective preference over time, like a return hurdle. Non-cumulative dividends are only owed if the board declares them, and unpaid dividends don't carry forward. In venture deals, non-cumulative dividends are standard and rarely paid; cumulative dividends appear more often in later-stage or structured deals.",
+    "keyPoints": [
+      "Cumulative: accrue every year, paid before common, often at exit",
+      "Acts like a return hurdle, growing the effective preference",
+      "Non-cumulative: only owed if declared, no carry-forward",
+      "VC standard is non-cumulative and rarely paid"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-037",
+    "number": "MKT-334",
+    "lesson": "cm-e-2",
+    "q": "What is a pay-to-play provision?",
+    "a": "A pay-to-play provision requires existing preferred investors to participate pro rata in future financings, often down rounds, to keep their preferred rights. Investors who don't participate may have their preferred converted to common, or lose anti-dilution protection and other rights. It is used to keep investors supporting the company in tough times and to prevent non-participating investors from benefiting at the expense of those who put in new capital.",
+    "keyPoints": [
+      "Existing preferred must invest pro rata in future rounds",
+      "Usually down rounds",
+      "Non-participants may convert to common or lose rights",
+      "Keeps investors supporting the company in tough times"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-038",
+    "number": "MKT-202",
+    "lesson": "cm-e-2",
+    "q": "What is a term sheet, and is it binding?",
+    "a": "A term sheet is a short document summarizing the key economic and control terms of an investment, such as valuation, amount, liquidation preference, anti-dilution, board composition and protective provisions. Most of it is non-binding: it sets out the deal that the definitive agreements will document. A few provisions, typically confidentiality, exclusivity or no-shop, and sometimes expenses, are binding. Signing a term sheet usually starts confirmatory due diligence and legal drafting.",
+    "keyPoints": [
+      "Short summary of key economic and control terms",
+      "Valuation, amount, preference, anti-dilution, board, protective provisions",
+      "Mostly non-binding",
+      "Binding parts: confidentiality, exclusivity/no-shop, sometimes expenses"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-039",
+    "number": "MKT-14",
+    "lesson": "cm-e-3",
+    "q": "Walk me through the IPO process.",
+    "a": "The company picks underwriters, and the banks run due diligence and help draft the registration statement, the S-1 in the US, which is filed with the SEC, often confidentially at first. After SEC comments are resolved, the company publicly files and launches a roadshow with a price range, meeting institutional investors while the banks build a book of orders. The company and bookrunners set the final price the night before trading, allocate shares, and the stock begins trading. Afterwards come stabilization, research coverage and the lockup expiration.",
+    "keyPoints": [
+      "Pick underwriters; diligence and draft the S-1",
+      "Confidential SEC filing and comment rounds, then public filing",
+      "Roadshow with price range while banks build the book",
+      "Price night before trading, allocate; then stabilization, research, lockup expiry"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-040",
+    "number": "MKT-76",
+    "lesson": "cm-e-3",
+    "q": "What are the pros and cons of going public?",
+    "a": "On the pro side, going public raises primary capital, gives liquidity to founders, employees and investors, creates a public currency for acquisitions and compensation, raises the company's profile, and often means cheaper access to future capital. On the con side, there are significant costs, including underwriting fees and ongoing compliance, public disclosure of financial and strategic information, pressure to hit quarterly expectations, stock price volatility, and loss of some control, plus shareholder activism risk. So the decision depends on capital needs, scale, and whether the company can handle public-market scrutiny.",
+    "keyPoints": [
+      "Pros: primary capital, liquidity, public currency for M&A and comp",
+      "Pros: higher profile, cheaper future capital",
+      "Cons: fees, compliance costs, public disclosure",
+      "Cons: quarterly pressure, volatility, less control, activism"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-041",
+    "number": "MKT-140",
+    "lesson": "cm-e-3",
+    "q": "What are the roles of the banks in an IPO underwriting syndicate?",
+    "a": "The lead left bookrunner runs the process: it coordinates due diligence and drafting, manages the roadshow and the order book, and leads pricing and allocation. Other bookrunners share those responsibilities and receive their own orders. Co-managers have smaller roles, mainly adding distribution and research coverage. Fees are split according to each bank's role, with the lead left and active bookrunners taking the largest share, which is why banks compete hard for top positions.",
+    "keyPoints": [
+      "Lead left bookrunner runs diligence, roadshow, book, pricing, allocation",
+      "Other bookrunners share duties and take orders",
+      "Co-managers add distribution and research coverage",
+      "Fees split by role; lead left takes the most"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-042",
+    "number": "MKT-77",
+    "lesson": "cm-e-3",
+    "q": "What's in an S-1?",
+    "a": "The S-1 is the registration statement a company files with the SEC before an IPO. It includes a description of the business, risk factors, use of proceeds, the dividend policy, capitalization and dilution tables, management's discussion and analysis, audited financial statements, executive compensation, principal and selling shareholders, and a description of the securities being offered. It is the core disclosure document; the preliminary prospectus given to investors during the roadshow is drawn from it.",
+    "keyPoints": [
+      "SEC registration statement filed before an IPO",
+      "Business, risk factors, use of proceeds, capitalization and dilution",
+      "MD&A, audited financials, executive comp, principal/selling holders",
+      "Preliminary prospectus for the roadshow comes from it"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-043",
+    "number": "MKT-141",
+    "lesson": "cm-e-3",
+    "q": "What happens during the roadshow and bookbuilding?",
+    "a": "Management and the bankers present the investment story to institutional investors over one to two weeks through group meetings and one-on-ones, often virtually and in person. Investors submit indications of interest at various prices and quantities, which the bookrunners collect into the order book. The banks assess the quality of demand, favoring long-term holders over likely flippers, and how many times the deal is covered. That information drives the final pricing, whether the price range is raised or lowered, and allocations.",
+    "keyPoints": [
+      "Management pitches institutions over one to two weeks",
+      "Investors submit indications of interest by price and size",
+      "Banks judge demand quality and coverage, favor long-term holders",
+      "Drives final price, range changes and allocations"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-044",
+    "number": "MKT-46",
+    "lesson": "cm-e-3",
+    "q": "Why are IPOs typically priced at a discount, and why do they often pop on the first day?",
+    "a": "Investors take on risk buying a company with no trading history, so banks price at a discount to fair value to compensate and ensure the deal clears. A modest first-day rise creates positive momentum and rewards investors, which helps future deals and aftermarket trading. Banks also have an incentive to protect relationships with institutional buyers. Too big a pop, though, means the company left money on the table by selling shares too cheaply.",
+    "keyPoints": [
+      "Discount compensates for no trading history and ensures the deal clears",
+      "Modest pop builds momentum and rewards investors",
+      "Banks protect relationships with institutional buyers",
+      "Watch out: a big pop means money left on the table"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-045",
+    "number": "MKT-15",
+    "lesson": "cm-e-3",
+    "q": "What is a lockup period?",
+    "a": "A lockup is an agreement that prevents insiders such as founders, executives, employees and pre-IPO investors from selling their shares for a set period after the IPO, commonly 180 days. It reassures new investors that insiders aren't dumping stock right away and helps limit supply while the stock establishes a trading pattern. The stock can come under pressure when the lockup expires because a lot of shares become eligible for sale at once. Some deals include staged or early release provisions.",
+    "keyPoints": [
+      "Insiders can't sell for a set period, commonly 180 days",
+      "Reassures new investors and limits supply",
+      "Stock can come under pressure at expiry",
+      "Some deals have staged or early releases"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-046",
+    "number": "MKT-142",
+    "lesson": "cm-e-3",
+    "q": "What is a greenshoe, or overallotment option?",
+    "a": "The greenshoe gives the underwriters the option to sell up to 15% more shares than the base deal size, at the offering price, typically exercisable within 30 days. Underwriters initially overallot, selling 115% of the deal and creating a short position. If the stock trades up, they exercise the option to buy the extra shares from the company to cover the short. If the stock trades down, they buy shares in the market instead, supporting the price.",
+    "keyPoints": [
+      "Option to sell up to 15% more shares at the offer price",
+      "Usually exercisable within 30 days",
+      "Underwriters overallot 115%, creating a short",
+      "Stock up: exercise the option; stock down: buy in the market"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-047",
+    "number": "MKT-335",
+    "lesson": "cm-e-3",
+    "q": "Explain how underwriters use the greenshoe to stabilize the stock price after an IPO.",
+    "a": "Underwriters sell 115% of the base offering, going short 15%. If the stock falls below the IPO price, they buy shares in the open market to cover that short, which creates buying pressure and supports the price, and they earn a profit since they sold high and bought lower. If the stock rises, buying in the market would lose money, so they exercise the greenshoe and buy the extra shares from the company at the offering price. Either way, the short is covered without a loss to the banks.",
+    "keyPoints": [
+      "Sell 115% of the base deal: 15% short",
+      "Stock falls: buy in the market, supporting price, at a profit",
+      "Stock rises: exercise the greenshoe at the offer price",
+      "Short covered either way without a loss to the banks"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-048",
+    "number": "MKT-203",
+    "lesson": "cm-e-3",
+    "q": "What's the difference between a firm commitment and a best-efforts underwriting?",
+    "a": "In a firm commitment underwriting, the banks buy all the shares from the issuer at a set price and resell them to investors, taking the risk of being unable to sell them at that price. In a best-efforts deal, the banks just agree to sell as many shares as they can, with no guarantee, so the issuer bears the risk. Large IPOs are almost always firm commitment, though the commitment only happens at pricing after the book is built, so the real risk window is short.",
+    "keyPoints": [
+      "Firm commitment: banks buy all shares and resell, taking the risk",
+      "Best efforts: banks sell what they can, issuer bears the risk",
+      "Large IPOs are firm commitment",
+      "Watch out: commitment comes at pricing, so the risk window is short"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-049",
+    "number": "MKT-47",
+    "lesson": "cm-e-3",
+    "q": "How is the IPO price determined?",
+    "a": "Bankers start with a valuation based mostly on trading comparables, and sometimes DCF, applied to forward metrics. They then apply an IPO discount, often 10% to 15%, to arrive at the initial price range in the prospectus. The final price is set by demand from the bookbuild: if the deal is heavily oversubscribed with quality investors, the price may be set at the top of or above the range; weak demand leads to a lower price or smaller deal. Market conditions and recent IPO performance also matter.",
+    "keyPoints": [
+      "Start with trading comps, sometimes DCF, on forward metrics",
+      "Apply an IPO discount, often 10–15%, for the price range",
+      "Final price set by bookbuild demand and quality",
+      "Market conditions and recent IPO performance matter"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-050",
+    "number": "MKT-204",
+    "lesson": "cm-e-3",
+    "q": "What is the quiet period in an IPO?",
+    "a": "The quiet period refers to the SEC rules that limit what a company and its underwriters can say publicly around an IPO, so investors rely on the prospectus rather than hype. Communications are restricted before filing and during the registration process, although rules now allow certain testing-the-waters meetings with qualified investors. After the IPO, there's also a period of roughly 25 days before underwriters' research analysts can publish reports on the company.",
+    "keyPoints": [
+      "SEC limits on what the company and banks can say publicly",
+      "Investors should rely on the prospectus, not hype",
+      "Testing-the-waters meetings with qualified investors are allowed",
+      "~25 days post-IPO before underwriters' research can publish"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-051",
+    "number": "MKT-205",
+    "lesson": "cm-e-3",
+    "q": "What is the difference between primary and secondary shares in an IPO?",
+    "a": "Primary shares are newly issued by the company, so the proceeds go to the company and existing shareholders are diluted. Secondary shares are sold by existing shareholders, such as founders or PE and VC investors, so the money goes to them and the share count doesn't change. Many IPOs include both. Investors look closely at the mix: a large secondary component can signal insiders cashing out, while primary proceeds should have a clear use.",
+    "keyPoints": [
+      "Primary: new shares, proceeds to company, dilutes holders",
+      "Secondary: sold by existing holders, proceeds to them",
+      "Secondary doesn't change share count",
+      "Big secondary can signal cashing out; primary needs a clear use"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-052",
+    "number": "MKT-336",
+    "lesson": "cm-e-3",
+    "q": "What is a dual-class share structure, and why do some IPO companies use one?",
+    "a": "A dual-class structure has two or more classes of common stock with different voting rights, for example Class B shares with ten votes each held by founders and Class A shares with one vote sold to the public. It lets founders keep control of the company even as their economic stake shrinks, protecting a long-term strategy from short-term pressure or takeovers. Critics argue it weakens accountability and governance; some index providers and institutional investors have pushed back, and some structures include sunset provisions.",
+    "keyPoints": [
+      "Multiple common classes with different votes, e.g. 10 vs 1",
+      "Founders keep control as economic stake shrinks",
+      "Protects long-term strategy from short-term pressure and takeovers",
+      "Critics: weaker governance; pushback and sunset provisions"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-053",
+    "number": "MKT-252",
+    "lesson": "cm-e-3",
+    "q": "What is the SEC review process before an IPO?",
+    "a": "The company typically submits a draft registration statement confidentially, and the SEC staff reviews it and sends comment letters asking for clarification or more disclosure. The company responds and amends the filing, usually over several rounds. Once comments are largely resolved, the company files publicly, generally at least 15 days before the roadshow, and prints the preliminary prospectus, or red herring, with a price range. The SEC declares the registration effective right before pricing.",
+    "keyPoints": [
+      "Confidential draft registration statement submitted first",
+      "SEC comment letters over several rounds of amendments",
+      "Public filing at least 15 days before the roadshow; red herring with range",
+      "SEC declares it effective right before pricing"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-054",
+    "number": "MKT-337",
+    "lesson": "cm-e-3",
+    "q": "How do bankers balance the interests of the issuer and investors when pricing an IPO?",
+    "a": "The issuer wants the highest price to minimize dilution and maximize proceeds; investors want a lower price to earn a return. Banks serve both: the company pays the fees, but institutional investors are repeat clients across many deals. The goal is to price where demand is strong enough for a healthy aftermarket, with a modest first-day gain and stable trading, rather than extracting the maximum price. Overpricing risks a broken deal that hurts everyone; underpricing leaves money on the table.",
+    "keyPoints": [
+      "Issuer wants the highest price; investors want a return",
+      "Company pays fees, but investors are repeat clients",
+      "Target strong demand, modest pop, stable aftermarket",
+      "Overpricing breaks the deal; underpricing leaves money on the table"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-055",
+    "number": "MKT-253",
+    "lesson": "cm-e-3",
+    "q": "How do banks decide who gets allocated shares in an IPO?",
+    "a": "Allocations are discretionary, decided by the bookrunners with the company's input. Banks favor high-quality, long-term institutional investors who engaged early, did their homework, placed price-sensitive orders and are likely to hold or buy more in the aftermarket. Investors seen as likely to flip shares quickly get smaller allocations. In an oversubscribed deal, most investors receive less than they asked for, and some retail allocation may be included.",
+    "keyPoints": [
+      "Discretionary: bookrunners decide with company input",
+      "Favor long-term institutions who engaged early and did the work",
+      "Price-sensitive orders and likely aftermarket buyers get more",
+      "Likely flippers get less; oversubscribed deals are scaled back"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-056",
+    "number": "MKT-206",
+    "lesson": "cm-e-3",
+    "q": "What does 'money left on the table' mean in an IPO?",
+    "a": "It's the difference between the first-day trading price and the IPO price, multiplied by the number of shares sold. If a company sells 20 million shares at $20 and the stock closes the first day at $30, it left $200 million on the table, since investors were willing to pay more. Issuers dislike large pops for that reason, although a modest pop is generally considered healthy for the stock's aftermarket reputation.",
+    "keyPoints": [
+      "(First-day price − IPO price) × shares sold",
+      "Example: ($30 − $20) × 20M = $200M",
+      "Investors were willing to pay more",
+      "A modest pop is still considered healthy"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-057",
+    "number": "MKT-338",
+    "lesson": "cm-e-3",
+    "q": "Why might a company postpone or pull its IPO?",
+    "a": "The most common reasons are weak investor demand at an acceptable valuation and deteriorating market conditions, such as a sell-off, volatility spike or poor performance of recent IPOs. Company-specific issues can also do it, such as missing forecasts during the process, SEC or accounting problems, governance concerns raised by investors, or receiving an attractive acquisition offer instead, known as a dual-track. Pricing a deal well below expectations can damage the stock for years, so companies often prefer to wait.",
+    "keyPoints": [
+      "Weak demand at an acceptable valuation",
+      "Market turmoil: sell-off, volatility, poor recent IPOs",
+      "Company issues: missed forecasts, SEC/accounting, governance, or a dual-track sale",
+      "Pricing too low can hurt the stock for years, so waiting is common"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-058",
+    "number": "MKT-78",
+    "lesson": "cm-e-4",
+    "q": "What is a follow-on offering, and how can it be dilutive or non-dilutive?",
+    "a": "A follow-on offering is any public sale of equity by a company that is already listed. A primary, or dilutive, follow-on issues new shares, increasing the share count and bringing cash to the company. A secondary, or non-dilutive, follow-on is a sale of existing shares by current holders, such as a PE sponsor, where the company receives nothing and the share count is unchanged. Many offerings combine both.",
+    "keyPoints": [
+      "Any public equity sale by an already listed company",
+      "Primary (dilutive): new shares, cash to the company",
+      "Secondary (non-dilutive): existing holders sell, share count unchanged",
+      "Many offerings combine both"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-059",
+    "number": "MKT-79",
+    "lesson": "cm-e-4",
+    "q": "What is a direct listing, and how does it differ from an IPO?",
+    "a": "In a direct listing, a company's existing shares start trading on an exchange without underwriters buying and reselling a new offering. There's no roadshow in the traditional sense, no lockup in many cases, and the opening price is set by an auction based on buy and sell orders rather than negotiated by banks. It is cheaper and avoids IPO underpricing, but historically it raised no new capital and there's no stabilization or greenshoe. It suits well-known companies that don't need money.",
+    "keyPoints": [
+      "Existing shares list without underwriters buying a new offering",
+      "Opening price set by an auction, no traditional roadshow",
+      "Often no lockup, no stabilization or greenshoe",
+      "Cheaper, avoids underpricing; historically no new capital raised"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-060",
+    "number": "MKT-48",
+    "lesson": "cm-e-4",
+    "q": "How does a SPAC work?",
+    "a": "A special purpose acquisition company is a shell company that raises money in an IPO, puts the cash in a trust, and then has a set period, typically about two years, to find and merge with a private company. When a target is announced, SPAC shareholders vote on the deal and can redeem their shares for their pro rata share of the trust. The merger takes the target public. If no deal closes in time, the SPAC liquidates and returns the trust cash to investors.",
+    "keyPoints": [
+      "Shell company raises cash in an IPO and holds it in trust",
+      "About two years to find and merge with a private company",
+      "Shareholders vote and can redeem for their share of the trust",
+      "No deal in time: liquidates and returns the cash"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-061",
+    "number": "MKT-143",
+    "lesson": "cm-e-4",
+    "q": "What is a PIPE, and why would a company use one?",
+    "a": "A PIPE, or private investment in public equity, is when a public company sells shares, or convertible securities, directly to a select group of institutional investors in a private placement, usually at a discount to the market price. It is faster and cheaper than a marketed offering, can be done confidentially, and provides certainty of funds. Companies use PIPEs when they need capital quickly, when the public market isn't receptive, or to bring in a strategic investor. PIPEs are also commonly used to fund SPAC mergers.",
+    "keyPoints": [
+      "Public company sells shares privately to select institutions",
+      "Usually at a discount to market",
+      "Fast, cheap, confidential, certain funds",
+      "Used for quick capital, strategic investors, and SPAC mergers"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-062",
+    "number": "MKT-144",
+    "lesson": "cm-e-4",
+    "q": "What's the difference between a marketed follow-on and an overnight or accelerated bookbuild?",
+    "a": "A marketed follow-on involves a roadshow over a few days, giving investors time to meet management, which suits larger or less-followed companies. An accelerated bookbuild is launched after the market closes and priced before the next open, minimizing the time the stock is exposed to price declines and front-running. The trade-off is that overnight deals rely on investors who already know the company, and they are often priced at a somewhat larger discount.",
+    "keyPoints": [
+      "Marketed: roadshow over a few days, for larger or less-followed names",
+      "Accelerated: launched after close, priced before next open",
+      "ABB minimizes exposure to price drops and front-running",
+      "Trade-off: relies on investors who know the stock, bigger discount"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-063",
+    "number": "MKT-207",
+    "lesson": "cm-e-4",
+    "q": "What is a private placement?",
+    "a": "A private placement is a sale of securities to a limited number of investors, such as institutions or accredited investors, that is exempt from full SEC registration. It can be done by private or public companies, and the securities may be restricted from resale for a period. Private placements are faster and cheaper than public offerings and allow more tailored terms, but the pool of buyers is smaller and investors usually demand a discount for illiquidity.",
+    "keyPoints": [
+      "Sale to a limited group of institutional or accredited investors",
+      "Exempt from full SEC registration",
+      "Faster, cheaper, tailored terms; resale may be restricted",
+      "Smaller buyer pool; investors want an illiquidity discount"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-064",
+    "number": "MKT-80",
+    "lesson": "cm-e-4",
+    "q": "Why are follow-on offerings usually priced at a discount to the current share price?",
+    "a": "Adding a lot of new supply at once requires a discount to attract enough buyers, since investors could otherwise just buy in the market. The discount also compensates investors for the risk that the stock falls between launch and settlement, and for the information signal that management or insiders see this as a good time to sell. Discounts tend to be larger for bigger offerings relative to trading volume, more volatile stocks, and overnight deals.",
+    "keyPoints": [
+      "Large new supply needs a discount to attract buyers",
+      "Compensates for price risk between launch and settlement",
+      "Offsets the signal that insiders see a good time to sell",
+      "Bigger discount for larger deals vs volume, volatile stocks, overnight deals"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-065",
+    "number": "MKT-339",
+    "lesson": "cm-e-4",
+    "q": "Why are SPACs often considered expensive or dilutive for the target company?",
+    "a": "The sponsor usually gets a 'promote' of about 20% of the SPAC's post-IPO shares for a nominal price, which dilutes everyone else. SPAC IPO investors also receive warrants, adding further dilution. If many public shareholders redeem their shares, the cash in the trust shrinks, but the promote and warrants remain, so the dilution per dollar actually delivered to the target rises sharply. Add underwriting fees and PIPE discounts and the effective cost of capital can be much higher than a traditional IPO.",
+    "keyPoints": [
+      "Sponsor promote: ~20% of post-IPO shares for a nominal price",
+      "Warrants to SPAC IPO investors add dilution",
+      "Redemptions shrink the trust, but promote and warrants remain",
+      "Plus fees and PIPE discounts: costlier than a traditional IPO"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-066",
+    "number": "MKT-254",
+    "lesson": "cm-e-4",
+    "q": "What is a rights offering?",
+    "a": "A rights offering gives existing shareholders the right, but not the obligation, to buy new shares in proportion to their current holdings, usually at a discount to the market price. Shareholders who participate avoid dilution, and those who don't can often sell their rights. It is common in Europe and in restructurings, and is sometimes backstopped by an underwriter or major investor who agrees to buy any unsubscribed shares. It treats existing holders fairly but can take longer than a standard follow-on.",
+    "keyPoints": [
+      "Existing holders get the right to buy new shares pro rata",
+      "Usually at a discount to market",
+      "Participants avoid dilution; others can often sell their rights",
+      "Common in Europe and restructurings; often backstopped"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-067",
+    "number": "MKT-255",
+    "lesson": "cm-e-4",
+    "q": "What is an at-the-market (ATM) offering?",
+    "a": "An ATM program lets a public company sell newly issued shares gradually into the open market through a bank acting as sales agent, at prevailing market prices, over time. Instead of one large discounted offering, the company can raise money opportunistically, often when trading volume is high or the stock is strong. It is cheap and flexible with minimal market impact, but it raises capital slowly and in smaller amounts. It is common among REITs, utilities and growth companies.",
+    "keyPoints": [
+      "Sell new shares gradually into the market via a bank agent",
+      "At prevailing prices, not one big discounted deal",
+      "Cheap, flexible, minimal market impact",
+      "Slow and small; common for REITs, utilities, growth companies"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-068",
+    "number": "MKT-186",
+    "lesson": "cm-e-4",
+    "q": "Why would a company issue convertible bonds instead of straight equity or straight debt?",
+    "a": "A convertible pays a lower coupon than straight debt because investors get an embedded call option on the stock. Compared to issuing equity today, it delays and reduces dilution, since conversion only happens at a premium to the current share price, often 20% to 40% above it. It appeals to companies with volatile stocks, where the option is worth more, and to issuers who can't access high yield markets at attractive rates. Drawbacks include potential dilution, refinancing risk if the stock doesn't rise, and complex accounting.",
+    "keyPoints": [
+      "Lower coupon than straight debt thanks to the embedded equity option",
+      "Less and later dilution than equity: conversion premium of 20–40%",
+      "Suits volatile stocks and issuers with poor HY access",
+      "Downsides: dilution, refinancing risk if the stock lags, complex accounting"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-069",
+    "number": "MKT-145",
+    "lesson": "cm-e-4",
+    "q": "Why does a company's stock price often fall when it announces a follow-on offering?",
+    "a": "There are several reasons. New primary shares dilute existing holders' ownership and EPS. The offering is priced at a discount, which pulls the trading price toward it. And investors read it as a signal: management may issue equity when it believes the stock is fully valued, or the company may need cash. The effect is smaller if proceeds fund an accretive acquisition or clear growth plan, or if the offering is a secondary sale that doesn't dilute.",
+    "keyPoints": [
+      "New primary shares dilute ownership and EPS",
+      "Offering discount pulls the trading price toward it",
+      "Signal: stock may be fully valued or company needs cash",
+      "Smaller hit if proceeds fund an accretive use, or if purely secondary"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-070",
+    "number": "MKT-208",
+    "lesson": "cm-e-4",
+    "q": "What is a shelf registration?",
+    "a": "A shelf registration, filed on Form S-3 in the US by eligible public companies, pre-registers securities the company may sell over the next few years. When market conditions are right, the company can issue quickly through a prospectus supplement without a new SEC review. It is what makes overnight follow-ons, ATM programs and quick bond issuances possible. Large, well-established issuers can use automatic shelf registrations that become effective immediately.",
+    "keyPoints": [
+      "Form S-3 pre-registration of securities for future sales",
+      "Issue quickly via prospectus supplement, no new SEC review",
+      "Enables overnight follow-ons, ATMs, quick bond deals",
+      "Large issuers can use automatic shelves effective immediately"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-equity-071",
+    "number": "MKT-146",
+    "lesson": "cm-e-4",
+    "q": "What is a block trade?",
+    "a": "A block trade is a large sale of existing shares, often by a PE sponsor, founder or large holder, executed quickly through a bank. In a bought deal, the bank purchases the entire block at a set discount to the market price and resells it to investors, taking the risk. In a marketed block, the bank runs a quick bookbuild overnight. Blocks let sellers exit large positions quickly without flooding the market over time, at the cost of a discount.",
+    "keyPoints": [
+      "Large, fast sale of existing shares through a bank",
+      "Bought deal: bank buys the block at a discount and takes the risk",
+      "Marketed block: quick overnight bookbuild",
+      "Seller exits quickly at the cost of a discount"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-072",
+    "number": "MKT-256",
+    "lesson": "cm-e-4",
+    "q": "What are the pros and cons of a direct listing for a company?",
+    "a": "The pros are that there's no underwriting spread, no IPO discount leaving money on the table, market-driven price discovery through the opening auction, and existing holders can sell right away without a traditional lockup. The cons are less control over who owns the stock, no greenshoe or bank stabilization, potentially more volatile trading at first, and, historically, no primary capital raise, though the rules now allow a primary raise in the opening auction. It works best for well-known companies that don't need the banks' marketing machine.",
+    "keyPoints": [
+      "Pros: no underwriting spread or IPO discount",
+      "Pros: auction price discovery; holders can sell immediately",
+      "Cons: less control over shareholders, no greenshoe or stabilization",
+      "Cons: volatile early trading; historically no primary raise"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-073",
+    "number": "MKT-257",
+    "lesson": "cm-e-4",
+    "q": "What is a confidentially marketed public offering (CMPO)?",
+    "a": "A CMPO is a follow-on where bankers privately 'wall cross' a few institutional investors before announcement, bringing them over the wall with non-public information about the planned offering. Those investors agree not to trade until the deal is announced. The bank gauges demand and builds much of the book confidentially, then publicly launches and prices the deal quickly. This reduces the risk of the stock falling from a public announcement while still testing demand.",
+    "keyPoints": [
+      "Bankers wall-cross a few institutions before announcement",
+      "Those investors agree not to trade until launch",
+      "Much of the book built confidentially",
+      "Then launched and priced quickly, limiting announcement risk"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-074",
+    "number": "MKT-340",
+    "lesson": "cm-e-4",
+    "q": "A public company needs to raise $500 million. How would you think about equity versus debt versus convertibles?",
+    "a": "Start with the use of proceeds and the capital structure. If the company has low leverage and stable cash flow, debt is usually cheapest and avoids dilution, subject to the rating and covenant impact. If it is already levered or the proceeds fund something risky, equity strengthens the balance sheet but dilutes EPS and ownership. Convertibles sit in between, with a lower coupon and delayed dilution, and suit volatile stocks. You'd also weigh the stock's valuation, market conditions, EPS accretion and dilution, and investor perception.",
+    "keyPoints": [
+      "Start with use of proceeds and current capital structure",
+      "Low leverage, stable cash flow: debt is cheapest, no dilution",
+      "Levered or risky use: equity strengthens balance sheet but dilutes",
+      "Converts in between: lower coupon, delayed dilution, suit volatile stocks"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-equity-075",
+    "number": "MKT-147",
+    "lesson": "cm-e-4",
+    "q": "A company with 100 million shares and $200 million of net income issues 25 million new shares. What happens to EPS if the proceeds just sit in cash earning nothing?",
+    "a": "EPS falls from $200 million / 100 million = $2.00 to $200 million / 125 million = $1.60, a 20% decline. That's the pure dilution effect. In reality, the proceeds would earn interest or be used to pay down debt or fund acquisitions, which adds earnings back; the offering is accretive only if the after-tax return on the proceeds exceeds the earnings yield given up by issuing shares.",
+    "keyPoints": [
+      "Before: $200M / 100M = $2.00 EPS",
+      "After: $200M / 125M = $1.60, a 20% decline",
+      "Pure dilution when proceeds earn nothing",
+      "Accretive only if after-tax return on proceeds beats earnings yield given up"
+    ],
+    "difficulty": "medium"
+  }
+]

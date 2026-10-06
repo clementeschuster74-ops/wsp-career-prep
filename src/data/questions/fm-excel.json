@@ -1,0 +1,1066 @@
+[
+  {
+    "id": "fm-excel-001",
+    "number": "FM-10",
+    "lesson": "fm-x-1",
+    "q": "Why do many modelers prefer INDEX/MATCH over VLOOKUP?",
+    "a": "INDEX/MATCH is more flexible and more robust. VLOOKUP can only search the leftmost column of a range and return a value to its right, and it uses a hardcoded column number, so inserting or deleting a column silently breaks it. INDEX/MATCH looks up in any column or row and returns from any other, and because it references the return range directly, inserting columns doesn't break it. It can also be faster on large data because you only reference the two columns you need.\n=INDEX(ReturnRange, MATCH(LookupValue, LookupRange, 0))",
+    "keyPoints": [
+      "VLOOKUP only searches the leftmost column, returns to the right",
+      "Its hardcoded column number breaks when columns are inserted",
+      "INDEX/MATCH looks any direction and references the return range",
+      "=INDEX(ReturnRange, MATCH(LookupValue, LookupRange, 0))"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-002",
+    "number": "FM-11",
+    "lesson": "fm-x-1",
+    "q": "What's the difference between relative and absolute cell references, and when does it matter?",
+    "a": "A relative reference like A1 shifts when you copy the formula, while an absolute reference like $A$1 stays fixed. Mixed references lock only the column ($A1) or only the row (A$1). It matters any time you copy a formula across a row or down a column. For example, in a revenue forecast =B5*(1+$C$2), B5 should move with each year, but the growth-rate input in C2 must stay locked. In Excel, F4 cycles through the reference types.",
+    "keyPoints": [
+      "Relative (A1) shifts when copied; absolute ($A$1) stays fixed",
+      "Mixed: $A1 locks column, A$1 locks row",
+      "Lock input cells, e.g. =B5*(1+$C$2)",
+      "F4 cycles through reference types"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-003",
+    "number": "FM-12",
+    "lesson": "fm-x-1",
+    "q": "How does XLOOKUP improve on VLOOKUP and INDEX/MATCH?",
+    "a": "XLOOKUP combines the lookup and return ranges into one function: =XLOOKUP(LookupValue, LookupRange, ReturnRange, [IfNotFound], [MatchMode], [SearchMode]). Like INDEX/MATCH, it can look left or right and doesn't break when columns are inserted. It defaults to exact match, which prevents the classic VLOOKUP approximate-match mistake, has a built-in if-not-found argument, can search from the bottom up for the last match, and can return multiple columns at once. The main drawback is compatibility with older Excel versions.",
+    "keyPoints": [
+      "Separate lookup and return ranges; looks left or right",
+      "Defaults to exact match",
+      "Built-in if-not-found; can search bottom-up",
+      "Watch out: not available in older Excel versions"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-004",
+    "number": "FM-59",
+    "lesson": "fm-x-1",
+    "q": "How would you write a two-way lookup, for example pulling a specific line item for a specific year?",
+    "a": "Use INDEX with two MATCH functions, one for the row and one for the column:\n=INDEX($B$5:$H$40, MATCH(\"EBITDA\", $A$5:$A$40, 0), MATCH(2028, $B$4:$H$4, 0))\nThe first MATCH finds the row of the line item and the second finds the column of the year. In newer Excel you can nest XLOOKUPs instead: =XLOOKUP(\"EBITDA\", A5:A40, XLOOKUP(2028, B4:H4, B5:H40)). In practice, point both lookup values to input cells rather than typing them into the formula.",
+    "keyPoints": [
+      "INDEX with two MATCHes: one for row, one for column",
+      "=INDEX(Data, MATCH(Item, Rows, 0), MATCH(Year, Cols, 0))",
+      "Newer Excel: nested XLOOKUPs",
+      "Point lookup values to input cells, not typed text"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-005",
+    "number": "FM-60",
+    "lesson": "fm-x-1",
+    "q": "When would you use an approximate match lookup, and what's the risk?",
+    "a": "Approximate match is useful when you want the band a value falls into rather than an exact match, like tax brackets, commission tiers, or pricing grids. With VLOOKUP's TRUE or MATCH's 1, Excel returns the largest value less than or equal to the lookup value. The risk is that the lookup column must be sorted ascending. If it isn't, Excel returns a wrong answer without any error message. That's why exact match (FALSE or 0) should be the default, and approximate match should only be used on purpose with sorted data.",
+    "keyPoints": [
+      "Use for bands: tax brackets, commission tiers, pricing grids",
+      "Returns the largest value ≤ the lookup value",
+      "Lookup column must be sorted ascending",
+      "Watch out: unsorted data gives a wrong answer with no error"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-006",
+    "number": "FM-108",
+    "lesson": "fm-x-1",
+    "q": "Give an example of when you'd use a mixed reference like $A1 or A$1.",
+    "a": "Mixed references matter when a formula is copied both across and down. Say you build a grid of revenue under different growth rates, with years across row 4 and growth rates down column A. The formula in B5 might be =$B$2*(1+$A5)^B$4. $A5 locks the column so every cell reads growth from column A but moves down rows, and B$4 locks the row so every cell reads the year from row 4 but moves across columns. One formula then fills the whole grid correctly.",
+    "keyPoints": [
+      "Needed when one formula is copied both across and down",
+      "$A5 locks the column for the growth rate",
+      "B$4 locks the row for the year",
+      "One formula fills the whole grid"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-007",
+    "number": "FM-61",
+    "lesson": "fm-x-1",
+    "q": "How do you do a lookup based on two criteria, such as company and year?",
+    "a": "There are three common approaches.\nThe first is a helper column: you concatenate the keys, like =A2&\"|\"&B2, and then do a normal INDEX/MATCH on the combined key.\nThe second is an array MATCH, =INDEX(C:C, MATCH(1, (A:A=Company)*(B:B=Year), 0)), which multiplies two TRUE/FALSE arrays and finds the first row where both are true.\nThe third is XLOOKUP, =XLOOKUP(1, (A2:A500=Company)*(B2:B500=Year), C2:C500).\nIf the values are numeric and unique, SUMIFS also works, but it will sum duplicates rather than flag them.",
+    "keyPoints": [
+      "Helper column concatenating keys, then INDEX/MATCH",
+      "Array MATCH: MATCH(1, (A=Company)*(B=Year), 0)",
+      "XLOOKUP with the same multiplied condition",
+      "Watch out: SUMIFS sums duplicates instead of flagging them"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-008",
+    "number": "FM-31",
+    "lesson": "fm-x-1",
+    "q": "A lookup returns #N/A. What does that mean, and how should you handle it?",
+    "a": "#N/A means the lookup value wasn't found in the lookup range. Common reasons are a typo, extra spaces, numbers stored as text, or a value that just isn't in the list. Fix the cause first, for example with TRIM or by converting text to numbers. If a missing value is genuinely expected, wrap the formula in IFNA, or use XLOOKUP's if-not-found argument, to return a sensible default. Avoid a blanket IFERROR, because it also hides real errors like a broken reference.",
+    "keyPoints": [
+      "#N/A means the lookup value wasn't found",
+      "Causes: typos, extra spaces, numbers stored as text",
+      "Fix the cause first; use IFNA if missing is expected",
+      "Watch out: blanket IFERROR hides real errors"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-009",
+    "number": "FM-32",
+    "lesson": "fm-x-1",
+    "q": "What do the match types 0, 1, and -1 do in MATCH?",
+    "a": "0 is exact match: it returns the position of the first value exactly equal to the lookup value, and the data doesn't need to be sorted. 1, the default if you omit the argument, finds the largest value less than or equal to the lookup value and requires data sorted ascending. -1 finds the smallest value greater than or equal to the lookup value and requires data sorted descending. In financial models you almost always want 0, and because the default is 1, forgetting the argument is a common source of silent errors.",
+    "keyPoints": [
+      "0: exact match, no sorting needed",
+      "1: largest value ≤ lookup, sorted ascending",
+      "−1: smallest value ≥ lookup, sorted descending",
+      "Watch out: omitting the argument defaults to 1"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-010",
+    "number": "FM-137",
+    "lesson": "fm-x-1",
+    "q": "Why do experienced modelers often prefer INDEX over OFFSET for dynamic ranges?",
+    "a": "OFFSET is a volatile function, so Excel recalculates it and everything that depends on it every time anything in the workbook changes. In a large model that slows calculation a lot. It's also harder to audit, because the range it refers to isn't visible and trace precedents won't show it. INDEX can produce the same dynamic range, like =SUM(B5:INDEX(B5:Z5, NumYears)), without being volatile, and the references remain visible. OFFSET is fine in small models, but INDEX scales better.",
+    "keyPoints": [
+      "OFFSET is volatile: recalculates on every change",
+      "Slows large models and hides the referenced range",
+      "INDEX builds the same dynamic range without volatility",
+      "e.g. =SUM(B5:INDEX(B5:Z5, NumYears))"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-011",
+    "number": "FM-62",
+    "lesson": "fm-x-1",
+    "q": "When might SUMIFS be a better choice than a lookup function, and when is it dangerous?",
+    "a": "SUMIFS works well for pulling numeric values based on multiple criteria without helper columns, and it's fast and easy to read: =SUMIFS(Values, Company, \"ABC\", Year, 2028). It's also the right tool when you actually want to aggregate, like summing revenue by region. The danger is using it as a lookup. If no row matches, it returns 0 instead of an error, and if there are duplicates it adds them together. Both failures are silent, so it only works as a lookup when you know the keys are unique and complete.",
+    "keyPoints": [
+      "Good for multi-criteria numeric pulls and true aggregation",
+      "Fast and readable, no helper columns",
+      "No match returns 0, not an error",
+      "Watch out: duplicates are silently summed"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-012",
+    "number": "FM-138",
+    "lesson": "fm-x-1",
+    "q": "Why is INDIRECT usually avoided in financial models?",
+    "a": "INDIRECT builds a reference from a text string, like =INDIRECT(\"'\"&SheetName&\"'!B5\"), which is handy for pulling data from sheets chosen by an input. But it's volatile, so it recalculates constantly and slows the model. It also breaks auditing: trace precedents can't follow it, and if someone renames a sheet or inserts rows, the text string doesn't update, so the formula can point to the wrong cell without warning. INDEX, CHOOSE, or a consolidated data sheet usually does the same job more safely.",
+    "keyPoints": [
+      "Builds a reference from a text string",
+      "Volatile, so it slows the model",
+      "Trace precedents can't follow it",
+      "Watch out: renamed sheets or inserted rows break it silently"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-013",
+    "number": "FM-86",
+    "lesson": "fm-x-1",
+    "q": "When would you use HLOOKUP instead of VLOOKUP?",
+    "a": "HLOOKUP searches the top row of a range and returns a value from a row below it, so it fits data laid out horizontally. That's common in financial models, where time periods run across columns. For example, you could pull a specific year's value from a timeline in row 4. It has the same weaknesses as VLOOKUP, including a hardcoded row index number and the risk of approximate match by default. INDEX/MATCH or XLOOKUP handles both horizontal and vertical layouts more robustly.",
+    "keyPoints": [
+      "HLOOKUP searches the top row and returns from a row below",
+      "Fits horizontal layouts with time across columns",
+      "Same weaknesses: hardcoded row index, approximate by default",
+      "INDEX/MATCH or XLOOKUP is more robust"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-014",
+    "number": "FM-109",
+    "lesson": "fm-x-1",
+    "q": "How would you return the last matching value in a list, for example the most recent price for a ticker?",
+    "a": "With XLOOKUP, set the search mode to -1 to search from the bottom:\n=XLOOKUP(Ticker, A2:A1000, C2:C1000, \"Not found\", 0, -1)\nThat returns the last occurrence of the ticker. In older Excel, a common approach is =LOOKUP(2, 1/(A2:A1000=Ticker), C2:C1000). The division creates an array of 1s and errors, and LOOKUP returns the last numeric match. If the data is sorted by date, you could also use MAXIFS to get the latest date and then do a two-criteria lookup.",
+    "keyPoints": [
+      "XLOOKUP with search mode −1 searches from the bottom",
+      "=XLOOKUP(Ticker, A:A, C:C, \"Not found\", 0, −1)",
+      "Older Excel: =LOOKUP(2, 1/(A=Ticker), C)",
+      "Alternative: MAXIFS for latest date, then two-criteria lookup"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-015",
+    "number": "FM-63",
+    "lesson": "fm-x-1",
+    "q": "A VLOOKUP was working fine, but after someone inserted a column it started returning the wrong values. Why?",
+    "a": "VLOOKUP's third argument, the column index number, is a hardcoded integer. If the formula was =VLOOKUP(A2, B:F, 3, FALSE) and someone inserts a column inside B:F, the range expands but the 3 doesn't change, so the formula returns whatever is now in the third column. There's no error, just a wrong number. The fix is to use INDEX/MATCH or XLOOKUP, which reference the return column directly, or to calculate the column number with MATCH on the header row.",
+    "keyPoints": [
+      "The column index number is a hardcoded integer",
+      "Inserting a column shifts the data but not the 3",
+      "No error, just a wrong number",
+      "Fix: INDEX/MATCH, XLOOKUP, or MATCH on the header"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-016",
+    "number": "FM-139",
+    "lesson": "fm-x-1",
+    "q": "An INDEX/MATCH returns #N/A even though you can see the value in the lookup column. What could be causing it?",
+    "a": "The usual causes are invisible differences between the values. Numbers might be stored as text in one range and as numbers in the other. There could be leading or trailing spaces, or non-breaking spaces from pasted data. Dates might be stored as text or have time components. Or the MATCH range and INDEX range could be misaligned or different sizes.\nTo test it, I'd use =A2=D5 to see if Excel considers them equal. Then I'd fix it with TRIM, CLEAN, VALUE, or Text to Columns, and fix the data source rather than just wrapping the formula in IFERROR.",
+    "keyPoints": [
+      "Numbers stored as text vs. numbers",
+      "Leading, trailing, or non-breaking spaces",
+      "Dates as text or with times; misaligned ranges",
+      "Watch out: fix the data, don't just wrap in IFERROR"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-017",
+    "number": "FM-33",
+    "lesson": "fm-x-1",
+    "q": "What are named ranges, and what are the pros and cons of using them in a model?",
+    "a": "A named range assigns a label like TaxRate or WACC to a cell or range, so formulas read =EBT*TaxRate instead of =EBT*$C$12. Names make key inputs easy to understand, and they're automatically absolute references. The downside is that heavy use makes models harder to audit, because you have to check the Name Manager to see where a name points, and copying sheets between workbooks can create duplicate or broken names. Many banks use them sparingly, only for a handful of key inputs.",
+    "keyPoints": [
+      "A label like TaxRate or WACC for a cell or range",
+      "Readable formulas, automatically absolute",
+      "Harder to audit: need the Name Manager",
+      "Watch out: copying sheets can create duplicate or broken names"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-018",
+    "number": "FM-110",
+    "lesson": "fm-x-1",
+    "q": "How would you pull the value for a specific date out of a monthly timeline in a model?",
+    "a": "Use MATCH to find the column of the date in the timeline and INDEX to return the value:\n=INDEX($D$10:$BK$10, MATCH(TargetDate, $D$4:$BK$4, 0))\nIf the target date might not fall exactly on a period-end date, use an approximate match (MATCH with 1) against an ascending date row, which returns the period that contains the date. Make sure the timeline row holds real Excel dates, not text labels, or the match will fail. XLOOKUP with match mode -1 does the same thing more readably.",
+    "keyPoints": [
+      "INDEX/MATCH against the timeline date row",
+      "Approximate match (1) finds the period containing the date",
+      "Timeline must hold real Excel dates, sorted ascending",
+      "Watch out: text date labels make the match fail"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-019",
+    "number": "FM-140",
+    "lesson": "fm-x-1",
+    "q": "Why do experienced modelers warn against using entire-column references like A:A in lookups?",
+    "a": "Entire-column references are convenient, but they can hurt performance in certain formulas. Array formulas that multiply conditions across full columns, like MATCH(1, (A:A=X)*(B:B=Y), 0), evaluate over a million rows and can slow a model badly. They also make it easy to pick up stray values below the data, like totals or notes. The better practice is to use bounded ranges or Excel tables, which expand automatically as data is added, so formulas stay fast and still capture new rows.",
+    "keyPoints": [
+      "Array formulas over full columns evaluate a million rows",
+      "Can slow the model badly",
+      "Can pick up stray totals or notes below the data",
+      "Use bounded ranges or Excel tables instead"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-020",
+    "number": "FM-13",
+    "lesson": "fm-x-2",
+    "q": "How do you set up a two-variable data table in Excel?",
+    "a": "Put the output you want to sensitize, like implied share price, in the top-left corner cell by linking to it. Put the values of one input across the top row and the values of the other down the left column. Select the whole block, go to Data > What-If Analysis > Data Table, and set the row input cell and column input cell to the model inputs those values should replace. Excel then recalculates the model for every combination. The input cells must be on the same sheet as the data table.",
+    "keyPoints": [
+      "Link the output to the top-left corner cell",
+      "One input's values across the top, the other down the side",
+      "Data > What-If Analysis > Data Table, set row and column inputs",
+      "Watch out: input cells must be on the same sheet"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-021",
+    "number": "FM-14",
+    "lesson": "fm-x-2",
+    "q": "In a DCF, which inputs would you typically sensitize?",
+    "a": "The two most common are the discount rate (WACC) and the terminal value assumption, either the perpetuity growth rate or the exit multiple, because they drive most of the value. A typical output is a grid of implied share price or enterprise value across WACC on one axis and terminal growth or exit multiple on the other. You might also sensitize operating drivers like revenue growth and EBITDA margin, to show how much the valuation depends on the forecast rather than on the discounting assumptions.",
+    "keyPoints": [
+      "WACC and the terminal assumption drive most of the value",
+      "Terminal: perpetuity growth rate or exit multiple",
+      "Output: implied share price or enterprise value grid",
+      "Also operating drivers like revenue growth and EBITDA margin"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-022",
+    "number": "FM-34",
+    "lesson": "fm-x-2",
+    "q": "What sensitivities would you show in an LBO model?",
+    "a": "The standard ones show IRR and multiple of money for the sponsor against the purchase multiple and exit multiple, since entry and exit prices drive returns. Other common tables flex leverage, exit year, revenue growth, and EBITDA margin. Sponsors often also look at what purchase price hits a target IRR, like 20%, at different exit multiples. These tables tell the deal team how much they can pay and how much operating performance needs to go right.",
+    "keyPoints": [
+      "IRR and multiple of money for the sponsor",
+      "Against purchase multiple and exit multiple",
+      "Also leverage, exit year, revenue growth, EBITDA margin",
+      "What price hits a target IRR like 20%"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-023",
+    "number": "FM-64",
+    "lesson": "fm-x-2",
+    "q": "Why does a data table need its input cells on the same sheet?",
+    "a": "That's a limitation of how Excel's data table works: the row and column input cells have to be on the same worksheet as the table itself. If the actual driver sits on an assumptions tab, the standard workaround is to put the sensitized input on the same sheet as the table and link the model's driver to it, or to build the table on the assumptions tab. The key is that the input cell must be a hardcoded value that the model actually uses, not a formula, or the table won't flow through.",
+    "keyPoints": [
+      "Excel limitation: input cells must be on the table's sheet",
+      "Workaround: sensitivity input on the table sheet, model links to it",
+      "Or build the table on the assumptions tab",
+      "Watch out: input cell must be a hardcode the model uses"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-024",
+    "number": "FM-21",
+    "lesson": "fm-x-2",
+    "q": "How would you build a scenario toggle into a model?",
+    "a": "Set up an input cell, say Case, with 1 for base, 2 for upside, and 3 for downside, often with data validation to limit the choices. Lay out each assumption with a row for each case, then have a live row that picks the active one:\n=CHOOSE(Case, BaseCell, UpsideCell, DownsideCell)\nor =INDEX(Base:Downside, Case). The model's calculations reference only the live row. That way one switch changes the whole model, all cases stay visible, and you can put the Case cell in a data table to show outputs for every scenario at once.",
+    "keyPoints": [
+      "A Case input cell: 1 base, 2 upside, 3 downside",
+      "One row per case for each assumption, plus a live row",
+      "=CHOOSE(Case, Base, Upside, Downside) or INDEX",
+      "Calculations reference only the live row"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-025",
+    "number": "FM-111",
+    "lesson": "fm-x-2",
+    "q": "Your model has gotten very slow since you added several data tables. What can you do?",
+    "a": "Data tables recalculate the whole model once for every cell in the table, so a few large tables can make every edit sluggish. The standard fix is to set calculation to Automatic Except for Data Tables, under Formulas > Calculation Options, and press F9 when you want the tables to update. You can also shrink tables to the rows and columns you actually need, move them to a separate output sheet, or paste final versions as values for a presentation. Just remember to recalculate before trusting the numbers.",
+    "keyPoints": [
+      "Each table recalculates the whole model per cell",
+      "Set calculation to Automatic Except for Data Tables",
+      "Shrink tables, move them, or paste as values",
+      "Watch out: press F9 before trusting the numbers"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-026",
+    "number": "FM-141",
+    "lesson": "fm-x-2",
+    "q": "Your model uses a copy-paste macro to resolve interest circularity. Why might your data tables show wrong results?",
+    "a": "Data tables recalculate the model with Excel's formula engine but don't run macros. So for each cell in the table, the interest line keeps the values last pasted by the macro for the base case, and the table doesn't capture how interest changes under different inputs. That makes results wrong by the interest feedback, which can matter in a leveraged model. Fixes include using iterative calculation instead of the macro, calculating interest on beginning balances for sensitivities, or running the scenarios through a macro that loops the inputs and pastes each result.",
+    "keyPoints": [
+      "Data tables don't run macros",
+      "Interest stays at the base-case pasted values",
+      "Results miss the interest feedback",
+      "Fix: iterative calc, beginning balances, or a looping macro"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-027",
+    "number": "FM-65",
+    "lesson": "fm-x-2",
+    "q": "What is Goal Seek, and when would you use it in a model?",
+    "a": "Goal Seek, under Data > What-If Analysis, finds the value of one input that makes a formula equal a target. You give it a set cell, the target value, and the input cell to change. For example, you could find the purchase price that gives exactly a 20% IRR in an LBO, or the revenue growth needed to hit a target share price. It only changes one variable, it hardcodes the result into the input cell, and it isn't dynamic, so you'd note the answer or build a formula-based solution if it needs to update.",
+    "keyPoints": [
+      "Finds the one input that makes a formula hit a target",
+      "Set cell, target value, cell to change",
+      "e.g. purchase price for exactly a 20% IRR",
+      "Watch out: it hardcodes the result and isn't dynamic"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-028",
+    "number": "FM-66",
+    "lesson": "fm-x-2",
+    "q": "How do you construct defensible base, upside, and downside cases?",
+    "a": "Start with a base case anchored to history, management guidance, and consensus. Then build the upside and downside by flexing the drivers that matter most and are genuinely uncertain, such as volume growth, pricing, margins, and capex, rather than just adding or subtracting a flat percent from revenue. Each case should tell a coherent story, for example a downside with a recession-level volume decline, slower cost cuts, and higher working capital needs. Benchmarking against past downturns or peers keeps them realistic rather than arbitrary.",
+    "keyPoints": [
+      "Base case anchored to history, guidance, and consensus",
+      "Flex the most uncertain drivers, not a flat % of revenue",
+      "Each case tells a coherent story",
+      "Benchmark against past downturns and peers"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-029",
+    "number": "FM-35",
+    "lesson": "fm-x-2",
+    "q": "What's the difference between a one-variable and a two-variable data table?",
+    "a": "A one-variable data table flexes a single input and can show several outputs at once. You list input values in a column or row and link each output in the adjacent header. A two-variable data table flexes two inputs at once, one across the top and one down the side, but can only show one output, which goes in the top-left corner. Use one-variable tables to see how one driver affects several outputs, and two-variable tables to see how two drivers interact.",
+    "keyPoints": [
+      "One-variable: one input, can show several outputs",
+      "Two-variable: two inputs, only one output",
+      "Two-variable output goes in the top-left corner",
+      "One-variable for one driver's effects; two for interaction"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-030",
+    "number": "FM-142",
+    "lesson": "fm-x-2",
+    "q": "You build a data table, but every cell shows the same value. What's wrong?",
+    "a": "There are a few common causes. First, calculation might be set to Automatic Except for Data Tables, so the table hasn't recalculated, and you just press F9. Second, the row and column input cells could be swapped or point to the wrong cells. Third, the input cell might not actually be used by the model, for example it's a copy of the driver while the model references a different cell. And fourth, the input cell could contain a formula, or the model logic bypasses it, like a scenario switch overriding it.\nTo check, change the input manually and see whether the output moves.",
+    "keyPoints": [
+      "Calculation set to Automatic Except for Data Tables: press F9",
+      "Row and column input cells swapped or wrong",
+      "Input cell not used by the model, or overridden",
+      "Test: change the input manually and watch the output"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-031",
+    "number": "FM-36",
+    "lesson": "fm-x-2",
+    "q": "What is sensitivity analysis, and why do bankers include it in their models?",
+    "a": "Sensitivity analysis shows how an output like share price, enterprise value, or IRR changes when you flex one or two key inputs. Bankers include it because every model rests on uncertain assumptions, and a single point estimate can give false precision. Sensitivity tables show the range of reasonable outcomes and which assumptions matter most. That helps clients and deal teams understand risk, negotiate price, and see how much has to go right to justify a valuation.",
+    "keyPoints": [
+      "Shows how an output moves when you flex key inputs",
+      "Models rest on uncertain assumptions",
+      "A single point estimate gives false precision",
+      "Shows which assumptions matter and the range of outcomes"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-032",
+    "number": "FM-112",
+    "lesson": "fm-x-2",
+    "q": "What is a tornado chart, and how would you use it?",
+    "a": "A tornado chart ranks inputs by how much they change a single output. For each input, you flex it by a set amount, such as low and high cases, while holding everything else constant, then plot the resulting range of the output as a horizontal bar. The bars are sorted from widest to narrowest, so the chart looks like a tornado. It quickly shows which assumptions drive the answer and deserve the most diligence, and which ones barely matter.",
+    "keyPoints": [
+      "Ranks inputs by their impact on one output",
+      "Flex each input low and high, others held constant",
+      "Horizontal bars sorted widest to narrowest",
+      "Shows which assumptions deserve the most diligence"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-033",
+    "number": "FM-143",
+    "lesson": "fm-x-2",
+    "q": "When you sensitize WACC against the terminal growth rate in a DCF, what should you watch out for?",
+    "a": "The perpetuity growth formula, FCF x (1 + g) / (WACC - g), blows up as g approaches WACC and gives nonsense if g exceeds WACC, so the grid must keep growth comfortably below the discount rate. Small changes in either input can move terminal value dramatically, so ranges should be realistic, for example growth close to long-run nominal GDP rather than 5% or more. It's also worth checking the implied exit multiple at each combination, since a technically valid cell can imply a multiple no buyer would pay.",
+    "keyPoints": [
+      "Terminal value = FCF × (1 + g) / (WACC − g)",
+      "Blows up as g approaches WACC",
+      "Keep g realistic, near long-run nominal GDP",
+      "Watch out: check the implied exit multiple in each cell"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-034",
+    "number": "FM-67",
+    "lesson": "fm-x-2",
+    "q": "How do you choose the ranges and increments in a sensitivity table?",
+    "a": "Center the table on the base case so the middle cell matches the model's output, which also acts as a check. Then choose ranges that reflect realistic uncertainty, based on history, peer ranges, and market data, such as WACC plus or minus 1% in 0.5% steps or exit multiples plus or minus 1.0x. Avoid ranges so wide they include implausible values or so narrow they don't show any risk. Keep the increments even and the table small enough to read, typically five by five.",
+    "keyPoints": [
+      "Center on the base case: middle cell matches the model",
+      "Realistic ranges from history, peers, market data",
+      "e.g. WACC ±1% in 0.5% steps, exit multiple ±1.0x",
+      "Even increments, typically five by five"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-035",
+    "number": "FM-87",
+    "lesson": "fm-x-2",
+    "q": "Why do many bankers build their own scenario toggles instead of using Excel's Scenario Manager?",
+    "a": "Scenario Manager stores scenarios out of sight inside Excel, so you can't see all the assumptions side by side, and it's clunky to update and audit. It also overwrites input cells when you apply a scenario, which makes it easy to lose track of which case is live. A custom toggle, with each case laid out in rows and a CHOOSE or INDEX formula pulling the active one, keeps everything visible on the sheet, is easy to review, and can feed into data tables.",
+    "keyPoints": [
+      "Scenario Manager hides scenarios inside Excel",
+      "Clunky to update and audit",
+      "Overwrites input cells, easy to lose the live case",
+      "Custom toggle keeps cases visible and feeds data tables"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-036",
+    "number": "FM-113",
+    "lesson": "fm-x-2",
+    "q": "Your model has an intentional circular reference. What do you need to do for data tables to work?",
+    "a": "Iterative calculation must be on. Otherwise Excel can't resolve the circularity for each scenario in the table. It also helps to check that the circularity converges quickly, since the table recalculates the loop for every cell, and complex circular models with large data tables can get very slow or unstable. If an error gets into the loop during a table calculation, the circuit breaker may be needed to reset the model. Some modelers also switch to beginning-balance interest for sensitivities to keep things fast.",
+    "keyPoints": [
+      "Iterative calculation must be on",
+      "The loop recalculates for every table cell",
+      "Check convergence speed; large tables can get slow",
+      "Watch out: errors in the loop may need the circuit breaker"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-037",
+    "number": "FM-144",
+    "lesson": "fm-x-2",
+    "q": "The input you want to sensitize lives on an assumptions sheet, but you need the data table on a separate output sheet. How do you handle it?",
+    "a": "Excel won't allow a data table's input cells to be on a different sheet. The cleanest workaround is to put a sensitivity input cell on the output sheet with the base value, and have the assumption on the assumptions sheet link to it, or use a switch that picks between the original assumption and the sensitivity cell. Clearly label that the driver is controlled from the output sheet so nobody hardcodes over it. Alternatively, build the table on the assumptions sheet and link the results to the output page.",
+    "keyPoints": [
+      "Data table inputs can't be on another sheet",
+      "Put a sensitivity input on the output sheet",
+      "Link the assumptions-sheet driver to it",
+      "Watch out: label it so nobody hardcodes over it"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-038",
+    "number": "FM-88",
+    "lesson": "fm-x-2",
+    "q": "In a two-variable data table, what goes in the top-left corner cell?",
+    "a": "The output you want to sensitize, linked by formula, for example =ImpliedSharePrice or =IRR. Excel uses that cell to know which result to record for each combination of inputs. Many modelers then format that cell with a custom format to show a label like 'WACC / g' instead of the number, so the table looks clean. The corner cell must be a live formula, not a hardcoded number, or the table just repeats that number.",
+    "keyPoints": [
+      "A live formula link to the output, e.g. =ImpliedSharePrice",
+      "Tells Excel which result to record",
+      "Often custom-formatted to show a label like 'WACC / g'",
+      "Watch out: a hardcode there just repeats the number"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-039",
+    "number": "FM-15",
+    "lesson": "fm-x-3",
+    "q": "What are the standard color conventions in a financial model?",
+    "a": "The common convention is blue font for hardcoded inputs and historical data, black for formulas and calculations within the same sheet, and green for links to other worksheets. Some firms use red for links to external files or for flags, and a shaded fill for key input cells. The point is that anyone reviewing the model can instantly see what's an assumption they can change and what's calculated, which makes auditing and updating much faster.",
+    "keyPoints": [
+      "Blue: hardcoded inputs and historical data",
+      "Black: formulas on the same sheet",
+      "Green: links to other worksheets",
+      "Red sometimes for external links or flags"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-040",
+    "number": "FM-16",
+    "lesson": "fm-x-3",
+    "q": "Why should inputs be kept separate from calculations in a model?",
+    "a": "Separating them makes the model easier to use, update, and audit. When all assumptions sit in one clearly marked place, you change a driver once and everything flows through, rather than hunting for numbers buried in formulas. It also reduces errors, since calculation cells stay formulas and don't get overwritten, and a reviewer can check the assumptions in one place. In practice, that means an inputs area or tab, with calculations and outputs referring back to it.",
+    "keyPoints": [
+      "Change a driver once and it flows through",
+      "No numbers buried in formulas",
+      "Calculation cells stay formulas, fewer overwrites",
+      "Reviewers check assumptions in one place"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-041",
+    "number": "FM-37",
+    "lesson": "fm-x-3",
+    "q": "What makes a financial model easy to audit?",
+    "a": "A model is easy to audit when someone else can follow its logic quickly. That means inputs are separated and color-coded, formulas are consistent across each row, there are no hardcodes buried in formulas, and the flow is logical: time runs left to right and calculations run top to bottom. Short formulas, clear labels and units, and error checks such as a balance check all help. A cover sheet or notes explaining key assumptions and structure makes the review much faster.",
+    "keyPoints": [
+      "Inputs separated and color-coded",
+      "Consistent formulas across rows, no buried hardcodes",
+      "Time left to right, calculations top to bottom",
+      "Short formulas, clear labels, error checks, notes"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-042",
+    "number": "FM-22",
+    "lesson": "fm-x-3",
+    "q": "What's wrong with a formula like =B10*1.05?",
+    "a": "The 5% growth assumption is hardcoded inside the formula. Nobody can see the assumption without clicking into the cell, and if it needs to change, you have to find and edit every formula where it's typed, which invites errors. It also can't be flexed in a data table or scenario. The fix is to put the growth rate in a separate input cell, formatted as an input, and reference it: =B10*(1+$C$5). The only numbers typically acceptable inside formulas are structural constants like 12 months or 365 days.",
+    "keyPoints": [
+      "The 5% growth assumption is hardcoded in the formula",
+      "Invisible, hard to update, can't be sensitized",
+      "Fix: =B10*(1+$C$5) with a separate input",
+      "Only structural constants like 12 or 365 belong in formulas"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-043",
+    "number": "FM-68",
+    "lesson": "fm-x-3",
+    "q": "Why is it important to keep formulas consistent across a row?",
+    "a": "If every cell in a row uses the same formula, you only need to check one cell to understand the whole row, and you can copy it across without worrying. When one cell is different, like a hardcode or a one-off adjustment in a single year, it's easy to miss during review and can create errors that are hard to find. If a period genuinely needs different logic, build it into the formula with a flag or a separate row, rather than overriding one cell.",
+    "keyPoints": [
+      "Check one cell to understand the whole row",
+      "Safe to copy across",
+      "One-off overrides are easy to miss in review",
+      "Handle different periods with a flag or separate row"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-044",
+    "number": "FM-69",
+    "lesson": "fm-x-3",
+    "q": "How should a model be laid out in terms of flow and tab structure?",
+    "a": "Time should run left to right, with consistent columns for each period across every sheet, so column F is the same year everywhere. Calculations should flow top to bottom, from inputs to calculations to outputs. Tabs usually follow the same logic: a cover and summary, inputs and assumptions, supporting schedules like revenue, debt, and PP&E, the three statements, then valuation and outputs. Keeping the structure predictable lets a reviewer find anything quickly and reduces linking errors.",
+    "keyPoints": [
+      "Time runs left to right, same columns on every sheet",
+      "Calculations flow top to bottom: inputs, calcs, outputs",
+      "Tabs: cover, inputs, schedules, statements, valuation",
+      "Predictable structure reduces linking errors"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-045",
+    "number": "FM-114",
+    "lesson": "fm-x-3",
+    "q": "How should you handle sign conventions in a model?",
+    "a": "Pick a convention and apply it consistently. Some modelers show expenses and cash outflows as negative numbers so subtotals are simple sums, while others show everything positive and subtract in formulas. Either works, but mixing them within a model is a common source of errors, especially on the cash flow statement where increases and decreases in working capital flip signs. Label lines clearly, for example 'Less: capex', and use custom number formats with parentheses so negatives are easy to see.",
+    "keyPoints": [
+      "Pick one convention and apply it consistently",
+      "Negative expenses for simple sums, or all positive and subtract",
+      "Label lines clearly, e.g. 'Less: capex'",
+      "Watch out: mixing conventions, especially in working capital"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-046",
+    "number": "FM-89",
+    "lesson": "fm-x-3",
+    "q": "Why do modelers avoid merged cells, and what do they use instead?",
+    "a": "Merged cells cause problems with copying, pasting, sorting, filtering, and selecting ranges, and they break keyboard navigation like Ctrl+arrow. They can also make formulas reference the wrong cell. For a centered header over several columns, the standard alternative is Center Across Selection, found in Format Cells > Alignment > Horizontal. It looks the same but keeps every cell independent.",
+    "keyPoints": [
+      "Break copying, sorting, filtering, and selecting",
+      "Break Ctrl+arrow navigation",
+      "Can make formulas reference the wrong cell",
+      "Use Center Across Selection instead"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-047",
+    "number": "FM-70",
+    "lesson": "fm-x-3",
+    "q": "Which Excel shortcuts and tools do you use most when building or reviewing a model?",
+    "a": "For navigation and editing, I use Ctrl+arrow keys to jump to the edge of a data block, Ctrl+Shift+arrow to select, F2 to edit a cell, F4 to cycle absolute references, and Ctrl+R or Ctrl+D to fill right or down. For auditing, I use Ctrl+[ to jump to precedents, Trace Precedents and Trace Dependents under Formulas, and Ctrl+` to show formulas. F9 recalculates, and pressing F9 while editing a formula evaluates part of it. Speed matters in modeling tests, so relying on the mouse is a disadvantage.",
+    "keyPoints": [
+      "Ctrl+arrow, Ctrl+Shift+arrow, F2, F4, Ctrl+R/D",
+      "Auditing: Ctrl+[, Trace Precedents/Dependents, Ctrl+`",
+      "F9 recalculates or evaluates part of a formula",
+      "Speed matters in modeling tests: avoid the mouse"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-048",
+    "number": "FM-145",
+    "lesson": "fm-x-3",
+    "q": "What are the tradeoffs between building a model on one sheet versus many sheets?",
+    "a": "A single-sheet model is easy to navigate and audit: everything uses the same columns, formulas are visible without jumping between tabs, and data tables work because inputs are on the same sheet. It gets unwieldy for large or complex models. A multi-sheet model organizes big models into logical sections, like inputs, schedules, statements, and outputs, and lets several people work on it, but cross-sheet links are harder to trace and easier to break. A common compromise is a modest number of tabs with identical column layouts.",
+    "keyPoints": [
+      "One sheet: easy to audit, same columns, data tables work",
+      "One sheet gets unwieldy for big models",
+      "Many sheets: organized, collaborative, but links harder to trace",
+      "Compromise: few tabs with identical column layouts"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-049",
+    "number": "FM-38",
+    "lesson": "fm-x-3",
+    "q": "How should numbers be formatted in a professional model?",
+    "a": "Use consistent units, such as millions with one decimal, and label them in headers. Show negative numbers in parentheses rather than with a minus sign, using a custom format like #,##0.0_);(#,##0.0). Percentages usually get one decimal place and multiples a format like 0.0x. Align numbers in columns, and use formatting such as underlines or bold for subtotals and totals. Consistent formatting doesn't change the math, but it makes the model easier to read and signals attention to detail.",
+    "keyPoints": [
+      "Consistent units, labeled in headers",
+      "Negatives in parentheses with a custom format",
+      "Percentages one decimal, multiples like 0.0x",
+      "Bold or underline subtotals and totals"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-050",
+    "number": "FM-90",
+    "lesson": "fm-x-3",
+    "q": "What should the timeline header of a model include?",
+    "a": "It should show the period for each column, like fiscal year or period-end date, and label each period as actual or projected, often with 'A' and 'E' suffixes, for example 2025A and 2026E. Using real Excel dates in a date row makes lookups, flags, and stub-period calculations easier. The header should be built once and linked across every sheet so that columns line up everywhere. Many models also include a period counter or flags for historical versus forecast columns.",
+    "keyPoints": [
+      "Period for each column: fiscal year or period-end date",
+      "Actual vs. projected, e.g. 2025A and 2026E",
+      "Real Excel dates for lookups, flags, stubs",
+      "Build once and link across every sheet"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-051",
+    "number": "FM-115",
+    "lesson": "fm-x-3",
+    "q": "Why should you avoid links to external workbooks in a model?",
+    "a": "External links are fragile. If the source file is moved, renamed, or not shared with the person who opens the model, the links break or show stale values. They also trigger update prompts, slow down the file, and make it hard to know which version of the data the model uses. The better practice is to paste the source data into an inputs tab in the model, note where it came from, and link internally from there. You can find stray links with Data > Edit Links.",
+    "keyPoints": [
+      "Break if the source is moved, renamed, or not shared",
+      "Stale values, update prompts, slower file",
+      "Paste source data into an inputs tab and note the source",
+      "Find stray links with Data > Edit Links"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-052",
+    "number": "FM-146",
+    "lesson": "fm-x-3",
+    "q": "How do you handle a stub period or a fiscal year that doesn't match the calendar year in a model's structure?",
+    "a": "Use real period-end dates in the timeline and calculate the fraction of each period that falls in the analysis window. For a transaction closing mid-year, a stub fraction like =(PeriodEnd - CloseDate)/(PeriodEnd - PriorPeriodEnd) scales the first period's cash flows and adjusts discounting. For a fiscal year that differs from the calendar year, you can calendarize by weighting adjacent fiscal years, for example 75% of FY1 plus 25% of FY2 for a March year-end. Build this into flags and formulas rather than hardcoding adjusted numbers.",
+    "keyPoints": [
+      "Use real period-end dates in the timeline",
+      "Stub fraction scales first-period cash flows and discounting",
+      "Calendarize by weighting fiscal years, e.g. 75% / 25%",
+      "Watch out: use flags and formulas, not hardcoded adjustments"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-053",
+    "number": "FM-116",
+    "lesson": "fm-x-3",
+    "q": "What are flags in a model, and how would you use one?",
+    "a": "Flags are 1/0 formulas that switch logic on or off by period, so a single consistent formula can handle timing. For example, to turn on debt amortization only while a loan is outstanding:\n=IF(AND(PeriodEnd>StartDate, PeriodEnd<=MaturityDate), 1, 0)\nThen multiply the amortization by the flag. Flags are common for forecast versus historical periods, construction versus operating phases, and debt maturities. They keep formulas uniform across the row and make the timing logic visible and easy to audit.",
+    "keyPoints": [
+      "1/0 formulas that switch logic on or off by period",
+      "e.g. debt amortization only while the loan is outstanding",
+      "Multiply the calculation by the flag",
+      "Keeps row formulas uniform and timing visible"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-054",
+    "number": "FM-91",
+    "lesson": "fm-x-3",
+    "q": "Should you hide rows or group them in a model?",
+    "a": "Group them. Grouping, with Data > Group or Alt+Shift+Right Arrow, lets you collapse detail but shows a visible plus sign so reviewers know something is there. Hidden rows or columns are easy to miss and can contain hardcodes or errors that nobody checks. They can also cause mistakes when people copy or sum ranges. If detail isn't needed for presentation, collapse the group or move it to a supporting tab rather than hiding it.",
+    "keyPoints": [
+      "Group, don't hide",
+      "Grouping shows a visible plus sign",
+      "Hidden rows can contain unchecked hardcodes or errors",
+      "Watch out: hidden rows cause copy and sum mistakes"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-055",
+    "number": "FM-147",
+    "lesson": "fm-x-3",
+    "q": "How would you structure a model so it can switch between quarterly and annual periods?",
+    "a": "Build the core calculations at the most granular level you need, usually quarterly, and roll up to annual with SUMIFS on a fiscal-year row for flow items, like revenue and cash flow, and a lookup of the last quarter for balance items like debt and cash. Rate-based assumptions need adjusting for the period, for example dividing annual interest rates by four or using (1+r)^(1/4)-1. Keeping period-length logic in one place, like a days-in-period row, makes the model flexible without duplicating calculations.",
+    "keyPoints": [
+      "Build at the most granular level, usually quarterly",
+      "Flows roll up with SUMIFS on a fiscal-year row",
+      "Balances take the last quarter's value",
+      "Adjust rates for period length, e.g. (1+r)^(1/4) − 1"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-056",
+    "number": "FM-92",
+    "lesson": "fm-x-3",
+    "q": "Why should you break a long formula into several steps?",
+    "a": "Long nested formulas are hard to read, check, and fix. If a single cell combines revenue, margin, tax, and a lookup, a reviewer has to take it apart to see whether each piece is right, and errors hide easily. Breaking it into separate rows, each with a label, makes each step visible and testable, and it's easier for someone else to update. The model gets a bit longer, but most reviewers would rather see three simple rows than one clever formula.",
+    "keyPoints": [
+      "Long nested formulas are hard to read, check, and fix",
+      "Errors hide easily",
+      "Separate labeled rows make each step testable",
+      "Three simple rows beat one clever formula"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-057",
+    "number": "FM-117",
+    "lesson": "fm-x-3",
+    "q": "What documentation should a well-built model include?",
+    "a": "At a minimum, it should have a cover sheet with the model's purpose, author, version, and date, plus a short guide to the tab structure. Key assumptions should have notes or sources next to them, such as management guidance, a filing, or consensus. A summary of error checks helps reviewers see the model's status at a glance. And for version control, you save sequential versions with clear file names rather than overwriting one file, and keep a short change log for material edits.",
+    "keyPoints": [
+      "Cover sheet: purpose, author, version, date",
+      "Guide to the tab structure",
+      "Notes and sources beside key assumptions",
+      "Error check summary, sequential versions, change log"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-058",
+    "number": "FM-17",
+    "lesson": "fm-x-4",
+    "q": "What error checks would you build into a three-statement model?",
+    "a": "The core one is a balance check, where total assets minus total liabilities and equity equals zero every period. Then a cash check, so balance sheet cash equals ending cash on the cash flow statement. Then debt checks, to make sure balances never go negative and the revolver doesn't exceed its limit. Sum checks confirm that subtotals equal the sum of their parts, and historical checks confirm that entered figures tie to reported totals.\nI'd roll all of them into one master check cell at the top of the model so any failure is obvious.",
+    "keyPoints": [
+      "Balance check: assets − liabilities and equity = 0",
+      "Cash check: BS cash = CFS ending cash",
+      "Debt checks: no negatives, revolver within limit",
+      "Sum and historical checks rolled into one master check"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-059",
+    "number": "FM-18",
+    "lesson": "fm-x-4",
+    "q": "How would you review a model that someone else built?",
+    "a": "Start at a high level: understand the purpose, the tab structure, and the main outputs, and check whether the error checks pass. Then review the inputs to make sure they're sensible and sourced. Next, follow the logic from inputs through key calculations to outputs, tracing precedents on important cells and checking that formulas are consistent across rows. Look for hardcodes inside formulas, broken links, and circular references. Finally, sanity check the outputs, like margins, growth, and implied multiples, against intuition and benchmarks.",
+    "keyPoints": [
+      "Start high level: purpose, tabs, outputs, error checks",
+      "Review inputs for sense and sources",
+      "Trace logic from inputs to outputs; check row consistency",
+      "Sanity check outputs against benchmarks"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-060",
+    "number": "FM-71",
+    "lesson": "fm-x-4",
+    "q": "What Excel tools help you trace and audit formulas?",
+    "a": "The Formula Auditing group under the Formulas tab is the main toolkit. Trace Precedents and Trace Dependents draw arrows showing what feeds a cell and what it feeds. Ctrl+[ jumps directly to a cell's precedents. Evaluate Formula steps through a calculation one part at a time, and F9 on a highlighted part of a formula shows its value. Show Formulas (Ctrl+`) displays formulas instead of values across the sheet, which makes inconsistencies easy to spot. The Watch Window lets you monitor key cells while you change inputs elsewhere.",
+    "keyPoints": [
+      "Trace Precedents and Trace Dependents",
+      "Ctrl+[ jumps to precedents",
+      "Evaluate Formula and F9 on part of a formula",
+      "Show Formulas (Ctrl+`) and the Watch Window"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-061",
+    "number": "FM-72",
+    "lesson": "fm-x-4",
+    "q": "How can you quickly find hardcoded numbers in a model?",
+    "a": "Use Go To Special (F5 > Special > Constants, with only Numbers checked) to select every hardcoded number on a sheet, then give them a fill color or review them. Conditional formatting with =NOT(ISFORMULA(A1)) can highlight constants in calculation areas continuously. Show Formulas (Ctrl+`) also helps you spot typed numbers where formulas should be. For hardcodes hidden inside formulas, like =B5*1.1, search for operators followed by digits, or look for rows where one cell's formula differs from its neighbors.",
+    "keyPoints": [
+      "Go To Special > Constants > Numbers",
+      "Conditional formatting with =NOT(ISFORMULA(A1))",
+      "Show Formulas (Ctrl+`) to spot typed numbers",
+      "Watch out: hardcodes inside formulas like =B5*1.1"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-062",
+    "number": "FM-73",
+    "lesson": "fm-x-4",
+    "q": "How do you build a master error check for a model?",
+    "a": "Collect all individual checks, like the balance check, cash check, and debt checks, in one place, each returning 0 when correct. Then create a single summary cell at the top of the model, for example:\n=IF(SUM(ABS(BalanceCheck), ABS(CashCheck), ABS(DebtCheck))>0.001, \"ERROR\", \"OK\")\nFormat it with conditional formatting so it turns red when it fails, and link it to the cover sheet. That way anyone who changes an input sees immediately whether something broke, instead of scrolling through each tab.",
+    "keyPoints": [
+      "Collect all checks in one place, each 0 when correct",
+      "One summary cell: ERROR or OK with a small tolerance",
+      "Conditional formatting turns it red",
+      "Link it to the cover sheet"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-063",
+    "number": "FM-39",
+    "lesson": "fm-x-4",
+    "q": "What do the common Excel error values mean?",
+    "a": "#DIV/0! means a formula divided by zero or a blank cell. #REF! means a formula refers to a cell that no longer exists, often after deleting rows or columns. #VALUE! means the wrong data type, like doing math on text. #N/A means a lookup didn't find a match. #NAME? means Excel doesn't recognize a function or named range, usually a typo. Each one points to a specific type of fix, so it's better to understand the cause than to suppress it.",
+    "keyPoints": [
+      "#DIV/0!: divided by zero or blank",
+      "#REF!: reference to a deleted cell",
+      "#VALUE!: wrong data type; #N/A: lookup not found",
+      "#NAME?: unrecognized function or name, usually a typo"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-064",
+    "number": "FM-74",
+    "lesson": "fm-x-4",
+    "q": "Why can wrapping formulas in IFERROR be dangerous?",
+    "a": "IFERROR catches every error type, not just the one you expect. If you use it to handle an expected #N/A or #DIV/0!, it also hides a #REF! from a deleted row or a #VALUE! from bad data, and returns your default value, often zero. The model then looks clean while producing wrong numbers. It's safer to handle the specific case, such as IFNA for lookups or IF(denominator=0, 0, numerator/denominator) for division, and let unexpected errors show so you can fix them.",
+    "keyPoints": [
+      "IFERROR catches every error type",
+      "Hides #REF! and #VALUE! behind a default, often zero",
+      "Model looks clean but gives wrong numbers",
+      "Handle the specific case: IFNA, or IF(denominator=0, …)"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-065",
+    "number": "FM-75",
+    "lesson": "fm-x-4",
+    "q": "Beyond mechanical checks, how do you sanity check a model's outputs?",
+    "a": "Look at whether the results make economic sense. Check that growth rates, margins, and returns on capital are in line with history and peers, and that they don't expand without a reason. Look at implied valuation multiples from a DCF against trading comps, and ask whether an LBO's IRR is plausible for the leverage and growth assumed. Check that capex and depreciation, working capital, and interest expense move sensibly with the business. A model can balance perfectly and still be wrong.",
+    "keyPoints": [
+      "Do growth, margins, returns match history and peers?",
+      "Compare DCF implied multiples with trading comps",
+      "Is the LBO IRR plausible for the leverage and growth?",
+      "Watch out: a model can balance and still be wrong"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-066",
+    "number": "FM-148",
+    "lesson": "fm-x-4",
+    "q": "Numbers in a model change every time you press F9, even though no inputs changed. What could cause that?",
+    "a": "Several things. The model may contain volatile functions that depend on something that changes, like RAND, TODAY, or NOW, feeding into calculations. An intentional circular reference may not be converging, because the iteration limit is too low or the loop is unstable, so each recalc moves the numbers. Data tables set to Automatic Except for Data Tables would also update only when you press F9. I would check the iterative calculation settings, search for volatile functions, and use the circuit breaker to see if the loop is the source.",
+    "keyPoints": [
+      "Volatile functions like RAND, TODAY, NOW",
+      "A circular reference that isn't converging",
+      "Data tables that update only on F9",
+      "Check iteration settings; use the circuit breaker to isolate"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-067",
+    "number": "FM-118",
+    "lesson": "fm-x-4",
+    "q": "How do you check that the cash flow statement and balance sheet agree on cash?",
+    "a": "Build a check row that subtracts ending cash on the cash flow statement from cash on the balance sheet for every period, which should be zero. The balance sheet cash cell should be a direct link to the cash flow statement, so the check mainly catches cases where someone overwrites it or links to the wrong period. Also check that beginning cash on the cash flow statement equals the prior period's balance sheet cash. If those two hold and the balance check still fails, the error is in a non-cash line.",
+    "keyPoints": [
+      "Check row: BS cash − CFS ending cash = 0 every period",
+      "BS cash should be a direct link to the CFS",
+      "Beginning CFS cash = prior period BS cash",
+      "If those hold and the balance fails, look at non-cash lines"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-068",
+    "number": "FM-149",
+    "lesson": "fm-x-4",
+    "q": "Your balance check shows 0.0000001 instead of zero. Is that a problem, and how do you handle it?",
+    "a": "No, that's floating-point rounding. Excel stores numbers in binary, so some decimal values can't be represented exactly, and tiny differences show up after many calculations. It isn't a real error, but it makes checks look like they fail. The fix is to build tolerance into the check, like =IF(ABS(Assets - LiabilitiesAndEquity)<0.001, 0, Assets - LiabilitiesAndEquity), or to wrap it in ROUND. Don't set the tolerance so loose that a real small error would pass.",
+    "keyPoints": [
+      "Not a real error: floating-point rounding",
+      "Excel stores numbers in binary",
+      "Build in a tolerance or use ROUND",
+      "Watch out: don't make the tolerance so loose real errors pass"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-069",
+    "number": "FM-93",
+    "lesson": "fm-x-4",
+    "q": "What is a cross-foot check?",
+    "a": "A cross-foot check confirms that a table adds up both ways. The sum of the row totals should equal the sum of the column totals. For example, if revenue is broken out by segment in rows and by year in columns, the grand total calculated by adding across should match the total calculated by adding down. It catches ranges that miss a row or column, double-counted subtotals, and hardcoded totals, and it's easy to set up as a difference cell that should equal zero.",
+    "keyPoints": [
+      "Confirms a table adds up both ways",
+      "Sum of row totals = sum of column totals",
+      "Catches missed rows, double-counted subtotals, hardcoded totals",
+      "Set up as a difference cell that should be zero"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-070",
+    "number": "FM-76",
+    "lesson": "fm-x-4",
+    "q": "How would you check that a debt schedule is working correctly?",
+    "a": "Confirm that each tranche's ending balance equals the beginning balance plus draws minus repayments, that beginning balances link to the prior period's ending balances, and that balances never go negative. Check that repayments never exceed the outstanding balance, that the revolver doesn't exceed its limit, and that the minimum cash balance holds. Make sure interest expense on the income statement ties to the schedule, and that draws and repayments appear on the cash flow statement with the right signs. Flexing inputs to extreme values helps show whether the MIN and MAX logic holds up.",
+    "keyPoints": [
+      "Ending = beginning + draws − repayments; beginning links to prior",
+      "No negative balances; revolver within limit; minimum cash holds",
+      "Interest ties to the IS; flows on the CFS with right signs",
+      "Stress inputs to test MIN and MAX logic"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-071",
+    "number": "FM-150",
+    "lesson": "fm-x-4",
+    "q": "An LBO model you're reviewing shows a 45% IRR on a stable, low-growth business. Where would you look?",
+    "a": "A return that high for a stable business suggests a mistake or an aggressive assumption. First check the exit: a high exit multiple versus the entry multiple, or exit EBITDA that jumps because of margin expansion. Then check the equity check: whether the purchase price is too low, fees were left out, or leverage is unrealistic. Next, make sure cash flow isn't overstated, for example by missing taxes, low capex versus D&A, or working capital inflows. Finally, check the IRR mechanics: the timing of cash flows, the sign of the initial equity, and whether dividends are double-counted.",
+    "keyPoints": [
+      "Exit: multiple above entry, or jumping exit EBITDA",
+      "Entry: price too low, missing fees, unrealistic leverage",
+      "Cash flow: missing taxes, low capex, working capital inflows",
+      "IRR mechanics: timing, sign of equity, double-counted dividends"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-072",
+    "number": "FM-119",
+    "lesson": "fm-x-4",
+    "q": "How do you confirm that a model with a circular reference has actually converged?",
+    "a": "Check that iterative calculation is on and that the values stop changing when you press F9 repeatedly. You can also compare interest calculated on the converged balances with interest used in the income statement, which should match. If you have a circuit breaker, turn it off and back on to make sure the model returns to the same answer. If numbers keep drifting or errors appear, raise the iteration limit, tighten the maximum change setting, or look for an error or bad input feeding the loop.",
+    "keyPoints": [
+      "Iterative calculation is on",
+      "Values stop changing on repeated F9",
+      "Interest on converged balances matches the IS",
+      "Toggle the circuit breaker and confirm the same answer"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-073",
+    "number": "FM-94",
+    "lesson": "fm-x-4",
+    "q": "Why build error checks into a model instead of just reviewing the output?",
+    "a": "Models change constantly as inputs are updated, and a small error in a link or sign can go unnoticed if you only look at the final output. Automated checks catch problems the moment they happen, when they're easiest to trace, rather than after hours of further work. They also give reviewers and other users quick confidence that the model is mechanically sound. Checks don't make assumptions right, but they catch the mechanical mistakes that are embarrassing in front of a client.",
+    "keyPoints": [
+      "Models change constantly as inputs update",
+      "Checks catch errors the moment they happen",
+      "Easier to trace errors early",
+      "Watch out: checks catch mechanics, not bad assumptions"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-074",
+    "number": "FM-151",
+    "lesson": "fm-x-4",
+    "q": "How can you quickly spot a formula that's inconsistent with the rest of its row?",
+    "a": "A few techniques work well. Select the row and use Go To Special > Row Differences (Ctrl+\\), which highlights cells whose formula differs from the active cell's pattern. Show Formulas (Ctrl+`) lets you scan the row visually. Excel's inconsistent formula warning, the small green triangle, flags cells that differ from their neighbors. For deeper review, the Inquire add-in can list every unique formula in a sheet. Once you find the odd cell, decide whether it's intentional, and if so, move the logic into a flag or separate row.",
+    "keyPoints": [
+      "Go To Special > Row Differences (Ctrl+\\)",
+      "Show Formulas (Ctrl+`) to scan visually",
+      "The green-triangle inconsistent formula warning",
+      "Move intentional differences into a flag or separate row"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "fm-excel-075",
+    "number": "FM-120",
+    "lesson": "fm-x-4",
+    "q": "How do you stress test a model to make sure its logic holds up?",
+    "a": "Push inputs to extreme but possible values and watch whether the model behaves sensibly. Examples: set revenue growth to zero or negative, cut margins sharply, raise interest rates, or push leverage up. You're looking for things like negative cash or debt balances, a revolver drawn beyond its limit, taxes going negative on losses, division errors, or outputs moving in the wrong direction. Stress testing exposes logic that only works in the base case, such as missing MIN and MAX constraints.",
+    "keyPoints": [
+      "Push inputs to extreme but possible values",
+      "e.g. zero or negative growth, margin cuts, higher rates",
+      "Look for negative balances, revolver over limit, negative taxes",
+      "Exposes missing MIN and MAX constraints"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-076",
+    "number": "FM-121",
+    "lesson": "fm-x-4",
+    "q": "You have two versions of a model and the output changed. How do you find what changed?",
+    "a": "Start with the inputs: compare the assumption sheets side by side, or build a quick difference sheet that subtracts one version's inputs from the other's. Then trace from the output back through its main drivers to see where the numbers first diverge. Tools like Spreadsheet Compare, part of the Inquire suite, can list every changed formula and value between two files. Going forward, a change log and sequential version names make this much easier.",
+    "keyPoints": [
+      "Compare inputs first, e.g. a difference sheet",
+      "Trace from the output back to where numbers diverge",
+      "Spreadsheet Compare lists changed formulas and values",
+      "Going forward: change log and sequential versions"
+    ],
+    "difficulty": "medium"
+  }
+]

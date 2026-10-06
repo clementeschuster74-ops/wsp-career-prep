@@ -1,0 +1,229 @@
+{
+  "BT-1": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Private Equity": "essential",
+      "Restructuring": "essential",
+      "Hedge Fund / Equity Research": "must-know",
+      "Sales & Trading": "essential"
+    },
+    "why": "The general market-sizing framework; one answer covers every estimation question."
+  },
+  "BT-2": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Valuing a small business from first principles; the sponsor-style version of the estimation question."
+  },
+  "BT-3": {
+    "tiers": {
+      "Restructuring": "essential",
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "A perpetuity in disguise: tests whether you reach for a discount rate."
+  },
+  "BT-4": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "must-know",
+      "Sales & Trading": "must-know"
+    },
+    "why": "The canonical expected-value question; trading interviews often open with it."
+  },
+  "BT-6": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Bat and ball: the classic test of answering fast but not carelessly."
+  },
+  "BT-9": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Two-digit multiplication on the spot; the baseline S&T mental math check."
+  },
+  "BT-10": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Down 20%, up 20%: the standard percentage trap."
+  },
+  "BT-11": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "Rule of 72: quick compounding for returns and growth."
+  },
+  "BT-12": {
+    "tiers": {
+      "Investment Banking": "essential",
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "A canonical market-sizing worked example (gas stations)."
+  },
+  "BT-17": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Birthday problem: a widely circulated probability classic."
+  },
+  "BT-18": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Monty Hall: the most famous conditional-probability question."
+  },
+  "BT-22": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "48 x 52 via difference of squares; the standard mental math shortcut."
+  },
+  "BT-24": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "2x in five years is about 15%: the IRR shortcut bankers are expected to know."
+  },
+  "BT-38": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Two dice summing to 7: the basic counting-outcomes question."
+  },
+  "BT-39": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Expected flips until heads: the basic geometric expected value."
+  },
+  "BT-40": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Two aces without replacement: dependent probability."
+  },
+  "BT-41": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Exactly two heads in three flips: a quick binomial count."
+  },
+  "BT-53": {
+    "tiers": {
+      "Corporate FP&A": "must-know"
+    },
+    "why": "Percent vs percentage points on margin; fumbling it is costly in an FP&A seat."
+  },
+  "BT-59": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Corporate FP&A": "essential"
+    },
+    "why": "CAGR from a doubling over six years; growth math used in every forecast."
+  },
+  "BT-67": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "The reroll version of the die game; the standard follow-up to BT-4."
+  },
+  "BT-68": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "At least one 6 in four rolls: the complement rule, asked constantly."
+  },
+  "BT-69": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Sales & Trading": "must-know"
+    },
+    "why": "False positives and Bayes: the canonical base-rate question."
+  },
+  "BT-78": {
+    "tiers": {
+      "Corporate FP&A": "essential"
+    },
+    "why": "Revenue growth plus margin expansion into profit growth; everyday FP&A bridge math."
+  },
+  "BT-79": {
+    "tiers": {
+      "Corporate FP&A": "essential"
+    },
+    "why": "Price up 10%, volume down 10%: the price-volume trade-off behind variance analysis."
+  },
+  "BT-86": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "must-know"
+    },
+    "why": "+50% then -50%: arithmetic vs geometric returns, which every fund candidate must get right."
+  },
+  "BT-87": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Sanity-checking a claimed IRR against the multiple and hold period."
+  },
+  "BT-100": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Should you take a dice bet: EV applied to a decision."
+  },
+  "BT-108": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "1/7 as a percentage: fraction-to-decimal recall S&T interviewers drill."
+  },
+  "BT-127": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Two children, at least one boy: the classic conditional-probability trap."
+  },
+  "BT-128": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "A favorable coin bet and how much to stake; opens the bet-sizing discussion."
+  },
+  "BT-144": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Percent of a large number in your head; fast market-math drill."
+  },
+  "BT-162": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Coupon collector: a common harder expected-value follow-up."
+  },
+  "BT-163": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "St. Petersburg paradox: infinite EV vs what you would actually pay."
+  },
+  "BT-164": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Expected flips to two heads in a row: the standard Markov-state EV problem."
+  },
+  "BT-166": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Expected max of two dice; a frequent EV variant."
+  },
+  "BT-173": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Sales & Trading": "essential"
+    },
+    "why": "Positive EV with risk of ruin: tests risk judgment, not just math."
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "IND-8": {
+    "tiers": {
+      "Restructuring": "must-know"
+    },
+    "why": "Chapter 11 vs Chapter 7 is the first thing a restructuring interview checks."
+  },
+  "IND-13": {
+    "tiers": {
+      "Investment Banking": "must-know"
+    },
+    "why": "The general deal-judgment question; the frame (strategy, price, execution) carries to every sector."
+  },
+  "IND-16": {
+    "tiers": {
+      "Private Equity": "must-know",
+      "Hedge Fund / Equity Research": "must-know",
+      "Corporate FP&A": "must-know"
+    },
+    "why": "How to think about any business; the base for every investing and planning conversation. Overlaps MKT-214."
+  },
+  "IND-17": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Moats are standard in PE investment discussions; HF/ER gets the same idea via MKT-99."
+  },
+  "IND-18": {
+    "tiers": {
+      "Private Equity": "essential",
+      "Corporate FP&A": "essential"
+    },
+    "why": "Recurring vs transactional revenue drives both deal valuation and forecast confidence."
+  },
+  "IND-19": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "\"Pitch me a company to acquire\" is asked across banking groups regardless of sector."
+  },
+  "IND-21": {
+    "tiers": {
+      "Investment Banking": "must-know",
+      "Private Equity": "essential"
+    },
+    "why": "\"Walk me through a deal you've followed\" is asked in nearly every banking interview, in any group."
+  },
+  "IND-32": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Why tech trades at a premium: a common markets-awareness question on growth and multiples."
+  },
+  "IND-37": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Staples vs discretionary is the sector rotation basics sales and trading candidates are expected to know."
+  },
+  "IND-46": {
+    "tiers": {
+      "Private Equity": "must-know"
+    },
+    "why": "The PE version of deal judgment: what you look at before buying a company."
+  },
+  "IND-48": {
+    "tiers": {
+      "Corporate FP&A": "must-know"
+    },
+    "why": "Unit economics is how FP&A judges whether growth makes money."
+  },
+  "IND-49": {
+    "tiers": {
+      "Corporate FP&A": "essential"
+    },
+    "why": "Customer concentration is a revenue risk FP&A has to flag in any plan."
+  },
+  "IND-62": {
+    "tiers": {
+      "Sales & Trading": "essential"
+    },
+    "why": "Rate sensitivity of banks; ties macro moves to a sector, as S&T interviews like."
+  },
+  "IND-65": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "DIP financing is core restructuring mechanics."
+  },
+  "IND-66": {
+    "tiers": {
+      "Restructuring": "must-know"
+    },
+    "why": "Out-of-court vs Chapter 11 is the basic strategic choice in every restructuring."
+  },
+  "IND-67": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "363 sales are a standard restructuring follow-up."
+  },
+  "IND-74": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Judging a premium is the usual follow-up when discussing a deal you followed."
+  },
+  "IND-76": {
+    "tiers": {
+      "Sales & Trading": "must-know"
+    },
+    "why": "Reading the market's reaction to a deal; S&T and ER both watch announcements trade."
+  },
+  "IND-78": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "The evidence behind a moat (margins, ROIC, retention) is what buy-side interviewers push on."
+  },
+  "IND-79": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "must-know",
+      "Corporate FP&A": "essential"
+    },
+    "why": "Pricing power is central to any long thesis and to FP&A pricing decisions."
+  },
+  "IND-92": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "Valuing a distressed company is a hard but common restructuring follow-up."
+  },
+  "IND-96": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential"
+    },
+    "why": "ROIC over growth is a standard buy-side quality-of-business question."
+  },
+  "IND-113": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Sales & Trading": "must-know"
+    },
+    "why": "Cyclicality matters for any position or forecast; broadly asked in markets roles."
+  },
+  "IND-118": {
+    "tiers": {
+      "Investment Banking": "essential"
+    },
+    "why": "Tying your deal to the group you're interviewing for is what bankers actually listen for."
+  },
+  "IND-135": {
+    "tiers": {
+      "Restructuring": "essential"
+    },
+    "why": "The 13-week cash flow is the restructuring analyst's core tool."
+  },
+  "IND-152": {
+    "tiers": {
+      "Corporate FP&A": "essential"
+    },
+    "why": "Asset-light vs asset-heavy shapes capex and margin planning."
+  },
+  "IND-153": {
+    "tiers": {
+      "Corporate FP&A": "must-know"
+    },
+    "why": "Fixed vs variable costs and operating leverage are the heart of FP&A forecasting."
+  },
+  "IND-155": {
+    "tiers": {
+      "Hedge Fund / Equity Research": "essential",
+      "Corporate FP&A": "essential"
+    },
+    "why": "Quality of growth is a buy-side staple and how FP&A pressure-tests a plan."
+  },
+  "IND-164": {
+    "tiers": {
+      "Private Equity": "essential"
+    },
+    "why": "Discussing a PE deal: what PE interviewers expect when you bring one up."
+  }
+}

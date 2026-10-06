@@ -1,0 +1,175 @@
+import { askClaude, transcript, type Turn } from './claude.js'
+
+export { aiConfigured } from './claude.js'
+
+// The drill's "brain": one interviewer who asks a single question, judges each answer against its
+// key points, coaches one retry when the answer falls short, and closes with a spoken debrief. It
+// also answers questions afterward. The app
+// decides the steps (at most two scored attempts, one re-ask for a non-answer); the model makes
+// the judgments and writes what the interviewer says, seeing the whole conversation each time.
+// Runs on the server so the API key never reaches the browser; the browser falls back to its own
+// rule-based scoring whenever this isn't available.
+
+type Result = 'hit' | 'partial' | 'missed'
+type QuestionIn = { q: string; a: string; keyPoints: string[] }
+
+export type DrillRequest =
+  | {
+      kind: 'attempt'
+      question: QuestionIn
+      // 1 = first try; 2 = the retry after coaching. `final` when this attempt gets scored for
+      // good (the retry, or the say-back after being taught). `helped` when they were taught first.
+      attempt: 1 | 2
+      final: boolean
+      helped: boolean
+      // Already asked once to give the whole answer after a fragment, so this one is scored as is.
+      nudged?: boolean
+      history: Turn[]
+      answer: string
+    }
+  | { kind: 'explain'; question: QuestionIn; history: Turn[] }
+  | {
+      kind: 'chat'
+      question: QuestionIn
+      points: { point: string; result: Result }[]
+      history: Turn[]
+      text: string
+    }
+
+const COACH = `You are a senior investment banking interviewer running a quick one-question drill with a candidate, the way a good mentor would before a real interview. You're sharp, warm, and direct: you listen closely, react to what the candidate actually said, and never lecture. Candidates usually speak, so their answers arrive as speech-to-text transcripts.
+
+How a drill goes (the app enforces the steps; you write what the interviewer says at each one):
+1. You ask the question.
+2. A strong, complete answer is scored right away, with brief praise.
+3. An answer that falls short (partial, shaky, or wrong) gets one quick piece of coaching: react to what they got right, give one specific pointer toward what's missing or wrong without giving the answer away, and ask for the whole answer again from the top, making clear it's a full redo, not a follow-up question (for example, "Give me the whole answer again, start to finish."). The retry is then scored.
+4. A non-answer ("I don't know", a stray noise, mumbling, something unrelated) isn't scored: you ask again. If it happens again, you teach it briefly and they say it back.
+5. What gets scored is always one complete answer, said in one go. A retry that only adds the missing piece, or repeats a fragment, isn't scored: you ask once more for the whole answer, start to finish. The answer after that is scored as is.
+
+How to judge an answer:
+- Judge meaning, not wording. Credit a key point when the candidate clearly conveys it in their own words.
+- Transcripts contain recognition errors ("EBIT DA", "D and A", "dee tee ells"). Read through them; never penalize them.
+- "hit": clearly and correctly stated. "partial": gestured at, incomplete, or vague. "missed": absent or wrong.
+- Be fair and consistent. Don't reward length or filler. Don't echo the ideal answer's wording back; react to theirs.
+
+Everything you write is spoken aloud: plain text, no markdown or lists, short conversational sentences. Write amounts and rates as figures ($100, $7.50, 25%).`
+
+const RESULT = { type: 'string', enum: ['hit', 'partial', 'missed'] }
+
+function questionBlock(q: QuestionIn) {
+  const must = q.keyPoints.filter((p) => !/^Watch out:/i.test(p))
+  const trap = q.keyPoints.find((p) => /^Watch out:/i.test(p))
+  return [
+    `Interview question: ${q.q}`,
+    `Ideal answer: ${q.a}`,
+    `Key points to score, in order:`,
+    ...must.map((p, i) => `${i}. ${p}`),
+    trap ? `Common trap: ${trap.replace(/^Watch out:\s*/i, '')}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+const ask = <T>(task: string, input: string, schema: Record<string, unknown>) =>
+  askClaude<T>(`${COACH}\n\n${task}`, input, schema)
+
+export async function drillTurn(req: DrillRequest) {
+  const q = questionBlock(req.question)
+  const count = req.question.keyPoints.filter((p) => !/^Watch out:/i.test(p)).length
+
+  if (req.kind === 'attempt') {
+    const fragmentable = req.attempt === 2 && !req.helped && !req.nudged
+    const situation = req.helped
+      ? 'You just taught them the answer and asked them to say it back in their own words. This is that say-back, scored for good.'
+      : req.final
+        ? req.nudged
+          ? 'This is their final attempt: you asked them to put the whole answer together in one go. Score it for good, on its own.'
+          : 'This is their second attempt, after your coaching. Score it on its own, not combined with the first try.'
+        : 'This is their first attempt.'
+    return ask<{
+      quality: 'strong' | 'partial' | 'wrong' | 'non_answer' | 'fragment'
+      results: Result[]
+      notes: string[]
+      fell_into_trap: boolean
+      takeaway: string
+      missed: string[]
+      reply: string
+    }>(
+      `${situation}
+Return:
+- quality: "strong" (a complete, interview-ready answer), "partial" (on the right track but missing or fuzzy on something), "wrong" (a real attempt that's mostly incorrect), or "non_answer" ("I don't know", noise, unrelated, or no attempt at the substance; an unsure but real attempt is NOT a non-answer).${
+        fragmentable
+          ? ` Or "fragment": instead of the whole answer, they only added the missing piece, answered your pointer as if it were a follow-up question, or repeated part of the first try (a full answer that's still short is "partial", not a fragment).`
+          : ''
+      }
+- results and notes: one of each per key point, in order (${count} of each). Notes are at most 15 words, addressed to the candidate ("You explained...", "You didn't mention...").
+- fell_into_trap: whether they made the common trap mistake.
+- takeaway: a short label for their practice list saying what this answer missed, in general terms, without the answer itself addressed to them (for example, "You skipped the cash flow statement entirely." or "You missed the tax shield and where the cash went."). Under 10 words, no figures, no explanation. Empty when the answer is strong.
+- missed: what this answer left out or got wrong, as the facts themselves, one short sentence each (for example, "The cash flow statement has three sections: operating, investing, and financing."), most important first, at most 4. Empty when nothing is missing.
+- reply: what you say next, under 60 words:
+  ${
+    fragmentable
+      ? `If fragment: don't debrief or give the answer. In one or two short sentences, ask for the whole answer in one go. If their answers so far cover everything between them, say so ("You've got all the pieces now. Put it together for me in one answer, start to finish."); if not, say what they gave is only part of it and ask for the full answer from the top, without naming what's missing. Otherwise (any other quality), this attempt is scored for good: `
+      : ''
+  }${
+    req.final || req.helped
+      ? req.helped
+        ? `Close the drill with a short spoken debrief. Acknowledge the say-back honestly: they got it with your help, so it isn't interview-ready yet. Say plainly that because you taught it, the score is capped at 4 out of 10 for now and the question will come back around, and name the one piece to lock in. Warm, never deflating, never calling it interview-ready.`
+        : `Close the drill with a spoken debrief. React to this answer first and whether it improved on the first try, then say what they nailed and at most ONE thing to tighten, named plainly now that the drill is over. Only name something that's really in their answer: if there's nothing real to tighten, say it's solid and don't invent a flaw. Warm but honest.`
+      : `If strong: brief, specific praise and a one-line debrief; the drill ends. If partial or wrong: react to what they got right (or say "Not quite" if nothing), give exactly ONE pointer, in one sentence, toward the single most important gap (one gap only, never two joined with "and"; when several things are missing, pick the most important and don't hint at the rest); point to where to look, not what's there: don't name the missing term, example, or idea, and don't state the answer; and ask for the whole answer again from the top, making clear it's a full redo, not a follow-up question (for example, "Give me the whole answer again, start to finish."). If non_answer: one short, easy line like "No problem, let's try that again." (the app then repeats the question).`
+  }`,
+      `${q}\n\nConversation so far:\n${transcript(req.history)}\n\nCandidate's answer (transcript): ${req.answer}`,
+      {
+        type: 'object',
+        properties: {
+          quality: {
+            type: 'string',
+            enum: [
+              'strong',
+              'partial',
+              'wrong',
+              'non_answer',
+              ...(fragmentable ? ['fragment'] : []),
+            ],
+          },
+          results: { type: 'array', items: RESULT },
+          notes: { type: 'array', items: { type: 'string' } },
+          fell_into_trap: { type: 'boolean' },
+          takeaway: { type: 'string' },
+          missed: { type: 'array', items: { type: 'string' } },
+          reply: { type: 'string' },
+        },
+        required: ['quality', 'results', 'notes', 'fell_into_trap', 'takeaway', 'missed', 'reply'],
+        additionalProperties: false,
+      },
+    )
+  }
+
+  if (req.kind === 'explain') {
+    return ask<{ explanation: string }>(
+      `The candidate is stuck on this question even after you asked twice. Teach it briefly, out loud: under 80 words, built on the key points, in plain conversational language, so they could now answer it themselves. Don't end with a question; the app asks them to say it back.`,
+      `${q}\n\nConversation so far:\n${transcript(req.history)}`,
+      {
+        type: 'object',
+        properties: { explanation: { type: 'string' } },
+        required: ['explanation'],
+        additionalProperties: false,
+      },
+    )
+  }
+
+  return ask<{ reply: string; off_topic: boolean; wants_retry: boolean }>(
+    `The drill is scored. The student is now talking with you about this one question. Your job is to help them answer THIS question well: clarify a missed point, explain the idea behind it briefly, or suggest how to phrase it. Keep replies under 70 words, and when it fits, invite them to try the answer again.
+Set off_topic if their message is about something beyond answering this question (a broader topic, another question, or unrelated). Then reply briefly and steer back to this question. Set wants_retry if they're asking to try the question again.`,
+    `${q}\n\nHow they did: ${req.points.map((p) => `${p.point} (${p.result})`).join('; ')}\n\nConversation so far:\n${transcript(req.history)}\n\nStudent: ${req.text}`,
+    {
+      type: 'object',
+      properties: {
+        reply: { type: 'string' },
+        off_topic: { type: 'boolean' },
+        wants_retry: { type: 'boolean' },
+      },
+      required: ['reply', 'off_topic', 'wants_retry'],
+      additionalProperties: false,
+    },
+  )
+}

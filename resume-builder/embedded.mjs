@@ -1,0 +1,50 @@
+const parentOrigin = document.referrer ? new URL(document.referrer).origin : null;
+const allowedOrigins = new Set([location.origin, 'http://127.0.0.1:5188', 'null']);
+const targetOrigin = parentOrigin && parentOrigin !== 'null' ? parentOrigin : '*';
+let ready = false;
+let pendingNavigation = null;
+let observedView = 'resume';
+const currentView = () => document.body.dataset.appSection === 'crm' ? 'networking' : 'resume';
+function navigate() {
+  if (ready && pendingNavigation) window.dispatchEvent(new CustomEvent('wsp-resume-navigate', { detail: pendingNavigation }));
+}
+window.addEventListener('wsp-resume-view', event => {
+  const result = event.detail;
+  if (!pendingNavigation || result?.requestId !== pendingNavigation.requestId) return;
+  pendingNavigation = null;
+  observedView = result.view;
+  if (parent !== window) parent.postMessage({ type: 'wsp-resume-view', ...result }, targetOrigin);
+});
+function applyTheme(theme) {
+  if (theme === 'dark' || theme === 'light') document.documentElement.dataset.wspTheme = theme;
+}
+applyTheme(new URL(location.href).searchParams.get('theme') || 'dark');
+window.addEventListener('message', event => {
+  if (event.source !== parent || !allowedOrigins.has(event.origin) || (parentOrigin && event.origin !== parentOrigin)) return;
+  if (event.data?.type === 'wsp-theme') applyTheme(event.data.theme);
+  if (event.data?.type === 'wsp-workspace-active' && event.data.active === false) window.dispatchEvent(new Event('wsp-workspace-inactive'));
+  if (event.data?.type === 'wsp-resume-navigate' && ['resume', 'networking'].includes(event.data.view) && Number.isSafeInteger(event.data.requestId)) {
+    pendingNavigation = { view: event.data.view, requestId: event.data.requestId };
+    navigate();
+  }
+});
+function startupReady() {
+  if (ready || document.getElementById('app-shell').inert) return;
+  ready = true;
+  observedView = currentView();
+  if (parent !== window) parent.postMessage({ type: 'wsp-resume-ready' }, targetOrigin);
+  navigate();
+}
+new MutationObserver(startupReady).observe(document.getElementById('app-shell'), { attributes: true, attributeFilter: ['inert'] });
+new MutationObserver(() => {
+  const view = currentView();
+  if (ready && !pendingNavigation && view !== observedView && parent !== window) parent.postMessage({ type: 'wsp-resume-view', view }, targetOrigin);
+  observedView = view;
+}).observe(document.body, { attributes: true, attributeFilter: ['data-app-section'] });
+startupReady();
+
+// Preserve the original recovery flow and make the local-service dependency actionable.
+const message = document.getElementById('startup-message');
+new MutationObserver(() => {
+  if (message && !message.hidden) message.textContent = 'The local Resume Builder service could not be reached. Start the service, then try again. Your saved resumes are unchanged.';
+}).observe(document.getElementById('startup-recovery'), { attributes: true, attributeFilter: ['hidden'] });

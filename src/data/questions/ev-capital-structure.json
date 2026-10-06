@@ -1,0 +1,1052 @@
+[
+  {
+    "id": "ev-capital-structure-001",
+    "number": "EV-8",
+    "lesson": "ev-cs-1",
+    "q": "Why is debt cheaper than equity?",
+    "a": "Debt is cheaper for three reasons. Interest is tax-deductible, so the after-tax cost is lower than the stated rate. Lenders rank ahead of shareholders in liquidation and receive contractual payments, so they take less risk and accept a lower return. And equity holders are residual claimants, bearing the most risk with no guaranteed payments, so they demand the highest return. As a result, the after-tax cost of debt is almost always below the cost of equity.",
+    "keyPoints": [
+      "Interest is tax-deductible: lower after-tax cost",
+      "Lenders rank ahead of equity with contractual payments",
+      "Equity holders are residual claimants, bearing the most risk",
+      "After-tax cost of debt is almost always below cost of equity"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-002",
+    "number": "EV-9",
+    "lesson": "ev-cs-1",
+    "q": "What is the interest tax shield, and how much is it worth?",
+    "a": "The interest tax shield is the reduction in taxes that comes from deducting interest expense. Its annual value is interest expense times the tax rate. For example, $100 million of debt at 6% generates $6 million of interest, and at a 25% tax rate that saves $1.5 million of taxes per year. So the after-tax cost of that debt is 6% x (1 - 25%) = 4.5%. The tax shield is a major reason moderate leverage can increase firm value.",
+    "keyPoints": [
+      "Tax savings from deducting interest expense",
+      "Annual value = interest expense × tax rate",
+      "Example: $100m at 6% = $6m interest, × 25% = $1.5m saved",
+      "After-tax cost = 6% × (1 − 25%) = 4.5%"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-003",
+    "number": "EV-38",
+    "lesson": "ev-cs-1",
+    "q": "What are the advantages of financing with equity rather than debt?",
+    "a": "Equity has no required interest or principal payments, so it doesn't strain cash flow or create default risk. It comes with no covenants restricting how the company operates, and it keeps borrowing capacity available for later. It's also the only realistic option for companies without stable cash flows, like early-stage or high-growth businesses. The trade-offs are that it's more expensive, dilutes existing owners, and offers no tax shield.",
+    "keyPoints": [
+      "No required interest or principal, no default risk",
+      "No covenants; preserves borrowing capacity",
+      "Only realistic option without stable cash flows",
+      "Trade-offs: more expensive, dilutive, no tax shield"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-004",
+    "number": "EV-39",
+    "lesson": "ev-cs-1",
+    "q": "What does a leverage ratio like debt/EBITDA tell you, and what other credit metrics matter?",
+    "a": "Debt/EBITDA shows how many years of EBITDA it would take to repay the company's debt, a quick measure of how levered it is. Net debt/EBITDA nets out cash. Interest coverage ratios, like EBITDA/interest expense or EBIT/interest, show how comfortably operating earnings cover interest payments. Lenders and rating agencies also look at fixed charge coverage and free cash flow to debt. Acceptable levels depend heavily on the industry and the stability of cash flows.",
+    "keyPoints": [
+      "Debt/EBITDA: years of EBITDA to repay debt",
+      "Net debt/EBITDA nets out cash",
+      "Coverage: EBITDA/interest or EBIT/interest; fixed charge coverage; FCF/debt",
+      "Acceptable levels depend on industry and cash flow stability"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-005",
+    "number": "EV-40",
+    "lesson": "ev-cs-1",
+    "q": "What are debt covenants, and how do they limit a company's flexibility?",
+    "a": "Covenants are terms in a loan or bond agreement that protect lenders. Maintenance covenants require the company to stay within financial limits, like maximum leverage or minimum interest coverage, tested regularly. Incurrence covenants restrict actions, such as taking on more debt, paying dividends, or selling assets, unless certain tests are met. They reduce flexibility because management may be blocked from acquisitions, buybacks, or new borrowing, and a breach can trigger a default.",
+    "keyPoints": [
+      "Loan or bond terms that protect lenders",
+      "Maintenance: regular tests like max leverage, min coverage",
+      "Incurrence: restrict actions like new debt, dividends, asset sales",
+      "Limit acquisitions and buybacks; a breach can trigger default"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-006",
+    "number": "EV-41",
+    "lesson": "ev-cs-1",
+    "q": "How do you estimate a company's cost of debt and cost of equity?",
+    "a": "Cost of debt is usually the yield on the company's existing bonds, or the rate it would pay to borrow today given its credit rating, multiplied by (1 - tax rate) for the after-tax cost. Cost of equity is typically estimated with the CAPM: risk-free rate plus beta times the equity risk premium. Some analysts add a size or company-specific premium. Cost of equity isn't directly observable, so it's more of an estimate than the cost of debt.",
+    "keyPoints": [
+      "Cost of debt: current yield on bonds or rate at its credit rating",
+      "After-tax cost of debt = pre-tax rate × (1 − tax rate)",
+      "Cost of equity via CAPM: risk-free rate + beta × equity risk premium",
+      "Cost of equity isn't observable, so it's more of an estimate"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-007",
+    "number": "EV-84",
+    "lesson": "ev-cs-1",
+    "q": "Why is interest tax-deductible for a company while dividends are not, and why does it matter?",
+    "a": "Tax rules treat interest as a cost of doing business, like other expenses, so it's deducted before taxable income is calculated. Dividends are treated as a distribution of after-tax profits to owners, so they're not deductible. This asymmetry makes debt financing cheaper on an after-tax basis. It's the foundation of the trade-off theory of capital structure: the tax shield pushes companies toward some debt, and the cost of distress limits how much.",
+    "keyPoints": [
+      "Interest is a cost of doing business, deducted pre-tax",
+      "Dividends are distributions of after-tax profit",
+      "Asymmetry makes debt cheaper after tax",
+      "Foundation of trade-off theory: tax shield vs distress costs"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-008",
+    "number": "EV-17",
+    "lesson": "ev-cs-1",
+    "q": "If debt is cheaper than equity, why don't companies finance themselves entirely with debt?",
+    "a": "Adding debt makes the remaining equity riskier, so the cost of equity rises, and eventually the cost of debt rises too as lenders demand more for default risk. At high leverage, expected costs of financial distress, like bankruptcy costs, lost customers and suppliers, and underinvestment, outweigh the tax savings. Heavy debt also brings restrictive covenants and leaves no cushion for downturns. The optimal structure balances the tax shield against these costs, usually well below 100% debt.",
+    "keyPoints": [
+      "More debt raises cost of equity, then cost of debt",
+      "Financial distress costs eventually outweigh tax savings",
+      "Restrictive covenants and no cushion for downturns",
+      "Optimal structure is well below 100% debt"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-009",
+    "number": "EV-18",
+    "lesson": "ev-cs-1",
+    "q": "What is an optimal capital structure, and how would you find it?",
+    "a": "The optimal capital structure is the mix of debt and equity that minimizes WACC and so maximizes firm value. In practice, you'd look at how cost of debt and cost of equity change at different leverage levels. Relever beta for each debt level and estimate the cost of debt from the implied credit rating, then find where WACC bottoms out. You'd also sanity-check against peer leverage, target credit ratings, cash flow stability, and the need for flexibility for acquisitions or downturns.",
+    "keyPoints": [
+      "Debt/equity mix that minimizes WACC and maximizes value",
+      "Relever beta at each debt level",
+      "Estimate cost of debt from the implied credit rating",
+      "Sanity-check vs peers, rating targets, cash flow stability, flexibility"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-010",
+    "number": "EV-64",
+    "lesson": "ev-cs-1",
+    "q": "How does a company's industry affect how much debt it should carry?",
+    "a": "Companies with stable, predictable cash flows and hard assets can support more debt. Utilities, infrastructure, consumer staples, and real estate fall in this group, since lenders have confidence in repayment and collateral. Cyclical businesses, like commodities and autos, need lower leverage to survive downturns. High-growth tech and biotech companies often carry little debt because cash flows are uncertain or negative, assets are intangible, and they need flexibility to invest. Leverage norms vary widely by sector for these reasons.",
+    "keyPoints": [
+      "Stable cash flows and hard assets support more debt",
+      "Utilities, infrastructure, staples, real estate: higher leverage",
+      "Cyclicals like commodities and autos: lower leverage",
+      "High-growth tech and biotech: little debt, intangible assets"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-011",
+    "number": "EV-65",
+    "lesson": "ev-cs-1",
+    "q": "Why can debt financing be accretive to EPS when equity financing is dilutive?",
+    "a": "It comes down to comparing costs. Debt financing costs the after-tax interest rate, while equity financing costs the earnings yield on the shares issued (the inverse of P/E). For example, borrowing at 6% pre-tax, 4.5% after tax, is cheaper than issuing stock at a P/E of 15, an earnings yield of about 6.7%. So using debt to fund an acquisition that yields more than 4.5% is more EPS-accretive. EPS accretion doesn't mean value creation, though: debt adds risk that EPS doesn't capture.",
+    "keyPoints": [
+      "Debt costs the after-tax interest rate",
+      "Equity costs the earnings yield: 1 ÷ P/E",
+      "Example: 6% pre-tax = 4.5% after tax vs 15x P/E = ~6.7%",
+      "Watch out: EPS accretion isn't value creation; debt adds risk"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-012",
+    "number": "EV-42",
+    "lesson": "ev-cs-1",
+    "q": "How does adding leverage affect a company's cost of equity?",
+    "a": "Cost of equity rises with leverage. Debt holders are paid first, so shareholders bear more of the business's risk on a smaller equity base, and returns become more volatile. In CAPM terms, levered beta increases: levered beta = unlevered beta x [1 + (1 - tax rate) x debt/equity]. So even though adding cheap debt lowers WACC at first, the rising cost of equity partly offsets that. At high leverage it can outweigh the benefit completely.",
+    "keyPoints": [
+      "Cost of equity rises with leverage",
+      "Shareholders bear more risk on a smaller equity base",
+      "Levered beta = unlevered beta × [1 + (1 − t) × D/E]",
+      "Partly offsets the WACC benefit of cheap debt"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-013",
+    "number": "EV-66",
+    "lesson": "ev-cs-1",
+    "q": "Explain the Modigliani-Miller theorem and why it matters.",
+    "a": "In a world with no taxes, bankruptcy costs, or information asymmetries, Modigliani-Miller says a firm's value doesn't depend on its capital structure. Adding cheap debt just makes equity riskier and more expensive, so WACC stays constant. When you add corporate taxes, debt increases value through the interest tax shield. The theorem matters because it tells you where capital structure decisions really create value: taxes, distress costs, agency issues, and signaling.",
+    "keyPoints": [
+      "No taxes, bankruptcy costs, or asymmetric info: value independent of capital structure",
+      "Cheap debt makes equity riskier, WACC stays constant",
+      "With corporate taxes, debt adds value via the tax shield",
+      "Shows where capital structure really matters: taxes, distress, agency, signaling"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-014",
+    "number": "EV-85",
+    "lesson": "ev-cs-1",
+    "q": "What is the pecking order theory of financing?",
+    "a": "Pecking order theory says companies prefer internal cash first, then debt, and issue equity only as a last resort. The reason is information asymmetry: managers know more than outside investors. Issuing equity signals that management thinks the stock may be overvalued, so the share price often drops on the announcement. Debt sends a weaker negative signal. The theory helps explain why profitable companies often carry little debt: they can fund investment from retained earnings.",
+    "keyPoints": [
+      "Order: internal cash, then debt, then equity last",
+      "Driven by information asymmetry",
+      "Equity issuance signals the stock may be overvalued",
+      "Explains why profitable firms often carry little debt"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-015",
+    "number": "EV-67",
+    "lesson": "ev-cs-1",
+    "q": "Why would a fast-growing tech company carry very little debt?",
+    "a": "Its cash flows are often volatile or negative, making it hard to service fixed interest payments, and lenders prefer stable cash flows and collateral. Tech assets are mostly intangible, like IP, people, and software, so there's little to borrow against. The company may have few taxable profits, so the interest tax shield isn't worth much. It also values flexibility to invest heavily in growth. And a high share price makes equity relatively cheap to issue, so equity financing makes more sense.",
+    "keyPoints": [
+      "Volatile or negative cash flows can't service fixed interest",
+      "Intangible assets offer little collateral",
+      "Few taxable profits, so tax shield is worth little",
+      "Needs flexibility; high share price makes equity cheap"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-016",
+    "number": "EV-137",
+    "lesson": "ev-cs-1",
+    "q": "Walk me through how you would unlever and relever beta for a comparable company analysis.",
+    "a": "Start with observed levered betas for comparable companies. Unlever each: unlevered beta = levered beta / [1 + (1 - tax rate) x debt/equity], using that company's own debt/equity and tax rate. That strips out the effect of each comp's capital structure. Take the median or average unlevered beta as the business risk for the industry. Then relever it at the target's capital structure: levered beta = unlevered beta x [1 + (1 - tax rate) x target debt/equity]. Use the relevered beta in CAPM for the target's cost of equity.",
+    "keyPoints": [
+      "Unlever each comp: βL ÷ [1 + (1 − t) × D/E]",
+      "Use each comp's own D/E and tax rate",
+      "Take median or average unlevered beta as business risk",
+      "Relever at target's D/E, then use in CAPM"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-017",
+    "number": "EV-68",
+    "lesson": "ev-cs-1",
+    "q": "Why does WACC typically fall and then rise as a company adds leverage?",
+    "a": "At low leverage, replacing expensive equity with cheaper after-tax debt lowers WACC, even though the cost of equity rises a bit. As leverage keeps increasing, the cost of equity climbs faster because shareholders bear more risk. The cost of debt also rises as credit quality weakens and lenders price in default risk. Past some point, these rising costs outweigh the benefit of the cheaper debt mix, and WACC starts increasing. The result is a U-shaped curve, with the bottom at the optimal capital structure.",
+    "keyPoints": [
+      "Low leverage: cheap after-tax debt replaces expensive equity",
+      "Higher leverage: cost of equity climbs faster",
+      "Cost of debt rises as credit quality weakens",
+      "U-shaped curve; bottom is the optimal capital structure"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-018",
+    "number": "EV-109",
+    "lesson": "ev-cs-1",
+    "q": "What are the costs of financial distress, and why do they matter for capital structure?",
+    "a": "Direct costs are legal, advisory, and administrative fees in bankruptcy or restructuring. Indirect costs are usually larger: customers leave because they doubt the company will survive, suppliers tighten terms, key employees quit, and management gets distracted. A distressed company may also underinvest, skipping positive-NPV projects because gains would mostly go to creditors. Expected distress costs rise with leverage and offset the tax shield, which is why the trade-off theory predicts an optimal debt level short of 100%.",
+    "keyPoints": [
+      "Direct: legal, advisory, administrative fees",
+      "Indirect, usually larger: customers, suppliers, employees leave",
+      "Underinvestment: gains from projects go to creditors",
+      "Rise with leverage and offset the tax shield"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-019",
+    "number": "EV-138",
+    "lesson": "ev-cs-1",
+    "q": "What are agency costs, and how do they affect the choice between debt and equity?",
+    "a": "Agency costs arise from conflicts of interest. Between shareholders and managers, excess cash can be wasted on empire-building. Debt helps discipline managers because fixed payments force them to generate cash and limit free cash flow. Between shareholders and creditors, a highly levered company may take on risky projects, since shareholders capture the upside while creditors bear the downside. That's called asset substitution. It can also skip good investments because gains go to lenders. Covenants and higher interest rates are how lenders protect themselves.",
+    "keyPoints": [
+      "Conflicts of interest between stakeholders",
+      "Managers vs shareholders: debt disciplines excess cash spending",
+      "Shareholders vs creditors: asset substitution, underinvestment",
+      "Lenders protect themselves with covenants and higher rates"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-020",
+    "number": "EV-10",
+    "lesson": "ev-cs-2",
+    "q": "Walk me through a typical capital structure from most senior to most junior.",
+    "a": "From most senior to most junior: a revolving credit facility and senior secured term loans, which are first-lien and backed by collateral. Next come second-lien secured loans, then senior unsecured notes, then subordinated or mezzanine debt, often with PIK interest or warrants. Preferred stock comes next, and common equity sits at the bottom. The more senior a claim, the earlier it gets paid in liquidation, the lower its risk, and the lower its cost. Common equity is riskiest but has unlimited upside.",
+    "keyPoints": [
+      "Revolver and senior secured first-lien term loans",
+      "Second-lien, senior unsecured notes, subordinated/mezzanine",
+      "Preferred stock, then common equity at the bottom",
+      "More senior = paid earlier, lower risk, lower cost"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-021",
+    "number": "EV-43",
+    "lesson": "ev-cs-2",
+    "q": "What is the difference between secured and unsecured debt?",
+    "a": "Secured debt is backed by specific collateral, such as receivables, inventory, PP&E, or a pledge of the company's assets. If the company defaults, secured lenders can recover from that collateral before other creditors. Unsecured debt has no specific collateral, only a general claim on the company's assets, so it ranks behind secured debt in recovery. Unsecured debt carries a higher interest rate to compensate for that extra risk.",
+    "keyPoints": [
+      "Secured: backed by specific collateral",
+      "Secured lenders recover from collateral first in default",
+      "Unsecured: general claim only, ranks behind secured",
+      "Unsecured carries a higher interest rate"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-022",
+    "number": "EV-44",
+    "lesson": "ev-cs-2",
+    "q": "What does seniority mean in a bankruptcy or liquidation?",
+    "a": "Seniority determines the order in which claims are paid when a company is liquidated or restructured. Under the absolute priority rule, senior claims must be paid in full before junior claims receive anything. Secured creditors are paid first from their collateral, then senior unsecured creditors, then subordinated creditors, then preferred shareholders, and finally common shareholders. In practice, negotiated restructurings sometimes deviate from strict priority to get deals done.",
+    "keyPoints": [
+      "Order of payment in liquidation or restructuring",
+      "Absolute priority rule: seniors paid in full first",
+      "Secured, senior unsecured, subordinated, preferred, common",
+      "Negotiated restructurings sometimes deviate from strict priority"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-023",
+    "number": "EV-86",
+    "lesson": "ev-cs-2",
+    "q": "What is PIK interest, and why would a borrower or lender agree to it?",
+    "a": "PIK, or payment-in-kind, interest isn't paid in cash; it's added to the loan principal, so the debt balance grows over time. Borrowers like it because it preserves cash for operations or growth, which helps highly leveraged companies. Lenders accept it in exchange for a higher interest rate, since they take more risk by deferring cash payment. PIK is common in mezzanine debt and holdco notes. The compounding balance means repayment at maturity can be much larger than the original loan.",
+    "keyPoints": [
+      "Payment-in-kind: interest added to principal, not paid in cash",
+      "Borrowers preserve cash for operations or growth",
+      "Lenders get a higher rate for deferring payment",
+      "Common in mezzanine and holdco notes; balance compounds"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-024",
+    "number": "EV-45",
+    "lesson": "ev-cs-2",
+    "q": "Why do common equity holders have the highest expected return in the capital structure?",
+    "a": "Common shareholders are the residual claimants. They're paid only after every other claim, including lenders, bondholders, and preferred holders, has been satisfied, so they take the most risk. If the company fails, they're usually wiped out first. To compensate, they have unlimited upside: all value above the other claims belongs to them. Investors require a higher expected return for bearing that risk, which is why cost of equity is the highest in the capital stack.",
+    "keyPoints": [
+      "Common holders are residual claimants",
+      "Paid only after all other claims; wiped out first",
+      "Unlimited upside compensates for the risk",
+      "Highest required return: cost of equity tops the stack"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-025",
+    "number": "EV-69",
+    "lesson": "ev-cs-2",
+    "q": "Why does senior debt carry a lower interest rate than subordinated debt?",
+    "a": "Senior debt is repaid first in a default and is often secured by collateral, so its expected recovery is much higher and its risk of loss much lower. Subordinated lenders only get paid after senior lenders are made whole, so they may recover little or nothing in a downturn. To compensate for that extra risk, subordinated lenders demand higher coupons, and sometimes equity kickers like warrants. Interest rates step up as you move down the stack, reflecting each tranche's risk.",
+    "keyPoints": [
+      "Senior debt is repaid first and often secured",
+      "Higher expected recovery, lower risk of loss",
+      "Subordinated lenders may recover little or nothing",
+      "Sub debt demands higher coupons, sometimes warrants"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-026",
+    "number": "EV-70",
+    "lesson": "ev-cs-2",
+    "q": "Compare bank loans like term loans with high-yield bonds.",
+    "a": "Bank loans are usually senior secured, floating-rate, and prepayable at little or no penalty. They often require amortization and carry maintenance covenants, which makes them cheaper but more restrictive. High-yield bonds are typically unsecured or junior, fixed-rate, and bullet repayment at maturity. They have lighter incurrence covenants and call protection, meaning early repayment triggers a premium. Bonds cost more but give longer maturities and more flexibility. Leveraged buyouts often use both.",
+    "keyPoints": [
+      "Bank loans: senior secured, floating-rate, prepayable",
+      "Loans amortize and carry maintenance covenants",
+      "High-yield bonds: unsecured, fixed-rate, bullet maturity",
+      "Bonds have incurrence covenants and call protection; LBOs use both"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-027",
+    "number": "EV-71",
+    "lesson": "ev-cs-2",
+    "q": "What is mezzanine financing, and where does it sit in the capital structure?",
+    "a": "Mezzanine financing sits between senior debt and equity. It's usually subordinated, unsecured debt or preferred equity. It fills the gap when a company needs more capital than senior lenders will provide but doesn't want to issue more equity. Returns are higher than senior debt, often combining cash interest, PIK interest, and equity kickers like warrants, targeting mid-teens or higher total returns. It's common in LBOs and growth financings, and it's cheaper than equity but more expensive than senior debt.",
+    "keyPoints": [
+      "Sits between senior debt and equity",
+      "Subordinated unsecured debt or preferred equity",
+      "Returns: cash interest, PIK, warrants; mid-teens or higher",
+      "Common in LBOs; cheaper than equity, pricier than senior debt"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-028",
+    "number": "EV-87",
+    "lesson": "ev-cs-2",
+    "q": "What is a revolving credit facility, and where does it sit in the capital stack?",
+    "a": "A revolver is a flexible line of credit that a company can draw, repay, and redraw up to a set limit, like a corporate credit card. It's used for working capital and liquidity needs. It usually sits at the top of the stack as senior secured debt, often sharing first-lien collateral with term loans or ranking ahead of them. The company pays interest on drawn amounts and a commitment fee on the undrawn portion. Revolvers often carry maintenance covenants.",
+    "keyPoints": [
+      "Line of credit: draw, repay, redraw up to a limit",
+      "Used for working capital and liquidity",
+      "Top of the stack: senior secured, often first-lien",
+      "Interest on drawn amounts, commitment fee on undrawn"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-030",
+    "number": "EV-110",
+    "lesson": "ev-cs-2",
+    "q": "What is the difference between maintenance covenants and incurrence covenants?",
+    "a": "Maintenance covenants require the company to meet financial tests regularly, usually quarterly, such as a maximum leverage ratio or minimum interest coverage. Breaching them is a default even if the company takes no action. Incurrence covenants are only tested when the company takes a specific action, like issuing more debt, paying dividends, or making an acquisition. Bank loans traditionally have maintenance covenants, while high-yield bonds mostly have incurrence covenants. Covenant-lite loans have only incurrence-style terms.",
+    "keyPoints": [
+      "Maintenance: tested regularly, usually quarterly",
+      "Breach is a default even with no company action",
+      "Incurrence: tested only when taking an action like new debt",
+      "Bank loans: maintenance; high-yield bonds and cov-lite: incurrence"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-031",
+    "number": "EV-111",
+    "lesson": "ev-cs-2",
+    "q": "What is the difference between a Term Loan A and a Term Loan B?",
+    "a": "A Term Loan A is typically held by banks, with a shorter maturity, often around five years. It has meaningful amortization during its life and a lower interest rate. A Term Loan B is sold mostly to institutional investors like CLOs and loan funds. It has a longer maturity, minimal amortization (around 1% per year with a bullet at maturity), and a higher spread. TLBs are more common in leveraged buyouts because they reduce required cash payments.",
+    "keyPoints": [
+      "TLA: held by banks, ~5-year maturity",
+      "TLA: meaningful amortization, lower rate",
+      "TLB: institutional investors like CLOs, longer maturity",
+      "TLB: ~1% amortization, bullet, higher spread; common in LBOs"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-032",
+    "number": "EV-112",
+    "lesson": "ev-cs-2",
+    "q": "What is the difference between yield to maturity and yield to worst?",
+    "a": "Yield to maturity is the annualized return if you buy a bond at its current price and hold it to maturity, receiving all coupons and principal. Yield to worst is the lowest yield across all possible redemption dates, including call dates when the issuer can repay early. For a callable bond trading above par, yield to worst is often yield to the first call date. Investors in high-yield bonds focus on yield to worst because it's the more conservative measure.",
+    "keyPoints": [
+      "YTM: annualized return holding to maturity",
+      "YTW: lowest yield across all redemption dates, including calls",
+      "Callable bond above par: YTW often yield to first call",
+      "High-yield investors focus on YTW: more conservative"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-033",
+    "number": "EV-113",
+    "lesson": "ev-cs-2",
+    "q": "Why would a lender accept a second-lien position rather than first-lien?",
+    "a": "The lender is paid a higher interest rate for taking more risk. Second-lien lenders share the same collateral as first-lien lenders but are repaid only after first-lien claims are satisfied. So they're still ahead of unsecured creditors and equity. For investors seeking higher yields than first-lien loans but more protection than unsecured bonds, it's an attractive middle ground. For borrowers, it allows more secured borrowing than first-lien lenders alone would provide.",
+    "keyPoints": [
+      "Higher interest rate for more risk",
+      "Shares collateral but repaid after first-lien",
+      "Still ahead of unsecured creditors and equity",
+      "Borrowers get more secured debt than first-lien alone allows"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-034",
+    "number": "EV-139",
+    "lesson": "ev-cs-2",
+    "q": "A company is liquidated for $500 million. It has $300 million of senior secured debt, $300 million of senior unsecured notes, and $100 million of subordinated notes. How much does each class recover?",
+    "a": "You pay in order of seniority.\nThe senior secured debt is owed $300 million and gets fully repaid, which leaves $200 million. The senior unsecured notes are owed $300 million and get the remaining $200 million, a 67% recovery. The subordinated notes get $0, a 0% recovery, and common equity gets $0 too.\nSo the unsecured notes are the fulcrum security, the most senior class that isn't fully repaid. In a restructuring, they would likely receive most of the new equity.",
+    "keyPoints": [
+      "Pay strictly by seniority",
+      "Senior secured: $300m, 100% recovery, $200m left",
+      "Senior unsecured: $200m of $300m, 67%; sub notes and equity: $0",
+      "Unsecured notes are the fulcrum security"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-035",
+    "number": "EV-140",
+    "lesson": "ev-cs-2",
+    "q": "What is a fulcrum security?",
+    "a": "The fulcrum security is the most senior class in the capital structure that isn't fully covered by the company's value in a restructuring. Every class above it is repaid in full, while everything below it, including junior debt and equity, is typically wiped out. So the fulcrum class usually converts into most of the equity of the reorganized company. Distressed investors target it because it effectively controls the restructuring and captures any recovery in value.",
+    "keyPoints": [
+      "Most senior class not fully covered in a restructuring",
+      "Classes above are repaid in full; below are wiped out",
+      "Usually converts into most of the reorganized equity",
+      "Distressed investors target it to control the restructuring"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-036",
+    "number": "EV-141",
+    "lesson": "ev-cs-2",
+    "q": "What is unitranche debt, and why do borrowers use it?",
+    "a": "Unitranche debt combines senior and subordinated debt into a single loan with one blended interest rate and one set of documents. It's typically provided by a direct lender or private credit fund. Borrowers like it for speed, simplicity, and certainty of execution, especially for middle-market LBOs, since there's one lender group instead of several. The blended rate is higher than pure senior debt but lower than a separate mezzanine tranche. Behind the scenes, lenders may split it into first-out and last-out pieces through an agreement among lenders.",
+    "keyPoints": [
+      "Senior and subordinated debt in one loan",
+      "One blended rate, one set of documents",
+      "Speed, simplicity, certainty; common in middle-market LBOs",
+      "Lenders may split into first-out and last-out behind the scenes"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-037",
+    "number": "EV-142",
+    "lesson": "ev-cs-2",
+    "q": "How can a company prime its existing lenders, and why does it matter for creditors?",
+    "a": "Priming means issuing new debt that ranks ahead of existing lenders, reducing their priority. A company can do it by moving assets into unrestricted subsidiaries outside the lenders' collateral, or by getting a majority of lenders to amend the credit agreement and issue new super-senior debt, leaving non-participating lenders behind. It matters because seniority depends on document terms, not just labels. Weak covenants can let a borrower rearrange the stack, so creditors increasingly negotiate protections against these liability management transactions.",
+    "keyPoints": [
+      "Priming: new debt ranks ahead of existing lenders",
+      "Methods: move assets to unrestricted subsidiaries",
+      "Or majority amendment to issue super-senior debt",
+      "Seniority depends on documents; weak covenants enable it"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-038",
+    "number": "EV-143",
+    "lesson": "ev-cs-2",
+    "q": "What is an intercreditor agreement, and why is it important?",
+    "a": "An intercreditor agreement sets out the relative rights of different creditor groups, such as first-lien and second-lien lenders, that share the same collateral. It covers payment priority, who can enforce against collateral and when, standstill periods for junior lenders, and voting rights in bankruptcy. It matters because it determines what junior lenders can actually do in distress. For example, it may bar second-lien lenders from challenging a first-lien-led restructuring, which directly affects their expected recovery.",
+    "keyPoints": [
+      "Sets rights between creditor groups sharing collateral",
+      "Covers payment priority, enforcement, standstill periods",
+      "Covers voting rights in bankruptcy",
+      "Determines what junior lenders can actually do in distress"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-039",
+    "number": "EV-11",
+    "lesson": "ev-cs-3",
+    "q": "What can a company do with excess cash?",
+    "a": "There are five main options. Reinvest in the business through capex, R&D, or hiring. Acquire other companies. Pay down debt. Pay dividends. Or buy back shares. It could also simply hold the cash for flexibility. The right choice depends on whether the company has investments that earn more than its cost of capital. If it does, reinvest. If it doesn't, return capital to shareholders or reduce debt, considering taxes, credit ratings, and signaling.",
+    "keyPoints": [
+      "Reinvest: capex, R&D, hiring",
+      "Acquire, pay down debt, pay dividends, buy back shares",
+      "Or hold cash for flexibility",
+      "Reinvest only if returns exceed the cost of capital"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-040",
+    "number": "EV-46",
+    "lesson": "ev-cs-3",
+    "q": "Why would a company pay dividends?",
+    "a": "Dividends return cash to shareholders when the company lacks enough attractive reinvestment opportunities. A regular dividend signals confidence in stable, recurring cash flows, since cutting it is viewed very negatively. It also attracts income-focused investors, and it imposes discipline on management by reducing excess cash that could be wasted. Mature, cash-generative businesses like utilities and consumer staples are the typical dividend payers.",
+    "keyPoints": [
+      "Return cash when reinvestment opportunities are limited",
+      "Regular dividend signals stable cash flows",
+      "Attracts income investors; disciplines management",
+      "Watch out: cutting a dividend is viewed very negatively"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-041",
+    "number": "EV-47",
+    "lesson": "ev-cs-3",
+    "q": "What is a dividend payout ratio, and what does it tell you?",
+    "a": "The payout ratio is dividends divided by net income, or dividends per share divided by EPS. It shows what portion of earnings is paid to shareholders versus retained. A high payout ratio, such as 70% or more, is typical of mature companies with limited growth needs, while low or zero payouts are typical of growth companies reinvesting everything. A payout above 100% means the company is paying out more than it earns, which may not be sustainable.",
+    "keyPoints": [
+      "Payout ratio = dividends ÷ net income",
+      "Share of earnings paid out vs retained",
+      "High (70%+) for mature firms; low or zero for growth",
+      "Above 100% may not be sustainable"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-042",
+    "number": "EV-88",
+    "lesson": "ev-cs-3",
+    "q": "What is the difference between a regular dividend and a special dividend?",
+    "a": "A regular dividend is paid on a recurring schedule, usually quarterly, and investors expect it to continue or grow. Cutting it is a negative signal. A special dividend is a one-time payment, often after an asset sale, a period of unusually strong cash flow, or a recapitalization. Because it's explicitly one-time, it doesn't create an expectation of future payments, which gives management flexibility to return excess cash without committing to it indefinitely.",
+    "keyPoints": [
+      "Regular: recurring schedule, expected to continue",
+      "Special: one-time, after asset sale or strong cash flow",
+      "Special creates no expectation of future payments",
+      "Cutting a regular dividend is a negative signal"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-043",
+    "number": "EV-89",
+    "lesson": "ev-cs-3",
+    "q": "What is ROIC, and why does it matter for capital allocation?",
+    "a": "Return on invested capital is after-tax operating profit (NOPAT) divided by the capital invested in the business, meaning debt plus equity, or operating assets net of operating liabilities. It measures how efficiently a company turns capital into profit. For capital allocation, the key comparison is ROIC versus WACC. If new investments earn above WACC, reinvesting creates value. If they earn below it, the company is better off returning capital to shareholders.",
+    "keyPoints": [
+      "ROIC = NOPAT ÷ invested capital",
+      "Measures how efficiently capital becomes profit",
+      "Key comparison: ROIC vs WACC",
+      "Above WACC: reinvest; below: return capital"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-044",
+    "number": "EV-19",
+    "lesson": "ev-cs-3",
+    "q": "Should a company use excess cash for a share buyback or a dividend?",
+    "a": "It depends on the situation. Buybacks are more flexible, since they can be adjusted without a negative signal. They can be tax-efficient for shareholders, because only those who sell realize gains. They can signal that management thinks the stock is undervalued, and they boost EPS by reducing share count. Dividends suit companies with stable cash flows and income-focused shareholders, and they signal lasting confidence. Economically, both return the same cash. The key question for buybacks is whether shares are being bought at a fair or cheap price.",
+    "keyPoints": [
+      "Buybacks: flexible, no negative signal if adjusted",
+      "Buybacks: tax-efficient, signal undervaluation, boost EPS",
+      "Dividends: stable cash flows, income-focused holders",
+      "Watch out: buybacks only help if shares are bought at a fair or cheap price"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-045",
+    "number": "EV-20",
+    "lesson": "ev-cs-3",
+    "q": "When would a company choose to raise equity rather than debt?",
+    "a": "A company would issue equity when it's already highly levered and more debt would threaten its credit rating or covenants. The same applies when cash flows are volatile or negative and it can't reliably service debt, or when it needs long-term flexibility for growth. Equity also makes sense when the share price is high, so the company sees it as relatively cheap, or when funding a large acquisition that debt alone can't cover. Early-stage and high-growth companies rely on equity most.",
+    "keyPoints": [
+      "Already highly levered; rating or covenant pressure",
+      "Volatile or negative cash flows can't service debt",
+      "High share price makes equity relatively cheap",
+      "Large acquisitions debt can't cover; early-stage growth"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-046",
+    "number": "EV-72",
+    "lesson": "ev-cs-3",
+    "q": "Why does a company's share price often fall when it announces an equity offering?",
+    "a": "There are two main reasons. First, signaling: managers know more than investors, and they're more likely to issue stock when they believe it's overvalued, so the market reads the announcement as a negative signal. Second, dilution and pricing: offerings are typically priced at a discount to attract buyers, and new supply puts pressure on the price. If the proceeds fund clearly value-creating projects, the reaction can be muted or even positive.",
+    "keyPoints": [
+      "Signaling: managers issue when stock looks overvalued",
+      "Offerings priced at a discount to attract buyers",
+      "New share supply pressures the price",
+      "Muted or positive if proceeds fund value-creating projects"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-047",
+    "number": "EV-21",
+    "lesson": "ev-cs-3",
+    "q": "Does a share buyback always increase EPS? Walk me through an example.",
+    "a": "Not always. A buyback is accretive only if the after-tax cost of the cash used is lower than the earnings yield on the shares repurchased.\nSay net income is $100 and there are 100 shares, so EPS is $1.00, and the share price is $20. That's a P/E of 20x, or a 5% earnings yield.\nThe company uses $200 of cash that was earning 2% after tax to repurchase 10 shares. It loses $4 of interest, so net income drops to $96. New EPS is $96 divided by 90 shares, or $1.07, so it's accretive.\nIf the cash cost had exceeded the 5% earnings yield, the buyback would be dilutive.",
+    "keyPoints": [
+      "Accretive only if after-tax cost of cash < earnings yield",
+      "Example: 20x P/E = 5% yield; cash earns 2% after tax",
+      "$200 buys 10 shares, loses $4 interest: $96 ÷ 90 = $1.07 EPS",
+      "Watch out: not always accretive; above 5% cost it's dilutive"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-048",
+    "number": "EV-73",
+    "lesson": "ev-cs-3",
+    "q": "You're CFO of a company with lots of excess cash and a share price you believe is undervalued. What would you do?",
+    "a": "First confirm that no high-return internal projects or acquisitions would earn above the cost of capital. If none do, a share buyback makes the most sense. Repurchasing undervalued stock transfers value to remaining shareholders, reduces share count, and signals management's confidence. I'd make sure to keep enough liquidity for downturns and protect the credit rating. I might use an accelerated share repurchase or a tender offer to buy quickly if the undervaluation is significant.",
+    "keyPoints": [
+      "First check for internal projects above the cost of capital",
+      "If none: buy back undervalued stock",
+      "Transfers value to remaining holders and signals confidence",
+      "Keep liquidity and credit rating; consider ASR or tender offer"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-049",
+    "number": "EV-74",
+    "lesson": "ev-cs-3",
+    "q": "Is an EPS-accretive buyback necessarily value-creating?",
+    "a": "No. EPS accretion is an accounting outcome, not a measure of value. A buyback funded with cash earning very little will almost always boost EPS, even if the shares are bought at an inflated price. If the company overpays relative to intrinsic value, it transfers value from remaining shareholders to those who sell. It also increases leverage and risk, which should raise the cost of equity and lower the P/E. Value is created only if shares are bought below their intrinsic value.",
+    "keyPoints": [
+      "No: EPS accretion is accounting, not value",
+      "Low-yield cash almost always boosts EPS",
+      "Overpaying transfers value to selling shareholders",
+      "Value created only if bought below intrinsic value"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-050",
+    "number": "EV-75",
+    "lesson": "ev-cs-3",
+    "q": "When should a company pay down debt instead of buying back stock?",
+    "a": "Paying down debt makes sense when leverage is high or rising above target, and the company is at risk of a downgrade or covenant pressure. It also makes sense when the debt's cost is high relative to the company's return on alternatives, or when a downturn or refinancing wall is ahead. Reducing debt lowers risk and interest cost and frees up capacity for future investment. Buybacks make more sense when the balance sheet is already conservative and the stock is attractively valued.",
+    "keyPoints": [
+      "Leverage high or above target",
+      "Downgrade or covenant risk",
+      "Debt cost high vs alternatives; downturn or refinancing wall ahead",
+      "Buybacks fit when balance sheet is conservative and stock cheap"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-051",
+    "number": "EV-114",
+    "lesson": "ev-cs-3",
+    "q": "How should management decide between reinvesting in the business and returning capital to shareholders?",
+    "a": "Compare the expected return on new investment with the cost of capital. If organic projects or acquisitions are expected to earn a return above WACC, reinvesting creates value and should come first. If the company has more cash than it can invest at attractive returns, it should return the excess through dividends or buybacks. Otherwise the cash sits idle or gets spent on low-return projects. Management should also consider flexibility, credit targets, taxes, and signaling.",
+    "keyPoints": [
+      "Compare expected return on investment with WACC",
+      "Returns above WACC: reinvest first",
+      "Excess cash beyond good projects: return it",
+      "Also weigh flexibility, credit targets, taxes, signaling"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-052",
+    "number": "EV-115",
+    "lesson": "ev-cs-3",
+    "q": "How do share buybacks affect a company's credit profile?",
+    "a": "Buybacks reduce cash, or add debt if they're debt-funded, without adding any earnings or assets. So net leverage rises and liquidity falls. That can weaken credit metrics like net debt/EBITDA and interest coverage, and may lead rating agencies to downgrade the company, raising future borrowing costs. Bondholders tend to dislike aggressive buybacks because value flows to shareholders while creditors bear more risk. Companies often size buybacks to stay within a target rating.",
+    "keyPoints": [
+      "Buybacks reduce cash or add debt, no earnings added",
+      "Net leverage rises, liquidity falls",
+      "Weaker credit metrics can trigger a downgrade",
+      "Bondholders dislike them; firms size buybacks to rating targets"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-053",
+    "number": "EV-116",
+    "lesson": "ev-cs-3",
+    "q": "What are the different ways a company can repurchase shares?",
+    "a": "The most common way is open-market repurchases, where the company buys shares gradually through brokers, giving flexibility on timing and price. In an accelerated share repurchase, the company pays a bank upfront, receives most of the shares immediately, and settles later based on the average price. In a tender offer, the company offers to buy a set number of shares at a fixed price or within a price range, usually at a premium, over a short period. Privately negotiated repurchases from large holders are also possible.",
+    "keyPoints": [
+      "Open-market repurchases: gradual, flexible timing",
+      "Accelerated share repurchase: pay bank upfront, most shares now",
+      "Tender offer: fixed price or range, usually at a premium",
+      "Privately negotiated purchases from large holders"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-054",
+    "number": "EV-144",
+    "lesson": "ev-cs-3",
+    "q": "What is a dividend recapitalization, and why do private equity firms use them?",
+    "a": "In a dividend recap, a company raises new debt and uses the proceeds to pay a large dividend to its owners. PE firms use them to return capital to their investors before an exit, which boosts IRR because cash comes back earlier, and to reduce their equity at risk. The trade-off is higher leverage, which increases the risk of distress and may limit future investment. They're more common when credit markets are receptive and the company has strong, stable cash flows to support more debt.",
+    "keyPoints": [
+      "Raise new debt, pay a large dividend to owners",
+      "Returns capital before exit, boosting IRR",
+      "Reduces PE sponsor's equity at risk",
+      "Trade-off: higher leverage and distress risk"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-055",
+    "number": "EV-145",
+    "lesson": "ev-cs-3",
+    "q": "Why would a company borrow money to buy back its own shares?",
+    "a": "A leveraged recapitalization moves the company toward a more efficient capital structure. If it's underlevered, replacing equity with cheaper after-tax debt can lower WACC through the interest tax shield. It returns cash to shareholders and concentrates ownership. It can also signal management's confidence, and it disciplines management by committing future cash flow to debt service. The risks are higher leverage, less flexibility, possible rating downgrades, and value destruction if shares are bought above intrinsic value.",
+    "keyPoints": [
+      "Leveraged recap moves toward a more efficient structure",
+      "Underlevered: cheaper after-tax debt lowers WACC",
+      "Returns cash, signals confidence, disciplines management",
+      "Risks: less flexibility, downgrades, overpaying for shares"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-056",
+    "number": "EV-146",
+    "lesson": "ev-cs-3",
+    "q": "How do tax considerations differ between dividends and buybacks for shareholders?",
+    "a": "Dividends are taxed as income when paid, to all shareholders, whether they want the cash or not. With a buyback, only shareholders who sell realize a gain, and only on the amount above their cost basis, often at capital gains rates. Shareholders who don't sell defer taxes entirely. That typically makes buybacks more tax-efficient for taxable investors. Tax-exempt investors are largely indifferent. Some jurisdictions have narrowed the gap, for example with taxes on buybacks, so the advantage depends on the tax regime.",
+    "keyPoints": [
+      "Dividends taxed as income for all holders when paid",
+      "Buybacks: only sellers realize gains, above cost basis",
+      "Non-sellers defer taxes, so buybacks usually more efficient",
+      "Tax-exempt investors indifferent; buyback taxes narrow the gap"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-057",
+    "number": "EV-147",
+    "lesson": "ev-cs-3",
+    "q": "Why might a mature company with a large cash balance still avoid buybacks and dividends?",
+    "a": "It may want to keep dry powder for acquisitions or major investments, or a cushion for a cyclical downturn. Much of the cash may be held overseas and taxable if repatriated. Credit rating targets, covenants, or regulatory capital requirements could also limit distributions. Management may believe the stock is overvalued, so buying back shares would destroy value. And once started, a regular dividend is hard to cut. Holding too much cash for too long, though, can attract activist investors.",
+    "keyPoints": [
+      "Dry powder for acquisitions or investments",
+      "Cushion for cyclical downturns; cash may be trapped overseas",
+      "Rating targets, covenants, or regulatory capital limits",
+      "Stock may be overvalued; too much cash invites activists"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-058",
+    "number": "EV-12",
+    "lesson": "ev-cs-4",
+    "q": "What is preferred stock, and where does it sit in the capital structure?",
+    "a": "Preferred stock is an equity security that ranks below all debt but ahead of common equity. It usually pays a fixed dividend, which must be paid before any common dividend, and has a liquidation preference, meaning it gets its face value back before common holders receive anything. It typically has no or limited voting rights and no share in upside beyond its dividend, unless it's convertible or participating. It behaves like a hybrid of debt and equity.",
+    "keyPoints": [
+      "Ranks below all debt, ahead of common equity",
+      "Fixed dividend paid before any common dividend",
+      "Liquidation preference: face value back before common",
+      "Hybrid of debt and equity; limited voting and upside"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-059",
+    "number": "EV-48",
+    "lesson": "ev-cs-4",
+    "q": "Why would a company issue preferred stock instead of debt or common equity?",
+    "a": "Compared with debt, preferred doesn't add default risk: missing a preferred dividend doesn't trigger bankruptcy. It often gets partial equity credit from rating agencies, and it doesn't count toward leverage covenants. Compared with common equity, it avoids diluting voting control and upside, and it's cheaper than issuing common at a low share price. Banks and insurers issue it to meet regulatory capital requirements. The drawback is cost: dividends aren't tax-deductible, so it's more expensive than debt.",
+    "keyPoints": [
+      "Vs debt: missed dividend doesn't trigger bankruptcy",
+      "Partial equity credit from rating agencies",
+      "Vs common: no voting dilution; banks use it for regulatory capital",
+      "Watch out: dividends aren't tax-deductible, so it costs more than debt"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-060",
+    "number": "EV-49",
+    "lesson": "ev-cs-4",
+    "q": "What is a convertible bond, and where does it sit in the capital stack?",
+    "a": "A convertible bond is debt that pays interest and repays principal like a regular bond, but the holder can convert it into a set number of common shares. Before conversion, it sits in the debt layer, usually as senior unsecured or subordinated debt. Investors accept a lower coupon in exchange for the conversion option, which gives them equity upside if the stock rises while keeping downside protection as a bond.",
+    "keyPoints": [
+      "Debt that can convert into a set number of shares",
+      "Pays interest and principal like a regular bond",
+      "Sits in the debt layer, senior unsecured or subordinated",
+      "Lower coupon in exchange for equity upside"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-061",
+    "number": "EV-90",
+    "lesson": "ev-cs-4",
+    "q": "What rights do preferred shareholders typically have compared with common shareholders?",
+    "a": "Preferred shareholders get priority on dividends and in liquidation. Common holders get nothing until preferred claims are paid. But preferred holders usually lack voting rights, except on matters affecting the preferred itself or after dividends go unpaid for several periods, when they may gain board seats. They don't share in the company's upside beyond their fixed dividend unless the preferred is convertible or participating. Common shareholders control the company and own all the residual value.",
+    "keyPoints": [
+      "Priority on dividends and in liquidation",
+      "Usually no voting rights, except on their own terms",
+      "May gain board seats after unpaid dividends",
+      "No upside beyond the dividend unless convertible or participating"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-062",
+    "number": "EV-50",
+    "lesson": "ev-cs-4",
+    "q": "What is a warrant, and why are warrants often attached to mezzanine debt or preferred stock?",
+    "a": "A warrant is a security issued by the company that gives the holder the right to buy shares at a set price before an expiration date, similar to a call option. Unlike exchange-traded options, exercising a warrant creates new shares, so it's dilutive. Warrants are attached to mezzanine debt or preferred as an equity kicker. They give investors upside that compensates for the risk they're taking, which lets the company pay a lower cash coupon.",
+    "keyPoints": [
+      "Right to buy shares at a set price before expiry",
+      "Exercise creates new shares, so it's dilutive",
+      "Attached as an equity kicker to mezzanine or preferred",
+      "Upside lets the company pay a lower cash coupon"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-063",
+    "number": "EV-76",
+    "lesson": "ev-cs-4",
+    "q": "How is preferred stock treated in the bridge from equity value to enterprise value?",
+    "a": "Non-convertible preferred is added to equity value, like debt, when calculating enterprise value. It's a claim on the business that ranks ahead of common equity and isn't included in common market capitalization. It's usually included at liquidation preference, or market value if it's traded. Convertible preferred depends on whether it's in the money. If conversion is more valuable, include the conversion shares in diluted shares instead of adding the preferred in the bridge.",
+    "keyPoints": [
+      "Non-convertible preferred is added, like debt",
+      "Claim ahead of common, not in market cap",
+      "At liquidation preference, or market value if traded",
+      "Watch out: in-the-money convertible preferred goes in diluted shares instead"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-064",
+    "number": "EV-22",
+    "lesson": "ev-cs-4",
+    "q": "Why would a company issue a convertible bond rather than straight debt or common equity?",
+    "a": "Compared with straight debt, a convertible carries a lower coupon, because investors value the conversion option, which reduces cash interest. Compared with issuing common stock today, it effectively sells shares at a premium, since the conversion price is set above the current share price, so dilution is lower and delayed. It's popular with high-growth companies with volatile stocks, where the option is valuable, and with companies that have limited access to straight debt markets. The trade-off is potential dilution if the stock rises.",
+    "keyPoints": [
+      "Vs straight debt: lower coupon for the conversion option",
+      "Vs common: effectively sells shares at a premium",
+      "Dilution is lower and delayed",
+      "Popular with high-growth, volatile stocks"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-065",
+    "number": "EV-51",
+    "lesson": "ev-cs-4",
+    "q": "Why is preferred stock usually more expensive than debt but cheaper than common equity?",
+    "a": "Preferred ranks behind all debt in liquidation and its dividends aren't tax-deductible, so investors demand a higher return than lenders and the company can't use a tax shield. That makes it more expensive than after-tax debt. But preferred ranks ahead of common equity, with priority dividends and a liquidation preference. It's less risky than common equity, so investors accept a lower return than common shareholders. Its cost sits between the two.",
+    "keyPoints": [
+      "Ranks behind all debt in liquidation",
+      "Dividends aren't deductible: no tax shield",
+      "Ranks ahead of common with priority and a preference",
+      "Cost sits between after-tax debt and equity"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-066",
+    "number": "EV-91",
+    "lesson": "ev-cs-4",
+    "q": "What is the difference between cumulative and non-cumulative preferred stock?",
+    "a": "With cumulative preferred, missed dividends accrue as arrears, and all unpaid dividends must be paid before any dividend can go to common shareholders. With non-cumulative preferred, missed dividends are simply lost. The company has no obligation to make them up later. Cumulative preferred is more investor-friendly and more common in corporate issues, while non-cumulative preferred is typical for bank regulatory capital because it gives the issuer more flexibility.",
+    "keyPoints": [
+      "Cumulative: missed dividends accrue as arrears",
+      "Arrears paid before any common dividend",
+      "Non-cumulative: missed dividends are lost",
+      "Non-cumulative is typical for bank regulatory capital"
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-capital-structure-067",
+    "number": "EV-117",
+    "lesson": "ev-cs-4",
+    "q": "What is the difference between participating and non-participating preferred stock?",
+    "a": "Non-participating preferred holders choose the greater of their liquidation preference or converting to common and taking their pro rata share. Participating preferred holders get their liquidation preference back and then also share in the remaining proceeds as if converted. For example, investors with a $10 million preference and 20% ownership in a $50 million exit: non-participating gets max($10m, $10m) = $10m. Participating gets $10m + 20% x $40m = $18m. Participating terms are more investor-friendly and are common in venture deals.",
+    "keyPoints": [
+      "Non-participating: greater of preference or as-converted share",
+      "Participating: preference plus pro rata share of the rest",
+      "Example ($10m pref, 20%, $50m exit): $10m vs $10m + 20% × $40m = $18m",
+      "Participating is investor-friendly, common in venture"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-068",
+    "number": "EV-118",
+    "lesson": "ev-cs-4",
+    "q": "What are the conversion ratio and conversion premium on a convertible bond?",
+    "a": "The conversion ratio is the number of shares each bond converts into, equal to the face value divided by the conversion price. The conversion premium is how far the conversion price sits above the current share price. For example, a $1,000 bond with a $50 conversion price has a conversion ratio of 20 shares. If the stock trades at $40, the conversion premium is $50 / $40 - 1 = 25%. The stock must rise 25% before conversion is worth more than the bond's face value.",
+    "keyPoints": [
+      "Conversion ratio = face value ÷ conversion price",
+      "Conversion premium = conversion price ÷ share price − 1",
+      "Example: $1,000 ÷ $50 = 20 shares",
+      "At $40 stock: $50 ÷ $40 − 1 = 25% premium"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-069",
+    "number": "EV-119",
+    "lesson": "ev-cs-4",
+    "q": "What is the difference between convertible preferred stock and a convertible bond?",
+    "a": "Both give holders the right to convert into common stock, but they sit at different levels of the capital structure. A convertible bond is debt: it pays tax-deductible interest, has a maturity, and missing a payment is a default. Convertible preferred is equity: it pays dividends that aren't tax-deductible, often has no maturity, and missing a dividend doesn't trigger default. Convertible preferred is more common in venture and PE deals and for companies wanting to avoid adding leverage.",
+    "keyPoints": [
+      "Both convert into common, different levels of the stack",
+      "Convertible bond: debt, deductible interest, maturity, default risk",
+      "Convertible preferred: equity, non-deductible dividends, no default",
+      "Convertible preferred common in venture and PE deals"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-070",
+    "number": "EV-120",
+    "lesson": "ev-cs-4",
+    "q": "How do you include preferred stock in a WACC calculation?",
+    "a": "Add preferred as its own component of the capital structure. WACC = (E/V) x cost of equity + (D/V) x after-tax cost of debt + (P/V) x cost of preferred. Here V is the total of equity, debt, and preferred. The cost of preferred is typically its dividend yield: the annual dividend divided by the preferred's price. Unlike debt, it isn't tax-effected, since preferred dividends aren't tax-deductible. Use market values where possible.",
+    "keyPoints": [
+      "Add preferred as its own component",
+      "WACC = E/V × Ke + D/V × Kd × (1 − t) + P/V × Kp",
+      "Cost of preferred = annual dividend ÷ preferred price",
+      "Watch out: don't tax-effect preferred; dividends aren't deductible"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-071",
+    "number": "EV-121",
+    "lesson": "ev-cs-4",
+    "q": "What is a mandatory convertible, and why would a company issue one?",
+    "a": "A mandatory convertible must convert into common stock at maturity, typically in about three years. The number of shares delivered usually varies with the share price within a range. It pays a higher coupon or dividend than a regular convertible, since investors bear equity downside. Companies issue them to raise capital that rating agencies treat largely as equity, supporting the credit rating, while deferring dilution and often selling stock at an effective premium. They're common in large acquisitions or when balance sheets need shoring up.",
+    "keyPoints": [
+      "Must convert into common at maturity, ~3 years",
+      "Share count delivered varies with price within a range",
+      "Higher coupon, since investors bear equity downside",
+      "Rating agencies treat it largely as equity"
+    ],
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-072",
+    "number": "EV-148",
+    "lesson": "ev-cs-4",
+    "q": "A preferred investor has a 1x non-participating liquidation preference of $20 million that converts into 25% of the common equity. What does the investor receive at an exit of $60 million versus $100 million?",
+    "a": "The investor takes the greater of the preference or the as-converted value.\nAt $60m: as-converted = 25% x $60m = $15m, which is below the $20m preference. The investor takes $20m, leaving $40m for common.\nAt $100m: as-converted = 25% x $100m = $25m, above the $20m preference. The investor converts and takes $25m.\nThe breakeven exit value is $20m / 25% = $80m. Above that, the investor converts.",
+    "keyPoints": [
+      "Investor takes the greater of preference or as-converted value",
+      "At $60m: 25% = $15m < $20m, takes $20m preference",
+      "At $100m: 25% = $25m > $20m, converts and takes $25m",
+      "Breakeven exit: $20m ÷ 25% = $80m"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-073",
+    "number": "EV-149",
+    "lesson": "ev-cs-4",
+    "q": "How would you value a convertible bond conceptually?",
+    "a": "A convertible is worth a straight bond plus a call option on the company's stock. The bond floor is the value of the coupons and principal discounted at the issuer's straight debt yield, which provides downside protection. The conversion option is valued like a call, with inputs including share price, conversion price, volatility, time to maturity, and interest rates. When the stock is far below the conversion price, the convertible trades like a bond. When the stock is far above it, the convertible trades like equity. In practice, call features and credit risk require lattice or Monte Carlo models.",
+    "keyPoints": [
+      "Straight bond plus a call option on the stock",
+      "Bond floor: coupons and principal at straight debt yield",
+      "Option inputs: price, conversion price, volatility, time, rates",
+      "Trades like a bond far below conversion price, equity far above"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-074",
+    "number": "EV-150",
+    "lesson": "ev-cs-4",
+    "q": "Why do convertible arbitrage funds buy convertible bonds and short the underlying stock?",
+    "a": "They're trying to capture mispricing in the conversion option while hedging stock price risk. Buying the convertible gives exposure to the embedded option. Shorting shares in proportion to the option's delta neutralizes most of the equity exposure. As the stock moves, they rebalance the hedge, buying low and selling high, which earns returns from volatility. They also collect the coupon and short rebate. Returns come from the option being cheap relative to realized volatility, while the main risks are credit, liquidity, and borrow costs.",
+    "keyPoints": [
+      "Capture mispricing in the conversion option",
+      "Short shares by the option's delta to hedge equity risk",
+      "Rebalance as stock moves, earning from volatility",
+      "Main risks: credit, liquidity, borrow costs"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-075",
+    "number": "EV-151",
+    "lesson": "ev-cs-4",
+    "q": "How do rating agencies treat hybrid securities like preferred stock and subordinated hybrids?",
+    "a": "Rating agencies often give hybrids partial equity credit, treating a portion, such as 50%, as equity and the rest as debt when calculating leverage. Credit depends on features that make the instrument absorb losses like equity. Those features include deep subordination, long or perpetual maturity, and the ability to defer payments without triggering default. That's why companies issue hybrids: they raise capital that supports the credit rating at a lower cost than common equity. Terms like call dates or coupon step-ups can reduce the equity credit.",
+    "keyPoints": [
+      "Partial equity credit, e.g. 50% equity, 50% debt",
+      "Depends on loss absorption features",
+      "Deep subordination, long or perpetual maturity, deferrable payments",
+      "Watch out: call dates or coupon step-ups reduce equity credit"
+    ],
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-capital-structure-076",
+    "number": "EV-122",
+    "lesson": "ev-cs-4",
+    "q": "Why do banks and insurers issue preferred stock and other hybrid capital?",
+    "a": "Regulators require banks and insurers to hold minimum levels of loss-absorbing capital. Certain preferred and hybrid instruments count toward regulatory capital, such as additional Tier 1 for banks, provided they meet criteria like perpetual maturity, non-cumulative dividends, and the ability to cancel payments or convert or write down in stress. Hybrids let these institutions meet capital requirements more cheaply than issuing common equity, and without diluting common shareholders.",
+    "keyPoints": [
+      "Regulators require minimum loss-absorbing capital",
+      "Qualifying hybrids count, e.g. bank additional Tier 1",
+      "Criteria: perpetual, non-cumulative, cancel, convert, or write down",
+      "Cheaper than common equity, no common dilution"
+    ],
+    "difficulty": "medium"
+  }
+]
