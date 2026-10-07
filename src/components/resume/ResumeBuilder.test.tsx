@@ -83,6 +83,37 @@ it('switches the retained editor to Networking and ignores an old navigation rep
     )
   reply(request.requestId - 1)
   expect(window.location.pathname).toBe('/')
+  expect(screen.getByText('Opening Networking…')).toBeInTheDocument()
   reply(request.requestId)
   expect(window.location.pathname).toBe('/resume-builder')
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})
+
+it('offers hosted recovery without local-launcher instructions', () => {
+  vi.useFakeTimers()
+  const realWindow = window
+  vi.stubGlobal(
+    'window',
+    new Proxy(realWindow, {
+      get(target, property) {
+        if (property === 'location') return { protocol: 'https:', origin: 'https://career.example' }
+        return Reflect.get(target, property, target)
+      },
+    }),
+  )
+  let root: ReturnType<typeof render> | undefined
+  try {
+    root = render(<ResumeBuilder active />)
+    act(() => vi.advanceTimersByTime(15000))
+    expect(screen.queryByText(/Start WSP Workspace\.command/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open editor directly' })).toHaveAttribute(
+      'href',
+      'https://career.example/resume-builder/',
+    )
+    expect(screen.getByText(/saved work is unchanged/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
+  } finally {
+    root?.unmount()
+    vi.unstubAllGlobals()
+  }
 })
