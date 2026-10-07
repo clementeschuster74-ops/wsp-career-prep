@@ -19,10 +19,9 @@ const resumeFiles = [
   'ai_service.py', 'bb_job_feeds.py', 'coach_edits.py', 'coach_run.py', 'deployment.py',
   'docs_service.py', 'document_io.py', 'gmail_service.py', 'job_catalog.py', 'job_web_search.py',
   'line_refine.py', 'public_job_feeds.py', 'resume_core.py', 'resume_vision.py', 'server.py',
-  'tailor_service.py', 'voice_service.py', 'watch_jobs.py', 'snapshot_resume.mjs',
-  'snapshot_document.mjs', 'resume_guidance.md', 'design.json', 'requirements.txt',
+  'tailor_service.py', 'voice_service.py', 'watch_jobs.py',
+  'resume_guidance.md', 'design.json', 'requirements.txt',
   'package.json', 'package-lock.json', 'template/Anonymized_Random_Resume.docx',
-  'scripts/verify-renderer.mjs',
 ];
 const coachFiles = [
   'scripts/book-api.mjs', 'scripts/coach-web-search.mjs', 'scripts/deepseek-coach.mjs',
@@ -70,8 +69,6 @@ for (const [file, before, after] of [
   ['docs_service.py', 'SLOTS = BoundedSemaphore(2)\n', ''],
   ['docs_service.py', "[node, str(ROOT / 'snapshot_document.mjs')]", "[node, '--max-old-space-size=64', '--max-semi-space-size=4', str(ROOT / 'snapshot_document.mjs')]"],
   ['resume_vision.py', "[node, str(Path(__file__).with_name('snapshot_resume.mjs'))]", "[node, '--max-old-space-size=64', '--max-semi-space-size=4', str(Path(__file__).with_name('snapshot_resume.mjs'))]"],
-  ['snapshot_document.mjs', 'chromium.launch({ headless: true })', "chromium.launch({ headless: true, args: ['--js-flags=--max-old-space-size=96 --max-semi-space-size=4'] })"],
-  ['snapshot_resume.mjs', 'chromium.launch({ headless: true })', "chromium.launch({ headless: true, args: ['--js-flags=--max-old-space-size=96 --max-semi-space-size=4'] })"],
 ]) {
   const destination = resolve(root, 'runtime/resume', file);
   const contents = await readFile(destination, 'utf8');
@@ -100,8 +97,11 @@ await writeFile(deploymentPath, deployment);
 // Keep the measured memory/lifecycle corrections repeatable when refreshing the
 // compatible upstream snapshot. Fail closed if its source contracts changed.
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-memory.patch'], { cwd: root });
-const renderOwner = await readFile(resolve(root, 'runtime/resume/render_process.py'));
-inventory.push({ path: 'resume/render_process.py', sourceSha256: createHash('sha256').update(renderOwner).digest('hex') });
+// These are authoritative release sources, not upstream snapshots.
+for (const file of ['render_process.py', 'chromium-renderer.mjs', 'snapshot_document.mjs', 'snapshot_resume.mjs', 'scripts/verify-renderer.mjs']) {
+  const bytes = await readFile(resolve(root, 'runtime/resume', file));
+  inventory.push({ path: `resume/${file}`, sourceSha256: createHash('sha256').update(bytes).digest('hex') });
+}
 for (const file of inventory) {
   file.packagedSha256 = createHash('sha256').update(await readFile(resolve(root, 'runtime', file.path))).digest('hex');
 }

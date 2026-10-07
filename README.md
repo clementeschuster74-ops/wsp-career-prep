@@ -52,6 +52,9 @@ reused instead of launching another Playwright process during preview bootstrap.
 workers have a shared whole-tree owner, including detached Chromium children, cancellation,
 timeout cleanup and Linux orphan reaping. `scripts/resume-memory.patch` reapplies these
 source adaptations during runtime packaging; it does not patch generated frontend bundles.
+The Chromium pipe driver, snapshot scripts and process owner are release-owned source files
+retained by packaging. Jobs use the same pinned Chromium, SuperDoc editor, fonts and complete
+DOCX, without importing the heavyweight Playwright server or simplifying document output.
 
 `render.yaml` is the optional configuration for a separate new free service, not a command to
 replace the existing service. Do not apply that Blueprint for the requested replacement.

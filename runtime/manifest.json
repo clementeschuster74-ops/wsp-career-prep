@@ -112,13 +112,13 @@
     },
     {
       "path": "resume/snapshot_resume.mjs",
-      "sourceSha256": "c87eb9e539462d850a66f691edb432c569c593de4c0fdeb8ca757130917f0fb9",
-      "packagedSha256": "8993b515d218781f46cf3562aff02a103bcdc4d907f11e586fb26bf8d51cb2ba"
+      "sourceSha256": "0b1d8e847be7f883f009b14545aec74f16af516fb9ae53cdd89def2ef285b2c0",
+      "packagedSha256": "0b1d8e847be7f883f009b14545aec74f16af516fb9ae53cdd89def2ef285b2c0"
     },
     {
       "path": "resume/snapshot_document.mjs",
-      "sourceSha256": "78f720b5d817318361f92664031e2bb1725147f1e813c5e49624302028343679",
-      "packagedSha256": "f54d782502ee3e5662d90749ac05622d5b9ec74fb1a4eecbb996f73551a05511"
+      "sourceSha256": "1bbe1be3439528f6fafdae32fb102fe19c5d9c927d38ced81fe0025d99a7d9bc",
+      "packagedSha256": "1bbe1be3439528f6fafdae32fb102fe19c5d9c927d38ced81fe0025d99a7d9bc"
     },
     {
       "path": "resume/resume_guidance.md",
@@ -152,8 +152,8 @@
     },
     {
       "path": "resume/scripts/verify-renderer.mjs",
-      "sourceSha256": "7d6ec7d89309e0eb75f010b081bdc9720b2b83d871d77203d1a4359b492ff738",
-      "packagedSha256": "3ae38372fcbfcc94898a07c1bbb8dc89fe2bb1933e0e13cb5764ba7196c06251"
+      "sourceSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2",
+      "packagedSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2"
     },
     {
       "path": "coach/scripts/book-api.mjs",
@@ -277,8 +277,13 @@
     },
     {
       "path": "resume/render_process.py",
-      "sourceSha256": "d6fbb46b9273a228045fff7bf084917255be993402772222016407e7d7793c8e",
-      "packagedSha256": "d6fbb46b9273a228045fff7bf084917255be993402772222016407e7d7793c8e"
+      "sourceSha256": "6ce53b959f149eaebfa8805a083c61faf140e9250d8bb43fe2f34ae15a75bdaa",
+      "packagedSha256": "6ce53b959f149eaebfa8805a083c61faf140e9250d8bb43fe2f34ae15a75bdaa"
+    },
+    {
+      "path": "resume/chromium-renderer.mjs",
+      "sourceSha256": "38d7965e66de1f48a408764d48891c49bc25f95114686ac1067a2b780829e5bc",
+      "packagedSha256": "38d7965e66de1f48a408764d48891c49bc25f95114686ac1067a2b780829e5bc"
     }
   ]
 }

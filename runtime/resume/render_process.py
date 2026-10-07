@@ -8,6 +8,7 @@ import signal
 import socket
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from threading import Event, Thread
 import time
 
@@ -43,6 +44,13 @@ def _processes():
 
 
 def run_renderer(command, *, input, timeout, env, cwd=None):
+    # Own disk buffers too: a killed Node process cannot close its Chrome profile.
+    with TemporaryDirectory(prefix='wsp-render-') as directory:
+        return _run_renderer(command, input=input, timeout=timeout,
+                             env={**env, 'TMPDIR': directory, 'TMP': directory, 'TEMP': directory}, cwd=cwd)
+
+
+def _run_renderer(command, *, input, timeout, env, cwd=None):
     global _cleanup_failed
     if _cleanup_failed:
         raise RuntimeError('Render cleanup failed; restart the service before rendering again')
@@ -98,7 +106,7 @@ def run_renderer(command, *, input, timeout, env, cwd=None):
                 stdout, stderr = output['result']
                 return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
     finally:
-        # TERM permits Playwright's graceful browser close; KILL also covers a
+        # TERM permits graceful browser close; KILL also covers a
         # crashed leader or a worker ignoring TERM. Identity checks prevent PID reuse.
         for sig, grace in ((signal.SIGTERM, .3), (signal.SIGKILL, 2)):
             until = time.monotonic() + grace
