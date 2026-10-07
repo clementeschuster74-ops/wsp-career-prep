@@ -16,6 +16,8 @@ try {
   await cp(runtime, directory, { recursive: true, filter: source => !/\/(?:node_modules|__pycache__|tmp)(?:\/|$)/.test(source) });
   await cp(resolve(root, 'resume-builder/app'), directory, { recursive: true });
   for (const name of ['embedded.css', 'embedded.mjs']) await cp(resolve(root, 'resume-builder', name), resolve(directory, name));
+  process.stdout.write(execFileSync(process.env.RESUME_PYTHON || 'python3', ['check-render-memory.py'], { cwd: directory }));
+  process.stdout.write(execFileSync(process.env.RESUME_PYTHON || 'python3', ['check-render-process.py'], { cwd: directory }));
   process.stdout.write(execFileSync(process.env.RESUME_PYTHON || 'python3', ['check-render-slots.py'], { cwd: directory }));
   await symlink(resolve(process.env.RESUME_TEST_NODE_MODULES || resolve(runtime, 'node_modules')), resolve(directory, 'node_modules'), 'dir');
   const probe = createServer();
@@ -48,7 +50,7 @@ try {
     method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify(data), signal: AbortSignal.timeout(90000),
   });
   const exports = {};
-  let docx;
+  let docx, standardPdf;
   for (const format of ['pdf', 'docx']) {
     const response = await post(`/api/${format}`, { resume });
     assert.equal(response.status, 200, `${format} export status`);
@@ -56,6 +58,7 @@ try {
     assert.equal(bytes.subarray(0, 2).toString(), format === 'pdf' ? '%P' : 'PK');
     exports[format] = bytes.length;
     if (format === 'docx') docx = bytes;
+    else standardPdf = bytes;
   }
   const imported = await post('/api/import', { filename: 'synthetic-check.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', contentBase64: docx.toString('base64') });
   assert.equal(imported.status, 200);
@@ -70,6 +73,25 @@ try {
   const nativeBytes = Buffer.from(await native.arrayBuffer());
   assert.equal(nativeBytes.subarray(0, 5).toString(), '%PDF-');
   exports.nativePdf = nativeBytes.length;
+  const image = await post('/api/docs/render', { document: { data: docx.toString('base64'), revision: '1', sha256: createHash('sha256').update(docx).digest('hex') }, image: true });
+  assert.equal(image.status, 200, 'Native full-document Coach image');
+  assert((await image.json()).image.startsWith('data:image/png;base64,'));
+  const contentCheck = `import sys,json,base64,io,re,unicodedata
+from docx import Document
+import pdfplumber
+data=json.load(sys.stdin)
+doc=Document(io.BytesIO(base64.b64decode(data['docx'])))
+paragraphs=[p.text for p in doc.paragraphs if p.text.strip()]
+normalize=lambda s: re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFKC',s).lower())
+for format in ('standard','native'):
+ with pdfplumber.open(io.BytesIO(base64.b64decode(data[format]))) as pdf:
+  text=normalize(' '.join(p.extract_text() or '' for p in pdf.pages))
+ for paragraph in paragraphs:
+  assert normalize(paragraph) in text, format+' export lost document content'
+print('Standard and native PDFs retain every exported DOCX paragraph.')`;
+  process.stdout.write(execFileSync(process.env.RESUME_PYTHON || 'python3', ['-c', contentCheck], {
+    input: JSON.stringify({ docx: docx.toString('base64'), standard: standardPdf.toString('base64'), native: nativeBytes.toString('base64') }), cwd: directory,
+  }));
   const gmail = await post('/api/crm/gmail/status', {});
   assert.equal(gmail.status, 403, 'Hosted Gmail guard remains enabled');
   console.log(`Packaged Resume: synthetic bootstrap, PDF/DOCX, reimport, native Chromium PDF, adapter assets, and hosted Gmail guard passed. Bytes: ${JSON.stringify(exports)}`);

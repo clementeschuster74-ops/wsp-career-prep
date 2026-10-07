@@ -15,7 +15,9 @@
     "Books excluded for 512 MB hosting",
     "One shared Resume rendering slot",
     "Resume serves embedded navigation adapters",
-    "Resume supports validated private bind override"
+    "Resume supports validated private bind override",
+    "Bounded asset streaming and cached readiness",
+    "Whole-tree render ownership and Linux orphan reaping"
   ],
   "files": [
     {
@@ -46,7 +48,7 @@
     {
       "path": "resume/docs_service.py",
       "sourceSha256": "1ab98baa10bfa9f30df287ec29e1e178d66eb0e8e46321b79f0d16b54cb369d5",
-      "packagedSha256": "41b59b5113ef74c7f930e63805f7c20382843634e8d2b1ba52b4d9cfae3a04e4"
+      "packagedSha256": "770b00b1a99bc5e1c1c1d5152c248f85e327a0f5bd91c7f3eb22f6dd0aba5b62"
     },
     {
       "path": "resume/document_io.py",
@@ -86,12 +88,12 @@
     {
       "path": "resume/resume_vision.py",
       "sourceSha256": "42a1a3aab2ba056f75f80c4a09bbf29f12825b29b16a26c4497456daa12ec053",
-      "packagedSha256": "a95a4b0baed6268e406f516dbf0df3976bb3298f92d5d93cb015c696d2553c15"
+      "packagedSha256": "652039ebf509a631ef612a889bd2fd8324e5b7e412d15fc8bc69bef353fcae84"
     },
     {
       "path": "resume/server.py",
       "sourceSha256": "0f23443ff41162928de30a43cb11f6220bd98fdf8a20bb8001c65d2914a928d6",
-      "packagedSha256": "6481966c0de6989c4cb5d92062914f8a450532b95d01c1bd9806dd414d70f8d6"
+      "packagedSha256": "381225e559bf6d65c3b78305a8a2c43227ece7c412581a9f374c49fbbd4c8678"
     },
     {
       "path": "resume/tailor_service.py",
@@ -272,6 +274,11 @@
       "path": "coach/package-lock.json",
       "sourceSha256": "311c23dd0320a220f7eb621cded6cba9541edce38d1e7526cd42373f74d32bed",
       "packagedSha256": "311c23dd0320a220f7eb621cded6cba9541edce38d1e7526cd42373f74d32bed"
+    },
+    {
+      "path": "resume/render_process.py",
+      "sourceSha256": "d6fbb46b9273a228045fff7bf084917255be993402772222016407e7d7793c8e",
+      "packagedSha256": "d6fbb46b9273a228045fff7bf084917255be993402772222016407e7d7793c8e"
     }
   ]
 }

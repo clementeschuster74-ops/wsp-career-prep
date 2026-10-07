@@ -17,6 +17,7 @@ from ai_service import AIError, provider_status, check_connection, coach_reply, 
 from coach_edits import validate as validate_coach_edits
 import coach_run
 import docs_service
+from render_process import CANCELLED, disconnected
 from document_io import (
     available_fonts,
     available_contact_delimiters,
@@ -347,6 +348,23 @@ class Handler(BaseHTTPRequestHandler):
             return "http://" + host
         raise PermissionError("This host is not configured for Resume Builder.")
 
+    def _send_file(self, path: Path, content_type: str, *, cache: str) -> None:
+        # SuperDoc's engine/worker assets are large. Reading each into a Python
+        # bytes object retains tens of MB across HTTP worker allocator arenas.
+        with path.open('rb') as source:
+            try:
+                self.send_response(200)
+                self.send_header('Content-Type', content_type)
+                self.send_header('Content-Length', str(os.fstat(source.fileno()).st_size))
+                self.send_header('Cache-Control', cache)
+                self._security_headers()
+                self.end_headers()
+                if self.command != 'HEAD':
+                    while chunk := source.read(65536):
+                        self.wfile.write(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                self.close_connection = True
+
     def _check_local_request(self) -> None:
         expected = self._request_origin()
         if self.headers.get("Origin") and self.headers["Origin"] != expected:
@@ -409,7 +427,10 @@ class Handler(BaseHTTPRequestHandler):
                 elif target.suffix == ".woff2":
                     content_type = "font/woff2"
                 cache = "no-cache" if path.startswith("/assets/") else "no-store"
-                self._send_bytes(static_asset_bytes(relative), content_type, cache=cache)
+                if relative in {'index.html', 'styles.css', 'app.js', 'bullet-editor.mjs'}:
+                    self._send_bytes(static_asset_bytes(relative), content_type, cache=cache)
+                else:
+                    self._send_file(target, content_type, cache=cache)
                 return
             self._send_json({"error": {"code": "NOT_FOUND", "message": "Resource not found."}}, 404)
         except PermissionError as exc:
@@ -418,6 +439,13 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"error": {"code": "NOT_FOUND", "message": "Resource not found."}}, 404)
 
     def do_POST(self) -> None:
+        token = CANCELLED.set(lambda: disconnected(self.connection))
+        try:
+            self._handle_post()
+        finally:
+            CANCELLED.reset(token)
+
+    def _handle_post(self) -> None:
         try:
             data = self._read_json()
             path = urlparse(self.path).path

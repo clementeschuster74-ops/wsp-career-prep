@@ -43,6 +43,16 @@ share one browser slot. Busy requests return a retry message without altering th
 No compute-plan change is made. Native export must still pass on the live Linux instance;
 an isolated image-build check alone does not establish runtime memory headroom.
 
+Render investigations use `python scripts/profile-render.py pdf|image|visual --render-log`
+inside the Linux container. This logs cgroup memory and process RSS/PSS/private memory at
+200 ms intervals using shipped synthetic fixtures, without document text or credentials.
+The live workload, not deployment success, determines whether the 512 MB budget is safe.
+Large engine/worker assets stream in 64 KiB chunks; successful dependency readiness is
+reused instead of launching another Playwright process during preview bootstrap. Render
+workers have a shared whole-tree owner, including detached Chromium children, cancellation,
+timeout cleanup and Linux orphan reaping. `scripts/resume-memory.patch` reapplies these
+source adaptations during runtime packaging; it does not patch generated frontend bundles.
+
 `render.yaml` is the optional configuration for a separate new free service, not a command to
 replace the existing service. Do not apply that Blueprint for the requested replacement.
 
