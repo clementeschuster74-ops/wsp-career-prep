@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "indexRevision": "sha256:0e1f0ba30a1fa1632336c3952a9751640dbc321300c980d26adde0eed001669c",
+  "maxPassages": 12,
+  "books": {
+    "blue": {
+      "pdfRevision": "sha256:5b0519d5f7a90b045b29998eb9012f232abb75f3b002e3b3df19909306d6a82e",
+      "corpusRevision": "sha256:2a585776ad84887054df81d21107bc3811f32ba9d7dc082326b32d700edff4bd"
+    },
+    "red": {
+      "pdfRevision": "sha256:2b7dfe5170b070ae974da68a766e751a556326f9c40babc26a62f4f7b68f9fb7",
+      "corpusRevision": "sha256:b6c048a671b3c65d3a046d6d481d8ace1b96a2883b1c7f0acb02dc443b334dcd"
+    }
+  }
+}

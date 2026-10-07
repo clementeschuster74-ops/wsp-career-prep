@@ -1,6 +1,37 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { bookKnowledgeAuthority } from '../src/features/books/bookKnowledgeRuntime.js';
+import { createDeepSeekCoachHandler, resolveAutomaticBookGrounding } from './deepseek-coach.mjs';
+
+const authority = bookKnowledgeAuthority(JSON.parse(await readFile(new URL('../src/data/bookKnowledge.generated.json', import.meta.url))));
+const noBooks = { schemaVersion: 1, status: 'no_match', authority, primaryNotes: [], passages: [] };
+assert.deepEqual(resolveAutomaticBookGrounding({ bookGrounding: noBooks }, new Map(), null), noBooks,
+  'Ordinary Coach requests must work without a loaded Books corpus');
+assert.equal(resolveAutomaticBookGrounding({ bookGrounding: { ...noBooks, authority: { ...authority, indexRevision: 'sha256:' + '0'.repeat(64) } } }, new Map(), null), null,
+  'An untrusted authority must still be rejected');
+
+const handler = createDeepSeekCoachHandler({ apiKey: 'synthetic-only', catalog: [], bookKnowledge: null,
+  logger: { info() {}, error() {} },
+  fetch: async () => new Response('data: {"choices":[{"delta":{"content":"Synthetic Coach response."}}]}\n\ndata: [DONE]\n\n', { headers: { 'Content-Type': 'text/event-stream' } }),
+});
+const harness = createServer((request, response) => handler(request, response));
+harness.listen(0, '127.0.0.1');
+await once(harness, 'listening');
+try {
+  const origin = `http://127.0.0.1:${harness.address().port}`;
+  const response = await fetch(origin + '/api/coach', { method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
+    body: JSON.stringify({ protocolVersion: 2, requestId: 'memory-check-request', threadId: 'memory-check-thread',
+      clientMessageId: 'memory-check-client', attemptId: 'memory-check-attempt', mode: 'general', modelTier: 'flash',
+      thinkingEnabled: false, userMessage: 'Hello', bookGrounding: noBooks,
+      catalogVersion: 'sha256:' + 'a'.repeat(64), flaggedQuestionIds: [], questionContexts: [], selectedMemoryContexts: [], history: [] }),
+  });
+  assert.equal(response.status, 200, 'The actual text-Coach handler must accept a corpus-free turn');
+  assert.match(await response.text(), /Synthetic Coach response/);
+} finally { harness.closeAllConnections(); await new Promise(resolve => harness.close(resolve)); }
 
 const child = spawn(process.execPath, ['scripts/serve-dist.mjs', '--port', '0'], {
   cwd: new URL('../', import.meta.url),

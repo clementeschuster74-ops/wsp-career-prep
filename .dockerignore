@@ -21,6 +21,7 @@
 !coach/
 !coach/index.html
 !coach/provenance.json
+!coach/book-authority.json
 !coach/embedded.js
 !coach/embedded.css
 !coach/voice-bridge.js
