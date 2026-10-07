@@ -27,7 +27,15 @@ try {
   await new Promise(resolve => probe.close(resolve));
   const environment = Object.fromEntries(['PATH', 'HOME', 'TMPDIR', 'PLAYWRIGHT_BROWSERS_PATH'].filter(key => process.env[key]).map(key => [key, process.env[key]]));
   Object.assign(environment, { PORT: String(port), RESUME_BIND_HOST: '127.0.0.1', RESUME_PUBLIC_ORIGIN: 'https://packaged-check.example', RESUME_NODE: process.execPath, PYTHONDONTWRITEBYTECODE: '1' });
-  child = spawn(process.env.RESUME_PYTHON || 'python3', ['server.py'], { cwd: directory, env: environment, stdio: ['ignore', 'ignore', 'pipe'] });
+  const syntheticServer = `import runpy,sys,render_process
+original=render_process.run_renderer
+def diagnostic(*args,**kwargs):
+ result=original(*args,**kwargs)
+ if result.returncode: sys.stderr.write(result.stderr)
+ return result
+render_process.run_renderer=diagnostic
+runpy.run_path('server.py',run_name='__main__')`;
+  child = spawn(process.env.RESUME_PYTHON || 'python3', ['-c', syntheticServer], { cwd: directory, env: environment, stdio: ['ignore', 'ignore', 'pipe'] });
   let errors = '';
   child.stderr.on('data', bytes => { errors = (errors + bytes).slice(-8000); });
   const origin = `http://127.0.0.1:${port}`;
@@ -77,7 +85,7 @@ except ValueError as error:
   assert(visual.image.startsWith('data:image/png;base64,'), 'Visual Coach requires the actual HTML preview');
   assert(visual.width > 100 && visual.height > 100 && visual.bullets);
   const native = await post('/api/docs/pdf', { document: { data: docx.toString('base64'), revision: '1', sha256: createHash('sha256').update(docx).digest('hex') }, allowMultipage: true });
-  assert.equal(native.status, 200, 'Native Chromium document PDF');
+  assert.equal(native.status, 200, native.ok ? 'Native Chromium document PDF' : `Native Chromium document PDF: ${await native.text()}\nSynthetic server diagnostics: ${errors}`);
   const nativeBytes = Buffer.from(await native.arrayBuffer());
   assert.equal(nativeBytes.subarray(0, 5).toString(), '%PDF-');
   exports.nativePdf = nativeBytes.length;
