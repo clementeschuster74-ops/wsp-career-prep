@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { cp, mkdtemp, symlink, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
@@ -16,6 +16,7 @@ try {
   await cp(runtime, directory, { recursive: true, filter: source => !/\/(?:node_modules|__pycache__|tmp)(?:\/|$)/.test(source) });
   await cp(resolve(root, 'resume-builder/app'), directory, { recursive: true });
   for (const name of ['embedded.css', 'embedded.mjs']) await cp(resolve(root, 'resume-builder', name), resolve(directory, name));
+  process.stdout.write(execFileSync(process.env.RESUME_PYTHON || 'python3', ['check-render-slots.py'], { cwd: directory }));
   await symlink(resolve(process.env.RESUME_TEST_NODE_MODULES || resolve(runtime, 'node_modules')), resolve(directory, 'node_modules'), 'dir');
   const probe = createServer();
   probe.listen(0, '127.0.0.1');

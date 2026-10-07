@@ -1,5 +1,5 @@
 (() => {
-  const views = new Set(['coach', 'books', 'practice', 'paper-lbo', 'library', 'progress', 'settings']);
+  const views = new Set(['coach', 'practice', 'paper-lbo', 'library', 'progress', 'settings']);
   let desiredView = new URL(location.href).searchParams.get('view') || 'coach';
   if (!views.has(desiredView)) desiredView = 'coach';
   let hostView = desiredView;

@@ -8,7 +8,8 @@ import subprocess
 from threading import BoundedSemaphore
 from deployment import app_port
 
-_RENDER_SLOTS = BoundedSemaphore(2)
+# ponytail: one browser for the 512 MB instance; increase only with measured headroom.
+_RENDER_SLOTS = BoundedSemaphore(1)
 
 
 def renderer_status() -> dict:

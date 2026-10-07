@@ -11,14 +11,13 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-from threading import BoundedSemaphore
+from resume_vision import _RENDER_SLOTS as SLOTS
 from zipfile import BadZipFile, ZipFile
 
 from resume_core import validate_resume, find_node
 from deployment import app_port
 
 ROOT = Path(__file__).resolve().parent
-SLOTS = BoundedSemaphore(2)
 MAX_DOCX_BYTES = 15 * 1024 * 1024
 
 

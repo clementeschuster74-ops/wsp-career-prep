@@ -12,7 +12,6 @@ import {
 } from "node:zlib";
 import { createCoachWebSearch } from "./coach-web-search.mjs";
 import { createBookApiHandler } from "./book-api.mjs";
-import { loadPublicationCatalog } from "./publication-catalog.mjs";
 import { bookKnowledgeAuthority } from "../src/features/books/bookKnowledgeRuntime.js";
 import { loadQuestionBankRetrieval } from "./question-bank-retrieval.mjs";
 import { createStudyPlaylistHandlers } from "./study-playlist-generation.mjs";
@@ -687,7 +686,8 @@ if (deepSeekApiKey.length > 0 && !isLoopbackHost(options.host)) {
   process.exit(1);
 }
 
-const { catalog: bookCatalog, knowledge: bookKnowledge } = await loadPublicationCatalog();
+// Books are excluded from this release to leave room for document rendering on 512 MB.
+const bookCatalog = [], bookKnowledge = null;
 if (bookCatalog.length > 0 && !isLoopbackHost(options.host)) {
   console.error("Wall Street Prep release server: Book Assistant requires a loopback host.");
   process.exit(1);

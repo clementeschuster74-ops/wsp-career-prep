@@ -12,7 +12,8 @@
     "local dependencies"
   ],
   "adaptations": [
-    "Coach loads pinned publication catalog",
+    "Books excluded for 512 MB hosting",
+    "One shared Resume rendering slot",
     "Resume serves embedded navigation adapters",
     "Resume supports validated private bind override"
   ],
@@ -45,7 +46,7 @@
     {
       "path": "resume/docs_service.py",
       "sourceSha256": "1ab98baa10bfa9f30df287ec29e1e178d66eb0e8e46321b79f0d16b54cb369d5",
-      "packagedSha256": "1ab98baa10bfa9f30df287ec29e1e178d66eb0e8e46321b79f0d16b54cb369d5"
+      "packagedSha256": "047bf53f8b0d193bbf635d0b7f2bfe7047ca3368ac7507576f170c67a71bab8d"
     },
     {
       "path": "resume/document_io.py",
@@ -85,7 +86,7 @@
     {
       "path": "resume/resume_vision.py",
       "sourceSha256": "42a1a3aab2ba056f75f80c4a09bbf29f12825b29b16a26c4497456daa12ec053",
-      "packagedSha256": "42a1a3aab2ba056f75f80c4a09bbf29f12825b29b16a26c4497456daa12ec053"
+      "packagedSha256": "33e0c255a50c34a4bd734e307b0bc283c33853823a997430736d12376db48cfc"
     },
     {
       "path": "resume/server.py",
@@ -190,7 +191,7 @@
     {
       "path": "coach/scripts/serve-dist.mjs",
       "sourceSha256": "f7abfcefa16de11b590b16ae68ffdd99f2389d2257e7982a0cb8e8acaa56b94a",
-      "packagedSha256": "8b715b2825858d63f5e9c8c6d53f0eb06669e9790c07f12e4fd5bd97f213db62"
+      "packagedSha256": "e9accd01dcab3b31de32abcbf66f7c916af88d85c378f9b141f409c3b1618fc8"
     },
     {
       "path": "coach/scripts/study-playlist-generation.mjs",
