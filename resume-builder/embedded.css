@@ -155,6 +155,7 @@ html, body { min-width: 0; }
   --color-surface: #fff;
   --color-foreground: #303030;
   --color-strong-foreground: #0a2540;
+  --color-soft-action: #dceee3;
   --wsp-ink: #303030;
   --wsp-navy: #0a2540;
   --wsp-program-blue: #203766;
