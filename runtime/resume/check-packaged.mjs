@@ -64,7 +64,15 @@ try {
   assert.equal(imported.status, 200);
   assert((await imported.json()).resume.sections.length > 0);
   const visual = JSON.parse(execFileSync(process.env.RESUME_PYTHON || 'python3', ['-c',
-    'import sys,json; from resume_vision import capture_resume; print(json.dumps(capture_resume(json.load(sys.stdin))))'],
+    `import sys,json
+from resume_vision import capture_resume
+try:
+ print(json.dumps(capture_resume(json.load(sys.stdin))))
+except ValueError as error:
+ # Only the shipped synthetic fixture is used in this check. Production errors
+ # remain sanitized; build failures need the actual worker diagnostic.
+ sys.stderr.write(getattr(error.__cause__, 'stderr', '') or '')
+ raise`],
     { cwd: directory, env: environment, input: JSON.stringify(resume), maxBuffer: 4_000_000 }));
   assert(visual.image.startsWith('data:image/png;base64,'), 'Visual Coach requires the actual HTML preview');
   assert(visual.width > 100 && visual.height > 100 && visual.bullets);
