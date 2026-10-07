@@ -14,7 +14,7 @@ Vite + React 19 + TypeScript + Tailwind CSS v4, with packaged Python and Node se
 
 ## Combined laptop workspace
 
-The seven-item sidebar contains Question Bank, Interview Coach, Study Sessions, Report Card, Resume Builder, Networking, and Books. Coach opens mock setup through a “Start mock interview” button, with a “Back to Coach” action that preserves unfinished mock work. Paper LBO lives in Question Bank. Double-click `Start WSP Workspace.command` or run `npm run start:workspace`; the launcher remembers this checkout's selected port in the ignored `.workspace-port` file so saved browser data stays on the same origin. On first use it picks a free port from 18897–18906 without stopping another process.
+The seven-item sidebar contains Question Bank, Interview Coach, Study Sessions, Report Card, Resume Builder, Networking, and Books. The Books tab is retained as an empty library; its PDFs, packs and knowledge payload are excluded from this release to fit 512 MB hosting. Coach opens mock setup through a “Start mock interview” button, with a “Back to Coach” action that preserves unfinished mock work. Paper LBO lives in Question Bank. Double-click `Start WSP Workspace.command` or run `npm run start:workspace`; the launcher remembers this checkout's selected port in the ignored `.workspace-port` file so saved browser data stays on the same origin. On first use it picks a free port from 18897–18906 without stopping another process.
 
 Use the HTTP workspace tab opened by the launcher for Resume Builder, Networking, Coach, Books, and Paper LBO. Resume Builder also requires the original local Python backend at port 18895; connected Coach services use the original local server at port 4194. See [integration and saved-data instructions](resume-builder/README.md). Opening the HTML directly still supports interview content, but protected embedded modules require the same-origin HTTP gateway and show recovery instructions otherwise.
 
@@ -23,10 +23,10 @@ Rebuild the interview application with `npm run build && npm run build:single &&
 ## Render hosting
 
 The Dockerfile builds one self-contained web service: a public gateway and three private engines
-(Resume Builder, Coach/Books, and interview AI). It uses the compatible runtime snapshot in
+(Resume Builder, Coach, and interview AI). It uses the compatible runtime snapshot in
 `runtime/`, not a developer's Desktop paths. The Resume renderer reuses the one packaged frontend;
 raw licensed Book inputs, credentials, browser storage and review captures are excluded from Git.
-Coach uses the verified publication artifact already packaged in `coach/index.html`.
+Coach uses the pinned keyless release, repackaged without Books data in `coach/index.html`.
 
 The existing `resume-builder` service in Muffin's workspace now uses
 `clementeschuster74-ops/wsp-career-prep`, branch `career-workspace-release`. Its URL, compute plan
@@ -38,10 +38,10 @@ service's provider accounts. Resumes, contacts and conversations remain in each 
 Provider secrets remain server-side and hosted Gmail remains disabled. The Linux image build and
 initial live deployment passed.
 
-Current capacity limitation: the first live native-document PDF export exceeded the existing
-512 MiB instance limit and Render restarted the container. Standard PDF/DOCX exports passed.
-No compute-plan change was made; native document rendering needs additional capacity or a verified
-memory reduction before this deployment can be described as fully functional.
+512 MB release: Books data is no longer loaded, and native document exports and visual Coach
+share one browser slot. Busy requests return a retry message without altering the draft.
+No compute-plan change is made. Native export must still pass on the live Linux instance;
+an isolated image-build check alone does not establish runtime memory headroom.
 
 `render.yaml` is the optional configuration for a separate new free service, not a command to
 replace the existing service. Do not apply that Blueprint for the requested replacement.
@@ -61,7 +61,7 @@ storage belong to different origins: export/import resumes to transfer work. Hos
 by the existing privacy guard.
 
 Focused checks: `python3 -m unittest discover -s resume-builder -p 'test_*.py'`,
-`node scripts/check-api.mjs`, `node runtime/coach/scripts/check-publication.mjs`, and the
+`node scripts/check-api.mjs`, `node runtime/coach/scripts/check-small-instance.mjs`, and the
 `resume-builder/check-*.mjs` / `coach/check-*.mjs` browser scripts. Set `WSP_WORKSPACE_ORIGIN` to
 the running origin; the checks use isolated synthetic browser storage.
 

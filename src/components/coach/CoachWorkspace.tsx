@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BookOpen, Calculator, RefreshCw } from 'lucide-react'
+import { Calculator, RefreshCw } from 'lucide-react'
 import { navigate } from '@/lib/router'
 import { goToPage } from '@/lib/lastPlace'
 import { workspaceOrigin } from '@/lib/workspace'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { useRole } from '@/lib/role'
 
-export type CoachView = 'coach' | 'books' | 'paper-lbo'
-const TITLES = { coach: 'Coach', books: 'Books', 'paper-lbo': 'Paper LBO' }
+export type CoachView = 'coach' | 'paper-lbo'
+const TITLES = { coach: 'Coach', 'paper-lbo': 'Paper LBO' }
 
 // Unmounting on navigation releases the original Coach's microphone and streams.
 export function CoachWorkspace({ view }: { view: CoachView }) {
@@ -18,7 +18,7 @@ export function CoachWorkspace({ view }: { view: CoachView }) {
   )
   const [attempt, setAttempt] = useState(0)
   const title = TITLES[view]
-  const ModuleIcon = view === 'books' ? BookOpen : Calculator
+  const ModuleIcon = Calculator
   const role = useRole()
   const synchronize = useCallback(() => {
     if (!origin) return

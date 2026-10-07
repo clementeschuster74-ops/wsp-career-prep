@@ -2,15 +2,15 @@
   "source": "WSP - HTML",
   "revision": "e99e7d79a6f07fd5727017e08e7309968c20a5ad",
   "sourceSha256": "76f5084d189d3abb039245abb13a6d089ac3776a0389d351a49273ae8c1fbf6b",
-  "packagedSha256": "6afd460baebb62985e00cc2c20a49fd7a39beea10a1bd8455cf90835bb9c7200",
-  "bytes": 31395017,
+  "packagedSha256": "2c235560c05cabaacb0c2c0cc2b341f94d89982bf8f0a44ebf90c2869891012e",
+  "bytes": 12428768,
   "evidence": "output/playwright/plasma-merge-4194/HANDOFF.md",
   "includes": [
     "original Coach engine and single microphone pipeline",
-    "embedded question corpus",
-    "approved embedded Books and knowledge packs"
+    "embedded question corpus"
   ],
   "excludes": [
+    "Books PDFs, packs and knowledge payload",
     "private credential variant",
     "browser storage",
     "server secrets"

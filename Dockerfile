@@ -25,6 +25,6 @@ USER app
 RUN node runtime/resume/scripts/verify-renderer.mjs \
  && python runtime/resume/check-bind.py \
  && node runtime/resume/check-packaged.mjs \
- && node runtime/coach/scripts/check-publication.mjs
+ && node runtime/coach/scripts/check-small-instance.mjs
 EXPOSE 10000
 CMD ["python", "scripts/start-workspace.py"]

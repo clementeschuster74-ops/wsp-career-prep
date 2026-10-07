@@ -68,6 +68,6 @@ export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }
     id: 'books',
     label: 'Books',
     icon: BookOpen,
-    blurb: 'Read your preparation guides and discuss them with Coach.',
+    blurb: 'Your book library is empty.',
   },
 ]

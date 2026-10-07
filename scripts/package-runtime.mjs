@@ -50,11 +50,21 @@ const serverPath = resolve(root, 'runtime/coach/scripts/serve-dist.mjs');
 let server = await readFile(serverPath, 'utf8');
 const imports = 'import { defaultBookPackRoot, loadBookPackCatalog } from "./book-pack.mjs";\nimport { loadGeneratedBookKnowledge } from "./book-knowledge.mjs";';
 assert(server.includes(imports), 'Coach publication imports changed; review snapshot adaptation');
-server = server.replace(imports, 'import { loadPublicationCatalog } from "./publication-catalog.mjs";');
+server = server.replace(imports, '');
 const catalog = /const bookPackRoot = Object\.hasOwn\(process\.env, "WSP_BOOK_PACK_ROOT"\)[\s\S]*?(?=if \(bookCatalog\.length > 0)/;
 assert(catalog.test(server), 'Coach catalog startup changed; review snapshot adaptation');
-server = server.replace(catalog, 'const { catalog: bookCatalog, knowledge: bookKnowledge } = await loadPublicationCatalog();\n');
+server = server.replace(catalog, '// Books are excluded from this release to leave room for document rendering on 512 MB.\nconst bookCatalog = [], bookKnowledge = null;\n');
 await writeFile(serverPath, server);
+for (const [file, before, after] of [
+  ['resume_vision.py', '_RENDER_SLOTS = BoundedSemaphore(2)', '# ponytail: one browser for the 512 MB instance; increase only with measured headroom.\n_RENDER_SLOTS = BoundedSemaphore(1)'],
+  ['docs_service.py', 'from threading import BoundedSemaphore', 'from resume_vision import _RENDER_SLOTS as SLOTS'],
+  ['docs_service.py', 'SLOTS = BoundedSemaphore(2)\n', ''],
+]) {
+  const destination = resolve(root, 'runtime/resume', file);
+  const contents = await readFile(destination, 'utf8');
+  assert.equal(contents.split(before).length, 2, `${file} render admission changed; review before packaging`);
+  await writeFile(destination, contents.replace(before, after));
+}
 const resumeServerPath = resolve(root, 'runtime/resume/server.py');
 let resumeServer = await readFile(resumeServerPath, 'utf8');
 const staticAnchor = 'STATIC_FILES = {\n';
@@ -80,7 +90,7 @@ for (const file of inventory) {
 await writeFile(resolve(root, 'runtime/manifest.json'), JSON.stringify({
   sources: { resume: 'render-deploy-wsp current compatible runtime', coach: 'WSP - HTML release runtime' },
   exclusions: ['credentials', 'private data', 'raw Book packs', 'browser storage', 'outputs', 'local dependencies'],
-  adaptations: ['Coach loads pinned publication catalog', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override'],
+  adaptations: ['Books excluded for 512 MB hosting', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override'],
   files: inventory,
 }, null, 2) + '\n');
 console.log(`Snapshotted ${inventory.length} allowlisted runtime files; upstreams unchanged.`);

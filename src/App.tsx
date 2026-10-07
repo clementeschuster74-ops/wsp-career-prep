@@ -215,7 +215,6 @@ export default function App() {
           />
         )}
         {resumeActive || page === 'practice-tools' ? null : page === 'coach' ||
-          page === 'books' ||
           page === 'paper-lbo' ? (
           <CoachWorkspace key={page} view={page} />
         ) : session ? (
@@ -252,7 +251,12 @@ export default function App() {
             <ReportCard />
           </Suspense>
         ) : page === 'mock-interviews' ? null : page !== 'coaching' ? (
-          <PlaceholderPage title={current.label} blurb={current.blurb} icon={current.icon} />
+          <PlaceholderPage
+            title={current.label}
+            blurb={current.blurb}
+            icon={current.icon}
+            message={page === 'books' ? 'No books loaded' : undefined}
+          />
         ) : (
           <>
             <div className="mx-auto max-w-[1024px] pt-[47px] pb-16">
