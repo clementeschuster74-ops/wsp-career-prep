@@ -47,6 +47,19 @@ def request(port, path='/healthz', headers=None, method='GET'):
 
 
 class GatewayTests(unittest.TestCase):
+    def test_shared_public_links_open_without_allowing_cross_site_api_requests(self):
+        navigation = {'Host': 'career.example', 'Sec-Fetch-Site': 'cross-site',
+                      'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document'}
+        with gateway('https://career.example') as port:
+            for path in ('/', '/questions?list=yours&topic=accounting', '/coach', '/resume-builder'):
+                self.assertEqual(request(port, path, navigation)[0], 200, path)
+            for path in ('/api/bootstrap', '/api/pdf', '/coach-api/coach', '/%61pi/bootstrap', '/fonts/garamond-regular.ttf'):
+                self.assertEqual(request(port, path, navigation)[0], 403, path)
+            self.assertEqual(request(port, '/', navigation, 'POST')[0], 403)
+            self.assertEqual(request(port, '/', dict(navigation, Origin='https://foreign.example'))[0], 403)
+            self.assertEqual(request(port, '/', dict(navigation, **{'Sec-Fetch-Dest': 'iframe'}))[0], 403)
+            self.assertEqual(request(port, '/', dict(navigation, **{'Sec-Fetch-Mode': 'cors'}))[0], 403)
+
     def test_gateway_streams_every_asset_byte_with_bounded_buffers(self):
         class Sink:
             def __init__(self): self.size = self.largest = 0

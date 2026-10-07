@@ -58,11 +58,17 @@ class Handler(BaseHTTPRequestHandler):
         local = host in {f'127.0.0.1:{self.server.server_port}', f'localhost:{self.server.server_port}'}
         health = self.command == 'GET' and self.path == '/healthz'
         expected = origin if origin and host == urlsplit(origin).netloc else f'http://{host}'
+        # Shared links are cross-site top-level navigations. Permit public page
+        # loads while retaining the origin/fetch restrictions on API requests.
+        public_navigation = (bool(origin) and self.command in {'GET', 'HEAD'}
+                             and self.headers.get('Sec-Fetch-Mode') == 'navigate'
+                             and self.headers.get('Sec-Fetch-Dest') == 'document'
+                             and not unquote(urlsplit(self.path).path).startswith(('/api/', '/coach-api/', '/fonts/')))
         return (len(self.headers.get_all('Host', [])) == 1
                 and len(self.headers.get_all('Origin', [])) <= 1
                 and ((origin and host == urlsplit(origin).netloc) or (local and (not origin or health)))
                 and self.headers.get('Origin', expected) == expected
-                and self.headers.get('Sec-Fetch-Site') != 'cross-site')
+                and (self.headers.get('Sec-Fetch-Site') != 'cross-site' or public_navigation))
 
     def authenticated(self):
         if not self.server.credentials or (self.command == 'GET' and self.path == '/healthz'):
