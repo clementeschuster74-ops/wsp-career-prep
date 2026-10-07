@@ -21,6 +21,7 @@
   --color-brand-border: #718878;
   --color-brand-hover: #1b5037;
   --color-focus: #236747;
+  --wsp-focus: var(--color-focus);
   --color-soft-brand: #dceee3;
   --color-soft-action: #dceee3;
   --soft-blue-bg: #dceee3;
@@ -75,6 +76,10 @@ html, body { min-width: 0; }
 }
 :root .coach-composer-dock > #coach-live-session .coach-plasma-orb { transform: scale(.833333); transform-origin: top left; }
 :root .coach-composer-dock > #coach-live-session #coach-live-label { font-size: 13px; line-height: 18px; }
+/* Short embedded windows must leave room for the composer's action row. */
+@media screen and (max-height: 600px) {
+  .coach-chat:not([hidden]) { grid-template-rows: minmax(0, 1fr) auto; }
+}
 :root :is(.coach-composer, #docs-coach-form, .new-resume-composer):has(textarea:focus-visible) {
   outline: 2px solid var(--color-muted-foreground); outline-offset: 2px;
 }

@@ -27,6 +27,7 @@ import { MetaPipe, Tooltip } from './MetaIcons'
 import { cn, normalize } from '@/lib/utils'
 import { QuestionMeta } from './MetaIcons'
 import { AnswerText } from './AnswerText'
+import { Modal } from '@/components/shared/Modal'
 
 // One question on its own page. `list` is the filtered list the student opened it from, so Previous,
 // Next, and Contents walk that same list. The answer stays hidden until they ask for it, so the page
@@ -502,18 +503,11 @@ function Contents({
 
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: 'center' })
-    const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  }, [])
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end">
-      <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-black/25" />
+    <Modal label="Contents" className="justify-end" onClose={onClose}>
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Contents"
         className="relative flex h-full w-[420px] max-w-full flex-col border-l border-card-border bg-surface shadow-lg"
       >
         <div className="flex items-center justify-between px-5 pt-4 pb-3">
@@ -552,7 +546,6 @@ function Contents({
             <Search className="size-3.5 shrink-0 text-search-icon" strokeWidth={2} />
             <input
               type="search"
-              autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Find a question or number"
@@ -621,7 +614,7 @@ function Contents({
           )}
         </ol>
       </div>
-    </div>
+    </Modal>
   )
 }
 

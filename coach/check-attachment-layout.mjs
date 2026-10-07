@@ -1,0 +1,100 @@
+// Local-only regression for short embedded Coach menus; no live provider calls.
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898'
+assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname))
+const { chromium } = await import(
+  pathToFileURL(
+    resolve(
+      process.env.WSP_RESUME_SOURCE || resolve(homedir(), 'Desktop/render-deploy-wsp'),
+      'node_modules/playwright/index.mjs',
+    ),
+  )
+)
+await mkdir('output/ui-polish', { recursive: true })
+const browser = await chromium.launch({ headless: true })
+try {
+  for (const [width, height] of [
+    [844, 390],
+    [720, 450],
+    [320, 740],
+    [390, 844],
+    [430, 932],
+    [1440, 900],
+  ])
+    for (const theme of ['light', 'dark']) {
+      const context = await browser.newContext({
+        viewport: { width, height },
+        reducedMotion: 'reduce',
+      })
+      await context.addInitScript((t) => localStorage.setItem('theme', t), theme)
+      await context.route('**/*', (route) =>
+        new URL(route.request().url()).origin !== origin || route.request().method() === 'POST'
+          ? route.abort()
+          : route.continue(),
+      )
+      const page = await context.newPage()
+      await page.goto(`${origin}/WSP%20Interview%20Prep.html#/coach`)
+      const iframe = page.locator('iframe[title="Coach workspace"][aria-hidden="false"]')
+      await iframe.waitFor()
+      const frame = await (await iframe.elementHandle()).contentFrame()
+      const input = frame.locator('.coach-composer-input').first()
+      const draft = 'Synthetic draft: preserve this while choosing question context.'
+      await input.fill(draft)
+      await frame.locator('.coach-add-context').click()
+      const menu = frame.locator('.coach-attachment-popover')
+      await menu.waitFor()
+      const fits = async () => {
+        const box = await menu.evaluate((e) => ({
+          top: e.getBoundingClientRect().top,
+          bottom: e.getBoundingClientRect().bottom,
+          height: innerHeight,
+        }))
+        assert.ok(
+          box.top >= 0 && box.bottom <= box.height,
+          `${width}/${theme}: complete menu fits iframe: ${JSON.stringify(box)}`,
+        )
+      }
+      await fits()
+      await page.screenshot({ path: `output/ui-polish/attachment-fixed-${width}-${theme}.png` })
+      const files = menu.getByRole('menuitem').filter({ hasText: 'Add files' })
+      await files.focus()
+      await page.keyboard.press('ArrowDown')
+      await page.keyboard.press('Enter')
+      const search = frame.getByRole('searchbox', { name: 'Search questions', exact: true })
+      await search.fill('depreciation')
+      await fits()
+      const attach = menu.locator('.coach-question-chooser-results button:not(:disabled)').first()
+      await attach.waitFor()
+      await attach.scrollIntoViewIfNeeded()
+      assert.ok(
+        await attach.evaluate((e) => {
+          const r = e.getBoundingClientRect()
+          return (
+            document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('button') ===
+            e
+          )
+        }),
+        'A real question can be reached and selected',
+      )
+      await attach.click()
+      await menu.waitFor({ state: 'detached' })
+      assert.equal(await input.inputValue(), draft)
+      await frame.locator('.coach-add-context').click()
+      await menu.waitFor()
+      await page.keyboard.press('Escape')
+      await menu.waitFor({ state: 'detached' })
+      assert.ok(
+        await frame.locator('.coach-add-context').evaluate((e) => e === document.activeElement),
+      )
+      console.log(
+        `PASS ${width}x${height}/${theme}: menu bounds, keyboard question search/attachment, draft and Escape focus`,
+      )
+      await context.close()
+    }
+} finally {
+  await browser.close()
+}

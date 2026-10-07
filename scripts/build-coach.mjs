@@ -49,6 +49,15 @@ const adaptedSession = session.replace(endBoundary, endBoundary + `    if (coach
         ? draft + "\\n\\n" + spokenDraft : spokenDraft);
     }
 `);
+// The pinned composer assumes at least 160px above it. Embedded landscape windows
+// can be shorter; overlay the composer within the viewport instead of clipping actions.
+const composerPath = resolve(source, 'src/features/coach/CoachComposer.tsx');
+const composer = await readFile(composerPath, 'utf8');
+assert.equal(sha256(composer), '518036d0885590c905627efaff10631f4db850374389c1b650f735acaaf2757f', 'Coach composer source changed; review popover adaptation.');
+const popoverBoundary = '          bottom: Math.max(viewportPadding, window.innerHeight - rect.top + 10),\n          maxHeight: Math.max(160, rect.top - 26),';
+assert.equal(composer.split(popoverBoundary).length, 2, 'Coach popover positioning boundary changed.');
+const adaptedComposer = composer.replace(popoverBoundary, `          bottom: rect.top - 26 < 160 ? viewportPadding : Math.max(viewportPadding, window.innerHeight - rect.top + 10),
+          maxHeight: Math.max(0, rect.top - 26 < 160 ? window.innerHeight - viewportPadding * 2 : rect.top - 26),`);
 const appPath = resolve(source, 'src/App.tsx');
 let adaptedApp = await readFile(appPath, 'utf8');
 assert.equal(sha256(adaptedApp), '379f6af9d2a55c59d2891d6001e424b1b3ae9fb12f27b8af2cf3f74362363c8b', 'Coach app source changed; review direct-entry adaptation.');
@@ -77,7 +86,7 @@ const outDir = await mkdtemp(resolve(tmpdir(), 'wsp-coach-no-books-'));
 let moduleSource;
 try {
   await build({ root: source, configFile: resolve(source, 'vite.config.ts'), base: './', publicDir: false,
-    plugins: [{ name: 'coach-without-books', enforce: 'pre', transform(code, id) { return id === hostPath ? adaptedHost : id === voicePath ? adaptedVoice : id === sessionPath ? adaptedSession : id === appPath ? adaptedApp : id === packsPath ? packs : null; } }],
+    plugins: [{ name: 'coach-without-books', enforce: 'pre', transform(code, id) { return id === hostPath ? adaptedHost : id === voicePath ? adaptedVoice : id === sessionPath ? adaptedSession : id === composerPath ? adaptedComposer : id === appPath ? adaptedApp : id === packsPath ? packs : null; } }],
     build: { outDir, emptyOutDir: true, cssCodeSplit: false, assetsInlineLimit: Number.MAX_SAFE_INTEGER,
       modulePreload: false, rolldownOptions: { output: { codeSplitting: false } } },
   });
