@@ -77,10 +77,10 @@ class Handler(BaseHTTPRequestHandler):
         except (binascii.Error, ValueError):
             return False
 
-    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False):
+    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None):
         self.send_response(status)
         self.send_header('Content-Type', content_type)
-        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Content-Length', str(os.fstat(source.fileno()).st_size if source else len(body)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'same-origin')
@@ -89,13 +89,20 @@ class Handler(BaseHTTPRequestHandler):
         if embedded:
             self.send_header('Content-Security-Policy', RESUME_CSP)
         elif coach and content_type == 'text/html':
+            if source:
+                body = source.read(8192)
+                source.seek(0)
             policy = re.search(rb'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', body)
             if policy:
                 self.send_header('Content-Security-Policy', policy[1].decode() + "; frame-ancestors 'self'")
         self.end_headers()
         try:
             if self.command != 'HEAD':
-                self.wfile.write(body)
+                if source:
+                    while chunk := source.read(65536):
+                        self.wfile.write(chunk)
+                else:
+                    self.wfile.write(body)
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True
 
@@ -229,7 +236,8 @@ class Handler(BaseHTTPRequestHandler):
         if not target.is_file():
             return self.error(404, 'Build the WSP app and Resume Builder assets before opening this page.')
         mime = 'text/javascript' if target.suffix in {'.js', '.mjs'} else mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
-        self.respond(200, target.read_bytes(), mime, embedded=embedded, coach=coach)
+        with target.open('rb') as source:
+            self.respond(200, None, mime, embedded=embedded, coach=coach, source=source)
 
     do_GET = dispatch
     do_POST = dispatch

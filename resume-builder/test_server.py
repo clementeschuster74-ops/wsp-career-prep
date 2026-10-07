@@ -9,6 +9,7 @@ from threading import Event, Thread
 from unittest.mock import Mock, patch
 import subprocess
 import socket
+import tempfile
 import sys
 import unittest
 
@@ -46,6 +47,26 @@ def request(port, path='/healthz', headers=None, method='GET'):
 
 
 class GatewayTests(unittest.TestCase):
+    def test_gateway_streams_every_asset_byte_with_bounded_buffers(self):
+        class Sink:
+            def __init__(self): self.size = self.largest = 0
+            def write(self, chunk):
+                self.size += len(chunk); self.largest = max(self.largest, len(chunk))
+        handler = object.__new__(Handler)
+        handler.command, handler.wfile = 'GET', Sink()
+        headers = {}
+        handler.send_response = lambda status: self.assertEqual(status, 200)
+        handler.send_header = lambda name, value: headers.update({name: value})
+        handler.end_headers = lambda: None
+        with tempfile.TemporaryFile() as source:
+            for _ in range(200): source.write(b'x' * 65536)
+            source.seek(0)
+            handler.respond(200, None, 'text/javascript', embedded=True, source=source)
+        self.assertEqual(handler.wfile.size, 200 * 65536)
+        self.assertLessEqual(handler.wfile.largest, 65536)
+        self.assertEqual(headers['Content-Length'], str(200 * 65536))
+        self.assertIn("frame-ancestors 'self'", headers['Content-Security-Policy'])
+
     def test_asset_burst_is_queued_before_accepting(self):
         # An HTTP/2 proxy fans out assets before the 0.5-CPU accept loop runs.
         # No accepted handler threads or user data are needed for this regression.
