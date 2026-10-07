@@ -63,6 +63,12 @@ listener's 128-connection backlog, avoiding retained large buffers and asset-bur
 The supervisor serves the same public gateway directly, avoiding a duplicate Python
 runtime; private service ports, request/security checks and shutdown ownership are unchanged.
 
+The backend optimization pass and reproducible local measurements
+are documented in [backend optimization](docs/backend-optimization.md). It releases
+unused decoded DOCX buffers before rendering and keeps build-only dependencies out
+of the final runtime. The image build runs the native-renderer regression checks
+before a new release can start.
+
 `render.yaml` is the optional configuration for a separate new free service, not a command to
 replace the existing service. Do not apply that Blueprint for the requested replacement.
 
