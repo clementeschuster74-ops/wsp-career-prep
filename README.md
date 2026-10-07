@@ -60,6 +60,8 @@ including large Workday page batches, instead of retaining dozens of parallel TL
 Every source/page still completes before its existing cached snapshot is replaced.
 The public gateway also streams editor assets in 64 KiB chunks and uses the private
 listener's 128-connection backlog, avoiding retained large buffers and asset-burst 502s.
+The supervisor serves the same public gateway directly, avoiding a duplicate Python
+runtime; private service ports, request/security checks and shutdown ownership are unchanged.
 
 `render.yaml` is the optional configuration for a separate new free service, not a command to
 replace the existing service. Do not apply that Blueprint for the requested replacement.

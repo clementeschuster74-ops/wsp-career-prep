@@ -1,4 +1,4 @@
-"""Run the four packaged services together; stop this process if any child fails."""
+"""Serve the gateway and supervise three private services; stop if any child fails."""
 from http.client import HTTPConnection
 from pathlib import Path
 import json
@@ -10,7 +10,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'resume-builder'))
-from server import credentials, public_origin
+from server import credentials, public_origin, Handler, WorkspaceHTTPServer
 
 
 def configuration(environment):
@@ -85,6 +85,7 @@ def stop_children(children):
 
 def main():
     children = []
+    gateway = None
     previous_handlers = {}
     try:
         origin, port = configuration(os.environ)
@@ -104,18 +105,24 @@ def main():
               dict(private_environment, PORT='18896'))
         await_ready(children, [(18895, '/api/bootstrap', 'canonicalResume'), (4194, '/coach-config.js', 'X-WSP-Release'), (18896, '/healthz', 'service')])
         # Bind the public listener only after every private service is healthy.
-        start('Workspace gateway', [sys.executable, 'resume-builder/server.py', '--host', '0.0.0.0', '--port', str(port)], ROOT, environment)
-        await_ready(children, [(port, '/healthz', 'workspace')], timeout=15)
+        # The supervisor already imports this gateway. Serve it here instead of
+        # paying for another identical Python interpreter on the 512 MB instance.
+        gateway = WorkspaceHTTPServer(('0.0.0.0', port), Handler)
+        gateway.public_origin, gateway.credentials = origin, credentials(environment)
+        gateway.backend_port, gateway.coach_port, gateway.interview_port = 18895, 4194, 18896
+        gateway.timeout = .5
         print('WSP Career Prep is ready.', flush=True)
         while True:
             check_children(children)
-            time.sleep(.5)
+            gateway.handle_request()
     except (OSError, ValueError, RuntimeError) as error:
         print(f'Workspace startup failed: {error}', file=sys.stderr)
         return 1
     finally:
         for signum in previous_handlers:
             signal.signal(signum, signal.SIG_IGN)
+        if gateway is not None:
+            gateway.server_close()
         stop_children(children)
         for signum, handler in previous_handlers.items():
             signal.signal(signum, handler)

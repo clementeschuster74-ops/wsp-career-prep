@@ -225,6 +225,20 @@ class GatewayTests(unittest.TestCase):
         with patch.object(supervisor, 'healthy', return_value=False), self.assertRaisesRegex(RuntimeError, 'startup timeout'):
             supervisor.await_ready([('Resume Builder', alive)], [(1, '/healthz', 'ok')], timeout=0)
 
+    def test_supervisor_serves_public_gateway_without_a_duplicate_runtime(self):
+        with patch.object(supervisor, 'configuration', return_value=('https://career.example', 10000)), \
+             patch.object(supervisor, 'await_ready'), patch.object(supervisor, 'check_children', side_effect=[None, SystemExit(0)]), \
+             patch.object(supervisor.subprocess, 'Popen') as processes, \
+             patch.object(supervisor, 'WorkspaceHTTPServer', create=True) as listener, \
+             patch.object(supervisor.signal, 'signal'), patch.object(supervisor, 'stop_children') as stopped:
+            with self.assertRaises(SystemExit):
+                supervisor.main()
+            self.assertEqual(processes.call_count, 3, 'Only Resume and the two Node services need child runtimes')
+            listener.return_value.handle_request.assert_called_once()
+            listener.return_value.server_close.assert_called_once()
+            self.assertEqual(listener.return_value.public_origin, 'https://career.example')
+            self.assertEqual(len(stopped.call_args.args[0]), 3)
+
     def test_supervisor_stops_its_owned_child(self):
         process = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'], start_new_session=True)
         try:
