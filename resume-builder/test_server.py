@@ -1,13 +1,14 @@
 """Gateway trust-boundary regression checks; no application services required."""
 import base64
 import importlib.util
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Event, Thread
 from unittest.mock import Mock, patch
 import subprocess
+import socket
 import sys
 import unittest
 
@@ -45,6 +46,18 @@ def request(port, path='/healthz', headers=None, method='GET'):
 
 
 class GatewayTests(unittest.TestCase):
+    def test_asset_burst_is_queued_before_accepting(self):
+        # An HTTP/2 proxy fans out assets before the 0.5-CPU accept loop runs.
+        # No accepted handler threads or user data are needed for this regression.
+        with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as baseline, ExitStack() as sockets:
+            with self.assertRaises(TimeoutError):
+                for _ in range(20):
+                    sockets.enter_context(socket.create_connection(baseline.server_address, timeout=.1))
+        import server
+        with server.WorkspaceHTTPServer(('127.0.0.1', 0), Handler) as queued, ExitStack() as sockets:
+            for _ in range(20):
+                sockets.enter_context(socket.create_connection(queued.server_address, timeout=.1))
+
     def test_cancelled_download_closes_upstream_before_render_timeout(self):
         received, released = Event(), Event()
         class WaitingBackend(BaseHTTPRequestHandler):
