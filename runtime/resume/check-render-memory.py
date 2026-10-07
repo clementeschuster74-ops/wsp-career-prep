@@ -6,6 +6,37 @@ from unittest.mock import patch
 
 import resume_vision
 import server
+import job_catalog
+import ssl
+from threading import Lock
+import time
+
+with patch.object(job_catalog, 'urlopen') as request:
+    response = request.return_value.__enter__.return_value
+    response.url = 'https://feeds.example/jobs'
+    response.read.return_value = b'{}'
+    for _ in range(2):
+        job_catalog.fetch_json(response.url)
+    contexts = [call.kwargs.get('context') for call in request.call_args_list]
+    assert contexts[0] is not None and contexts[0] is contexts[1], 'Concurrent feeds must reuse verified TLS trust data'
+    assert contexts[0].check_hostname and contexts[0].verify_mode == ssl.CERT_REQUIRED
+
+with tempfile.TemporaryDirectory() as directory:
+    catalog = job_catalog.JobCatalog(Path(directory) / 'jobs.sqlite3')
+    lock, active, peak, fetched = Lock(), 0, 0, []
+    def source_jobs(source):
+        global active, peak
+        with lock:
+            active += 1
+            peak = max(peak, active)
+        time.sleep(.05)
+        with lock:
+            fetched.append(source[0]); active -= 1
+        return []
+    with patch.object(catalog, 'fetch_source', source_jobs):
+        catalog.listing()
+    assert peak <= 2, 'Dozens of concurrent feed buffers leave no room for native documents'
+    assert sorted(fetched) == sorted(source[0] for source in job_catalog.SOURCES), 'Bounded refresh must not omit firms'
 
 with patch.object(resume_vision.shutil, "which", return_value="node"), patch.object(
         resume_vision.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)):

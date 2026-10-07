@@ -63,7 +63,7 @@
     {
       "path": "resume/job_catalog.py",
       "sourceSha256": "bf738ea2c9ef0d707fb08a2819a692a58c16bd70c9fbce875058df13c54add06",
-      "packagedSha256": "bf738ea2c9ef0d707fb08a2819a692a58c16bd70c9fbce875058df13c54add06"
+      "packagedSha256": "6a9961094a399f03f45758d4c46fa66317d0957fbeae9ccafa541fcb6781b8a0"
     },
     {
       "path": "resume/job_web_search.py",
