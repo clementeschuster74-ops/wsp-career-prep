@@ -43,6 +43,11 @@ def credentials(environment):
     return (username + ':' + password).encode() if username and environment.get('WORKSPACE_PUBLIC_ACCESS') != 'true' else None
 
 
+class WorkspaceHTTPServer(ThreadingHTTPServer):
+    # Match the existing private listener: queue proxy asset bursts, not five SYNs.
+    request_queue_size = 128
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_args):
         pass  # Request bodies, queries and user documents never enter the log.
@@ -244,7 +249,7 @@ if __name__ == '__main__':
         auth = credentials(os.environ)
     except ValueError as error:
         parser.error(str(error))
-    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    server = WorkspaceHTTPServer((args.host, args.port), Handler)
     server.public_origin = origin
     server.credentials = auth
     server.backend_port = args.backend_port
