@@ -166,7 +166,7 @@
     {
       "path": "coach/scripts/deepseek-coach.mjs",
       "sourceSha256": "f4405fca968e880dd6f8405ae99f57eb2c64fa6f7a788c77c3f98afd409f10e9",
-      "packagedSha256": "f4405fca968e880dd6f8405ae99f57eb2c64fa6f7a788c77c3f98afd409f10e9"
+      "packagedSha256": "2efdbaa541036109ce1de1c0c168882d7ce150bb0634c9ef37bf9588d2ffc033"
     },
     {
       "path": "coach/scripts/deepseek-usage.mjs",

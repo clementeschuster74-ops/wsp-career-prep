@@ -55,6 +55,14 @@ const catalog = /const bookPackRoot = Object\.hasOwn\(process\.env, "WSP_BOOK_PA
 assert(catalog.test(server), 'Coach catalog startup changed; review snapshot adaptation');
 server = server.replace(catalog, '// Books are excluded from this release to leave room for document rendering on 512 MB.\nconst bookCatalog = [], bookKnowledge = null;\n');
 await writeFile(serverPath, server);
+const textCoachPath = resolve(root, 'runtime/coach/scripts/deepseek-coach.mjs');
+let textCoach = await readFile(textCoachPath, 'utf8');
+const noBooksAnchor = 'export function resolveAutomaticBookGrounding(request, lookup, knowledge) {';
+assert.equal(textCoach.split(noBooksAnchor).length, 2);
+textCoach = 'import releaseBookAuthority from "../../../coach/book-authority.json" with { type: "json" };\n' + textCoach
+  .replace(noBooksAnchor, noBooksAnchor + '\n  if (knowledge === null) {\n    const grounding = validateBookGroundingResult(request.bookGrounding);\n    return grounding?.status === "no_match"\n      && JSON.stringify(grounding.authority) === JSON.stringify(releaseBookAuthority) ? grounding : null;\n  }')
+  .replace('const automaticBookGrounding = !isBookRequest && bookKnowledge !== null', 'const automaticBookGrounding = !isBookRequest');
+await writeFile(textCoachPath, textCoach);
 for (const [file, before, after] of [
   ['resume_vision.py', '_RENDER_SLOTS = BoundedSemaphore(2)', '# ponytail: one browser for the 512 MB instance; increase only with measured headroom.\n_RENDER_SLOTS = BoundedSemaphore(1)'],
   ['docs_service.py', 'from threading import BoundedSemaphore', 'from resume_vision import _RENDER_SLOTS as SLOTS'],

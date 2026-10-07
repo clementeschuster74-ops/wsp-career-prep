@@ -1,4 +1,5 @@
 import { createHash, randomUUID as nodeRandomUUID } from "node:crypto";
+import releaseBookAuthority from "../../../coach/book-authority.json" with { type: "json" };
 import { browserMetadataAllowed } from "./local-request-origin.mjs";
 import {
   deepSeekCacheLogFields,
@@ -1485,6 +1486,11 @@ function validatedCatalogCitations(entries) {
 }
 
 export function resolveAutomaticBookGrounding(request, lookup, knowledge) {
+  if (knowledge === null) {
+    const grounding = validateBookGroundingResult(request.bookGrounding);
+    return grounding?.status === "no_match"
+      && JSON.stringify(grounding.authority) === JSON.stringify(releaseBookAuthority) ? grounding : null;
+  }
   const authority = bookKnowledgeAuthority(knowledge);
   if (
     authority === null
@@ -2470,7 +2476,7 @@ export function createDeepSeekCoachHandler(options = {}) {
       sendJson(response, 422, { status: "rejected" }, extraHeaders);
       return;
     }
-    const automaticBookGrounding = !isBookRequest && bookKnowledge !== null
+    const automaticBookGrounding = !isBookRequest
       ? resolveAutomaticBookGrounding(validated, bookCatalogLookup, bookKnowledge)
       : null;
     if (!isBookRequest && automaticBookGrounding === null) {

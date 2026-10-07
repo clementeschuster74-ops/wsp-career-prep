@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve, dirname, basename } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { homedir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { homedir, tmpdir } from 'node:os';
+import { bookKnowledgeAuthority } from '../runtime/coach/src/features/books/bookKnowledgeRuntime.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = resolve(process.argv[2] || process.env.WSP_COACH_SOURCE || resolve(homedir(), '.codex/worktrees/4ae7/WSP - HTML'));
@@ -16,7 +17,53 @@ assert.ok(configs.length >= 2 && configs.every(block => !/(?:["']?apiKey["']?)\s
 // Wrap the verified release through a repeatable packaging transform. Never patch its bundle.
 const publication = /<script>globalThis\.__WSP_EMBEDDED_BOOKS__ = Object\.freeze\([\s\S]*?<\/script>/g;
 assert.equal([...input.matchAll(publication)].length, 1, 'Books publication boundary changed; review before packaging.');
-const leanInput = input.replace(publication, '');
+// Rebuild the pinned source with Books optional at Coach startup. The original
+// checkout stays unchanged; the bundle itself is never patched.
+const hostPath = resolve(source, 'src/features/coach/CoachFeatureHost.tsx');
+const host = await readFile(hostPath, 'utf8');
+assert.equal(sha256(host), '75c59aaa2c60e3fa2efa79c4ea916eb9dd8fa34a0d7d0e6338c1f1301449a733', 'Coach startup source changed; review adaptation.');
+const transforms = [
+  ['      loadEmbeddedBookAuthority(),', '      Promise.resolve(embeddedBookKnowledgeAuthority()),'],
+];
+let adaptedHost = host;
+for (const [before, after] of transforms) {
+  assert.equal(adaptedHost.split(before).length, 2, 'Coach startup adaptation boundary changed.');
+  adaptedHost = adaptedHost.replace(before, after);
+}
+// Only revision metadata survives for the existing no-match protocol: no PDFs,
+// passages, notes, retrieval index, or claims that Books are available.
+const knowledgeBytes = await readFile(resolve(root, 'runtime/coach/src/data/bookKnowledge.generated.json'));
+assert.equal(sha256(knowledgeBytes), 'a77ae225fda8c6d8c2a06f4fac27487124d873ad17ad02b6c6f1d16084f0e3ac');
+const authority = bookKnowledgeAuthority(JSON.parse(knowledgeBytes));
+assert(authority);
+const packsPath = resolve(source, 'src/features/books/embeddedBookPacks.ts');
+let packs = await readFile(packsPath, 'utf8');
+assert.equal(sha256(packs), '1fd2aab7c46a07969961d8c5b389a481645e3e8c332d10abdb1d274a0b2dfaf4');
+packs = packs.replace('return bookKnowledgeAuthority(readKnowledgePayload());', `return ${JSON.stringify(authority)} as const;`)
+  .replace('export async function embeddedBookGrounding(queryValue: string): Promise<BookGroundingResult | null> {',
+    'export async function embeddedBookGrounding(queryValue: string): Promise<BookGroundingResult | null> {\n  return validateBookGroundingResult({ schemaVersion: 1, status: "no_match", authority: embeddedBookKnowledgeAuthority(), primaryNotes: [], passages: [] });');
+await writeFile(resolve(root, 'coach/book-authority.json'), JSON.stringify(authority, null, 2) + '\n');
+const { build } = await import(pathToFileURL(resolve(source, 'node_modules/vite/dist/node/index.js')).href);
+const outDir = await mkdtemp(resolve(tmpdir(), 'wsp-coach-no-books-'));
+let moduleSource;
+try {
+  await build({ root: source, configFile: resolve(source, 'vite.config.ts'), base: './', publicDir: false,
+    plugins: [{ name: 'coach-without-books', enforce: 'pre', transform(code, id) { return id === hostPath ? adaptedHost : id === packsPath ? packs : null; } }],
+    build: { outDir, emptyOutDir: true, cssCodeSplit: false, assetsInlineLimit: Number.MAX_SAFE_INTEGER,
+      modulePreload: false, rolldownOptions: { output: { codeSplitting: false } } },
+  });
+  const built = await readFile(resolve(outDir, 'index.html'), 'utf8');
+  const entry = built.match(/<script\s+type="module"[^>]*\ssrc="([^"]+)"[^>]*><\/script>/);
+  assert(entry, 'Missing rebuilt Coach entry');
+  moduleSource = await readFile(resolve(outDir, entry[1]), 'utf8');
+} finally { await rm(outDir, { recursive: true, force: true }); }
+let leanInput = input.replace(publication, '');
+const moduleTag = /<script type="module">[\s\S]*?<\/script>/g;
+assert.equal([...leanInput.matchAll(moduleTag)].length, 1);
+leanInput = leanInput.replace(moduleTag, () => `<script type="module">${moduleSource.replace(/<\/script/gi, '<\\/script')}</script>`);
+const scriptHashes = [...leanInput.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+  .map(([, script]) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`);
+leanInput = leanInput.replace(/script-src 'self' blob:[^;]+/, `script-src 'self' blob: ${scriptHashes.join(' ')}`);
 assert(!/globalThis\.__WSP_(?:EMBEDDED_BOOKS|EMBEDDED_BOOK_PACKS|BOOK_KNOWLEDGE)__ =/.test(leanInput), 'All Books payloads must be excluded.');
 const output = leanInput.replace(/<script\b/, '<script src="/coach/embedded.js"></script><script src="/coach/voice-bridge.js"></script><script')
   .replace('</head>', '<link rel="stylesheet" href="/coach/embedded.css"></head>');
