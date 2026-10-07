@@ -70,8 +70,8 @@ for (const [file, before, after] of [
   ['docs_service.py', 'SLOTS = BoundedSemaphore(2)\n', ''],
   ['docs_service.py', "[node, str(ROOT / 'snapshot_document.mjs')]", "[node, '--max-old-space-size=64', '--max-semi-space-size=4', str(ROOT / 'snapshot_document.mjs')]"],
   ['resume_vision.py', "[node, str(Path(__file__).with_name('snapshot_resume.mjs'))]", "[node, '--max-old-space-size=64', '--max-semi-space-size=4', str(Path(__file__).with_name('snapshot_resume.mjs'))]"],
-  ['snapshot_document.mjs', 'chromium.launch({ headless: true })', "chromium.launch({ headless: true, args: ['--in-process-gpu', '--js-flags=--max-old-space-size=96 --max-semi-space-size=4'] })"],
-  ['snapshot_resume.mjs', 'chromium.launch({ headless: true })', "chromium.launch({ headless: true, args: ['--in-process-gpu', '--js-flags=--max-old-space-size=96 --max-semi-space-size=4'] })"],
+  ['snapshot_document.mjs', 'chromium.launch({ headless: true })', "chromium.launch({ headless: true, args: ['--js-flags=--max-old-space-size=96 --max-semi-space-size=4'] })"],
+  ['snapshot_resume.mjs', 'chromium.launch({ headless: true })', "chromium.launch({ headless: true, args: ['--js-flags=--max-old-space-size=96 --max-semi-space-size=4'] })"],
 ]) {
   const destination = resolve(root, 'runtime/resume', file);
   const contents = await readFile(destination, 'utf8');

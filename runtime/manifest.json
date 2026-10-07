@@ -113,12 +113,12 @@
     {
       "path": "resume/snapshot_resume.mjs",
       "sourceSha256": "c87eb9e539462d850a66f691edb432c569c593de4c0fdeb8ca757130917f0fb9",
-      "packagedSha256": "9c7546a4a7145c45d1d2274bce87953015fbf2116b96e54f0c8a35c1a60e2814"
+      "packagedSha256": "8993b515d218781f46cf3562aff02a103bcdc4d907f11e586fb26bf8d51cb2ba"
     },
     {
       "path": "resume/snapshot_document.mjs",
       "sourceSha256": "78f720b5d817318361f92664031e2bb1725147f1e813c5e49624302028343679",
-      "packagedSha256": "8fa691965213037aa9555cf59221bd066c148ca2a99af9f325bfeed13c90b959"
+      "packagedSha256": "f54d782502ee3e5662d90749ac05622d5b9ec74fb1a4eecbb996f73551a05511"
     },
     {
       "path": "resume/resume_guidance.md",
@@ -153,7 +153,7 @@
     {
       "path": "resume/scripts/verify-renderer.mjs",
       "sourceSha256": "7d6ec7d89309e0eb75f010b081bdc9720b2b83d871d77203d1a4359b492ff738",
-      "packagedSha256": "7d6ec7d89309e0eb75f010b081bdc9720b2b83d871d77203d1a4359b492ff738"
+      "packagedSha256": "3ae38372fcbfcc94898a07c1bbb8dc89fe2bb1933e0e13cb5764ba7196c06251"
     },
     {
       "path": "coach/scripts/book-api.mjs",
