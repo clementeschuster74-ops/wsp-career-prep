@@ -7,7 +7,7 @@ for await (const chunk of process.stdin) chunks.push(chunk);
 const { resume, port } = JSON.parse(Buffer.concat(chunks).toString());
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid local port');
 const origin = `http://127.0.0.1:${port}`;
-const browser = await chromium.launch({ headless: true, args: ['--in-process-gpu', '--js-flags=--max-old-space-size=96 --max-semi-space-size=4'] });
+const browser = await chromium.launch({ headless: true, args: ['--js-flags=--max-old-space-size=96 --max-semi-space-size=4'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1400, height: 1400 }, deviceScaleFactor: 1 });
   page.setDefaultTimeout(15000);
