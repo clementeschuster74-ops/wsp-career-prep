@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const [resumeSource, coachSource] = process.argv.slice(2);
@@ -96,6 +97,11 @@ deployment = deployment.replace(bindAnchor,
   '        raise ValueError("RESUME_BIND_HOST must be 127.0.0.1 or 0.0.0.0.")\n' +
   '    return (host or ("0.0.0.0" if public_origin() or os.environ.get("PORT") else "127.0.0.1"), app_port())');
 await writeFile(deploymentPath, deployment);
+// Keep the measured memory/lifecycle corrections repeatable when refreshing the
+// compatible upstream snapshot. Fail closed if its source contracts changed.
+execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-memory.patch'], { cwd: root });
+const renderOwner = await readFile(resolve(root, 'runtime/resume/render_process.py'));
+inventory.push({ path: 'resume/render_process.py', sourceSha256: createHash('sha256').update(renderOwner).digest('hex') });
 for (const file of inventory) {
   file.packagedSha256 = createHash('sha256').update(await readFile(resolve(root, 'runtime', file.path))).digest('hex');
 }

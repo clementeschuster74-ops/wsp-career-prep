@@ -5,19 +5,36 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Lock
 from deployment import app_port
+from render_process import run_renderer
 
 # ponytail: one browser for the 512 MB instance; increase only with measured headroom.
 _RENDER_SLOTS = BoundedSemaphore(1)
+_STATUS_LOCK = Lock()
+_renderer_ready = None
 
 
 def renderer_status() -> dict:
+    global _renderer_ready
+    # Dependencies do not change inside a deployed image. Do not import all of
+    # Playwright in a second Node process every time a rendered preview bootstraps.
+    # Failed probes are not cached: local installation can recover without restart.
+    with _STATUS_LOCK:
+        if _renderer_ready is None:
+            result = _probe_renderer()
+            if not result['available']:
+                return result
+            _renderer_ready = result
+        return dict(_renderer_ready)
+
+
+def _probe_renderer() -> dict:
     node = os.environ.get('RESUME_NODE') or shutil.which('node')
     if not node:
         return {"available": False, "code": "RENDERER_NODE_MISSING", "message": "Install Node.js or set RESUME_NODE."}
     try:
-        result = subprocess.run([node, '--input-type=module', '-e',
+        result = subprocess.run([node, '--max-old-space-size=64', '--max-semi-space-size=4', '--input-type=module', '-e',
             "import { chromium } from 'playwright'; import { existsSync } from 'node:fs'; process.exit(existsSync(chromium.executablePath()) ? 0 : 2)"],
             cwd=Path(__file__).parent, capture_output=True, timeout=5, check=False)
         if result.returncode == 0:
@@ -36,11 +53,12 @@ def capture_resume(resume: dict) -> dict:
     if not _RENDER_SLOTS.acquire(timeout=5):
         raise ValueError('Coach is rendering another resume. Try again shortly.')
     try:
-        result = subprocess.run(
+        result = run_renderer(
             [node, '--max-old-space-size=64', '--max-semi-space-size=4', str(Path(__file__).with_name('snapshot_resume.mjs'))],
             input=json.dumps({'resume': resume, 'port': app_port()}),
-            capture_output=True, text=True, timeout=30, check=True, env=environment,
+            timeout=30, env=environment,
         )
+        result.check_returncode()
         image = json.loads(result.stdout)
         if not image.get('image', '').startswith('data:image/png;base64,') or len(image['image']) > 4_000_000:
             raise ValueError('Invalid preview image')

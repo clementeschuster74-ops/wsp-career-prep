@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 from resume_vision import _RENDER_SLOTS as SLOTS
+from render_process import run_renderer
 from zipfile import BadZipFile, ZipFile
 
 from resume_core import validate_resume, find_node
@@ -151,11 +152,11 @@ def render_document(document, *, pdf=False, image=False, edits=None):
         raise ValueError('The renderer is busy. Keep your draft and retry.')
     try:
         environment = {key: value for key, value in os.environ.items() if key not in {'OPENAI_API_KEY', 'DEEPSEEK_API_KEY', 'GEMINI_API_KEY'}}
-        process = subprocess.run([node, '--max-old-space-size=64', '--max-semi-space-size=4', str(ROOT / 'snapshot_document.mjs')],
+        process = run_renderer([node, '--max-old-space-size=64', '--max-semi-space-size=4', str(ROOT / 'snapshot_document.mjs')],
                                  input=json.dumps({'data': document['data'], 'revision': document['revision'],
                                                   'port': app_port(),
                                                   'pdf': pdf, 'image': image, 'edits': edits or []}),
-                                 capture_output=True, text=True, timeout=80, check=False, env=environment, cwd=ROOT)
+                                 timeout=80, env=environment, cwd=ROOT)
         if process.returncode:
             # Do not return worker logs or document text through an exception.
             raise ValueError('The complete document could not be rendered. Keep your draft and retry; no content was truncated.')

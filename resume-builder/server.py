@@ -13,6 +13,9 @@ import json
 import mimetypes
 import os
 import re
+import select
+import socket
+from threading import Event, Thread
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
@@ -135,8 +138,25 @@ class Handler(BaseHTTPRequestHandler):
         headers['Origin'] = f'http://127.0.0.1:{port}'
         headers['Sec-Fetch-Site'] = 'same-origin'  # The gateway already validated the browser's origin and access.
         started = False
+        stop_watch = Event()
+        watcher = None
         try:
             upstream.request(self.command, path or self.path, body=body, headers=headers)
+            if self.command == 'POST':
+                def watch_disconnect():
+                    while not stop_watch.wait(.1):
+                        try:
+                            if select.select([self.connection], [], [], 0)[0] and not self.connection.recv(1, socket.MSG_PEEK):
+                                # Wake getresponse/read, not merely close our handle.
+                                # The Resume backend then observes EOF and cancels
+                                # its owned render tree through the shared runner.
+                                if upstream.sock is not None:
+                                    upstream.sock.shutdown(socket.SHUT_RDWR)
+                                return
+                        except OSError:
+                            return
+                watcher = Thread(target=watch_disconnect, daemon=True)
+                watcher.start()
             response = upstream.getresponse()
             self.send_response(response.status)
             for name, value in response.getheaders():
@@ -155,6 +175,9 @@ class Handler(BaseHTTPRequestHandler):
                 service = 'Coach' if port == self.server.coach_port else 'Interview' if port == self.server.interview_port else 'Resume Builder'
                 self.error(503, f'{service} service is unavailable. Start the original local service and retry. Saved browser data is unchanged.')
         finally:
+            stop_watch.set()
+            if watcher is not None:
+                watcher.join(timeout=.3)
             upstream.close()
 
     def dispatch(self):

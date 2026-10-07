@@ -3,9 +3,9 @@ import base64
 import importlib.util
 from contextlib import contextmanager
 from http.client import HTTPConnection
-from http.server import ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Thread
+from threading import Event, Thread
 from unittest.mock import Mock, patch
 import subprocess
 import sys
@@ -45,6 +45,36 @@ def request(port, path='/healthz', headers=None, method='GET'):
 
 
 class GatewayTests(unittest.TestCase):
+    def test_cancelled_download_closes_upstream_before_render_timeout(self):
+        received, released = Event(), Event()
+        class WaitingBackend(BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.rfile.read(int(self.headers['Content-Length']))
+                self.connection.settimeout(3)
+                received.set()
+                try:
+                    if self.connection.recv(1) == b'':
+                        released.set()
+                except TimeoutError:
+                    pass
+        backend = ThreadingHTTPServer(('127.0.0.1', 0), WaitingBackend)
+        thread = Thread(target=backend.serve_forever, daemon=True)
+        thread.start()
+        class ForwardHandler(Handler):
+            def proxy(self, port=None, path=None):
+                return super().proxy(backend.server_port, path)
+        try:
+            with gateway(handler=ForwardHandler) as port:
+                connection = HTTPConnection('127.0.0.1', port, timeout=3)
+                connection.request('POST', '/api/docs/pdf', body=b'{}', headers={'Content-Type': 'application/json', 'Origin': f'http://127.0.0.1:{port}'})
+                self.assertTrue(received.wait(1), 'The upstream must actually receive a request')
+                connection.close()
+                self.assertTrue(released.wait(1), 'A cancelled export must close upstream before the worker deadline')
+        finally:
+            backend.shutdown()
+            backend.server_close()
+            thread.join()
+
     def test_configured_https_host_and_origin_can_reach_gateway(self):
         with gateway('https://career.example') as port:
             status, _, _ = request(port, headers={'Host': 'career.example', 'Origin': 'https://career.example', 'Sec-Fetch-Site': 'same-origin'})
