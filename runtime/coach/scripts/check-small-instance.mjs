@@ -33,7 +33,7 @@ try {
   assert.match(await response.text(), /Synthetic Coach response/);
 } finally { harness.closeAllConnections(); await new Promise(resolve => harness.close(resolve)); }
 
-const child = spawn(process.execPath, ['scripts/serve-dist.mjs', '--port', '0'], {
+const child = spawn(process.execPath, ['--max-old-space-size=64', '--max-semi-space-size=4', 'scripts/serve-dist.mjs', '--port', '0'], {
   cwd: new URL('../', import.meta.url),
   // A synthetic key enables corpus validation, but no request calls a provider.
   env: { PATH: process.env.PATH, DEEPSEEK_API_KEY: 'synthetic-memory-check' },

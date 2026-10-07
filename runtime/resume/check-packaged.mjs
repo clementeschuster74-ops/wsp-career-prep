@@ -60,6 +60,9 @@ try {
   const imported = await post('/api/import', { filename: 'synthetic-check.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', contentBase64: docx.toString('base64') });
   assert.equal(imported.status, 200);
   assert((await imported.json()).resume.sections.length > 0);
+  const analysis = await post('/api/analyze', { resume });
+  assert.equal(analysis.status, 200, 'Actual HTML preview rendering for visual Coach');
+  assert((await analysis.json()).pageFit, 'Visual Coach requires real layout evidence');
   const native = await post('/api/docs/pdf', { document: { data: docx.toString('base64'), revision: '1', sha256: createHash('sha256').update(docx).digest('hex') }, allowMultipage: true });
   assert.equal(native.status, 200, 'Native Chromium document PDF');
   const nativeBytes = Buffer.from(await native.arrayBuffer());

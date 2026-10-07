@@ -46,7 +46,7 @@
     {
       "path": "resume/docs_service.py",
       "sourceSha256": "1ab98baa10bfa9f30df287ec29e1e178d66eb0e8e46321b79f0d16b54cb369d5",
-      "packagedSha256": "047bf53f8b0d193bbf635d0b7f2bfe7047ca3368ac7507576f170c67a71bab8d"
+      "packagedSha256": "41b59b5113ef74c7f930e63805f7c20382843634e8d2b1ba52b4d9cfae3a04e4"
     },
     {
       "path": "resume/document_io.py",
@@ -86,7 +86,7 @@
     {
       "path": "resume/resume_vision.py",
       "sourceSha256": "42a1a3aab2ba056f75f80c4a09bbf29f12825b29b16a26c4497456daa12ec053",
-      "packagedSha256": "33e0c255a50c34a4bd734e307b0bc283c33853823a997430736d12376db48cfc"
+      "packagedSha256": "a95a4b0baed6268e406f516dbf0df3976bb3298f92d5d93cb015c696d2553c15"
     },
     {
       "path": "resume/server.py",
@@ -111,12 +111,12 @@
     {
       "path": "resume/snapshot_resume.mjs",
       "sourceSha256": "c87eb9e539462d850a66f691edb432c569c593de4c0fdeb8ca757130917f0fb9",
-      "packagedSha256": "c87eb9e539462d850a66f691edb432c569c593de4c0fdeb8ca757130917f0fb9"
+      "packagedSha256": "9c7546a4a7145c45d1d2274bce87953015fbf2116b96e54f0c8a35c1a60e2814"
     },
     {
       "path": "resume/snapshot_document.mjs",
       "sourceSha256": "78f720b5d817318361f92664031e2bb1725147f1e813c5e49624302028343679",
-      "packagedSha256": "78f720b5d817318361f92664031e2bb1725147f1e813c5e49624302028343679"
+      "packagedSha256": "8fa691965213037aa9555cf59221bd066c148ca2a99af9f325bfeed13c90b959"
     },
     {
       "path": "resume/resume_guidance.md",
