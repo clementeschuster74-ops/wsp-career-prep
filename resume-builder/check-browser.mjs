@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
+import { execFileSync } from 'node:child_process';
 
 const source = process.env.WSP_RESUME_SOURCE || resolve(homedir(), 'Desktop/render-deploy-wsp');
 const workspaceOrigin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18897';
@@ -59,6 +60,28 @@ try {
   await page.screenshot({ path: '/tmp/wsp-resume-docs.png' });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   assert.deepEqual(errors, []);
+  const nativeExports = {};
+  for (const format of ['docx', 'pdf']) {
+    await page.getByRole('button', { name: 'Open download formats', exact: true }).click();
+    const download = page.waitForEvent('download', { timeout: 60000 });
+    await page.getByRole('button', { name: `Download ${format.toUpperCase()}`, exact: true }).click();
+    const file = await download;
+    assert.equal(await file.failure(), null, `Native ${format} UI export`);
+    nativeExports[format] = (await readFile(await file.path())).toString('base64');
+  }
+  const verifyContent = `import sys,json,base64,io,re
+from docx import Document
+import pdfplumber
+data=json.load(sys.stdin)
+paragraphs=[p.text for p in Document(io.BytesIO(base64.b64decode(data["docx"]))).paragraphs if p.text.strip()]
+with pdfplumber.open(io.BytesIO(base64.b64decode(data["pdf"]))) as pdf: text=" ".join(p.extract_text() or "" for p in pdf.pages)
+normalize=lambda s:re.sub(r"[^a-z0-9]","",s.lower())
+assert "Synthetic Integration Check" in " ".join(paragraphs)
+assert all(normalize(p) in normalize(text) for p in paragraphs), "Native PDF lost document content"
+print("PASS: live native UI PDF/DOCX retain every paragraph, including the saved edit.")`;
+  process.stdout.write(execFileSync(process.env.RESUME_PYTHON || 'python3', ['-c', verifyContent], { input: JSON.stringify(nativeExports) }));
+  const importedNative = await context.request.post(`${workspaceOrigin}/api/import`, { data: { filename: 'synthetic-native.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', contentBase64: nativeExports.docx } });
+  assert.equal(importedNative.status(), 200, 'Native DOCX reimport');
   const shell = await context.newPage();
   shell.on('pageerror', error => errors.push(error.message));
   await shell.goto(`${workspaceOrigin}/WSP%20Interview%20Prep.html#/resume-builder`);
