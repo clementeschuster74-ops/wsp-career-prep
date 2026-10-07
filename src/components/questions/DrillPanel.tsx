@@ -1,4 +1,4 @@
-import { ArrowUp, AudioLines, Eye, Mic, RotateCcw, X } from 'lucide-react'
+import { Eye, Mic, MicOff, RotateCcw, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   coachTurn,
@@ -28,8 +28,10 @@ import { coachReply, findLesson } from '@/data/sessions'
 import { syllabusFor } from '@/data/syllabus'
 import { aiSession } from '@/lib/sessionAI'
 import { aiAttempt, aiChat, aiExplain } from '@/lib/drillAI'
-import { speechSupported, useSpeech, useVoice, voiceSupported } from '@/lib/speech'
+import { speechSupported, useSpeech, useVoice } from '@/lib/speech'
 import { cn } from '@/lib/utils'
+import { useComposerDraft } from '@/lib/composerDraft'
+import { AIComposer } from '../shared/AIComposer'
 import { AnswerText } from './AnswerText'
 import { Orb, type OrbState } from './Orb'
 import { loadDrillMode, saveDrillMode, type DrillMode } from '@/lib/drillMode'
@@ -96,13 +98,25 @@ export function DrillPanel({
   const [stage, setStage] = useState<Stage>({ kind: 'answer', attempt: 1 })
   const [view, setView] = useState<'chat' | 'voice'>(startMode === 'voice' ? 'voice' : 'chat')
   const [phase, setPhase] = useState<VoicePhase>('thinking')
-  const [draft, setDraft] = useState('')
+  const [voiceMuted, setVoiceMuted] = useState(false)
+  const voiceLive = useRef(startMode === 'voice')
+  const mutedRef = useRef(false)
+  const playback = useRef(0)
+  const [draft, setDraft] = useComposerDraft(`drill:${base.id}`)
   const [dictating, setDictating] = useState(false)
   const speech = useSpeech()
   const voice = useVoice()
   const endRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const rememberDictation = useEffectEvent(() => {
+    if (!dictating) return
+    setDraft(speech.transcript)
+    if (speech.error) setDictating(false)
+  })
+  useEffect(() => {
+    rememberDictation()
+  }, [speech.transcript, speech.error, dictating])
 
   const add = (...ms: NewMsg[]) =>
     setMessages((prev) => [...prev, ...ms.map((m) => ({ ...m, id: ++nextId }) as Msg)])
@@ -311,8 +325,12 @@ export function DrillPanel({
 
   // ---- Voice mode
   const ask = (text: string) => {
+    if (!voiceLive.current || mutedRef.current) return
+    const turn = ++playback.current
+    speech.stop()
     setPhase('speaking')
     voice.say(text, () => {
+      if (turn !== playback.current || !voiceLive.current || mutedRef.current) return
       setPhase('listening')
       speech.start()
     })
@@ -320,18 +338,27 @@ export function DrillPanel({
   // The student's turn ends (a pause, or a tap on the orb) and goes straight to the interviewer,
   // as in a real conversation; the transcript shows in the chat afterward.
   const endTurn = async () => {
+    if (!voiceLive.current || mutedRef.current || busy) return
     speech.stop()
     const said = speech.transcript.trim()
     if (!said) return setPhase('missed')
     setPhase('thinking')
     const next = await respond(said)
+    if (!voiceLive.current) return
+    speech.setTranscript('')
     if (next.finished) {
-      voice.say(next.say)
+      if (!mutedRef.current) voice.say(next.say)
+      voiceLive.current = false
       setView('chat')
     } else ask(next.say)
   }
   const enterVoice = () => {
+    voiceLive.current = true
+    mutedRef.current = false
+    setVoiceMuted(false)
     saveDrillMode('voice')
+    if (dictating) setDraft(speech.transcript)
+    speech.setTranscript('')
     setDictating(false)
     speech.stop()
     setView('voice')
@@ -344,12 +371,17 @@ export function DrillPanel({
     add({ from: 'coach', text: line })
     setStage({ kind: 'answer', attempt: 1 })
     if (loadDrillMode() === 'voice' && speechSupported) {
+      voiceLive.current = true
       setView('voice')
       ask(line)
     }
   }
   const leaveVoice = () => {
+    playback.current++
+    voiceLive.current = false
     saveDrillMode('chat')
+    if (speech.transcript.trim())
+      setDraft([draft.trim(), speech.transcript.trim()].filter(Boolean).join(' '))
     speech.stop()
     voice.hush()
     setView('chat')
@@ -361,6 +393,10 @@ export function DrillPanel({
     else inputRef.current?.focus()
   })
   const end = useEffectEvent(() => {
+    playback.current++
+    if (voiceLive.current && speech.transcript.trim())
+      setDraft([draft.trim(), speech.transcript.trim()].filter(Boolean).join(' '))
+    voiceLive.current = false
     speech.stop()
     voice.hush()
   })
@@ -375,10 +411,10 @@ export function DrillPanel({
   // A pause of a couple of seconds ends the student's turn, as it would in conversation.
   const pause = useEffectEvent(endTurn)
   useEffect(() => {
-    if (view !== 'voice' || phase !== 'listening' || !speech.transcript) return
+    if (view !== 'voice' || voiceMuted || phase !== 'listening' || !speech.transcript) return
     const t = setTimeout(pause, 2500)
     return () => clearTimeout(t)
-  }, [view, phase, speech.transcript])
+  }, [view, voiceMuted, phase, speech.transcript])
 
   // The orb swells a little while words are arriving.
   const [level, setLevel] = useState(0)
@@ -477,9 +513,23 @@ export function DrillPanel({
           onDone={endTurn}
           onRetry={() => {
             setPhase('listening')
-            speech.start()
+            speech.start(speech.transcript)
           }}
           onLeave={leaveVoice}
+          muted={voiceMuted}
+          error={speech.error}
+          onToggleMute={() => {
+            playback.current++
+            mutedRef.current = !mutedRef.current
+            setVoiceMuted(mutedRef.current)
+            if (mutedRef.current) {
+              speech.stop()
+              voice.hush()
+            } else if (!busy) {
+              setPhase('listening')
+              speech.start(speech.transcript)
+            }
+          }}
         />
       ) : (
         <>
@@ -542,98 +592,26 @@ export function DrillPanel({
 
           {/* Pinned to the bottom of the screen, just above the question page's previous/next footer */}
           <div className="sticky bottom-[68px] z-10 bg-page pt-2 pb-3">
-            {dictating && (
-              <p className="mb-1.5 flex items-center gap-2 px-1 text-[12px] text-ink">
-                <span className="size-2 animate-pulse rounded-full bg-level-hard" />
-                Dictating. Tap the mic to stop, then edit or send.
-              </p>
-            )}
-            {speech.error && (
-              <p className="mb-1.5 px-1 text-[12px] text-level-hard">{speech.error}</p>
-            )}
-            <div className="ai-composer flex items-end gap-3 px-3 py-2">
-              <textarea
-                ref={inputRef}
-                aria-label="Message"
-                rows={1}
-                value={shown}
-                readOnly={dictating}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault()
-                    send()
-                  }
-                }}
-                placeholder={
-                  stage.kind === 'answer'
-                    ? 'Type your answer…'
-                    : stage.kind === 'done'
-                      ? 'Ask about anything you missed…'
-                      : 'Message…'
-                }
-                className="[field-sizing:content] max-h-40 min-h-8 flex-1 resize-none bg-transparent px-1.5 py-1.5 text-[14px] leading-snug text-ink outline-none placeholder:text-placeholder"
-              />
-              {speechSupported && (
-                <IconButton
-                  label={dictating ? 'Stop dictating' : 'Dictate'}
-                  active={dictating}
-                  onClick={toggleDictate}
-                >
-                  <Mic className="size-4" strokeWidth={2} />
-                </IconButton>
-              )}
-              {speechSupported && voiceSupported && !shown.trim() ? (
-                <IconButton label="Talk it through" onClick={enterVoice} primary>
-                  <AudioLines className="size-4" strokeWidth={2} />
-                </IconButton>
-              ) : (
-                <IconButton label="Send" onClick={send} primary disabled={!shown.trim() || busy}>
-                  <ArrowUp className="size-4" strokeWidth={2.25} />
-                </IconButton>
-              )}
-            </div>
+            <AIComposer
+              inputRef={inputRef}
+              label="Message"
+              value={shown}
+              onChange={setDraft}
+              onSend={send}
+              busy={busy}
+              dictating={dictating}
+              error={speech.error}
+              onDictate={toggleDictate}
+              onVoice={enterVoice}
+              actions={[
+                ...(onNext ? [{ label: 'Next question', onClick: onNext }] : []),
+                { label: 'End drill', onClick: onClose },
+              ]}
+            />
           </div>
         </>
       )}
     </section>
-  )
-}
-
-function IconButton({
-  label,
-  onClick,
-  active = false,
-  primary = false,
-  disabled = false,
-  children,
-}: {
-  label: string
-  onClick: () => void
-  active?: boolean
-  primary?: boolean
-  disabled?: boolean
-  children: React.ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={active || undefined}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        'flex size-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-40',
-        primary
-          ? 'bg-brand text-page hover:brightness-95'
-          : active
-            ? 'bg-level-hard/15 text-level-hard'
-            : 'text-icon-muted hover:bg-row hover:text-ink-strong',
-      )}
-    >
-      {children}
-    </button>
   )
 }
 
@@ -644,6 +622,9 @@ export function VoiceView({
   onDone,
   onRetry,
   onLeave,
+  muted,
+  onToggleMute,
+  error,
 }: {
   phase: VoicePhase
   level: number
@@ -651,6 +632,9 @@ export function VoiceView({
   onDone: () => void
   onRetry: () => void
   onLeave: () => void
+  muted: boolean
+  onToggleMute: () => void
+  error?: string | null
 }) {
   const orbState: OrbState =
     phase === 'speaking' ? 'speaking' : phase === 'listening' ? 'listening' : 'thinking'
@@ -659,17 +643,27 @@ export function VoiceView({
       <button
         type="button"
         aria-label={phase === 'listening' ? 'I’m done answering' : 'Interviewer'}
-        onClick={phase === 'listening' ? onDone : undefined}
+        onClick={phase === 'listening' && !muted ? onDone : undefined}
         className={cn('rounded-full', phase !== 'listening' && 'cursor-default')}
       >
         <Orb state={orbState} level={phase === 'listening' ? level : 0} />
       </button>
 
       <div className="mt-8 w-full text-center">
-        {phase === 'speaking' && (
+        {error && (
+          <p role="alert" className="mb-3 text-[14px] text-level-hard">
+            {error}
+          </p>
+        )}
+        {muted && (
+          <p role="status" className="text-[14px] text-muted">
+            Voice paused
+          </p>
+        )}
+        {!muted && !error && phase === 'speaking' && (
           <p className="text-[15px] leading-relaxed text-ink-strong">{prompt}</p>
         )}
-        {phase === 'listening' && (
+        {!muted && !error && phase === 'listening' && (
           <>
             <p className="text-[14px] text-ink-strong">Listening…</p>
             <p className="mt-1 text-[12.5px] text-muted">
@@ -677,10 +671,12 @@ export function VoiceView({
             </p>
           </>
         )}
-        {phase === 'thinking' && <p className="text-[14px] text-muted">One moment…</p>}
-        {phase === 'missed' && (
+        {!muted && !error && phase === 'thinking' && (
+          <p className="text-[14px] text-muted">One moment…</p>
+        )}
+        {!muted && (phase === 'missed' || error) && (
           <>
-            <p className="text-[14px] text-ink-strong">Didn’t catch that.</p>
+            {!error && <p className="text-[14px] text-ink-strong">Didn’t catch that.</p>}
             <button
               type="button"
               onClick={onRetry}
@@ -693,13 +689,25 @@ export function VoiceView({
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={onLeave}
-        className="mt-auto text-[12.5px] text-muted hover:text-ink-strong hover:underline"
-      >
-        Switch to chat
-      </button>
+      <div className="mt-auto flex flex-wrap justify-center gap-3 pt-4">
+        <button
+          type="button"
+          onClick={onToggleMute}
+          aria-label={muted ? 'Resume voice' : 'Mute voice'}
+          className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[14px] text-ink hover:bg-row"
+        >
+          {muted ? <Mic size={18} /> : <MicOff size={18} />}
+          {muted ? 'Resume' : 'Mute'}
+        </button>
+        <button
+          type="button"
+          onClick={onLeave}
+          aria-label="End voice and switch to chat"
+          className="min-h-11 rounded-lg px-3 text-[14px] text-ink hover:bg-row"
+        >
+          End voice
+        </button>
+      </div>
     </div>
   )
 }

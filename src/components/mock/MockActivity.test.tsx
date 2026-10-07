@@ -39,6 +39,37 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers())
 
+test('muting and ending interview voice block late speech callbacks and preserve the draft', async () => {
+  const mock = startMock(DEFAULT_SETUP, 'Investment Banking', { drills: {}, starred: {} })
+  saveMock(mock)
+  const props = { id: mock.id, onExit: () => {}, onNew: () => {} }
+  const root = render(<InterviewRunner {...props} />)
+  const user = userEvent.setup()
+  await user.type(screen.getByRole('textbox', { name: 'Your answer' }), 'Typed first')
+  await user.click(screen.getByRole('button', { name: 'Talk it through' }))
+  const lateCallback = spoken.callback!
+  await user.click(screen.getByRole('button', { name: 'Mute voice' }))
+  act(lateCallback)
+  expect(speech.start).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('button', { name: 'Resume voice' }))
+  act(lateCallback)
+  expect(speech.start).toHaveBeenCalledTimes(1)
+  speech.listening = true
+  speech.transcript = 'spoken second'
+  root.rerender(<InterviewRunner {...props} />)
+  speech.stop.mockImplementationOnce(() => {
+    speech.listening = false
+  })
+  await user.click(screen.getByRole('button', { name: 'End voice and switch to chat' }))
+  speech.listening = false
+  root.rerender(<InterviewRunner {...props} />)
+  expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveValue(
+    'Typed first spoken second',
+  )
+  act(lateCallback)
+  expect(speech.start).toHaveBeenCalledTimes(1)
+})
+
 test('pausing the retained interviewer saves dictation and blocks late voice/autosubmit callbacks', async () => {
   const mock = startMock(
     { ...DEFAULT_SETUP, mix: 'technical', length: 'quick' },

@@ -7,11 +7,14 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it('rejects foreign and stale readiness, recovers, and destroys the frame when leaving Coach', () => {
+it('rejects foreign and stale readiness, recovers, suspends while hidden, and destroys on unmount', () => {
   vi.useFakeTimers()
   const root = render(<CoachWorkspace view="coach" />)
   const old = screen.getByTitle('Coach workspace') as HTMLIFrameElement
   expect(old).toHaveAttribute('src', `${window.location.origin}/coach/?view=coach`)
+  expect(screen.getByRole('status', { name: 'Loading Coach' })).toBeInTheDocument()
+  expect(old).toHaveAttribute('inert')
+  expect(old).toHaveAttribute('aria-hidden', 'true')
   fireEvent(
     window,
     new MessageEvent('message', {
@@ -44,6 +47,17 @@ it('rejects foreign and stale readiness, recovers, and destroys the frame when l
   )
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
   expect(frame).toHaveAttribute('allow', 'microphone')
+  expect(frame).not.toHaveAttribute('inert')
+  expect(frame).toHaveAttribute('aria-hidden', 'false')
+  const post = vi.spyOn(frame.contentWindow!, 'postMessage')
+  root.rerender(<CoachWorkspace view="coach" active={false} />)
+  expect(frame).not.toBeVisible()
+  expect(frame).toHaveAttribute('inert')
+  expect(post).toHaveBeenCalledWith({ type: 'wsp-coach-visibility', active: false }, window.location.origin)
+  root.rerender(<CoachWorkspace view="coach" />)
+  expect(screen.getByTitle('Coach workspace')).toBe(frame)
+  expect(frame).toBeVisible()
+  expect(post).toHaveBeenCalledWith({ type: 'wsp-coach-visibility', active: true }, window.location.origin)
   root.unmount()
   expect(frame.isConnected).toBe(false)
 })

@@ -42,17 +42,29 @@
 .crm-library-nav, .resume-library-navigation { display: none !important; }
 body[data-app-section="crm"] #docs-workspace { display: none !important; }
 html { scrollbar-color: #53616c transparent; }
-body { min-width: 0; }
+html, body { min-width: 0; }
 /* One neutral boundary and one keyboard ring for each AI entry surface. */
 :root .coach-composer, :root #docs-coach-form, :root .new-resume-composer {
-  border: 1px solid var(--color-border); border-radius: 12px; box-shadow: none;
+  border: 1px solid var(--color-border); border-radius: 22px; box-shadow: none;
+  background: var(--color-surface-subordinate); min-height: 76px;
 }
+:root .coach-composer, :root #docs-coach-form { padding: 12px; gap: 8px; }
+:root .coach-composer-actions { gap: 8px; }
 :root .coach-composer:focus-within { border-color: var(--color-border); }
 :root .coach-composer :is(#coach-send, #coach-mic, #coach-permission) {
-  width: 40px; min-width: 40px; height: 40px; min-height: 40px; border-radius: 10px;
+  width: 44px; min-width: 44px; height: 44px; min-height: 44px; border-radius: 50%;
+}
+:root .coach-composer #coach-send { border: 1px solid var(--color-border); background: transparent; color: var(--color-foreground); }
+:root .coach-composer #coach-send:not(:disabled) { border-color: var(--color-action); background: var(--color-action); color: var(--button-primary-fg); }
+:root .coach-composer #coach-send:hover:not(:disabled) { border-color: var(--color-brand-hover); background: var(--color-brand-hover); }
+:root .coach-composer #coach-send:not(:disabled) .figma-icon { filter: brightness(0) invert(1); }
+:root[data-wsp-theme="dark"] .coach-composer #coach-send:not(:disabled) .figma-icon { filter: brightness(0) invert(.12); }
+:root .coach-composer #coach-send:disabled { color: var(--color-muted-foreground); }
+@media (forced-colors: none) {
+  :root #skip-resume-duplicate:checked { color: var(--button-primary-fg); border-color: var(--color-action); }
 }
 :root .coach-composer #coach-live {
-  width: auto; min-width: 40px; min-height: 40px; padding: 8px 12px; border-radius: 10px; gap: 8px;
+  width: auto; min-width: 44px; min-height: 44px; padding: 8px 12px; border-radius: 22px; gap: 8px;
 }
 :root .coach-composer #coach-live > span { display: inline; }
 :root #coach-orb-toggle[hidden] { display: none; }
@@ -67,7 +79,7 @@ body { min-width: 0; }
   outline: 2px solid var(--color-muted-foreground); outline-offset: 2px;
 }
 :root .coach-composer #coach-input, :root #docs-coach-input, :root .new-resume-composer textarea {
-  border: 0; background: transparent; outline: none; box-shadow: none; font-size: 15px;
+  border: 0; background: transparent; outline: none; box-shadow: none; font-size: 16px; line-height: 24px;
 }
 :root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea) {
   border: 1px solid var(--color-border); border-radius: 12px; font-size: 15px;
@@ -78,7 +90,30 @@ body { min-width: 0; }
 @media (max-width: 700px) {
   :root .coach-composer #coach-input, :root #docs-coach-input, :root .new-resume-composer textarea,
   :root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea) { font-size: 16px; }
+  :root .personal-editor .field input, :root .design-group select { background: var(--input-bg); }
+  :root .coach-composer :is(#coach-send, #coach-mic, #coach-permission) { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
 }
+@media (max-width: 700px) {
+  .workspace-bar { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+  .workspace-bar .library-controls { flex: 1 1 100%; width: 100%; }
+  .workspace-bar .resume-library-trigger { width: 100%; padding: 0; gap: 8px; text-align: left; }
+  .resume-library-trigger > img.figma-icon { position: static; flex: 0 0 36px; width: 36px; height: 36px; padding: 4px; }
+  .resume-library-trigger-copy { flex: 1; min-width: 0; }
+  .resume-library-trigger-copy > strong { font-size: 16px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
+  .workspace-bar #preview-edit { min-height: 44px; padding-inline: 10px; }
+  #preview-edit span { display: none; }
+  #preview-edit::after { content: "Edit"; }
+  #preview-edit[aria-pressed="true"]::after { content: "Done"; }
+  .workspace-bar .export-controls { margin: 0 0 0 auto; gap: 4px; flex-wrap: nowrap; }
+  .workspace-navigation button[data-workspace-view] { min-height: 56px; font-size: 12px; }
+  .workspace-navigation { min-height: 64px; }
+  .section-editor-row:has(> .item-actions > .section-rename) > .editor-disclosure > .editor-disclosure-summary { --disclosure-icon-y: calc(40px + 2.8rem); min-height: calc(68px + 2.8rem); align-items: flex-start; padding: 12px 16px 56px; }
+  .section-editor-row > .item-actions { margin-top: calc(18px + 2.8rem); }
+  .section-editor-row > .section-name-field { grid-column: 1 / -1; margin-inline-end: 16px; }
+}
+#download-menu { color: var(--color-foreground); }
+.personal-editor .field > span { color: var(--color-muted-foreground); }
+#crm-workspace .skip-link { color: var(--color-reverse); }
 .resume-library-shell { max-width: 1480px; margin-inline: auto; }
 .resume-library-shell > header { gap: 24px; }
 .resume-library-shell h2 { font-weight: 650; letter-spacing: -.025em; }
@@ -95,6 +130,8 @@ body { min-width: 0; }
 .resume-library-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .workspace-bar { padding-inline: 20px; }
 .paper-stage { background: var(--color-preview); }
+/* Pointer/keyboard selection follows the target immediately; pane motion moves both together. */
+#preview-selection-frame { transition: none; }
 /* Pair message ink with its theme surface, including full-document Coach. */
 :root :is(.coach-message.user, .docs-message.is-user) {
   background: var(--color-surface-subordinate);
@@ -128,21 +165,21 @@ body { min-width: 0; }
   --wsp-secondary: #151d1a;
   --wsp-content: #1b2420;
   --wsp-ink: #f0f4f1;
-  --wsp-metadata: #b3bfb7;
+  --wsp-metadata: #c4d0c7;
   --wsp-disabled: #87988d;
   --wsp-border: #34433b;
   --wsp-divider: #34433b;
   --wsp-navy: #f0f4f1;
   --wsp-program-blue: #98dcb3;
-  --wsp-corporate-slate: #b3bfb7;
+  --wsp-corporate-slate: #c4d0c7;
   --wsp-focus: #98dcb3;
   --button-secondary-bg: #151d1a;
   --button-secondary-fg: #f0f4f1;
   --color-action: #98dcb3;
   --button-primary-fg: #122019;
   --color-foreground: #f0f4f1;
-  --color-muted-foreground: #b3bfb7;
-  --color-placeholder: #a7b5ac;
+  --color-muted-foreground: #c4d0c7;
+  --color-placeholder: #b9c8be;
   --color-strong-foreground: #f0f4f1;
   --color-brand: #98dcb3;
   --color-brand-strong: #98dcb3;
@@ -194,7 +231,7 @@ summary::marker { content: ''; }
 :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .editor-disclosure[open] > .editor-disclosure-summary::before { content: '−'; transform: none; top: calc(var(--disclosure-icon-y) - 8px); }
 :is(#coach-focus-details, .coach-grade-details, #panel-score .issue) > summary::after { content: '+'; background: none; border: 0; width: 16px; height: 16px; transform: none; rotate: none; line-height: 16px; font-size: 18px; font-weight: 400; }
 :is(#coach-focus-details, .coach-grade-details, #panel-score .issue)[open] > summary::after { content: '−'; transform: none; rotate: none; }
-select:not([multiple]):not([size]), #clone-dialog select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237b8d80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.5zM15 5l4 4'/%3E%3C/svg%3E"); background-size: 14px 14px; }
+select:not([multiple]):not([size]), #clone-dialog select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237b8d80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.5zM15 5l4 4'/%3E%3C/svg%3E"); background-size: 14px 14px; background-repeat: no-repeat; background-position: right 14px center; }
 /* Reuse the editor's existing menu fade and disclosure transitions. */
 :root { --motion-control: 180ms; }
 @media (prefers-reduced-motion: no-preference) {

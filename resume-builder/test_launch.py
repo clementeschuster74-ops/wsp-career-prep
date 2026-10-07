@@ -1,4 +1,5 @@
 import unittest
+import subprocess
 from unittest.mock import patch
 from io import BytesIO
 from pathlib import Path
@@ -49,6 +50,53 @@ class WorkspacePortTests(unittest.TestCase):
             launch, 'port_in_use', side_effect=lambda port: port == 18898
         ):
             self.assertEqual(launch.choose_workspace_port(first=18897, end=18900), 18898)
+
+
+class PackagedCoachTests(unittest.TestCase):
+    def test_local_coach_uses_the_packaged_books_free_backend(self):
+        self.assertEqual(launch.COACH_PORT, 4195)
+        self.assertEqual(launch.COACH_SOURCE, Path(launch.__file__).resolve().parent.parent / 'runtime/coach')
+        for payload, expected in [(b'{"books":[]}', True), (b'{"books":[{"id":"blue"}]}', False)]:
+            with self.subTest(payload=payload), patch.object(launch, 'urlopen', return_value=BytesIO(payload)):
+                self.assertEqual(launch.healthy(4195, '/api/books', 'books', []), expected)
+
+    def test_existing_credentials_are_preserved_without_keychain_access(self):
+        environment = {'DEEPSEEK_API_KEY': 'synthetic-existing', 'BRAVE_SEARCH_API_KEY': 'synthetic-search', 'PATH': '/bin'}
+        before = environment.copy()
+        with patch.object(launch.subprocess, 'check_output') as keychain:
+            result = launch.coach_environment(environment)
+        keychain.assert_not_called()
+        self.assertEqual(result, before)
+        self.assertIsNot(result, environment)
+        self.assertEqual(environment, before)
+
+    def test_missing_credentials_use_bounded_keychain_access_without_mutating_environment(self):
+        environment = {'PATH': '/bin'}
+        with patch.object(launch.sys, 'platform', 'darwin'), patch.object(
+            launch.subprocess, 'check_output', side_effect=['synthetic-coach\n', 'synthetic-search\n']
+        ) as keychain:
+            result = launch.coach_environment(environment)
+        self.assertEqual(result['DEEPSEEK_API_KEY'], 'synthetic-coach')
+        self.assertEqual(result['BRAVE_SEARCH_API_KEY'], 'synthetic-search')
+        self.assertEqual(environment, {'PATH': '/bin'})
+        self.assertEqual(keychain.call_count, 2)
+        for call, service in zip(keychain.call_args_list, ['DeepSeek API Key (WSP - HTML)', 'Brave Search API Key (WSP - HTML)']):
+            self.assertEqual(call.args[0], ['/usr/bin/security', 'find-generic-password', '-w', '-s', service, '-a', 'codex-wsp-html'])
+            self.assertEqual(call.kwargs['stderr'], subprocess.DEVNULL)
+            self.assertEqual(call.kwargs['timeout'], 10)
+
+    def test_unavailable_keychain_leaves_an_unconfigured_environment(self):
+        environment = {'PATH': '/bin'}
+        failures = [OSError('Unavailable'), subprocess.CalledProcessError(1, 'security', output='synthetic-secret'), subprocess.TimeoutExpired('security', 10)]
+        for failure in failures:
+            with self.subTest(failure=type(failure).__name__), patch.object(launch.sys, 'platform', 'darwin'), patch.object(
+                launch.subprocess, 'check_output', side_effect=failure
+            ):
+                result = launch.coach_environment(environment)
+                self.assertFalse(result.get('DEEPSEEK_API_KEY'))
+                self.assertFalse(result.get('BRAVE_SEARCH_API_KEY'))
+                self.assertEqual(result['PATH'], '/bin')
+                self.assertEqual(environment, {'PATH': '/bin'})
 
 
 if __name__ == '__main__':

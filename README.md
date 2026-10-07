@@ -14,9 +14,9 @@ Vite + React 19 + TypeScript + Tailwind CSS v4, with packaged Python and Node se
 
 ## Combined laptop workspace
 
-The seven-item sidebar contains Question Bank, Interview Coach, Study Sessions, Report Card, Resume Builder, Networking, and Books. The Books tab is retained as an empty library; its PDFs, packs and knowledge payload are excluded from this release to fit 512 MB hosting. Coach opens mock setup through a “Start mock interview” button, with a “Back to Coach” action that preserves unfinished mock work. Paper LBO lives in Question Bank. Double-click `Start WSP Workspace.command` or run `npm run start:workspace`; the launcher remembers this checkout's selected port in the ignored `.workspace-port` file so saved browser data stays on the same origin. On first use it picks a free port from 18897–18906 without stopping another process.
+The six-item sidebar contains Question Bank, AI Coach, Report Card, Resume Builder, Networking, and Books. AI Coach contains three equal modes: Study, Ask Coach, and Mock Interview. Existing study and mock URLs, history, and unfinished work remain available when switching modes. The Books tab is retained as an empty library; its PDFs, packs and knowledge payload are excluded from this release to fit 512 MB hosting. Paper LBO lives in Question Bank. Double-click `Start WSP Workspace.command` or run `npm run start:workspace`; the launcher remembers this checkout's selected port in the ignored `.workspace-port` file so saved browser data stays on the same origin. On first use it picks a free port from 18897–18906 without stopping another process.
 
-Use the HTTP workspace tab opened by the launcher for Resume Builder, Networking, Coach, Books, and Paper LBO. Resume Builder also requires the original local Python backend at port 18895; connected Coach services use the original local server at port 4194. See [integration and saved-data instructions](resume-builder/README.md). Opening the HTML directly still supports interview content, but protected embedded modules require the same-origin HTTP gateway and show recovery instructions otherwise.
+Use the HTTP workspace tab opened by the launcher for Resume Builder, Networking, Coach, Books, and Paper LBO. Resume Builder also requires the original local Python backend at port 18895. The combined app uses its packaged Coach backend on local port 4195; the original Books-enabled app on 4194 remains independent. See [integration and saved-data instructions](resume-builder/README.md). Opening the HTML directly still supports interview content, but protected embedded modules require the same-origin HTTP gateway and show recovery instructions otherwise.
 
 Rebuild the interview application with `npm run build && npm run build:single && npm run build:api`. Refresh the copied resume frontend from its source with `npm run build:resume`; its theme adapter is maintained in `resume-builder/embedded.css` and `embedded.mjs`. Repackage the verified Coach release with `npm run build:coach`; its public adapters live in `coach/`.
 
@@ -84,6 +84,13 @@ Focused checks: `python3 -m unittest discover -s resume-builder -p 'test_*.py'`,
 `node scripts/check-api.mjs`, `node runtime/coach/scripts/check-small-instance.mjs`, and the
 `resume-builder/check-*.mjs` / `coach/check-*.mjs` browser scripts. Set `WSP_WORKSPACE_ORIGIN` to
 the running origin; the checks use isolated synthetic browser storage.
+
+Local mobile checks: `node scripts/check-mobile.mjs` covers both themes and seven viewport
+sizes; `node scripts/check-mobile-workflows.mjs` exercises touch, persistence and short-screen
+forms; `node scripts/check-mobile-navigation.mjs` checks menu motion and reduced motion.
+`node scripts/check-draft-retention.mjs` checks unsent Study, practice and mock setup drafts.
+These checks reject non-local origins and save screenshots under `output/mobile/`.
+See [mobile verification](docs/mobile-verification.md) for coverage and limitations.
 
 Resume Coach starts in text mode. Voice explicitly opens the existing live session and shows its
 orb above the same composer; Mute/Unmute controls the microphone, and End voice releases audio and

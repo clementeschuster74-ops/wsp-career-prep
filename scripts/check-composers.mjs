@@ -9,7 +9,7 @@ const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898';
 await mkdir('output/composers', { recursive: true });
 const browser = await chromium.launch({ headless: true });
 try {
-  for (const width of [1200, 430, 390, 320]) for (const theme of ['light', 'dark']) {
+  for (const width of [1440, 430, 390, 320]) for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     await context.addInitScript(theme => { localStorage.setItem('theme', theme); localStorage.setItem('drill-mode', 'chat'); }, theme);
     // Check real UI/persistence with the application's honest offline provider fallback.
@@ -34,9 +34,8 @@ try {
         return { outline: inner.outlineStyle, border: inner.borderTopWidth, font: inner.fontSize, radius: outer.borderRadius, ring: outer.outlineStyle, ringColor: outer.outlineColor };
       });
       assert.equal(styles.outline, 'none'); assert.equal(styles.border, '0px');
-      assert.equal(styles.radius, '12px'); assert.equal(styles.ring, 'solid');
-      assert.equal(styles.font, width <= 600 ? '16px' : '15px');
-      assert.equal(styles.ringColor, theme === 'dark' ? 'rgb(154, 169, 159)' : 'rgb(96, 110, 101)');
+      assert.equal(styles.radius, '22px'); assert.equal(styles.ring, 'none');
+      assert.equal(styles.font, '16px');
       const box = await input.boundingBox();
       assert.ok(box.width >= 110 && box.x + box.width <= width + 1, `${label}: usable narrow field`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${label}: no horizontal overflow`);
@@ -49,17 +48,23 @@ try {
     assert.equal(await study.inputValue(), '');
     await page.getByText('Synthetic composer draft x', { exact: true }).waitFor();
     await open('/mock-interviews/new');
+    const modes=page.getByRole('navigation',{name:'AI Coach modes'});
+    const modeBoxes=await modes.getByRole('button').evaluateAll(buttons=>buttons.map(button=>button.getBoundingClientRect().toJSON()));
+    assert.equal(modeBoxes.length,3);
+    assert.ok(Math.max(...modeBoxes.map(box=>box.width))-Math.min(...modeBoxes.map(box=>box.width))<1,'All three AI modes have equal width');
+    assert.ok(modeBoxes.every(box=>box.height>=44),'AI mode controls remain touch sized');
+    assert.equal(await modes.getByRole('button',{name:'Mock Interview',exact:true}).getAttribute('aria-current'),'page');
     const coordinator = await check('mock', 'Message the coordinator');
     assert.equal(await page.getByRole('navigation', { name: 'Interview mode' }).count(), 0);
-    await page.getByRole('button', { name: 'Back to Coach', exact: true }).click();
+    await page.getByRole('button', { name: 'Ask Coach', exact: true }).click();
     const embedded = page.frameLocator('iframe[title="Coach workspace"]');
     await embedded.locator('.coach-composer-input').first().waitFor();
-    await page.getByRole('button', { name: 'Start mock interview', exact: true }).click();
+    await page.getByRole('button', { name: 'Mock Interview', exact: true }).click();
     assert.ok((await coordinator.inputValue()).includes('Synthetic composer draft'), 'Mock draft survives explicit Coach round trip');
     await open('/questions/ACC-1?drill=1');
     await check('drill', 'Message');
     assert.deepEqual(errors, []);
     await context.close();
   }
-  console.log('PASS: study/mock/drill composers match in both themes at320/390/430/1200 (compact sidebar on narrow screens), no nested outline/overflow, multiline/send and mock draft retention. No provider calls.');
+  console.log('PASS: three equal AI modes and study/mock/drill composers match in both themes at320/390/430/1440, no nested outline/overflow, multiline/send and mock draft retention. No provider calls.');
 } finally { await browser.close(); }

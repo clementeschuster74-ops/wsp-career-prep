@@ -69,6 +69,56 @@ test('opened from Focus Areas, the tutor is told which concept to start with', a
   expect(calls[0].focus?.id).toBe('depreciation-tax-shield')
 })
 
+test('multiline messages retain exact text and harmless markup when saved and reopened', async () => {
+  const user = userEvent.setup()
+  const url = `https://example.com/${'financial-reference-'.repeat(30)}`
+  const tutorText = `First line.\n\nSecond line: ${url}\n<script>alert("tutor")</script>`
+  const studentText = `My answer.\n\nTwo  spaces stay.\n${url}\n<script>alert("student")</script>`
+  vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
+    const body = JSON.parse(init.body)
+    calls.push(body)
+    return {
+      ok: true,
+      json: async () => ({
+        reply: body.text ? 'Saved your answer.' : tutorText,
+        current: syllabus[0].id,
+        updates: [],
+      }),
+    }
+  })
+  const view = (conversation?: string) => (
+    <SessionView
+      session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
+      conversation={conversation}
+      onBack={() => {}}
+      onOpenLesson={() => {}}
+    />
+  )
+  const first = render(view())
+  expect((await screen.findByText(tutorText, { normalizer: (text) => text })).textContent).toBe(tutorText)
+  await user.click(screen.getByRole('textbox', { name: 'Your response' }))
+  await user.paste(studentText)
+  await user.click(screen.getByRole('button', { name: 'Send' }))
+  await screen.findByText('Saved your answer.')
+  expect(calls[1].text).toBe(studentText)
+  const id = new URL(window.location.href).searchParams.get('c')!
+  const saved = JSON.parse(localStorage.getItem('question-progress') ?? '{}')
+  expect(saved.conversations[id].messages).toEqual([
+    { from: 'coach', text: tutorText },
+    { from: 'student', text: studentText },
+    { from: 'coach', text: 'Saved your answer.' },
+  ])
+  expect(first.container.querySelector('script')).toBeNull()
+  first.unmount()
+
+  const reopened = render(view(id))
+  for (const text of [tutorText, studentText]) {
+    expect(screen.getByText(text, { normalizer: (value) => value }).textContent).toBe(text)
+  }
+  expect(reopened.container.querySelector('script')).toBeNull()
+  expect(calls).toHaveLength(2)
+})
+
 test('each time you study is a saved conversation: reopening resumes it, and you can start a new one', async () => {
   const user = userEvent.setup()
   const opened: string[] = []

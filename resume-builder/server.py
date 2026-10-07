@@ -191,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
         except (OSError, TimeoutError):
             if not started:
                 service = 'Coach' if port == self.server.coach_port else 'Interview' if port == self.server.interview_port else 'Resume Builder'
-                self.error(503, f'{service} service is unavailable. Start the original local service and retry. Saved browser data is unchanged.')
+                self.error(503, f'{service} service is unavailable. Start the workspace and retry. Saved browser data is unchanged.')
         finally:
             stop_watch.set()
             if watcher is not None:
@@ -219,7 +219,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.command not in {'GET', 'HEAD'}:
             return self.error(405, 'Method not allowed.')
         if path == '/healthz':
-            return self.respond(200, json.dumps({'ok': True, 'service': 'wsp-workspace', 'workspace': WORKSPACE_ID}).encode())
+            health = {'ok': True, 'service': 'wsp-workspace', 'workspace': WORKSPACE_ID}
+            if not self.server.public_origin:
+                health['coachPort'] = self.server.coach_port
+            return self.respond(200, json.dumps(health).encode())
         embedded = path.startswith('/resume-builder/')
         coach = path.startswith('/coach/')
         if coach:
@@ -255,7 +258,7 @@ if __name__ == '__main__':
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=int(os.environ.get('PORT', '18897')))
     parser.add_argument('--backend-port', type=int, default=18895)
-    parser.add_argument('--coach-port', type=int, default=4194)
+    parser.add_argument('--coach-port', type=int, default=4195)
     parser.add_argument('--interview-port', type=int, default=18896)
     args = parser.parse_args()
     try:

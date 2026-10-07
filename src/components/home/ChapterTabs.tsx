@@ -48,13 +48,39 @@ export function ChapterTabs({
     </button>
   )
   return (
-    <div
-      role="tablist"
-      aria-label="Topic"
-      className={cn('flex flex-wrap', size === 'small' ? 'gap-1.5' : 'gap-y-1')}
-    >
-      {order.map((c) => tab(c, value === c, () => onChange(c), c, count?.(c)))}
-      {all && tab('all', value === null, all.onSelect, all.label, all.count)}
-    </div>
+    <>
+      <label className="mobile-topic-picker">
+        Topic
+        <select
+          value={value ?? '__all__'}
+          onChange={(event) =>
+            event.target.value === '__all__'
+              ? all?.onSelect()
+              : onChange(event.target.value as Chapter)
+          }
+        >
+          {order.map((chapter) => (
+            <option key={chapter} value={chapter}>
+              {chapter}
+              {count ? ` (${count(chapter)})` : ''}
+            </option>
+          ))}
+          {all && (
+            <option value="__all__">
+              {all.label}
+              {all.count !== undefined ? ` (${all.count})` : ''}
+            </option>
+          )}
+        </select>
+      </label>
+      <div
+        role="tablist"
+        aria-label="Topic"
+        className={cn('flex flex-wrap', size === 'small' ? 'gap-1.5' : 'gap-y-1')}
+      >
+        {order.map((c) => tab(c, value === c, () => onChange(c), c, count?.(c)))}
+        {all && tab('all', value === null, all.onSelect, all.label, all.count)}
+      </div>
+    </>
   )
 }

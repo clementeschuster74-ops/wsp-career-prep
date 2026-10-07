@@ -14,7 +14,7 @@ export type Facet = { key: string; label: string; options: FacetOption[]; select
 // inside a single thin border with dividers between them (topics are the separate pills). A button
 // that's narrowing the list takes a light blue tint.
 const group =
-  'flex h-[30px] shrink-0 divide-x divide-card-border-hover overflow-hidden rounded-md border border-card-border-hover'
+  'filter-options flex h-[30px] shrink-0 divide-x divide-card-border-hover overflow-hidden rounded-md border border-card-border-hover'
 const button = (on: boolean) =>
   cn(
     'flex items-center gap-1.5 px-2.5 text-[11.5px] whitespace-nowrap transition-colors focus-visible:relative focus-visible:ring-2 focus-visible:ring-search-border-focus focus-visible:ring-inset focus-visible:outline-none',

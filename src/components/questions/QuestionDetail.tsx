@@ -103,7 +103,7 @@ export function QuestionDetail({
   // A drill runs in place of the answer, under the question, and stays open from question to
   // question.
   const [drillMode, setDrillMode] = useState<DrillMode | null>(() =>
-    autoDrill ? loadDrillMode() : null,
+    autoDrill ? 'chat' : null,
   )
   const drilling = drillMode !== null
   const lastDrill = progress.drills[x.id]

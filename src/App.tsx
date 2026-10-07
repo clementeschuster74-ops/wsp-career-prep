@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
-import { CoachMark } from '@/components/shared/CoachMark'
+import { AIWorkspaceHeader } from '@/components/coach/AIWorkspaceHeader'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { CurriculumSections, SessionSearchResults } from '@/components/home/CurriculumSections'
@@ -8,7 +8,6 @@ import { FilterMenu } from '@/components/questions/FilterControls'
 import { StatusIcon } from '@/components/home/CurriculumSections'
 import type { LessonStatus } from '@/data/curriculum'
 import { ForYouSessions } from '@/components/home/ForYouSessions'
-import { RolePicker } from '@/components/shared/RolePicker'
 import { PlaceholderPage } from '@/components/home/PlaceholderPage'
 import { CoachWorkspace } from '@/components/coach/CoachWorkspace'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
@@ -21,9 +20,9 @@ import { useProgress } from '@/data/progress'
 import { useRole } from '@/lib/role'
 import { useWeakLessons } from '@/lib/weakLessons'
 import { cn } from '@/lib/utils'
-import { PAGES } from '@/data/nav'
+import { isAIMode, PAGES } from '@/data/nav'
 import { findLesson, type SessionRef } from '@/data/sessions'
-import { goToPage, rememberPlace } from '@/lib/lastPlace'
+import { goToAIWorkspace, goToPage, rememberPlace } from '@/lib/lastPlace'
 import { historyState, navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
 
@@ -51,9 +50,10 @@ export default function App() {
   const page = pageOf(path)
   const resumeActive = page === 'resume-builder' || page === 'networking'
   const interviewActive = page === 'mock-interviews' || page === 'coach'
+  const aiActive = isAIMode(page)
   const sidebarPage =
-    page === 'coach'
-      ? 'mock-interviews'
+    aiActive
+      ? 'coaching'
       : page === 'paper-lbo' || page === 'practice-tools'
         ? 'question-bank'
         : page
@@ -62,6 +62,10 @@ export default function App() {
   }, [page])
   const [resumeVisited, setResumeVisited] = useState(resumeActive)
   if (resumeActive && !resumeVisited) setResumeVisited(true)
+  const [mockVisited, setMockVisited] = useState(page === 'mock-interviews')
+  if (page === 'mock-interviews' && !mockVisited) setMockVisited(true)
+  const [coachVisited, setCoachVisited] = useState(page === 'coach')
+  if (page === 'coach' && !coachVisited) setCoachVisited(true)
   const topic = topicFromSlug(params.get('topic'))
   const chapter: Chapter = topic && topic !== 'all' ? topic : 'Accounting'
   const lessonId = page === 'coaching' ? subpath(path, 'coaching') : null
@@ -134,7 +138,7 @@ export default function App() {
     <div className="app-shell flex min-h-screen">
       <Sidebar
         page={sidebarPage}
-        onNavigate={(p) => goToPage(p, page)}
+        onNavigate={(p) => p === 'coaching' ? goToAIWorkspace(page) : goToPage(p, page)}
         onOpen={openLesson}
         onSearch={() => setSearching(true)}
       />
@@ -158,34 +162,10 @@ export default function App() {
       <main
         className="app-workspace relative min-w-0 flex-1 px-6"
         data-interview={interviewActive || undefined}
+        data-ai-workspace={aiActive || undefined}
         data-tool={page === 'paper-lbo' || undefined}
       >
-        {interviewActive && (
-          <div className="interview-modebar">
-            <h1>
-              <CoachMark className="size-7" />
-              Interview Coach
-            </h1>
-            <button
-              className="interview-action"
-              type="button"
-              onClick={() =>
-                page === 'coach'
-                  ? goToPage('mock-interviews', page, '/mock-interviews/new')
-                  : navigate('/coach')
-              }
-            >
-              {page === 'coach' ? (
-                'Start mock interview'
-              ) : (
-                <>
-                  <ArrowLeft size={16} />
-                  Back to Coach
-                </>
-              )}
-            </button>
-          </div>
-        )}
+        {aiActive && <AIWorkspaceHeader page={page} />}
         {page === 'paper-lbo' && (
           <div className="tool-modebar">
             <button type="button" onClick={() => goToPage('question-bank', page)}>
@@ -195,7 +175,7 @@ export default function App() {
             <span>Paper LBO</span>
           </div>
         )}
-        {interviewActive && (
+        {(mockVisited || interviewActive) && (
           <div
             className="mock-mode"
             hidden={page !== 'mock-interviews'}
@@ -214,12 +194,12 @@ export default function App() {
             view={page === 'networking' ? 'networking' : 'resume'}
           />
         )}
-        {resumeActive || page === 'practice-tools' ? null : page === 'coach' ||
-          page === 'paper-lbo' ? (
-          <CoachWorkspace key={page} view={page} />
+        {coachVisited && <CoachWorkspace view="coach" active={page === 'coach'} />}
+        {resumeActive || page === 'practice-tools' || page === 'coach' ? null : page === 'paper-lbo' ? (
+          <CoachWorkspace view="paper-lbo" />
         ) : session ? (
           <SessionView
-            key={sessionKey}
+            key={`${lessonId}:${sessionKey}`}
             session={session}
             focus={params.get('focus') ?? undefined}
             from={params.get('from') ?? undefined}
@@ -259,15 +239,11 @@ export default function App() {
           />
         ) : (
           <>
-            <div className="mx-auto max-w-[1024px] pt-[47px] pb-16">
-              <div className="flex items-start justify-between gap-4">
-                <h1 className="flex items-center gap-3 text-[26px] leading-8 font-semibold text-ink-strong">
-                  <current.icon className="size-[26px] shrink-0" strokeWidth={1.75} />
-                  {current.label}
-                </h1>
-                <RolePicker />
+            <div className="study-library mx-auto max-w-[1024px] pb-16">
+              <div className="study-session-header flex items-start justify-between gap-4">
+                <h2 className="text-[21px] leading-7 font-semibold text-ink-strong">Study Sessions</h2>
               </div>
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <div className="study-library-toolbar mt-4 flex flex-wrap items-center justify-between gap-3">
                 {/* For you, or the whole library; status is a filter on the library */}
                 <div role="tablist" aria-label="Show" className="flex gap-1">
                   {[
@@ -291,6 +267,7 @@ export default function App() {
                     </button>
                   ))}
                 </div>
+                <ListSearch value={query} onChange={setQuery} label="Search all sessions" />
               </div>
               {/* For you cuts across topics; All sessions browses the library a topic at a time.
                   The search box stays in one place for both, so typing on For you (which moves
@@ -309,8 +286,7 @@ export default function App() {
                 </div>
               )}
               {/* Search and Filters, like the Question Bank's: Status, with what's on as a chip */}
-              <div className={cn('flex flex-wrap items-center gap-2', library ? 'mt-4' : 'mt-5')}>
-                <ListSearch value={query} onChange={setQuery} label="Search all sessions" />
+              <div className="mt-4 flex flex-wrap items-center gap-2" hidden={!library}>
                 {library && (
                   <FilterMenu
                     facets={[

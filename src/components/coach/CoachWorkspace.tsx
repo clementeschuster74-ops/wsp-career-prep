@@ -9,8 +9,8 @@ import { useRole } from '@/lib/role'
 export type CoachView = 'coach' | 'paper-lbo'
 const TITLES = { coach: 'Coach', 'paper-lbo': 'Paper LBO' }
 
-// Unmounting on navigation releases the original Coach's microphone and streams.
-export function CoachWorkspace({ view }: { view: CoachView }) {
+// Retain the expensive view, but explicitly release microphone/streams when inactive.
+export function CoachWorkspace({ view, active = true }: { view: CoachView; active?: boolean }) {
   const origin = workspaceOrigin(window.location)
   const frame = useRef<HTMLIFrameElement>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>(() =>
@@ -23,6 +23,7 @@ export function CoachWorkspace({ view }: { view: CoachView }) {
   const synchronize = useCallback(() => {
     if (!origin) return
     frame.current?.contentWindow?.postMessage({ type: 'wsp-coach-navigate', view, role }, origin)
+    frame.current?.contentWindow?.postMessage({ type: 'wsp-coach-visibility', active }, origin)
     frame.current?.contentWindow?.postMessage(
       {
         type: 'wsp-theme',
@@ -30,7 +31,8 @@ export function CoachWorkspace({ view }: { view: CoachView }) {
       },
       origin,
     )
-  }, [view, role, origin])
+  }, [view, role, origin, active])
+  useEffect(synchronize, [synchronize])
   useEffect(() => {
     if (!origin) return
     const timer = window.setTimeout(
@@ -47,11 +49,11 @@ export function CoachWorkspace({ view }: { view: CoachView }) {
       )
         return
       if (event.data.type === 'wsp-coach-start-mock') {
-        if (view === 'coach') navigate('/mock-interviews/new')
+        if (active && view === 'coach') navigate('/mock-interviews/new')
         return
       }
       if (event.data.type === 'wsp-paper-lbo-back') {
-        if (view === 'paper-lbo') goToPage('question-bank', 'paper-lbo')
+        if (active && view === 'paper-lbo') goToPage('question-bank', 'paper-lbo')
         return
       }
       window.clearTimeout(timer)
@@ -66,11 +68,20 @@ export function CoachWorkspace({ view }: { view: CoachView }) {
       window.removeEventListener('message', ready)
       observer.disconnect()
     }
-  }, [attempt, origin, synchronize, view])
+  }, [attempt, origin, synchronize, view, active])
 
   return (
-    <section aria-label={title} className="module-workspace">
-      {status !== 'ready' && (
+    <section aria-label={title} className="module-workspace" hidden={!active} inert={!active} data-loading={status !== 'ready' || undefined}>
+      {status === 'loading' && view === 'coach' ? (
+        <div className="coach-loading-skeleton" role="status" aria-label="Loading Coach">
+          <div className="coach-skeleton-rail" aria-hidden="true"><i /><i /><i /></div>
+          <div className="coach-skeleton-content" aria-hidden="true">
+            <div className="coach-skeleton-heading" />
+            <div className="coach-skeleton-description" />
+            <div className="coach-skeleton-composer" />
+          </div>
+        </div>
+      ) : status !== 'ready' && (
         <div
           className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-page px-10 text-center"
           role="status"
@@ -130,6 +141,8 @@ export function CoachWorkspace({ view }: { view: CoachView }) {
           src={`${origin}/coach/?view=${view}`}
           title={`${title} workspace`}
           allow="microphone"
+          inert={!active || status !== 'ready'}
+          aria-hidden={!active || status !== 'ready'}
           onLoad={synchronize}
         />
       )}

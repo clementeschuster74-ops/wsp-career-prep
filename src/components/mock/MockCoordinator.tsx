@@ -1,4 +1,4 @@
-import { ArrowUp, ChevronLeft, Mic } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { CHAPTERS, chaptersFor, ROLES, type Chapter, type Role } from '@/data/curriculum'
 import { TIER_LABEL } from '@/data/questionMeta'
@@ -22,8 +22,7 @@ import { aiCoordinator } from '@/lib/interviewAI'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
-import { speechSupported, useSpeech } from '@/lib/speech'
-import { cn } from '@/lib/utils'
+import { AIComposer, useConversationVoice } from '../shared/AIComposer'
 import { QuestionCard, type CardOption } from './QuestionCard'
 import { suggestionsFor, type Suggestion } from './suggestions'
 
@@ -184,9 +183,18 @@ export function MockCoordinator({
         ],
   )
 
-  const speech = useSpeech()
-  const dictating = speech.listening
   const [text, setText] = useState('')
+  const lastAgent = [...turns].reverse().find((turn) => turn.from === 'agent')
+  const audio = useConversationVoice(
+    text,
+    setText,
+    lastAgent?.from === 'agent'
+      ? [lastAgent.text, lastAgent.bold, lastAgent.after].filter(Boolean).join(' ')
+      : '',
+    active,
+  )
+  const speech = audio.speech
+  const dictating = speech.listening
   const transcriptRef = useRef<HTMLElement>(null)
   const pause = useEffectEvent(() => {
     if (speech.listening) setText(speech.transcript)
@@ -436,8 +444,7 @@ export function MockCoordinator({
   const send = () => {
     const message = (dictating ? speech.transcript : text).trim()
     if (!activeRef.current || !message || busy) return
-    speech.stop()
-    speech.setTranscript('')
+    audio.beforeSend()
     setText('')
     say(message, false)
   }
@@ -522,7 +529,7 @@ export function MockCoordinator({
   }
 
   return (
-    <div className="mock-stage mx-auto flex min-h-0 max-w-[820px] flex-col pt-3">
+    <div className="mock-stage mock-setup mx-auto flex min-h-0 max-w-[820px] flex-col pt-3">
       <div className="flex h-[50px] shrink-0 items-center gap-3 pt-1">
         <button
           type="button"
@@ -563,57 +570,25 @@ export function MockCoordinator({
         )}
       </section>
 
-      <div className="shrink-0 bg-page pt-2 pb-4">
+      <div className="mock-dock shrink-0 bg-page pt-2 pb-4">
         {card}
-        {speech.error && <p className="mb-1.5 px-1 text-[12px] text-level-hard">{speech.error}</p>}
-        <div className="ai-composer mock-composer flex items-end gap-3 px-3 py-2">
-          <textarea
-            aria-label="Message the coordinator"
-            rows={1}
-            value={dictating ? speech.transcript : text}
-            readOnly={dictating}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault()
-                send()
-              }
-            }}
-            placeholder={dictating ? 'Listening…' : 'Or reply directly…'}
-            className="[field-sizing:content] max-h-48 min-h-8 flex-1 resize-none bg-transparent px-1.5 py-1.5 text-[14.5px] leading-snug text-ink outline-none placeholder:text-placeholder"
-          />
-          {speechSupported && (
-            <button
-              type="button"
-              aria-label={dictating ? 'Stop talking' : 'Say it out loud'}
-              title={dictating ? 'Stop talking' : 'Say it out loud'}
-              aria-pressed={dictating || undefined}
-              onClick={() => {
-                if (dictating) {
-                  speech.stop()
-                  setText(speech.transcript)
-                } else speech.start(text)
-              }}
-              className={cn(
-                'flex size-8 shrink-0 items-center justify-center rounded-full transition-colors',
-                dictating
-                  ? 'bg-level-hard/15 text-level-hard'
-                  : 'text-icon-muted hover:bg-row hover:text-ink-strong',
-              )}
-            >
-              <Mic className="size-4" strokeWidth={2} />
-            </button>
-          )}
-          <button
-            type="button"
-            aria-label="Send"
-            disabled={busy || !(dictating ? speech.transcript : text).trim()}
-            onClick={send}
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-page hover:brightness-95 disabled:opacity-40"
-          >
-            <ArrowUp className="size-4" strokeWidth={2.25} />
-          </button>
-        </div>
+        <AIComposer
+          label="Message the coordinator"
+          value={dictating ? speech.transcript : text}
+          onChange={setText}
+          onSend={send}
+          busy={busy}
+          disabled={!active}
+          dictating={dictating}
+          error={speech.error}
+          {...audio}
+          actions={[
+            {
+              label: 'Adjust interview setup',
+              onClick: () => setTurns((all) => [...all, ask('adjust', '')]),
+            },
+          ]}
+        />
       </div>
     </div>
   )

@@ -30,6 +30,8 @@ The gateway routes interview `/api/drill`, `/api/session`, `/api/interview` and 
 
 `node scripts/build-resume.mjs [path-to-original-resume-checkout]` copies only the original public allowlist and approved asset folders. It does not modify the original checkout. Application builds stay owned by the parent WSP build scripts.
 
+The packaging adapter keeps the editor tabs, live paper and selection overlays in the same collapse/expand animation, and observes preview-stage resizing from the outer sidebar. `node resume-builder/check-panel-motion.mjs` checks their frame-by-frame alignment, interrupted toggles, reduced motion, both themes, document proportions and unchanged saved data. Set `WSP_WORKSPACE_ORIGIN` if the gateway is not on port 18898.
+
 `python3 resume-builder/check.py` checks the running gateway, asset integrity, upstream bootstrap, rejected foreign origins/hosts, traversal rejection and frame restriction. Browser verification uses isolated synthetic storage so original and user libraries remain unchanged.
 
 `node resume-builder/check-browser.mjs` exercises editing, save/reload, real PDF/DOCX export, DOCX import and the native SuperDoc runtime. The verified synthetic export artifacts and sizes are in `evidence/exports.json`: one-page PDF (117,144 bytes) and DOCX (462,582 bytes), with the exported DOCX re-imported successfully into six sections. Provider AI, microphone/audio, Gmail and live jobs were preserved but not exercised with live accounts during this integration.

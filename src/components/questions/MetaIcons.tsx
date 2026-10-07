@@ -100,7 +100,7 @@ export function QuestionMeta({
   className?: string
 }) {
   return (
-    <span className={cn('flex items-center gap-3 text-[13px] text-muted', className)}>
+    <span className={cn('question-meta flex items-center gap-3 text-[13px] text-muted', className)}>
       {tier && tier !== 'other' && (
         <span className="flex items-center gap-1.5">
           <TierIcon tier={tier} />

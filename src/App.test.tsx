@@ -15,7 +15,8 @@ const library = (path = '/sessions?topic=accounting&show=all') =>
 test('opens on For you; All shows Accounting with its Red Book sections', async () => {
   const user = userEvent.setup()
   render(<App />)
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Study Sessions')
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI Coach')
+  expect(screen.getByRole('heading', { level: 1, name: 'AI Coach' }).querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
   expect(screen.getByRole('tab', { name: 'For you' })).toHaveAttribute('aria-selected', 'true')
   // Status isn't a tab; it's a filter on All sessions
   expect(screen.queryByRole('tab', { name: 'In progress' })).not.toBeInTheDocument()
@@ -24,6 +25,7 @@ test('opens on For you; All shows Accounting with its Red Book sections', async 
 
   await user.click(screen.getByRole('tab', { name: 'All sessions' }))
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+    'Study Sessions',
     'Financial Statements & Accrual Concepts',
     'Financial Statement Analysis',
     'Advanced Accounting',
@@ -65,6 +67,7 @@ test('search filters cards within the chapter', async () => {
   await user.type(search, 'deferred revenue')
   expect(main().getByText('Working Capital Line Items')).toBeInTheDocument()
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+    'Study Sessions',
     'Financial Statements & Accrual Concepts',
   ])
 
@@ -80,7 +83,7 @@ test('search filters cards within the chapter', async () => {
   // Escape clears the search
   await user.keyboard('{Escape}')
   expect(search).toHaveValue('')
-  expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3)
+  expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(4)
 })
 
 test('searching from For you moves to All sessions', async () => {
@@ -187,8 +190,8 @@ test('a question reopened from the sidebar goes back to its list, not the page y
   expect(window.location.pathname).toBe('/questions/ACC-1')
 
   // Away to Mock Interviews, then back: the sidebar reopens the question
-  await user.click(nav.getByRole('button', { name: 'Interview Coach' }))
-  await screen.findByRole('heading', { level: 1, name: 'Interview Coach' })
+  await user.click(nav.getByRole('button', { name: 'AI Coach' }))
+  await screen.findByRole('heading', { level: 1, name: 'AI Coach' })
   await user.click(nav.getByRole('button', { name: 'Question Bank' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions/ACC-1'))
 
@@ -206,7 +209,7 @@ test('main nav switches between Question Bank, Study Sessions, Interview Coach a
   const user = userEvent.setup()
   render(<App />)
   const nav = within(screen.getByRole('navigation', { name: 'Main' }))
-  expect(nav.getByRole('button', { name: 'Study Sessions' })).toHaveAttribute(
+  expect(nav.getByRole('button', { name: 'AI Coach' })).toHaveAttribute(
     'aria-current',
     'page',
   )
@@ -216,15 +219,15 @@ test('main nav switches between Question Bank, Study Sessions, Interview Coach a
     await screen.findByRole('heading', { level: 1, name: 'Question Bank' }),
   ).toBeInTheDocument()
 
-  await user.click(nav.getByRole('button', { name: 'Interview Coach' }))
+  await user.click(nav.getByRole('button', { name: 'AI Coach' }))
   expect(
-    await screen.findByRole('heading', { level: 1, name: 'Interview Coach' }),
+    await screen.findByRole('heading', { level: 1, name: 'AI Coach' }),
   ).toBeInTheDocument()
 
   await user.click(nav.getByRole('button', { name: 'Report Card' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Report Card' })).toBeInTheDocument()
 
-  await user.click(nav.getByRole('button', { name: 'Study Sessions' }))
+  await user.click(nav.getByRole('button', { name: 'AI Coach' }))
   expect(screen.getByRole('region', { name: 'For you' })).toBeInTheDocument()
 })
 
@@ -585,8 +588,8 @@ test('the URL records where you are, so links and reloads land in the same place
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
     'The Three Financial Statements',
   )
-  await user.click(screen.getByRole('button', { name: 'Interview Coach' }))
-  expect(window.location.pathname).toBe('/mock-interviews')
+  await user.click(screen.getByRole('button', { name: 'AI Coach' }))
+  expect(window.location.pathname).toBe('/sessions')
 })
 
 test('"Always show answers" opens answers on the questions that follow, and is remembered', async () => {
@@ -841,7 +844,7 @@ test('leaving a section from the sidebar and coming back returns to where you we
   const question = heading.textContent
   const sidebar = within(screen.getByRole('complementary'))
 
-  await user.click(sidebar.getByRole('button', { name: 'Study Sessions' }))
+  await user.click(sidebar.getByRole('button', { name: 'AI Coach' }))
   expect(window.location.pathname).toBe('/sessions')
   await user.click(sidebar.getByRole('button', { name: 'Question Bank' }))
   expect(window.location.pathname).toBe('/questions/ACC-2')

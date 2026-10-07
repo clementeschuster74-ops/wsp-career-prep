@@ -1,6 +1,7 @@
 """Gateway trust-boundary regression checks; no application services required."""
 import base64
 import importlib.util
+import json
 from contextlib import contextmanager, ExitStack
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -47,6 +48,12 @@ def request(port, path='/healthz', headers=None, method='GET'):
 
 
 class GatewayTests(unittest.TestCase):
+    def test_local_health_reports_routing_without_exposing_hosted_ports(self):
+        with gateway() as port:
+            self.assertEqual(json.loads(request(port)[2])['coachPort'], 4194)
+        with gateway('https://career.example') as port:
+            self.assertNotIn('coachPort', json.loads(request(port)[2]))
+
     def test_shared_public_links_open_without_allowing_cross_site_api_requests(self):
         navigation = {'Host': 'career.example', 'Sec-Fetch-Site': 'cross-site',
                       'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document'}
