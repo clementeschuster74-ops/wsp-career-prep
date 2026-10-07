@@ -1,8 +1,9 @@
-import { BookOpen, MessageSquare, MessagesSquare, Search } from 'lucide-react'
+import { BookOpen, MessageSquare, MessagesSquare, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { searchHistory, searchMocks } from '@/data/historySearch'
 import { mockTitle, originLabel, useProgress, type Conversation } from '@/data/progress'
 import { cn } from '@/lib/utils'
+import { Modal } from '@/components/shared/Modal'
 
 // Search across the student's study history (⌘K or the sidebar's Search): study sessions by
 // title and saved conversations by what was said, grouped by session. Arrow keys move, Enter
@@ -43,19 +44,17 @@ export function SearchDialog({
 
   let n = -1
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-center bg-black/25 px-4 pt-[12vh]"
-      onPointerDown={(e) => e.target === e.currentTarget && onClose()}
+    <Modal
+      label="Search your study history"
+      className="justify-center px-4 pt-[12vh]"
+      onClose={onClose}
     >
       <div
-        role="dialog"
-        aria-label="Search your study history"
         className="flex max-h-[70vh] w-full max-w-[600px] flex-col overflow-hidden rounded-xl border border-card-border bg-surface shadow-2xl"
       >
         <label className="flex h-12 shrink-0 items-center gap-2.5 border-b border-card-border px-4">
           <Search className="size-4 shrink-0 text-search-icon" strokeWidth={2} />
           <input
-            autoFocus
             aria-label="Search"
             value={query}
             onChange={(e) => {
@@ -63,8 +62,7 @@ export function SearchDialog({
               setActive(0)
             }}
             onKeyDown={(e) => {
-              if (e.key === 'Escape') onClose()
-              else if (e.key === 'ArrowDown') {
+              if (e.key === 'ArrowDown') {
                 e.preventDefault()
                 setActive((a) => Math.min(a + 1, items.length - 1))
               } else if (e.key === 'ArrowUp') {
@@ -75,9 +73,10 @@ export function SearchDialog({
             placeholder="Search study sessions, conversations and mock interviews…"
             className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-search-placeholder"
           />
-          <kbd className="rounded border border-field-border px-1.5 text-[11px] text-muted">
-            esc
-          </kbd>
+          <button type="button" aria-label="Close search" onClick={onClose}
+            className="-mr-3 flex size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-row hover:text-ink">
+            <X size={18} aria-hidden="true" />
+          </button>
         </label>
 
         <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto p-2">
@@ -194,7 +193,7 @@ export function SearchDialog({
           )}
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }
 

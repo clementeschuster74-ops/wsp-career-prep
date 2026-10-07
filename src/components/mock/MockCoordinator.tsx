@@ -529,7 +529,10 @@ export function MockCoordinator({
   }
 
   return (
-    <div className="mock-stage mock-setup mx-auto flex min-h-0 max-w-[820px] flex-col pt-3">
+    <div
+      className="mock-stage mock-setup mx-auto flex min-h-0 max-w-[820px] flex-col pt-3"
+      data-intro={turns.length === 2 || undefined}
+    >
       <div className="flex h-[50px] shrink-0 items-center gap-3 pt-1">
         <button
           type="button"

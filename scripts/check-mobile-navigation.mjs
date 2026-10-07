@@ -7,6 +7,7 @@ const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898';
 assert.ok(['localhost','127.0.0.1'].includes(new URL(origin).hostname));
 const { chromium } = await import(pathToFileURL(resolve(process.env.WSP_RESUME_SOURCE || resolve(homedir(),'Desktop/render-deploy-wsp'),'node_modules/playwright/index.mjs')));
 const browser = await chromium.launch({headless:true});
+const widthFailures = [];
 await mkdir('output/mobile',{recursive:true});
 async function checkHeader(page,width,open=false) {
   const trigger=page.getByRole('button',{name:open?'Close navigation':'Menu',exact:true});
@@ -41,6 +42,11 @@ try {
     await checkHeader(page,width,true);
     const column=await page.locator('.sidebar-expanded-content').boundingBox();
     assert.ok(Math.abs(column.x+column.width/2-width/2)<1,'Menu column is centered');
+    if (Math.abs(column.x-16)>1 || Math.abs(column.width-(width-32))>1) {
+      const failure=`${width}/${theme}/${reducedMotion}: navigation must use ${width-32}px with 16px gutters; got ${column.width}px at x=${column.x}`;
+      widthFailures.push(failure);
+      console.error(failure);
+    }
     const hierarchy=await page.locator('.sidebar-frame').evaluate(e=>{
       const nav=getComputedStyle(e.querySelector('.sidebar-link'));
       const search=getComputedStyle(e.querySelector('.sidebar-history > button'));
@@ -62,6 +68,7 @@ try {
     assert.ok(hit,'Closed menu cannot intercept page controls');
     await page.close();
   }
+  assert.deepEqual(widthFailures, [], 'Expanded mobile navigation fills the available width');
   for(const theme of ['light','dark']) {
     const page=await browser.newPage({viewport:{width:896,height:849},reducedMotion:'reduce'});
     await page.addInitScript(theme=>localStorage.setItem('theme',theme),theme);
@@ -89,5 +96,5 @@ try {
     await page.screenshot({path:`output/mobile/menu-trigger-desktop-${theme}.png`});
     await page.close();
   }
-  console.log('PASS: visible Menu/Close labels, 20px icons, 44px targets, non-overlapping brand, full-screen navigation, motion, interruption, focus/scroll restoration at320/390/430/768/896 in both themes; exact Coach route captured at896x849; desktop sidebar unchanged.');
+  console.log('PASS: visible Menu/Close labels, 20px icons, 44px targets, non-overlapping brand, full-width navigation with 16px gutters, motion, interruption, focus/scroll restoration at320/390/430/768/896 in both themes; exact Coach route captured at896x849; desktop sidebar unchanged.');
 } finally {await browser.close();}

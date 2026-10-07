@@ -126,7 +126,7 @@ function UserRow() {
         type="button"
         aria-label="Log out"
         title="Log out"
-        className="shrink-0 text-ink opacity-50 hover:opacity-100"
+        className="flex shrink-0 items-center justify-center text-ink opacity-50 hover:opacity-100"
       >
         <LogOut className="size-4" strokeWidth={1.75} />
       </button>

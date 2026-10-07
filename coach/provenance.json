@@ -2,8 +2,8 @@
   "source": "WSP - HTML",
   "revision": "e99e7d79a6f07fd5727017e08e7309968c20a5ad",
   "sourceSha256": "76f5084d189d3abb039245abb13a6d089ac3776a0389d351a49273ae8c1fbf6b",
-  "packagedSha256": "4b461533db2e9e9a5de269c983d3d09b9f161a6e76f3624353dece03bf45fe46",
-  "bytes": 12408051,
+  "packagedSha256": "07577fc57fc3c9dd0b8b9f3f546a3030ca08cfc4f2403dfb5c5c89b5919baccc",
+  "bytes": 12408099,
   "evidence": "output/playwright/plasma-merge-4194/HANDOFF.md",
   "includes": [
     "original Coach engine and single microphone pipeline",

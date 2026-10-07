@@ -46,7 +46,7 @@ export function DemoMenu() {
         title="Demo progress"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={cn('flex text-ink opacity-50 hover:opacity-100', open && 'opacity-100')}
+        className={cn('flex items-center justify-center text-ink opacity-50 hover:opacity-100', open && 'opacity-100')}
       >
         <FlaskConical className="size-4" strokeWidth={1.75} />
       </button>
@@ -54,7 +54,7 @@ export function DemoMenu() {
         <div
           role="menu"
           aria-label="Demo progress"
-          className="absolute bottom-full left-1/2 z-40 mb-2 w-[230px] -translate-x-1/2 rounded-xl border border-card-border bg-surface p-1.5 shadow-lg"
+          className="sidebar-demo-menu absolute bottom-full left-1/2 z-40 mb-2 w-[230px] -translate-x-1/2 rounded-xl border border-card-border bg-surface p-1.5 shadow-lg"
         >
           <p className="px-2.5 pt-1 pb-1.5 text-[11.5px] leading-snug text-muted">
             For reviewers: see the app partway through preparing for {role}.
