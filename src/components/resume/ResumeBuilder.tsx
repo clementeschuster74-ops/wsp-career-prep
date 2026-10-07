@@ -99,7 +99,6 @@ export function ResumeBuilder({
       hidden={!active}
       aria-label={title}
       className="resume-workspace"
-      style={{ height: '100vh', position: 'relative' }}
     >
       {status !== 'ready' && (
         <div

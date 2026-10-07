@@ -33,7 +33,7 @@ export function ReportCard() {
   const card = reportCard(role, progress.drills)
 
   return (
-    <div className="mx-auto max-w-[1024px] pt-[47px] pb-16">
+    <div className="report-card mx-auto max-w-[1024px] pt-[47px] pb-16">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <h1 className="flex items-center gap-3 text-[26px] leading-8 font-semibold text-ink-strong">
           <GraduationCap className="size-[26px] shrink-0" strokeWidth={1.75} />
@@ -67,7 +67,7 @@ export function ReportCard() {
             </p>
           </div>
           {/* What the level rests on */}
-          <div className="flex justify-center gap-8 md:justify-end md:pr-6">
+          <div className="report-metrics flex justify-center gap-8 md:justify-end md:pr-6">
             <Ring
               label="Coverage"
               value={`${Math.round(card.overall.coverage * 100)}%`}
@@ -160,7 +160,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
   const action = topicAction(t, useProgress().drills)
   return (
     // The topic name is the row's link (stretched over it); the action sits above it.
-    <li className="relative grid grid-cols-[minmax(0,1fr)_132px_64px_minmax(120px,170px)_170px] items-center gap-4 px-1 py-3 hover:bg-row">
+    <li className="report-topic relative grid grid-cols-[minmax(0,1fr)_132px_64px_minmax(120px,170px)_170px] items-center gap-4 px-1 py-3 hover:bg-row">
       <button
         type="button"
         onClick={() => navigate(questionsUrl({ ...ALL, yours: true, topic: t.topic }))}
@@ -264,7 +264,7 @@ function HowItWorks({ role }: { role: Role }) {
         <div
           role="dialog"
           aria-label="How your level is worked out"
-          className="absolute top-full right-0 z-30 mt-1.5 w-[340px] space-y-2.5 rounded-xl border border-card-border bg-surface p-4 text-[12.5px] leading-normal text-card-body shadow-lg"
+          className="report-explanation absolute top-full right-0 z-30 mt-1.5 w-[340px] space-y-2.5 rounded-xl border border-card-border bg-surface p-4 text-[12.5px] leading-normal text-card-body shadow-lg"
         >
           <p>
             <span className="font-medium text-ink-strong">Always-asked questions</span> are the ones

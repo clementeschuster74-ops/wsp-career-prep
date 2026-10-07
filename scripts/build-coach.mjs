@@ -30,6 +30,35 @@ for (const [before, after] of transforms) {
   assert.equal(adaptedHost.split(before).length, 2, 'Coach startup adaptation boundary changed.');
   adaptedHost = adaptedHost.replace(before, after);
 }
+// Keep the native stop action available to touch users while a voice draft is typed.
+// Adapt source during packaging; preserve the upstream checkout and its onEnd cleanup.
+const voicePath = resolve(source, 'src/features/coach/CoachVoicePanel.tsx');
+const voice = await readFile(voicePath, 'utf8');
+assert.equal(sha256(voice), '1dc945460667c78d7ce73251a07ae3571fdedb642a39fbf4cf2544bb1e0d9e8c', 'Coach voice source changed; review end-control adaptation.');
+const conditionalExit = '{!canSubmit || lifecycle === "local" ? (\n                  <VoiceExitButton disabled={lifecycle === "ending"} onClick={onEnd} />\n                ) : null}';
+assert.equal(voice.split(conditionalExit).length, 2, 'Coach voice exit boundary changed.');
+const adaptedVoice = voice.replace(conditionalExit, '<VoiceExitButton disabled={lifecycle === "ending"} onClick={onEnd} />');
+const sessionPath = resolve(source, 'src/features/coach/CoachSession.tsx');
+const session = await readFile(sessionPath, 'utf8');
+assert.equal(sha256(session), 'd29ce1eb65e849112fa3132d3bed1efd95f60703ae9fda9440a92e404acb327e', 'Coach session source changed; review draft handoff.');
+const endBoundary = '  const endVoiceAndRestoreFocus = (): void => {\n';
+assert.equal(session.split(endBoundary).length, 2, 'Coach draft handoff boundary changed.');
+const adaptedSession = session.replace(endBoundary, endBoundary + `    if (coach.voice.lifecycle !== "local" && coach.voice.draft.trim()) {
+      const spokenDraft = coach.voice.draft;
+      coach.setDraft(thread.id, draft.trim() && draft.trim() !== spokenDraft.trim()
+        ? draft + "\\n\\n" + spokenDraft : spokenDraft);
+    }
+`);
+const appPath = resolve(source, 'src/App.tsx');
+let adaptedApp = await readFile(appPath, 'utf8');
+assert.equal(sha256(adaptedApp), '379f6af9d2a55c59d2891d6001e424b1b3ae9fb12f27b8af2cf3f74362363c8b', 'Coach app source changed; review direct-entry adaptation.');
+for (const [before, after] of [
+  ['const [view, setView] = useState<ViewName>("practice");', 'const [view, setView] = useState<ViewName>(() => new URLSearchParams(window.location.search).get("view") === "coach" ? "coach" : "practice");'],
+  ['const [coachFeatureRequested, setCoachFeatureRequested] = useState(false);', 'const [coachFeatureRequested, setCoachFeatureRequested] = useState(view === "coach");'],
+]) {
+  assert.equal(adaptedApp.split(before).length, 2, 'Coach direct-entry boundary changed.');
+  adaptedApp = adaptedApp.replace(before, after);
+}
 // Only revision metadata survives for the existing no-match protocol: no PDFs,
 // passages, notes, retrieval index, or claims that Books are available.
 const knowledgeBytes = await readFile(resolve(root, 'runtime/coach/src/data/bookKnowledge.generated.json'));
@@ -48,7 +77,7 @@ const outDir = await mkdtemp(resolve(tmpdir(), 'wsp-coach-no-books-'));
 let moduleSource;
 try {
   await build({ root: source, configFile: resolve(source, 'vite.config.ts'), base: './', publicDir: false,
-    plugins: [{ name: 'coach-without-books', enforce: 'pre', transform(code, id) { return id === hostPath ? adaptedHost : id === packsPath ? packs : null; } }],
+    plugins: [{ name: 'coach-without-books', enforce: 'pre', transform(code, id) { return id === hostPath ? adaptedHost : id === voicePath ? adaptedVoice : id === sessionPath ? adaptedSession : id === appPath ? adaptedApp : id === packsPath ? packs : null; } }],
     build: { outDir, emptyOutDir: true, cssCodeSplit: false, assetsInlineLimit: Number.MAX_SAFE_INTEGER,
       modulePreload: false, rolldownOptions: { output: { codeSplitting: false } } },
   });

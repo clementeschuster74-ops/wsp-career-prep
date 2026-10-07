@@ -11,6 +11,15 @@
   let restoreHostFocus = null;
   let paperLaunchRequested = false;
   let voiceFailure = null;
+  let responseMenu = null;
+  document.documentElement.dataset.embeddedHost = hostView;
+  let revealPending = false;
+  let hostActive = true;
+  function stopActivity() {
+    document.querySelector('.coach-voice-exit:not(:disabled)')?.click();
+    document.querySelector('.speech-dictation-stop')?.click();
+    document.querySelector('.coach-stop:not(:disabled)')?.click();
+  }
   function showVoiceFailure() {
     const notices = document.querySelector('.coach-voice-panel[data-lifecycle="error"] .coach-voice-notices');
     const existing = document.getElementById('wsp-coach-voice-recovery');
@@ -60,6 +69,15 @@
   document.addEventListener('keydown', () => { restoreHostFocus = null; }, true);
   function tailorCoach() {
     if (hostView !== 'coach') return;
+    if (!hostActive) stopActivity();
+    const menu = document.querySelector('.coach-view .coach-response-menu');
+    if (menu !== responseMenu) {
+      responseMenu = menu;
+      // Below-answer menus may extend past the transcript edge; reveal them once.
+      if (menu && hostActive) requestAnimationFrame(() => {
+        if (menu.isConnected) menu.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      });
+    }
     // Empty chat history should not take a third of the workspace on first entry.
     // Invoke the original close action once; later user choices remain in charge.
     if (hostView === 'coach' && !checkedInitialHistory) {
@@ -112,13 +130,26 @@
       }
     }
     tailorCoach();
-    if (!ready) {
-      ready = true;
-      parent.postMessage({ type: 'wsp-coach-ready' }, location.origin);
+    if (!ready && !revealPending) {
+      // The generic shell can finish before Coach exists. Reveal only the usable
+      // requested surface, after its initial history layout has been applied.
+      const surfaceReady = hostView !== 'coach' || document.querySelector('.coach-view .coach-composer, .coach-view [role="alert"]');
+      if (!surfaceReady) return;
+      revealPending = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        ready = true;
+        document.documentElement.dataset.embeddedReady = 'true';
+        parent.postMessage({ type: 'wsp-coach-ready' }, location.origin);
+      }));
     }
   }
   window.addEventListener('message', event => {
     if (event.source !== parent || event.origin !== location.origin) return;
+    if (event.data?.type === 'wsp-coach-visibility' && typeof event.data.active === 'boolean') {
+      hostActive = event.data.active;
+      if (!hostActive) stopActivity();
+      return;
+    }
     if (event.data?.type === 'wsp-coach-navigate' && views.has(event.data.view)) {
       if (event.data.view !== desiredView) paperLaunchRequested = false;
       desiredView = hostView = event.data.view;
@@ -131,8 +162,7 @@
   window.addEventListener('pagehide', () => {
     // A destroyed iframe does not run React unmount effects. Reuse its explicit
     // stop controls while the document still owns the microphone and transport.
-    document.querySelector('.coach-voice-exit')?.click();
-    document.querySelector('.coach-stop')?.click();
+    stopActivity();
   });
   // The verified source renders plan, quiz, then mock in this fixed starter group.
   // Capture before React handles it so both entry points share the primary Mock flow.

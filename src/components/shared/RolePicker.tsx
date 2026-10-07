@@ -7,14 +7,14 @@ import { setRole, useRole } from '@/lib/role'
 export function RolePicker() {
   const role = useRole()
   return (
-    <label className="flex shrink-0 items-center gap-2 text-[12px] text-muted">
+    <label className="role-picker flex shrink-0 items-center gap-2 text-[12px] text-muted">
       Preparing for
       <span className="relative">
         <select
           aria-label="Role"
           value={role}
           onChange={(e) => setRole(e.target.value as Role)}
-          className="h-[38px] cursor-pointer appearance-none rounded-lg border border-field-border bg-surface pr-9 pl-3 text-[13px] font-medium text-ink-strong hover:bg-row"
+          className="h-11 cursor-pointer appearance-none items-center rounded-lg border border-field-border bg-surface pr-9 pl-3 text-[13px] font-medium text-ink-strong hover:bg-row"
         >
           {ROLES.map((r) => (
             <option key={r}>{r}</option>

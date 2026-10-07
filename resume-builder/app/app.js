@@ -1239,11 +1239,12 @@ function transitionWorkspace(update, { direct = false } = {}) {
   if (direct || !document.startViewTransition) {
     // Move the live paper without cross-fading differently sized snapshots.
     // This also covers browsers without the View Transitions API.
-    const panels = [els.workspaceEditor, $("#template-gallery")];
-    const nodes = [...panels, els.preview, $("#sidebar-toggle")];
+    const panels = [els.workspaceEditor, $("#template-gallery"), $(".workspace-navigation")];
+    const nodes = [...panels, els.preview, $("#sidebar-toggle"), $("#preview-selection-frame"), $("#preview-line-selection"), $("#preview-refine-tools")];
     const before = nodes.map(node => node.getBoundingClientRect());
-    const visible = nodes.map(node => !node.hidden && getComputedStyle(node).visibility !== "hidden");
+    const visible = nodes.map(node => !node.hidden && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden");
     update();
+    updatePreviewScale();
     const animations = [], restore = [];
     if (previewZoom === "fit" && !onePaneWorkspace()) {
       document.body.classList.add("workspace-panel-motion");
@@ -1251,7 +1252,7 @@ function transitionWorkspace(update, { direct = false } = {}) {
     }
     nodes.forEach((node, index) => {
       const previous = before[index], next = node.getBoundingClientRect();
-      const showing = !node.hidden && getComputedStyle(node).visibility !== "hidden";
+      const showing = !node.hidden && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden";
       if ((!visible[index] || !previous.width) && (!showing || !next.width)) return;
       let frames;
       if (panels.includes(node) && visible[index] !== showing) {
@@ -1259,14 +1260,15 @@ function transitionWorkspace(update, { direct = false } = {}) {
           const style = node.getAttribute("style"), inert = node.inert;
           // Keep the outgoing panel visible, but non-interactive, for its exit.
           node.inert = true;
-          Object.assign(node.style, { position: "fixed", left: `${previous.x}px`, top: `${previous.y}px`, width: `${previous.width}px`, height: `${previous.height}px`, visibility: "visible", zIndex: "5" });
+          Object.assign(node.style, { margin: "0", position: "fixed", left: `${previous.x}px`, top: `${previous.y}px`, width: `${previous.width}px`, height: `${previous.height}px`, visibility: "visible", zIndex: "5" });
           node.style.setProperty("display", "flex", "important");
           restore.push(() => {
             if (style === null) node.removeAttribute("style"); else node.setAttribute("style", style);
             node.inert = inert;
           });
         }
-        const offscreen = { transform: `translateX(-${showing ? next.width : previous.width}px)`, opacity: 0 };
+        const travel = node.matches(".workspace-navigation") ? (showing ? els.workspaceEditor.getBoundingClientRect().width : before[0].width) : (showing ? next.width : previous.width);
+        const offscreen = { transform: `translateX(-${travel}px)`, opacity: 0 };
         const onscreen = { transform: "translateX(0)", opacity: 1 };
         frames = showing ? [offscreen, onscreen] : [onscreen, offscreen];
       } else if (visible[index] && showing && previous.width && next.width) {
@@ -1278,11 +1280,12 @@ function transitionWorkspace(update, { direct = false } = {}) {
       }
       if (frames) animations.push(node.animate(frames, { duration: 280, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }));
     });
-    const transition = { skipTransition() {
+    const transition = { tracksPreview: true, skipTransition() {
       animations.forEach(animation => animation.cancel());
       restore.splice(0).forEach(reset => reset());
       if (workspaceTransition === transition) workspaceTransition = null;
-      positionSelectedLine({ animate: false }); // Discard bounds sampled while the paper was moving.
+      positionSelectedLine({ animate: false });
+      positionRefineTools();
     } };
     workspaceTransition = transition;
     Promise.allSettled(animations.map(animation => animation.finished)).then(() => transition.skipTransition());
@@ -1359,6 +1362,7 @@ function selectedTextPart() {
 }
 
 function positionSelectedLine({ animate = true } = {}) {
+  if (workspaceTransition?.tracksPreview) return; // The overlay shares the live paper animation.
   const overlay = $("#preview-line-selection");
   const frame = $("#preview-selection-frame");
   frame.classList.toggle("is-instant", !animate);
@@ -1848,6 +1852,7 @@ function clearPreviewSelection() {
 }
 
 function positionRefineTools() {
+  if (workspaceTransition?.tracksPreview) return;
   const tools = $("#preview-refine-tools"), module = selectedPreviewModule();
   if (tools.hidden) return;
   if (!module?.matches(".resume-bullet") || !module.getClientRects().length) { tools.hidden = true; return; }
@@ -7762,6 +7767,8 @@ function bindStaticEvents() {
     event.preventDefault();
     selectWorkspaceMode("preview", { focus: true });
   });
+  // The parent sidebar can resize this iframe one frame before its window resize event.
+  new ResizeObserver(updatePreviewScale).observe($(".paper-stage"));
   window.addEventListener("resize", () => { workspaceTransition?.skipTransition(); sizeTemplateGallery(); sizeLibraryPreview(); syncResponsiveState(); syncHeaderToolsPosition(); updatePreviewScale(); resizeCoachInput(); scheduleFitCheck(); });
   window.addEventListener("beforeunload", event => {
     const flushed = !bulletEditors || bulletEditors.flush();

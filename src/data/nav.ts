@@ -5,13 +5,10 @@ import {
   GraduationCap,
   LibraryBig,
   MessageCircleQuestion,
-  MessagesSquare,
   type LucideIcon,
 } from 'lucide-react'
 
-// Top-level sections: the questions themselves, mock interviews (perform, no help), study sessions
-// (work through a topic with a coach who helps), then the report card (how ready all that adds up
-// to, and what to do next).
+// Study, open coaching and realistic mock interviews are modes of one AI workspace.
 export type Page =
   | 'question-bank'
   | 'coaching'
@@ -24,6 +21,13 @@ export type Page =
   | 'paper-lbo'
   | 'networking'
 
+export const AI_MODES: { id: Page; label: string }[] = [
+  { id: 'coaching', label: 'Study' },
+  { id: 'coach', label: 'Ask Coach' },
+  { id: 'mock-interviews', label: 'Mock Interview' },
+]
+export const isAIMode = (page: Page) => AI_MODES.some((mode) => mode.id === page)
+
 export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }[] = [
   {
     id: 'question-bank',
@@ -32,15 +36,8 @@ export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }
     blurb: 'Browse and study technical interview questions and answers by topic.',
   },
   {
-    id: 'mock-interviews',
-    label: 'Interview Coach',
-    // Two speech bubbles: a back-and-forth Q&A with an interviewer
-    icon: MessagesSquare,
-    blurb: 'Practice full interviews under realistic conditions, with feedback at the end.',
-  },
-  {
     id: 'coaching',
-    label: 'Study Sessions',
+    label: 'AI Coach',
     icon: MessageCircleQuestion,
     blurb:
       "Work through a topic with a coach who asks questions, pushes on weak spots, and explains when you're stuck.",

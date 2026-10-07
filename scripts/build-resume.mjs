@@ -22,7 +22,35 @@ await cp(resolve(source, 'THIRD_PARTY_LICENSES.txt'), resolve(target, 'THIRD_PAR
 const html = (await readFile(resolve(target, 'index.html'), 'utf8'))
   .replace('</head>', '<link rel="stylesheet" href="embedded.css" />\n<script type="module" src="embedded.mjs"></script>\n</head>');
 await writeFile(resolve(target, 'index.html'), html);
-const application = await readFile(resolve(target, 'app.js'), 'utf8');
+let application = await readFile(resolve(target, 'app.js'), 'utf8');
+// Keep live paper, its viewport overlays and editor tabs on the same FLIP clock.
+// Apply at packaging time; the original checkout and generated files are not edited by hand.
+const motionReplacements = [
+  ['const panels = [els.workspaceEditor, $("#template-gallery")];',
+    'const panels = [els.workspaceEditor, $("#template-gallery"), $(".workspace-navigation")];'],
+  ['const nodes = [...panels, els.preview, $("#sidebar-toggle")];',
+    'const nodes = [...panels, els.preview, $("#sidebar-toggle"), $("#preview-selection-frame"), $("#preview-line-selection"), $("#preview-refine-tools")];'],
+  ['const visible = nodes.map(node => !node.hidden && getComputedStyle(node).visibility !== "hidden");\n    update();',
+    'const visible = nodes.map(node => !node.hidden && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden");\n    update();\n    updatePreviewScale();'],
+  ['const showing = !node.hidden && getComputedStyle(node).visibility !== "hidden";',
+    'const showing = !node.hidden && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden";'],
+  ['Object.assign(node.style, { position: "fixed",', 'Object.assign(node.style, { margin: "0", position: "fixed",'],
+  ['const offscreen = { transform: `translateX(-${showing ? next.width : previous.width}px)`, opacity: 0 };',
+    'const travel = node.matches(".workspace-navigation") ? (showing ? els.workspaceEditor.getBoundingClientRect().width : before[0].width) : (showing ? next.width : previous.width);\n        const offscreen = { transform: `translateX(-${travel}px)`, opacity: 0 };'],
+  ['const transition = { skipTransition() {', 'const transition = { tracksPreview: true, skipTransition() {'],
+  ['positionSelectedLine({ animate: false }); // Discard bounds sampled while the paper was moving.',
+    'positionSelectedLine({ animate: false });\n      positionRefineTools();'],
+  ['function positionSelectedLine({ animate = true } = {}) {',
+    'function positionSelectedLine({ animate = true } = {}) {\n  if (workspaceTransition?.tracksPreview) return; // The overlay shares the live paper animation.'],
+  ['function positionRefineTools() {',
+    'function positionRefineTools() {\n  if (workspaceTransition?.tracksPreview) return;'],
+  ['  window.addEventListener("resize", () => { workspaceTransition?.skipTransition(); sizeTemplateGallery();',
+    '  // The parent sidebar can resize this iframe one frame before its window resize event.\n  new ResizeObserver(updatePreviewScale).observe($(".paper-stage"));\n  window.addEventListener("resize", () => { workspaceTransition?.skipTransition(); sizeTemplateGallery();'],
+];
+for (const [before, after] of motionReplacements) {
+  if (application.split(before).length !== 2) throw new Error(`Resume motion contract changed: ${before}`);
+  application = application.replace(before, after);
+}
 if (!application.includes('editor: { default: 560, min: 300, max: 560')) throw new Error('Resume layout contract changed; review the embedded default.');
 const voiceCleanup = '  window.addEventListener("pagehide", () => voiceSession?.cancel());';
 if (!application.includes(voiceCleanup)) throw new Error('Resume voice cleanup contract changed; review the embedded lifecycle.');

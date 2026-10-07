@@ -10,10 +10,13 @@ const output = resolve('output/composers');
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 try {
-  for (const width of [1200, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 } });
+  for (const width of [1440, 390, 320, 430]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     // Never contact a generation/voice provider during this visual check.
-    await context.route('**/*', route => route.request().method() === 'POST' && /\/(?:coach|voice|proposals|intake)(?:\/|$)/.test(new URL(route.request().url()).pathname) ? route.abort() : route.continue());
+    await context.route('**/*', route => {
+      const url = new URL(route.request().url());
+      return url.origin !== origin || route.request().method() === 'POST' && /\/(?:coach|voice|proposals|intake)(?:\/|$)/.test(url.pathname) ? route.abort() : route.continue();
+    });
     const page = await context.newPage();
     for (const surface of ['coach', 'resume']) {
       await page.goto(`${origin}/${surface === 'coach' ? 'coach/?view=coach' : 'resume-builder/'}`);
@@ -28,10 +31,13 @@ try {
       await input.waitFor();
       await input.fill('');
       assert.equal(await send.isDisabled(), true, `${surface}: blank send disabled`);
-      assert.deepEqual(await send.evaluate(el => { const s = getComputedStyle(el); return [s.width, s.height, s.borderRadius]; }), ['40px', '40px', '10px']);
+      assert.deepEqual(await send.evaluate(el => { const s = getComputedStyle(el); return [s.width, s.height, s.borderRadius]; }), ['44px', '44px', '50%']);
       for (const theme of ['dark', 'light']) {
         await page.evaluate(theme => window.postMessage({ type: 'wsp-theme', theme }, location.origin), theme);
         await page.waitForFunction(({ surface, theme }) => surface === 'resume' ? document.documentElement.dataset.wspTheme === theme : document.querySelector('.app-shell').dataset.theme === theme, { surface, theme });
+        await input.fill('');
+        await input.blur();
+        if (width === 1440 || width === 390) await page.screenshot({ path: resolve(output, `${surface}-${width}-${theme}-empty.png`) });
         await input.fill('Synthetic composer check');
         await input.press('Shift+Enter');
         await input.press('x');
@@ -43,16 +49,67 @@ try {
         assert.equal(styles.border, '0px');
         assert.equal(styles.outline, 'none');
         assert.equal(styles.shadow, 'none');
-        assert.equal(styles.font, width === 390 ? '16px' : '15px');
-        assert.equal(styles.radius, '12px');
+        assert.equal(styles.font, '16px');
+        assert.equal(styles.radius, surface === 'coach' ? '28px' : '22px');
         assert.equal(styles.ring, 'solid');
+        const geometry = await composer.evaluate(el => {
+          const box = el.getBoundingClientRect(), style = getComputedStyle(el);
+          const controls = [...el.querySelectorAll('button')].filter(button => button.checkVisibility()).map(button => ({ name: button.getAttribute('aria-label'), box: button.getBoundingClientRect().toJSON() }));
+          return { box: box.toJSON(), padding: style.padding, controls, viewport: innerWidth, overflow: document.documentElement.scrollWidth > innerWidth };
+        });
+        assert.equal(geometry.padding, surface === 'coach' ? '4px 8px' : '12px');
+        assert.ok(geometry.box.height >= (surface === 'coach' ? 54 : 76));
+        assert.equal(geometry.overflow, false, `${surface}: no horizontal overflow`);
+        for (const { name, box } of geometry.controls) {
+          assert.ok(box.width >= 44 && box.height >= 44, `${surface}: ${name} touch target`);
+          assert.ok(box.x >= geometry.box.x && box.right <= geometry.box.right + 1, `${surface}: ${name} inside composer`);
+        }
+        for (let i = 0; i < geometry.controls.length; i++) for (let j = i + 1; j < geometry.controls.length; j++) {
+          const a = geometry.controls[i].box, b = geometry.controls[j].box;
+          assert.ok(a.right <= b.x || b.right <= a.x || a.bottom <= b.y || b.bottom <= a.y, `${surface}: controls do not overlap`);
+        }
         await composer.screenshot({ path: resolve(output, `${surface}-${width}-${theme}.png`) });
+        await input.fill('A deliberately long synthetic draft to check wrapping and usable controls. '.repeat(18));
+        assert.ok(await input.evaluate(el => el.getBoundingClientRect().width >= 110), `${surface}: readable long draft`);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
         console.log(JSON.stringify({ surface, width, theme, ...styles, draftSendDisabled: await send.isDisabled() }));
+      }
+      if (surface === 'coach') {
+        await page.getByRole('button', { name: 'Add attachments', exact: true }).click();
+        assert.equal(await page.getByRole('button', { name: 'Add attachments', exact: true }).getAttribute('aria-expanded'), 'true');
+        await page.keyboard.press('Escape');
+        if (width === 390) {
+          const draft = await input.inputValue();
+          await page.evaluate(() => {
+            navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Synthetic microphone denial', 'NotAllowedError'); };
+          });
+          await page.locator('[data-coach-voice-trigger]').click();
+          await page.locator('.coach-voice-panel[data-lifecycle="error"]').waitFor();
+          const voiceComposer = page.locator('.coach-voice-composer');
+          assert.deepEqual(await voiceComposer.evaluate(el => {
+            const style = getComputedStyle(el);
+            return [style.borderRadius, style.padding];
+          }), ['28px', '4px 8px'], 'Voice composer shares the chat geometry after denial');
+          for (const control of ['.coach-voice-mute', '.coach-voice-exit']) {
+            const box = await voiceComposer.locator(control).boundingBox();
+            assert.ok(box && box.width === 44 && box.height === 44, `${control}: denied voice touch target`);
+          }
+          await page.getByRole('button', { name: 'End voice and return to Coach', exact: true }).click();
+          await page.locator('.coach-voice-panel').waitFor({ state: 'hidden' });
+          assert.equal(await input.inputValue(), draft, 'Denied voice preserves the exact pre-voice draft');
+        }
+      } else {
+        await page.locator('#coach-permission').click();
+        await page.getByRole('menuitemradio', { name: /Read only/ }).click();
+        assert.equal(await page.locator('#coach-permission').getAttribute('data-mode'), 'read-only');
+        await page.locator('#coach-permission').click();
+        await page.getByRole('menuitemradio', { name: /Ask before changes/ }).click();
+        assert.equal(await page.locator('#coach-permission').getAttribute('data-mode'), 'ask');
       }
     }
     await context.close();
   }
-  console.log('PASS: isolated Coach and Resume composers, dark/light, 390/1200, blank-send gating, multiline drafts, single neutral focus ring. No provider submissions.');
+  console.log('PASS: isolated Coach and Resume composers, dark/light, 1440/390/320/430, blank-send gating, multiline and long drafts, 44px controls without overlap, single neutral focus ring, attachments, denied voice geometry/draft recovery, and Resume permissions. No provider submissions.');
 } finally {
   await browser.close();
 }

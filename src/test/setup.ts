@@ -14,6 +14,7 @@ Element.prototype.scrollIntoView = () => {}
 beforeEach(() => {
   window.history.replaceState(null, '', '/')
   localStorage.clear()
+  sessionStorage.clear()
   forgetPlaces()
   setRole(ROLES[0])
   // No AI server in tests (tests that need one stub it): fail fast so drills use their rules.

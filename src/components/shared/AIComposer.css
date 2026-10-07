@@ -1,0 +1,157 @@
+.wsp-composer-wrap {
+  container-type: inline-size;
+  min-width: 0;
+  width: 100%;
+}
+.ai-composer.wsp-ai-composer {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  min-height: 76px;
+  padding: 12px;
+  border: 1px solid var(--color-card-border-hover);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--color-page) 94%, var(--color-ink) 6%);
+  box-shadow: none;
+}
+.ai-composer.wsp-ai-composer:has(textarea:focus-visible) {
+  border-color: var(--color-muted);
+  box-shadow: none;
+}
+.ai-composer.wsp-ai-composer textarea {
+  field-sizing: content;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  max-height: min(192px, 25dvh);
+  resize: none;
+  padding: 10px 0;
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+}
+.ai-composer.wsp-ai-composer textarea::placeholder {
+  color: var(--color-placeholder);
+  opacity: 1;
+}
+.wsp-composer-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wsp-composer-controls button,
+.wsp-composer-more summary,
+.wsp-composer-status button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--color-ink);
+  background: transparent;
+  cursor: pointer;
+}
+.wsp-composer-controls button:hover,
+.wsp-composer-more summary:hover,
+.wsp-composer-status button:hover {
+  background: var(--color-row);
+}
+.wsp-composer-controls button:focus-visible,
+.wsp-composer-more summary:focus-visible,
+.wsp-composer-menu button:focus-visible,
+.wsp-composer-status button:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+.wsp-composer-controls .wsp-composer-send {
+  border: 1px solid var(--color-card-border-hover);
+}
+.wsp-composer-controls .wsp-composer-send:not(:disabled) {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-ink);
+}
+.wsp-composer-controls .wsp-composer-send:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+.wsp-composer-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.wsp-composer-controls button[aria-pressed='true'] {
+  color: var(--color-level-hard);
+  background: var(--color-row);
+}
+.wsp-composer-more {
+  position: relative;
+}
+.wsp-composer-more summary {
+  list-style: none;
+}
+.wsp-composer-more summary::-webkit-details-marker {
+  display: none;
+}
+.wsp-composer-menu {
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: 0;
+  z-index: 30;
+  width: max-content;
+  max-width: 240px;
+  padding: 6px;
+  background: var(--color-page);
+  border: 1px solid var(--color-card-border-hover);
+  border-radius: 12px;
+}
+.wsp-composer-menu button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-align: left;
+  color: var(--color-ink);
+  font-size: 14px;
+}
+.wsp-composer-menu button:hover {
+  background: var(--color-row);
+}
+.wsp-composer-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-muted);
+}
+.wsp-composer-status span {
+  flex: 1;
+}
+@container (max-width: 480px) {
+  .ai-composer.wsp-ai-composer {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .ai-composer.wsp-ai-composer textarea {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .wsp-composer-more {
+    grid-row: 2;
+  }
+  .wsp-composer-controls {
+    grid-row: 2;
+    justify-self: end;
+  }
+}

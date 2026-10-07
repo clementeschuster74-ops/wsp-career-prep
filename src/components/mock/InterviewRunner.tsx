@@ -1,4 +1,4 @@
-import { ArrowUp, AudioLines, ChevronLeft, Mic, Minus, Plus, X } from 'lucide-react'
+import { ChevronLeft, Minus, Plus, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { outOf10, scoreAnswer, verdictOf } from '@/data/drill'
 import {
@@ -16,8 +16,9 @@ import { mockById, recordDrill, saveMock, useProgress, type MockInterview } from
 import { questionByNumber } from '@/data/questions'
 import type { Role } from '@/data/curriculum'
 import { aiInterviewAnswer, aiInterviewFollowUp, aiInterviewSummary } from '@/lib/interviewAI'
-import { speechSupported, useSpeech, useVoice, voiceSupported } from '@/lib/speech'
-import { cn } from '@/lib/utils'
+import { useSpeech, useVoice } from '@/lib/speech'
+import { AIComposer } from '../shared/AIComposer'
+import { useComposerDraft } from '@/lib/composerDraft'
 import { VoiceView, type VoicePhase } from '../questions/DrillPanel'
 import { SetupThread } from './MockCoordinator'
 
@@ -64,37 +65,52 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
   const answered = m.rounds[round].answers.length
   const between = !m.current && answered >= perRound && round < rounds - 1
 
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useComposerDraft(`mock:${m.id}`)
   const [busy, setBusy] = useState(false)
   const speech = useSpeech()
   const voice = useVoice()
   const transcriptRef = useRef<HTMLElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-  const canTalk = speechSupported && voiceSupported
   const [view, setView] = useState<'chat' | 'voice'>('chat')
   const [phase, setPhase] = useState<VoicePhase>('speaking')
+  const [voiceMuted, setVoiceMuted] = useState(false)
+  const voiceLive = useRef(false)
+  const mutedRef = useRef(false)
+  const playback = useRef(0)
   const dictating = view === 'chat' && speech.listening
+  const rememberDictation = useEffectEvent(() => {
+    if (dictating) setDraft(speech.transcript)
+  })
+  useEffect(() => {
+    rememberDictation()
+  }, [speech.transcript, dictating])
 
   const lastCoach = [...turns].reverse().find((t) => t.from === 'coach')?.text
   const spoken = useRef<string | null>(null)
   // In voice mode, each new interviewer line is asked out loud, once, and then the mic opens. The
   // chat is silent.
   const sayLine = useEffectEvent((text: string) => {
-    if (!activeRef.current || view !== 'voice') return
+    if (!activeRef.current || !voiceLive.current || mutedRef.current) return
+    const turn = ++playback.current
+    speech.stop()
     setPhase('speaking')
     voice.say(text, () => {
-      if (!activeRef.current) return
+      if (turn !== playback.current || !activeRef.current || !voiceLive.current || mutedRef.current)
+        return
       setPhase('listening')
       speech.start()
     })
   })
   const hushAll = useEffectEvent(() => {
+    playback.current++
     voice.hush()
     speech.stop()
   })
   const pauseMode = useEffectEvent(() => {
-    if (speech.listening || (view === 'voice' && speech.transcript.trim()))
-      setDraft(speech.transcript)
+    voiceLive.current = false
+    if (view === 'voice' && speech.transcript.trim())
+      setDraft([draft.trim(), speech.transcript.trim()].filter(Boolean).join(' '))
+    else if (speech.listening) setDraft(speech.transcript)
     hushAll()
     speech.setTranscript('')
     setView('chat')
@@ -115,7 +131,7 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
     const transcript = transcriptRef.current
     if (transcript) transcript.scrollTop = transcript.scrollHeight
   }, [turns.length, busy, view])
-  useEffect(() => () => hushAll(), [])
+  useEffect(() => () => pauseMode(), [])
 
   const save = (next: MockInterview) => saveMock(next)
 
@@ -239,7 +255,7 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
   // ---- Voice mode
   // The answer ends on a pause (or a tap on the orb) and goes straight to the interviewer.
   const endTurn = () => {
-    if (!activeRef.current || busyRef.current) return
+    if (!activeRef.current || !voiceLive.current || mutedRef.current || busyRef.current) return
     speech.stop()
     const said = speech.transcript.trim()
     speech.setTranscript('')
@@ -249,10 +265,11 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
   }
   const pause = useEffectEvent(endTurn)
   useEffect(() => {
-    if (!active || view !== 'voice' || phase !== 'listening' || !speech.transcript) return
+    if (!active || view !== 'voice' || voiceMuted || phase !== 'listening' || !speech.transcript)
+      return
     const t = setTimeout(pause, 2500)
     return () => clearTimeout(t)
-  }, [active, view, phase, speech.transcript])
+  }, [active, view, voiceMuted, phase, speech.transcript])
   // The orb swells a little while words are arriving.
   const [level, setLevel] = useState(0)
   useEffect(() => {
@@ -265,18 +282,30 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
     }
   }, [speech.transcript])
   const listen = () => {
-    if (!activeRef.current) return
+    if (!activeRef.current || !voiceLive.current || mutedRef.current) return
     setPhase('listening')
-    speech.start()
+    speech.start(speech.transcript)
   }
   const enterVoice = () => {
     if (!activeRef.current || busyRef.current) return
+    voiceLive.current = true
+    mutedRef.current = false
+    setVoiceMuted(false)
+    if (dictating) setDraft(speech.transcript)
     speech.stop()
+    speech.setTranscript('')
     setView('voice')
     setPhase('speaking')
-    voice.say(lastCoach ?? '', listen)
+    const turn = ++playback.current
+    voice.say(lastCoach ?? '', () => {
+      if (turn === playback.current) listen()
+    })
   }
   const leaveVoice = () => {
+    playback.current++
+    voiceLive.current = false
+    if (speech.transcript.trim())
+      setDraft([draft.trim(), speech.transcript.trim()].filter(Boolean).join(' '))
     speech.stop()
     voice.hush()
     setView('chat')
@@ -362,6 +391,17 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
           onDone={endTurn}
           onRetry={listen}
           onLeave={leaveVoice}
+          muted={voiceMuted}
+          error={speech.error}
+          onToggleMute={() => {
+            playback.current++
+            mutedRef.current = !mutedRef.current
+            setVoiceMuted(mutedRef.current)
+            if (mutedRef.current) {
+              speech.stop()
+              voice.hush()
+            } else if (!busyRef.current) listen()
+          }}
         />
       ) : (
         <>
@@ -408,76 +448,29 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
               </p>
             )}
           </section>
-          <div className="shrink-0 bg-page pt-2 pb-4">
-            {speech.error && (
-              <p className="mb-1.5 px-1 text-[12px] text-level-hard">{speech.error}</p>
-            )}
-            <div className="ai-composer mock-composer flex items-end gap-3 px-3 py-2">
-              <textarea
-                ref={inputRef}
-                aria-label="Your answer"
-                rows={1}
-                autoFocus
-                value={dictating ? speech.transcript : draft}
-                readOnly={dictating}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault()
-                    send()
-                  }
-                }}
-                placeholder={dictating ? 'Listening…' : 'Message your interviewer…'}
-                className="[field-sizing:content] max-h-48 min-h-8 flex-1 resize-none bg-transparent px-1.5 py-1.5 text-[14.5px] leading-snug text-ink outline-none placeholder:text-placeholder"
-              />
-              {speechSupported && (
-                <button
-                  type="button"
-                  aria-label={dictating ? 'Stop talking' : 'Answer out loud'}
-                  title={dictating ? 'Stop talking' : 'Answer out loud'}
-                  aria-pressed={dictating || undefined}
-                  onClick={() => {
-                    if (dictating) {
-                      speech.stop()
-                      setDraft(speech.transcript)
-                    } else {
-                      voice.hush()
-                      speech.start(draft)
-                    }
-                  }}
-                  className={cn(
-                    'flex size-8 shrink-0 items-center justify-center rounded-full transition-colors',
-                    dictating
-                      ? 'bg-level-hard/15 text-level-hard'
-                      : 'text-icon-muted hover:bg-row hover:text-ink-strong',
-                  )}
-                >
-                  <Mic className="size-4" strokeWidth={2} />
-                </button>
-              )}
-              {canTalk && !(dictating ? speech.transcript : draft).trim() ? (
-                <button
-                  type="button"
-                  aria-label="Talk it through"
-                  title="Talk it through"
-                  disabled={busy}
-                  onClick={enterVoice}
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-page hover:brightness-95 disabled:opacity-40"
-                >
-                  <AudioLines className="size-4" strokeWidth={2} />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  aria-label="Send"
-                  disabled={busy || !(dictating ? speech.transcript : draft).trim()}
-                  onClick={() => send()}
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-page hover:brightness-95 disabled:opacity-40"
-                >
-                  <ArrowUp className="size-4" strokeWidth={2.25} />
-                </button>
-              )}
-            </div>
+          <div className="mock-dock shrink-0 bg-page pt-2 pb-4">
+            <AIComposer
+              inputRef={inputRef}
+              label="Your answer"
+              value={dictating ? speech.transcript : draft}
+              onChange={setDraft}
+              onSend={() => send()}
+              busy={busy}
+              disabled={!active}
+              dictating={dictating}
+              error={speech.error}
+              onVoice={enterVoice}
+              onDictate={() => {
+                if (dictating) {
+                  speech.stop()
+                  setDraft(speech.transcript)
+                } else {
+                  voice.hush()
+                  speech.start(draft)
+                }
+              }}
+              actions={[{ label: 'End interview and see results', onClick: end }]}
+            />
           </div>
         </>
       )}

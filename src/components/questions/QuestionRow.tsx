@@ -48,7 +48,7 @@ export function QuestionRow({
     >
       <div
         className={cn(
-          'flex items-center gap-1 px-3 transition-colors hover:bg-row',
+          'question-row-main flex items-center gap-1 px-3 transition-colors hover:bg-row',
           quickOpen && 'bg-tab',
         )}
       >
@@ -58,7 +58,7 @@ export function QuestionRow({
           aria-expanded={quickOpen}
           aria-controls={panelId}
           onClick={toggleAnswer}
-          className="mr-2 flex min-w-0 flex-1 items-start gap-3 py-5 text-left"
+          className="question-row-summary mr-2 flex min-w-0 flex-1 items-start gap-3 py-5 text-left"
         >
           {/* Permanent number, the same under any filter */}
           <span className="mt-[2.5px] w-[62px] shrink-0 text-[12px] font-medium whitespace-nowrap text-muted tabular-nums">
@@ -126,7 +126,7 @@ export function QuestionRow({
         className="answer-reveal"
       >
         <div className="answer-reveal-body">
-          <div className="mr-3 mb-6 ml-[87px] max-w-[75ch] pt-3">
+          <div className="question-row-answer mr-3 mb-6 ml-[87px] max-w-[75ch] pt-3">
             <div className="mb-2 flex items-center justify-between gap-3">
               <span className="text-[12px] font-medium text-muted">Ideal answer</span>
               <button

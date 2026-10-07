@@ -1,11 +1,10 @@
-import { ArrowRight, Minus, Plus, Search } from 'lucide-react'
+import { ArrowLeft, ArrowRight, List, Search } from 'lucide-react'
 import { useState } from 'react'
 import { DIFFICULTIES, sourceQuestions } from '@/data/mock'
 import { mocksByDate, mockTitle, useProgress } from '@/data/progress'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
-import { RolePicker } from '@/components/shared/RolePicker'
 import { suggestionsFor, type Suggestion } from './suggestions'
 
 const coordinate = (start?: string) =>
@@ -27,9 +26,6 @@ export function MockHome() {
 
   return (
     <div className="interview-home">
-      <div className="interview-context">
-        <RolePicker />
-      </div>
       <section className="interview-welcome" aria-labelledby="interview-welcome-title">
         <h2 id="interview-welcome-title">
           {ongoing ? 'Pick up where you left off.' : 'Practice for the real conversation.'}
@@ -50,6 +46,23 @@ export function MockHome() {
             {ongoing ? 'Continue interview' : 'Start a Mock Interview'}
             <ArrowRight size={17} aria-hidden="true" />
           </button>
+          <button
+            type="button"
+            className="interview-action"
+            aria-expanded={browse}
+            aria-controls="interview-suggestions"
+            onClick={() => {
+              setBrowse(!browse)
+              setQuery('')
+            }}
+          >
+            {browse ? 'Show recommendations' : 'Browse all interviews'}
+            {browse ? (
+              <ArrowLeft size={17} aria-hidden="true" />
+            ) : (
+              <List size={17} aria-hidden="true" />
+            )}
+          </button>
           {ongoing && (
             <button type="button" className="interview-secondary" onClick={() => coordinate()}>
               Start a new mock
@@ -64,22 +77,6 @@ export function MockHome() {
       >
         <div className="interview-options-heading">
           <h3>{browse ? 'All interviews' : 'A good place to start'}</h3>
-          <button
-            type="button"
-            aria-expanded={browse}
-            aria-controls="interview-suggestions"
-            onClick={() => {
-              setBrowse(!browse)
-              setQuery('')
-            }}
-          >
-            {browse ? 'Show recommendations' : 'Browse all interviews'}
-            {browse ? (
-              <Minus size={15} aria-hidden="true" />
-            ) : (
-              <Plus size={15} aria-hidden="true" />
-            )}
-          </button>
         </div>
         {browse && (
           <label className="interview-catalog-search">

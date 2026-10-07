@@ -249,3 +249,24 @@ Study All sessions→Filters/Status submenu→In progress→empty state with act
 **Final coverage:**80 native frames/overlays,73 current-workflow states plus7 explicitly named Legacy reference states. Every created composition was visually viewed; the original51-state review is reused where body content did not change. Updated shared navigation/theme components were confirmed on dark/light representative frames, with individually reviewed active Mock, grouped Study, direct Networking and collapse regression states. Only ledger entries marked prototypeExercised represent clicks in the live presentation. No pending source-alignment work remains for this bounded scope.
 
 **Newest review exports:** final-interview-mock.png, final-interview-ask.png, final-mock-live.png, final-mock-live-setup.png, final-study.png, final-study-filter-menu.png, final-study-filtered-empty.png, final-networking.png, final-networking-firms.png, final-networking-followups.png, final-paper-lbo.png, final-interview-light.png, final-voice-unavailable.png and final-coach-host-collapsed.png under docs/figma/evidence/.
+
+## AI Coach mode slider iteration — 2026-10-07
+
+This later request covers the mode-control component, not a re-verification of every
+historical screen above. Existing pages and source records were preserved. New native,
+editable component sets reuse the file's theme variables, typography and WSP colors.
+
+| Component | Native node | Created / visually reviewed | Prototype exercised |
+| --- | --- | --- | --- |
+| Soft slider, three 600×54 states (selected) | [106:6397](https://www.figma.com/design/fN4MJtZkng1SjjqL1kOhQf?node-id=106-6397) | Yes / Yes | Yes, Study → Ask Coach → Mock |
+| Outlined comparison, three 600×54 states | [106:6422](https://www.figma.com/design/fN4MJtZkng1SjjqL1kOhQf?node-id=106-6422) | Yes / Yes | Reactions authored, not clicked |
+| Dark phone slider, three 296×54 states | [106:6447](https://www.figma.com/design/fN4MJtZkng1SjjqL1kOhQf?node-id=106-6447) | Yes / Yes | Reactions authored, not clicked |
+
+[Selected interactive prototype](https://www.figma.com/proto/fN4MJtZkng1SjjqL1kOhQf?node-id=108-6372&scaling=scale-down&content-scaling=fixed)
+uses native Change To / Smart Animate at 180 ms. Equal mode targets are 44 px high;
+the phone label wraps rather than clips. Only nonsensitive control labels were added.
+The application was separately verified for rapid interruption, alignment and reduced
+motion. Prototype clicks do not establish application data, voice or accessibility behavior.
+
+Exports inspected: `output/coach-loading/figma-soft-slider.png`,
+`figma-outline-slider.png`, `figma-phone-slider.png`.

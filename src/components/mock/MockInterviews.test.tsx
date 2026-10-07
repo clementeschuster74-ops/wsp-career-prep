@@ -47,7 +47,10 @@ test('the home screen: the button, recommendations from your record, and the rol
     forYou.queryByRole('button', { name: /^Strengthen Your Weak Areas/ }),
   ).not.toBeInTheDocument()
 
-  expect(forYou.getAllByRole('button')).toHaveLength(3) // Two suggestions and the catalog control.
+  expect(forYou.getAllByRole('button')).toHaveLength(2)
+  // Both ways to start are visible together, rather than hiding the catalog in a section footer.
+  const welcome = within(screen.getByRole('region', { name: 'Practice for the real conversation.' }))
+  expect(welcome.getByRole('button', { name: 'Browse all interviews' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /^Technical Screen/ })).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Browse all interviews' }))
   const suggested = within(screen.getByRole('region', { name: 'All interviews' }))

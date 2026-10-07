@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUp, Check, ChevronLeft, LoaderCircle, RotateCcw } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, LoaderCircle, RotateCcw } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   conversationById,
@@ -21,6 +21,8 @@ import {
 } from '@/data/sessions'
 import { aiSession } from '@/lib/sessionAI'
 import { cn } from '@/lib/utils'
+import { useComposerDraft } from '@/lib/composerDraft'
+import { AIComposer, useConversationVoice } from '../shared/AIComposer'
 
 const BUILD_STEPS = [
   'Understanding your question',
@@ -110,12 +112,20 @@ export function SessionView({
   const [messages, setMessages] = useState<Message[]>(() =>
     resumed ? resumed.messages.map((m) => message(m.from, m.text)) : initial,
   )
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useComposerDraft(
+    `study:${lessonId ?? (session.kind === 'custom' ? session.session.id : '')}:${conversation ?? resumed?.id ?? 'new'}:${focus ?? ''}:${from ?? ''}`,
+  )
   const [typing, setTyping] = useState(false)
   const turn = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-  const canSend = draft.trim().length > 0 && !typing && !building
+  const audio = useConversationVoice(
+    draft,
+    setDraft,
+    [...messages].reverse().find((m) => m.from === 'coach')?.text ?? '',
+  )
+  const shown = audio.speech.listening ? audio.speech.transcript : draft
+  const canSend = shown.trim().length > 0 && !typing && !building
 
   useEffect(() => {
     if (!building) return
@@ -233,7 +243,8 @@ export function SessionView({
 
   const send = async () => {
     if (!canSend) return
-    const text = draft.trim()
+    const text = shown.trim()
+    audio.beforeSend()
     const history = messages
     started.current = true
     setHighlight(undefined)
@@ -246,26 +257,26 @@ export function SessionView({
   }
 
   return (
-    <div className="mx-auto flex h-[100dvh] max-w-[1024px] flex-col">
-      <nav aria-label="Breadcrumb" className="flex h-[50px] shrink-0 items-center gap-3 pt-1">
+    <div className="study-session flex h-[100dvh] flex-col">
+      <nav aria-label="Breadcrumb" className="flex min-h-[50px] shrink-0 flex-wrap items-center gap-2 py-1">
         <button
           type="button"
           onClick={onBack}
           aria-label="Back to all sessions"
-          className="-ml-1 flex size-7 items-center justify-center rounded-md text-crumb hover:bg-row hover:text-ink-strong"
+          className="-ml-1 flex size-11 shrink-0 items-center justify-center rounded-md text-crumb hover:bg-row hover:text-ink-strong"
         >
           <ChevronLeft className="size-[18px]" strokeWidth={2} />
         </button>
-        <ol className="flex min-w-0 items-center gap-2.5 text-[14.5px] font-medium text-ink-strong">
-          <li className="shrink-0">
-            <button type="button" onClick={onBack} className="hover:underline">
+        <ol className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1 text-[14.5px] leading-5 font-medium text-ink-strong">
+          <li className="min-w-0 max-w-full">
+            <button type="button" onClick={onBack} className="max-w-full text-left [overflow-wrap:anywhere] hover:underline">
               {crumb}
             </button>
           </li>
           <li aria-hidden="true" className="text-crumb">
             /
           </li>
-          <li className="truncate" aria-current="page">
+          <li className="min-w-0 [overflow-wrap:anywhere]" aria-current="page">
             {title}
           </li>
         </ol>
@@ -277,7 +288,10 @@ export function SessionView({
           messages.some((m) => m.from === 'student') && (
             <button
               type="button"
-              onClick={() => onOpenConversation('new')}
+              onClick={() => {
+                setDraft('')
+                onOpenConversation('new')
+              }}
               className="ml-auto flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] text-muted hover:bg-row hover:text-ink-strong"
             >
               <RotateCcw className="size-3.5" strokeWidth={2} />
@@ -286,8 +300,8 @@ export function SessionView({
           )}
       </nav>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-8 pb-6" aria-live="polite">
-        <div className="space-y-7">
+      <div className="study-transcript min-h-0 flex-1 overflow-y-auto px-1 pt-8 pb-6" aria-live="polite">
+        <div className="study-thread space-y-6">
           {building && session.kind === 'custom' && (
             <BuildingSteps topic={session.session.topic} step={buildStep} />
           )}
@@ -298,9 +312,10 @@ export function SessionView({
                 <p
                   key={m.id}
                   data-at={i}
+                  data-speaker="coach"
                   className={cn(
-                    'text-[15px] leading-[1.55] text-ink-strong',
-                    i === highlight && '-mx-3 rounded-lg bg-level-medium/15 px-3 py-2',
+                    'wsp-conversation-message',
+                    i === highlight && 'rounded-lg bg-level-medium/15 px-3 py-2',
                   )}
                 >
                   {m.text}
@@ -311,10 +326,10 @@ export function SessionView({
                   data-at={i}
                   className={cn(
                     'flex justify-end',
-                    i === highlight && '-mx-3 rounded-lg bg-level-medium/15 px-3 py-2',
+                    i === highlight && 'rounded-lg bg-level-medium/15 px-3 py-2',
                   )}
                 >
-                  <p className="max-w-[75%] rounded-lg bg-student px-4 py-2 text-[15px] leading-[1.4] text-student-ink">
+                  <p className="wsp-conversation-message" data-speaker="student">
                     {m.text}
                   </p>
                 </div>
@@ -335,40 +350,34 @@ export function SessionView({
         <div ref={endRef} />
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          send()
-        }}
-        className="ai-composer mb-3 flex min-h-[65px] shrink-0 gap-3 py-3 pr-3 pl-4"
-      >
-        <textarea
-          ref={inputRef}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault()
-              send()
-            }
-          }}
-          aria-label="Your response"
-          placeholder="Type your response… (Enter to send, Shift+Enter for new line)"
-          rows={1}
-          className="[field-sizing:content] max-h-40 min-w-0 flex-1 resize-none bg-transparent py-2 text-ink placeholder:text-placeholder"
+      <div className="study-composer-dock shrink-0">
+        <AIComposer
+          inputRef={inputRef}
+          label="Your response"
+          value={shown}
+          onChange={setDraft}
+          onSend={send}
+          busy={typing || building}
+          dictating={audio.speech.listening}
+          error={audio.speech.error}
+          {...audio}
+          actions={[
+            { label: 'Choose a study session', onClick: onBack },
+            ...(onOpenConversation && lessonId && tutored
+              ? [
+                  {
+                    label: 'New conversation',
+                    onClick: () => {
+                      audio.onEndVoice()
+                      setDraft('')
+                      onOpenConversation('new')
+                    },
+                  },
+                ]
+              : []),
+          ]}
         />
-        <button
-          type="submit"
-          aria-label="Send"
-          disabled={!canSend}
-          className={cn(
-            'flex size-9 shrink-0 items-center justify-center self-start rounded-md transition-colors',
-            canSend ? 'bg-brand text-page hover:brightness-95' : 'bg-send text-ink-strong',
-          )}
-        >
-          <ArrowUp className="size-[18px]" strokeWidth={2} />
-        </button>
-      </form>
+      </div>
     </div>
   )
 }
