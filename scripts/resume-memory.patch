@@ -10,6 +10,13 @@ index 91809c1..013ae3f 100644
  from zipfile import BadZipFile, ZipFile
  
  from resume_core import validate_resume, find_node
+@@ -145,5 +146,5 @@
+ def render_document(document, *, pdf=False, image=False, edits=None):
+-    _, digest = document_bytes(document)
++    digest = document_bytes(document)[1]
+     node = os.environ.get('RESUME_NODE') or shutil.which('node')
+     if not node:
+         raise ValueError('The existing Node.js renderer is unavailable.')
 @@ -151,11 +152,11 @@ def render_document(document, *, pdf=False, image=False, edits=None):
          raise ValueError('The renderer is busy. Keep your draft and retry.')
      try:
@@ -24,6 +31,15 @@ index 91809c1..013ae3f 100644
          if process.returncode:
              # Do not return worker logs or document text through an exception.
              raise ValueError('The complete document could not be rendered. Keep your draft and retry; no content was truncated.')
+@@ -293,7 +294,7 @@ def validate_proposal(data):
+     from coach_edits import permission_mode
+     if permission_mode(data) == 'read-only':
+         raise ValueError('Read-only Coach cannot apply changes.')
+-    _, digest = document_bytes(data.get('document'))
++    digest = document_bytes(data.get('document'))[1]
+     proposal = data.get('proposal')
+     if not isinstance(proposal, dict) or proposal.get('schemaVersion') != 'docs-coach-1' or not ai._verify_intake_proposal_attestation(proposal):
+         raise ValueError('The proposal expired or changed. Ask Coach for a fresh proposal.')
 diff --git a/resume_vision.py b/resume_vision.py
 index ab40765..4b3c8d5 100644
 --- a/resume_vision.py

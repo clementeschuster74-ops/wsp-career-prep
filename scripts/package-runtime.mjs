@@ -8,13 +8,14 @@ import { execFileSync } from 'node:child_process';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const [resumeSource, coachSource] = process.argv.slice(2);
 assert(resumeSource && coachSource, 'Usage: node scripts/package-runtime.mjs RESUME_SOURCE COACH_SOURCE');
-const packagedApp = await readFile(resolve(root, 'resume-builder/app/app.js'), 'utf8');
-const originalApp = packagedApp
-  .replace('import { installWorkspaceNavigation } from "./wsp-navigation.mjs";\n', '')
-  .replace('editor: { default: 380, min: 300, max: 560', 'editor: { default: 560, min: 300, max: 560')
-  .replace('    installWorkspaceNavigation({ docsWorkspace, crmWorkspace, store, flushFields: () => bulletEditors?.flush({ wait: true }), openResumeLibrary, cancelVoice: () => voiceSession?.cancel(), reportError: error => { docsWorkspace.reportError(error); toast(error.message, "error"); } });\n', '')
-  .replace('\n  window.addEventListener("wsp-workspace-inactive", () => voiceSession?.cancel());', '');
-assert.equal(originalApp, await readFile(resolve(resumeSource, 'app.js'), 'utf8'), 'Resume frontend source changed; rebuild and verify the compatible frontend first');
+// Verify the source and built artifact recorded by build-resume, rather than
+// duplicating (and trying to reverse) its evolving guarded UI adaptations.
+const frontend = JSON.parse(await readFile(resolve(root, 'resume-builder/manifest.json'), 'utf8'));
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+assert.equal(sha256(await readFile(resolve(resumeSource, 'app.js'))), frontend.sourceAppSha256,
+  'Resume frontend source changed; rebuild and verify the compatible frontend first');
+assert.equal(sha256(await readFile(resolve(root, 'resume-builder/app/app.js'))), frontend.files.find(file => file.path === 'app.js')?.sha256,
+  'Resume frontend artifact changed; rebuild and verify it first');
 const resumeFiles = [
   'ai_service.py', 'bb_job_feeds.py', 'coach_edits.py', 'coach_run.py', 'deployment.py',
   'docs_service.py', 'document_io.py', 'gmail_service.py', 'job_catalog.py', 'job_web_search.py',
@@ -50,7 +51,7 @@ const serverPath = resolve(root, 'runtime/coach/scripts/serve-dist.mjs');
 let server = await readFile(serverPath, 'utf8');
 const imports = 'import { defaultBookPackRoot, loadBookPackCatalog } from "./book-pack.mjs";\nimport { loadGeneratedBookKnowledge } from "./book-knowledge.mjs";';
 assert(server.includes(imports), 'Coach publication imports changed; review snapshot adaptation');
-server = server.replace(imports, '');
+server = server.replace(imports + '\n', '');
 const catalog = /const bookPackRoot = Object\.hasOwn\(process\.env, "WSP_BOOK_PACK_ROOT"\)[\s\S]*?(?=if \(bookCatalog\.length > 0)/;
 assert(catalog.test(server), 'Coach catalog startup changed; review snapshot adaptation');
 server = server.replace(catalog, '// Books are excluded from this release to leave room for document rendering on 512 MB.\nconst bookCatalog = [], bookKnowledge = null;\n');
@@ -59,7 +60,7 @@ const textCoachPath = resolve(root, 'runtime/coach/scripts/deepseek-coach.mjs');
 let textCoach = await readFile(textCoachPath, 'utf8');
 const noBooksAnchor = 'export function resolveAutomaticBookGrounding(request, lookup, knowledge) {';
 assert.equal(textCoach.split(noBooksAnchor).length, 2);
-textCoach = 'import releaseBookAuthority from "../../../coach/book-authority.json" with { type: "json" };\n' + textCoach
+textCoach = textCoach.replace('\n', '\nimport releaseBookAuthority from "../../../coach/book-authority.json" with { type: "json" };\n')
   .replace(noBooksAnchor, noBooksAnchor + '\n  if (knowledge === null) {\n    const grounding = validateBookGroundingResult(request.bookGrounding);\n    return grounding?.status === "no_match"\n      && JSON.stringify(grounding.authority) === JSON.stringify(releaseBookAuthority) ? grounding : null;\n  }')
   .replace('const automaticBookGrounding = !isBookRequest && bookKnowledge !== null', 'const automaticBookGrounding = !isBookRequest');
 await writeFile(textCoachPath, textCoach);
@@ -108,7 +109,7 @@ for (const file of inventory) {
 await writeFile(resolve(root, 'runtime/manifest.json'), JSON.stringify({
   sources: { resume: 'render-deploy-wsp current compatible runtime', coach: 'WSP - HTML release runtime' },
   exclusions: ['credentials', 'private data', 'raw Book packs', 'browser storage', 'outputs', 'local dependencies'],
-  adaptations: ['Books excluded for 512 MB hosting', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override'],
+  adaptations: ['Books excluded for 512 MB hosting', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override', 'Bounded asset streaming and cached readiness', 'Whole-tree render ownership and Linux orphan reaping', 'Release validated DOCX buffers before rendering'],
   files: inventory,
 }, null, 2) + '\n');
 console.log(`Snapshotted ${inventory.length} allowlisted runtime files; upstreams unchanged.`);

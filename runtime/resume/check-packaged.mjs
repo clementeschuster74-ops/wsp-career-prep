@@ -17,6 +17,7 @@ try {
   await cp(resolve(root, 'resume-builder/app'), directory, { recursive: true });
   for (const name of ['embedded.css', 'embedded.mjs']) await cp(resolve(root, 'resume-builder', name), resolve(directory, name));
   process.stdout.write(execFileSync(process.env.RESUME_PYTHON || 'python3', ['check-render-memory.py'], { cwd: directory }));
+  process.stdout.write(execFileSync(process.env.RESUME_PYTHON || 'python3', ['check-document-memory.py'], { cwd: directory }));
   process.stdout.write(execFileSync(process.env.RESUME_PYTHON || 'python3', ['check-render-process.py'], { cwd: directory }));
   process.stdout.write(execFileSync(process.env.RESUME_PYTHON || 'python3', ['check-render-slots.py'], { cwd: directory }));
   await symlink(resolve(process.env.RESUME_TEST_NODE_MODULES || resolve(runtime, 'node_modules')), resolve(directory, 'node_modules'), 'dir');

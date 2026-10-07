@@ -23,6 +23,7 @@ const html = (await readFile(resolve(target, 'index.html'), 'utf8'))
   .replace('</head>', '<link rel="stylesheet" href="embedded.css" />\n<script type="module" src="embedded.mjs"></script>\n</head>');
 await writeFile(resolve(target, 'index.html'), html);
 let application = await readFile(resolve(target, 'app.js'), 'utf8');
+const sourceAppSha256 = createHash('sha256').update(application).digest('hex');
 // Keep live paper, its viewport overlays and editor tabs on the same FLIP clock.
 // Apply at packaging time; the original checkout and generated files are not edited by hand.
 const motionReplacements = [
@@ -80,5 +81,9 @@ async function inventory(directory) {
   }
 }
 await inventory(target);
-await writeFile(resolve(root, 'resume-builder/manifest.json'), JSON.stringify({ source: basename(source), files: manifest }, null, 2) + '\n');
+await writeFile(resolve(root, 'resume-builder/manifest.json'), JSON.stringify({
+  source: basename(source),
+  sourceAppSha256,
+  files: manifest,
+}, null, 2) + '\n');
 console.log(`Packaged ${manifest.length} public files (${(manifest.reduce((sum, file) => sum + file.bytes, 0) / 1048576).toFixed(1)} MiB). No browser storage or server credentials copied.`);

@@ -1,5 +1,6 @@
 {
   "source": "render-deploy-wsp",
+  "sourceAppSha256": "df96ec3183364e4fe584e2e40c455903529abecc83641c35ae16bf7550f7afcf",
   "files": [
     {
       "path": "THIRD_PARTY_LICENSES.txt",

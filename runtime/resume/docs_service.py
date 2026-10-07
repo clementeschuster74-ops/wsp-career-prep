@@ -144,7 +144,7 @@ def finish_text_edit(data):
 
 
 def render_document(document, *, pdf=False, image=False, edits=None):
-    _, digest = document_bytes(document)
+    digest = document_bytes(document)[1]
     node = os.environ.get('RESUME_NODE') or shutil.which('node')
     if not node:
         raise ValueError('The existing Node.js renderer is unavailable.')
@@ -294,7 +294,7 @@ def validate_proposal(data):
     from coach_edits import permission_mode
     if permission_mode(data) == 'read-only':
         raise ValueError('Read-only Coach cannot apply changes.')
-    _, digest = document_bytes(data.get('document'))
+    digest = document_bytes(data.get('document'))[1]
     proposal = data.get('proposal')
     if not isinstance(proposal, dict) or proposal.get('schemaVersion') != 'docs-coach-1' or not ai._verify_intake_proposal_attestation(proposal):
         raise ValueError('The proposal expired or changed. Ask Coach for a fresh proposal.')

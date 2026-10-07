@@ -1,4 +1,14 @@
 FROM node:22-bookworm-slim AS node
+FROM node AS frontend-build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --include=dev
+COPY . .
+# Keep the original build's source-scanning inputs identical.
+COPY resume-builder/app/ ./runtime/resume/
+COPY resume-builder/embedded.css resume-builder/embedded.mjs ./runtime/resume/
+RUN npm run build && npm run build:single && npm run build:api
+
 FROM python:3.12-slim-bookworm
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
@@ -7,18 +17,18 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --include=dev
+RUN npm ci --omit=dev
 COPY runtime/resume/requirements.txt runtime/resume/package.json runtime/resume/package-lock.json ./runtime/resume/
 RUN python -m pip install --no-cache-dir -r runtime/resume/requirements.txt \
  && cd runtime/resume && npm ci --include=dev && npx playwright install --with-deps chromium
-COPY runtime/coach/package.json runtime/coach/package-lock.json ./runtime/coach/
-RUN cd runtime/coach && npm ci --omit=dev
 COPY . .
+COPY --from=frontend-build /app/dist/ ./dist/
+COPY --from=frontend-build /app/dist-api/ ./dist-api/
+COPY --from=frontend-build ["/app/WSP Interview Prep.html", "/app/WSP Interview Prep.html"]
 # The one public frontend snapshot also supplies the private renderer's assets.
 COPY resume-builder/app/ ./runtime/resume/
 COPY resume-builder/embedded.css resume-builder/embedded.mjs ./runtime/resume/
-RUN npm run build && npm run build:single && npm run build:api \
- && mkdir -p runtime/coach/dist && cp coach/index.html runtime/coach/dist/index.html \
+RUN mkdir -p runtime/coach/dist && cp coach/index.html runtime/coach/dist/index.html \
  && useradd --create-home --uid 10001 app \
  && mkdir -p runtime/resume/tmp && chown -R app:app /app
 USER app

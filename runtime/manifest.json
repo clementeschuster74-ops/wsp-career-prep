@@ -17,7 +17,8 @@
     "Resume serves embedded navigation adapters",
     "Resume supports validated private bind override",
     "Bounded asset streaming and cached readiness",
-    "Whole-tree render ownership and Linux orphan reaping"
+    "Whole-tree render ownership and Linux orphan reaping",
+    "Release validated DOCX buffers before rendering"
   ],
   "files": [
     {
@@ -48,7 +49,7 @@
     {
       "path": "resume/docs_service.py",
       "sourceSha256": "1ab98baa10bfa9f30df287ec29e1e178d66eb0e8e46321b79f0d16b54cb369d5",
-      "packagedSha256": "770b00b1a99bc5e1c1c1d5152c248f85e327a0f5bd91c7f3eb22f6dd0aba5b62"
+      "packagedSha256": "e5404617a13c08053068adecc49da2f1b9aee6f7ccb47a77272187eb482eebca"
     },
     {
       "path": "resume/document_io.py",
@@ -111,16 +112,6 @@
       "packagedSha256": "24ce542fefe28ec0f06820db5e5523a58cdb4ebd0938ff0a45f698ae784b45b0"
     },
     {
-      "path": "resume/snapshot_resume.mjs",
-      "sourceSha256": "0b1d8e847be7f883f009b14545aec74f16af516fb9ae53cdd89def2ef285b2c0",
-      "packagedSha256": "0b1d8e847be7f883f009b14545aec74f16af516fb9ae53cdd89def2ef285b2c0"
-    },
-    {
-      "path": "resume/snapshot_document.mjs",
-      "sourceSha256": "1bbe1be3439528f6fafdae32fb102fe19c5d9c927d38ced81fe0025d99a7d9bc",
-      "packagedSha256": "1bbe1be3439528f6fafdae32fb102fe19c5d9c927d38ced81fe0025d99a7d9bc"
-    },
-    {
       "path": "resume/resume_guidance.md",
       "sourceSha256": "ce2719ecfeb3833116909b1832b821e63ef0695d460298ea73ba2349efbc5ed1",
       "packagedSha256": "ce2719ecfeb3833116909b1832b821e63ef0695d460298ea73ba2349efbc5ed1"
@@ -149,11 +140,6 @@
       "path": "resume/template/Anonymized_Random_Resume.docx",
       "sourceSha256": "e7656e2c6395a646c43159ef58c8a01e4d6ce38f463735e535fa07fdf1f45361",
       "packagedSha256": "e7656e2c6395a646c43159ef58c8a01e4d6ce38f463735e535fa07fdf1f45361"
-    },
-    {
-      "path": "resume/scripts/verify-renderer.mjs",
-      "sourceSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2",
-      "packagedSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2"
     },
     {
       "path": "coach/scripts/book-api.mjs",
@@ -284,6 +270,21 @@
       "path": "resume/chromium-renderer.mjs",
       "sourceSha256": "38d7965e66de1f48a408764d48891c49bc25f95114686ac1067a2b780829e5bc",
       "packagedSha256": "38d7965e66de1f48a408764d48891c49bc25f95114686ac1067a2b780829e5bc"
+    },
+    {
+      "path": "resume/snapshot_document.mjs",
+      "sourceSha256": "1bbe1be3439528f6fafdae32fb102fe19c5d9c927d38ced81fe0025d99a7d9bc",
+      "packagedSha256": "1bbe1be3439528f6fafdae32fb102fe19c5d9c927d38ced81fe0025d99a7d9bc"
+    },
+    {
+      "path": "resume/snapshot_resume.mjs",
+      "sourceSha256": "0b1d8e847be7f883f009b14545aec74f16af516fb9ae53cdd89def2ef285b2c0",
+      "packagedSha256": "0b1d8e847be7f883f009b14545aec74f16af516fb9ae53cdd89def2ef285b2c0"
+    },
+    {
+      "path": "resume/scripts/verify-renderer.mjs",
+      "sourceSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2",
+      "packagedSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2"
     }
   ]
 }
