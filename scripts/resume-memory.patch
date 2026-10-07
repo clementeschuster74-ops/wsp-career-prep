@@ -144,3 +144,49 @@ index 98e9e15..a46e123 100644
          try:
              data = self._read_json()
              path = urlparse(self.path).path
+diff --git a/job_catalog.py b/job_catalog.py
+index b33faf2..4d23f0a 100644
+--- a/job_catalog.py
++++ b/job_catalog.py
+@@ -8,6 +8,7 @@ import json
+ from pathlib import Path
+ import re
+ import sqlite3
++import ssl
+ from threading import Lock
+ import time
+ from urllib.error import HTTPError, URLError
+@@ -105,12 +106,13 @@ WORKDAY_SEARCH = {"citi": "investment banking", "bofa": "investment banking", "g
+ TTL = 6 * 60 * 60
+ RETRY_AFTER = 60
+ MAX_RESPONSE = 4_000_000
++_TLS_CONTEXT = ssl.create_default_context()
+ 
+ 
+ def fetch_json(url, payload=None):
+     data = json.dumps(payload).encode() if payload is not None else None
+     request = Request(url, data=data, headers={"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Mozilla/5.0"})
+-    with urlopen(request, timeout=8) as response:
++    with urlopen(request, timeout=8, context=_TLS_CONTEXT) as response:
+         # Workday should not redirect an API request outside its own host.
+         if not response.url.startswith("https://") or response.url.split("/")[2] != url.split("/")[2]:
+             raise ValueError("Unexpected job feed redirect.")
+@@ -201,7 +203,7 @@ class JobCatalog:
+         # Every page must succeed before refresh_source replaces the saved snapshot.
+         offsets = range(20, expected, 20)
+         if expected > 200:
+-            with ThreadPoolExecutor(max_workers=4) as workers:
++            with ThreadPoolExecutor(max_workers=2) as workers:
+                 pages = [first, *workers.map(page, offsets)]
+         else:
+             pages = [first, *(page(offset) for offset in offsets)]
+@@ -246,7 +248,8 @@ class JobCatalog:
+             now = time.time()
+             due = [source for source in SOURCES if (now - states.get(source[0], {}).get("success", 0) >= TTL or refresh) and now - states.get(source[0], {}).get("attempt", 0) >= RETRY_AFTER]
+             if due:
+-                with ThreadPoolExecutor(max_workers=len(SOURCES)) as workers:
++                # ponytail: bounded feed/TLS buffers on 512 MB; expand only with measured headroom.
++                with ThreadPoolExecutor(max_workers=2) as workers:
+                     list(workers.map(self.refresh_source, due))
+         with closing(self.connect()) as db:
+             states = {row["id"]: dict(row) for row in db.execute("SELECT * FROM sources")}

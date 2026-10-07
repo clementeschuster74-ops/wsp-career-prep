@@ -55,6 +55,9 @@ source adaptations during runtime packaging; it does not patch generated fronten
 The Chromium pipe driver, snapshot scripts and process owner are release-owned source files
 retained by packaging. Jobs use the same pinned Chromium, SuperDoc editor, fonts and complete
 DOCX, without importing the heavyweight Playwright server or simplifying document output.
+Job-feed refreshes reuse one default verified TLS context and bounded two-worker batches,
+including large Workday page batches, instead of retaining dozens of parallel TLS/read buffers.
+Every source/page still completes before its existing cached snapshot is replaced.
 
 `render.yaml` is the optional configuration for a separate new free service, not a command to
 replace the existing service. Do not apply that Blueprint for the requested replacement.
