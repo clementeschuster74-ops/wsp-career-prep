@@ -58,6 +58,8 @@ DOCX, without importing the heavyweight Playwright server or simplifying documen
 Job-feed refreshes reuse one default verified TLS context and bounded two-worker batches,
 including large Workday page batches, instead of retaining dozens of parallel TLS/read buffers.
 Every source/page still completes before its existing cached snapshot is replaced.
+The public gateway also streams editor assets in 64 KiB chunks and uses the private
+listener's 128-connection backlog, avoiding retained large buffers and asset-burst 502s.
 
 `render.yaml` is the optional configuration for a separate new free service, not a command to
 replace the existing service. Do not apply that Blueprint for the requested replacement.
