@@ -15,6 +15,7 @@
   --color-strong-foreground: #17271d;
   --color-muted-foreground: #52675a;
   --color-placeholder: #52675a;
+  --color-preview: #e3e7e5;
   --color-brand: #236747;
   --color-brand-strong: #236747;
   --color-brand-border: #718878;
@@ -94,6 +95,11 @@ body { min-width: 0; }
 .resume-library-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .workspace-bar { padding-inline: 20px; }
 .paper-stage { background: var(--color-preview); }
+/* Pair message ink with its theme surface, including full-document Coach. */
+:root :is(.coach-message.user, .docs-message.is-user) {
+  background: var(--color-surface-subordinate);
+  color: var(--color-foreground);
+}
 @media screen and (min-width: 901px) {
   .preview-pane { padding-inline-end: 20px; }
   .preview-quick-actions { position: static; width: auto; padding: 0; border: 0; background: transparent; }
@@ -151,7 +157,7 @@ body { min-width: 0; }
   --color-warning: #efc684;
   --color-danger: #ffabb0;
   --color-reverse: #122019;
-  --color-preview: #101614;
+  --color-preview: #303835;
   --input-bg: #151d1a;
   --input-border: #687e70;
   --color-modal-overlay: rgb(3 9 6 / 44%);
