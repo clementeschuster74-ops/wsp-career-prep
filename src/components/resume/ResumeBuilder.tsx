@@ -11,6 +11,7 @@ export function ResumeBuilder({
   view?: 'resume' | 'networking'
 }) {
   const origin = workspaceOrigin(window.location)
+  const hosted = window.location.protocol === 'https:'
   const resumeUrl = origin ? `${origin}/resume-builder/` : null
   const frame = useRef<HTMLIFrameElement>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>(() =>
@@ -75,6 +76,8 @@ export function ResumeBuilder({
         if (id === undefined ? pendingRequest.current !== null : id !== pendingRequest.current)
           return
         pendingRequest.current = null
+        window.clearTimeout(timer)
+        setStatus('ready')
         if (event.data.view !== viewRef.current)
           navigate(event.data.view === 'networking' ? '/networking' : '/resume-builder', {
             replace: true,
@@ -105,12 +108,21 @@ export function ResumeBuilder({
         >
           <FileText className="size-8 text-muted" aria-hidden="true" />
           <h1 className="text-2xl font-semibold">
-            {status === 'loading' ? `Opening ${title}…` : `${title} is not connected`}
+            {status === 'loading'
+              ? `Opening ${title}…`
+              : hosted
+                ? `${title} couldn’t finish opening`
+                : `${title} is not connected`}
           </h1>
           {status === 'unavailable' && (
             <>
               <p className="max-w-md text-sm leading-6 text-muted">
-                {origin ? (
+                {hosted ? (
+                  <>
+                    The editor did not finish opening. Retry, or open it directly. Your saved work
+                    is unchanged.
+                  </>
+                ) : origin ? (
                   <>
                     Open “Start WSP Workspace.command” in the interview folder, then reconnect. Your
                     saved resumes remain on this computer.
@@ -137,9 +149,13 @@ export function ResumeBuilder({
                   </button>
                   <a
                     className="text-sm text-ink underline underline-offset-4"
-                    href={`${origin}/WSP%20Interview%20Prep.html#/${view === 'networking' ? 'networking' : 'resume-builder'}`}
+                    href={
+                      hosted
+                        ? `${origin}/resume-builder/`
+                        : `${origin}/WSP%20Interview%20Prep.html#/${view === 'networking' ? 'networking' : 'resume-builder'}`
+                    }
                   >
-                    Open the full local workspace
+                    {hosted ? 'Open editor directly' : 'Open the full local workspace'}
                   </a>
                 </>
               )}

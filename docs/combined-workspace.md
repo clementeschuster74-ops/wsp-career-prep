@@ -2,6 +2,13 @@
 
 ## 2026-10-06 release handoff
 
+2026-10-07 startup correction: a validated navigation acknowledgement from the retained editor now
+clears the shell's loading overlay, even if the one-shot ready message was missed. Hosted timeout
+recovery offers reconnect and the direct editor rather than Desktop launcher instructions. Both
+regressions failed before the fix; 36 focused component/navigation checks and both app builds passed.
+The reported Chrome hang was not reproduced in the fresh browser session; the live API and editor
+loaded successfully during diagnosis. No browser data, provider settings or compute plan were changed.
+
 The canonical directory is now the private `clementeschuster74-ops/wsp-career-prep` repository.
 `career-workspace-release` is the release branch. The user confirmed replacing Render's existing
 `resume-builder` service in “Muffin's workspace.” Its Source now points to this repository and branch;
