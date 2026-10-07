@@ -151,7 +151,7 @@ def render_document(document, *, pdf=False, image=False, edits=None):
         raise ValueError('The renderer is busy. Keep your draft and retry.')
     try:
         environment = {key: value for key, value in os.environ.items() if key not in {'OPENAI_API_KEY', 'DEEPSEEK_API_KEY', 'GEMINI_API_KEY'}}
-        process = subprocess.run([node, str(ROOT / 'snapshot_document.mjs')],
+        process = subprocess.run([node, '--max-old-space-size=64', '--max-semi-space-size=4', str(ROOT / 'snapshot_document.mjs')],
                                  input=json.dumps({'data': document['data'], 'revision': document['revision'],
                                                   'port': app_port(),
                                                   'pdf': pdf, 'image': image, 'edits': edits or []}),

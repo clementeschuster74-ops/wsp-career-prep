@@ -98,9 +98,9 @@ def main():
             children.append((name, subprocess.Popen(command, cwd=cwd, env=child_environment, start_new_session=True)))
         start('Resume Builder', [sys.executable, 'server.py'], ROOT / 'runtime/resume',
               dict(private_environment, PORT='18895', RESUME_APP_PORT='18895', RESUME_BIND_HOST='127.0.0.1', RESUME_PUBLIC_ORIGIN=origin))
-        start('Coach', ['node', 'scripts/serve-dist.mjs', '--host', '127.0.0.1', '--port', '4194'], ROOT / 'runtime/coach',
+        start('Coach', ['node', '--max-old-space-size=64', '--max-semi-space-size=4', 'scripts/serve-dist.mjs', '--host', '127.0.0.1', '--port', '4194'], ROOT / 'runtime/coach',
               dict(private_environment, PORT='4194'))
-        start('Interview API', ['node', 'dist-api/server.mjs'], ROOT,
+        start('Interview API', ['node', '--max-old-space-size=64', '--max-semi-space-size=4', 'dist-api/server.mjs'], ROOT,
               dict(private_environment, PORT='18896'))
         await_ready(children, [(18895, '/api/bootstrap', 'canonicalResume'), (4194, '/coach-config.js', 'X-WSP-Release'), (18896, '/healthz', 'service')])
         # Bind the public listener only after every private service is healthy.

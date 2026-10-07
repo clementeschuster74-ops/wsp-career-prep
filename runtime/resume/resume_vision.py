@@ -37,7 +37,7 @@ def capture_resume(resume: dict) -> dict:
         raise ValueError('Coach is rendering another resume. Try again shortly.')
     try:
         result = subprocess.run(
-            [node, str(Path(__file__).with_name('snapshot_resume.mjs'))],
+            [node, '--max-old-space-size=64', '--max-semi-space-size=4', str(Path(__file__).with_name('snapshot_resume.mjs'))],
             input=json.dumps({'resume': resume, 'port': app_port()}),
             capture_output=True, text=True, timeout=30, check=True, env=environment,
         )
