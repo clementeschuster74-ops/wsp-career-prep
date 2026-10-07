@@ -20,6 +20,7 @@ try {
   process.stdout.write(execFileSync(process.env.RESUME_PYTHON || 'python3', ['check-render-process.py'], { cwd: directory }));
   process.stdout.write(execFileSync(process.env.RESUME_PYTHON || 'python3', ['check-render-slots.py'], { cwd: directory }));
   await symlink(resolve(process.env.RESUME_TEST_NODE_MODULES || resolve(runtime, 'node_modules')), resolve(directory, 'node_modules'), 'dir');
+  process.stdout.write(execFileSync(process.execPath, ['check-chromium-renderer.mjs'], { cwd: directory }));
   const probe = createServer();
   probe.listen(0, '127.0.0.1');
   await once(probe, 'listening');
