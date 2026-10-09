@@ -979,6 +979,21 @@ test('Mastered and Weak are your own tags, apart from the score', async () => {
   expect(shown()).toEqual(['ACC-7'])
 })
 
+test('Your list rows keep their tag and show their last score', async () => {
+  const user = userEvent.setup()
+  resetProgress()
+  recordDrill(questionByNumber('ACC-6')!.id, { verdict: 'ready', points: ['hit', 'hit', 'hit'] })
+  window.history.replaceState(null, '', '/questions')
+  render(<App />)
+  const list = within(await main().findByRole('list', { name: 'Your list' }))
+  const row = (n: string) =>
+    within(list.getByRole('button', { name: new RegExp(`^${n}\\D`) }).closest('li')!)
+  expect(row('ACC-6').getByText(/^Last score \d+\/10$/)).toBeInTheDocument()
+  const weak = row('ACC-1').getByRole('button', { name: 'Mark as weak' })
+  await user.click(weak)
+  expect(weak).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('the Score filter finds questions by how their latest drill went', async () => {
   const user = userEvent.setup()
   resetProgress()
