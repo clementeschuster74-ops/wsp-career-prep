@@ -698,7 +698,7 @@ export function createBankQuestionRetriever({
       });
     }
 
-    const exactIds = [...new Set(normalizedQuery.match(/\b[a-z]+\d+\.\d+\b/g) ?? [])]
+    const exactIds = [...new Set(normalizedQuery.match(/\b[a-z]+ \d+\b/g) ?? [])]
       .flatMap((id) => {
         const direct = byNormalizedId.get(id);
         if (direct !== undefined) return [direct];

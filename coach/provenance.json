@@ -2,14 +2,16 @@
   "source": "WSP - HTML",
   "revision": "e99e7d79a6f07fd5727017e08e7309968c20a5ad",
   "sourceSha256": "76f5084d189d3abb039245abb13a6d089ac3776a0389d351a49273ae8c1fbf6b",
-  "packagedSha256": "07577fc57fc3c9dd0b8b9f3f546a3030ca08cfc4f2403dfb5c5c89b5919baccc",
-  "bytes": 12408099,
+  "packagedSha256": "7ec9896488cc2dbc28a186f058d2ee4c1f791b15460b093c19b09db4a66ed691",
+  "bytes": 9139392,
+  "questionCatalogVersion": "sha256:daba4219f077bacca284affeea3e0ac7a3fe96c389391bf460def07892d1a026",
   "evidence": "output/playwright/plasma-merge-4194/HANDOFF.md",
   "includes": [
     "original Coach engine and single microphone pipeline",
-    "embedded question corpus"
+    "main question bank (2,020)"
   ],
   "excludes": [
+    "the Coach's own question corpus",
     "Books PDFs, packs and knowledge payload",
     "private credential variant",
     "browser storage",
