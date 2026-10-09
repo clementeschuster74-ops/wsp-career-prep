@@ -298,8 +298,11 @@ Refined and restrained.
 
 - **Topic chips:** 34px tall, 7px corners, Row Tint fill, Card Body text at 12px.
 - **Selected:** Bankers' Green Soft fill, Bankers' Green text and border, medium weight.
-- **Tags** sit beside the search: Mastered (a crown, Bankers' Green and filled when on), Weak (a
-  warning triangle in `--color-weak`) and Starred (a star in `--color-star`), each its own toggle
+- **Study marks** (MetaIcons: `CrownIcon`, `WeakIcon`, `StarIcon`, one set for every surface) are
+  the student's original platform's plain outlines: 24-unit grid, 1.75 stroke, round caps. They
+  never fill in; on, the stroke takes the mark's color: Mastered a crown in Bankers' Green, Weak a
+  triangle in `--color-weak`, Starred a star in `--color-star` (gold).
+- **Tags** sit beside the search: Mastered, Weak and Starred, each its own toggle
   that adds up with the others; each one's meaning shows on hover and focus. They are the student's
   own marks, never derived from the score.
 
@@ -358,8 +361,8 @@ chevron opens the question. Rows are separated by hairlines, not boxed.
 ### Study card (signature)
 
 A question's own page (QuestionDetail): above it, a quiet "‹ Question Bank" back link, with
-Filters and Contents on the right (icons only on phones). The card, a 16px-radius Surface with the
-same soft two-layer lift as the Ask Coach card beside it, reads top to bottom:
+Filters and Contents on the right (icons only on phones). The card, a 16px-radius Surface with a
+soft two-layer lift, one centered column up to 780px wide, reads top to bottom:
 
 - **Top row**: a muted breadcrumb, Topic / Section / **ID** (the section truncates first), the
   difficulty, and on the right the read-only score ("Last score N/10" with its band dot, or "Not
@@ -370,18 +373,20 @@ same soft two-layer lift as the Ask Coach card beside it, reads top to bottom:
 - **The answer**, once revealed, after a hairline: the ideal answer (16px at a 66ch measure), "Also
   asked as" (the other wordings), then "Key points to remember" (small Bankers' Green dots; a
   "Watch out" point gets an amber triangle). Labels are 13px semibold Muted, sentence case.
-- **Actions**: the Bankers' Green "Reveal answer" (full width on phones), then the crown, triangle
-  and star as plain 20 to 21px icons in 44px round hit areas, no boxes, and a "…" menu holding
-  "Report a problem". Revealed, the button becomes a quiet Row Tint "Hide answer" and Next turns
-  Bankers' Green.
+- **Actions**, by weight: the Bankers' Green "Reveal answer" (primary; full width on phones), the
+  Coach glyph in Bankers' Green (secondary; "Ask Coach" opens the Coach), then the muted crown,
+  triangle and star (tertiary) and a "…" menu holding "Report a problem". All are plain 22px icons
+  in 44px round hit areas, no boxes; a mark that is on grows to 1.18 (`--motion-feedback`). On
+  phones the icons sit centered under Reveal. Revealed, the button becomes a quiet Row Tint "Hide
+  answer" and Next turns Bankers' Green.
 - **Back / N of M / Next** after a hairline, with a small "Shortcuts" popover (← → Space Esc) at
   the right. On phones they become a bar fixed to the bottom with 48px buttons; Shortcuts goes.
   The question text lives only in the buttons' accessible names.
 
 Report a problem is a small dialog (what's wrong, an optional note, Send) that posts to the Coach's
 question-reports service and says plainly whether it was sent; it never shows success it didn't
-get. The Ask Coach card sits beside the card from 1024px (a full-width row under it below); the
-Coach opens docked beside the card from 1024px and full screen below.
+get. The Coach opens docked beside the card from 1024px and full screen below; closing it returns
+focus to the Coach button.
 
 ### AI Composer (signature)
 
