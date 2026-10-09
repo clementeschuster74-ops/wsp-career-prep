@@ -340,7 +340,7 @@ Refined and restrained.
   centred in its header (on its own row on phones): two equal 44px tabs on a fully round Surface
   track with a 1px Control Border, and a Bankers' Green Soft pill ringed in Bankers' Green, inset
   4px, that slides to the selected tab, whose label turns Bankers' Green (the motion ease-out; instant under reduced motion). Labels keep one weight, so
-  nothing shifts. It matches the header's role picker and the composer's type picker: one pill
+  nothing shifts. It matches the header's role picker: one pill
   family (44px, fully round, Control Border, Surface, 13px medium; 16px on phones). Never a
   full-width segmented slab.
 - **AI Coach breadcrumb:** inside the AI Coach every page has one breadcrumb bar: a back button
@@ -411,8 +411,9 @@ one short muted line (Listening…, Microphone muted, Didn't catch that, or the 
 also the polite live region. The orb shrinks on short screens so the pill never leaves the screen.
 
 **Mode slot.** Between the field and the controls sits one optional slot for the AI Coach's mode.
-On the start screen's Sessions it holds the type picker, a pill like the switch's (icon, Study or
-Mock, chevron) whose radio menu opens upward from the bottom-pinned composer; inside a
+On the start screen's Sessions it holds the type picker, a compact 36px pill (icon, Study or Mock,
+chevron; 13px, 44px hit area) whose ~200px radio menu opens upward with two 44px rows: a plain
+muted icon, the name, and a Bankers' Green check on the current type. Inside a
 conversation it is a quiet Muted label, because the mode is fixed there. In a narrow composer the
 field takes the first row and +, the mode, dictation and send share the second.
 

@@ -929,16 +929,21 @@ select {
   font-size: 13.5px;
   color: var(--color-card-body);
 }
-/* Sessions' type picker: a pill among the composer's 44px round icon buttons, so it restates its
-   own shape; its menu opens upward from the bottom-pinned composer. */
+/* Sessions' type picker: a 36px pill among the composer's 44px round icon buttons, so it restates
+   its own shape, with a 44px hit area; its compact menu opens upward from the bottom-pinned
+   composer. */
 .coach-picker {
   position: relative;
 }
-.wsp-composer-controls .coach-picker .coach-picker-pill {
+/* .app-workspace outranks the phone and touch 44px minimum; the ::after keeps a 44px hit area. */
+.app-workspace .wsp-composer-controls .coach-picker .coach-picker-pill {
+  position: relative;
   flex: none;
   width: auto;
+  height: 36px;
+  min-height: 0;
   gap: 6px;
-  padding-inline: 14px 10px;
+  padding-inline: 12px 8px;
   border: 1px solid var(--color-control-border);
   border-radius: 9999px;
   background: var(--color-surface);
@@ -951,6 +956,13 @@ select {
 .wsp-composer-controls .coach-picker .coach-picker-pill:is(:hover, [aria-expanded='true']) {
   background: var(--color-row);
 }
+.coach-picker-pill::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 44px;
+  translate: 0 -50%;
+}
 .coach-picker-chevron {
   color: var(--color-icon-muted);
   transition: rotate var(--motion-feedback);
@@ -958,23 +970,24 @@ select {
 .coach-picker-menu {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 12px);
+  bottom: calc(100% + 16px);
   z-index: 30;
-  width: min(320px, calc(100vw - 32px));
-  padding: 6px;
+  width: max-content;
+  padding: 4px;
   border: 1px solid var(--color-card-border-hover);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--color-surface);
   box-shadow: 0 8px 24px #0000001f;
 }
+/* A row: a plain muted icon, the name, and a Bankers' Green check on the current type. */
 .wsp-composer-controls .coach-picker .coach-picker-item {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  height: auto;
-  padding: 10px;
-  border-radius: 10px;
+  padding-inline: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
   text-align: left;
   color: var(--color-ink-strong);
 }
@@ -1023,8 +1036,7 @@ select {
   .coach-start-head .role-picker {
     max-width: clamp(190px, 100vw - 160px, 240px);
   }
-  .coach-switch button,
-  .wsp-composer-controls .coach-picker .coach-picker-pill {
+  .coach-switch button {
     font-size: 16px;
   }
   .app-workspace .coach-start-intro h2 {
