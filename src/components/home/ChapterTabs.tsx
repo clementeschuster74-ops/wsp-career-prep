@@ -1,50 +1,44 @@
 import { CHAPTERS, type Chapter } from '@/data/curriculum'
-import { cn } from '@/lib/utils'
+import { cn, tabKeys } from '@/lib/utils'
 
-// Pill tabs, one per topic: the selected one sits on a light gray pill. They wrap onto a second
-// row when they don't fit.
+// Topic chips, one per topic: the selected one is highlighted in the brand green. They wrap onto
+// another row when they don't fit; phones get a select instead.
 // `order` puts the tabs in another order (e.g. by role). `all` adds a last tab for every topic,
 // selected when `value` is null. `count` puts a number beside each topic's name.
 export function ChapterTabs({
   value,
   onChange,
   order = CHAPTERS,
-  size = 'large',
   all,
   count,
 }: {
   value: Chapter | null
   onChange: (c: Chapter) => void
   order?: readonly Chapter[]
-  // Small bordered pills where another row of tabs leads (Study Sessions' filters).
-  size?: 'large' | 'small'
   all?: { label: string; count?: number; onSelect: () => void }
   count?: (c: Chapter) => number
 }) {
+  // The selected tab is the one Tab stop (the first when none is).
+  const noneSelected = !(value === null ? all : order.includes(value))
   const tab = (key: string, selected: boolean, onClick: () => void, label: string, n?: number) => (
     <button
       key={key}
       type="button"
       role="tab"
       aria-selected={selected}
+      tabIndex={selected || (noneSelected && key === order[0]) ? 0 : -1}
       onClick={onClick}
       className={cn(
-        'flex items-center gap-1.5 whitespace-nowrap transition-colors',
-        size === 'small'
-          ? cn(
-              'h-[31px] rounded-lg border px-3 text-[12.5px]',
-              selected
-                ? 'border-ink-strong bg-ink-strong text-on-ink'
-                : 'border-card-border-hover text-ink hover:bg-row',
-            )
-          : cn(
-              'h-9 rounded-full px-[17px] text-[14px]',
-              selected ? 'bg-tab text-ink-strong' : 'text-track-inactive hover:text-ink-strong',
-            ),
+        'flex min-h-[34px] items-center gap-1.5 rounded-[7px] border px-3 text-[12px] whitespace-nowrap transition-colors',
+        selected
+          ? 'border-brand bg-brand-soft font-medium text-brand'
+          : 'border-transparent bg-row text-card-body hover:bg-tab hover:text-ink-strong',
       )}
     >
       {label}
-      {n !== undefined && <span className="tabular-nums opacity-60">{n}</span>}
+      {n !== undefined && (
+        <span className={cn('tabular-nums', selected ? 'text-brand' : 'text-muted')}>{n}</span>
+      )}
     </button>
   )
   return (
@@ -73,11 +67,7 @@ export function ChapterTabs({
           )}
         </select>
       </label>
-      <div
-        role="tablist"
-        aria-label="Topic"
-        className={cn('flex flex-wrap', size === 'small' ? 'gap-1.5' : 'gap-y-1')}
-      >
+      <div role="tablist" aria-label="Topic" onKeyDown={tabKeys} className="flex flex-wrap gap-2">
         {order.map((c) => tab(c, value === c, () => onChange(c), c, count?.(c)))}
         {all && tab('all', value === null, all.onSelect, all.label, all.count)}
       </div>

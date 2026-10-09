@@ -19,7 +19,7 @@ import { CURRICULA, type Chapter } from '@/data/curriculum'
 import { useProgress } from '@/data/progress'
 import { useRole } from '@/lib/role'
 import { useWeakLessons } from '@/lib/weakLessons'
-import { cn } from '@/lib/utils'
+import { tabKeys, viewTab } from '@/lib/utils'
 import { isAIMode, PAGES } from '@/data/nav'
 import { findLesson, type SessionRef } from '@/data/sessions'
 import { goToAIWorkspace, goToPage, rememberPlace } from '@/lib/lastPlace'
@@ -252,7 +252,7 @@ export default function App() {
               </div>
               <div className="study-library-toolbar mt-4 flex flex-wrap items-center justify-between gap-3">
                 {/* For you, or the whole library; status is a filter on the library */}
-                <div role="tablist" aria-label="Show" className="flex gap-1">
+                <div role="tablist" aria-label="Show" onKeyDown={tabKeys} className="flex gap-6">
                   {[
                     { label: 'For you', on: forYou, all: false },
                     { label: 'All sessions', on: !forYou, all: true },
@@ -262,13 +262,9 @@ export default function App() {
                       type="button"
                       role="tab"
                       aria-selected={t.on}
+                      tabIndex={t.on ? 0 : -1}
                       onClick={() => !t.on && navigate(showUrl(t.all), { replace: true })}
-                      className={cn(
-                        'h-9 rounded-full px-[17px] text-[14px] whitespace-nowrap transition-colors',
-                        t.on
-                          ? 'bg-tab font-medium text-ink-strong'
-                          : 'text-track-inactive hover:bg-row hover:text-ink-strong',
-                      )}
+                      className={viewTab(t.on)}
                     >
                       {t.label}
                     </button>
@@ -282,7 +278,6 @@ export default function App() {
               {library && (
                 <div className="mt-5">
                   <ChapterTabs
-                    size="small"
                     value={chapter}
                     onChange={(c) =>
                       navigate(libraryUrl(c, statusFilter, query), { replace: true })

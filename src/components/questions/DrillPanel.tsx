@@ -387,10 +387,12 @@ export function DrillPanel({
     setView('chat')
   }
 
-  // Start the way the student last answered: talking, or in the chat.
+  // Start the way the student last answered: talking, or in the chat, with the question in view
+  // above the message box (short screens, 200% zoom).
   const begin = useEffectEvent(() => {
-    if (startMode === 'voice') ask(x.q)
-    else inputRef.current?.focus()
+    if (startMode === 'voice') return ask(x.q)
+    inputRef.current?.focus({ preventScroll: true })
+    endRef.current?.scrollIntoView?.({ block: 'nearest' })
   })
   const end = useEffectEvent(() => {
     playback.current++
@@ -492,7 +494,6 @@ export function DrillPanel({
         )}
         <button
           type="button"
-          aria-label="Close drill"
           onClick={onClose}
           className="flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] text-muted hover:bg-row hover:text-ink-strong"
         >
@@ -580,11 +581,13 @@ export function DrillPanel({
             <div ref={endRef} className="scroll-mb-28" />
           </div>
 
-          {/* Pinned to the bottom of the screen, just above the question page's previous/next footer */}
-          <div className="sticky bottom-[68px] z-10 bg-page pt-2 pb-3">
+          {/* Pinned to the bottom of the screen (the question page drops its previous/next footer
+              while a drill is open) */}
+          <div className="sticky bottom-0 z-10 bg-page pt-2 pb-3">
             <AIComposer
               inputRef={inputRef}
               label="Message"
+              placeholder={stage.kind === 'answer' ? 'Type your answer…' : undefined}
               value={shown}
               onChange={setDraft}
               onSend={send}
