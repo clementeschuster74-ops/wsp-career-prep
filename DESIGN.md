@@ -251,17 +251,28 @@ never delays a result: state changes at once and the animation runs on top.
   pill (colored with `before:` utilities) or, with `.slide-underline`, the 2px Bankers' Green bar.
   It snaps into place when it first shows or the layout resizes and fades out when nothing is
   selected. Used by Practice's range and view tabs, the Question Bank's view tabs and Mastered |
-  Weak, and the Score trend's week marker. Labels keep one weight so nothing shifts under it.
+  Weak, the Score trend's week marker, the AI Coach's Chat | Sessions switch and the study rail's
+  current concept. Labels keep one weight so nothing shifts under it.
 - **Height** changes ease with the `.answer-reveal` grid-rows pattern (answers, wordings) or, when
   content is swapped, `useHeightShift` (Practice's views, This week's goals form) with the new
   content fading in. Content-sized controls never move while something opens below them.
 - **Entrances** play once on mount, never on re-render: `.enter-fade`, `.enter-rise` (8px, a drill
   or answer card), `.enter-message` (6px; the learner's bubble comes from the right), `.enter-pop`
   (chips, counts, the search clear). Data marks (`.meter-fill`, `.trend-bar`) grow from zero on first
-  view, the level ladder 60ms apart.
-- **Overlays**: menus and popovers (`.wsp-popover`) drop 4px in; dialogs fade their backdrop and
-  rise 6px from 98%; drawers slide in from their edge. Exits are faster and play before unmount
-  (`exit()` sets `data-closing`); focus returns as before.
+  view, the level ladder 60ms apart. Keyed content crossfades with `.enter-fade` when it changes
+  (the AI Coach's greeting and list, a mode's name, a concept's mark, the composer's status); the
+  AI Coach's action rows rise once on first view, 30ms apart. New messages in a conversation use
+  `.enter-message`; what was there when it opened shows as it stands.
+- **Pages**: a page (or study session) change fades the workspace in once (`play()`, 180ms), never
+  a filter, search or step within a page. A lazy page shows `Skeleton` bars laid out like it, and
+  fades in over them; an embedded module's iframe fades in when ready or shown.
+- **Waiting**: a choice card the AI is answering stays in place, dimmed and inert, until the next
+  one rises in; the typing dots fade in.
+- **Overlays**: menus and popovers (`.wsp-popover`) drop 4px in (menus that open upward rise
+  4px); dialogs fade their backdrop and rise 6px from 98%; drawers and the study sheet slide in
+  from their edge (up, on phones). Exits are faster and play before unmount (`exit()` sets
+  `data-closing`) while focus and the result change at once; the composer's `+` menu fades out
+  through its `details` content.
 - **Theme** changes crossfade the whole page once with a view transition, not per-element
   transitions.
 - **Reduced motion**: every keyframe sits under `prefers-reduced-motion: no-preference`;
