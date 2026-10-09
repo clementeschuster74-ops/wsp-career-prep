@@ -2,7 +2,9 @@ import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 // The one breadcrumb for AI Coach pages (a study session, a mock interview's setup, run and
-// results): a back chevron, the parent, then where you are. Anything else in the bar goes after.
+// results): a back chevron, the parent, then where you are, always on one line (the current page
+// truncates). On phones the parent is dropped: the back chevron already goes there. Anything else
+// in the bar goes after.
 export function Breadcrumb({
   parent,
   current,
@@ -11,7 +13,7 @@ export function Breadcrumb({
   children,
 }: {
   parent: string
-  current: ReactNode
+  current: string
   backLabel: string
   onBack: () => void
   children?: ReactNode
@@ -29,23 +31,23 @@ export function Breadcrumb({
       >
         <ChevronLeft className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
       </button>
-      <ol className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] leading-5">
-        <li className="max-w-full min-w-0">
-          {/* Repeats the 44px back chevron, so on phones it can stay text height. */}
+      <ol className="flex min-w-0 flex-1 items-center gap-2 text-[13.5px] leading-5">
+        <li className="shrink-0 max-[700px]:hidden">
           <button
             type="button"
             onClick={onBack}
-            className="min-h-0! max-w-full min-w-0! text-left [overflow-wrap:anywhere] text-muted hover:text-ink-strong hover:underline"
+            className="text-muted hover:text-ink-strong hover:underline"
           >
             {parent}
           </button>
         </li>
-        <li aria-hidden="true" className="text-icon-faint">
+        <li aria-hidden="true" className="text-icon-faint max-[700px]:hidden">
           /
         </li>
         <li
-          className="min-w-0 font-medium [overflow-wrap:anywhere] text-ink-strong"
+          className="min-w-0 truncate font-medium text-ink-strong"
           aria-current="page"
+          title={current}
         >
           {current}
         </li>

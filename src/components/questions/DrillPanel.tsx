@@ -31,7 +31,7 @@ import { aiAttempt, aiChat, aiExplain } from '@/lib/drillAI'
 import { speechSupported, useSpeech, useVoice } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
-import { AIComposer } from '../shared/AIComposer'
+import { AIComposer, Typing } from '../shared/AIComposer'
 import { AnswerText } from './AnswerText'
 import { Orb, type OrbState } from './Orb'
 import { loadDrillMode, saveDrillMode, type DrillMode } from '@/lib/drillMode'
@@ -575,17 +575,7 @@ export function DrillPanel({
                 </div>
               ),
             )}
-            {busy && (
-              <p className="flex gap-1 py-1" aria-label="Coach is thinking">
-                {[0, 150, 300].map((delay) => (
-                  <span
-                    key={delay}
-                    className="size-1.5 animate-bounce rounded-full bg-icon-muted"
-                    style={{ animationDelay: `${delay}ms` }}
-                  />
-                ))}
-              </p>
-            )}
+            {busy && <Typing label="Coach is thinking" />}
             {/* Kept in view above the pinned message box as the conversation grows */}
             <div ref={endRef} className="scroll-mb-28" />
           </div>

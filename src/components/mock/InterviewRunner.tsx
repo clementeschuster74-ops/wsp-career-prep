@@ -348,7 +348,7 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
       <Breadcrumb
         parent="Mock interviews"
         current={setupLine(setup)}
-        backLabel="Back to Mock Interviews"
+        backLabel="Back to mock interviews"
         onBack={onExit}
       >
         <div className="ml-auto flex shrink-0 items-center gap-1">
@@ -360,10 +360,12 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
             type="button"
             onClick={end}
             disabled={busy}
+            aria-label="End interview"
             className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-[13px] text-muted hover:bg-row hover:text-ink-strong"
           >
             <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
-            End interview
+            {/* Just "End" on small phones, leaving room for the interview's name */}
+            End<span className="max-[430px]:hidden">interview</span>
           </button>
         </div>
       </Breadcrumb>
@@ -436,6 +438,7 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
             <AIComposer
               inputRef={inputRef}
               label="Your answer"
+              placeholder="Answer the interviewer"
               value={dictating ? speech.transcript : draft}
               onChange={setDraft}
               onSend={() => send()}
@@ -540,7 +543,7 @@ function Results({
       <Breadcrumb
         parent="Mock interviews"
         current="Results"
-        backLabel="Back to Mock Interviews"
+        backLabel="Back to mock interviews"
         onBack={onExit}
       />
       <h2 className="mt-6 text-[24px] leading-8 font-semibold tracking-[-0.025em] text-ink-strong">

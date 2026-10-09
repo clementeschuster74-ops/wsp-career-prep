@@ -59,12 +59,13 @@ test('a wide screen collapses to an icon rail; the history and theme row become 
   expect(toggle.querySelector('svg')).toHaveClass('size-6', 'lucide-menu')
   expect(toggle).toHaveFocus()
   expect(content).toHaveAttribute('inert')
-  // The rail keeps every destination, named and with a tooltip, and marks the current one.
+  // The rail keeps every destination, named (its label is the hover/focus tooltip), and marks the
+  // current one.
   const rail = screen.getByRole('navigation', { name: 'Main' })
   const current = screen.getByRole('button', { name: 'Question Bank' })
   expect(rail).toContainElement(current)
   expect(current).toHaveAttribute('aria-current', 'page')
-  expect(current).toHaveAttribute('title', 'Question Bank')
+  expect(current.querySelector('.sidebar-label')).toHaveTextContent('Question Bank')
   expect(screen.queryByRole('switch', { name: 'Dark theme' })).not.toBeInTheDocument()
   await user.keyboard('{Enter}')
   expect(document.getElementById(content.id)).toBe(content)
