@@ -539,7 +539,7 @@ export function QuestionBank({
             })}
           </div>
           <div className={stateGroup}>
-            <Tooltip label="Your saved questions" id={`${hintId}-starred`} side="bottom-start">
+            <Tooltip label="Your saved questions" id={`${hintId}-starred`} side="bottom-end">
               <button
                 type="button"
                 aria-pressed={starredOnly}
