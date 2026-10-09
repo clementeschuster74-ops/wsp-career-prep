@@ -22,15 +22,6 @@ export function play(
   el.animate(keyframes, { duration: parseFloat(token(duration)), easing })
 }
 
-// Starring a list row swells its star once (1 → 1.1 → 1) as it turns gold (.star-fill).
-export const popStar = (button: Element) =>
-  play(
-    button.querySelector('svg'),
-    [{ scale: 1 }, { scale: 1.1, offset: 0.4 }, { scale: 1 }],
-    'disclosure',
-    'ease-in-out',
-  )
-
 // Sets data-closing on an element so its CSS exit plays, then calls `done` (at once when there is
 // nothing to play). A second call while it's closing does nothing.
 export function exit(el: HTMLElement | null | undefined, done: () => void) {

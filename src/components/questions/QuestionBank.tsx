@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Goal,
   LibraryBig,
-  Star,
 } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
@@ -17,6 +16,7 @@ import { useRole } from '@/lib/role'
 import {
   DifficultyIcon,
   ScoreDot,
+  StarIcon,
   TAG_UI,
   TagIcon,
   TierIcon,
@@ -400,7 +400,7 @@ export function QuestionBank({
             {
               key: 'starred',
               label: 'Starred',
-              icon: <Star className="size-3.5 fill-current text-star" strokeWidth={2} />,
+              icon: <StarIcon className="size-3.5 shrink-0 text-star" strokeWidth={2} />,
               remove: () => set({ starred: false }),
             },
           ]
@@ -641,7 +641,7 @@ export function QuestionBank({
                 onClick={() => update({ starred: !starredOnly })}
                 className={stateButton(starredOnly, 'bg-star/10 text-star')}
               >
-                <Star aria-hidden="true" className="star-fill size-3.5" strokeWidth={1.75} />
+                <StarIcon className="star-fill size-3.5" />
                 Starred
               </button>
             </Tooltip>
