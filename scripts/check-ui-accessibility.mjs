@@ -2,13 +2,13 @@
 // reduced-motion Study feedback. Disposable storage and synthetic providers only.
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898'
 assert(['localhost', '127.0.0.1'].includes(new URL(origin).hostname), 'Local verification only')
-const source = process.env.WSP_RESUME_SOURCE || resolve(homedir(), 'Desktop/render-deploy-wsp')
+const source =
+  process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume')
 const { chromium } = await import(
   pathToFileURL(resolve(source, 'node_modules/playwright/index.mjs'))
 )

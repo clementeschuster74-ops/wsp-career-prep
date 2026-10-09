@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { homedir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898';
 assert.ok(['localhost','127.0.0.1'].includes(new URL(origin).hostname));
-const { chromium } = await import(pathToFileURL(resolve(process.env.WSP_RESUME_SOURCE || resolve(homedir(),'Desktop/render-deploy-wsp'),'node_modules/playwright/index.mjs')));
+const { chromium } = await import(pathToFileURL(resolve(process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume'),'node_modules/playwright/index.mjs')));
 const browser = await chromium.launch({headless:true});
 const widthFailures = [];
 await mkdir('output/mobile',{recursive:true});

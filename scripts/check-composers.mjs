@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { homedir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-const source = process.env.WSP_RESUME_SOURCE || resolve(homedir(), 'Desktop/render-deploy-wsp');
+const source = process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume');
 const { chromium } = await import(pathToFileURL(resolve(source, 'node_modules/playwright/index.mjs')));
 const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898';
 await mkdir('output/composers', { recursive: true });

@@ -1,6 +1,6 @@
 """Start missing local services without replacing any running process."""
 from pathlib import Path
-from shutil import copyfile
+from shutil import copyfile, copytree, ignore_patterns, which
 from urllib.request import urlopen
 import json
 import os
@@ -14,10 +14,47 @@ from server import WORKSPACE_ID
 
 ROOT = Path(__file__).resolve().parent
 PORT_FILE = ROOT.parent / '.workspace-port'
-SOURCE = Path(os.environ.get('WSP_RESUME_SOURCE', str(Path.home() / 'Desktop/render-deploy-wsp')))
 COACH_SOURCE = ROOT.parent / 'runtime/coach'
 COACH_PORT = 4195  # Keep the original, Books-enabled 4194 app independent.
-RUNTIME = Path(os.environ.get('RESUME_PYTHON', str(Path.home() / '.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12')))
+# Ignored local copy of the bundled Resume engine plus its installed dependencies.
+STAGE = ROOT.parent / '.workspace-runtime'
+RESUME = STAGE / 'resume'
+PYTHON = STAGE / 'python/bin/python'
+
+
+def tool(name):
+    path = which(name)
+    if not path:
+        raise RuntimeError(f'{name} was not found on PATH; install it to run the local workspace.')
+    return path
+
+
+def install_once(stamp, inputs, commands, cwd):
+    # The stamp is written only after success, so an interrupted install retries.
+    if stamp.is_file() and stamp.read_bytes() == inputs:
+        return
+    print(f'Installing {cwd.name} dependencies (first run, or after they change)...', flush=True)
+    for command in commands:
+        subprocess.run(command, cwd=cwd, check=True)
+    stamp.write_bytes(inputs)
+
+
+def prepare_resume():
+    """Assemble the bundled engine and packaged frontend exactly as the Dockerfile does."""
+    source = ROOT.parent / 'runtime/resume'
+    copytree(source, RESUME, dirs_exist_ok=True, ignore=ignore_patterns('__pycache__', 'tmp'))
+    copytree(ROOT / 'app', RESUME, dirs_exist_ok=True)
+    for name in ('embedded.css', 'embedded.mjs'):
+        copyfile(ROOT / name, RESUME / name)
+    uv = tool('uv')
+    install_once(STAGE / 'python.ready', (source / 'requirements.txt').read_bytes(), [
+        [uv, 'venv', '--allow-existing', '--python', '3.12', str(STAGE / 'python')],
+        [uv, 'pip', 'install', '--python', str(PYTHON), '-r', 'requirements.txt'],
+    ], RESUME)
+    install_once(STAGE / 'node.ready', (source / 'package-lock.json').read_bytes(), [
+        [tool('npm'), 'ci', '--include=dev'],
+        [tool('npx'), 'playwright', 'install', 'chromium'],
+    ], RESUME)
 
 
 def coach_environment(environment):
@@ -99,21 +136,21 @@ if __name__ == '__main__':
     try:
         environment = dict(os.environ, RESUME_APP_PORT='18895')
         environment.pop('PORT', None)
-        node = RUNTIME.parents[2] / 'node/bin/node'
-        if node.is_file():
-            environment.setdefault('RESUME_NODE', str(node))
+        node = tool('node')
         # Both engines retain their existing credential sources, never client files or logs.
-        start_if_missing(18895, '/api/bootstrap', 'canonicalResume', [str(RUNTIME), str(SOURCE / 'server.py')], SOURCE, environment)
+        if not healthy(18895, '/api/bootstrap', 'canonicalResume'):
+            prepare_resume()
+        start_if_missing(18895, '/api/bootstrap', 'canonicalResume', [str(PYTHON), 'server.py'], RESUME, environment)
         if (ROOT.parent / 'coach/index.html').is_file():
             if not (COACH_SOURCE / 'dist/index.html').is_file():
                 (COACH_SOURCE / 'dist').mkdir(exist_ok=True)
                 copyfile(ROOT.parent / 'coach/index.html', COACH_SOURCE / 'dist/index.html')
             start_if_missing(COACH_PORT, '/api/books', 'books',
-                             [str(node), '--max-old-space-size=64', '--max-semi-space-size=4', 'scripts/serve-dist.mjs',
+                             [node, '--max-old-space-size=64', '--max-semi-space-size=4', 'scripts/serve-dist.mjs',
                               '--host', '127.0.0.1', '--port', str(COACH_PORT)],
                              COACH_SOURCE, coach_environment(os.environ), expected=[])
         if (ROOT.parent / 'dist-api/server.mjs').is_file():
-            start_if_missing(18896, '/healthz', 'service', [str(node), 'dist-api/server.mjs'], ROOT.parent,
+            start_if_missing(18896, '/healthz', 'service', [node, 'dist-api/server.mjs'], ROOT.parent,
                              dict(os.environ, PORT='18896'), expected='wsp-interview-api')
         workspace_port = choose_workspace_port()
         start_if_missing(
@@ -125,6 +162,6 @@ if __name__ == '__main__':
             expected=COACH_PORT,
         )
         subprocess.run(['open', f'http://127.0.0.1:{workspace_port}/questions?topic=accounting'], check=True)
-    except (OSError, RuntimeError) as error:
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         sys.exit(1)

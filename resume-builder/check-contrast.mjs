@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { homedir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
-const source = process.env.WSP_RESUME_SOURCE || resolve(homedir(), 'Desktop/render-deploy-wsp');
+const source = process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume');
 const { chromium } = await import(pathToFileURL(resolve(source, 'node_modules/playwright/index.mjs')));
 const css = (await Promise.all(['app/styles.css', 'app/docs-workspace.css', 'embedded.css'].map(file => readFile(new URL(file, import.meta.url), 'utf8')))).join('\n');
 const browser = await chromium.launch({ headless: true });

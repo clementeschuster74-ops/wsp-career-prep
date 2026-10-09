@@ -1,7 +1,6 @@
 // Local isolated layout/interaction check; no provider, microphone, or saved user data.
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898'
@@ -9,7 +8,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(origin).hostname))
 const { chromium } = await import(
   pathToFileURL(
     resolve(
-      process.env.WSP_RESUME_SOURCE || resolve(homedir(), 'Desktop/render-deploy-wsp'),
+      process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume'),
       'node_modules/playwright/index.mjs',
     ),
   )
