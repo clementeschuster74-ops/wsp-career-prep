@@ -95,9 +95,6 @@ idea, take a mock interview, practice what you haven't tried.
 **The sidebar** (always there):
 
 - The main sections: **Question Bank**, **Mock Interviews**, **Study Sessions**, **Report Card**.
-- **Search history** (also **⌘K / Ctrl+K**): search past study conversations and mock interviews.
-- **Study Sessions** (the ones you've started: in progress first, then complete) and **Mock
-  Interviews** (the latest 8), as collapsible lists.
 - Your name, a light/dark theme switch, the reviewers' **demo progress** menu (the flask icon; see
   [What's simplified](#whats-simplified-in-the-prototype)), and log out.
 
@@ -300,7 +297,7 @@ Learning the ideas behind the questions, with an AI tutor, one concept at a time
   give a bare "December") and it's **shaky**.
 - **Conversations are saved**, like a normal AI chat. Opening a session resumes your latest
   unfinished conversation (from the past week). **Start over** (top right, once you've said
-  something) begins a fresh one; earlier ones stay saved and are found through Search history.
+  something) begins a fresh one; earlier ones stay saved and reopen from Progress's Recent activity.
   Starting from a drill or the Report Card always starts a new conversation.
 - **Inline from a drill:** the same tutor, saved the same way, but it carries on from the drill:
   "OK, this question is covered in our … study session. You can always find it under Study
@@ -470,12 +467,6 @@ A **concept** you keep missing: missed in 2+ different questions, or one you nee
 left shaky in a study session. It **clears** after you get it right twice in a row. Missing one
 question once isn't a weak spot (that might just be that answer). Weak spots drive For you in Study
 Sessions and "What needs work" in mock interviews.
-
-### Search history
-
-⌘K or the sidebar's Search history: finds study sessions by title, study conversations by what was
-said, and mock interviews by their transcripts, with the matching words highlighted. A study
-conversation opens at the matching message; a mock interview opens at its results.
 
 ### Your progress
 

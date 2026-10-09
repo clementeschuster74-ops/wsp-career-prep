@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
-import { recordDrill, recordSessionConcept, resetProgress, saveConversation } from '@/data/progress'
+import { recordDrill, recordSessionConcept, resetProgress } from '@/data/progress'
 import { syllabusFor } from '@/data/syllabus'
 import { questionByNumber } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
@@ -150,38 +150,6 @@ test('clicking a card opens its coaching session, and back returns to the page',
   await user.click(screen.getByRole('button', { name: 'Back to all sessions' }))
   expect(await screen.findByRole('heading', { name: 'Advanced Accounting' })).toBeInTheDocument()
   expect(window.location.search).toContain('show=all')
-})
-
-test('sidebar recents: study sessions and mock interviews accordions', async () => {
-  const user = userEvent.setup()
-  resetProgress()
-  // A fresh start has nothing; sessions appear once started (sample statuses are gone)
-  const { unmount } = render(<App />)
-  expect(
-    within(screen.getByRole('complementary')).getByText('No study sessions yet.'),
-  ).toBeInTheDocument()
-  unmount()
-
-  for (const c of syllabusFor('acc-fs-1')) recordSessionConcept('acc-fs-1', c.id, 'understood')
-  recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'shaky')
-  render(<App />)
-  const sidebar = within(screen.getByRole('complementary'))
-  const study = sidebar.getByRole('button', { name: /^Study Sessions/, expanded: true })
-  expect(study).toHaveAttribute('aria-expanded', 'true')
-  expect(study).toHaveTextContent('2')
-  // In progress first, then complete
-  const started = findLesson('acc-fs-4')!.lesson.title
-  const done = findLesson('acc-fs-1')!.lesson.title
-  const text = screen.getByRole('complementary').textContent!
-  expect(text.indexOf(started)).toBeGreaterThan(-1)
-  expect(text.indexOf(started)).toBeLessThan(text.indexOf(done))
-  expect(sidebar.getByText('No mock interviews yet.')).toBeInTheDocument()
-
-  await user.click(study)
-  expect(study).toHaveAttribute('aria-expanded', 'false')
-  expect(sidebar.getByText(started).closest('[inert]')).not.toBeNull()
-  expect(sidebar.queryByRole('button', { name: started })).not.toBeInTheDocument()
-  resetProgress()
 })
 
 test('a question reopened from the sidebar goes back to its list, not the page you were just on', async () => {
@@ -875,40 +843,6 @@ test('leaving a section from the sidebar and coming back returns to where you we
   // Clicking the section you're in goes to its top level
   await user.click(sidebar.getByRole('button', { name: 'Question Bank' }))
   expect(window.location.pathname).toBe('/questions')
-})
-
-test('search finds a past study conversation by what was said, and opens it there', async () => {
-  const user = userEvent.setup()
-  resetProgress()
-  saveConversation({
-    id: 'c1',
-    lessonId: 'acc-fs-3',
-    startedAt: 1,
-    origin: { kind: 'drill', number: 'ACC-40' },
-    messages: [
-      { from: 'coach', text: 'Okay, let’s do a guided study session on this next.' },
-      { from: 'student', text: 'Why is goodwill tested for impairment?' },
-    ],
-    current: null,
-    covered: [],
-  })
-  render(<App />)
-
-  // ⌘K (or the sidebar's Search) opens it
-  await user.keyboard('{Meta>}k{/Meta}')
-  const dialog = within(screen.getByRole('dialog', { name: 'Search your study history' }))
-  await user.type(dialog.getByRole('textbox', { name: 'Search' }), 'impairment')
-  const session = within(dialog.getByRole('region', { name: 'Depreciation, Capex & Intangibles' }))
-  expect(session.getByText(/from drill ACC-40/)).toBeInTheDocument()
-  expect(session.getByText('impairment')).toBeInTheDocument()
-
-  await user.click(session.getByText(/from drill ACC-40/))
-  expect(
-    screen.queryByRole('dialog', { name: 'Search your study history' }),
-  ).not.toBeInTheDocument()
-  expect(window.location.pathname).toBe('/sessions/acc-fs-3')
-  expect(window.location.search).toBe('?c=c1&m=1')
-  expect(await screen.findByText('Why is goodwill tested for impairment?')).toBeInTheDocument()
 })
 
 test('Weak, Starred and Mastered shortcuts use existing scores and saved stars', async () => {
