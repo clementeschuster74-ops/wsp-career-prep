@@ -8,6 +8,7 @@ import { PAGES, type Page } from '@/data/nav'
 import { cn } from '@/lib/utils'
 import { StatusIcon } from '@/components/home/CurriculumSections'
 import { useCoachChats } from '@/data/coachChats'
+import { useIndicator } from '@/lib/motion'
 import { mockHistory, studyHistory } from '@/data/historySearch'
 import { useProgress } from '@/data/progress'
 import { openCoach } from '@/lib/coachBridge'
@@ -211,6 +212,8 @@ export function Sidebar({
     action()
   }
   const navigationId = useId()
+  // The current page's highlight slides between nav items (the shared indicator, lib/motion).
+  const navList = useIndicator<HTMLUListElement>(page, "[aria-current='page']")
   const rail = collapsed && !mobile
   const SidebarToggleIcon = mobile && !collapsed ? X : Menu
   const toggleLabel = mobile
@@ -237,7 +240,11 @@ export function Sidebar({
       className="sidebar-toggle flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-tab hover:text-ink"
     >
       <SidebarToggleIcon className="size-6" strokeWidth={1.75} aria-hidden="true" />
-      {mobile && <span>{collapsed ? 'Menu' : 'Close'}</span>}
+      {mobile && (
+        <span key={String(collapsed)} className="enter-fade">
+          {collapsed ? 'Menu' : 'Close'}
+        </span>
+      )}
     </button>
   )
 
@@ -284,7 +291,10 @@ export function Sidebar({
           aria-hidden={mobile && collapsed}
           inert={mobile && collapsed}
         >
-          <ul className="space-y-1">
+          <ul
+            ref={navList}
+            className="slide-indicator space-y-1 before:rounded-lg before:bg-brand-soft"
+          >
             {PAGES.map((p) => (
               <li key={p.id}>
                 <button
@@ -294,7 +304,7 @@ export function Sidebar({
                   className={cn(
                     'sidebar-link flex h-10 w-full items-center gap-3 rounded-lg px-4 text-left text-[14px] transition-colors',
                     page === p.id
-                      ? 'bg-brand-soft font-semibold text-brand'
+                      ? 'font-semibold text-brand'
                       : 'text-ink hover:bg-row hover:text-ink-strong',
                   )}
                 >
