@@ -22,6 +22,7 @@ export async function coachQuestionData(root) {
   // A dev server sets NODE_ENV=development; restore it so a later production build stays production.
   const nodeEnv = process.env.NODE_ENV;
   const server = await createServer({ root, configFile: false, logLevel: 'error', appType: 'custom',
+    resolve: { alias: { '@': `${root}/src` } }, // the app's `@/` imports (as in vite.config.ts)
     optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, watch: null } });
   let TOPIC_QUESTIONS, CHAPTERS, CURRICULA, CONCEPTS, conceptsOf;
   try {
