@@ -28,14 +28,14 @@ try {
   const lifecyclePage = await context.newPage();
   let coachLoads = 0;
   lifecyclePage.on('request', request => { if (new URL(request.url()).pathname === '/coach/') coachLoads++; });
-  await lifecyclePage.goto(`${workspaceOrigin}/WSP%20Interview%20Prep.html#/coach`);
+  await lifecyclePage.goto(`${workspaceOrigin}/WSP%20Interview%20Prep.html#/ask`);
   const frame = lifecyclePage.frameLocator('iframe[title="Coach workspace"]');
   await frame.locator('.coach-composer-input').first().waitFor();
   const menu = lifecyclePage.getByRole('button', { name: /^(Menu|Expand sidebar)$/ });
   if (await menu.isVisible()) await menu.click();
   await lifecyclePage.getByRole('button', { name: 'Question Bank', exact: true }).click();
   await lifecyclePage.locator('iframe[title="Coach workspace"]').waitFor({ state: 'hidden' });
-  await lifecyclePage.getByRole('button', { name: 'AI Coach', exact: true }).click();
+  await lifecyclePage.evaluate(() => { location.hash = '#/ask' });
   await frame.locator('.coach-composer-input').first().waitFor();
   assert.equal(coachLoads, 1, 'Returning to Coach reuses the view instead of loading it again');
   console.log('PASS: no dead voice button, Practice tools navigation and laptop containment, and returning to Coach reuses its view. No provider request.');

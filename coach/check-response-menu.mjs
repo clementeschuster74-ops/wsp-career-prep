@@ -31,7 +31,7 @@ try {
     }, theme);
     await context.route('**/*', route => route.request().method() === 'POST' ? route.abort() : route.continue());
     const page = await context.newPage();
-    await page.goto(`${origin}/WSP%20Interview%20Prep.html#/coach`);
+    await page.goto(`${origin}/WSP%20Interview%20Prep.html#/ask`);
     const iframe = page.locator('iframe[title="Coach workspace"]');
     await iframe.waitFor();
     const frame = await (await iframe.elementHandle()).contentFrame();

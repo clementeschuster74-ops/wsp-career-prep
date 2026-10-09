@@ -36,7 +36,7 @@ try {
           : route.continue(),
       )
       const page = await context.newPage()
-      await page.goto(`${origin}/WSP%20Interview%20Prep.html#/coach`)
+      await page.goto(`${origin}/WSP%20Interview%20Prep.html#/ask`)
       const iframe = page.locator('iframe[title="Coach workspace"][aria-hidden="false"]')
       await iframe.waitFor()
       const frame = await (await iframe.elementHandle()).contentFrame()

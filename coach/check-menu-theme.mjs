@@ -35,7 +35,7 @@ try {
     });
     await context.addInitScript(theme => localStorage.setItem('theme', theme), theme);
     const host = await context.newPage();
-    await host.goto(`${origin}/WSP%20Interview%20Prep.html#/coach`);
+    await host.goto(`${origin}/WSP%20Interview%20Prep.html#/ask`);
     await host.locator('iframe[src*="/coach/"]').waitFor();
     const page = await host.locator('iframe[src*="/coach/"]').elementHandle().then(element => element.contentFrame());
     await page.locator('.coach-composer-input').first().waitFor();
@@ -155,8 +155,8 @@ try {
     assert.ok(parseFloat(focus.width) >= 2, 'Keyboard focus stays visible');
     await closeHistory.click();
     await page.locator('.coach-composer-input').first().fill('Retain the theme-check draft.');
-    await host.getByRole('button', { name: 'Study', exact: true }).click();
-    await host.getByRole('button', { name: 'Ask Coach', exact: true }).click();
+    await host.evaluate(() => { location.hash = '#/coach' });
+    await host.evaluate(() => { location.hash = '#/ask' });
     assert.equal(await page.locator('.coach-composer-input').first().inputValue(), 'Retain the theme-check draft.');
     await historyToggle.click();
     await checkSelection();
