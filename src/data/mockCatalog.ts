@@ -66,7 +66,7 @@ const topic = (
     time,
     detail,
     // Mid-sentence, a sentence-case title drops its capital (acronyms like LBO keep theirs).
-    prompt: `Give me a ${/^[A-Z][a-z]/.test(title) ? title[0].toLowerCase() + title.slice(1) : title} mock interview.`,
+    prompt: `Give me a mock interview on ${/^[A-Z][a-z]/.test(title) ? title[0].toLowerCase() + title.slice(1) : title}.`,
     setup: { mix: 'technical', topics, difficulty: 'adaptive', ...ask(count), ...setup },
     ...(more ? { more } : {}),
   }
