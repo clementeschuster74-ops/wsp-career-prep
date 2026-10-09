@@ -150,8 +150,10 @@ if __name__ == '__main__':
                               '--host', '127.0.0.1', '--port', str(COACH_PORT)],
                              COACH_SOURCE, coach_environment(os.environ), expected=[])
         if (ROOT.parent / 'dist-api/server.mjs').is_file():
+            # The study planner calls DeepSeek too, with the same Keychain key as the Coach.
+            planner_key = coach_environment(os.environ).get('DEEPSEEK_API_KEY', '')
             start_if_missing(18896, '/healthz', 'service', [node, 'dist-api/server.mjs'], ROOT.parent,
-                             dict(os.environ, PORT='18896'), expected='wsp-interview-api')
+                             dict(os.environ, PORT='18896', DEEPSEEK_API_KEY=planner_key), expected='wsp-interview-api')
         workspace_port = choose_workspace_port()
         start_if_missing(
             workspace_port,
