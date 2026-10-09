@@ -23,10 +23,11 @@ export async function coachQuestionData(root) {
   const nodeEnv = process.env.NODE_ENV;
   const server = await createServer({ root, configFile: false, logLevel: 'error', appType: 'custom',
     optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, watch: null } });
-  let TOPIC_QUESTIONS, CHAPTERS, CURRICULA;
+  let TOPIC_QUESTIONS, CHAPTERS, CURRICULA, CONCEPTS, conceptsOf;
   try {
     ({ TOPIC_QUESTIONS } = await server.ssrLoadModule('/src/data/questions.ts'));
     ({ CHAPTERS, CURRICULA } = await server.ssrLoadModule('/src/data/curriculum.ts'));
+    ({ CONCEPTS, conceptsOf } = await server.ssrLoadModule('/src/data/focus.ts'));
   } finally {
     await server.close();
     if (nodeEnv === undefined) delete process.env.NODE_ENV;
@@ -35,10 +36,12 @@ export async function coachQuestionData(root) {
   const subtopics = Object.fromEntries(CHAPTERS.flatMap(c => CURRICULA[c].map(s => [s.id, s.title])));
   // The app's order: by topic, then number.
   const questions = CHAPTERS.flatMap(section => TOPIC_QUESTIONS[section].map(x => {
-    const must = x.keyPoints.map(point => `• ${point}`).join('\n');
+    const subtopic = subtopics[x.id.replace(/-\d+$/, '')];
+    // The concepts its key points test (titles can hold commas), else its subtopic.
+    const concept = [...new Set(conceptsOf(x))].map(id => CONCEPTS[id].title).join('; ') || subtopic;
     return { id: x.number, difficulty: x.difficulty[0].toUpperCase() + x.difficulty.slice(1), section,
-      sheet: SHEETS[section], subtopic: subtopics[x.id.replace(/-\d+$/, '')], concept: must.split('\n')[0],
-      question: x.q, answer: x.a, must, notes: '' };
+      sheet: SHEETS[section], subtopic, concept,
+      question: x.q, answer: x.a, must: x.keyPoints.map(point => `• ${point}`).join('\n'), notes: '' };
   }));
   const aliases = Object.fromEntries(CHAPTERS.flatMap(c => TOPIC_QUESTIONS[c].flatMap(x => (x.aliases ?? []).map(a => [a, x.number]))));
   // The app has no reported bank sightings, so the Coach's bank tags stay empty.
