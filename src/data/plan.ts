@@ -8,6 +8,7 @@ import { lastScore, savePlan, type Progress, type StudyPlan } from './progress'
 import { chapterOf, questionByNumber } from './questions'
 import { tierOf, yourList } from './relevance'
 import { findLesson } from './sessions'
+import { daysUntil, type Goals } from '@/lib/goals'
 
 // The study plan (docs/placement-and-plan.md): the weeks from today to the interview, built from
 // the placement test and everything practiced so far. DeepSeek plans it when the server has a
@@ -60,14 +61,13 @@ export function planRequest(
   }
 }
 
-const when = (date: string) => {
-  const [y, m, d] = date.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+// "Fri, Nov 13", from a YYYY-MM-DD date or a timestamp.
+export const formatDay = (date: string | number) =>
+  new Date(typeof date === 'number' ? date : `${date}T00:00`).toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
   })
-}
 
 // The rule-based plan: up to two study sessions at the start of each week while they last, then
 // questions: the test's wrong and partly right ones, the untested always-asked ones (weakest topic
@@ -109,14 +109,6 @@ export function rulePlan(req: PlanRequest): PlanReply {
     }
   })
   const planned = weeks.reduce((sum, w) => sum + w.questions.length, 0)
-  const needed = q.filter((x) => x.tier === 'always' || x.test).length
-  const enough = WEEKLY_GOALS.find((g) => n * g >= needed + req.sessions.length)
-  const short =
-    planned >= needed
-      ? ''
-      : enough
-        ? ` That leaves ${needed - planned} always-asked or missed questions; ${enough} a week would cover them.`
-        : ` That leaves ${needed - planned} always-asked or missed questions, more than 50 a week can cover.`
   const studied = req.sessions.length
     ? `${req.sessions.length} study ${req.sessions.length === 1 ? 'session' : 'sessions'} for your weak spots and `
     : ''
@@ -124,13 +116,23 @@ export function rulePlan(req: PlanRequest): PlanReply {
     ? ', the ones you missed first'
     : ''
   return {
-    summary:
-      `${n} ${n === 1 ? 'week' : 'weeks'} to ${when(req.interviewDate)} at ${req.weeklyGoal} a week: ${studied}${planned} questions${missedFirst}.${short}`.slice(
-        0,
-        300,
-      ),
+    summary: `${n} ${n === 1 ? 'week' : 'weeks'} to ${formatDay(req.interviewDate)} at ${req.weeklyGoal} a week: ${studied}${planned} questions${missedFirst}.`,
     weeks,
   }
+}
+
+// Whether the plan fits everything that matters, worked out here rather than taken from the AI: the
+// always-asked and missed questions it leaves out, and the weekly goal that would fit them.
+function coverage(req: PlanRequest, plan: PlanReply) {
+  const planned = new Set(plan.weeks.flatMap((w) => w.questions))
+  const needed = req.questions.filter((x) => x.tier === 'always' || x.test)
+  const left = needed.filter((x) => !planned.has(x.number)).length
+  if (!left) return ''
+  const n = plan.weeks.length
+  const enough = WEEKLY_GOALS.find((g) => n * g >= needed.length + req.sessions.length)
+  return enough
+    ? ` ${left} always-asked or missed ${left === 1 ? 'question doesn’t' : 'questions don’t'} fit; ${enough} a week would fit them.`
+    : ` ${left} always-asked or missed ${left === 1 ? 'question doesn’t' : 'questions don’t'} fit, more than 50 a week can cover.`
 }
 
 // Builds a plan and saves it. DeepSeek's is used only if it passes the same checks the server
@@ -169,8 +171,10 @@ export async function buildPlan(req: PlanRequest) {
       (w) =>
         w.questions.every((n) => questionByNumber(n)) && w.sessions.every((s) => findLesson(s)),
     )
+    const made = real ? reply! : rulePlan(req)
     const plan: StudyPlan = {
-      ...(real ? reply! : rulePlan(req)),
+      ...made,
+      summary: made.summary + coverage(req, made),
       role: req.role,
       interviewDate: req.interviewDate,
       weeklyGoal: req.weeklyGoal,
@@ -183,6 +187,14 @@ export async function buildPlan(req: PlanRequest) {
   } finally {
     setBuilding(false)
   }
+}
+
+// Rebuilds the plan from the role's finished test, when there's an interview date still ahead.
+export function replan(role: Role, goals: Goals, progress: Progress) {
+  const test = progress.placement
+  if (!goals.interviewDate || daysUntil(goals.interviewDate) < 0) return
+  if (test?.role !== role || !test.finishedAt) return
+  void buildPlan(planRequest(role, { ...goals, interviewDate: goals.interviewDate }, progress))
 }
 
 export type PlanItem = { kind: 'session' | 'question'; id: string; done: boolean }

@@ -57,15 +57,18 @@ interview date into a week-by-week plan; Progress shows the plan in the panels i
 
   ```json
   {
-    "summary": "up to 300 characters",
+    "summary": "up to 400 characters",
     "weeks": [{ "focus": "up to 80 characters", "sessions": ["acc-fs-1"], "questions": ["ACC-12"] }]
   }
   ```
 
   The server rejects the reply unless: there is one week per 7 days left (at least 1, at most
   12); every ID is real (checked against `src/data/concepts`, which lists all 2,020 question
-  numbers and the study sessions) and among the candidates; no ID appears twice; and each week's
-  questions plus sessions fit the weekly goal. The browser checks the IDs again before saving.
+  numbers and the study sessions) and among the candidates; no ID appears twice; each week's
+  questions plus sessions fit the weekly goal; and no frequently-asked question comes a week before
+  an always-asked or missed one. The browser checks the IDs again before saving. Whether the goal
+  fits everything is worked out by the app, not the AI.
+
 - **Fallback** (no key, the standalone HTML, an error, a timeout or a rejected reply): a
   rule-based plan of the same shape, labelled "Planned by rules: the AI planner isn't set up":
   weak-concept sessions first; then redo the test's wrong and partly right questions; then the

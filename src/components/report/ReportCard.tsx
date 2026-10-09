@@ -12,17 +12,20 @@ import {
 import { findLesson } from '@/data/sessions'
 import { sessionStatus } from '@/data/sessionStatus'
 import { useWeakLessons } from '@/lib/weakLessons'
-import { PAGE_PATH } from '@/lib/routes'
+import { PAGE_PATH, questionsUrl, subpath, TEST_PATH, type QuestionView } from '@/lib/routes'
 import { Bar, MockSummary, Panel, RecentActivity, secondaryButton, ThisWeek } from './Dashboard'
+import { PlacementTest } from './PlacementTest'
 import { Practice } from './Practice'
 import { ScoreTrend } from './ScoreTrend'
-import type { Question } from '@/data/questions'
+import { questionByNumber, type Question } from '@/data/questions'
 import { LEVELS, reportCard, type Measure, type TopicGrade } from '@/data/readiness'
 import { useRole } from '@/lib/role'
 import { RolePicker } from '@/components/shared/RolePicker'
-import { navigate } from '@/lib/router'
+import { navigate, useLocation } from '@/lib/router'
 import { TIER_LABEL } from '@/data/questionMeta'
-import { questionsUrl, type QuestionView } from '@/lib/routes'
+import { testItems, TEST_SIZE } from '@/data/placement'
+import { nextPlanItem, planApplies } from '@/data/plan'
+import { daysUntil, useGoals, type Goals } from '@/lib/goals'
 import { cn } from '@/lib/utils'
 
 // Progress, the landing page: the next thing to do, practice over time (see data/activity), and
@@ -43,8 +46,14 @@ const ALL: QuestionView = {
 }
 
 export function ReportCard() {
+  const { path } = useLocation()
+  return subpath(path, 'report-card') === 'test' ? <PlacementTest /> : <Dashboard />
+}
+
+function Dashboard() {
   const progress = useProgress()
   const role = useRole()
+  const goals = useGoals()
   const card = reportCard(role, progress.drills)
   const weak = useWeakLessons(progress)
 
@@ -59,7 +68,7 @@ export function ReportCard() {
       </div>
 
       <div className="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-3">
-        <NextStep card={card} progress={progress} />
+        <NextStep step={nextStep(card, progress, role, goals)} />
         <ThisWeek progress={progress} />
       </div>
 
@@ -159,11 +168,15 @@ export function ReportCard() {
 // next one and Back to that short list.
 type Action = { label: string; to: string; reason?: string }
 
-// The one thing to do next: unfinished work first (the latest mock interview or study session),
-// otherwise the first step on the list toward the goal, otherwise a mock interview.
+// The one thing to do next: unfinished work first (the latest mock interview or study session,
+// then the placement test), then the study plan's next item, or the placement test once there's an
+// interview date to plan for; otherwise the first step on the list toward the goal, otherwise a
+// mock interview.
 function nextStep(
   card: ReturnType<typeof reportCard>,
   progress: ReturnType<typeof useProgress>,
+  role: Role,
+  goals: Goals,
 ): { title: string; detail: string; action: Action } {
   const mock = mocksByDate(progress).find((m) => !m.done)
   const study = Object.values(progress.conversations)
@@ -188,6 +201,49 @@ function nextStep(
       },
     }
   }
+  const test = progress.placement?.role === role ? progress.placement : undefined
+  if (test && !test.finishedAt) {
+    const items = testItems(test, progress.drills)
+    const answered = items.filter((i) => i.result).length
+    const asked = items.filter((i) => !i.dropped).length
+    return answered
+      ? {
+          title: 'Finish your placement test',
+          detail: `${answered} of ${asked} answered. Pick up where you stopped.`,
+          action: { label: 'Resume', to: TEST_PATH },
+        }
+      : {
+          title: 'Take the placement test',
+          detail: `${asked} questions from your ${role} list, about an hour.`,
+          action: { label: 'Start', to: TEST_PATH },
+        }
+  }
+  const plan = planApplies(progress.plan, role, goals.interviewDate) ? progress.plan! : null
+  const item = plan && nextPlanItem(plan, progress)
+  if (plan && item) {
+    const detail = `From your plan, week ${item.week + 1} of ${plan.weeks.length}.`
+    const x = item.kind === 'question' ? questionByNumber(item.id) : null
+    if (x)
+      return {
+        title: x.q,
+        detail: `${x.number} · ${detail}`,
+        action: { label: 'Start drill', to: `${PAGE_PATH['question-bank']}/${x.number}?drill=1` },
+      }
+    const lesson = findLesson(item.id)?.lesson
+    if (lesson)
+      return {
+        title: `Study: ${lesson.title}`,
+        detail,
+        action: { label: 'Study it', to: `${PAGE_PATH.coaching}/${lesson.id}` },
+      }
+  }
+  const days = goals.interviewDate ? daysUntil(goals.interviewDate) : -1
+  if (!test && days >= 0)
+    return {
+      title: 'Take the placement test',
+      detail: `${TEST_SIZE} questions from your ${role} list, about an hour. Your plan for the ${days === 1 ? 'day' : `${days} days`} to your interview is built from it.`,
+      action: { label: 'Start', to: TEST_PATH },
+    }
   for (const t of card.topics) {
     const action = topicAction(t, progress.drills)
     if (action)
@@ -204,18 +260,11 @@ function nextStep(
   }
 }
 
-function NextStep({
-  card,
-  progress,
-}: {
-  card: ReturnType<typeof reportCard>
-  progress: ReturnType<typeof useProgress>
-}) {
-  const step = nextStep(card, progress)
+function NextStep({ step }: { step: ReturnType<typeof nextStep> }) {
   return (
     <Panel id="next-title" title="Next step" className="lg:col-span-2">
       <div className="flex h-full flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-[1_1_320px]">
           <p className="text-[18px] leading-6 font-semibold text-ink-strong">{step.title}</p>
           <p className="mt-1 text-[13px] text-card-body">{step.detail}</p>
         </div>
