@@ -2,8 +2,8 @@
   "source": "WSP - HTML",
   "revision": "e99e7d79a6f07fd5727017e08e7309968c20a5ad",
   "sourceSha256": "76f5084d189d3abb039245abb13a6d089ac3776a0389d351a49273ae8c1fbf6b",
-  "packagedSha256": "c8741faa134b3f6b2f4ebc76b596305271c79bb8c2e820c1258a74da356a8481",
-  "bytes": 9122769,
+  "packagedSha256": "113a6a3c389f371d9d47b59d700b3331abe4c7c44ee5dc3d7ff7e7189c717a62",
+  "bytes": 9124353,
   "questionCatalogVersion": "sha256:daba4219f077bacca284affeea3e0ac7a3fe96c389391bf460def07892d1a026",
   "evidence": "output/playwright/plasma-merge-4194/HANDOFF.md",
   "includes": [

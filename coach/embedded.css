@@ -220,6 +220,7 @@ html[data-embedded-host] select:not([multiple]):not([size]) { appearance: none; 
 /* Question chooser: header, search and filters stay in place; only the results scroll. */
 html[data-embedded-host="coach"] .coach-attachment-popover[data-view="questions"] { display: flex; flex-direction: column; }
 html[data-embedded-host="coach"] .coach-question-chooser { flex: 1 1 auto; min-height: 0; grid-template-rows: auto auto auto minmax(6rem, 1fr); }
+html[data-embedded-host="coach"] .coach-question-chooser-cap { margin: 0; padding: 8px 4px; border-block-end: 1px solid var(--line); color: var(--muted); font-size: 0.75rem; }
 /* Phones keep the filters side by side and Attach beside each question, so more results show. */
 @media (max-width: 43.75rem) {
   html[data-embedded-host="coach"] .coach-question-chooser-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
