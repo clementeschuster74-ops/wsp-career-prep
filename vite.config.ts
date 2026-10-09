@@ -111,6 +111,7 @@ export default defineConfig(({ mode }) => {
     'ANTHROPIC_API_KEY',
     'ANTHROPIC_WORKSPACE_ID',
     'DRILL_MODEL',
+    'DRILL_EFFORT',
     'ELEVENLABS_API_KEY',
     'ELEVENLABS_VOICE_ID',
     'ELEVENLABS_MODEL',

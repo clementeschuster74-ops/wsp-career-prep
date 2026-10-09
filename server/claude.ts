@@ -4,9 +4,11 @@ import Anthropic from '@anthropic-ai/sdk'
 // task, and the reply must match `schema`. A refusal falls back server-side to another model
 // ("default" routing); if the whole chain declines, the caller falls back to local rules.
 
-// The model is overridable with DRILL_MODEL. Effort is low: short, well-specified turns that
-// someone is waiting on mid-conversation.
+// The model and effort are overridable with DRILL_MODEL and DRILL_EFFORT. Effort defaults to low:
+// short, well-specified turns that someone is waiting on mid-conversation.
+type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 const MODEL = () => process.env.DRILL_MODEL || 'claude-opus-5-5'
+const EFFORT = () => (process.env.DRILL_EFFORT as Effort) || 'low'
 
 export const aiConfigured = () => !!process.env.ANTHROPIC_API_KEY
 
@@ -16,7 +18,8 @@ export async function askClaude<T>(
   system: string,
   input: string,
   schema: Record<string, unknown>,
-  effort: 'low' | 'medium' | 'high' = 'low',
+  effort: Effort = EFFORT(),
+  model = MODEL(),
 ): Promise<T> {
   // A key that isn't scoped to a workspace needs the workspace named on every request.
   const workspace = process.env.ANTHROPIC_WORKSPACE_ID
@@ -24,7 +27,7 @@ export async function askClaude<T>(
     workspace ? { defaultHeaders: { 'anthropic-workspace-id': workspace } } : {},
   )
   const response = await client.beta.messages.create({
-    model: MODEL(),
+    model,
     max_tokens: 4000,
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',

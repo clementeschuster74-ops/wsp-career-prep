@@ -2,7 +2,9 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { askClaude, type Turn } from '../server/claude.ts'
 
 // The QA agents: a simulated student who plays a persona, a judge who reviews a finished
-// transcript against a rubric, the rule checks that need no judgment, and the report.
+// transcript against a rubric, the rule checks that need no judgment, and the report. The student
+// and judge stay on Opus whatever DRILL_MODEL is, so a cheaper app model is never graded by itself.
+const QA_MODEL = 'claude-opus-5-5'
 
 const STUDENT = `You are role-playing a student in a finance interview prep app, so the app's AI coach can be tested. Play the persona you're given exactly, including its mistakes; never break character or mention testing. You're speaking, not writing: plain words, no markdown, the way a real candidate talks.`
 
@@ -25,6 +27,8 @@ What do you say next? Reply with just your words.`,
       required: ['say'],
       additionalProperties: false,
     },
+    'low',
+    QA_MODEL,
   )
   return say
 }
@@ -62,6 +66,7 @@ export async function judge(rubric: string, scenario: string, record: string): P
       additionalProperties: false,
     },
     'medium',
+    QA_MODEL,
   )
 }
 
@@ -110,7 +115,7 @@ export function writeReport(suite: string, scenarios: Scenario[]) {
   const issueLine = (i: Issue) => `- **${i.severity}** · ${i.rule} · ${i.where}: ${i.detail}`
   const body = [
     `# QA: ${suite}`,
-    `${new Date().toLocaleString()} · model ${process.env.DRILL_MODEL || 'claude-opus-5-5'} · ${scenarios.filter(ok).length} of ${scenarios.length} passed`,
+    `${new Date().toLocaleString()} · app model ${process.env.DRILL_MODEL || 'claude-opus-5-5'} at ${process.env.DRILL_EFFORT || 'low'} effort, judge ${QA_MODEL} · ${scenarios.filter(ok).length} of ${scenarios.length} passed`,
     '',
     '| Scenario | Result | Major | Minor |',
     '| --- | --- | --- | --- |',
