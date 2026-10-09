@@ -1451,7 +1451,7 @@ select {
   }
   .question-row-main {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 44px 44px;
+    grid-template-columns: minmax(0, 1fr) 44px;
     gap: 4px;
     padding: 12px 0;
   }
