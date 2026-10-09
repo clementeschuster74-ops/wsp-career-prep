@@ -57,6 +57,18 @@ export const CURRICULA: Record<Chapter, Section[]> = {
   'Behavioral / Practical Judgment': BEHAVIORAL,
 }
 
+// Card icon fill color by row (section position), the same in every chapter. Outlines stay dark.
+export const ICON_FILLS = [
+  '#87d9ff', // light blue
+  '#73ffab', // mint
+  '#c79fff', // violet
+  '#ff9f9f', // salmon
+  '#9fbdff', // periwinkle
+  '#ffc288', // peach
+  '#b6c7dc', // blue-grey
+  '#f5a3c7', // pink
+]
+
 // Roles a student can prepare for, and how much each chapter matters for that role. The Red Book
 // chapters come from its "Prioritize Based on the Specific Role" table (p. 10): a full Harvey ball
 // is high, a half or three-quarter ball is medium, a quarter or empty ball is low. EV follows

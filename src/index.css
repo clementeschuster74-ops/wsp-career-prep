@@ -211,10 +211,10 @@ select {
   background: var(--color-brand-soft);
 }
 
-/* Phosphor duotone icons draw their fill layer as the outline color at 20% opacity. Give that
-   layer the quiet brand tint instead, so study icons read the same calm way in both themes. */
+/* Phosphor duotone icons draw their fill layer as the outline color at 20% opacity.
+   Recolor just that layer so the outline and fill can be two different colors. */
 .icon-duotone path[opacity='0.2'] {
-  fill: var(--color-brand-soft);
+  fill: var(--color-icon-fill);
   opacity: 1;
 }
 
