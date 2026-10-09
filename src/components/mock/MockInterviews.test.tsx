@@ -35,6 +35,7 @@ const thread = () => within(screen.getByRole('region', { name: 'Set up a mock in
 // The catalog's buttons, in order (suggestions from the student's record come first).
 const catalog = () => screen.getAllByRole('button', { name: /min|round/ })
 
+// A heavy full render: 15s, since it passes in ~2s alone but overruns 5s when the whole suite shares the CPU
 test('All interviews: recommendations from your record first, then the role’s, with a search', async () => {
   const user = userEvent.setup()
   toggleStar(questionByNumber('ACC-5')!.id)
@@ -57,7 +58,7 @@ test('All interviews: recommendations from your record first, then the role’s,
   await user.type(screen.getByRole('searchbox', { name: 'Find an interview' }), 'LBO fundamentals')
   expect(screen.getByRole('button', { name: /^LBO fundamentals/ })).toBeVisible()
   expect(screen.queryByRole('button', { name: /^First round/ })).not.toBeInTheDocument()
-})
+}, 15_000)
 
 test('switching the role changes the catalog', () => {
   setRole('Private Equity')
