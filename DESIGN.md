@@ -322,12 +322,14 @@ Refined and restrained.
 - **Sidebar:** Sidebar Wash background, icon plus label rows for the six pages, then Dark theme and
   Demo progress pinned at the bottom. Below the pages, after a hairline, New conversation (a
   page-style row; an icon with a tooltip in the rail) on every page on desktop, never in the
-  phone menu. The chat controls (search, Pinned and Recents; Search, Pinned and History flyouts
-  in the rail) show on AI Coach pages only. The active item is Bankers' Green Soft with Bankers'
-  Green semibold text; hover is Row Tint. Collapses to an icon rail; becomes a menu on phones. The
-  toggle is a bare three-bar icon (no text): on phones its bars rotate into an X as the menu
-  opens, on desktop it turns a quarter while the sidebar is the rail (reveal speed, instant under
-  reduced motion). AI Coach stays current on every AI Coach page and always opens its start
+  phone menu. The chat controls (a Search row with a tiny ⌘K hint, then Pinned and Recents;
+  Search, Pinned and History flyouts in the rail) show on AI Coach pages only; the phone menu
+  keeps Search in its header. The active item is Bankers' Green Soft with Bankers' Green semibold
+  text; hover is Row Tint. Collapses to an icon rail; becomes a full-screen menu on phones and
+  tablets that fits without scrolling: the six links share the free height (44 to 80px), Pinned
+  and Recents scroll inside themselves, and only a very short screen scrolls the whole menu. The
+  toggle is a bare three-bar icon (no text) that turns a quarter as the phone menu opens or while
+  the desktop sidebar is the rail (reveal speed, instant under reduced motion). AI Coach stays current on every AI Coach page and always opens its start
   screen.
 - **AI Coach switch:** the start screen's only place switch, a small "Chat | Sessions" control
   centred in its header (on its own row on phones): two equal 44px tabs on a fully round Surface
