@@ -331,7 +331,7 @@ const scriptHashes = [...leanInput.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>
   .map(([, script]) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`);
 leanInput = leanInput.replace(/script-src 'self' blob:[^;]+/, `script-src 'self' blob: ${scriptHashes.join(' ')}`);
 assert(!/globalThis\.__WSP_(?:EMBEDDED_BOOKS|EMBEDDED_BOOK_PACKS|BOOK_KNOWLEDGE)__ =/.test(leanInput), 'All Books payloads must be excluded.');
-const output = leanInput.replace(/<script\b/, '<script src="/coach/embedded.js"></script><script src="/coach/voice-bridge.js"></script><script')
+const output = leanInput.replace(/<script\b/, '<script src="/coach/embedded.js"></script><script')
   .replace('</head>', '<link rel="stylesheet" href="/coach/embedded.css"></head>');
 assert.notEqual(output, input);
 await mkdir(resolve(root, 'coach'), { recursive: true });
