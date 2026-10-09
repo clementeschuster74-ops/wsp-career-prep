@@ -14,7 +14,15 @@ import { setRole, useRole } from '@/lib/role'
 import { MockHome } from './MockHome'
 import { MockInterviews } from './MockInterviews'
 
+// The read-aloud, as a spy (jsdom has no speech).
+const voice = vi.hoisted(() => ({ speaking: false, say: vi.fn(), hush: vi.fn() }))
+vi.mock('@/lib/speech', async (original) => ({
+  ...(await original<typeof import('@/lib/speech')>()),
+  useVoice: () => voice,
+}))
+
 beforeEach(() => {
+  voice.say.mockClear()
   resetProgress()
   window.history.replaceState(null, '', '/mock-interviews')
 })
@@ -272,4 +280,29 @@ test('a first message from the AI Coach start screen goes to the coordinator as 
   // No AI here: it says so plainly, and the setup question stays open
   expect(await thread().findByText(/I couldn’t follow that/)).toBeInTheDocument()
   expect(card().getByText('What kind of interview would you like to run?')).toBeInTheDocument()
+})
+
+test('voice asked for on the start screen comes on once, reading the opening line', () => {
+  openMockSetup(undefined, undefined, true)
+  const { unmount } = render(<Page />)
+  expect(screen.getByRole('button', { name: 'End voice' })).toBeInTheDocument()
+  expect(voice.say).toHaveBeenCalledTimes(1)
+  expect(voice.say.mock.calls[0][0]).toBe(
+    'Let’s set up your Investment Banking mock interview. What kind of interview would you like to run?',
+  )
+  // Used up, so a reload doesn't open the mic without a click
+  expect(window.history.state?.voice).toBeUndefined()
+  unmount()
+  render(<Page />)
+  expect(screen.getByRole('button', { name: 'Start voice conversation' })).toBeInTheDocument()
+})
+
+test('with a first message, voice reads the reply to it, not the opening line', async () => {
+  openMockSetup(undefined, 'a quick LBO round', true)
+  render(<Page />)
+  expect(screen.getByRole('button', { name: 'End voice' })).toBeInTheDocument()
+  expect(voice.say).not.toHaveBeenCalled()
+  await waitFor(() => expect(voice.say).toHaveBeenCalledTimes(1))
+  expect(voice.say.mock.calls[0][0]).toMatch(/^I couldn’t follow that/)
+  expect(window.history.state).toEqual({ message: 'a quick LBO round' })
 })

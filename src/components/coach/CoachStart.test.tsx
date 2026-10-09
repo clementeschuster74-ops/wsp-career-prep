@@ -9,6 +9,19 @@ import { takeCoachRequest } from '@/lib/coachBridge'
 import { coachTab, sessionType } from '@/lib/coachMode'
 import { LiveVoice } from '@/lib/liveVoice'
 
+// jsdom has no speech; a test can turn it on (the read-aloud is a spy).
+const speechOn = vi.hoisted(() => ({ value: false }))
+vi.mock('@/lib/speech', async (original) => ({
+  ...(await original<typeof import('@/lib/speech')>()),
+  get speechSupported() {
+    return speechOn.value
+  },
+  get voiceSupported() {
+    return speechOn.value
+  },
+  useVoice: () => ({ speaking: false, say: vi.fn(), hush: vi.fn() }),
+}))
+
 beforeEach(() => {
   resetProgress()
   takeCoachRequest()
@@ -210,6 +223,27 @@ test('Mock interview starts setup with the message as the student’s first turn
   // The first visit loads the question bank for setup, which is slow when the suite runs in parallel
 }, 15000)
 
+test('voice in Sessions is Mock’s: it starts setup in voice, with the typed message', async () => {
+  speechOn.value = true
+  const user = userEvent.setup()
+  coachTab.set('sessions')
+  render(<App />)
+  // Study has dictation only
+  expect(screen.getByRole('button', { name: 'Start dictation' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Start voice conversation' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Session type: Study' }))
+  await user.click(screen.getByRole('menuitemradio', { name: /^Mock interview/ }))
+  await user.type(field(), 'A quick LBO round')
+  await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
+  expect(window.location.pathname).toBe('/mock-interviews/new')
+  expect(await screen.findByRole('button', { name: 'End voice' })).toBeInTheDocument()
+  const thread = within(screen.getByRole('region', { name: 'Set up a mock interview' }))
+  expect(thread.getByText('A quick LBO round')).toBeInTheDocument()
+  // The request for voice is used up (toEqual skips undefined); the message stays on the entry
+  expect(window.history.state).toEqual({ message: 'A quick LBO round' })
+  speechOn.value = false
+}, 15000)
+
 test('Jump back in: study and mock in progress, newest first, then suggestions', async () => {
   // The study a second older than the mock: saved in the same millisecond, they'd tie.
   const now = Date.now()
@@ -290,7 +324,7 @@ test('Chat voice: the orb and the live transcript above the composer; typing goe
     ),
   )
   expect(window.location.pathname).toBe('/coach')
-  // Sessions has no voice button, and switching ends the session
+  // Study has no voice button, and switching ends the session
   await user.click(tab('Sessions'))
   expect(sent.map((e) => e.type)).toContain('session.close')
   expect(screen.queryByRole('button', { name: 'Start voice conversation' })).not.toBeInTheDocument()
