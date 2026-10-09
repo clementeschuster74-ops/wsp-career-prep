@@ -1,29 +1,25 @@
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { COACH_MODES, goTo, type CoachMode } from '@/lib/coachMode'
+import { COACH_MODES, goTo, openStart, type CoachMode } from '@/lib/coachMode'
 
-// The one breadcrumb for AI Coach pages: a back chevron, AI Coach, the mode, then where you are
-// (a study session, Ask's chat, a mock's setup, run or results), always on one line (the current
-// page truncates). Back goes to the mode's page, or from a mode's page to the AI Coach start
-// screen. On phones "AI Coach" is dropped (the back chevron goes there or nearer) and the mode
-// shows as its icon. Anything else in the bar goes after.
+// The one breadcrumb for AI Coach pages: a back chevron, then AI Coach / Chat, or AI Coach /
+// Sessions / the type (Study or Mock) / where you are (a study session, a mock's setup, run or
+// results, a library), always on one line (the current page truncates). Back opens the start
+// screen on the same place and type. On phones "AI Coach" drops out (the chevron goes there) and
+// the type shows as its icon. Anything else in the bar goes after.
 export function Breadcrumb({
   mode,
   current,
   children,
 }: {
   mode: CoachMode
+  // Left out on Ask's chat, where Chat is the page.
   current?: string
   children?: ReactNode
 }) {
   const m = COACH_MODES[mode]
-  const up = current ? m.home : '/coach'
-  const chip = (
-    <>
-      <m.icon className="size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-      <span className={current ? 'max-[430px]:sr-only' : undefined}>{m.name}</span>
-    </>
-  )
+  const place = mode === 'ask' ? 'Chat' : 'Sessions'
+  const back = () => openStart(mode)
   return (
     <nav
       aria-label="Breadcrumb"
@@ -31,8 +27,8 @@ export function Breadcrumb({
     >
       <button
         type="button"
-        onClick={() => goTo(up)}
-        aria-label={up === '/coach' ? 'Back to AI Coach' : `Back to ${m.name}`}
+        onClick={back}
+        aria-label={`Back to ${place}`}
         className="-ml-2.5 flex size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-row hover:text-ink-strong"
       >
         <ChevronLeft className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
@@ -50,15 +46,32 @@ export function Breadcrumb({
         <li aria-hidden="true" className="text-icon-faint max-[700px]:hidden">
           /
         </li>
-        <li className="shrink-0" aria-current={current ? undefined : 'page'}>
-          {current && m.home !== '/coach' ? (
-            <button type="button" onClick={() => goTo(m.home)} className="wsp-crumb-mode">
-              {chip}
+        {current ? (
+          <li className="shrink-0">
+            <button
+              type="button"
+              onClick={back}
+              className="text-muted hover:text-ink-strong hover:underline"
+            >
+              {place}
             </button>
-          ) : (
-            <span className="wsp-crumb-mode">{chip}</span>
-          )}
-        </li>
+          </li>
+        ) : (
+          <li className="font-medium text-ink-strong" aria-current="page">
+            {place}
+          </li>
+        )}
+        {mode !== 'ask' && (
+          <li aria-hidden="true" className="text-icon-faint">
+            /
+          </li>
+        )}
+        {mode !== 'ask' && (
+          <li className="wsp-crumb-mode shrink-0">
+            <m.icon className="size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+            <span className="max-[430px]:sr-only">{m.name.split(' ')[0]}</span>
+          </li>
+        )}
         {current && (
           <li
             className="min-w-0 truncate font-medium text-ink-strong"

@@ -21,7 +21,7 @@ import { aiInterviewAnswer, aiInterviewFollowUp, aiInterviewSummary } from '@/li
 import { useSpeech, useVoice } from '@/lib/speech'
 import { AIComposer, Typing } from '../shared/AIComposer'
 import { Breadcrumb } from '../shared/Breadcrumb'
-import { ModeLabel } from '../coach/ModeChip'
+import { ModeLabel } from '../coach/ModePicker'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { useComposerDraft } from '@/lib/composerDraft'

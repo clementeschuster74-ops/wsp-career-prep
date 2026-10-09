@@ -29,21 +29,20 @@ test('an unfinished mock setup is kept while elsewhere, and comes back when setu
   expect(screen.getByRole('dialog', { name: 'How challenging should I make it?' })).toBeVisible()
 })
 
-test('back from setup opens Mock interview’s page, and its breadcrumb goes up to the start screen', async () => {
+test('back from setup opens Sessions with Mock picked; the old address lists all interviews', async () => {
   window.history.replaceState(null, '', '/mock-interviews/new')
   const user = userEvent.setup()
   render(<App />)
-  const crumb = within(await screen.findByRole('navigation', { name: 'Breadcrumb' }))
-  expect(crumb.getByText('Mock interview')).toBeInTheDocument()
-  await user.click(crumb.getByRole('button', { name: 'Back to Mock interview' }))
-  expect(window.location.pathname).toBe('/mock-interviews')
-  expect(
-    await screen.findByRole('heading', { level: 1, name: 'Practice for the real conversation.' }),
-  ).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Remove Mock interview' })).toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Back to AI Coach' }))
+  const crumb = await screen.findByRole('navigation', { name: 'Breadcrumb' })
+  expect(crumb).toHaveTextContent(/^AI Coach\/Sessions\/Mock\s*Setup/)
+  await user.click(within(crumb).getByRole('button', { name: 'Back to Sessions' }))
   expect(window.location.pathname).toBe('/coach')
-  expect(screen.getByRole('heading', { name: 'What can I help you with?' })).toBeInTheDocument()
+  expect(screen.getByRole('tab', { name: 'Sessions' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('button', { name: 'Session type: Mock interview' })).toBeInTheDocument()
+  act(() => navigate('/mock-interviews'))
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'All interviews' }),
+  ).toBeInTheDocument()
 })
 
 test('pending setup can resolve while Ask is open without starting an interview or stealing the route', async () => {

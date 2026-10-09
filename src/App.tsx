@@ -31,6 +31,13 @@ const QuestionBank = lazy(() =>
 const MockInterviews = lazy(() =>
   import('@/components/mock/MockInterviews').then((m) => ({ default: m.MockInterviews })),
 )
+// Mock interview's catalog, and the study library's overview, read the same data.
+const MockHome = lazy(() =>
+  import('@/components/mock/MockHome').then((m) => ({ default: m.MockHome })),
+)
+const SessionsOverview = lazy(() =>
+  import('@/components/coach/SessionLists').then((m) => ({ default: m.SessionsOverview })),
+)
 // Progress, the landing page, reads the same questions, so it loads on demand too.
 const ReportCard = lazy(() =>
   import('@/components/report/ReportCard').then((m) => ({ default: m.ReportCard })),
@@ -87,14 +94,12 @@ export default function App() {
     window.scrollTo(0, 0)
   }
   const current = PAGES.find((p) => p.id === sidebarPage)!
-  // /sessions is Study's page; All sessions (show=all) browses the library by topic, with a Status
-  // filter. An older link's show=in-progress (etc.) is All sessions with that status.
-  const rawShow = params.get('show')
-  const library = !!rawShow && rawShow !== 'for-you'
+  // /sessions is the study library: what's in progress, For you and finished, then every session a
+  // topic at a time, with a Status filter. An older link's show=in-progress (etc.) is that status.
   const statusFilter: LessonStatus | null =
-    SESSION_STATUSES.find((f) => f.id === (params.get('status') ?? rawShow))?.id ?? null
+    SESSION_STATUSES.find((f) => f.id === (params.get('status') ?? params.get('show')))?.id ?? null
   const libraryUrl = (topic: Chapter, status: LessonStatus | null, q = '') =>
-    `${PAGE_PATH.coaching}?topic=${topicSlug(topic)}${q ? `&q=${encodeURIComponent(q)}` : ''}&show=all${status ? `&status=${status}` : ''}`
+    `${PAGE_PATH.coaching}?topic=${topicSlug(topic)}${q ? `&q=${encodeURIComponent(q)}` : ''}${status ? `&status=${status}` : ''}`
   const setStatus = (status: LessonStatus | null) =>
     navigate(libraryUrl(chapter, status, query), { replace: true })
   // The library's search looks through every topic, the current one first.
@@ -153,12 +158,12 @@ export default function App() {
         )}
         {askActive && (
           <div className="ask-crumb">
-            <Breadcrumb mode="ask" current="Chat" />
+            <Breadcrumb mode="ask" />
           </div>
         )}
         {coachVisited && <CoachWorkspace view="coach" active={askActive} />}
         {resumeActive || page === 'practice-tools' || askActive ? null : page === 'coach' ? (
-          <CoachStart page="coach" onOpenLesson={openLesson} />
+          <CoachStart onOpenLesson={openLesson} />
         ) : page === 'paper-lbo' ? (
           <CoachWorkspace view="paper-lbo" />
         ) : session ? (
@@ -192,7 +197,11 @@ export default function App() {
             <ReportCard />
           </Suspense>
         ) : page === 'mock-interviews' ? (
-          mockHome && <CoachStart page="mock" onOpenLesson={openLesson} />
+          mockHome && (
+            <Suspense fallback={null}>
+              <MockHome />
+            </Suspense>
+          )
         ) : page !== 'coaching' ? (
           <PlaceholderPage
             title={current.label}
@@ -200,8 +209,6 @@ export default function App() {
             icon={current.icon}
             message={page === 'books' ? 'No books loaded' : undefined}
           />
-        ) : !library ? (
-          <CoachStart page="study" query={query} onOpenLesson={openLesson} />
         ) : (
           <div className="study-library mx-auto max-w-[1024px] pb-16">
             <Breadcrumb mode="study" current="All sessions">
@@ -209,9 +216,17 @@ export default function App() {
                 <RolePicker />
               </span>
             </Breadcrumb>
+            <h1 className="mt-4">Study sessions</h1>
+            {/* What's in progress, For you and finished; a search or filter goes straight to the
+                library below. */}
+            {!query.trim() && !statusFilter && (
+              <Suspense fallback={null}>
+                <SessionsOverview onOpenLesson={openLesson} />
+              </Suspense>
+            )}
             {/* The whole library a topic at a time, with search and a Status filter */}
-            <div className="study-library-toolbar mt-4 flex flex-wrap items-center justify-between gap-3">
-              <h1>All sessions</h1>
+            <div className="study-library-toolbar mt-10 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-[18px] font-semibold text-ink-strong">All sessions</h2>
               <ListSearch value={query} onChange={setQuery} label="Search all sessions" />
             </div>
             <div className="mt-5">

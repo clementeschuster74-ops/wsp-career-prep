@@ -1,129 +1,126 @@
-import { ArrowRight } from 'lucide-react'
+import { ClipboardList, Target, UsersRound, type LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useId, useRef, useState, type ReactNode } from 'react'
-import { CoachMark } from '@/components/shared/CoachMark'
 import { AIComposer } from '@/components/shared/AIComposer'
-import { Breadcrumb } from '@/components/shared/Breadcrumb'
+import { CoachMark } from '@/components/shared/CoachMark'
 import { RolePicker } from '@/components/shared/RolePicker'
-import { StudyHome } from '@/components/home/StudyHome'
 import { matchingLessons } from '@/data/sessions'
 import { openCoach } from '@/lib/coachBridge'
-import { COACH_MODES, goTo, openMockSetup, type CoachMode } from '@/lib/coachMode'
+import {
+  COACH_MODES,
+  coachTab,
+  goTo,
+  openMockSetup,
+  sessionType,
+  type CoachTab,
+  type SessionType,
+} from '@/lib/coachMode'
 import { useRole } from '@/lib/role'
-import { navigate } from '@/lib/router'
 import { useSpeech } from '@/lib/speech'
-import { ModeChip } from './ModeChip'
+import { CoachSwitch } from './CoachSwitch'
+import { SessionPicker } from './ModePicker'
 
-// Mock interview's page reads the question bank, so it loads when opened.
-const MockHome = lazy(() =>
-  import('@/components/mock/MockHome').then((m) => ({ default: m.MockHome })),
-)
+// Sessions' short list reads the mock interviews' data, so it loads when Sessions opens.
+const JumpBackIn = lazy(() => import('./SessionLists').then((m) => ({ default: m.JumpBackIn })))
 
-const ADDABLE: CoachMode[] = ['study', 'mock']
-
-// The AI Coach start screen (/coach, plain Ask) and the Study and Mock interview pages
-// (/sessions, /mock-interviews): a centred heading, one composer, and below it what helps in that
-// mode. On the start screen Study or Mock interview can be added to the composer (a chip beside the
-// field; × or Backspace in an empty field takes it off again). Sending: Ask hands the message to the
-// Coach, Study searches its sessions, Mock interview starts the coordinator with it.
-export function CoachStart({
-  page,
-  query = '',
-  onOpenLesson,
-}: {
-  page: 'coach' | 'study' | 'mock'
-  // Study's search, kept in the address (?q=).
-  query?: string
-  onOpenLesson: (id: string) => void
-}) {
-  const [added, setAdded] = useState<CoachMode | null>(null)
-  const mode: CoachMode = page === 'coach' ? (added ?? 'ask') : page
-  const [typed, setTyped] = useState('')
+// The AI Coach start screen (/coach), laid out like a chat app's: the title, a small Chat |
+// Sessions switch and the role on top; the greeting in the middle; a short list of actions just
+// above the composer, which sits at the bottom where it stays in a conversation.
+//   Chat: the general Coach. Sending, or a starter, opens the embedded Coach with that message.
+//   Sessions: structured practice; the composer's picker chooses Study (sending opens the best
+//   matching session) or Mock interview (sending starts setup with it as the first message).
+export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => void }) {
+  const [tab, setTab] = useState<CoachTab>(coachTab.get)
+  const [type, setType] = useState<SessionType>(sessionType.get)
+  const [draft, setDraft] = useState('')
   const [notice, setNotice] = useState('')
   const speech = useSpeech()
   const role = useRole()
   const field = useRef<HTMLTextAreaElement>(null)
+  const panelId = useId()
+  const mode = tab === 'chat' ? 'ask' : type
   const m = COACH_MODES[mode]
-  // On Study's page what's typed is its search.
-  const draft = page === 'study' ? query : typed
-  const setDraft = (value: string) => {
-    setNotice('')
-    if (page === 'study')
-      navigate(`/sessions${value ? `?q=${encodeURIComponent(value)}` : ''}`, { replace: true })
-    else setTyped(value)
-  }
   const text = (speech.listening ? speech.transcript : draft).trim()
 
-  const add = (next: CoachMode | null) => {
-    setAdded(next)
+  const showTab = (next: CoachTab) => {
+    setTab(next)
+    coachTab.set(next)
     setNotice('')
-    requestAnimationFrame(() => field.current?.focus())
   }
-  const remove = () => (page === 'coach' ? add(null) : goTo('/coach'))
+  const pick = (next: SessionType) => {
+    setType(next)
+    sessionType.set(next)
+    setNotice('')
+  }
+  const ask = (message: string) => openCoach({ kind: 'ask', text: message })
   const send = () => {
     speech.stop()
-    if (mode === 'ask') return text && openCoach({ kind: 'ask', text })
-    if (mode === 'mock') return text ? openMockSetup(undefined, text) : goTo('/mock-interviews')
-    if (page === 'coach') return goTo(`/sessions${text ? `?q=${encodeURIComponent(text)}` : ''}`)
+    if (mode === 'ask') return ask(text)
+    if (mode === 'mock') return openMockSetup(undefined, text)
     const best = matchingLessons(text)[0]
     if (best) onOpenLesson(best.id)
-    else if (text)
-      setNotice(`No study session matches “${text}”. Try another topic, or browse all sessions.`)
+    else setNotice(`No study session matches “${text}”. Try another topic, or see all sessions.`)
   }
-  const attach = {
-    label: 'Attach a question from the bank',
-    onClick: () => openCoach({ kind: 'attach' }),
+  // The embedded Coach's own starters; its mock drill is the structured Mock interview here, so
+  // that one switches to Sessions with Mock interview picked and moves focus to the field.
+  function mockDrill() {
+    pick('mock')
+    showTab('sessions')
+    field.current?.focus()
   }
-  const actions =
-    page === 'coach'
-      ? [...ADDABLE.map((id) => ({ label: COACH_MODES[id].add, onClick: () => add(id) })), attach]
-      : page === 'study'
-        ? [{ label: 'Browse all sessions', onClick: () => goTo('/sessions?show=all') }]
-        : [{ label: 'Set up an interview step by step', onClick: () => openMockSetup() }]
 
   return (
-    <div className="coach-start mx-auto max-w-[1120px] pb-16">
-      {page === 'coach' ? (
-        <header className="ai-workspace-heading pt-6">
-          <h1 className="flex items-center gap-3">
-            <CoachMark />
-            AI Coach
-          </h1>
-          <RolePicker />
-        </header>
-      ) : (
-        <div className="pt-3">
-          <Breadcrumb mode={mode}>
-            {/* On phones the role is set on the AI Coach start screen or Progress */}
-            <span className="ml-auto max-[600px]:hidden">
-              <RolePicker />
-            </span>
-          </Breadcrumb>
-        </div>
-      )}
-      <div className="mx-auto max-w-[760px]">
+    <div className="coach-start">
+      <header className="coach-start-head">
+        <h1 className="flex items-center gap-3">
+          <CoachMark />
+          AI Coach
+        </h1>
+        <CoachSwitch value={tab} onChange={showTab} panelId={panelId} />
+        <RolePicker />
+      </header>
+      <div id={panelId} role="tabpanel" aria-label={m.name} className="coach-start-body">
         {/* Keyed on the mode, so the copy fades in again when it changes. */}
         <div key={mode} className="coach-start-intro">
-          {page === 'coach' ? <h2>{m.heading}</h2> : <h1>{m.heading}</h1>}
+          <h2>{m.heading}</h2>
           <p>{m.sub(role)}</p>
         </div>
-        <div
-          className="coach-start-composer"
-          data-menu={page === 'coach' || undefined}
-          onKeyDown={(event) => {
-            if (event.target !== field.current || text) return
-            // Backspace in an empty field takes the added mode off; Enter opens its page.
-            if (event.key === 'Backspace' && mode !== 'ask') {
-              event.preventDefault()
-              remove()
-            } else if (event.key === 'Enter' && !event.shiftKey && page === 'coach' && added) send()
-          }}
-        >
+        <div className="coach-start-dock">
+          {tab === 'chat' ? (
+            <ActionList
+              title="Suggestions"
+              hideTitle
+              action={
+                <button type="button" className="coach-start-link" onClick={() => openCoach()}>
+                  Your chats
+                </button>
+              }
+            >
+              <ActionRow
+                icon={ClipboardList}
+                title="Build a prep plan"
+                onClick={() => ask(`Build a ${role} interview preparation plan.`)}
+              />
+              <ActionRow
+                icon={Target}
+                title="Quiz a weak area"
+                onClick={() => ask('Quiz a weak area')}
+              />
+              <ActionRow icon={UsersRound} title="Run a mock drill" onClick={mockDrill} />
+            </ActionList>
+          ) : (
+            <Suspense fallback={null}>
+              <JumpBackIn type={type} query={text} onOpenLesson={onOpenLesson} />
+            </Suspense>
+          )}
           <AIComposer
             inputRef={field}
             label={`${m.name} message`}
             placeholder={m.placeholder}
             value={speech.listening ? speech.transcript : draft}
-            onChange={setDraft}
+            onChange={(value) => {
+              setDraft(value)
+              setNotice('')
+            }}
             onSend={send}
             dictating={speech.listening}
             onDictate={() => {
@@ -133,85 +130,89 @@ export function CoachStart({
               } else speech.start(draft)
             }}
             error={notice || speech.error}
-            actions={actions}
-            mode={mode === 'ask' ? undefined : <ModeChip mode={mode} onRemove={remove} />}
+            actions={
+              tab === 'chat'
+                ? [
+                    {
+                      label: 'Attach a question from the bank',
+                      onClick: () => openCoach({ kind: 'attach' }),
+                    },
+                  ]
+                : [
+                    { label: 'See all sessions', onClick: () => goTo('/sessions') },
+                    { label: 'Browse all interviews', onClick: () => goTo('/mock-interviews') },
+                  ]
+            }
+            mode={tab === 'sessions' ? <SessionPicker value={type} onChange={pick} /> : undefined}
           />
+          <p className="coach-start-note">
+            {tab === 'chat'
+              ? 'Coach can make mistakes. Check important figures.'
+              : 'Your progress saves as you go.'}
+          </p>
         </div>
-        {page === 'coach' ? (
-          !added && (
-            <div
-              className="mt-6 flex flex-wrap justify-center gap-2.5"
-              role="group"
-              aria-label="Add a mode"
-            >
-              {ADDABLE.map((id) => {
-                const a = COACH_MODES[id]
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    className="coach-start-chip"
-                    onClick={() => add(id)}
-                  >
-                    <a.icon className="size-4 text-brand" strokeWidth={2} aria-hidden="true" />
-                    {a.add}
-                  </button>
-                )
-              })}
-            </div>
-          )
-        ) : page === 'study' ? (
-          <StudyHome query={text} onOpen={onOpenLesson} />
-        ) : (
-          <Suspense fallback={<p className="mt-11 text-[13px] text-muted">Loading interviews…</p>}>
-            <MockHome />
-          </Suspense>
-        )}
       </div>
     </div>
   )
 }
 
-export function StartSection({
+// A short list of actions above the composer, like a chat app's starters.
+export function ActionList({
   title,
+  hideTitle = false,
   action,
   children,
 }: {
   title: string
+  // Named for screen readers only, when the rows speak for themselves.
+  hideTitle?: boolean
   action?: ReactNode
   children: ReactNode
 }) {
   const id = useId()
   return (
-    <section className="coach-start-section" aria-labelledby={id}>
-      <div className="mb-2.5 flex items-baseline justify-between gap-3">
-        <h2 id={id} className="text-[13px] font-semibold text-card-body">
+    <section className="coach-actions" aria-labelledby={id}>
+      <div className="coach-actions-head">
+        <h2 id={id} className={hideTitle ? 'sr-only' : undefined}>
           {title}
         </h2>
         {action}
       </div>
-      {children}
+      <ul>{children}</ul>
     </section>
   )
 }
 
-// A past or unfinished mock interview to pick up.
-export function StartRow({
+// One action: a small icon in a Bankers' Green Soft square, the title, and a meta line under it
+// (green for a suggestion, muted for work in progress).
+export function ActionRow({
+  icon: Icon,
   title,
-  detail,
+  meta,
+  suggestion = false,
   onClick,
 }: {
+  icon: LucideIcon
   title: string
-  detail: string
+  meta?: string
+  suggestion?: boolean
   onClick: () => void
 }) {
   return (
-    <button type="button" onClick={onClick} className="coach-start-row">
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] font-semibold text-ink-strong">{title}</span>
-        <span className="block text-[12.5px] text-card-body">{detail}</span>
-      </span>
-      <ArrowRight className="size-4 shrink-0 text-icon-muted" strokeWidth={2} aria-hidden="true" />
-    </button>
+    <li>
+      <button type="button" className="coach-action" onClick={onClick}>
+        <span className="coach-action-icon">
+          <Icon className="size-4" strokeWidth={2} aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate">{title}</span>
+          {meta && (
+            <span className="coach-action-meta" data-suggestion={suggestion || undefined}>
+              {meta}
+            </span>
+          )}
+        </span>
+      </button>
+    </li>
   )
 }
