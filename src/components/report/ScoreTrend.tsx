@@ -74,12 +74,15 @@ export function ScoreTrend({ progress, className }: { progress: Progress; classN
                     onFocus={() => setShown(i)}
                     onClick={() => move(i)}
                     onKeyDown={(e) => {
-                      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
-                      if (!step) return
+                      const to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: last }[e.key]
+                      if (to === undefined) return
                       e.preventDefault()
-                      move(i + step)
+                      move(to)
                     }}
                     className="group flex h-full items-end justify-center rounded-md outline-offset-2 focus-visible:outline-2"
+                    // A column, not a control on its own: the phone touch-target minimum width
+                    // would push twelve of them past the card.
+                    style={{ minWidth: 0 }}
                   >
                     {w.average !== null && (
                       <span

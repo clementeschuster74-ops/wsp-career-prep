@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { resetProgress } from '@/data/progress'
+import { conversationById, resetProgress } from '@/data/progress'
 import { syllabusFor } from '@/data/syllabus'
 import { SessionView } from './SessionView'
 
@@ -95,7 +95,9 @@ test('multiline messages retain exact text and harmless markup when saved and re
     />
   )
   const first = render(view())
-  expect((await screen.findByText(tutorText, { normalizer: (text) => text })).textContent).toBe(tutorText)
+  expect((await screen.findByText(tutorText, { normalizer: (text) => text })).textContent).toBe(
+    tutorText,
+  )
   await user.click(screen.getByRole('textbox', { name: 'Your response' }))
   await user.paste(studentText)
   await user.click(screen.getByRole('button', { name: 'Send' }))
@@ -140,12 +142,15 @@ test('each time you study is a saved conversation: reopening resumes it, and you
   expect(id).toBeTruthy()
   first.unmount()
 
-  // Coming back resumes it, without a new opening
+  // Coming back resumes it, without a new opening, and without counting as activity
   const calledBefore = calls.length
+  const savedAt = conversationById(id!)!.updatedAt
+  await new Promise((r) => setTimeout(r, 5))
   const second = render(view())
   expect(screen.getByText('No cash leaves.')).toBeInTheDocument()
   expect(screen.getByText(/Next, the tax shield/)).toBeInTheDocument()
   expect(calls.length).toBe(calledBefore)
+  expect(conversationById(id!)!.updatedAt).toBe(savedAt)
 
   // Start over begins a new one (there's no list of past conversations here)
   expect(screen.queryByRole('button', { name: /^Conversations/ })).not.toBeInTheDocument()
