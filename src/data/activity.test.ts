@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import {
   activityByDay,
   dayKey,
+  nextDay,
   practiceByTopic,
   practiceStats,
   practiceThisWeek,
@@ -60,4 +61,16 @@ test('this week counts from Sunday; the score trend averages each week', () => {
   expect(weeks).toHaveLength(12)
   expect(weeks.at(-1)).toMatchObject({ answers: 2, average: 7.5 })
   expect(weeks.at(-2)).toMatchObject({ answers: 0, average: null })
+})
+
+// A narrow card shows days 182 to 363 (26 weeks), today being 363.
+test('practice grid keys stay within the days shown', () => {
+  expect(nextDay('ArrowLeft', 185, 182, 363)).toBe(185) // the oldest week shown: no further
+  expect(nextDay('ArrowLeft', 196, 182, 363)).toBe(189)
+  expect(nextDay('ArrowUp', 182, 182, 363)).toBe(182)
+  expect(nextDay('ArrowRight', 360, 182, 363)).toBe(363) // past today: today
+  expect(nextDay('ArrowDown', 363, 182, 363)).toBe(363)
+  expect(nextDay('Home', 300, 182, 363)).toBe(182)
+  expect(nextDay('End', 200, 182, 363)).toBe(363)
+  expect(nextDay('a', 200, 182, 363)).toBeNull()
 })
