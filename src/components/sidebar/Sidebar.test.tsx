@@ -47,7 +47,8 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   expect(toggle.textContent).toBe('')
   const menu = within(screen.getByRole('dialog', { name: 'Navigation' }))
   expect(screen.getByRole('dialog', { name: 'Navigation' })).toHaveAttribute('aria-modal', 'true')
-  // The open menu has search in its header, and no New conversation: the bar's pencil offers it
+  // The open menu has a Search row under the links, and no New conversation: the bar's pencil
+  // offers it
   expect(menu.getByRole('button', { name: 'Search' })).toHaveAttribute(
     'aria-keyshortcuts',
     'Meta+K',
@@ -133,7 +134,7 @@ test('a wide screen collapses to an icon rail that keeps the chat controls', asy
   vi.unstubAllGlobals()
 })
 
-test('New conversation shows on every page; the other chat controls only on the AI Coach', async () => {
+test('the chat controls show on every page, wide and in the rail', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   const user = userEvent.setup()
   const chatButtons = () =>
@@ -141,15 +142,14 @@ test('New conversation shows on every page; the other chat controls only on the 
       .getAllByRole('button')
       .map((b) => b.querySelector('.sidebar-label')?.textContent)
   const { rerender } = render(<Sidebar page="report-card" onNavigate={() => {}} {...props} />)
-  expect(chatButtons()).toEqual(['New conversation'])
-  // In the rail too
+  expect(chatButtons()).toEqual(['New conversation', 'Search'])
+  // In the rail: Pinned and History become flyouts
   await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
-  expect(chatButtons()).toEqual(['New conversation'])
-  for (const name of CONTROLS.slice(1)) expect(screen.queryByRole('button', { name })).toBeNull()
+  expect(chatButtons()).toEqual(CONTROLS)
   rerender(<Sidebar page="coaching" onNavigate={() => {}} {...props} />)
   expect(chatButtons()).toEqual(CONTROLS)
   rerender(<Sidebar page="question-bank" onNavigate={() => {}} {...props} />)
-  expect(chatButtons()).toEqual(['New conversation'])
+  expect(chatButtons()).toEqual(CONTROLS)
   vi.unstubAllGlobals()
 })
 
