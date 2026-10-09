@@ -35,7 +35,7 @@ export function StarredToggle({ on, onChange }: { on: boolean; onChange: () => v
   return (
     <div className={group}>
       <button type="button" aria-pressed={on} onClick={onChange} className={button(on)}>
-        <Star className={cn('size-3.5', on && 'fill-current')} strokeWidth={2} />
+        <Star className="star-fill size-3.5" strokeWidth={2} />
         Starred
       </button>
     </div>
@@ -315,7 +315,7 @@ export function FilterMenu({
             <span
               aria-hidden="true"
               className={cn(
-                'flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10.5px] font-semibold tabular-nums',
+                'enter-pop flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10.5px] font-semibold tabular-nums',
                 open ? 'bg-on-ink text-ink-strong' : 'bg-ink-strong text-on-ink',
               )}
             >
@@ -398,7 +398,7 @@ export function FilterMenu({
       {chips.map((c) => (
         <span
           key={c.key}
-          className="flex h-[26px] items-center gap-1.5 rounded-full bg-tab pr-1 pl-2.5 text-[12px] text-ink"
+          className="enter-pop flex h-[26px] items-center gap-1.5 rounded-full bg-tab pr-1 pl-2.5 text-[12px] text-ink"
         >
           {c.icon}
           {c.label}
@@ -407,7 +407,7 @@ export function FilterMenu({
               type="button"
               aria-label={`Remove ${c.label}`}
               onClick={c.remove}
-              className="flex size-4 items-center justify-center rounded-full text-icon-muted hover:text-ink-strong"
+              className="flex size-4 items-center justify-center rounded-full text-icon-muted transition-colors hover:text-ink-strong"
             >
               <X className="size-3" strokeWidth={2.25} />
             </button>
