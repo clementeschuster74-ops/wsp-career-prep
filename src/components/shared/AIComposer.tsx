@@ -85,7 +85,10 @@ export function AIComposer({
     <div className="wsp-composer-wrap">
       {status && (
         <p id={statusId} className="wsp-composer-status" role="status">
-          {status}
+          {/* The live region stays; each new status fades in inside it. */}
+          <span key={status} className="enter-fade">
+            {status}
+          </span>
         </p>
       )}
       <form
@@ -232,7 +235,10 @@ export function AIComposer({
 // under reduced motion). `children` is visible text; otherwise `label` is read to screen readers.
 export function Typing({ label, children }: { label: string; children?: ReactNode }) {
   return (
-    <p className="flex items-center gap-2 py-2 text-[13.5px] text-muted" aria-label={label}>
+    <p
+      className="enter-fade flex items-center gap-2 py-2 text-[13.5px] text-muted"
+      aria-label={label}
+    >
       {children ?? <span className="sr-only">{label}</span>}
       <span className="flex gap-1" aria-hidden="true">
         {[0, 1, 2].map((i) => (

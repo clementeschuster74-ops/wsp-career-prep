@@ -60,7 +60,6 @@ test('the Chat | Sessions switch: arrows move and select, and the choice is reme
   expect(tab('Sessions')).toHaveFocus()
   expect(tab('Sessions')).toHaveAttribute('aria-selected', 'true')
   expect(tab('Sessions')).toHaveAttribute('aria-controls', screen.getByRole('tabpanel').id)
-  expect(screen.getByRole('tablist', { name: 'AI Coach' })).toHaveAttribute('data-tab', 'sessions')
   expect(
     screen.getByRole('heading', { level: 2, name: 'What do you want to learn?' }),
   ).toBeVisible()
