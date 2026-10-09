@@ -220,6 +220,7 @@ test('the + menu attaches a question from the bank: a removable chip, its answer
   // The menu only attaches: choosing a session and starting a new conversation live elsewhere
   await user.click(screen.getByRole('button', { name: 'Coach actions' }))
   expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+    'Add filesUpload from computer',
     'Attach questionChoose from Question Bank',
   ])
   await user.click(screen.getByRole('button', { name: 'Coach actions' }))
@@ -279,4 +280,49 @@ test('the tutor is told when an attached question’s answer was never shown', a
   await user.type(screen.getByRole('textbox', { name: 'Your response' }), 'More?{Enter}')
   await vi.waitFor(() => expect(calls).toHaveLength(before + 1))
   expect((calls.at(-1) as unknown as Sent).attached).toBeNull()
+})
+
+test('Add files: text files go with the next turn only, and the transcript keeps just their names', async () => {
+  const user = userEvent.setup({ applyAccept: false })
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
+  await screen.findByText('Welcome. Why is depreciation called non-cash?')
+  const field = screen.getByRole('textbox', { name: 'Your response' })
+  const pick = async (...files: File[]) => {
+    await user.click(screen.getByRole('button', { name: 'Coach actions' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Add files' }))
+    await user.upload(document.querySelector<HTMLInputElement>('input[type=file]')!, files)
+  }
+  // The Coach's limits and messages
+  await pick(new File(['%PDF'], 'deck.pdf', { type: 'application/pdf' }))
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Supported files are .txt, .md, .csv, and .json up to 12 KB each.',
+  )
+  await pick(
+    new File(['D&A is non-cash.'], 'notes.md', { type: 'text/markdown' }),
+    new File(['year,da\n1,10'], 'model.csv', { type: 'text/csv' }),
+  )
+  expect(await screen.findByRole('list', { name: 'Attached files' })).toHaveTextContent(
+    'notes.mdmodel.csv',
+  )
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  expect(field).toHaveFocus()
+  await user.type(field, 'Check my notes.{Enter}')
+  await screen.findByText(/Next, the tax shield/)
+  expect(calls.at(-1)).toMatchObject({
+    text: 'Check my notes.',
+    files: [
+      { name: 'notes.md', content: 'D&A is non-cash.' },
+      { name: 'model.csv', content: 'year,da\n1,10' },
+    ],
+  })
+  expect(screen.queryByRole('list', { name: 'Attached files' })).not.toBeInTheDocument()
+  const text = 'Attached: notes.md, model.csv\n\nCheck my notes.'
+  expect(screen.getByText(text, { normalizer: (value) => value })).toBeInTheDocument()
+  // Saved with the names only; the next turn carries no files
+  const id = new URL(window.location.href).searchParams.get('c')!
+  expect(JSON.stringify(conversationById(id))).not.toContain('D&A is non-cash.')
+  const before = calls.length
+  await user.type(field, 'More?{Enter}')
+  await vi.waitFor(() => expect(calls).toHaveLength(before + 1))
+  expect(calls.at(-1)).not.toHaveProperty('files')
 })

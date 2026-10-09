@@ -1,4 +1,14 @@
-import { ArrowUp, AudioLines, BookOpen, Mic, MicOff, Plus, X, type LucideIcon } from 'lucide-react'
+import {
+  ArrowUp,
+  AudioLines,
+  BookOpen,
+  Mic,
+  MicOff,
+  Paperclip,
+  Plus,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import {
   useEffect,
   useEffectEvent,
@@ -9,7 +19,9 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type Ref,
+  type RefObject,
 } from 'react'
+import { addCoachFiles, COACH_FILE_ACCEPT, type CoachFile } from '@/lib/coachBridge'
 import { exit } from '@/lib/motion'
 import { speechSupported, useSpeech, useVoice, voiceSupported } from '@/lib/speech'
 import './AIComposer.css'
@@ -24,6 +36,67 @@ export const attachQuestion = (onClick: () => void): Action => ({
   detail: 'Choose from Question Bank',
   onClick,
 })
+
+// Text files staged for the next message, as Chat stages them (the rules are in coachBridge): the
+// + menu's Add files row, the hidden file input it opens, and the removable chips. `notify` shows
+// why a pick was refused ('' clears it); `field` gets focus back after a pick or a removal.
+export function useComposerFiles(
+  text: string,
+  notify: (message: string) => void,
+  field: RefObject<HTMLTextAreaElement | null>,
+) {
+  const [files, setFiles] = useState<CoachFile[]>([])
+  const picker = useRef<HTMLInputElement>(null)
+  const done = (next: CoachFile[]) => {
+    setFiles(next)
+    notify('')
+    field.current?.focus()
+  }
+  return {
+    files,
+    clear: () => setFiles([]),
+    action: {
+      icon: Paperclip,
+      label: 'Add files',
+      detail: 'Upload from computer',
+      onClick: () => picker.current?.click(),
+    } satisfies Action,
+    chips: files.length > 0 && (
+      <ul className="wsp-composer-files" aria-label="Attached files">
+        {files.map((file) => (
+          <li key={`${file.name}:${file.size}`} className="wsp-composer-chip">
+            <span>{file.name}</span>
+            <button
+              type="button"
+              aria-label={`Remove ${file.name}`}
+              title={`Remove ${file.name}`}
+              onClick={() => done(files.filter((f) => f !== file))}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    ),
+    input: (
+      <input
+        ref={picker}
+        type="file"
+        multiple
+        accept={COACH_FILE_ACCEPT}
+        hidden
+        onChange={async (event) => {
+          const picked = [...(event.currentTarget.files ?? [])]
+          event.currentTarget.value = ''
+          if (picked.length === 0) return
+          const next = await addCoachFiles(files, picked, text)
+          if (typeof next === 'string') notify(next)
+          else done(next)
+        }}
+      />
+    ),
+  }
+}
 
 // How long a silence ends a spoken answer in study and setup (the words are in the field). The
 // browser reports words as they're heard and nothing during silence (its own restarts after a
