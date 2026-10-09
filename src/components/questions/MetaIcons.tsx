@@ -93,8 +93,9 @@ export function TierIcon({ tier, className }: { tier: ListTier; className?: stri
   )
 }
 
-// The Mastered crown: one closed outline with a flat base, no base line or tip dots. It stays an
-// outline (fill none) until a fill-current class fills it in when Mastered is on, as the star does.
+// The Mastered crown: one closed outline, three low points over a flat base, no base line or tip
+// dots. It stays an outline (fill none) until a fill-current class fills it in when Mastered is
+// on, as the star does.
 export function CrownIcon({ strokeWidth = 1.75, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
@@ -106,7 +107,7 @@ export function CrownIcon({ strokeWidth = 1.75, ...props }: SVGProps<SVGSVGEleme
       strokeLinejoin="round"
       {...props}
     >
-      <path d="M2.25 8.25 7.5 13.5 12 3.5 16.5 13.5 21.75 8.25 19.75 21H4.25Z" />
+      <path d="M3 7.5 7.75 11 12 6.25 16.25 11 21 7.5 19.25 17.75H4.75Z" />
     </svg>
   )
 }
