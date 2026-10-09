@@ -63,7 +63,7 @@ try {
 
     await page.goto(`${origin}/WSP%20Interview%20Prep.html#/sessions/acc-fs-3`);
     await sendStates('study', page.getByRole('textbox', { name: 'Your response' }), page.getByRole('button', { name: 'Send', exact: true }), page.locator('.study-session .ai-composer'));
-    await page.getByRole('button', { name: 'Ask Coach', exact: true }).click();
+    await page.evaluate(() => { location.hash = '#/ask' });
     const ask = await (await page.locator('iframe[title="Coach workspace"]').elementHandle()).contentFrame();
     await ask.locator('.coach-composer-input').first().waitFor();
     await ask.waitForFunction(theme => document.querySelector('.app-shell')?.dataset.theme === theme, theme);

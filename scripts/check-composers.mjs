@@ -47,23 +47,20 @@ try {
     assert.equal(await study.inputValue(), '');
     await page.getByText('Synthetic composer draft x', { exact: true }).waitFor();
     await open('/mock-interviews/new');
-    const modes=page.getByRole('navigation',{name:'AI Coach modes'});
-    const modeBoxes=await modes.getByRole('button').evaluateAll(buttons=>buttons.map(button=>button.getBoundingClientRect().toJSON()));
-    assert.equal(modeBoxes.length,3);
-    assert.ok(Math.max(...modeBoxes.map(box=>box.width))-Math.min(...modeBoxes.map(box=>box.width))<1,'All three AI modes have equal width');
-    assert.ok(modeBoxes.every(box=>box.height>=44),'AI mode controls remain touch sized');
-    assert.equal(await modes.getByRole('button',{name:'Mock Interview',exact:true}).getAttribute('aria-current'),'page');
+    // Inside setup the mode is fixed: shown in the breadcrumb and as the composer's label
+    assert.equal(await page.getByRole('navigation',{name:'Breadcrumb'}).getByText('Mock interview',{exact:true}).isVisible(),true);
+    assert.equal(await page.getByTitle('The mode is set for this conversation').isVisible(),true);
     const coordinator = await check('mock', 'Message the coordinator');
     assert.equal(await page.getByRole('navigation', { name: 'Interview mode' }).count(), 0);
-    await page.getByRole('button', { name: 'Ask Coach', exact: true }).click();
+    await page.evaluate(() => { location.hash = '#/ask' });
     const embedded = page.frameLocator('iframe[title="Coach workspace"]');
     await embedded.locator('.coach-composer-input').first().waitFor();
-    await page.getByRole('button', { name: 'Mock Interview', exact: true }).click();
+    await page.evaluate(() => history.back());
     assert.ok((await coordinator.inputValue()).includes('Synthetic composer draft'), 'Mock draft survives explicit Coach round trip');
     await open('/questions/ACC-1?drill=1');
     await check('drill', 'Message');
     assert.deepEqual(errors, []);
     await context.close();
   }
-  console.log('PASS: three equal AI modes and study/mock/drill composers match in both themes at320/390/430/1440, no nested outline/overflow, multiline/send and mock draft retention. No provider calls.');
+  console.log('PASS: fixed mode in setup and study/mock/drill composers match in both themes at320/390/430/1440, no nested outline/overflow, multiline/send and mock draft retention. No provider calls.');
 } finally { await browser.close(); }

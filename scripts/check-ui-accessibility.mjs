@@ -59,9 +59,9 @@ try {
           const targets = []
           for (const [route, name, search] of [
             ['questions', 'Clear search', 'Search your list'],
-            ['sessions', 'Clear search', 'Search all sessions'],
+            ['sessions?show=all', 'Clear search', 'Search all sessions'],
             ['progress', 'How your level is worked out'],
-            ['mock-interviews/new', 'Back to Mock Interviews'],
+            ['mock-interviews/new', 'Back to Mock interview'],
           ]) {
             await page.goto(`${origin}/WSP%20Interview%20Prep.html#/${route}`)
             if (search)

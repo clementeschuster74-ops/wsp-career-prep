@@ -40,7 +40,7 @@ try {
       });
     });
     const page = await context.newPage();
-    await page.goto(`${origin}/WSP%20Interview%20Prep.html#/coach`);
+    await page.goto(`${origin}/WSP%20Interview%20Prep.html#/ask`);
     await page.getByRole('status', { name: 'Loading Coach' }).waitFor();
     const iframe = page.locator('iframe[title="Coach workspace"]');
     assert.deepEqual(await iframe.evaluate(element => ({ hidden: getComputedStyle(element).visibility === 'hidden', inert: element.inert })), { hidden: true, inert: true });
@@ -56,12 +56,13 @@ try {
     await input.fill(draft);
     const warmMs = [];
     for (let cycle = 0; cycle < 3; cycle++) {
-      await page.getByRole('button', { name: 'Mock Interview', exact: true }).click();
+      await page.evaluate(() => { location.hash = '#/mock-interviews' });
+      await page.getByRole('heading', { name: 'Practice for the real conversation.' }).waitFor();
       assert.equal(await iframe.count(), 1, 'Visited Coach iframe stays mounted');
       assert.equal(await iframe.evaluate(element => element.inert && element.closest('section').hidden && element.closest('section').inert), true);
-      await page.getByRole('button', { name: 'Ask Coach', exact: true }).evaluate(button => {
+      await page.evaluate(() => {
         window.__coachReturnMs = null;
-        button.addEventListener('click', () => {
+        {
           const start = performance.now();
           const measure = () => {
             const frame = document.querySelector('iframe[title="Coach workspace"]');
@@ -71,9 +72,9 @@ try {
             } else requestAnimationFrame(measure);
           };
           requestAnimationFrame(measure);
-        }, { once: true });
+        }
+        location.hash = '#/ask';
       });
-      await page.getByRole('button', { name: 'Ask Coach', exact: true }).click();
       await page.waitForFunction(() => window.__coachReturnMs !== null);
       warmMs.push(Math.round(await page.evaluate(() => window.__coachReturnMs)));
       assert.equal(await page.evaluate(() => window.__coachFrame === document.querySelector('iframe[title="Coach workspace"]') && window.__coachWindow === window.__coachFrame.contentWindow), true, 'Same iframe and browsing context return');
@@ -81,37 +82,14 @@ try {
       assert.equal(requests, 1, 'Warm return does not request the Coach document');
       assert.equal(await page.locator('.coach-loading-skeleton').count(), 0);
     }
-    const checkPill = async expected => {
-      const bounds = await page.locator('.ai-workspace-modes').evaluate(nav => {
-        const pill = getComputedStyle(nav, '::before');
-        const active = nav.querySelector('[aria-current="page"]').getBoundingClientRect();
-        const x = nav.getBoundingClientRect().x + parseFloat(getComputedStyle(nav).borderLeftWidth) + parseFloat(pill.left) + new DOMMatrix(pill.transform).m41;
-        return { selected: nav.dataset.mode, dx: x - active.x, dw: parseFloat(pill.width) - active.width, duration: pill.transitionDuration };
-      });
-      assert.equal(bounds.selected, expected);
-      assert.ok(Math.abs(bounds.dx) < 1 && Math.abs(bounds.dw) < 1, 'Selection pill matches its button');
-      return bounds;
-    };
-    await page.waitForTimeout(200);
-    await checkPill('1');
-    await page.locator('.ai-workspace-modes').evaluate(nav => {
-      const buttons = nav.querySelectorAll('button');
-      buttons[0].click();
-      setTimeout(() => buttons[2].click(), 45);
-    });
-    await page.waitForTimeout(300);
-    await checkPill('2');
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.getByRole('button', { name: 'Ask Coach', exact: true }).click();
-    assert.equal((await checkPill('1')).duration, '0s');
     assert.equal(requests, 1);
     await page.screenshot({ path: `output/playwright/coach-warm-return-${width}.png` });
-    console.log(JSON.stringify({ width, warmReturnMs: warmMs, coachDocumentRequests: requests, readiness: 'PASS', iframeIdentity: 'PASS', draft: 'PASS', modePill: 'PASS' }));
+    console.log(JSON.stringify({ width, warmReturnMs: warmMs, coachDocumentRequests: requests, readiness: 'PASS', iframeIdentity: 'PASS', draft: 'PASS' }));
     if (width === 1440) {
       const failed = await context.newPage();
       await failed.route('**/coach/?view=coach', route => route.fulfill({ status: 503, contentType: 'text/plain', body: 'Synthetic unavailable Coach' }));
       await failed.clock.install();
-      await failed.goto(`${origin}/WSP%20Interview%20Prep.html#/coach`);
+      await failed.goto(`${origin}/WSP%20Interview%20Prep.html#/ask`);
       await failed.getByRole('status', { name: 'Loading Coach' }).waitFor();
       assert.equal(await failed.locator('iframe[title="Coach workspace"]').evaluate(element => element.inert && getComputedStyle(element).visibility === 'hidden'), true);
       await failed.clock.fastForward(15001);
