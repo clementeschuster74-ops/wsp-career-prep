@@ -78,6 +78,9 @@ Bank). Ignore them.
 - `npm run build:resume` / `npm run build:coach` refresh the packaged modules from their upstream
   checkouts outside this folder (`~/Desktop/render-deploy-wsp`, the "WSP - HTML" Coach release).
   Only run them when deliberately pulling upstream changes; nothing else needs those folders.
+  The Coach's question bank is generated from `src/data/questions/` (`scripts/coach-questions.mjs`),
+  so also re-run `npm run build:coach` whenever the questions change; the bundle and the Coach
+  server data must come from the same build.
 
 ## Engineering standard (always on)
 

@@ -101,6 +101,9 @@ the machine.
 4. **Honest, specific feedback.** One pointer at a time, no invented flaws, no giving the answer
    away.
 5. **Always a next step.** Every screen ends with something useful to do.
+6. **Focused on teaching the questions.** A feature earns its place only if it helps candidates
+   learn and say the answers better, and it lives in an existing surface rather than a new page
+   or mode. Most feature ideas (from competitors or elsewhere) are declined.
 
 ## Accessibility & Inclusion
 
