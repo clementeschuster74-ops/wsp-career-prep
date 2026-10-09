@@ -11,6 +11,7 @@ import {
 } from '@/data/activity'
 import type { Progress } from '@/data/progress'
 import { useHeightShift, useIndicator } from '@/lib/motion'
+import { historyState } from '@/lib/router'
 import { cn } from '@/lib/utils'
 
 // Practice over time, in one card. Overview: the figures for a range, and a grid of the past year,
@@ -42,8 +43,13 @@ export const HOVER_SETTLE = 350
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 export function Practice({ progress }: { progress: Progress }) {
-  const [range, setRange] = useState<number | null>(30)
-  const [view, setView] = useState<'overview' | 'topics'>('overview')
+  // The range and view ride on the history entry, so Back from a question returns to them.
+  const saved = historyState()?.practice as { range: number | null; view: 'overview' | 'topics' }
+  const [range, setRange] = useState(saved?.range === undefined ? 30 : saved.range)
+  const [view, setView] = useState(saved?.view ?? 'overview')
+  useEffect(() => {
+    window.history.replaceState({ ...historyState(), practice: { range, view } }, '')
+  }, [range, view])
   const stats = useMemo(() => practiceStats(progress, range), [progress, range])
   const topics = useMemo(() => practiceByTopic(progress, range), [progress, range])
   const days = useMemo(() => activityByDay(progress), [progress])
