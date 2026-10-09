@@ -47,7 +47,7 @@ try {
       const page = await context.newPage();
       const errors = []; page.on('pageerror', e => errors.push(e.message));
       await page.goto(`${app}#/mock-interviews`);
-      const start = page.getByRole('button', { name: 'Start a Mock Interview', exact: true });
+      const start = page.getByRole('button', { name: 'Start a mock interview', exact: true });
       await start.waitFor();
       await roleControl(page);
       const cards = page.locator('.interview-suggestion');

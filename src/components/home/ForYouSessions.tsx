@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import type { Role } from '@/data/curriculum'
 import { forYouSessions } from '@/data/forYou'
 import { useProgress } from '@/data/progress'
@@ -39,17 +38,16 @@ export function ForYouSessions({
           </button>
         </p>
       )}
-      <div className="mt-3 grid grid-cols-1 gap-[11px] md:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
         {picks.map((p) => (
-          <div key={p.lesson.id} style={{ '--color-icon-fill': p.iconFill } as CSSProperties}>
-            <LessonCard
-              icon={<LessonIcon icon={p.lesson.icon} />}
-              title={p.lesson.title}
-              intro={p.lesson.intro}
-              status={<StatusIcon status={sessionStatus(p.lesson, progress)} />}
-              onClick={() => onOpen(p.lesson.id)}
-            />
-          </div>
+          <LessonCard
+            key={p.lesson.id}
+            icon={<LessonIcon icon={p.lesson.icon} />}
+            title={p.lesson.title}
+            intro={p.lesson.intro}
+            status={<StatusIcon status={sessionStatus(p.lesson, progress)} />}
+            onClick={() => onOpen(p.lesson.id)}
+          />
         ))}
       </div>
     </section>

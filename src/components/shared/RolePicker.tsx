@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { ROLES, type Role } from '@/data/curriculum'
 import { setRole, useRole } from '@/lib/role'
 
@@ -20,9 +20,10 @@ export function RolePicker() {
             <option key={r}>{r}</option>
           ))}
         </select>
-        <Pencil
+        <ChevronDown
           className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-icon-muted"
-          strokeWidth={2}
+          strokeWidth={1.75}
+          aria-hidden="true"
         />
       </span>
     </label>

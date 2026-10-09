@@ -75,7 +75,7 @@ html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-s
   border: 1px solid var(--line-strong); background: transparent; color: var(--muted); opacity: 1;
 }
 html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]):has(:is(textarea, [contenteditable="true"]):focus-visible) {
-  outline: 2px solid var(--muted); outline-offset: 2px;
+  outline: 2px solid var(--focus-ring); outline-offset: 3px;
 }
 html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) :is(.coach-composer-input, .coach-voice-input, [contenteditable="true"]),
 html[data-embedded-host] .book-passage-question-field textarea {
