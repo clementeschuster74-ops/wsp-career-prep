@@ -1,4 +1,4 @@
-import { RotateCcw, X } from 'lucide-react'
+import { MessageSquarePlus, X } from 'lucide-react'
 import { useRef } from 'react'
 import type { Conversation } from '@/data/progress'
 import type { SessionStatus, SyllabusItem } from '@/data/syllabus'
@@ -13,8 +13,8 @@ type Props = {
   conversations: Conversation[]
   open: string
   onOpenConversation: (id: string) => void
-  // Starts a new conversation; offered once this one has started.
-  onStartOver?: () => void
+  // Starts a new conversation (concept standings stay); offered once this one has started.
+  onNewConversation?: () => void
 }
 
 const date = (t: number) =>
@@ -69,11 +69,11 @@ export function SessionSheetButton(props: Props) {
               sheet.current?.close()
               props.onOpenConversation(id)
             }}
-            onStartOver={
-              props.onStartOver &&
+            onNewConversation={
+              props.onNewConversation &&
               (() => {
                 sheet.current?.close()
-                props.onStartOver!()
+                props.onNewConversation!()
               })
             }
           />
@@ -93,7 +93,7 @@ function RailContent({
   conversations,
   open,
   onOpenConversation,
-  onStartOver,
+  onNewConversation,
   titleId,
 }: Props & { titleId: string }) {
   const understood = understoodOf(syllabus, status)
@@ -147,7 +147,7 @@ function RailContent({
           )
         })}
       </ol>
-      {(started !== undefined || onStartOver) && (
+      {(started !== undefined || onNewConversation) && (
         <div className="mt-auto flex flex-col gap-2 border-t border-card-border pt-3.5">
           {started !== undefined && (
             <>
@@ -177,10 +177,10 @@ function RailContent({
               )}
             </>
           )}
-          {onStartOver && (
-            <button type="button" className="study-rail-restart" onClick={onStartOver}>
-              <RotateCcw className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              Start over
+          {onNewConversation && (
+            <button type="button" className="study-rail-new" onClick={onNewConversation}>
+              <MessageSquarePlus className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              New conversation
             </button>
           )}
         </div>

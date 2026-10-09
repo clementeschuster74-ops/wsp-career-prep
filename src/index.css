@@ -1231,7 +1231,7 @@ select {
     border-radius: 16px 16px 0 0;
   }
   .study-rail-convo,
-  .study-rail-restart {
+  .study-rail-new {
     min-height: 44px;
   }
 }
@@ -1273,7 +1273,7 @@ select {
   font-weight: 500;
   color: var(--color-ink-strong);
 }
-.study-rail-restart {
+.study-rail-new {
   display: inline-flex;
   align-self: flex-start;
   align-items: center;
@@ -1285,7 +1285,7 @@ select {
   font-size: 13px;
   color: var(--color-ink-strong);
 }
-.study-rail-restart:hover {
+.study-rail-new:hover {
   background: var(--color-row);
 }
 .study-transcript {
