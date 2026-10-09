@@ -110,37 +110,37 @@ export function ThisWeek({ progress }: { progress: Progress }) {
       }
     >
       <div ref={body}>
-      {editing ? (
-        <GoalsForm onSave={save} onCancel={close} />
-      ) : (
-        <>
-          <p className="text-[13px] text-card-body">
-            <span className="text-[20px] leading-7 font-semibold text-ink-strong">{done}</span>
-            {` of ${goals.weeklyGoal} questions and concepts`}
-          </p>
-          <Bar value={done / goals.weeklyGoal} className="mt-2 h-1.5" />
-          <p className="mt-2 text-[12px] text-card-body">
-            {left > 0 ? `${left} to go by Saturday.` : 'Weekly goal reached.'}
-          </p>
-          <div className="mt-4 space-y-2.5 border-t border-card-border pt-3 text-[13px] text-ink">
-            <div className="flex items-center gap-2">
-              <CalendarDays className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
-              {goals.interviewDate ? (
-                <span>{countdown(goals.interviewDate)}</span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setEditing(true)}
-                  className="text-left underline decoration-card-border-hover underline-offset-4 transition-colors hover:decoration-ink"
-                >
-                  Add your interview date
-                </button>
-              )}
+        {editing ? (
+          <GoalsForm onSave={save} onCancel={close} />
+        ) : (
+          <>
+            <p className="text-[13px] text-card-body">
+              <span className="text-[20px] leading-7 font-semibold text-ink-strong">{done}</span>
+              {` of ${goals.weeklyGoal} questions and concepts`}
+            </p>
+            <Bar value={done / goals.weeklyGoal} className="mt-2 h-1.5" />
+            <p className="mt-2 text-[12px] text-card-body">
+              {left > 0 ? `${left} to go by Saturday.` : 'Weekly goal reached.'}
+            </p>
+            <div className="mt-4 space-y-2.5 border-t border-card-border pt-3 text-[13px] text-ink">
+              <div className="flex items-center gap-2">
+                <CalendarDays className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
+                {goals.interviewDate ? (
+                  <span>{countdown(goals.interviewDate)}</span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setEditing(true)}
+                    className="text-left underline decoration-card-border-hover underline-offset-4 transition-colors hover:decoration-ink"
+                  >
+                    Add your interview date
+                  </button>
+                )}
+              </div>
+              <PlanLine />
             </div>
-            <PlanLine />
-          </div>
-        </>
-      )}
+          </>
+        )}
       </div>
     </Panel>
   )
