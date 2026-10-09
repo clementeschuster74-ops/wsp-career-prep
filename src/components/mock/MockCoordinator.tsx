@@ -348,11 +348,11 @@ export function MockCoordinator({
       answer: answered(picked.join(', ')),
     })
 
-  // In their own words (Something else, or the composer): Claude turns it into setup changes.
-  const say = async (message: string, inCard: boolean) => {
+  // In their own words, in the composer: Claude turns it into setup changes.
+  const say = async (message: string) => {
     if (!activeRef.current || busy) return
     const open = step
-    setTurns((all) => [...all, inCard ? answered(message) : { from: 'student', text: message }])
+    setTurns((all) => [...all, { from: 'student', text: message }])
     setBusy(true)
     const ai = await aiCoordinator({
       message,
@@ -452,7 +452,7 @@ export function MockCoordinator({
   }
 
   const sendFirst = useEffectEvent(() => {
-    if (message) say(message, false)
+    if (message) say(message)
   })
   const sentFirst = useRef(false)
   useEffect(() => {
@@ -476,7 +476,7 @@ export function MockCoordinator({
     audio.beforeSend()
     setText('')
     setOwnWords(false)
-    say(message, false)
+    say(message)
   }
 
   // The open question's card stays (dimmed) while the coordinator replies; a new question remounts it.
@@ -554,7 +554,11 @@ export function MockCoordinator({
             : undefined
         }
         onPick={pick}
-        onOther={(t) => say(t, true)}
+        onOther={() => {
+          // On a phone the composer is behind the card, so it swaps in first.
+          setOwnWords(true)
+          requestAnimationFrame(() => inputRef.current?.focus())
+        }}
         onSkip={step === 'confirm' || step === 'adjust' ? undefined : skip}
       />
     )
