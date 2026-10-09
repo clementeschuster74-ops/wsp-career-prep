@@ -9,6 +9,9 @@ export type CoachRequest =
   | { kind: 'ask'; text: string } // start a new chat with this message
   | { kind: 'attach' } // open the Coach's question chooser
   | { kind: 'question'; id: string; answerShown: boolean } // a chat about one bank question
+  // One of the Coach's own chats (the sidebar's Chats). The packaged Coach doesn't select it yet:
+  // its relay (coach/embedded.js) drops the request, so /ask opens on the Coach's current chat.
+  | { kind: 'thread'; id: string }
 
 let pending: CoachRequest | null = null
 

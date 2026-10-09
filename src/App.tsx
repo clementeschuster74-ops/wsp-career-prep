@@ -13,6 +13,7 @@ import { Breadcrumb } from '@/components/shared/Breadcrumb'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
 import { ListSearch } from '@/components/shared/ListSearch'
+import { SearchDialog } from '@/components/search/SearchDialog'
 import { SessionView } from '@/components/session/SessionView'
 import { Sidebar } from '@/components/sidebar/Sidebar'
 import { CURRICULA, type Chapter } from '@/data/curriculum'
@@ -20,6 +21,7 @@ import { isAIPage, PAGES } from '@/data/nav'
 import { findLesson, type SessionRef } from '@/data/sessions'
 import { goToPage, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
+import { openCoach } from '@/lib/coachBridge'
 import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
 
@@ -105,10 +107,35 @@ export default function App() {
   // The library's search looks through every topic, the current one first.
   const setQuery = (q: string) =>
     navigate(libraryUrl(chapter, statusFilter, q), { replace: true })
-  // Another saved conversation of a session (Start over opens a new one).
-  const openConversation = (id: string, conversation: string) => {
-    navigate(`${PAGE_PATH.coaching}/${id}?c=${encodeURIComponent(conversation)}`)
+  // Search across the student's history: the sidebar's Search, or ⌘K / Ctrl+K anywhere.
+  const [searching, setSearching] = useState(false)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSearching((s) => !s)
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [])
+  // Another saved conversation of a session (Start over opens a new one), or one found by search,
+  // opened at a message (`m`).
+  const openConversation = (id: string, conversation: string, at?: number) => {
+    navigate(
+      `${PAGE_PATH.coaching}/${id}?c=${encodeURIComponent(conversation)}${at !== undefined ? `&m=${at}` : ''}`,
+    )
     setSessionKey((k) => k + 1)
+  }
+  // The sidebar's New conversation: the AI Coach start on its last tab, fresh (remounted, so an
+  // unsent message there is cleared; nothing saved is touched) and ready to type.
+  const [startKey, setStartKey] = useState(0)
+  const newConversation = () => {
+    goTo(PAGE_PATH.coach)
+    setStartKey((k) => k + 1)
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>('.coach-start textarea')?.focus(),
+    )
   }
   // Remember where the student is in each section, for coming back to it from the sidebar.
   const search = params.toString()
@@ -120,7 +147,31 @@ export default function App() {
         page={sidebarPage}
         // AI Coach always opens on its start screen; the other pages pick up where you were.
         onNavigate={(p) => (p === 'coaching' ? goTo(PAGE_PATH.coach) : goToPage(p, page))}
+        onOpen={openLesson}
+        onSearch={() => setSearching(true)}
+        onNewConversation={newConversation}
       />
+      {searching && (
+        <SearchDialog
+          onClose={() => setSearching(false)}
+          onOpenSession={(id) => {
+            setSearching(false)
+            openLesson(id)
+          }}
+          onOpenConversation={(id, conversation, at) => {
+            setSearching(false)
+            openConversation(id, conversation, at)
+          }}
+          onOpenMock={(id) => {
+            setSearching(false)
+            navigate(`${PAGE_PATH['mock-interviews']}/${id}`)
+          }}
+          onOpenChat={(id) => {
+            setSearching(false)
+            openCoach({ kind: 'thread', id })
+          }}
+        />
+      )}
       <main
         className="app-workspace relative min-w-0 flex-1 px-6"
         data-ask={askActive || undefined}
@@ -163,7 +214,7 @@ export default function App() {
         )}
         {coachVisited && <CoachWorkspace view="coach" active={askActive} />}
         {resumeActive || page === 'practice-tools' || askActive ? null : page === 'coach' ? (
-          <CoachStart onOpenLesson={openLesson} />
+          <CoachStart key={startKey} onOpenLesson={openLesson} />
         ) : page === 'paper-lbo' ? (
           <CoachWorkspace view="paper-lbo" />
         ) : session ? (
@@ -173,6 +224,7 @@ export default function App() {
             focus={params.get('focus') ?? undefined}
             from={params.get('from') ?? undefined}
             conversation={params.get('c') ?? undefined}
+            at={params.has('m') ? Number(params.get('m')) : undefined}
             // Another conversation (or a new one) reopens the session on it
             onOpenConversation={(id) => openConversation(lessonId!, id)}
             onBack={() => goTo(PAGE_PATH.coaching)}
