@@ -32,6 +32,8 @@ export function YourList({
           question={x}
           tier={tierOf(role, x)}
           starred={!!progress.starred[x.id]}
+          tag={progress.tags[x.id]}
+          drill={progress.drills[x.id]}
           quickOpen={quickId === x.id}
           onQuickToggle={(on) => onQuickToggle(on ? x.id : null)}
           onOpen={() => onOpen(x)}
