@@ -82,7 +82,7 @@ export function JumpBackIn({
               key={s.id}
               icon={UsersRound}
               title={s.title}
-              meta={`A good place to start · ${s.time} · ${DIFFICULTIES[s.setup.difficulty].label}`}
+              meta={`${s.time} · ${DIFFICULTIES[s.setup.difficulty].label}`}
               suggestion
               onClick={() => openMockSetup(s.id)}
             />

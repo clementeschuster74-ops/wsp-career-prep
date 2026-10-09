@@ -86,6 +86,7 @@ test('a custom interview: one question at a time in a card, each answer kept in 
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/mock-interviews/new')
   const { rerender } = render(<Page />)
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Set up a mock interview')
 
   // The role comes from the app's setting, so the first question is what to practice. One
   // coordinator line, no message the student didn't send, and the question only in its card.
@@ -97,7 +98,7 @@ test('a custom interview: one question at a time in a card, each answer kept in 
   expect(screen.getAllByText('What kind of interview would you like to run?')).toHaveLength(1)
   expect(screen.getByRole('textbox', { name: 'Message the coordinator' })).toHaveAttribute(
     'placeholder',
-    'Tell the coordinator what you want',
+    'Describe the mock you want',
   )
   // On a phone the card and the composer swap places ("Type instead" / "Show choices")
   expect(screen.getByRole('button', { name: 'Type instead' })).toHaveAttribute(

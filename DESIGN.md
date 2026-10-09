@@ -388,7 +388,8 @@ Coach opens docked beside the card from 1024px and full screen below.
 One shared composer for Ask, Study and Mock interview: a rounded Surface field with an actions
 menu, dictation, hands-free voice ("Talk it through") and send, used the same way in every AI
 mode. The AI Coach's start screen uses it too, without the voice button. It stays attached to the conversation, grows with its input, makes send and stop obvious,
-and preserves drafts and keyboard behavior.
+and preserves drafts and keyboard behavior. Focus shows no ring: the field's border firms from
+Hairline Hover to Control Border (3:1), with the caret in the field.
 
 **Voice state.** Voice keeps the same pill in the same place, like a call: "+" and the field stay
 (typing still works and Enter sends), and two 44px round controls replace dictate, voice and send.

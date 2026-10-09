@@ -124,9 +124,10 @@ test('the session type picker: a radio menu by keyboard, remembered, and Escape 
   expect(
     screen.getByRole('heading', { level: 2, name: 'Practice for the real conversation.' }),
   ).toBeVisible()
-  expect(field()).toHaveAttribute('placeholder', 'Tell the coordinator what you want')
-  // Mock's suggestions sit above the bar
-  expect(await screen.findAllByText(/^A good place to start ·/)).toHaveLength(2)
+  expect(field()).toHaveAttribute('placeholder', 'Describe the mock you want')
+  // Mock's suggestions sit above the bar, under their heading; each row's meta is just time and level
+  expect(await screen.findByRole('heading', { name: 'A good place to start' })).toBeVisible()
+  expect(screen.getAllByText(/^[^·]+ · (Standard|Advanced|Adaptive)$/)).toHaveLength(2)
 })
 
 test('Study: typing lists matching sessions; Enter opens the best one or says none matched', async () => {

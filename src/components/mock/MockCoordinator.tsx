@@ -570,6 +570,7 @@ export function MockCoordinator({
       className="mock-stage mock-setup mx-auto flex min-h-0 max-w-[820px] flex-col pt-3"
     >
       <Breadcrumb mode="mock" current="Setup" />
+      <h1 className="sr-only">Set up a mock interview</h1>
 
       <section
         ref={transcriptRef}
@@ -615,7 +616,7 @@ export function MockCoordinator({
         <AIComposer
           inputRef={inputRef}
           label="Message the coordinator"
-          placeholder="Tell the coordinator what you want"
+          placeholder="Describe the mock you want"
           value={dictating ? speech.transcript : text}
           onSend={send}
           busy={busy}

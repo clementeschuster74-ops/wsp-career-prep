@@ -779,6 +779,13 @@ select {
   padding-bottom: max(20px, env(safe-area-inset-bottom));
   background: var(--color-page);
 }
+/* Short screens (small phones, 200% zoom) can't fit the greeting and the dock (up to 700px tall at
+   320px wide); pinned, the dock would cover the greeting, so there it scrolls with the page. */
+@media (max-height: 700px) {
+  .coach-start-dock {
+    position: static;
+  }
+}
 /* The empty composer stays one line: a placeholder too long for the field ends in an ellipsis. */
 .coach-start-dock textarea:placeholder-shown {
   overflow: hidden;
