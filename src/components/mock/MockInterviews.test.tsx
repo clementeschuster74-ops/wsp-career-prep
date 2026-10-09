@@ -49,7 +49,9 @@ test('the home screen: the button, recommendations from your record, and the rol
 
   expect(forYou.getAllByRole('button')).toHaveLength(2)
   // Both ways to start are visible together, rather than hiding the catalog in a section footer.
-  const welcome = within(screen.getByRole('region', { name: 'Practice for the real conversation.' }))
+  const welcome = within(
+    screen.getByRole('region', { name: 'Practice for the real conversation.' }),
+  )
   expect(welcome.getByRole('button', { name: 'Browse all interviews' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /^Technical screen/ })).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Browse all interviews' }))
@@ -117,16 +119,15 @@ test('a custom interview: one question at a time in a card, each answer kept in 
     'false',
   )
   await user.click(screen.getByRole('button', { name: 'Type instead' }))
-  expect(screen.getByRole('textbox', { name: 'Message the coordinator' }).closest('.mock-dock'))
-    .toHaveAttribute('data-own-words', 'true')
+  expect(
+    screen.getByRole('textbox', { name: 'Message the coordinator' }).closest('.mock-dock'),
+  ).toHaveAttribute('data-own-words', 'true')
   expect(screen.getByRole('button', { name: 'Show choices' })).toHaveAttribute(
     'aria-expanded',
     'true',
   )
   await user.click(screen.getByRole('button', { name: 'Show choices' }))
-  await waitFor(() =>
-    expect(card().getByRole('button', { name: /^Full interview/ })).toHaveFocus(),
-  )
+  await waitFor(() => expect(card().getByRole('button', { name: /^Full interview/ })).toHaveFocus())
   // It can still be changed for this interview, through Adjust setup
   await user.click(card().getByRole('button', { name: /^Focus on specific topics/ }))
   expect(card().getByText('Which topics should I focus on?')).toBeInTheDocument()
@@ -179,6 +180,18 @@ test('keyboard: number keys pick an option', async () => {
   await user.keyboard('2')
   expect(thread().getByText('Technical-heavy, got it.')).toBeInTheDocument()
   expect(card().getByText('How challenging should I make it?')).toBeInTheDocument()
+})
+
+test('keyboard: starting the interview moves focus to the answer box, not the page', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/mock-interviews/new')
+  render(<Page />)
+  await user.keyboard('2')
+  await user.keyboard('1')
+  expect(card().getByText('Ready to begin?')).toBeInTheDocument()
+  await user.keyboard('1')
+  expect(await screen.findByRole('region', { name: 'Interview' })).toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveFocus()
 })
 
 test('in their own words: the coordinator applies what they said and moves on', async () => {
