@@ -2,6 +2,7 @@ import { RotateCcw, X } from 'lucide-react'
 import { useRef } from 'react'
 import type { Conversation } from '@/data/progress'
 import type { SessionStatus, SyllabusItem } from '@/data/syllabus'
+import { exit, useIndicator } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -36,6 +37,12 @@ export function SessionSheetButton(props: Props) {
   const { syllabus, status, current } = props
   const at = syllabus.findIndex((i) => i.id === current)
   const n = at >= 0 ? at + 1 : Math.min(syllabus.length, understoodOf(syllabus, status) + 1)
+  // The close button, the backdrop and Escape play its slide out; picking an action closes it at once.
+  const close = () =>
+    exit(sheet.current, () => {
+      sheet.current?.close()
+      sheet.current?.removeAttribute('data-closing')
+    })
   return (
     <>
       <button
@@ -51,15 +58,14 @@ export function SessionSheetButton(props: Props) {
         ref={sheet}
         className="study-sheet"
         aria-labelledby="study-sheet-title"
-        onClick={(event) => event.target === sheet.current && sheet.current.close()}
+        onClick={(event) => event.target === sheet.current && close()}
+        onCancel={(event) => {
+          event.preventDefault()
+          close()
+        }}
       >
         <div className="study-sheet-body">
-          <button
-            type="button"
-            className="study-sheet-close"
-            aria-label="Close"
-            onClick={() => sheet.current?.close()}
-          >
+          <button type="button" className="study-sheet-close" aria-label="Close" onClick={close}>
             <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
           <RailContent
@@ -99,6 +105,9 @@ function RailContent({
   const understood = understoodOf(syllabus, status)
   const shaky = syllabus.filter((i) => status[i.id] === 'shaky').length
   const started = conversations.at(-1)?.startedAt
+  // The current concept's highlight slides to the next one as the tutor moves on.
+  const nowId = syllabus.find((i) => i.id === current && status[i.id] !== 'understood')?.id
+  const list = useIndicator<HTMLOListElement>(nowId, "[aria-current='step']")
   return (
     <div className="flex min-h-full flex-col gap-4">
       <div>
@@ -112,17 +121,21 @@ function RailContent({
           <span style={{ width: `${(100 * understood) / (syllabus.length || 1)}%` }} />
         </span>
       </div>
-      <ol className="flex flex-col gap-0.5">
+      <ol
+        ref={list}
+        className="slide-indicator flex flex-col gap-0.5 before:rounded-lg before:bg-row"
+      >
         {syllabus.map((item) => {
-          const now = item.id === current && status[item.id] !== 'understood'
+          const now = item.id === nowId
           const state = now ? 'current' : (status[item.id] ?? 'not-started')
           return (
             <li
               key={item.id}
-              className={cn('flex items-start gap-2.5 rounded-lg px-2.5 py-2', now && 'bg-row')}
+              className="flex items-start gap-2.5 rounded-lg px-2.5 py-2"
               aria-current={now ? 'step' : undefined}
             >
-              <ConceptMark state={state} />
+              {/* Keyed on its state, so a change (to understood, or shaky) crossfades in. */}
+              <ConceptMark key={state} state={state} />
               <span className="min-w-0">
                 <span
                   className={cn(
@@ -202,7 +215,7 @@ function ConceptMark({ state }: { state: SessionStatus | 'current' | 'not-starte
     <svg
       viewBox="0 0 16 16"
       className={cn(
-        'mt-0.5 size-4 shrink-0',
+        'enter-fade mt-0.5 size-4 shrink-0',
         state === 'understood' || state === 'current'
           ? 'text-meter'
           : state === 'shaky'

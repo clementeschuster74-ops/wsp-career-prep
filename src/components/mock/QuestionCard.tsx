@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils'
 
 // The coordinator's open question, docked above the composer: numbered options (or checkboxes, to
 // pick several), then "Something else" to answer in their own words, with Skip (take the default)
-// or Done. Keyboard: ↑/↓ move, Enter picks, 1–9 pick directly.
+// or Done. Keyboard: ↑/↓ move, Enter picks, 1–9 pick directly. It rises in as each question opens;
+// while the coordinator replies (`busy`) it stays in place, dimmed and out of reach.
 
 export type CardOption = {
   id: string
@@ -19,6 +20,7 @@ export type CardOption = {
 export function QuestionCard({
   title,
   active = true,
+  busy = false,
   options,
   multi,
   onPick,
@@ -27,6 +29,7 @@ export function QuestionCard({
 }: {
   title: string
   active?: boolean
+  busy?: boolean
   options: CardOption[]
   // Pick several, then Done.
   multi?: { selected: string[]; onToggle: (id: string) => void; onDone: () => void }
@@ -52,7 +55,7 @@ export function QuestionCard({
 
   // Keys work anywhere except while typing.
   useEffect(() => {
-    if (!active) return
+    if (!active || busy) return
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
       if (el?.closest('input, textarea, [contenteditable="true"]')) return
@@ -95,7 +98,12 @@ export function QuestionCard({
     <div
       role="dialog"
       aria-label={title}
-      className="mb-2 rounded-xl border border-card-border-hover bg-surface p-2"
+      aria-busy={busy || undefined}
+      inert={busy}
+      className={cn(
+        'enter-rise mb-2 rounded-xl border border-card-border-hover bg-surface p-2 transition-opacity',
+        busy && 'opacity-50',
+      )}
     >
       <p className="px-2 pt-1.5 pb-2 text-[14.5px] leading-snug text-ink-strong">{title}</p>
       <div className="divide-y divide-card-border">
