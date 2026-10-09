@@ -153,7 +153,7 @@ export function CoachWorkspace({ view, active = true }: { view: CoachView; activ
                     Reconnect
                   </button>
                   <a
-                    className="text-sm text-ink underline underline-offset-4"
+                    className="inline-flex min-h-11 items-center text-sm text-ink underline underline-offset-4"
                     href={`${origin}/WSP%20Interview%20Prep.html#/${view}`}
                   >
                     Open the full local workspace
