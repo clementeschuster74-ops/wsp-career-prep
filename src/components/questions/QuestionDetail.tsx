@@ -20,6 +20,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -32,7 +33,8 @@ import { numberOf, type Question } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
 import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
 import { DrillPanel } from './DrillPanel'
-import { MetaPipe } from './MetaIcons'
+import { MetaPipe, Tooltip } from './MetaIcons'
+import { exit, play, popStar } from '@/lib/motion'
 import { cn, normalize } from '@/lib/utils'
 import { QuestionMeta } from './MetaIcons'
 import { AnswerText } from './AnswerText'
@@ -117,6 +119,9 @@ export function QuestionDetail({
   // question.
   const [drillMode, setDrillMode] = useState<DrillMode | null>(() => (autoDrill ? 'chat' : null))
   const drilling = drillMode !== null
+  // Once a drill has run, the answer card rises back in when it ends (not on the page's first load).
+  const [drilled, setDrilled] = useState(drilling)
+  if (drilling && !drilled) setDrilled(true)
   // Focus lands on the question when the page opens (not on the page body), and on the Drill
   // button, or the answer the drill revealed, when a drill closes.
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -138,6 +143,23 @@ export function QuestionDetail({
   const waysOpen = waysOpenFor === x.id
   const hasPrev = index > 0
   const hasNext = index < list.length - 1
+
+  // Moving to another question: its answer and wordings start open or closed at once (rather than
+  // collapsing around the new text), and its title and answer fade in.
+  const headRef = useRef<HTMLDivElement>(null)
+  const workRef = useRef<HTMLDivElement>(null)
+  const shownId = useRef(x.id)
+  useLayoutEffect(() => {
+    if (shownId.current === x.id) return
+    shownId.current = x.id
+    for (const el of document.querySelectorAll<HTMLElement>('.question-detail .answer-reveal')) {
+      el.style.transition = 'none'
+      void el.offsetHeight
+      el.style.transition = ''
+    }
+    play(headRef.current, [{ opacity: 0 }, { opacity: 1 }])
+    if (!drilling) play(workRef.current, [{ opacity: 0 }, { opacity: 1 }])
+  }, [x.id, drilling])
 
   // Arrow keys step through the list; Space shows or hides the answer. Ignored while typing.
   useEffect(() => {
@@ -258,7 +280,7 @@ export function QuestionDetail({
         </div>
       </div>
 
-      <div className="mt-6 flex items-start gap-4">
+      <div ref={headRef} className="mt-6 flex items-start gap-4">
         <div className="min-w-0 flex-1">
           <h1
             ref={titleRef}
@@ -292,50 +314,64 @@ export function QuestionDetail({
               >
                 <MessagesSquare className="size-3.5 text-icon-muted" strokeWidth={2} />
                 {x.variants.length + 1} wordings
-                {waysOpen ? (
-                  <Minus className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                ) : (
-                  <Plus className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                )}
+                {/* + turns to − by fading its upright */}
+                <span aria-hidden="true" className="grid *:col-start-1 *:row-start-1">
+                  <Minus className="size-3.5" strokeWidth={2} />
+                  <Plus
+                    className={cn('size-3.5 transition-opacity', waysOpen && 'opacity-0')}
+                    strokeWidth={2}
+                  />
+                </span>
               </button>
             )}
           </div>
-          {waysOpen && x.variants && (
-            <section aria-label="Also asked as" className="mt-3">
-              <h2 className="text-[12px] font-medium text-muted">Also asked as</h2>
-              <ul className="mt-2 space-y-1.5">
-                {x.variants.map((v) => (
-                  <li key={v} className="flex gap-2.5 text-[14px] leading-snug text-ink">
-                    <span
-                      aria-hidden="true"
-                      className="mt-[7px] size-1.5 shrink-0 rounded-full bg-icon-muted"
-                    />
-                    <span>{v}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+          {x.variants && x.variants.length > 0 && (
+            <div
+              className="answer-reveal"
+              data-open={waysOpen}
+              aria-hidden={!waysOpen}
+              inert={!waysOpen}
+            >
+              <section aria-label="Also asked as" className="answer-reveal-body">
+                <h2 className="pt-3 text-[12px] font-medium text-muted">Also asked as</h2>
+                <ul className="mt-2 space-y-1.5">
+                  {x.variants.map((v) => (
+                    <li key={v} className="flex gap-2.5 text-[14px] leading-snug text-ink">
+                      <span
+                        aria-hidden="true"
+                        className="mt-[7px] size-1.5 shrink-0 rounded-full bg-icon-muted"
+                      />
+                      <span>{v}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            aria-pressed={starred}
-            aria-label={starred ? 'Unstar question' : 'Star question'}
-            title={starred ? 'Unstar' : 'Star'}
-            onClick={() => toggleStar(x.id)}
-            className={cn(
-              'flex size-9 items-center justify-center rounded-lg border border-control-border transition-colors hover:bg-row',
-              starred ? 'text-ink-strong' : 'text-icon-muted hover:text-ink-strong',
-            )}
-          >
-            <Star className={cn('size-4', starred && 'fill-current')} strokeWidth={1.75} />
-          </button>
+          <Tooltip label={starred ? 'Unstar' : 'Star'} side="bottom-end">
+            <button
+              type="button"
+              aria-pressed={starred}
+              aria-label={starred ? 'Unstar question' : 'Star question'}
+              onClick={(e) => {
+                if (!starred) popStar(e.currentTarget)
+                toggleStar(x.id)
+              }}
+              className={cn(
+                'flex size-9 items-center justify-center rounded-lg border border-control-border transition-colors hover:bg-row',
+                starred ? 'text-ink-strong' : 'text-icon-muted hover:text-ink-strong',
+              )}
+            >
+              <Star className="star-fill size-4" strokeWidth={1.75} />
+            </button>
+          </Tooltip>
         </div>
       </div>
 
       {/* A drill fills the rest of the screen down to the footer, its message box at the bottom */}
-      <div className={drilling ? 'mt-4 flex flex-1 flex-col' : 'mt-6'}>
+      <div ref={workRef} className={drilling ? 'mt-4 flex flex-1 flex-col' : 'mt-6'}>
         {drillMode ? (
           <DrillPanel
             key={x.id}
@@ -362,18 +398,15 @@ export function QuestionDetail({
           />
         ) : (
           <div
-            className="answer-surface rounded-xl border border-card-border-hover px-6 py-5 max-[700px]:px-4 max-[700px]:py-4"
-            data-open={revealed}
-          >
-            {/* The source order is the visual order at every width: hidden, the drill comes first;
-                shown, it follows the answer. Phones put the label on its own line. */}
-            {!revealed && (
-              <DrillLauncher ref={drillRef} onStart={setDrillMode} className="answer-drill" />
+            className={cn(
+              'answer-surface rounded-xl border border-card-border-hover px-6 py-5 max-[700px]:px-4 max-[700px]:py-4',
+              drilled && 'enter-rise',
             )}
+          >
+            {/* The drill, the answer's controls, then the answer: the source order is the visual
+                order at every width, and showing the answer moves nothing above it. */}
+            <DrillLauncher ref={drillRef} onStart={setDrillMode} className="answer-drill" />
             <div className="answer-header flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
-              <span className="text-[12px] font-medium text-muted max-[700px]:basis-full">
-                {revealed ? 'Ideal answer' : null}
-              </span>
               <button
                 ref={answerToggleRef}
                 type="button"
@@ -409,16 +442,14 @@ export function QuestionDetail({
               inert={!revealed}
             >
               <div className="answer-reveal-body">
+                <p className="pt-4 text-[12px] font-medium text-muted">Ideal answer</p>
                 <AnswerText
                   text={x.a}
-                  className="max-w-[60ch] pt-3 text-[15px] leading-relaxed text-ink"
+                  className="max-w-[60ch] pt-1.5 text-[15px] leading-relaxed text-ink"
                 />
                 {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
               </div>
             </div>
-            {revealed && (
-              <DrillLauncher ref={drillRef} onStart={setDrillMode} className="answer-drill mt-6" />
-            )}
           </div>
         )}
       </div>
@@ -572,14 +603,14 @@ function Contents({
   }, [])
 
   return (
-    <Modal label="Contents" className="justify-end" onClose={onClose}>
+    <Modal label="Contents" drawer onClose={onClose}>
       <div className="relative flex h-full w-[420px] max-w-full flex-col border-l border-card-border bg-surface shadow-lg">
         <div className="flex items-center justify-between px-5 pt-4 pb-3">
           <p className="text-[15px] font-semibold text-ink-strong">Contents</p>
           <button
             type="button"
             aria-label="Close contents"
-            onClick={onClose}
+            data-close
             className="flex size-7 items-center justify-center rounded-md text-icon-muted hover:bg-row hover:text-ink-strong"
           >
             <X className="size-4" strokeWidth={2} />
@@ -628,7 +659,7 @@ function Contents({
                 : 'text-ink hover:bg-row',
             )}
           >
-            <Star className={cn('size-3.5', starredOnly && 'fill-current')} strokeWidth={1.75} />
+            <Star className="star-fill size-3.5" strokeWidth={1.75} />
             Starred
           </button>
         </div>
@@ -765,8 +796,8 @@ function AnswersSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) 
       >
         <span
           className={cn(
-            'absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full transition-[left]',
-            on ? 'left-[13px] bg-page' : 'left-[2px] bg-icon-muted',
+            'absolute top-[2px] left-[2px] size-2.5 rounded-full transition-[translate,background-color] duration-(--motion-reveal)',
+            on ? 'translate-x-[11px] bg-page' : 'bg-icon-muted',
           )}
         />
       </span>
@@ -849,14 +880,17 @@ function FiltersMenu({
   const [alignLeft, setAlignLeft] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  // It fades out before it unmounts.
+  const close = () => exit(panelRef.current, () => setOpen(false))
   useEffect(() => {
     if (!open) return
     const onPointerDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
+      if (!rootRef.current?.contains(e.target as Node)) close()
     }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setOpen(false)
+        close()
         buttonRef.current?.focus()
       }
     }
@@ -879,7 +913,8 @@ function FiltersMenu({
         onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect()
           setAlignLeft(r.left + r.width / 2 < window.innerWidth / 2)
-          setOpen((o) => !o)
+          if (open) close()
+          else setOpen(true)
         }}
         className={cn(
           'flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] transition-colors',
@@ -894,7 +929,7 @@ function FiltersMenu({
           <span
             aria-hidden="true"
             className={cn(
-              'flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10.5px] font-semibold tabular-nums',
+              'enter-pop flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10.5px] font-semibold tabular-nums',
               open ? 'bg-on-ink text-ink-strong' : 'bg-ink-strong text-on-ink',
             )}
           >
@@ -904,10 +939,11 @@ function FiltersMenu({
       </button>
       {open && (
         <div
+          ref={panelRef}
           role="dialog"
           aria-label="Filters"
           className={cn(
-            'absolute top-full z-30 mt-2 flex w-max max-w-[min(640px,calc(100vw-1.5rem))] flex-col items-start gap-3 rounded-xl border border-card-border bg-surface p-4 shadow-lg',
+            'wsp-popover absolute top-full z-30 mt-2 flex w-max max-w-[min(640px,calc(100vw-1.5rem))] flex-col items-start gap-3 rounded-xl border border-card-border bg-surface p-4 shadow-lg',
             alignLeft ? 'left-0' : 'right-0',
           )}
         >

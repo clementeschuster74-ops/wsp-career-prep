@@ -49,11 +49,10 @@ export const rovingTabs = {
 }
 
 // A page's view tabs ("Your list" / "All questions"): text on a hairline baseline, the selected one
-// underlined in the brand green.
+// underlined in the brand green (by a sliding bar in a .slide-underline list). One weight either
+// way, so labels don't shift.
 export const viewTab = (on: boolean) =>
   cn(
-    '-mb-px h-[43px] border-b-2 pb-3 text-[14px] whitespace-nowrap transition-colors',
-    on
-      ? 'border-brand font-medium text-ink-strong'
-      : 'border-transparent text-muted hover:text-ink-strong',
+    '-mb-px h-[43px] border-b-2 pb-3 text-[14px] font-medium whitespace-nowrap transition-colors',
+    on ? 'border-brand text-ink-strong' : 'border-transparent text-muted hover:text-ink-strong',
   )

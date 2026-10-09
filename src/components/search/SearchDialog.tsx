@@ -49,9 +49,7 @@ export function SearchDialog({
       className="justify-center px-4 pt-[12vh]"
       onClose={onClose}
     >
-      <div
-        className="flex max-h-[70vh] w-full max-w-[600px] flex-col overflow-hidden rounded-xl border border-card-border bg-surface shadow-2xl"
-      >
+      <div className="flex max-h-[70vh] w-full max-w-[600px] flex-col overflow-hidden rounded-xl border border-card-border bg-surface shadow-2xl">
         <label className="flex h-12 shrink-0 items-center gap-2.5 border-b border-card-border px-4">
           <Search className="size-4 shrink-0 text-search-icon" strokeWidth={2} />
           <input
@@ -73,8 +71,12 @@ export function SearchDialog({
             placeholder="Search your study sessions and mock interviews…"
             className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-search-placeholder"
           />
-          <button type="button" aria-label="Close search" onClick={onClose}
-            className="-mr-3 flex size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-row hover:text-ink">
+          <button
+            type="button"
+            aria-label="Close search"
+            data-close
+            className="-mr-3 flex size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-row hover:text-ink"
+          >
             <X size={18} aria-hidden="true" />
           </button>
         </label>

@@ -97,6 +97,11 @@ export function DrillPanel({
   ])
   const [stage, setStage] = useState<Stage>({ kind: 'answer', attempt: 1 })
   const [view, setView] = useState<'chat' | 'voice'>(startMode === 'voice' ? 'voice' : 'chat')
+  // Messages fade in as they arrive in the chat; opening the chat (or coming back to it from
+  // voice) shows the conversation so far as it stands.
+  const [chatFrom, setChatFrom] = useState({ view, after: messages[messages.length - 1].id })
+  if (chatFrom.view !== view) setChatFrom({ view, after: messages[messages.length - 1].id })
+  const arrived = (id: number) => id > chatFrom.after && 'enter-message'
   const [phase, setPhase] = useState<VoicePhase>('thinking')
   const [voiceMuted, setVoiceMuted] = useState(false)
   const voiceLive = useRef(startMode === 'voice')
@@ -505,7 +510,7 @@ export function DrillPanel({
       ref={rootRef}
       aria-label={stage.kind === 'study' ? 'Study session' : 'Drill'}
       // Voice mode sizes the drill to the orb, caption and status; the chat gets a floor.
-      className={cn('flex flex-1 flex-col', view === 'chat' && 'min-h-[360px]')}
+      className={cn('enter-rise flex flex-1 flex-col', view === 'chat' && 'min-h-[360px]')}
     >
       {/* The ways out: give up and see the answer, or just stop. A study session doesn't show its
           concepts here; the coach says what it covers, and tracks them behind the scenes. */}
@@ -548,18 +553,28 @@ export function DrillPanel({
         <div className="flex-1 space-y-4 py-4">
           {messages.map((m) =>
             m.from === 'coach' ? (
-              <p key={m.id} className="text-[14.5px] leading-[1.55] text-ink-strong">
+              <p
+                key={m.id}
+                className={cn('text-[14.5px] leading-[1.55] text-ink-strong', arrived(m.id))}
+              >
                 {m.text}
               </p>
             ) : m.from === 'student' ? (
               <div key={m.id} className="flex justify-end">
-                <p className="max-w-[85%] rounded-lg bg-student px-3.5 py-2 text-[14.5px] leading-[1.45] whitespace-pre-line text-student-ink">
+                <p
+                  data-speaker="student"
+                  className={cn(
+                    'max-w-[85%] rounded-lg bg-student px-3.5 py-2 text-[14.5px] leading-[1.45] whitespace-pre-line text-student-ink',
+                    arrived(m.id),
+                  )}
+                >
                   {m.text}
                 </p>
               </div>
             ) : m.from === 'result' ? (
               <ResultCard
                 key={m.id}
+                className={arrived(m.id) || undefined}
                 score={m.score}
                 debrief={m.text}
                 ideal={x.a}
@@ -573,7 +588,7 @@ export function DrillPanel({
                 onNext={onNext}
               />
             ) : (
-              <div key={m.id} className="space-y-3">
+              <div key={m.id} className={cn('space-y-3', arrived(m.id))}>
                 <p className="text-[14.5px] leading-[1.55] text-ink-strong">{m.text}</p>
                 {lesson && openStudy && stage.kind !== 'study' && (
                   <button
@@ -711,7 +726,10 @@ export function VoiceView({
             !muted && !error && (phase === 'speaking' || phase === 'thinking') && 'sr-only',
           )}
         >
-          {cue}
+          {/* Each new cue fades in over the last */}
+          <span key={cue} className="enter-fade">
+            {cue}
+          </span>
         </p>
       </div>
     </div>
@@ -721,6 +739,7 @@ export function VoiceView({
 // The scored result, written like a chat reply: the score, the coach's debrief, what was missed,
 // how a stronger answer sounds, and what to do next.
 function ResultCard({
+  className,
   score,
   debrief,
   ideal,
@@ -728,6 +747,7 @@ function ResultCard({
   onStudy,
   onNext,
 }: {
+  className?: string
   score: DrillScore
   debrief: string
   ideal: string
@@ -755,7 +775,7 @@ function ResultCard({
   return (
     <section
       aria-label="Drill result"
-      className="scroll-mt-4 space-y-4 text-[14.5px] leading-[1.6] text-ink-strong"
+      className={cn('scroll-mt-4 space-y-4 text-[14.5px] leading-[1.6] text-ink-strong', className)}
     >
       <p className="text-[15px] font-semibold">
         Score: {ten}/10

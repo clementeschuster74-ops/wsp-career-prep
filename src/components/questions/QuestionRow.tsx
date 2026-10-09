@@ -3,6 +3,7 @@ import { useId, useRef } from 'react'
 import { toggleStar } from '@/data/progress'
 import { numberOf, type Question } from '@/data/questions'
 import type { ListTier } from '@/data/questionMeta'
+import { popStar } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { QuestionMeta, Tooltip } from './MetaIcons'
 import { AnswerText } from './AnswerText'
@@ -92,7 +93,10 @@ export function QuestionRow({
             type="button"
             aria-pressed={starred}
             aria-label={starred ? 'Unstar question' : 'Star question'}
-            onClick={() => toggleStar(x.id)}
+            onClick={(e) => {
+              if (!starred) popStar(e.currentTarget)
+              toggleStar(x.id)
+            }}
             className={cn(
               icon,
               starred
@@ -100,7 +104,7 @@ export function QuestionRow({
                 : 'text-icon-muted hover:bg-tab hover:text-ink-strong',
             )}
           >
-            <Star className={cn('size-4', starred && 'fill-current')} strokeWidth={1.75} />
+            <Star className="star-fill size-4" strokeWidth={1.75} />
           </button>
         </Tooltip>
         <ChevronRight
