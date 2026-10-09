@@ -55,14 +55,27 @@ export/import tools to move it deliberately. Opening `WSP Interview Prep.html` d
 
 ## Voice lifecycle
 
-The original `GeminiLiveMicrophone`, PCM, transport, playback, transcript and Plasma visual are
-reused. A one-use short-lived Gemini token comes from the configured issuer; no private resume is
-read or sent to issue it, and tokens are never stored in HTML, browser storage or logs.
+Voice is OpenAI GPT-Live (`gpt-live-1`) over WebRTC, with **client delegation**: GPT-Live runs the
+spoken conversation and hands every finance or interview question back to us, and the Coach's
+DeepSeek text path (question-bank grounded) answers it. Gemini live voice was removed; Resume
+Builder's Gemini dictation and other Gemini features are unchanged.
 
-Leaving Coach removes its iframe; a `pagehide` adapter calls the original voice-exit and
-response-stop controls, because document teardown doesn't run React unmount effects. Leaving
-Resume Builder, or entering Networking, cancels Resume voice while keeping the editor.
+- **Session start**: the browser engine (`src/lib/liveVoice.ts`) sends its SDP offer to the gateway,
+  `POST /coach-api/live/session` (`resume-builder/live_voice.py`). The gateway calls
+  `POST https://api.openai.com/v1/live/sessions` with `OPENAI_API_KEY` and the voice prompt, and
+  returns only the session ID and SDP answer. The key never reaches the browser. Locally the
+  launcher passes `OPENAI_API_KEY` from the project's `.env` to the gateway process only; on Render
+  it is a service environment variable.
+- **Delegation**: on `session.delegation.created` the engine posts the recent transcript to
+  `POST /coach-api/live/delegate`. The gateway sends the latest question to the Coach runtime's
+  `/api/coach` (DeepSeek, flash tier) with a short-spoken-answer note, strips markdown, and the
+  engine returns the text with `session.commentary.append` for GPT-Live to say. Typed text while
+  voice is on goes the same way (with `delegation_id: null`). If DeepSeek isn't configured, voice
+  says so.
+- **Spend limits**: a hard 10-minute session, a 60-second idle timeout, one session per browser
+  tab, at most six session starts per 10 minutes per gateway, and a graceful close
+  (`session.close`, then `session.closed` with `usage.seconds`) on End and on hiding the tab;
+  `pagehide` sends `session.close` and releases at once. Muting turns the microphone track off but
+  doesn't stop billing, so the idle timeout still applies.
 
-As of 2026-10-06, Gemini rejected live voice connections (code 1011) because of account billing
-or quota; the UI explains this and offers Keep typing. Successful live spoken conversation is
-unverified until that is resolved.
+The Coach and Resume Builder hide their old Gemini voice buttons until the GPT-Live Coach UI ships.

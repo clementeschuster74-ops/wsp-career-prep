@@ -37,7 +37,7 @@ from tailor_service import tailor_resume
 from job_catalog import CATALOG, firm_directory
 from watch_jobs import WATCH
 from gmail_service import GMAIL
-from voice_service import voice_status, configure_voice, transcribe_audio, live_token
+from voice_service import voice_status, configure_voice, transcribe_audio
 from resume_core import (
     SCHEMA_VERSION,
     LIMITS,
@@ -468,8 +468,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path.startswith("/api/voice/"):
                 if self.headers.get("Origin") != self._request_origin():
                     raise PermissionError("Voice requests must come from this app.")
-                actions = {"/api/voice/configure": configure_voice,
-                           "/api/voice/transcribe": transcribe_audio, "/api/voice/live": live_token}
+                actions = {"/api/voice/configure": configure_voice, "/api/voice/transcribe": transcribe_audio}
                 if path not in actions:
                     raise ValueError("Unknown voice action.")
                 self._send_json(actions[path](data))
