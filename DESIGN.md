@@ -289,6 +289,19 @@ actions menu, dictation, hands-free voice ("Talk it through") and send, used the
 AI mode. It stays attached to the conversation, grows with its input, makes send and stop obvious,
 and preserves drafts and keyboard behavior.
 
+**Voice state.** Voice keeps the same pill in the same place, like a call: "+" and the field stay
+(typing still works and Enter sends), and two 44px round controls replace dictate, voice and send.
+The mic toggle is a quiet ink-tinted circle while live and a solid Hard red circle
+(`--color-level-hard` darkened 15%, white icon) whenever the mic is off: muted, or closed on the
+student's turn (after typing, nothing heard, a mic error). "Mute microphone" with `aria-pressed`
+mutes only the mic, and pressing it while off is the one way to reopen it. End voice is the solid
+Bankers' Green circle, the same fill as Send. No status strip; in study and setup the field reads
+"Listening… pause to send" while the mic is open. In drills and mock interviews the orb sits above
+the pill, then the interviewer's line as a muted caption (max 64ch, scrolls past 4.5 lines), then
+one short muted line (Listening…, Microphone muted, Didn't catch that, or the mic error) that is
+also the polite live region. The orb shrinks on short screens so the pill never leaves the screen.
+The space between the field and the controls stays free for a mode picker.
+
 ### Coach Conversation (signature)
 
 A calm, document-like conversation in the 820px column. Learner messages are compact,

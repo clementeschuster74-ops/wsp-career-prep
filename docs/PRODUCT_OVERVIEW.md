@@ -249,7 +249,8 @@ A drill is a one-question practice with an AI interviewer, right on the question
 ### Voice and chat
 
 - **Voice:** the interviewer speaks (a natural ElevenLabs voice), listens, and you go back and forth
-  hands-free; an orb shows who's talking.
+  hands-free; an orb shows who's talking. The message box stays below it, with Mute microphone and
+  End voice in place of send, and anything typed there (Enter) goes to the interviewer too.
 - **Chat:** type, or tap the mic to dictate into the box.
 - "Drill this question" starts the way you answered last (voice or chat). Show answer and End drill
   are always there (Show answer goes away once the drill becomes a study session).
