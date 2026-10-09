@@ -773,9 +773,15 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
       /^Left: practice 40 more always-asked questions · raise your average to 8.5 · practice \d+ frequently-asked questions\.$/,
     ),
   ).toBeInTheDocument()
-  // Progress leads with one next step (unfinished work first, else the first practice on the list)
+  // Practice over time comes first, then one next step (unfinished work first, else the first
+  // practice on the list)
+  const nextStep = screen.getByRole('region', { name: 'Next step' })
   expect(
-    within(screen.getByRole('region', { name: 'Next step' })).getByRole('button', {
+    screen.getByRole('region', { name: 'Practice' }).compareDocumentPosition(nextStep) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+  expect(
+    within(nextStep).getByRole('button', {
       name: /^(Resume|Continue|Start drill|Start)$/,
     }),
   ).toBeInTheDocument()
