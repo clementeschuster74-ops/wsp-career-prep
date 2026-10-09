@@ -1,4 +1,4 @@
-import { CHAPTERS, CURRICULA, ICON_FILLS, type Chapter, type Role } from './curriculum'
+import { CHAPTERS, CURRICULA, type Chapter, type Role } from './curriculum'
 import type { Lesson } from './lessons'
 import type { useProgress } from './progress'
 import { sessionCoverage } from './relevance'
@@ -8,16 +8,10 @@ import { sessionStatus } from './sessionStatus'
 // student's weak spots, ones they've started, then unstarted ones that teach the most of their list
 // (see data/relevance). The cards don't say which kind they are.
 
-type Pick = { lesson: Lesson; chapter: Chapter; iconFill: string }
+type Pick = { lesson: Lesson; chapter: Chapter }
 
 const ALL = CHAPTERS.flatMap((chapter) =>
-  CURRICULA[chapter].flatMap((section, row) =>
-    section.lessons.map((lesson) => ({
-      lesson,
-      chapter,
-      iconFill: ICON_FILLS[row % ICON_FILLS.length],
-    })),
-  ),
+  CURRICULA[chapter].flatMap((section) => section.lessons.map((lesson) => ({ lesson, chapter }))),
 )
 
 export function forYouSessions(

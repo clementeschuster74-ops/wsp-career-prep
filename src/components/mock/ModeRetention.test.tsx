@@ -64,7 +64,7 @@ test('sidebar returns to Ask Coach and the Mock Interview mode opens its home', 
   expect(screen.getByRole('navigation', { name: 'AI Coach modes' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Mock Interview' }))
   expect(window.location.pathname).toBe('/mock-interviews')
-  await user.click(await screen.findByRole('button', { name: 'Start a Mock Interview' }))
+  await user.click(await screen.findByRole('button', { name: 'Start a mock interview' }))
   expect(window.location.pathname).toBe('/mock-interviews/new')
 })
 
@@ -75,7 +75,7 @@ test('Mock Interview mode returns to the library and its start action opens setu
   await user.click(screen.getByRole('button', { name: 'Ask Coach' }))
   await user.click(screen.getByRole('button', { name: 'Mock Interview' }))
   expect(window.location.pathname).toBe('/mock-interviews')
-  await user.click(await screen.findByRole('button', { name: 'Start a Mock Interview' }))
+  await user.click(await screen.findByRole('button', { name: 'Start a mock interview' }))
   expect(window.location.pathname).toBe('/mock-interviews/new')
   expect(await screen.findByRole('textbox', { name: 'Message the coordinator' })).toBeInTheDocument()
 })

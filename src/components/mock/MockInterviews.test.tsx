@@ -35,10 +35,10 @@ test('the home screen: the button, recommendations from your record, and the rol
   toggleStar(questionByNumber('ACC-5')!.id)
   render(<MockInterviews />)
   expect(screen.getByText('Practice for the real conversation.')).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Start a Mock Interview' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Start a mock interview' })).toBeInTheDocument()
 
   // Nothing drilled yet: starred, and the must-know questions not tried
-  const forYou = within(screen.getByRole('region', { name: 'Recommended for You' }))
+  const forYou = within(screen.getByRole('region', { name: 'A good place to start' }))
   expect(forYou.getByRole('button', { name: /^Your Starred Questions/ })).toBeInTheDocument()
   expect(
     forYou.getByRole('button', { name: /^Always-Asked Questions You Haven’t Tried/ }),
@@ -84,7 +84,7 @@ test('weak areas: low scores bring a weak-areas interview and a tune-up on the w
       points: ['missed', 'missed', 'partial'],
     })
   render(<MockInterviews />)
-  const forYou = within(screen.getByRole('region', { name: 'Recommended for You' }))
+  const forYou = within(screen.getByRole('region', { name: 'A good place to start' }))
   expect(forYou.getByRole('button', { name: /^Strengthen Your Weak Areas/ })).toBeInTheDocument()
   expect(forYou.getByRole('button', { name: /^Accounting Tune-Up/ })).toBeInTheDocument()
   expect(
@@ -95,16 +95,27 @@ test('weak areas: low scores bring a weak-areas interview and a tune-up on the w
 test('a custom interview: one question at a time in a card, each answer kept in the thread', async () => {
   const user = userEvent.setup()
   const { rerender } = render(<Page />)
-  await user.click(screen.getByRole('button', { name: 'Start a Mock Interview' }))
+  await user.click(screen.getByRole('button', { name: 'Start a mock interview' }))
   expect(window.location.pathname).toBe('/mock-interviews/new')
   rerender(<Page />)
 
-  // The role comes from the app's setting, so the first question is what to practice
-  expect(thread().getByText('Let’s set up a mock interview')).toBeInTheDocument()
+  // The role comes from the app's setting, so the first question is what to practice. One
+  // coordinator line, no message the student didn't send, and the question only in its card.
   expect(
     thread().getByText('Let’s set up your Investment Banking mock interview.'),
   ).toBeInTheDocument()
+  expect(thread().queryByText('Let’s set up a mock interview')).not.toBeInTheDocument()
   expect(card().getByText('What kind of interview would you like to run?')).toBeInTheDocument()
+  expect(screen.getAllByText('What kind of interview would you like to run?')).toHaveLength(1)
+  expect(screen.getByRole('textbox', { name: 'Message the coordinator' })).toHaveAttribute(
+    'placeholder',
+    'Tell the coordinator what you want',
+  )
+  // On a phone the card and the composer swap places ("Type instead" / "Show choices")
+  await user.click(screen.getByRole('button', { name: 'Type instead' }))
+  expect(screen.getByRole('textbox', { name: 'Message the coordinator' }).closest('.mock-dock'))
+    .toHaveAttribute('data-own-words', 'true')
+  await user.click(screen.getByRole('button', { name: 'Show choices' }))
   // It can still be changed for this interview, through Adjust setup
   await user.click(card().getByRole('button', { name: /^Focus on Specific Topics/ }))
   expect(card().getByText('Which topics should I focus on?')).toBeInTheDocument()

@@ -25,7 +25,7 @@ it('groups Study, Coach and mocks under one sidebar item and puts Paper LBO in Q
     'Study', 'Ask Coach', 'Mock Interview',
   ])
   await user.click(modes.getByRole('button', { name: 'Mock Interview' }))
-  await user.click(await screen.findByRole('button', { name: 'Start a Mock Interview' }))
+  await user.click(await screen.findByRole('button', { name: 'Start a mock interview' }))
   expect(
     await screen.findByRole('textbox', { name: 'Message the coordinator' }),
   ).toBeInTheDocument()

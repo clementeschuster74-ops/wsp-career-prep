@@ -111,7 +111,7 @@ try {
         }
         if (width === 390) {
           await page.goto(`${origin}/WSP%20Interview%20Prep.html#/sessions/bh-s-2`)
-          const dots = page.locator('[aria-label="Coach is typing"] .animate-bounce')
+          const dots = page.locator('[aria-label="Coach is typing"] .wsp-typing-dot')
           await dots.first().waitFor()
           check(
             await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches),

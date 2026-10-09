@@ -3,21 +3,23 @@
   min-width: 0;
   width: 100%;
 }
+/* Matches the Ask Coach composer (coach/embedded.css): one 44px line inside 4px padding, so the
+   text and every control share a center; extra lines grow upward with the controls at the bottom. */
 .ai-composer.wsp-ai-composer {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: end;
   gap: 8px;
-  min-height: 76px;
-  padding: 12px;
+  min-height: 54px;
+  padding: 4px 8px;
   border: 1px solid var(--color-card-border-hover);
-  border-radius: 22px;
+  border-radius: 28px;
   background: color-mix(in srgb, var(--color-page) 94%, var(--color-ink) 6%);
   box-shadow: none;
 }
 .ai-composer.wsp-ai-composer:has(textarea:focus-visible) {
-  border-color: var(--color-muted);
-  box-shadow: none;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
 }
 .ai-composer.wsp-ai-composer textarea {
   field-sizing: content;
@@ -66,13 +68,6 @@
 .wsp-composer-status button:hover {
   background: var(--color-row);
 }
-.wsp-composer-controls button:focus-visible,
-.wsp-composer-more summary:focus-visible,
-.wsp-composer-menu button:focus-visible,
-.wsp-composer-status button:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
-}
 .wsp-composer-controls .wsp-composer-send {
   border: 1px solid var(--color-card-border-hover);
 }
@@ -85,7 +80,8 @@
   filter: brightness(0.95);
 }
 .wsp-composer-controls button:disabled {
-  opacity: 0.4;
+  color: var(--color-muted);
+  background: transparent;
   cursor: default;
 }
 .wsp-composer-controls button[aria-pressed='true'] {
@@ -103,7 +99,7 @@
 }
 .wsp-composer-menu {
   position: absolute;
-  bottom: calc(100% + 16px);
+  bottom: calc(100% + 12px);
   left: 0;
   z-index: 30;
   width: max-content;

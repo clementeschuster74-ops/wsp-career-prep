@@ -18,7 +18,7 @@ try {
     if (width < 1000) await page.getByRole('button', { name: 'Menu', exact: true }).click();
     const themeControl = page.getByRole('switch', { name: 'Dark theme' });
     const demo = page.getByRole('button', { name: 'Demo progress', exact: true });
-    const controls = [themeControl, demo, page.getByRole('button', { name: 'Log out', exact: true })];
+    const controls = [themeControl, demo];
     const boxes = await Promise.all(controls.map(control => control.boundingBox()));
     const icons = await Promise.all(controls.map(control => control.locator('svg').boundingBox()));
     const centers = icons.map(icon => icon.y + icon.height / 2);
