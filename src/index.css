@@ -1394,7 +1394,7 @@ select {
 @media (max-width: 1100px) {
   .app-workspace [role='menu'][data-level='root'] {
     max-width: calc(100vw - 24px);
-    max-height: 60dvh;
+    max-height: min(60dvh, var(--menu-room, 60dvh));
     overflow-y: auto;
   }
   .app-workspace [role='menu'][data-level]:not([data-level='root']) {

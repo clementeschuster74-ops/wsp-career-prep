@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { ArrowDownUp, Check, ChevronRight, SlidersHorizontal, Star, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -118,6 +125,21 @@ export function FilterMenu({
     setOpen(false)
     setSub(null)
   }
+  // On a short screen the menu opens upward when there's more room above the button than below,
+  // and is held to that room (it scrolls inside, see index.css), so it never runs off the screen.
+  const menuRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const menu = menuRef.current
+    if (!open || !menu || !buttonRef.current) return
+    const b = buttonRef.current.getBoundingClientRect()
+    // Below the phone's top bar, which the workspace's top margin makes room for
+    const bar = parseFloat(getComputedStyle(menu.closest('.app-workspace') ?? menu).marginTop) || 0
+    const below = window.innerHeight - b.bottom - 12
+    const above = b.top - bar - 12
+    const up = menu.offsetHeight > below && above > below
+    menu.toggleAttribute('data-up', up)
+    menu.style.setProperty('--menu-room', `${up ? above : below}px`)
+  }, [open])
   useEffect(() => {
     if (!open || !focusRoot.current) return
     const items = menuItems(rootRef.current?.querySelector('[data-level="root"]'))
@@ -303,10 +325,11 @@ export function FilterMenu({
         </button>
         {open && (
           <div
+            ref={menuRef}
             role="menu"
             aria-label="Filters"
             data-level="root"
-            className="absolute top-full left-0 z-30 mt-1.5 w-[250px] rounded-xl border border-card-border bg-surface py-1.5 shadow-lg"
+            className="absolute top-full left-0 z-30 mt-1.5 w-[250px] rounded-xl border border-card-border bg-surface py-1.5 shadow-lg data-up:top-auto data-up:bottom-full data-up:mt-0 data-up:mb-1.5"
           >
             {facets.map((f) =>
               facetRow(
