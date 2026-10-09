@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 // The coordinator's open question, docked above the composer: numbered options (or checkboxes, to
-// pick several), then "Something else" to answer in their own words, with Skip (take the default)
-// or Done. Keyboard: ↑/↓ move, Enter picks, 1–9 pick directly. It rises in as each question opens;
+// pick several), then "Something else", which moves to the composer to answer in their own words,
+// with Skip (take the default) or Done. Keyboard: ↑/↓ move, Enter picks, 1–9 pick directly. It rises in as each question opens;
 // while the coordinator replies (`busy`) it stays in place, dimmed and out of reach.
 
 export type CardOption = {
@@ -34,7 +34,8 @@ export function QuestionCard({
   // Pick several, then Done.
   multi?: { selected: string[]; onToggle: (id: string) => void; onDone: () => void }
   onPick: (option: CardOption) => void
-  onOther: (text: string) => void
+  // "Something else": answer in the composer instead.
+  onOther: () => void
   onSkip?: () => void
 }) {
   const first = Math.max(
@@ -42,8 +43,6 @@ export function QuestionCard({
     options.findIndex((o) => !o.disabled),
   )
   const [focus, setFocus] = useState(first)
-  const [writing, setWriting] = useState(false)
-  const [other, setOther] = useState('')
   const rows = useRef<(HTMLButtonElement | null)[]>([])
 
   const choose = (i: number) => {
@@ -85,14 +84,6 @@ export function QuestionCard({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
-
-  const send = () => {
-    const text = other.trim()
-    if (!text) return
-    setOther('')
-    setWriting(false)
-    onOther(text)
-  }
 
   return (
     <div
@@ -169,38 +160,14 @@ export function QuestionCard({
           >
             <Pencil className="size-3.5" strokeWidth={1.75} />
           </span>
-          {writing ? (
-            <input
-              aria-label="Something else"
-              autoFocus
-              value={other}
-              onChange={(e) => setOther(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  send()
-                } else if (e.key === 'Escape') {
-                  setWriting(false)
-                  setOther('')
-                }
-              }}
-              placeholder="Say what you want instead"
-              className="h-10 min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-placeholder"
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setWriting(true)}
-              className="h-10 min-w-0 flex-1 text-left text-[14px] text-muted hover:text-ink-strong"
-            >
-              Something else
-            </button>
-          )}
-          {writing ? (
-            <Action onClick={send} disabled={!other.trim()}>
-              Send
-            </Action>
-          ) : multi ? (
+          <button
+            type="button"
+            onClick={onOther}
+            className="h-10 min-w-0 flex-1 text-left text-[14px] text-muted hover:text-ink-strong"
+          >
+            Something else
+          </button>
+          {multi ? (
             <Action onClick={multi.onDone} disabled={!multi.selected.length} primary>
               Done
             </Action>

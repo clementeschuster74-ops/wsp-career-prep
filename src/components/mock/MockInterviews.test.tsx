@@ -217,8 +217,11 @@ test('when the AI is unavailable it says so and asks the same question again', a
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/mock-interviews/new')
   render(<Page />)
+  // Something else moves to the composer to answer in your own words
   await user.click(card().getByRole('button', { name: 'Something else' }))
-  await user.type(screen.getByRole('textbox', { name: 'Something else' }), 'quant trading{Enter}')
+  const composer = screen.getByRole('textbox', { name: 'Message the coordinator' })
+  await waitFor(() => expect(composer).toHaveFocus())
+  await user.type(composer, 'quant trading{Enter}')
   expect(await thread().findByText(/I couldn’t follow that/)).toBeInTheDocument()
   expect(card().getByText('What kind of interview would you like to run?')).toBeInTheDocument()
 })
