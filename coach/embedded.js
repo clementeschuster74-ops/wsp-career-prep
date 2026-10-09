@@ -134,12 +134,13 @@
     }
     else if (event.data?.type === 'wsp-theme' && ['dark', 'light'].includes(event.data.theme)) desiredTheme = event.data.theme;
     else if (event.data?.type === 'wsp-coach-request') {
-      // Ask, attach or a bank question from the host app. The Coach (build-coach.mjs host
+      // Ask, attach, a bank question or a saved chat (thread) from the host app. The Coach (build-coach.mjs host
       // transform) takes it from here, or on mount if it isn't listening yet.
       const { kind, text, id, answerShown } = event.data.request ?? {};
       const request = kind === 'ask' && typeof text === 'string' && text.trim() && text.length <= 8000 ? { kind, text }
         : kind === 'attach' ? { kind }
         : kind === 'question' && typeof id === 'string' && id.length <= 100 && typeof answerShown === 'boolean' ? { kind, id, answerShown }
+        : kind === 'thread' && typeof id === 'string' && id.length <= 100 ? { kind, id }
         : null;
       if (!request) return;
       window.__wspCoachRequest = request;

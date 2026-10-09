@@ -175,9 +175,11 @@ html[data-embedded-host="coach"] .coach-view .coach-session[data-empty="true"][d
 }
 html[data-embedded-host="coach"] .coach-view .coach-session[data-empty="true"][data-mode="general"] > .coach-composer-dock,
 html[data-embedded-host="coach"] .coach-view .coach-session[data-empty="true"][data-mode="general"] .coach-starters { width: min(100%, 820px); }
-html[data-embedded-host="coach"] .coach-history-navigation:not(:has(.coach-history-row)) .coach-clear-conversations { display: none; }
-/* Workspace tools share a surface; the reading canvas and composer stay distinct. */
-html[data-embedded-host="coach"] .coach-control-rail { background: var(--shell); border-inline-end-color: var(--line-strong); }
+/* The app's sidebar owns chats (New conversation, Search history, Chats), so the Coach's own rail,
+   history drawer, flyouts and phone sheet stay hidden and the conversation takes the full width. */
+html[data-embedded-host="coach"] .coach-view.coach-history-enabled { grid-template-columns: minmax(0, 1fr); }
+html[data-embedded-host="coach"] .coach-view.coach-history-enabled .coach-view-workspace { grid-column: 1; }
+html[data-embedded-host="coach"] :is(.coach-control-rail, .coach-rail-flyout, .coach-view > .coach-history-drawer, .coach-sidebar-resizer, .coach-history-sheet-layer) { display: none; }
 html[data-embedded-host="coach"] .coach-session[data-empty="false"] > .coach-composer-dock {
   border-top: 1px solid var(--line);
   padding-top: 12px;
