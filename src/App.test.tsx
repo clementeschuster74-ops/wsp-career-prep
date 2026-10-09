@@ -264,8 +264,8 @@ test('question bank filters by difficulty and score', async () => {
   render(<App />)
   const first = await openQuestionBank(user)
   // How often it's asked for the role, then how hard it is, sit under the question
-  expect(within(first).getByText('Always asked')).toBeInTheDocument()
-  expect(within(first).getByText('Easy')).toBeInTheDocument()
+  expect(within(first.closest('li')!).getByText('Always asked')).toBeInTheDocument()
+  expect(within(first.closest('li')!).getByText('Easy')).toBeInTheDocument()
   // Each question has a permanent number
   expect(within(first).getByText('ACC-1')).toBeInTheDocument()
 
@@ -302,7 +302,11 @@ test('question bank filters by difficulty and score', async () => {
   expect(numbers()[0]).toBe('ACC-1')
   await pick(user, 'Sort', 'Difficulty: hardest first')
   expect(window.location.search).toContain('sort=difficulty-desc')
-  expect(main().getAllByRole('button', { name: /^ACC-\d+/ })[0]).toHaveTextContent('Hard')
+  expect(
+    main()
+      .getAllByRole('button', { name: /^ACC-\d+/ })[0]
+      .closest('li'),
+  ).toHaveTextContent('Hard')
   await user.click(main().getByRole('button', { name: 'Remove Difficulty: hardest first' }))
   expect(numbers()[0]).toBe('ACC-1')
 
@@ -987,8 +991,8 @@ test('the Question Bank opens on your list for the role, with everything under A
   const rows = list.getAllByRole('button', { name: /^[A-Z]+-\d+/ })
   expect(rows.every((r) => r.textContent!.startsWith('ACC-'))).toBe(true)
   expect(main().queryByRole('heading', { name: 'Accounting' })).not.toBeInTheDocument()
-  expect(rows[0]).toHaveTextContent(/^ACC-1\s*Walk me through.*Always asked/)
-  expect(rows[1]).toHaveTextContent(/^ACC-2\s*Walk me through.*Frequently asked/)
+  expect(rows[0].closest('li')).toHaveTextContent(/^ACC-1\s*Walk me through.*Always asked/)
+  expect(rows[1].closest('li')).toHaveTextContent(/^ACC-2\s*Walk me through.*Frequently asked/)
   expect(main().queryByRole('group', { name: /: Always asked$/ })).not.toBeInTheDocument()
 
   // A question opened from the list steps through the list

@@ -1,15 +1,15 @@
 import { ChevronRight, Star } from 'lucide-react'
-import { useId, useRef } from 'react'
+import { useId, useRef, useState } from 'react'
 import { toggleStar } from '@/data/progress'
 import { numberOf, type Question } from '@/data/questions'
 import type { ListTier } from '@/data/questionMeta'
 import { popStar } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { QuestionMeta, Tooltip } from './MetaIcons'
+import { QuestionMeta, Tooltip, Wordings, WordingsToggle } from './MetaIcons'
 import { AnswerText } from './AnswerText'
 
-// The whole row shows its answer inline (tinted while open); the star saves it and the arrow opens
-// the question's page.
+// The whole row shows its answer inline (tinted while open); its wordings open under the question,
+// the star saves it and the arrow opens the question's page.
 export function QuestionRow({
   question: x,
   tier,
@@ -27,6 +27,11 @@ export function QuestionRow({
   onOpen: () => void
 }) {
   const panelId = useId()
+  const wordingsId = useId()
+  const [waysOpen, setWaysOpen] = useState(false)
+  // A row's wordings are built once its chip is pointed at or focused, so a long list stays light
+  // and the first opening still animates.
+  const [waysReady, setWaysReady] = useState(false)
   const rowRef = useRef<HTMLButtonElement>(null)
   const closeAnswer = () => {
     onQuickToggle(false)
@@ -50,26 +55,48 @@ export function QuestionRow({
           quickOpen && 'bg-tab',
         )}
       >
-        {/* Its click area stretches over the row; the star and arrow sit above it */}
-        <button
-          ref={rowRef}
-          type="button"
-          aria-expanded={quickOpen}
-          aria-controls={panelId}
-          onClick={() => onQuickToggle(!quickOpen)}
-          className="question-row-summary mr-2 flex min-w-0 flex-1 items-start gap-3 py-5 text-left after:absolute after:inset-0"
-        >
-          {/* Permanent number, the same under any filter */}
-          <span className="mt-[2.5px] w-[62px] shrink-0 text-[12px] font-medium whitespace-nowrap text-muted tabular-nums">
-            {numberOf(x)}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] leading-[1.55] font-medium text-ink-strong">
+        <div className="question-row-summary mr-2 min-w-0 flex-1 py-5">
+          {/* Its click area stretches over the row; the wordings, star and arrow sit above it */}
+          <button
+            ref={rowRef}
+            type="button"
+            aria-expanded={quickOpen}
+            aria-controls={panelId}
+            onClick={() => onQuickToggle(!quickOpen)}
+            className="flex w-full items-start gap-3 text-left after:absolute after:inset-0"
+          >
+            {/* Permanent number, the same under any filter */}
+            <span className="mt-[2.5px] w-[62px] shrink-0 text-[12px] font-medium whitespace-nowrap text-muted tabular-nums">
+              {numberOf(x)}
+            </span>
+            <span className="min-w-0 flex-1 text-[15px] leading-[1.55] font-medium text-ink-strong">
               {x.q}
             </span>
-            <QuestionMeta question={x} tier={tier} className="mt-1" />
-          </span>
-        </button>
+          </button>
+          <div
+            onPointerEnter={() => setWaysReady(true)}
+            onFocus={() => setWaysReady(true)}
+            className="question-row-meta mt-1 ml-[74px] flex flex-wrap items-center gap-x-3 gap-y-1.5"
+          >
+            <QuestionMeta question={x} tier={tier} hideWays />
+            {x.variants && x.variants.length > 0 && (
+              <WordingsToggle
+                count={x.variants.length + 1}
+                open={waysOpen}
+                onToggle={() => setWaysOpen((o) => !o)}
+                controls={wordingsId}
+              />
+            )}
+          </div>
+          {x.variants && x.variants.length > 0 && (waysReady || waysOpen) && (
+            <Wordings
+              id={wordingsId}
+              variants={x.variants}
+              open={waysOpen}
+              className="question-row-meta relative ml-[74px] max-w-[60ch]"
+            />
+          )}
+        </div>
         <Tooltip label={starred ? 'Unstar' : 'Star'}>
           <button
             type="button"
