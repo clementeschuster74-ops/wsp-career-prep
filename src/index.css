@@ -1614,13 +1614,13 @@ select {
 }
 
 /* The practice grid shows the past year where it fits, then 26 weeks, then 13 on phones. Its
-   squares grow with the space, from 10px to 16px, so the weeks shown span the card. */
+   squares grow with the space, from 10px to 22px, so the weeks shown span the card. */
 .practice-grid {
   container-type: inline-size;
 }
 .practice-grid > * {
   --weeks: 52;
-  --cell: clamp(10px, (100cqi - 40px) / var(--weeks) - 3px, 16px);
+  --cell: clamp(10px, (100cqi - 40px) / var(--weeks) - 3px, 22px);
 }
 /* Its squares are data points, not controls, so the phone touch-target minimum doesn't apply. */
 .app-workspace .practice-grid button[type='button'] {
