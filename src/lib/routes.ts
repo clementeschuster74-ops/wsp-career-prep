@@ -21,6 +21,7 @@ import {
 //   /mock-interviews/new, /mock-interviews/<id>   a mock's setup, run or results (a bare
 //                               /mock-interviews opens the start screen in Mock interview)
 //   /progress (old /report-card and /focus-areas links land there too)
+//   /progress/test              the placement test; /progress?plan opens the study plan
 // "/" and anything unknown show Progress, the landing page.
 export const PAGE_PATH: Record<Page, string> = {
   'question-bank': '/questions',
@@ -35,6 +36,10 @@ export const PAGE_PATH: Record<Page, string> = {
   'paper-lbo': '/paper-lbo',
   networking: '/networking',
 }
+
+// Inside Progress: the placement test, and the study plan's dialog.
+export const TEST_PATH = `${PAGE_PATH['report-card']}/test`
+export const PLAN_PATH = `${PAGE_PATH['report-card']}?plan`
 
 export function pageOf(path: string): Page {
   if (path === '/focus-areas' || path === '/report-card') return 'report-card'
