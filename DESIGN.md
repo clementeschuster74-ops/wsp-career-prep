@@ -328,8 +328,8 @@ Refined and restrained.
   Demo progress pinned at the bottom. Below the pages, after a hairline, New conversation (a
   page-style row; an icon with a tooltip in the rail) on every page on desktop, never in the
   phone menu. The chat controls (a Search row with a tiny ⌘K hint, then Pinned and Recents;
-  Search, Pinned and History flyouts in the rail) show on AI Coach pages only; the phone menu
-  keeps Search in its header. The active item is Bankers' Green Soft with Bankers' Green semibold
+  Search, Pinned and History flyouts in the rail) show on every page; the phone menu has the
+  same Search row under its links, with Pinned and Recents below it. The active item is Bankers' Green Soft with Bankers' Green semibold
   text; hover is Row Tint. Collapses to an icon rail; becomes a full-screen menu on phones and
   tablets that fits without scrolling: the six links stay one compact group from the top (44 to 56px), Pinned
   and Recents scroll inside themselves, and only a very short screen scrolls the whole menu. The

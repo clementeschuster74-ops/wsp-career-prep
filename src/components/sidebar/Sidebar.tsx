@@ -408,8 +408,8 @@ export function Sidebar({
     }
     action()
   }
-  // The chat controls belong to the AI Coach (its start screen, Ask, study sessions and mocks);
-  // only New conversation stays in the wide sidebar on every page.
+  // The chat controls (Search, Pinned, Recents) show on every page; only the phone's closed-bar
+  // New conversation is the AI Coach's.
   const coach = page === 'coaching'
   const chatRows = (pinned: boolean): Row[] =>
     chats
@@ -553,30 +553,17 @@ export function Sidebar({
           <img src={wspLogo} alt="" className="h-[18px] w-auto dark:hidden" />
           <img src={wspLogoDark} alt="" className="hidden h-[18px] w-auto dark:block" />
         </button>
-        {/* On the AI Coach, phones only: search in the menu's header; in the closed bar, a new
-            chat. Wide screens search from the chat controls below. */}
-        {coach &&
-          mobile &&
-          (collapsed ? (
-            <button
-              type="button"
-              aria-label="New conversation"
-              onClick={onNewConversation}
-              className="sidebar-brand-action"
-            >
-              <SquarePen className="size-5" strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              aria-label="Search"
-              aria-keyshortcuts="Meta+K"
-              onClick={() => openFromSidebar(onSearch)}
-              className="sidebar-brand-action"
-            >
-              <Search className="size-5" strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          ))}
+        {/* Phones, on the AI Coach: a new chat in the closed bar. */}
+        {mobile && collapsed && coach && (
+          <button
+            type="button"
+            aria-label="New conversation"
+            onClick={onNewConversation}
+            className="sidebar-brand-action"
+          >
+            <SquarePen className="size-5" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {/* Collapsed on a wide screen, the nav stays as an icon rail; on a phone it closes. */}
@@ -622,72 +609,67 @@ export function Sidebar({
           </ul>
         </nav>
 
-        {/* The chats. Expanded: New conversation, then on the AI Coach Search (⌘K) and its Pinned
-            and Recents listed, like a chat app's sidebar. In the rail: icons (named by tooltip) for
-            New conversation and, on the AI Coach, Search and the Pinned and History flyouts. The
-            phone menu has no New conversation (its top bar has one on the AI Coach). */}
-        {(!mobile || (coach && (pinned.length > 0 || recents.length > 0))) && (
-          <div
-            role="group"
-            aria-label="Chats"
-            className="sidebar-chats enter-fade mt-6 border-t border-sidebar-border pt-5"
-            aria-hidden={mobile && collapsed}
-            inert={mobile && collapsed}
-          >
+        {/* The chats, on every page, under the links. Expanded: New conversation, Search (⌘K),
+            then Pinned and Recents listed, like a chat app's sidebar. In the rail: icons (named by
+            tooltip) for New conversation, Search and the Pinned and History flyouts. The phone
+            menu has no New conversation (its top bar has one on the AI Coach). */}
+        <div
+          role="group"
+          aria-label="Chats"
+          className="sidebar-chats enter-fade mt-6 border-t border-sidebar-border pt-5"
+          aria-hidden={mobile && collapsed}
+          inert={mobile && collapsed}
+        >
+          <div className="space-y-1.5">
             {!mobile && (
-              <div className="space-y-1.5">
+              <ChatControl
+                icon={SquarePen}
+                label="New conversation"
+                onClick={() => openFromSidebar(onNewConversation)}
+              />
+            )}
+            <ChatControl
+              icon={Search}
+              label="Search"
+              aria-keyshortcuts="Meta+K"
+              onClick={() => openFromSidebar(onSearch)}
+            >
+              {!rail && !mobile && (
+                <kbd aria-hidden="true" className="ml-auto font-sans text-[12px] text-muted">
+                  {SEARCH_KEYS}
+                </kbd>
+              )}
+            </ChatControl>
+            {rail &&
+              (['pinned', 'history'] as const).map((p) => (
                 <ChatControl
-                  icon={SquarePen}
-                  label="New conversation"
-                  onClick={() => openFromSidebar(onNewConversation)}
+                  key={p}
+                  icon={p === 'pinned' ? Pin : Clock}
+                  label={p === 'pinned' ? 'Pinned' : 'History'}
+                  aria-haspopup="dialog"
+                  aria-expanded={panel === p}
+                  onClick={openPanel(p)}
                 />
-                {coach && (
-                  <ChatControl
-                    icon={Search}
-                    label="Search"
-                    aria-keyshortcuts="Meta+K"
-                    onClick={onSearch}
-                  >
-                    {!rail && (
-                      <kbd aria-hidden="true" className="ml-auto font-sans text-[12px] text-muted">
-                        {SEARCH_KEYS}
-                      </kbd>
-                    )}
-                  </ChatControl>
-                )}
-                {coach &&
-                  rail &&
-                  (['pinned', 'history'] as const).map((p) => (
-                    <ChatControl
-                      key={p}
-                      icon={p === 'pinned' ? Pin : Clock}
-                      label={p === 'pinned' ? 'Pinned' : 'History'}
-                      aria-haspopup="dialog"
-                      aria-expanded={panel === p}
-                      onClick={openPanel(p)}
-                    />
-                  ))}
-              </div>
-            )}
-            {coach && !rail && (
-              <>
-                {pinned.length > 0 && <RowSection label="Pinned" rows={pinned} />}
-                {recents.length > 0 && (
-                  <>
-                    <RowSection label="Recents" rows={recents} />
-                    <button
-                      type="button"
-                      onClick={() => openFromSidebar(onSearch)}
-                      className="sidebar-row flex h-11 w-full items-center rounded-lg px-4 text-left text-[14px] text-muted transition-colors hover:bg-row hover:text-ink-strong"
-                    >
-                      See all
-                    </button>
-                  </>
-                )}
-              </>
-            )}
+              ))}
           </div>
-        )}
+          {!rail && (
+            <>
+              {pinned.length > 0 && <RowSection label="Pinned" rows={pinned} />}
+              {recents.length > 0 && (
+                <>
+                  <RowSection label="Recents" rows={recents} />
+                  <button
+                    type="button"
+                    onClick={() => openFromSidebar(onSearch)}
+                    className="sidebar-row flex h-11 w-full items-center rounded-lg px-4 text-left text-[14px] text-muted transition-colors hover:bg-row hover:text-ink-strong"
+                  >
+                    See all
+                  </button>
+                </>
+              )}
+            </>
+          )}
+        </div>
       </div>
       {rail && <ChatPanel panel={panel} groups={groups} dialog={dialog} onClose={closePanel} />}
       <FooterRow collapsed={collapsed} />
