@@ -4,6 +4,12 @@ import { chapterOf, questionByNumber } from '@/data/questions'
 import { QuestionDetail } from './QuestionDetail'
 
 vi.mock('@/lib/drillMode', () => ({ loadDrillMode: () => 'voice', saveDrillMode: vi.fn() }))
+// A browser that can talk, so the card offers answering out loud
+vi.mock('@/lib/speech', async (actual) => ({
+  ...(await actual<typeof import('@/lib/speech')>()),
+  speechSupported: true,
+  voiceSupported: true,
+}))
 
 const props = () => {
   const question = questionByNumber('ACC-5')!
@@ -25,7 +31,7 @@ const props = () => {
 test('focus stays in the drill as it starts talking and as it switches to the chat', async () => {
   const user = userEvent.setup()
   render(<QuestionDetail {...props()} />)
-  await user.click(screen.getByRole('button', { name: 'Drill this question' }))
+  await user.click(screen.getByRole('button', { name: 'Answer out loud' }))
   expect(screen.getByRole('button', { name: /Interviewer|done answering/ })).toHaveFocus()
   await user.click(screen.getByRole('button', { name: 'End voice' }))
   await waitFor(() => expect(screen.getByRole('textbox', { name: 'Message' })).toHaveFocus())

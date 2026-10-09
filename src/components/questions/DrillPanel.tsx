@@ -1,5 +1,5 @@
-import { ArrowRight, Eye, Square, X } from 'lucide-react'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { Eye, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   coachTurn,
   explainFromKeyPoints,
@@ -31,10 +31,12 @@ import { aiAttempt, aiChat, aiExplain } from '@/lib/drillAI'
 import { speechSupported, useSpeech, useVoice } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
-import { AIComposer, Typing } from '../shared/AIComposer'
+import { AIComposer, Typing, attachQuestion } from '../shared/AIComposer'
 import { AnswerText } from './AnswerText'
 import { Orb, type OrbState } from './Orb'
 import { loadDrillMode, saveDrillMode, type DrillMode } from '@/lib/drillMode'
+
+const QuestionPicker = lazy(() => import('../session/QuestionPicker'))
 
 // The drill: one chat about one question, beside it. Three ways in, all into the same thread:
 //   voice   the orb; the interviewer asks out loud, you answer out loud, words stay hidden until
@@ -79,6 +81,7 @@ export function DrillPanel({
   onClose,
   onShowAnswer,
   onNext,
+  onSwitchQuestion,
 }: {
   question: Question
   startMode: DrillMode
@@ -86,7 +89,10 @@ export function DrillPanel({
   // Ends the drill and reveals the ideal answer (nothing is recorded unless it was already scored).
   onShowAnswer?: () => void
   onNext?: () => void
+  // Moves the drill to another question, picked from the bank (the + menu).
+  onSwitchQuestion?: (question: Question) => void
 }) {
+  const [picking, setPicking] = useState(false)
   // The wording asked this time (the main one or a variant). Everything below sees the question
   // as asked, so scoring and replies follow the interviewer's actual words.
   const [asked, setAsked] = useState(() => pickWording(base, drillHistory(base.id)?.asked))
@@ -503,18 +509,20 @@ export function DrillPanel({
   }, [view])
 
   return (
-    // In place of the answer, under the question, on the page itself: no card and no scrolling box.
-    // It fills the screen down to the page's footer in voice and chat alike, with the message box at
-    // the bottom; a long chat grows down the page, the message box staying pinned above the footer.
+    // The Coach's panel beside the question's card (a sheet on smaller screens), which scrolls:
+    // its header stays at the top and the message box at the bottom, in voice and chat alike.
     <section
       ref={rootRef}
       aria-label={stage.kind === 'study' ? 'Study session' : 'Drill'}
-      // Voice mode sizes the drill to the orb, caption and status; the chat gets a floor.
-      className={cn('enter-rise flex flex-1 flex-col', view === 'chat' && 'min-h-[360px]')}
+      className="flex flex-1 flex-col"
     >
-      {/* The ways out: give up and see the answer, or just stop. A study session doesn't show its
-          concepts here; the coach says what it covers, and tracks them behind the scenes. */}
-      <div className="flex h-9 shrink-0 items-center justify-end gap-1">
+      {/* What this is, and the ways out: give up and see the answer, or just close. A study session
+          doesn't show its concepts here; the coach says what it covers, and tracks them behind
+          the scenes. */}
+      <div className="sticky top-0 z-10 flex min-h-14 shrink-0 items-center gap-1 border-b border-card-border bg-page pr-2 pl-5">
+        <h2 className="mr-auto text-[15px] font-semibold text-ink-strong">
+          {stage.kind === 'study' ? 'Study session' : 'Practice with Coach'}
+        </h2>
         {onShowAnswer && stage.kind !== 'study' && (
           <button
             type="button"
@@ -523,7 +531,7 @@ export function DrillPanel({
               voice.hush()
               onShowAnswer()
             }}
-            className="flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] text-muted hover:bg-row hover:text-ink-strong"
+            className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] text-muted hover:bg-row hover:text-ink-strong"
           >
             <Eye className="size-3.5" strokeWidth={2} />
             Show answer
@@ -531,11 +539,12 @@ export function DrillPanel({
         )}
         <button
           type="button"
+          aria-label="Close practice"
+          title="Close"
           onClick={onClose}
-          className="flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] text-muted hover:bg-row hover:text-ink-strong"
+          className="flex size-10 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
         >
-          <X className="size-3.5" strokeWidth={2} />
-          End drill
+          <X className="size-[18px]" strokeWidth={2} />
         </button>
       </div>
 
@@ -550,7 +559,7 @@ export function DrillPanel({
           error={speech.error}
         />
       ) : (
-        <div className="flex-1 space-y-4 py-4">
+        <div className="flex-1 space-y-4 px-5 py-4">
           {messages.map((m) =>
             m.from === 'coach' ? (
               <p
@@ -608,9 +617,8 @@ export function DrillPanel({
         </div>
       )}
 
-      {/* Pinned to the bottom of the screen (the question page drops its previous/next footer
-          while a drill is open); the same bar in chat and voice */}
-      <div className="sticky bottom-0 z-10 bg-page pt-2 pb-3">
+      {/* Pinned to the bottom of the panel; the same bar in chat and voice */}
+      <div className="sticky bottom-0 z-10 bg-page px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
         <AIComposer
           inputRef={inputRef}
           label="Message"
@@ -627,12 +635,34 @@ export function DrillPanel({
           voiceMicOff={micOff}
           onMuteVoice={toggleMute}
           onEndVoice={leaveVoice}
-          actions={[
-            ...(onNext ? [{ icon: ArrowRight, label: 'Next question', onClick: onNext }] : []),
-            { icon: Square, label: 'End drill', onClick: onClose },
-          ]}
+          // Next and closing live on the card and the panel's header; files have no place in a
+          // spoken answer's scoring, so the one action is another question.
+          actions={
+            onSwitchQuestion
+              ? [
+                  {
+                    ...attachQuestion(() => setPicking(true)),
+                    detail: 'Choose a different question',
+                  },
+                ]
+              : []
+          }
         />
       </div>
+      {picking && (
+        <Suspense fallback={null}>
+          <QuestionPicker
+            lessonId={base.lesson}
+            title="Practice a different question"
+            note="The Coach asks it here next. Its answer stays hidden."
+            onClose={(picked) => {
+              setPicking(false)
+              if (picked && picked.id !== base.id) onSwitchQuestion?.(picked)
+              else inputRef.current?.focus()
+            }}
+          />
+        </Suspense>
+      )}
     </section>
   )
 }
@@ -777,7 +807,11 @@ function ResultCard({
   return (
     <section
       aria-label="Drill result"
-      className={cn('scroll-mt-4 space-y-4 text-[14.5px] leading-[1.6] text-ink-strong', className)}
+      // Scrolled to below the panel's header
+      className={cn(
+        'scroll-mt-18 space-y-4 text-[14.5px] leading-[1.6] text-ink-strong',
+        className,
+      )}
     >
       <p className="text-[15px] font-semibold">
         Score: {ten}/10
@@ -815,7 +849,7 @@ function ResultCard({
       )}
       <div>
         <p className="font-semibold">What do you want to do next?</p>
-        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+        <div className="mt-2 grid gap-2">
           {next.map((o) => (
             <button
               key={o.label}
