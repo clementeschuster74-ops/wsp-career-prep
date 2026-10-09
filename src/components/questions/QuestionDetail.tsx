@@ -205,7 +205,7 @@ export function QuestionDetail({
   const position = `${(index + 1).toLocaleString()} of ${list.length.toLocaleString()}`
   return (
     <div className="question-detail mx-auto" data-coach={drilling || undefined}>
-      <div className="question-main mx-auto flex min-h-screen w-full max-w-[820px] flex-col pt-3">
+      <div className="question-main mx-auto flex min-h-screen w-full max-w-[820px] min-w-0 flex-col pt-3">
         <div className="question-navigation flex h-[50px] items-center justify-between gap-4 pt-1">
           <nav
             aria-label="Breadcrumb"
@@ -291,7 +291,6 @@ export function QuestionDetail({
               <QuestionMeta question={x} tier={tierOf(role, x)} hideWays />
               {/* Collapsed by default so the answer stays near the top; the drill rotates
                   through these wordings either way */}
-              {x.variants && x.variants.length > 0 && <MetaPipe />}
               {x.variants && x.variants.length > 0 && (
                 <WordingsToggle
                   count={x.variants.length + 1}
@@ -516,6 +515,13 @@ export function QuestionDetail({
                   }
                 : undefined
             }
+            // Another question picked in the panel: it opens here, the panel staying open. One
+            // outside this list opens in its own topic, as from Contents.
+            onSwitchQuestion={(q) => {
+              const at = list.findIndex((y) => y.id === q.id)
+              if (at >= 0) onGo(at)
+              else onSwitch(chapterOf(q), q)
+            }}
           />
         </CoachPanel>
       )}
@@ -899,7 +905,7 @@ const WATCH_OUT = /^Watch out:\s*/i
 function KeyPoints({ points }: { points: string[] }) {
   return (
     <section aria-label="Key points to remember" className="mt-6 max-w-[60ch]">
-      <h2 className="text-[12px] font-medium text-muted">Key points to remember</h2>
+      <h2 className="study-card-label">Key points to remember</h2>
       <ul className="mt-2.5 space-y-2">
         {points.map((point) => {
           const warn = WATCH_OUT.test(point)
