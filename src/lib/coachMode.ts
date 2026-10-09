@@ -45,7 +45,7 @@ export const COACH_MODES: Record<
     icon: UsersRound,
     heading: 'Practice for the real conversation.',
     sub: (role) => `A realistic mock for ${role}. Focused feedback when you finish.`,
-    placeholder: 'Tell the coordinator what you want',
+    placeholder: 'Describe the mock you want',
   },
 }
 
