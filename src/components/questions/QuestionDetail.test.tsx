@@ -90,11 +90,13 @@ test('a question opens as a study card; the Coach opens only on request, beside 
   expect(screen.queryByRole('textbox', { name: 'Message' })).not.toBeInTheDocument()
   // Focus starts on the question, not the page
   expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
-  // The card reads in the order it shows: Reveal, the student's marks, then the way through
+  // The card reads in the order it shows: Reveal, the Coach, the student's marks, then the way
+  // through
   const reveal = screen.getByRole('button', { name: 'Reveal answer' })
   const star = screen.getByRole('button', { name: 'Star question' })
   const practice = screen.getByRole('button', { name: 'Ask Coach about this question' })
-  expect(reveal.compareDocumentPosition(star) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(reveal.compareDocumentPosition(practice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(practice.compareDocumentPosition(star) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   // None of the old extra controls: no answers switch, no separate voice or Discuss buttons
   expect(screen.queryByRole('switch')).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Answer out loud' })).not.toBeInTheDocument()

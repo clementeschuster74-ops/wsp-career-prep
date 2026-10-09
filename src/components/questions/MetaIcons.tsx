@@ -1,4 +1,4 @@
-import { ChevronDown, Flame, MessagesSquare, Repeat, TriangleAlert } from 'lucide-react'
+import { ChevronDown, Flame, MessagesSquare, Repeat } from 'lucide-react'
 import type { ReactNode, SVGProps } from 'react'
 import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questions'
 import { TIER_LABEL, type ListTier, type ScoreBand, type Tag } from '@/data/questionMeta'
@@ -95,38 +95,47 @@ export function TierIcon({ tier, className }: { tier: ListTier; className?: stri
   )
 }
 
-// The Mastered crown: one closed outline, three low points over a flat base, no base line or tip
-// dots. It stays an outline (fill none) until a fill-current class fills it in when Mastered is
-// on, as the star does.
-export function CrownIcon({ strokeWidth = 1.75, ...props }: SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinejoin="round"
-      {...props}
-    >
-      <path d="M3 7.5 7.75 11 12 6.25 16.25 11 21 7.5 19.25 17.75H4.75Z" />
-    </svg>
-  )
-}
+// The study marks (Mastered, Weak, Starred) as drawn on the student's original platform: plain
+// outlines on a 24-unit grid. They never fill in; when on, the stroke takes the mark's color, and
+// on the question page .mark-icon grows it a little.
+const mark = (paths: string[]) =>
+  function MarkIcon({ strokeWidth = 1.75, ...props }: SVGProps<SVGSVGElement>) {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        {...props}
+      >
+        {paths.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </svg>
+    )
+  }
+export const CrownIcon = mark(['M4 19 3 6l5 5 4-7 4 7 5-5-1 13H4Z', 'M5 19h14'])
+export const WeakIcon = mark(['M12 3 2.8 20h18.4L12 3Z', 'M12 9v5', 'M12 17.25h.01'])
+export const StarIcon = mark([
+  'm12 3 2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 17.03l-5.5 2.89 1.05-6.12L3.1 9.47l6.15-.9L12 3Z',
+])
 
 // The student's tags as drawn everywhere (the toolbar, the filters, their chips and each row):
 // `color` for the icon and label, `tint` the on-state background, `filled` whether the icon fills
-// in when on (the triangle's "!" would vanish), and `hint` what the toolbar's filter shows.
+// in when on (neither does: the marks stay outlines), and `hint` what the toolbar's filter shows.
 export const TAG_UI = {
   mastered: {
     icon: CrownIcon,
     color: 'text-brand',
     tint: 'bg-brand-soft',
-    filled: true,
+    filled: false,
     hint: 'Questions you marked mastered',
   },
   weak: {
-    icon: TriangleAlert,
+    icon: WeakIcon,
     color: 'text-weak',
     tint: 'bg-weak/10',
     filled: false,
@@ -134,7 +143,7 @@ export const TAG_UI = {
   },
 } as const satisfies Record<Tag, unknown>
 
-// A tag's icon in its color, filled in when it's on.
+// A tag's icon in its color (filled in when on, if TAG_UI says so).
 export function TagIcon({ tag, on, className }: { tag: Tag; on: boolean; className?: string }) {
   const { icon: Icon, color, filled } = TAG_UI[tag]
   return (
