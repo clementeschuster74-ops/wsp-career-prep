@@ -599,7 +599,6 @@ export function MockCoordinator({
           label="Message the coordinator"
           placeholder="Tell the coordinator what you want"
           value={dictating ? speech.transcript : text}
-          onChange={setText}
           onSend={send}
           busy={busy}
           disabled={!active}

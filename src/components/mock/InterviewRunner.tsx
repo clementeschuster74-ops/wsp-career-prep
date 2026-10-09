@@ -90,20 +90,20 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
 
   const lastCoach = [...turns].reverse().find((t) => t.from === 'coach')?.text
   const spoken = useRef<string | null>(null)
-  // In voice mode, each new interviewer line is asked out loud, once, and then the mic opens. The
-  // chat is silent.
-  const sayLine = useEffectEvent((text: string) => {
-    if (!activeRef.current || !voiceLive.current || mutedRef.current) return
+  // In voice mode, each new interviewer line is asked out loud, once, and then the mic opens unless
+  // it's muted (mute turns off only the mic). The chat is silent.
+  const speak = (text: string) => {
+    if (!activeRef.current || !voiceLive.current) return
     const turn = ++playback.current
     speech.stop()
     setPhase('speaking')
     voice.say(text, () => {
-      if (turn !== playback.current || !activeRef.current || !voiceLive.current || mutedRef.current)
-        return
+      if (turn !== playback.current || !activeRef.current || !voiceLive.current) return
       setPhase('listening')
-      speech.start()
+      if (!mutedRef.current) speech.start()
     })
-  })
+  }
+  const sayLine = useEffectEvent(speak)
   const hushAll = useEffectEvent(() => {
     playback.current++
     voice.hush()
@@ -256,11 +256,13 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
   }
 
   // ---- Voice mode
-  // The answer ends on a pause (or a tap on the orb) and goes straight to the interviewer.
-  const endTurn = () => {
-    if (!activeRef.current || !voiceLive.current || mutedRef.current || busyRef.current) return
+  // The answer ends on a pause, a tap on the orb or a typed message sent from the composer, and
+  // goes straight to the interviewer.
+  const endTurn = (typed = '') => {
+    if (!activeRef.current || !voiceLive.current || busyRef.current) return
+    if (mutedRef.current && !typed) return
     speech.stop()
-    const said = speech.transcript.trim()
+    const said = [speech.transcript.trim(), typed].filter(Boolean).join(' ')
     speech.setTranscript('')
     if (!said) return setPhase('missed')
     setPhase('thinking')
@@ -295,14 +297,9 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
     mutedRef.current = false
     setVoiceMuted(false)
     if (dictating) setDraft(speech.transcript)
-    speech.stop()
     speech.setTranscript('')
     setView('voice')
-    setPhase('speaking')
-    const turn = ++playback.current
-    voice.say(lastCoach ?? '', () => {
-      if (turn === playback.current) listen()
-    })
+    speak(lastCoach ?? '')
   }
   const leaveVoice = () => {
     playback.current++
@@ -312,6 +309,12 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
     speech.stop()
     voice.hush()
     setView('chat')
+  }
+  const toggleMute = () => {
+    mutedRef.current = !mutedRef.current
+    setVoiceMuted(mutedRef.current)
+    if (mutedRef.current) speech.stop()
+    else if (!busyRef.current && !voice.speaking) listen()
   }
 
   // The next round of a Superday: a new interviewer, a fresh conversation.
@@ -379,61 +382,52 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
           onNext={startRound}
           onEnd={end}
         />
-      ) : view === 'voice' ? (
-        <VoiceView
-          phase={busy ? 'thinking' : phase}
-          level={level}
-          prompt={lastCoach ?? ''}
-          onDone={endTurn}
-          onRetry={listen}
-          onLeave={leaveVoice}
-          muted={voiceMuted}
-          error={speech.error}
-          onToggleMute={() => {
-            playback.current++
-            mutedRef.current = !mutedRef.current
-            setVoiceMuted(mutedRef.current)
-            if (mutedRef.current) {
-              speech.stop()
-              voice.hush()
-            } else if (!busyRef.current) listen()
-          }}
-        />
       ) : (
         <>
-          <section
-            ref={transcriptRef}
-            aria-label="Interview"
-            className="mock-transcript min-h-0 flex-1 space-y-5 overflow-y-auto pt-6 pb-6"
-          >
-            {round === 0 && m.setupTurns && (
-              <details className="setup-disclosure rounded-lg border border-card-border px-4 py-3">
-                <summary className="cursor-pointer text-[13px] font-medium text-muted hover:text-ink">
-                  <Plus size={15} aria-hidden="true" className="setup-show" />
-                  <Minus size={15} aria-hidden="true" className="setup-hide" />
-                  <span className="setup-show">Show interview setup</span>
-                  <span className="setup-hide">Hide interview setup</span>
-                </summary>
-                <div className="mt-5 space-y-5">
-                  <SetupThread turns={m.setupTurns} />
-                </div>
-              </details>
-            )}
-            {turns.map((t, i) =>
-              t.from === 'coach' ? (
-                <p key={i} className="text-[16px] leading-[1.55] text-ink-strong">
-                  {t.text}
-                </p>
-              ) : (
-                <div key={i} className="flex justify-end">
-                  <p className="max-w-[80%] rounded-lg bg-student px-4 py-2.5 text-[15px] leading-[1.45] whitespace-pre-line text-student-ink">
+          {view === 'voice' ? (
+            <VoiceView
+              phase={busy ? 'thinking' : phase}
+              level={level}
+              onDone={endTurn}
+              onRetry={listen}
+              muted={voiceMuted}
+              error={speech.error}
+            />
+          ) : (
+            <section
+              ref={transcriptRef}
+              aria-label="Interview"
+              className="mock-transcript min-h-0 flex-1 space-y-5 overflow-y-auto pt-6 pb-6"
+            >
+              {round === 0 && m.setupTurns && (
+                <details className="setup-disclosure rounded-lg border border-card-border px-4 py-3">
+                  <summary className="cursor-pointer text-[13px] font-medium text-muted hover:text-ink">
+                    <Plus size={15} aria-hidden="true" className="setup-show" />
+                    <Minus size={15} aria-hidden="true" className="setup-hide" />
+                    <span className="setup-show">Show interview setup</span>
+                    <span className="setup-hide">Hide interview setup</span>
+                  </summary>
+                  <div className="mt-5 space-y-5">
+                    <SetupThread turns={m.setupTurns} />
+                  </div>
+                </details>
+              )}
+              {turns.map((t, i) =>
+                t.from === 'coach' ? (
+                  <p key={i} className="text-[16px] leading-[1.55] text-ink-strong">
                     {t.text}
                   </p>
-                </div>
-              ),
-            )}
-            {busy && <Typing label="Interviewer is thinking" />}
-          </section>
+                ) : (
+                  <div key={i} className="flex justify-end">
+                    <p className="max-w-[80%] rounded-lg bg-student px-4 py-2.5 text-[15px] leading-[1.45] whitespace-pre-line text-student-ink">
+                      {t.text}
+                    </p>
+                  </div>
+                ),
+              )}
+              {busy && <Typing label="Interviewer is thinking" />}
+            </section>
+          )}
           <div className="mock-dock shrink-0 bg-page pt-2 pb-4">
             <AIComposer
               inputRef={inputRef}
@@ -441,11 +435,15 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
               placeholder="Answer the interviewer"
               value={dictating ? speech.transcript : draft}
               onChange={setDraft}
-              onSend={() => send()}
+              onSend={view === 'voice' ? () => endTurn(draft.trim()) : () => send()}
               busy={busy}
               disabled={!active}
               dictating={dictating}
-              error={speech.error}
+              error={view === 'chat' ? speech.error : null}
+              voiceActive={view === 'voice'}
+              voiceMuted={voiceMuted}
+              onMuteVoice={toggleMute}
+              onEndVoice={leaveVoice}
               onVoice={enterVoice}
               onDictate={() => {
                 if (dictating) {
