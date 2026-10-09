@@ -199,6 +199,8 @@ html, body { min-width: 0; }
   --resume-control-border: #687e70;
 }
 :root[data-wsp-theme="dark"] .figma-icon { filter: brightness(0) invert(.83); }
+/* The selected Resume and Design tabs keep their own grey icon; upstream swaps in its blue "-active" one. */
+:is(#tab-content, #tab-design)[aria-current="page"] > img { content: normal; }
 .primary .figma-icon { filter: brightness(0) invert(1); }
 :root[data-wsp-theme="dark"] .resume-library-back-icon { filter: none; }
 :root[data-wsp-theme="dark"] .primary .figma-icon { filter: brightness(0) invert(.12); }
