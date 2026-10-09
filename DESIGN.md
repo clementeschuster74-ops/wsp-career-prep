@@ -18,6 +18,7 @@ colors:
   card-border: '#dfe6e1'
   card-border-hover: '#bdcdc2'
   field-border: '#d9e0dc'
+  control-border: '#839188'
   level-easy: '#3fb27f'
   level-medium: '#e0a42c'
   level-hard: '#e0605a'
@@ -97,8 +98,8 @@ components:
   input-search:
     backgroundColor: '{colors.surface}'
     textColor: '{colors.ink}'
-    rounded: '{rounded.sm}'
-    height: '30px'
+    rounded: '{rounded.md}'
+    height: '38px'
 ---
 
 # Design System: WSP Interview Prep
@@ -154,6 +155,9 @@ A near-monochrome green-grey neutral system with a single deep finance green acc
   unselected tabs.
 - **Hairline** (#DFE6E1; dark #2B3730), **Hairline Hover** (#BDCDC2), **Field Border** (#D9E0DC):
   dividers, card and field strokes.
+- **Control Border** (#839188; dark #617669, `--color-control-border`): the outline of interactive
+  fields and controls (search, Filters, study-state toggles, selects), at least 3:1 against Paper
+  and Surface.
 
 ### Semantic
 
@@ -183,7 +187,7 @@ document: hierarchy comes from weight, size and tracking rather than from a seco
   paired with a 25px Bankers' Green icon. Some views use 26px.
 - **Title** (600, 15 to 18px, -0.015em): section headings and question prompts in lists.
 - **Body** (400, 13 to 14px, about 1.5 line height): answers, coach messages, descriptions.
-- **Label** (500, 11.5 to 12.5px): metadata (topic, difficulty, "Asked 5 ways"), chips, small
+- **Label** (500, 11.5 to 12.5px): metadata (topic, difficulty, "5 wordings"), chips, small
   buttons, search fields.
 
 ### Named Rules
@@ -244,8 +248,9 @@ Refined and restrained.
 
 - **Topic chips:** 34px tall, 7px corners, Row Tint fill, Card Body text at 12px.
 - **Selected:** Bankers' Green Soft fill, Bankers' Green text and border, medium weight.
-- **Study states** (Weak, Starred, Mastered) appear as a segmented group of outline toggles with
-  icons; their meanings are fixed.
+- **Study states** sit beside the search: Mastered and Weak as one single-choice pair (they are the
+  two ends of the latest score), Starred as its own toggle; their meanings are fixed and each one's
+  definition shows on hover and focus.
 
 ### Cards / Containers
 
@@ -257,9 +262,9 @@ Refined and restrained.
 
 ### Inputs / Fields
 
-- **Style:** Surface fill, 1px border (Field Border or Hairline Hover), 6 to 8px corners, 12.5px
-  text, Muted placeholder.
-- **Focus:** the border shifts to the focus color; the caret is Bankers' Green.
+- **Style:** Surface fill, 1px Control Border, 6 to 8px corners, 12.5 to 13px text, Muted
+  placeholder.
+- **Focus:** the 2px Progress Green ring; the caret is Bankers' Green.
 
 ### Navigation
 
@@ -272,9 +277,10 @@ Refined and restrained.
 ### Question Row (signature)
 
 Each question is a full-width row: a small letter-spaced ID (ACC-1), the prompt as a title, then a
-metadata line of icon plus label pairs (frequency, difficulty with its colored bars, "Asked N
-ways"), and quiet icon actions (reveal, star, open) on the right. Rows are separated by hairlines,
-not boxed.
+metadata line of icon plus label pairs (frequency in ink, difficulty with its colored bars, "N
+wordings"), and quiet icon actions (reveal, star) plus an open chevron on the right. The whole row
+opens the question; only the eye reveals the answer inline. Rows are separated by hairlines, not
+boxed.
 
 ### AI Composer (signature)
 

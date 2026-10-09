@@ -11,11 +11,11 @@ import {
   LibraryBig,
   Star,
 } from 'lucide-react'
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { useRole } from '@/lib/role'
-import { DifficultyIcon, TierIcon } from '@/components/questions/MetaIcons'
+import { DifficultyIcon, TierIcon, Tooltip } from '@/components/questions/MetaIcons'
 import { QuestionDetail, type Browsing } from '@/components/questions/QuestionDetail'
 import { QuestionRow } from '@/components/questions/QuestionRow'
 import { YourList } from '@/components/questions/YourList'
@@ -40,7 +40,7 @@ import {
 } from '@/data/questions'
 import { historyState, navigate, useLocation } from '@/lib/router'
 import { questionsUrl, readQuestionView, subpath, type QuestionView } from '@/lib/routes'
-import { cn, normalize } from '@/lib/utils'
+import { cn, normalize, tabKeys, viewTab } from '@/lib/utils'
 
 export function QuestionBank({
   onOpenLesson,
@@ -91,6 +91,7 @@ export function QuestionBank({
   const setQuery = (q: string) => update(yours && q ? { q, topic: 'all' } : { q })
   const setChapter = (topic: Chapter) => update({ topic })
   const [quickId, setQuickId] = useState<string | null>(null)
+  const hintId = useId()
   // Coming back from a question returns to where you were in the list.
   const listScroll = useRef<number | null>(null)
   useLayoutEffect(() => {
@@ -246,7 +247,7 @@ export function QuestionBank({
   // list being stepped through without leaving it.
   const tierFacet: Facet & { icon: ReactNode } = {
     key: 'tiers',
-    label: 'Asked',
+    label: 'Frequency',
     icon: <Flame className="size-4" strokeWidth={1.75} />,
     selected: tiers,
     options: LIST_TIERS.map((t) => ({
@@ -406,30 +407,57 @@ export function QuestionBank({
                 }),
               )
         }
+        onTopic={() => navigate(questionsUrl({ ...EMPTY_VIEW, topic: chapterOf(open) }))}
         onOpenLesson={onOpenLesson}
       />
     )
   }
 
-  // An empty starred view explains how to fill it, unless other filters are what emptied it.
+  // An empty starred view explains how to fill it when nothing is starred yet; otherwise it's the
+  // filters (topic, search, the rest) that emptied it.
   const emptyHint =
-    starredOnly && !q && !difficulties.length
+    starredOnly && Object.keys(progress.starred).length === 0
       ? 'No starred questions yet. Star a question to save it here.'
       : null
+  // The quick study-state filters. Mastered and Weak are two ends of the latest score, so they're
+  // one choice; Starred is a bookmark and combines with either.
+  const scoreStates = [
+    { label: 'Mastered', band: '8-10', hint: 'Latest drill scored 8–10', icon: CircleCheck },
+    { label: 'Weak', band: '0-4', hint: 'Latest drill scored below 5', icon: Gauge },
+  ] as const
+  const stateButton = (on: boolean) =>
+    cn(
+      'flex min-h-[30px] items-center gap-1.5 rounded-md px-2.5 text-[12.5px] whitespace-nowrap transition-colors max-[700px]:px-2',
+      on ? 'bg-brand-soft font-medium text-brand' : 'text-ink hover:bg-row hover:text-ink-strong',
+    )
+  const stateGroup =
+    'flex items-stretch gap-0.5 rounded-lg border border-control-border bg-surface p-[3px] max-[700px]:p-0'
 
   return (
     <div className="question-bank mx-auto max-w-[1120px] pt-[47px] pb-16">
-      <div className="question-bank-header flex items-start justify-between gap-4">
-        <h1 className="flex items-center gap-3 text-[26px] leading-8 font-semibold text-ink-strong">
-          <LibraryBig className="size-[26px] shrink-0" strokeWidth={1.75} />
+      {/* The title, a practice tool, and the role everything here is tailored to */}
+      <div className="question-bank-header flex flex-wrap items-center gap-3">
+        <h1 className="mr-auto flex items-center gap-3 text-[28px] leading-9 font-semibold tracking-[-0.035em] text-ink-strong">
+          <LibraryBig className="size-[25px] shrink-0 text-brand" strokeWidth={1.75} />
           Question Bank
         </h1>
-        <div className="flex shrink-0 items-center gap-3">
-          <RolePicker />
-        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/paper-lbo')}
+          className="flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-[13px] text-ink transition-colors hover:bg-row hover:text-ink-strong"
+        >
+          <Calculator className="size-4 text-icon-muted" strokeWidth={1.75} aria-hidden="true" />
+          Paper LBO
+        </button>
+        <RolePicker />
       </div>
       {/* Your list first; everything, with topics and filters, behind it */}
-      <div role="tablist" aria-label="Questions" className="mt-8 flex gap-6">
+      <div
+        role="tablist"
+        aria-label="Questions"
+        onKeyDown={tabKeys}
+        className="mt-8 flex gap-6 border-b border-card-border max-[700px]:mt-5"
+      >
         {[
           { label: 'Your list', on: yours, url: yoursUrl },
           {
@@ -443,24 +471,19 @@ export function QuestionBank({
             type="button"
             role="tab"
             aria-selected={t.on}
+            tabIndex={t.on ? 0 : -1}
             onClick={() => !t.on && navigate(t.url)}
-            className={cn(
-              'h-9 rounded-full px-[17px] text-[14px] whitespace-nowrap transition-colors',
-              t.on
-                ? 'bg-tab font-medium text-ink-strong'
-                : 'text-track-inactive hover:bg-row hover:text-ink-strong',
-            )}
+            className={viewTab(t.on)}
           >
             {t.label}
           </button>
         ))}
       </div>
 
-      <div className="question-topics mt-6">
+      <div className="question-topics mt-6 max-[700px]:mt-4">
         {yours ? (
           // Your list's topics, with how many questions each has on it; the first topic by default
           <ChapterTabs
-            size="small"
             value={listTopic}
             onChange={setChapter}
             order={fullList.map((t) => t.topic)}
@@ -474,7 +497,6 @@ export function QuestionBank({
         ) : (
           // Every topic, with how many questions it has
           <ChapterTabs
-            size="small"
             value={chapter}
             onChange={setChapter}
             order={byRole}
@@ -483,16 +505,57 @@ export function QuestionBank({
         )}
       </div>
 
-      {/* Search, then one Filters menu; what's on shows beside it as removable chips */}
-      <div className="question-toolbar mt-6 flex flex-wrap items-center gap-2">
+      {/* Search, the study states, then one Filters menu; what's on shows after it as removable
+          chips, so nothing before them moves when a filter is turned on */}
+      <div className="question-toolbar mt-6 flex flex-wrap items-center gap-2 pb-[18px] max-[700px]:mt-4 max-[700px]:pb-3">
         <ListSearch
           value={query}
           onChange={setQuery}
           label={yours ? 'Search your list' : 'Search all questions'}
         />
+        {/* Last on phones: Filters starts its line, so its menu opens on screen */}
+        <div
+          role="group"
+          aria-label="Question progress"
+          className="flex gap-2 max-[700px]:order-last"
+        >
+          <div className={stateGroup}>
+            {scoreStates.map(({ label, band, hint, icon: Icon }) => {
+              const on = scores.includes(band)
+              return (
+                <Tooltip key={band} label={hint} id={`${hintId}-${band}`} side="bottom-start">
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    aria-describedby={`${hintId}-${band}`}
+                    onClick={() => update({ scores: on ? [] : [band] })}
+                    className={stateButton(on)}
+                  >
+                    <Icon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+                    {label}
+                  </button>
+                </Tooltip>
+              )
+            })}
+          </div>
+          <div className={stateGroup}>
+            <button
+              type="button"
+              aria-pressed={starredOnly}
+              onClick={() => update({ starred: !starredOnly })}
+              className={stateButton(starredOnly)}
+            >
+              <Star
+                aria-hidden="true"
+                className={cn('size-3.5', starredOnly && 'fill-current')}
+                strokeWidth={1.75}
+              />
+              Starred
+            </button>
+          </div>
+        </div>
         <FilterMenu
           facets={facets}
-          starred={starredOnly}
           sort={{
             options: SORTS,
             value: sort,
@@ -513,63 +576,8 @@ export function QuestionBank({
               : []),
           ]}
           onToggle={(key, id) => toggleIn(update, key, id)}
-          onStarred={() => update({ starred: !starredOnly })}
           onClear={() => update({ ...cleared, q: query, sort: 'number' })}
         />
-        <div
-          role="group"
-          aria-label="Question progress"
-          className="flex h-[38px] items-center gap-1 rounded-lg border border-card-border-hover p-1"
-        >
-          {[
-            {
-              label: 'Weak',
-              hint: 'Latest score below 5 out of 10',
-              icon: Gauge,
-              on: scores.includes('0-4'),
-              toggle: () => update({ scores: scores.includes('0-4') ? [] : ['0-4'] }),
-            },
-            {
-              label: 'Starred',
-              hint: 'Your saved questions',
-              icon: Star,
-              on: starredOnly,
-              toggle: () => update({ starred: !starredOnly }),
-            },
-            {
-              label: 'Mastered',
-              hint: 'Latest score 8–10 out of 10',
-              icon: CircleCheck,
-              on: scores.includes('8-10'),
-              toggle: () => update({ scores: scores.includes('8-10') ? [] : ['8-10'] }),
-            },
-          ].map(({ label, hint, icon: Icon, on, toggle }) => (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={on}
-              title={hint}
-              onClick={toggle}
-              className={cn(
-                'flex h-full items-center gap-1.5 rounded-md px-2 text-[12px] transition-colors',
-                on
-                  ? 'bg-brand-soft font-medium text-brand'
-                  : 'text-muted hover:bg-row hover:text-ink',
-              )}
-            >
-              <Icon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-              {label}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate('/paper-lbo')}
-          className="ml-auto flex h-[38px] items-center gap-2 rounded-lg border border-card-border-hover px-3 text-[13px] text-ink transition-colors hover:bg-row"
-        >
-          <Calculator className="size-4" aria-hidden="true" />
-          Paper LBO
-        </button>
       </div>
 
       <div ref={topRef} className="scroll-mt-4" />
@@ -593,7 +601,10 @@ export function QuestionBank({
               </>
             ) : (
               <>
-                {emptyHint ?? 'No questions on your list match these filters.'}{' '}
+                {emptyHint ??
+                  (listTopic
+                    ? `No questions on your list in ${listTopic} match these filters.`
+                    : 'No questions on your list match these filters.')}{' '}
                 <button
                   type="button"
                   onClick={clear}
@@ -619,17 +630,21 @@ export function QuestionBank({
             <p className="mx-auto mt-12 max-w-md text-center text-[13.5px] leading-normal text-card-body">
               {emptyHint ?? (
                 <>
-                  No questions match
-                  {q ? <> &ldquo;{query.trim()}&rdquo;</> : ' these filters'}.{' '}
-                  <button
-                    type="button"
-                    onClick={clear}
-                    className="font-medium text-ink-strong underline underline-offset-2"
-                  >
-                    Clear filters
-                  </button>
+                  {/* A search looks in every topic */}
+                  {q ? (
+                    <>No questions match &ldquo;{query.trim()}&rdquo;.</>
+                  ) : (
+                    `No questions in ${chapter} match these filters.`
+                  )}
                 </>
-              )}
+              )}{' '}
+              <button
+                type="button"
+                onClick={clear}
+                className="font-medium text-ink-strong underline underline-offset-2"
+              >
+                Clear filters
+              </button>
             </p>
           ) : (
             pageGroups.map((g, i) => (

@@ -23,7 +23,7 @@ import { numberOf, type Question } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
 import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
 import { DrillPanel } from './DrillPanel'
-import { MetaPipe, Tooltip } from './MetaIcons'
+import { MetaPipe } from './MetaIcons'
 import { cn, normalize } from '@/lib/utils'
 import { QuestionMeta } from './MetaIcons'
 import { AnswerText } from './AnswerText'
@@ -57,6 +57,7 @@ export function QuestionDetail({
   chapterOf,
   onGo,
   onBack,
+  onTopic,
   onOpenLesson,
 }: {
   // Open with the drill already started (from the Report Card).
@@ -74,6 +75,8 @@ export function QuestionDetail({
   chapterOf: (q: Question) => Chapter
   onGo: (index: number) => void
   onBack: () => void
+  // All questions in the open question's topic, from the breadcrumb.
+  onTopic: () => void
   onOpenLesson: (lessonId: string, from?: string) => void
 }) {
   const progress = useProgress()
@@ -103,9 +106,7 @@ export function QuestionDetail({
   )
   // A drill runs in place of the answer, under the question, and stays open from question to
   // question.
-  const [drillMode, setDrillMode] = useState<DrillMode | null>(() =>
-    autoDrill ? 'chat' : null,
-  )
+  const [drillMode, setDrillMode] = useState<DrillMode | null>(() => (autoDrill ? 'chat' : null))
   const drilling = drillMode !== null
   const lastDrill = progress.drills[x.id]
   const lastScore = lastDrill && scoreLabel(lastDrill)
@@ -151,7 +152,7 @@ export function QuestionDetail({
 
   const position = `${(index + 1).toLocaleString()} of ${list.length.toLocaleString()}`
   const page = (
-    <div className="mx-auto flex min-h-screen max-w-[820px] flex-col pt-3">
+    <div className="question-detail mx-auto flex min-h-screen max-w-[820px] flex-col pt-3">
       <div className="question-navigation flex h-[50px] items-center justify-between gap-4 pt-1">
         <nav
           aria-label="Breadcrumb"
@@ -161,24 +162,36 @@ export function QuestionDetail({
             type="button"
             onClick={onBack}
             aria-label="Back to all questions"
-            className="-ml-1 flex size-7 shrink-0 items-center justify-center rounded-md text-crumb hover:bg-row hover:text-ink-strong"
+            className="-ml-1 flex size-8 shrink-0 items-center justify-center rounded-md text-icon-muted hover:bg-row hover:text-ink-strong"
           >
-            <ChevronLeft className="size-[18px]" strokeWidth={2} />
+            <ChevronLeft className="size-4" strokeWidth={2} />
           </button>
-          <ol className="flex min-w-0 items-center gap-2.5 text-[12.5px] font-medium text-ink-strong">
+          <ol className="flex min-w-0 items-center gap-2.5 text-[12.5px] font-medium text-muted">
             <li className="shrink-0">
-              <button type="button" onClick={onBack} className="hover:underline">
+              <button
+                type="button"
+                onClick={onBack}
+                className="underline-offset-2 hover:text-ink-strong hover:underline"
+              >
                 Question Bank
               </button>
             </li>
-            <li aria-hidden="true" className="text-crumb">
+            <li aria-hidden="true" className="text-icon-faint">
               /
             </li>
-            <li className="truncate">{chapterOf(x)}</li>
-            <li aria-hidden="true" className="text-crumb">
+            <li className="min-w-0 truncate">
+              <button
+                type="button"
+                onClick={onTopic}
+                className="max-w-full truncate underline-offset-2 hover:text-ink-strong hover:underline"
+              >
+                {chapterOf(x)}
+              </button>
+            </li>
+            <li aria-hidden="true" className="text-icon-faint">
               /
             </li>
-            <li className="shrink-0" aria-current="page">
+            <li className="shrink-0 text-ink-strong" aria-current="page">
               {numberOf(x)}
             </li>
           </ol>
@@ -194,50 +207,42 @@ export function QuestionDetail({
           <button
             type="button"
             onClick={() => setContentsOpen(true)}
-            className="mr-1 flex h-8 items-center gap-1.5 rounded-lg border border-field-border px-2.5 text-[12.5px] text-ink hover:border-card-border-hover hover:text-ink-strong"
+            className="mr-1 flex h-8 items-center gap-1.5 rounded-lg border border-control-border px-2.5 text-[12.5px] text-ink hover:bg-row hover:text-ink-strong"
           >
             <ListOrdered className="size-3.5" strokeWidth={2} />
-            {/* Icon only while the drill panel narrows the page */}
-            <span>Contents</span>
+            Contents
           </button>
-          {/* A browsing setting, beside the arrows: answers hidden or open on the questions to come */}
-          {!drilling && (
-            <AnswersSwitch
-              on={alwaysShow}
-              onChange={(on) => {
-                // A preference for the questions to come: this one stays as it is
-                setRevealed(revealed)
-                setAlwaysShow(on)
-                saveAlwaysShow(on)
-              }}
-            />
-          )}
-          <button
-            type="button"
-            aria-label="Previous question"
-            title="Previous (←)"
-            disabled={!hasPrev}
-            onClick={() => onGo(index - 1)}
-            className={step}
-          >
-            <ChevronLeft className="size-4" strokeWidth={2} />
-          </button>
-          <button
-            type="button"
-            aria-label="Next question"
-            title="Next (→)"
-            disabled={!hasNext}
-            onClick={() => onGo(index + 1)}
-            className={step}
-          >
-            <ChevronRight className="size-4" strokeWidth={2} />
-          </button>
+          {/* Kept together when the bar wraps on phones */}
+          <div className="ml-auto flex">
+            <button
+              type="button"
+              aria-label="Previous question"
+              title="Previous (←)"
+              disabled={!hasPrev}
+              onClick={() => onGo(index - 1)}
+              className={step}
+            >
+              <ChevronLeft className="size-4" strokeWidth={2} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next question"
+              title="Next (→)"
+              disabled={!hasNext}
+              onClick={() => onGo(index + 1)}
+              className={step}
+            >
+              <ChevronRight className="size-4" strokeWidth={2} />
+            </button>
+          </div>
         </div>
       </div>
 
       <div className="mt-6 flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[24px] leading-[1.3] font-semibold text-ink-strong">{x.q}</h1>
+          <h1 className="question-title text-[24px] leading-[1.3] font-semibold tracking-[-0.02em] text-ink-strong max-[700px]:text-[21px]">
+            {x.q}
+          </h1>
           <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             {/* How the latest drill scored, first */}
             <span className="text-[12px] text-muted">
@@ -262,7 +267,7 @@ export function QuestionDetail({
                 className="flex items-center gap-1 text-[12px] text-muted hover:text-ink-strong"
               >
                 <MessagesSquare className="size-3.5 text-icon-muted" strokeWidth={2} />
-                Asked {x.variants.length + 1} ways
+                {x.variants.length + 1} wordings
                 {waysOpen ? (
                   <Minus className="size-3.5" strokeWidth={2} aria-hidden="true" />
                 ) : (
@@ -296,11 +301,11 @@ export function QuestionDetail({
             title={starred ? 'Unstar' : 'Star'}
             onClick={() => toggleStar(x.id)}
             className={cn(
-              'flex size-9 items-center justify-center rounded-lg border border-field-border transition-colors',
-              starred ? 'text-level-medium' : 'text-icon-muted hover:text-ink-strong',
+              'flex size-9 items-center justify-center rounded-lg border border-control-border transition-colors hover:bg-row',
+              starred ? 'text-ink-strong' : 'text-icon-muted hover:text-ink-strong',
             )}
           >
-            <Star className={cn('size-[18px]', starred && 'fill-current')} strokeWidth={1.75} />
+            <Star className={cn('size-4', starred && 'fill-current')} strokeWidth={1.75} />
           </button>
         </div>
       </div>
@@ -329,20 +334,31 @@ export function QuestionDetail({
           />
         ) : (
           <div
-            className="answer-surface rounded-xl border border-card-border-hover px-6 py-5"
+            className="answer-surface rounded-xl border border-card-border-hover px-6 py-5 max-[700px]:px-4 max-[700px]:py-4"
             data-open={revealed}
           >
-            <div className="answer-header flex items-center justify-between gap-4">
-              <span className="text-[12px] font-medium text-muted">
+            {/* Phones: the label on its own line, then the toggle, the switch at the right */}
+            <div className="answer-header flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+              <span className="text-[12px] font-medium text-muted max-[700px]:basis-full">
                 {revealed ? 'Ideal answer' : null}
               </span>
+              {/* A reading preference beside it: answers hidden or open on the questions to come */}
+              <AnswersSwitch
+                on={alwaysShow}
+                onChange={(on) => {
+                  // A preference for the questions to come: this one stays as it is
+                  setRevealed(revealed)
+                  setAlwaysShow(on)
+                  saveAlwaysShow(on)
+                }}
+              />
               <button
                 ref={answerToggleRef}
                 type="button"
                 aria-expanded={revealed}
                 aria-controls={answerId}
                 onClick={() => setRevealed(!revealed)}
-                className="flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] text-ink hover:bg-row"
+                className="flex h-9 items-center gap-2 rounded-lg px-2.5 text-[13px] text-ink hover:bg-row"
               >
                 {revealed ? (
                   <EyeOff className="size-4" strokeWidth={2} />
@@ -361,7 +377,10 @@ export function QuestionDetail({
               inert={!revealed}
             >
               <div className="answer-reveal-body">
-                <AnswerText text={x.a} className="pt-3 text-[15px] leading-relaxed text-ink" />
+                <AnswerText
+                  text={x.a}
+                  className="max-w-[60ch] pt-3 text-[15px] leading-relaxed text-ink"
+                />
                 {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
               </div>
             </div>
@@ -389,21 +408,34 @@ export function QuestionDetail({
         </div>
       )}
 
-      {/* Previous and next by name, pinned to the bottom of the screen so they never move */}
-      {!drilling && <div className="h-10 shrink-0" />}
-      <nav
-        aria-label="Previous and next question"
-        className="sticky bottom-0 z-10 mt-auto flex h-[68px] shrink-0 items-center justify-between gap-6 border-t border-card-border bg-page"
-      >
-        {hasPrev ? (
-          <StepLink direction="prev" question={list[index - 1]} onClick={() => onGo(index - 1)} />
-        ) : (
-          <span />
-        )}
-        {hasNext && (
-          <StepLink direction="next" question={list[index + 1]} onClick={() => onGo(index + 1)} />
-        )}
-      </nav>
+      {/* Previous and next by name, pinned to the bottom of the screen so they never move. A drill
+          pins its message box there instead (its arrows stay at the top). */}
+      {!drilling && (
+        <>
+          <div className="h-10 shrink-0" />
+          <nav
+            aria-label="Previous and next question"
+            className="sticky bottom-0 z-10 mt-auto flex h-[68px] shrink-0 items-center justify-between gap-6 border-t border-card-border bg-page"
+          >
+            {hasPrev ? (
+              <StepLink
+                direction="prev"
+                question={list[index - 1]}
+                onClick={() => onGo(index - 1)}
+              />
+            ) : (
+              <span />
+            )}
+            {hasNext && (
+              <StepLink
+                direction="next"
+                question={list[index + 1]}
+                onClick={() => onGo(index + 1)}
+              />
+            )}
+          </nav>
+        </>
+      )}
 
       {contentsOpen && (
         <Contents
@@ -507,9 +539,7 @@ function Contents({
 
   return (
     <Modal label="Contents" className="justify-end" onClose={onClose}>
-      <div
-        className="relative flex h-full w-[420px] max-w-full flex-col border-l border-card-border bg-surface shadow-lg"
-      >
+      <div className="relative flex h-full w-[420px] max-w-full flex-col border-l border-card-border bg-surface shadow-lg">
         <div className="flex items-center justify-between px-5 pt-4 pb-3">
           <p className="text-[15px] font-semibold text-ink-strong">Contents</p>
           <button
@@ -525,7 +555,7 @@ function Contents({
           aria-label="Topic"
           value={shownTopic}
           onChange={(e) => setShownTopic(e.target.value as Chapter)}
-          className="mx-5 mb-2.5 h-9 rounded-lg border border-field-border bg-surface px-2.5 text-[13px] font-medium text-ink-strong"
+          className="mx-5 mb-2.5 h-9 rounded-lg border border-control-border bg-surface px-2.5 text-[13px] font-medium text-ink-strong"
         >
           {CHAPTERS.map((c) => (
             <option key={c} value={c}>
@@ -542,7 +572,7 @@ function Contents({
           className="mx-5 mb-3"
         />
         <div className="mx-5 mb-2 flex items-center gap-2">
-          <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-field-border px-3 focus-within:border-search-border-focus">
+          <label className="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-control-border px-3">
             <Search className="size-3.5 shrink-0 text-search-icon" strokeWidth={2} />
             <input
               type="search"
@@ -550,7 +580,7 @@ function Contents({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Find a question or number"
               aria-label="Find a question"
-              className="h-full min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-search-placeholder"
+              className="min-w-0 flex-1 self-stretch bg-transparent text-[13px] text-ink outline-none placeholder:text-search-placeholder"
             />
           </label>
           <button
@@ -558,14 +588,13 @@ function Contents({
             aria-pressed={starredOnly}
             onClick={() => setStarredOnly((v) => !v)}
             className={cn(
-              'flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-field-border px-2.5 text-[12.5px] whitespace-nowrap transition-colors',
-              starredOnly ? 'bg-ink-strong font-medium text-on-ink' : 'text-ink hover:bg-row',
+              'flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-control-border px-2.5 text-[12.5px] whitespace-nowrap transition-colors',
+              starredOnly
+                ? 'border-brand bg-brand-soft font-medium text-brand'
+                : 'text-ink hover:bg-row',
             )}
           >
-            <Star
-              className={cn('size-3.5', starredOnly && 'fill-level-medium text-level-medium')}
-              strokeWidth={2}
-            />
+            <Star className={cn('size-3.5', starredOnly && 'fill-current')} strokeWidth={1.75} />
             Starred
           </button>
         </div>
@@ -597,8 +626,8 @@ function Contents({
                   {progress.starred[x.id] && (
                     <Star
                       aria-label="Starred"
-                      className="mt-0.5 size-3.5 shrink-0 fill-level-medium text-level-medium"
-                      strokeWidth={2}
+                      className="mt-0.5 size-3.5 shrink-0 fill-current text-ink-strong"
+                      strokeWidth={1.75}
                     />
                   )}
                 </button>
@@ -682,36 +711,32 @@ function BrowsingLine({
   )
 }
 
-// "Always show answers" as a small two-icon switch with a tooltip: answers hidden (eye crossed out)
-// or open (eye), for the questions to come.
+// "Always show answers": a labeled switch, for the questions to come.
 function AnswersSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   return (
-    <Tooltip side="bottom" label={on ? 'Always show answers: on' : 'Always show answers: off'}>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-label="Always show answers"
-        onClick={() => onChange(!on)}
-        className="mx-1 flex h-8 items-center rounded-lg border border-field-border p-[3px]"
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+      className="ml-auto flex h-9 items-center gap-1.5 rounded-lg px-1.5 text-[12.5px] whitespace-nowrap text-muted transition-colors hover:bg-row hover:text-ink-strong max-[700px]:order-last"
+    >
+      Always show answers
+      <span
+        aria-hidden="true"
+        className={cn(
+          'relative h-4 w-7 shrink-0 rounded-full border transition-colors',
+          on ? 'border-brand bg-brand' : 'border-control-border bg-tab',
+        )}
       >
-        {[false, true].map((side) => {
-          const Icon = side ? Eye : EyeOff
-          return (
-            <span
-              key={String(side)}
-              aria-hidden="true"
-              className={cn(
-                'flex h-full w-7 items-center justify-center rounded-md transition-colors',
-                on === side ? 'bg-ink-strong text-on-ink' : 'text-icon-muted',
-              )}
-            >
-              <Icon className="size-3.5" strokeWidth={2} />
-            </span>
-          )
-        })}
-      </button>
-    </Tooltip>
+        <span
+          className={cn(
+            'absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full transition-[left]',
+            on ? 'left-[13px] bg-page' : 'left-[2px] bg-icon-muted',
+          )}
+        />
+      </span>
+    </button>
   )
 }
 
@@ -739,7 +764,7 @@ const WATCH_OUT = /^Watch out:\s*/i
 // The must-say points, with a trailing "Watch out:" trap called out in amber.
 function KeyPoints({ points }: { points: string[] }) {
   return (
-    <section aria-label="Key points to remember" className="mt-6">
+    <section aria-label="Key points to remember" className="mt-6 max-w-[60ch]">
       <h2 className="text-[12px] font-medium text-muted">Key points to remember</h2>
       <ul className="mt-2.5 space-y-2">
         {points.map((point) => {
@@ -819,7 +844,7 @@ function FiltersMenu({
           'flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] transition-colors',
           open
             ? 'border-ink-strong bg-ink-strong text-on-ink'
-            : 'border-field-border text-ink hover:border-card-border-hover hover:text-ink-strong',
+            : 'border-control-border text-ink hover:bg-row hover:text-ink-strong',
         )}
       >
         <SlidersHorizontal className="size-3.5" strokeWidth={2} />
