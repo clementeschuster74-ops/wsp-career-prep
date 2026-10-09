@@ -95,8 +95,7 @@ the running origin; the checks use isolated synthetic browser storage.
 
 Local mobile checks: `node scripts/check-mobile.mjs` covers both themes and seven viewport
 sizes; `node scripts/check-mobile-workflows.mjs` exercises touch, persistence and short-screen
-forms; `node scripts/check-mobile-navigation.mjs` checks menu motion and reduced motion.
-`node scripts/check-draft-retention.mjs` checks unsent Study, practice and mock setup drafts.
+forms. `node scripts/check-draft-retention.mjs` checks unsent Study, practice and mock setup drafts.
 These checks reject non-local origins and save screenshots under `output/mobile/`.
 
 DeepSeek is the AI Coach's brain; GPT-Live voice (Chat, study sessions, mock interviews) only
