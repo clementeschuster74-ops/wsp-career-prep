@@ -4,6 +4,7 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { RETRIEVER_ID_SEARCH, SERVER_FILES } from './coach-questions.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const [resumeSource, coachSource] = process.argv.slice(2);
@@ -32,10 +33,7 @@ const coachFiles = [
   'src/features/books/bookKnowledgeRuntime.js',
   'src/features/books/bookPassageSummaryContract.js', 'src/features/coach/coachTitleContract.js',
   'src/services/bankQuestionRetriever.js', 'src/services/financeQueryNormalization.js',
-  'src/data/bookKnowledge.generated.json', 'src/data/questions.json',
-  'src/data/questionBankManifest.generated.json', 'src/data/questionBankCatalog.lock.json',
-  'src/data/bankQuestionIndex.generated.json', 'src/data/questionBankAliases.json',
-  'package.json', 'package-lock.json',
+  'src/data/bookKnowledge.generated.json', 'package.json', 'package-lock.json',
 ];
 const inventory = [];
 for (const [name, source, files] of [['resume', resumeSource, resumeFiles], ['coach', coachSource, coachFiles]]) {
@@ -64,6 +62,10 @@ textCoach = textCoach.replace('\n', '\nimport releaseBookAuthority from "../../.
   .replace(noBooksAnchor, noBooksAnchor + '\n  if (knowledge === null) {\n    const grounding = validateBookGroundingResult(request.bookGrounding);\n    return grounding?.status === "no_match"\n      && JSON.stringify(grounding.authority) === JSON.stringify(releaseBookAuthority) ? grounding : null;\n  }')
   .replace('const automaticBookGrounding = !isBookRequest && bookKnowledge !== null', 'const automaticBookGrounding = !isBookRequest');
 await writeFile(textCoachPath, textCoach);
+const retrieverPath = resolve(root, 'runtime/coach/src/services/bankQuestionRetriever.js');
+const retriever = await readFile(retrieverPath, 'utf8');
+assert.equal(retriever.split(RETRIEVER_ID_SEARCH[0]).length, 2, 'Coach question ID search changed; review adaptation');
+await writeFile(retrieverPath, retriever.replace(...RETRIEVER_ID_SEARCH));
 for (const [file, before, after] of [
   ['resume_vision.py', '_RENDER_SLOTS = BoundedSemaphore(2)', '# ponytail: one browser for the 512 MB instance; increase only with measured headroom.\n_RENDER_SLOTS = BoundedSemaphore(1)'],
   ['docs_service.py', 'from threading import BoundedSemaphore', 'from resume_vision import _RENDER_SLOTS as SLOTS'],
@@ -98,10 +100,12 @@ await writeFile(deploymentPath, deployment);
 // Keep the measured memory/lifecycle corrections repeatable when refreshing the
 // compatible upstream snapshot. Fail closed if its source contracts changed.
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-memory.patch'], { cwd: root });
-// These are authoritative release sources, not upstream snapshots.
-for (const file of ['render_process.py', 'chromium-renderer.mjs', 'snapshot_document.mjs', 'snapshot_resume.mjs', 'scripts/verify-renderer.mjs']) {
-  const bytes = await readFile(resolve(root, 'runtime/resume', file));
-  inventory.push({ path: `resume/${file}`, sourceSha256: createHash('sha256').update(bytes).digest('hex') });
+// These are authoritative release sources, not upstream snapshots. The Coach's question data
+// is generated from the main Question Bank by build-coach.mjs.
+for (const file of ['render_process.py', 'chromium-renderer.mjs', 'snapshot_document.mjs', 'snapshot_resume.mjs', 'scripts/verify-renderer.mjs']
+  .map(file => `resume/${file}`).concat(SERVER_FILES.map(file => `coach/src/data/${file}`))) {
+  const bytes = await readFile(resolve(root, 'runtime', file));
+  inventory.push({ path: file, sourceSha256: createHash('sha256').update(bytes).digest('hex') });
 }
 for (const file of inventory) {
   file.packagedSha256 = createHash('sha256').update(await readFile(resolve(root, 'runtime', file.path))).digest('hex');
@@ -109,7 +113,7 @@ for (const file of inventory) {
 await writeFile(resolve(root, 'runtime/manifest.json'), JSON.stringify({
   sources: { resume: 'render-deploy-wsp current compatible runtime', coach: 'WSP - HTML release runtime' },
   exclusions: ['credentials', 'private data', 'raw Book packs', 'browser storage', 'outputs', 'local dependencies'],
-  adaptations: ['Books excluded for 512 MB hosting', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override', 'Bounded asset streaming and cached readiness', 'Whole-tree render ownership and Linux orphan reaping', 'Release validated DOCX buffers before rendering'],
+  adaptations: ['Books excluded for 512 MB hosting', 'Coach questions generated from the main Question Bank', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override', 'Bounded asset streaming and cached readiness', 'Whole-tree render ownership and Linux orphan reaping', 'Release validated DOCX buffers before rendering'],
   files: inventory,
 }, null, 2) + '\n');
 console.log(`Snapshotted ${inventory.length} allowlisted runtime files; upstreams unchanged.`);

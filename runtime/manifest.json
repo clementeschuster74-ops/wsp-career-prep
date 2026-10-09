@@ -13,6 +13,7 @@
   ],
   "adaptations": [
     "Books excluded for 512 MB hosting",
+    "Coach questions generated from the main Question Bank, found by their IDs",
     "One shared Resume rendering slot",
     "Resume serves embedded navigation adapters",
     "Resume supports validated private bind override",
@@ -209,7 +210,7 @@
     {
       "path": "coach/src/services/bankQuestionRetriever.js",
       "sourceSha256": "7f521a9e72013e1638c17f9206c1f88bed2cf539495302a15e336afdcd2c0eb3",
-      "packagedSha256": "7f521a9e72013e1638c17f9206c1f88bed2cf539495302a15e336afdcd2c0eb3"
+      "packagedSha256": "1dc75d9d3c0a345e334802d35f317c493e51027cac17f3d1d1a5633f077f2867"
     },
     {
       "path": "coach/src/services/financeQueryNormalization.js",
@@ -223,28 +224,28 @@
     },
     {
       "path": "coach/src/data/questions.json",
-      "sourceSha256": "05e4a026fc5ac501f52e2985ff25420f3063401b994630dc0268bddeb8f72155",
-      "packagedSha256": "05e4a026fc5ac501f52e2985ff25420f3063401b994630dc0268bddeb8f72155"
+      "sourceSha256": "fef9b13d43c9aa05e949e1fe852ca9b9fe5ff8dd6abe37e5273d92b89514429b",
+      "packagedSha256": "fef9b13d43c9aa05e949e1fe852ca9b9fe5ff8dd6abe37e5273d92b89514429b"
     },
     {
       "path": "coach/src/data/questionBankManifest.generated.json",
-      "sourceSha256": "ceb747c03a799cbb12ea04cd478cef79757d4bef6708ab1ff97341e272dcac85",
-      "packagedSha256": "ceb747c03a799cbb12ea04cd478cef79757d4bef6708ab1ff97341e272dcac85"
+      "sourceSha256": "3043b235e964ba651c8883452dfc919782c8c55b3b89728824514b927e39d4f9",
+      "packagedSha256": "3043b235e964ba651c8883452dfc919782c8c55b3b89728824514b927e39d4f9"
     },
     {
       "path": "coach/src/data/questionBankCatalog.lock.json",
-      "sourceSha256": "c590ccdacc8e537b8543934843ad9c5ca63209a1af6ca8ff59ebe3d57e440fe0",
-      "packagedSha256": "c590ccdacc8e537b8543934843ad9c5ca63209a1af6ca8ff59ebe3d57e440fe0"
+      "sourceSha256": "18ff6e9a4e853e5d55701a2ca27a74bdba5ad9eb8a32ccf3a32b97c84b380573",
+      "packagedSha256": "18ff6e9a4e853e5d55701a2ca27a74bdba5ad9eb8a32ccf3a32b97c84b380573"
     },
     {
       "path": "coach/src/data/bankQuestionIndex.generated.json",
-      "sourceSha256": "8d20d070c457ec8e71341db155c3730494b954d2e81a36f7f445cda861b3b476",
-      "packagedSha256": "8d20d070c457ec8e71341db155c3730494b954d2e81a36f7f445cda861b3b476"
+      "sourceSha256": "9abc2faa3287fcce95f0b2204df31079f95f0a309ab6473dc13b3f8a4e9a83c6",
+      "packagedSha256": "9abc2faa3287fcce95f0b2204df31079f95f0a309ab6473dc13b3f8a4e9a83c6"
     },
     {
       "path": "coach/src/data/questionBankAliases.json",
-      "sourceSha256": "7caa75850fe9b41f264e25b70339c196cdf895e76dd3eb23aa2b90b5e14686a9",
-      "packagedSha256": "7caa75850fe9b41f264e25b70339c196cdf895e76dd3eb23aa2b90b5e14686a9"
+      "sourceSha256": "69c341132d3219e616d17bca162661c5d95586c7dd8eb6d8f13ec273574a5e34",
+      "packagedSha256": "69c341132d3219e616d17bca162661c5d95586c7dd8eb6d8f13ec273574a5e34"
     },
     {
       "path": "coach/package.json",
