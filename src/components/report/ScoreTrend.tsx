@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { scoreByWeek } from '@/data/activity'
 import type { Progress } from '@/data/progress'
+import { useIndicator } from '@/lib/motion'
 import { Panel } from './Dashboard'
 
 // Whether the student is improving: their average drill score for each of the last 12 weeks, one
@@ -17,6 +18,8 @@ export function ScoreTrend({ progress, className }: { progress: Progress; classN
   const [selected, setSelected] = useState(last)
   const [shown, setShown] = useState(last)
   const refs = useRef<(HTMLButtonElement | null)[]>([])
+  // A short mark under the week the line below describes
+  const marker = useIndicator<HTMLDivElement>(shown, '[data-shown]')
   const describe = (i: number) => {
     const w = weeks[i]
     const label = i === last ? 'This week' : `Week of ${date(w.start)}`
@@ -57,9 +60,10 @@ export function ScoreTrend({ progress, className }: { progress: Progress; classN
                 <span className="absolute inset-x-0 bottom-0 border-t border-card-border-hover" />
               </div>
               <div
+                ref={marker}
                 role="group"
                 aria-label="Average score by week"
-                className="relative grid h-[136px] grid-cols-12 gap-1"
+                className="slide-indicator slide-underline grid h-[136px] grid-cols-12 gap-1 before:top-1"
               >
                 {weeks.map((w, i) => (
                   <button
@@ -69,6 +73,7 @@ export function ScoreTrend({ progress, className }: { progress: Progress; classN
                     }}
                     type="button"
                     tabIndex={i === selected ? 0 : -1}
+                    data-shown={i === shown || undefined}
                     aria-label={describe(i)}
                     onMouseEnter={() => setShown(i)}
                     onFocus={() => setShown(i)}
@@ -86,10 +91,14 @@ export function ScoreTrend({ progress, className }: { progress: Progress; classN
                   >
                     {w.average !== null && (
                       <span
-                        className={
-                          'block w-full max-w-6 rounded-t-[4px] bg-chart transition-opacity group-hover:opacity-80'
+                        className="trend-bar block w-full max-w-6 rounded-t-[4px] bg-chart group-hover:opacity-80"
+                        style={
+                          {
+                            // Staggered left to right, counting only weeks with a bar
+                            '--i': weeks.slice(0, i).filter((v) => v.average !== null).length,
+                            height: `${Math.max(2, w.average * 10)}%`,
+                          } as React.CSSProperties
                         }
-                        style={{ height: `${Math.max(2, w.average * 10)}%` }}
                       />
                     )}
                   </button>

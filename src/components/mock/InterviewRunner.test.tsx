@@ -42,10 +42,14 @@ test('a mock interview asks question after question with no scores, then assesse
     { drills: {}, starred: {} },
   )
   saveMock(m)
-  render(<InterviewRunner id={m.id} onExit={() => {}} onNew={() => {}} />)
+  render(<InterviewRunner id={m.id} onNew={() => {}} />)
   const interview = () => within(screen.getByRole('region', { name: 'Interview' }))
   expect(interview().getByText(/^Hi, thanks for coming in\./)).toBeInTheDocument()
   expect(screen.getByText('1 of 8')).toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveAttribute(
+    'placeholder',
+    'Answer the interviewer',
+  )
 
   for (let i = 0; i < 8; i++) {
     await user.type(screen.getByRole('textbox', { name: 'Your answer' }), `Answer ${i + 1}{Enter}`)
@@ -59,7 +63,16 @@ test('a mock interview asks question after question with no scores, then assesse
   // The assessment, and every answer saved like a drill
   expect(await screen.findByRole('heading', { name: 'Mock interview results' })).toBeInTheDocument()
   expect(screen.getByText('A steady interview.')).toBeInTheDocument()
-  expect(screen.getByText('10.0/10')).toBeInTheDocument()
+  expect(
+    within(screen.getByRole('region', { name: 'How it went' })).getByText('10.0/10'),
+  ).toBeInTheDocument()
+  // One heading level below the page's "AI Coach", and each answer opens its question
+  expect(screen.getByRole('heading', { name: 'Mock interview results' }).tagName).toBe('H2')
+  const rows = within(screen.getByRole('region', { name: 'Each question' })).getAllByRole('button')
+  expect(rows).toHaveLength(8)
+  expect(rows[0]).toHaveTextContent('10.0/10')
+  await user.click(rows[0])
+  expect(window.location.pathname).toMatch(/^\/questions\/[A-Z]+-\d+$/)
   expect(kinds.filter((k) => k === 'answer')).toHaveLength(8)
   expect(kinds.at(-1)).toBe('summary')
   const saved = JSON.parse(localStorage.getItem('question-progress') ?? '{}')
@@ -90,7 +103,7 @@ test('a follow-up answer counts toward the question: scored on both answers toge
     { drills: {}, starred: {} },
   )
   saveMock(m)
-  render(<InterviewRunner id={m.id} onExit={() => {}} onNew={() => {}} />)
+  render(<InterviewRunner id={m.id} onNew={() => {}} />)
   await user.type(screen.getByRole('textbox', { name: 'Your answer' }), 'Not sure.{Enter}')
   expect(await screen.findByText('And what if the tax rate were zero?')).toBeInTheDocument()
   await user.type(screen.getByRole('textbox', { name: 'Your answer' }), 'Then no shield.{Enter}')
@@ -108,7 +121,7 @@ test('a running interview keeps setup collapsed without losing the recorded conv
   )
   m.setupTurns = [{ from: 'student', text: 'Set up a technical interview for this check.' }]
   saveMock(m)
-  render(<InterviewRunner id={m.id} onExit={() => {}} onNew={() => {}} />)
+  render(<InterviewRunner id={m.id} onNew={() => {}} />)
   const setup = screen.getByText('Set up a technical interview for this check.')
   expect(setup).not.toBeVisible()
   expect(screen.getByRole('textbox', { name: 'Your answer' })).toBeVisible()

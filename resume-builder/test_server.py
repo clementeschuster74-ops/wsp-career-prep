@@ -190,14 +190,14 @@ class GatewayTests(unittest.TestCase):
         for flag in ('false', 'TRUE', ''):
             self.assertEqual(credentials(dict(environment, WORKSPACE_PUBLIC_ACCESS=flag)), b'test:test')
 
-    def test_api_dispatch_keeps_resume_voice_live_on_resume_backend(self):
+    def test_api_dispatch_routes_interview_resume_and_coach_backends(self):
         class RoutingHandler(Handler):
             def proxy(self, port=None, path=None):
                 self.respond(200, str(port or self.server.backend_port).encode())
         with gateway(handler=RoutingHandler) as port:
             for path in ('/api/drill', '/api/drill/status', '/api/session', '/api/interview', '/api/voice', '/api/voice/status'):
                 self.assertEqual(request(port, path)[2], b'18896')
-            for path in ('/api/bootstrap', '/api/voice/live', '/api/pdf', '/api/import'):
+            for path in ('/api/bootstrap', '/api/voice/transcribe', '/api/pdf', '/api/import'):
                 self.assertEqual(request(port, path)[2], b'18895')
             self.assertEqual(request(port, '/coach-api/coach')[2], b'4194')
 

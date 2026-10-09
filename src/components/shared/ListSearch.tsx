@@ -1,7 +1,7 @@
 import { Search, X } from 'lucide-react'
 
 // A list's search box, beside its Filters menu (Question Bank, Study Sessions). Escape or the ×
-// clears it.
+// clears it. On phones it takes the full width and grows to the 44px touch height.
 export function ListSearch({
   value,
   onChange,
@@ -12,7 +12,7 @@ export function ListSearch({
   label: string
 }) {
   return (
-    <label className="flex h-[30px] w-[280px] max-w-full items-center gap-1.5 rounded-md border border-card-border-hover bg-surface pl-2.5 focus-within:border-search-border-focus">
+    <label className="flex min-h-[38px] w-[340px] max-w-full items-center gap-1.5 rounded-lg border border-control-border bg-surface pl-2.5 max-[700px]:w-full">
       <Search aria-hidden="true" className="size-3.5 shrink-0 text-search-icon" strokeWidth={2} />
       <input
         type="search"
@@ -21,14 +21,14 @@ export function ListSearch({
         onKeyDown={(e) => e.key === 'Escape' && onChange('')}
         placeholder={label}
         aria-label={label}
-        className="h-full min-w-0 flex-1 bg-transparent text-[12.5px] text-ink outline-none placeholder:text-search-placeholder [&::-webkit-search-cancel-button]:hidden"
+        className="min-w-0 flex-1 self-stretch bg-transparent text-[13px] text-ink outline-none placeholder:text-search-placeholder [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear search"
-          className="mr-1 flex size-5 shrink-0 items-center justify-center rounded text-search-icon hover:bg-row hover:text-ink-strong"
+          className="enter-pop mr-1 flex size-7 shrink-0 items-center justify-center rounded text-search-icon transition-colors hover:bg-row hover:text-ink-strong"
         >
           <X className="size-3.5" strokeWidth={2} />
         </button>

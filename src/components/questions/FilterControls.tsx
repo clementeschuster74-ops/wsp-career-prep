@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { ArrowDownUp, Check, ChevronRight, SlidersHorizontal, Star, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -12,12 +19,12 @@ export type Facet = { key: string; label: string; options: FacetOption[]; select
 
 // Filters look like settings, not tabs: each set is one segmented control, its buttons joined
 // inside a single thin border with dividers between them (topics are the separate pills). A button
-// that's narrowing the list takes a light blue tint.
+// that is narrowing the list takes a light green tint.
 const group =
-  'filter-options flex h-[30px] shrink-0 divide-x divide-card-border-hover overflow-hidden rounded-md border border-card-border-hover'
+  'filter-options flex h-[30px] shrink-0 divide-x divide-control-border overflow-hidden rounded-md border border-control-border'
 const button = (on: boolean) =>
   cn(
-    'flex items-center gap-1.5 px-2.5 text-[11.5px] whitespace-nowrap transition-colors focus-visible:relative focus-visible:ring-2 focus-visible:ring-search-border-focus focus-visible:ring-inset focus-visible:outline-none',
+    'flex items-center gap-1.5 px-2.5 text-[11.5px] whitespace-nowrap transition-colors focus-visible:relative focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none',
     on ? 'bg-report font-medium text-ink-strong' : 'text-ink hover:bg-row hover:text-ink-strong',
   )
 
@@ -28,10 +35,7 @@ export function StarredToggle({ on, onChange }: { on: boolean; onChange: () => v
   return (
     <div className={group}>
       <button type="button" aria-pressed={on} onClick={onChange} className={button(on)}>
-        <Star
-          className={cn('size-3.5', on && 'fill-level-medium text-level-medium')}
-          strokeWidth={2}
-        />
+        <Star className="star-fill size-3.5" strokeWidth={2} />
         Starred
       </button>
     </div>
@@ -121,6 +125,21 @@ export function FilterMenu({
     setOpen(false)
     setSub(null)
   }
+  // On a short screen the menu opens upward when there's more room above the button than below,
+  // and is held to that room (it scrolls inside, see index.css), so it never runs off the screen.
+  const menuRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const menu = menuRef.current
+    if (!open || !menu || !buttonRef.current) return
+    const b = buttonRef.current.getBoundingClientRect()
+    // Below the phone's top bar, which the workspace's top margin makes room for
+    const bar = parseFloat(getComputedStyle(menu.closest('.app-workspace') ?? menu).marginTop) || 0
+    const below = window.innerHeight - b.bottom - 12
+    const above = b.top - bar - 12
+    const up = menu.offsetHeight > below && above > below
+    menu.toggleAttribute('data-up', up)
+    menu.style.setProperty('--menu-room', `${up ? above : below}px`)
+  }, [open])
   useEffect(() => {
     if (!open || !focusRoot.current) return
     const items = menuItems(rootRef.current?.querySelector('[data-level="root"]'))
@@ -284,10 +303,10 @@ export function FilterMenu({
             }
           }}
           className={cn(
-            'flex h-[30px] items-center gap-1.5 rounded-md border px-2.5 text-[12px] transition-colors focus-visible:ring-2 focus-visible:ring-search-border-focus focus-visible:outline-none',
+            'flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 text-[13px] transition-colors',
             open
               ? 'border-ink-strong bg-ink-strong text-on-ink'
-              : 'border-card-border-hover text-ink hover:bg-row hover:text-ink-strong',
+              : 'border-control-border text-ink hover:bg-row hover:text-ink-strong',
           )}
         >
           <SlidersHorizontal className="size-3.5" strokeWidth={2} />
@@ -296,7 +315,7 @@ export function FilterMenu({
             <span
               aria-hidden="true"
               className={cn(
-                'flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10.5px] font-semibold tabular-nums',
+                'enter-pop flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10.5px] font-semibold tabular-nums',
                 open ? 'bg-on-ink text-ink-strong' : 'bg-ink-strong text-on-ink',
               )}
             >
@@ -306,10 +325,11 @@ export function FilterMenu({
         </button>
         {open && (
           <div
+            ref={menuRef}
             role="menu"
             aria-label="Filters"
             data-level="root"
-            className="absolute top-full left-0 z-30 mt-1.5 w-[250px] rounded-xl border border-card-border bg-surface py-1.5 shadow-lg"
+            className="absolute top-full left-0 z-30 mt-1.5 w-[250px] rounded-xl border border-card-border bg-surface py-1.5 shadow-lg data-up:top-auto data-up:bottom-full data-up:mt-0 data-up:mb-1.5"
           >
             {facets.map((f) =>
               facetRow(
@@ -338,7 +358,7 @@ export function FilterMenu({
                   className="flex size-4 shrink-0 items-center justify-center text-icon-muted"
                 >
                   <Star
-                    className={cn('size-4', starred && 'fill-level-medium text-level-medium')}
+                    className={cn('size-4', starred && 'fill-current text-ink-strong')}
                     strokeWidth={1.75}
                   />
                 </span>
@@ -378,7 +398,7 @@ export function FilterMenu({
       {chips.map((c) => (
         <span
           key={c.key}
-          className="flex h-[26px] items-center gap-1.5 rounded-full bg-tab pr-1 pl-2.5 text-[12px] text-ink"
+          className="enter-pop flex h-[26px] items-center gap-1.5 rounded-full bg-tab pr-1 pl-2.5 text-[12px] text-ink"
         >
           {c.icon}
           {c.label}
@@ -387,7 +407,7 @@ export function FilterMenu({
               type="button"
               aria-label={`Remove ${c.label}`}
               onClick={c.remove}
-              className="flex size-4 items-center justify-center rounded-full text-icon-muted hover:text-ink-strong"
+              className="flex size-4 items-center justify-center rounded-full text-icon-muted transition-colors hover:text-ink-strong"
             >
               <X className="size-3" strokeWidth={2.25} />
             </button>

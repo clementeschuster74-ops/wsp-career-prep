@@ -81,17 +81,17 @@ try {
       assert.ok(m.scrollWidth <= m.clientWidth + 1, `${label}: ${role} long token wraps`);
       assert.ok(m.contrast >= 4.5, `${label}: ${role} contrast ${m.contrast}`);
     }
-    for (const name of ['Dictate', 'Talk it through', 'Send']) assert.equal(await page.getByRole('button', { name, exact: true }).isVisible(), true);
+    for (const name of ['Start dictation', 'Start voice conversation', 'Send']) assert.equal(await page.getByRole('button', { name, exact: true }).isVisible(), true);
     const studyInput = await metrics(input);
     assert.deepEqual([studyInput.font, studyInput.line, studyInput.weight], ['16px', '24px', '400']);
     await noOverflow(page, `Study ${label}`);
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
     assert.ok(await breadcrumb.locator('ol').evaluate(el => el.scrollWidth <= el.clientWidth + 1), `${label}: breadcrumbs stay within their space`);
-    const back = await breadcrumb.getByRole('button', { name: 'Back to all sessions' }).boundingBox();
+    const back = await breadcrumb.getByRole('button', { name: 'Back to Sessions' }).boundingBox();
     assert.ok(back.width >= 44 && back.height >= 44, `${label}: back target remains 44px`);
     if ([1440, 390].includes(width)) await page.screenshot({ path: `${output}/conversation-study-${label}.png` });
 
-    await page.getByRole('button', { name: 'Ask Coach', exact: true }).click();
+    await page.evaluate(() => { location.hash = '#/ask' });
     const frame = await (await page.locator('iframe[title="Coach workspace"]').elementHandle()).contentFrame();
     const askInput = frame.locator('.coach-composer-input').first();
     await askInput.waitFor();

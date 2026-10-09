@@ -41,7 +41,7 @@ import { Bar, secondaryButton } from './Dashboard'
 // spots and the Question Bank all see it.
 
 const primary =
-  'flex min-h-10 items-center justify-center gap-2 rounded-lg bg-ink-strong px-[18px] text-[13.5px] font-medium whitespace-nowrap text-on-ink hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50'
+  'flex min-h-10 items-center justify-center gap-2 rounded-lg bg-ink-strong px-[18px] text-[13.5px] font-medium whitespace-nowrap text-on-ink transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50'
 
 export function PlacementTest() {
   const progress = useProgress()
@@ -55,7 +55,7 @@ export function PlacementTest() {
         <button
           type="button"
           onClick={() => navigate(PAGE_PATH['report-card'])}
-          className="-ml-2 flex min-h-8 items-center gap-1 rounded-md px-2 text-[12.5px] text-card-body hover:bg-row hover:text-ink-strong"
+          className="-ml-2 flex min-h-8 items-center gap-1 rounded-md px-2 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong"
         >
           <ChevronLeft className="size-3.5" strokeWidth={2} />
           Progress
@@ -195,7 +195,7 @@ function Runner({ test }: { test: Placement }) {
         <button
           type="button"
           onClick={() => navigate(PAGE_PATH['report-card'])}
-          className="flex min-h-8 shrink-0 items-center rounded-md px-2 text-[12.5px] text-card-body hover:bg-row hover:text-ink-strong"
+          className="flex min-h-8 shrink-0 items-center rounded-md px-2 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong"
         >
           Stop for now
         </button>
@@ -301,7 +301,7 @@ function Ask({
                 } else speech.start(text)
               }}
               className={cn(
-                'absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-full border border-card-border-hover px-3 text-[12.5px] font-medium',
+                'absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-full border border-card-border-hover px-3 text-[12.5px] font-medium transition-colors',
                 speech.listening ? 'bg-brand-soft text-brand' : 'bg-surface text-ink hover:bg-row',
               )}
             >
@@ -467,7 +467,7 @@ function Results({ test }: { test: Placement }) {
                   <button
                     type="button"
                     onClick={() => navigate(`${PAGE_PATH['question-bank']}/${x.number}`)}
-                    className="flex min-h-11 w-full items-center gap-3 px-1 text-left text-[13px] hover:bg-row"
+                    className="flex min-h-11 w-full items-center gap-3 px-1 text-left text-[13px] transition-colors hover:bg-row"
                   >
                     <span className="w-14 shrink-0 text-[11.5px] tracking-[0.02em] text-muted">
                       {x.number}

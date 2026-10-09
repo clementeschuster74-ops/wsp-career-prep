@@ -3,84 +3,49 @@ import userEvent from '@testing-library/user-event'
 import App from '@/App'
 import { DEFAULT_SETUP, startMock } from '@/data/mock'
 import { mockById, resetProgress, saveMock } from '@/data/progress'
+import { openMockSetup } from '@/lib/coachMode'
+import { navigate } from '@/lib/router'
 import { InterviewRunner } from './InterviewRunner'
 
 beforeEach(() => resetProgress())
 
-test('unrelated sidebar navigation retains the entire unfinished mock setup', async () => {
+test('an unfinished mock setup is kept while elsewhere, and comes back when setup reopens', async () => {
   window.history.replaceState(null, '', '/mock-interviews/new')
   const user = userEvent.setup()
   render(<App />)
-  await user.click(await screen.findByRole('button', { name: /Technical-Heavy/ }))
+  await user.click(await screen.findByRole('button', { name: /Technical-heavy/ }))
   const draft = screen.getByRole('textbox', { name: 'Message the coordinator' })
   await user.type(draft, 'Keep this while checking progress')
   await user.click(screen.getByRole('button', { name: 'Progress' }))
   await screen.findByRole('heading', { name: 'Progress' })
-  expect(screen.queryByRole('button', { name: 'Ask Coach' })).not.toBeInTheDocument()
+  // The hidden setup ignores its number-key shortcuts
   await user.keyboard('2')
+  // AI Coach opens its start screen; starting a mock from there returns to the same setup
   await user.click(screen.getByRole('button', { name: 'AI Coach' }))
+  expect(window.location.pathname).toBe('/coach')
+  act(() => openMockSetup())
   expect(screen.getByRole('textbox', { name: 'Message the coordinator' })).toBe(draft)
   expect(draft).toHaveValue('Keep this while checking progress')
   expect(screen.getByRole('dialog', { name: 'How challenging should I make it?' })).toBeVisible()
 })
 
-test('switching modes preserves setup choices and draft without hidden keyboard shortcuts', async () => {
+test('back from setup opens Sessions with Mock picked; the old address lists all interviews', async () => {
   window.history.replaceState(null, '', '/mock-interviews/new')
   const user = userEvent.setup()
   render(<App />)
-  await user.click(await screen.findByRole('button', { name: /Technical-Heavy/ }))
-  const draft = screen.getByRole('textbox', { name: 'Message the coordinator' })
-  await user.type(draft, 'Keep this setup draft')
-  await user.click(screen.getByRole('button', { name: 'Ask Coach' }))
-  await user.keyboard('2')
-  expect(screen.queryByRole('textbox', { name: 'Message the coordinator' })).not.toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Mock Interview' }))
-  expect(screen.getByRole('textbox', { name: 'Message the coordinator' })).toBe(draft)
-  expect(draft).toHaveValue('Keep this setup draft')
-  expect(screen.getByRole('dialog', { name: 'How challenging should I make it?' })).toBeVisible()
+  const crumb = await screen.findByRole('navigation', { name: 'Breadcrumb' })
+  expect(crumb).toHaveTextContent(/^AI Coach\/Sessions\/Mock\s*Setup/)
+  await user.click(within(crumb).getByRole('button', { name: 'Back to Sessions' }))
+  expect(window.location.pathname).toBe('/coach')
+  expect(screen.getByRole('tab', { name: 'Sessions' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('button', { name: 'Session type: Mock interview' })).toBeInTheDocument()
+  act(() => navigate('/mock-interviews'))
   expect(
-    within(screen.getByRole('region', { name: 'Set up a mock interview' })).getByText(
-      'Technical-Heavy',
-    ),
+    await screen.findByRole('heading', { level: 1, name: 'All interviews' }),
   ).toBeInTheDocument()
 })
 
-test('sidebar returns to Ask Coach and the Mock Interview mode opens its home', async () => {
-  window.history.replaceState(null, '', '/coach')
-  const user = userEvent.setup()
-  render(<App />)
-  await user.click(
-    within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', {
-      name: 'Progress',
-    }),
-  )
-  await screen.findByRole('heading', { name: 'Progress' })
-  await user.click(
-    within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', {
-      name: 'AI Coach',
-    }),
-  )
-  expect(window.location.pathname).toBe('/coach')
-  expect(screen.getByRole('navigation', { name: 'AI Coach modes' })).toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Mock Interview' }))
-  expect(window.location.pathname).toBe('/mock-interviews')
-  await user.click(await screen.findByRole('button', { name: 'Start a Mock Interview' }))
-  expect(window.location.pathname).toBe('/mock-interviews/new')
-})
-
-test('Mock Interview mode returns to the library and its start action opens setup', async () => {
-  window.history.replaceState(null, '', '/mock-interviews')
-  const user = userEvent.setup()
-  render(<App />)
-  await user.click(screen.getByRole('button', { name: 'Ask Coach' }))
-  await user.click(screen.getByRole('button', { name: 'Mock Interview' }))
-  expect(window.location.pathname).toBe('/mock-interviews')
-  await user.click(await screen.findByRole('button', { name: 'Start a Mock Interview' }))
-  expect(window.location.pathname).toBe('/mock-interviews/new')
-  expect(await screen.findByRole('textbox', { name: 'Message the coordinator' })).toBeInTheDocument()
-})
-
-test('pending setup can resolve while Chat is active without starting an interview or stealing the route', async () => {
+test('pending setup can resolve while Ask is open without starting an interview or stealing the route', async () => {
   let resolve!: (value: unknown) => void
   vi.stubGlobal(
     'fetch',
@@ -98,7 +63,7 @@ test('pending setup can resolve while Chat is active without starting an intervi
     await screen.findByRole('textbox', { name: 'Message the coordinator' }),
     'Start a technical interview{Enter}',
   )
-  await user.click(screen.getByRole('button', { name: 'Ask Coach' }))
+  act(() => navigate('/ask'))
   await act(async () =>
     resolve({
       ok: true,
@@ -116,8 +81,8 @@ test('pending setup can resolve while Chat is active without starting an intervi
       }),
     }),
   )
-  expect(window.location.pathname).toBe('/coach')
-  await user.click(screen.getByRole('button', { name: 'Mock Interview' }))
+  expect(window.location.pathname).toBe('/ask')
+  act(() => openMockSetup())
   expect(screen.getByRole('dialog', { name: 'Ready to begin?' })).toBeVisible()
 })
 
@@ -138,7 +103,7 @@ test('pending scoring stays single, cannot be ended concurrently and does not st
     { drills: {}, starred: {} },
   )
   saveMock(mock)
-  const props = { id: mock.id, onExit: () => {}, onNew: () => {} }
+  const props = { id: mock.id, onNew: () => {} }
   const user = userEvent.setup()
   const root = render(
     <>

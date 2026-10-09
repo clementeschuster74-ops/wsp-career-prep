@@ -3,21 +3,23 @@
   min-width: 0;
   width: 100%;
 }
+/* Matches the Ask Coach composer (coach/embedded.css): one 44px line inside 4px padding, so the
+   text and every control share a center; extra lines grow upward with the controls at the bottom. */
 .ai-composer.wsp-ai-composer {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: end;
   gap: 8px;
-  min-height: 76px;
-  padding: 12px;
+  min-height: 54px;
+  padding: 4px 8px;
   border: 1px solid var(--color-card-border-hover);
-  border-radius: 22px;
+  border-radius: 28px;
   background: color-mix(in srgb, var(--color-page) 94%, var(--color-ink) 6%);
   box-shadow: none;
 }
 .ai-composer.wsp-ai-composer:has(textarea:focus-visible) {
-  border-color: var(--color-muted);
-  box-shadow: none;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
 }
 .ai-composer.wsp-ai-composer textarea {
   field-sizing: content;
@@ -47,8 +49,7 @@
   gap: 8px;
 }
 .wsp-composer-controls button,
-.wsp-composer-more summary,
-.wsp-composer-status button {
+.wsp-composer-more summary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -62,30 +63,41 @@
   cursor: pointer;
 }
 .wsp-composer-controls button:hover,
-.wsp-composer-more summary:hover,
-.wsp-composer-status button:hover {
+.wsp-composer-more summary:hover {
   background: var(--color-row);
-}
-.wsp-composer-controls button:focus-visible,
-.wsp-composer-more summary:focus-visible,
-.wsp-composer-menu button:focus-visible,
-.wsp-composer-status button:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
 }
 .wsp-composer-controls .wsp-composer-send {
   border: 1px solid var(--color-card-border-hover);
 }
-.wsp-composer-controls .wsp-composer-send:not(:disabled) {
-  border-color: var(--color-brand);
+/* Send, and End voice in its place: the one solid Bankers' Green control. */
+.wsp-composer-controls .wsp-composer-send:not(:disabled),
+.wsp-composer-controls .wsp-composer-end:not(:disabled) {
+  border: 1px solid var(--color-brand);
   background: var(--color-brand);
   color: var(--color-on-ink);
 }
-.wsp-composer-controls .wsp-composer-send:hover:not(:disabled) {
+.wsp-composer-controls .wsp-composer-send:hover:not(:disabled),
+.wsp-composer-controls .wsp-composer-end:hover:not(:disabled) {
   filter: brightness(0.95);
 }
+/* Mic live: a quiet ink-tinted circle. Muted: solid Hard red (darkened so the white icon clears
+   4.5:1), the same in both themes like the difficulty colors. */
+.wsp-composer-controls .wsp-composer-mute {
+  background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+.wsp-composer-controls .wsp-composer-mute:hover {
+  background: color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+.wsp-composer-controls .wsp-composer-mute[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--color-level-hard) 85%, black);
+  color: #fff;
+}
+.wsp-composer-controls .wsp-composer-mute[aria-pressed='true']:hover {
+  filter: brightness(0.92);
+}
 .wsp-composer-controls button:disabled {
-  opacity: 0.4;
+  color: var(--color-muted);
+  background: transparent;
   cursor: default;
 }
 .wsp-composer-controls button[aria-pressed='true'] {
@@ -103,7 +115,7 @@
 }
 .wsp-composer-menu {
   position: absolute;
-  bottom: calc(100% + 16px);
+  bottom: calc(100% + 12px);
   left: 0;
   z-index: 30;
   width: max-content;
@@ -129,15 +141,11 @@
 .wsp-composer-status {
   display: flex;
   align-items: center;
-  gap: 8px;
   min-height: 32px;
-  margin-bottom: 6px;
+  margin: 0 0 6px;
   font-size: 13px;
   line-height: 20px;
   color: var(--color-muted);
-}
-.wsp-composer-status span {
-  flex: 1;
 }
 @container (max-width: 480px) {
   .ai-composer.wsp-ai-composer {

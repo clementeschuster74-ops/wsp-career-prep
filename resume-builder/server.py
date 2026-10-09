@@ -3,7 +3,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.client import HTTPConnection
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
-from contextlib import closing
 from hashlib import sha256
 import argparse
 import base64
@@ -17,11 +16,13 @@ import select
 import socket
 from threading import Event, Thread
 
+import live_voice
+
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
 WORKSPACE_ID = sha256(str(PROJECT.resolve()).encode()).hexdigest()[:16]
 MAX_BODY = 160 * 1024 * 1024
-RESUME_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' blob: wss://generativelanguage.googleapis.com; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
+RESUME_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
 
 
 def public_origin(value):
@@ -115,35 +116,21 @@ class Handler(BaseHTTPRequestHandler):
     def error(self, status, message):
         self.respond(status, json.dumps({'error': {'code': 'LOCAL_SERVICE', 'message': message}}).encode())
 
-    def coach_voice_token(self):
+    def live(self, action):
         length = self.headers.get('Content-Length', '')
-        if self.command != 'POST' or self.headers.get('Content-Type', '').split(';')[0] != 'application/json' or not length.isdigit() or not 0 < int(length) <= 64:
-            return self.error(400, 'Voice session request is invalid.')
+        if self.command != 'POST' or self.headers.get('Content-Type', '').split(';')[0] != 'application/json' or not length.isdigit() or not 0 < int(length) <= 2 * live_voice.MAX_SDP:
+            return self.error(400, 'Voice request is invalid.')
         try:
-            if json.loads(self.rfile.read(int(length))) != {}:
-                return self.error(400, 'Voice session accepts no document or credential input.')
-            with closing(HTTPConnection('127.0.0.1', self.server.backend_port, timeout=50)) as backend:
-                backend.request('GET', '/api/bootstrap')
-                response = backend.getresponse()
-                bootstrap = json.loads(response.read())
-                if response.status != 200:
-                    raise ValueError('Backend unavailable')
-            if not isinstance(bootstrap, dict) or not isinstance(bootstrap.get('blankResume'), dict):
-                raise ValueError('Invalid bootstrap response')
-            # The existing issuer validates a blank template; no private resume is read.
-            body = json.dumps({'resume': bootstrap['blankResume'], 'messages': []}).encode()
-            with closing(HTTPConnection('127.0.0.1', self.server.backend_port, timeout=50)) as backend:
-                backend.request('POST', '/api/voice/live', body=body, headers={'Content-Type': 'application/json', 'Origin': f'http://127.0.0.1:{self.server.backend_port}'})
-                response = backend.getresponse()
-                result = json.loads(response.read())
-            if not isinstance(result, dict):
-                raise ValueError('Invalid voice response')
-            token = result.get('token')
-            if response.status != 200 or not isinstance(token, str) or not token.startswith('auth_tokens/') or len(token) > 8192:
-                return self.error(503, 'Voice is unavailable. Check the existing Gemini service connection and try again.')
-            self.respond(200, json.dumps({'token': token}).encode())
-        except (OSError, ValueError, KeyError):
-            self.error(503, 'Voice service could not connect. Try again.')
+            data = json.loads(self.rfile.read(int(length)))
+            if not isinstance(data, dict):
+                raise ValueError
+            result = (live_voice.start_session(data.get('sdp')) if action == 'session'
+                      else live_voice.answer(data.get('transcript'), self.server.coach_port))
+            self.respond(201 if action == 'session' else 200, json.dumps(result).encode())
+        except ValueError:
+            self.error(400, 'Voice request is invalid.')
+        except live_voice.VoiceError as error:
+            self.respond(error.status, json.dumps({'error': {'code': error.code, 'message': error.message}}).encode())
 
     def proxy(self, port=None, path=None):
         length = self.headers.get('Content-Length', '0')
@@ -206,8 +193,8 @@ class Handler(BaseHTTPRequestHandler):
         path = unquote(urlsplit(self.path).path)
         if any(segment in {'.', '..'} for segment in path.split('/')):
             return self.error(403, 'Invalid asset or endpoint path.')
-        if path == '/coach-api/voice-token':
-            return self.coach_voice_token()
+        if path in {'/coach-api/live/session', '/coach-api/live/delegate'}:
+            return self.live(path.rsplit('/', 1)[1])
         if path.startswith('/coach-api/'):
             if not re.fullmatch(r'/coach-api/(?:coach(?:/[a-z-]+)?|books(?:/[A-Za-z0-9:._/-]+)?|study-playlists/(?:status|generate)|question-reports)', path):
                 return self.error(404, 'Unknown Coach endpoint.')
@@ -227,7 +214,7 @@ class Handler(BaseHTTPRequestHandler):
         coach = path.startswith('/coach/')
         if coach:
             base, name = PROJECT / 'coach', path.removeprefix('/coach/') or 'index.html'
-            if name not in {'index.html', 'embedded.js', 'embedded.css', 'voice-bridge.js'}:
+            if name not in {'index.html', 'embedded.js', 'embedded.css'}:
                 return self.error(404, 'Unknown Coach asset.')
         elif path in {'/resume-builder/embedded.css', '/resume-builder/embedded.mjs'}:
             base, name = ROOT, path.rsplit('/', 1)[1]

@@ -72,11 +72,24 @@ for (const [file, before, after] of [
   ['docs_service.py', 'SLOTS = BoundedSemaphore(2)\n', ''],
   ['docs_service.py', "[node, str(ROOT / 'snapshot_document.mjs')]", "[node, '--max-old-space-size=64', '--max-semi-space-size=4', str(ROOT / 'snapshot_document.mjs')]"],
   ['resume_vision.py', "[node, str(Path(__file__).with_name('snapshot_resume.mjs'))]", "[node, '--max-old-space-size=64', '--max-semi-space-size=4', str(Path(__file__).with_name('snapshot_resume.mjs'))]"],
+  // GPT-Live in the gateway replaced the Gemini live-voice issuer; Gemini dictation stays.
+  ['server.py', ', transcribe_audio, live_token', ', transcribe_audio'],
+  ['server.py', ',\n                           "/api/voice/transcribe": transcribe_audio, "/api/voice/live": live_token}', ', "/api/voice/transcribe": transcribe_audio}'],
+  ['voice_service.py', 'from datetime import datetime, timedelta, timezone\n', ''],
+  ['voice_service.py', 'from resume_core import flattened_text, validate_resume\n', ''],
+  ['voice_service.py', 'LIVE_MODEL = "gemini-3.1-flash-live-preview"\n', ''],
 ]) {
   const destination = resolve(root, 'runtime/resume', file);
   const contents = await readFile(destination, 'utf8');
   assert.equal(contents.split(before).length, 2, `${file} render admission changed; review before packaging`);
   await writeFile(destination, contents.replace(before, after));
+}
+{
+  const destination = resolve(root, 'runtime/resume/voice_service.py');
+  const contents = await readFile(destination, 'utf8');
+  const issuer = contents.indexOf('\n\ndef live_token(data):');
+  assert(issuer > 0, 'Resume voice issuer changed; review before packaging');
+  await writeFile(destination, contents.slice(0, issuer).replace('Local Gemini voice gateway.', 'Local Gemini dictation (speech to text).') + '\n');
 }
 const resumeServerPath = resolve(root, 'runtime/resume/server.py');
 let resumeServer = await readFile(resumeServerPath, 'utf8');
@@ -100,6 +113,8 @@ await writeFile(deploymentPath, deployment);
 // Keep the measured memory/lifecycle corrections repeatable when refreshing the
 // compatible upstream snapshot. Fail closed if its source contracts changed.
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-memory.patch'], { cwd: root });
+// The Coach decides on its own when an answer needs the web (the manual toggle is removed).
+execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-native-search.patch'], { cwd: root });
 // These are authoritative release sources, not upstream snapshots. The Coach's question data
 // is generated from the main Question Bank by build-coach.mjs.
 for (const file of ['render_process.py', 'chromium-renderer.mjs', 'snapshot_document.mjs', 'snapshot_resume.mjs', 'scripts/verify-renderer.mjs']
@@ -113,7 +128,7 @@ for (const file of inventory) {
 await writeFile(resolve(root, 'runtime/manifest.json'), JSON.stringify({
   sources: { resume: 'render-deploy-wsp current compatible runtime', coach: 'WSP - HTML release runtime' },
   exclusions: ['credentials', 'private data', 'raw Book packs', 'browser storage', 'outputs', 'local dependencies'],
-  adaptations: ['Books excluded for 512 MB hosting', 'Coach questions generated from the main Question Bank', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override', 'Bounded asset streaming and cached readiness', 'Whole-tree render ownership and Linux orphan reaping', 'Release validated DOCX buffers before rendering'],
+  adaptations: ['Books excluded for 512 MB hosting', 'Coach questions generated from the main Question Bank', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override', 'Bounded asset streaming and cached readiness', 'Whole-tree render ownership and Linux orphan reaping', 'Release validated DOCX buffers before rendering', 'Coach searches the web natively when an answer needs it', 'Gemini live-voice issuer removed (GPT-Live runs in the gateway)'],
   files: inventory,
 }, null, 2) + '\n');
 console.log(`Snapshotted ${inventory.length} allowlisted runtime files; upstreams unchanged.`);

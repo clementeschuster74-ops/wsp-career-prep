@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ReactNode,
   type Ref,
 } from 'react'
 import { speechSupported, useSpeech, useVoice, voiceSupported } from '@/lib/speech'
@@ -13,11 +14,23 @@ import './AIComposer.css'
 
 type Action = { label: string; onClick: () => void }
 
+// How long a silence ends a spoken answer in study and setup (the words are in the field). The
+// browser reports words as they're heard and nothing during silence (its own restarts after a
+// quiet spell keep the text as is), so this is time since the last word. Explaining a concept
+// out loud has thinking pauses of two to three seconds; 3.5s lets those pass without a long wait.
+export const PAUSE_TO_SEND = 3500
+
+// One composer for every AI conversation. With voice on it stays the same pill, as on a call: the
+// field still takes typing (Enter sends it), and mute and end take the place of dictate, voice and
+// send. `mode` sits in the free space before them: the AI Coach's removable mode chip, or the fixed
+// mode inside a conversation.
+// Without `onVoice` there is no voice button.
 export function AIComposer({
   value,
   onChange,
   onSend,
   label,
+  placeholder = 'Ask Coach',
   inputRef,
   busy = false,
   disabled = false,
@@ -27,61 +40,53 @@ export function AIComposer({
   actions,
   error,
   voiceActive = false,
-  voicePaused = false,
-  onPauseVoice,
+  voiceMicOff = false,
+  onMuteVoice,
   onEndVoice,
+  mode,
 }: {
   value: string
   onChange: (value: string) => void
   onSend: () => void
   label: string
+  placeholder?: string
   inputRef?: Ref<HTMLTextAreaElement>
   busy?: boolean
   disabled?: boolean
   dictating?: boolean
   onDictate: () => void
-  onVoice: () => void
+  onVoice?: () => void
   actions: Action[]
   error?: string | null
   voiceActive?: boolean
-  voicePaused?: boolean
-  onPauseVoice?: () => void
+  // The mic is off: muted, or closed on the student's turn (typing, nothing heard, a mic error).
+  // The toggle then shows muted, and pressing it opens the mic.
+  voiceMicOff?: boolean
+  onMuteVoice?: () => void
   onEndVoice?: () => void
+  mode?: ReactNode
 }) {
   const [notice, setNotice] = useState('')
   const menu = useRef<HTMLDetailsElement>(null)
   const statusId = useId()
+  const status = error || notice || (dictating && !voiceActive ? 'Dictating · Stop to edit' : '')
   const send = () => {
     if (!disabled && !busy && value.trim()) onSend()
   }
+  // Voice on with the words arriving in the field (study, setup): a pause sends them, as in
+  // conversation. Drills and mock interviews hear the answer themselves and keep the field for typing.
+  const sendOnPause = useEffectEvent(send)
+  useEffect(() => {
+    if (!voiceActive || voiceMicOff || !dictating || !value.trim()) return
+    const t = setTimeout(sendOnPause, PAUSE_TO_SEND)
+    return () => clearTimeout(t)
+  }, [voiceActive, voiceMicOff, dictating, value])
   return (
     <div className="wsp-composer-wrap">
-      {(notice || error || dictating || voiceActive) && (
-        <div id={statusId} className="wsp-composer-status" role="status">
-          <span>
-            {error ||
-              notice ||
-              (voiceActive
-                ? voicePaused
-                  ? 'Voice paused'
-                  : 'Voice on · Send when ready'
-                : 'Dictating · Stop to edit')}
-          </span>
-          {voiceActive && (
-            <>
-              <button
-                type="button"
-                onClick={onPauseVoice}
-                aria-label={voicePaused ? 'Resume voice' : 'Mute voice'}
-              >
-                {voicePaused ? <Mic size={18} /> : <MicOff size={18} />}
-              </button>
-              <button type="button" onClick={onEndVoice} aria-label="End voice">
-                <X size={18} />
-              </button>
-            </>
-          )}
-        </div>
+      {status && (
+        <p id={statusId} className="wsp-composer-status" role="status">
+          {status}
+        </p>
       )}
       <form
         className="ai-composer wsp-ai-composer"
@@ -123,13 +128,13 @@ export function AIComposer({
         <textarea
           ref={inputRef}
           aria-label={label}
-          aria-describedby={notice || error || dictating || voiceActive ? statusId : undefined}
+          aria-describedby={status ? statusId : undefined}
           rows={1}
           value={value}
-          readOnly={dictating}
+          readOnly={dictating && !voiceActive}
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Ask Coach"
+          placeholder={voiceActive && dictating ? 'Listening… pause to send' : placeholder}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault()
@@ -137,55 +142,111 @@ export function AIComposer({
             }
           }}
         />
+        {/* Voice on and off share the button in each slot (same key), so focus stays put when
+            voice starts or ends. */}
         <div className="wsp-composer-controls">
-          <button
-            type="button"
-            aria-label={dictating ? 'Stop dictating' : 'Dictate'}
-            title={dictating ? 'Stop dictating' : 'Dictate'}
-            aria-pressed={dictating}
-            disabled={disabled || (busy && !dictating)}
-            onClick={() => {
-              setNotice(
-                speechSupported
-                  ? ''
-                  : 'Dictation is unavailable in this browser. You can keep typing.',
-              )
-              if (speechSupported) onDictate()
-            }}
-          >
-            <Mic size={20} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="Talk it through"
-            title="Talk it through"
-            aria-pressed={voiceActive}
-            disabled={disabled || busy}
-            onClick={() => {
-              const available = speechSupported && voiceSupported
-              setNotice(
-                available ? '' : 'Voice is unavailable in this browser. You can keep typing.',
-              )
-              if (available) onVoice()
-            }}
-          >
-            <AudioLines size={20} aria-hidden="true" />
-          </button>
-          <button
-            type="submit"
-            className="wsp-composer-send"
-            aria-label="Send"
-            disabled={disabled || busy || !value.trim()}
-          >
-            <ArrowUp size={20} aria-hidden="true" />
-          </button>
+          {mode}
+          {voiceActive ? (
+            <>
+              <button
+                key="mic"
+                type="button"
+                className="wsp-composer-mute"
+                // One name, its state in aria-pressed; the tooltip says the same
+                aria-label="Mute microphone"
+                aria-pressed={voiceMicOff}
+                title="Mute microphone"
+                disabled={disabled}
+                onClick={onMuteVoice}
+              >
+                <MicOff size={20} aria-hidden="true" />
+              </button>
+              <button
+                key="voice"
+                type="button"
+                className="wsp-composer-end"
+                aria-label="End voice"
+                title="End voice"
+                disabled={disabled}
+                onClick={onEndVoice}
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                key="mic"
+                type="button"
+                aria-label={dictating ? 'Stop dictation' : 'Start dictation'}
+                title={dictating ? 'Stop dictation' : 'Start dictation'}
+                aria-pressed={dictating}
+                disabled={disabled || (busy && !dictating)}
+                onClick={() => {
+                  setNotice(
+                    speechSupported
+                      ? ''
+                      : 'Dictation is unavailable in this browser. You can keep typing.',
+                  )
+                  if (speechSupported) onDictate()
+                }}
+              >
+                <Mic size={20} aria-hidden="true" />
+              </button>
+              {onVoice && (
+                <button
+                  key="voice"
+                  type="button"
+                  aria-label="Start voice conversation"
+                  title="Start voice conversation"
+                  disabled={disabled || busy}
+                  onClick={() => {
+                    const available = speechSupported && voiceSupported
+                    setNotice(
+                      available ? '' : 'Voice is unavailable in this browser. You can keep typing.',
+                    )
+                    if (available) onVoice()
+                  }}
+                >
+                  <AudioLines size={20} aria-hidden="true" />
+                </button>
+              )}
+              <button
+                key="send"
+                type="submit"
+                className="wsp-composer-send"
+                aria-label="Send"
+                disabled={disabled || busy || !value.trim()}
+              >
+                <ArrowUp size={20} aria-hidden="true" />
+              </button>
+            </>
+          )}
         </div>
       </form>
     </div>
   )
 }
 
-// Study and setup use an explicit send in voice mode; dictation never sends an unfinished draft.
+// The calm "working on it" mark in every AI conversation: three dots that fade in turn (still
+// under reduced motion). `children` is visible text; otherwise `label` is read to screen readers.
+export function Typing({ label, children }: { label: string; children?: ReactNode }) {
+  return (
+    <p className="flex items-center gap-2 py-2 text-[13.5px] text-muted" aria-label={label}>
+      {children ?? <span className="sr-only">{label}</span>}
+      <span className="flex gap-1" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="wsp-typing-dot size-1.5 rounded-full bg-icon-muted" />
+        ))}
+      </span>
+    </p>
+  )
+}
+
+// Voice in study and setup: each reply is read aloud, then the mic opens and the words fill the
+// field (a pause sends them, see AIComposer). Mute turns off only the mic; typing takes over from
+// the mic until the next reply or a press of the mic toggle. Plain dictation (voice off) never
+// sends an unfinished draft.
 export function useConversationVoice(
   draft: string,
   setDraft: (value: string) => void,
@@ -195,30 +256,39 @@ export function useConversationVoice(
   const speech = useSpeech()
   const voice = useVoice()
   const [enabled, setEnabled] = useState(false)
-  const [paused, setPaused] = useState(false)
+  const [muted, setMuted] = useState(false)
+  // Waiting on the coach: a reply being read aloud, or a sent answer not yet answered. The mic
+  // opens by itself after that, so it isn't "off".
+  const [waiting, setWaiting] = useState(false)
   const live = useRef(false)
-  const pausedRef = useRef(false)
+  const mutedRef = useRef(false)
   const playback = useRef(0)
-  const readReply = useEffectEvent((text: string) => {
-    if (!live.current || pausedRef.current) return
+  const speakReply = (text: string) => {
+    if (!live.current) return
     const turn = ++playback.current
     speech.stop()
+    setWaiting(true)
     voice.say(text, () => {
-      if (turn === playback.current && live.current && !pausedRef.current) speech.start(draft)
+      if (turn !== playback.current || !live.current) return
+      setWaiting(false)
+      if (!mutedRef.current) speech.start(draft)
     })
-  })
-  const stop = () => {
-    playback.current++
+  }
+  const readReply = useEffectEvent(speakReply)
+  // Closes the mic, keeping what it heard in the draft.
+  const stopListening = () => {
     if (speech.listening) setDraft(speech.transcript)
     speech.stop()
-    voice.hush()
   }
   const end = () => {
     live.current = false
-    stop()
+    playback.current++
+    stopListening()
+    voice.hush()
     setEnabled(false)
-    setPaused(false)
-    pausedRef.current = false
+    setMuted(false)
+    setWaiting(false)
+    mutedRef.current = false
   }
   const deactivate = useEffectEvent(end)
   useLayoutEffect(() => {
@@ -236,30 +306,32 @@ export function useConversationVoice(
   useEffect(() => {
     remember()
   }, [speech.transcript, speech.listening])
+  const micOff = enabled && (muted || (!waiting && !speech.listening))
   return {
     speech,
     voiceActive: enabled,
-    voicePaused: paused,
+    voiceMicOff: micOff,
     onVoice: () => {
-      if (enabled) return end()
       live.current = true
       setEnabled(true)
-      readReply(reply)
+      speakReply(reply)
     },
     onEndVoice: end,
-    onPauseVoice: () => {
-      pausedRef.current = !pausedRef.current
-      setPaused(pausedRef.current)
-      if (pausedRef.current) stop()
-      else speech.start(draft)
+    onMuteVoice: () => {
+      mutedRef.current = !micOff
+      setMuted(mutedRef.current)
+      if (mutedRef.current) stopListening()
+      else if (!voice.speaking) {
+        setWaiting(false)
+        speech.start(draft)
+      }
+    },
+    onChange: (value: string) => {
+      if (live.current && speech.listening) speech.stop()
+      setDraft(value)
     },
     onDictate: () => {
-      playback.current++
-      if (enabled) {
-        pausedRef.current = speech.listening
-        setPaused(speech.listening)
-      }
-      if (speech.listening) stop()
+      if (speech.listening) stopListening()
       else {
         voice.hush()
         speech.start(draft)
@@ -267,6 +339,7 @@ export function useConversationVoice(
     },
     beforeSend: () => {
       playback.current++
+      if (live.current) setWaiting(true)
       speech.stop()
       voice.hush()
       speech.setTranscript('')

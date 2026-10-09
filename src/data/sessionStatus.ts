@@ -18,6 +18,31 @@ export function sessionStatus(lesson: Lesson, progress: Progress): LessonStatus 
   return lesson.status
 }
 
+// Where the student is in a session: how many of its concepts are understood or shaky, the concept
+// it's on (the latest conversation's, else the first not yet understood), and when they last
+// studied it.
+export function sessionProgress(lessonId: string, progress: Progress) {
+  const syllabus = syllabusFor(lessonId)
+  const marks = progress.sessions[lessonId] ?? {}
+  const conversations = conversationsFor(progress, lessonId)
+  const count = (status: string) => syllabus.filter((i) => marks[i.id]?.status === status).length
+  return {
+    syllabus,
+    marks,
+    conversations,
+    understood: count('understood'),
+    shaky: count('shaky'),
+    current:
+      syllabus.find((i) => i.id === conversations[0]?.current) ??
+      syllabus.find((i) => marks[i.id]?.status !== 'understood'),
+    last: Math.max(
+      0,
+      ...Object.values(marks).map((m) => m.at),
+      ...conversations.map((c) => c.updatedAt),
+    ),
+  }
+}
+
 // The library's Status filter (in the Filters menu on All sessions).
 export const SESSION_STATUSES: { id: LessonStatus; label: string }[] = [
   { id: 'in-progress', label: 'In progress' },
