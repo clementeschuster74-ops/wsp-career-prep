@@ -185,7 +185,7 @@ export function SearchDialog({
                 setActive(to)
               } else if (e.key === 'Enter') rows[current]?.open()
             }}
-            placeholder="Search sessions, mocks and chats"
+            placeholder="Search your history"
             className="search-input h-full min-w-0 flex-1 bg-transparent text-[16px] text-ink-strong placeholder:text-search-placeholder"
           />
           <Kbd className="mr-2 max-sm:hidden pointer-coarse:hidden">esc</Kbd>
@@ -241,9 +241,6 @@ export function SearchDialog({
                 {group.map((row) => {
                   const i = ++n
                   const Icon = ICON[row.kind]
-                  const meta = [row.meta, row.at ? shortDate(row.at) : '']
-                    .filter(Boolean)
-                    .join(' · ')
                   return (
                     <div
                       key={row.kind + row.key}
@@ -267,9 +264,15 @@ export function SearchDialog({
                           <span className="min-w-0 flex-1 truncate text-[14px] text-ink-strong">
                             <Marked text={row.title} query={q} />
                           </span>
-                          {meta && (
-                            <span className="max-w-[40%] shrink-0 truncate text-[12px] text-muted">
-                              {meta}
+                          {/* The date always shows; on phones the topic gives the title its room */}
+                          {row.meta && (
+                            <span className="max-w-[40%] shrink-0 truncate text-[12px] text-muted max-sm:hidden">
+                              {row.meta}
+                            </span>
+                          )}
+                          {row.at && (
+                            <span className="shrink-0 text-[12px] whitespace-nowrap text-muted">
+                              {shortDate(row.at)}
                             </span>
                           )}
                         </div>
