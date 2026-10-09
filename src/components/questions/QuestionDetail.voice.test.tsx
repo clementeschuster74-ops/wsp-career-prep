@@ -27,7 +27,7 @@ test('focus stays in the drill as it starts talking and as it switches to the ch
   render(<QuestionDetail {...props()} />)
   await user.click(screen.getByRole('button', { name: 'Drill this question' }))
   expect(screen.getByRole('button', { name: /Interviewer|done answering/ })).toHaveFocus()
-  await user.click(screen.getByRole('button', { name: 'End voice and switch to chat' }))
+  await user.click(screen.getByRole('button', { name: 'End voice' }))
   await waitFor(() => expect(screen.getByRole('textbox', { name: 'Message' })).toHaveFocus())
 })
 
@@ -35,7 +35,5 @@ test('opening a drill through navigation does not reuse a saved voice preference
   render(<QuestionDetail autoDrill {...props()} />)
   expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Start voice conversation' })).toBeInTheDocument()
-  expect(
-    screen.queryByRole('button', { name: 'End voice and switch to chat' }),
-  ).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'End voice' })).not.toBeInTheDocument()
 })

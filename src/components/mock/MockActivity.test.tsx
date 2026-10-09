@@ -1,7 +1,7 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DEFAULT_SETUP, startMock } from '@/data/mock'
-import { saveMock } from '@/data/progress'
+import { mockById, saveMock } from '@/data/progress'
 import { InterviewRunner } from './InterviewRunner'
 import { MockCoordinator } from './MockCoordinator'
 
@@ -39,7 +39,7 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers())
 
-test('muting and ending interview voice block late speech callbacks and preserve the draft', async () => {
+test('muting keeps the mic off after the question, and ending blocks late callbacks and keeps the draft', async () => {
   const mock = startMock(DEFAULT_SETUP, 'Investment Banking', { drills: {}, starred: {} })
   saveMock(mock)
   const props = { id: mock.id, onExit: () => {}, onNew: () => {} }
@@ -48,19 +48,23 @@ test('muting and ending interview voice block late speech callbacks and preserve
   await user.type(screen.getByRole('textbox', { name: 'Your answer' }), 'Typed first')
   await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
   const lateCallback = spoken.callback!
-  await user.click(screen.getByRole('button', { name: 'Mute voice' }))
+  const mute = screen.getByRole('button', { name: 'Mute microphone' })
+  await user.click(mute)
+  expect(mute).toHaveAttribute('aria-pressed', 'true')
+  expect(voice.hush).not.toHaveBeenCalled()
   act(lateCallback)
   expect(speech.start).not.toHaveBeenCalled()
-  await user.click(screen.getByRole('button', { name: 'Resume voice' }))
-  act(lateCallback)
+  await user.click(mute)
   expect(speech.start).toHaveBeenCalledTimes(1)
   speech.listening = true
   speech.transcript = 'spoken second'
   root.rerender(<InterviewRunner {...props} />)
+  // The toggle follows the real mic: live again once it's listening
+  expect(mute).toHaveAttribute('aria-pressed', 'false')
   speech.stop.mockImplementationOnce(() => {
     speech.listening = false
   })
-  await user.click(screen.getByRole('button', { name: 'End voice and switch to chat' }))
+  await user.click(screen.getByRole('button', { name: 'End voice' }))
   speech.listening = false
   root.rerender(<InterviewRunner {...props} />)
   expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveValue(
@@ -68,6 +72,24 @@ test('muting and ending interview voice block late speech callbacks and preserve
   )
   act(lateCallback)
   expect(speech.start).toHaveBeenCalledTimes(1)
+})
+
+test('in interview voice mode the same composer sends a typed answer to the interviewer', async () => {
+  const mock = startMock(DEFAULT_SETUP, 'Investment Banking', { drills: {}, starred: {} })
+  saveMock(mock)
+  render(<InterviewRunner id={mock.id} onExit={() => {}} onNew={() => {}} />)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
+  expect(screen.getByRole('button', { name: 'End voice' })).toHaveFocus()
+  expect(screen.queryByRole('button', { name: 'Send' })).not.toBeInTheDocument()
+  await user.type(screen.getByRole('textbox', { name: 'Your answer' }), 'Typed in voice{Enter}')
+  await waitFor(() =>
+    expect(mockById(mock.id)!.rounds[0].turns).toContainEqual({
+      from: 'student',
+      text: 'Typed in voice',
+    }),
+  )
+  expect(screen.getByRole('button', { name: 'Mute microphone' })).toBeInTheDocument()
 })
 
 test('pausing the retained interviewer saves dictation and blocks late voice/autosubmit callbacks', async () => {
