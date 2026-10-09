@@ -6,14 +6,13 @@ import { TOPIC_QUESTIONS } from '@/data/questions'
 
 // The interviews suggested on the Mock Interviews page, for the app's role: A good place to start
 // (built from the student's own record) and the role's catalog (the headline set, then More
-// interviews). Picking one opens the coordinator with its prompt said and the setup filled in.
+// interviews). Picking one opens the coordinator with the setup filled in.
 export type Suggestion = {
   id: string
   title: string
   // How long it runs ("20 min").
   time: string
   detail: string
-  prompt: string
   // What the coordinator adds when confirming it (e.g. how many questions a list holds).
   note?: string
   setup: MockSetup
@@ -59,7 +58,6 @@ function forYou(
       title: 'Strengthen your weak areas',
       time: timeOf({ ...DEFAULT_SETUP, count: k }),
       detail: 'Built around the topics where you’ve struggled most recently.',
-      prompt: 'Give me a mock interview on the questions I’ve scored under 6 and my weak spots.',
       note: `You have ${plural(weak, 'question you scored under 6 or that tests a weak spot', 'questions you scored under 6 or that test your weak spots')}. ${weak > k ? `I’ll pick ${k} of them.` : 'I’ll ask all of them.'}`,
       setup: { ...DEFAULT_SETUP, source: 'needs-work', count: k },
       group: 'for-you',
@@ -73,7 +71,6 @@ function forYou(
       title: `${topics.map((t) => CHAPTER_SHORT[t]).join(' & ')} tune-up`,
       time: timeOf(setup),
       detail: 'Recommended based on your recent drill performance.',
-      prompt: `Give me a quick tune-up on ${topics.join(' and ')}.`,
       setup,
       group: 'for-you',
     })
@@ -91,7 +88,6 @@ function forYou(
       title: 'Your starred questions',
       time: timeOf(setup),
       detail: `${plural(starred, 'question', 'questions')} you’ve starred, asked like a real interview.`,
-      prompt: 'Give me a mock interview on my starred questions.',
       note:
         starred > MAX_COUNT
           ? `You have ${starred} starred questions. I’ll take ${MAX_COUNT} of them.`
@@ -109,7 +105,6 @@ function forYou(
       title: 'Always-asked questions you haven’t tried',
       time: timeOf({ ...DEFAULT_SETUP, count: k }),
       detail: 'Always-asked questions on your list you haven’t drilled yet.',
-      prompt: 'Give me a mock interview on the always-asked questions I haven’t drilled yet.',
       note: `You have ${plural(untried, 'always-asked question', 'always-asked questions')} on your list you haven’t drilled. ${untried > k ? `I’ll pick ${k} of them.` : 'I’ll ask all of them.'}`,
       setup: { ...DEFAULT_SETUP, mix: 'technical', source: 'not-tried', count: k },
       group: 'for-you',
@@ -128,7 +123,6 @@ export function suggestionsFor(
     title: c.title,
     time: c.time,
     detail: c.detail,
-    prompt: c.prompt,
     setup: { ...DEFAULT_SETUP, ...c.setup },
     group: c.more ? ('more' as const) : ('popular' as const),
   }))

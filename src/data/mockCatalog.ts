@@ -13,8 +13,6 @@ export type CatalogInterview = {
   // How long it runs, as the card shows it ("25–30 min").
   time: string
   detail: string
-  // What picking it says to the coordinator.
-  prompt: string
   setup: Partial<MockSetup>
   // Under "More interviews".
   more?: true
@@ -39,7 +37,6 @@ const firstRound = (detail: string, topics: Chapter[] = []): CatalogInterview =>
   title: 'First round',
   time: '25–30 min',
   detail,
-  prompt: 'Give me a realistic first-round interview.',
   setup: { mix: 'full', topics, difficulty: 'adaptive', ...ask(11) },
 })
 const behavioral = (detail: string): CatalogInterview => ({
@@ -47,7 +44,6 @@ const behavioral = (detail: string): CatalogInterview => ({
   title: 'Behavioral & fit',
   time: '20 min',
   detail,
-  prompt: 'Let’s practice behavioral and fit questions.',
   setup: { mix: 'behavioral', difficulty: 'adaptive', ...ask(8) },
 })
 const topic = (
@@ -60,16 +56,11 @@ const topic = (
   extra: Partial<MockSetup> & { more?: true } = {},
 ): CatalogInterview => {
   const { more, ...setup } = extra
-  // Mid-sentence, a sentence-case title drops its capital (acronyms like LBO keep theirs).
-  const spoken = /^[A-Z][a-z]/.test(title) ? title[0].toLowerCase() + title.slice(1) : title
-  // A title that already ends in "interview" ("Case interview") isn't said twice.
-  const kind = /\binterview$/i.test(spoken) ? spoken : `${spoken} interview`
   return {
     id,
     title,
     time,
     detail,
-    prompt: `Let’s do the ${kind}.`,
     setup: { mix: 'technical', topics, difficulty: 'adaptive', ...ask(count), ...setup },
     ...(more ? { more } : {}),
   }
@@ -95,7 +86,6 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
       time: '30–45 min',
       detail:
         'Broader and more demanding, with deeper follow-ups, judgment questions and less predictable topics.',
-      prompt: 'Run me through a Superday interview.',
       setup: { mix: 'full', topics: [], difficulty: 'advanced', length: 'interview' },
     },
     behavioral(
@@ -199,7 +189,6 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
       time: '30–45 min',
       detail:
         'A tougher adaptive interview combining LBO mechanics, investment judgment and deal discussion.',
-      prompt: 'Give me a tough, advanced interview.',
       setup: {
         mix: 'full',
         topics: [LBO, IND, VAL, BEH],

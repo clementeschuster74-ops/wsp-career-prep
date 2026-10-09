@@ -1168,10 +1168,6 @@ select {
 .mock-setup {
   overflow-y: auto;
 }
-.mock-setup .mock-transcript {
-  flex: 0 1 auto;
-  max-height: min(32dvh, 288px);
-}
 .app-workspace > .study-library {
   padding-top: 24px;
 }
@@ -1367,10 +1363,11 @@ select {
   }
 }
 /* Below desktop the setup stage scrolls as one piece, with no scroller inside it: the transcript
-   at its own height, then the open card in full. */
+   at its own height (filling the screen when short, so the dock sits at the bottom), then the open
+   card in full. */
 @media (max-width: 900px) {
   .mock-setup .mock-transcript {
-    flex: none;
+    flex: 1 0 auto;
     min-height: 0;
     max-height: none;
     overflow: visible;
@@ -1401,6 +1398,11 @@ select {
   .mock-dock[data-card]:not([data-own-words]) > .wsp-composer-wrap,
   .mock-dock[data-own-words] > [role='dialog'] {
     display: none;
+  }
+  /* The composer alone stays pinned to the bottom while the thread scrolls above it. */
+  .mock-dock[data-own-words] {
+    position: sticky;
+    bottom: 0;
   }
 }
 .setup-disclosure:not([open]) .setup-hide,
