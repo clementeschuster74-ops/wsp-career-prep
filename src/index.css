@@ -20,8 +20,8 @@
   --color-icon-faint: #7c8780;
 
   --color-field-border: #d9e0dc;
-  /* Interactive control and field outlines: at least 3:1 against page and surface. */
-  --color-control-border: #839188;
+  /* Interactive control and field outlines: at least 3:1 against page, surface and row tint. */
+  --color-control-border: #7f8d84;
   --color-tab: #e7ece9;
 
   --color-crumb: #536a83;
@@ -144,11 +144,11 @@ select {
   padding-inline: var(--workspace-gutter);
 }
 /* Pages share one 1120px column; a question's page keeps its 820px reading column. */
-.app-workspace > .mx-auto:not(.question-detail) {
+.app-workspace > .mx-auto:where(:not(.question-detail)) {
   max-width: 1120px;
 }
 /* Page titles; a question's own title sets its size. */
-.app-workspace h1:not(.question-title) {
+.app-workspace h1:where(:not(.question-title)) {
   font-size: 28px;
   line-height: 36px;
   letter-spacing: -0.035em;

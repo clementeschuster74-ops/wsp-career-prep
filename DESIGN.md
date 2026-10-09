@@ -18,7 +18,7 @@ colors:
   card-border: '#dfe6e1'
   card-border-hover: '#bdcdc2'
   field-border: '#d9e0dc'
-  control-border: '#839188'
+  control-border: '#7f8d84'
   level-easy: '#3fb27f'
   level-medium: '#e0a42c'
   level-hard: '#e0605a'
@@ -155,9 +155,9 @@ A near-monochrome green-grey neutral system with a single deep finance green acc
   unselected tabs.
 - **Hairline** (#DFE6E1; dark #2B3730), **Hairline Hover** (#BDCDC2), **Field Border** (#D9E0DC):
   dividers, card and field strokes.
-- **Control Border** (#839188; dark #617669, `--color-control-border`): the outline of interactive
-  fields and controls (search, Filters, study-state toggles, selects), at least 3:1 against Paper
-  and Surface.
+- **Control Border** (#7f8d84; dark #617669, `--color-control-border`): the outline of interactive
+  fields and controls (search, Filters, study-state toggles, selects), at least 3:1 against Paper,
+  Surface and Row Tint.
 
 ### Semantic
 
@@ -311,8 +311,9 @@ recolored generic chatbot.
 - **Do** use the motion tokens: feedback 120ms, reveal 180ms, disclosure 220ms, easing
   `cubic-bezier(0.16, 1, 0.3, 1)`. Motion communicates state and continuity, and never delays access
   to content.
-- **Do** keep the study states in the canonical order everywhere: Mastered, Starred, Weak. Flag
-  reports a problem and is never a bookmark.
+- **Do** show the study states as Mastered | Weak, then Starred: Mastered and Weak are the two ends
+  of one score (a single choice), Starred is a bookmark that combines with either. Flag reports a
+  problem and is never a bookmark.
 - **Do** design empty, loading, error, long-content, expanded and collapsed states, and check
   every change at 320px, 390px, tablet, laptop and large desktop and at 200% zoom with no
   horizontal overflow.

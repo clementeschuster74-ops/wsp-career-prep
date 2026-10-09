@@ -925,6 +925,9 @@ test('Weak, Starred and Mastered shortcuts use existing scores and saved stars',
   expect(shortcuts.getByRole('button', { name: 'Mastered' })).toHaveAccessibleDescription(
     'Latest drill scored 8–10',
   )
+  expect(shortcuts.getByRole('button', { name: 'Starred' })).toHaveAccessibleDescription(
+    'Your saved questions',
+  )
   await openFilters(user)
   expect(main().queryByRole('menuitemcheckbox', { name: 'Starred' })).not.toBeInTheDocument()
   await user.keyboard('{Escape}')
@@ -1096,9 +1099,18 @@ test('topic tabs are one Tab stop, moved through with the arrow keys', async () 
   await user.keyboard('{ArrowRight}')
   expect(tabs[0]).toHaveFocus()
   await user.keyboard('{ArrowLeft}{Enter}')
-  expect(
-    within(main().getByRole('tablist', { name: 'Topic' }))
-      .getAllByRole('tab')
-      .at(-1),
-  ).toHaveAttribute('aria-selected', 'true')
+  const fresh = () => within(main().getByRole('tablist', { name: 'Topic' })).getAllByRole('tab')
+  expect(fresh().at(-1)).toHaveAttribute('aria-selected', 'true')
+
+  // The Tab stop follows focus: arrowing back from the selected tab, Tab leaves the list at once,
+  // and coming back lands on the selected tab
+  await user.keyboard('{ArrowLeft}')
+  expect(fresh().at(-2)).toHaveFocus()
+  await user.tab()
+  expect(main().getByRole('tablist', { name: 'Topic' })).not.toContainElement(
+    document.activeElement as HTMLElement,
+  )
+  await user.tab({ shift: true })
+  expect(fresh().at(-1)).toHaveFocus()
+  expect(fresh().filter((t) => t.tabIndex === 0)).toEqual([fresh().at(-1)])
 })
