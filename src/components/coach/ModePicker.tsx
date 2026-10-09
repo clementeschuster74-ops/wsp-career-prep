@@ -7,8 +7,9 @@ import { cn } from '@/lib/utils'
 const TYPES: SessionType[] = ['study', 'mock']
 
 // Sessions' type picker, in the composer where a chat app keeps its model picker: a pill that opens
-// a radio menu of Study and Mock interview. Arrows, Home and End move; Enter or Space picks; Escape
-// (back to the pill), Tab or a click elsewhere closes it, playing its exit; focus moves at once.
+// a compact radio menu of Study and Mock interview (the heading above explains the one picked).
+// Arrows, Home and End move; Enter or Space picks; Escape (back to the pill), Tab or a click
+// elsewhere closes it, playing its exit; focus moves at once.
 export function SessionPicker({
   value,
   onChange,
@@ -119,17 +120,14 @@ export function SessionPicker({
                   close()
                 }}
               >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-soft">
-                  <m.icon className="size-[17px] text-brand" strokeWidth={2} aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-semibold">{m.name}</span>
-                  <span className="mt-0.5 block text-[12.5px] leading-[1.4] text-card-body">
-                    {m.desc}
-                  </span>
-                </span>
+                <m.icon
+                  className="size-4 shrink-0 text-icon-muted"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+                <span className="flex-1">{m.name}</span>
                 <Check
-                  className={cn('mt-2 size-4 shrink-0 text-brand', type !== value && 'invisible')}
+                  className={cn('ml-3.5 size-4 shrink-0 text-brand', type !== value && 'invisible')}
                   strokeWidth={2.25}
                   aria-hidden="true"
                 />
