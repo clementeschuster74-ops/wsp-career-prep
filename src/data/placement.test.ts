@@ -45,6 +45,7 @@ describe('placement test', () => {
 describe('study plan', () => {
   const progress: Progress = {
     starred: {},
+    tags: {},
     drills: {},
     focus: {},
     sessions: {},

@@ -276,9 +276,9 @@ const filterOption = async (user: User, facet: string, option: string) => {
 }
 const pick = async (user: User, facet: string, option: string) =>
   user.click(await filterOption(user, facet, option))
-// Starred sits with the study states beside the search, not in the Filters menu.
+// Starred sits with the tags beside the search, not in the Filters menu.
 const starredToggle = () =>
-  within(main().getByRole('group', { name: 'Question progress' })).getByRole('button', {
+  within(main().getByRole('group', { name: 'Your tags' })).getByRole('button', {
     name: 'Starred',
   })
 // How many questions the list shows: All questions' pager total, or your list's rows.
@@ -770,6 +770,17 @@ test('the search box beside Filters searches your list, then offers all question
   expect(screen.getByRole('searchbox', { name: 'Search all questions' })).toHaveValue('zzzz')
 })
 
+test('clearing a search of your list goes back to the topic you were on', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions?list=yours&topic=valuation')
+  render(<App />)
+  const search = await screen.findByRole('searchbox', { name: 'Search your list' })
+  await user.type(search, 'WACC')
+  expect(window.location.search).toBe('?list=yours&topic=all&q=WACC')
+  await user.clear(search)
+  expect(window.location.search).toBe('?list=yours&topic=valuation')
+})
+
 test('Report Card: readiness for the role, topic grades, and a weak concept to learn or test', async () => {
   const user = userEvent.setup()
   // Two drills that missed the same concept
@@ -916,66 +927,64 @@ test('search finds a past study conversation by what was said, and opens it ther
   expect(await screen.findByText('Why is goodwill tested for impairment?')).toBeInTheDocument()
 })
 
-test('Weak, Starred and Mastered shortcuts use existing scores and saved stars', async () => {
+test('Mastered and Weak are your own tags, apart from the score', async () => {
   const user = userEvent.setup()
   resetProgress()
-  recordDrill(questionByNumber('ACC-5')!.id, {
-    verdict: 'needs-work',
-    points: ['missed', 'partial', 'missed'],
-  })
-  recordDrill(questionByNumber('ACC-6')!.id, {
-    verdict: 'ready',
-    points: ['hit', 'hit', 'hit'],
-  })
+  // Drilled well, but a score never tags a question
+  recordDrill(questionByNumber('ACC-6')!.id, { verdict: 'ready', points: ['hit', 'hit', 'hit'] })
   window.history.replaceState(null, '', '/questions?topic=accounting')
   render(<App />)
-  const weakRow = await screen.findByRole('button', { name: /^ACC-5\D/ })
-  await user.click(within(weakRow.closest('li')!).getByRole('button', { name: 'Star question' }))
-  const shortcuts = within(screen.getByRole('group', { name: 'Question progress' }))
-  // Each says what it means; Starred lives here only, not in the Filters menu too
-  expect(shortcuts.getByRole('button', { name: 'Weak' })).toHaveAccessibleDescription(
-    'Latest drill scored below 5',
+  await screen.findByRole('button', { name: /^ACC-5\D/ })
+  const row = (n: string) =>
+    within(screen.getByRole('button', { name: new RegExp(`^${n}\\D`) }).closest('li')!)
+  const shown = () =>
+    main()
+      .getAllByRole('button', { name: /^ACC-\d+/ })
+      .map((b) => b.textContent?.match(/^ACC-\d+/)?.[0])
+  // The score shows on its row, read-only
+  expect(row('ACC-6').getByText(/^Last score \d+\/10$/)).toBeInTheDocument()
+  const tags = within(screen.getByRole('group', { name: 'Your tags' }))
+  // Each says what it shows; Starred lives here only, not in the Filters menu too
+  expect(tags.getByRole('button', { name: 'Mastered' })).toHaveAccessibleDescription(
+    'Questions you marked mastered',
   )
-  expect(shortcuts.getByRole('button', { name: 'Mastered' })).toHaveAccessibleDescription(
-    'Latest drill scored 8–10',
+  expect(tags.getByRole('button', { name: 'Weak' })).toHaveAccessibleDescription(
+    'Questions you marked weak',
   )
-  expect(shortcuts.getByRole('button', { name: 'Starred' })).toHaveAccessibleDescription(
+  expect(tags.getByRole('button', { name: 'Starred' })).toHaveAccessibleDescription(
     'Your saved questions',
   )
   await openFilters(user)
   expect(main().queryByRole('menuitemcheckbox', { name: 'Starred' })).not.toBeInTheDocument()
   await user.keyboard('{Escape}')
-  await user.click(shortcuts.getByRole('button', { name: 'Weak' }))
-  expect(main().getAllByRole('button', { name: /^ACC-\d+/ })).toHaveLength(1)
-  expect(window.location.search).toContain('score=0-4')
-  await user.click(shortcuts.getByRole('button', { name: 'Starred' }))
-  expect(screen.getByRole('button', { name: /^ACC-5\D/ })).toBeInTheDocument()
-  // Mastered adds its band beside Weak's, so both stay on until one is turned off
-  await user.click(shortcuts.getByRole('button', { name: 'Mastered' }))
-  expect(shortcuts.getByRole('button', { name: 'Weak' })).toHaveAttribute('aria-pressed', 'true')
-  expect(shortcuts.getByRole('button', { name: 'Mastered' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  await user.click(shortcuts.getByRole('button', { name: 'Weak' }))
-  expect(shortcuts.getByRole('button', { name: 'Weak' })).toHaveAttribute('aria-pressed', 'false')
-  expect(shortcuts.getByRole('button', { name: 'Mastered' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  expect(main().queryByRole('button', { name: /^ACC-\d+/ })).not.toBeInTheDocument()
-  // The empty view and the filter chip name the band as the toolbar does
+  await user.click(tags.getByRole('button', { name: 'Mastered' }))
+  expect(window.location.search).toContain('tag=mastered')
   expect(
-    main().getByText(/No questions in Accounting match these filters: Mastered, Starred\./),
+    main().getByText(/No questions marked Mastered yet\. Mark one from its row in the list\./),
   ).toBeInTheDocument()
-  expect(main().getByRole('button', { name: 'Remove Mastered' })).toBeInTheDocument()
-  await user.click(shortcuts.getByRole('button', { name: 'Starred' }))
-  expect(main().getAllByRole('button', { name: /^ACC-\d+/ })).toHaveLength(1)
-  expect(screen.getByRole('button', { name: /^ACC-6\D/ })).toBeInTheDocument()
-  expect(window.location.search).toContain('score=8-10')
-  await user.click(shortcuts.getByRole('button', { name: 'Mastered' }))
+  await user.click(tags.getByRole('button', { name: 'Mastered' }))
+
+  // One tag at a time: Mastered replaces Weak
+  const weak = row('ACC-5').getByRole('button', { name: 'Mark as weak' })
+  const mastered = row('ACC-5').getByRole('button', { name: 'Mark as mastered' })
+  await user.click(weak)
+  expect(weak).toHaveAttribute('aria-pressed', 'true')
+  await user.click(mastered)
+  expect(mastered).toHaveAttribute('aria-pressed', 'true')
+  expect(weak).toHaveAttribute('aria-pressed', 'false')
+  await user.click(row('ACC-7').getByRole('button', { name: 'Mark as weak' }))
+
+  // Weak and Mastered add up; the chip names the tag and the score filter stays off
+  await user.click(tags.getByRole('button', { name: 'Weak' }))
+  expect(shown()).toEqual(['ACC-7'])
+  await user.click(tags.getByRole('button', { name: 'Mastered' }))
+  expect(shown()).toEqual(['ACC-5', 'ACC-7'])
+  expect(new URLSearchParams(window.location.search).get('tag')).toBe('weak,mastered')
   expect(window.location.search).not.toContain('score=')
-  expect(screen.getByRole('button', { name: /^ACC-5\D/ })).toBeInTheDocument()
+  expect(main().getByRole('button', { name: 'Remove Mastered' })).toBeInTheDocument()
+  // Untagging it takes it out of the view
+  await user.click(row('ACC-5').getByRole('button', { name: 'Mark as mastered' }))
+  expect(shown()).toEqual(['ACC-7'])
 })
 
 test('the Score filter finds questions by how their latest drill went', async () => {

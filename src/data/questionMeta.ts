@@ -66,3 +66,11 @@ export const SCORE_BANDS = [
   { id: '8-10', label: '8–10', min: 8, max: 10 },
 ] as const
 export type ScoreBand = (typeof SCORE_BANDS)[number]['id']
+
+// The student's own tags for a question, set by hand, one at a time (Mastered or Weak; Starred is
+// its own bookmark). They never change its score, which only drills set and Progress reports.
+export const TAGS = [
+  { id: 'mastered', label: 'Mastered' },
+  { id: 'weak', label: 'Weak' },
+] as const
+export type Tag = (typeof TAGS)[number]['id']

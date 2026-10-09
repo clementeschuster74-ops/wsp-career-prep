@@ -169,15 +169,16 @@ for your role, with every question one tab away under **All questions**.
 
 ### Study states, filters, sort and paging (both tabs)
 
-- Beside the search, the **study states**: **Mastered | Weak** as one choice (latest drill scored
-  8–10, or below 5: the two ends of one score), then **Starred** (questions you've saved), which
-  combines with either. Each says what it means on hover and keyboard focus.
+- Beside the search, **your tags**: **Mastered**, **Weak** and **Starred** show the questions you
+  marked that way, and add up when more than one is on. Each says what it shows on hover and
+  keyboard focus. Mastered and Weak are your own call, set from each row; they never change a
+  question's score, which only drills set and Progress reports.
 - One **Filters** button opens a menu; each facet opens its options to the side and shows what it's
   set to under its name:
   - **Frequency** (Your list only): Always asked, Frequently asked.
   - **Difficulty**: Easy, Medium, Hard.
   - **Score** by your latest drill: Not drilled, <5, 5–7, 8–10 (<5 is how you find the questions you
-    did badly on; Weak and Mastered are shortcuts to <5 and 8–10).
+    did badly on).
   - **Sort**: # low to high (the default), # high to low, Frequency (most or least asked first),
     Difficulty (hardest or easiest first), Score (high to low or low to high). Ties go by number;
     questions without a score go last.
@@ -186,12 +187,13 @@ for your role, with every question one tab away under **All questions**.
   Facets combine (e.g. Always asked + Hard + Not drilled).
 - What's on shows beside the button as **removable chips** (a non-default sort too), with a Clear all
   link once there's more than one. The search isn't a chip: the box shows it.
-- Clicking a row opens the question; the **eye** (Show answer) peeks at the ideal answer inline
-  without leaving the list.
+- Clicking a row shows its ideal answer inline, without leaving the list; its arrow opens the
+  question. Each row shows its last score, read-only, and the crown, triangle and star tag it
+  Mastered, Weak (one or the other) or Starred.
 - **Pages** of 50 on both tabs ("1–50 of 148"), with a choice of 50, 100, 150, 250 or 500 per page,
   remembered per browser.
-- The question page's **Filters** panel has the same filters as segmented buttons, plus Starred
-  (no Sort).
+- The question page's **Filters** panel has the same filters as segmented buttons, plus your tags
+  and Starred (no Sort).
 
 ### The question page
 

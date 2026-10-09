@@ -9,13 +9,19 @@ import {
   Goal,
   LibraryBig,
   Star,
-  TriangleAlert,
 } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { useRole } from '@/lib/role'
-import { CrownIcon, DifficultyIcon, TierIcon, Tooltip } from '@/components/questions/MetaIcons'
+import {
+  DifficultyIcon,
+  ScoreDot,
+  TAG_UI,
+  TagIcon,
+  TierIcon,
+  Tooltip,
+} from '@/components/questions/MetaIcons'
 import { QuestionDetail, type Browsing } from '@/components/questions/QuestionDetail'
 import { QuestionRow } from '@/components/questions/QuestionRow'
 import { YourList } from '@/components/questions/YourList'
@@ -29,7 +35,7 @@ import { ListSearch } from '@/components/shared/ListSearch'
 import { chaptersFor, type Chapter } from '@/data/curriculum'
 import { CONCEPTS, conceptsOf } from '@/data/focus'
 import { lastScore, scoreBandOf, useProgress } from '@/data/progress'
-import { LIST_TIERS, SCORE_BANDS, SORTS, type ScoreBand, type SortId } from '@/data/questionMeta'
+import { LIST_TIERS, SCORE_BANDS, SORTS, TAGS, type SortId, type Tag } from '@/data/questionMeta'
 import { tierOf, topicQuestionsFor, yourList, type ListTopic, type Tier } from '@/data/relevance'
 import {
   DIFFICULTIES,
@@ -77,6 +83,7 @@ export function QuestionBank({
   const tiers = view.tiers
   const difficulties = view.difficulties
   const scores = view.scores
+  const tags = view.tags
   const starredOnly = view.starred
   const sort: SortId = view.sort ?? 'number'
   // The view tabs' underline slides to what's selected.
@@ -90,9 +97,19 @@ export function QuestionBank({
       },
     )
   // Search looks through what you're on: your list (every topic of it, since people search when
-  // they don't know where something lives), or on All questions the whole bank.
-  const setQuery = (q: string) => update(yours && q ? { q, topic: 'all' } : { q })
-  const setChapter = (topic: Chapter) => update({ topic })
+  // they don't know where something lives), or on All questions the whole bank. Clearing it goes
+  // back to the topic you were on, unless you picked another while searching.
+  const searchedFrom = useRef<Chapter | 'all' | null>(null)
+  const setQuery = (q: string) => {
+    if (!yours) return update({ q })
+    if (q && !query) searchedFrom.current = listTopicParam
+    update({ q, topic: q ? 'all' : (searchedFrom.current ?? listTopicParam) })
+    if (!q) searchedFrom.current = null
+  }
+  const setChapter = (topic: Chapter) => {
+    searchedFrom.current = null
+    update({ topic })
+  }
   const [quickId, setQuickId] = useState<string | null>(null)
   const hintId = useId()
   // Coming back from a question returns to where you were in the list.
@@ -107,15 +124,16 @@ export function QuestionBank({
   const topicQuestions = (c: Chapter) => topicQuestionsFor(role, c)
   const q = normalize(query.trim())
   // Whether a question passes a set of filters (the current ones, or them with a change).
-  type Filters = Pick<QuestionView, 'tiers' | 'difficulties' | 'scores' | 'starred'>
+  type Filters = Pick<QuestionView, 'tiers' | 'difficulties' | 'scores' | 'tags' | 'starred'>
   const passes = (x: Question, f: Filters) =>
     (!f.tiers.length || f.tiers.some((t) => t === tierOf(role, x))) &&
     (!f.difficulties.length || f.difficulties.includes(x.difficulty)) &&
     (!f.scores.length || f.scores.includes(scoreBandOf(progress.drills[x.id]))) &&
+    (!f.tags.length || f.tags.some((t) => progress.tags[x.id] === t)) &&
     (!f.starred || !!progress.starred[x.id]) &&
     (!view.concept || conceptsOf(x).includes(view.concept)) &&
     matchesSearch(x, q)
-  const current: Filters = { tiers, difficulties, scores, starred: starredOnly }
+  const current: Filters = { tiers, difficulties, scores, tags, starred: starredOnly }
   const matches = (x: Question) => passes(x, current)
   const byRole = chaptersFor(role)
   // Puts questions in the chosen sort, ties by number.
@@ -217,6 +235,7 @@ export function QuestionBank({
     tiers.length > 0 ||
     difficulties.length > 0 ||
     scores.length > 0 ||
+    tags.length > 0 ||
     starredOnly ||
     !!view.concept
   const cleared = {
@@ -224,6 +243,7 @@ export function QuestionBank({
     tiers: [],
     difficulties: [],
     scores: [],
+    tags: [],
     starred: false,
     concept: null,
   }
@@ -280,23 +300,40 @@ export function QuestionBank({
       options: SCORE_BANDS.map((b) => ({
         id: b.id,
         label: b.label,
-        icon: scoreIcon(b.id, scores.includes(b.id)),
+        icon: <ScoreDot band={b.id} />,
       })),
     },
   ]
-  const on = tiers.length + difficulties.length + scores.length + (starredOnly ? 1 : 0)
+  // The tags are the list's toolbar; the question page's Filters panel offers them as a facet.
+  const tagFacet: Facet = {
+    key: 'tags',
+    label: 'Your tags',
+    selected: tags,
+    options: TAGS.map((t) => ({
+      id: t.id,
+      label: t.label,
+      icon: <TagIcon tag={t.id} on={tags.includes(t.id)} />,
+    })),
+  }
+  const on =
+    tiers.length + difficulties.length + scores.length + tags.length + (starredOnly ? 1 : 0)
+  // Tags add up (Mastered and Weak can both be on); every other facet holds one option.
   const toggleIn = (set: (patch: Partial<QuestionView>) => void, key: string, id: string) =>
-    set({
-      [key]: toggledIn(
-        facets.find((f) => f.key === key)!,
-        id,
-      ),
-    } as Partial<QuestionView>)
+    set(
+      key === 'tags'
+        ? { tags: toggleTags(tags, id as Tag) }
+        : ({
+            [key]: toggledIn(
+              facets.find((f) => f.key === key)!,
+              id,
+            ),
+          } as Partial<QuestionView>),
+    )
   const clearButtons = (set: (patch: Partial<QuestionView>) => void) =>
-    set({ tiers: [], difficulties: [], scores: [], starred: false })
+    set({ tiers: [], difficulties: [], scores: [], tags: [], starred: false })
   const filterButtons = (set: (patch: Partial<QuestionView>) => void) => (
     <FilterButtons
-      facets={facets}
+      facets={[...facets, tagFacet]}
       starred={starredOnly}
       onToggle={(key, id) => toggleIn(set, key, id)}
       onStarred={() => set({ starred: !starredOnly })}
@@ -348,12 +385,15 @@ export function QuestionBank({
       })),
       ...SCORE_BANDS.filter((b) => scores.includes(b.id)).map((b) => ({
         key: `score-${b.id}`,
-        // Named as the toolbar names them (Mastered, Weak) where it has a name for the band
-        label:
-          scoreStates.find((x) => x.band === b.id)?.label ??
-          (b.id === 'none' ? b.label : `Score ${b.label}`),
-        icon: scoreIcon(b.id, true),
+        label: b.id === 'none' ? b.label : `Score ${b.label}`,
+        icon: <ScoreDot band={b.id} />,
         remove: () => set({ scores: scores.filter((x) => x !== b.id) }),
+      })),
+      ...TAGS.filter((t) => tags.includes(t.id)).map((t) => ({
+        key: `tag-${t.id}`,
+        label: t.label,
+        icon: <TagIcon tag={t.id} on />,
+        remove: () => set({ tags: tags.filter((x) => x !== t.id) }),
       })),
       ...(starredOnly
         ? [
@@ -419,12 +459,16 @@ export function QuestionBank({
     )
   }
 
-  // An empty starred view explains how to fill it when nothing is starred yet; otherwise it's the
-  // filters (topic, search, the rest) that emptied it.
+  // An empty starred or tagged view explains how to fill it when nothing is starred or tagged
+  // yet; otherwise it's the filters (topic, search, the rest) that emptied it.
   const emptyHint =
     starredOnly && Object.keys(progress.starred).length === 0
       ? 'No starred questions yet. Star a question to save it here.'
-      : null
+      : tags.length > 0 && !Object.values(progress.tags).some((t) => tags.includes(t))
+        ? `No questions marked ${TAGS.filter((t) => tags.includes(t.id))
+            .map((t) => t.label)
+            .join(' or ')} yet. Mark one from its row in the list.`
+        : null
   // Otherwise it names what emptied it: the list, the search and every filter on. A search of
   // all questions looks in every topic.
   const filterLabels = browsingFor(update)
@@ -567,19 +611,18 @@ export function QuestionBank({
           onChange={setQuery}
           label={yours ? 'Search your list' : 'Search all questions'}
         />
-        <div role="group" aria-label="Question progress" className="flex gap-2 max-[700px]:gap-1.5">
-          {scoreStates.map(({ label, band, hint, icon: Icon, color, filled, tint }) => {
-            const on = scores.includes(band)
+        <div role="group" aria-label="Your tags" className="flex gap-2 max-[700px]:gap-1.5">
+          {TAGS.map(({ id, label }) => {
+            const on = tags.includes(id)
+            const { icon: Icon, color, filled, tint, hint } = TAG_UI[id]
             return (
-              <div key={band} className={stateGroup}>
-                <Tooltip label={hint} id={`${hintId}-${band}`} side="bottom-start">
+              <div key={id} className={stateGroup}>
+                <Tooltip label={hint} id={`${hintId}-${id}`} side="bottom-start">
                   <button
                     type="button"
                     aria-pressed={on}
-                    aria-describedby={`${hintId}-${band}`}
-                    onClick={() =>
-                      update({ scores: on ? scores.filter((x) => x !== band) : [...scores, band] })
-                    }
+                    aria-describedby={`${hintId}-${id}`}
+                    onClick={() => update({ tags: toggleTags(tags, id) })}
                     className={stateButton(on, cn(color, tint, filled && '[&>svg]:fill-current'))}
                   >
                     <Icon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
@@ -679,6 +722,8 @@ export function QuestionBank({
                         question={x}
                         tier={tierOf(role, x)}
                         starred={!!progress.starred[x.id]}
+                        tag={progress.tags[x.id]}
+                        drill={progress.drills[x.id]}
                         quickOpen={quickId === x.id}
                         onQuickToggle={(on) => setQuickId(on ? x.id : null)}
                         onOpen={() => openQuestion(x)}
@@ -836,66 +881,15 @@ const EMPTY_VIEW: QuestionView = {
   q: '',
   difficulties: [],
   scores: [],
+  tags: [],
   starred: false,
   concept: null,
   page: 1,
 }
 
-// A colored dot for a score band (hollow for not drilled), matching the difficulty colors.
-function ScoreDot({ band }: { band: ScoreBand }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        'size-2 shrink-0 rounded-full',
-        band === 'none'
-          ? 'border border-icon-muted'
-          : band === '0-4'
-            ? 'bg-level-hard'
-            : band === '5-7'
-              ? 'bg-level-medium'
-              : 'bg-level-easy',
-      )}
-    />
-  )
-}
-
-// The study-state toggles: Mastered and Weak each add or remove their band, so both can be on at
-// once. `color` is the icon and label color, also in the Browsing chips; `tint` is the on-state
-// background; `filled` says whether the icon fills in when on (the triangle's "!" would vanish).
-const scoreStates = [
-  {
-    label: 'Mastered',
-    band: '8-10',
-    hint: 'Latest drill scored 8–10',
-    icon: CrownIcon,
-    color: 'text-brand',
-    filled: true,
-    tint: 'bg-brand-soft',
-  },
-  {
-    label: 'Weak',
-    band: '0-4',
-    hint: 'Latest drill scored below 5',
-    icon: TriangleAlert,
-    color: 'text-weak',
-    filled: false,
-    tint: 'bg-weak/10',
-  },
-] as const
-
-// A score band's icon in its color, filled when it's on; the other bands keep their dot.
-const scoreIcon = (band: ScoreBand, on: boolean) => {
-  const state = scoreStates.find((x) => x.band === band)
-  return state ? (
-    <state.icon
-      className={cn('size-3.5', state.color, on && state.filled && 'fill-current')}
-      strokeWidth={2}
-    />
-  ) : (
-    <ScoreDot band={band} />
-  )
-}
+// The tags with one added or taken away.
+const toggleTags = <T extends string>(tags: T[], id: T) =>
+  tags.includes(id) ? tags.filter((x) => x !== id) : [...tags, id]
 
 const TIER_RANK: Record<Tier, number> = { 'must-know': 0, essential: 1, other: 2 }
 const DIFFICULTY_RANK = { easy: 0, medium: 1, hard: 2 }

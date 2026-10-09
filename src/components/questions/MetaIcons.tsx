@@ -1,11 +1,11 @@
-import { ChevronDown, Flame, MessagesSquare, Repeat } from 'lucide-react'
+import { ChevronDown, Flame, MessagesSquare, Repeat, TriangleAlert } from 'lucide-react'
 import type { ReactNode, SVGProps } from 'react'
 import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questions'
-import { TIER_LABEL, type ListTier } from '@/data/questionMeta'
+import { TIER_LABEL, type ListTier, type ScoreBand, type Tag } from '@/data/questionMeta'
 import { cn } from '@/lib/utils'
 
-// Small dark label beside its child on hover and keyboard focus: above it, below it (from its left
-// or right edge, where a centered one could run off a phone screen), or to its left where rows
+// Small dark label beside its child on hover and keyboard focus: above or below it (or from its
+// left or right edge, where a centered one could run off a phone screen), or to its left where rows
 // would clip it. The child carries the accessible name itself; the bubble is decoration, unless it
 // has an `id` for the child's aria-describedby. It fades in after a 150ms pause, and out at once.
 export function Tooltip({
@@ -15,7 +15,7 @@ export function Tooltip({
   children,
 }: {
   label: string
-  side?: 'top' | 'left' | 'bottom' | 'bottom-start' | 'bottom-end'
+  side?: 'top' | 'top-end' | 'left' | 'bottom' | 'bottom-start' | 'bottom-end'
   id?: string
   children: ReactNode
 }) {
@@ -30,13 +30,15 @@ export function Tooltip({
           'pointer-events-none absolute z-30 rounded-md bg-ink-strong px-2 py-1 text-[11px] font-medium whitespace-nowrap text-on-ink opacity-0 transition-opacity group-focus-within/tip:opacity-100 group-focus-within/tip:delay-150 group-hover/tip:opacity-100 group-hover/tip:delay-150',
           side === 'top'
             ? 'bottom-full left-1/2 mb-1.5 -translate-x-1/2'
-            : side === 'bottom'
-              ? 'top-full left-1/2 mt-1.5 -translate-x-1/2'
-              : side === 'bottom-start'
-                ? 'top-full left-0 mt-1.5'
-                : side === 'bottom-end'
-                  ? 'top-full right-0 mt-1.5'
-                  : 'top-1/2 right-full mr-1.5 -translate-y-1/2',
+            : side === 'top-end'
+              ? 'right-0 bottom-full mb-1.5'
+              : side === 'bottom'
+                ? 'top-full left-1/2 mt-1.5 -translate-x-1/2'
+                : side === 'bottom-start'
+                  ? 'top-full left-0 mt-1.5'
+                  : side === 'bottom-end'
+                    ? 'top-full right-0 mt-1.5'
+                    : 'top-1/2 right-full mr-1.5 -translate-y-1/2',
         )}
       >
         {label}
@@ -109,6 +111,57 @@ export function CrownIcon({ strokeWidth = 1.75, ...props }: SVGProps<SVGSVGEleme
     >
       <path d="M3 7.5 7.75 11 12 6.25 16.25 11 21 7.5 19.25 17.75H4.75Z" />
     </svg>
+  )
+}
+
+// The student's tags as drawn everywhere (the toolbar, the filters, their chips and each row):
+// `color` for the icon and label, `tint` the on-state background, `filled` whether the icon fills
+// in when on (the triangle's "!" would vanish), and `hint` what the toolbar's filter shows.
+export const TAG_UI = {
+  mastered: {
+    icon: CrownIcon,
+    color: 'text-brand',
+    tint: 'bg-brand-soft',
+    filled: true,
+    hint: 'Questions you marked mastered',
+  },
+  weak: {
+    icon: TriangleAlert,
+    color: 'text-weak',
+    tint: 'bg-weak/10',
+    filled: false,
+    hint: 'Questions you marked weak',
+  },
+} as const satisfies Record<Tag, unknown>
+
+// A tag's icon in its color, filled in when it's on.
+export function TagIcon({ tag, on, className }: { tag: Tag; on: boolean; className?: string }) {
+  const { icon: Icon, color, filled } = TAG_UI[tag]
+  return (
+    <Icon
+      aria-hidden="true"
+      className={cn('size-3.5 shrink-0', color, on && filled && 'fill-current', className)}
+      strokeWidth={2}
+    />
+  )
+}
+
+// A colored dot for a score band (hollow for not drilled), matching the difficulty colors.
+export function ScoreDot({ band }: { band: ScoreBand }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'size-2 shrink-0 rounded-full',
+        band === 'none'
+          ? 'border border-icon-muted'
+          : band === '0-4'
+            ? 'bg-level-hard'
+            : band === '5-7'
+              ? 'bg-level-medium'
+              : 'bg-level-easy',
+      )}
+    />
   )
 }
 

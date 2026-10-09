@@ -6,10 +6,12 @@ import {
   LIST_TIERS,
   SCORE_BANDS,
   SORTS,
+  TAGS,
   type Difficulty,
   type ListTier,
   type ScoreBand,
   type SortId,
+  type Tag,
 } from '@/data/questionMeta'
 
 // Every screen's address. Pages:
@@ -87,6 +89,8 @@ export type QuestionView = {
   difficulties: Difficulty[]
   // By the latest drill's score (see SCORE_BANDS).
   scores: ScoreBand[]
+  // By the student's own tags (see TAGS), and stars.
+  tags: Tag[]
   starred: boolean
   // A concept drill: only the questions that test this concept (from the Report Card).
   concept: string | null
@@ -96,7 +100,7 @@ export type QuestionView = {
 }
 
 // One value per filter (an older link with several keeps the first), unless `max` allows more:
-// score bands, since Mastered and Weak can be on together.
+// tags, since Mastered and Weak can be on together.
 const pick = <T extends string>(raw: string | null, allowed: readonly { id: T }[], max = 1) =>
   allowed
     .map((a) => a.id)
@@ -110,7 +114,8 @@ export function readQuestionView(params: URLSearchParams): QuestionView {
     tiers: pick(params.get('tier'), LIST_TIERS),
     q: params.get('q') ?? '',
     difficulties: pick(params.get('difficulty'), DIFFICULTIES),
-    scores: pick(params.get('score'), SCORE_BANDS, Infinity),
+    scores: pick(params.get('score'), SCORE_BANDS),
+    tags: pick(params.get('tag'), TAGS, Infinity),
     starred: params.get('starred') === '1',
     concept: params.get('concept'),
     sort: SORTS.find((s) => s.id === params.get('sort'))?.id ?? 'number',
@@ -128,6 +133,7 @@ export function questionsUrl(view: QuestionView, number?: string, drill = false)
     view.tiers.length > 0 ||
     view.difficulties.length > 0 ||
     view.scores.length > 0 ||
+    view.tags.length > 0 ||
     view.starred ||
     (!!view.sort && view.sort !== 'number')
   if (view.yours && (number || filtered)) params.set('list', 'yours')
@@ -136,6 +142,7 @@ export function questionsUrl(view: QuestionView, number?: string, drill = false)
   if (view.q) params.set('q', view.q)
   if (view.difficulties.length) params.set('difficulty', view.difficulties.join(','))
   if (view.scores.length) params.set('score', view.scores.join(','))
+  if (view.tags.length) params.set('tag', view.tags.join(','))
   if (view.starred) params.set('starred', '1')
   if (view.concept) params.set('concept', view.concept)
   if (view.sort && view.sort !== 'number') params.set('sort', view.sort)

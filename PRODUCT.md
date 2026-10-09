@@ -69,7 +69,8 @@ reload, Back and shared links work. Voice first, typing always available.
   keys the app falls back to rule-based scoring and scripted replies.
 - Locked content: question prompts, answers, IDs, classifications, difficulty, order and
   relationships never change.
-- Locked meanings: Mastered, Starred and Weak are study states; Flag is for reporting a problem.
+- Locked meanings: Mastered, Starred and Weak are the student's own tags, never derived from or
+  changing the score (drills set it; Progress reports it); Flag is for reporting a problem.
 - Scores are out of 10. Taught answers are capped at 4/10. A weak spot needs 2+ questions.
 - Distributed as a standalone HTML file and as a combined workspace hosted on Render.
 - Open decisions: Wealth Management role; behavioral answers as advice vs first-person samples;

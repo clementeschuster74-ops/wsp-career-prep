@@ -2,12 +2,12 @@ import { useSyncExternalStore } from 'react'
 
 import { outOf10, type PointResult, type Verdict } from './drill'
 import type { PlanReply } from './planSchema'
-import { SCORE_BANDS, type ScoreBand } from './questionMeta'
+import { SCORE_BANDS, type ScoreBand, type Tag } from './questionMeta'
 import type { SessionStatus } from './syllabus'
 
-// The student's own Question Bank data: stars, questions they added to Focus Areas themselves, and
-// every drill's result (what Focus Areas is built from). Kept in localStorage for the prototype;
-// it would live on the account later.
+// The student's own Question Bank data: stars and tags, questions they added to Focus Areas
+// themselves, and every drill's result (what Focus Areas is built from). Kept in localStorage for
+// the prototype; it would live on the account later.
 
 // One finished drill: the verdict, how each scored key point went (in key point order), whether
 // they needed teaching first, and the wording they were asked.
@@ -25,6 +25,8 @@ export type Attempt = {
 export type DrillRecord = { verdict: Verdict; at: number; asked?: string[]; attempts?: Attempt[] }
 export type Progress = {
   starred: Record<string, true>
+  // Each question's Mastered or Weak tag, set by the student; separate from its score.
+  tags: Record<string, Tag>
   drills: Record<string, DrillRecord>
   // Added to Focus Areas by the student, with when.
   focus: Record<string, number>
@@ -108,6 +110,7 @@ export type Conversation = {
 }
 const EMPTY: Progress = {
   starred: {},
+  tags: {},
   drills: {},
   focus: {},
   sessions: {},
@@ -122,6 +125,7 @@ function load(): Progress {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '')
     return {
       starred: saved.starred ?? {},
+      tags: saved.tags ?? {},
       drills: saved.drills ?? {},
       focus: saved.focus ?? {},
       sessions: saved.sessions ?? {},
@@ -156,6 +160,12 @@ const subscribe = (listener: () => void) => {
 export function toggleStar(id: string) {
   const { [id]: was, ...rest } = progress.starred
   update({ ...progress, starred: was ? rest : { ...rest, [id]: true } })
+}
+
+// Tags a question Mastered or Weak (replacing the other), or clears the tag it already has.
+export function toggleTag(id: string, tag: Tag) {
+  const { [id]: was, ...rest } = progress.tags
+  update({ ...progress, tags: was === tag ? rest : { ...rest, [id]: tag } })
 }
 
 export function toggleFocus(id: string) {

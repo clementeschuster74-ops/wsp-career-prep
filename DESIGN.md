@@ -250,8 +250,8 @@ never delays a result: state changes at once and the animation runs on top.
   selected item into `--x/--y/--w/--h` on a `.slide-indicator` container, whose `::before` is the
   pill (colored with `before:` utilities) or, with `.slide-underline`, the 2px Bankers' Green bar.
   It snaps into place when it first shows or the layout resizes and fades out when nothing is
-  selected. Used by Practice's range and view tabs, the Question Bank's view tabs and Mastered |
-  Weak, the Score trend's week marker, the AI Coach's Chat | Sessions switch and the study rail's
+  selected. Used by Practice's range and view tabs, the Question Bank's view tabs, the Score
+  trend's week marker, the AI Coach's Chat | Sessions switch and the study rail's
   current concept. Labels keep one weight so nothing shifts under it.
 - **Height** changes ease with the `.answer-reveal` grid-rows pattern (answers, wordings) or, when
   content is swapped, `useHeightShift` (Practice's views, This week's goals form) with the new
@@ -298,9 +298,10 @@ Refined and restrained.
 
 - **Topic chips:** 34px tall, 7px corners, Row Tint fill, Card Body text at 12px.
 - **Selected:** Bankers' Green Soft fill, Bankers' Green text and border, medium weight.
-- **Study states** sit beside the search: Mastered and Weak as one single-choice pair (they are the
-  two ends of the latest score), Starred as its own toggle; their meanings are fixed and each one's
-  definition shows on hover and focus.
+- **Tags** sit beside the search: Mastered (a crown, Bankers' Green and filled when on), Weak (a
+  warning triangle in `--color-weak`) and Starred (a star in `--color-star`), each its own toggle
+  that adds up with the others; each one's meaning shows on hover and focus. They are the student's
+  own marks, never derived from the score.
 
 ### Cards / Containers
 
@@ -341,10 +342,10 @@ Refined and restrained.
 ### Question Row (signature)
 
 Each question is a full-width row: a small letter-spaced ID (ACC-1), the prompt as a title, then a
-metadata line of icon plus label pairs (frequency in ink, difficulty with its colored bars, "N
-wordings"), and quiet icon actions (reveal, star) plus an open chevron on the right. The whole row
-opens the question; only the eye reveals the answer inline. Rows are separated by hairlines, not
-boxed.
+metadata line of icon plus label pairs (frequency in ink, difficulty with its colored bars, the last
+score with its band dot, read-only, and the "N wordings" control), and quiet icon toggles (crown,
+triangle, star) plus an open chevron on the right. The whole row reveals the answer inline; the
+chevron opens the question. Rows are separated by hairlines, not boxed.
 
 ### AI Composer (signature)
 
@@ -420,9 +421,9 @@ recolored generic chatbot.
   ring visible, and honor `prefers-reduced-motion`.
 - **Do** use the motion tokens and the shared indicator (see Motion). Motion communicates state
   and continuity, and never delays access to content.
-- **Do** show the study states as Mastered | Weak, then Starred: Mastered and Weak are the two ends
-  of one score (a single choice), Starred is a bookmark that combines with either. Flag reports a
-  problem and is never a bookmark.
+- **Do** show the tags as Mastered, Weak, then Starred: the student's own marks (a question is
+  Mastered or Weak, not both; Starred is a bookmark beside either), kept apart from the score, which
+  only drills set. Flag reports a problem and is never a bookmark.
 - **Do** design empty, loading, error, long-content, expanded and collapsed states, and check
   every change at 320px, 390px, tablet, laptop and large desktop and at 200% zoom with no
   horizontal overflow.

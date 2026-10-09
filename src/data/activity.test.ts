@@ -18,6 +18,7 @@ const daysAgo = (n: number, hour = 9) => new Date(2026, 9, 9 - n, hour).getTime(
 
 const progress = {
   starred: {},
+  tags: {},
   focus: {},
   conversations: {},
   drills: {
