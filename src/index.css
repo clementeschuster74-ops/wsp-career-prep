@@ -1734,8 +1734,7 @@ select {
 }
 
 /* Answer and navigation motion */
-.answer-reveal,
-.sidebar-history-reveal {
+.answer-reveal {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
@@ -1743,13 +1742,11 @@ select {
     grid-template-rows 220ms cubic-bezier(0.16, 1, 0.3, 1),
     opacity 140ms ease-out;
 }
-.answer-reveal[data-open='true'],
-.sidebar-history-reveal[data-open='true'] {
+.answer-reveal[data-open='true'] {
   grid-template-rows: 1fr;
   opacity: 1;
 }
-.answer-reveal-body,
-.sidebar-history-body {
+.answer-reveal-body {
   min-height: 0;
   overflow: hidden;
 }
@@ -1822,12 +1819,34 @@ select {
   min-height: 0;
   width: 224px;
   margin-inline: 8px;
-}
-.sidebar-history {
-  flex: 1;
-  min-height: 0;
+  padding-bottom: 16px;
   overflow-y: auto;
-  padding-inline: 4px;
+}
+.sidebar-frame[data-collapsed='true'] .sidebar-kbd {
+  display: none;
+}
+/* Pinned and History beside the sidebar (ChatPanel): a modal dialog over a clear backdrop, placed
+   by the sidebar beside its trigger; it pops in (.enter-pop) and closes at once. */
+.chat-flyout {
+  position: fixed;
+  inset: auto;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  max-height: min(520px, calc(100dvh - 16px));
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow:
+    0 12px 32px -8px color-mix(in srgb, var(--color-ink-strong) 22%, transparent),
+    0 2px 6px -2px color-mix(in srgb, var(--color-ink-strong) 12%, transparent);
+  transform-origin: left top;
+}
+.chat-flyout::backdrop {
+  background: transparent;
 }
 .sidebar-footer {
   display: flex;
@@ -1840,13 +1859,11 @@ select {
   border-top: 1px solid var(--color-sidebar-border);
 }
 .sidebar-logo,
-.sidebar-expanded-content,
 .sidebar-footer {
   opacity: 1;
   transition: opacity 100ms ease-out;
 }
-.sidebar-frame[data-collapsed='true']
-  :is(.sidebar-logo, .sidebar-expanded-content, .sidebar-footer) {
+.sidebar-frame[data-collapsed='true'] :is(.sidebar-logo, .sidebar-footer) {
   opacity: 0;
   pointer-events: none;
 }
@@ -1890,7 +1907,7 @@ select {
   .app-workspace > .study-session {
     height: calc(100dvh - var(--app-nav-height));
   }
-  /* Nav and history scroll together; the theme row stays pinned at the bottom. */
+  /* Nav and chat controls scroll together; the theme row stays pinned at the bottom. */
   .sidebar-body {
     width: calc(100% - 32px);
     margin-inline: auto;
@@ -1905,21 +1922,9 @@ select {
     flex: none;
     margin-top: 16px;
   }
-  .sidebar-history {
-    flex: 1 0 auto;
-    overflow: visible;
-    padding-inline: 0;
-  }
   .sidebar-footer {
     width: 100%;
     padding-inline: 24px;
-  }
-  .sidebar-history > button {
-    border-color: transparent;
-    margin-bottom: 12px;
-  }
-  .sidebar-history > button:hover {
-    background: var(--color-tab);
   }
   .sidebar-demo-menu {
     right: 0;
@@ -1948,7 +1953,7 @@ select {
     justify-content: center;
     pointer-events: auto;
   }
-  .sidebar-brand > button {
+  .sidebar-brand > .sidebar-toggle {
     position: absolute;
     left: 0;
   }
@@ -2154,10 +2159,8 @@ select {
   .slide-indicator::before,
   .sidebar-frame,
   .sidebar-logo,
-  .sidebar-expanded-content,
   .sidebar-footer,
-  .answer-reveal,
-  .sidebar-history-reveal {
+  .answer-reveal {
     transition: none !important;
   }
 }

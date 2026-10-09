@@ -141,21 +141,26 @@ test('clicking a card opens its coaching session, and back returns to the page',
   ).toBeInTheDocument()
 })
 
-test('sidebar history: a session started now joins the top, opens, and New conversation starts fresh', async () => {
+test('sidebar History: a session started now joins the top, opens, and New conversation starts fresh', async () => {
   const user = userEvent.setup()
   resetProgress()
   window.history.replaceState(null, '', '/coach')
   render(<App />)
   const sidebar = within(screen.getByRole('complementary'))
-  expect(sidebar.getByText('No study sessions yet.')).toBeInTheDocument()
+  const history = sidebar.getByRole('button', { name: 'History' })
+  await user.click(history)
+  const panel = () => within(screen.getByRole('dialog', { name: 'History' }))
+  expect(panel().getByText(/^No study sessions/)).toBeInTheDocument()
 
   // Started elsewhere, it shows up without a reload
   const title = findLesson('acc-fs-4')!.lesson.title
   act(() => recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'shaky'))
-  const row = sidebar.getByRole('button', { name: new RegExp(`^In progress ?${title}$`) })
-  await user.click(row)
+  await user.click(panel().getByRole('button', { name: new RegExp(`^${title}`) }))
   expect(window.location.pathname).toBe('/sessions/acc-fs-4')
+  await user.click(history)
+  const row = panel().getByRole('button', { name: new RegExp(`^${title}`) })
   expect(row).toHaveAttribute('aria-current', 'true')
+  await user.click(row)
 
   // New conversation: the AI Coach start on its last tab, ready to type
   await user.click(sidebar.getByRole('button', { name: 'New conversation' }))

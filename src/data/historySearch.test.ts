@@ -39,7 +39,7 @@ test('finds nothing with nothing typed (the dialog lists recent history instead)
   expect(searchHistory('  ', saved)).toEqual([])
 })
 
-test('lists Coach chats by title, newest first, leaving out archived and never-used ones', () => {
+test('lists Coach chats by title, newest first, pinned or not, leaving out archived and never-used ones', () => {
   const thread = (id: string, title: string, updatedAt: string, more = {}) => ({
     id,
     title,
@@ -49,13 +49,16 @@ test('lists Coach chats by title, newest first, leaving out archived and never-u
   })
   const chats = chatsFrom([
     thread('a', 'DCF basics', '2026-10-02T10:00:00.000Z'),
-    thread('b', 'LBO returns', '2026-10-03T10:00:00.000Z'),
+    thread('b', 'LBO returns', '2026-10-03T10:00:00.000Z', { pinned: true }),
     thread('c', 'Archived one', '2026-10-04T10:00:00.000Z', { archived: true }),
     thread('d', 'New Coach conversation', '2026-10-01T10:00:00.000Z'),
     { id: 'e' },
     null,
   ])
-  expect(chats.map((c) => c.id)).toEqual(['b', 'a'])
+  expect(chats.map((c) => [c.id, c.pinned])).toEqual([
+    ['b', true],
+    ['a', false],
+  ])
   expect(searchChats('dcf', chats).map((c) => c.title)).toEqual(['DCF basics'])
   expect(searchChats('', chats)).toEqual([])
 })

@@ -1,14 +1,26 @@
 import { CoachMark } from '@/components/shared/CoachMark'
-import { Menu, MessageSquareText, Minus, Moon, Plus, Search, SquarePen, Sun, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import {
+  BookOpen,
+  Clock,
+  Menu,
+  MessageSquareText,
+  MessagesSquare,
+  Moon,
+  Pin,
+  Search,
+  SquarePen,
+  Sun,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import wspLogo from '@/assets/wsp-logo.svg'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
 import { useTheme } from '@/lib/theme'
 import { PAGES, type Page } from '@/data/nav'
-import { cn } from '@/lib/utils'
-import { StatusIcon } from '@/components/home/CurriculumSections'
+import { cn, relativeDay } from '@/lib/utils'
 import { useCoachChats } from '@/data/coachChats'
-import { useIndicator } from '@/lib/motion'
+import { exit, useIndicator } from '@/lib/motion'
 import { mockHistory, studyHistory } from '@/data/historySearch'
 import { useProgress } from '@/data/progress'
 import { openCoach } from '@/lib/coachBridge'
@@ -17,83 +29,144 @@ import { useLocation } from '@/lib/router'
 import { DemoMenu, showDemo } from './DemoMenu'
 import { PAGE_PATH } from '@/lib/routes'
 
-// One conversation in the history: its status (or kind) icon and title, marked when it's open.
+type Row = { id: string; title: string; at: number; active?: boolean; open: () => void }
+type Group = { label: string; icon: LucideIcon; rows: Row[] }
+type Panel = 'pinned' | 'history'
+
+// One item in a chat panel: its type icon, title and when it last moved, marked when it's open.
 function HistoryRow({
-  icon,
-  title,
-  active,
-  onClick,
+  icon: Icon,
+  row,
+  onChoose,
 }: {
-  icon: React.ReactNode
-  title: string
-  active?: boolean
-  onClick: () => void
+  icon: LucideIcon
+  row: Row
+  onChoose: () => void
 }) {
   return (
     <li>
       <button
         type="button"
-        aria-current={active || undefined}
-        onClick={onClick}
+        aria-current={row.active || undefined}
+        onClick={onChoose}
         className={cn(
-          'flex h-[30px] w-full items-center gap-2 rounded-md px-2 text-left text-[13px] transition-colors',
-          active ? 'bg-row font-medium text-ink-strong' : 'text-ink hover:text-ink-strong',
+          'flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[14px] transition-colors hover:bg-row',
+          row.active ? 'bg-row font-medium text-ink-strong' : 'text-ink hover:text-ink-strong',
         )}
       >
-        {icon}
-        <span className="truncate">{title}</span>
+        <Icon className="size-4 shrink-0 text-icon-muted" strokeWidth={1.75} aria-hidden="true" />
+        <span className="min-w-0 flex-1 truncate">{row.title}</span>
+        <span className="shrink-0 text-[12px] text-muted">{relativeDay(row.at)}</span>
       </button>
     </li>
   )
 }
 
-function Accordion({
+// One chat control, a row like the nav links (an icon square in the rail).
+function ChatControl({
+  icon: Icon,
   label,
-  count,
   children,
-}: {
-  label: string
-  count: number
-  children: React.ReactNode
-}) {
-  const [open, setOpen] = useState(true)
-  const id = useId()
-  const ToggleIcon = open ? Minus : Plus
+  ...props
+}: { icon: LucideIcon; label: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <div className="mb-3">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
-        className="flex h-8 w-full items-center gap-1.5 rounded-lg px-2 text-left text-[12px] font-medium text-muted hover:text-ink"
-      >
-        <ToggleIcon
-          className="size-3.5 shrink-0 text-icon-muted"
-          strokeWidth={2}
-          aria-hidden="true"
-        />
-        {label}
-        <span className="ml-auto text-muted-faint">{count}</span>
-      </button>
-      <div
-        id={id}
-        className="sidebar-history-reveal"
-        data-open={open}
-        aria-hidden={!open}
-        inert={!open}
-      >
-        <div className="sidebar-history-body">{children}</div>
-      </div>
-    </div>
+    <button
+      type="button"
+      className="sidebar-link flex h-11 w-full items-center gap-3 rounded-lg px-4 text-left text-[15px] text-ink transition-colors hover:bg-row hover:text-ink-strong"
+      {...props}
+    >
+      <span className="flex size-6 shrink-0 items-center justify-center">
+        <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <span className="sidebar-label">{label}</span>
+      {children}
+    </button>
   )
 }
 
-const Empty = ({ children }: { children: React.ReactNode }) => (
-  <p className="px-2 py-1.5 text-[12px] leading-relaxed text-card-body">{children}</p>
-)
+// Pinned or History, opened from the chat controls: a flyout beside the sidebar on a wide screen,
+// the study sheet (from the bottom on phones) over the phone menu. A native modal dialog either
+// way, so focus moves in, Escape and an outside click close it, and only one is open at a time.
+function ChatPanel({
+  panel,
+  groups,
+  empty,
+  mobile,
+  dialog,
+  onClose,
+}: {
+  panel: Panel | null
+  groups: Group[]
+  empty: string
+  mobile: boolean
+  dialog: React.RefObject<HTMLDialogElement | null>
+  onClose: () => void
+}) {
+  const titleId = useId()
+  const hide = () => {
+    dialog.current?.close()
+    dialog.current?.removeAttribute('data-closing')
+    onClose()
+  }
+  // Escape, the backdrop and the close button play the sheet's slide out; a row closes it at once.
+  const close = () => exit(dialog.current, hide)
+  const shown = groups.filter((g) => g.rows.length)
+  return (
+    <dialog
+      ref={dialog}
+      aria-labelledby={titleId}
+      className={mobile ? 'study-sheet' : 'chat-flyout enter-pop'}
+      onClick={(event) => event.target === dialog.current && close()}
+      onCancel={(event) => {
+        event.preventDefault()
+        close()
+      }}
+    >
+      <div className={mobile ? 'study-sheet-body' : 'p-2'}>
+        {mobile && (
+          <button type="button" className="study-sheet-close" aria-label="Close" onClick={close}>
+            <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        )}
+        <h2
+          id={titleId}
+          className="flex min-h-9 items-center px-2.5 text-[15px] font-semibold text-ink-strong"
+        >
+          {panel === 'pinned' ? 'Pinned' : 'History'}
+        </h2>
+        {shown.length === 0 && (
+          <p className="px-2.5 pt-1 pb-2 text-[13px] leading-relaxed text-card-body">{empty}</p>
+        )}
+        {shown.map((g) => (
+          <section key={g.label} aria-label={g.label} className="mt-1">
+            {/* A lone group needs no label: the panel's title says what it holds. */}
+            {groups.length > 1 && (
+              <h3 className="flex h-8 items-center px-2.5 text-[12px] font-medium text-muted">
+                {g.label}
+                <span className="ml-auto text-muted-faint">{g.rows.length}</span>
+              </h3>
+            )}
+            <ul>
+              {g.rows.map((row) => (
+                <HistoryRow
+                  key={row.id}
+                  icon={g.icon}
+                  row={row}
+                  onChoose={() => {
+                    hide()
+                    row.open()
+                  }}
+                />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </dialog>
+  )
+}
 
-// The theme switch (and, for reviewers, demo progress), pinned below the scrolling history.
+// The theme switch (and, for reviewers, demo progress), pinned below the sidebar.
 function FooterRow({ collapsed }: { collapsed: boolean }) {
   const [theme, setTheme] = useTheme()
   const dark = theme === 'dark'
@@ -144,12 +217,13 @@ export function Sidebar({
   onSearch: () => void
   onNewConversation: () => void
 }) {
-  // Live: each list re-renders as progress (or the Coach's chats) change.
+  // Live: the panels re-render as progress (or the Coach's chats) change.
   const progress = useProgress()
-  const study = studyHistory(progress)
-  const mocks = mockHistory(progress)
   const chats = useCoachChats()
   const { path } = useLocation()
+  const [panel, setPanel] = useState<Panel | null>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const trigger = useRef<HTMLButtonElement | null>(null)
   const [mobile, setMobile] = useState(
     () => window.matchMedia?.('(max-width: 900px)').matches ?? false,
   )
@@ -176,6 +250,8 @@ export function Sidebar({
     document.body.style.overflow = 'hidden'
     if (main) main.inert = true
     const keydown = (event: KeyboardEvent) => {
+      // A chat panel open over the menu handles its own keys.
+      if ((event.target as Element | null)?.closest?.('dialog')) return
       if (event.key === 'Escape') {
         event.preventDefault()
         setCollapsed(true)
@@ -210,6 +286,57 @@ export function Sidebar({
       toggleRef.current?.focus()
     }
     action()
+  }
+  // The chat controls belong to the AI Coach (its start screen, Ask, study sessions and mocks).
+  const coach = page === 'coaching'
+  const chatRows = (pinned: boolean): Row[] =>
+    chats
+      .filter((c) => c.pinned === pinned)
+      .map((c) => ({
+        ...c,
+        open: () => openFromSidebar(() => openCoach({ kind: 'thread', id: c.id })),
+      }))
+  const groups: Group[] =
+    panel === 'pinned'
+      ? [{ label: 'Chats', icon: MessageSquareText, rows: chatRows(true) }]
+      : [
+          {
+            label: 'Study sessions',
+            icon: BookOpen,
+            rows: studyHistory(progress).map((s) => ({
+              ...s,
+              active: path === `${PAGE_PATH.coaching}/${s.id}`,
+              open: () => openFromSidebar(() => onOpen(s.id)),
+            })),
+          },
+          {
+            label: 'Mock interviews',
+            icon: MessagesSquare,
+            rows: mockHistory(progress).map((m) => {
+              const to = `${PAGE_PATH['mock-interviews']}/${m.id}`
+              return { ...m, active: path === to, open: () => openFromSidebar(() => goTo(to)) }
+            }),
+          },
+          { label: 'Chats', icon: MessageSquareText, rows: chatRows(false) },
+        ]
+  const openPanel = (next: Panel) => (event: React.MouseEvent<HTMLButtonElement>) => {
+    trigger.current = event.currentTarget
+    setPanel(next)
+  }
+  // Opened once its content is in, so the flyout can sit beside its trigger, inside the viewport.
+  useLayoutEffect(() => {
+    const d = dialog.current
+    if (!panel || !d) return
+    if (!d.open) d.showModal()
+    if (mobile) return d.removeAttribute('style')
+    const rail = sidebarRef.current?.getBoundingClientRect().right ?? 0
+    const top = trigger.current?.getBoundingClientRect().top ?? 8
+    d.style.left = `${rail + 8}px`
+    d.style.top = `${Math.max(8, Math.min(top - 8, innerHeight - d.offsetHeight - 8))}px`
+  }, [panel, mobile])
+  const closePanel = () => {
+    setPanel(null)
+    trigger.current?.focus()
   }
   const navigationId = useId()
   const rail = collapsed && !mobile
@@ -274,14 +401,17 @@ export function Sidebar({
       {/* Toggle lines up with the nav icons below, and the logo with their labels */}
       <div className="sidebar-brand flex h-8 shrink-0 items-center gap-2">
         {toggle}
-        <span className="sidebar-logo" aria-hidden={rail}>
-          <img src={wspLogo} alt="Wall Street Prep" className="h-[18px] w-auto dark:hidden" />
-          <img
-            src={wspLogoDark}
-            alt="Wall Street Prep"
-            className="hidden h-[18px] w-auto dark:block"
-          />
-        </span>
+        <button
+          type="button"
+          className="sidebar-logo flex items-center rounded-md"
+          aria-label="Wall Street Prep, go to Progress"
+          aria-hidden={rail}
+          inert={rail}
+          onClick={() => openFromSidebar(() => onNavigate('report-card'))}
+        >
+          <img src={wspLogo} alt="" className="h-[18px] w-auto dark:hidden" />
+          <img src={wspLogoDark} alt="" className="hidden h-[18px] w-auto dark:block" />
+        </button>
       </div>
 
       {/* Collapsed on a wide screen, the nav stays as an icon rail; on a phone it closes. */}
@@ -323,103 +453,58 @@ export function Sidebar({
           </ul>
         </nav>
 
-        {/* A fresh AI Coach start, ready to type; it stays in the rail as an icon */}
-        <div
-          className="mt-6 border-t border-sidebar-border pt-5"
-          aria-hidden={mobile && collapsed}
-          inert={mobile && collapsed}
-        >
-          <button
-            type="button"
-            onClick={() => openFromSidebar(onNewConversation)}
-            className="sidebar-link flex h-11 w-full items-center gap-3 rounded-lg px-4 text-left text-[15px] text-ink transition-colors hover:bg-row hover:text-ink-strong"
+        {/* The AI Coach's chat controls: rows here, icons (named by tooltip) in the rail. */}
+        {coach && (
+          <div
+            role="group"
+            aria-label="Chats"
+            className="enter-fade mt-6 space-y-1.5 border-t border-sidebar-border pt-5"
+            aria-hidden={mobile && collapsed}
+            inert={mobile && collapsed}
           >
-            <span className="flex size-6 shrink-0 items-center justify-center">
-              <SquarePen className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            </span>
-            <span className="sidebar-label">New conversation</span>
-          </button>
-        </div>
-
-        {/* The student's history, one group per activity, newest first */}
-        <div
-          className="sidebar-expanded-content sidebar-history pt-4 pb-4"
-          aria-hidden={collapsed}
-          inert={collapsed}
-        >
-          {/* Search what's listed below (also ⌘K) */}
-          <button
-            type="button"
-            onClick={() => openFromSidebar(onSearch)}
-            className="mb-5 flex h-9 w-full items-center gap-2 rounded-lg border border-sidebar-border px-2.5 text-left text-[12.5px] text-muted transition-colors hover:border-card-border-hover hover:text-ink"
-          >
-            <Search className="size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-            Search history
-            <kbd className="ml-auto rounded border border-sidebar-border px-1 font-sans text-[10px] text-muted">
-              ⌘K
-            </kbd>
-          </button>
-          <Accordion label="Study sessions" count={study.length}>
-            {study.length === 0 ? (
-              <Empty>No study sessions yet.</Empty>
-            ) : (
-              <ul>
-                {study.map((item) => (
-                  <HistoryRow
-                    key={item.id}
-                    icon={<StatusIcon status={item.status} size={14} />}
-                    title={item.title}
-                    active={path === `${PAGE_PATH.coaching}/${item.id}`}
-                    onClick={() => openFromSidebar(() => onOpen(item.id))}
-                  />
-                ))}
-              </ul>
-            )}
-          </Accordion>
-          <Accordion label="Mock interviews" count={mocks.length}>
-            {mocks.length === 0 ? (
-              <Empty>No mock interviews yet.</Empty>
-            ) : (
-              <ul>
-                {mocks.map((m) => {
-                  const to = `${PAGE_PATH['mock-interviews']}/${m.id}`
-                  return (
-                    <HistoryRow
-                      key={m.id}
-                      icon={<StatusIcon status={m.status} size={14} />}
-                      title={m.title}
-                      active={path === to}
-                      onClick={() => openFromSidebar(() => goTo(to))}
-                    />
-                  )
-                })}
-              </ul>
-            )}
-          </Accordion>
-          <Accordion label="Chats" count={chats.length}>
-            {chats.length === 0 ? (
-              <Empty>No chats yet.</Empty>
-            ) : (
-              <ul>
-                {chats.map((c) => (
-                  <HistoryRow
-                    key={c.id}
-                    icon={
-                      <MessageSquareText
-                        className="size-3.5 shrink-0 text-icon-muted"
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
-                    }
-                    title={c.title}
-                    onClick={() => openFromSidebar(() => openCoach({ kind: 'thread', id: c.id }))}
-                  />
-                ))}
-              </ul>
-            )}
-          </Accordion>
-        </div>
+            <ChatControl
+              icon={SquarePen}
+              label="New conversation"
+              onClick={() => openFromSidebar(onNewConversation)}
+            />
+            <ChatControl
+              icon={Search}
+              label="Search"
+              aria-keyshortcuts="Meta+K"
+              onClick={() => openFromSidebar(onSearch)}
+            >
+              <kbd
+                aria-hidden="true"
+                className="sidebar-kbd ml-auto font-sans text-[12px] text-muted-faint max-[900px]:hidden"
+              >
+                ⌘K
+              </kbd>
+            </ChatControl>
+            {(['pinned', 'history'] as const).map((p) => (
+              <ChatControl
+                key={p}
+                icon={p === 'pinned' ? Pin : Clock}
+                label={p === 'pinned' ? 'Pinned' : 'History'}
+                aria-haspopup="dialog"
+                aria-expanded={panel === p}
+                onClick={openPanel(p)}
+              />
+            ))}
+          </div>
+        )}
       </div>
+      <ChatPanel
+        panel={panel}
+        groups={groups}
+        empty={
+          panel === 'pinned'
+            ? 'No pinned chats yet.'
+            : 'No study sessions, mock interviews or chats yet.'
+        }
+        mobile={mobile}
+        dialog={dialog}
+        onClose={closePanel}
+      />
       <FooterRow collapsed={collapsed} />
     </aside>
   )
