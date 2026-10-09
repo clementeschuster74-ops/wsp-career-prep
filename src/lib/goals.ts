@@ -1,0 +1,55 @@
+import { useSyncExternalStore } from 'react'
+
+// The student's own targets, remembered in this browser: the date of their interview (or none)
+// and how much they mean to practice each week (questions answered plus concepts studied).
+export type Goals = { interviewDate: string | null; weeklyGoal: number }
+export const WEEKLY_GOALS = [10, 20, 30, 50] as const
+
+const KEY = 'goals'
+const DEFAULT: Goals = { interviewDate: null, weeklyGoal: 20 }
+const listeners = new Set<() => void>()
+
+function load(): Goals {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Goals> | null
+    return {
+      interviewDate:
+        typeof saved?.interviewDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.interviewDate)
+          ? saved.interviewDate
+          : null,
+      weeklyGoal: (WEEKLY_GOALS as readonly number[]).includes(saved?.weeklyGoal ?? 0)
+        ? saved!.weeklyGoal!
+        : DEFAULT.weeklyGoal,
+    }
+  } catch {
+    return DEFAULT
+  }
+}
+let goals = load()
+
+export function setGoals(next: Goals) {
+  goals = next
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next))
+  } catch {
+    // Storage can be blocked; the goals still apply for this visit.
+  }
+  listeners.forEach((l) => l())
+}
+
+export const useGoals = () =>
+  useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+    () => goals,
+  )
+
+// Whole days from today until the interview: 0 on the day, negative once it's passed.
+export function daysUntil(date: string, now = Date.now()) {
+  const [y, m, d] = date.split('-').map(Number)
+  const today = new Date(now)
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  return Math.round((new Date(y, m - 1, d).getTime() - start.getTime()) / 86_400_000)
+}

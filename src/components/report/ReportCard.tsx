@@ -13,7 +13,9 @@ import { findLesson } from '@/data/sessions'
 import { sessionStatus } from '@/data/sessionStatus'
 import { useWeakLessons } from '@/lib/weakLessons'
 import { PAGE_PATH } from '@/lib/routes'
+import { Bar, MockSummary, Panel, RecentActivity, ThisWeek } from './Dashboard'
 import { Practice } from './Practice'
+import { ScoreTrend } from './ScoreTrend'
 import type { Question } from '@/data/questions'
 import { LEVELS, reportCard, type Measure, type TopicGrade } from '@/data/readiness'
 import { useRole } from '@/lib/role'
@@ -56,7 +58,10 @@ export function ReportCard() {
         <RolePicker />
       </div>
 
-      <NextStep card={card} progress={progress} />
+      <div className="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-3">
+        <NextStep card={card} progress={progress} />
+        <ThisWeek progress={progress} />
+      </div>
 
       {/* The level for the role, always with what it's based on */}
       <section aria-labelledby="level-title" className="mt-8">
@@ -101,7 +106,15 @@ export function ReportCard() {
       </section>
 
       <Practice progress={progress} />
-      <WeakSpots weak={weak} />
+
+      <div className="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-3">
+        <ScoreTrend progress={progress} className="lg:col-span-2" />
+        <MockSummary progress={progress} />
+      </div>
+      <div className="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-2">
+        <RecentActivity progress={progress} />
+        <WeakSpots weak={weak} />
+      </div>
 
       <section aria-labelledby="topics-title" className="mt-8">
         <Title id="topics-title">By topic</Title>
@@ -191,9 +204,8 @@ function NextStep({
 }) {
   const step = nextStep(card, progress)
   return (
-    <section aria-labelledby="next-title" className="mt-8">
-      <Title id="next-title">Next step</Title>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-card-border bg-surface px-5 py-4">
+    <Panel id="next-title" title="Next step" className="lg:col-span-2">
+      <div className="flex h-full flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="text-[18px] leading-6 font-semibold text-ink-strong">{step.title}</p>
           <p className="mt-1 text-[13px] text-card-body">{step.detail}</p>
@@ -207,26 +219,23 @@ function NextStep({
           <ArrowRight className="size-4" strokeWidth={2} />
         </button>
       </div>
-    </section>
+    </Panel>
   )
 }
 
 // Concepts missed across drills and mock interviews, each with the study session that teaches it.
 function WeakSpots({ weak }: { weak: Record<string, string[]> }) {
   const lessons = Object.entries(weak)
-  if (!lessons.length) return null
   return (
-    <section aria-labelledby="weak-title" className="mt-8">
-      <Title id="weak-title">Weak spots</Title>
-      <p className="mt-1 text-[12.5px] text-card-body">
-        Ideas you've missed on more than one question. Study them with the tutor.
+    <Panel id="weak-title" title="Weak spots">
+      <p className="text-[12px] text-card-body">
+        {lessons.length
+          ? "Ideas you've missed on more than one question. Study them with the tutor."
+          : 'Ideas you miss on more than one question show up here, each with the study session that teaches it.'}
       </p>
-      <ul className="mt-3 divide-y divide-card-border border-y border-card-border">
+      <ul className="mt-2 divide-y divide-card-border">
         {lessons.map(([lessonId, concepts]) => (
-          <li
-            key={lessonId}
-            className="flex flex-wrap items-center justify-between gap-3 px-1 py-3"
-          >
+          <li key={lessonId} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
             <span className="min-w-0 text-[13.5px] text-ink">{concepts.join(' · ')}</span>
             <button
               type="button"
@@ -239,7 +248,7 @@ function WeakSpots({ weak }: { weak: Record<string, string[]> }) {
           </li>
         ))}
       </ul>
-    </section>
+    </Panel>
   )
 }
 function topicAction(t: TopicGrade, drills: Record<string, DrillRecord>): Action | null {
@@ -373,18 +382,6 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
         )}
       </span>
     </li>
-  )
-}
-
-// Every meter fills in the same blue: the number says how it's going, the fill just how full.
-function Bar({ value, className }: { value: number; className?: string }) {
-  return (
-    <span className={cn('block overflow-hidden rounded-full bg-ink/10', className)}>
-      <span
-        className="block h-full rounded-full bg-meter"
-        style={{ width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%` }}
-      />
-    </span>
   )
 }
 

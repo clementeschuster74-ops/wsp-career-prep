@@ -1,4 +1,5 @@
 import type { Chapter } from './curriculum'
+import { outOf10 } from './drill'
 import type { Progress } from './progress'
 import { chapterOf } from './questions'
 import { findLesson } from './sessions'
@@ -89,6 +90,38 @@ export function practiceStats(p: Progress, days: number | null, now = Date.now()
       : null,
   }
 }
+
+// Practice so far this week (Sunday to today), the unit of the weekly goal.
+export function practiceThisWeek(p: Progress, now = Date.now()) {
+  const from = startOfWeek(now)
+  return events(p).filter((e) => e.at >= from).length
+}
+
+// Average drill score (out of 10) for each of the last `weeks` weeks, oldest first, with how many
+// scored answers it rests on; null for a week without any. Mock interview answers count too.
+export function scoreByWeek(p: Progress, weeks = 12, now = Date.now()) {
+  const first = startOfWeek(now) - (weeks - 1) * 7 * DAY
+  const out = Array.from({ length: weeks }, (_, i) => ({
+    start: first + i * 7 * DAY,
+    total: 0,
+    answers: 0,
+  }))
+  for (const record of Object.values(p.drills))
+    for (const a of record.attempts ?? []) {
+      // Rounded: a daylight-saving change makes some weeks an hour long or short.
+      const i = Math.round((startOfWeek(a.at) - first) / (7 * DAY))
+      if (i < 0 || i >= weeks || !a.points.length) continue
+      out[i].total += outOf10(a.points, a.helped)
+      out[i].answers++
+    }
+  return out.map((w) => ({
+    start: w.start,
+    answers: w.answers,
+    average: w.answers ? w.total / w.answers : null,
+  }))
+}
+
+const startOfWeek = (t: number) => startOfDay(t) - new Date(t).getDay() * DAY
 
 export function startOfDay(t: number) {
   const d = new Date(t)
