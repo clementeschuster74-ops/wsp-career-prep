@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 // The embedded Coach's chats (Ask), for the sidebar's history and its search. The Coach is served
 // from this origin and keeps its threads in its own IndexedDB database; this only reads them, and
 // re-reads when the Coach announces a change on its sync channel. Newest first.
-export type Chat = { id: string; title: string; at: number }
+export type Chat = { id: string; title: string; at: number; pinned: boolean }
 
 const DATABASE = 'wspCoach.v1'
 const SYNC_CHANNEL = 'wspCoach.v1:sync'
@@ -12,7 +12,8 @@ const ERASING = 'wspCoachErasure.pending.v1'
 // A chat opened but never used keeps this title and its creation time.
 const UNTITLED = 'New Coach conversation'
 
-// The listable chats in the Coach's thread records: titled, not archived, newest first.
+// The listable chats in the Coach's thread records: titled, not archived, newest first, each
+// marked pinned when the Coach pinned it.
 export function chatsFrom(records: unknown[]): Chat[] {
   return records
     .flatMap((r) => {
@@ -21,7 +22,7 @@ export function chatsFrom(records: unknown[]): Chat[] {
       if (typeof t?.id !== 'string' || typeof t.title !== 'string' || !t.title.trim()) return []
       if (t.archived === true || Number.isNaN(at)) return []
       if (t.title === UNTITLED && t.createdAt === t.updatedAt) return []
-      return [{ id: t.id, title: t.title.trim(), at }]
+      return [{ id: t.id, title: t.title.trim(), at, pinned: t.pinned === true }]
     })
     .sort((a, b) => b.at - a.at)
 }

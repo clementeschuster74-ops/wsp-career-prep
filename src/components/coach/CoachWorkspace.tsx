@@ -37,10 +37,11 @@ export function CoachWorkspace({ view, active = true }: { view: CoachView; activ
   // A request from elsewhere in the app (lib/coachBridge) is posted once the Coach is ready, then
   // dropped, so a frame reload never sends it again. Until then it stays here, never lost.
   const [request, setRequest] = useState<CoachRequest | null>(null)
+  // Hidden (another page is open), it still takes a pin, which changes nothing on screen.
   useEffect(() => {
-    if (!active || view !== 'coach' || status === 'loading') return
+    if (view !== 'coach' || status === 'loading') return
     const take = () => {
-      const taken = takeCoachRequest()
+      const taken = takeCoachRequest(active ? undefined : ['pin'])
       if (taken) setRequest(taken)
     }
     take()

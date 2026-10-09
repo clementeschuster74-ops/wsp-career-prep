@@ -141,18 +141,19 @@ test('clicking a card opens its coaching session, and back returns to the page',
   ).toBeInTheDocument()
 })
 
-test('sidebar history: a session started now joins the top, opens, and New conversation starts fresh', async () => {
+test('sidebar Recents: a session started now joins the top, opens, and New conversation starts fresh', async () => {
   const user = userEvent.setup()
   resetProgress()
   window.history.replaceState(null, '', '/coach')
   render(<App />)
   const sidebar = within(screen.getByRole('complementary'))
-  expect(sidebar.getByText('No study sessions yet.')).toBeInTheDocument()
+  expect(sidebar.queryByRole('region', { name: 'Recents' })).toBeNull()
 
   // Started elsewhere, it shows up without a reload
   const title = findLesson('acc-fs-4')!.lesson.title
   act(() => recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'shaky'))
-  const row = sidebar.getByRole('button', { name: new RegExp(`^In progress ?${title}$`) })
+  const recents = within(sidebar.getByRole('region', { name: 'Recents' }))
+  const row = recents.getByRole('button', { name: title })
   await user.click(row)
   expect(window.location.pathname).toBe('/sessions/acc-fs-4')
   expect(row).toHaveAttribute('aria-current', 'true')

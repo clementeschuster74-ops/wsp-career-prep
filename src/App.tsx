@@ -82,6 +82,12 @@ export default function App() {
   if (page === 'mock-interviews' && !mockVisited) setMockVisited(true)
   const [coachVisited, setCoachVisited] = useState(askActive)
   if (askActive && !coachVisited) setCoachVisited(true)
+  // A request for the Coach from another page (a pin, lib/coachBridge) loads it in the background.
+  useEffect(() => {
+    const load = () => setCoachVisited(true)
+    window.addEventListener('wsp-coach-request', load)
+    return () => window.removeEventListener('wsp-coach-request', load)
+  }, [])
   const topic = topicFromSlug(params.get('topic'))
   const chapter: Chapter = topic && topic !== 'all' ? topic : 'Accounting'
   const lessonId = page === 'coaching' ? subpath(path, 'coaching') : null
