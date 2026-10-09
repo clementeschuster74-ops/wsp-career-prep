@@ -77,8 +77,8 @@ try {
     await study.fill('Synthetic saved study response'); await study.press('Enter');
     await page.getByText('Synthetic saved study response',{exact:true}).waitFor();
     await page.reload(); await page.getByText('Synthetic saved study response',{exact:true}).waitFor();
-    await shot('study'); await menu('Report Card');
-    await page.getByRole('heading',{name:'Report Card',exact:true}).waitFor(); await shot('report');
+    await shot('study'); await menu('Progress');
+    await page.getByRole('heading',{name:'Progress',exact:true}).waitFor(); await shot('report');
 
     await open('paper-lbo');
     await frame().getByLabel('Estimated MOIC').fill('2.0');
@@ -125,5 +125,5 @@ try {
     assert.deepEqual(errors,[]);
     await context.close();
   }
-  console.log('PASS: mobile topic selection, answer reveal, star persistence, mock setup/send/end, study save/reload, Report Card, Paper LBO answer/back, Networking save/reload and short viewport forms, resume editor, enlarged text, Books and full-screen navigation. AI uses explicit offline responses; isolated local storage.');
+  console.log('PASS: mobile topic selection, answer reveal, star persistence, mock setup/send/end, study save/reload, Progress, Paper LBO answer/back, Networking save/reload and short viewport forms, resume editor, enlarged text, Books and full-screen navigation. AI uses explicit offline responses; isolated local storage.');
 } finally {await browser.close();}

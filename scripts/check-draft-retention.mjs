@@ -25,8 +25,8 @@ try {
     const input=page.getByRole('textbox',{name:label,exact:true});
     const draft=`Unsent retained ${route}`;
     await input.fill(draft);
-    await menu('Report Card');
-    await page.getByRole('heading',{name:'Report Card',exact:true}).waitFor();
+    await menu('Progress');
+    await page.getByRole('heading',{name:'Progress',exact:true}).waitFor();
     await menu(section);
     // Returning to a question reopens its reading view; explicitly resume its chat drill.
     if(section==='Question Bank') await page.getByRole('button',{name:'Drill this question',exact:true}).click();
@@ -42,5 +42,5 @@ try {
       assert.equal(await input.inputValue(),'');
     }
   }
-  console.log('PASS: unsent Study, drill and mock setup survive Report Card navigation; tab-local Study/drill drafts also survive reload and clear on send. Isolated storage and offline providers.');
+  console.log('PASS: unsent Study, drill and mock setup survive Progress navigation; tab-local Study/drill drafts also survive reload and clear on send. Isolated storage and offline providers.');
 } finally {await browser.close();}

@@ -142,7 +142,7 @@ try {
         if (width === 896) await page.screenshot({ path: `${output}/mock-header-${mode.toLowerCase().replaceAll(' ', '-')}-${label}.png` });
       }
       assert.equal(new Set(headers.map(h => h.height)).size, 1, 'Mode header height is stable');
-      for (const route of ['questions', 'report-card']) {
+      for (const route of ['questions', 'progress']) {
         await page.goto(`${app}#/${route}`); const sharedRole = await roleControl(page);
         await sharedRole.selectOption(selected); await page.reload(); await sharedRole.waitFor();
         assert.equal(await sharedRole.inputValue(), selected, `${route} retains shared role`);
