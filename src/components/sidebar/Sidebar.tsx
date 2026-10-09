@@ -1,14 +1,98 @@
 import { CoachMark } from '@/components/shared/CoachMark'
-import { Menu, Moon, Sun, X } from 'lucide-react'
+import { Menu, MessageSquareText, Minus, Moon, Plus, Search, SquarePen, Sun, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import wspLogo from '@/assets/wsp-logo.svg'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
 import { useTheme } from '@/lib/theme'
 import { PAGES, type Page } from '@/data/nav'
 import { cn } from '@/lib/utils'
+import { StatusIcon } from '@/components/home/CurriculumSections'
+import { useCoachChats } from '@/data/coachChats'
+import { mockHistory, studyHistory } from '@/data/historySearch'
+import { useProgress } from '@/data/progress'
+import { openCoach } from '@/lib/coachBridge'
+import { goTo } from '@/lib/coachMode'
+import { useLocation } from '@/lib/router'
 import { DemoMenu, showDemo } from './DemoMenu'
+import { PAGE_PATH } from '@/lib/routes'
 
-// The theme switch (and, for reviewers, demo progress), pinned to the bottom.
+// One conversation in the history: its status (or kind) icon and title, marked when it's open.
+function HistoryRow({
+  icon,
+  title,
+  active,
+  onClick,
+}: {
+  icon: React.ReactNode
+  title: string
+  active?: boolean
+  onClick: () => void
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        aria-current={active || undefined}
+        onClick={onClick}
+        className={cn(
+          'flex h-[30px] w-full items-center gap-2 rounded-md px-2 text-left text-[13px] transition-colors',
+          active ? 'bg-row font-medium text-ink-strong' : 'text-ink hover:text-ink-strong',
+        )}
+      >
+        {icon}
+        <span className="truncate">{title}</span>
+      </button>
+    </li>
+  )
+}
+
+function Accordion({
+  label,
+  count,
+  children,
+}: {
+  label: string
+  count: number
+  children: React.ReactNode
+}) {
+  const [open, setOpen] = useState(true)
+  const id = useId()
+  const ToggleIcon = open ? Minus : Plus
+  return (
+    <div className="mb-3">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        className="flex h-8 w-full items-center gap-1.5 rounded-lg px-2 text-left text-[12px] font-medium text-muted hover:text-ink"
+      >
+        <ToggleIcon
+          className="size-3.5 shrink-0 text-icon-muted"
+          strokeWidth={2}
+          aria-hidden="true"
+        />
+        {label}
+        <span className="ml-auto text-muted-faint">{count}</span>
+      </button>
+      <div
+        id={id}
+        className="sidebar-history-reveal"
+        data-open={open}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div className="sidebar-history-body">{children}</div>
+      </div>
+    </div>
+  )
+}
+
+const Empty = ({ children }: { children: React.ReactNode }) => (
+  <p className="px-2 py-1.5 text-[12px] leading-relaxed text-card-body">{children}</p>
+)
+
+// The theme switch (and, for reviewers, demo progress), pinned below the scrolling history.
 function FooterRow({ collapsed }: { collapsed: boolean }) {
   const [theme, setTheme] = useTheme()
   const dark = theme === 'dark'
@@ -49,10 +133,22 @@ function FooterRow({ collapsed }: { collapsed: boolean }) {
 export function Sidebar({
   page,
   onNavigate,
+  onOpen,
+  onSearch,
+  onNewConversation,
 }: {
   page: Page
   onNavigate: (page: Page) => void
+  onOpen: (lessonId: string) => void
+  onSearch: () => void
+  onNewConversation: () => void
 }) {
+  // Live: each list re-renders as progress (or the Coach's chats) change.
+  const progress = useProgress()
+  const study = studyHistory(progress)
+  const mocks = mockHistory(progress)
+  const chats = useCoachChats()
+  const { path } = useLocation()
   const [mobile, setMobile] = useState(
     () => window.matchMedia?.('(max-width: 900px)').matches ?? false,
   )
@@ -216,6 +312,102 @@ export function Sidebar({
           </ul>
         </nav>
 
+        {/* A fresh AI Coach start, ready to type; it stays in the rail as an icon */}
+        <div
+          className="mt-6 border-t border-sidebar-border pt-5"
+          aria-hidden={mobile && collapsed}
+          inert={mobile && collapsed}
+        >
+          <button
+            type="button"
+            onClick={() => openFromSidebar(onNewConversation)}
+            className="sidebar-link flex h-10 w-full items-center gap-3 rounded-lg px-4 text-left text-[14px] text-ink transition-colors hover:bg-row hover:text-ink-strong"
+          >
+            <span className="flex size-6 shrink-0 items-center justify-center">
+              <SquarePen className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <span className="sidebar-label">New conversation</span>
+          </button>
+        </div>
+
+        {/* The student's history, one group per activity, newest first */}
+        <div
+          className="sidebar-expanded-content sidebar-history pt-4 pb-4"
+          aria-hidden={collapsed}
+          inert={collapsed}
+        >
+          {/* Search what's listed below (also ⌘K) */}
+          <button
+            type="button"
+            onClick={() => openFromSidebar(onSearch)}
+            className="mb-5 flex h-9 w-full items-center gap-2 rounded-lg border border-sidebar-border px-2.5 text-left text-[12.5px] text-muted transition-colors hover:border-card-border-hover hover:text-ink"
+          >
+            <Search className="size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+            Search history
+            <kbd className="ml-auto rounded border border-sidebar-border px-1 font-sans text-[10px] text-muted">
+              ⌘K
+            </kbd>
+          </button>
+          <Accordion label="Study sessions" count={study.length}>
+            {study.length === 0 ? (
+              <Empty>No study sessions yet.</Empty>
+            ) : (
+              <ul>
+                {study.map((item) => (
+                  <HistoryRow
+                    key={item.id}
+                    icon={<StatusIcon status={item.status} size={14} />}
+                    title={item.title}
+                    active={path === `${PAGE_PATH.coaching}/${item.id}`}
+                    onClick={() => openFromSidebar(() => onOpen(item.id))}
+                  />
+                ))}
+              </ul>
+            )}
+          </Accordion>
+          <Accordion label="Mock interviews" count={mocks.length}>
+            {mocks.length === 0 ? (
+              <Empty>No mock interviews yet.</Empty>
+            ) : (
+              <ul>
+                {mocks.map((m) => {
+                  const to = `${PAGE_PATH['mock-interviews']}/${m.id}`
+                  return (
+                    <HistoryRow
+                      key={m.id}
+                      icon={<StatusIcon status={m.status} size={14} />}
+                      title={m.title}
+                      active={path === to}
+                      onClick={() => openFromSidebar(() => goTo(to))}
+                    />
+                  )
+                })}
+              </ul>
+            )}
+          </Accordion>
+          <Accordion label="Chats" count={chats.length}>
+            {chats.length === 0 ? (
+              <Empty>No chats yet.</Empty>
+            ) : (
+              <ul>
+                {chats.map((c) => (
+                  <HistoryRow
+                    key={c.id}
+                    icon={
+                      <MessageSquareText
+                        className="size-3.5 shrink-0 text-icon-muted"
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    }
+                    title={c.title}
+                    onClick={() => openFromSidebar(() => openCoach({ kind: 'thread', id: c.id }))}
+                  />
+                ))}
+              </ul>
+            )}
+          </Accordion>
+        </div>
       </div>
       <FooterRow collapsed={collapsed} />
     </aside>

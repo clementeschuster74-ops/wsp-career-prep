@@ -86,15 +86,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
         </div>
         <div className="coach-start-dock">
           {tab === 'chat' ? (
-            <ActionList
-              title="Suggestions"
-              hideTitle
-              action={
-                <button type="button" className="coach-start-link" onClick={() => openCoach()}>
-                  Your chats
-                </button>
-              }
-            >
+            <ActionList title="Suggestions" hideTitle>
               <ActionRow
                 icon={ClipboardList}
                 title="Build a prep plan"

@@ -1,7 +1,7 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
-import { recordDrill, recordSessionConcept, resetProgress } from '@/data/progress'
+import { recordDrill, recordSessionConcept, resetProgress, saveConversation } from '@/data/progress'
 import { syllabusFor } from '@/data/syllabus'
 import { questionByNumber } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
@@ -139,6 +139,35 @@ test('clicking a card opens its coaching session, and back returns to the page',
   expect(
     screen.getByRole('heading', { level: 2, name: 'What do you want to learn?' }),
   ).toBeInTheDocument()
+})
+
+test('sidebar history: a session started now joins the top, opens, and New conversation starts fresh', async () => {
+  const user = userEvent.setup()
+  resetProgress()
+  window.history.replaceState(null, '', '/coach')
+  render(<App />)
+  const sidebar = within(screen.getByRole('complementary'))
+  expect(sidebar.getByText('No study sessions yet.')).toBeInTheDocument()
+
+  // Started elsewhere, it shows up without a reload
+  const title = findLesson('acc-fs-4')!.lesson.title
+  act(() => recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'shaky'))
+  const row = sidebar.getByRole('button', { name: new RegExp(`^In progress ?${title}$`) })
+  await user.click(row)
+  expect(window.location.pathname).toBe('/sessions/acc-fs-4')
+  expect(row).toHaveAttribute('aria-current', 'true')
+
+  // New conversation: the AI Coach start on its last tab, ready to type
+  await user.click(sidebar.getByRole('button', { name: 'New conversation' }))
+  expect(window.location.pathname).toBe('/coach')
+  const field = await screen.findByRole('textbox', { name: / message$/ })
+  await waitFor(() => expect(field).toHaveFocus())
+  // From the start screen itself, it clears what was typed there
+  await user.type(field, 'terminal value')
+  await user.click(sidebar.getByRole('button', { name: 'New conversation' }))
+  await waitFor(() => expect(screen.getByRole('textbox', { name: / message$/ })).toHaveValue(''))
+  expect(row).not.toHaveAttribute('aria-current')
+  resetProgress()
 })
 
 test('a question reopened from the sidebar goes back to its list, not the page you were just on', async () => {
@@ -850,6 +879,40 @@ test('leaving a section from the sidebar and coming back returns to where you we
   // Clicking the section you're in goes to its top level
   await user.click(sidebar.getByRole('button', { name: 'Question Bank' }))
   expect(window.location.pathname).toBe('/questions')
+})
+
+test('search finds a past study conversation by what was said, and opens it there', async () => {
+  const user = userEvent.setup()
+  resetProgress()
+  saveConversation({
+    id: 'c1',
+    lessonId: 'acc-fs-3',
+    startedAt: 1,
+    origin: { kind: 'drill', number: 'ACC-40' },
+    messages: [
+      { from: 'coach', text: 'Okay, let’s do a guided study session on this next.' },
+      { from: 'student', text: 'Why is goodwill tested for impairment?' },
+    ],
+    current: null,
+    covered: [],
+  })
+  render(<App />)
+
+  // ⌘K (or the sidebar's Search) opens it
+  await user.keyboard('{Meta>}k{/Meta}')
+  const dialog = within(screen.getByRole('dialog', { name: 'Search your study history' }))
+  await user.type(dialog.getByRole('textbox', { name: 'Search' }), 'impairment')
+  const session = within(dialog.getByRole('region', { name: 'Depreciation, Capex & Intangibles' }))
+  expect(session.getByText(/from drill ACC-40/)).toBeInTheDocument()
+  expect(session.getByText('impairment')).toBeInTheDocument()
+
+  await user.click(session.getByText(/from drill ACC-40/))
+  expect(
+    screen.queryByRole('dialog', { name: 'Search your study history' }),
+  ).not.toBeInTheDocument()
+  expect(window.location.pathname).toBe('/sessions/acc-fs-3')
+  expect(window.location.search).toBe('?c=c1&m=1')
+  expect(await screen.findByText('Why is goodwill tested for impairment?')).toBeInTheDocument()
 })
 
 test('Weak, Starred and Mastered shortcuts use existing scores and saved stars', async () => {
