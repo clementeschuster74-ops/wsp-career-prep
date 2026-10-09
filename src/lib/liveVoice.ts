@@ -1,19 +1,15 @@
 // GPT-Live voice over WebRTC (https://developers.openai.com/api/docs/guides/voice-webrtc?api=live).
 // The workspace gateway exchanges the SDP offer (/coach-api/live/session) and answers delegated
-// turns with the Coach's DeepSeek path (/coach-api/live/delegate), so no key reaches the browser.
+// turns, so no key reaches the browser. GPT-Live only listens and speaks; DeepSeek answers. In
+// chat the gateway answers with the Coach's path (/coach-api/live/delegate); in a study session or
+// mock interview the screen's own `delegate` runs the same turn as a typed message, so spoken and
+// typed turns are one saved conversation.
 // Framework-agnostic; useLiveVoice (below) is the React binding, orbState/level drive the Orb.
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import type { OrbState } from '@/components/questions/Orb'
 
 export type LiveVoiceStatus =
-  | 'idle'
-  | 'connecting'
-  | 'listening'
-  | 'speaking'
-  | 'thinking'
-  | 'closing'
-  | 'ended'
-  | 'error'
+  'idle' | 'connecting' | 'listening' | 'speaking' | 'thinking' | 'closing' | 'ended' | 'error'
 export type LiveVoiceErrorCode = 'microphone' | 'not-configured' | 'busy' | 'network' | 'provider'
 export type LiveVoiceEndReason = 'user' | 'idle' | 'limit' | 'hidden' | 'replaced'
 export interface LiveTurn {
@@ -33,8 +29,11 @@ export interface LiveVoiceSnapshot {
   usageSeconds: number | null
   closeReason: string | null
 }
+export type LiveVoiceMode = 'chat' | 'study' | 'mock'
+type Delegate = (said: string) => Promise<string>
 export interface LiveVoiceOptions {
   base?: string
+  mode?: LiveVoiceMode
   maxSeconds?: number
   idleSeconds?: number
   // A ready microphone stream (tests); otherwise getUserMedia is asked on start().
@@ -66,6 +65,13 @@ let current: LiveVoice | null = null // one live session per tab
 
 export const orbState = (status: LiveVoiceStatus): OrbState =>
   status === 'speaking' ? 'speaking' : status === 'listening' ? 'listening' : 'thinking'
+
+// A transcript turn as shown: without the speech tags GPT-Live writes ("[breath]", "[laughs]").
+export const shown = (text: string) =>
+  text
+    .replace(/\[[a-z ]+\]/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 
 export function appendDelta(turns: readonly LiveTurn[], role: LiveTurn['role'], delta: string) {
   const last = turns.at(-1)
@@ -108,9 +114,15 @@ export class LiveVoice {
   private lastActivity = 0
   private speakingUntil = 0
   private pending = 0
+  private heardUpTo = 0
+  private queue: Promise<void> = Promise.resolve()
+  private opening = ''
   private inputLevel = 0
   private outputLevel = 0
   private readonly options: LiveVoiceOptions
+  // Study and mock: answers what the candidate said (or typed) through the screen's typed path and
+  // resolves to what the coach says next. Without it (chat) the gateway answers.
+  private delegate?: Delegate
   private readonly base: string
   private readonly maxMs: number
   private readonly idleMs: number
@@ -120,6 +132,10 @@ export class LiveVoice {
     this.base = options.base ?? '/coach-api/live'
     this.maxMs = (options.maxSeconds ?? MAX_SESSION_SECONDS) * 1000
     this.idleMs = (options.idleSeconds ?? IDLE_SECONDS) * 1000
+  }
+
+  setDelegate(delegate?: Delegate) {
+    this.delegate = delegate
   }
 
   subscribe = (listener: () => void) => {
@@ -143,11 +159,14 @@ export class LiveVoice {
     return ['listening', 'speaking', 'thinking'].includes(this.snap.status)
   }
 
-  async start() {
+  // `opening`: a line to say first (the question on the table), once the session starts.
+  async start(opening = '') {
     if (this.live || this.snap.status === 'connecting' || this.snap.status === 'closing') return
     if (current && current !== this) current.end('replaced')
     // oxlint-disable-next-line typescript/no-this-alias -- the tab-wide one-session registry
     current = this
+    this.opening = opening.trim()
+    this.heardUpTo = 0
     this.set({
       status: 'connecting',
       muted: false,
@@ -194,9 +213,15 @@ export class LiveVoice {
       const response = await fetch(`${this.base}/session`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sdp: peer.localDescription?.sdp }),
+        body: JSON.stringify({
+          sdp: peer.localDescription?.sdp,
+          mode: this.options.mode ?? 'chat',
+        }),
       }).catch(() => {
-        throw new VoiceFailure('network', 'Could not reach the voice service. Check the connection.')
+        throw new VoiceFailure(
+          'network',
+          'Could not reach the voice service. Check the connection.',
+        )
       })
       const result = await response.json().catch(() => ({}))
       if (!response.ok) {
@@ -231,8 +256,12 @@ export class LiveVoice {
     const typed = text.trim().slice(0, 1500)
     if (!typed || !this.live) return
     this.set({ transcript: [...this.snap.transcript, { role: 'user', text: typed }] })
-    this.send('session.thinking.append', { delegation_id: null, content: `The candidate typed: ${typed}` })
-    void this.answer(null)
+    this.send('session.thinking.append', {
+      delegation_id: null,
+      content: `The candidate typed: ${typed}`,
+    })
+    this.heardUpTo = this.snap.transcript.length
+    void this.answer(null, typed)
   }
 
   // Graceful close: send session.close and keep everything open until session.closed.
@@ -266,6 +295,8 @@ export class LiveVoice {
         this.startedAt = this.lastActivity = Date.now()
         this.ticker = window.setInterval(() => this.tick(), 100)
         this.set({ status: 'listening' })
+        if (this.opening)
+          this.send('session.commentary.append', { delegation_id: null, content: this.opening })
         break
       case 'session.input_transcript.delta':
       case 'session.output_transcript.delta':
@@ -294,26 +325,57 @@ export class LiveVoice {
     }
   }
 
-  // Answer one delegated (or typed) turn through the gateway and return it as commentary.
-  private async answer(delegationId: string | null) {
+  // Answer one delegated (or typed) turn and return it as commentary. Turns run one at a time, in
+  // order, so a conversation's state is never raced.
+  private answer(delegationId: string | null, typed?: string) {
     this.pending++
     this.lastActivity = Date.now()
     if (this.live) this.set({ status: 'thinking' })
-    let content = "I couldn't reach the coach just now. Please try again."
-    try {
-      const response = await fetch(`${this.base}/delegate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transcript: this.snap.transcript.slice(-40) }),
-      })
-      const result = await response.json()
-      if (typeof result.content === 'string' && result.content) content = result.content
-    } catch {
-      // Keep the honest failure line.
+    // Study and mock take what was said now, before later words or typing can join it.
+    const said = this.delegate ? (typed ?? this.heard()) : ''
+    const run = async () => {
+      let content = "I couldn't reach the coach just now. Please try again."
+      try {
+        content = (await (this.delegate ? this.relay(said) : this.ask())) || content
+      } catch {
+        // Keep the honest failure line.
+      }
+      this.pending--
+      this.lastActivity = Date.now()
+      this.send('session.commentary.append', { delegation_id: delegationId, content })
     }
-    this.pending--
-    this.lastActivity = Date.now()
-    this.send('session.commentary.append', { delegation_id: delegationId, content })
+    this.queue = this.queue.then(run)
+    return this.queue
+  }
+
+  // Chat: the gateway answers from the transcript with the Coach's DeepSeek path.
+  private async ask() {
+    const response = await fetch(`${this.base}/delegate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ transcript: this.snap.transcript.slice(-40) }),
+    })
+    const result = await response.json()
+    return typeof result.content === 'string' ? result.content : ''
+  }
+
+  // Study and mock: what the candidate said since the last turn.
+  private heard() {
+    const turns = this.snap.transcript
+    const said = turns
+      .slice(this.heardUpTo)
+      .filter((turn) => turn.role === 'user')
+      .map((turn) => turn.text.trim())
+      .join(' ')
+      .trim()
+    this.heardUpTo = turns.length
+    return said
+  }
+
+  // ...goes to the screen's own turn, whose reply is what voice says.
+  private async relay(said: string) {
+    if (!said) return "I didn't catch that. Could you say it again?"
+    return (await this.delegate!(said)).slice(0, 1800)
   }
 
   private tick() {
@@ -351,7 +413,14 @@ export class LiveVoice {
     this.peer?.close()
     void this.context?.close().catch(() => undefined)
     if (this.audio) this.audio.srcObject = null
-    this.peer = this.channel = this.mic = this.audio = this.context = this.input = this.output = null
+    this.peer =
+      this.channel =
+      this.mic =
+      this.audio =
+      this.context =
+      this.input =
+      this.output =
+        null
     this.pending = 0
     this.inputLevel = this.outputLevel = 0
     if (current === this) current = null
@@ -383,9 +452,45 @@ if (typeof window !== 'undefined') {
   })
 }
 
-export function useLiveVoice(options?: LiveVoiceOptions) {
+// `delegate` may change every render; the session always calls the latest one.
+export function useLiveVoice(options: LiveVoiceOptions & { delegate?: Delegate } = {}) {
   const [voice] = useState(() => new LiveVoice(options))
+  useLayoutEffect(() => {
+    voice.setDelegate(options.delegate)
+  })
   const snapshot = useSyncExternalStore(voice.subscribe, voice.getSnapshot)
   useEffect(() => () => voice.end(), [voice])
   return { voice, snapshot }
+}
+
+// GPT-Live voice in an AI Coach composer (chat, study, mock): the props AIComposer takes, plus the
+// engine for the screen's voice view. Mute is mic-only; typing while voice is on goes through
+// `send`; the status line carries what the orb can't: connecting, the time notice, any error
+// (including "not set up", after which typing still works).
+export function useLiveComposer(mode: LiveVoiceMode, delegate?: (said: string) => Promise<string>) {
+  const { voice, snapshot } = useLiveVoice({ mode, delegate })
+  const { status, muted, error, notice } = snapshot
+  const voiceActive = ['connecting', 'listening', 'speaking', 'thinking', 'closing'].includes(
+    status,
+  )
+  return {
+    voice,
+    snapshot,
+    voiceActive,
+    voiceReady: typeof RTCPeerConnection !== 'undefined',
+    voiceMicOff: voiceActive && muted,
+    // `opening`: the line on the table, said first.
+    start: (opening = '') => void voice.start(opening),
+    onMuteVoice: () => voice.setMuted(!muted),
+    onEndVoice: () => voice.end(),
+    send: (text: string) => voice.sendText(text),
+    status:
+      error?.message ??
+      notice ??
+      (status === 'connecting'
+        ? 'Connecting voice…'
+        : status === 'closing'
+          ? 'Ending voice…'
+          : null),
+  }
 }
