@@ -12,7 +12,8 @@ export function Orb({
 }: {
   state: OrbState
   level?: number
-  size?: number
+  // px, or any CSS length (the voice view scales it to the screen height)
+  size?: number | string
 }) {
   return (
     <div

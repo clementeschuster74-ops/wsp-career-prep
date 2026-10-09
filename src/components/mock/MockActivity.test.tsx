@@ -55,11 +55,12 @@ test('muting keeps the mic off after the question, and ending blocks late callba
   act(lateCallback)
   expect(speech.start).not.toHaveBeenCalled()
   await user.click(mute)
-  expect(mute).toHaveAttribute('aria-pressed', 'false')
   expect(speech.start).toHaveBeenCalledTimes(1)
   speech.listening = true
   speech.transcript = 'spoken second'
   root.rerender(<InterviewRunner {...props} />)
+  // The toggle follows the real mic: live again once it's listening
+  expect(mute).toHaveAttribute('aria-pressed', 'false')
   speech.stop.mockImplementationOnce(() => {
     speech.listening = false
   })

@@ -265,6 +265,8 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
     const said = [speech.transcript.trim(), typed].filter(Boolean).join(' ')
     speech.setTranscript('')
     if (!said) return setPhase('missed')
+    // A typed answer can arrive mid-line: the line's end must not open the mic while waiting.
+    playback.current++
     setPhase('thinking')
     send(said)
   }
@@ -310,8 +312,11 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
     voice.hush()
     setView('chat')
   }
+  // The mic is off when muted, or closed on the student's turn (nothing heard, a mic error); the
+  // toggle shows that, and pressing it then opens the mic.
+  const micOff = voiceMuted || (!speech.listening && (phase === 'listening' || phase === 'missed'))
   const toggleMute = () => {
-    mutedRef.current = !mutedRef.current
+    mutedRef.current = !micOff
     setVoiceMuted(mutedRef.current)
     if (mutedRef.current) speech.stop()
     else if (!busyRef.current && !voice.speaking) listen()
@@ -384,10 +389,11 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
         <>
           {view === 'voice' ? (
             <VoiceView
+              fit
+              line={lastCoach}
               phase={busy ? 'thinking' : phase}
               level={level}
               onDone={endTurn}
-              onRetry={listen}
               muted={voiceMuted}
               error={speech.error}
             />
@@ -426,7 +432,8 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
               {busy && <Typing label="Interviewer is thinking" />}
             </section>
           )}
-          <div className="mock-dock shrink-0 bg-page pt-2 pb-4">
+          {/* Pinned, so where the stage has to scroll (a narrow, short screen) the controls stay in view */}
+          <div className="mock-dock sticky bottom-0 z-10 shrink-0 bg-page pt-2 pb-4">
             <AIComposer
               inputRef={inputRef}
               label="Your answer"
@@ -438,7 +445,7 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
               dictating={dictating}
               error={view === 'chat' ? speech.error : null}
               voiceActive={view === 'voice'}
-              voiceMuted={voiceMuted}
+              voiceMicOff={micOff}
               onMuteVoice={toggleMute}
               onEndVoice={leaveVoice}
               onVoice={enterVoice}
