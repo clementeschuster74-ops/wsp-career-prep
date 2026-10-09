@@ -1,4 +1,4 @@
-import { Eye, Mic, MicOff, RotateCcw, X } from 'lucide-react'
+import { Eye, RotateCcw, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   coachTurn,
@@ -323,34 +323,44 @@ export function DrillPanel({
   }
   const openStudy = lesson ? becomeStudy : undefined
 
-  // ---- Voice mode
+  // ---- Voice mode. Mute turns off only the mic: the interviewer still speaks.
   const ask = (text: string) => {
-    if (!voiceLive.current || mutedRef.current) return
+    if (!voiceLive.current) return
     const turn = ++playback.current
     speech.stop()
     setPhase('speaking')
     voice.say(text, () => {
-      if (turn !== playback.current || !voiceLive.current || mutedRef.current) return
+      if (turn !== playback.current || !voiceLive.current) return
       setPhase('listening')
-      speech.start()
+      if (!mutedRef.current) speech.start()
     })
   }
-  // The student's turn ends (a pause, or a tap on the orb) and goes straight to the interviewer,
-  // as in a real conversation; the transcript shows in the chat afterward.
-  const endTurn = async () => {
-    if (!voiceLive.current || mutedRef.current || busy) return
+  // The student's turn ends (a pause, a tap on the orb, or a typed message sent from the composer)
+  // and goes straight to the interviewer, as in a real conversation; the chat shows it afterward.
+  const endTurn = async (typed = '') => {
+    if (!voiceLive.current || busy || (mutedRef.current && !typed)) return
     speech.stop()
-    const said = speech.transcript.trim()
+    const said = [speech.transcript.trim(), typed].filter(Boolean).join(' ')
     if (!said) return setPhase('missed')
+    if (typed) setDraft('')
     setPhase('thinking')
     const next = await respond(said)
     if (!voiceLive.current) return
     speech.setTranscript('')
     if (next.finished) {
-      if (!mutedRef.current) voice.say(next.say)
+      voice.say(next.say)
       voiceLive.current = false
       setView('chat')
     } else ask(next.say)
+  }
+  const toggleMute = () => {
+    mutedRef.current = !mutedRef.current
+    setVoiceMuted(mutedRef.current)
+    if (mutedRef.current) speech.stop()
+    else if (!busy && !voice.speaking) {
+      setPhase('listening')
+      speech.start(speech.transcript)
+    }
   }
   const enterVoice = () => {
     voiceLive.current = true
@@ -506,200 +516,160 @@ export function DrillPanel({
         <VoiceView
           phase={phase}
           level={level}
-          prompt={
-            [...messages]
-              .reverse()
-              .find((m): m is Extract<Msg, { text: string }> => m.from === 'coach')?.text ?? x.q
-          }
           onDone={endTurn}
           onRetry={() => {
             setPhase('listening')
             speech.start(speech.transcript)
           }}
-          onLeave={leaveVoice}
           muted={voiceMuted}
           error={speech.error}
-          onToggleMute={() => {
-            playback.current++
-            mutedRef.current = !mutedRef.current
-            setVoiceMuted(mutedRef.current)
-            if (mutedRef.current) {
-              speech.stop()
-              voice.hush()
-            } else if (!busy) {
-              setPhase('listening')
-              speech.start(speech.transcript)
-            }
-          }}
         />
       ) : (
-        <>
-          <div className="flex-1 space-y-4 py-4">
-            {messages.map((m) =>
-              m.from === 'coach' ? (
-                <p key={m.id} className="text-[14.5px] leading-[1.55] text-ink-strong">
+        <div className="flex-1 space-y-4 py-4">
+          {messages.map((m) =>
+            m.from === 'coach' ? (
+              <p key={m.id} className="text-[14.5px] leading-[1.55] text-ink-strong">
+                {m.text}
+              </p>
+            ) : m.from === 'student' ? (
+              <div key={m.id} className="flex justify-end">
+                <p className="max-w-[85%] rounded-lg bg-student px-3.5 py-2 text-[14.5px] leading-[1.45] whitespace-pre-line text-student-ink">
                   {m.text}
                 </p>
-              ) : m.from === 'student' ? (
-                <div key={m.id} className="flex justify-end">
-                  <p className="max-w-[85%] rounded-lg bg-student px-3.5 py-2 text-[14.5px] leading-[1.45] whitespace-pre-line text-student-ink">
-                    {m.text}
-                  </p>
-                </div>
-              ) : m.from === 'result' ? (
-                <ResultCard
-                  key={m.id}
-                  score={m.score}
-                  debrief={m.text}
-                  ideal={x.a}
-                  onStudy={openStudy}
-                  // A retry is asked in one of the question's other wordings, when it has them
-                  onRetry={() => {
-                    const next = pickWording(base, drillHistory(base.id)?.asked, asked)
-                    setAsked(next)
-                    restartWith(`Sure. From the top: ${next}`)
-                  }}
-                  onNext={onNext}
-                />
-              ) : (
-                <div key={m.id} className="space-y-3">
-                  <p className="text-[14.5px] leading-[1.55] text-ink-strong">{m.text}</p>
-                  {lesson && openStudy && stage.kind !== 'study' && (
-                    <button
-                      type="button"
-                      onClick={openStudy}
-                      className="flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-[12.5px] font-medium text-page hover:brightness-95"
-                    >
-                      Continue as study session: {lesson.title}
-                    </button>
-                  )}
-                </div>
-              ),
-            )}
-            {busy && <Typing label="Coach is thinking" />}
-            {/* Kept in view above the pinned message box as the conversation grows */}
-            <div ref={endRef} className="scroll-mb-28" />
-          </div>
-
-          {/* Pinned to the bottom of the screen (the question page drops its previous/next footer
-              while a drill is open) */}
-          <div className="sticky bottom-0 z-10 bg-page pt-2 pb-3">
-            <AIComposer
-              inputRef={inputRef}
-              label="Message"
-              placeholder={stage.kind === 'answer' ? 'Type your answer…' : undefined}
-              value={shown}
-              onChange={setDraft}
-              onSend={send}
-              busy={busy}
-              dictating={dictating}
-              error={speech.error}
-              onDictate={toggleDictate}
-              onVoice={enterVoice}
-              actions={[
-                ...(onNext ? [{ label: 'Next question', onClick: onNext }] : []),
-                { label: 'End drill', onClick: onClose },
-              ]}
-            />
-          </div>
-        </>
+              </div>
+            ) : m.from === 'result' ? (
+              <ResultCard
+                key={m.id}
+                score={m.score}
+                debrief={m.text}
+                ideal={x.a}
+                onStudy={openStudy}
+                // A retry is asked in one of the question's other wordings, when it has them
+                onRetry={() => {
+                  const next = pickWording(base, drillHistory(base.id)?.asked, asked)
+                  setAsked(next)
+                  restartWith(`Sure. From the top: ${next}`)
+                }}
+                onNext={onNext}
+              />
+            ) : (
+              <div key={m.id} className="space-y-3">
+                <p className="text-[14.5px] leading-[1.55] text-ink-strong">{m.text}</p>
+                {lesson && openStudy && stage.kind !== 'study' && (
+                  <button
+                    type="button"
+                    onClick={openStudy}
+                    className="flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-[12.5px] font-medium text-page hover:brightness-95"
+                  >
+                    Continue as study session: {lesson.title}
+                  </button>
+                )}
+              </div>
+            ),
+          )}
+          {busy && <Typing label="Coach is thinking" />}
+          {/* Kept in view above the pinned message box as the conversation grows */}
+          <div ref={endRef} className="scroll-mb-28" />
+        </div>
       )}
+
+      {/* Pinned to the bottom of the screen (the question page drops its previous/next footer
+          while a drill is open); the same bar in chat and voice */}
+      <div className="sticky bottom-0 z-10 bg-page pt-2 pb-3">
+        <AIComposer
+          inputRef={inputRef}
+          label="Message"
+          placeholder={stage.kind === 'answer' ? 'Type your answer…' : undefined}
+          value={shown}
+          onChange={setDraft}
+          onSend={view === 'voice' ? () => endTurn(draft.trim()) : send}
+          busy={busy}
+          dictating={dictating}
+          error={view === 'chat' ? speech.error : null}
+          onDictate={toggleDictate}
+          onVoice={enterVoice}
+          voiceActive={view === 'voice'}
+          voiceMuted={voiceMuted}
+          onMuteVoice={toggleMute}
+          onEndVoice={leaveVoice}
+          actions={[
+            ...(onNext ? [{ label: 'Next question', onClick: onNext }] : []),
+            { label: 'End drill', onClick: onClose },
+          ]}
+        />
+      </div>
     </section>
   )
 }
 
+// Voice mode above the composer, quiet as a call: the orb shows who is talking, and one short line
+// covers only what the orb can't (listening, muted, nothing heard, a mic error). Screen readers
+// hear every change through the same line. Mute and end live in the composer below.
 export function VoiceView({
   phase,
   level,
-  prompt,
   onDone,
   onRetry,
-  onLeave,
   muted,
-  onToggleMute,
   error,
 }: {
   phase: VoicePhase
   level: number
-  prompt: string
   onDone: () => void
   onRetry: () => void
-  onLeave: () => void
   muted: boolean
-  onToggleMute: () => void
   error?: string | null
 }) {
   const orbState: OrbState =
     phase === 'speaking' ? 'speaking' : phase === 'listening' ? 'listening' : 'thinking'
+  const canEnd = phase === 'listening' && !muted
+  const cue = error
+    ? ''
+    : muted
+      ? 'Microphone muted'
+      : {
+          speaking: 'Interviewer speaking',
+          listening: 'Listening…',
+          thinking: 'Thinking…',
+          missed: 'Didn’t catch that.',
+        }[phase]
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center px-6 pt-10 pb-3">
+    <div className="flex flex-1 flex-col items-center justify-end px-6 pt-8 pb-4">
       <button
         type="button"
-        aria-label={phase === 'listening' ? 'I’m done answering' : 'Interviewer'}
-        onClick={phase === 'listening' && !muted ? onDone : undefined}
-        className={cn('rounded-full', phase !== 'listening' && 'cursor-default')}
+        aria-label={canEnd ? 'I’m done answering' : 'Interviewer'}
+        onClick={canEnd ? () => onDone() : undefined}
+        className={cn('rounded-full', !canEnd && 'cursor-default')}
       >
-        <Orb state={orbState} level={phase === 'listening' ? level : 0} />
+        <Orb state={orbState} level={canEnd ? level : 0} />
       </button>
 
-      <div className="mt-8 w-full text-center">
+      <div className="mt-6 min-h-17 w-full text-center">
+        <p
+          role="status"
+          className={cn(
+            'text-[14px]',
+            phase === 'missed' && !muted ? 'text-ink-strong' : 'text-muted',
+            !muted && (phase === 'speaking' || phase === 'thinking') && 'sr-only',
+          )}
+        >
+          {cue}
+        </p>
         {error && (
-          <p role="alert" className="mb-3 text-[14px] text-level-hard">
+          <p role="alert" className="text-[14px] text-level-hard">
             {error}
           </p>
         )}
-        {muted && (
-          <p role="status" className="text-[14px] text-muted">
-            Voice paused
-          </p>
-        )}
-        {!muted && !error && phase === 'speaking' && (
-          <p className="text-[15px] leading-relaxed text-ink-strong">{prompt}</p>
-        )}
-        {!muted && !error && phase === 'listening' && (
-          <>
-            <p className="text-[14px] text-ink-strong">Listening…</p>
-            <p className="mt-1 text-[12.5px] text-muted">
-              Pause when you’re done, or tap the circle.
-            </p>
-          </>
-        )}
-        {!muted && !error && phase === 'thinking' && (
-          <p className="text-[14px] text-muted">One moment…</p>
-        )}
         {!muted && (phase === 'missed' || error) && (
-          <>
-            {!error && <p className="text-[14px] text-ink-strong">Didn’t catch that.</p>}
-            <button
-              type="button"
-              onClick={onRetry}
-              className="mt-3 inline-flex h-9 items-center gap-2 rounded-lg border border-card-border-hover px-3.5 text-[13px] text-ink hover:bg-row"
-            >
-              <RotateCcw className="size-3.5" strokeWidth={2} />
-              Try again
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-card-border-hover px-3.5 text-[13px] text-ink hover:bg-row"
+          >
+            <RotateCcw className="size-3.5" strokeWidth={2} aria-hidden="true" />
+            Try again
+          </button>
         )}
-      </div>
-
-      <div className="mt-auto flex flex-wrap justify-center gap-3 pt-4">
-        <button
-          type="button"
-          onClick={onToggleMute}
-          aria-label={muted ? 'Resume voice' : 'Mute voice'}
-          className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[14px] text-ink hover:bg-row"
-        >
-          {muted ? <Mic size={18} /> : <MicOff size={18} />}
-          {muted ? 'Resume' : 'Mute'}
-        </button>
-        <button
-          type="button"
-          onClick={onLeave}
-          aria-label="End voice and switch to chat"
-          className="min-h-11 rounded-lg px-3 text-[14px] text-ink hover:bg-row"
-        >
-          End voice
-        </button>
       </div>
     </div>
   )
