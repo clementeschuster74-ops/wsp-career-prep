@@ -1,5 +1,5 @@
-import { ArrowRight, Eye, Square, X } from 'lucide-react'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { Eye, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   coachTurn,
   explainFromKeyPoints,
@@ -31,10 +31,12 @@ import { aiAttempt, aiChat, aiExplain } from '@/lib/drillAI'
 import { speechSupported, useSpeech, useVoice } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
-import { AIComposer, Typing } from '../shared/AIComposer'
+import { AIComposer, Typing, attachQuestion } from '../shared/AIComposer'
 import { AnswerText } from './AnswerText'
 import { Orb, type OrbState } from './Orb'
 import { loadDrillMode, saveDrillMode, type DrillMode } from '@/lib/drillMode'
+
+const QuestionPicker = lazy(() => import('../session/QuestionPicker'))
 
 // The drill: one chat about one question, beside it. Three ways in, all into the same thread:
 //   voice   the orb; the interviewer asks out loud, you answer out loud, words stay hidden until
@@ -79,6 +81,7 @@ export function DrillPanel({
   onClose,
   onShowAnswer,
   onNext,
+  onSwitchQuestion,
 }: {
   question: Question
   startMode: DrillMode
@@ -86,7 +89,10 @@ export function DrillPanel({
   // Ends the drill and reveals the ideal answer (nothing is recorded unless it was already scored).
   onShowAnswer?: () => void
   onNext?: () => void
+  // Moves the drill to another question, picked from the bank (the + menu).
+  onSwitchQuestion?: (question: Question) => void
 }) {
+  const [picking, setPicking] = useState(false)
   // The wording asked this time (the main one or a variant). Everything below sees the question
   // as asked, so scoring and replies follow the interviewer's actual words.
   const [asked, setAsked] = useState(() => pickWording(base, drillHistory(base.id)?.asked))
@@ -629,12 +635,29 @@ export function DrillPanel({
           voiceMicOff={micOff}
           onMuteVoice={toggleMute}
           onEndVoice={leaveVoice}
-          actions={[
-            ...(onNext ? [{ icon: ArrowRight, label: 'Next question', onClick: onNext }] : []),
-            { icon: Square, label: 'End drill', onClick: onClose },
-          ]}
+          // Next and closing live on the card and the panel's header; files have no place in a
+          // spoken answer's scoring, so the one action is another question.
+          actions={
+            onSwitchQuestion
+              ? [{ ...attachQuestion(() => setPicking(true)), detail: 'Choose a different question' }]
+              : []
+          }
         />
       </div>
+      {picking && (
+        <Suspense fallback={null}>
+          <QuestionPicker
+            lessonId={base.lesson}
+            title="Practice a different question"
+            note="The Coach asks it here next. Its answer stays hidden."
+            onClose={(picked) => {
+              setPicking(false)
+              if (picked && picked.id !== base.id) onSwitchQuestion?.(picked)
+              else inputRef.current?.focus()
+            }}
+          />
+        </Suspense>
+      )}
     </section>
   )
 }
