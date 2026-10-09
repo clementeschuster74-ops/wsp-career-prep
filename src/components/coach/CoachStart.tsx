@@ -1,33 +1,19 @@
-import {
-  ClipboardList,
-  GraduationCap,
-  Paperclip,
-  Target,
-  UsersRound,
-  X,
-  type LucideIcon,
-} from 'lucide-react'
+import { ClipboardList, Target, UsersRound, type LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { AIComposer, attachQuestion } from '@/components/shared/AIComposer'
+import { AIComposer, attachQuestion, useComposerFiles } from '@/components/shared/AIComposer'
 import { LiveVoiceView } from '@/components/shared/LiveVoice'
 import { shown, useLiveComposer } from '@/lib/liveVoice'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { Skeleton } from '@/components/shared/Skeleton'
 import { matchingLessons } from '@/data/sessions'
-import {
-  addCoachFiles,
-  COACH_FILE_ACCEPT,
-  openCoach,
-  TOO_LARGE,
-  tooLarge,
-  type CoachFile,
-} from '@/lib/coachBridge'
+import { openCoach, TOO_LARGE, tooLarge } from '@/lib/coachBridge'
 import {
   COACH_MODES,
   coachTab,
   goTo,
   openMockSetup,
+  openStudy,
   sessionType,
   type CoachTab,
   type SessionType,
@@ -47,15 +33,13 @@ const JumpBackIn = lazy(() => import('./SessionLists').then((m) => ({ default: m
 //   Its voice button opens a GPT-Live voice view in place (the orb, then the live transcript, above
 //   the same composer); DeepSeek answers through the Coach, as in a typed chat.
 //   Sessions: structured practice; the composer's picker chooses Study (sending opens the best
-//   matching session) or Mock interview (sending starts setup with it as the first message).
+//   matching session; with files added, as a new conversation that starts with the message and
+//   the files) or Mock interview (sending starts setup with it as the first message).
 export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => void }) {
   const [tab, setTab] = useState<CoachTab>(coachTab.get)
   const [type, setType] = useState<SessionType>(sessionType.get)
   const [draft, setDraft] = useState('')
   const [notice, setNotice] = useState('')
-  // Files from Add files, sent with the next Chat message (the Coach attaches them to it).
-  const [files, setFiles] = useState<CoachFile[]>([])
-  const picker = useRef<HTMLInputElement>(null)
   // The action rows rise in once, on the first view; after that a switch only crossfades the list.
   const [rise, setRise] = useState(true)
   const speech = useSpeech()
@@ -71,6 +55,10 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   const mode = tab === 'chat' ? 'ask' : type
   const m = COACH_MODES[mode]
   const text = (speech.listening ? speech.transcript : draft).trim()
+  // Files from Add files, sent with the next Chat or Study message. Mock has no use for them, so
+  // there they stay staged but hidden.
+  const staged = useComposerFiles(text, setNotice, field)
+  const { files } = staged
 
   const showTab = (next: CoachTab) => {
     live.onEndVoice()
@@ -93,12 +81,18 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
     if (mode === 'ask') {
       if (tooLarge(text, files)) return setNotice(TOO_LARGE)
       openCoach({ kind: 'ask', text, ...(files.length > 0 && { files }) })
-      return setFiles([])
+      return staged.clear()
     }
     if (mode === 'mock') return openMockSetup(undefined, text)
     const best = matchingLessons(text)[0]
-    if (best) onOpenLesson(best.id)
-    else setNotice(`No study session matches “${text}”. Try another topic, or see all sessions.`)
+    if (!best)
+      return setNotice(
+        `No study session matches “${text}”. Try another topic, or see all sessions.`,
+      )
+    if (files.length === 0) return onOpenLesson(best.id)
+    if (tooLarge(text, files)) return setNotice(TOO_LARGE)
+    openStudy(best.id, text, files)
+    staged.clear()
   }
   // The embedded Coach's own starters; its mock drill is the structured Mock interview here, so
   // that one switches to Sessions with Mock interview picked and moves focus to the field.
@@ -207,73 +201,24 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
               } else speech.start(draft)
             }}
             error={(tab === 'chat' && live.status) || notice || speech.error}
+            // Study's sessions are all one "See all" away above the list; Mock's library isn't.
             actions={
-              tab === 'chat'
-                ? [
-                    {
-                      icon: Paperclip,
-                      label: 'Add files',
-                      detail: 'Upload from computer',
-                      onClick: () => picker.current?.click(),
-                    },
-                    attachQuestion(() => openCoach({ kind: 'attach' })),
-                  ]
-                : [
-                    {
-                      icon: GraduationCap,
-                      label: 'See all sessions',
-                      onClick: () => goTo('/sessions'),
-                    },
-                    {
-                      icon: UsersRound,
-                      label: 'Browse all interviews',
-                      onClick: () => goTo('/mock-interviews'),
-                    },
-                  ]
+              mode === 'ask'
+                ? [staged.action, attachQuestion(() => openCoach({ kind: 'attach' }))]
+                : mode === 'study'
+                  ? [staged.action]
+                  : [
+                      {
+                        icon: UsersRound,
+                        label: 'Browse all interviews',
+                        onClick: () => goTo('/mock-interviews'),
+                      },
+                    ]
             }
-            attachment={
-              tab === 'chat' &&
-              files.length > 0 && (
-                <ul className="wsp-composer-files" aria-label="Attached files">
-                  {files.map((file) => (
-                    <li key={`${file.name}:${file.size}`} className="wsp-composer-chip">
-                      <span>{file.name}</span>
-                      <button
-                        type="button"
-                        aria-label={`Remove ${file.name}`}
-                        title={`Remove ${file.name}`}
-                        onClick={() => {
-                          setFiles((all) => all.filter((f) => f !== file))
-                          setNotice('')
-                          field.current?.focus()
-                        }}
-                      >
-                        <X size={16} aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )
-            }
+            attachment={mode !== 'mock' && staged.chips}
             mode={tab === 'sessions' ? <SessionPicker value={type} onChange={pick} /> : undefined}
           />
-          <input
-            ref={picker}
-            type="file"
-            multiple
-            accept={COACH_FILE_ACCEPT}
-            hidden
-            onChange={async (event) => {
-              const picked = [...(event.currentTarget.files ?? [])]
-              event.currentTarget.value = ''
-              if (picked.length === 0) return
-              const next = await addCoachFiles(files, picked, text)
-              if (typeof next === 'string') return setNotice(next)
-              setFiles(next)
-              setNotice('')
-              field.current?.focus()
-            }}
-          />
+          {staged.input}
           <p className="coach-start-note">
             AI Coach can make mistakes. Double-check important answers.
           </p>

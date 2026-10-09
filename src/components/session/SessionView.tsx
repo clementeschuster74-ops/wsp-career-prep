@@ -21,11 +21,12 @@ import {
   type SessionPlan,
   type SessionRef,
 } from '@/data/sessions'
+import { TOO_LARGE, tooLarge, type CoachFile } from '@/lib/coachBridge'
 import { aiSession } from '@/lib/sessionAI'
 import { cn, midSentence } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { useSpeech } from '@/lib/speech'
-import { AIComposer, Typing, attachQuestion } from '../shared/AIComposer'
+import { AIComposer, Typing, attachQuestion, useComposerFiles } from '../shared/AIComposer'
 import { useLiveComposer } from '@/lib/liveVoice'
 import { Breadcrumb } from '../shared/Breadcrumb'
 import { ModeLabel } from '../coach/ModePicker'
@@ -56,7 +57,9 @@ const BUILD_STEP_MS = 650
 // coming from the Report Card or a drill always starts a new one. New conversation (in "In this
 // session") begins a new one, keeping how each concept stands; earlier ones stay saved and reopen
 // from the rail, the sidebar's history and its search, and Progress's Recent activity. The
-// composer's + attaches a question from the bank to the next turn.
+// composer's + attaches a question from the bank, or text files, to the next turn. A first message
+// (and files) from the AI Coach start screen opens a new conversation in place of the tutor's
+// opening (coachMode's openStudy).
 //
 // The tutor opens by saying what the session covers and what the student's drills show about its
 // concepts (none drilled yet, which need work, or all solid, plus what a drill it came from
@@ -108,6 +111,13 @@ export function SessionView({
     return conversation === 'new' || focus || from ? undefined : conversationToResume(lessonId)
   })
   const [{ id: convoId, startedAt }] = useState(() => resumed ?? newConversation())
+  // Read once; the first save drops it from the history entry, and a reload resumes by its id.
+  const [handoff] = useState(() => {
+    const state = historyState()
+    return !resumed && typeof state?.message === 'string'
+      ? { message: state.message, files: (state.files as CoachFile[] | undefined) ?? [] }
+      : null
+  })
   // Saved once the student says something (just opening a session isn't a conversation yet).
   const started = useRef(!!resumed)
   const [covered, setCovered] = useState<string[]>(resumed?.covered ?? [])
@@ -127,7 +137,7 @@ export function SessionView({
   )
   const building = buildStep < BUILD_STEPS.length
   const [messages, setMessages] = useState<Message[]>(() =>
-    resumed ? resumed.messages.map((m) => message(m.from, m.text)) : initial,
+    resumed ? resumed.messages.map((m) => message(m.from, m.text)) : handoff ? [] : initial,
   )
   const [draft, setDraft] = useComposerDraft(
     `study:${lessonId ?? (session.kind === 'custom' ? session.session.id : '')}:${conversation ?? resumed?.id ?? 'new'}:${focus ?? ''}:${from ?? ''}`,
@@ -138,12 +148,14 @@ export function SessionView({
   const [typing, setTyping] = useState(false)
   const [picking, setPicking] = useState(false)
   const [attached, setAttached] = useState<Attached | null>(null)
+  const [notice, setNotice] = useState('')
   const turn = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const speech = useSpeech()
   const live = useLiveComposer('study', (said) => respond(said))
   const shown = speech.listening ? speech.transcript : draft
+  const staged = useComposerFiles(shown, setNotice, inputRef)
   const canSend = shown.trim().length > 0 && !typing && !building
 
   useEffect(() => {
@@ -198,7 +210,12 @@ export function SessionView({
 
   // One tutor turn: the reply, the concept it's on now, and any quick checks just finished. Null
   // when AI isn't available.
-  const tutor = async (history: Message[], text: string, attachment?: Attached | null) => {
+  const tutor = async (
+    history: Message[],
+    text: string,
+    attachment?: Attached | null,
+    files?: CoachFile[],
+  ) => {
     if (!tutored || !lesson) return null
     record.current ??= await drillRecord()
     const reply = await aiSession({
@@ -219,6 +236,7 @@ export function SessionView({
             answerShown: attachment.shown,
           }
         : null,
+      files: files?.length ? files.map(({ name, content }) => ({ name, content })) : undefined,
     })
     if (!reply) return null
     setCurrent(reply.current)
@@ -249,7 +267,10 @@ export function SessionView({
     if (first) {
       const url = currentUrl()
       url.searchParams.set('c', convoId)
-      navigate(url.pathname + url.search, { replace: true, state: historyState() })
+      navigate(url.pathname + url.search, {
+        replace: true,
+        state: { ...historyState(), message: undefined, files: undefined },
+      })
     }
   }, [messages, current, covered, lessonId, focus, from, convoId, startedAt])
 
@@ -257,6 +278,7 @@ export function SessionView({
   // opener, which stays as the fallback.
   // A resumed conversation just carries on.
   const begin = useEffectEvent(async () => {
+    if (handoff) return void respond(handoff.message, null, handoff.files)
     if (!tutored || resumed) return
     setTyping(true)
     const reply = await tutor([], '')
@@ -269,17 +291,19 @@ export function SessionView({
   }, [])
 
   // One turn, typed or spoken: saved, answered, and the reply returned (voice says it).
-  async function respond(text: string, sent?: Attached | null) {
+  async function respond(text: string, sent?: Attached | null, files: CoachFile[] = []) {
     const history = messages
     started.current = true
     setHighlight(undefined)
-    // An attached question goes with this turn only; the transcript keeps which one it was.
-    setMessages((m) => [
-      ...m,
-      message('student', sent ? `${sent.question.number} · ${sent.question.q}\n\n${text}` : text),
-    ])
+    // An attached question and files go with this turn only; the transcript keeps which question
+    // and the files' names (never their content).
+    const lead = [
+      sent && `${sent.question.number} · ${sent.question.q}`,
+      files.length > 0 && `Attached: ${files.map((f) => f.name).join(', ')}`,
+    ].filter(Boolean)
+    setMessages((m) => [...m, message('student', [...lead, text].join('\n\n'))])
     setTyping(true)
-    const reply = (await tutor(history, text, sent)) ?? coachReply(turn.current++)
+    const reply = (await tutor(history, text, sent, files)) ?? coachReply(turn.current++)
     setMessages((m) => [...m, message('coach', reply)])
     setTyping(false)
     return reply
@@ -287,14 +311,17 @@ export function SessionView({
   const send = () => {
     if (!canSend) return
     const text = shown.trim()
+    const { files } = staged
+    if (tooLarge(text, files)) return setNotice(TOO_LARGE)
     speech.stop()
     speech.setTranscript('')
     setDraft('')
     const sent = attached
     setAttached(null)
-    // Voice says the reply; a turn with an attached question goes to the tutor directly, in writing.
-    if (live.voiceActive && !sent) live.send(text)
-    else void respond(text, sent)
+    staged.clear()
+    // Voice says the reply; a turn with an attachment goes to the tutor directly, in writing.
+    if (live.voiceActive && !sent && files.length === 0) live.send(text)
+    else void respond(text, sent, files)
   }
 
   // A picked question is attached, and the field gets focus once the picker has handed it back.
@@ -394,6 +421,7 @@ export function SessionView({
               onChange={(value) => {
                 if (speech.listening) speech.stop()
                 setDraft(value)
+                setNotice('')
               }}
               onSend={send}
               busy={typing || building}
@@ -404,7 +432,7 @@ export function SessionView({
                   setDraft(speech.transcript)
                 } else speech.start(draft)
               }}
-              error={live.status || speech.error}
+              error={notice || live.status || speech.error}
               voiceActive={live.voiceActive}
               voiceMicOff={live.voiceMicOff}
               voiceReady={live.voiceReady}
@@ -414,22 +442,32 @@ export function SessionView({
                 speech.stop()
                 live.start([...messages].reverse().find((m) => m.from === 'coach')?.text)
               }}
-              // Only a tutor can take an attached question.
-              actions={tutored && lesson ? [attachQuestion(() => setPicking(true))] : []}
+              // Only a tutor can take an attached question or files.
+              actions={
+                tutored && lesson ? [staged.action, attachQuestion(() => setPicking(true))] : []
+              }
               attachment={
-                attached && (
-                  <AttachedQuestion
-                    attached={attached}
-                    onToggle={() => setAttached({ ...attached, open: !attached.open, shown: true })}
-                    onRemove={() => {
-                      setAttached(null)
-                      inputRef.current?.focus()
-                    }}
-                  />
+                (attached || staged.chips) && (
+                  <>
+                    {attached && (
+                      <AttachedQuestion
+                        attached={attached}
+                        onToggle={() =>
+                          setAttached({ ...attached, open: !attached.open, shown: true })
+                        }
+                        onRemove={() => {
+                          setAttached(null)
+                          inputRef.current?.focus()
+                        }}
+                      />
+                    )}
+                    {staged.chips}
+                  </>
                 )
               }
               mode={<ModeLabel mode="study" />}
             />
+            {staged.input}
             {picking && lessonId && (
               <Suspense fallback={null}>
                 <QuestionPicker lessonId={lessonId} onClose={pickQuestion} />
