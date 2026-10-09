@@ -197,7 +197,7 @@ export function LessonCard({
 }
 
 // Status is shown by shape, not color, so it never competes with the colored section icons.
-// Not started shows nothing. Also used by the sidebar's recent sessions.
+// Not started shows nothing.
 export function StatusIcon({ status, size = 18 }: { status: LessonStatus; size?: number }) {
   if (status === 'not-started') return null
   const Icon = status === 'complete' ? CheckCircleIcon : CircleHalfIcon

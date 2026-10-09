@@ -44,3 +44,13 @@ export const viewTab = (on: boolean) =>
       ? 'border-brand font-medium text-ink-strong'
       : 'border-transparent text-muted hover:text-ink-strong',
   )
+
+// When something happened, in days: Today, Yesterday, 3 days ago, then the date.
+export function relativeDay(t: number, now = Date.now()) {
+  const midnight = (x: number) => new Date(x).setHours(0, 0, 0, 0)
+  const days = Math.round((midnight(now) - midnight(t)) / 86_400_000)
+  if (days <= 0) return 'Today'
+  if (days === 1) return 'Yesterday'
+  if (days < 7) return `${days} days ago`
+  return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}

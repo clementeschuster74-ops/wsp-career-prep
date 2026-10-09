@@ -1,21 +1,27 @@
-import { ArrowLeft, ArrowRight, List, Search } from 'lucide-react'
+import { ArrowRight, Search } from 'lucide-react'
 import { useState } from 'react'
-import { DIFFICULTIES, sourceQuestions } from '@/data/mock'
+import { StartRow, StartSection } from '@/components/coach/CoachStart'
+import { average, DIFFICULTIES, outOf, sourceQuestions } from '@/data/mock'
 import { mocksByDate, mockTitle, useProgress } from '@/data/progress'
+import { openMockSetup } from '@/lib/coachMode'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
+import { relativeDay } from '@/lib/utils'
 import { suggestionsFor, type Suggestion } from './suggestions'
 
-const coordinate = (start?: string) =>
-  navigate(`${PAGE_PATH['mock-interviews']}/new${start ? `?start=${start}` : ''}`)
-
+// Mock interview's start content, below the AI Coach composer: the interview in progress, the
+// last one finished, and suggested interviews for the role (a good place to start, or all of them).
 export function MockHome() {
   const progress = useProgress()
   const role = useRole()
   const lists = { drills: progress.drills, starred: progress.starred }
   const all = suggestionsFor(role, (s) => sourceQuestions(s, role, lists).length, progress.drills)
-  const ongoing = mocksByDate(progress).find((m) => !m.done && m.role === role)
+  const mocks = mocksByDate(progress).filter((m) => m.role === role)
+  const ongoing = mocks.find((m) => !m.done)
+  const last = mocks.find((m) => m.done)
+  const lastAvg = last ? average(last.rounds.flatMap((r) => r.answers.map((a) => a.score))) : null
+  const open = (id: string) => navigate(`${PAGE_PATH['mock-interviews']}/${id}`)
   const [browse, setBrowse] = useState(false)
   const [query, setQuery] = useState('')
   const shown = browse
@@ -25,30 +31,31 @@ export function MockHome() {
     : all.slice(0, 2)
 
   return (
-    <div className="interview-home">
-      <section className="interview-welcome" aria-labelledby="interview-welcome-title">
-        <h2 id="interview-welcome-title">
-          {ongoing ? 'Pick up where you left off.' : 'Practice for the real conversation.'}
-        </h2>
-        <p>
-          {ongoing
-            ? `${mockTitle(ongoing)}. Your answers and progress are saved.`
-            : 'Work through a realistic mock. Get focused feedback when you finish.'}
-        </p>
-        <div className="interview-start-actions">
+    <>
+      {ongoing && (
+        <StartSection title="Continue">
+          <StartRow
+            title={mockTitle(ongoing)}
+            detail={`In progress · ${relativeDay(ongoing.updatedAt)} · your answers are saved`}
+            onClick={() => open(ongoing.id)}
+          />
+        </StartSection>
+      )}
+      {last && (
+        <StartSection title="Last interview">
+          <StartRow
+            title={mockTitle(last)}
+            detail={`${lastAvg === null ? 'No scored answers' : `${outOf(lastAvg)} average`} · ${relativeDay(last.updatedAt)} · see feedback`}
+            onClick={() => open(last.id)}
+          />
+        </StartSection>
+      )}
+      <StartSection
+        title={browse ? 'All interviews' : 'A good place to start'}
+        action={
           <button
             type="button"
-            className="interview-primary"
-            onClick={() =>
-              ongoing ? navigate(`${PAGE_PATH['mock-interviews']}/${ongoing.id}`) : coordinate()
-            }
-          >
-            {ongoing ? 'Continue interview' : 'Start a mock interview'}
-            <ArrowRight size={17} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="interview-action"
+            className="coach-start-link"
             aria-expanded={browse}
             aria-controls="interview-suggestions"
             onClick={() => {
@@ -57,26 +64,9 @@ export function MockHome() {
             }}
           >
             {browse ? 'Show recommendations' : 'Browse all interviews'}
-            {browse ? (
-              <ArrowLeft size={17} aria-hidden="true" />
-            ) : (
-              <List size={17} aria-hidden="true" />
-            )}
           </button>
-          {ongoing && (
-            <button type="button" className="interview-secondary" onClick={() => coordinate()}>
-              Start a new mock
-            </button>
-          )}
-        </div>
-      </section>
-
-      <section aria-labelledby="interview-options-title" className="interview-options">
-        <div className="interview-options-heading">
-          <h3 id="interview-options-title">
-            {browse ? 'All interviews' : 'A good place to start'}
-          </h3>
-        </div>
+        }
+      >
         {browse && (
           <label className="interview-catalog-search">
             <Search size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -103,14 +93,14 @@ export function MockHome() {
             </p>
           )}
         </div>
-      </section>
-    </div>
+      </StartSection>
+    </>
   )
 }
 
 function SuggestionRow({ item }: { item: Suggestion }) {
   return (
-    <button type="button" className="interview-suggestion" onClick={() => coordinate(item.id)}>
+    <button type="button" className="interview-suggestion" onClick={() => openMockSetup(item.id)}>
       <span className="interview-suggestion-copy">
         <span className="interview-suggestion-title">{item.title}</span>
         <span className="interview-suggestion-detail">{item.detail}</span>

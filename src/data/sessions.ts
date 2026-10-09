@@ -2,6 +2,7 @@
 // "replies" from a short list.
 import { CHAPTERS, CURRICULA, type Chapter, type Lesson, type Section } from './curriculum'
 import { matchLessons } from './matching'
+import { normalize } from '@/lib/utils'
 
 export type Message = { id: string; from: 'coach' | 'student'; text: string }
 
@@ -41,6 +42,23 @@ const SEEDED: Record<string, [Message['from'], string][]> = {
       "Right, EBITDA is often seen as a proxy for cash flow because it excludes non-cash expenses like depreciation and amortization. But let's push on that a bit. Why do you think it's important to focus on cash flow in the first place? What does EBITDA help us understand about a business that net income might not?",
     ],
   ],
+}
+
+// Study sessions matching a search, as the library's search matches: title matches first, then the
+// intro or section name.
+export function matchingLessons(query: string): Lesson[] {
+  const q = normalize(query.trim())
+  if (!q) return []
+  const all = CHAPTERS.flatMap((c) =>
+    CURRICULA[c].flatMap((section) => section.lessons.map((lesson) => ({ lesson, section }))),
+  )
+  const hit = (text: string) => normalize(text).includes(q)
+  return [
+    ...all.filter(({ lesson }) => hit(lesson.title)),
+    ...all.filter(
+      ({ lesson, section }) => !hit(lesson.title) && hit(`${lesson.intro} ${section.title}`),
+    ),
+  ].map(({ lesson }) => lesson)
 }
 
 export function findLesson(
@@ -86,14 +104,12 @@ export function planFor(session: CustomSession): SessionPlan {
 }
 
 export function openSession(ref: SessionRef): {
-  crumb: string
   title: string
   messages: Message[]
   plan?: SessionPlan
 } {
   if (ref.kind === 'custom') {
     return {
-      crumb: 'Custom session',
       title: ref.session.title,
       plan: planFor(ref.session),
       messages: [
@@ -105,10 +121,9 @@ export function openSession(ref: SessionRef): {
     }
   }
   const found = findLesson(ref.lessonId)
-  if (!found) return { crumb: '', title: '', messages: [] }
+  if (!found) return { title: '', messages: [] }
   const seeded = SEEDED[ref.lessonId]
   return {
-    crumb: found.section.title,
     title: found.lesson.title,
     messages: seeded
       ? seeded.map(([from, text]) => message(from, text))
