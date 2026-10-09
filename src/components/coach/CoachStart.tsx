@@ -2,7 +2,7 @@ import { ClipboardList, Target, UsersRound, type LucideIcon } from 'lucide-react
 import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { AIComposer } from '@/components/shared/AIComposer'
 import { LiveVoiceView } from '@/components/shared/LiveVoice'
-import { useLiveComposer } from '@/lib/liveVoice'
+import { shown, useLiveComposer } from '@/lib/liveVoice'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { matchingLessons } from '@/data/sessions'
@@ -95,7 +95,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
       </header>
       <div id={panelId} role="tabpanel" aria-label={m.name} className="coach-start-body">
         {talking ? (
-          <LiveVoiceView voice={live.voice} snapshot={live.snapshot} />
+          <LiveVoiceView voice={live.voice} snapshot={live.snapshot} caption={false} />
         ) : (
           // Keyed on the mode, so the copy fades in again when it changes.
           <div key={mode} className="coach-start-intro">
@@ -112,7 +112,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
                   className="wsp-conversation-message"
                   data-speaker={t.role === 'user' ? 'student' : 'coach'}
                 >
-                  {t.text}
+                  {shown(t.text)}
                 </li>
               ))}
             </ol>

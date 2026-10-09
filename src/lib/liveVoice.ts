@@ -66,6 +66,13 @@ let current: LiveVoice | null = null // one live session per tab
 export const orbState = (status: LiveVoiceStatus): OrbState =>
   status === 'speaking' ? 'speaking' : status === 'listening' ? 'listening' : 'thinking'
 
+// A transcript turn as shown: without the speech tags GPT-Live writes ("[breath]", "[laughs]").
+export const shown = (text: string) =>
+  text
+    .replace(/\[[a-z ]+\]/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
 export function appendDelta(turns: readonly LiveTurn[], role: LiveTurn['role'], delta: string) {
   const last = turns.at(-1)
   return last?.role === role
