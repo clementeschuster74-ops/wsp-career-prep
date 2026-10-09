@@ -135,6 +135,11 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
     if (transcript) transcript.scrollTop = transcript.scrollHeight
   }, [turns.length, busy, view])
   useEffect(() => () => pauseMode(), [])
+  // Starting from setup removes the option that had focus: it goes on to the answer box instead.
+  useEffect(() => {
+    if (activeRef.current && document.activeElement === document.body)
+      inputRef.current?.focus({ preventScroll: true })
+  }, [])
 
   const save = (next: MockInterview) => saveMock(next)
 
