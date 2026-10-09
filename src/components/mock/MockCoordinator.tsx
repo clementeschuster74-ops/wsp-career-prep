@@ -214,14 +214,18 @@ export function MockCoordinator({
     const transcript = transcriptRef.current
     if (transcript) transcript.scrollTop = transcript.scrollHeight
     // Where the stage itself scrolls (a phone, or 200% zoom), bring the open card into view: all of
-    // it when it fits, otherwise from its question down.
+    // it when it fits, otherwise from its question down, below the breadcrumb pinned over it.
     const stage = stageRef.current,
       dock = dockRef.current
+    const bar = stage?.querySelector('nav')?.offsetHeight ?? 0
     if (stage && dock)
       stage.scrollTop =
-        dock.offsetHeight <= stage.clientHeight
+        dock.offsetHeight <= stage.clientHeight - bar
           ? stage.scrollHeight
-          : stage.scrollTop + dock.getBoundingClientRect().top - stage.getBoundingClientRect().top
+          : stage.scrollTop +
+            dock.getBoundingClientRect().top -
+            stage.getBoundingClientRect().top -
+            bar
   }, [turns.length, busy, step])
 
   // Ask a question: the agent's line, then the question, and open its card.

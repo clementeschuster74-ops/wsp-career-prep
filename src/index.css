@@ -437,6 +437,13 @@ select {
   height: calc(100dvh - var(--app-nav-height, 0px) - var(--interview-header-height, 72px));
   min-height: 0;
 }
+/* Where the stage scrolls (phones, 200% zoom), its breadcrumb and back button stay at the top. */
+.mock-stage > .wsp-breadcrumb {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-page);
+}
 .mock-transcript {
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
