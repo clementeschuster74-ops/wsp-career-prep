@@ -34,8 +34,7 @@ rate limit, authentication, persistence format, route, or UI behavior was change
 macOS, pinned local Python 3.12 and Node 22, isolated loopback processes with fresh
 synthetic state and no provider keys. Resume figures are medians across three fresh
 processes. These are private-engine measurements, not combined Linux/cgroup or
-Render cold-start measurements. Full samples and generated exports are in
-`output/backend-optimization/{baseline,after}`.
+Render cold-start measurements.
 
 | Measurement | Before | After |
 |---|---:|---:|
@@ -71,7 +70,7 @@ production-loader measurements showed higher RSS despite unchanged live JS heap.
 Normalization-only also increased RSS; ranking-only had no stable latency benefit.
 All production retrieval changes were reverted byte-for-byte to the baseline.
 No explicit GC, new cache, runtime flag, quality reduction, or memory trade-off was
-introduced. See `output/backend/retrieval-memory-decision.md` and its raw JSON.
+introduced.
 
 ## Verification
 
@@ -111,8 +110,7 @@ RESUME_PYTHON=PYTHON_PATH RESUME_TEST_NODE_MODULES=RESUME_NODE_MODULES node runt
 ```
 
 `profile-backend.py` uses temporary copies, unused ports and disabled synthetic
-job-watch state. It never restarts existing services. The original baseline tree
-for this run is `/tmp/wsp-backend-baseline-aL88np`.
+job-watch state. It never restarts existing services.
 
 ## Remaining limitations
 

@@ -20,16 +20,15 @@ that; they are not instructions.
   decisions still open.
 - `resume-builder/README.md`, `coach/README.md`: the embedded modules, ports and saved data.
 - `docs/backend-optimization.md`: only for Render / memory work.
-- `docs/design-direction.md`: brand character, typography, controls, accessibility and motion rules,
-  ported from the older "WSP - HTML" project. Its seven-tab navigation rules and blue `#0B8ECC`
-  primary are history. **The code is the source of truth for color**: brand green
-  `--color-brand` in `src/index.css`.
+- `PRODUCT.md` and `DESIGN.md`: product truth and the visual system (see Skills below). **The code
+  is the source of truth for color**: brand green `--color-brand` in `src/index.css`.
 
 Historical (useful background, not current instructions): `docs/coaching-outline.md` (the Red
 Book outline behind `curriculum.ts`), `docs/MOCK_INTERVIEW_AGENT.md` (the original mock spec; the
-app wins where they differ), and `docs/combined-workspace.md` (its packaging notes are still
-accurate; its nav, Books and pass-log notes are not). Older review logs and the Figma build scripts
-were moved to the Trash on 2026-10-09; they are recoverable from Git history.
+app wins where they differ). Older review logs, the Figma build scripts, `vercel.json` and the old
+design-direction doc were moved to the Trash on 2026-10-09; they are recoverable from Git history.
+
+Current reference: `docs/combined-workspace.md` (hosting, packaging, local ports, voice lifecycle).
 
 The parent folder's `PRODUCT.md` / `DESIGN.md` describe an older, different product (IB Question
 Bank). Ignore them.
@@ -41,8 +40,8 @@ Bank). Ignore them.
     `curriculum.ts` hold role tiers, concept maps, study sessions and topic priorities (from the
     WSP Red Book).
   - `src/data/progress.ts` is everything the learner has done, kept in `localStorage`.
-- `server/` holds the AI prompts and Claude / ElevenLabs calls; `api/` wraps them as Vercel-style
-  functions. API keys stay server-side only.
+- `server/` holds the AI prompts and Claude / ElevenLabs calls; `api/` wraps them as HTTP handlers
+  (bundled into `dist-api/` by `npm run build:api`). API keys stay server-side only.
 - `qa/` holds the AI QA agents (`npm run qa`, makes live Claude calls).
 - `resume-builder/` (Resume Builder frontend + local gateway), `coach/` (Coach release), and
   `runtime/` (the backend engines for Resume and Coach) are the packaged modules for the combined
@@ -102,8 +101,8 @@ or accessibility. Leave one small runnable check for non-trivial logic. Switch w
 
 Impeccable's context lives in the project root: `PRODUCT.md` (users, purpose, constraints; written
 by `/impeccable init`) and `DESIGN.md` plus `.impeccable/design.json` (the current visual system,
-"The Analyst's Desk", Bankers' Green; written by `/impeccable document` from the code). They
-supersede `docs/design-direction.md` where they differ. Re-run `/impeccable document` after a
+"The Analyst's Desk", Bankers' Green; written by `/impeccable document` from the code). DESIGN.md
+absorbed the still-valid rules of the old design-direction doc. Re-run `/impeccable document` after a
 visual change that alters tokens or core components. For a narrow fix, the existing code is enough
 context. A typical refinement sequence is `critique` → `distill` → the specific fix commands →
 `polish`. For a small fix, use only the command that fits.

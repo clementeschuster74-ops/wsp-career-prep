@@ -164,8 +164,9 @@ sessions and mock interviews to scripted replies.
     (the reviewers' demo progress)
   - `curriculum.ts`: topics, roles, and each topic's priority by role (from the Red Book)
 - `src/lib/`: routing and URLs, the role setting, and the browser side of the AI calls
-- `server/`: the AI: prompts and Claude / ElevenLabs calls. `api/` wraps them as Vercel functions;
-  in dev, `vite.config.ts` serves them.
+- `server/`: the AI: prompts and Claude / ElevenLabs calls. `api/` wraps them as HTTP handlers,
+  bundled by `npm run build:api` into `dist-api/` for the workspace and Docker; in dev,
+  `vite.config.ts` serves them.
 - `qa/`: the AI QA agents (`npm run qa`)
 - `src/index.css`: color tokens
 - `@/` is an alias for `src/`

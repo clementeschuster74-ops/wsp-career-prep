@@ -197,7 +197,12 @@ Two-part app shell: a sidebar (collapsible between 56px and 240px on desktop) an
 content sits in one centered column, max 1120px, with fluid gutters of `clamp(28px, 3.5vw, 64px)`.
 Lists are full-width rows separated by hairline dividers. Below 900px the sidebar becomes a menu
 and the layout stacks; further adjustments at 700, 600, 430 and 360px keep it usable down to 320px
-phones and at 200% zoom.
+phones and at 200% zoom. Reading surfaces (Coach conversations, mock interviews, a question's
+detail) use a narrower centered column, max 820px.
+
+**The Real Container Rule.** A container exists only when it marks a real object, boundary, state or
+interaction: dialogs, menus, tables, attachments, charts, grouped question context, focused forms.
+No panels nested in panels, no borders around every piece of content, no floating dashboard tiles.
 
 ## Elevation & Depth
 
@@ -275,7 +280,18 @@ not boxed.
 
 One shared composer for Study, Ask Coach and Mock Interview: a rounded Surface field with an
 actions menu, dictation, hands-free voice ("Talk it through") and send, used the same way in every
-AI mode.
+AI mode. It stays attached to the conversation, grows with its input, makes send and stop obvious,
+and preserves drafts and keyboard behavior.
+
+### Coach Conversation (signature)
+
+A calm, document-like conversation in the 820px column. Learner messages are compact,
+content-sized and right-aligned; assistant responses read directly on the surface, not inside a
+card (tables, charts and attachments may use purposeful containers). Question context is explicit
+but compact, behind a disclosure, and never pushes the conversation out of the first viewport.
+History stays available without overpowering the conversation; menus open next to the control that
+invoked them. It should look like WSP built an excellent learning conversation, never like a
+recolored generic chatbot.
 
 ## Do's and Don'ts
 
@@ -287,7 +303,15 @@ AI mode.
 - **Do** keep every interactive target at least 44px on touch, with the 2px Progress Green focus
   ring visible, and honor `prefers-reduced-motion`.
 - **Do** use the motion tokens: feedback 120ms, reveal 180ms, disclosure 220ms, easing
-  `cubic-bezier(0.16, 1, 0.3, 1)`.
+  `cubic-bezier(0.16, 1, 0.3, 1)`. Motion communicates state and continuity, and never delays access
+  to content.
+- **Do** keep the study states in the canonical order everywhere: Mastered, Starred, Weak. Flag
+  reports a problem and is never a bookmark.
+- **Do** design empty, loading, error, long-content, expanded and collapsed states, and check
+  every change at 320px, 390px, tablet, laptop and large desktop and at 200% zoom with no
+  horizontal overflow.
+- **Do** keep dialogs focus-contained with Escape to close and focus restored afterwards; announce
+  status changes to screen readers; never convey meaning by color alone.
 
 ### Don't:
 
@@ -296,3 +320,7 @@ AI mode.
 - **Don't** add resting shadows, gradients or large green fills to panels and cards.
 - **Don't** restyle the difficulty colors or the Weak / Starred / Mastered / Flag states; their
   meanings are locked.
+- **Don't** use glass, glows, bevels, bouncing or decorative animation, novelty AI visuals or
+  generic chatbot styling.
+- **Don't** show fake functionality: no attachment, browsing, model-selection or voice controls
+  that don't work, and never imply Coach has question context when it doesn't.
