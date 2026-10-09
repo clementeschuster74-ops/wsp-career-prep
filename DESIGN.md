@@ -308,8 +308,10 @@ Refined and restrained.
 ### Navigation
 
 - **Sidebar:** Sidebar Wash background, icon plus label rows for the six pages, then Dark theme and
-  Demo progress pinned at the bottom. No history list: past work is reached from each AI Coach
-  mode's page and Progress's Recent activity. The active item is Bankers' Green Soft with Bankers'
+  Demo progress pinned at the bottom. Below the pages, after a hairline: New conversation (a
+  page-style row; an icon with a tooltip in the rail), a bordered Search history box with ⌘K, then
+  Study sessions, Mock interviews and Chats as collapsible groups (12px muted toggle with a count;
+  13px rows with a 14px status or chat icon, the open one on Row Tint), newest first. The active item is Bankers' Green Soft with Bankers'
   Green semibold text; hover is Row Tint. Collapses to an icon rail; becomes a menu on phones. AI
   Coach stays current on every AI Coach page and always opens its start screen.
 - **AI Coach switch:** the start screen's only place switch, a small "Chat | Sessions" control
