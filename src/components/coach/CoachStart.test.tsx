@@ -159,9 +159,7 @@ test('Mock interview starts setup with the message as the student’s first turn
   expect(window.location.pathname).toBe('/mock-interviews/new')
   const thread = within(await screen.findByRole('region', { name: 'Set up a mock interview' }))
   expect(await thread.findByText('A quick LBO round')).toBeInTheDocument()
-  expect(screen.getByTitle('The mode is set for this conversation')).toHaveTextContent(
-    'Mock interview',
-  )
+  expect(screen.getByTitle('The mode is set for this conversation')).toHaveTextContent('Mode: Mock')
   await user.click(screen.getByRole('button', { name: 'Back to Sessions' }))
   expect(screen.getByRole('button', { name: 'Session type: Mock interview' })).toBeInTheDocument()
   // The first visit loads the question bank for setup, which is slow when the suite runs in parallel
