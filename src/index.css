@@ -54,6 +54,9 @@
   --color-focus: #287d56;
   /* A study concept the quick check found shaky: 4.5:1 or more on surfaces, for its icon and text. */
   --color-shaky: #8a5a12;
+  /* Study states: Weak's red and Starred's gold; each label passes 4.5:1 on its 10% tint. */
+  --color-weak: #b42318;
+  --color-star: #94600a;
 
   /* Question difficulty dots retain the established semantic colors. */
   --color-level-easy: #3fb27f;
@@ -108,6 +111,8 @@
   --color-brand-soft: #263e30;
   --color-focus: #92ddb1;
   --color-shaky: #e0a42c;
+  --color-weak: #f0756d;
+  --color-star: #f5c451;
 }
 
 body {
@@ -1407,7 +1412,7 @@ select {
   }
 }
 
-/* A star fills by fading its fill in, not by swapping icons. */
+/* A star fills by fading its fill in, not by swapping icons; a starred one is gold. */
 .star-fill {
   fill: currentColor;
   fill-opacity: 0;
@@ -1415,6 +1420,7 @@ select {
 }
 [aria-pressed='true'] > .star-fill {
   fill-opacity: 1;
+  color: var(--color-star);
 }
 
 /* Data marks grow in from zero when first shown, then ease to new values. */
