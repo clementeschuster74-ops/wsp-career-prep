@@ -26,7 +26,7 @@ const host = await readFile(hostPath, 'utf8');
 assert.equal(sha256(host), '75c59aaa2c60e3fa2efa79c4ea916eb9dd8fa34a0d7d0e6338c1f1301449a733', 'Coach startup source changed; review adaptation.');
 // Requests from the host app (coach/embedded.js relays them): Ask starts a new chat and sends its
 // text as the first message, through the draft the Coach composer sends, so a failed send keeps it
-// there; Attach opens the composer's question chooser; a bank question opens its thread; a thread
+// there, with any files (Add files) attached as that composer attaches them; Attach opens the composer's question chooser; a bank question opens its thread; a thread
 // request (the app sidebar's Chats) selects that saved chat, and an unknown id is ignored. A new
 // chat that already holds an unsent draft keeps both and sends neither.
 const hostRequests = `  const { ready, openQuestionThread } = coach;
@@ -36,6 +36,7 @@ const hostRequests = `  const { ready, openQuestionThread } = coach;
     readonly id?: string;
     readonly answerShown?: boolean;
     readonly threadId?: string | null;
+    readonly files?: readonly CoachLocalFileAttachment[];
   } | null>(null);
   useEffect(() => {
     const take = (): void => {
@@ -86,7 +87,7 @@ const hostRequests = `  const { ready, openQuestionThread } = coach;
       requestAnimationFrame(() => document.dispatchEvent(new Event("wsp-coach-open-chooser")));
     } else if (coach.drafts[threadId] === request.text) {
       setHostRequest(null);
-      void coach.send(threadId, (request.text ?? "").trim());
+      void coach.send(threadId, encodeCoachAttachmentPayload((request.text ?? "").trim(), request.files ?? []));
     }
   }, [coach, hostRequest, openQuestionThread, ready]);
 `;
@@ -94,7 +95,8 @@ const transforms = [
   ['      loadEmbeddedBookAuthority(),', '      Promise.resolve(embeddedBookKnowledgeAuthority()),'],
   ['  const { ready, openQuestionThread } = coach;\n', hostRequests],
 ];
-let adaptedHost = host;
+// Ask's files go out with its message as the Coach composer sends them.
+let adaptedHost = 'import { encodeCoachAttachmentPayload, type CoachLocalFileAttachment } from "./coachAttachmentPayload";\n' + host;
 for (const [before, after] of transforms) {
   assert.equal(adaptedHost.split(before).length, 2, 'Coach startup adaptation boundary changed.');
   adaptedHost = adaptedHost.replace(before, after);

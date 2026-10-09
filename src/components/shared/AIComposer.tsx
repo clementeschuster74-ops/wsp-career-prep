@@ -1,4 +1,4 @@
-import { ArrowUp, AudioLines, Mic, MicOff, Plus, X } from 'lucide-react'
+import { ArrowUp, AudioLines, BookOpen, Mic, MicOff, Plus, X, type LucideIcon } from 'lucide-react'
 import {
   useEffect,
   useEffectEvent,
@@ -6,13 +6,24 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type KeyboardEvent,
   type ReactNode,
   type Ref,
 } from 'react'
+import { exit } from '@/lib/motion'
 import { speechSupported, useSpeech, useVoice, voiceSupported } from '@/lib/speech'
 import './AIComposer.css'
 
-type Action = { label: string; onClick: () => void }
+// One row of the + menu: an icon in a circle, the title, and a short line under it.
+export type Action = { icon: LucideIcon; label: string; detail?: string; onClick: () => void }
+
+// Chat and study attach a bank question the same way.
+export const attachQuestion = (onClick: () => void): Action => ({
+  icon: BookOpen,
+  label: 'Attach question',
+  detail: 'Choose from Question Bank',
+  onClick,
+})
 
 // How long a silence ends a spoken answer in study and setup (the words are in the field). The
 // browser reports words as they're heard and nothing during silence (its own restarts after a
@@ -72,7 +83,6 @@ export function AIComposer({
   attachment?: ReactNode
 }) {
   const [notice, setNotice] = useState('')
-  const menu = useRef<HTMLDetailsElement>(null)
   const statusId = useId()
   const status = error || notice || (dictating && !voiceActive ? 'Dictating · Stop to edit' : '')
   const send = () => {
@@ -104,37 +114,7 @@ export function AIComposer({
         }}
       >
         {attachment && <div className="wsp-composer-attachment">{attachment}</div>}
-        <details
-          ref={menu}
-          hidden={actions.length === 0}
-          className="wsp-composer-more"
-          onKeyDown={(event) => {
-            if (event.key === 'Escape' && menu.current) {
-              menu.current.open = false
-              menu.current.querySelector('summary')?.focus()
-            }
-          }}
-        >
-          <summary aria-label="Coach actions" title="Coach actions">
-            <Plus size={20} aria-hidden="true" />
-          </summary>
-          <div className="wsp-composer-menu">
-            {actions.map((action) => (
-              <button
-                type="button"
-                key={action.label}
-                disabled={busy || disabled}
-                onClick={() => {
-                  if (menu.current) menu.current.open = false
-                  menu.current?.querySelector('summary')?.focus()
-                  action.onClick()
-                }}
-              >
-                {action.label}
-              </button>
-            ))}
-          </div>
-        </details>
+        <ActionsMenu actions={actions} disabled={busy || disabled} />
         <textarea
           ref={inputRef}
           aria-label={label}
@@ -235,6 +215,112 @@ export function AIComposer({
           )}
         </div>
       </form>
+    </div>
+  )
+}
+
+// The + menu: a menu button whose rows rise above the composer. Arrows, Home and End move; Enter
+// or Space runs a row; Escape (back to +), Tab or a click elsewhere closes it, playing its exit.
+// While the composer is busy the rows stay in the list, dimmed, and do nothing.
+function ActionsMenu({ actions, disabled }: { actions: Action[]; disabled: boolean }) {
+  const [open, setOpen] = useState(false)
+  const plus = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+  const id = useId()
+  const items = () => [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
+  const close = (focusPlus = true) => {
+    exit(menu.current, () => setOpen(false))
+    if (focusPlus) plus.current?.focus()
+  }
+  useEffect(() => {
+    if (!open) return
+    items()[0]?.focus()
+    const outside = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (!menu.current?.contains(target) && !plus.current?.contains(target)) close(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [open])
+  const onMenuKey = (event: KeyboardEvent) => {
+    const list = items()
+    const i = list.indexOf(document.activeElement as HTMLElement)
+    const to: Record<string, number> = {
+      ArrowDown: i + 1,
+      ArrowUp: i - 1,
+      Home: 0,
+      End: list.length - 1,
+    }
+    if (event.key in to) {
+      event.preventDefault()
+      list[(to[event.key] + list.length) % list.length]?.focus()
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      close()
+    } else if (event.key === 'Tab') close(false)
+  }
+  return (
+    <div className="wsp-composer-more" hidden={actions.length === 0}>
+      <button
+        ref={plus}
+        type="button"
+        className="wsp-composer-plus"
+        aria-label="Coach actions"
+        title="Coach actions"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => (open ? close(false) : setOpen(true))}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault()
+            setOpen(true)
+          }
+        }}
+      >
+        <Plus size={20} aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          ref={menu}
+          id={id}
+          role="menu"
+          aria-label="Coach actions"
+          className="wsp-composer-menu"
+          onKeyDown={onMenuKey}
+        >
+          {actions.map(({ icon: Icon, label, detail, onClick }, i) => (
+            <button
+              type="button"
+              role="menuitem"
+              key={label}
+              aria-disabled={disabled || undefined}
+              aria-labelledby={`${id}-${i}`}
+              aria-describedby={detail ? `${id}-${i}-detail` : undefined}
+              onClick={() => {
+                if (disabled) return
+                close()
+                onClick()
+              }}
+            >
+              <span className="wsp-composer-menu-icon">
+                <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span id={`${id}-${i}`} className="wsp-composer-menu-title">
+                  {label}
+                </span>
+                {detail && (
+                  <span id={`${id}-${i}-detail`} className="wsp-composer-menu-detail">
+                    {detail}
+                  </span>
+                )}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

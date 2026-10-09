@@ -1,4 +1,4 @@
-import { Eye, X } from 'lucide-react'
+import { ArrowRight, Eye, Square, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   coachTurn,
@@ -628,8 +628,8 @@ export function DrillPanel({
           onMuteVoice={toggleMute}
           onEndVoice={leaveVoice}
           actions={[
-            ...(onNext ? [{ label: 'Next question', onClick: onNext }] : []),
-            { label: 'End drill', onClick: onClose },
+            ...(onNext ? [{ icon: ArrowRight, label: 'Next question', onClick: onNext }] : []),
+            { icon: Square, label: 'End drill', onClick: onClose },
           ]}
         />
       </div>
