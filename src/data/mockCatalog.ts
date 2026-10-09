@@ -60,13 +60,16 @@ const topic = (
   extra: Partial<MockSetup> & { more?: true } = {},
 ): CatalogInterview => {
   const { more, ...setup } = extra
+  // Mid-sentence, a sentence-case title drops its capital (acronyms like LBO keep theirs).
+  const spoken = /^[A-Z][a-z]/.test(title) ? title[0].toLowerCase() + title.slice(1) : title
+  // A title that already ends in "interview" ("Case interview") isn't said twice.
+  const kind = /\binterview$/i.test(spoken) ? spoken : `${spoken} interview`
   return {
     id,
     title,
     time,
     detail,
-    // Mid-sentence, a sentence-case title drops its capital (acronyms like LBO keep theirs).
-    prompt: `Give me a ${/^[A-Z][a-z]/.test(title) ? title[0].toLowerCase() + title.slice(1) : title} mock interview.`,
+    prompt: `Let’s do the ${kind}.`,
     setup: { mix: 'technical', topics, difficulty: 'adaptive', ...ask(count), ...setup },
     ...(more ? { more } : {}),
   }
