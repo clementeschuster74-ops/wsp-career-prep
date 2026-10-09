@@ -1,8 +1,9 @@
 import { CheckCircleIcon, CircleHalfIcon, type Icon as PhosphorIcon } from '@phosphor-icons/react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import {
   CHAPTERS,
   CURRICULA,
+  ICON_FILLS,
   type Chapter,
   type LessonStatus,
   type Section,
@@ -21,15 +22,19 @@ const STATUS_LABEL: Record<LessonStatus, string> = {
 // Matches the lesson title or intro, or every lesson in a section whose name matches.
 function matching(curriculum: Section[], query: string) {
   const q = normalize(query.trim())
-  return curriculum
-    .map((section) => ({
-      section,
-      lessons:
-        !q || normalize(section.title).includes(q)
-          ? section.lessons
-          : section.lessons.filter((l) => normalize(`${l.title} ${l.intro}`).includes(q)),
-    }))
-    .filter((s) => s.lessons.length > 0)
+  return (
+    curriculum
+      // Row color is picked before filtering, so a section keeps its color while searching.
+      .map((section, row) => ({
+        section,
+        iconFill: ICON_FILLS[row % ICON_FILLS.length],
+        lessons:
+          !q || normalize(section.title).includes(q)
+            ? section.lessons
+            : section.lessons.filter((l) => normalize(`${l.title} ${l.intro}`).includes(q)),
+      }))
+      .filter((s) => s.lessons.length > 0)
+  )
 }
 
 // A search looks in every topic (people often search because they don't know where something
@@ -122,8 +127,13 @@ export function CurriculumSections({
   // Two columns once the content column is wide enough (container query), one below that.
   return (
     <div className="@container">
-      {sections.map(({ section, lessons }) => (
-        <section key={section.id} aria-labelledby={`${section.id}-title`} className="mt-7">
+      {sections.map(({ section, lessons, iconFill }) => (
+        <section
+          key={section.id}
+          aria-labelledby={`${section.id}-title`}
+          className="mt-7"
+          style={{ '--color-icon-fill': iconFill } as CSSProperties}
+        >
           <SectionHeader
             id={`${section.id}-title`}
             title={section.title}
@@ -158,7 +168,7 @@ function SectionHeader({ id, title, aside }: { id: string; title: string; aside?
   )
 }
 
-// Ink outline with a quiet brand-soft fill (see .icon-duotone in index.css).
+// Dark outline with a solid fill in the row's color (see .icon-duotone in index.css).
 export function LessonIcon({ icon: Icon }: { icon: PhosphorIcon }) {
   return (
     <span className="flex size-[47px] shrink-0 items-center justify-center">
