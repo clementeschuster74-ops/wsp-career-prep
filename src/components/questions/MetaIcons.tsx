@@ -97,7 +97,7 @@ export function TierIcon({ tier, className }: { tier: ListTier; className?: stri
 
 // The study marks (Mastered, Weak, Starred) as drawn on the student's original platform: plain
 // outlines on a 24-unit grid. They never fill in; when on, the stroke takes the mark's color, and
-// on the question page .mark-icon grows it a little.
+// a pressed mark (.mark-icon) grows a little.
 const mark = (paths: string[]) =>
   function MarkIcon({ strokeWidth = 1.75, ...props }: SVGProps<SVGSVGElement>) {
     return (

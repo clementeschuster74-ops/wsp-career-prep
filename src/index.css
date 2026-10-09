@@ -1477,7 +1477,7 @@ select {
   }
 }
 
-/* The study marks stay outlines when on: a pressed star turns gold, and on the question page a
+/* The study marks stay outlines when on: a pressed star turns gold, and a
    pressed mark (.mark-icon) grows a little. */
 [aria-pressed='true'] > .star-fill {
   color: var(--color-star);
