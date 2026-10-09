@@ -70,7 +70,7 @@ export function SearchDialog({
                 setActive((a) => Math.max(a - 1, 0))
               } else if (e.key === 'Enter') items[active]?.open()
             }}
-            placeholder="Search study sessions, conversations and mock interviews…"
+            placeholder="Search your study sessions and mock interviews…"
             className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-search-placeholder"
           />
           <button type="button" aria-label="Close search" onClick={onClose}
@@ -86,8 +86,8 @@ export function SearchDialog({
           {results.length === 0 && mocks.length === 0 ? (
             <p className="px-2.5 py-8 text-center text-[13px] text-muted">
               {query.trim()
-                ? 'No study sessions, conversations or mock interviews match.'
-                : 'Your study conversations and mock interviews will show up here.'}
+                ? 'No study sessions or mock interviews match.'
+                : 'Your study sessions and mock interviews will show up here. Ask Coach chats stay in AI Coach.'}
             </p>
           ) : (
             results.map((r) => {

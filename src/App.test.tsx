@@ -231,21 +231,30 @@ test('opens on Progress; main nav switches between Question Bank, AI Coach and P
   expect(screen.getByRole('region', { name: 'For you' })).toBeInTheDocument()
 })
 
-test('sidebar collapses to just its toggle and expands again', async () => {
+test('sidebar collapses to an icon rail that still navigates, and expands again', async () => {
   const user = userEvent.setup()
   render(<App />)
   await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
-  expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
+  const rail = within(screen.getByRole('navigation', { name: 'Main' }))
+  // Its label stays in the item (shown as a tooltip on hover and focus)
+  expect(rail.getByRole('button', { name: 'Question Bank' })).toHaveTextContent('Question Bank')
+  expect(screen.queryByRole('switch', { name: 'Dark theme' })).not.toBeInTheDocument()
+  await user.click(rail.getByRole('button', { name: 'Question Bank' }))
+  expect(rail.getByRole('button', { name: 'Question Bank' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
   await user.click(screen.getByRole('button', { name: 'Expand sidebar' }))
-  expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+  expect(screen.getByRole('switch', { name: 'Dark theme' })).toBeInTheDocument()
 })
 
 test('the theme switch toggles dark mode on the page', async () => {
   const user = userEvent.setup()
   render(<App />)
   const sidebar = within(screen.getByRole('complementary'))
-  expect(sidebar.getByText('SM')).toBeInTheDocument()
-  expect(sidebar.getByText('Scott')).toBeInTheDocument()
+  // No accounts in the prototype, so nothing implies one.
+  expect(sidebar.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
+  expect(sidebar.queryByText('Scott')).not.toBeInTheDocument()
   const toggle = sidebar.getByRole('switch', { name: 'Dark theme' })
   expect(toggle).toHaveAttribute('aria-checked', 'false')
   await user.click(toggle)

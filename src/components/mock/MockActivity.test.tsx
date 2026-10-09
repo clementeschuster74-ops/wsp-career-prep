@@ -46,7 +46,7 @@ test('muting and ending interview voice block late speech callbacks and preserve
   const root = render(<InterviewRunner {...props} />)
   const user = userEvent.setup()
   await user.type(screen.getByRole('textbox', { name: 'Your answer' }), 'Typed first')
-  await user.click(screen.getByRole('button', { name: 'Talk it through' }))
+  await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
   const lateCallback = spoken.callback!
   await user.click(screen.getByRole('button', { name: 'Mute voice' }))
   act(lateCallback)
@@ -79,7 +79,7 @@ test('pausing the retained interviewer saves dictation and blocks late voice/aut
   saveMock(mock)
   const props = { id: mock.id, onExit: () => {}, onNew: () => {} }
   const root = render(<InterviewRunner {...props} />)
-  await userEvent.setup().click(screen.getByRole('button', { name: 'Talk it through' }))
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Start voice conversation' }))
   expect(voice.say).toHaveBeenCalledTimes(1)
   const lateCallback = spoken.callback!
   act(() => lateCallback())

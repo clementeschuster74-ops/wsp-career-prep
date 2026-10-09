@@ -215,8 +215,8 @@ export const originLabel = (c: Conversation) =>
   c.origin.kind === 'drill'
     ? `from drill ${c.origin.number}`
     : c.origin.kind === 'focus'
-      ? 'from the Report Card'
-      : 'on its own'
+      ? 'from Progress'
+      : 'started in Study'
 
 // Saves a mock interview as it goes, stamped with when.
 export function saveMock(m: Omit<MockInterview, 'updatedAt'>) {

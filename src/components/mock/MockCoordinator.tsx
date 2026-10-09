@@ -1,4 +1,4 @@
-import { ChevronLeft } from 'lucide-react'
+import { Keyboard, ListChecks } from 'lucide-react'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { CHAPTERS, chaptersFor, ROLES, type Chapter, type Role } from '@/data/curriculum'
 import { TIER_LABEL } from '@/data/questionMeta'
@@ -22,7 +22,8 @@ import { aiCoordinator } from '@/lib/interviewAI'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
-import { AIComposer, useConversationVoice } from '../shared/AIComposer'
+import { AIComposer, Typing, useConversationVoice } from '../shared/AIComposer'
+import { Breadcrumb } from '../shared/Breadcrumb'
 import { QuestionCard, type CardOption } from './QuestionCard'
 import { suggestionsFor, type Suggestion } from './suggestions'
 
@@ -35,8 +36,6 @@ import { suggestionsFor, type Suggestion } from './suggestions'
 // instantly; anything the student says in their own words goes to Claude, which turns it into
 // changes to the setup. The app always decides what to ask next. The role here is for this
 // interview only; it doesn't change the app's "Preparing for" setting.
-
-export const START_PROMPT = 'Let’s set up a mock interview'
 
 type Step = 'role' | 'mix' | 'topics' | 'difficulty' | 'confirm' | 'adjust' | 'length' | 'source'
 type Setting = 'role' | 'mix' | 'topics' | 'difficulty'
@@ -62,18 +61,18 @@ const AFTER: Partial<Record<Step, string>> = {
 const PRACTICE: { id: Practice; label: string; detail: string }[] = [
   {
     id: 'full',
-    label: 'Full Interview',
+    label: 'Full interview',
     detail: 'Behavioral and technical, like the real thing',
   },
   {
     id: 'technical',
-    label: 'Technical-Heavy',
+    label: 'Technical-heavy',
     detail: 'Accounting, valuation, M&A, LBOs and more',
   },
-  { id: 'behavioral', label: 'Behavioral-Heavy', detail: 'Your story, motivation and judgment' },
+  { id: 'behavioral', label: 'Behavioral-heavy', detail: 'Your story, motivation and judgment' },
   {
     id: 'topics',
-    label: 'Focus on Specific Topics',
+    label: 'Focus on specific topics',
     detail: 'Technical questions on topics you pick',
   },
 ]
@@ -174,7 +173,6 @@ export function MockCoordinator({
           },
         ]
       : [
-          { from: 'student', text: START_PROMPT },
           {
             from: 'agent',
             text: `Let’s set up your ${appRole} mock interview.`,
@@ -184,6 +182,9 @@ export function MockCoordinator({
   )
 
   const [text, setText] = useState('')
+  // On a phone the open choice card replaces the composer; "Type instead" swaps them.
+  const [ownWords, setOwnWords] = useState(false)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
   const lastAgent = [...turns].reverse().find((turn) => turn.from === 'agent')
   const audio = useConversationVoice(
     text,
@@ -196,6 +197,8 @@ export function MockCoordinator({
   const speech = audio.speech
   const dictating = speech.listening
   const transcriptRef = useRef<HTMLElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const dockRef = useRef<HTMLDivElement>(null)
   const pause = useEffectEvent(() => {
     if (speech.listening) setText(speech.transcript)
     speech.stop()
@@ -210,6 +213,15 @@ export function MockCoordinator({
   useEffect(() => {
     const transcript = transcriptRef.current
     if (transcript) transcript.scrollTop = transcript.scrollHeight
+    // Where the stage itself scrolls (a phone, or 200% zoom), bring the open card into view: all of
+    // it when it fits, otherwise from its question down.
+    const stage = stageRef.current,
+      dock = dockRef.current
+    if (stage && dock)
+      stage.scrollTop =
+        dock.offsetHeight <= stage.clientHeight
+          ? stage.scrollHeight
+          : stage.scrollTop + dock.getBoundingClientRect().top - stage.getBoundingClientRect().top
   }, [turns.length, busy, step])
 
   // Ask a question: the agent's line, then the question, and open its card.
@@ -446,6 +458,7 @@ export function MockCoordinator({
     if (!activeRef.current || !message || busy) return
     audio.beforeSend()
     setText('')
+    setOwnWords(false)
     say(message, false)
   }
 
@@ -530,23 +543,15 @@ export function MockCoordinator({
 
   return (
     <div
+      ref={stageRef}
       className="mock-stage mock-setup mx-auto flex min-h-0 max-w-[820px] flex-col pt-3"
-      data-intro={turns.length === 2 || undefined}
     >
-      <div className="flex h-[50px] shrink-0 items-center gap-3 pt-1">
-        <button
-          type="button"
-          onClick={() => navigate(PAGE_PATH['mock-interviews'])}
-          aria-label="Back to Mock Interviews"
-          className="-ml-1 flex size-7 shrink-0 items-center justify-center rounded-md text-crumb hover:bg-row hover:text-ink-strong"
-        >
-          <ChevronLeft className="size-[18px]" strokeWidth={2} />
-        </button>
-        <p className="text-[12.5px] font-medium text-ink-strong">
-          Mock interview
-          <span className="font-normal text-muted"> · Setup</span>
-        </p>
-      </div>
+      <Breadcrumb
+        parent="Mock interviews"
+        current="Setup"
+        backLabel="Back to mock interviews"
+        onBack={() => navigate(PAGE_PATH['mock-interviews'])}
+      />
 
       <section
         ref={transcriptRef}
@@ -554,29 +559,45 @@ export function MockCoordinator({
         className="mock-transcript min-h-0 flex-1 space-y-5 overflow-y-auto pt-6 pb-6"
       >
         <SetupThread turns={turns} />
-        {busy && (
-          <p
-            className="flex items-center gap-2 text-[13.5px] text-muted"
-            aria-label="Setting it up"
-          >
-            Setting up your {role} interview
-            <span className="flex gap-1">
-              {[0, 150, 300].map((delay) => (
-                <span
-                  key={delay}
-                  className="size-1.5 animate-bounce rounded-full bg-icon-muted"
-                  style={{ animationDelay: `${delay}ms` }}
-                />
-              ))}
-            </span>
-          </p>
-        )}
+        {busy && <Typing label="Setting it up">Setting up your {role} interview</Typing>}
       </section>
 
-      <div className="mock-dock shrink-0 bg-page pt-2 pb-4">
+      <div
+        ref={dockRef}
+        className="mock-dock shrink-0 bg-page pt-2 pb-4"
+        data-card={card ? true : undefined}
+        data-own-words={ownWords || audio.voiceActive || dictating || undefined}
+      >
         {card}
+        {card && (
+          <button
+            type="button"
+            className="mock-dock-switch"
+            aria-expanded={ownWords}
+            onClick={() => {
+              setOwnWords(!ownWords)
+              // Focus follows the swap: into the composer, or back to the first choice.
+              requestAnimationFrame(() =>
+                ownWords
+                  ? dockRef.current
+                      ?.querySelector<HTMLElement>('[role="dialog"] button:not(:disabled)')
+                      ?.focus()
+                  : inputRef.current?.focus(),
+              )
+            }}
+          >
+            {ownWords ? (
+              <ListChecks size={16} strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Keyboard size={16} strokeWidth={1.75} aria-hidden="true" />
+            )}
+            {ownWords ? 'Show choices' : 'Type instead'}
+          </button>
+        )}
         <AIComposer
+          inputRef={inputRef}
           label="Message the coordinator"
+          placeholder="Tell the coordinator what you want"
           value={dictating ? speech.transcript : text}
           onChange={setText}
           onSend={send}
@@ -597,8 +618,9 @@ export function MockCoordinator({
   )
 }
 
-// The setup conversation: the student's messages, the coordinator's (a line, its question in
-// bold, then a note), and each question answered from its card. Also shown above the interview.
+// The setup conversation: the student's messages, the coordinator's (a line, then a note), and each
+// question answered from its card. A question itself shows only in its card (and, once answered,
+// with its answer), so it's never on screen twice; voice and Claude still get it from the turn.
 export function SetupThread({ turns }: { turns: SetupTurn[] }) {
   return (
     <>
@@ -616,17 +638,12 @@ export function SetupThread({ turns }: { turns: SetupTurn[] }) {
               {t.skipped ? `Skipped: ${t.answer}` : t.answer}
             </p>
           </div>
-        ) : (
+        ) : t.text || t.after ? (
           <div key={i} className="space-y-2 text-[16px] leading-[1.55] text-ink-strong">
             {t.text && <p>{t.text}</p>}
-            {(t.bold || t.after) && (
-              <p>
-                {t.bold && <span className="font-semibold">{t.bold}</span>}
-                {t.after && ` ${t.after}`}
-              </p>
-            )}
+            {t.after && <p>{t.after}</p>}
           </div>
-        ),
+        ) : null,
       )}
     </>
   )

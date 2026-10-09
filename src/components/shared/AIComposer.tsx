@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ReactNode,
   type Ref,
 } from 'react'
 import { speechSupported, useSpeech, useVoice, voiceSupported } from '@/lib/speech'
@@ -18,6 +19,7 @@ export function AIComposer({
   onChange,
   onSend,
   label,
+  placeholder = 'Ask Coach',
   inputRef,
   busy = false,
   disabled = false,
@@ -35,6 +37,7 @@ export function AIComposer({
   onChange: (value: string) => void
   onSend: () => void
   label: string
+  placeholder?: string
   inputRef?: Ref<HTMLTextAreaElement>
   busy?: boolean
   disabled?: boolean
@@ -129,7 +132,7 @@ export function AIComposer({
           readOnly={dictating}
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Ask Coach"
+          placeholder={placeholder}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault()
@@ -140,8 +143,8 @@ export function AIComposer({
         <div className="wsp-composer-controls">
           <button
             type="button"
-            aria-label={dictating ? 'Stop dictating' : 'Dictate'}
-            title={dictating ? 'Stop dictating' : 'Dictate'}
+            aria-label={dictating ? 'Stop dictation' : 'Start dictation'}
+            title={dictating ? 'Stop dictation' : 'Start dictation'}
             aria-pressed={dictating}
             disabled={disabled || (busy && !dictating)}
             onClick={() => {
@@ -157,8 +160,8 @@ export function AIComposer({
           </button>
           <button
             type="button"
-            aria-label="Talk it through"
-            title="Talk it through"
+            aria-label={voiceActive ? 'End voice conversation' : 'Start voice conversation'}
+            title={voiceActive ? 'End voice conversation' : 'Start voice conversation'}
             aria-pressed={voiceActive}
             disabled={disabled || busy}
             onClick={() => {
@@ -182,6 +185,21 @@ export function AIComposer({
         </div>
       </form>
     </div>
+  )
+}
+
+// The calm "working on it" mark in every AI conversation: three dots that fade in turn (still
+// under reduced motion). `children` is visible text; otherwise `label` is read to screen readers.
+export function Typing({ label, children }: { label: string; children?: ReactNode }) {
+  return (
+    <p className="flex items-center gap-2 py-2 text-[13.5px] text-muted" aria-label={label}>
+      {children ?? <span className="sr-only">{label}</span>}
+      <span className="flex gap-1" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="wsp-typing-dot size-1.5 rounded-full bg-icon-muted" />
+        ))}
+      </span>
+    </p>
   )
 }
 
