@@ -1,4 +1,4 @@
-import { Eye, RotateCcw, X } from 'lucide-react'
+import { Eye, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   coachTurn,
@@ -324,6 +324,10 @@ export function DrillPanel({
   const openStudy = lesson ? becomeStudy : undefined
 
   // ---- Voice mode. Mute turns off only the mic: the interviewer still speaks.
+  // The interviewer's latest line, asked out loud and shown as a caption under the orb.
+  const lastLine = [...messages]
+    .reverse()
+    .find((m) => m.from === 'coach' || m.from === 'handoff')?.text
   const ask = (text: string) => {
     if (!voiceLive.current) return
     const turn = ++playback.current
@@ -343,6 +347,10 @@ export function DrillPanel({
     const said = [speech.transcript.trim(), typed].filter(Boolean).join(' ')
     if (!said) return setPhase('missed')
     if (typed) setDraft('')
+    // A typed answer can arrive while the interviewer is still talking: cut the line off, so its
+    // end doesn't open the mic while the interviewer is thinking.
+    playback.current++
+    voice.hush()
     setPhase('thinking')
     const next = await respond(said)
     if (!voiceLive.current) return
@@ -353,8 +361,11 @@ export function DrillPanel({
       setView('chat')
     } else ask(next.say)
   }
+  // The mic is off when muted, or closed on the student's turn (nothing heard, a mic error); the
+  // toggle shows that, and pressing it then opens the mic.
+  const micOff = voiceMuted || (!speech.listening && (phase === 'listening' || phase === 'missed'))
   const toggleMute = () => {
-    mutedRef.current = !mutedRef.current
+    mutedRef.current = !micOff
     setVoiceMuted(mutedRef.current)
     if (mutedRef.current) speech.stop()
     else if (!busy && !voice.speaking) {
@@ -372,8 +383,7 @@ export function DrillPanel({
     setDictating(false)
     speech.stop()
     setView('voice')
-    const last = [...messages].reverse().find((m) => m.from === 'coach' || m.from === 'handoff')
-    ask(last && 'text' in last ? last.text : x.q)
+    ask(lastLine ?? x.q)
   }
   // Starting the question over (Try again, another wording). If they'd been talking, it goes back
   // to voice mode and asks out loud; otherwise it stays in the chat.
@@ -514,13 +524,10 @@ export function DrillPanel({
 
       {view === 'voice' ? (
         <VoiceView
+          line={lastLine}
           phase={phase}
           level={level}
           onDone={endTurn}
-          onRetry={() => {
-            setPhase('listening')
-            speech.start(speech.transcript)
-          }}
           muted={voiceMuted}
           error={speech.error}
         />
@@ -599,7 +606,7 @@ export function DrillPanel({
           onDictate={toggleDictate}
           onVoice={enterVoice}
           voiceActive={view === 'voice'}
-          voiceMuted={voiceMuted}
+          voiceMicOff={micOff}
           onMuteVoice={toggleMute}
           onEndVoice={leaveVoice}
           actions={[
@@ -612,74 +619,93 @@ export function DrillPanel({
   )
 }
 
-// Voice mode above the composer, quiet as a call: the orb shows who is talking, and one short line
-// covers only what the orb can't (listening, muted, nothing heard, a mic error). Screen readers
-// hear every change through the same line. Mute and end live in the composer below.
+// Voice mode above the composer, quiet as a call: the orb shows who is talking, the interviewer's
+// line sits under it as a muted caption (for a quiet speaker, a noisy room, or reading along), and
+// one short line covers only what the orb can't (listening, muted, nothing heard, a mic error).
+// Screen readers hear every change through that line. Mute and end live in the composer below,
+// always in view: the orb shrinks on short screens (and the page or mock stage scrolls, with the
+// composer pinned, only when even a small orb doesn't fit). In a fixed-height stage (`fit`, the mock
+// interview) it takes exactly the room left; on the drill's scrolling page it follows screen height.
 export function VoiceView({
+  fit = false,
+  line,
   phase,
   level,
   onDone,
-  onRetry,
   muted,
   error,
 }: {
+  fit?: boolean
+  line?: string
   phase: VoicePhase
   level: number
   onDone: () => void
-  onRetry: () => void
   muted: boolean
   error?: string | null
 }) {
   const orbState: OrbState =
     phase === 'speaking' ? 'speaking' : phase === 'listening' ? 'listening' : 'thinking'
   const canEnd = phase === 'listening' && !muted
-  const cue = error
-    ? ''
-    : muted
-      ? 'Microphone muted'
+  // The mic toggle below is the one way to reopen the mic.
+  const retry = 'Turn the mic on to try again.'
+  const cue = muted
+    ? 'Microphone muted'
+    : error
+      ? retry
       : {
           speaking: 'Interviewer speaking',
           listening: 'Listening…',
           thinking: 'Thinking…',
-          missed: 'Didn’t catch that.',
+          missed: `Didn’t catch that. ${retry}`,
         }[phase]
   return (
-    <div className="flex flex-1 flex-col items-center justify-end px-6 pt-8 pb-4">
-      <button
-        type="button"
-        aria-label={canEnd ? 'I’m done answering' : 'Interviewer'}
-        onClick={canEnd ? () => onDone() : undefined}
-        className={cn('rounded-full', !canEnd && 'cursor-default')}
+    <div className="flex min-h-min flex-1 flex-col items-center px-6 pt-2 pb-2">
+      <div
+        className={cn(
+          'flex min-h-10 w-full flex-1 items-end justify-center',
+          fit && '[container-type:size]',
+        )}
       >
-        <Orb state={orbState} level={canEnd ? level : 0} />
-      </button>
-
-      <div className="mt-6 min-h-17 w-full text-center">
-        <p
-          role="status"
-          className={cn(
-            'text-[14px]',
-            phase === 'missed' && !muted ? 'text-ink-strong' : 'text-muted',
-            !muted && (phase === 'speaking' || phase === 'thinking') && 'sr-only',
-          )}
+        <button
+          type="button"
+          aria-label={canEnd ? 'I’m done answering' : 'Interviewer'}
+          onClick={canEnd ? () => onDone() : undefined}
+          className={cn('rounded-full', !canEnd && 'cursor-default')}
         >
-          {cue}
+          <Orb
+            state={orbState}
+            level={canEnd ? level : 0}
+            size={fit ? 'min(180px, 100cqh)' : 'clamp(64px, 22dvh, 180px)'}
+          />
+        </button>
+      </div>
+
+      {line && (
+        <p
+          // Focusable so a long line can be scrolled from the keyboard
+          tabIndex={0}
+          className="mt-[clamp(4px,2dvh,16px)] max-h-[4.5lh] w-full max-w-[64ch] shrink-0 overflow-y-auto text-center text-[14px] leading-[1.5] text-muted"
+        >
+          {line}
         </p>
+      )}
+
+      <div className="mt-1 w-full shrink-0 text-center">
         {error && (
           <p role="alert" className="text-[14px] text-level-hard">
             {error}
           </p>
         )}
-        {!muted && (phase === 'missed' || error) && (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-card-border-hover px-3.5 text-[13px] text-ink hover:bg-row"
-          >
-            <RotateCcw className="size-3.5" strokeWidth={2} aria-hidden="true" />
-            Try again
-          </button>
-        )}
+        <p
+          role="status"
+          className={cn(
+            'text-[14px]',
+            phase === 'missed' && !muted ? 'text-ink-strong' : 'text-muted',
+            !muted && !error && (phase === 'speaking' || phase === 'thinking') && 'sr-only',
+          )}
+        >
+          {cue}
+        </p>
       </div>
     </div>
   )

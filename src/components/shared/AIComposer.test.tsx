@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { AIComposer, useConversationVoice } from './AIComposer'
+import { AIComposer, PAUSE_TO_SEND, useConversationVoice } from './AIComposer'
 
 const { speech, voice, capability } = vi.hoisted(() => ({
   speech: {
@@ -115,9 +115,9 @@ test('voice on keeps the pill: mute and end replace dictate, voice and send, and
   toggle.focus()
   await user.keyboard('{Enter}')
   expect(mute).toHaveBeenCalledTimes(1)
-  root.rerender(<AIComposer {...props} voiceMuted />)
+  root.rerender(<AIComposer {...props} voiceMicOff />)
   expect(toggle).toHaveAttribute('aria-pressed', 'true')
-  expect(toggle).toHaveAttribute('title', 'Unmute microphone')
+  expect(toggle).toHaveAttribute('title', 'Turn microphone on')
   fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })
   expect(send).toHaveBeenCalledTimes(1)
   await user.click(screen.getByRole('button', { name: 'End voice' }))
@@ -188,19 +188,31 @@ test('with voice on, a pause sends the spoken words, and typing takes over from 
   const send = vi.fn()
   const root = render(<VoiceHarness onSend={send} />)
   fireEvent.click(screen.getByRole('button', { name: 'Start voice conversation' }))
+  act(voice.say.mock.calls[0][1])
   speech.listening = true
   speech.transcript = 'Spoken answer'
   root.rerender(<VoiceHarness onSend={send} />)
   const field = screen.getByRole('textbox')
   expect(field).toHaveValue('Spoken answer')
+  expect(field).toHaveAttribute('placeholder', 'Listening… pause to send')
   expect(field).not.toHaveAttribute('readonly')
-  act(() => vi.advanceTimersByTime(2500))
+  // A thinking pause shorter than PAUSE_TO_SEND doesn't cut the answer off
+  act(() => vi.advanceTimersByTime(PAUSE_TO_SEND - 1))
+  expect(send).not.toHaveBeenCalled()
+  act(() => vi.advanceTimersByTime(1))
   expect(send).toHaveBeenCalledTimes(1)
   fireEvent.change(field, { target: { value: 'Spoken answer, typed' } })
   expect(speech.stop).toHaveBeenCalled()
   speech.listening = false
   root.rerender(<VoiceHarness onSend={send} />)
   expect(field).toHaveValue('Spoken answer, typed')
+  // Typing closed the mic: the toggle says so, and pressing it opens the mic again
+  const toggle = screen.getByRole('button', { name: 'Mute microphone' })
+  expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  expect(field).toHaveAttribute('placeholder', 'Ask Coach')
+  speech.start.mockClear()
+  fireEvent.click(toggle)
+  expect(speech.start).toHaveBeenCalledWith('Spoken answer, typed')
   fireEvent.keyDown(field, { key: 'Enter' })
   expect(send).toHaveBeenCalledTimes(2)
   vi.useRealTimers()
