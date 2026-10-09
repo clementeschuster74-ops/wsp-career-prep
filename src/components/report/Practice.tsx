@@ -174,16 +174,39 @@ function TopicShares({
       </p>
     )
   const sum = topics.reduce((n, t) => n + t.total, 0)
+  // Wide cards read in two columns, top to bottom, so ten topics fit the Overview's height.
+  const rows = Math.ceil(topics.length / 2)
   return (
-    <ul aria-label="Practice by topic" className="divide-y divide-card-border">
-      {topics.map((t) => {
+    <ul
+      aria-label="Practice by topic"
+      className="lg:grid lg:grid-flow-col lg:grid-cols-2 lg:gap-x-8"
+      style={{ gridTemplateRows: `repeat(${rows}, auto)` }}
+    >
+      {topics.map((t, i) => {
         const share = t.total / sum
         return (
-          <li key={t.topic} className="py-3">
+          <li
+            key={t.topic}
+            className={cn(
+              'py-2.5',
+              i > 0 && 'border-t border-card-border',
+              i === rows && 'lg:border-t-0',
+            )}
+          >
             <div className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate text-[13.5px] font-medium text-ink-strong">
-                {t.topic}
-              </span>
+              <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                <span className="max-w-full truncate text-[13.5px] font-medium text-ink-strong">
+                  {t.topic}
+                </span>
+                <span className="text-[12px] text-card-body tabular-nums">
+                  {[
+                    t.answered && `${plural(t.answered, 'question')} answered`,
+                    t.concepts && `${plural(t.concepts, 'concept')} studied`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </p>
               <span className="text-[13px] text-ink tabular-nums">{Math.round(share * 100)}%</span>
             </div>
             <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-ink/10">
@@ -192,14 +215,6 @@ function TopicShares({
                 style={{ width: `${share * 100}%` }}
               />
             </span>
-            <p className="mt-1 text-[12px] text-card-body tabular-nums">
-              {[
-                t.answered && `${plural(t.answered, 'question')} answered`,
-                t.concepts && `${plural(t.concepts, 'concept')} studied`,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </p>
           </li>
         )
       })}
