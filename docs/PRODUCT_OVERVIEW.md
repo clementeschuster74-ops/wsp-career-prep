@@ -131,26 +131,26 @@ for your role, with every question one tab away under **All questions**.
   notes), and **key points to remember**: the must-say parts the drill scores.
 - A **difficulty** (Easy, Medium, Hard), and for each role a **tier**, shown to students as how
   often it comes up in interviews for the role: **Always asked** (must-know: you'll almost certainly
-  be asked it), **Usually asked** (essential: likely for your role), or neither. The tiers are in
+  be asked it), **Frequently asked** (essential: likely for your role), or neither. The tiers are in
   `src/data/tiers/` (design: [DATA_ARCHITECTURE.md](DATA_ARCHITECTURE.md); open review items:
   [TIER_REVIEW.md](TIER_REVIEW.md)).
 - **Variants:** many Accounting questions are asked in several wordings (189 so far; other topics
   don't have variants yet) ("Why is depreciation added back?" /
-  "Walk me through why D&A is a non-cash add-back"). These are listed under "Asked N ways", and
+  "Walk me through why D&A is a non-cash add-back"). These are listed under "N wordings", and
   drills rotate through them. Real duplicates were merged; variants exist only where real.
 - Some key points start with **"Watch out:"**, a common trap (e.g. saying depreciation _creates_
   cash). These aren't scored, but the coach watches for them.
 
 ### Your list (the default)
 
-- The **Always asked** and **Usually asked** questions for your role: about 45 always asked and 150
+- The **Always asked** and **Frequently asked** questions for your role: about 45 always asked and 150
   in all, out of 2,020.
 - **One list**, no topic headers or groups. Each row says how often it's asked (**Always asked** /
-  **Usually asked**) to the left of its difficulty. Sorted by question number by default (topics in
+  **Frequently asked**) to the left of its difficulty. Sorted by question number by default (topics in
   role order, then number); see Sort below.
 - **Topic pills** with how many questions each has on your list. It opens on the role's first topic
   (Accounting for Investment Banking); **All topics** is last.
-- **Search** (the box left of Filters) searches your list across every topic. With no match on your
+- **Search** (the first box in the toolbar) searches your list across every topic. With no match on your
   list it offers **Search all questions**.
 - A question opened from here steps through your list, as filtered and sorted, with Previous and
   Next.
@@ -159,19 +159,21 @@ for your role, with every question one tab away under **All questions**.
 
 - **Topic tabs**, ordered by how much each topic matters for your role, each with its number of
   questions. One topic at a time.
-- **Search** (the box left of Filters) looks across every topic (people often search because they
+- **Search** (the first box in the toolbar) looks across every topic (people often search because they
   don't know where something lives), current topic first, then the rest in role order.
 
-### Filters, sort and paging (both tabs)
+### Study states, filters, sort and paging (both tabs)
 
+- Beside the search, the **study states**: **Mastered | Weak** as one choice (latest drill scored
+  8–10, or below 5: the two ends of one score), then **Starred** (questions you've saved), which
+  combines with either. Each says what it means on hover and keyboard focus.
 - One **Filters** button opens a menu; each facet opens its options to the side and shows what it's
   set to under its name:
-  - **Asked** (Your list only): Always asked, Usually asked.
+  - **Frequency** (Your list only): Always asked, Frequently asked.
   - **Difficulty**: Easy, Medium, Hard.
   - **Score** by your latest drill: Not drilled, <5, 5–7, 8–10 (<5 is how you find the questions you
-    did badly on).
-  - **Starred**: questions you've saved.
-  - **Sort**: # low to high (the default), # high to low, Asked (most or least often first),
+    did badly on; Weak and Mastered are shortcuts to <5 and 8–10).
+  - **Sort**: # low to high (the default), # high to low, Frequency (most or least asked first),
     Difficulty (hardest or easiest first), Score (high to low or low to high). Ties go by number;
     questions without a score go last.
   - **Clear all** (filters and sort; not the search).
@@ -179,23 +181,26 @@ for your role, with every question one tab away under **All questions**.
   Facets combine (e.g. Always asked + Hard + Not drilled).
 - What's on shows beside the button as **removable chips** (a non-default sort too), with a Clear all
   link once there's more than one. The search isn't a chip: the box shows it.
-- **Quick View** (the eye icon) peeks at the ideal answer without leaving the list.
+- Clicking a row opens the question; the **eye** (Show answer) peeks at the ideal answer inline
+  without leaving the list.
 - **Pages** of 50 on both tabs ("1–50 of 148"), with a choice of 50, 100, 150, 250 or 500 per page,
   remembered per browser.
-- The question page's **Filters** panel has the same filters as segmented buttons (no Sort).
+- The question page's **Filters** panel has the same filters as segmented buttons, plus Starred
+  (no Sort).
 
 ### The question page
 
 - The question as the heading, with its details: **last score** ("Last score: 7/10" or "Not yet
-  scored"), difficulty, and "Asked N ways" (expands to the variants).
+  scored"), difficulty, and "N wordings" (expands to the variants).
 - **Drill this question** and **Show answer**. The answer stays hidden by default so you test
   yourself first; **Space** also reveals it.
-- **Always show answers** (an eye switch next to the arrows): a browsing preference for the
+- **Always show answers** (a labeled switch beside Show answer): a browsing preference for the
   questions to come. It never changes the question you're on.
 - **Filters** and **Contents** at the top: Contents lists every question in the list you're
   stepping through (searchable, with a Starred view and topic switch).
 - **Previous / Next** in a footer pinned to the bottom of the screen, with the neighbors' titles,
-  plus arrow buttons at the top and the arrow keys.
+  plus arrow buttons at the top and the arrow keys. While a drill is open its answer box takes the
+  footer's place.
 - **Star** to save a question.
 
 **Why:** the page is built for self-testing, which is how people actually prepare: read the
@@ -346,8 +351,8 @@ Either opens a full-screen chat with the interview coordinator (original build s
     M&A, LBO Fundamentals, Brainteasers & Mental Math and Practical Judgment under More interviews.
     Private Equity: First Round, LBO Technical, Investment Judgment, Deal Walkthrough, Behavioral &
     Fit, Advanced Interview. Restructuring, HF/ER, FP&A and S&T each have their own.
-  - Each card draws its questions from your list (the always-asked and usually-asked questions for
-    your role; see [DATA_ARCHITECTURE.md](DATA_ARCHITECTURE.md)) in the Question Bank's topics,
+  - Each card draws its questions from your list (the always-asked and frequently-asked questions
+    for your role; see [DATA_ARCHITECTURE.md](DATA_ARCHITECTURE.md)) in the Question Bank's topics,
     always-asked ones most often, so an interview tests what the Question Bank and Report Card point to. The bank
     stays organized by knowledge area while mock interviews are organized by real recruiting
     experiences.
@@ -406,17 +411,17 @@ How you're doing on the material that matters for your role, and what to do next
 - Your **level** is the lower of what the two support, so a few great drills can't look advanced,
   and lots of shaky ones can't either:
 
-| Level                | Coverage         | Average score                               |
-| -------------------- | ---------------- | ------------------------------------------- |
-| Intern               | (starting point) |                                             |
-| Analyst              | 25%              | 6+                                          |
-| Associate            | 60%              | 7.5+                                        |
-| Managing Director    | 85%              | 8.5+, and half your usually-asked questions |
+| Level                | Coverage         | Average score                                  |
+| -------------------- | ---------------- | ---------------------------------------------- |
+| Intern               | (starting point) |                                                |
+| Analyst              | 25%              | 6+                                             |
+| Associate            | 60%              | 7.5+                                           |
+| Managing Director    | 85%              | 8.5+, and half your frequently-asked questions |
 
 - **Managing Director is the goal**; the other levels are milestones. The level line fills by how
   far you are toward the next milestone, and a line names the goal and what's left, in order
   ("Goal: Managing Director. Left: practice 40 more always-asked questions · raise your average
-  to 8.5 · practice 51 usually-asked questions"). The ⓘ explains it all.
+  to 8.5 · practice 51 frequently-asked questions"). The ⓘ explains it all.
 
 ### The rest of the page
 
@@ -428,7 +433,7 @@ How you're doing on the material that matters for your role, and what to do next
      is how many more reach 85%), opening on the ones you haven't drilled.
   2. **Raise the average to 8.5** ("Redo 2 under 5", then "Redo 3 scored 5–7": just those; if
      everything is 8+ but the average is still short, "Raise to 8.5+" opens your lowest-scoring one).
-  3. **Practice half its usually-asked questions** ("Practice 7 usually asked").
+  3. **Practice half its frequently-asked questions** ("Practice 7 frequently asked").
   4. Done: a check and "Managing Director".
 
   A topic with nothing practiced shows "Not tested" in place of a level.
@@ -437,8 +442,8 @@ How you're doing on the material that matters for your role, and what to do next
   browsing Your list filtered to just those questions, so Next goes to the next one and Back to that
   short list.
 
-  Clicking the topic opens it on Your list. A topic with only usually-asked questions for your role
-  isn't graded ("Not graded", with how many of those you've practiced); its action is practicing
+  Clicking the topic opens it on Your list. A topic with only frequently-asked questions for your
+  role isn't graded ("Not graded", with how many of those you've practiced); its action is practicing
   half of them, then "Done". The Red Book's topic priorities (Core, Important,
   Light, Depends on group) aren't shown: your list already reflects them. There's no separate "Not
   tested yet" list; the table's actions cover it.
@@ -584,10 +589,10 @@ prototype they're kept in your browser (see below).
   in a row.
 - **Variant:** another wording of the same question.
 - **Fragment:** a retry that's only a piece of the answer; asked once more for the whole thing.
-- **Always asked / Usually asked:** how often a question comes up for your role; in the data,
+- **Always asked / Frequently asked:** how often a question comes up for your role; in the data,
   must-know / essential.
-- **Your list:** a role's always-asked and usually-asked questions (about 150); what the Question Bank opens
-  on, mock interviews draw from, and the Report Card measures.
+- **Your list:** a role's always-asked and frequently-asked questions (about 150); what the
+  Question Bank opens on, mock interviews draw from, and the Report Card measures.
 - **Coverage / Strength:** how many of your always-asked questions you've practiced / how well you
   score on them.
 - **Understood / shaky:** a study session concept you explained yourself / needed help with.

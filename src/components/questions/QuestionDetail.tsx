@@ -16,7 +16,16 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+} from 'react'
 import { CHAPTERS, type Chapter } from '@/data/curriculum'
 import { scoreLabel, toggleStar, useProgress } from '@/data/progress'
 import { numberOf, type Question } from '@/data/questions'
@@ -108,6 +117,17 @@ export function QuestionDetail({
   // question.
   const [drillMode, setDrillMode] = useState<DrillMode | null>(() => (autoDrill ? 'chat' : null))
   const drilling = drillMode !== null
+  // Focus lands on the question when the page opens (not on the page body), and on the Drill
+  // button, or the answer the drill revealed, when a drill closes.
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const drillRef = useRef<HTMLButtonElement>(null)
+  const focusAfterDrill = useRef<RefObject<HTMLElement | null> | null>(null)
+  useEffect(() => titleRef.current?.focus({ preventScroll: true }), [])
+  useEffect(() => {
+    if (drilling) return
+    focusAfterDrill.current?.current?.focus()
+    focusAfterDrill.current = null
+  }, [drilling])
   const lastDrill = progress.drills[x.id]
   const lastScore = lastDrill && scoreLabel(lastDrill)
   // Drills saved before scores were kept count as not scored yet
@@ -240,7 +260,11 @@ export function QuestionDetail({
 
       <div className="mt-6 flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="question-title text-[24px] leading-[1.3] font-semibold tracking-[-0.02em] text-ink-strong max-[700px]:text-[21px]">
+          <h1
+            ref={titleRef}
+            tabIndex={-1}
+            className="question-title text-[24px] leading-[1.3] font-semibold tracking-[-0.02em] text-ink-strong max-[700px]:text-[21px]"
+          >
             {x.q}
           </h1>
           <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -317,8 +341,12 @@ export function QuestionDetail({
             key={x.id}
             question={x}
             startMode={drillMode}
-            onClose={() => setDrillMode(null)}
+            onClose={() => {
+              focusAfterDrill.current = drillRef
+              setDrillMode(null)
+            }}
             onShowAnswer={() => {
+              focusAfterDrill.current = answerToggleRef
               setDrillMode(null)
               setRevealed(true)
             }}
@@ -337,11 +365,30 @@ export function QuestionDetail({
             className="answer-surface rounded-xl border border-card-border-hover px-6 py-5 max-[700px]:px-4 max-[700px]:py-4"
             data-open={revealed}
           >
-            {/* Phones: the label on its own line, then the toggle, the switch at the right */}
-            <div className="answer-header flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            {/* The source order is the visual order at every width: hidden, the drill comes first;
+                shown, it follows the answer. Phones put the label on its own line. */}
+            {!revealed && (
+              <DrillLauncher ref={drillRef} onStart={setDrillMode} className="answer-drill" />
+            )}
+            <div className="answer-header flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
               <span className="text-[12px] font-medium text-muted max-[700px]:basis-full">
                 {revealed ? 'Ideal answer' : null}
               </span>
+              <button
+                ref={answerToggleRef}
+                type="button"
+                aria-expanded={revealed}
+                aria-controls={answerId}
+                onClick={() => setRevealed(!revealed)}
+                className="ml-auto flex h-9 items-center gap-2 rounded-lg px-2.5 text-[13px] text-ink hover:bg-row"
+              >
+                {revealed ? (
+                  <EyeOff className="size-4" strokeWidth={2} />
+                ) : (
+                  <Eye className="size-4" strokeWidth={2} />
+                )}
+                {revealed ? 'Hide answer' : 'Show answer'}
+              </button>
               {/* A reading preference beside it: answers hidden or open on the questions to come */}
               <AnswersSwitch
                 on={alwaysShow}
@@ -352,21 +399,6 @@ export function QuestionDetail({
                   saveAlwaysShow(on)
                 }}
               />
-              <button
-                ref={answerToggleRef}
-                type="button"
-                aria-expanded={revealed}
-                aria-controls={answerId}
-                onClick={() => setRevealed(!revealed)}
-                className="flex h-9 items-center gap-2 rounded-lg px-2.5 text-[13px] text-ink hover:bg-row"
-              >
-                {revealed ? (
-                  <EyeOff className="size-4" strokeWidth={2} />
-                ) : (
-                  <Eye className="size-4" strokeWidth={2} />
-                )}
-                {revealed ? 'Hide answer' : 'Show answer'}
-              </button>
             </div>
             <div
               ref={answerRef}
@@ -384,7 +416,9 @@ export function QuestionDetail({
                 {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
               </div>
             </div>
-            <DrillLauncher onStart={setDrillMode} className="answer-drill mt-6" />
+            {revealed && (
+              <DrillLauncher ref={drillRef} onStart={setDrillMode} className="answer-drill mt-6" />
+            )}
           </div>
         )}
       </div>
@@ -719,7 +753,7 @@ function AnswersSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) 
       role="switch"
       aria-checked={on}
       onClick={() => onChange(!on)}
-      className="ml-auto flex h-9 items-center gap-1.5 rounded-lg px-1.5 text-[12.5px] whitespace-nowrap text-muted transition-colors hover:bg-row hover:text-ink-strong max-[700px]:order-last"
+      className="flex h-9 items-center gap-1.5 rounded-lg px-1.5 text-[12.5px] whitespace-nowrap text-muted transition-colors hover:bg-row hover:text-ink-strong"
     >
       Always show answers
       <span
@@ -810,6 +844,9 @@ function FiltersMenu({
   className?: string
 }) {
   const [open, setOpen] = useState(false)
+  // The panel opens toward the wider side of the button, so it stays on screen when the bar wraps
+  // and the button sits at the left edge (phones, zoom).
+  const [alignLeft, setAlignLeft] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -839,7 +876,11 @@ function FiltersMenu({
         type="button"
         aria-expanded={open}
         aria-label={on ? `Filters (${on} on)` : 'Filters'}
-        onClick={() => setOpen((o) => !o)}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect()
+          setAlignLeft(r.left + r.width / 2 < window.innerWidth / 2)
+          setOpen((o) => !o)
+        }}
         className={cn(
           'flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] transition-colors',
           open
@@ -865,7 +906,10 @@ function FiltersMenu({
         <div
           role="dialog"
           aria-label="Filters"
-          className="absolute top-full right-0 z-30 mt-2 flex w-max max-w-[min(640px,90vw)] flex-col items-start gap-3 rounded-xl border border-card-border bg-surface p-4 shadow-lg"
+          className={cn(
+            'absolute top-full z-30 mt-2 flex w-max max-w-[min(640px,calc(100vw-1.5rem))] flex-col items-start gap-3 rounded-xl border border-card-border bg-surface p-4 shadow-lg',
+            alignLeft ? 'left-0' : 'right-0',
+          )}
         >
           <BrowsingLine browsing={browsing} position={position} onShowAll={onShowAll} />
           {browsing.controls && (
@@ -884,9 +928,11 @@ const START_ICON = { voice: AudioLines, chat: Keyboard }
 // One button: the drill starts in the way the student last answered (talking, by default), and
 // they can switch inside it. The icon says which way it will start.
 function DrillLauncher({
+  ref,
   onStart,
   className,
 }: {
+  ref?: Ref<HTMLButtonElement>
   onStart: (mode: DrillMode) => void
   className?: string
 }) {
@@ -894,6 +940,7 @@ function DrillLauncher({
   const Icon = START_ICON[mode]
   return (
     <button
+      ref={ref}
       type="button"
       onClick={() => onStart(loadDrillMode())}
       className={cn(

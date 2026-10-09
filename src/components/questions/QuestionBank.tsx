@@ -40,7 +40,7 @@ import {
 } from '@/data/questions'
 import { historyState, navigate, useLocation } from '@/lib/router'
 import { questionsUrl, readQuestionView, subpath, type QuestionView } from '@/lib/routes'
-import { cn, normalize, tabKeys, viewTab } from '@/lib/utils'
+import { cn, normalize, rovingTabs, viewTab } from '@/lib/utils'
 
 export function QuestionBank({
   onOpenLesson,
@@ -419,6 +419,52 @@ export function QuestionBank({
     starredOnly && Object.keys(progress.starred).length === 0
       ? 'No starred questions yet. Star a question to save it here.'
       : null
+  // Otherwise it names what emptied it: the list, the search and every filter on. A search of
+  // all questions looks in every topic.
+  const filterLabels = browsingFor(update)
+    .filters.filter((f) => f.key !== 'q')
+    .map((f) => f.label)
+  const where = yours
+    ? listTopic
+      ? ` on your list in ${listTopic}`
+      : ' on your list'
+    : q
+      ? ''
+      : ` in ${chapter}`
+  const matched = [
+    q && `“${query.trim()}”`,
+    filterLabels.length > 0 && `these filters: ${filterLabels.join(', ')}`,
+  ]
+    .filter(Boolean)
+    .join(' with ')
+  const linkButton = 'font-medium text-ink-strong underline underline-offset-2'
+  const empty = (
+    <p className="mx-auto mt-12 max-w-md text-center text-[13.5px] leading-normal text-card-body">
+      {emptyHint ?? `No questions${where} match ${matched || 'these filters'}.`}{' '}
+      {yours && q && (
+        <button
+          type="button"
+          onClick={() =>
+            navigate(questionsUrl({ ...EMPTY_VIEW, q: query, topic: chapter }), { replace: true })
+          }
+          className={linkButton}
+        >
+          Search all questions
+        </button>
+      )}
+      {yours && q && filterLabels.length > 0 && ' · '}
+      {(filterLabels.length > 0 || !(yours && q)) && (
+        <button
+          type="button"
+          // Clearing the filters keeps the search, as the list's own Clear does
+          onClick={filterLabels.length > 0 ? () => update({ ...cleared, q: query }) : clear}
+          className={linkButton}
+        >
+          Clear filters
+        </button>
+      )}
+    </p>
+  )
   // The quick study-state filters. Mastered and Weak are two ends of the latest score, so they're
   // one choice; Starred is a bookmark and combines with either.
   const scoreStates = [
@@ -455,7 +501,7 @@ export function QuestionBank({
       <div
         role="tablist"
         aria-label="Questions"
-        onKeyDown={tabKeys}
+        {...rovingTabs}
         className="mt-8 flex gap-6 border-b border-card-border max-[700px]:mt-5"
       >
         {[
@@ -539,19 +585,22 @@ export function QuestionBank({
             })}
           </div>
           <div className={stateGroup}>
-            <button
-              type="button"
-              aria-pressed={starredOnly}
-              onClick={() => update({ starred: !starredOnly })}
-              className={stateButton(starredOnly)}
-            >
-              <Star
-                aria-hidden="true"
-                className={cn('size-3.5', starredOnly && 'fill-current')}
-                strokeWidth={1.75}
-              />
-              Starred
-            </button>
+            <Tooltip label="Your saved questions" id={`${hintId}-starred`} side="bottom-end">
+              <button
+                type="button"
+                aria-pressed={starredOnly}
+                aria-describedby={`${hintId}-starred`}
+                onClick={() => update({ starred: !starredOnly })}
+                className={stateButton(starredOnly)}
+              >
+                <Star
+                  aria-hidden="true"
+                  className={cn('size-3.5', starredOnly && 'fill-current')}
+                  strokeWidth={1.75}
+                />
+                Starred
+              </button>
+            </Tooltip>
           </div>
         </div>
         <FilterMenu
@@ -583,38 +632,7 @@ export function QuestionBank({
       <div ref={topRef} className="scroll-mt-4" />
       {yours ? (
         shownList.length === 0 ? (
-          <p className="mx-auto mt-12 max-w-md text-center text-[13.5px] leading-normal text-card-body">
-            {q ? (
-              <>
-                No matches on your list for &ldquo;{query.trim()}&rdquo;.{' '}
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate(questionsUrl({ ...EMPTY_VIEW, q: query, topic: chapter }), {
-                      replace: true,
-                    })
-                  }
-                  className="font-medium text-ink-strong underline underline-offset-2"
-                >
-                  Search all questions
-                </button>
-              </>
-            ) : (
-              <>
-                {emptyHint ??
-                  (listTopic
-                    ? `No questions on your list in ${listTopic} match these filters.`
-                    : 'No questions on your list match these filters.')}{' '}
-                <button
-                  type="button"
-                  onClick={clear}
-                  className="font-medium text-ink-strong underline underline-offset-2"
-                >
-                  Clear filters
-                </button>
-              </>
-            )}
-          </p>
+          empty
         ) : (
           <YourList
             role={role}
@@ -626,66 +644,48 @@ export function QuestionBank({
         )
       ) : (
         <>
-          {groups.length === 0 ? (
-            <p className="mx-auto mt-12 max-w-md text-center text-[13.5px] leading-normal text-card-body">
-              {emptyHint ?? (
-                <>
-                  {/* A search looks in every topic */}
-                  {q ? (
-                    <>No questions match &ldquo;{query.trim()}&rdquo;.</>
-                  ) : (
-                    `No questions in ${chapter} match these filters.`
+          {groups.length === 0
+            ? empty
+            : pageGroups.map((g, i) => (
+                <section key={g.chapter} aria-label={g.chapter} className="mt-5">
+                  {/* Searching: each topic labeled, with the other topics' results set apart */}
+                  {q &&
+                    g.chapter !== chapter &&
+                    (i === 0 || pageGroups[i - 1].chapter === chapter) && (
+                      <>
+                        {i === 0 && page === 1 && (
+                          <p className="mt-2 text-[13px] text-card-body">
+                            No matches in {chapter}.
+                          </p>
+                        )}
+                        <p className="mt-8 mb-1 text-[12px] font-medium text-muted">
+                          Also in other topics
+                        </p>
+                      </>
+                    )}
+                  {q && (
+                    <div className="mb-2.5 flex items-baseline justify-between gap-4">
+                      <h2 className="text-[15px] font-semibold text-ink-strong">{g.chapter}</h2>
+                      <span className="text-[11.5px] text-card-body">
+                        {g.total} {g.total === 1 ? 'question' : 'questions'}
+                      </span>
+                    </div>
                   )}
-                </>
-              )}{' '}
-              <button
-                type="button"
-                onClick={clear}
-                className="font-medium text-ink-strong underline underline-offset-2"
-              >
-                Clear filters
-              </button>
-            </p>
-          ) : (
-            pageGroups.map((g, i) => (
-              <section key={g.chapter} aria-label={g.chapter} className="mt-5">
-                {/* Searching: each topic labeled, with the other topics' results set apart */}
-                {q &&
-                  g.chapter !== chapter &&
-                  (i === 0 || pageGroups[i - 1].chapter === chapter) && (
-                    <>
-                      {i === 0 && page === 1 && (
-                        <p className="mt-2 text-[13px] text-card-body">No matches in {chapter}.</p>
-                      )}
-                      <p className="mt-8 mb-1 text-[12px] font-medium text-muted">
-                        Also in other topics
-                      </p>
-                    </>
-                  )}
-                {q && (
-                  <div className="mb-2.5 flex items-baseline justify-between gap-4">
-                    <h2 className="text-[15px] font-semibold text-ink-strong">{g.chapter}</h2>
-                    <span className="text-[11.5px] text-card-body">
-                      {g.total} {g.total === 1 ? 'question' : 'questions'}
-                    </span>
-                  </div>
-                )}
-                <ul className="question-list divide-y divide-card-border border-y border-card-border">
-                  {g.questions.map((x) => (
-                    <QuestionRow
-                      key={x.id}
-                      question={x}
-                      tier={tierOf(role, x)}
-                      starred={!!progress.starred[x.id]}
-                      quickOpen={quickId === x.id}
-                      onQuickToggle={(on) => setQuickId(on ? x.id : null)}
-                      onOpen={() => openQuestion(x)}
-                    />
-                  ))}
-                </ul>
-              </section>
-            ))
-          )}
+                  <ul className="question-list divide-y divide-card-border border-y border-card-border">
+                    {g.questions.map((x) => (
+                      <QuestionRow
+                        key={x.id}
+                        question={x}
+                        tier={tierOf(role, x)}
+                        starred={!!progress.starred[x.id]}
+                        quickOpen={quickId === x.id}
+                        onQuickToggle={(on) => setQuickId(on ? x.id : null)}
+                        onOpen={() => openQuestion(x)}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ))}
         </>
       )}
 
