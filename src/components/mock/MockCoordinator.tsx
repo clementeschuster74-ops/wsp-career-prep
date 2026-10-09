@@ -24,7 +24,7 @@ import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { AIComposer, Typing, useConversationVoice } from '../shared/AIComposer'
 import { Breadcrumb } from '../shared/Breadcrumb'
-import { ModeLabel } from '../coach/ModeChip'
+import { ModeLabel } from '../coach/ModePicker'
 import { QuestionCard, type CardOption } from './QuestionCard'
 import { suggestionsFor, type Suggestion } from './suggestions'
 

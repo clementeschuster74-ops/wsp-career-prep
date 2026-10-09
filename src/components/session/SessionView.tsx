@@ -25,7 +25,7 @@ import { cn, midSentence } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { AIComposer, Typing, useConversationVoice } from '../shared/AIComposer'
 import { Breadcrumb } from '../shared/Breadcrumb'
-import { ModeLabel } from '../coach/ModeChip'
+import { ModeLabel } from '../coach/ModePicker'
 import { SessionRail, SessionSheetButton } from './SessionRail'
 
 const BUILD_STEPS = [

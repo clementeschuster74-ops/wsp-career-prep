@@ -1,110 +1,136 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '@/App'
-import { recordSessionConcept, resetProgress } from '@/data/progress'
+import { DEFAULT_SETUP, startMock } from '@/data/mock'
+import { recordSessionConcept, resetProgress, saveMock } from '@/data/progress'
 import { findLesson } from '@/data/sessions'
 import { syllabusFor } from '@/data/syllabus'
 import { takeCoachRequest } from '@/lib/coachBridge'
+import { coachTab, sessionType } from '@/lib/coachMode'
 
 beforeEach(() => {
   resetProgress()
   takeCoachRequest()
+  coachTab.set('chat')
+  sessionType.set('study')
   window.history.replaceState(null, '', '/coach')
 })
 
 const field = () => screen.getByRole('textbox', { name: /message$/ })
-const add = (name: string) =>
-  within(screen.getByRole('group', { name: 'Add a mode' })).getByRole('button', { name })
+const tab = (name: string) => screen.getByRole('tab', { name })
+const actions = (name: string) => within(screen.getByRole('region', { name }))
 
-test('the start screen is plain Ask: no mode, no voice button, two modes to add', async () => {
+test('Chat is the general Coach: its starters, the attach action and send go to the Coach', async () => {
   const user = userEvent.setup()
   render(<App />)
-  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('What can I help you with?')
-  expect(field()).toHaveAccessibleName('Ask message')
+  expect(tab('Chat')).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('heading', { level: 2, name: 'What can I help you with?' })).toBeVisible()
   expect(field()).toHaveAttribute('placeholder', 'Ask Coach')
-  expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
+  // No picker, no voice button on the start screen; send waits for text
+  expect(screen.queryByRole('button', { name: /^Session type/ })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Start voice conversation' })).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
-  // + offers the modes, then attaching a question
-  await user.click(screen.getByLabelText('Coach actions'))
-  const menu = screen.getByLabelText('Coach actions').closest('details')!
-  expect(
-    within(menu)
-      .getAllByRole('button')
-      .map((b) => b.textContent),
-  ).toEqual(['Study a topic', 'Mock interview', 'Attach a question from the bank'])
-})
 
-test('adding a mode changes the copy; ×, or Backspace in an empty field, takes it off', async () => {
-  const user = userEvent.setup()
-  render(<App />)
-  await user.click(add('Study a topic'))
-  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('What do you want to learn?')
-  expect(field()).toHaveAttribute(
-    'placeholder',
-    'Name a topic, like terminal value or the three statements',
-  )
-  // The suggestion chips step aside once a mode is added
-  expect(screen.queryByRole('group', { name: 'Add a mode' })).not.toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Remove Study' }))
-  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('What can I help you with?')
-  await vi.waitFor(() => expect(field()).toHaveFocus())
-
-  await user.click(add('Mock interview'))
-  expect(screen.getByRole('button', { name: 'Remove Mock interview' })).toBeInTheDocument()
-  await user.type(field(), 'x{Backspace}')
-  expect(screen.getByRole('button', { name: 'Remove Mock interview' })).toBeInTheDocument()
-  await user.keyboard('{Backspace}')
-  expect(screen.queryByRole('button', { name: 'Remove Mock interview' })).not.toBeInTheDocument()
-  expect(field()).toHaveFocus()
-})
-
-test('Ask sends the message to the Coach; attaching opens its question chooser', async () => {
-  const user = userEvent.setup()
-  render(<App />)
-  await user.type(field(), 'Why does EBITDA ignore capex?{Enter}')
+  await user.click(actions('Suggestions').getByRole('button', { name: 'Build a prep plan' }))
   expect(window.location.pathname).toBe('/ask')
-  expect(takeCoachRequest()).toEqual({ kind: 'ask', text: 'Why does EBITDA ignore capex?' })
-  expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
-    /AI Coach\/Ask\s*Chat/,
-  )
+  expect(takeCoachRequest()).toEqual({
+    kind: 'ask',
+    text: 'Build a Investment Banking interview preparation plan.',
+  })
+  // Ask's chat: AI Coach / Chat, and back to the start screen on Chat
+  expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('AI Coach/Chat')
+  await user.click(screen.getByRole('button', { name: 'Back to Chat' }))
 
-  await user.click(screen.getByRole('button', { name: 'Back to AI Coach' }))
+  await user.type(field(), 'Why does EBITDA ignore capex?{Enter}')
+  expect(takeCoachRequest()).toEqual({ kind: 'ask', text: 'Why does EBITDA ignore capex?' })
+  await user.click(screen.getByRole('button', { name: 'Back to Chat' }))
   await user.click(screen.getByLabelText('Coach actions'))
   await user.click(screen.getByRole('button', { name: 'Attach a question from the bank' }))
-  expect(window.location.pathname).toBe('/ask')
   expect(takeCoachRequest()).toEqual({ kind: 'attach' })
+  await user.click(screen.getByRole('button', { name: 'Back to Chat' }))
+  await user.click(screen.getByRole('button', { name: 'Your chats' }))
+  expect(window.location.pathname).toBe('/ask')
+  expect(takeCoachRequest()).toBeNull()
 })
 
-test('Study searches its page; Enter there opens the best match or says nothing matched', async () => {
+test('the Chat | Sessions switch: arrows move and select, and the choice is remembered', async () => {
   const user = userEvent.setup()
+  const { unmount } = render(<App />)
+  tab('Chat').focus()
+  await user.keyboard('{ArrowRight}')
+  expect(tab('Sessions')).toHaveFocus()
+  expect(tab('Sessions')).toHaveAttribute('aria-selected', 'true')
+  expect(tab('Sessions')).toHaveAttribute('aria-controls', screen.getByRole('tabpanel').id)
+  expect(screen.getByRole('tablist', { name: 'AI Coach' })).toHaveAttribute('data-tab', 'sessions')
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'What do you want to learn?' }),
+  ).toBeVisible()
+  await user.keyboard('{Home}')
+  expect(tab('Chat')).toHaveAttribute('aria-selected', 'true')
+  await user.keyboard('{End}')
+  unmount()
   render(<App />)
-  await user.click(add('Study a topic'))
-  await user.type(field(), 'terminal value{Enter}')
-  expect(window.location.pathname).toBe('/sessions')
-  expect(window.location.search).toBe('?q=terminal%20value')
-  // Study's page: the chip is already there, and the search lists what matches
-  expect(screen.getByRole('button', { name: 'Remove Study' })).toBeInTheDocument()
-  const matches = within(screen.getByRole('region', { name: 'Matching sessions' }))
-  expect(matches.getAllByRole('button')[0]).toHaveTextContent(/^Terminal Value/)
-  await user.click(field())
+  expect(tab('Sessions')).toHaveAttribute('aria-selected', 'true')
+  expect(localStorage.getItem('coach-tab')).toBe('sessions')
+})
+
+test('the session type picker: a radio menu by keyboard, remembered, and Escape returns', async () => {
+  const user = userEvent.setup()
+  coachTab.set('sessions')
+  render(<App />)
+  const pill = screen.getByRole('button', { name: 'Session type: Study' })
+  pill.focus()
+  await user.keyboard('{ArrowDown}')
+  const menu = within(screen.getByRole('menu', { name: 'Session type' }))
+  expect(menu.getByRole('menuitemradio', { name: /^Study/ })).toHaveFocus()
+  expect(menu.getByRole('menuitemradio', { name: /^Study/ })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  await user.keyboard('{Escape}')
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  expect(pill).toHaveFocus()
+  await user.keyboard('{Enter}')
+  await user.keyboard('{End}{Enter}')
+  expect(screen.getByRole('button', { name: 'Session type: Mock interview' })).toHaveFocus()
+  expect(sessionType.get()).toBe('mock')
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'Practice for the real conversation.' }),
+  ).toBeVisible()
+  expect(field()).toHaveAttribute(
+    'placeholder',
+    'Tell the coordinator what you want',
+  )
+  // Mock's suggestions sit above the bar
+  expect(await screen.findAllByText(/^A good place to start ·/)).toHaveLength(2)
+})
+
+test('Study: typing lists matching sessions; Enter opens the best one or says none matched', async () => {
+  const user = userEvent.setup()
+  coachTab.set('sessions')
+  render(<App />)
+  await user.type(field(), 'terminal value')
+  expect((await screen.findAllByRole('button', { name: /^Terminal Value/ }))[0]).toBeVisible()
   await user.keyboard('{Enter}')
   expect(window.location.pathname).toMatch(/^\/sessions\/./)
-  expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Terminal Value')
+  // Inside: AI Coach / Sessions / Study / the session, and the fixed mode in the composer
+  expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
+    /^AI Coach\/Sessions\/Study\s*Terminal Value/,
+  )
+  expect(screen.getByTitle('The mode is set for this conversation')).toHaveTextContent('Study')
+  await user.click(screen.getByRole('button', { name: 'Back to Sessions' }))
+  expect(window.location.pathname).toBe('/coach')
+  expect(tab('Sessions')).toHaveAttribute('aria-selected', 'true')
 
-  await user.click(screen.getByRole('button', { name: 'Back to Study' }))
   await user.type(field(), 'qqqq{Enter}')
   expect(screen.getByRole('status')).toHaveTextContent('No study session matches “qqqq”.')
-  // × on Study's page goes back to the start screen, which is Ask again
-  await user.click(screen.getByRole('button', { name: 'Remove Study' }))
-  expect(window.location.pathname).toBe('/coach')
-  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('What can I help you with?')
 })
 
 test('Mock interview starts setup with the message as the student’s first turn', async () => {
   const user = userEvent.setup()
+  coachTab.set('sessions')
+  sessionType.set('mock')
   render(<App />)
-  await user.click(add('Mock interview'))
   await user.type(field(), 'A quick LBO round{Enter}')
   expect(window.location.pathname).toBe('/mock-interviews/new')
   const thread = within(await screen.findByRole('region', { name: 'Set up a mock interview' }))
@@ -112,34 +138,45 @@ test('Mock interview starts setup with the message as the student’s first turn
   expect(screen.getByTitle('The mode is set for this conversation')).toHaveTextContent(
     'Mock interview',
   )
-})
+  await user.click(screen.getByRole('button', { name: 'Back to Sessions' }))
+  expect(screen.getByRole('button', { name: 'Session type: Mock interview' })).toBeInTheDocument()
+  // The first visit loads the question bank for setup, which is slow when the suite runs in parallel
+}, 15000)
 
-test('an added mode with nothing typed opens that mode’s page', async () => {
-  const user = userEvent.setup()
+test('Jump back in: study and mock in progress, newest first, then suggestions', async () => {
+  recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'understood')
+  saveMock(
+    startMock({ ...DEFAULT_SETUP, mix: 'technical', length: 'quick' }, 'Investment Banking', {
+      drills: {},
+      starred: {},
+    }),
+  )
+  coachTab.set('sessions')
   render(<App />)
-  await user.click(add('Mock interview'))
-  await user.click(field())
-  await user.keyboard('{Enter}')
-  expect(window.location.pathname).toBe('/mock-interviews')
-  expect(
-    await screen.findByRole('heading', { level: 1, name: 'Practice for the real conversation.' }),
-  ).toBeInTheDocument()
+  const list = within(await screen.findByRole('region', { name: 'Jump back in' }))
+  const rows = list.getAllByRole('button', { name: /understood|Question/ })
+  expect(rows[0]).toHaveTextContent(/Question 1 of 8 · Today/)
+  expect(rows[1]).toHaveTextContent(findLesson('acc-fs-4')!.lesson.title)
+  expect(rows[1]).toHaveTextContent(`1 of ${syllabusFor('acc-fs-4').length} understood · Today`)
+  expect(list.getAllByText(/^For you ·/)).toHaveLength(2)
+  expect(list.getByRole('button', { name: 'See all' })).toBeInTheDocument()
 })
 
-test('Study’s page: sessions to pick up with where they stand, and finished ones', async () => {
+test('the study library: in progress, For you and finished, then every session', async () => {
   const user = userEvent.setup()
-  const [first, second] = syllabusFor('acc-fs-4')
-  recordSessionConcept('acc-fs-4', first.id, 'understood')
   for (const c of syllabusFor('acc-fs-1')) recordSessionConcept('acc-fs-1', c.id, 'understood')
+  recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'understood')
   window.history.replaceState(null, '', '/sessions')
   render(<App />)
-  const pick = within(screen.getByRole('region', { name: 'Pick up where you left off' }))
-  const row = pick.getByRole('button', { name: new RegExp(findLesson('acc-fs-4')!.lesson.title) })
-  expect(row).toHaveTextContent(`Next: ${second.title}`)
-  expect(row).toHaveTextContent(`1 of ${syllabusFor('acc-fs-4').length} understood`)
-  expect(row).toHaveTextContent('Today')
+  expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
+    /^AI Coach\/Sessions\/Study\s*All sessions/,
+  )
+  const pick = within(await screen.findByRole('region', { name: 'Pick up where you left off' }))
+  expect(pick.getByRole('button', { name: /^Study/ })).toHaveTextContent(
+    `Next: ${syllabusFor('acc-fs-4')[1].title}`,
+  )
   const done = within(screen.getByRole('region', { name: 'Finished' }))
-  expect(done.getByText(findLesson('acc-fs-1')!.lesson.title)).toBeInTheDocument()
+  expect(done.getByText(/^Study · Today$/)).toBeInTheDocument()
   await user.click(done.getByRole('button', { name: /^Open/ }))
   expect(window.location.pathname).toBe('/sessions/acc-fs-1')
 })
