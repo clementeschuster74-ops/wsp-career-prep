@@ -79,40 +79,46 @@ Bank). Ignore them.
   checkouts outside this folder (`~/Desktop/render-deploy-wsp`, the "WSP - HTML" Coach release).
   Only run them when deliberately pulling upstream changes; nothing else needs those folders.
 
-## Skills in this folder
+## Engineering standard (always on)
 
-`.claude/skills/` holds two skills that load automatically here. Use them; they are the user's
-preferred way of working.
+Work like a high-end engineering team: the simplest, most structured solution that fully solves
+the problem, with no redundancy and the smallest footprint in code and file size.
 
-**`ponytail` (every coding task, full mode by default).** Climb its ladder before writing code:
-does this need to exist → already in this codebase → stdlib → native platform feature → installed
-dependency → one line → only then the minimum code. Shortest correct diff, no unrequested
-abstractions, deletion over addition. Never simplify away validation, data-loss handling, security
-or accessibility. Leave one small runnable check for non-trivial logic. Switch with
-`/ponytail lite|full|ultra`; off only on "stop ponytail" / "normal mode".
+- **Ponytail is always active in full mode** for every coding task (`.claude/skills/ponytail`;
+  switch with `/ponytail lite|full|ultra`, off only on "stop ponytail"). Climb its ladder before
+  writing code: does this need to exist → already in this codebase → standard library → native
+  platform feature → installed dependency → one line → only then the minimum code.
+- **YAGNI.** Build what is needed now. No speculative features, config, abstractions, scaffolding,
+  dependencies or refactors "for later". No fake data, placeholder behavior or TODO stubs.
+- **No redundancy.** Reuse before adding; one source of truth per fact, token or behavior. Delete
+  dead code, duplicate files and stale docs instead of keeping them "just in case" (move to Trash;
+  Git history keeps them).
+- **Small and clear.** Shortest correct diff, deletion over addition, readable over clever. Keep
+  bundles, assets and docs lean; don't add files whose content belongs in an existing one.
+- **Never simplify away** validation, data-loss handling, security or accessibility. Leave one
+  small runnable check for non-trivial logic.
 
-**`impeccable` (all UI work).** `/impeccable` with no argument shows a menu. Common commands:
+## Skills
 
-- `critique` (UX review, scored) and `audit` (a11y, performance, responsive) to find problems;
-- `polish` for the final pass before calling UI done; `distill` to strip clutter;
-- `layout`, `typeset`, `clarify` (copy and errors), `adapt` (mobile), `harden` (edge cases, errors),
-  `animate`, `colorize`, `quieter` / `bolder` for targeted refinement;
-- `shape` to plan a new surface before coding; `document` / `init` to create context files.
+- **Ponytail** lives in this project (`.claude/skills/ponytail`); see above.
+- **Impeccable** (all UI work) is installed once, user-wide, in `~/.claude/skills/impeccable`.
+  Each of its 22 commands is also its own skill, so call it directly (`/critique`, `/polish`, ...)
+  or via `/impeccable <command>`:
+  - find problems: `critique` (UX review, scored), `audit` (a11y, performance, responsive);
+  - plan and context: `shape` (plan a surface before coding), `init` (PRODUCT.md), `document`
+    (DESIGN.md), `extract` (consolidate tokens and components);
+  - refine: `distill`, `layout`, `typeset`, `clarify` (copy, errors), `adapt` (mobile), `harden`
+    (edge cases), `onboard` (first run, empty states), `optimize` (performance);
+  - intensity: `quieter`, `bolder`, `colorize`, `animate`, `delight`, `overdrive`;
+  - finish: `polish`; iterate visually: `live`.
 
-Impeccable's context lives in the project root: `PRODUCT.md` (users, purpose, constraints; written
-by `/impeccable init`) and `DESIGN.md` plus `.impeccable/design.json` (the current visual system,
-"The Analyst's Desk", Bankers' Green; written by `/impeccable document` from the code). DESIGN.md
-absorbed the still-valid rules of the old design-direction doc. Re-run `/impeccable document` after a
-visual change that alters tokens or core components. For a narrow fix, the existing code is enough
-context. A typical refinement sequence is `critique` → `distill` → the specific fix commands →
-`polish`. For a small fix, use only the command that fits.
+  Typical refinement: `critique` → `distill` → the specific fix commands → `polish`. For a small
+  fix, use only the command that fits.
 
-## YAGNI
-
-Build what is needed now. No speculative features, config, abstractions, scaffolding, dependencies
-or refactors "for later". Prefer, in order: no code; existing code; standard library; native
-platform features; installed dependencies; the smallest clear implementation. No fake data,
-placeholder behavior or TODO stubs unless asked.
+Impeccable's context lives in the project root: `PRODUCT.md` (users, purpose, constraints) and
+`DESIGN.md` plus `.impeccable/design.json` (the current visual system, "The Analyst's Desk",
+Bankers' Green, taken from the code). Re-run `/document` after a visual change that alters tokens
+or core components.
 
 ## Rules for working here
 
