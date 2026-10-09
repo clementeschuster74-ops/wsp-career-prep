@@ -1,4 +1,5 @@
-import { askClaude, transcript, type Turn } from './claude.js'
+import { transcript, type Turn } from './claude.js'
+import { askDeepSeekJson } from './deepseek.js'
 
 // Mock interviews: one interviewer working through a set of questions like a real interview. Unlike
 // a drill there's no coaching: each answer is scored quietly, the interviewer acknowledges it in a
@@ -64,7 +65,7 @@ function questionBlock(q: QuestionIn) {
 }
 
 const ask = <T>(task: string, input: string, schema: Record<string, unknown>) =>
-  askClaude<T>(`${INTERVIEWER}\n\n${task}`, input, schema)
+  askDeepSeekJson<T>(`${INTERVIEWER}\n\n${task}`, input, schema)
 
 export async function interviewTurn(req: InterviewRequest) {
   if (req.kind === 'coordinator') return coordinate(req)
@@ -170,7 +171,7 @@ Rules:
 
 async function coordinate(req: Extract<InterviewRequest, { kind: 'coordinator' }>) {
   const unchanged = (values: string[]) => ({ type: 'string', enum: [...values, 'unchanged'] })
-  return askClaude<{
+  return askDeepSeekJson<{
     role: string
     mix: string
     topics_changed: boolean
