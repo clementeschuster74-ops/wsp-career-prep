@@ -106,7 +106,7 @@ Runnable focused checks: `coach/check.mjs`, `coach/check-api.py`, `coach/check-b
 
 ## Design and editable Figma
 
-Impeccable critique/distill, layout, harden and polish guided simplification and bounded review. The generated Coach emblem is the transparent PNG `src/assets/coach-mark.png`, created with built-in ImageGen (not SVG). Prompt: a single rounded conversation bubble with three voice bars, mint and deep forest, subtle enamel depth, transparent background, no text/face/sparkles. The original generated image remains in the tool output directory.
+Impeccable critique/distill, layout, harden and polish guided simplification and bounded review. The Coach emblem is the inline SVG in `src/components/shared/CoachMark.tsx`.
 
 Editable Figma: https://www.figma.com/design/fN4MJtZkng1SjjqL1kOhQf. `figma-coverage.md` and `docs/figma/final-audit.json` record actual native frames, reviewed states, prototype flows and limitations. Legacy Practice frames are reference-only, outside the simplified navigation. Book body text and personal resumes are not uploaded; sensitive design examples are synthetic. The resume paper font has the documented Tinos substitution where original fonts are unavailable.
 

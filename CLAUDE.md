@@ -133,4 +133,6 @@ placeholder behavior or TODO stubs unless asked.
 - For cleanup, inventory first, prefer reversible moves (Trash) over permanent deletion, and get
   the user's OK before deleting.
 - Git remote: `clementeschuster74-ops/wsp-career-prep`, working branch `career-workspace-release`.
-  The Render service deploys from that branch; don't commit, push or deploy without the user asking.
+  Render service `resume-builder` (https://resume-builder-mbce.onrender.com) **auto-deploys every
+  push to that branch**, so a push is a production deploy. Don't commit, push or deploy without the
+  user asking.

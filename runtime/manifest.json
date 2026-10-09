@@ -192,11 +192,6 @@
       "packagedSha256": "13b82823ec8abcca909024e7a0e4d01bc08eb152e39a6796989cb02f4efd86ce"
     },
     {
-      "path": "coach/scripts/publication-text.mjs",
-      "sourceSha256": "65b7a5dda506b74988db26de526c2c52e1501b6305eb7ccf62a629117f84ecd2",
-      "packagedSha256": "65b7a5dda506b74988db26de526c2c52e1501b6305eb7ccf62a629117f84ecd2"
-    },
-    {
       "path": "coach/src/features/books/bookKnowledgeRuntime.js",
       "sourceSha256": "1e77ffd28c09c04e63be6fb6398c2a32c7bfae0c4c800335b962236097093fe6",
       "packagedSha256": "1e77ffd28c09c04e63be6fb6398c2a32c7bfae0c4c800335b962236097093fe6"
