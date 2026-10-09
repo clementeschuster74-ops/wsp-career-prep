@@ -118,12 +118,12 @@ function confirmation(setup: MockSetup, role: Role, available: number | null) {
   return `Here’s your interview: ${setupSentence(setup, role)}.${topUp(setup, role, available)} ${FEEDBACK}`
 }
 
-// A suggested interview's confirmation: what it is in its own words, and how long and how hard.
+// A suggested interview's opening line: what it is in its own words, and how long and how hard.
 function pickedLine(x: Suggestion, role: Role, available: number | null) {
   const n = x.setup.count ?? shapeOf(x.setup).perRound
   const size = x.setup.whole ? `all ${n}` : `about ${n}`
   return [
-    `You picked ${x.title}. ${x.detail}`,
+    `Here’s your interview: ${x.title}. ${x.detail}`,
     x.note,
     `It’s ${size} ${n === 1 ? 'question' : 'questions'} (${x.time}) at ${DIFFICULTIES[x.setup.difficulty].label.toLowerCase()} difficulty.${topUp(x.setup, role, available)}`,
     FEEDBACK,
@@ -169,7 +169,6 @@ export function MockCoordinator({
   const [turns, setTurns] = useState<SetupTurn[]>(() =>
     suggestion
       ? [
-          { from: 'student', text: suggestion.prompt },
           {
             from: 'agent',
             text: pickedLine(suggestion, appRole, available(suggestion.setup)),

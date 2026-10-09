@@ -228,10 +228,10 @@ test('a suggested interview skips to the confirmation, with a way out', async ()
   const { rerender } = render(<MockHome />)
   await user.click(screen.getByRole('button', { name: /^Technical screen/ }))
   rerender(<Page />)
-  expect(thread().getByText('Let’s do the technical screen interview.')).toBeInTheDocument()
+  expect(thread().queryByText('Let’s do the technical screen interview.')).not.toBeInTheDocument()
   expect(
     thread().getByText(
-      /^You picked Technical screen\. A concentrated technical interview .* It’s about 8 questions \(20 min\) at standard difficulty\./,
+      /^Here’s your interview: Technical screen\. A concentrated technical interview .* It’s about 8 questions \(20 min\) at standard difficulty\./,
     ),
   ).toBeInTheDocument()
   expect(card().getByText('Ready to begin?')).toBeInTheDocument()
