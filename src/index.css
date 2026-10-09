@@ -2098,23 +2098,20 @@ select {
   :is(.app-workspace, .workspace-modal) :is(input, textarea, select) {
     font-size: 16px;
   }
-  /* The number shares its line with the star and the arrow; the text runs full width below. The
+  /* The number shares its line with the tags, star and arrow; the text runs full width below. The
      whole row shows the answer. */
   .question-row-main {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: 44px auto;
     gap: 0 4px;
     padding: 4px 0 14px;
   }
-  .question-row-main > :nth-child(2) {
+  .question-row-actions {
     grid-area: 1 / 2;
   }
-  .question-row-main > :nth-child(3) {
-    grid-area: 1 / 3;
-  }
   .question-row-summary {
-    grid-area: 1 / 1 / 3 / 4;
+    grid-area: 1 / 1 / 3 / 3;
     margin: 0;
     padding: 0;
   }

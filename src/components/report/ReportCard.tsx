@@ -41,6 +41,7 @@ const ALL: QuestionView = {
   tiers: [],
   difficulties: [],
   scores: [],
+  tags: [],
   starred: false,
   concept: null,
   page: 1,

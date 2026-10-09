@@ -1,19 +1,22 @@
 import { ChevronRight, Star } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
-import { toggleStar } from '@/data/progress'
+import { lastScore, scoreBandOf, toggleStar, toggleTag, type DrillRecord } from '@/data/progress'
 import { numberOf, type Question } from '@/data/questions'
-import type { ListTier } from '@/data/questionMeta'
+import { TAGS, type ListTier, type Tag } from '@/data/questionMeta'
 import { popStar } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { QuestionMeta, Tooltip, Wordings, WordingsToggle } from './MetaIcons'
+import { QuestionMeta, ScoreDot, TAG_UI, Tooltip, Wordings, WordingsToggle } from './MetaIcons'
 import { AnswerText } from './AnswerText'
 
-// The whole row shows its answer inline (tinted while open); its wordings open under the question,
-// the star saves it and the arrow opens the question's page.
+// The whole row shows its answer inline (tinted while open); its wordings open under the question.
+// The crown and triangle tag it Mastered or Weak (the student's call; its score, shown read-only,
+// comes only from drills), the star saves it and the arrow opens the question's page.
 export function QuestionRow({
   question: x,
   tier,
   starred,
+  tag,
+  drill,
   quickOpen,
   onQuickToggle,
   onOpen,
@@ -22,6 +25,8 @@ export function QuestionRow({
   // How often it's asked for the role, shown left of the difficulty.
   tier?: ListTier | 'other'
   starred: boolean
+  tag?: Tag
+  drill?: DrillRecord
   quickOpen: boolean
   onQuickToggle: (open: boolean) => void
   onOpen: () => void
@@ -37,6 +42,7 @@ export function QuestionRow({
     onQuickToggle(false)
     rowRef.current?.focus()
   }
+  const score = lastScore(drill)
   const icon =
     'relative flex size-8 shrink-0 items-center justify-center rounded-md transition-colors'
 
@@ -79,6 +85,12 @@ export function QuestionRow({
             className="question-row-meta mt-1 ml-[74px] flex flex-wrap items-center gap-x-3 gap-y-1.5"
           >
             <QuestionMeta question={x} tier={tier} hideWays />
+            {score !== undefined && (
+              <span className="flex items-center gap-1.5 text-[13px] text-muted tabular-nums">
+                <ScoreDot band={scoreBandOf(drill)} />
+                Last score {score}/10
+              </span>
+            )}
             {x.variants && x.variants.length > 0 && (
               <WordingsToggle
                 count={x.variants.length + 1}
@@ -97,35 +109,64 @@ export function QuestionRow({
             />
           )}
         </div>
-        <Tooltip label={starred ? 'Unstar' : 'Star'}>
-          <button
-            type="button"
-            aria-pressed={starred}
-            aria-label={starred ? 'Unstar question' : 'Star question'}
-            onClick={(e) => {
-              if (!starred) popStar(e.currentTarget)
-              toggleStar(x.id)
-            }}
-            className={cn(
-              icon,
-              starred
-                ? 'text-star hover:bg-tab'
-                : 'text-icon-muted hover:bg-tab hover:text-ink-strong',
-            )}
-          >
-            <Star className="star-fill size-4" strokeWidth={1.75} />
-          </button>
-        </Tooltip>
-        <Tooltip label="Open question">
-          <button
-            type="button"
-            aria-label={`Open question ${numberOf(x)}`}
-            onClick={onOpen}
-            className={cn(icon, 'text-icon-muted hover:bg-tab hover:text-ink-strong')}
-          >
-            <ChevronRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
-          </button>
-        </Tooltip>
+        <div className="question-row-actions relative flex items-center gap-0.5">
+          {TAGS.map(({ id, label }) => {
+            const on = tag === id
+            const { icon: Icon, color, filled } = TAG_UI[id]
+            const name = label.toLowerCase()
+            return (
+              <Tooltip key={id} label={on ? `Unmark ${name}` : `Mark as ${name}`}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  aria-label={`Mark as ${name}`}
+                  onClick={() => toggleTag(x.id, id)}
+                  className={cn(
+                    icon,
+                    'hover:bg-tab',
+                    on ? color : 'text-icon-muted hover:text-ink-strong',
+                  )}
+                >
+                  <Icon
+                    aria-hidden="true"
+                    className={cn('size-4', on && filled && 'fill-current')}
+                    strokeWidth={1.75}
+                  />
+                </button>
+              </Tooltip>
+            )
+          })}
+          <Tooltip label={starred ? 'Unstar' : 'Star'}>
+            <button
+              type="button"
+              aria-pressed={starred}
+              aria-label={starred ? 'Unstar question' : 'Star question'}
+              onClick={(e) => {
+                if (!starred) popStar(e.currentTarget)
+                toggleStar(x.id)
+              }}
+              className={cn(
+                icon,
+                starred
+                  ? 'text-ink-strong hover:bg-tab'
+                  : 'text-icon-muted hover:bg-tab hover:text-ink-strong',
+              )}
+            >
+              <Star className="star-fill size-4" strokeWidth={1.75} />
+            </button>
+          </Tooltip>
+          {/* Its bubble ends at the row's right edge, so it can't run off a phone */}
+          <Tooltip label="Open question" side="top-end">
+            <button
+              type="button"
+              aria-label={`Open question ${numberOf(x)}`}
+              onClick={onOpen}
+              className={cn(icon, 'text-icon-muted hover:bg-tab hover:text-ink-strong')}
+            >
+              <ChevronRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            </button>
+          </Tooltip>
+        </div>
       </div>
 
       <div
