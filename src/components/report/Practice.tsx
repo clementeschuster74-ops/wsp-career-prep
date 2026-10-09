@@ -45,7 +45,6 @@ export function Practice({ progress }: { progress: Progress }) {
   const topics = useMemo(() => practiceByTopic(progress, range), [progress, range])
   const days = useMemo(() => activityByDay(progress), [progress])
   const empty = days.size === 0
-  const topicsShown = view === 'topics' && !empty
   const rangeName = RANGES.find((r) => r.id === range)!.label.toLowerCase()
   const figures = [
     { label: 'Questions answered', value: stats.answered },
@@ -126,32 +125,25 @@ export function Practice({ progress }: { progress: Progress }) {
           id="practice-panel"
           role={empty ? undefined : 'tabpanel'}
           aria-labelledby={empty ? undefined : `practice-tab-${view}`}
-          className="grid"
         >
-          {/* Topics lies over the Overview, which stays laid out but hidden, so switching views
-              never makes the card shorter, at any width. */}
-          <div
-            className={cn('col-start-1 row-start-1', topicsShown && 'invisible')}
-            inert={topicsShown}
-          >
-            {!empty && (
-              <dl className="grid grid-cols-2 gap-x-6 py-4 sm:grid-cols-4">
-                {figures.map((f) => (
-                  <div key={f.label} className="flex min-w-0 flex-col justify-between py-1">
-                    <dt className="text-[12px] text-card-body">{f.label}</dt>
-                    <dd className="mt-0.5 text-[20px] leading-7 font-semibold text-ink-strong tabular-nums">
-                      {f.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            <ActivityGrid days={days} />
-          </div>
-          {topicsShown && (
-            <div className="col-start-1 row-start-1">
-              <TopicShares topics={topics} rangeName={rangeName} />
-            </div>
+          {view === 'topics' && !empty ? (
+            <TopicShares topics={topics} rangeName={rangeName} />
+          ) : (
+            <>
+              {!empty && (
+                <dl className="grid grid-cols-2 gap-x-6 py-4 sm:grid-cols-4">
+                  {figures.map((f) => (
+                    <div key={f.label} className="flex min-w-0 flex-col justify-between py-1">
+                      <dt className="text-[12px] text-card-body">{f.label}</dt>
+                      <dd className="mt-0.5 text-[20px] leading-7 font-semibold text-ink-strong tabular-nums">
+                        {f.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <ActivityGrid days={days} />
+            </>
           )}
         </div>
       </div>
@@ -174,30 +166,15 @@ function TopicShares({
       </p>
     )
   const sum = topics.reduce((n, t) => n + t.total, 0)
-  // Wide cards read in two columns, top to bottom, so ten topics fit the Overview's height.
-  const rows = Math.ceil(topics.length / 2)
   return (
-    <ul
-      aria-label="Practice by topic"
-      className="lg:grid lg:grid-flow-col lg:grid-cols-2 lg:gap-x-8"
-      style={{ gridTemplateRows: `repeat(${rows}, auto)` }}
-    >
-      {topics.map((t, i) => {
+    // Name, detail and percent share a line where the list is at least 35rem wide, enough for the
+    // longest topic; narrower, every detail sits under its name. Names never truncate.
+    <ul aria-label="Practice by topic" className="@container divide-y divide-card-border">
+      {topics.map((t) => {
         const share = t.total / sum
         return (
-          <li
-            key={t.topic}
-            className={cn(
-              '@container py-2.5',
-              i > 0 && 'border-t border-card-border',
-              i === rows && 'lg:border-t-0',
-            )}
-          >
+          <li key={t.topic} className="py-3">
             <div className="flex items-baseline justify-between gap-3">
-              {/* Name and detail share a line only on rows at least 35rem wide, enough for the
-                  longest topic with its detail and percent; otherwise every detail sits under its
-                  name. All rows in a list are the same width, so they switch together and stay
-                  alike. Names never truncate. */}
               <p className="flex min-w-0 flex-col @min-[35rem]:flex-row @min-[35rem]:items-baseline @min-[35rem]:gap-x-2">
                 <span className="max-w-full shrink-0 text-[13.5px] font-medium text-ink-strong">
                   {t.topic}
