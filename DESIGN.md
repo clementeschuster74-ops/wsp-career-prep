@@ -331,13 +331,13 @@ Refined and restrained.
   screen.
 - **AI Coach switch:** the start screen's only place switch, a small "Chat | Sessions" control
   centred in its header (on its own row on phones): two equal 44px tabs on a fully round Surface
-  track with a 1px Control Border, and a Bankers' Green Soft pill, inset 4px, that slides to the
-  selected tab (the motion ease-out; instant under reduced motion). Labels keep one weight, so
+  track with a 1px Control Border, and a Bankers' Green Soft pill ringed in Bankers' Green, inset
+  4px, that slides to the selected tab, whose label turns Bankers' Green (the motion ease-out; instant under reduced motion). Labels keep one weight, so
   nothing shifts. It matches the header's role picker and the composer's type picker: one pill
   family (44px, fully round, Control Border, Surface, 13px medium; 16px on phones). Never a
   full-width segmented slab.
 - **AI Coach breadcrumb:** inside the AI Coach every page has one breadcrumb bar: a back button
-  (a 20px chevron in a 40px hairline-bordered 8px square, 44px on touch, Row Tint on hover), then
+  (a 20px chevron in a 40px 8px square with a Control Border, 44px on touch, Row Tint on hover), then
   "AI Coach / Chat", or "AI Coach / Sessions /" the type as a small Bankers' Green Soft chip
   (Study or Mock) and the page (truncating). Back returns to the start screen on the same place
   and type. On phones "AI Coach" drops out and the chip shows only its icon.
@@ -396,7 +396,10 @@ AI Coach / Sessions / Study / All sessions: small titled sections (in progress, 
 then every session with search, topic tabs and filters. Work in progress sits in one
 hairline-bordered list (a type badge, title, next step, a count with a thin Progress Green bar,
 when); suggestions are two-column cards with "N concepts"; finished rows carry their meta and one
-action. Empty sections say so in one honest line.
+action. Empty sections say so in one honest line. Each session card's 36px Phosphor duotone icon
+fills with its row's color from `ICON_FILLS` (`src/data/curriculum.ts`: light blue, mint, violet,
+salmon, periwinkle, peach, blue-grey, pink), the same in both themes, under the ink outline: the
+one deliberate exception to the Twin Token Rule, kept because students recognise them.
 
 ### Study session rail
 
