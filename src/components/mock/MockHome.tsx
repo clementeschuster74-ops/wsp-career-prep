@@ -40,7 +40,11 @@ export function MockHome() {
           />
         </label>
       </div>
-      <div id="interview-suggestions" className="interview-suggestions mt-6" data-browsing>
+      <div
+        id="interview-suggestions"
+        className="interview-suggestions enter-rise mt-6"
+        data-browsing
+      >
         {shown.map((item) => (
           <SuggestionRow key={item.id} item={item} />
         ))}

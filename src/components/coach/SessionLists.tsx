@@ -239,7 +239,7 @@ function Section({
 }) {
   const id = useId()
   return (
-    <section className="coach-start-section" aria-labelledby={id}>
+    <section className="coach-start-section enter-fade" aria-labelledby={id}>
       <div className="mb-2.5 flex items-baseline justify-between gap-3">
         <h2 id={id} className="text-[13px] font-semibold text-card-body">
           {title}

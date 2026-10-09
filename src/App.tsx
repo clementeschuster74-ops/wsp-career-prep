@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { CurriculumSections, SessionSearchResults } from '@/components/home/CurriculumSections'
 import { SESSION_STATUSES } from '@/data/sessionStatus'
@@ -13,6 +13,7 @@ import { Breadcrumb } from '@/components/shared/Breadcrumb'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
 import { ListSearch } from '@/components/shared/ListSearch'
+import { Skeleton } from '@/components/shared/Skeleton'
 import { SessionView } from '@/components/session/SessionView'
 import { Sidebar } from '@/components/sidebar/Sidebar'
 import { CURRICULA, type Chapter } from '@/data/curriculum'
@@ -20,6 +21,7 @@ import { isAIPage, PAGES } from '@/data/nav'
 import { findLesson, type SessionRef } from '@/data/sessions'
 import { goToPage, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
+import { play } from '@/lib/motion'
 import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
 
@@ -113,6 +115,15 @@ export default function App() {
   // Remember where the student is in each section, for coming back to it from the sidebar.
   const search = params.toString()
   useEffect(() => rememberPlace(path, search), [path, search])
+  // A new page (or study session) fades the workspace in once; a filter, search or step within a
+  // page keeps it as it is.
+  const main = useRef<HTMLElement>(null)
+  const shown = useRef('')
+  const view = `${page} ${lessonId ?? ''}`
+  useLayoutEffect(() => {
+    if (shown.current && shown.current !== view) play(main.current, [{ opacity: 0 }, { opacity: 1 }])
+    shown.current = view
+  }, [view])
 
   return (
     <div className="app-shell flex min-h-screen">
@@ -122,6 +133,7 @@ export default function App() {
         onNavigate={(p) => (p === 'coaching' ? goTo(PAGE_PATH.coach) : goToPage(p, page))}
       />
       <main
+        ref={main}
         className="app-workspace relative min-w-0 flex-1 px-6"
         data-ask={askActive || undefined}
         data-tool={page === 'paper-lbo' || undefined}
@@ -143,7 +155,13 @@ export default function App() {
           >
             <Suspense
               fallback={
-                !mockHome && <p className="pt-[47px] text-[13px] text-muted">Loading questions…</p>
+                !mockHome && (
+                  <Skeleton
+                    label="Loading questions"
+                    className="mx-auto max-w-[820px] pt-3"
+                    bars={['h-8 w-60', 'mt-8 h-6 w-3/4', 'mt-3 h-6 w-1/2']}
+                  />
+                )
               }
             >
               <MockInterviews active={page === 'mock-interviews'} />
@@ -181,9 +199,11 @@ export default function App() {
         ) : page === 'question-bank' ? (
           <Suspense
             fallback={
-              <p className="mx-auto max-w-[1024px] pt-[47px] text-[13px] text-muted">
-                Loading questions…
-              </p>
+              <Skeleton
+                label="Loading questions"
+                className="mx-auto max-w-[1120px] pt-[47px]"
+                bars={['h-9 w-64', 'mt-8 h-8 w-56', 'mt-5 h-10', 'mt-5 h-16', 'mt-2 h-16', 'mt-2 h-16', 'mt-2 h-16']}
+              />
             }
           >
             <QuestionBank onOpenLesson={openLesson} />
@@ -191,14 +211,26 @@ export default function App() {
         ) : page === 'report-card' ? (
           <Suspense
             fallback={
-              <p className="mx-auto max-w-[1024px] pt-[47px] text-[13px] text-muted">Loading…</p>
+              <Skeleton
+                label="Loading progress"
+                className="mx-auto max-w-[1024px] pt-10"
+                bars={['h-8 w-44', 'mt-8 h-60', 'mt-8 h-44']}
+              />
             }
           >
             <ReportCard />
           </Suspense>
         ) : page === 'mock-interviews' ? (
           mockHome && (
-            <Suspense fallback={null}>
+            <Suspense
+              fallback={
+                <Skeleton
+                  label="Loading interviews"
+                  className="mx-auto max-w-[1024px] pt-3"
+                  bars={['h-8 w-60', 'mt-4 h-10 w-48', 'mt-6 h-28', 'mt-3 h-28', 'mt-3 h-28']}
+                />
+              }
+            >
               <MockHome />
             </Suspense>
           )
@@ -220,9 +252,18 @@ export default function App() {
             {/* What's in progress, For you and finished; a search or filter goes straight to the
                 library below. */}
             {!query.trim() && !statusFilter && (
-              <Suspense fallback={null}>
-                <SessionsOverview onOpenLesson={openLesson} />
-              </Suspense>
+              <div>
+                <Suspense
+                  fallback={
+                    <Skeleton
+                      label="Loading sessions"
+                      bars={['mt-10 h-4 w-48', 'mt-2.5 h-14', 'mt-1 h-14', 'mt-7 h-4 w-56', 'mt-2.5 h-24']}
+                    />
+                  }
+                >
+                  <SessionsOverview onOpenLesson={openLesson} />
+                </Suspense>
+              </div>
             )}
             {/* The whole library a topic at a time, with search and a Status filter */}
             <div className="study-library-toolbar mt-10 flex flex-wrap items-center justify-between gap-3">

@@ -75,7 +75,8 @@ export function PlanLine() {
     )
   return (
     <>
-      <div className="flex items-center gap-2">
+      {/* Keyed, so building the plan and the plan itself crossfade in. */}
+      <div key={`${building} ${!!plan}`} className="enter-fade flex items-center gap-2">
         <ListChecks className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
         {line}
       </div>

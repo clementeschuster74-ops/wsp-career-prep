@@ -480,7 +480,8 @@ export function MockCoordinator({
     say(message, false)
   }
 
-  const card = busy ? null : cardFor()
+  // The open question's card stays (dimmed) while the coordinator replies; a new question remounts it.
+  const card = cardFor()
   function cardFor() {
     const options: CardOption[] =
       step === 'role'
@@ -537,7 +538,8 @@ export function MockCoordinator({
     return (
       <QuestionCard
         active={active}
-        key={`${turns.length}-${step}`}
+        busy={busy}
+        key={`${turns.findLastIndex((t) => t.from === 'agent')}-${step}`}
         title={QUESTION[step]}
         options={options}
         multi={
