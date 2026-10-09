@@ -631,6 +631,7 @@ select {
   padding-block: 24px;
   color: var(--color-muted);
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 .setup-disclosure {
   border: 0;
