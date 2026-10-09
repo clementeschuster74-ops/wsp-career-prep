@@ -358,7 +358,7 @@ export function FilterMenu({
                   className="flex size-4 shrink-0 items-center justify-center text-icon-muted"
                 >
                   <Star
-                    className={cn('size-4', starred && 'fill-current text-ink-strong')}
+                    className={cn('size-4', starred && 'fill-current text-star')}
                     strokeWidth={1.75}
                   />
                 </span>
