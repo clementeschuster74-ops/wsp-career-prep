@@ -20,7 +20,7 @@ const queries = [
   'P.P.E., dépréciation & amortization', 'Équity value / enterprise value!',
   'explain purchase price allocation; quiz me on capex',
   'free cash flows', 'net working capital', 'M&A merger acquisition',
-  'Find three easy valuation questions', 'A1.1', 'legacy-a1',
+  'Find three easy valuation questions', 'ACC-1', 'legacy-acc1',
   'Build an investment banking prep plan', 'red book page 10',
   'unicorn rainbows', '', 'x'.repeat(12_001),
 ];
@@ -42,7 +42,7 @@ async function worker(reference) {
   const { module, sourceHash } = await loadModule(reference);
   const readJson = async name => JSON.parse(await readFile(resolve(root, 'runtime/coach/src/data', name), 'utf8'));
   const questions = await readJson('questions.json');
-  const aliases = { ...await readJson('questionBankAliases.json'), 'legacy-a1': 'A1.1', 'legacy-chain': 'legacy-a1' };
+  const aliases = { ...await readJson('questionBankAliases.json'), 'legacy-acc1': 'ACC-1', 'legacy-chain': 'legacy-acc1' };
   const { manifest, revisions } = buildQuestionArtifacts({ primary: questions, tailored: await readJson('bankQuestionIndex.generated.json'), aliases });
   const index = module.createBankQuestionRetriever({ questions, aliases, catalogVersion: manifest.catalogVersion, revisions });
   const cases = queries.map(text => ({ text }));
@@ -59,22 +59,22 @@ async function worker(reference) {
   const detailed = cases.map(query => index.searchDetailed(query));
   const simple = cases.map(query => index.search(query));
   const study = queries.map(text => index.searchStudyCandidates({ text, limit: 300 }));
-  const ids = ['A1.1', 'legacy-a1', 'legacy-chain', questions.at(-1).id, 'missing', '', null];
+  const ids = ['ACC-1', 'legacy-acc1', 'legacy-chain', questions.at(-1).id, 'missing', '', null];
   const references = ids.map(questionId => ({ questionId }));
   const contexts = [
     index.createContexts(references),
     index.createContexts(references, { answerAccess: 'revealed', validatedRevealedQuestionIds: ['legacy-chain'] }),
-    index.createContexts([{ questionId: 'A1.1', catalogVersion: manifest.catalogVersion, ...revisions['A1.1'] }], { requireCurrentRevision: true }),
-    index.createContexts([{ questionId: 'A1.1', catalogVersion: 'stale' }]),
-    index.createContexts([{ questionId: 'A1.1', promptRevision: 'stale' }]),
-    index.createContexts([{ questionId: 'A1.1', answerRevision: 'stale' }]),
+    index.createContexts([{ questionId: 'ACC-1', catalogVersion: manifest.catalogVersion, ...revisions['ACC-1'] }], { requireCurrentRevision: true }),
+    index.createContexts([{ questionId: 'ACC-1', catalogVersion: 'stale' }]),
+    index.createContexts([{ questionId: 'ACC-1', promptRevision: 'stale' }]),
+    index.createContexts([{ questionId: 'ACC-1', answerRevision: 'stale' }]),
   ];
-  assert.equal(index.lookup('legacy-chain').id, 'A1.1');
+  assert.equal(index.lookup('legacy-chain').id, 'ACC-1');
   assert.equal(index.lookup('missing'), null);
   assert.equal(contexts[0][0].answerAccess, 'hidden');
   assert(!('answer' in contexts[0][0]), 'Hidden context must not leak the canonical answer');
   assert.equal(contexts[1][0].answerAccess, 'revealed');
-  assert.equal(contexts[1][0].answer, index.lookup('A1.1').answer);
+  assert.equal(contexts[1][0].answer, index.lookup('ACC-1').answer);
   assert.equal(contexts[2].length, 1);
   for (const result of contexts.slice(3)) assert.deepEqual(result, []);
   assert(study.every(result => result.length <= 300));

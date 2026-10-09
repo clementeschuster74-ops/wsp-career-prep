@@ -32,7 +32,8 @@ locally and hosted. Navigation and features are described in `README.md` and
 - Coach comes from the "WSP - HTML" release (revision
   `e99e7d79a6f07fd5727017e08e7309968c20a5ad`). `scripts/build-coach.mjs` verifies the keyless
   standalone artifact's hash before packaging it; `coach/provenance.json` records the hashes.
-  Coach's own 3,721-question corpus is separate from, and does not replace, the main Question Bank.
+  The Coach uses only the main Question Bank: the build generates its question data from
+  `src/data/questions` (`scripts/coach-questions.mjs`), so rebuild it after the questions change.
 - `scripts/package-runtime.mjs` copies the backend engines into `runtime/` and records their
   hashes in `runtime/manifest.json`; it verifies the source and generated frontend first.
 

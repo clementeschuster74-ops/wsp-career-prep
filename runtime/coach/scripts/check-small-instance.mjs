@@ -15,7 +15,7 @@ assert.equal(resolveAutomaticBookGrounding({ bookGrounding: { ...noBooks, author
   'An untrusted authority must still be rejected');
 
 const questionBankRetrieval = await loadQuestionBankRetrieval();
-const [question] = questionBankRetrieval.createContexts([{ questionId: 'A1.1' }], { answerAccess: 'hidden' });
+const [question] = questionBankRetrieval.createContexts([{ questionId: 'ACC-1' }], { answerAccess: 'hidden' });
 assert(question, 'The attached question must come from the canonical release corpus');
 const general = { protocolVersion: 2, requestId: 'memory-check-request', threadId: 'memory-check-thread',
   clientMessageId: 'memory-check-client', attemptId: 'memory-check-attempt', mode: 'general', modelTier: 'flash',
