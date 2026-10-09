@@ -6,8 +6,9 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { ArrowDownUp, Check, ChevronRight, SlidersHorizontal, Star, X } from 'lucide-react'
+import { ArrowDownUp, Check, ChevronRight, SlidersHorizontal, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { StarIcon } from './MetaIcons'
 
 // Filters for the Question Bank and Study Sessions. FilterMenu (below) is the list pages' Filters
 // menu. FilterButtons is the same facets as rows of buttons (Asked on your list, Difficulty, Score,
@@ -35,7 +36,7 @@ export function StarredToggle({ on, onChange }: { on: boolean; onChange: () => v
   return (
     <div className={group}>
       <button type="button" aria-pressed={on} onClick={onChange} className={button(on)}>
-        <Star className="star-fill size-3.5" strokeWidth={2} />
+        <StarIcon className="star-fill size-3.5" strokeWidth={2} />
         Starred
       </button>
     </div>
@@ -357,10 +358,7 @@ export function FilterMenu({
                   aria-hidden="true"
                   className="flex size-4 shrink-0 items-center justify-center text-icon-muted"
                 >
-                  <Star
-                    className={cn('size-4', starred && 'fill-current text-star')}
-                    strokeWidth={1.75}
-                  />
+                  <StarIcon className={cn('size-4', starred && 'text-star')} />
                 </span>
                 Starred
                 {check(!!starred)}

@@ -10,7 +10,6 @@ import {
   ListOrdered,
   SlidersHorizontal,
   Search,
-  Star,
   TriangleAlert,
   X,
 } from 'lucide-react'
@@ -32,13 +31,13 @@ import { DIFFICULTIES, numberOf, type Question } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
 import { openCoach } from '@/lib/coachBridge'
 import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
-import { exit, play, popStar } from '@/lib/motion'
+import { exit, play } from '@/lib/motion'
 import { cn, normalize } from '@/lib/utils'
 import { Modal } from '@/components/shared/Modal'
 import { AnswerText } from './AnswerText'
-import { CoachCompanion } from './CoachCompanion'
+import { CoachMark } from '@/components/shared/CoachMark'
 import { DrillPanel } from './DrillPanel'
-import { DifficultyIcon, ScoreDot, TAG_UI, Tooltip, Wordings } from './MetaIcons'
+import { DifficultyIcon, ScoreDot, StarIcon, TAG_UI, Tooltip, Wordings } from './MetaIcons'
 import { ReportDialog } from './ReportProblem'
 
 // One question on its own page, as a study card. `list` is the filtered list the student opened it
@@ -122,10 +121,10 @@ export function QuestionDetail({
     [x.id],
   )
   // Focus lands on the question when the page opens (not on the page body), and goes back to the
-  // Ask Coach button when the Coach closes.
+  // Coach button when the Coach closes.
   const titleRef = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
-  const companionRef = useRef<HTMLDivElement>(null)
+  const coachRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDialogElement>(null)
   const panelId = useId()
   const refocus = useRef(false)
@@ -133,7 +132,7 @@ export function QuestionDetail({
   useEffect(() => {
     if (drilling || !refocus.current) return
     refocus.current = false
-    companionRef.current?.querySelector('button')?.focus()
+    coachRef.current?.focus()
   }, [drilling])
   // Opens the Coach; with it already open, focus goes into it instead. The answer hides while the
   // Coach asks for one.
@@ -200,6 +199,8 @@ export function QuestionDetail({
     'flex h-11 items-center gap-2 rounded-[10px] border text-[14px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40'
   const quiet = 'border-card-border-hover bg-surface text-ink-strong hover:bg-row'
   const brand = 'border-brand bg-brand font-semibold text-page hover:brightness-95'
+  const markButton =
+    'flex size-11 items-center justify-center rounded-full transition-colors hover:bg-row'
   return (
     <div className="question-detail mx-auto" data-coach={drilling || undefined}>
       <div className="question-main mx-auto flex min-h-screen w-full min-w-0 flex-col">
@@ -226,207 +227,208 @@ export function QuestionDetail({
           </button>
         </div>
 
-        <div className="study-layout">
-          {/* The card reads top to bottom: where it sits, the question, the answer once revealed,
+        {/* The card reads top to bottom: where it sits, the question, the answer once revealed,
               the student's actions, then the way through the list. Revealing moves nothing above. */}
-          <article
-            ref={cardRef}
-            aria-labelledby={titleId}
-            className="question-card min-w-0 rounded-2xl border border-card-border bg-surface"
-          >
-            <div className="flex min-h-11 flex-wrap items-center gap-x-4 text-[13px] text-muted">
-              <nav aria-label="Breadcrumb" className="max-w-full min-w-0">
-                <ol className="flex min-w-0 items-center gap-2">
-                  <li className="shrink-0">
-                    <button
-                      type="button"
-                      onClick={onTopic}
-                      className="flex min-h-11 items-center underline-offset-2 hover:text-ink-strong hover:underline"
-                    >
-                      {chapterOf(x)}
-                    </button>
-                  </li>
-                  {section && (
-                    <>
-                      <li aria-hidden="true" className="text-icon-faint">
-                        /
-                      </li>
-                      <li className="min-w-0 truncate" title={section}>
-                        {section}
-                      </li>
-                    </>
-                  )}
-                  <li aria-hidden="true" className="text-icon-faint">
-                    /
-                  </li>
-                  <li aria-current="page" className="shrink-0 font-semibold text-ink-strong">
-                    {numberOf(x)}
-                  </li>
-                </ol>
-              </nav>
-              <span className="flex min-h-11 shrink-0 items-center gap-1.5">
-                <DifficultyIcon level={x.difficulty} />
-                {difficulty}
-              </span>
-              {/* How the latest drill scored: read-only, the Coach sets it */}
-              <p className="ml-auto flex min-h-11 shrink-0 items-center gap-2 tabular-nums">
-                <ScoreDot band={scoreBandOf(lastDrill)} />
-                {score !== undefined ? `Last score ${score}/10` : 'Not yet scored'}
-              </p>
-            </div>
-
-            <div className="question-stage" data-revealed={revealed || undefined}>
-              <h1
-                ref={titleRef}
-                id={titleId}
-                tabIndex={-1}
-                className="question-title mx-auto max-w-[620px] text-center font-semibold text-ink-strong"
-              >
-                {x.q}
-              </h1>
-            </div>
-
-            <div
-              ref={answerRef}
-              id={answerId}
-              className="answer-reveal"
-              data-open={revealed}
-              aria-hidden={!revealed}
-              inert={!revealed}
-            >
-              <div className="answer-reveal-body">
-                <div className="flex flex-col gap-7 border-t border-card-border pt-7 pb-8 max-sm:gap-6 max-sm:py-6">
-                  <section aria-label="Ideal answer">
-                    <h2 className="question-card-label">Ideal answer</h2>
-                    <AnswerText
-                      text={x.a}
-                      className="mt-2.5 max-w-[66ch] text-[16px] leading-[1.65] text-ink"
-                    />
-                  </section>
-                  {x.variants && x.variants.length > 0 && (
-                    <Wordings
-                      id={wordingsId}
-                      variants={x.variants}
-                      open
-                      className="max-w-[66ch] [&_section>p]:pt-0 [&_section>p]:text-[13px] [&_section>p]:font-semibold"
-                    />
-                  )}
-                  {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
-                </div>
-              </div>
-            </div>
-
-            {/* Reveal, then the student's own marks: Mastered or Weak (one at most), the star, and
-                the rest in a menu */}
-            <div className="flex flex-wrap items-center gap-1">
-              <button
-                ref={answerToggleRef}
-                type="button"
-                aria-expanded={revealed}
-                aria-controls={answerId}
-                onClick={() => setRevealed(!revealed)}
-                className={cn(
-                  'mr-2 flex h-11 items-center gap-2 rounded-[10px] text-[14.5px] transition-colors',
-                  revealed
-                    ? 'bg-row pr-4 pl-3 font-medium text-ink hover:bg-tab max-sm:mr-auto'
-                    : 'bg-brand pr-5 pl-4 font-semibold text-page hover:brightness-95 max-sm:mr-0 max-sm:h-12 max-sm:w-full max-sm:justify-center',
-                )}
-              >
-                {revealed ? (
-                  <EyeOff aria-hidden="true" className="size-[18px]" strokeWidth={2} />
-                ) : (
-                  <Eye aria-hidden="true" className="size-[18px]" strokeWidth={2} />
-                )}
-                {revealed ? 'Hide answer' : 'Reveal answer'}
-              </button>
-              <div
-                className={cn(
-                  'flex items-center',
-                  revealed
-                    ? 'max-sm:-mr-2'
-                    : 'max-sm:mt-1.5 max-sm:w-full max-sm:justify-center max-sm:gap-2',
-                )}
-              >
-                {TAGS.map(({ id, label }) => {
-                  const on = tag === id
-                  const { icon: Icon, color, filled } = TAG_UI[id]
-                  const name = label.toLowerCase()
-                  return (
-                    <Tooltip key={id} label={on ? `Unmark ${name}` : `Mark as ${name}`}>
-                      <button
-                        type="button"
-                        aria-pressed={on}
-                        aria-label={`Mark as ${name}`}
-                        onClick={() => toggleTag(x.id, id)}
-                        className={cn(
-                          'flex size-11 items-center justify-center rounded-full transition-colors hover:bg-row',
-                          on ? color : 'text-icon-muted hover:text-ink-strong',
-                        )}
-                      >
-                        <Icon
-                          aria-hidden="true"
-                          className={cn('size-[21px]', on && filled && 'fill-current')}
-                          strokeWidth={1.75}
-                        />
-                      </button>
-                    </Tooltip>
-                  )
-                })}
-                <Tooltip label={starred ? 'Unstar' : 'Star'}>
+        <article
+          ref={cardRef}
+          aria-labelledby={titleId}
+          className="question-card min-w-0 rounded-2xl border border-card-border bg-surface"
+        >
+          <div className="flex min-h-11 flex-wrap items-center gap-x-4 text-[13px] text-muted">
+            <nav aria-label="Breadcrumb" className="max-w-full min-w-0">
+              <ol className="flex min-w-0 items-center gap-2">
+                <li className="shrink-0">
                   <button
                     type="button"
-                    aria-pressed={starred}
-                    aria-label={starred ? 'Unstar question' : 'Star question'}
-                    onClick={(e) => {
-                      if (!starred) popStar(e.currentTarget)
-                      toggleStar(x.id)
-                    }}
-                    className={cn(
-                      'flex size-11 items-center justify-center rounded-full transition-colors hover:bg-row',
-                      starred ? 'text-star' : 'text-icon-muted hover:text-ink-strong',
-                    )}
+                    onClick={onTopic}
+                    className="flex min-h-11 items-center underline-offset-2 hover:text-ink-strong hover:underline"
                   >
-                    <Star aria-hidden="true" className="star-fill size-5" strokeWidth={1.75} />
+                    {chapterOf(x)}
                   </button>
-                </Tooltip>
-                <MoreMenu question={x} />
+                </li>
+                {section && (
+                  <>
+                    <li aria-hidden="true" className="text-icon-faint">
+                      /
+                    </li>
+                    <li className="min-w-0 truncate" title={section}>
+                      {section}
+                    </li>
+                  </>
+                )}
+                <li aria-hidden="true" className="text-icon-faint">
+                  /
+                </li>
+                <li aria-current="page" className="shrink-0 font-semibold text-ink-strong">
+                  {numberOf(x)}
+                </li>
+              </ol>
+            </nav>
+            <span className="flex min-h-11 shrink-0 items-center gap-1.5">
+              <DifficultyIcon level={x.difficulty} />
+              {difficulty}
+            </span>
+            {/* How the latest drill scored: read-only, the Coach sets it */}
+            <p className="ml-auto flex min-h-11 shrink-0 items-center gap-2 tabular-nums">
+              <ScoreDot band={scoreBandOf(lastDrill)} />
+              {score !== undefined ? `Last score ${score}/10` : 'Not yet scored'}
+            </p>
+          </div>
+
+          <div className="question-stage" data-revealed={revealed || undefined}>
+            <h1
+              ref={titleRef}
+              id={titleId}
+              tabIndex={-1}
+              className="question-title mx-auto max-w-[620px] text-center font-semibold text-ink-strong"
+            >
+              {x.q}
+            </h1>
+          </div>
+
+          <div
+            ref={answerRef}
+            id={answerId}
+            className="answer-reveal"
+            data-open={revealed}
+            aria-hidden={!revealed}
+            inert={!revealed}
+          >
+            <div className="answer-reveal-body">
+              <div className="flex flex-col gap-7 border-t border-card-border pt-7 pb-8 max-sm:gap-6 max-sm:py-6">
+                <section aria-label="Ideal answer">
+                  <h2 className="question-card-label">Ideal answer</h2>
+                  <AnswerText
+                    text={x.a}
+                    className="mt-2.5 max-w-[66ch] text-[16px] leading-[1.65] text-ink"
+                  />
+                </section>
+                {x.variants && x.variants.length > 0 && (
+                  <Wordings
+                    id={wordingsId}
+                    variants={x.variants}
+                    open
+                    className="max-w-[66ch] [&_section>p]:pt-0 [&_section>p]:text-[13px] [&_section>p]:font-semibold"
+                  />
+                )}
+                {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
               </div>
             </div>
-
-            {/* Back, where this is, Next. Once the answer is showing, Next is the main action. On
-                phones it's a bar fixed at the bottom of the screen, in the thumb's reach. */}
-            <nav aria-label="Previous and next question" className="question-steps">
-              <button
-                type="button"
-                disabled={!prev}
-                onClick={() => onGo(index - 1)}
-                aria-label={prev ? `Back to the previous question: ${prev.q}` : 'Back'}
-                className={cn(step, quiet, 'pr-4 pl-3')}
-              >
-                <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={2} />
-                Back
-              </button>
-              <span className="shrink-0 text-center text-[13px] whitespace-nowrap text-muted tabular-nums">
-                {position}
-              </span>
-              <button
-                type="button"
-                disabled={!next}
-                onClick={() => onGo(index + 1)}
-                aria-label={next ? `Next question: ${next.q}` : 'Next'}
-                className={cn(step, revealed && next ? brand : quiet, 'pr-3 pl-4')}
-              >
-                Next
-                <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
-              </button>
-              <Shortcuts />
-            </nav>
-          </article>
-
-          <div ref={companionRef} className="study-companion">
-            <CoachCompanion open={drilling} controls={panelId} onOpen={openDrill} />
           </div>
-        </div>
+
+          {/* Reveal (primary), the Coach (secondary, in green), then the student's own marks:
+                Mastered or Weak (one at most), the star, and the rest in a menu */}
+          <div className="flex flex-wrap items-center gap-1">
+            <button
+              ref={answerToggleRef}
+              type="button"
+              aria-expanded={revealed}
+              aria-controls={answerId}
+              onClick={() => setRevealed(!revealed)}
+              className={cn(
+                'mr-2 flex h-11 items-center gap-2 rounded-[10px] text-[14.5px] transition-colors',
+                revealed
+                  ? 'bg-row pr-4 pl-3 font-medium text-ink hover:bg-tab max-sm:mr-auto'
+                  : 'bg-brand pr-5 pl-4 font-semibold text-page hover:brightness-95 max-sm:mr-0 max-sm:h-12 max-sm:w-full max-sm:justify-center',
+              )}
+            >
+              {revealed ? (
+                <EyeOff aria-hidden="true" className="size-[18px]" strokeWidth={2} />
+              ) : (
+                <Eye aria-hidden="true" className="size-[18px]" strokeWidth={2} />
+              )}
+              {revealed ? 'Hide answer' : 'Reveal answer'}
+            </button>
+            <div
+              className={cn(
+                'flex items-center',
+                revealed
+                  ? 'max-sm:-mr-2'
+                  : 'max-sm:mt-1.5 max-sm:w-full max-sm:justify-center max-sm:gap-1',
+              )}
+            >
+              <Tooltip label="Ask Coach">
+                <button
+                  ref={coachRef}
+                  type="button"
+                  aria-label="Ask Coach about this question"
+                  aria-haspopup="dialog"
+                  aria-expanded={drilling}
+                  aria-controls={panelId}
+                  onClick={openDrill}
+                  className={cn(markButton, 'text-brand')}
+                >
+                  <CoachMark className="size-[22px]" />
+                </button>
+              </Tooltip>
+              {TAGS.map(({ id, label }) => {
+                const on = tag === id
+                const { icon: Icon, color } = TAG_UI[id]
+                const name = label.toLowerCase()
+                return (
+                  <Tooltip key={id} label={on ? `Unmark ${name}` : `Mark as ${name}`}>
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      aria-label={`Mark as ${name}`}
+                      onClick={() => toggleTag(x.id, id)}
+                      className={cn(
+                        markButton,
+                        on ? color : 'text-icon-muted hover:text-ink-strong',
+                      )}
+                    >
+                      <Icon className="mark-icon size-[22px]" />
+                    </button>
+                  </Tooltip>
+                )
+              })}
+              <Tooltip label={starred ? 'Unstar' : 'Star'}>
+                <button
+                  type="button"
+                  aria-pressed={starred}
+                  aria-label={starred ? 'Unstar question' : 'Star question'}
+                  onClick={() => toggleStar(x.id)}
+                  className={cn(
+                    markButton,
+                    starred ? 'text-star' : 'text-icon-muted hover:text-ink-strong',
+                  )}
+                >
+                  <StarIcon className="mark-icon size-[22px]" />
+                </button>
+              </Tooltip>
+              <MoreMenu question={x} />
+            </div>
+          </div>
+
+          {/* Back, where this is, Next. Once the answer is showing, Next is the main action. On
+                phones it's a bar fixed at the bottom of the screen, in the thumb's reach. */}
+          <nav aria-label="Previous and next question" className="question-steps">
+            <button
+              type="button"
+              disabled={!prev}
+              onClick={() => onGo(index - 1)}
+              aria-label={prev ? `Back to the previous question: ${prev.q}` : 'Back'}
+              className={cn(step, quiet, 'pr-4 pl-3')}
+            >
+              <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={2} />
+              Back
+            </button>
+            <span className="shrink-0 text-center text-[13px] whitespace-nowrap text-muted tabular-nums">
+              {position}
+            </span>
+            <button
+              type="button"
+              disabled={!next}
+              onClick={() => onGo(index + 1)}
+              aria-label={next ? `Next question: ${next.q}` : 'Next'}
+              className={cn(step, revealed && next ? brand : quiet, 'pr-3 pl-4')}
+            >
+              Next
+              <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
+            </button>
+            <Shortcuts />
+          </nav>
+        </article>
 
         {SHOW_SESSIONS && sessions.length > 0 && (
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px]">
@@ -832,7 +834,7 @@ function Contents({
                 : 'text-ink hover:bg-row',
             )}
           >
-            <Star className="star-fill size-3.5" strokeWidth={1.75} />
+            <StarIcon className="star-fill size-3.5" />
             Starred
           </button>
         </div>
@@ -862,10 +864,11 @@ function Contents({
                   </span>
                   <span className="min-w-0 flex-1">{x.q}</span>
                   {progress.starred[x.id] && (
-                    <Star
+                    <StarIcon
+                      role="img"
+                      aria-hidden={false}
                       aria-label="Starred"
-                      className="mt-0.5 size-3.5 shrink-0 fill-current text-star"
-                      strokeWidth={1.75}
+                      className="mt-0.5 size-3.5 shrink-0 text-star"
                     />
                   )}
                 </button>

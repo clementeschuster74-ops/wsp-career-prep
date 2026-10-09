@@ -22,7 +22,7 @@ export function play(
   el.animate(keyframes, { duration: parseFloat(token(duration)), easing })
 }
 
-// Starring swells the star once (1 → 1.1 → 1) as its fill fades in (.star-fill).
+// Starring a list row swells its star once (1 → 1.1 → 1) as it turns gold (.star-fill).
 export const popStar = (button: Element) =>
   play(
     button.querySelector('svg'),
