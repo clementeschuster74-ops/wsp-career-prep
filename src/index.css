@@ -821,7 +821,7 @@ select {
   border-radius: 9999px;
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--color-muted);
+  color: var(--color-card-body);
   transition: color var(--motion-feedback);
 }
 .coach-switch button:hover,
