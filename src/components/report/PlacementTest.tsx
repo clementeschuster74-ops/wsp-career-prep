@@ -56,7 +56,7 @@ export function PlacementTest() {
         <button
           type="button"
           onClick={() => navigate(PAGE_PATH['report-card'])}
-          className="-ml-2 flex min-h-8 items-center gap-1 rounded-md px-2 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong"
+          className="touch-target -ml-2 flex min-h-8 items-center gap-1 rounded-md px-2 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong"
         >
           <ChevronLeft className="size-3.5" strokeWidth={2} />
           Progress

@@ -51,7 +51,7 @@ export function QuestionRow({
   }
   const score = lastScore(drill)
   const icon =
-    'relative flex size-8 shrink-0 items-center justify-center rounded-md transition-colors'
+    'relative flex size-8 shrink-0 items-center justify-center rounded-md transition-colors max-[900px]:size-11'
 
   return (
     <li

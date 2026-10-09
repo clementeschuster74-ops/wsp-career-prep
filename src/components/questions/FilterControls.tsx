@@ -304,7 +304,7 @@ export function FilterMenu({
             }
           }}
           className={cn(
-            'flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 text-[13px] transition-colors',
+            'touch-target flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 text-[13px] transition-colors',
             open
               ? 'border-ink-strong bg-ink-strong text-on-ink'
               : 'border-control-border text-ink hover:bg-row hover:text-ink-strong',
@@ -396,16 +396,17 @@ export function FilterMenu({
       {chips.map((c) => (
         <span
           key={c.key}
-          className="enter-pop flex h-[26px] items-center gap-1.5 rounded-full bg-tab pr-1 pl-2.5 text-[12px] text-ink"
+          className="enter-pop relative flex h-[26px] items-center gap-1.5 rounded-full bg-tab pr-1 pl-2.5 text-[12px] text-ink"
         >
           {c.icon}
           {c.label}
+          {/* Up to 900px its hit area is the whole chip, 44px tall. */}
           {c.remove && (
             <button
               type="button"
               aria-label={`Remove ${c.label}`}
               onClick={c.remove}
-              className="flex size-4 items-center justify-center rounded-full text-icon-muted transition-colors hover:text-ink-strong"
+              className="flex size-4 items-center justify-center rounded-full text-icon-muted transition-colors hover:text-ink-strong max-[900px]:after:absolute max-[900px]:after:inset-x-0 max-[900px]:after:top-1/2 max-[900px]:after:h-11 max-[900px]:after:-translate-y-1/2"
             >
               <X className="size-3" strokeWidth={2.25} />
             </button>
@@ -416,7 +417,7 @@ export function FilterMenu({
         <button
           type="button"
           onClick={onClear}
-          className="text-[12px] text-muted underline-offset-2 hover:text-ink-strong hover:underline"
+          className="touch-target text-[12px] text-muted underline-offset-2 hover:text-ink-strong hover:underline"
         >
           Clear all
         </button>
