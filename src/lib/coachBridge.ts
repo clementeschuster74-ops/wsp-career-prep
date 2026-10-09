@@ -2,7 +2,8 @@ import { navigate } from './router'
 
 // Hands a request to the embedded Coach (the AI Coach's Ask mode) from elsewhere in the app: the
 // AI Coach start screen, or a question page. CoachWorkspace takes it once the Coach frame is ready.
-export const ASK_PATH = '/coach/ask'
+// Ask lives outside /coach/: the workspace gateway serves the Coach's own files under that path.
+export const ASK_PATH = '/ask'
 
 export type CoachRequest =
   | { kind: 'ask'; text: string } // start a new chat with this message

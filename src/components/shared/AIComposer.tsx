@@ -16,7 +16,9 @@ type Action = { label: string; onClick: () => void }
 
 // One composer for every AI conversation. With voice on it stays the same pill, as on a call: the
 // field still takes typing (Enter sends it), and mute and end take the place of dictate, voice and
-// send. The free space before them is where a mode picker can sit.
+// send. `mode` sits in the free space before them: the AI Coach's removable mode chip, or the fixed
+// mode inside a conversation.
+// Without `onVoice` there is no voice button.
 export function AIComposer({
   value,
   onChange,
@@ -35,6 +37,7 @@ export function AIComposer({
   voiceMuted = false,
   onMuteVoice,
   onEndVoice,
+  mode,
 }: {
   value: string
   onChange: (value: string) => void
@@ -46,13 +49,14 @@ export function AIComposer({
   disabled?: boolean
   dictating?: boolean
   onDictate: () => void
-  onVoice: () => void
+  onVoice?: () => void
   actions: Action[]
   error?: string | null
   voiceActive?: boolean
   voiceMuted?: boolean
   onMuteVoice?: () => void
   onEndVoice?: () => void
+  mode?: ReactNode
 }) {
   const [notice, setNotice] = useState('')
   const menu = useRef<HTMLDetailsElement>(null)
@@ -133,6 +137,7 @@ export function AIComposer({
         {/* Voice on and off share the button in each slot (same key), so focus stays put when
             voice starts or ends. */}
         <div className="wsp-composer-controls">
+          {mode}
           {voiceActive ? (
             <>
               <button
@@ -179,22 +184,24 @@ export function AIComposer({
               >
                 <Mic size={20} aria-hidden="true" />
               </button>
-              <button
-                key="voice"
-                type="button"
-                aria-label="Start voice conversation"
-                title="Start voice conversation"
-                disabled={disabled || busy}
-                onClick={() => {
-                  const available = speechSupported && voiceSupported
-                  setNotice(
-                    available ? '' : 'Voice is unavailable in this browser. You can keep typing.',
-                  )
-                  if (available) onVoice()
-                }}
-              >
-                <AudioLines size={20} aria-hidden="true" />
-              </button>
+              {onVoice && (
+                <button
+                  key="voice"
+                  type="button"
+                  aria-label="Start voice conversation"
+                  title="Start voice conversation"
+                  disabled={disabled || busy}
+                  onClick={() => {
+                    const available = speechSupported && voiceSupported
+                    setNotice(
+                      available ? '' : 'Voice is unavailable in this browser. You can keep typing.',
+                    )
+                    if (available) onVoice()
+                  }}
+                >
+                  <AudioLines size={20} aria-hidden="true" />
+                </button>
+              )}
               <button
                 key="send"
                 type="submit"

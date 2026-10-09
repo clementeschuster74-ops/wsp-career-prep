@@ -337,3 +337,8 @@ export function startMock(setup: MockSetup, role: Role, lists: Lists): MockInter
   if (first) m.current = { number: first.question.number, asked: first.asked, followUp: false }
   return m
 }
+
+// A mock's average score, and every score on its screens: one decimal, out of 10.
+export const average = (scores: number[]) =>
+  scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10 : null
+export const outOf = (score: number | null) => (score === null ? '—' : `${score.toFixed(1)}/10`)

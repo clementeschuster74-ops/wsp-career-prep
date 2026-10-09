@@ -42,7 +42,7 @@ afterEach(() => vi.useRealTimers())
 test('muting keeps the mic off after the question, and ending blocks late callbacks and keeps the draft', async () => {
   const mock = startMock(DEFAULT_SETUP, 'Investment Banking', { drills: {}, starred: {} })
   saveMock(mock)
-  const props = { id: mock.id, onExit: () => {}, onNew: () => {} }
+  const props = { id: mock.id, onNew: () => {} }
   const root = render(<InterviewRunner {...props} />)
   const user = userEvent.setup()
   await user.type(screen.getByRole('textbox', { name: 'Your answer' }), 'Typed first')
@@ -76,7 +76,7 @@ test('muting keeps the mic off after the question, and ending blocks late callba
 test('in interview voice mode the same composer sends a typed answer to the interviewer', async () => {
   const mock = startMock(DEFAULT_SETUP, 'Investment Banking', { drills: {}, starred: {} })
   saveMock(mock)
-  render(<InterviewRunner id={mock.id} onExit={() => {}} onNew={() => {}} />)
+  render(<InterviewRunner id={mock.id} onNew={() => {}} />)
   const user = userEvent.setup()
   await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
   expect(screen.getByRole('button', { name: 'End voice' })).toHaveFocus()
@@ -98,7 +98,7 @@ test('pausing the retained interviewer saves dictation and blocks late voice/aut
     { drills: {}, starred: {} },
   )
   saveMock(mock)
-  const props = { id: mock.id, onExit: () => {}, onNew: () => {} }
+  const props = { id: mock.id, onNew: () => {} }
   const root = render(<InterviewRunner {...props} />)
   await userEvent.setup().click(screen.getByRole('button', { name: 'Start voice conversation' }))
   expect(voice.say).toHaveBeenCalledTimes(1)

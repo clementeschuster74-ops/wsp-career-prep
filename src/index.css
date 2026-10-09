@@ -52,6 +52,8 @@
   --color-brand: #236747;
   --color-brand-soft: #dfede4;
   --color-focus: #287d56;
+  /* A study concept the quick check found shaky: 4.5:1 or more on surfaces, for its icon and text. */
+  --color-shaky: #8a5a12;
 
   /* Question difficulty dots retain the established semantic colors. */
   --color-level-easy: #3fb27f;
@@ -105,6 +107,7 @@
   --color-brand: #a0e6bc;
   --color-brand-soft: #263e30;
   --color-focus: #92ddb1;
+  --color-shaky: #e0a42c;
 }
 
 body {
@@ -373,7 +376,6 @@ select {
 .coach-skeleton-description { width: 80%; height: 20px; }
 .coach-skeleton-composer { width: 100%; height: 76px; margin-top: 20px; border-radius: 22px; }
 
-.interview-modebar,
 .tool-modebar {
   height: 72px;
   display: flex;
@@ -382,34 +384,7 @@ select {
   gap: 24px;
   border-bottom: 1px solid var(--color-card-border);
 }
-.interview-modebar h1 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 21px;
-  line-height: 28px;
-  letter-spacing: -0.025em;
-  white-space: nowrap;
-}
-.interview-action {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 8px 14px;
-  border: 1px solid var(--color-card-border);
-  border-radius: 10px;
-  background: var(--color-surface);
-  color: var(--color-ink-strong);
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.interview-action:hover {
-  background: var(--color-row);
-}
-.app-workspace[data-interview] > .module-workspace,
+.app-workspace[data-ask] > .module-workspace,
 .app-workspace[data-tool] > .module-workspace {
   height: calc(100dvh - var(--app-nav-height, 0px) - var(--interview-header-height, 72px));
 }
@@ -434,7 +409,7 @@ select {
   max-width: 820px;
 }
 .mock-stage {
-  height: calc(100dvh - var(--app-nav-height, 0px) - var(--interview-header-height, 72px));
+  height: calc(100dvh - var(--app-nav-height, 0px));
   min-height: 0;
 }
 .mock-transcript {
@@ -479,18 +454,6 @@ select {
   .ai-composer {
     --composer-text-size: 16px;
   }
-  .app-workspace[data-interview] {
-    --interview-header-height: 112px;
-  }
-  .interview-modebar {
-    height: 112px;
-    flex-wrap: wrap;
-    align-content: center;
-    gap: 8px;
-  }
-  .interview-modebar h1 {
-    width: 100%;
-  }
 }
 @media (max-width: 700px) {
   .question-navigation {
@@ -510,26 +473,6 @@ select {
 }
 /* Short screens scroll the stage instead of squeezing the conversation to a text sliver. */
 @media (max-width: 900px) and (max-height: 600px) {
-  .app-workspace[data-interview] {
-    --interview-header-height: 64px;
-  }
-  .interview-modebar {
-    height: 64px;
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-  .interview-modebar h1 {
-    flex: 1;
-    width: auto;
-    min-width: 0;
-    font-size: 18px;
-    line-height: 24px;
-    white-space: normal;
-  }
-  .interview-action {
-    flex: 0 1 148px;
-    white-space: normal;
-  }
   .mock-stage {
     overflow-y: auto;
   }
@@ -545,54 +488,6 @@ select {
   }
 }
 
-/* Start a custom interview or browse the catalog from the same action group. */
-.interview-home {
-  max-width: 1120px;
-  margin-inline: auto;
-  padding-block: 24px 48px;
-}
-.interview-context {
-  display: flex;
-  justify-content: flex-end;
-}
-.interview-welcome {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 12px;
-  padding-block: 8px 32px;
-  text-align: left;
-}
-.interview-welcome h2 {
-  font-size: 24px;
-  line-height: 1.2;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-  color: var(--color-ink-strong);
-}
-.interview-welcome p {
-  max-width: 58ch;
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--color-muted);
-}
-.interview-start-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-}
-.interview-start-actions .interview-action {
-  min-height: 44px;
-  padding: 11px 20px;
-  border-color: var(--color-card-border-hover);
-  color: var(--color-brand);
-  font-weight: 600;
-  line-height: 20px;
-}
 .interview-primary {
   display: inline-flex;
   align-items: center;
@@ -609,28 +504,6 @@ select {
 }
 .interview-primary:hover {
   filter: brightness(0.95);
-}
-.interview-secondary {
-  flex-basis: 100%;
-  min-height: 44px;
-  font-size: 14px;
-  color: var(--color-muted);
-  text-align: left;
-}
-.interview-secondary:hover {
-  color: var(--color-ink-strong);
-}
-.interview-options {
-  border-top: 1px solid var(--color-card-border);
-  padding-top: 24px;
-}
-.interview-options-heading {
-  margin-bottom: 12px;
-}
-.interview-options-heading h3 {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-ink-strong);
 }
 /* Suggested interviews are cards like the study sessions' (LessonCard), in both themes. */
 .interview-suggestions {
@@ -734,16 +607,6 @@ select {
   display: none;
 }
 @media (max-width: 900px) {
-  .interview-modebar {
-    gap: 12px;
-  }
-  .interview-modebar h1 {
-    font-size: 18px;
-  }
-  .interview-modebar nav button {
-    padding-inline: 10px;
-    font-size: 13px;
-  }
   .interview-suggestions {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -782,29 +645,7 @@ select {
   max-width: 820px;
 }
 
-/* Three learning modes, one destination and one consistent header. */
-.app-workspace[data-ai-workspace] {
-  --interview-header-height: 148px;
-}
-.app-workspace[data-ai-workspace]::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: var(--interview-header-height);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-card-border-hover);
-  pointer-events: none;
-}
-.ai-workspace-header {
-  position: relative;
-  height: var(--interview-header-height);
-  max-width: 1120px;
-  margin-inline: auto;
-  padding-top: 24px;
-  padding-bottom: 12px;
-  display: flex;
-  flex-direction: column;
-}
+/* AI Coach: the start screen's heading row (AI Coach and the role), and Ask's breadcrumb bar. */
 .ai-workspace-heading {
   display: flex;
   align-items: center;
@@ -819,53 +660,288 @@ select {
   letter-spacing: -0.025em;
   color: var(--color-ink-strong);
 }
-.ai-workspace-modes {
-  --mode-gap: 4px;
-  --mode-index: 0;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: stretch;
-  width: min(100%, 600px);
-  gap: var(--mode-gap);
-  margin-top: auto;
+.app-workspace[data-ask] {
+  --interview-header-height: 64px;
+}
+.ask-crumb {
+  max-width: 1120px;
+  height: var(--interview-header-height);
   margin-inline: auto;
-  padding: 4px;
-  border: 1px solid var(--color-card-border);
-  border-radius: 12px;
-  background: var(--color-row);
+  padding-top: 12px;
 }
-.ai-workspace-modes[data-mode='1'] { --mode-index: 1; }
-.ai-workspace-modes[data-mode='2'] { --mode-index: 2; }
-.ai-workspace-modes::before {
-  content: '';
-  position: absolute;
-  inset: 4px auto 4px 4px;
-  width: calc((100% - 8px - var(--mode-gap) * 2) / 3);
-  border-radius: 8px;
-  background: var(--color-student);
-  transform: translateX(calc(var(--mode-index) * (100% + var(--mode-gap))));
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
+/* The start screen: a centred heading that follows the mode, the composer, then that mode's
+   content. The heading's copy fades in when the mode changes. */
+.coach-start-intro {
+  padding-top: clamp(32px, 8vh, 64px);
+  text-align: center;
 }
-.ai-workspace-modes button {
-  position: relative;
-  min-width: 0;
-  min-height: 44px;
-  border-radius: 8px;
-  padding: 8px;
-  font-size: 15px;
-  line-height: 20px;
-  color: var(--color-muted);
-}
-.ai-workspace-modes button:hover {
-  background: var(--color-surface);
+.app-workspace .coach-start-intro :is(h1, h2) {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
   color: var(--color-ink-strong);
 }
-.ai-workspace-modes button[aria-current='page'] {
-  background: transparent;
-  color: var(--color-student-ink);
-  font-weight: 600;
+.coach-start-intro p {
+  max-width: 60ch;
+  margin: 8px auto 0;
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: var(--color-card-body);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .coach-start-intro {
+    transition: opacity var(--motion-reveal) var(--motion-ease-out),
+      translate var(--motion-reveal) var(--motion-ease-out);
+    @starting-style {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+}
+.coach-start-composer {
+  margin-top: 28px;
+}
+.coach-start-section {
+  margin-top: 40px;
+}
+.coach-start-section + .coach-start-section {
+  margin-top: 28px;
+}
+.coach-start-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  background: var(--color-card);
+  text-align: left;
+  transition: background-color var(--motion-feedback), border-color var(--motion-feedback);
+}
+.coach-start-row:hover {
+  border-color: var(--color-card-border-hover);
+  background: var(--color-row);
+}
+.coach-start-link {
+  min-height: 44px;
+  margin-block: -12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-brand);
+}
+.coach-start-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.coach-start-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-card-border-hover);
+  border-radius: 9999px;
+  background: var(--color-surface);
+  font-size: 13.5px;
+  color: var(--color-ink-strong);
+  transition: background-color var(--motion-feedback);
+}
+.coach-start-chip:hover {
+  background: var(--color-row);
+}
+/* On the start screen, + offers the modes, then (after a rule) attaching a question. */
+.coach-start-composer[data-menu] .wsp-composer-menu > button:last-child {
+  margin-top: 7px;
+  box-shadow: 0 -4px 0 -3px var(--color-card-border);
+}
+/* A mode in the composer: the removable chip, or inside a conversation the fixed label. The chip
+   sits among the composer's 44px round icon buttons, so its × restates its own size. */
+.coach-mode-chip,
+.coach-mode-label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.coach-mode-chip {
+  padding-left: 12px;
+  border-radius: 9999px;
+  background: var(--color-brand-soft);
+  font-weight: 500;
+  color: var(--color-ink-strong);
+}
+.wsp-composer-controls .coach-mode-chip button {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  color: var(--color-muted);
+}
+.wsp-composer-controls .coach-mode-chip button:hover {
+  background: color-mix(in srgb, var(--color-brand) 12%, transparent);
+  color: var(--color-ink-strong);
+}
+.coach-mode-label {
+  padding-inline: 8px;
+  color: var(--color-muted);
+}
+.coach-mode-short {
+  display: none;
+}
+@container (max-width: 340px) {
+  .coach-mode-name {
+    display: none;
+  }
+  .coach-mode-short {
+    display: inline;
+  }
+}
+/* In a narrow composer the mode sits beside +, with dictation and send at the far end. */
+@container (max-width: 480px) {
+  .wsp-composer-controls:has(> .coach-mode-chip, > .coach-mode-label) {
+    justify-self: stretch;
+  }
+  .coach-mode-chip,
+  .coach-mode-label {
+    margin-right: auto;
+  }
+  .wsp-composer-controls .coach-mode-chip button {
+    width: 44px;
+    height: 44px;
+  }
+  .coach-mode-chip {
+    height: 44px;
+  }
+}
+/* The breadcrumb's mode: a quiet green chip, a link to the mode's page from inside it. */
+.wsp-crumb-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding-inline: 10px;
+  border-radius: 9999px;
+  background: var(--color-brand-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-brand);
+}
+button.wsp-crumb-mode:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Study's page: rows in one bordered list, and 2-column cards. */
+.study-list {
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  background: var(--color-card);
+  overflow: hidden;
+}
+.study-list > li + li {
+  border-top: 1px solid var(--color-card-border);
+}
+.study-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px 88px 16px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  transition: background-color var(--motion-feedback);
+}
+.study-row:hover,
+.study-card:hover {
+  background: var(--color-row);
+}
+.study-row-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.study-meter {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-tab);
+  overflow: hidden;
+}
+.study-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-meter);
+}
+.study-row-when {
+  font-size: 12.5px;
+  text-align: right;
+  color: var(--color-card-body);
+}
+.study-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.study-card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  background: var(--color-card);
+  text-align: left;
+  transition: background-color var(--motion-feedback), border-color var(--motion-feedback);
+}
+.study-card:hover {
+  border-color: var(--color-card-border-hover);
+}
+.study-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+}
+.study-done-action {
+  min-height: 36px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-card-border-hover);
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-ink-strong);
+}
+.study-done-action:hover {
+  background: var(--color-row);
+}
+@media (max-width: 600px) {
+  .study-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 8px;
+  }
+  .study-row-meter {
+    grid-row: 2;
+  }
+  .study-row-when {
+    grid-row: 2;
+    align-self: end;
+  }
+  .study-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .study-done {
+    flex-wrap: wrap;
+  }
+  .study-done-action {
+    min-height: 44px;
+  }
 }
 .mock-setup {
   overflow-y: auto;
@@ -881,9 +957,6 @@ select {
   border-bottom: 1px solid var(--color-card-border);
   padding-bottom: 8px;
 }
-.app-workspace[data-ai-workspace] > .study-session {
-  height: calc(100dvh - var(--app-nav-height, 0px) - var(--interview-header-height));
-}
 /* Match the embedded Coach's 820px canvas and 48px desktop gutters. */
 .study-session {
   width: 100%;
@@ -891,6 +964,154 @@ select {
   min-height: 0;
   margin-inline: auto;
   padding-inline: clamp(12px, 4vw, 48px);
+}
+/* "In this session": a 320px rail beside the chat on wide screens; below that, a sheet opened
+   from the breadcrumb bar (from the side, or the bottom on phones). */
+.study-chat > * {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+.study-rail {
+  display: none;
+}
+.study-sheet-button {
+  flex: none;
+  min-height: 44px;
+  margin-left: auto;
+  padding-inline: 12px;
+  border: 1px solid var(--color-card-border-hover);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-ink-strong);
+}
+.study-sheet-button:hover {
+  background: var(--color-row);
+}
+@media (min-width: 1100px) {
+  .study-session:has(.study-rail) {
+    max-width: 1180px;
+    padding-right: 0;
+  }
+  .study-rail {
+    display: block;
+    flex: 0 0 320px;
+    margin-left: 24px;
+    padding: 20px 20px 24px;
+    border-left: 1px solid var(--color-card-border);
+    background: var(--color-surface);
+    overflow-y: auto;
+  }
+  .study-sheet-button,
+  .study-sheet {
+    display: none;
+  }
+}
+.study-sheet {
+  width: min(360px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--color-card-border);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.study-sheet::backdrop {
+  background: color-mix(in srgb, var(--color-ink-strong) 35%, transparent);
+}
+.study-sheet-body {
+  position: relative;
+  min-height: 100%;
+  padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+}
+.study-sheet-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  color: var(--color-muted);
+}
+.study-sheet-close:hover {
+  background: var(--color-row);
+  color: var(--color-ink-strong);
+}
+@media (max-width: 600px) {
+  .study-sheet {
+    width: 100vw;
+    height: auto;
+    max-height: 85dvh;
+    margin: auto 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--color-card-border);
+    border-radius: 16px 16px 0 0;
+  }
+  .study-rail-convo,
+  .study-rail-restart {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .study-sheet[open] {
+    animation: wsp-sheet-in var(--motion-disclosure) var(--motion-ease-out);
+  }
+}
+@keyframes wsp-sheet-in {
+  from {
+    translate: 24px 0;
+    opacity: 0.6;
+  }
+}
+@media (max-width: 600px) {
+  @keyframes wsp-sheet-in {
+    from {
+      translate: 0 24px;
+      opacity: 0.6;
+    }
+  }
+}
+.study-rail-convo {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--color-ink);
+}
+.study-rail-convo:hover {
+  background: var(--color-row);
+}
+.study-rail-convo[aria-current] {
+  font-weight: 500;
+  color: var(--color-ink-strong);
+}
+.study-rail-restart {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-card-border-hover);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--color-ink-strong);
+}
+.study-rail-restart:hover {
+  background: var(--color-row);
 }
 .study-transcript {
   overscroll-behavior: contain;
@@ -936,12 +1157,6 @@ select {
   .wsp-conversation-message[data-speaker='student'] {
     max-width: 88%;
   }
-  .app-workspace[data-ai-workspace] {
-    --interview-header-height: 164px;
-  }
-  .ai-workspace-header {
-    padding-top: 12px;
-  }
   .ai-workspace-heading {
     align-items: flex-start;
     gap: 8px;
@@ -957,16 +1172,6 @@ select {
   }
   .ai-workspace-heading .role-picker select {
     font-size: 13px;
-  }
-  .ai-workspace-modes {
-    --mode-gap: 2px;
-  }
-  .ai-workspace-modes button {
-    font-size: 14px;
-    padding-inline: 4px;
-  }
-  .interview-start-actions > button {
-    width: 100%;
   }
 }
 @media (max-width: 900px) {
@@ -1031,9 +1236,7 @@ select {
   --motion-disclosure: 220ms;
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
-.interview-action,
 .interview-primary,
-.interview-secondary,
 .interview-suggestion,
 .sidebar-link {
   transition:
@@ -1133,7 +1336,6 @@ select {
   .app-shell [role='menu'] {
     animation: none;
   }
-  .app-shell .interview-action,
   .app-shell .interview-primary,
   .app-shell .interview-suggestion {
     transition:
@@ -1427,9 +1629,6 @@ select {
   .app-workspace .ai-composer > button {
     min-width: 44px;
   }
-  .study-session-header {
-    flex-direction: column;
-  }
   /* The number shares its line with the eye and star; the text runs full width below. The whole
      row opens the question. */
   .question-row-main {
@@ -1536,7 +1735,6 @@ select {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ai-workspace-modes::before,
   .sidebar-frame,
   .sidebar-logo,
   .sidebar-footer,
