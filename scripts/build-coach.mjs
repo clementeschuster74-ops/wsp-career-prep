@@ -106,12 +106,16 @@ const session = await readFile(sessionPath, 'utf8');
 assert.equal(sha256(session), 'd29ce1eb65e849112fa3132d3bed1efd95f60703ae9fda9440a92e404acb327e', 'Coach session source changed; review draft handoff.');
 const endBoundary = '  const endVoiceAndRestoreFocus = (): void => {\n';
 assert.equal(session.split(endBoundary).length, 2, 'Coach draft handoff boundary changed.');
+// The Coach server decides when an answer needs the web, so the manual Web search toggle is
+// off for good: its saved draft positions are cleared and sends never request it.
+const searchToggle = '  const webSearchAvailable = !bookMode && coach.textProvider?.webSearch === true;\n';
+assert.equal(session.split(searchToggle).length, 2, 'Coach web search toggle boundary changed.');
 const adaptedSession = session.replace(endBoundary, endBoundary + `    if (coach.voice.lifecycle !== "local" && coach.voice.draft.trim()) {
       const spokenDraft = coach.voice.draft;
       coach.setDraft(thread.id, draft.trim() && draft.trim() !== spokenDraft.trim()
         ? draft + "\\n\\n" + spokenDraft : spokenDraft);
     }
-`);
+`).replace(searchToggle, '  const webSearchAvailable = false;\n');
 // The pinned composer assumes at least 160px above it. Embedded landscape windows
 // can be shorter; overlay the composer within the viewport instead of clipping actions.
 // The question chooser needs room for its controls and about four results (480px).
@@ -125,8 +129,45 @@ for (const [before, after] of [
         const desiredWidth = popover === "questions" ? Math.max(560, overlay ? rect.width : 0) : 384;`],
   ['          bottom: Math.max(viewportPadding, window.innerHeight - rect.top + 10),\n          maxHeight: Math.max(160, rect.top - 26),', `          bottom: overlay ? viewportPadding : Math.max(viewportPadding, window.innerHeight - rect.top + 10),
           maxHeight: Math.max(0, overlay ? window.innerHeight - viewportPadding * 2 : rect.top - 26),`],
+  // The "+" menu keeps Add files and Attach question; web search is native (see CoachSession).
+  ['    const webSearchExplanationId = `${id}-web-search-explanation`;\n', ''],
+  [`    const clearWebSearch = (): void => {
+      const input = richInputRef.current;
+      const offset = input === null ? resolvedWebSearchOffset : readRichComposer(input).webSearchOffset;
+      pendingTextareaCaretRef.current = { offset, focus: true };
+      onWebSearchChange(false);
+    };
+
+    const toggleWebSearch = (): void => {
+      if (!webSearchAvailable) return;
+      if (webSearch) {
+        clearWebSearch();
+      } else {
+        const offset = boundedOffset(value, inputRef.current?.selectionStart ?? lastTextareaSelectionRef.current);
+        pendingRichCaretRef.current = { offset, side: "after", focus: true };
+        onWebSearchChange(true, offset);
+      }
+      closePopover(false);
+    };
+
+`, ''],
+  [`            <button
+              type="button"
+              role="menuitem"
+              aria-disabled={webSearchAvailable ? undefined : "true"}
+              aria-describedby={webSearchAvailable ? undefined : webSearchExplanationId}
+              data-active={webSearch ? "true" : undefined}
+              onClick={toggleWebSearch}
+            >
+              <span className="coach-attachment-menu-icon">{attachmentIcon("web")}</span>
+              <span><strong>{t("coach.message.webSearch")}</strong><small>{webSearchAvailable ? t(webSearch ? "coach.composer.searchEnabled" : "coach.composer.findSources") : "Search service not connected"}</small></span>
+            </button>
+            <span id={webSearchExplanationId} className="sr-only">
+              Connect a search service to the local Coach server to enable web search.
+            </span>
+`, ''],
 ]) {
-  assert.equal(adaptedComposer.split(before).length, 2, 'Coach popover positioning boundary changed.');
+  assert.equal(adaptedComposer.split(before).length, 2, 'Coach composer adaptation boundary changed.');
   adaptedComposer = adaptedComposer.replace(before, after);
 }
 const appPath = resolve(source, 'src/App.tsx');
