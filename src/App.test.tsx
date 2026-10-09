@@ -369,7 +369,9 @@ test('students star questions and filter to their starred ones', async () => {
   // With a star saved, an empty view blames the other filters and offers to clear them
   await pick(user, 'Difficulty', 'Hard')
   expect(screen.queryByText(/No starred questions yet/)).not.toBeInTheDocument()
-  expect(screen.getByText(/No questions in Accounting match these filters/)).toBeInTheDocument()
+  expect(
+    screen.getByText(/No questions in Accounting match these filters: Hard, Starred\./),
+  ).toBeInTheDocument()
   await user.click(main().getByRole('button', { name: 'Clear filters' }))
   expect(starredToggle()).toHaveAttribute('aria-pressed', 'false')
   expect(shownCount()).toBe(all)
@@ -759,10 +761,18 @@ test('the search box beside Filters searches your list, then offers all question
   // The box shows the query, so there's no chip for it
   expect(main().queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
 
-  // Nothing on your list: search the whole bank instead
+  // Nothing on your list: the message names the search and every filter on
+  await user.click(main().getAllByRole('button', { name: 'Star question' })[0])
+  await user.click(starredToggle())
   await user.clear(search)
   await user.type(search, 'zzzz')
-  expect(main().getByText(/No matches on your list/)).toBeInTheDocument()
+  expect(
+    main().getByText(/No questions on your list match “zzzz” with these filters: Starred\./),
+  ).toBeInTheDocument()
+  // Clearing the filters keeps the search; then search the whole bank instead
+  await user.click(main().getByRole('button', { name: 'Clear filters' }))
+  expect(starredToggle()).toHaveAttribute('aria-pressed', 'false')
+  expect(main().getByText(/No questions on your list match “zzzz”\./)).toBeInTheDocument()
   await user.click(main().getByRole('button', { name: 'Search all questions' }))
   expect(screen.getByRole('tab', { name: 'All questions' })).toHaveAttribute(
     'aria-selected',
@@ -933,6 +943,9 @@ test('Weak, Starred and Mastered shortcuts use existing scores and saved stars',
   )
   expect(shortcuts.getByRole('button', { name: 'Mastered' })).toHaveAccessibleDescription(
     'Latest drill scored 8–10',
+  )
+  expect(shortcuts.getByRole('button', { name: 'Starred' })).toHaveAccessibleDescription(
+    'Your saved questions',
   )
   await openFilters(user)
   expect(main().queryByRole('menuitemcheckbox', { name: 'Starred' })).not.toBeInTheDocument()
@@ -1105,9 +1118,18 @@ test('topic tabs are one Tab stop, moved through with the arrow keys', async () 
   await user.keyboard('{ArrowRight}')
   expect(tabs[0]).toHaveFocus()
   await user.keyboard('{ArrowLeft}{Enter}')
-  expect(
-    within(main().getByRole('tablist', { name: 'Topic' }))
-      .getAllByRole('tab')
-      .at(-1),
-  ).toHaveAttribute('aria-selected', 'true')
+  const fresh = () => within(main().getByRole('tablist', { name: 'Topic' })).getAllByRole('tab')
+  expect(fresh().at(-1)).toHaveAttribute('aria-selected', 'true')
+
+  // The Tab stop follows focus: arrowing back from the selected tab, Tab leaves the list at once,
+  // and coming back lands on the selected tab
+  await user.keyboard('{ArrowLeft}')
+  expect(fresh().at(-2)).toHaveFocus()
+  await user.tab()
+  expect(main().getByRole('tablist', { name: 'Topic' })).not.toContainElement(
+    document.activeElement as HTMLElement,
+  )
+  await user.tab({ shift: true })
+  expect(fresh().at(-1)).toHaveFocus()
+  expect(fresh().filter((t) => t.tabIndex === 0)).toEqual([fresh().at(-1)])
 })
