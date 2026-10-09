@@ -29,7 +29,7 @@ export function Breadcrumb({
         type="button"
         onClick={back}
         aria-label={`Back to ${place}`}
-        className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-control-border text-ink-strong hover:bg-row pointer-coarse:size-11"
+        className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-control-border text-ink-strong hover:bg-row max-[900px]:size-11 pointer-coarse:size-11"
       >
         <ChevronLeft className="size-5" strokeWidth={2} aria-hidden="true" />
       </button>
@@ -38,7 +38,7 @@ export function Breadcrumb({
           <button
             type="button"
             onClick={() => goTo('/coach')}
-            className="text-muted hover:text-ink-strong hover:underline"
+            className="touch-target text-muted hover:text-ink-strong hover:underline"
           >
             AI Coach
           </button>
@@ -51,7 +51,7 @@ export function Breadcrumb({
             <button
               type="button"
               onClick={back}
-              className="text-muted hover:text-ink-strong hover:underline"
+              className="touch-target text-muted hover:text-ink-strong hover:underline"
             >
               {place}
             </button>

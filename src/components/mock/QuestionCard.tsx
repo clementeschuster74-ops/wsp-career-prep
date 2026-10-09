@@ -163,7 +163,7 @@ export function QuestionCard({
           <button
             type="button"
             onClick={onOther}
-            className="h-10 min-w-0 flex-1 text-left text-[14px] text-muted hover:text-ink-strong"
+            className="touch-target h-10 min-w-0 flex-1 text-left text-[14px] text-muted hover:text-ink-strong"
           >
             Something else
           </button>
@@ -197,7 +197,7 @@ function Action({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'h-10 shrink-0 rounded-lg px-4 text-[13px] transition-colors disabled:border-card-border disabled:bg-tab disabled:text-muted',
+        'touch-target h-10 shrink-0 rounded-lg px-4 text-[13px] transition-colors disabled:border-card-border disabled:bg-tab disabled:text-muted',
         primary
           ? 'bg-brand font-medium text-page hover:brightness-95'
           : 'border border-card-border-hover text-ink hover:bg-row',

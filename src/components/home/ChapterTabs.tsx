@@ -29,7 +29,7 @@ export function ChapterTabs({
       tabIndex={selected || (noneSelected && key === order[0]) ? 0 : -1}
       onClick={onClick}
       className={cn(
-        'flex min-h-[34px] items-center gap-1.5 rounded-[7px] border px-3 text-[12px] whitespace-nowrap transition-colors',
+        'touch-target flex min-h-[34px] items-center gap-1.5 rounded-[7px] border px-3 text-[12px] whitespace-nowrap transition-colors',
         selected
           ? 'border-brand bg-brand-soft font-medium text-brand'
           : 'border-transparent bg-row text-card-body hover:bg-tab hover:text-ink-strong',
@@ -67,7 +67,12 @@ export function ChapterTabs({
           )}
         </select>
       </label>
-      <div role="tablist" aria-label="Topic" {...rovingTabs} className="flex flex-wrap gap-2">
+      <div
+        role="tablist"
+        aria-label="Topic"
+        {...rovingTabs}
+        className="flex flex-wrap gap-2 max-[900px]:pointer-fine:gap-y-2.5"
+      >
         {order.map((c) => tab(c, value === c, () => onChange(c), c, count?.(c)))}
         {all && tab('all', value === null, all.onSelect, all.label, all.count)}
       </div>

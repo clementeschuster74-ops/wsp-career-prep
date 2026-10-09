@@ -518,7 +518,7 @@ export function QuestionBank({
   // A study-state toggle: `active` colors it when on; off, it's muted ink with a row hover.
   const stateButton = (on: boolean, active: string) =>
     cn(
-      'flex min-h-[30px] items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors max-[700px]:px-2',
+      'touch-target flex min-h-[30px] items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors max-[700px]:px-2',
       on ? active : 'text-ink hover:bg-row hover:text-ink-strong',
     )
   const stateGroup =
