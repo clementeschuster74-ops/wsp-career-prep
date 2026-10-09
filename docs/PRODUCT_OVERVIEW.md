@@ -351,8 +351,8 @@ Either opens a full-screen chat with the interview coordinator (original build s
     M&A, LBO Fundamentals, Brainteasers & Mental Math and Practical Judgment under More interviews.
     Private Equity: First Round, LBO Technical, Investment Judgment, Deal Walkthrough, Behavioral &
     Fit, Advanced Interview. Restructuring, HF/ER, FP&A and S&T each have their own.
-  - Each card draws its questions from your list (the always-asked and usually-asked questions for
-    your role; see [DATA_ARCHITECTURE.md](DATA_ARCHITECTURE.md)) in the Question Bank's topics,
+  - Each card draws its questions from your list (the always-asked and frequently-asked questions
+    for your role; see [DATA_ARCHITECTURE.md](DATA_ARCHITECTURE.md)) in the Question Bank's topics,
     always-asked ones most often, so an interview tests what the Question Bank and Report Card point to. The bank
     stays organized by knowledge area while mock interviews are organized by real recruiting
     experiences.
@@ -411,17 +411,17 @@ How you're doing on the material that matters for your role, and what to do next
 - Your **level** is the lower of what the two support, so a few great drills can't look advanced,
   and lots of shaky ones can't either:
 
-| Level                | Coverage         | Average score                               |
-| -------------------- | ---------------- | ------------------------------------------- |
-| Intern               | (starting point) |                                             |
-| Analyst              | 25%              | 6+                                          |
-| Associate            | 60%              | 7.5+                                        |
-| Managing Director    | 85%              | 8.5+, and half your usually-asked questions |
+| Level                | Coverage         | Average score                                  |
+| -------------------- | ---------------- | ---------------------------------------------- |
+| Intern               | (starting point) |                                                |
+| Analyst              | 25%              | 6+                                             |
+| Associate            | 60%              | 7.5+                                           |
+| Managing Director    | 85%              | 8.5+, and half your frequently-asked questions |
 
 - **Managing Director is the goal**; the other levels are milestones. The level line fills by how
   far you are toward the next milestone, and a line names the goal and what's left, in order
   ("Goal: Managing Director. Left: practice 40 more always-asked questions · raise your average
-  to 8.5 · practice 51 usually-asked questions"). The ⓘ explains it all.
+  to 8.5 · practice 51 frequently-asked questions"). The ⓘ explains it all.
 
 ### The rest of the page
 
@@ -433,7 +433,7 @@ How you're doing on the material that matters for your role, and what to do next
      is how many more reach 85%), opening on the ones you haven't drilled.
   2. **Raise the average to 8.5** ("Redo 2 under 5", then "Redo 3 scored 5–7": just those; if
      everything is 8+ but the average is still short, "Raise to 8.5+" opens your lowest-scoring one).
-  3. **Practice half its usually-asked questions** ("Practice 7 usually asked").
+  3. **Practice half its frequently-asked questions** ("Practice 7 frequently asked").
   4. Done: a check and "Managing Director".
 
   A topic with nothing practiced shows "Not tested" in place of a level.
@@ -442,8 +442,8 @@ How you're doing on the material that matters for your role, and what to do next
   browsing Your list filtered to just those questions, so Next goes to the next one and Back to that
   short list.
 
-  Clicking the topic opens it on Your list. A topic with only usually-asked questions for your role
-  isn't graded ("Not graded", with how many of those you've practiced); its action is practicing
+  Clicking the topic opens it on Your list. A topic with only frequently-asked questions for your
+  role isn't graded ("Not graded", with how many of those you've practiced); its action is practicing
   half of them, then "Done". The Red Book's topic priorities (Core, Important,
   Light, Depends on group) aren't shown: your list already reflects them. There's no separate "Not
   tested yet" list; the table's actions cover it.
@@ -591,8 +591,8 @@ prototype they're kept in your browser (see below).
 - **Fragment:** a retry that's only a piece of the answer; asked once more for the whole thing.
 - **Always asked / Frequently asked:** how often a question comes up for your role; in the data,
   must-know / essential.
-- **Your list:** a role's always-asked and usually-asked questions (about 150); what the Question Bank opens
-  on, mock interviews draw from, and the Report Card measures.
+- **Your list:** a role's always-asked and frequently-asked questions (about 150); what the
+  Question Bank opens on, mock interviews draw from, and the Report Card measures.
 - **Coverage / Strength:** how many of your always-asked questions you've practiced / how well you
   score on them.
 - **Understood / shaky:** a study session concept you explained yourself / needed help with.
