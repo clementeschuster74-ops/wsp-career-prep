@@ -3,7 +3,6 @@ import {
   BookOpen,
   Clock,
   Ellipsis,
-  Menu,
   MessageSquareText,
   MessagesSquare,
   Moon,
@@ -12,7 +11,6 @@ import {
   Search,
   SquarePen,
   Sun,
-  X,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
@@ -399,7 +397,8 @@ export function Sidebar({
     }
     action()
   }
-  // The chat controls belong to the AI Coach (its start screen, Ask, study sessions and mocks).
+  // The chat controls belong to the AI Coach (its start screen, Ask, study sessions and mocks);
+  // only New conversation stays in the wide sidebar on every page.
   const coach = page === 'coaching'
   const chatRows = (pinned: boolean): Row[] =>
     chats
@@ -454,7 +453,6 @@ export function Sidebar({
   // The current page's highlight slides between nav items (the shared indicator, lib/motion), and
   // to the rail's square as it collapses (the list keeps its width, so nothing else resizes).
   const navList = useIndicator<HTMLUListElement>(`${page} ${rail}`, "[aria-current='page']")
-  const SidebarToggleIcon = mobile && !collapsed ? X : Menu
   const toggleLabel = mobile
     ? collapsed
       ? 'Menu'
@@ -478,12 +476,20 @@ export function Sidebar({
       }}
       className="sidebar-toggle flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-tab hover:text-ink"
     >
-      <SidebarToggleIcon className="size-6" strokeWidth={1.75} aria-hidden="true" />
-      {mobile && (
-        <span key={String(collapsed)} className="enter-fade">
-          {collapsed ? 'Menu' : 'Close'}
-        </span>
-      )}
+      {/* Lucide's Menu, drawn here so its bars can turn into an X (index.css) */}
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        className="size-6"
+        aria-hidden="true"
+      >
+        <path d="M4 5h16" />
+        <path d="M4 12h16" />
+        <path d="M4 19h16" />
+      </svg>
     </button>
   )
 
@@ -589,10 +595,11 @@ export function Sidebar({
           </ul>
         </nav>
 
-        {/* The AI Coach's chats. Expanded: New conversation, then Pinned and Recents listed, like
-            a chat app's sidebar. In the rail: icons (named by tooltip) for New conversation,
-            Search, and the Pinned and History flyouts. */}
-        {coach && (
+        {/* The chats. Expanded: New conversation, then the AI Coach's Pinned and Recents listed,
+            like a chat app's sidebar. In the rail: icons (named by tooltip) for New conversation
+            and, on the AI Coach, Search and the Pinned and History flyouts. The phone menu has
+            no New conversation (its top bar has one on the AI Coach). */}
+        {(!mobile || (coach && (pinned.length > 0 || recents.length > 0))) && (
           <div
             role="group"
             aria-label="Chats"
@@ -600,34 +607,36 @@ export function Sidebar({
             aria-hidden={mobile && collapsed}
             inert={mobile && collapsed}
           >
-            <div className="space-y-1.5">
-              <ChatControl
-                icon={SquarePen}
-                label="New conversation"
-                onClick={() => openFromSidebar(onNewConversation)}
-              />
-              {rail && (
-                <>
-                  <ChatControl
-                    icon={Search}
-                    label="Search"
-                    aria-keyshortcuts="Meta+K"
-                    onClick={onSearch}
-                  />
-                  {(['pinned', 'history'] as const).map((p) => (
+            {!mobile && (
+              <div className="space-y-1.5">
+                <ChatControl
+                  icon={SquarePen}
+                  label="New conversation"
+                  onClick={() => openFromSidebar(onNewConversation)}
+                />
+                {coach && rail && (
+                  <>
                     <ChatControl
-                      key={p}
-                      icon={p === 'pinned' ? Pin : Clock}
-                      label={p === 'pinned' ? 'Pinned' : 'History'}
-                      aria-haspopup="dialog"
-                      aria-expanded={panel === p}
-                      onClick={openPanel(p)}
+                      icon={Search}
+                      label="Search"
+                      aria-keyshortcuts="Meta+K"
+                      onClick={onSearch}
                     />
-                  ))}
-                </>
-              )}
-            </div>
-            {!rail && (
+                    {(['pinned', 'history'] as const).map((p) => (
+                      <ChatControl
+                        key={p}
+                        icon={p === 'pinned' ? Pin : Clock}
+                        label={p === 'pinned' ? 'Pinned' : 'History'}
+                        aria-haspopup="dialog"
+                        aria-expanded={panel === p}
+                        onClick={openPanel(p)}
+                      />
+                    ))}
+                  </>
+                )}
+              </div>
+            )}
+            {coach && !rail && (
               <>
                 {pinned.length > 0 && <RowSection label="Pinned" rows={pinned} />}
                 {recents.length > 0 && (
