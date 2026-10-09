@@ -1,0 +1,298 @@
+---
+name: WSP Interview Prep
+description: Wall Street Prep's interview prep workspace; a quiet desk where the question and the next action come first.
+colors:
+  bankers-green: '#236747'
+  bankers-green-soft: '#dfede4'
+  progress-green: '#287d56'
+  focus-green: '#287d56'
+  page: '#fafbfa'
+  surface: '#ffffff'
+  sidebar: '#f1f4f2'
+  row: '#edf2ef'
+  tab: '#e7ece9'
+  ink-strong: '#0f1318'
+  ink: '#1f242b'
+  muted: '#606e65'
+  card-body: '#5e6a63'
+  card-border: '#dfe6e1'
+  card-border-hover: '#bdcdc2'
+  field-border: '#d9e0dc'
+  level-easy: '#3fb27f'
+  level-medium: '#e0a42c'
+  level-hard: '#e0605a'
+  bankers-green-dark: '#a0e6bc'
+  bankers-green-soft-dark: '#263e30'
+  page-dark: '#101614'
+  surface-dark: '#1b2420'
+  row-dark: '#1d2a22'
+  ink-strong-dark: '#f4f7f5'
+  ink-dark: '#e8efe9'
+  muted-dark: '#c4d0c7'
+  card-border-dark: '#2b3730'
+typography:
+  headline:
+    fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif'
+    fontSize: '28px'
+    fontWeight: 600
+    lineHeight: '36px'
+    letterSpacing: '-0.035em'
+  title:
+    fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif'
+    fontSize: '15px'
+    fontWeight: 600
+    letterSpacing: '-0.015em'
+  body:
+    fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif'
+    fontSize: '13px'
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif'
+    fontSize: '12px'
+    fontWeight: 500
+rounded:
+  sm: '6px'
+  md: '8px'
+  lg: '12px'
+  full: '9999px'
+spacing:
+  gutter: 'clamp(28px, 3.5vw, 64px)'
+  content-max: '1120px'
+components:
+  button-primary:
+    backgroundColor: '{colors.ink-strong}'
+    textColor: '{colors.page}'
+    rounded: '{rounded.md}'
+    padding: '0 16px'
+    height: '40px'
+  button-primary-hover:
+    backgroundColor: '{colors.ink}'
+  button-brand:
+    backgroundColor: '{colors.bankers-green}'
+    textColor: '{colors.page}'
+    rounded: '{rounded.md}'
+    padding: '0 16px'
+    height: '36px'
+  button-secondary:
+    backgroundColor: '{colors.surface}'
+    textColor: '{colors.ink}'
+    rounded: '{rounded.md}'
+    padding: '0 14px'
+    height: '36px'
+  button-secondary-hover:
+    backgroundColor: '{colors.row}'
+  chip-topic:
+    backgroundColor: '{colors.row}'
+    textColor: '{colors.card-body}'
+    rounded: '7px'
+    height: '34px'
+  chip-topic-selected:
+    backgroundColor: '{colors.bankers-green-soft}'
+    textColor: '{colors.bankers-green}'
+  nav-item-active:
+    backgroundColor: '{colors.bankers-green-soft}'
+    textColor: '{colors.bankers-green}'
+    rounded: '{rounded.md}'
+  input-search:
+    backgroundColor: '{colors.surface}'
+    textColor: '{colors.ink}'
+    rounded: '{rounded.sm}'
+    height: '30px'
+---
+
+# Design System: WSP Interview Prep
+
+## Overview
+
+**Creative North Star: "The Analyst's Desk"**
+
+A quiet, well-ordered workspace where a candidate sits down to practice. Neutral, faintly
+green-tinted paper surfaces; near-black ink; Bankers' Green used sparingly, like a highlighter, for
+what is selected, current or improving. The question in front of the learner and the next action
+always outrank the chrome, the brand and any decoration.
+
+Density is that of a working tool, not a marketing page: small, precise Inter type (mostly 12 to
+14px), hairline borders, rows separated by dividers rather than boxed into cards, and one 1120px
+content column inside generous fluid gutters. It reads as an official Wall Street Prep product:
+direct, rigorous, calm, practical. Every color and component has a dark-theme twin of the same
+name, so both themes are first-class.
+
+**Key Characteristics:**
+
+- Neutral paper and ink; green carries meaning (selection, progress, brand mark), never fills space.
+- Flat at rest; depth comes from tonal steps (page, surface, row, tab), not shadows.
+- Small, exact type with tight negative tracking on headings.
+- Refined and restrained controls: gentle 6 to 12px corners, hairline borders.
+- Light and dark themes are the same tokens, redefined under `.dark`.
+
+## Colors
+
+A near-monochrome green-grey neutral system with a single deep finance green accent.
+
+### Primary
+
+- **Bankers' Green** (#236747; dark #A0E6BC): the brand accent. Page-title icons, the selected tab
+  underline, the active sidebar item's text, selected topic chips, the caret, and the occasional
+  brand-colored action (mock interview start). Token `--color-brand`; the code is the source of
+  truth (older docs' blue #0B8ECC is history).
+- **Bankers' Green Soft** (#DFEDE4; dark #263E30): the quiet fill behind selected things: active
+  sidebar item, selected topic chip, text selection.
+- **Progress Green** (#287D56; dark #8CD6AB): meters and the focus ring (`--color-meter`,
+  `--color-focus`).
+
+### Neutral
+
+- **Paper** (#FAFBFA; dark #101614): the page background.
+- **Surface** (#FFFFFF; dark #1B2420): panels, fields, cards, menus.
+- **Sidebar Wash** (#F1F4F2; dark #141C18): the sidebar, set apart by tone and a #DFE5E1 border.
+- **Row Tint** (#EDF2EF; dark #1D2A22): hover rows, unselected chips, secondary hover fills.
+- **Tab Tint** (#E7ECE9; dark #28362E): segmented tracks and disabled fills.
+- **Ink Strong** (#0F1318; dark #F4F7F5): headings and primary buttons.
+- **Ink** (#1F242B; dark #E8EFE9): body text.
+- **Muted Sage** (#606E65; dark #C4D0C7) and **Card Body** (#5E6A63): secondary text, metadata,
+  unselected tabs.
+- **Hairline** (#DFE6E1; dark #2B3730), **Hairline Hover** (#BDCDC2), **Field Border** (#D9E0DC):
+  dividers, card and field strokes.
+
+### Semantic
+
+- **Difficulty** dots keep their established meaning: Easy #3FB27F, Medium #E0A42C, Hard #E0605A.
+  Same values in both themes.
+
+### Named Rules
+
+**The Highlighter Rule.** Bankers' Green marks what is selected, current or improving. It is never a
+large background fill or a decorative wash. If more than a sliver of a screen is green, something
+is wrong.
+
+**The Twin Token Rule.** Never hard-code a color in a component. Use the `--color-*` token so the
+`.dark` redefinition carries it into the dark theme.
+
+## Typography
+
+**Body Font:** Inter (variable, optical size 14 to 32, weights 400 to 700), with ui-sans-serif,
+system-ui fallback. One family throughout; no display or mono face.
+
+**Character:** a single, precise grotesque used small and tight, like a well-set financial
+document: hierarchy comes from weight, size and tracking rather than from a second typeface.
+
+### Hierarchy
+
+- **Headline** (600, 28px / 36px, -0.035em): page titles in the workspace (`.app-workspace h1`),
+  paired with a 25px Bankers' Green icon. Some views use 26px.
+- **Title** (600, 15 to 18px, -0.015em): section headings and question prompts in lists.
+- **Body** (400, 13 to 14px, about 1.5 line height): answers, coach messages, descriptions.
+- **Label** (500, 11.5 to 12.5px): metadata (topic, difficulty, "Asked 5 ways"), chips, small
+  buttons, search fields.
+
+### Named Rules
+
+**The One Family Rule.** Inter only. Build hierarchy with weight (400, 500, 600) and size, never a
+new font.
+
+## Layout
+
+Two-part app shell: a sidebar (collapsible between 56px and 240px on desktop) and a workspace whose
+content sits in one centered column, max 1120px, with fluid gutters of `clamp(28px, 3.5vw, 64px)`.
+Lists are full-width rows separated by hairline dividers. Below 900px the sidebar becomes a menu
+and the layout stacks; further adjustments at 700, 600, 430 and 360px keep it usable down to 320px
+phones and at 200% zoom.
+
+## Elevation & Depth
+
+Flat by default. Depth is tonal: Paper, then Surface, then Row Tint and Tab Tint, with hairline
+borders where two surfaces meet. Shadows are reserved for things that float above the page.
+
+### Shadow Vocabulary
+
+- **Floating menu** (`box-shadow: 0 8px 24px #0000001f`, Tailwind `shadow-lg` in components):
+  dropdowns, popovers, menus.
+- **Hairline lift** (Tailwind `shadow-sm`): rare, small raised controls.
+
+### Named Rules
+
+**The Flat-At-Rest Rule.** Panels, rows and cards never carry a resting shadow. A shadow means "this
+floats over the page".
+
+## Shapes
+
+Gently rounded and consistent: small controls and fields at 6px, buttons and most containers at 8px,
+larger panels and composers at 10 to 12px, pills and avatars fully round. Borders are 1px hairlines;
+the selected tab is a 2px Bankers' Green underline, not a filled pill.
+
+## Components
+
+### Buttons
+
+Refined and restrained.
+
+- **Shape:** gently rounded (8px).
+- **Primary:** Ink Strong fill with Paper text, 13 to 14px medium, 36 to 40px tall; hover steps to
+  Ink.
+- **Brand:** Bankers' Green fill with Paper text for the key action in a flow (for example starting
+  a mock interview); hover dims slightly (`brightness(0.95)`).
+- **Secondary:** Surface with a Hairline Hover border and Ink text; hover fills Row Tint.
+- **Focus:** a 2px Progress Green outline with a 3px offset on every focusable element.
+
+### Chips
+
+- **Topic chips:** 34px tall, 7px corners, Row Tint fill, Card Body text at 12px.
+- **Selected:** Bankers' Green Soft fill, Bankers' Green text and border, medium weight.
+- **Study states** (Weak, Starred, Mastered) appear as a segmented group of outline toggles with
+  icons; their meanings are fixed.
+
+### Cards / Containers
+
+- **Corner Style:** 8 to 12px.
+- **Background:** Surface on Paper.
+- **Shadow Strategy:** none at rest (see Elevation).
+- **Border:** 1px Hairline; hover steps to Hairline Hover.
+- **Internal Padding:** 12 to 20px.
+
+### Inputs / Fields
+
+- **Style:** Surface fill, 1px border (Field Border or Hairline Hover), 6 to 8px corners, 12.5px
+  text, Muted placeholder.
+- **Focus:** the border shifts to the focus color; the caret is Bankers' Green.
+
+### Navigation
+
+- **Sidebar:** Sidebar Wash background, icon plus label rows. The active item is Bankers' Green Soft
+  with Bankers' Green semibold text; hover is Row Tint. Collapses to an icon rail; becomes a menu
+  on phones.
+- **Tabs** ("Your list" / "All questions"): text tabs on a hairline baseline; selected is Ink Strong
+  with a 2px Bankers' Green underline, unselected is Muted.
+
+### Question Row (signature)
+
+Each question is a full-width row: a small letter-spaced ID (ACC-1), the prompt as a title, then a
+metadata line of icon plus label pairs (frequency, difficulty with its colored bars, "Asked N
+ways"), and quiet icon actions (reveal, star, open) on the right. Rows are separated by hairlines,
+not boxed.
+
+### AI Composer (signature)
+
+One shared composer for Study, Ask Coach and Mock Interview: a rounded Surface field with an
+actions menu, dictation, hands-free voice ("Talk it through") and send, used the same way in every
+AI mode.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** use the `--color-*` tokens for every color so light and dark stay twins.
+- **Do** keep Bankers' Green for selection, progress and the brand mark (The Highlighter Rule).
+- **Do** keep surfaces flat at rest and use tone plus hairlines for structure.
+- **Do** keep every interactive target at least 44px on touch, with the 2px Progress Green focus
+  ring visible, and honor `prefers-reduced-motion`.
+- **Do** use the motion tokens: feedback 120ms, reveal 180ms, disclosure 220ms, easing
+  `cubic-bezier(0.16, 1, 0.3, 1)`.
+
+### Don't:
+
+- **Don't** use the blue #0B8ECC from older WSP design notes; the brand color is Bankers' Green.
+- **Don't** add a second typeface or decorative display type.
+- **Don't** add resting shadows, gradients or large green fills to panels and cards.
+- **Don't** restyle the difficulty colors or the Weak / Starred / Mastered / Flag states; their
+  meanings are locked.

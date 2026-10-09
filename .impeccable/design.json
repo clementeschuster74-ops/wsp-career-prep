@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-09T05:21:42+00:00",
+  "title": "Design System: WSP Interview Prep",
+  "extensions": {
+    "colorMeta": {
+      "bankers-green": {
+        "role": "primary",
+        "displayName": "Bankers' Green",
+        "canonical": "#236747",
+        "tonalRamp": [
+          "oklch(15% 0.08 158)",
+          "oklch(25% 0.08 158)",
+          "oklch(35% 0.08 158)",
+          "oklch(45% 0.08 158)",
+          "oklch(58% 0.08 158)",
+          "oklch(70% 0.08 158)",
+          "oklch(83% 0.08 158)",
+          "oklch(95% 0.08 158)"
+        ]
+      },
+      "bankers-green-soft": {
+        "role": "primary",
+        "displayName": "Bankers' Green Soft",
+        "canonical": "#dfede4"
+      },
+      "progress-green": {
+        "role": "primary",
+        "displayName": "Progress Green",
+        "canonical": "#287d56"
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fafbfa",
+        "tonalRamp": [
+          "oklch(15% 0.008 155)",
+          "oklch(25% 0.008 155)",
+          "oklch(35% 0.008 155)",
+          "oklch(45% 0.008 155)",
+          "oklch(58% 0.008 155)",
+          "oklch(70% 0.008 155)",
+          "oklch(83% 0.008 155)",
+          "oklch(95% 0.008 155)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#ffffff"
+      },
+      "sidebar": {
+        "role": "neutral",
+        "displayName": "Sidebar Wash",
+        "canonical": "#f1f4f2"
+      },
+      "row": {
+        "role": "neutral",
+        "displayName": "Row Tint",
+        "canonical": "#edf2ef"
+      },
+      "tab": {
+        "role": "neutral",
+        "displayName": "Tab Tint",
+        "canonical": "#e7ece9"
+      },
+      "ink-strong": {
+        "role": "neutral",
+        "displayName": "Ink Strong",
+        "canonical": "#0f1318"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1f242b"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Sage",
+        "canonical": "#606e65"
+      },
+      "card-border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dfe6e1"
+      },
+      "level-easy": {
+        "role": "semantic",
+        "displayName": "Easy",
+        "canonical": "#3fb27f"
+      },
+      "level-medium": {
+        "role": "semantic",
+        "displayName": "Medium",
+        "canonical": "#e0a42c"
+      },
+      "level-hard": {
+        "role": "semantic",
+        "displayName": "Hard",
+        "canonical": "#e0605a"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Workspace page titles with a green icon."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings and question prompts."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Answers, coach messages, descriptions."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadata, chips, small buttons, search fields."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-menu",
+        "value": "0 8px 24px #0000001f",
+        "purpose": "Dropdowns, popovers and menus that float over the page."
+      }
+    ],
+    "motion": [
+      {
+        "name": "feedback",
+        "value": "120ms",
+        "purpose": "Hover and press color changes."
+      },
+      {
+        "name": "reveal",
+        "value": "180ms",
+        "purpose": "Menus opening."
+      },
+      {
+        "name": "disclosure",
+        "value": "220ms",
+        "purpose": "Expanding sections."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Default easing."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "900px"
+      },
+      {
+        "name": "tablet",
+        "value": "700px"
+      },
+      {
+        "name": "phone",
+        "value": "600px"
+      },
+      {
+        "name": "small-phone",
+        "value": "430px"
+      },
+      {
+        "name": "tiny",
+        "value": "360px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Default primary action.",
+      "html": "<button class=\"ds-btn-primary\">Start drill</button>",
+      "css": ".ds-btn-primary{height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--color-ink-strong,#0f1318);color:var(--color-page,#fafbfa);font:500 14px/1 Inter,system-ui,sans-serif;transition:background-color 120ms}.ds-btn-primary:hover{background:var(--color-ink,#1f242b)}.ds-btn-primary:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
+    },
+    {
+      "name": "Brand Button",
+      "kind": "button",
+      "refersTo": "button-brand",
+      "description": "The key action in a flow, such as starting a mock interview.",
+      "html": "<button class=\"ds-btn-brand\">Start interview</button>",
+      "css": ".ds-btn-brand{height:36px;padding:0 16px;border:0;border-radius:8px;background:var(--color-brand,#236747);color:var(--color-page,#fafbfa);font:500 13px/1 Inter,system-ui,sans-serif}.ds-btn-brand:hover{filter:brightness(.95)}.ds-btn-brand:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet outline action.",
+      "html": "<button class=\"ds-btn-secondary\">Study the concept</button>",
+      "css": ".ds-btn-secondary{height:36px;padding:0 14px;border:1px solid var(--color-card-border-hover,#bdcdc2);border-radius:8px;background:var(--color-surface,#fff);color:var(--color-ink,#1f242b);font:400 13px/1 Inter,system-ui,sans-serif;transition:background-color 120ms}.ds-btn-secondary:hover{background:var(--color-row,#edf2ef)}.ds-btn-secondary:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "List search with icon.",
+      "html": "<label class=\"ds-search\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input placeholder=\"Search all questions\"></label>",
+      "css": ".ds-search{display:flex;align-items:center;gap:6px;height:30px;width:280px;padding-left:10px;border:1px solid var(--color-card-border-hover,#bdcdc2);border-radius:6px;background:var(--color-surface,#fff);color:var(--color-search-icon,#747474)}.ds-search:focus-within{border-color:var(--color-search-border-focus,#b9bec4)}.ds-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:400 12.5px Inter,system-ui,sans-serif;color:var(--color-ink,#1f242b);caret-color:var(--color-brand,#236747)}"
+    },
+    {
+      "name": "Topic Chip",
+      "kind": "chip",
+      "refersTo": "chip-topic",
+      "description": "Topic filter; selected state uses Bankers' Green Soft.",
+      "html": "<button class=\"ds-chip\">Valuation</button><button class=\"ds-chip\" aria-selected=\"true\">Accounting</button>",
+      "css": ".ds-chip{min-height:34px;padding:0 12px;margin-right:8px;border:1px solid transparent;border-radius:7px;background:var(--color-row,#edf2ef);color:var(--color-card-body,#5e6a63);font:400 12px Inter,system-ui,sans-serif}.ds-chip[aria-selected=true]{background:var(--color-brand-soft,#dfede4);color:var(--color-brand,#236747);border-color:var(--color-brand,#236747);font-weight:500}.ds-chip:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
+    },
+    {
+      "name": "Sidebar Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Sidebar navigation row; active uses Bankers' Green.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" aria-current=\"page\">Question Bank</a><a class=\"ds-nav-item\">AI Coach</a><a class=\"ds-nav-item\">Report Card</a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:2px;width:220px;padding:8px;background:var(--color-sidebar,#f1f4f2)}.ds-nav-item{display:block;padding:9px 10px;border-radius:8px;color:var(--color-ink,#1f242b);font:400 13.5px Inter,system-ui,sans-serif;text-decoration:none;transition:background-color 120ms}.ds-nav-item:hover{background:var(--color-row,#edf2ef)}.ds-nav-item[aria-current=page]{background:var(--color-brand-soft,#dfede4);color:var(--color-brand,#236747);font-weight:600}"
+    },
+    {
+      "name": "Question Row",
+      "kind": "custom",
+      "description": "Signature list row: ID, prompt, metadata.",
+      "html": "<article class=\"ds-qrow\"><div class=\"ds-qid\">ACC-1</div><h3>Walk me through the three financial statements.</h3><p><span class=\"ds-dot\"></span>Easy \u00b7 Always asked \u00b7 Asked 5 ways</p></article>",
+      "css": ".ds-qrow{padding:18px 0;border-top:1px solid var(--color-card-border,#dfe6e1);font-family:Inter,system-ui,sans-serif;max-width:640px}.ds-qid{font:500 11.5px Inter,system-ui,sans-serif;letter-spacing:.08em;color:var(--color-muted,#606e65)}.ds-qrow h3{margin:6px 0;font:600 15px/1.4 Inter,system-ui,sans-serif;letter-spacing:-.015em;color:var(--color-ink-strong,#0f1318)}.ds-qrow p{margin:0;font:400 12px Inter,system-ui,sans-serif;color:var(--color-card-body,#5e6a63)}.ds-dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--color-level-easy,#3fb27f)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Analyst's Desk",
+    "overview": "Density is that of a working tool, not a marketing page: small, precise Inter type (mostly 12 to\n14px), hairline borders, rows separated by dividers rather than boxed into cards, and one 1120px\ncontent column inside generous fluid gutters. It reads as an official Wall Street Prep product:\ndirect, rigorous, calm, practical. Every color and component has a dark-theme twin of the same\nname, so both themes are first-class.",
+    "keyCharacteristics": [
+      "Neutral paper and ink; green carries meaning (selection, progress, brand mark), never fills space.",
+      "Flat at rest; depth comes from tonal steps (page, surface, row, tab), not shadows.",
+      "Small, exact type with tight negative tracking on headings.",
+      "Refined and restrained controls: gentle 6 to 12px corners, hairline borders.",
+      "Light and dark themes are the same tokens, redefined under `.dark`."
+    ],
+    "rules": [
+      {
+        "name": "The Highlighter Rule",
+        "body": "Bankers' Green marks what is selected, current or improving. It is never a large background fill or a decorative wash. If more than a sliver of a screen is green, something is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Twin Token Rule",
+        "body": "Never hard-code a color in a component. Use the `--color-*` token so the `.dark` redefinition carries it into the dark theme.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Inter only. Build hierarchy with weight (400, 500, 600) and size, never a new font.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-At-Rest Rule",
+        "body": "Panels, rows and cards never carry a resting shadow. A shadow means \"this floats over the page\".",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use the `--color-*` tokens for every color so light and dark stay twins.",
+      "**Do** keep Bankers' Green for selection, progress and the brand mark (The Highlighter Rule).",
+      "**Do** keep surfaces flat at rest and use tone plus hairlines for structure.",
+      "**Do** keep every interactive target at least 44px on touch, with the 2px Progress Green focus ring visible, and honor `prefers-reduced-motion`.",
+      "**Do** use the motion tokens: feedback 120ms, reveal 180ms, disclosure 220ms, easing `cubic-bezier(0.16, 1, 0.3, 1)`."
+    ],
+    "donts": [
+      "**Don't** use the blue #0B8ECC from older WSP design notes; the brand color is Bankers' Green.",
+      "**Don't** add a second typeface or decorative display type.",
+      "**Don't** add resting shadows, gradients or large green fills to panels and cards.",
+      "**Don't** restyle the difficulty colors or the Weak / Starred / Mastered / Flag states; their meanings are locked."
+    ]
+  }
+}
