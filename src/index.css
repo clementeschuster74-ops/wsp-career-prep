@@ -1810,6 +1810,16 @@ select {
   width: 216px;
   margin-inline: 14px 10px;
 }
+/* The toggle's three bars turn: into an X while the phone menu is open, a quarter turn while the
+   wide sidebar is a rail. */
+.sidebar-toggle :is(svg, path) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    rotate var(--motion-reveal) var(--motion-ease-out),
+    translate var(--motion-reveal) var(--motion-ease-out),
+    opacity var(--motion-reveal) var(--motion-ease-out);
+}
 @media (min-width: 901px) {
   /* Above the workspace, so the rail's tooltips aren't painted under its header. */
   .sidebar-frame {
@@ -1821,6 +1831,9 @@ select {
   .sidebar-toggle {
     width: 44px;
     height: 44px;
+  }
+  .sidebar-toggle[aria-expanded='false'] > svg {
+    rotate: 90deg;
   }
   /* Collapsed, the nav is a 56px icon rail: 44px targets centered under the toggle. */
   .sidebar-frame[data-collapsed='true'] .sidebar-link {
@@ -2035,22 +2048,30 @@ select {
     font-size: 16px;
   }
   .sidebar-toggle {
-    width: 84px;
-    gap: 6px;
-    padding-inline: 8px;
-    border: 0;
     border-radius: 8px;
-    background: transparent;
     color: var(--color-ink);
-    font-size: 14px;
-    font-weight: 600;
   }
-  .sidebar-toggle > svg {
-    width: 20px;
-    height: 20px;
+  /* Open, the top and bottom bars meet at the middle's center as an X; the middle fades. */
+  .sidebar-toggle[aria-expanded='true'] path:first-child {
+    translate: 0 7px;
+    rotate: 45deg;
+  }
+  .sidebar-toggle[aria-expanded='true'] path:nth-child(2) {
+    opacity: 0;
+  }
+  .sidebar-toggle[aria-expanded='true'] path:last-child {
+    translate: 0 -7px;
+    rotate: -45deg;
   }
   .sidebar-toggle:hover {
     background: var(--color-tab);
+  }
+  /* A tablet's bar has room for a larger icon. */
+  @media (min-width: 600px) {
+    .sidebar-toggle > svg {
+      width: 28px;
+      height: 28px;
+    }
   }
 }
 /* Phones, and touch screens that keep the desktop sidebar (a landscape tablet): 44px sidebar targets. */
@@ -2061,16 +2082,6 @@ select {
   }
   .app-sidebar button[role='switch']::after {
     inset: -12px -4px;
-  }
-}
-@media (max-width: 360px) {
-  .sidebar-brand {
-    justify-content: flex-end;
-  }
-  /* With the AI Coach's action on the right, the logo centers between it and the toggle. */
-  .sidebar-brand:has(> .sidebar-brand-action) {
-    justify-content: center;
-    padding-inline: 84px 44px;
   }
 }
 /* Sideways submenus need room for both levels, including the desktop sidebar. */
