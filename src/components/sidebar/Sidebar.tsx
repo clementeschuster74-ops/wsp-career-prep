@@ -293,7 +293,7 @@ export function Sidebar({
         >
           <ul
             ref={navList}
-            className="slide-indicator space-y-1 before:rounded-lg before:bg-brand-soft"
+            className="slide-indicator space-y-1.5 before:rounded-lg before:bg-brand-soft"
           >
             {PAGES.map((p) => (
               <li key={p.id}>
@@ -302,7 +302,7 @@ export function Sidebar({
                   onClick={() => openFromSidebar(() => onNavigate(p.id))}
                   aria-current={page === p.id ? 'page' : undefined}
                   className={cn(
-                    'sidebar-link flex h-10 w-full items-center gap-3 rounded-lg px-4 text-left text-[14px] transition-colors',
+                    'sidebar-link flex h-11 w-full items-center gap-3 rounded-lg px-4 text-left text-[15px] transition-colors',
                     page === p.id
                       ? 'font-semibold text-brand'
                       : 'text-ink hover:bg-row hover:text-ink-strong',
@@ -312,7 +312,7 @@ export function Sidebar({
                     {p.id === 'coaching' ? (
                       <CoachMark className={cn('size-6', page !== p.id && 'grayscale')} />
                     ) : (
-                      <p.icon className="size-[18px] shrink-0" strokeWidth={1.75} />
+                      <p.icon className="size-5 shrink-0" strokeWidth={1.75} />
                     )}
                   </span>
                   <span className="sidebar-label">{p.label}</span>
@@ -331,10 +331,10 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => openFromSidebar(onNewConversation)}
-            className="sidebar-link flex h-10 w-full items-center gap-3 rounded-lg px-4 text-left text-[14px] text-ink transition-colors hover:bg-row hover:text-ink-strong"
+            className="sidebar-link flex h-11 w-full items-center gap-3 rounded-lg px-4 text-left text-[15px] text-ink transition-colors hover:bg-row hover:text-ink-strong"
           >
             <span className="flex size-6 shrink-0 items-center justify-center">
-              <SquarePen className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <SquarePen className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <span className="sidebar-label">New conversation</span>
           </button>
