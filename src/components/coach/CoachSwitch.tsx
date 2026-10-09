@@ -1,4 +1,5 @@
 import type { CoachTab } from '@/lib/coachMode'
+import { useIndicator } from '@/lib/motion'
 import { rovingTabs } from '@/lib/utils'
 
 const TABS: { id: CoachTab; label: string }[] = [
@@ -6,9 +7,8 @@ const TABS: { id: CoachTab; label: string }[] = [
   { id: 'sessions', label: 'Sessions' },
 ]
 
-// The AI Coach's small Chat | Sessions switch: two equal tabs on a Tab Tint track, with a Surface
-// pill that slides to the selected one (instant under reduced motion). Self-contained, so a shared
-// sliding-indicator primitive can replace it later.
+// The AI Coach's small Chat | Sessions switch: two equal tabs on a Tab Tint track, with the shared
+// sliding indicator as the Surface pill under the selected one.
 export function CoachSwitch({
   value,
   onChange,
@@ -19,12 +19,13 @@ export function CoachSwitch({
   // The content the tabs control.
   panelId: string
 }) {
+  const pill = useIndicator<HTMLDivElement>(value)
   return (
     <div
+      ref={pill}
       role="tablist"
       aria-label="AI Coach"
-      className="coach-switch"
-      data-tab={value}
+      className="coach-switch slide-indicator"
       onBlur={rovingTabs.onBlur}
       onKeyDown={(event) => {
         rovingTabs.onKeyDown(event)
@@ -34,7 +35,6 @@ export function CoachSwitch({
         if (next && next !== focused) next.click()
       }}
     >
-      <span className="coach-switch-pill" aria-hidden="true" />
       {TABS.map((tab) => (
         <button
           key={tab.id}
