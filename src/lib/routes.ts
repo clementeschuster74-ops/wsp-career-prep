@@ -16,13 +16,13 @@ import {
 //   /questions/ACC-12           one question (same query: the list it's stepping through)
 //   /sessions?topic=valuation   Study Sessions, on a topic tab
 //   /sessions/acc-fs-1          one study session
-//   /mock-interviews, /report-card (old /focus-areas links land there too)
-// "/" and anything unknown show Study Sessions.
+//   /mock-interviews, /progress (old /report-card and /focus-areas links land there too)
+// "/" and anything unknown show Progress, the landing page.
 export const PAGE_PATH: Record<Page, string> = {
   'question-bank': '/questions',
   coaching: '/sessions',
   'mock-interviews': '/mock-interviews',
-  'report-card': '/report-card',
+  'report-card': '/progress',
   'resume-builder': '/resume-builder',
   coach: '/coach',
   books: '/books',
@@ -32,11 +32,11 @@ export const PAGE_PATH: Record<Page, string> = {
 }
 
 export function pageOf(path: string): Page {
-  if (path === '/focus-areas') return 'report-card'
+  if (path === '/focus-areas' || path === '/report-card') return 'report-card'
   const hit = (Object.entries(PAGE_PATH) as [Page, string][]).find(
     ([, p]) => path === p || path.startsWith(`${p}/`),
   )
-  return hit ? hit[0] : 'coaching'
+  return hit ? hit[0] : 'report-card'
 }
 
 // The part of the path after a page's own, e.g. "ACC-12" in /questions/ACC-12.

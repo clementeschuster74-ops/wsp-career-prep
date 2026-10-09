@@ -9,6 +9,7 @@ import {
 import type { Question } from './questions'
 import { yourList } from './relevance'
 import { syllabusFor } from './syllabus'
+import { midSentence } from '@/lib/utils'
 
 // Demo progress, for people reviewing the prototype: a made-up student partway through preparing
 // for the role, so the Report Card, Your list's filters, For you and the sidebar have something to
@@ -97,14 +98,14 @@ export function loadDemoProgress(role: Role) {
       messages: [
         {
           from: 'coach',
-          text: `Let's start with ${marked[0].title.toLowerCase()}. In your own words, how does it work?`,
+          text: `Let's start with ${midSentence(marked[0].title)}. In your own words, how does it work?`,
         },
         { from: 'student', text: 'I think I have the idea, but I get stuck explaining why.' },
         {
           from: 'coach',
           text: done
             ? 'That covers everything in this session. Nicely done.'
-            : `Good. Next, ${items[marked.length]?.title.toLowerCase() ?? 'the last piece'}.`,
+            : `Good. Next, ${items[marked.length] ? midSentence(items[marked.length].title) : 'the last piece'}.`,
         },
       ],
       current: done ? 'done' : (items[marked.length]?.id ?? null),

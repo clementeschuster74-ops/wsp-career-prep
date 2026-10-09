@@ -1508,21 +1508,8 @@ select {
   .report-card {
     padding-top: 24px;
   }
-  .report-card > section[aria-label='Readiness'] {
+  .report-level {
     padding: 16px;
-  }
-  .report-card [aria-label='Levels'] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 12px;
-  }
-  .report-metrics {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .report-metrics figure {
-    width: auto;
-    min-width: 0;
   }
   .report-explanation {
     width: min(340px, calc(100vw - 32px));
@@ -1530,7 +1517,11 @@ select {
     overflow-y: auto;
   }
 }
-@media (max-width: 1100px) {
+/* Below tablet width each topic row stacks: name, level and score, the bar, then its action. */
+@media (max-width: 760px) {
+  .report-topic-head {
+    display: none;
+  }
   .report-topic {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 10px 12px;
@@ -1593,4 +1584,35 @@ select {
 }
 .answer-surface[data-open='false'] .answer-drill {
   margin-top: 0;
+}
+
+/* The practice grid shows the past year where it fits, then 26 weeks, then 13 on phones. Its
+   squares grow with the space, from 10px to 16px, so the weeks shown span the card. */
+.practice-grid {
+  container-type: inline-size;
+}
+.practice-grid > * {
+  --weeks: 52;
+  --cell: clamp(10px, (100cqi - 40px) / var(--weeks) - 3px, 16px);
+}
+/* Its squares are data points, not controls, so the phone touch-target minimum doesn't apply. */
+.app-workspace .practice-grid button[type='button'] {
+  min-width: 0;
+  min-height: 0;
+}
+@container (max-width: 820px) {
+  .practice-grid > * {
+    --weeks: 26;
+  }
+  .practice-old {
+    display: none;
+  }
+}
+@container (max-width: 430px) {
+  .practice-grid > * {
+    --weeks: 13;
+  }
+  .practice-recent {
+    display: none;
+  }
 }

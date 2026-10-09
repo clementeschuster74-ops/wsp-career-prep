@@ -9,9 +9,9 @@ it('groups Study, Coach and mocks under one sidebar item and puts Paper LBO in Q
   render(<App />)
   const nav = within(screen.getByRole('navigation', { name: 'Main' }))
   expect(nav.getAllByRole('button').map((button) => button.textContent)).toEqual([
+    'Progress',
     'Question Bank',
     'AI Coach',
-    'Report Card',
     'Resume Builder',
     'Networking',
     'Books',

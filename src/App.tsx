@@ -34,10 +34,17 @@ const QuestionBank = lazy(() =>
 const MockInterviews = lazy(() =>
   import('@/components/mock/MockInterviews').then((m) => ({ default: m.MockInterviews })),
 )
-// The Report Card reads the same questions, so it loads on demand too.
+// Progress, the landing page, reads the same questions, so it loads on demand too.
 const ReportCard = lazy(() =>
   import('@/components/report/ReportCard').then((m) => ({ default: m.ReportCard })),
 )
+// Once the first screen is up, fetch the other big pages in the background so they open fast.
+const prefetch = () => {
+  void import('@/components/questions/QuestionBank')
+  void import('@/components/mock/MockInterviews')
+}
+if (typeof window !== 'undefined')
+  window.addEventListener('load', () => (window.requestIdleCallback ?? setTimeout)(prefetch))
 
 // "Build your own session" is switched off for now. Its pieces are still in the repo
 // (BuildSessionPanel, StartSessionButton, data/matching.ts, custom sessions in data/sessions.ts)

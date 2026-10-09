@@ -14,8 +14,8 @@ test('unrelated sidebar navigation retains the entire unfinished mock setup', as
   await user.click(await screen.findByRole('button', { name: /Technical-Heavy/ }))
   const draft = screen.getByRole('textbox', { name: 'Message the coordinator' })
   await user.type(draft, 'Keep this while checking progress')
-  await user.click(screen.getByRole('button', { name: 'Report Card' }))
-  await screen.findByRole('heading', { name: 'Report Card' })
+  await user.click(screen.getByRole('button', { name: 'Progress' }))
+  await screen.findByRole('heading', { name: 'Progress' })
   expect(screen.queryByRole('button', { name: 'Ask Coach' })).not.toBeInTheDocument()
   await user.keyboard('2')
   await user.click(screen.getByRole('button', { name: 'AI Coach' }))
@@ -51,10 +51,10 @@ test('sidebar returns to Ask Coach and the Mock Interview mode opens its home', 
   render(<App />)
   await user.click(
     within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', {
-      name: 'Report Card',
+      name: 'Progress',
     }),
   )
-  await screen.findByRole('heading', { name: 'Report Card' })
+  await screen.findByRole('heading', { name: 'Progress' })
   await user.click(
     within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', {
       name: 'AI Coach',

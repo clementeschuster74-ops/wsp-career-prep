@@ -1,7 +1,7 @@
 # WSP Career Prep
 
 A working prototype of WSP's interview prep app: a role-based question bank with AI-scored drills,
-AI-tutored study sessions, AI mock interviews, and a Report Card. What it does and why is in
+AI-tutored study sessions, AI mock interviews, and a Progress dashboard. What it does and why is in
 [docs/PRODUCT_OVERVIEW.md](docs/PRODUCT_OVERVIEW.md); how questions, concepts and roles fit together
 is in [docs/DATA_ARCHITECTURE.md](docs/DATA_ARCHITECTURE.md).
 
@@ -14,7 +14,7 @@ Vite + React 19 + TypeScript + Tailwind CSS v4, with packaged Python and Node se
 
 ## Combined laptop workspace
 
-The six-item sidebar contains Question Bank, AI Coach, Report Card, Resume Builder, Networking, and Books. AI Coach contains three equal modes: Study, Ask Coach, and Mock Interview. Existing study and mock URLs, history, and unfinished work remain available when switching modes. The Books tab is retained as an empty library; its PDFs, packs and knowledge payload are excluded from this release to fit 512 MB hosting. Paper LBO lives in Question Bank. Double-click `Start WSP Workspace.command` or run `npm run start:workspace`; the launcher remembers this checkout's selected port in the ignored `.workspace-port` file so saved browser data stays on the same origin. On first use it picks a free port from 18897–18906 without stopping another process.
+The six-item sidebar contains Progress (the landing page), Question Bank, AI Coach, Resume Builder, Networking, and Books. AI Coach contains three equal modes: Study, Ask Coach, and Mock Interview. Existing study and mock URLs, history, and unfinished work remain available when switching modes. The Books tab is retained as an empty library; its PDFs, packs and knowledge payload are excluded from this release to fit 512 MB hosting. Paper LBO lives in Question Bank. Double-click `Start WSP Workspace.command` or run `npm run start:workspace`; the launcher remembers this checkout's selected port in the ignored `.workspace-port` file so saved browser data stays on the same origin. On first use it picks a free port from 18897–18906 without stopping another process.
 
 Use the HTTP workspace tab opened by the launcher for Resume Builder, Networking, Coach, Books, and Paper LBO. Resume Builder runs the bundled `runtime/resume` engine on local port 18895; the first launch installs its dependencies into the ignored `.workspace-runtime/` (needs `uv`, `node` 22 and `npm`). The combined app uses its packaged Coach backend on local port 4195; the original Books-enabled app on 4194 remains independent. See [integration and saved-data instructions](resume-builder/README.md). Opening the HTML directly still supports interview content, but protected embedded modules require the same-origin HTTP gateway and show recovery instructions otherwise.
 
@@ -119,6 +119,7 @@ npm run dev
 | `ANTHROPIC_API_KEY`      | Claude, for drills, study sessions and mock interviews                               |
 | `ANTHROPIC_WORKSPACE_ID` | Only if the key isn't scoped to a workspace                                          |
 | `DRILL_MODEL`            | Optional. The Claude model (default `claude-opus-5-5`)                               |
+| `DRILL_EFFORT`           | Optional. Its effort: `low` (default), `medium`, `high`, `xhigh` or `max`            |
 | `ELEVENLABS_API_KEY`     | The spoken voice. Without it (and the voice ID) the browser's built-in voice is used |
 | `ELEVENLABS_VOICE_ID`    | The ElevenLabs voice                                                                 |
 | `ELEVENLABS_MODEL`       | Optional (default `eleven_v4_turbo`)                                                 |
@@ -149,7 +150,7 @@ sessions and mock interviews to scripted replies.
     and drills
   - `session/`: a study session with the AI tutor
   - `mock/`: Mock Interviews (the setup coordinator, the interview, results)
-  - `report/`: the Report Card
+  - `report/`: Progress, the landing page (next step, practice grid, level, topics)
   - `home/`: Study Sessions' cards, topic tabs and For you
   - `sidebar/`: main nav, recent sessions and interviews, the demo progress menu
   - `search/`: search across study history (⌘K)
@@ -159,7 +160,7 @@ sessions and mock interviews to scripted replies.
   - `tiers/`: each question's tier (must-know / essential) for each role, the source of "your list"
   - `concepts/`: the concept map per topic, and each study session's syllabus
   - `chapters/`: the study sessions, one file per topic
-  - `relevance.ts` (your list), `readiness.ts` (Report Card), `mock.ts` and `mockCatalog.ts` (mock
+  - `relevance.ts` (your list), `readiness.ts` (level), `activity.ts` (practice by day), `mock.ts` and `mockCatalog.ts` (mock
     interviews), `progress.ts` (everything the student has done, kept in `localStorage`), `demo.ts`
     (the reviewers' demo progress)
   - `curriculum.ts`: topics, roles, and each topic's priority by role (from the Red Book)

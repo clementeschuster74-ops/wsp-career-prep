@@ -1,0 +1,47 @@
+import { expect, test } from 'vitest'
+import { activityByDay, dayKey, practiceByTopic, practiceStats } from './activity'
+import type { Progress } from './progress'
+import { questionByNumber } from './questions'
+
+const acc1 = questionByNumber('ACC-1')!
+
+const now = new Date(2026, 9, 9, 12).getTime()
+const daysAgo = (n: number, hour = 9) => new Date(2026, 9, 9 - n, hour).getTime()
+
+const progress = {
+  starred: {},
+  focus: {},
+  conversations: {},
+  drills: {
+    [acc1.id]: {
+      verdict: 'ready',
+      at: daysAgo(0),
+      attempts: [
+        { at: daysAgo(1), verdict: 'almost', points: ['hit', 'miss'] },
+        { at: daysAgo(0), verdict: 'ready', points: ['hit', 'hit'] },
+      ],
+    },
+    'VAL-2': { verdict: 'almost', at: daysAgo(40) },
+  },
+  sessions: { [acc1.lesson]: { 'cash-flow': { status: 'understood', at: daysAgo(1) } } },
+  mocks: {},
+} as unknown as Progress
+
+test('counts every answer and concept on its day', () => {
+  const days = activityByDay(progress)
+  expect(days.get(dayKey(daysAgo(0)))).toEqual({ answered: 1, concepts: 0 })
+  expect(days.get(dayKey(daysAgo(1)))).toEqual({ answered: 1, concepts: 1 })
+  expect(days.get(dayKey(daysAgo(40)))).toEqual({ answered: 1, concepts: 0 })
+})
+
+test('stats follow the range; the streak runs back from today', () => {
+  const week = practiceStats(progress, 7, now)
+  expect(week).toMatchObject({ answered: 2, concepts: 1, activeDays: 2, streak: 2, sinceLast: 0 })
+  expect(practiceStats(progress, null, now)).toMatchObject({ answered: 3, concepts: 1 })
+})
+
+test('practice by topic, most practiced first', () => {
+  expect(practiceByTopic(progress, 7, now)).toEqual([
+    { topic: 'Accounting', total: 3, answered: 2, concepts: 1 },
+  ])
+})
