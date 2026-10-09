@@ -60,7 +60,7 @@ try {
           for (const [route, name, search] of [
             ['questions', 'Clear search', 'Search your list'],
             ['sessions', 'Clear search', 'Search all sessions'],
-            ['report-card', 'How your level is worked out'],
+            ['progress', 'How your level is worked out'],
             ['mock-interviews/new', 'Back to Mock Interviews'],
           ]) {
             await page.goto(`${origin}/WSP%20Interview%20Prep.html#/${route}`)

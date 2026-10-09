@@ -27,8 +27,8 @@ try {
   for(const theme of ['light','dark']) for(const reducedMotion of ['no-preference','reduce']) for(const width of [320,390,430,768,896]) {
     const page=await browser.newPage({viewport:{width,height:844},reducedMotion});
     await page.addInitScript(theme=>localStorage.setItem('theme',theme),theme);
-    await page.goto(`${origin}/WSP%20Interview%20Prep.html#/report-card`);
-    await page.getByRole('heading',{name:'Report Card',exact:true}).waitFor();
+    await page.goto(`${origin}/WSP%20Interview%20Prep.html#/progress`);
+    await page.getByRole('heading',{name:'Progress',exact:true}).waitFor();
     await page.screenshot({path:`output/mobile/menu-trigger-${width}-${theme}.png`});
     await checkHeader(page,width);
     const mainBefore=await page.locator('main').boundingBox();

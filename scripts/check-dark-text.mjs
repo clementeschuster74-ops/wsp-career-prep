@@ -41,7 +41,7 @@ try {
     });
     const page = await context.newPage();
     page.on('pageerror', error => failures.push(`${width}/${theme}: ${error.message}`));
-    for (const route of ['sessions', 'coach', 'mock-interviews', 'questions', 'questions/ACC-1?drill=1', 'paper-lbo', 'report-card', 'books', 'resume-builder', 'networking']) {
+    for (const route of ['sessions', 'coach', 'mock-interviews', 'questions', 'questions/ACC-1?drill=1', 'paper-lbo', 'progress', 'books', 'resume-builder', 'networking']) {
       const label = `${route.replace(/[^a-z0-9]/gi, '-')}-${width}-${theme}`;
       await page.goto(`${origin}/WSP%20Interview%20Prep.html#/${route}`);
       await page.locator('.app-sidebar').waitFor();

@@ -13,8 +13,8 @@ try {
   for (const theme of ['light', 'dark']) for (const width of [430, 320, 390, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 932 }, reducedMotion: 'reduce' });
     await page.addInitScript(theme => localStorage.setItem('theme', theme), theme);
-    await page.goto(`${origin}/WSP%20Interview%20Prep.html#/report-card`);
-    await page.getByRole('heading', { name: 'Report Card', exact: true }).waitFor();
+    await page.goto(`${origin}/WSP%20Interview%20Prep.html#/progress`);
+    await page.getByRole('heading', { name: 'Progress', exact: true }).waitFor();
     if (width < 1000) await page.getByRole('button', { name: 'Menu', exact: true }).click();
     const themeControl = page.getByRole('switch', { name: 'Dark theme' });
     const demo = page.getByRole('button', { name: 'Demo progress', exact: true });

@@ -12,7 +12,7 @@ await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const results = [], failures = [];
 const viewports = process.env.MOBILE_QUICK ? [{width:320,height:844}] : [{width:320,height:844},{width:390,height:844},{width:430,height:932},{width:844,height:390},{width:390,height:420},{width:768,height:1024},{width:1440,height:900}];
-const routes = ['questions','questions/ACC-1?drill=1','paper-lbo','coach','mock-interviews/new','sessions','sessions/bh-s-2','report-card','resume-builder','networking','books'];
+const routes = ['questions','questions/ACC-1?drill=1','paper-lbo','coach','mock-interviews/new','sessions','sessions/bh-s-2','progress','resume-builder','networking','books'];
 try {
   for (const viewport of viewports) for (const theme of ['dark','light']) {
     const context = await browser.newContext({viewport, reducedMotion:'reduce'});
