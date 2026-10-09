@@ -72,8 +72,10 @@ Builder's Gemini dictation and other Gemini features are unchanged.
   engine returns the text with `session.commentary.append` for GPT-Live to say. Typed text while
   voice is on goes the same way (with `delegation_id: null`). If DeepSeek isn't configured, voice
   says so.
-- **Spend limits**: a hard 10-minute session, a 60-second idle timeout, one session per browser
-  tab, at most six session starts per 10 minutes per gateway, and a graceful close
+- **Spend limits**: sized for a full mock interview of about an hour: a hard 75-minute session
+  (with "About 2 minutes left in this voice session" two minutes before), a 5-minute idle timeout
+  so thinking pauses and muting don't end it, one session per browser tab, at most six session
+  starts per 10 minutes per gateway, and a graceful close
   (`session.close`, then `session.closed` with `usage.seconds`) on End and on hiding the tab;
   `pagehide` sends `session.close` and releases at once. Muting turns the microphone track off but
   doesn't stop billing, so the idle timeout still applies.
