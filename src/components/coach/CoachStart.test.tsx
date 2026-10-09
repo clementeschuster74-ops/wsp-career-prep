@@ -142,7 +142,11 @@ test('Mock interview starts setup with the message as the student’s first turn
 }, 15000)
 
 test('Jump back in: study and mock in progress, newest first, then suggestions', async () => {
+  // The study a second older than the mock: saved in the same millisecond, they'd tie.
+  const now = Date.now()
+  vi.spyOn(Date, 'now').mockReturnValue(now - 1000)
   recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'understood')
+  vi.mocked(Date.now).mockRestore()
   saveMock(
     startMock({ ...DEFAULT_SETUP, mix: 'technical', length: 'quick' }, 'Investment Banking', {
       drills: {},
