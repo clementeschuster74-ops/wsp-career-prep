@@ -111,8 +111,8 @@ test('a question opens as a study card; the Coach opens only on request, beside 
   await user.click(crumb.getByRole('button', { name: 'Accounting' }))
   expect(onTopic).toHaveBeenCalledTimes(1)
 
-  // The student's own tags sit by the star, one at most; the score stays read-only
-  expect(screen.getByText('Not yet scored')).toBeInTheDocument()
+  // The student's own tags sit by the star, one at most; the card shows no score
+  expect(screen.queryByText(/score/i)).not.toBeInTheDocument()
   const mastered = screen.getByRole('button', { name: 'Mark as mastered' })
   const weak = screen.getByRole('button', { name: 'Mark as weak' })
   await user.click(mastered)

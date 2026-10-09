@@ -366,18 +366,17 @@ A question's own page (QuestionDetail): above it, a quiet "‹ Question Bank" ba
 Filters and Contents on the right (icons only on phones). The card, a 16px-radius Surface with a
 soft two-layer lift, one centered column up to 780px wide, reads top to bottom:
 
-- **Top row**: a muted breadcrumb, Topic / Section / **ID** (the section truncates first), the
-  difficulty, and on the right the read-only score ("Last score N/10" with its band dot, or "Not
-  yet scored").
+- **Top row**: a muted breadcrumb, Topic / Section / **ID** (the section truncates first), then
+  the difficulty. No score: it isn't what the student needs while studying the card.
 - **The question** as the hero: 24 to 32px semibold, centered, balanced, with fixed space above
   it, so revealing the answer never moves it; only the space under it closes up, easing with the
   answer.
 - **The answer**, once revealed, after a hairline: the ideal answer (16px at a 66ch measure), "Also
   asked as" (the other wordings), then "Key points to remember" (small Bankers' Green dots; a
   "Watch out" point gets an amber triangle). Labels are 13px semibold Muted, sentence case.
-- **Actions**, in order: the Bankers' Green "Reveal answer" (primary; full width on phones), the
-  muted crown, star and triangle (tertiary), the Coach glyph in Bankers' Green after them
-  (secondary; "Ask Coach" opens the Coach) and a "…" menu holding "Report a problem". All are
+- **Actions**, in order: the Bankers' Green "Reveal answer" (primary; full width on phones), then
+  muted icons in one color: the crown, star and triangle, the Coach glyph ("Ask Coach" opens the
+  Coach) and a "…" menu holding "Report a problem". All are
   plain 22px icons in 44px round hit areas, no boxes; a mark that is on grows to 1.18
   (`--motion-feedback`). On phones the icons sit centered under Reveal. Revealed, the button
   becomes a quiet Row Tint "Hide answer" and Next turns Bankers' Green.

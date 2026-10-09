@@ -26,7 +26,7 @@ import {
   type RefObject,
 } from 'react'
 import { CHAPTERS, type Chapter } from '@/data/curriculum'
-import { lastScore, scoreBandOf, toggleStar, toggleTag, useProgress } from '@/data/progress'
+import { toggleStar, toggleTag, useProgress } from '@/data/progress'
 import { TAGS } from '@/data/questionMeta'
 import { DIFFICULTIES, numberOf, type Question } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
@@ -38,7 +38,7 @@ import { Modal } from '@/components/shared/Modal'
 import { AnswerText } from './AnswerText'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { DrillPanel } from './DrillPanel'
-import { DifficultyIcon, ScoreDot, StarIcon, TAG_UI, Tooltip, Wordings } from './MetaIcons'
+import { DifficultyIcon, StarIcon, TAG_UI, Tooltip, Wordings } from './MetaIcons'
 import { ReportDialog } from './ReportProblem'
 
 // One question on its own page, as a study card. `list` is the filtered list the student opened it
@@ -147,9 +147,6 @@ export function QuestionDetail({
     refocus.current = true
     exit(panelRef.current, () => setDrillMode(null))
   }
-  const lastDrill = progress.drills[x.id]
-  // Drills saved before scores were kept count as not scored yet
-  const score = lastScore(lastDrill)
   const tag = progress.tags[x.id]
   const [contentsOpen, setContentsOpen] = useState(false)
   const wordingsId = useId()
@@ -269,11 +266,6 @@ export function QuestionDetail({
               <DifficultyIcon level={x.difficulty} />
               {difficulty}
             </span>
-            {/* How the latest drill scored: read-only, the Coach sets it */}
-            <p className="ml-auto flex min-h-11 shrink-0 items-center gap-2 tabular-nums">
-              <ScoreDot band={scoreBandOf(lastDrill)} />
-              {score !== undefined ? `Last score ${score}/10` : 'Not yet scored'}
-            </p>
           </div>
 
           <div className="question-stage" data-revealed={revealed || undefined}>
@@ -397,7 +389,7 @@ export function QuestionDetail({
                   aria-expanded={drilling}
                   aria-controls={panelId}
                   onClick={openDrill}
-                  className={cn(markButton, 'text-brand')}
+                  className={cn(markButton, 'text-icon-muted hover:text-ink-strong')}
                 >
                   <CoachMark className="size-[22px]" />
                 </button>
