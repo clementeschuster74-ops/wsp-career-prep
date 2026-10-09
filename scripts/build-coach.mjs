@@ -53,13 +53,14 @@ const adaptedSession = session.replace(endBoundary, endBoundary + `    if (coach
 `);
 // The pinned composer assumes at least 160px above it. Embedded landscape windows
 // can be shorter; overlay the composer within the viewport instead of clipping actions.
+// The question chooser needs room for its controls and about four results (480px).
 const composerPath = resolve(source, 'src/features/coach/CoachComposer.tsx');
 const composer = await readFile(composerPath, 'utf8');
 assert.equal(sha256(composer), '518036d0885590c905627efaff10631f4db850374389c1b650f735acaaf2757f', 'Coach composer source changed; review popover adaptation.');
 const popoverBoundary = '          bottom: Math.max(viewportPadding, window.innerHeight - rect.top + 10),\n          maxHeight: Math.max(160, rect.top - 26),';
 assert.equal(composer.split(popoverBoundary).length, 2, 'Coach popover positioning boundary changed.');
-const adaptedComposer = composer.replace(popoverBoundary, `          bottom: rect.top - 26 < 160 ? viewportPadding : Math.max(viewportPadding, window.innerHeight - rect.top + 10),
-          maxHeight: Math.max(0, rect.top - 26 < 160 ? window.innerHeight - viewportPadding * 2 : rect.top - 26),`);
+let adaptedComposer = composer.replace(popoverBoundary, `          bottom: rect.top - 26 < (popover === "questions" ? 480 : 160) ? viewportPadding : Math.max(viewportPadding, window.innerHeight - rect.top + 10),
+          maxHeight: Math.max(0, rect.top - 26 < (popover === "questions" ? 480 : 160) ? window.innerHeight - viewportPadding * 2 : rect.top - 26),`);
 const appPath = resolve(source, 'src/App.tsx');
 let adaptedApp = await readFile(appPath, 'utf8');
 assert.equal(sha256(adaptedApp), '379f6af9d2a55c59d2891d6001e424b1b3ae9fb12f27b8af2cf3f74362363c8b', 'Coach app source changed; review direct-entry adaptation.');
@@ -85,6 +86,67 @@ packs = packs.replace('return bookKnowledgeAuthority(readKnowledgePayload());', 
 await writeFile(resolve(root, 'coach/book-authority.json'), JSON.stringify(authority, null, 2) + '\n');
 // The Coach uses only the main Question Bank: its own corpus files are swapped for generated ones.
 const questionData = await coachQuestionData(root);
+// The question chooser lists questions in the app's order (topic, then number, as questions.json
+// is). Section and Difficulty narrow the list before its limit; a search shows the ranked matches,
+// then every question whose number starts with, or whose prompt contains, what was typed.
+const chooserBoundary = `    const sections = useMemo(() => {
+      if (repository === undefined) return [];
+      return [...new Set(repository.list().map(({ section }) => section))].sort((left, right) => left.localeCompare(right, "en-US"));
+    }, [repository]);
+
+    const questionResults = useMemo(() => {
+      if (repository === undefined) return [];
+      const query = questionSearch.trim();
+      const candidates = query.length === 0
+        ? repository.list()
+        : repository.search({ text: query, limit: 80 }).flatMap(({ questionId }) => {
+            const question = repository.get(questionId);
+            return question === null ? [] : [question];
+          });
+      return candidates.filter((question) => (
+        (sectionFilter.length === 0 || question.section === sectionFilter)
+        && (difficultyFilter.length === 0 || question.difficulty === difficultyFilter)
+      )).slice(0, 20);
+    }, [difficultyFilter, questionSearch, repository, sectionFilter]);
+`;
+assert.equal(adaptedComposer.split(chooserBoundary).length, 2, 'Coach question chooser boundary changed.');
+const topics = JSON.stringify([...new Set(questionData['questions.json'].map(({ section }) => section))]);
+adaptedComposer = adaptedComposer.replace(chooserBoundary, () => `    const orderedQuestions = useMemo(() => {
+      const topics = ${topics};
+      return repository === undefined ? [] : repository.list().sort((left, right) => (
+        topics.indexOf(left.section) - topics.indexOf(right.section)
+        || left.id.localeCompare(right.id, "en-US", { numeric: true })
+      ));
+    }, [repository]);
+
+    const sections = useMemo(() => [...new Set(orderedQuestions.map(({ section }) => section))], [orderedQuestions]);
+
+    const questionResults = useMemo(() => {
+      const limit = 400; // a whole topic; chat grounding keeps its own small limit
+      const filter = {
+        ...(sectionFilter === "" ? {} : { section: sectionFilter }),
+        ...(difficultyFilter === "" ? {} : { difficulty: difficultyFilter }),
+      };
+      const pool = orderedQuestions.filter((question) => (
+        (filter.section === undefined || question.section === filter.section)
+        && (filter.difficulty === undefined || question.difficulty === filter.difficulty)
+      ));
+      const query = questionSearch.trim().toLowerCase();
+      if (repository === undefined || query.length === 0) return pool.slice(0, limit);
+      const ids = new Set(pool.map(({ id }) => id));
+      const number = query.replace(/[^a-z0-9]/g, "");
+      const words = query.split(/\\s+/);
+      const ranked = repository.search({ text: query, ...filter }).flatMap(({ questionId }) => {
+        const question = repository.get(questionId);
+        return question !== null && ids.has(question.id) ? [question] : [];
+      });
+      const plain = pool.filter(({ id, question }) => (
+        (number.length > 0 && id.toLowerCase().replace(/[^a-z0-9]/g, "").startsWith(number))
+        || words.every((word) => question.toLowerCase().includes(word))
+      ));
+      return [...new Map([...ranked, ...plain].map((question) => [question.id, question])).values()].slice(0, limit);
+    }, [difficultyFilter, orderedQuestions, questionSearch, repository, sectionFilter]);
+`);
 const { catalogVersion } = questionData['questionBankManifest.generated.json'];
 const [first] = questionData['questions.json'];
 const total = questionData['questions.json'].length.toLocaleString('en-US');

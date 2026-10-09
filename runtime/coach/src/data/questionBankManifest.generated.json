@@ -5,7 +5,7 @@
   "bankIndexVersion": "sha256:739cd0de1d13d6c08e79eaf4b241f8a11a0d1912cb2e3fe5f273ef17b818f4da",
   "bankTailoredCount": 0,
   "catalogVersion": "sha256:daba4219f077bacca284affeea3e0ac7a3fe96c389391bf460def07892d1a026",
-  "contentVersion": "sha256:f7d28cb2524c5953394692496b401be32350b210c2aa823e493759dc41c2188e",
+  "contentVersion": "sha256:3b9bbf20d4ebd10847820bab590ab779f76bc062ab9d05ae231e7a5445a0f66f",
   "generatedFrom": [
     "src/data/questions.json",
     "src/data/bankQuestionIndex.generated.json"
