@@ -87,7 +87,7 @@ try {
     await noOverflow(page, `Study ${label}`);
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
     assert.ok(await breadcrumb.locator('ol').evaluate(el => el.scrollWidth <= el.clientWidth + 1), `${label}: breadcrumbs stay within their space`);
-    const back = await breadcrumb.getByRole('button', { name: 'Back to Study' }).boundingBox();
+    const back = await breadcrumb.getByRole('button', { name: 'Back to Sessions' }).boundingBox();
     assert.ok(back.width >= 44 && back.height >= 44, `${label}: back target remains 44px`);
     if ([1440, 390].includes(width)) await page.screenshot({ path: `${output}/conversation-study-${label}.png` });
 

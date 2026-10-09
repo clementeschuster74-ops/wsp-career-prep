@@ -57,7 +57,7 @@ try {
     const warmMs = [];
     for (let cycle = 0; cycle < 3; cycle++) {
       await page.evaluate(() => { location.hash = '#/mock-interviews' });
-      await page.getByRole('heading', { name: 'Practice for the real conversation.' }).waitFor();
+      await page.getByRole('heading', { name: 'All interviews', exact: true }).waitFor();
       assert.equal(await iframe.count(), 1, 'Visited Coach iframe stays mounted');
       assert.equal(await iframe.evaluate(element => element.inert && element.closest('section').hidden && element.closest('section').inert), true);
       await page.evaluate(() => {

@@ -48,7 +48,7 @@ try {
     await page.getByText('Synthetic composer draft x', { exact: true }).waitFor();
     await open('/mock-interviews/new');
     // Inside setup the mode is fixed: shown in the breadcrumb and as the composer's label
-    assert.equal(await page.getByRole('navigation',{name:'Breadcrumb'}).getByText('Mock interview',{exact:true}).isVisible(),true);
+    assert.equal(await page.getByRole('navigation',{name:'Breadcrumb'}).getByText('Mock',{exact:true}).isVisible(),true);
     assert.equal(await page.getByTitle('The mode is set for this conversation').isVisible(),true);
     const coordinator = await check('mock', 'Message the coordinator');
     assert.equal(await page.getByRole('navigation', { name: 'Interview mode' }).count(), 0);

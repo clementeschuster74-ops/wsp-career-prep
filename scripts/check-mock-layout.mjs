@@ -47,15 +47,10 @@ try {
       const page = await context.newPage();
       const errors = []; page.on('pageerror', e => errors.push(e.message));
       await page.goto(`${app}#/mock-interviews`);
-      // Mock interview's page: AI Coach / Mock interview, the composer with its chip, then the
-      // interviews. Phones set the role on the start screen instead (the breadcrumb has no room).
-      await page.getByRole('heading', { name: 'Practice for the real conversation.' }).waitFor();
+      // All interviews: AI Coach / Sessions / Mock, then the catalog. Phones set the role on the
+      // AI Coach start screen instead (the breadcrumb has no room).
+      await page.getByRole('heading', { name: 'All interviews', exact: true }).waitFor();
       if (width > 600) await roleControl(page);
-      const setUp = async () => {
-        await page.getByLabel('Coach actions').click();
-        await page.getByRole('button', { name: 'Set up an interview step by step', exact: true }).click();
-        await page.getByRole('dialog', { name: 'What kind of interview would you like to run?' }).waitFor();
-      };
       const cards = page.locator('.interview-suggestion');
       const card = cards.first();
       const background = () => card.evaluate(el => getComputedStyle(el).backgroundColor);
@@ -69,18 +64,9 @@ try {
       await card.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))));
       assert.equal(await background(), theme === 'dark' ? 'rgb(40, 54, 46)' : 'rgb(237, 242, 239)', 'Hover retains distinct feedback');
       await page.mouse.move(0, 0);
-      const browse = page.getByRole('button', { name: 'Browse all interviews', exact: true });
-      assert.ok((await box(browse)).height >= 44, 'Catalog action is touch-sized');
-      assert.ok((await box(page.getByRole('button', { name: 'Remove Mock interview' }))).height >= (width <= 600 ? 44 : 36), 'Chip removal is touch-sized');
       await noOverflow(page);
       if ([1440, 896, 390].includes(width)) await page.screenshot({ path: `${output}/mock-home-${label}.png` });
 
-      await setUp();
-      await page.getByRole('button', { name: 'Back to Mock interview', exact: true }).click();
-      await browse.focus();
-      await page.keyboard.press('Enter');
-      const showRecommendations = page.getByRole('button', { name: 'Show recommendations', exact: true });
-      assert.equal(await showRecommendations.getAttribute('aria-expanded'), 'true');
       const search = page.getByRole('searchbox', { name: 'Find an interview' });
       await search.fill('A completely absent interview fixture');
       await page.getByRole('status').filter({ hasText: 'No interviews match' }).waitFor();
@@ -95,13 +81,12 @@ try {
       const answer = page.getByRole('textbox', { name: 'Your answer', exact: true });
       await answer.fill('Synthetic unsent saved interview draft');
       const mockUrl = page.url();
-      await page.getByRole('button', { name: 'Back to Mock interview', exact: true }).click();
-      const resume = page.getByRole('region', { name: 'Continue' }).getByRole('button');
-      await resume.waitFor();
-      await setUp();
-      await page.getByRole('button', { name: 'Back to Mock interview', exact: true }).click();
+      // Back lands on Sessions with Mock interview picked, where Jump back in reopens it
+      await page.getByRole('button', { name: 'Back to Sessions', exact: true }).click();
+      await page.getByRole('button', { name: 'Session type: Mock interview' }).waitFor();
+      const resume = page.getByRole('region', { name: 'Jump back in' }).getByRole('button', { name: /Question \d+ of/ });
       await resume.click();
-      assert.equal(page.url(), mockUrl, 'Continue reopens the same saved interview');
+      assert.equal(page.url(), mockUrl, 'Jump back in reopens the same saved interview');
       assert.equal(await answer.inputValue(), 'Synthetic unsent saved interview draft');
       await page.reload(); await answer.waitFor();
       assert.equal(await answer.inputValue(), 'Synthetic unsent saved interview draft', 'Draft survives reload');
