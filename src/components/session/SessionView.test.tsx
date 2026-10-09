@@ -196,8 +196,8 @@ test('each time you study is a saved conversation: reopening resumes it, and you
 
 // Opens the + menu's picker.
 async function openPicker(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByLabelText('Coach actions'))
-  await user.click(screen.getByRole('button', { name: 'Attach a question from the bank' }))
+  await user.click(screen.getByRole('button', { name: 'Coach actions' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Attach question' }))
   return within(await screen.findByRole('dialog', { name: 'Attach a question' }))
 }
 type Sent = { text: string; attached: unknown }
@@ -218,11 +218,11 @@ test('the + menu attaches a question from the bank: a removable chip, its answer
   )
   await screen.findByText('Welcome. Why is depreciation called non-cash?')
   // The menu only attaches: choosing a session and starting a new conversation live elsewhere
-  await user.click(screen.getByLabelText('Coach actions'))
-  expect(
-    screen.getByRole('button', { name: 'Attach a question from the bank' }).parentElement!.children,
-  ).toHaveLength(1)
-  await user.click(screen.getByLabelText('Coach actions'))
+  await user.click(screen.getByRole('button', { name: 'Coach actions' }))
+  expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+    'Attach questionChoose from Question Bank',
+  ])
+  await user.click(screen.getByRole('button', { name: 'Coach actions' }))
 
   // The picker opens on this session's questions, focus in its search, answers not shown
   let picker = await openPicker(user)

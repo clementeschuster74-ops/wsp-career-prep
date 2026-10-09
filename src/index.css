@@ -1549,8 +1549,8 @@ select {
   .app-shell :is([role='menu'], .wsp-popover)[data-closing] {
     animation: wsp-exit var(--motion-feedback) ease-out forwards;
   }
-  /* Sessions' type menu opens upward from the bottom-pinned composer, so it rises into place. */
-  .app-shell .coach-picker-menu {
+  /* The composer's menus (+, Sessions' type) open upward from it, so they rise into place. */
+  .app-shell :is(.coach-picker-menu, .wsp-composer-menu) {
     --enter-y: 4px;
     --exit-y: 4px;
     animation-name: wsp-enter;
