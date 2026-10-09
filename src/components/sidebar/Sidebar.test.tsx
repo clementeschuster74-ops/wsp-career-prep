@@ -95,11 +95,18 @@ test('a wide screen collapses to an icon rail that keeps the chat controls', asy
   const toggle = screen.getByRole('button', { name: 'Collapse sidebar' })
   expect(toggle.textContent).toBe('')
   const footer = screen.getByRole('switch', { name: 'Dark theme' }).closest('.sidebar-footer')!
-  expect(
-    within(screen.getByRole('group', { name: 'Chats' }))
-      .getAllByRole('button')
-      .map((b) => b.textContent),
-  ).toEqual(['New conversation'])
+  // Open, Search sits under New conversation with its shortcut hint, and is the only way in:
+  // the header beside the logo has no search of its own on a wide screen.
+  const open = within(screen.getByRole('group', { name: 'Chats' })).getAllByRole('button')
+  expect(open.map((b) => b.querySelector('.sidebar-label')?.textContent)).toEqual([
+    'New conversation',
+    'Search',
+  ])
+  expect(screen.getAllByRole('button', { name: 'Search' })).toEqual([open[1]])
+  expect(open[1]).toHaveAttribute('aria-keyshortcuts', 'Meta+K')
+  expect(open[1].querySelector('kbd')).toHaveTextContent(/^(⌘K|Ctrl K)$/)
+  await user.click(open[1])
+  expect(search).toHaveBeenCalledOnce()
   await user.click(toggle)
   expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBe(toggle)
   expect(toggle.querySelectorAll('svg path')).toHaveLength(3)
@@ -118,8 +125,9 @@ test('a wide screen collapses to an icon rail that keeps the chat controls', asy
   await user.click(chats[0])
   expect(newConversation).toHaveBeenCalledOnce()
   await user.click(chats[1])
-  expect(search).toHaveBeenCalledOnce()
+  expect(search).toHaveBeenCalledTimes(2)
   expect(chats[1]).toHaveAttribute('aria-keyshortcuts', 'Meta+K')
+  expect(chats[1].querySelector('kbd')).toBeNull()
   await user.click(toggle)
   expect(footer).not.toHaveAttribute('inert')
   vi.unstubAllGlobals()
@@ -263,7 +271,11 @@ test('expanded, Pinned and Recents list chats and sessions; a chat’s menu pins
   ]
   const search = vi.fn()
   const user = userEvent.setup()
-  render(<Sidebar page="coaching" onNavigate={() => {}} {...props} onSearch={search} />)
+  const { rerender } = render(
+    <Sidebar page="coaching" onNavigate={() => {}} {...props} onSearch={search} />,
+  )
+  // The list titles are labels, not headings: the page's h1 comes first.
+  expect(screen.queryByRole('heading')).toBeNull()
   const titles = (name: string) =>
     within(screen.getByRole('region', { name }))
       .getAllByRole('button')
@@ -288,6 +300,11 @@ test('expanded, Pinned and Recents list chats and sessions; a chat’s menu pins
   await user.click(more)
   await user.click(screen.getByRole('menuitem', { name: 'Pin' }))
   expect(takeCoachRequest()).toEqual({ kind: 'pin', id: 't2', pinned: true })
+  // Once the Coach moves the chat to Pinned, focus follows it to its new "…" button.
+  coach.chats = coach.chats.map((c) => (c.id === 't2' ? { ...c, pinned: true } : c))
+  rerender(<Sidebar page="coaching" onNavigate={() => {}} {...props} onSearch={search} />)
+  expect(titles('Pinned')).toEqual(['LBO returns', 'DCF basics'])
+  expect(screen.getByRole('button', { name: 'More for DCF basics' })).toHaveFocus()
   await user.click(screen.getByRole('button', { name: 'More for LBO returns' }))
   await user.click(screen.getByRole('menuitem', { name: 'Unpin' }))
   expect(takeCoachRequest()).toEqual({ kind: 'pin', id: 't3', pinned: false })
