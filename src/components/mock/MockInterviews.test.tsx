@@ -217,8 +217,11 @@ test('when the AI is unavailable it says so and asks the same question again', a
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/mock-interviews/new')
   render(<Page />)
+  // Something else moves to the composer to answer in your own words
   await user.click(card().getByRole('button', { name: 'Something else' }))
-  await user.type(screen.getByRole('textbox', { name: 'Something else' }), 'quant trading{Enter}')
+  const composer = screen.getByRole('textbox', { name: 'Message the coordinator' })
+  await waitFor(() => expect(composer).toHaveFocus())
+  await user.type(composer, 'quant trading{Enter}')
   expect(await thread().findByText(/I couldn’t follow that/)).toBeInTheDocument()
   expect(card().getByText('What kind of interview would you like to run?')).toBeInTheDocument()
 })
@@ -228,10 +231,10 @@ test('a suggested interview skips to the confirmation, with a way out', async ()
   const { rerender } = render(<MockHome />)
   await user.click(screen.getByRole('button', { name: /^Technical screen/ }))
   rerender(<Page />)
-  expect(thread().getByText('Let’s do the technical screen interview.')).toBeInTheDocument()
+  expect(thread().queryByText('Let’s do the technical screen interview.')).not.toBeInTheDocument()
   expect(
     thread().getByText(
-      /^You picked Technical screen\. A concentrated technical interview .* It’s about 8 questions \(20 min\) at standard difficulty\./,
+      /^Here’s your interview: Technical screen\. A concentrated technical interview .* It’s about 8 questions \(20 min\) at standard difficulty\./,
     ),
   ).toBeInTheDocument()
   expect(card().getByText('Ready to begin?')).toBeInTheDocument()

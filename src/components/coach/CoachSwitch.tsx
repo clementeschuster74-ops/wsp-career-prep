@@ -7,8 +7,8 @@ const TABS: { id: CoachTab; label: string }[] = [
   { id: 'sessions', label: 'Sessions' },
 ]
 
-// The AI Coach's small Chat | Sessions switch: two equal tabs on a Tab Tint track, with the shared
-// sliding indicator as the Surface pill under the selected one.
+// The AI Coach's small Chat | Sessions switch: two equal tabs on a bordered Surface track, with the
+// shared sliding indicator as the Bankers' Green Soft pill under the selected one.
 export function CoachSwitch({
   value,
   onChange,

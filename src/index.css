@@ -211,10 +211,10 @@ select {
   background: var(--color-brand-soft);
 }
 
-/* Phosphor duotone icons draw their fill layer as the outline color at 20% opacity. Give that
-   layer the quiet brand tint instead, so study icons read the same calm way in both themes. */
+/* Phosphor duotone icons draw their fill layer as the outline color at 20% opacity.
+   Recolor just that layer so the outline and fill can be two different colors. */
 .icon-duotone path[opacity='0.2'] {
-  fill: var(--color-brand-soft);
+  fill: var(--color-icon-fill);
   opacity: 1;
 }
 
@@ -453,6 +453,8 @@ select {
   top: 0;
   z-index: 10;
   background: var(--color-page);
+  /* Pinned, it sits below the stage's top padding; this paints over that strip too. */
+  box-shadow: 0 -12px 0 var(--color-page);
 }
 .mock-transcript {
   overscroll-behavior: contain;
@@ -733,6 +735,12 @@ select {
 .coach-start-head .role-picker {
   justify-self: end;
 }
+/* The header's role, the switch and the composer's type picker are one family: 44px Surface pills
+   with the Control Border, 13px medium labels (16px on phones, as selects need) and a 16px chevron. */
+.coach-start-head .role-picker select {
+  padding-left: 16px;
+  border-radius: 9999px;
+}
 /* Narrower, the role keeps its select (named "Role") and drops the "Preparing for" words. */
 @media (max-width: 1100px) {
   .coach-start-head .role-picker {
@@ -778,10 +786,17 @@ select {
   padding-bottom: max(20px, env(safe-area-inset-bottom));
   background: var(--color-page);
 }
+/* The empty composer stays one line: a placeholder too long for the field ends in an ellipsis. */
+.coach-start-dock textarea:placeholder-shown {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .coach-start-note {
   margin-top: 10px;
   font-size: 12px;
   text-align: center;
+  text-wrap: balance;
   color: var(--color-card-body);
 }
 .coach-start-link {
@@ -808,36 +823,41 @@ select {
 .coach-voice-transcript [data-speaker='student'] {
   align-self: flex-end;
 }
-/* The switch: a Tab Tint track and a Surface pill (its sliding indicator) between two equal tabs. */
+/* The switch: two equal tabs on a Surface track ringed by the Control Border (inset, so the tabs keep
+   44px), and a Bankers' Green Soft pill (its sliding indicator, drawn 4px inside the tab) ringed in
+   Bankers' Green, with the selected label green too, like a selected topic chip: the soft fill
+   alone is too faint to tell which tab is on. */
 .coach-switch {
   position: relative;
   display: inline-grid;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
-  gap: 2px;
-  padding: 3px;
   border-radius: 9999px;
-  background: var(--color-tab);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-control-border);
 }
 .coach-switch button {
   position: relative;
   min-width: 96px;
-  height: 34px;
+  height: 44px;
   padding-inline: 18px;
   border-radius: 9999px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-card-body);
   transition: color var(--motion-feedback);
 }
-.coach-switch button:hover,
-.coach-switch button[aria-selected='true'] {
+.coach-switch button:hover {
   color: var(--color-ink-strong);
 }
+.coach-switch button[aria-selected='true'] {
+  color: var(--color-brand);
+}
 .coach-switch::before {
+  border: 4px solid transparent;
   border-radius: 9999px;
-  background: var(--color-surface);
-  box-shadow: 0 1px 2px #0f13181f;
+  background: var(--color-brand-soft) padding-box;
+  box-shadow: inset 0 0 0 1px var(--color-brand);
 }
 /* The actions above the composer: one row per action, no card borders. */
 .coach-actions {
@@ -911,17 +931,18 @@ select {
   flex: none;
   width: auto;
   gap: 6px;
-  padding-inline: 12px 10px;
+  padding-inline: 14px 10px;
+  border: 1px solid var(--color-control-border);
   border-radius: 9999px;
-  background: var(--color-row);
-  font-size: 13.5px;
+  background: var(--color-surface);
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   color: var(--color-ink-strong);
   transition: background-color var(--motion-feedback);
 }
 .wsp-composer-controls .coach-picker .coach-picker-pill:is(:hover, [aria-expanded='true']) {
-  background: var(--color-tab);
+  background: var(--color-row);
 }
 .coach-picker-chevron {
   color: var(--color-icon-muted);
@@ -991,18 +1012,31 @@ select {
     grid-column: 1 / -1;
     justify-self: center;
   }
+  /* Wide enough for "Investment Banking" on one line from 390px; the select sizes to its longest role. */
   .coach-start-head .role-picker {
-    max-width: 190px;
+    max-width: clamp(190px, 100vw - 160px, 240px);
+  }
+  .coach-switch button,
+  .wsp-composer-controls .coach-picker .coach-picker-pill {
+    font-size: 16px;
   }
   .app-workspace .coach-start-intro h2 {
     font-size: 24px;
     line-height: 32px;
   }
 }
-/* On the smallest phones the title drops its mark, so the role fits on one line beside it. */
+/* On the smallest phones the title drops its mark, so the role fits on one line beside it; below
+   360px it can't, so the role takes its own row under the title. */
 @media (max-width: 400px) {
   .coach-start-head h1 > svg {
     display: none;
+  }
+}
+@media (max-width: 359px) {
+  .coach-start-head .role-picker {
+    grid-column: 1 / -1;
+    justify-self: start;
+    max-width: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1148,10 +1182,6 @@ select {
 }
 .mock-setup {
   overflow-y: auto;
-}
-.mock-setup .mock-transcript {
-  flex: 0 1 auto;
-  max-height: min(32dvh, 288px);
 }
 .app-workspace > .study-library {
   padding-top: 24px;
@@ -1348,10 +1378,11 @@ select {
   }
 }
 /* Below desktop the setup stage scrolls as one piece, with no scroller inside it: the transcript
-   at its own height, then the open card in full. */
+   at its own height (filling the screen when short, so the dock sits at the bottom), then the open
+   card in full. */
 @media (max-width: 900px) {
   .mock-setup .mock-transcript {
-    flex: none;
+    flex: 1 0 auto;
     min-height: 0;
     max-height: none;
     overflow: visible;
@@ -1382,6 +1413,11 @@ select {
   .mock-dock[data-card]:not([data-own-words]) > .wsp-composer-wrap,
   .mock-dock[data-own-words] > [role='dialog'] {
     display: none;
+  }
+  /* The composer alone stays pinned to the bottom while the thread scrolls above it. */
+  .mock-dock[data-own-words] {
+    position: sticky;
+    bottom: 0;
   }
 }
 .setup-disclosure:not([open]) .setup-hide,
@@ -1810,6 +1846,16 @@ select {
   width: 216px;
   margin-inline: 14px 10px;
 }
+/* The toggle's three bars turn: into an X while the phone menu is open, a quarter turn while the
+   wide sidebar is a rail. */
+.sidebar-toggle :is(svg, path) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    rotate var(--motion-reveal) var(--motion-ease-out),
+    translate var(--motion-reveal) var(--motion-ease-out),
+    opacity var(--motion-reveal) var(--motion-ease-out);
+}
 @media (min-width: 901px) {
   /* Above the workspace, so the rail's tooltips aren't painted under its header. */
   .sidebar-frame {
@@ -1821,6 +1867,9 @@ select {
   .sidebar-toggle {
     width: 44px;
     height: 44px;
+  }
+  .sidebar-toggle[aria-expanded='false'] > svg {
+    rotate: 90deg;
   }
   /* Collapsed, the nav is a 56px icon rail: 44px targets centered under the toggle. */
   .sidebar-frame[data-collapsed='true'] .sidebar-link {
@@ -2035,22 +2084,30 @@ select {
     font-size: 16px;
   }
   .sidebar-toggle {
-    width: 84px;
-    gap: 6px;
-    padding-inline: 8px;
-    border: 0;
     border-radius: 8px;
-    background: transparent;
     color: var(--color-ink);
-    font-size: 14px;
-    font-weight: 600;
   }
-  .sidebar-toggle > svg {
-    width: 20px;
-    height: 20px;
+  /* Open, the top and bottom bars meet at the middle's center as an X; the middle fades. */
+  .sidebar-toggle[aria-expanded='true'] path:first-child {
+    translate: 0 7px;
+    rotate: 45deg;
+  }
+  .sidebar-toggle[aria-expanded='true'] path:nth-child(2) {
+    opacity: 0;
+  }
+  .sidebar-toggle[aria-expanded='true'] path:last-child {
+    translate: 0 -7px;
+    rotate: -45deg;
   }
   .sidebar-toggle:hover {
     background: var(--color-tab);
+  }
+  /* A tablet's bar has room for a larger icon. */
+  @media (min-width: 600px) {
+    .sidebar-toggle > svg {
+      width: 28px;
+      height: 28px;
+    }
   }
 }
 /* Phones, and touch screens that keep the desktop sidebar (a landscape tablet): 44px sidebar targets. */
@@ -2061,16 +2118,6 @@ select {
   }
   .app-sidebar button[role='switch']::after {
     inset: -12px -4px;
-  }
-}
-@media (max-width: 360px) {
-  .sidebar-brand {
-    justify-content: flex-end;
-  }
-  /* With the AI Coach's action on the right, the logo centers between it and the toggle. */
-  .sidebar-brand:has(> .sidebar-brand-action) {
-    justify-content: center;
-    padding-inline: 84px 44px;
   }
 }
 /* Sideways submenus need room for both levels, including the desktop sidebar. */

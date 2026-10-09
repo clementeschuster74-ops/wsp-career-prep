@@ -34,28 +34,25 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
       <main className="app-workspace">Workspace</main>
     </>,
   )
+  // A bare three-bar icon: its name says what it does, with no text beside it
   const toggle = screen.getByRole('button', { name: 'Menu' })
-  expect(toggle).toHaveTextContent('Menu')
-  expect(toggle.querySelector('svg')).toHaveClass('size-6', 'lucide-menu')
+  expect(toggle.textContent).toBe('')
+  expect(toggle.querySelectorAll('svg path')).toHaveLength(3)
   expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
   // The closed bar offers a new chat, as a chat app's does
   await user.click(screen.getByRole('button', { name: 'New conversation' }))
   expect(newConversation).toHaveBeenCalledOnce()
   await user.click(toggle)
   expect(toggle).toHaveAccessibleName('Close navigation')
-  expect(toggle).toHaveTextContent('Close')
+  expect(toggle.textContent).toBe('')
   const menu = within(screen.getByRole('dialog', { name: 'Navigation' }))
   expect(screen.getByRole('dialog', { name: 'Navigation' })).toHaveAttribute('aria-modal', 'true')
-  // The open menu has search in its header and New conversation under the nav (no flyouts)
+  // The open menu has search in its header, and no New conversation: the bar's pencil offers it
   expect(menu.getByRole('button', { name: 'Search' })).toHaveAttribute(
     'aria-keyshortcuts',
     'Meta+K',
   )
-  expect(
-    within(menu.getByRole('group', { name: 'Chats' }))
-      .getAllByRole('button')
-      .map((b) => b.textContent),
-  ).toEqual(['New conversation'])
+  expect(menu.queryByRole('button', { name: 'New conversation' })).not.toBeInTheDocument()
   expect(document.querySelector<HTMLElement>('main')!.inert).toBe(true)
   expect(document.body.style.overflow).toBe('hidden')
   await user.keyboard('{Shift>}{Tab}{/Shift}')
@@ -73,11 +70,7 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
   expect(toggle).toHaveFocus()
   expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
-  // New conversation closes the menu too, and so does the logo, which goes to Progress
-  await user.click(toggle)
-  await user.click(screen.getByRole('button', { name: 'New conversation' }))
-  expect(newConversation).toHaveBeenCalledTimes(2)
-  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  // The logo closes the menu too, and goes to Progress
   await user.click(toggle)
   await user.click(screen.getByRole('button', { name: 'Wall Street Prep, go to Progress' }))
   expect(navigate).toHaveBeenLastCalledWith('report-card')
@@ -109,7 +102,7 @@ test('a wide screen collapses to an icon rail that keeps the chat controls', asy
   ).toEqual(['New conversation'])
   await user.click(toggle)
   expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBe(toggle)
-  expect(toggle.querySelector('svg')).toHaveClass('size-6', 'lucide-menu')
+  expect(toggle.querySelectorAll('svg path')).toHaveLength(3)
   expect(toggle).toHaveFocus()
   expect(footer).toHaveAttribute('inert')
   // The rail keeps every destination and chat control, named (its label is the hover/focus
@@ -132,15 +125,23 @@ test('a wide screen collapses to an icon rail that keeps the chat controls', asy
   vi.unstubAllGlobals()
 })
 
-test('the chat controls show only on the AI Coach', () => {
+test('New conversation shows on every page; the other chat controls only on the AI Coach', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  const user = userEvent.setup()
+  const chatButtons = () =>
+    within(screen.getByRole('group', { name: 'Chats' }))
+      .getAllByRole('button')
+      .map((b) => b.querySelector('.sidebar-label')?.textContent)
   const { rerender } = render(<Sidebar page="report-card" onNavigate={() => {}} {...props} />)
-  expect(screen.queryByRole('group', { name: 'Chats' })).not.toBeInTheDocument()
-  for (const name of CONTROLS) expect(screen.queryByRole('button', { name })).toBeNull()
+  expect(chatButtons()).toEqual(['New conversation'])
+  // In the rail too
+  await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
+  expect(chatButtons()).toEqual(['New conversation'])
+  for (const name of CONTROLS.slice(1)) expect(screen.queryByRole('button', { name })).toBeNull()
   rerender(<Sidebar page="coaching" onNavigate={() => {}} {...props} />)
-  expect(screen.getByRole('group', { name: 'Chats' })).toHaveClass('enter-fade')
+  expect(chatButtons()).toEqual(CONTROLS)
   rerender(<Sidebar page="question-bank" onNavigate={() => {}} {...props} />)
-  expect(screen.queryByRole('group', { name: 'Chats' })).not.toBeInTheDocument()
+  expect(chatButtons()).toEqual(['New conversation'])
   vi.unstubAllGlobals()
 })
 

@@ -118,12 +118,12 @@ function confirmation(setup: MockSetup, role: Role, available: number | null) {
   return `Here’s your interview: ${setupSentence(setup, role)}.${topUp(setup, role, available)} ${FEEDBACK}`
 }
 
-// A suggested interview's confirmation: what it is in its own words, and how long and how hard.
+// A suggested interview's opening line: what it is in its own words, and how long and how hard.
 function pickedLine(x: Suggestion, role: Role, available: number | null) {
   const n = x.setup.count ?? shapeOf(x.setup).perRound
   const size = x.setup.whole ? `all ${n}` : `about ${n}`
   return [
-    `You picked ${x.title}. ${x.detail}`,
+    `Here’s your interview: ${x.title}. ${x.detail}`,
     x.note,
     `It’s ${size} ${n === 1 ? 'question' : 'questions'} (${x.time}) at ${DIFFICULTIES[x.setup.difficulty].label.toLowerCase()} difficulty.${topUp(x.setup, role, available)}`,
     FEEDBACK,
@@ -169,7 +169,6 @@ export function MockCoordinator({
   const [turns, setTurns] = useState<SetupTurn[]>(() =>
     suggestion
       ? [
-          { from: 'student', text: suggestion.prompt },
           {
             from: 'agent',
             text: pickedLine(suggestion, appRole, available(suggestion.setup)),
@@ -349,11 +348,11 @@ export function MockCoordinator({
       answer: answered(picked.join(', ')),
     })
 
-  // In their own words (Something else, or the composer): Claude turns it into setup changes.
-  const say = async (message: string, inCard: boolean) => {
+  // In their own words, in the composer: Claude turns it into setup changes.
+  const say = async (message: string) => {
     if (!activeRef.current || busy) return
     const open = step
-    setTurns((all) => [...all, inCard ? answered(message) : { from: 'student', text: message }])
+    setTurns((all) => [...all, { from: 'student', text: message }])
     setBusy(true)
     const ai = await aiCoordinator({
       message,
@@ -453,7 +452,7 @@ export function MockCoordinator({
   }
 
   const sendFirst = useEffectEvent(() => {
-    if (message) say(message, false)
+    if (message) say(message)
   })
   const sentFirst = useRef(false)
   useEffect(() => {
@@ -477,7 +476,7 @@ export function MockCoordinator({
     audio.beforeSend()
     setText('')
     setOwnWords(false)
-    say(message, false)
+    say(message)
   }
 
   // The open question's card stays (dimmed) while the coordinator replies; a new question remounts it.
@@ -555,7 +554,11 @@ export function MockCoordinator({
             : undefined
         }
         onPick={pick}
-        onOther={(t) => say(t, true)}
+        onOther={() => {
+          // On a phone the composer is behind the card, so it swaps in first.
+          setOwnWords(true)
+          requestAnimationFrame(() => inputRef.current?.focus())
+        }}
         onSkip={step === 'confirm' || step === 'adjust' ? undefined : skip}
       />
     )
