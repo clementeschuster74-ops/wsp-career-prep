@@ -74,5 +74,12 @@ describe('study plan', () => {
     expect(checkPlan({ ...plan, weeks: plan.weeks.slice(1) }, req)).toBeNull()
     expect(checkPlan({ ...plan, weeks: weeks(week(Array(21).fill(q2))) }, req)).toBeNull()
     expect(checkPlan({ ...plan, extra: true }, req)).toBeNull()
+    // A frequently-asked question a week before an always-asked one.
+    const later = req.questions.find((q) => q.tier === 'frequently')!.number
+    const swapped = plan.weeks.map((w, i) => ({
+      ...w,
+      questions: i === 0 ? [later] : w.questions.filter((n) => n !== later),
+    }))
+    expect(checkPlan({ ...plan, weeks: swapped }, req)).toBeNull()
   })
 })

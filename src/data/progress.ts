@@ -202,7 +202,10 @@ export function recordDrill(
 
 export const drillHistory = (id: string) => progress.drills[id]
 
-export const savePlacement = (placement: Placement) => update({ ...progress, placement })
+// From the latest saved test, so answers scored late (AI replies arrive after the next question)
+// don't overwrite each other.
+export const savePlacement = (next: (current: Placement | undefined) => Placement) =>
+  update({ ...progress, placement: next(progress.placement) })
 export const savePlan = (plan: StudyPlan) => update({ ...progress, plan })
 
 // Clears everything (tests, and the reviewers' demo menu).

@@ -11,10 +11,13 @@ import {
 } from '@/data/progress'
 import { questionById } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
-import { daysUntil, setGoals, useGoals, WEEKLY_GOALS } from '@/lib/goals'
+import { replan } from '@/data/plan'
+import { daysUntil, setGoals, useGoals, WEEKLY_GOALS, type Goals } from '@/lib/goals'
+import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
+import { PlanLine } from './StudyPlan'
 
 // The Progress dashboard's smaller panels: this week against the student's goal, their mock
 // interviews, and what they did most recently. Each is a heading over one card, like every
@@ -68,12 +71,21 @@ export const secondaryButton =
 
 export function ThisWeek({ progress }: { progress: Progress }) {
   const goals = useGoals()
+  const role = useRole()
   const [editing, setEditing] = useState(false)
   const editButton = useRef<HTMLButtonElement>(null)
   // Closing the form puts focus back on Edit goals, which it replaced.
   const close = () => {
     flushSync(() => setEditing(false))
     editButton.current?.focus()
+  }
+  // A new date or weekly goal rebuilds the plan from the same test.
+  const save = (next: Goals) => {
+    const changed =
+      next.interviewDate !== goals.interviewDate || next.weeklyGoal !== goals.weeklyGoal
+    setGoals(next)
+    if (changed) replan(role, next, progress)
+    close()
   }
   const done = practiceThisWeek(progress)
   const left = goals.weeklyGoal - done
@@ -95,7 +107,7 @@ export function ThisWeek({ progress }: { progress: Progress }) {
       }
     >
       {editing ? (
-        <GoalsForm onDone={close} />
+        <GoalsForm onSave={save} onCancel={close} />
       ) : (
         <>
           <p className="text-[13px] text-card-body">
@@ -106,19 +118,22 @@ export function ThisWeek({ progress }: { progress: Progress }) {
           <p className="mt-2 text-[12px] text-card-body">
             {left > 0 ? `${left} to go by Saturday.` : 'Weekly goal reached.'}
           </p>
-          <div className="mt-4 flex items-center gap-2 border-t border-card-border pt-3 text-[13px]">
-            <CalendarDays className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
-            {goals.interviewDate ? (
-              <span className="text-ink">{countdown(goals.interviewDate)}</span>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                className="text-left text-ink underline decoration-card-border-hover underline-offset-4 hover:decoration-ink"
-              >
-                Add your interview date
-              </button>
-            )}
+          <div className="mt-4 space-y-2.5 border-t border-card-border pt-3 text-[13px] text-ink">
+            <div className="flex items-center gap-2">
+              <CalendarDays className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
+              {goals.interviewDate ? (
+                <span>{countdown(goals.interviewDate)}</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setEditing(true)}
+                  className="text-left underline decoration-card-border-hover underline-offset-4 hover:decoration-ink"
+                >
+                  Add your interview date
+                </button>
+              )}
+            </div>
+            <PlanLine />
           </div>
         </>
       )}
@@ -140,27 +155,28 @@ function countdown(date: string) {
   return `Your interview on ${when} has passed. Update the date.`
 }
 
-function GoalsForm({ onDone }: { onDone: () => void }) {
+// The date and the weekly goal side by side where they fit (each at a sensible width, so the
+// date picker and the goal's menu stay small), with Cancel and Save on the right.
+function GoalsForm({ onSave, onCancel }: { onSave: (goals: Goals) => void; onCancel: () => void }) {
   const goals = useGoals()
   const [date, setDate] = useState(goals.interviewDate ?? '')
   const [weekly, setWeekly] = useState(goals.weeklyGoal)
   const field =
-    'mt-1 block h-9 w-full rounded-md border border-field-border bg-surface px-2.5 text-[13px] text-ink'
+    'mt-1 block h-9 w-full min-w-0 rounded-md border border-field-border bg-surface px-2.5 text-[13px] text-ink'
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        setGoals({ interviewDate: date || null, weeklyGoal: weekly })
-        onDone()
+        onSave({ interviewDate: date || null, weeklyGoal: weekly })
       }}
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return
         e.preventDefault()
-        onDone()
+        onCancel()
       }}
-      className="space-y-3"
+      className="flex flex-wrap items-end gap-3"
     >
-      <label className="block text-[12px] text-card-body">
+      <label className="max-w-[200px] min-w-0 flex-[1_1_150px] text-[12px] text-card-body">
         Interview date
         <input
           // Opening the form starts on its first field
@@ -171,8 +187,8 @@ function GoalsForm({ onDone }: { onDone: () => void }) {
           className={field}
         />
       </label>
-      <label className="block text-[12px] text-card-body">
-        Weekly goal (questions and concepts)
+      <label className="max-w-[170px] min-w-0 flex-[1_1_120px] text-[12px] text-card-body">
+        Weekly goal
         <select
           value={weekly}
           onChange={(e) => setWeekly(Number(e.target.value))}
@@ -185,13 +201,13 @@ function GoalsForm({ onDone }: { onDone: () => void }) {
           ))}
         </select>
       </label>
-      <div className="flex justify-end gap-2 pt-1">
-        <button type="button" onClick={onDone} className={quietButton}>
+      <div className="ml-auto flex gap-2">
+        <button type="button" onClick={onCancel} className={cn(quietButton, 'min-h-9 px-3')}>
           Cancel
         </button>
         <button
           type="submit"
-          className="flex min-h-8 items-center rounded-md bg-ink-strong px-3 text-[12.5px] font-medium text-on-ink hover:bg-ink"
+          className="flex min-h-9 items-center rounded-lg bg-ink-strong px-3.5 text-[12.5px] font-medium text-on-ink hover:bg-ink"
         >
           Save
         </button>

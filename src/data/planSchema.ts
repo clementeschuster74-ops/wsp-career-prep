@@ -104,14 +104,15 @@ export function checkRequest(raw: unknown): PlanRequest | null {
 }
 
 // A plan for this request, if it keeps every rule: one week per 7 days left; IDs only from the
-// request's questions and sessions, none twice; each week within the weekly goal; something to do.
+// request's questions and sessions, none twice; each week within the weekly goal; no
+// frequently-asked question in a week before an always-asked or missed one; something to do.
 export function checkPlan(raw: unknown, req: PlanRequest): PlanReply | null {
   const weekShape = exact({
     focus: text(80),
     sessions: listOf(req.weeklyGoal, (v) => typeof v === 'string'),
     questions: listOf(req.weeklyGoal, (v) => typeof v === 'string'),
   })
-  if (!exact({ summary: text(300), weeks: listOf(MAX_WEEKS, weekShape) })(raw)) return null
+  if (!exact({ summary: text(400), weeks: listOf(MAX_WEEKS, weekShape) })(raw)) return null
   const plan = raw as PlanReply
   if (plan.weeks.length !== weeksUntil(req.today, req.interviewDate)) return null
   const questions = new Set(req.questions.map((q) => q.number))
@@ -128,5 +129,12 @@ export function checkPlan(raw: unknown, req: PlanRequest): PlanReply | null {
         seen.add(id)
       }
   }
-  return seen.size ? plan : null
+  const first = new Set(
+    req.questions.filter((q) => q.tier === 'always' || q.test).map((q) => q.number),
+  )
+  const weekOf = (want: boolean) =>
+    plan.weeks.map((w, i) => (w.questions.some((n) => first.has(n) === want) ? i : -1))
+  const lastFirst = Math.max(...weekOf(true))
+  const firstLater = Math.min(...weekOf(false).filter((i) => i >= 0))
+  return seen.size && firstLater >= lastFirst ? plan : null
 }

@@ -6,7 +6,7 @@ import { json } from './_json.js'
 export async function POST(request: Request) {
   if (!planConfigured()) return json(503, { error: 'No DEEPSEEK_API_KEY set.' })
   const req = checkRequest(await request.json().catch(() => null))
-  if (!req || !offersOnlyReal(req)) return json(400, { error: 'Invalid plan request.' })
+  if (!req || !(await offersOnlyReal(req))) return json(400, { error: 'Invalid plan request.' })
   try {
     return json(200, await planTurn(req))
   } catch (error) {
