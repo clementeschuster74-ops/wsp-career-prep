@@ -901,12 +901,12 @@ test('search finds a past study conversation by what was said, and opens it ther
   // ⌘K (or the sidebar's Search) opens it
   await user.keyboard('{Meta>}k{/Meta}')
   const dialog = within(screen.getByRole('dialog', { name: 'Search your study history' }))
-  await user.type(dialog.getByRole('textbox', { name: 'Search' }), 'impairment')
-  const session = within(dialog.getByRole('region', { name: 'Depreciation, Capex & Intangibles' }))
-  expect(session.getByText(/from drill ACC-40/)).toBeInTheDocument()
-  expect(session.getByText('impairment')).toBeInTheDocument()
+  await user.type(dialog.getByRole('combobox', { name: 'Search' }), 'impairment')
+  // One row per matching conversation: the session's title, with the matched words under it
+  const row = dialog.getByRole('option', { name: /Depreciation, Capex & Intangibles/ })
+  expect(within(row).getByText('impairment')).toBeInTheDocument()
 
-  await user.click(session.getByText(/from drill ACC-40/))
+  await user.click(row)
   expect(
     screen.queryByRole('dialog', { name: 'Search your study history' }),
   ).not.toBeInTheDocument()
