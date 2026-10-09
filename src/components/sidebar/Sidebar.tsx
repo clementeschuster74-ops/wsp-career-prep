@@ -1,84 +1,14 @@
 import { CoachMark } from '@/components/shared/CoachMark'
-import { Menu, Minus, Moon, Plus, Search, Sun, X } from 'lucide-react'
+import { Menu, Moon, Sun, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import wspLogo from '@/assets/wsp-logo.svg'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
-import { CHAPTERS, CURRICULA, type LessonStatus } from '@/data/curriculum'
 import { useTheme } from '@/lib/theme'
 import { PAGES, type Page } from '@/data/nav'
 import { cn } from '@/lib/utils'
-import { StatusIcon } from '@/components/home/CurriculumSections'
-import { mocksByDate, mockTitle, useProgress } from '@/data/progress'
-import { sessionStatus } from '@/data/sessionStatus'
-import { navigate } from '@/lib/router'
 import { DemoMenu, showDemo } from './DemoMenu'
-import { PAGE_PATH } from '@/lib/routes'
 
-type Item = { id: string; title: string; status: LessonStatus }
-
-// Study sessions the student has started (from their progress): in progress first, then
-// completed, each in book order.
-function recentSessions(progress: ReturnType<typeof useProgress>): Item[] {
-  const items = CHAPTERS.flatMap((c) =>
-    CURRICULA[c].flatMap((section) =>
-      section.lessons
-        .map((l): Item => ({ id: l.id, title: l.title, status: sessionStatus(l, progress) }))
-        .filter((i) => i.status !== 'not-started'),
-    ),
-  )
-  return [
-    ...items.filter((i) => i.status === 'in-progress'),
-    ...items.filter((i) => i.status === 'complete'),
-  ]
-}
-
-function Accordion({
-  label,
-  count,
-  children,
-}: {
-  label: string
-  count: number
-  children: React.ReactNode
-}) {
-  const [open, setOpen] = useState(true)
-  const id = useId()
-  const ToggleIcon = open ? Minus : Plus
-  return (
-    <div className="mb-3">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
-        className="flex h-8 w-full items-center gap-1.5 rounded-lg px-2 text-left text-[12px] font-medium text-muted hover:text-ink"
-      >
-        <ToggleIcon
-          className="size-3.5 shrink-0 text-icon-muted"
-          strokeWidth={2}
-          aria-hidden="true"
-        />
-        {label}
-        <span className="ml-auto text-muted-faint">{count}</span>
-      </button>
-      <div
-        id={id}
-        className="sidebar-history-reveal"
-        data-open={open}
-        aria-hidden={!open}
-        inert={!open}
-      >
-        <div className="sidebar-history-body">{children}</div>
-      </div>
-    </div>
-  )
-}
-
-const Empty = ({ children }: { children: React.ReactNode }) => (
-  <p className="px-2 py-1.5 text-[12px] leading-relaxed text-card-body">{children}</p>
-)
-
-// The theme switch (and, for reviewers, demo progress), pinned below the scrolling history.
+// The theme switch (and, for reviewers, demo progress), pinned to the bottom.
 function FooterRow({ collapsed }: { collapsed: boolean }) {
   const [theme, setTheme] = useTheme()
   const dark = theme === 'dark'
@@ -119,17 +49,10 @@ function FooterRow({ collapsed }: { collapsed: boolean }) {
 export function Sidebar({
   page,
   onNavigate,
-  onOpen,
-  onSearch,
 }: {
   page: Page
   onNavigate: (page: Page) => void
-  onOpen: (lessonId: string) => void
-  onSearch: () => void
 }) {
-  const progress = useProgress()
-  const recent = recentSessions(progress)
-  const mocks = mocksByDate(progress)
   const [mobile, setMobile] = useState(
     () => window.matchMedia?.('(max-width: 900px)').matches ?? false,
   )
@@ -258,7 +181,7 @@ export function Sidebar({
       </div>
 
       {/* Collapsed on a wide screen, the nav stays as an icon rail; on a phone it closes. */}
-      <div className="sidebar-body">
+      <div id={navigationId} className="sidebar-body">
         <nav
           aria-label="Main"
           className="sidebar-nav mt-6"
@@ -293,68 +216,6 @@ export function Sidebar({
           </ul>
         </nav>
 
-        {/* The student's recent work, one accordion per activity */}
-        <div
-          id={navigationId}
-          className="sidebar-expanded-content sidebar-history mt-6 border-t border-sidebar-border pt-5 pb-4"
-          aria-hidden={collapsed}
-          inert={collapsed}
-        >
-          {/* Search what's listed below (also ⌘K) */}
-          <button
-            type="button"
-            onClick={() => openFromSidebar(onSearch)}
-            className="mb-5 flex h-9 w-full items-center gap-2 rounded-lg border border-sidebar-border px-2.5 text-left text-[12.5px] text-muted transition-colors hover:border-card-border-hover hover:text-ink"
-          >
-            <Search className="size-3.5 shrink-0" strokeWidth={2} />
-            Search history
-            <kbd className="ml-auto rounded border border-sidebar-border px-1 font-sans text-[10px] text-muted">
-              ⌘K
-            </kbd>
-          </button>
-          <Accordion label="Study Sessions" count={recent.length}>
-            {recent.length === 0 ? (
-              <Empty>No study sessions yet.</Empty>
-            ) : (
-              <ul>
-                {recent.map((item) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => openFromSidebar(() => onOpen(item.id))}
-                      className="flex h-[30px] w-full items-center gap-2 px-2 text-left text-[13px] text-ink hover:text-ink-strong"
-                    >
-                      <StatusIcon status={item.status} size={14} />
-                      <span className="truncate">{item.title}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Accordion>
-          <Accordion label="Mock Interviews" count={mocks.length}>
-            {mocks.length === 0 ? (
-              <Empty>No mock interviews yet.</Empty>
-            ) : (
-              <ul>
-                {mocks.slice(0, 8).map((m) => (
-                  <li key={m.id}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openFromSidebar(() => navigate(`${PAGE_PATH['mock-interviews']}/${m.id}`))
-                      }
-                      className="flex h-[30px] w-full items-center gap-2 px-2 text-left text-[13px] text-ink hover:text-ink-strong"
-                    >
-                      <StatusIcon status={m.done ? 'complete' : 'in-progress'} size={14} />
-                      <span className="truncate">{mockTitle(m)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Accordion>
-        </div>
       </div>
       <FooterRow collapsed={collapsed} />
     </aside>

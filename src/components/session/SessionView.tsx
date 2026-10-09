@@ -41,7 +41,7 @@ const BUILD_STEP_MS = 650
 // Each time the student studies a session is a conversation, saved as it goes (data/progress):
 // opening the session resumes the latest unfinished one, `conversation` picks one (or "new"), and
 // coming from the Report Card or a drill always starts a new one. Start over begins a new one;
-// earlier ones are found through Search history.
+// earlier ones stay saved and reopen from Progress's Recent activity.
 //
 // The tutor opens by saying what the session covers and what the student's drills show about its
 // concepts (none drilled yet, which need work, or all solid, plus what a drill it came from
@@ -51,7 +51,6 @@ export function SessionView({
   focus,
   from,
   conversation,
-  at,
   onOpenConversation,
   onBack,
   onOpenLesson,
@@ -60,8 +59,6 @@ export function SessionView({
   focus?: string
   from?: string
   conversation?: string
-  // A message to open at (from search): scrolled to and highlighted until the student replies.
-  at?: number
   onOpenConversation?: (id: string) => void
   onBack: () => void
   onOpenLesson: (lessonId: string) => void
@@ -138,15 +135,7 @@ export function SessionView({
     if (!building) inputRef.current?.focus()
   }, [building])
 
-  const [highlight, setHighlight] = useState(at)
-  const openAt = useRef(at)
   useEffect(() => {
-    // Opened at a message: show it once, then follow the conversation as usual
-    if (openAt.current !== undefined) {
-      document.querySelector(`[data-at="${openAt.current}"]`)?.scrollIntoView?.({ block: 'center' })
-      openAt.current = undefined
-      return
-    }
     endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' })
   }, [messages, typing, buildStep])
 
@@ -248,7 +237,6 @@ export function SessionView({
     audio.beforeSend()
     const history = messages
     started.current = true
-    setHighlight(undefined)
     setMessages((m) => [...m, message('student', text)])
     setDraft('')
     setTyping(true)
@@ -260,8 +248,7 @@ export function SessionView({
   return (
     <div className="study-session flex h-[100dvh] flex-col pt-3">
       <Breadcrumb parent={crumb} current={title} backLabel="Back to all sessions" onBack={onBack}>
-        {/* A fresh conversation, once this one has started. Earlier ones stay saved and are found
-            through Search history. */}
+        {/* A fresh conversation, once this one has started. Earlier ones stay saved. */}
         {lessonId &&
           tutored &&
           onOpenConversation &&
@@ -287,28 +274,13 @@ export function SessionView({
           )}
           {!building && plan && <PlanCard plan={plan} onOpenLesson={onOpenLesson} />}
           {!building &&
-            messages.map((m, i) =>
+            messages.map((m) =>
               m.from === 'coach' ? (
-                <p
-                  key={m.id}
-                  data-at={i}
-                  data-speaker="coach"
-                  className={cn(
-                    'wsp-conversation-message',
-                    i === highlight && 'rounded-lg bg-level-medium/15 px-3 py-2',
-                  )}
-                >
+                <p key={m.id} data-speaker="coach" className="wsp-conversation-message">
                   {m.text}
                 </p>
               ) : (
-                <div
-                  key={m.id}
-                  data-at={i}
-                  className={cn(
-                    'flex justify-end',
-                    i === highlight && 'rounded-lg bg-level-medium/15 px-3 py-2',
-                  )}
-                >
+                <div key={m.id} className="flex justify-end">
                   <p className="wsp-conversation-message" data-speaker="student">
                     {m.text}
                   </p>

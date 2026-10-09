@@ -152,8 +152,7 @@ sessions and mock interviews to scripted replies.
   - `mock/`: Mock Interviews (the setup coordinator, the interview, results)
   - `report/`: Progress, the landing page (next step, practice grid, level, topics)
   - `home/`: Study Sessions' cards, topic tabs and For you
-  - `sidebar/`: main nav, recent sessions and interviews, the demo progress menu
-  - `search/`: search across study history (⌘K)
+  - `sidebar/`: main nav, the theme switch and the demo progress menu
   - `shared/`: pieces several pages use (role picker, list search box)
 - `src/data/`
   - `questions/`, `variants/`: the 2,020 questions and their alternate wordings

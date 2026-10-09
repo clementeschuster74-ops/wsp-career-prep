@@ -12,7 +12,6 @@ import { PlaceholderPage } from '@/components/home/PlaceholderPage'
 import { CoachWorkspace } from '@/components/coach/CoachWorkspace'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
 import { ListSearch } from '@/components/shared/ListSearch'
-import { SearchDialog } from '@/components/search/SearchDialog'
 import { SessionView } from '@/components/session/SessionView'
 import { Sidebar } from '@/components/sidebar/Sidebar'
 import { CURRICULA, type Chapter } from '@/data/curriculum'
@@ -118,23 +117,9 @@ export default function App() {
     navigate(forYou && !q ? showUrl(false) : libraryUrl(chapter, statusFilter, q), {
       replace: true,
     })
-  // Search across study history: the sidebar's Search, or ⌘K / Ctrl+K anywhere.
-  const [searching, setSearching] = useState(false)
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        setSearching((s) => !s)
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [])
-  // A conversation opens at a message (`m`), from search.
-  const openConversation = (id: string, conversation: string, at?: number) => {
-    navigate(
-      `${PAGE_PATH.coaching}/${id}?c=${encodeURIComponent(conversation)}${at !== undefined ? `&m=${at}` : ''}`,
-    )
+  // Another saved conversation of a session (Start over opens a new one).
+  const openConversation = (id: string, conversation: string) => {
+    navigate(`${PAGE_PATH.coaching}/${id}?c=${encodeURIComponent(conversation)}`)
     setSessionKey((k) => k + 1)
   }
   // Remember where the student is in each section, for coming back to it from the sidebar.
@@ -146,26 +131,7 @@ export default function App() {
       <Sidebar
         page={sidebarPage}
         onNavigate={(p) => p === 'coaching' ? goToAIWorkspace(page) : goToPage(p, page)}
-        onOpen={openLesson}
-        onSearch={() => setSearching(true)}
       />
-      {searching && (
-        <SearchDialog
-          onClose={() => setSearching(false)}
-          onOpenSession={(id) => {
-            setSearching(false)
-            openLesson(id)
-          }}
-          onOpenConversation={(id, conversation, at) => {
-            setSearching(false)
-            openConversation(id, conversation, at)
-          }}
-          onOpenMock={(id) => {
-            setSearching(false)
-            navigate(`${PAGE_PATH['mock-interviews']}/${id}`)
-          }}
-        />
-      )}
       <main
         className="app-workspace relative min-w-0 flex-1 px-6"
         data-interview={interviewActive || undefined}
@@ -211,7 +177,6 @@ export default function App() {
             focus={params.get('focus') ?? undefined}
             from={params.get('from') ?? undefined}
             conversation={params.get('c') ?? undefined}
-            at={params.has('m') ? Number(params.get('m')) : undefined}
             // Another conversation (or a new one) reopens the session on it
             onOpenConversation={(id) => openConversation(lessonId!, id)}
             onBack={() =>
