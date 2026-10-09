@@ -25,6 +25,8 @@ export interface LiveVoiceSnapshot {
   muted: boolean
   transcript: readonly LiveTurn[]
   error: { code: LiveVoiceErrorCode; message: string } | null
+  // A heads-up for the status line, e.g. shortly before the hard session cap.
+  notice: string | null
   endReason: LiveVoiceEndReason | null
   // From session.closed: the confirmed billed seconds and why the session ended. Null until
   // confirmed; usageSeconds holds the latest session.usage.updated value meanwhile.
@@ -44,6 +46,11 @@ const SERVER_ERRORS: Record<string, LiveVoiceErrorCode> = {
   VOICE_BUSY: 'busy',
   VOICE_NETWORK: 'network',
 }
+// Sized for a full mock interview: a 60-minute interview that runs long is never cut off, but a
+// forgotten session still ends. Candidates pause to think, and muting keeps the session alive.
+export const MAX_SESSION_SECONDS = 75 * 60
+export const IDLE_SECONDS = 5 * 60
+const HEADS_UP_SECONDS = 2 * 60
 const SPEAKING_LEVEL = 0.02
 const TALKING_LEVEL = 0.05
 
@@ -81,6 +88,7 @@ export class LiveVoice {
     muted: false,
     transcript: [],
     error: null,
+    notice: null,
     endReason: null,
     usageSeconds: null,
     closeReason: null,
@@ -110,8 +118,8 @@ export class LiveVoice {
   constructor(options: LiveVoiceOptions = {}) {
     this.options = options
     this.base = options.base ?? '/coach-api/live'
-    this.maxMs = (options.maxSeconds ?? 600) * 1000
-    this.idleMs = (options.idleSeconds ?? 60) * 1000
+    this.maxMs = (options.maxSeconds ?? MAX_SESSION_SECONDS) * 1000
+    this.idleMs = (options.idleSeconds ?? IDLE_SECONDS) * 1000
   }
 
   subscribe = (listener: () => void) => {
@@ -145,6 +153,7 @@ export class LiveVoice {
       muted: false,
       transcript: [],
       error: null,
+      notice: null,
       endReason: null,
       usageSeconds: null,
       closeReason: null,
@@ -316,6 +325,8 @@ export class LiveVoice {
     if (speaking || this.pending || (!this.snap.muted && this.inputLevel > TALKING_LEVEL))
       this.lastActivity = now
     if (now - this.startedAt > this.maxMs) return this.end('limit')
+    if (!this.snap.notice && now - this.startedAt > this.maxMs - HEADS_UP_SECONDS * 1000)
+      this.set({ notice: 'About 2 minutes left in this voice session' })
     if (now - this.lastActivity > this.idleMs) return this.end('idle')
     const status = speaking ? 'speaking' : this.pending ? 'thinking' : 'listening'
     if (this.live && status !== this.snap.status) this.set({ status })
