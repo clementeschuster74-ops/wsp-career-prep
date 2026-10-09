@@ -14,6 +14,7 @@ import { findLesson } from '@/data/sessions'
 import { daysUntil, setGoals, useGoals, WEEKLY_GOALS } from '@/lib/goals'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
+import { useHeightShift } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 // The Progress dashboard's smaller panels: this week against the student's goal, their mock
@@ -53,7 +54,7 @@ export function Bar({ value, className }: { value: number; className?: string })
   return (
     <span className={cn('block overflow-hidden rounded-full bg-ink/10', className)}>
       <span
-        className="block h-full rounded-full bg-meter"
+        className="meter-fill block h-full rounded-full bg-meter"
         style={{ width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%` }}
       />
     </span>
@@ -61,15 +62,17 @@ export function Bar({ value, className }: { value: number; className?: string })
 }
 
 const quietButton =
-  'flex min-h-8 items-center gap-1 rounded-md px-2 text-[12.5px] text-card-body hover:bg-row hover:text-ink-strong'
+  'flex min-h-8 items-center gap-1 rounded-md px-2 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong'
 // The page's outlined buttons (44px tall on phones, from the workspace's touch-target rule).
 export const secondaryButton =
-  'flex min-h-9 items-center gap-1 rounded-lg border border-card-border-hover bg-surface px-3 text-[12.5px] whitespace-nowrap text-ink hover:bg-row'
+  'flex min-h-9 items-center gap-1 rounded-lg border border-card-border-hover bg-surface px-3 text-[12.5px] whitespace-nowrap text-ink transition-colors hover:bg-row'
 
 export function ThisWeek({ progress }: { progress: Progress }) {
   const goals = useGoals()
   const [editing, setEditing] = useState(false)
   const editButton = useRef<HTMLButtonElement>(null)
+  // The card eases to the form's height and back, so the page below doesn't jump.
+  const body = useHeightShift<HTMLDivElement>(editing)
   // Closing the form puts focus back on Edit goals, which it replaced.
   const close = () => {
     flushSync(() => setEditing(false))
@@ -94,34 +97,36 @@ export function ThisWeek({ progress }: { progress: Progress }) {
         )
       }
     >
-      {editing ? (
-        <GoalsForm onDone={close} />
-      ) : (
-        <>
-          <p className="text-[13px] text-card-body">
-            <span className="text-[20px] leading-7 font-semibold text-ink-strong">{done}</span>
-            {` of ${goals.weeklyGoal} questions and concepts`}
-          </p>
-          <Bar value={done / goals.weeklyGoal} className="mt-2 h-1.5" />
-          <p className="mt-2 text-[12px] text-card-body">
-            {left > 0 ? `${left} to go by Saturday.` : 'Weekly goal reached.'}
-          </p>
-          <div className="mt-4 flex items-center gap-2 border-t border-card-border pt-3 text-[13px]">
-            <CalendarDays className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
-            {goals.interviewDate ? (
-              <span className="text-ink">{countdown(goals.interviewDate)}</span>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                className="text-left text-ink underline decoration-card-border-hover underline-offset-4 hover:decoration-ink"
-              >
-                Add your interview date
-              </button>
-            )}
-          </div>
-        </>
-      )}
+      <div ref={body}>
+        {editing ? (
+          <GoalsForm onDone={close} />
+        ) : (
+          <>
+            <p className="text-[13px] text-card-body">
+              <span className="text-[20px] leading-7 font-semibold text-ink-strong">{done}</span>
+              {` of ${goals.weeklyGoal} questions and concepts`}
+            </p>
+            <Bar value={done / goals.weeklyGoal} className="mt-2 h-1.5" />
+            <p className="mt-2 text-[12px] text-card-body">
+              {left > 0 ? `${left} to go by Saturday.` : 'Weekly goal reached.'}
+            </p>
+            <div className="mt-4 flex items-center gap-2 border-t border-card-border pt-3 text-[13px]">
+              <CalendarDays className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
+              {goals.interviewDate ? (
+                <span className="text-ink">{countdown(goals.interviewDate)}</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setEditing(true)}
+                  className="text-left text-ink underline decoration-card-border-hover underline-offset-4 transition-colors hover:decoration-ink"
+                >
+                  Add your interview date
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </div>
     </Panel>
   )
 }
@@ -191,7 +196,7 @@ function GoalsForm({ onDone }: { onDone: () => void }) {
         </button>
         <button
           type="submit"
-          className="flex min-h-8 items-center rounded-md bg-ink-strong px-3 text-[12.5px] font-medium text-on-ink hover:bg-ink"
+          className="flex min-h-8 items-center rounded-md bg-ink-strong px-3 text-[12.5px] font-medium text-on-ink transition-colors hover:bg-ink"
         >
           Save
         </button>
@@ -226,7 +231,7 @@ export function MockSummary({ progress }: { progress: Progress }) {
           <button
             type="button"
             onClick={() => navigate(`${PAGE_PATH['mock-interviews']}/${latest.id}`)}
-            className="-mx-2 rounded-lg px-2 py-1 text-left hover:bg-row"
+            className="-mx-2 rounded-lg px-2 py-1 text-left transition-colors hover:bg-row"
           >
             <span className="block text-[12px] text-card-body">
               Latest · {relative(latest.updatedAt)}
@@ -331,7 +336,7 @@ export function RecentActivity({ progress }: { progress: Progress }) {
                 <button
                   type="button"
                   onClick={() => navigate(item.to)}
-                  className="-mx-2 flex w-[calc(100%+16px)] items-center gap-3 rounded-lg px-2 py-2.5 text-left hover:bg-row"
+                  className="-mx-2 flex w-[calc(100%+16px)] items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-row"
                 >
                   <Icon className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
                   <span className="min-w-0 flex-1">

@@ -10,6 +10,7 @@ import {
   type Day,
 } from '@/data/activity'
 import type { Progress } from '@/data/progress'
+import { useHeightShift, useIndicator } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 // Practice over time, in one card. Overview: the figures for a range, and a grid of the past year,
@@ -46,6 +47,10 @@ export function Practice({ progress }: { progress: Progress }) {
   const days = useMemo(() => activityByDay(progress), [progress])
   const empty = days.size === 0
   const rangeName = RANGES.find((r) => r.id === range)!.label.toLowerCase()
+  const tabs = useIndicator<HTMLDivElement>(view)
+  const ranges = useIndicator<HTMLDivElement>(range)
+  // Overview and Topics differ in height: the card eases between them.
+  const panel = useHeightShift<HTMLDivElement>(`${view} ${range}`)
   const figures = [
     { label: 'Questions answered', value: stats.answered },
     { label: 'Concepts studied', value: stats.concepts },
@@ -74,9 +79,10 @@ export function Practice({ progress }: { progress: Progress }) {
           // On phones the range sits on its own row, so the tabs keep the dividing line.
           <div className="flex flex-wrap items-end justify-between gap-x-4 sm:border-b sm:border-card-border">
             <div
+              ref={tabs}
               role="tablist"
               aria-label="Practice view"
-              className="flex w-full gap-5 border-b border-card-border sm:w-auto sm:border-b-0"
+              className="slide-indicator slide-underline flex w-full gap-5 border-b border-card-border sm:w-auto sm:border-b-0"
             >
               {VIEWS.map((v) => (
                 <button
@@ -96,16 +102,17 @@ export function Practice({ progress }: { progress: Progress }) {
                     setView(to)
                     document.getElementById(`practice-tab-${to}`)?.focus()
                   }}
-                  className="-mb-px min-h-11 border-b-2 border-transparent text-[13px] text-card-body hover:text-ink-strong aria-selected:border-brand aria-selected:font-medium aria-selected:text-ink-strong"
+                  className="-mb-px min-h-11 text-[13px] font-medium text-card-body transition-colors hover:text-ink-strong aria-selected:text-ink-strong"
                 >
                   {v.label}
                 </button>
               ))}
             </div>
             <div
+              ref={ranges}
               role="group"
               aria-label="Range"
-              className="mt-3 mb-2 flex rounded-lg bg-tab p-0.5 sm:mt-0"
+              className="slide-indicator mt-3 mb-2 flex rounded-lg bg-tab p-0.5 before:rounded-md before:bg-surface before:shadow-xs sm:mt-0"
             >
               {RANGES.map((r) => (
                 <button
@@ -113,7 +120,7 @@ export function Practice({ progress }: { progress: Progress }) {
                   type="button"
                   aria-pressed={range === r.id}
                   onClick={() => setRange(r.id)}
-                  className="min-h-8 rounded-md px-3 text-[12.5px] text-card-body aria-pressed:bg-surface aria-pressed:font-medium aria-pressed:text-ink-strong"
+                  className="min-h-8 rounded-md px-3 text-[12.5px] font-medium text-card-body transition-colors hover:text-ink-strong aria-pressed:text-ink-strong"
                 >
                   {r.label}
                 </button>
@@ -122,6 +129,7 @@ export function Practice({ progress }: { progress: Progress }) {
           </div>
         )}
         <div
+          ref={panel}
           id="practice-panel"
           role={empty ? undefined : 'tabpanel'}
           aria-labelledby={empty ? undefined : `practice-tab-${view}`}
@@ -131,7 +139,8 @@ export function Practice({ progress }: { progress: Progress }) {
           ) : (
             <>
               {!empty && (
-                <dl className="grid grid-cols-2 gap-x-6 py-4 sm:grid-cols-4">
+                // The figures fade to the new range's
+                <dl key={range} className="enter-fade grid grid-cols-2 gap-x-6 py-4 sm:grid-cols-4">
                   {figures.map((f) => (
                     <div key={f.label} className="flex min-w-0 flex-col justify-between py-1">
                       <dt className="text-[12px] text-card-body">{f.label}</dt>
@@ -192,7 +201,7 @@ function TopicShares({
             </div>
             <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-ink/10">
               <span
-                className="block h-full rounded-full bg-meter"
+                className="meter-fill block h-full rounded-full bg-meter"
                 style={{ width: `${share * 100}%` }}
               />
             </span>
