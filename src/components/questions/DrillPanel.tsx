@@ -385,6 +385,8 @@ export function DrillPanel({
     speech.stop()
     voice.hush()
     setView('chat')
+    // End voice leaves with the voice view: focus goes on to the message box
+    setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 0)
   }
 
   // Start the way the student last answered: talking, or in the chat, with the question in view
@@ -643,8 +645,10 @@ export function VoiceView({
     phase === 'speaking' ? 'speaking' : phase === 'listening' ? 'listening' : 'thinking'
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center px-6 pt-10 pb-3">
+      {/* Focused as the voice view opens, so focus stays in the drill */}
       <button
         type="button"
+        autoFocus
         aria-label={phase === 'listening' ? 'I’m done answering' : 'Interviewer'}
         onClick={phase === 'listening' && !muted ? onDone : undefined}
         className={cn('rounded-full', phase !== 'listening' && 'cursor-default')}
