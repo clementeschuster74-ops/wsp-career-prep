@@ -406,7 +406,10 @@ function AttachedQuestion({
           {question.q}
         </span>
         <button type="button" aria-expanded={open} aria-controls={answerId} onClick={onToggle}>
-          {open ? 'Hide' : 'Show'} <span className="@max-[400px]:sr-only">answer</span>
+          {/* One inline run, so the space survives the button's flex layout */}
+          <span>
+            {open ? 'Hide' : 'Show'} <span className="@max-[400px]:sr-only">answer</span>
+          </span>
         </button>
         <button type="button" aria-label={`Remove ${question.number}`} onClick={onRemove}>
           <X className="size-4" strokeWidth={2} aria-hidden="true" />
