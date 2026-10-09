@@ -36,14 +36,14 @@ export const TIER_LABEL = Object.fromEntries(LIST_TIERS.map((t) => [t.id, t])) a
   (typeof LIST_TIERS)[number]
 >
 
-// The Question Bank's sort orders; by number, low to high, is the default. Asked is how often it
+// The Question Bank's sort orders; by number, low to high, is the default. Frequency is how often it
 // comes up for the role (always, then frequently, then the rest). Ties go by number. Questions
 // without a score go last in either score order.
 export const SORTS = [
   { id: 'number', label: '#: low to high' },
   { id: 'number-desc', label: '#: high to low' },
-  { id: 'asked', label: 'Asked: most often first' },
-  { id: 'asked-asc', label: 'Asked: least often first' },
+  { id: 'asked', label: 'Frequency: most asked first' },
+  { id: 'asked-asc', label: 'Frequency: least asked first' },
   { id: 'difficulty-desc', label: 'Difficulty: hardest first' },
   { id: 'difficulty-asc', label: 'Difficulty: easiest first' },
   { id: 'score-desc', label: 'Score: high to low' },

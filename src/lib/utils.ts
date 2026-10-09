@@ -1,4 +1,5 @@
 import { clsx, type ClassValue } from 'clsx'
+import type { KeyboardEvent } from 'react'
 import { twMerge } from 'tailwind-merge'
 
 export function cn(...inputs: ClassValue[]) {
@@ -15,3 +16,31 @@ export function normalize(text: string) {
 // capitals stays ("DCF strengths" -> "DCF strengths", "Free cash flow" -> "free cash flow").
 export const midSentence = (text: string) =>
   text.replace(/\S+/g, (w) => (/[A-Z].*[A-Z]/.test(w) ? w : w.toLowerCase()))
+
+// A tablist's keys: arrows (and Home, End) move focus between its tabs; Enter or Space picks one.
+// Only the selected tab is in the Tab order.
+export function tabKeys(event: KeyboardEvent<HTMLElement>) {
+  const tabs = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')]
+  const i = tabs.indexOf(event.target as HTMLElement)
+  const to: Record<string, number> = {
+    ArrowRight: i + 1,
+    ArrowDown: i + 1,
+    ArrowLeft: i - 1,
+    ArrowUp: i - 1,
+    Home: 0,
+    End: tabs.length - 1,
+  }
+  if (i < 0 || !(event.key in to)) return
+  event.preventDefault()
+  tabs[(to[event.key] + tabs.length) % tabs.length].focus()
+}
+
+// A page's view tabs ("Your list" / "All questions"): text on a hairline baseline, the selected one
+// underlined in the brand green.
+export const viewTab = (on: boolean) =>
+  cn(
+    '-mb-px h-[43px] border-b-2 pb-3 text-[14px] whitespace-nowrap transition-colors',
+    on
+      ? 'border-brand font-medium text-ink-strong'
+      : 'border-transparent text-muted hover:text-ink-strong',
+  )

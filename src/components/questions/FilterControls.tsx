@@ -12,12 +12,12 @@ export type Facet = { key: string; label: string; options: FacetOption[]; select
 
 // Filters look like settings, not tabs: each set is one segmented control, its buttons joined
 // inside a single thin border with dividers between them (topics are the separate pills). A button
-// that's narrowing the list takes a light blue tint.
+// that is narrowing the list takes a light green tint.
 const group =
-  'filter-options flex h-[30px] shrink-0 divide-x divide-card-border-hover overflow-hidden rounded-md border border-card-border-hover'
+  'filter-options flex h-[30px] shrink-0 divide-x divide-control-border overflow-hidden rounded-md border border-control-border'
 const button = (on: boolean) =>
   cn(
-    'flex items-center gap-1.5 px-2.5 text-[11.5px] whitespace-nowrap transition-colors focus-visible:relative focus-visible:ring-2 focus-visible:ring-search-border-focus focus-visible:ring-inset focus-visible:outline-none',
+    'flex items-center gap-1.5 px-2.5 text-[11.5px] whitespace-nowrap transition-colors focus-visible:relative focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none',
     on ? 'bg-report font-medium text-ink-strong' : 'text-ink hover:bg-row hover:text-ink-strong',
   )
 
@@ -28,10 +28,7 @@ export function StarredToggle({ on, onChange }: { on: boolean; onChange: () => v
   return (
     <div className={group}>
       <button type="button" aria-pressed={on} onClick={onChange} className={button(on)}>
-        <Star
-          className={cn('size-3.5', on && 'fill-level-medium text-level-medium')}
-          strokeWidth={2}
-        />
+        <Star className={cn('size-3.5', on && 'fill-current')} strokeWidth={2} />
         Starred
       </button>
     </div>
@@ -284,10 +281,10 @@ export function FilterMenu({
             }
           }}
           className={cn(
-            'flex h-[30px] items-center gap-1.5 rounded-md border px-2.5 text-[12px] transition-colors focus-visible:ring-2 focus-visible:ring-search-border-focus focus-visible:outline-none',
+            'flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 text-[13px] transition-colors',
             open
               ? 'border-ink-strong bg-ink-strong text-on-ink'
-              : 'border-card-border-hover text-ink hover:bg-row hover:text-ink-strong',
+              : 'border-control-border text-ink hover:bg-row hover:text-ink-strong',
           )}
         >
           <SlidersHorizontal className="size-3.5" strokeWidth={2} />
@@ -338,7 +335,7 @@ export function FilterMenu({
                   className="flex size-4 shrink-0 items-center justify-center text-icon-muted"
                 >
                   <Star
-                    className={cn('size-4', starred && 'fill-level-medium text-level-medium')}
+                    className={cn('size-4', starred && 'fill-current text-ink-strong')}
                     strokeWidth={1.75}
                   />
                 </span>

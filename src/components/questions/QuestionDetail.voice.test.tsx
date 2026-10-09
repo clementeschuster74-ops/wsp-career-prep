@@ -18,6 +18,7 @@ test('opening a drill through navigation does not reuse a saved voice preference
       chapterOf={chapterOf}
       onGo={() => {}}
       onBack={() => {}}
+      onTopic={() => {}}
       onOpenLesson={() => {}}
     />,
   )

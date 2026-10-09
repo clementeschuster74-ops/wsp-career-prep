@@ -18,6 +18,7 @@ export function AIComposer({
   onChange,
   onSend,
   label,
+  placeholder = 'Ask Coach',
   inputRef,
   busy = false,
   disabled = false,
@@ -35,6 +36,7 @@ export function AIComposer({
   onChange: (value: string) => void
   onSend: () => void
   label: string
+  placeholder?: string
   inputRef?: Ref<HTMLTextAreaElement>
   busy?: boolean
   disabled?: boolean
@@ -129,7 +131,7 @@ export function AIComposer({
           readOnly={dictating}
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Ask Coach"
+          placeholder={placeholder}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault()
