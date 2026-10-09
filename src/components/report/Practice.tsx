@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   activityByDay,
   dayKey,
@@ -37,6 +37,8 @@ const SHADES = [
   'var(--color-brand)',
 ]
 const shade = (n: number) => (n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 10 ? 3 : 4)
+// How long the pointer rests on a day before its label shows.
+export const HOVER_SETTLE = 350
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 export function Practice({ progress }: { progress: Progress }) {
@@ -224,8 +226,19 @@ function ActivityGrid({ days }: { days: Map<string, Day> }) {
   })
   const lastIndex = cells.findIndex((d) => d.getTime() === today)
   const [selected, setSelected] = useState(lastIndex)
-  // The hovered or focused day, shown in a small label above its square.
+  // The hovered or focused day, shown in a small label above its square. A focused day shows at
+  // once (arrow keys are deliberate); a hovered one only once the pointer settles on it, so sweeping
+  // across the grid flashes nothing.
   const [tip, setTip] = useState<number | null>(null)
+  const settle = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const showTip = (i: number | null, wait = 0) => {
+    clearTimeout(settle.current)
+    if (wait) {
+      setTip(null)
+      settle.current = setTimeout(() => setTip(i), wait)
+    } else setTip(i)
+  }
+  useEffect(() => () => clearTimeout(settle.current), [])
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const boxRef = useRef<HTMLDivElement>(null)
   const tipRef = useRef<HTMLDivElement>(null)
@@ -278,12 +291,12 @@ function ActivityGrid({ days }: { days: Map<string, Day> }) {
             role="group"
             aria-label="Practice by day"
             className="flex gap-[3px]"
-            onMouseLeave={() => setTip(null)}
+            onMouseLeave={() => showTip(null)}
             // Leaving the grid hides the label and returns the tab stop to today, which every
             // width shows. Moving between days keeps the label up, so it doesn't fade in again.
             onBlur={(e) => {
               if (e.currentTarget.contains(e.relatedTarget)) return
-              setTip(null)
+              showTip(null)
               setSelected(lastIndex)
             }}
           >
@@ -319,8 +332,8 @@ function ActivityGrid({ days }: { days: Map<string, Day> }) {
                         type="button"
                         tabIndex={i === selected ? 0 : -1}
                         aria-label={describe(i)}
-                        onMouseEnter={() => setTip(i)}
-                        onFocus={() => setTip(i)}
+                        onMouseEnter={() => showTip(i, HOVER_SETTLE)}
+                        onFocus={() => showTip(i)}
                         onClick={() => move(i)}
                         onKeyDown={(e) => {
                           // Narrow cards hide the oldest weeks, so keys stop at the oldest shown.
