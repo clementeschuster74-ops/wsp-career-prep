@@ -136,8 +136,13 @@
     else if (event.data?.type === 'wsp-coach-request') {
       // Ask, attach, a bank question, a saved chat (thread) or a chat's pin from the host app. The Coach (build-coach.mjs host
       // transform) takes it from here, or on mount if it isn't listening yet.
-      const { kind, text, id, answerShown, pinned } = event.data.request ?? {};
-      const request = kind === 'ask' && typeof text === 'string' && text.trim() && text.length <= 8000 ? { kind, text }
+      const { kind, text, id, answerShown, pinned, files } = event.data.request ?? {};
+      // Ask's files: what the Coach composer would stage (CoachLocalFileAttachment), at most three.
+      const file = f => typeof f?.name === 'string' && f.name.length <= 120 && typeof f.type === 'string' && f.type.length <= 100
+        && Number.isFinite(f.size) && f.size >= 0 && f.size <= 12288 && typeof f.content === 'string' && f.content.length <= 12288;
+      const request = kind === 'ask' && typeof text === 'string' && text.trim() && text.length <= 8000
+          ? (files === undefined ? { kind, text } : Array.isArray(files) && files.length <= 3 && files.every(file)
+            ? { kind, text, files: files.map(({ name, type, size, content }) => ({ name, type, size, content })) } : null)
         : kind === 'attach' ? { kind }
         : kind === 'question' && typeof id === 'string' && id.length <= 100 && typeof answerShown === 'boolean' ? { kind, id, answerShown }
         : kind === 'thread' && typeof id === 'string' && id.length <= 100 ? { kind, id }

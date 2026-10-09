@@ -229,6 +229,22 @@ html[data-embedded-host="coach"] .coach-question-chooser-cap { margin: 0; paddin
   html[data-embedded-host="coach"] .coach-question-chooser-results li { grid-template-columns: minmax(0, 1fr) auto; }
   html[data-embedded-host="coach"] .coach-question-chooser-results li > button { width: auto; }
 }
+/* The "+" menu matches the host composer's (src/components/shared/AIComposer.css): 40px outlined
+   circles with a Bankers' Green icon, a semibold title over a muted line, Row Tint on hover and
+   focus, and it rises 4px into place above the composer. */
+html[data-embedded-host] .coach-attachment-popover[data-view="menu"] {
+  border-color: var(--line-strong); border-radius: 14px; background: var(--surface); box-shadow: 0 8px 24px #0000001f;
+  animation-name: wsp-coach-menu-rise;
+}
+html[data-embedded-host] .coach-attachment-popover [role="menuitem"] {
+  grid-template-columns: 40px minmax(0, 1fr); gap: 12px; min-height: 56px; padding: 8px 10px; border-radius: 10px; color: var(--text);
+}
+html[data-embedded-host] .coach-attachment-popover [role="menuitem"]:is(:hover, :focus-visible):not([aria-disabled="true"]) { background: var(--surface-3); }
+html[data-embedded-host] .coach-attachment-menu-icon { width: 40px; height: 40px; border-color: var(--line-strong); color: var(--action); }
+html[data-embedded-host] .coach-attachment-menu-icon svg { stroke-width: 1.75; }
+html[data-embedded-host] .coach-attachment-popover [role="menuitem"] strong { font-size: 14px; font-weight: 600; line-height: 20px; }
+html[data-embedded-host] .coach-attachment-popover [role="menuitem"] small { margin-top: 1px; font-size: 12.5px; line-height: 18px; color: var(--muted); }
+@keyframes wsp-coach-menu-rise { from { opacity: .65; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 /* Existing chat/voice motion stays owned by Coach; menu feedback follows the shared shell. */
 html[data-embedded-host="coach"] .coach-response-menu {
   top: calc(100% + 6px);

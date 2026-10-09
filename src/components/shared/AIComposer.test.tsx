@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { BookOpen, Square } from 'lucide-react'
 import { useState } from 'react'
 import { AIComposer, PAUSE_TO_SEND, useConversationVoice } from './AIComposer'
 
@@ -46,7 +47,10 @@ test('composer keeps voice and send separate, supports actions, and does not sen
       label="Message"
       onDictate={dictate}
       onVoice={talk}
-      actions={[{ label: 'Choose lesson', onClick: action }]}
+      actions={[
+        { icon: BookOpen, label: 'Choose lesson', detail: 'From this topic', onClick: action },
+        { icon: Square, label: 'End drill', onClick: () => {} },
+      ]}
     />,
   )
   const user = userEvent.setup()
@@ -61,10 +65,24 @@ test('composer keeps voice and send separate, supports actions, and does not sen
   await user.click(screen.getByRole('button', { name: 'Start dictation' }))
   expect(talk).toHaveBeenCalledTimes(1)
   expect(dictate).toHaveBeenCalledTimes(1)
-  await user.click(screen.getByLabelText('Coach actions'))
-  await user.click(screen.getByRole('button', { name: 'Choose lesson' }))
+  // The + menu: rows named by their title and described by the line under it; arrows wrap, Escape
+  // closes it back to +, and choosing a row closes it and runs the action
+  const plus = screen.getByRole('button', { name: 'Coach actions' })
+  await user.click(plus)
+  expect(plus).toHaveAttribute('aria-expanded', 'true')
+  const row = screen.getByRole('menuitem', { name: 'Choose lesson' })
+  expect(row).toHaveFocus()
+  expect(row).toHaveAccessibleDescription('From this topic')
+  await user.keyboard('{ArrowUp}')
+  expect(screen.getByRole('menuitem', { name: 'End drill' })).toHaveFocus()
+  await user.keyboard('{Escape}')
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  expect(plus).toHaveFocus()
+  await user.keyboard('{ArrowDown}')
+  await user.keyboard('{Enter}')
   expect(action).toHaveBeenCalledTimes(1)
-  expect(screen.getByLabelText('Coach actions')).toHaveFocus()
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  expect(plus).toHaveFocus()
 })
 
 test('unsupported voice reports capability while preserving the text path', async () => {
@@ -99,7 +117,7 @@ test('voice on keeps the pill: mute and end replace dictate, voice and send, and
     label: 'Message',
     onDictate: () => {},
     onVoice: () => {},
-    actions: [{ label: 'Choose lesson', onClick: () => {} }],
+    actions: [{ icon: BookOpen, label: 'Choose lesson', onClick: () => {} }],
     voiceActive: true,
     onMuteVoice: mute,
     onEndVoice: end,
@@ -240,7 +258,9 @@ test('each mode can name what the composer is for', () => {
   )
   expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
   // No actions, no + menu
-  expect(screen.getByLabelText('Coach actions').closest('details')).toHaveAttribute('hidden')
+  expect(screen.getByLabelText('Coach actions').closest('.wsp-composer-more')).toHaveAttribute(
+    'hidden',
+  )
 })
 
 test('an attachment sits inside the composer', () => {
@@ -251,10 +271,12 @@ test('an attachment sits inside the composer', () => {
       onSend={() => {}}
       label="Your response"
       onDictate={() => {}}
-      actions={[{ label: 'Attach', onClick: () => {} }]}
+      actions={[{ icon: BookOpen, label: 'Attach', onClick: () => {} }]}
       attachment={<span>ACC-1 attached</span>}
     />,
   )
   expect(screen.getByText('ACC-1 attached').closest('form')).toHaveClass('wsp-ai-composer')
-  expect(screen.getByLabelText('Coach actions').closest('details')).not.toHaveAttribute('hidden')
+  expect(screen.getByLabelText('Coach actions').closest('.wsp-composer-more')).not.toHaveAttribute(
+    'hidden',
+  )
 })

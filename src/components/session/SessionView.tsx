@@ -25,7 +25,7 @@ import { aiSession } from '@/lib/sessionAI'
 import { cn, midSentence } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { useSpeech } from '@/lib/speech'
-import { AIComposer, Typing } from '../shared/AIComposer'
+import { AIComposer, Typing, attachQuestion } from '../shared/AIComposer'
 import { useLiveComposer } from '@/lib/liveVoice'
 import { Breadcrumb } from '../shared/Breadcrumb'
 import { ModeLabel } from '../coach/ModePicker'
@@ -415,11 +415,7 @@ export function SessionView({
                 live.start([...messages].reverse().find((m) => m.from === 'coach')?.text)
               }}
               // Only a tutor can take an attached question.
-              actions={
-                tutored && lesson
-                  ? [{ label: 'Attach a question from the bank', onClick: () => setPicking(true) }]
-                  : []
-              }
+              actions={tutored && lesson ? [attachQuestion(() => setPicking(true))] : []}
               attachment={
                 attached && (
                   <AttachedQuestion
