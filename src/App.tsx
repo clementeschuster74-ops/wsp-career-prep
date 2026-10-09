@@ -65,12 +65,11 @@ export default function App() {
   const page = pageOf(path)
   const resumeActive = page === 'resume-builder' || page === 'networking'
   const askActive = page === 'ask'
-  const sidebarPage =
-    isAIPage(page)
-      ? 'coaching'
-      : page === 'paper-lbo' || page === 'practice-tools'
-        ? 'question-bank'
-        : page
+  const sidebarPage = isAIPage(page)
+    ? 'coaching'
+    : page === 'paper-lbo' || page === 'practice-tools'
+      ? 'question-bank'
+      : page
   // Mock interview's page (a bare /mock-interviews; an old ?source= link opens setup).
   const mockHome = path === PAGE_PATH['mock-interviews'] && !params.get('source')
   useEffect(() => {
@@ -113,8 +112,7 @@ export default function App() {
   const setStatus = (status: LessonStatus | null) =>
     navigate(libraryUrl(chapter, status, query), { replace: true })
   // The library's search looks through every topic, the current one first.
-  const setQuery = (q: string) =>
-    navigate(libraryUrl(chapter, statusFilter, q), { replace: true })
+  const setQuery = (q: string) => navigate(libraryUrl(chapter, statusFilter, q), { replace: true })
   // Search across the student's history: the sidebar's Search, or ⌘K / Ctrl+K anywhere.
   const [searching, setSearching] = useState(false)
   useEffect(() => {
@@ -154,7 +152,8 @@ export default function App() {
   const shown = useRef('')
   const view = `${page} ${lessonId ?? ''}`
   useLayoutEffect(() => {
-    if (shown.current && shown.current !== view) play(main.current, [{ opacity: 0 }, { opacity: 1 }])
+    if (shown.current && shown.current !== view)
+      play(main.current, [{ opacity: 0 }, { opacity: 1 }])
     shown.current = view
   }, [view])
 
@@ -259,7 +258,15 @@ export default function App() {
               <Skeleton
                 label="Loading questions"
                 className="mx-auto max-w-[1120px] pt-[47px]"
-                bars={['h-9 w-64', 'mt-8 h-8 w-56', 'mt-5 h-10', 'mt-5 h-16', 'mt-2 h-16', 'mt-2 h-16', 'mt-2 h-16']}
+                bars={[
+                  'h-9 w-64',
+                  'mt-8 h-8 w-56',
+                  'mt-5 h-10',
+                  'mt-5 h-16',
+                  'mt-2 h-16',
+                  'mt-2 h-16',
+                  'mt-2 h-16',
+                ]}
               />
             }
           >
@@ -314,7 +321,13 @@ export default function App() {
                   fallback={
                     <Skeleton
                       label="Loading sessions"
-                      bars={['mt-10 h-4 w-48', 'mt-2.5 h-14', 'mt-1 h-14', 'mt-7 h-4 w-56', 'mt-2.5 h-24']}
+                      bars={[
+                        'mt-10 h-4 w-48',
+                        'mt-2.5 h-14',
+                        'mt-1 h-14',
+                        'mt-7 h-4 w-56',
+                        'mt-2.5 h-24',
+                      ]}
                     />
                   }
                 >

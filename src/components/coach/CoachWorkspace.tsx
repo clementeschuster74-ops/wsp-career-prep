@@ -91,78 +91,96 @@ export function CoachWorkspace({ view, active = true }: { view: CoachView; activ
   }, [attempt, origin, synchronize, view, active])
 
   return (
-    <section aria-label={title} className="module-workspace" hidden={!active} inert={!active} data-loading={status !== 'ready' || undefined}>
+    <section
+      aria-label={title}
+      className="module-workspace"
+      hidden={!active}
+      inert={!active}
+      data-loading={status !== 'ready' || undefined}
+    >
       {status === 'loading' && view === 'coach' ? (
         <div className="coach-loading-skeleton" role="status" aria-label="Loading Coach">
-          <div className="coach-skeleton-rail" aria-hidden="true"><i /><i /><i /></div>
+          <div className="coach-skeleton-rail" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
           <div className="coach-skeleton-content" aria-hidden="true">
             <div className="coach-skeleton-heading" />
             <div className="coach-skeleton-description" />
             <div className="coach-skeleton-composer" />
           </div>
         </div>
-      ) : status !== 'ready' && (
-        <div
-          className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-page px-10 text-center"
-          role="status"
-        >
-          {view === 'coach' ? (
-            <CoachMark className="size-12" />
-          ) : (
-            <ModuleIcon aria-hidden="true" className="size-12 text-icon-muted" strokeWidth={1.5} />
-          )}
-          <h1 className="text-2xl font-semibold">
-            {status === 'loading' ? `Opening ${title}…` : `${title} is not connected`}
-          </h1>
-          {status === 'unavailable' && (
-            <>
-              <p className="max-w-md text-sm leading-6 text-muted">
-                {origin ? (
+      ) : (
+        status !== 'ready' && (
+          <div
+            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-page px-10 text-center"
+            role="status"
+          >
+            {view === 'coach' ? (
+              <CoachMark className="size-12" />
+            ) : (
+              <ModuleIcon
+                aria-hidden="true"
+                className="size-12 text-icon-muted"
+                strokeWidth={1.5}
+              />
+            )}
+            <h1 className="text-2xl font-semibold">
+              {status === 'loading' ? `Opening ${title}…` : `${title} is not connected`}
+            </h1>
+            {status === 'unavailable' && (
+              <>
+                <p className="max-w-md text-sm leading-6 text-muted">
+                  {origin ? (
+                    <>
+                      Open “Start WSP Workspace.command” in the interview folder, then reconnect.
+                      Your saved work stays on this computer.
+                    </>
+                  ) : (
+                    <>
+                      This HTML was opened directly as a file, so its protected module cannot load.
+                      Double-click “Start WSP Workspace.command” in this folder and use the
+                      workspace tab it opens. Your saved work stays on this computer.
+                    </>
+                  )}
+                </p>
+                {request?.kind === 'ask' && (
+                  <figure className="w-full max-w-md text-left text-sm">
+                    <figcaption className="text-muted">
+                      {origin
+                        ? 'Not sent yet. It goes to the Coach when it reconnects:'
+                        : 'Not sent:'}
+                    </figcaption>
+                    <blockquote className="mt-2 max-h-40 overflow-auto rounded-lg border border-card-border bg-surface p-3 whitespace-pre-wrap">
+                      {request.text}
+                    </blockquote>
+                  </figure>
+                )}
+                {origin && (
                   <>
-                    Open “Start WSP Workspace.command” in the interview folder, then reconnect. Your
-                    saved work stays on this computer.
-                  </>
-                ) : (
-                  <>
-                    This HTML was opened directly as a file, so its protected module cannot load.
-                    Double-click “Start WSP Workspace.command” in this folder and use the workspace
-                    tab it opens. Your saved work stays on this computer.
+                    <button
+                      className="flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-page"
+                      onClick={() => {
+                        setStatus('loading')
+                        setAttempt((n) => n + 1)
+                      }}
+                    >
+                      <RefreshCw size={16} />
+                      Reconnect
+                    </button>
+                    <a
+                      className="inline-flex min-h-11 items-center text-sm text-ink underline underline-offset-4"
+                      href={`${origin}/WSP%20Interview%20Prep.html#/${view}`}
+                    >
+                      Open the full local workspace
+                    </a>
                   </>
                 )}
-              </p>
-              {request?.kind === 'ask' && (
-                <figure className="w-full max-w-md text-left text-sm">
-                  <figcaption className="text-muted">
-                    {origin ? 'Not sent yet. It goes to the Coach when it reconnects:' : 'Not sent:'}
-                  </figcaption>
-                  <blockquote className="mt-2 max-h-40 overflow-auto rounded-lg border border-card-border bg-surface p-3 whitespace-pre-wrap">
-                    {request.text}
-                  </blockquote>
-                </figure>
-              )}
-              {origin && (
-                <>
-                  <button
-                    className="flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-page"
-                    onClick={() => {
-                      setStatus('loading')
-                      setAttempt((n) => n + 1)
-                    }}
-                  >
-                    <RefreshCw size={16} />
-                    Reconnect
-                  </button>
-                  <a
-                    className="inline-flex min-h-11 items-center text-sm text-ink underline underline-offset-4"
-                    href={`${origin}/WSP%20Interview%20Prep.html#/${view}`}
-                  >
-                    Open the full local workspace
-                  </a>
-                </>
-              )}
-            </>
-          )}
-        </div>
+              </>
+            )}
+          </div>
+        )
       )}
       {origin && (
         <iframe

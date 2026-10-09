@@ -23,6 +23,8 @@ test('blocked browser storage still retains a draft across navigation in this pa
   const first = renderHook(() => useComposerDraft('test:blocked'))
   act(() => first.result.current[1]('Keep this locally'))
   first.unmount()
-  expect(renderHook(() => useComposerDraft('test:blocked')).result.current[0]).toBe('Keep this locally')
+  expect(renderHook(() => useComposerDraft('test:blocked')).result.current[0]).toBe(
+    'Keep this locally',
+  )
   blocked.mockRestore()
 })

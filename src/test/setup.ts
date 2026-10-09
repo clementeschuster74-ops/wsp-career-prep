@@ -10,9 +10,15 @@ globalThis.ResizeObserver ??= class {
 window.scrollTo = () => {}
 Element.prototype.scrollIntoView = () => {}
 // jsdom has no top layer. Real modality/focus is exercised by check-modal-focus.mjs.
-HTMLDialogElement.prototype.showModal ??= function () { this.open = true }
-HTMLDialogElement.prototype.show ??= function () { this.open = true }
-HTMLDialogElement.prototype.close ??= function () { this.open = false }
+HTMLDialogElement.prototype.showModal ??= function () {
+  this.open = true
+}
+HTMLDialogElement.prototype.show ??= function () {
+  this.open = true
+}
+HTMLDialogElement.prototype.close ??= function () {
+  this.open = false
+}
 // The URL drives what's on screen, so each test starts from the home page, with no saved
 // preferences from earlier tests.
 beforeEach(() => {
