@@ -265,3 +265,5 @@ html[data-embedded-host] .coach-history-menu > button.danger {
   html[data-embedded-host="coach"] .coach-view.coach-history-enabled,
   html[data-embedded-host="coach"] :is(.coach-view, .coach-history-sheet-layer) .coach-history-drawer { transition: none; }
 }
+/* Gemini live voice was removed; GPT-Live voice arrives with the rebuilt Coach. No dead button meanwhile. */
+[data-coach-voice-trigger] { display: none !important; }

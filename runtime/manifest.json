@@ -20,7 +20,8 @@
     "Bounded asset streaming and cached readiness",
     "Whole-tree render ownership and Linux orphan reaping",
     "Release validated DOCX buffers before rendering",
-    "Coach searches the web natively when an answer needs it"
+    "Coach searches the web natively when an answer needs it",
+    "Gemini live-voice issuer removed (GPT-Live runs in the gateway)"
   ],
   "files": [
     {
@@ -96,7 +97,7 @@
     {
       "path": "resume/server.py",
       "sourceSha256": "0f23443ff41162928de30a43cb11f6220bd98fdf8a20bb8001c65d2914a928d6",
-      "packagedSha256": "381225e559bf6d65c3b78305a8a2c43227ece7c412581a9f374c49fbbd4c8678"
+      "packagedSha256": "0f61d5e6e67c86f09cdf72debce862cd8d78c60fb0b90d8dc05b6be4cf15f3ee"
     },
     {
       "path": "resume/tailor_service.py",
@@ -106,7 +107,7 @@
     {
       "path": "resume/voice_service.py",
       "sourceSha256": "7f62be5c9fa348969ad796d2ff05c6a2881966c20740949093f6a1a7049b9061",
-      "packagedSha256": "7f62be5c9fa348969ad796d2ff05c6a2881966c20740949093f6a1a7049b9061"
+      "packagedSha256": "f3555e0a07543669e255ef0d774613ce931a65741e65ef7d3a99d22be57891e6"
     },
     {
       "path": "resume/watch_jobs.py",

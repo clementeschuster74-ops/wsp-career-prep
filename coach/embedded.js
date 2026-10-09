@@ -10,37 +10,14 @@
   let historyPreference = null;
   let restoreHostFocus = null;
   let paperLaunchRequested = false;
-  let voiceFailure = null;
   let responseMenu = null;
   document.documentElement.dataset.embeddedHost = hostView;
   let revealPending = false;
   let hostActive = true;
   function stopActivity() {
-    document.querySelector('.coach-voice-exit:not(:disabled)')?.click();
     document.querySelector('.speech-dictation-stop')?.click();
     document.querySelector('.coach-stop:not(:disabled)')?.click();
   }
-  function showVoiceFailure() {
-    const notices = document.querySelector('.coach-voice-panel[data-lifecycle="error"] .coach-voice-notices');
-    const existing = document.getElementById('wsp-coach-voice-recovery');
-    if (!voiceFailure) { existing?.remove(); return; }
-    if (!notices || existing) return;
-    const recovery = document.createElement('div');
-    recovery.id = 'wsp-coach-voice-recovery';
-    recovery.setAttribute('role', 'alert');
-    const message = document.createElement('p');
-    message.textContent = voiceFailure === 'billing'
-      ? 'Voice is unavailable because the connected Gemini account has a billing or quota limit. You can keep typing.'
-      : 'Voice could not connect. Try again or keep typing.';
-    const button = document.createElement('button');
-    button.type = 'button'; button.textContent = 'Keep typing';
-    button.onclick = () => document.querySelector('.coach-voice-exit')?.click();
-    recovery.append(message, button); notices.append(recovery);
-  }
-  document.addEventListener('wsp-coach-voice-error', event => {
-    voiceFailure = event.detail;
-    showVoiceFailure();
-  });
   const originalFetch = window.fetch.bind(window);
   window.fetch = (input, options) => {
     const url = new URL(input instanceof Request ? input.url : input, location.href);
@@ -195,7 +172,6 @@
   document.addEventListener('DOMContentLoaded', () => {
     const observer = new MutationObserver(() => {
       if (!ready || desiredView === 'paper-lbo') synchronize();
-      showVoiceFailure();
       tailorCoach();
     });
     observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-app-ready', 'data-chats-open'] });
