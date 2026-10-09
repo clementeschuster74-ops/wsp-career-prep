@@ -49,5 +49,6 @@ qa/reports/
 # Local copy of the bundled Resume engine and its installed dependencies (resume-builder/launch.py).
 .workspace-runtime/
 
-# Claude Code agent worktrees (temporary checkouts)
+# Claude Code agent worktrees (temporary checkouts) and this machine's preview servers
 .claude/worktrees/
+.claude/launch.json

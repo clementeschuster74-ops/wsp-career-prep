@@ -101,6 +101,32 @@ the problem, with no redundancy and the smallest footprint in code and file size
 - **Never simplify away** validation, data-loss handling, security or accessibility. Leave one
   small runnable check for non-trivial logic.
 
+## Model and effort choice (cost guide)
+
+Pick the model and effort together, by cost per task, not by model name. A smaller model at high
+effort often beats a bigger model at low effort for less money. This comes from the Artificial
+Analysis cost-vs-intelligence chart (2026). It shows the general direction, not a fixed rule:
+
+| Instead of                  | Use                                     | Why                            |
+| --------------------------- | --------------------------------------- | ------------------------------ |
+| Opus low (~42, ~$0.55/task) | Haiku max (~44, ~$0.22)                 | smarter and about 2.5x cheaper |
+| Sonnet low (~35, ~$0.35)    | Haiku medium/high (~35-38, ~$0.05-0.08) | same score, ~5x cheaper        |
+| Sonnet xhigh (~52, ~$2)     | Opus high (~54, ~$1.8)                  | smarter and cheaper            |
+| Opus xhigh (~56, ~$5.5)     | Sonnet max (~56, ~$3.5)                 | same score, cheaper            |
+
+- Start from the cheapest point on the Pareto line that does the job: Haiku (high/xhigh/max) for
+  short, well-specified, high-volume work. That covers scoring, classification, extraction,
+  subagent searches and rote edits.
+- Step up to Sonnet medium or Opus medium/high only when the task needs it: open-ended reasoning,
+  long context, tricky code, or a quality check against the cheaper model that it failed.
+- Avoid low effort on Opus or Sonnet: those settings fall below the Pareto line. Reserve
+  xhigh/max on Opus/Sonnet for the hardest, rarest tasks.
+- This applies to the app's AI calls (`server/claude.ts`, `DRILL_MODEL`, `qa/`) and to Claude
+  Code subagents. Before changing a model in the app, compare `npm run qa` with
+  `DRILL_MODEL=<candidate>` against the current model (the QA student and judge stay on Opus).
+  QA covers drills and study sessions only; check mock interviews by hand. Measured quality wins
+  over this chart.
+
 ## Skills
 
 - **Ponytail** lives in this project (`.claude/skills/ponytail`); see above.
@@ -118,10 +144,57 @@ the problem, with no redundancy and the smallest footprint in code and file size
   Typical refinement: `critique` → `distill` → the specific fix commands → `polish`. For a small
   fix, use only the command that fits.
 
-Impeccable's context lives in the project root: `PRODUCT.md` (users, purpose, constraints) and
-`DESIGN.md` plus `.impeccable/design.json` (the current visual system, "The Analyst's Desk",
-Bankers' Green, taken from the code). Re-run `/document` after a visual change that alters tokens
-or core components.
+### When to call which Impeccable command (examples from this app)
+
+| Situation                                                             | Call                                           |
+| --------------------------------------------------------------------- | ---------------------------------------------- |
+| Building a new surface (filling the empty Books library, a new mode)  | `/shape` first, then build, then `/polish`     |
+| "Progress feels busy" / a screen with too many competing elements     | `/critique`, then `/distill`                   |
+| Before a release, or after a large UI change                          | `/audit` (a11y, 320px, 200% zoom, dark)        |
+| Question Bank filters or rows break on phones                         | `/adapt`                                       |
+| Spacing or alignment off on a page (Progress cards, mock setup)       | `/layout`                                      |
+| Headings and labels lack hierarchy (Report Card, study session intro) | `/typeset`                                     |
+| Confusing labels, buttons or error text (AI unavailable, voice off)   | `/clarify`                                     |
+| A new learner sees blank screens (no drills yet, empty lists)         | `/onboard`                                     |
+| Long answers, failed AI calls, no network, huge lists                 | `/harden`                                      |
+| Slow load or janky scrolling (the 2,020-question list)                | `/optimize`                                    |
+| A state change needs feedback (scored answer, mastered toggle)        | `/animate`, within the DESIGN.md motion tokens |
+| The same button/chip styled three ways, or hard-coded colors          | `/extract`                                     |
+| Trying visual variants of one element live in the browser             | `/live` (needs `npm run dev`)                  |
+| Final pass on any finished UI change                                  | `/polish`                                      |
+
+The design is deliberately quiet, so `/quieter` fits more often than the intensity commands.
+`/bolder`, `/colorize`, `/delight` and `/overdrive` are rare here: DESIGN.md forbids glows,
+gradients, large green fills and decorative motion, so use them only when asked and keep the result
+inside those rules.
+
+### Referencing the design
+
+Impeccable reads its context from the project root: `PRODUCT.md` (users, purpose, constraints),
+`DESIGN.md` and `.impeccable/design.json` (the current visual system, "The Analyst's Desk",
+Bankers' Green, taken from the code). Before any UI work, read the parts of `DESIGN.md` that apply
+and name them in the plan, for example:
+
+- a color decision → The Highlighter Rule (green only for selected, current, improving) and The
+  Twin Token Rule (only `--color-*` tokens from `src/index.css`);
+- a question list → the Question Row signature; any AI mode → the AI Composer and Coach
+  Conversation signatures;
+- every change → the Do's and Don'ts (44px targets, focus ring, motion tokens, locked study-state
+  order and colors).
+
+### Continuing the design
+
+New work extends the existing system; it doesn't start a new one.
+
+- Reuse before adding: existing components (`src/components/shared/` and the matching feature
+  folder) and existing tokens. A new token or component variant needs a reason no existing one
+  covers.
+- A new surface matches its nearest sibling: a new list looks like the Question Bank rows, a new
+  AI mode uses the shared composer and conversation, a new dashboard block follows the Progress
+  cards.
+- When a change alters tokens or a core component, run `/document` afterwards so `DESIGN.md` and
+  `design.json` stay true to the code. When the audience or purpose changes, update `PRODUCT.md`
+  (`/init`).
 
 ## Rules for working here
 
