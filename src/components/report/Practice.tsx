@@ -26,12 +26,12 @@ const VIEWS = [
   { id: 'topics', label: 'Topics' },
 ] as const
 // Squares darken in Bankers' Green: none, 1–2, 3–5, 6–9, 10+ in a day. An empty day is a faint
-// ink tint so the grid's shape still reads.
+// ink tint so the grid's shape still reads; the first green step stays clearly apart from it.
 const SHADES = [
   'color-mix(in oklab, var(--color-ink) 8%, var(--color-surface))',
-  'color-mix(in oklab, var(--color-brand) 35%, var(--color-surface))',
   'color-mix(in oklab, var(--color-brand) 55%, var(--color-surface))',
-  'color-mix(in oklab, var(--color-brand) 78%, var(--color-surface))',
+  'color-mix(in oklab, var(--color-brand) 70%, var(--color-surface))',
+  'color-mix(in oklab, var(--color-brand) 85%, var(--color-surface))',
   'var(--color-brand)',
 ]
 const shade = (n: number) => (n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 10 ? 3 : 4)
@@ -40,6 +40,13 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 export function Practice({ progress }: { progress: Progress }) {
   const [range, setRange] = useState<number | null>(30)
   const [view, setView] = useState<'overview' | 'topics'>('overview')
+  // Topics keeps at least the Overview's height, so switching views doesn't move the page.
+  const [minHeight, setMinHeight] = useState<number>()
+  const panelRef = useRef<HTMLDivElement>(null)
+  const show = (v: typeof view) => {
+    if (view === 'overview') setMinHeight(panelRef.current?.offsetHeight)
+    setView(v)
+  }
   const stats = useMemo(() => practiceStats(progress, range), [progress, range])
   const topics = useMemo(() => practiceByTopic(progress, range), [progress, range])
   const days = useMemo(() => activityByDay(progress), [progress])
@@ -58,7 +65,10 @@ export function Practice({ progress }: { progress: Progress }) {
   ]
   return (
     <section aria-labelledby="practice-title" className="mt-8">
-      <h2 id="practice-title" className="text-[15px] font-semibold text-ink-strong">
+      <h2
+        id="practice-title"
+        className="flex min-h-8 items-center text-[15px] font-semibold text-ink-strong"
+      >
         Practice
       </h2>
       <div className="mt-3 rounded-xl border border-card-border bg-surface px-5 pt-1 pb-4">
@@ -67,8 +77,13 @@ export function Practice({ progress }: { progress: Progress }) {
             Every question you answer and concept you study shows up here, one square per day.
           </p>
         ) : (
-          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-card-border">
-            <div role="tablist" aria-label="Practice view" className="flex gap-5">
+          // On phones the range sits on its own row, so the tabs keep the dividing line.
+          <div className="flex flex-wrap items-end justify-between gap-x-4 sm:border-b sm:border-card-border">
+            <div
+              role="tablist"
+              aria-label="Practice view"
+              className="flex w-full gap-5 border-b border-card-border sm:w-auto sm:border-b-0"
+            >
               {VIEWS.map((v) => (
                 <button
                   key={v.id}
@@ -78,13 +93,13 @@ export function Practice({ progress }: { progress: Progress }) {
                   aria-selected={view === v.id}
                   aria-controls="practice-panel"
                   tabIndex={view === v.id ? 0 : -1}
-                  onClick={() => setView(v.id)}
+                  onClick={() => show(v.id)}
                   onKeyDown={(e) => {
                     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
                     e.preventDefault()
                     const other = view === 'overview' ? 'topics' : 'overview'
                     const to = e.key === 'Home' ? 'overview' : e.key === 'End' ? 'topics' : other
-                    setView(to)
+                    show(to)
                     document.getElementById(`practice-tab-${to}`)?.focus()
                   }}
                   className="-mb-px min-h-11 border-b-2 border-transparent text-[13px] text-card-body hover:text-ink-strong aria-selected:border-brand aria-selected:font-medium aria-selected:text-ink-strong"
@@ -93,7 +108,11 @@ export function Practice({ progress }: { progress: Progress }) {
                 </button>
               ))}
             </div>
-            <div role="group" aria-label="Range" className="mb-2 flex rounded-lg bg-tab p-0.5">
+            <div
+              role="group"
+              aria-label="Range"
+              className="mt-3 mb-2 flex rounded-lg bg-tab p-0.5 sm:mt-0"
+            >
               {RANGES.map((r) => (
                 <button
                   key={r.label}
@@ -109,7 +128,9 @@ export function Practice({ progress }: { progress: Progress }) {
           </div>
         )}
         <div
+          ref={panelRef}
           id="practice-panel"
+          style={{ minHeight: view === 'topics' ? minHeight : undefined }}
           role={empty ? undefined : 'tabpanel'}
           aria-labelledby={empty ? undefined : `practice-tab-${view}`}
         >
@@ -120,8 +141,8 @@ export function Practice({ progress }: { progress: Progress }) {
               {!empty && (
                 <dl className="grid grid-cols-2 gap-x-6 py-4 sm:grid-cols-4">
                   {figures.map((f) => (
-                    <div key={f.label} className="min-w-0 py-1">
-                      <dt className="truncate text-[12px] text-card-body">{f.label}</dt>
+                    <div key={f.label} className="flex min-w-0 flex-col justify-between py-1">
+                      <dt className="text-[12px] text-card-body">{f.label}</dt>
                       <dd className="mt-0.5 text-[20px] leading-7 font-semibold text-ink-strong tabular-nums">
                         {f.value}
                       </dd>
@@ -199,7 +220,7 @@ function ActivityGrid({ days }: { days: Map<string, Day> }) {
   const lastIndex = cells.findIndex((d) => d.getTime() === today)
   const [selected, setSelected] = useState(lastIndex)
   // The hovered or focused day, shown in a small label above its square.
-  const [tip, setTip] = useState({ i: lastIndex, on: false })
+  const [tip, setTip] = useState<number | null>(null)
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const boxRef = useRef<HTMLDivElement>(null)
   const tipRef = useRef<HTMLDivElement>(null)
@@ -210,14 +231,16 @@ function ActivityGrid({ days }: { days: Map<string, Day> }) {
     if (!total(day)) return `${date}: no practice`
     return `${date}: ${plural(day!.answered, 'question')} answered, ${plural(day!.concepts, 'concept')} studied`
   }
+  // Narrow cards hide the oldest weeks; focus never goes before the oldest day shown.
+  const firstShown = () => refs.current.findIndex((el) => el?.offsetParent)
   const move = (i: number) => {
-    const next = Math.max(0, Math.min(lastIndex, i))
+    const next = Math.max(firstShown(), Math.min(lastIndex, i))
     setSelected(next)
     refs.current[next]?.focus()
   }
   // Centered above the square, kept within the grid's width.
   useLayoutEffect(() => {
-    const cell = refs.current[tip.i]
+    const cell = tip === null ? null : refs.current[tip]
     const box = boxRef.current
     const el = tipRef.current
     if (!cell || !box || !el) return
@@ -227,12 +250,12 @@ function ActivityGrid({ days }: { days: Map<string, Day> }) {
     el.style.left = `${Math.max(0, Math.min(b.width - el.offsetWidth, left))}px`
     el.style.top = `${c.top - b.top - el.offsetHeight - 6}px`
   }, [tip])
-  const tipDay = cells[tip.i]
   const keys: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }
+  const jumps: Record<string, number> = { Home: 0, End: lastIndex }
 
   return (
     <div className="practice-grid">
-      <div ref={boxRef} className="relative w-fit max-w-full">
+      <div ref={boxRef} className="relative mx-auto w-fit max-w-full">
         <div className="flex gap-2">
           <div
             aria-hidden="true"
@@ -247,7 +270,11 @@ function ActivityGrid({ days }: { days: Map<string, Day> }) {
             role="group"
             aria-label="Practice by day"
             className="flex gap-[3px]"
-            onMouseLeave={() => setTip((t) => ({ ...t, on: false }))}
+            onMouseLeave={() => setTip(null)}
+            // Leaving the grid returns its tab stop to today, which every width shows.
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setSelected(lastIndex)
+            }}
           >
             {Array.from({ length: WEEKS }, (_, w) => {
               const start = cells[w * 7]
@@ -281,14 +308,16 @@ function ActivityGrid({ days }: { days: Map<string, Day> }) {
                         type="button"
                         tabIndex={i === selected ? 0 : -1}
                         aria-label={describe(i)}
-                        onMouseEnter={() => setTip({ i, on: true })}
-                        onFocus={() => setTip({ i, on: true })}
-                        onBlur={() => setTip((t) => ({ ...t, on: false }))}
+                        onMouseEnter={() => setTip(i)}
+                        onFocus={() => setTip(i)}
+                        onBlur={() => setTip(null)}
                         onClick={() => move(i)}
                         onKeyDown={(e) => {
-                          if (!(e.key in keys)) return
+                          const to = e.key in keys ? i + keys[e.key] : jumps[e.key]
+                          if (to === undefined) return
                           e.preventDefault()
-                          move(i + keys[e.key])
+                          // Arrows stop at the oldest week shown; Home goes to its first day.
+                          if (e.key === 'Home' || to >= firstShown()) move(to)
                         }}
                         className="size-(--cell) rounded-[3px] outline-offset-1 focus-visible:outline-2"
                         style={{ background: SHADES[shade(n)] }}
@@ -300,17 +329,16 @@ function ActivityGrid({ days }: { days: Map<string, Day> }) {
             })}
           </div>
         </div>
-        <div
-          ref={tipRef}
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute z-10 rounded-md bg-ink-strong px-2.5 py-1 text-[13px] font-medium whitespace-nowrap text-on-ink tabular-nums shadow-lg motion-safe:transition-opacity motion-safe:duration-[120ms]',
-            tip.on ? 'opacity-100' : 'opacity-0',
-          )}
-        >
-          {tipDay.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} —{' '}
-          {total(days.get(dayKey(tipDay.getTime())))}
-        </div>
+        {tip !== null && (
+          <div
+            ref={tipRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute z-10 rounded-md bg-ink-strong px-2.5 py-1 text-[13px] font-medium whitespace-nowrap text-on-ink tabular-nums shadow-lg motion-safe:transition-opacity motion-safe:duration-[120ms] starting:opacity-0"
+          >
+            {cells[tip].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} —{' '}
+            {total(days.get(dayKey(cells[tip].getTime())))}
+          </div>
+        )}
         <div className="mt-3 flex justify-end text-[12px]">
           <p aria-hidden="true" className="flex items-center gap-1 text-muted">
             Less
