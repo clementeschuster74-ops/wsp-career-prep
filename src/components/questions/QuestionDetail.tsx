@@ -25,7 +25,8 @@ import {
   type RefObject,
 } from 'react'
 import { CHAPTERS, type Chapter } from '@/data/curriculum'
-import { scoreLabel, toggleStar, useProgress } from '@/data/progress'
+import { lastScore, scoreBandOf, toggleStar, toggleTag, useProgress } from '@/data/progress'
+import { TAGS } from '@/data/questionMeta'
 import { numberOf, type Question } from '@/data/questions'
 import { tierOf } from '@/data/relevance'
 import { findLesson } from '@/data/sessions'
@@ -34,7 +35,7 @@ import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
 import { useRole } from '@/lib/role'
 import { speechSupported, voiceSupported } from '@/lib/speech'
 import { DrillPanel } from './DrillPanel'
-import { MetaPipe, Tooltip, Wordings, WordingsToggle } from './MetaIcons'
+import { MetaPipe, ScoreDot, TAG_UI, Tooltip, Wordings, WordingsToggle } from './MetaIcons'
 import { exit, play, popStar } from '@/lib/motion'
 import { cn, normalize } from '@/lib/utils'
 import { QuestionMeta } from './MetaIcons'
@@ -155,9 +156,9 @@ export function QuestionDetail({
     exit(panelRef.current, () => setDrillMode(null))
   }
   const lastDrill = progress.drills[x.id]
-  const lastScore = lastDrill && scoreLabel(lastDrill)
   // Drills saved before scores were kept count as not scored yet
-  const scored = lastScore !== 'Not scored' ? lastScore : undefined
+  const score = lastScore(lastDrill)
+  const tag = progress.tags[x.id]
   const [contentsOpen, setContentsOpen] = useState(false)
   // The variants list, open for one question at a time (closes when you move on).
   const [waysOpenFor, setWaysOpenFor] = useState<string | null>(null)
@@ -275,17 +276,12 @@ export function QuestionDetail({
           aria-labelledby={titleId}
           className="study-card mt-6 rounded-xl border border-card-border bg-surface"
         >
-          <div className="flex items-start gap-3">
-            <div className="flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
+          <div className="study-card-top flex items-start gap-3">
+            <div className="study-card-meta flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
               {/* How the latest drill scored, first: read-only, the Coach sets it */}
-              <span className="text-[12px] text-muted">
-                {scored ? (
-                  <>
-                    Last score: <span className="font-medium text-ink">{scored}</span>
-                  </>
-                ) : (
-                  'Not yet scored'
-                )}
+              <span className="flex items-center gap-1.5 text-[12.5px] text-muted tabular-nums">
+                <ScoreDot band={scoreBandOf(lastDrill)} />
+                {score !== undefined ? `Last score ${score}/10` : 'Not yet scored'}
               </span>
               <MetaPipe />
               <QuestionMeta question={x} tier={tierOf(role, x)} hideWays />
@@ -300,8 +296,34 @@ export function QuestionDetail({
                 />
               )}
             </div>
-            {/* The student's own marks for the question, the star last */}
-            <div className="flex shrink-0 items-center gap-1.5">
+            {/* The student's own marks for the question: Mastered or Weak (one at most), then
+                the star */}
+            <div className="study-card-marks flex shrink-0 items-center gap-1.5">
+              {TAGS.map(({ id, label }) => {
+                const on = tag === id
+                const { icon: Icon, color, tint, filled } = TAG_UI[id]
+                const name = label.toLowerCase()
+                return (
+                  <Tooltip key={id} label={on ? `Unmark ${name}` : `Mark as ${name}`} side="bottom">
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      aria-label={`Mark as ${name}`}
+                      onClick={() => toggleTag(x.id, id)}
+                      className={cn(
+                        'flex size-9 items-center justify-center rounded-lg border border-control-border transition-colors',
+                        on ? cn(color, tint) : 'text-icon-muted hover:bg-row hover:text-ink-strong',
+                      )}
+                    >
+                      <Icon
+                        aria-hidden="true"
+                        className={cn('size-4', on && filled && 'fill-current')}
+                        strokeWidth={1.75}
+                      />
+                    </button>
+                  </Tooltip>
+                )
+              })}
               <Tooltip label={starred ? 'Unstar' : 'Star'} side="bottom-end">
                 <button
                   type="button"
@@ -349,9 +371,7 @@ export function QuestionDetail({
                 onClick={() => setRevealed(!revealed)}
                 className={cn(
                   'flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors',
-                  revealed
-                    ? 'text-ink hover:bg-row'
-                    : 'bg-ink-strong text-on-ink hover:bg-ink',
+                  revealed ? 'text-ink hover:bg-row' : 'bg-ink-strong text-on-ink hover:bg-ink',
                 )}
               >
                 {revealed ? (
@@ -462,7 +482,7 @@ export function QuestionDetail({
             <p className="text-[13px] font-medium whitespace-nowrap text-ink-strong tabular-nums">
               {position}
             </p>
-            <p className="key-hint mt-0.5 text-[11px] whitespace-nowrap text-muted">
+            <p className="key-hint mt-0.5 text-[11.5px] whitespace-nowrap text-muted">
               <kbd>←</kbd> <kbd>→</kbd> move · <kbd>Space</kbd> answer
             </p>
           </div>

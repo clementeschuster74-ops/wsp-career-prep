@@ -520,7 +520,7 @@ export function DrillPanel({
           doesn't show its concepts here; the coach says what it covers, and tracks them behind
           the scenes. */}
       <div className="sticky top-0 z-10 flex min-h-14 shrink-0 items-center gap-1 border-b border-card-border bg-page pr-2 pl-5">
-        <h2 className="mr-auto text-[14px] font-semibold text-ink-strong">
+        <h2 className="mr-auto text-[15px] font-semibold text-ink-strong">
           {stage.kind === 'study' ? 'Study session' : 'Practice with Coach'}
         </h2>
         {onShowAnswer && stage.kind !== 'study' && (
@@ -639,7 +639,12 @@ export function DrillPanel({
           // spoken answer's scoring, so the one action is another question.
           actions={
             onSwitchQuestion
-              ? [{ ...attachQuestion(() => setPicking(true)), detail: 'Choose a different question' }]
+              ? [
+                  {
+                    ...attachQuestion(() => setPicking(true)),
+                    detail: 'Choose a different question',
+                  },
+                ]
               : []
           }
         />
@@ -803,7 +808,10 @@ function ResultCard({
     <section
       aria-label="Drill result"
       // Scrolled to below the panel's header
-      className={cn('scroll-mt-18 space-y-4 text-[14.5px] leading-[1.6] text-ink-strong', className)}
+      className={cn(
+        'scroll-mt-18 space-y-4 text-[14.5px] leading-[1.6] text-ink-strong',
+        className,
+      )}
     >
       <p className="text-[15px] font-semibold">
         Score: {ten}/10

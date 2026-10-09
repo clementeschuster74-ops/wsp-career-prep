@@ -101,6 +101,16 @@ test('a question opens as a study card; the Coach opens only on request, beside 
   await user.click(screen.getByRole('button', { name: 'Accounting' }))
   expect(onTopic).toHaveBeenCalledTimes(1)
 
+  // The student's own tags sit by the star, one at most; the score stays read-only
+  expect(screen.getByText('Not yet scored')).toBeInTheDocument()
+  const mastered = screen.getByRole('button', { name: 'Mark as mastered' })
+  const weak = screen.getByRole('button', { name: 'Mark as weak' })
+  await user.click(mastered)
+  expect(mastered).toHaveAttribute('aria-pressed', 'true')
+  await user.click(weak)
+  expect(weak).toHaveAttribute('aria-pressed', 'true')
+  expect(mastered).toHaveAttribute('aria-pressed', 'false')
+
   // Previous and Next sit under the card with the position; the full question is in the name
   const steps = within(screen.getByRole('navigation', { name: 'Previous and next question' }))
   expect(steps.getByText('1 of 2')).toBeInTheDocument()

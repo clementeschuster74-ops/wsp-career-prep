@@ -2262,6 +2262,18 @@ select {
   letter-spacing: -0.025em;
   text-wrap: pretty;
 }
+/* A narrow card gives its facts the full width and puts the student's marks on the next line. */
+@container (max-width: 400px) {
+  .study-card-top {
+    flex-wrap: wrap;
+  }
+  .study-card-meta {
+    flex-basis: 100%;
+  }
+  .study-card-marks {
+    margin-left: auto;
+  }
+}
 .study-card-label {
   font-size: 11.5px;
   font-weight: 600;
@@ -2355,6 +2367,19 @@ select {
     display: flex;
     align-items: flex-start;
     margin-right: calc(-1 * var(--workspace-gutter));
+  }
+}
+/* Beside the panel on a small laptop the column is phone-narrow: the breadcrumb takes its own row,
+   as on phones. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .question-detail[data-coach] .question-navigation {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-block: 8px;
+  }
+  .question-detail[data-coach] .question-navigation > nav {
+    flex-basis: 100%;
   }
 }
 @media (max-width: 600px) {
