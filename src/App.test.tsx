@@ -616,7 +616,10 @@ test('"Always show answers" opens answers on the questions that follow, and is r
   await user.click(screen.getByRole('button', { name: 'Show answer' }))
   await user.click(toggle)
   await user.click(toggle)
-  expect(screen.getByRole('button', { name: 'Hide answer' })).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByRole('button', { name: 'Hide answer' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
   // Key points sit under the ideal answer
   const points = within(screen.getByRole('region', { name: 'Key points to remember' }))
   expect(points.getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
@@ -624,7 +627,10 @@ test('"Always show answers" opens answers on the questions that follow, and is r
   await user.click(screen.getByRole('button', { name: 'Hide answer' }))
   expect(screen.getByRole('button', { name: 'Show answer' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: /^Next question:/ }))
-  expect(screen.getByRole('button', { name: 'Hide answer' })).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByRole('button', { name: 'Hide answer' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
   unmount()
 
   render(<App />)
@@ -632,7 +638,10 @@ test('"Always show answers" opens answers on the questions that follow, and is r
     'aria-checked',
     'true',
   )
-  expect(screen.getByRole('button', { name: 'Hide answer' })).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByRole('button', { name: 'Hide answer' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
 })
 
 test('drilling a question in the side panel: answer, coaching and one retry, a result, then a handoff', async () => {
@@ -689,7 +698,7 @@ test('drilling a question in the side panel: answer, coaching and one retry, a r
 
   // The result is remembered on the question
   await user.click(study.getByRole('button', { name: 'Close practice' }))
-  expect(screen.getByText(/Last score:/)).toHaveTextContent('Last score: 7/10')
+  expect(screen.getByText(/^Last score/)).toHaveTextContent('Last score 7/10')
 })
 
 test('filters can change from the question page without leaving the question', async () => {
