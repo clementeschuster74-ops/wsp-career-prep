@@ -58,6 +58,11 @@ try {
         )
       }
       await fits()
+      assert.deepEqual(
+        await menu.getByRole('menuitem').locator('strong').allInnerTexts(),
+        ['Add files', 'Attach question'],
+        'Web search is native to answers, not a menu item',
+      )
       await page.screenshot({ path: `output/ui-polish/attachment-fixed-${width}-${theme}.png` })
       const files = menu.getByRole('menuitem').filter({ hasText: 'Add files' })
       await files.focus()
