@@ -625,21 +625,22 @@ select {
   }
 }
 
-/* Disclosure controls */
+/* Disclosure controls: a +/− before the summary. The composer's + menu and the interview setup
+   disclosure draw their own icons, so the marker never matches them, open or closed. */
 .app-workspace details > summary {
   list-style: none;
 }
 .app-workspace details > summary::-webkit-details-marker {
   display: none;
 }
-.app-workspace details > summary::before {
+.app-workspace details:not(.wsp-composer-more, .setup-disclosure) > summary::before {
   content: '+';
   display: inline-block;
   width: 1em;
   margin-right: 0.5em;
   text-align: center;
 }
-.app-workspace details[open] > summary::before {
+.app-workspace details:not(.wsp-composer-more, .setup-disclosure)[open] > summary::before {
   content: '−';
 }
 .app-workspace select:not([aria-label='Role']) {
@@ -1310,9 +1311,6 @@ select {
   background: var(--color-row);
   line-height: 1.6;
 }
-.app-workspace .wsp-composer-more summary::before {
-  content: none;
-}
 .mock-dock > .wsp-composer-wrap {
   flex-shrink: 0;
 }
@@ -1380,11 +1378,6 @@ select {
 .setup-disclosure:not([open]) .setup-hide,
 .setup-disclosure[open] .setup-show {
   display: none;
-}
-
-/* Its own +/− icons replace the generic marker, open or closed. */
-.app-workspace details.setup-disclosure > summary::before {
-  content: none;
 }
 
 /* Motion explains control ownership: menus arrive from their trigger, details open in place. One
