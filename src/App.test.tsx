@@ -1,7 +1,13 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
-import { recordDrill, recordSessionConcept, resetProgress, saveConversation } from '@/data/progress'
+import {
+  lastScore,
+  recordDrill,
+  recordSessionConcept,
+  resetProgress,
+  saveConversation,
+} from '@/data/progress'
 import { syllabusFor } from '@/data/syllabus'
 import { questionByNumber } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
@@ -676,9 +682,10 @@ test('drilling a question in the side panel: answer, coaching and one retry, a r
     ),
   ).toBeInTheDocument()
 
-  // The result is remembered on the question
+  // The result is saved with the question's progress
   await user.click(study.getByRole('button', { name: 'Close Coach' }))
-  expect(screen.getByText(/^Last score/)).toHaveTextContent('Last score 7/10')
+  const saved = JSON.parse(localStorage.getItem('question-progress')!)
+  expect(lastScore(saved.drills[acc5.id])).toBe(7)
 })
 
 test('filters can change from the question page without leaving the question', async () => {
