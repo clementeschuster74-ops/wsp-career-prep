@@ -299,9 +299,11 @@ Refined and restrained.
 - **Topic chips:** 34px tall, 7px corners, Row Tint fill, Card Body text at 12px.
 - **Selected:** Bankers' Green Soft fill, Bankers' Green text and border, medium weight.
 - **Study marks** (MetaIcons: `CrownIcon`, `WeakIcon`, `StarIcon`, one set for every surface) are
-  the student's original platform's plain outlines: 24-unit grid, 1.75 stroke, round caps. They
-  never fill in; on, the stroke takes the mark's color: Mastered a crown in Bankers' Green, Weak a
-  triangle in `--color-weak`, Starred a star in `--color-star` (gold).
+  the student's original platform's plain outlines: 24-unit grid, 1.75 stroke, round caps, in its
+  order: crown, star, triangle. On, a mark takes its icon color (`--color-mark-mastered` green,
+  `--color-mark-star` gold, `--color-mark-weak` red: brighter than the text tokens `--color-weak`
+  and `--color-star`, never neon, 3:1 or more as graphics), the crown and star fill in, and the
+  triangle stays an outline.
 - **Tags** sit beside the search: Mastered, Weak and Starred, each its own toggle
   that adds up with the others; each one's meaning shows on hover and focus. They are the student's
   own marks, never derived from the score.
@@ -355,7 +357,7 @@ Refined and restrained.
 Each question is a full-width row: a small letter-spaced ID (ACC-1), the prompt as a title, then a
 metadata line of icon plus label pairs (frequency in ink, difficulty with its colored bars, the last
 score with its band dot, read-only, and the "N wordings" control), and quiet icon toggles (crown,
-triangle, star) plus an open chevron on the right. The whole row reveals the answer inline; the
+star, triangle) plus an open chevron on the right. The whole row reveals the answer inline; the
 chevron opens the question. Rows are separated by hairlines, not boxed.
 
 ### Study card (signature)
@@ -373,12 +375,12 @@ soft two-layer lift, one centered column up to 780px wide, reads top to bottom:
 - **The answer**, once revealed, after a hairline: the ideal answer (16px at a 66ch measure), "Also
   asked as" (the other wordings), then "Key points to remember" (small Bankers' Green dots; a
   "Watch out" point gets an amber triangle). Labels are 13px semibold Muted, sentence case.
-- **Actions**, by weight: the Bankers' Green "Reveal answer" (primary; full width on phones), the
-  Coach glyph in Bankers' Green (secondary; "Ask Coach" opens the Coach), then the muted crown,
-  triangle and star (tertiary) and a "…" menu holding "Report a problem". All are plain 22px icons
-  in 44px round hit areas, no boxes; a mark that is on grows to 1.18 (`--motion-feedback`). On
-  phones the icons sit centered under Reveal. Revealed, the button becomes a quiet Row Tint "Hide
-  answer" and Next turns Bankers' Green.
+- **Actions**, in order: the Bankers' Green "Reveal answer" (primary; full width on phones), the
+  muted crown, star and triangle (tertiary), the Coach glyph in Bankers' Green after them
+  (secondary; "Ask Coach" opens the Coach) and a "…" menu holding "Report a problem". All are
+  plain 22px icons in 44px round hit areas, no boxes; a mark that is on grows to 1.18
+  (`--motion-feedback`). On phones the icons sit centered under Reveal. Revealed, the button
+  becomes a quiet Row Tint "Hide answer" and Next turns Bankers' Green.
 - **Back / N of M / Next** after a hairline, with a small "Shortcuts" popover (← → Space Esc) at
   the right. On phones they become a bar fixed to the bottom with 48px buttons; Shortcuts goes.
   The question text lives only in the buttons' accessible names.
@@ -477,9 +479,10 @@ recolored generic chatbot.
   ring visible, and honor `prefers-reduced-motion`.
 - **Do** use the motion tokens and the shared indicator (see Motion). Motion communicates state
   and continuity, and never delays access to content.
-- **Do** show the tags as Mastered, Weak, then Starred: the student's own marks (a question is
-  Mastered or Weak, not both; Starred is a bookmark beside either), kept apart from the score, which
-  only drills set. Flag reports a problem and is never a bookmark.
+- **Do** show the marks as crown, star, triangle (Mastered, Starred, Weak), the student's original
+  platform's order (the filter chips group Mastered and Weak, then Starred). They are the student's
+  own marks (a question is Mastered or Weak, not both; Starred is a bookmark beside either), kept
+  apart from the score, which only drills set. Flag reports a problem and is never a bookmark.
 - **Do** design empty, loading, error, long-content, expanded and collapsed states, and check
   every change at 320px, 390px, tablet, laptop and large desktop and at 200% zoom with no
   horizontal overflow.
