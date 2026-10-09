@@ -1,4 +1,11 @@
-import { appendDelta, IDLE_SECONDS, LiveVoice, MAX_SESSION_SECONDS, orbState } from './liveVoice'
+import {
+  appendDelta,
+  IDLE_SECONDS,
+  LiveVoice,
+  MAX_SESSION_SECONDS,
+  orbState,
+  shown,
+} from './liveVoice'
 
 test('transcript deltas group into turns by speaker', () => {
   let turns = appendDelta([], 'user', 'What is')
@@ -8,6 +15,12 @@ test('transcript deltas group into turns by speaker', () => {
     { role: 'user', text: 'What is WACC?' },
     { role: 'assistant', text: 'It is' },
   ])
+})
+
+test('speech tags are left out of what is shown', () => {
+  expect(shown(' [breath] Okay. How does $100 of debt [laughs] flow?')).toBe(
+    'Okay. How does $100 of debt flow?',
+  )
 })
 
 test('voice status maps onto the Orb', () => {
