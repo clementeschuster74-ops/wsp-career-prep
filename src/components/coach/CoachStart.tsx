@@ -1,6 +1,8 @@
 import { ClipboardList, Target, UsersRound, type LucideIcon } from 'lucide-react'
-import { lazy, Suspense, useId, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { AIComposer } from '@/components/shared/AIComposer'
+import { LiveVoiceView } from '@/components/shared/LiveVoice'
+import { shown, useLiveComposer } from '@/lib/liveVoice'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { Skeleton } from '@/components/shared/Skeleton'
@@ -27,6 +29,8 @@ const JumpBackIn = lazy(() => import('./SessionLists').then((m) => ({ default: m
 // Sessions switch and the role on top; the greeting in the middle; a short list of actions just
 // above the composer, which sits at the bottom where it stays in a conversation.
 //   Chat: the general Coach. Sending, or a starter, opens the embedded Coach with that message.
+//   Its voice button opens a GPT-Live voice view in place (the orb, then the live transcript, above
+//   the same composer); DeepSeek answers through the Coach, as in a typed chat.
 //   Sessions: structured practice; the composer's picker chooses Study (sending opens the best
 //   matching session) or Mock interview (sending starts setup with it as the first message).
 export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => void }) {
@@ -37,6 +41,12 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   // The action rows rise in once, on the first view; after that a switch only crossfades the list.
   const [rise, setRise] = useState(true)
   const speech = useSpeech()
+  const live = useLiveComposer('chat')
+  const talking = tab === 'chat' && live.voiceActive
+  const said = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    if (said.current) said.current.scrollTop = said.current.scrollHeight
+  }, [live.snapshot.transcript])
   const role = useRole()
   const field = useRef<HTMLTextAreaElement>(null)
   const panelId = useId()
@@ -45,6 +55,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   const text = (speech.listening ? speech.transcript : draft).trim()
 
   const showTab = (next: CoachTab) => {
+    live.onEndVoice()
     setTab(next)
     coachTab.set(next)
     setNotice('')
@@ -57,6 +68,10 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   const ask = (message: string) => openCoach({ kind: 'ask', text: message })
   const send = () => {
     speech.stop()
+    if (talking) {
+      live.send(text)
+      return setDraft('')
+    }
     if (mode === 'ask') return ask(text)
     if (mode === 'mock') return openMockSetup(undefined, text)
     const best = matchingLessons(text)[0]
@@ -82,11 +97,15 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
         <RolePicker />
       </header>
       <div id={panelId} role="tabpanel" aria-label={m.name} className="coach-start-body">
-        {/* Keyed on the mode, so the copy fades in again when it changes (as does the list). */}
-        <div key={mode} className="coach-start-intro enter-fade">
-          <h2>{m.heading}</h2>
-          <p>{m.sub(role)}</p>
-        </div>
+        {talking ? (
+          <LiveVoiceView voice={live.voice} snapshot={live.snapshot} caption={false} />
+        ) : (
+          // Keyed on the mode, so the copy fades in again when it changes (as does the list).
+          <div key={mode} className="coach-start-intro enter-fade">
+            <h2>{m.heading}</h2>
+            <p>{m.sub(role)}</p>
+          </div>
+        )}
         <div
           className="coach-start-dock"
           data-rise={rise || undefined}
@@ -94,7 +113,19 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             !e.currentTarget.getAnimations?.({ subtree: true }).length && setRise(false)
           }
         >
-          {tab === 'chat' ? (
+          {talking ? (
+            <ol ref={said} aria-label="Voice transcript" className="coach-voice-transcript">
+              {live.snapshot.transcript.map((t, i) => (
+                <li
+                  key={i}
+                  className="wsp-conversation-message enter-message"
+                  data-speaker={t.role === 'user' ? 'student' : 'coach'}
+                >
+                  {shown(t.text)}
+                </li>
+              ))}
+            </ol>
+          ) : tab === 'chat' ? (
             <ActionList title="Suggestions" hideTitle>
               <ActionRow
                 icon={ClipboardList}
@@ -134,13 +165,26 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             }}
             onSend={send}
             dictating={speech.listening}
+            voiceActive={talking}
+            voiceMicOff={live.voiceMicOff}
+            voiceReady={live.voiceReady}
+            onMuteVoice={live.onMuteVoice}
+            onEndVoice={live.onEndVoice}
+            onVoice={
+              tab === 'chat'
+                ? () => {
+                    speech.stop()
+                    live.start()
+                  }
+                : undefined
+            }
             onDictate={() => {
               if (speech.listening) {
                 speech.stop()
                 setDraft(speech.transcript)
               } else speech.start(draft)
             }}
-            error={notice || speech.error}
+            error={(tab === 'chat' && live.status) || notice || speech.error}
             actions={
               tab === 'chat'
                 ? [

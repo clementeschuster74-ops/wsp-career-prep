@@ -37,6 +37,7 @@ export function AIComposer({
   dictating = false,
   onDictate,
   onVoice,
+  voiceReady = speechSupported && voiceSupported,
   actions,
   error,
   voiceActive = false,
@@ -57,6 +58,8 @@ export function AIComposer({
   dictating?: boolean
   onDictate: () => void
   onVoice?: () => void
+  // Whether this browser can run the voice behind `onVoice` (GPT-Live needs only WebRTC).
+  voiceReady?: boolean
   actions: Action[]
   error?: string | null
   voiceActive?: boolean
@@ -208,11 +211,12 @@ export function AIComposer({
                   title="Start voice conversation"
                   disabled={disabled || busy}
                   onClick={() => {
-                    const available = speechSupported && voiceSupported
                     setNotice(
-                      available ? '' : 'Voice is unavailable in this browser. You can keep typing.',
+                      voiceReady
+                        ? ''
+                        : 'Voice is unavailable in this browser. You can keep typing.',
                     )
-                    if (available) onVoice()
+                    if (voiceReady) onVoice()
                   }}
                 >
                   <AudioLines size={20} aria-hidden="true" />

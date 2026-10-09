@@ -1,4 +1,5 @@
-import { askClaude, transcript, type Turn } from './claude.js'
+import { transcript, type Turn } from './claude.js'
+import { askDeepSeekJson } from './deepseek.js'
 
 // A study session: a Socratic tutor that works through the session's concepts one at a time. Each
 // turn it replies, says which concept it's on, and marks a concept understood or shaky once its
@@ -89,7 +90,7 @@ export async function sessionTurn(req: SessionRequest) {
 3. Ask how they want to go: suggest a starting point (the weak spot first when there is one, otherwise the beginning), offer to cover everything, and invite anything specific they'd like to focus on.
 Under 90 words. Set current to the concept you suggest starting with.`
 
-  return askClaude<{
+  return askDeepSeekJson<{
     reply: string
     current: string
     updates: { concept: string; status: Status }[]

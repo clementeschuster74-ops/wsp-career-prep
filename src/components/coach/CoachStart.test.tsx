@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '@/App'
 import { DEFAULT_SETUP, startMock } from '@/data/mock'
@@ -7,6 +7,7 @@ import { findLesson } from '@/data/sessions'
 import { syllabusFor } from '@/data/syllabus'
 import { takeCoachRequest } from '@/lib/coachBridge'
 import { coachTab, sessionType } from '@/lib/coachMode'
+import { LiveVoice } from '@/lib/liveVoice'
 
 beforeEach(() => {
   resetProgress()
@@ -26,9 +27,9 @@ test('Chat is the general Coach: its starters, the attach action and send go to 
   expect(tab('Chat')).toHaveAttribute('aria-selected', 'true')
   expect(screen.getByRole('heading', { level: 2, name: 'What can I help you with?' })).toBeVisible()
   expect(field()).toHaveAttribute('placeholder', 'Ask Coach')
-  // No picker, no voice button on the start screen; send waits for text
+  // No picker; Chat's voice button (GPT-Live); send waits for text
   expect(screen.queryByRole('button', { name: /^Session type/ })).not.toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Start voice conversation' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Start voice conversation' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
 
   await user.click(actions('Suggestions').getByRole('button', { name: 'Build a prep plan' }))
@@ -95,10 +96,7 @@ test('the session type picker: a radio menu by keyboard, remembered, and Escape 
   expect(
     screen.getByRole('heading', { level: 2, name: 'Practice for the real conversation.' }),
   ).toBeVisible()
-  expect(field()).toHaveAttribute(
-    'placeholder',
-    'Tell the coordinator what you want',
-  )
+  expect(field()).toHaveAttribute('placeholder', 'Tell the coordinator what you want')
   // Mock's suggestions sit above the bar
   expect(await screen.findAllByText(/^A good place to start ·/)).toHaveLength(2)
 })
@@ -181,4 +179,50 @@ test('the study library: in progress, For you and finished, then every session',
   expect(done.getByText(/^Study · Today$/)).toBeInTheDocument()
   await user.click(done.getByRole('button', { name: /^Open/ }))
   expect(window.location.pathname).toBe('/sessions/acc-fs-1')
+})
+
+test('Chat voice: the orb and the live transcript above the composer; typing goes to the session', async () => {
+  vi.stubGlobal('RTCPeerConnection', class {})
+  const sent: Record<string, unknown>[] = []
+  const live: { voice?: LiveVoice } = {}
+  vi.spyOn(LiveVoice.prototype, 'start').mockImplementation(async function (this: LiveVoice) {
+    live.voice = this
+    this['send'] = (type: string, fields: Record<string, unknown> = {}) =>
+      void sent.push({ type, ...fields })
+    this['onEvent']({ type: 'session.started' })
+  })
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ json: async () => ({ content: 'EBITDA strips out D&A.' }) })),
+  )
+  const user = userEvent.setup()
+  render(<App />)
+  await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
+  expect(screen.getByRole('img', { name: 'Listening' })).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Suggestions' })).not.toBeInTheDocument()
+  act(() => {
+    live.voice!['onEvent']({ type: 'session.input_transcript.delta', delta: 'What is EBITDA?' })
+    live.voice!['onEvent']({ type: 'session.output_transcript.delta', delta: 'Earnings before...' })
+  })
+  const said = within(screen.getByRole('list', { name: 'Voice transcript' }))
+  expect(said.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+    'What is EBITDA?',
+    'Earnings before...',
+  ])
+  await user.type(field(), 'And EBIT?{Enter}')
+  await waitFor(() =>
+    expect(sent).toContainEqual(
+      expect.objectContaining({
+        type: 'session.commentary.append',
+        content: 'EBITDA strips out D&A.',
+      }),
+    ),
+  )
+  expect(window.location.pathname).toBe('/coach')
+  // Sessions has no voice button, and switching ends the session
+  await user.click(tab('Sessions'))
+  expect(sent.map((e) => e.type)).toContain('session.close')
+  expect(screen.queryByRole('button', { name: 'Start voice conversation' })).not.toBeInTheDocument()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })

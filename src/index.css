@@ -765,6 +765,19 @@ select {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Chat voice: the live transcript between the orb and the composer, newest at the bottom. */
+.coach-voice-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 32dvh;
+  margin-bottom: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.coach-voice-transcript [data-speaker='student'] {
+  align-self: flex-end;
+}
 /* The switch: a Tab Tint track and a Surface pill (its sliding indicator) between two equal tabs. */
 .coach-switch {
   position: relative;

@@ -44,6 +44,29 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(sent['body']['session']['delegation'], {'type': 'client'})
         self.assertEqual(sent['body']['transport'], {'type': 'webrtc', 'sdp': 'offer'})
 
+    def test_each_mode_starts_with_its_own_instructions(self):
+        sent = []
+        class Response(BytesIO):
+            def read(self, _n): return self.getvalue()
+        def opener(request, timeout):
+            sent.append(json.loads(request.data)['session']['instructions'])
+            return Response(json.dumps({'session': {'id': 'live_1'}, 'transport': {'sdp': 'answer'}}).encode())
+        for mode in ['chat', 'study', 'mock']:
+            live_voice.start_session('offer', {'OPENAI_API_KEY': KEY}, opener, live_voice.StartLimiter(), mode)
+        chat, study, mock = sent
+        self.assertIn('Do not delegate to the backend when: the candidate greets you', chat)
+        for relay, role in [(study, 'study-session tutor'), (mock, 'mock interviewer')]:
+            self.assertIn(role, relay)
+            self.assertIn('every candidate turn goes to the backend', relay)
+            self.assertIn('exactly as written, word for word', relay)
+        for bad in ['drill', ['mock'], None]:
+            with self.assertRaises(live_voice.VoiceError) as caught:
+                live_voice.start_session('offer', {'OPENAI_API_KEY': KEY}, opener, live_voice.StartLimiter(), bad)
+            self.assertEqual(caught.exception.status, 400)
+        with gateway() as port:
+            status, _ = post(port, '/coach-api/live/session', {'sdp': 'v=0', 'mode': 'interview'})
+        self.assertEqual(status, 400)
+
     def test_provider_errors_and_rate_limit_hide_details(self):
         def rejected(request, timeout):
             raise urllib.error.HTTPError(request.full_url, 429, 'quota', {}, BytesIO(b'{"error":{"code":"insufficient_quota"}}'))

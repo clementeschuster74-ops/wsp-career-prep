@@ -72,9 +72,10 @@ before a new release can start.
 `render.yaml` is the optional configuration for a separate new free service, not a command to
 replace the existing service. Do not apply that Blueprint for the requested replacement.
 
-Provider keys are server-only Render settings: `DEEPSEEK_API_KEY` for text Coach, Resume AI and the
-study plan, `OPENAI_API_KEY` for GPT-Live voice (read by the gateway only), `GEMINI_API_KEY` for Resume
-document vision, job search and dictation, `ANTHROPIC_API_KEY` for interview drills/study/mock AI, and optional
+Provider keys are server-only Render settings: `DEEPSEEK_API_KEY` for the whole AI Coach (Chat,
+study sessions, mock interviews, typed and spoken), Resume AI and the study plan, `OPENAI_API_KEY` for
+GPT-Live voice (read by the gateway only), `GEMINI_API_KEY` for Resume document vision, job search and
+dictation, `ANTHROPIC_API_KEY` for Question Bank drill scoring, and optional
 `ELEVENLABS_API_KEY` plus `ELEVENLABS_VOICE_ID` for spoken interview audio. Without keys, exports,
 editing, practice and browser persistence still work, but provider-backed features remain unavailable
 or use the existing explicit offline fallbacks. The hosted supervisor requires either an optional
@@ -98,8 +99,8 @@ forms; `node scripts/check-mobile-navigation.mjs` checks menu motion and reduced
 `node scripts/check-draft-retention.mjs` checks unsent Study, practice and mock setup drafts.
 These checks reject non-local origins and save screenshots under `output/mobile/`.
 
-Voice is GPT-Live with DeepSeek answering through the Coach; see the "Voice lifecycle" section
-of `docs/combined-workspace.md`. Resume Coach's old Gemini live voice is hidden; dictation stays.
+DeepSeek is the AI Coach's brain; GPT-Live voice (Chat, study sessions, mock interviews) only
+listens and speaks. See the "Voice lifecycle" section of `docs/combined-workspace.md`. Resume Coach's old Gemini live voice is hidden; dictation stays.
 
 Editable laptop designs: [WSP combined workspace in Figma](https://www.figma.com/design/fN4MJtZkng1SjjqL1kOhQf).
 
@@ -115,7 +116,8 @@ npm run dev
 
 | Variable                 | What it's for                                                                        |
 | ------------------------ | ------------------------------------------------------------------------------------ |
-| `ANTHROPIC_API_KEY`      | Claude, for drills, study sessions and mock interviews                               |
+| `DEEPSEEK_API_KEY`       | DeepSeek, for study sessions, mock interviews and the study plan                     |
+| `ANTHROPIC_API_KEY`      | Claude, for Question Bank drill scoring                                              |
 | `ANTHROPIC_WORKSPACE_ID` | Only if the key isn't scoped to a workspace                                          |
 | `DRILL_MODEL`            | Optional. The Claude model (default `claude-opus-5-5`)                               |
 | `DRILL_EFFORT`           | Optional. Its effort: `low` (default), `medium`, `high`, `xhigh` or `max`            |
@@ -125,8 +127,8 @@ npm run dev
 | `PORT`                   | Optional. The dev server's port                                                      |
 | `VITE_HIDE_DEMO`         | Set to `true` to hide the reviewers' demo progress menu (flask icon in the sidebar)  |
 
-Without an Anthropic key the app still runs: drills fall back to rule-based scoring and study
-sessions and mock interviews to scripted replies.
+Without keys the app still runs: drills fall back to rule-based scoring (no Anthropic key), and
+study sessions and mock interviews to scripted replies and rule-based scoring (no DeepSeek key).
 
 ## Scripts
 
