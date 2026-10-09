@@ -1,4 +1,9 @@
-"""GPT-Live voice for the AI Coach: session start, and client delegation answered by the Coach's DeepSeek path.
+"""GPT-Live voice for the AI Coach: session start, and client delegation answered by DeepSeek.
+
+GPT-Live only listens and speaks. In chat, delegated turns are answered here through the Coach's
+DeepSeek path. In a study session or mock interview the browser runs each turn through the same
+/api/session or /api/interview call as a typed message (DeepSeek too), so the session only needs
+that mode's instructions: relay every candidate turn and say the reply as written.
 
 OPENAI_API_KEY stays in this process. The browser receives only the session ID and the SDP answer
 (https://developers.openai.com/api/docs/guides/voice-webrtc?api=live).
@@ -42,6 +47,29 @@ Wait for the backend result before answering. Never guess or invent questions, a
 VOICE_NOTE = ('\n\n[Live voice: the request above is a speech transcript and may contain recognition mistakes. '
               'Reply in at most three short spoken sentences of plain text, with no markdown, lists, tables or links. '
               'Keep finance acronyms such as DCF, EV, EBITDA, LBO, WACC and M&A in capitals.]')
+# Study sessions and mock interviews: the app's tutor or interviewer decides every word.
+RELAY = """# Role and personality
+You are the voice of the Wall Street Prep AI Coach's {role}. You only listen and speak: the app decides what to say. Speak calmly and clearly, at an even pace. Say finance acronyms such as DCF, EV, EBITDA, LBO, WACC and M&A letter by letter.
+
+# Backchannel policy
+No backchannels: stay silent while the candidate talks.
+
+# Interruption policy
+When the candidate interrupts, stop speaking and listen.
+
+# Delegation policy
+Backend tools: the {role}, which holds the whole {session} and decides every reply.
+Delegate to the backend when: the candidate says anything at all, once they have finished speaking. {pause}
+Do not delegate to the backend when: never; every candidate turn goes to the backend.
+Wait for the backend result before answering, and say nothing of your own while waiting. When the backend result or any commentary arrives, say it to the candidate exactly as written, word for word, without adding, removing or rephrasing anything. Never answer, hint, score, coach or ask a question yourself."""
+MODES = {
+    'chat': INSTRUCTIONS,
+    'study': RELAY.format(role='study-session tutor', session='study session',
+                          pause='Candidates explaining a concept pause to think: wait for them to finish.'),
+    'mock': RELAY.format(role='mock interviewer', session='mock interview',
+                         pause='Candidates pause to think mid-answer: let them finish their answer.'),
+}
+
 UNAVAILABLE = "The coach's answer engine, DeepSeek, isn't configured on this server, so I can't answer that by voice right now."
 FAILED = "I couldn't get an answer from the coach just now. Please try again in a moment."
 UNHEARD = "I didn't catch the question. Could you say it again?"
@@ -71,16 +99,18 @@ class StartLimiter:
 LIMITER = StartLimiter()
 
 
-def start_session(sdp, environ=os.environ, urlopen=urllib.request.urlopen, limiter=LIMITER):
+def start_session(sdp, environ=os.environ, urlopen=urllib.request.urlopen, limiter=LIMITER, mode='chat'):
     """Exchange the browser's SDP offer for a GPT-Live session with client delegation."""
     if not isinstance(sdp, str) or not sdp.strip() or len(sdp) > MAX_SDP:
         raise VoiceError(400, 'VOICE_REQUEST', 'An SDP offer is required.')
+    if not isinstance(mode, str) or mode not in MODES:
+        raise VoiceError(400, 'VOICE_REQUEST', 'Unknown voice mode.')
     key = environ.get('OPENAI_API_KEY', '').strip()
     if not key:
         raise VoiceError(503, 'VOICE_NOT_CONFIGURED', "Voice isn't set up on this server: OPENAI_API_KEY is missing.")
     if not limiter.take():
         raise VoiceError(429, 'VOICE_BUSY', 'Too many voice sessions were started recently. Try again in a few minutes.')
-    body = json.dumps({'session': {'model': 'gpt-live-1', 'instructions': INSTRUCTIONS, 'delegation': {'type': 'client'}},
+    body = json.dumps({'session': {'model': 'gpt-live-1', 'instructions': MODES[mode], 'delegation': {'type': 'client'}},
                        'transport': {'type': 'webrtc', 'sdp': sdp}}).encode()
     request = urllib.request.Request(LIVE_SESSIONS_URL, data=body, method='POST', headers={
         'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'})

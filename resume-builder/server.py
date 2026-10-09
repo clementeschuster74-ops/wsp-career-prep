@@ -124,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(int(length)))
             if not isinstance(data, dict):
                 raise ValueError
-            result = (live_voice.start_session(data.get('sdp')) if action == 'session'
+            result = (live_voice.start_session(data.get('sdp'), mode=data.get('mode', 'chat')) if action == 'session'
                       else live_voice.answer(data.get('transcript'), self.server.coach_port))
             self.respond(201 if action == 'session' else 200, json.dumps(result).encode())
         except ValueError:

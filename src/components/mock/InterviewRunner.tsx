@@ -18,14 +18,15 @@ import { mockById, recordDrill, saveMock, useProgress, type MockInterview } from
 import { questionByNumber } from '@/data/questions'
 import type { Role } from '@/data/curriculum'
 import { aiInterviewAnswer, aiInterviewFollowUp, aiInterviewSummary } from '@/lib/interviewAI'
-import { useSpeech, useVoice } from '@/lib/speech'
+import { useSpeech } from '@/lib/speech'
 import { AIComposer, Typing } from '../shared/AIComposer'
 import { Breadcrumb } from '../shared/Breadcrumb'
 import { ModeLabel } from '../coach/ModePicker'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { useComposerDraft } from '@/lib/composerDraft'
-import { VoiceView, type VoicePhase } from '../questions/DrillPanel'
+import { useLiveComposer } from '@/lib/liveVoice'
+import { LiveVoiceView } from '../shared/LiveVoice'
 import { SetupThread } from './MockCoordinator'
 
 // A mock interview in progress, or its results once it's done. While it runs the screen is just
@@ -33,9 +34,10 @@ import { SetupThread } from './MockCoordinator'
 // scored quietly (and saved like a drill, so the Report Card sees it); the assessment comes at the
 // end. A Superday breaks between rounds, each with a new interviewer.
 //
-// It always starts in the chat (typing or dictating), and
-// the student can switch to voice any time: the interviewer asks out loud, the mic opens, and a
-// pause ends the answer, with the words shown in the chat afterward.
+// It always starts in the chat (typing or dictating), and the student can switch to voice (GPT-Live)
+// any time: it asks the question on the table out loud and listens, and each spoken (or typed)
+// answer runs through `send`, the same scored turn as a typed one, so it's saved in the chat and
+// the interviewer's next line is spoken.
 
 export function InterviewRunner({
   id,
@@ -68,16 +70,21 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
   const [draft, setDraft] = useComposerDraft(`mock:${m.id}`)
   const [busy, setBusy] = useState(false)
   const speech = useSpeech()
-  const voice = useVoice()
   const transcriptRef = useRef<HTMLElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-  const [view, setView] = useState<'chat' | 'voice'>('chat')
-  const [phase, setPhase] = useState<VoicePhase>('speaking')
-  const [voiceMuted, setVoiceMuted] = useState(false)
-  const voiceLive = useRef(false)
-  const mutedRef = useRef(false)
-  const playback = useRef(0)
-  const dictating = view === 'chat' && speech.listening
+  // A spoken (or typed) answer in voice: the same turn as a typed one; then what the interviewer
+  // said after it, for voice to speak.
+  const live = useLiveComposer('mock', async (said) => {
+    await send(said)
+    const saved = mockById(m.id)?.rounds.at(-1)?.turns ?? []
+    const answer = saved.findLastIndex((t) => t.from === 'student')
+    return saved
+      .slice(answer + 1)
+      .map((t) => t.text)
+      .join(' ')
+  })
+  const view = live.voiceActive && !between ? 'voice' : 'chat'
+  const dictating = !live.voiceActive && speech.listening
   const rememberDictation = useEffectEvent(() => {
     if (dictating) setDraft(speech.transcript)
   })
@@ -86,34 +93,10 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
   }, [speech.transcript, dictating])
 
   const lastCoach = [...turns].reverse().find((t) => t.from === 'coach')?.text
-  const spoken = useRef<string | null>(null)
-  // In voice mode, each new interviewer line is asked out loud, once, and then the mic opens unless
-  // it's muted (mute turns off only the mic). The chat is silent.
-  const speak = (text: string) => {
-    if (!activeRef.current || !voiceLive.current) return
-    const turn = ++playback.current
-    speech.stop()
-    setPhase('speaking')
-    voice.say(text, () => {
-      if (turn !== playback.current || !activeRef.current || !voiceLive.current) return
-      setPhase('listening')
-      if (!mutedRef.current) speech.start()
-    })
-  }
-  const sayLine = useEffectEvent(speak)
-  const hushAll = useEffectEvent(() => {
-    playback.current++
-    voice.hush()
-    speech.stop()
-  })
   const pauseMode = useEffectEvent(() => {
-    voiceLive.current = false
-    if (view === 'voice' && speech.transcript.trim())
-      setDraft([draft.trim(), speech.transcript.trim()].filter(Boolean).join(' '))
-    else if (speech.listening) setDraft(speech.transcript)
-    hushAll()
-    speech.setTranscript('')
-    setView('chat')
+    live.onEndVoice()
+    if (speech.listening) setDraft(speech.transcript)
+    speech.stop()
   })
   useLayoutEffect(() => {
     activeRef.current = active
@@ -122,11 +105,10 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       activeRef.current = false
     }
   }, [active])
+  // Voice pauses between Superday rounds.
   useEffect(() => {
-    if (!lastCoach || spoken.current === lastCoach || between) return
-    spoken.current = lastCoach
-    sayLine(lastCoach)
-  }, [lastCoach, between])
+    if (between) live.voice.end()
+  }, [between, live.voice])
   useEffect(() => {
     const transcript = transcriptRef.current
     if (transcript) transcript.scrollTop = transcript.scrollHeight
@@ -172,12 +154,11 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     save({ ...mockById(next.id)!, done: true, summary: summary ?? undefined })
   }
 
-  const send = async (said?: string) => {
+  async function send(said?: string) {
     const text = (said ?? (dictating ? speech.transcript : draft)).trim()
     if (!activeRef.current || !text || busyRef.current || !m.current) return
     busyRef.current = true
     speech.stop()
-    voice.hush()
     setDraft('')
     speech.setTranscript('')
     const x = questionByNumber(m.current.number)!
@@ -257,73 +238,6 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     }
   }
 
-  // ---- Voice mode
-  // The answer ends on a pause, a tap on the orb or a typed message sent from the composer, and
-  // goes straight to the interviewer.
-  const endTurn = (typed = '') => {
-    if (!activeRef.current || !voiceLive.current || busyRef.current) return
-    if (mutedRef.current && !typed) return
-    speech.stop()
-    const said = [speech.transcript.trim(), typed].filter(Boolean).join(' ')
-    speech.setTranscript('')
-    if (!said) return setPhase('missed')
-    // A typed answer can arrive mid-line: the line's end must not open the mic while waiting.
-    playback.current++
-    setPhase('thinking')
-    send(said)
-  }
-  const pause = useEffectEvent(endTurn)
-  useEffect(() => {
-    if (!active || view !== 'voice' || voiceMuted || phase !== 'listening' || !speech.transcript)
-      return
-    const t = setTimeout(pause, 2500)
-    return () => clearTimeout(t)
-  }, [active, view, voiceMuted, phase, speech.transcript])
-  // The orb swells a little while words are arriving.
-  const [level, setLevel] = useState(0)
-  useEffect(() => {
-    if (!speech.transcript) return
-    const up = setTimeout(() => setLevel(1), 0)
-    const down = setTimeout(() => setLevel(0), 350)
-    return () => {
-      clearTimeout(up)
-      clearTimeout(down)
-    }
-  }, [speech.transcript])
-  const listen = () => {
-    if (!activeRef.current || !voiceLive.current || mutedRef.current) return
-    setPhase('listening')
-    speech.start(speech.transcript)
-  }
-  const enterVoice = () => {
-    if (!activeRef.current || busyRef.current) return
-    voiceLive.current = true
-    mutedRef.current = false
-    setVoiceMuted(false)
-    if (dictating) setDraft(speech.transcript)
-    speech.setTranscript('')
-    setView('voice')
-    speak(lastCoach ?? '')
-  }
-  const leaveVoice = () => {
-    playback.current++
-    voiceLive.current = false
-    if (speech.transcript.trim())
-      setDraft([draft.trim(), speech.transcript.trim()].filter(Boolean).join(' '))
-    speech.stop()
-    voice.hush()
-    setView('chat')
-  }
-  // The mic is off when muted, or closed on the student's turn (nothing heard, a mic error); the
-  // toggle shows that, and pressing it then opens the mic.
-  const micOff = voiceMuted || (!speech.listening && (phase === 'listening' || phase === 'missed'))
-  const toggleMute = () => {
-    mutedRef.current = !micOff
-    setVoiceMuted(mutedRef.current)
-    if (mutedRef.current) speech.stop()
-    else if (!busyRef.current && !voice.speaking) listen()
-  }
-
   // The next round of a Superday: a new interviewer, a fresh conversation.
   const startRound = () => {
     if (!activeRef.current || busyRef.current) return
@@ -340,7 +254,6 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     if (!activeRef.current || busyRef.current) return
     busyRef.current = true
     setBusy(true)
-    voice.hush()
     speech.stop()
     try {
       await finish(structuredClone(m))
@@ -387,15 +300,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       ) : (
         <>
           {view === 'voice' ? (
-            <VoiceView
-              fit
-              line={lastCoach}
-              phase={busy ? 'thinking' : phase}
-              level={level}
-              onDone={endTurn}
-              muted={voiceMuted}
-              error={speech.error}
-            />
+            <LiveVoiceView fit voice={live.voice} snapshot={live.snapshot} line={lastCoach} />
           ) : (
             <section
               ref={transcriptRef}
@@ -439,24 +344,32 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               placeholder="Answer the interviewer"
               value={dictating ? speech.transcript : draft}
               onChange={setDraft}
-              onSend={view === 'voice' ? () => endTurn(draft.trim()) : () => send()}
+              onSend={() => {
+                if (!live.voiceActive) return void send()
+                live.send(draft.trim())
+                setDraft('')
+              }}
               busy={busy}
               disabled={!active}
               dictating={dictating}
-              error={view === 'chat' ? speech.error : null}
-              voiceActive={view === 'voice'}
-              voiceMicOff={micOff}
-              onMuteVoice={toggleMute}
-              onEndVoice={leaveVoice}
-              onVoice={enterVoice}
+              error={live.status || (view === 'chat' ? speech.error : null)}
+              voiceActive={live.voiceActive}
+              voiceMicOff={live.voiceMicOff}
+              voiceReady={live.voiceReady}
+              onMuteVoice={live.onMuteVoice}
+              onEndVoice={live.onEndVoice}
+              onVoice={() => {
+                if (dictating) {
+                  speech.stop()
+                  setDraft(speech.transcript)
+                }
+                live.start(lastCoach)
+              }}
               onDictate={() => {
                 if (dictating) {
                   speech.stop()
                   setDraft(speech.transcript)
-                } else {
-                  voice.hush()
-                  speech.start(draft)
-                }
+                } else speech.start(draft)
               }}
               actions={[{ label: 'End interview and see results', onClick: end }]}
               mode={<ModeLabel mode="mock" />}

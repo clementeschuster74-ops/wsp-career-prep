@@ -659,13 +659,15 @@ export function VoiceView({
   line?: string
   phase: VoicePhase
   level: number
-  onDone: () => void
+  // Ends the answer from the orb; without it (GPT-Live hears the end itself) the orb is just a picture.
+  onDone?: () => void
   muted: boolean
   error?: string | null
 }) {
   const orbState: OrbState =
     phase === 'speaking' ? 'speaking' : phase === 'listening' ? 'listening' : 'thinking'
-  const canEnd = phase === 'listening' && !muted
+  const hearing = phase === 'listening' && !muted
+  const canEnd = hearing && !!onDone
   // The mic toggle below is the one way to reopen the mic.
   const retry = 'Turn the mic on to try again.'
   const cue = muted
@@ -691,12 +693,12 @@ export function VoiceView({
           type="button"
           autoFocus={autoFocus}
           aria-label={canEnd ? 'I’m done answering' : 'Interviewer'}
-          onClick={canEnd ? () => onDone() : undefined}
+          onClick={canEnd ? () => onDone!() : undefined}
           className={cn('rounded-full', !canEnd && 'cursor-default')}
         >
           <Orb
             state={orbState}
-            level={canEnd ? level : 0}
+            level={hearing ? level : 0}
             size={fit ? 'min(180px, 100cqh)' : 'clamp(64px, 22dvh, 180px)'}
           />
         </button>

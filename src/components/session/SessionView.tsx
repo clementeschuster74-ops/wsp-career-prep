@@ -23,7 +23,9 @@ import {
 import { aiSession } from '@/lib/sessionAI'
 import { cn, midSentence } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
-import { AIComposer, Typing, useConversationVoice } from '../shared/AIComposer'
+import { useSpeech } from '@/lib/speech'
+import { AIComposer, Typing } from '../shared/AIComposer'
+import { useLiveComposer } from '@/lib/liveVoice'
 import { Breadcrumb } from '../shared/Breadcrumb'
 import { ModeLabel } from '../coach/ModePicker'
 import { SessionRail, SessionSheetButton } from './SessionRail'
@@ -49,6 +51,9 @@ const BUILD_STEP_MS = 650
 // The tutor opens by saying what the session covers and what the student's drills show about its
 // concepts (none drilled yet, which need work, or all solid, plus what a drill it came from
 // missed), then asks where to start rather than diving in.
+//
+// Voice is GPT-Live: it listens and speaks, and each spoken turn runs through `respond`, the same
+// tutor turn a typed message takes, so it's saved in the same conversation.
 export function SessionView({
   session,
   focus,
@@ -120,12 +125,9 @@ export function SessionView({
   const turn = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-  const audio = useConversationVoice(
-    draft,
-    setDraft,
-    [...messages].reverse().find((m) => m.from === 'coach')?.text ?? '',
-  )
-  const shown = audio.speech.listening ? audio.speech.transcript : draft
+  const speech = useSpeech()
+  const live = useLiveComposer('study', (said) => respond(said))
+  const shown = speech.listening ? speech.transcript : draft
   const canSend = shown.trim().length > 0 && !typing && !building
 
   useEffect(() => {
@@ -234,23 +236,30 @@ export function SessionView({
     return () => clearTimeout(t)
   }, [])
 
-  const send = async () => {
-    if (!canSend) return
-    const text = shown.trim()
-    audio.beforeSend()
+  // One turn, typed or spoken: saved, answered, and the reply returned (voice says it).
+  async function respond(text: string) {
     const history = messages
     started.current = true
     setMessages((m) => [...m, message('student', text)])
-    setDraft('')
     setTyping(true)
     const reply = (await tutor(history, text)) ?? coachReply(turn.current++)
     setMessages((m) => [...m, message('coach', reply)])
     setTyping(false)
+    return reply
+  }
+  const send = () => {
+    if (!canSend) return
+    const text = shown.trim()
+    speech.stop()
+    speech.setTranscript('')
+    setDraft('')
+    if (live.voiceActive) live.send(text)
+    else void respond(text)
   }
 
   // "In this session": the concepts and this session's conversations (a lesson with a tutor).
   const startOver = () => {
-    audio.onEndVoice()
+    live.onEndVoice()
     setDraft('')
     onOpenConversation?.('new')
   }
@@ -309,11 +318,29 @@ export function SessionView({
               label="Your response"
               placeholder="Answer in your own words"
               value={shown}
+              onChange={(value) => {
+                if (speech.listening) speech.stop()
+                setDraft(value)
+              }}
               onSend={send}
               busy={typing || building}
-              dictating={audio.speech.listening}
-              error={audio.speech.error}
-              {...audio}
+              dictating={speech.listening}
+              onDictate={() => {
+                if (speech.listening) {
+                  speech.stop()
+                  setDraft(speech.transcript)
+                } else speech.start(draft)
+              }}
+              error={live.status || speech.error}
+              voiceActive={live.voiceActive}
+              voiceMicOff={live.voiceMicOff}
+              voiceReady={live.voiceReady}
+              onMuteVoice={live.onMuteVoice}
+              onEndVoice={live.onEndVoice}
+              onVoice={() => {
+                speech.stop()
+                live.start([...messages].reverse().find((m) => m.from === 'coach')?.text)
+              }}
               actions={[
                 { label: 'Choose a study session', onClick: onBack },
                 ...(rail ? [{ label: 'New conversation', onClick: startOver }] : []),
