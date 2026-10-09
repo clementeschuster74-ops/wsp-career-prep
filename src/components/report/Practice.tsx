@@ -194,14 +194,15 @@ function TopicShares({
             )}
           >
             <div className="flex items-baseline justify-between gap-3">
-              {/* Name and detail share a line only on rows wide enough for most topics (the name
-                  truncates on a rare long one); all rows in a list are the same width, so they
-                  switch together and stay alike. */}
-              <p className="flex min-w-0 flex-col @min-[25rem]:flex-row @min-[25rem]:items-baseline @min-[25rem]:gap-x-2">
-                <span className="max-w-full truncate text-[13.5px] font-medium text-ink-strong">
+              {/* Name and detail share a line only on rows at least 35rem wide, enough for the
+                  longest topic with its detail and percent; otherwise every detail sits under its
+                  name. All rows in a list are the same width, so they switch together and stay
+                  alike. Names never truncate. */}
+              <p className="flex min-w-0 flex-col @min-[35rem]:flex-row @min-[35rem]:items-baseline @min-[35rem]:gap-x-2">
+                <span className="max-w-full shrink-0 text-[13.5px] font-medium text-ink-strong">
                   {t.topic}
                 </span>
-                <span className="text-[12px] text-card-body tabular-nums @min-[25rem]:whitespace-nowrap">
+                <span className="text-[12px] text-card-body tabular-nums">
                   {[
                     t.answered && `${plural(t.answered, 'question')} answered`,
                     t.concepts && `${plural(t.concepts, 'concept')} studied`,
