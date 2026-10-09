@@ -1,13 +1,14 @@
 import {
   ArrowRight,
+  AudioLines,
   ChevronLeft,
   ChevronRight,
   Eye,
   EyeOff,
-  ListOrdered,
-  SlidersHorizontal,
-  AudioLines,
   Keyboard,
+  ListOrdered,
+  MessageCircleQuestion,
+  SlidersHorizontal,
   Search,
   Star,
   TriangleAlert,
@@ -21,25 +22,30 @@ import {
   useRef,
   useState,
   type ReactNode,
-  type Ref,
   type RefObject,
 } from 'react'
 import { CHAPTERS, type Chapter } from '@/data/curriculum'
-import { scoreLabel, toggleStar, useProgress } from '@/data/progress'
+import { lastScore, scoreBandOf, toggleStar, toggleTag, useProgress } from '@/data/progress'
+import { TAGS } from '@/data/questionMeta'
 import { numberOf, type Question } from '@/data/questions'
+import { tierOf } from '@/data/relevance'
 import { findLesson } from '@/data/sessions'
+import { openCoach } from '@/lib/coachBridge'
 import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
+import { useRole } from '@/lib/role'
+import { speechSupported, voiceSupported } from '@/lib/speech'
 import { DrillPanel } from './DrillPanel'
-import { MetaPipe, Tooltip, Wordings, WordingsToggle } from './MetaIcons'
+import { MetaPipe, ScoreDot, TAG_UI, Tooltip, Wordings, WordingsToggle } from './MetaIcons'
 import { exit, play, popStar } from '@/lib/motion'
 import { cn, normalize } from '@/lib/utils'
 import { QuestionMeta } from './MetaIcons'
 import { AnswerText } from './AnswerText'
 import { Modal } from '@/components/shared/Modal'
 
-// One question on its own page. `list` is the filtered list the student opened it from, so Previous,
-// Next, and Contents walk that same list. The answer stays hidden until they ask for it, so the page
-// works for self-testing, unless they switch on "Always show answers" to read instead.
+// One question on its own page, as a study card. `list` is the filtered list the student opened it
+// from, so Previous, Next, and Contents walk that same list. The answer stays hidden until they ask
+// for it, so the card works for self-testing, unless they switch on "Always show answers" to read
+// instead. Practicing with the Coach is their call: it opens beside the card, never on its own.
 // What the student is stepping through: a topic and any filters on it.
 export type Browsing = {
   scope: string
@@ -68,7 +74,7 @@ export function QuestionDetail({
   onTopic,
   onOpenLesson,
 }: {
-  // Open with the drill already started (from the Report Card).
+  // Open with the Coach's drill already started (a ?drill=1 link from Progress or a study plan).
   autoDrill?: boolean
   list: Question[]
   index: number
@@ -88,6 +94,7 @@ export function QuestionDetail({
   onOpenLesson: (lessonId: string, from?: string) => void
 }) {
   const progress = useProgress()
+  const role = useRole()
   const x = list[index]
   const starred = !!progress.starred[x.id]
   // Every study session that covers this question, the main one first.
@@ -95,12 +102,19 @@ export function QuestionDetail({
     const found = findLesson(id)?.lesson
     return found ? [found] : []
   })
-  // Answers start hidden for self-testing, or shown with "Always show answers" (remembered). Show
-  // or Hide sets the current question only; the next question starts from the preference. The
-  // preference is for questions to come: switching it never changes the question on screen.
+  // The part of the topic it belongs to, beside the topic over the question.
+  const section = findLesson(x.lesson)?.section.title
+  // The Coach's drill, in a panel beside the card (a sheet on smaller screens). It opens only when
+  // asked, and stays open from question to question.
+  const [drillMode, setDrillMode] = useState<DrillMode | null>(() => (autoDrill ? 'chat' : null))
+  const drilling = drillMode !== null
+  // Answers start hidden for self-testing, or shown with "Always show answers" (remembered), but
+  // not while the Coach is asking for one. Show or Hide sets the current question only; the next
+  // question starts from the preference. The preference is for questions to come: switching it
+  // never changes the question on screen.
   const [alwaysShow, setAlwaysShow] = useState(loadAlwaysShow)
   const [shown, setShown] = useState<{ id: string; show: boolean } | null>(null)
-  const revealed = shown?.id === x.id ? shown.show : alwaysShow
+  const revealed = shown?.id === x.id ? shown.show : alwaysShow && !drilling
   const answerId = useId()
   const answerRef = useRef<HTMLDivElement>(null)
   const answerToggleRef = useRef<HTMLButtonElement>(null)
@@ -112,17 +126,15 @@ export function QuestionDetail({
     },
     [x.id],
   )
-  // A drill runs in place of the answer, under the question, and stays open from question to
-  // question.
-  const [drillMode, setDrillMode] = useState<DrillMode | null>(() => (autoDrill ? 'chat' : null))
-  const drilling = drillMode !== null
-  // Once a drill has run, the answer card rises back in when it ends (not on the page's first load).
-  const [drilled, setDrilled] = useState(drilling)
-  if (drilling && !drilled) setDrilled(true)
-  // Focus lands on the question when the page opens (not on the page body), and on the Drill
-  // button, or the answer the drill revealed, when a drill closes.
+  // Focus lands on the question when the page opens (not on the page body), and goes back to what
+  // opened the Coach, or to the answer the Coach revealed, when it closes.
   const titleRef = useRef<HTMLHeadingElement>(null)
-  const drillRef = useRef<HTMLButtonElement>(null)
+  const titleId = useId()
+  const practiceRef = useRef<HTMLButtonElement>(null)
+  const voiceRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDialogElement>(null)
+  const panelId = useId()
+  const opener = useRef<RefObject<HTMLElement | null>>(practiceRef)
   const focusAfterDrill = useRef<RefObject<HTMLElement | null> | null>(null)
   useEffect(() => titleRef.current?.focus({ preventScroll: true }), [])
   useEffect(() => {
@@ -130,10 +142,23 @@ export function QuestionDetail({
     focusAfterDrill.current?.current?.focus()
     focusAfterDrill.current = null
   }, [drilling])
+  // Opens the Coach answering one way. The answer hides while it asks; with the Coach already
+  // open, its buttons take focus into it instead.
+  const practice = (mode: DrillMode, from: RefObject<HTMLElement | null>) => {
+    if (drilling) return panelRef.current?.querySelector('textarea')?.focus()
+    opener.current = from
+    setShown(null)
+    setDrillMode(mode)
+  }
+  // The panel plays its exit, then goes; focus moves on once it has.
+  const endDrill = (focus: RefObject<HTMLElement | null>) => {
+    focusAfterDrill.current = focus
+    exit(panelRef.current, () => setDrillMode(null))
+  }
   const lastDrill = progress.drills[x.id]
-  const lastScore = lastDrill && scoreLabel(lastDrill)
   // Drills saved before scores were kept count as not scored yet
-  const scored = lastScore !== 'Not scored' ? lastScore : undefined
+  const score = lastScore(lastDrill)
+  const tag = progress.tags[x.id]
   const [contentsOpen, setContentsOpen] = useState(false)
   // The variants list, open for one question at a time (closes when you move on).
   const [waysOpenFor, setWaysOpenFor] = useState<string | null>(null)
@@ -143,9 +168,8 @@ export function QuestionDetail({
   const hasNext = index < list.length - 1
 
   // Moving to another question: its answer and wordings start open or closed at once (rather than
-  // collapsing around the new text), and its title and answer fade in.
-  const headRef = useRef<HTMLDivElement>(null)
-  const workRef = useRef<HTMLDivElement>(null)
+  // collapsing around the new text), and the card's text fades in.
+  const cardRef = useRef<HTMLElement>(null)
   const shownId = useRef(x.id)
   useLayoutEffect(() => {
     if (shownId.current === x.id) return
@@ -155,232 +179,200 @@ export function QuestionDetail({
       void el.offsetHeight
       el.style.transition = ''
     }
-    play(headRef.current, [{ opacity: 0 }, { opacity: 1 }])
-    if (!drilling) play(workRef.current, [{ opacity: 0 }, { opacity: 1 }])
-  }, [x.id, drilling])
+    play(cardRef.current, [{ opacity: 0 }, { opacity: 1 }])
+  }, [x.id])
 
-  // Arrow keys step through the list; Space shows or hides the answer. Ignored while typing.
+  // Arrow keys step through the list; Space or Enter (off any control) shows or hides the answer.
+  // Ignored while typing and inside the Coach's panel.
   useEffect(() => {
-    if (contentsOpen || drilling) return
+    if (contentsOpen) return
     const onKeyDown = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
-      if (el.closest('input, textarea, select, [contenteditable]')) return
+      if (el.closest('input, textarea, select, [contenteditable], dialog')) return
       if (e.key === 'ArrowLeft' && hasPrev) onGo(index - 1)
       else if (e.key === 'ArrowRight' && hasNext) onGo(index + 1)
-      else if (e.key === ' ' && !el.closest('button')) {
+      else if ((e.key === ' ' || e.key === 'Enter') && !el.closest('button, a, summary')) {
         e.preventDefault()
         setRevealed(!revealed)
       } else return
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [
-    contentsOpen,
-    drilling,
-    hasPrev,
-    hasNext,
-    index,
-    onGo,
-    x.id,
-    alwaysShow,
-    revealed,
-    setRevealed,
-  ])
+  }, [contentsOpen, hasPrev, hasNext, index, onGo, revealed, setRevealed])
 
-  const step =
-    'flex size-8 items-center justify-center rounded-md text-ink transition-colors hover:bg-row disabled:pointer-events-none disabled:text-icon-faint'
+  const secondary =
+    'flex h-9 items-center gap-2 rounded-lg border border-card-border-hover bg-surface px-3.5 text-[13px] font-medium text-ink-strong transition-colors hover:bg-row'
 
   const position = `${(index + 1).toLocaleString()} of ${list.length.toLocaleString()}`
-  const page = (
-    <div className="question-detail mx-auto flex min-h-screen max-w-[820px] flex-col pt-3">
-      <div className="question-navigation flex h-[50px] items-center justify-between gap-4 pt-1">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden"
-        >
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Back to all questions"
-            className="-ml-1 flex size-8 shrink-0 items-center justify-center rounded-md text-icon-muted hover:bg-row hover:text-ink-strong"
+  return (
+    <div className="question-detail mx-auto" data-coach={drilling || undefined}>
+      <div className="question-main mx-auto flex min-h-screen w-full max-w-[820px] min-w-0 flex-col pt-3">
+        <div className="question-navigation flex h-[50px] items-center justify-between gap-4 pt-1">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden"
           >
-            <ChevronLeft className="size-4" strokeWidth={2} />
-          </button>
-          <ol className="flex min-w-0 items-center gap-2.5 text-[12.5px] font-medium text-muted">
-            <li className="shrink-0">
-              <button
-                type="button"
-                onClick={onBack}
-                className="underline-offset-2 hover:text-ink-strong hover:underline"
-              >
-                Question Bank
-              </button>
-            </li>
-            <li aria-hidden="true" className="text-icon-faint">
-              /
-            </li>
-            <li className="min-w-0 truncate">
-              <button
-                type="button"
-                onClick={onTopic}
-                className="max-w-full truncate underline-offset-2 hover:text-ink-strong hover:underline"
-              >
-                {chapterOf(x)}
-              </button>
-            </li>
-            <li aria-hidden="true" className="text-icon-faint">
-              /
-            </li>
-            <li className="shrink-0 text-ink-strong" aria-current="page">
-              {numberOf(x)}
-            </li>
-          </ol>
-        </nav>
-        <div className="flex shrink-0 items-center gap-1">
-          {/* Which list this is, and its filters, folded into one button */}
-          <FiltersMenu
-            browsing={browsing}
-            position={position}
-            onShowAll={onShowAll}
-            className="mr-1"
-          />
-          <button
-            type="button"
-            onClick={() => setContentsOpen(true)}
-            className="mr-1 flex h-8 items-center gap-1.5 rounded-lg border border-control-border px-2.5 text-[12.5px] text-ink hover:bg-row hover:text-ink-strong"
-          >
-            <ListOrdered className="size-3.5" strokeWidth={2} />
-            Contents
-          </button>
-          {/* Kept together when the bar wraps on phones */}
-          <div className="ml-auto flex">
             <button
               type="button"
-              aria-label="Previous question"
-              title="Previous (←)"
-              disabled={!hasPrev}
-              onClick={() => onGo(index - 1)}
-              className={step}
+              onClick={onBack}
+              aria-label="Back to all questions"
+              className="-ml-1 flex size-8 shrink-0 items-center justify-center rounded-md text-icon-muted hover:bg-row hover:text-ink-strong"
             >
               <ChevronLeft className="size-4" strokeWidth={2} />
             </button>
+            <ol className="flex min-w-0 items-center gap-2.5 text-[12.5px] font-medium text-muted">
+              <li className="shrink-0">
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="underline-offset-2 hover:text-ink-strong hover:underline"
+                >
+                  Question Bank
+                </button>
+              </li>
+              <li aria-hidden="true" className="text-icon-faint">
+                /
+              </li>
+              <li className="min-w-0 truncate">
+                <button
+                  type="button"
+                  onClick={onTopic}
+                  className="max-w-full truncate underline-offset-2 hover:text-ink-strong hover:underline"
+                >
+                  {chapterOf(x)}
+                </button>
+              </li>
+              <li aria-hidden="true" className="text-icon-faint">
+                /
+              </li>
+              <li className="shrink-0 text-ink-strong" aria-current="page">
+                {numberOf(x)}
+              </li>
+            </ol>
+          </nav>
+          <div className="flex shrink-0 items-center gap-1">
+            {/* Which list this is, and its filters, folded into one button */}
+            <FiltersMenu
+              browsing={browsing}
+              position={position}
+              onShowAll={onShowAll}
+              className="mr-1"
+            />
             <button
               type="button"
-              aria-label="Next question"
-              title="Next (→)"
-              disabled={!hasNext}
-              onClick={() => onGo(index + 1)}
-              className={step}
+              onClick={() => setContentsOpen(true)}
+              className="flex h-8 items-center gap-1.5 rounded-lg border border-control-border px-2.5 text-[12.5px] text-ink hover:bg-row hover:text-ink-strong"
             >
-              <ChevronRight className="size-4" strokeWidth={2} />
+              <ListOrdered className="size-3.5" strokeWidth={2} />
+              Contents
             </button>
           </div>
         </div>
-      </div>
 
-      <div ref={headRef} className="mt-6 flex items-start gap-4">
-        <div className="min-w-0 flex-1">
+        {/* The card reads top to bottom: what it is, the question, the answer, then practice.
+            Showing the answer moves nothing above it. */}
+        <article
+          ref={cardRef}
+          aria-labelledby={titleId}
+          className="study-card mt-6 rounded-xl border border-card-border bg-surface"
+        >
+          <div className="study-card-top flex items-start gap-3">
+            <div className="study-card-meta flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
+              {/* How the latest drill scored, first: read-only, the Coach sets it */}
+              <span className="flex items-center gap-1.5 text-[12.5px] text-muted tabular-nums">
+                <ScoreDot band={scoreBandOf(lastDrill)} />
+                {score !== undefined ? `Last score ${score}/10` : 'Not yet scored'}
+              </span>
+              <MetaPipe />
+              <QuestionMeta question={x} tier={tierOf(role, x)} hideWays />
+              {/* Collapsed by default so the answer stays near the top; the drill rotates
+                  through these wordings either way */}
+              {x.variants && x.variants.length > 0 && (
+                <WordingsToggle
+                  count={x.variants.length + 1}
+                  open={waysOpen}
+                  onToggle={() => setWaysOpenFor(waysOpen ? null : x.id)}
+                  controls={wordingsId}
+                />
+              )}
+            </div>
+            {/* The student's own marks for the question: Mastered or Weak (one at most), then
+                the star */}
+            <div className="study-card-marks flex shrink-0 items-center gap-1.5">
+              {TAGS.map(({ id, label }) => {
+                const on = tag === id
+                const { icon: Icon, color, tint, filled } = TAG_UI[id]
+                const name = label.toLowerCase()
+                return (
+                  <Tooltip key={id} label={on ? `Unmark ${name}` : `Mark as ${name}`} side="bottom">
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      aria-label={`Mark as ${name}`}
+                      onClick={() => toggleTag(x.id, id)}
+                      className={cn(
+                        'flex size-9 items-center justify-center rounded-lg border border-control-border transition-colors',
+                        on ? cn(color, tint) : 'text-icon-muted hover:bg-row hover:text-ink-strong',
+                      )}
+                    >
+                      <Icon
+                        aria-hidden="true"
+                        className={cn('size-4', on && filled && 'fill-current')}
+                        strokeWidth={1.75}
+                      />
+                    </button>
+                  </Tooltip>
+                )
+              })}
+              <Tooltip label={starred ? 'Unstar' : 'Star'} side="bottom-end">
+                <button
+                  type="button"
+                  aria-pressed={starred}
+                  aria-label={starred ? 'Unstar question' : 'Star question'}
+                  onClick={(e) => {
+                    if (!starred) popStar(e.currentTarget)
+                    toggleStar(x.id)
+                  }}
+                  className={cn(
+                    'flex size-9 items-center justify-center rounded-lg border border-control-border transition-colors hover:bg-row',
+                    starred ? 'text-star' : 'text-icon-muted hover:text-ink-strong',
+                  )}
+                >
+                  <Star className="star-fill size-4" strokeWidth={1.75} />
+                </button>
+              </Tooltip>
+            </div>
+          </div>
+
+          <p className="study-card-label mt-7">
+            {chapterOf(x)}
+            {section && ` · ${section}`}
+          </p>
           <h1
             ref={titleRef}
+            id={titleId}
             tabIndex={-1}
-            className="question-title text-[24px] leading-[1.3] font-semibold tracking-[-0.02em] text-ink-strong max-[700px]:text-[21px]"
+            className="question-title mt-2 font-semibold text-ink-strong"
           >
             {x.q}
           </h1>
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-            {/* How the latest drill scored, first */}
-            <span className="text-[12px] text-muted">
-              {scored ? (
-                <>
-                  Last score: <span className="font-medium text-ink">{scored}</span>
-                </>
-              ) : (
-                'Not yet scored'
-              )}
-            </span>
-            <MetaPipe />
-            <QuestionMeta question={x} hideWays />
-            {/* Collapsed by default so the drill stays near the top; the drill rotates through
-                these wordings either way */}
-            {x.variants && x.variants.length > 0 && <MetaPipe />}
-            {x.variants && x.variants.length > 0 && (
-              <WordingsToggle
-                count={x.variants.length + 1}
-                open={waysOpen}
-                onToggle={() => setWaysOpenFor(waysOpen ? null : x.id)}
-                controls={wordingsId}
-              />
-            )}
-          </div>
           {x.variants && x.variants.length > 0 && (
             <Wordings id={wordingsId} variants={x.variants} open={waysOpen} />
           )}
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Tooltip label={starred ? 'Unstar' : 'Star'} side="bottom-end">
-            <button
-              type="button"
-              aria-pressed={starred}
-              aria-label={starred ? 'Unstar question' : 'Star question'}
-              onClick={(e) => {
-                if (!starred) popStar(e.currentTarget)
-                toggleStar(x.id)
-              }}
-              className={cn(
-                'flex size-9 items-center justify-center rounded-lg border border-control-border transition-colors hover:bg-row',
-                starred ? 'text-star' : 'text-icon-muted hover:text-ink-strong',
-              )}
-            >
-              <Star className="star-fill size-4" strokeWidth={1.75} />
-            </button>
-          </Tooltip>
-        </div>
-      </div>
 
-      {/* A drill fills the rest of the screen down to the footer, its message box at the bottom */}
-      <div ref={workRef} className={drilling ? 'mt-4 flex flex-1 flex-col' : 'mt-6'}>
-        {drillMode ? (
-          <DrillPanel
-            key={x.id}
-            question={x}
-            startMode={drillMode}
-            onClose={() => {
-              focusAfterDrill.current = drillRef
-              setDrillMode(null)
-            }}
-            onShowAnswer={() => {
-              focusAfterDrill.current = answerToggleRef
-              setDrillMode(null)
-              setRevealed(true)
-            }}
-            // The next question's drill starts the way they were answering (e.g. still talking).
-            onNext={
-              hasNext
-                ? () => {
-                    setDrillMode(loadDrillMode())
-                    onGo(index + 1)
-                  }
-                : undefined
-            }
-          />
-        ) : (
-          <div
-            className={cn(
-              'answer-surface rounded-xl border border-card-border-hover px-6 py-5 max-[700px]:px-4 max-[700px]:py-4',
-              drilled && 'enter-rise',
-            )}
-          >
-            {/* The drill, the answer's controls, then the answer: the source order is the visual
-                order at every width, and showing the answer moves nothing above it. */}
-            <DrillLauncher ref={drillRef} onStart={setDrillMode} className="answer-drill" />
-            <div className="answer-header flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+          <div className="mt-7 border-t border-card-border pt-5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h2 className="study-card-label mr-auto">Ideal answer</h2>
               <button
                 ref={answerToggleRef}
                 type="button"
                 aria-expanded={revealed}
                 aria-controls={answerId}
                 onClick={() => setRevealed(!revealed)}
-                className="ml-auto flex h-9 items-center gap-2 rounded-lg px-2.5 text-[13px] text-ink hover:bg-row"
+                className={cn(
+                  'flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors',
+                  revealed ? 'text-ink hover:bg-row' : 'bg-ink-strong text-on-ink hover:bg-ink',
+                )}
               >
                 {revealed ? (
                   <EyeOff className="size-4" strokeWidth={2} />
@@ -409,118 +401,254 @@ export function QuestionDetail({
               inert={!revealed}
             >
               <div className="answer-reveal-body">
-                <p className="pt-4 text-[12px] font-medium text-muted">Ideal answer</p>
                 <AnswerText
                   text={x.a}
-                  className="max-w-[60ch] pt-1.5 text-[15px] leading-relaxed text-ink"
+                  className="max-w-[65ch] pt-3 text-[15.5px] leading-[1.65] text-ink"
                 />
                 {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
               </div>
             </div>
           </div>
+
+          {/* Practice is opt-in: the Coach's drill opens beside the card, typed or out loud, or
+              the question goes to the AI Coach for an open conversation about it. */}
+          <div className="mt-7 flex flex-wrap items-center gap-2 border-t border-card-border pt-5">
+            <button
+              ref={practiceRef}
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={drilling}
+              aria-controls={drilling ? panelId : undefined}
+              onClick={() => practice('chat', practiceRef)}
+              className={secondary}
+            >
+              <Keyboard className="size-4" strokeWidth={2} />
+              Practice with Coach
+            </button>
+            {speechSupported && voiceSupported && (
+              <button
+                ref={voiceRef}
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={drilling}
+                aria-controls={drilling ? panelId : undefined}
+                onClick={() => practice('voice', voiceRef)}
+                className={secondary}
+              >
+                <AudioLines className="size-4" strokeWidth={2} />
+                Answer out loud
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => openCoach({ kind: 'question', id: x.number, answerShown: revealed })}
+              className="flex h-9 items-center gap-2 rounded-lg px-2.5 text-[13px] text-muted transition-colors hover:bg-row hover:text-ink-strong"
+            >
+              <MessageCircleQuestion className="size-4" strokeWidth={2} />
+              Discuss in AI Coach
+            </button>
+          </div>
+        </article>
+
+        {SHOW_SESSIONS && sessions.length > 0 && (
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px]">
+            <span className="text-muted">
+              Covered in study session{sessions.length > 1 ? 's' : ''}:
+            </span>
+            {sessions.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                onClick={() => onOpenLesson(l.id)}
+                className="flex items-center gap-1.5 font-medium text-ink-strong hover:underline"
+              >
+                {l.title}
+                <ArrowRight className="size-3.5" strokeWidth={2} />
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Previous and Next right under the card, with where this is in the list. It stays in
+            reach at the bottom of the screen while a long answer scrolls (the thumb's bar on
+            phones). Once the answer is showing, Next is the card's main action. */}
+        <nav aria-label="Previous and next question" className="question-steps">
+          <StepButton
+            direction="prev"
+            question={hasPrev ? list[index - 1] : undefined}
+            onClick={() => onGo(index - 1)}
+          />
+          <div className="text-center">
+            <p className="text-[13px] font-medium whitespace-nowrap text-ink-strong tabular-nums">
+              {position}
+            </p>
+            <p className="key-hint mt-0.5 text-[11.5px] whitespace-nowrap text-muted">
+              <kbd>←</kbd> <kbd>→</kbd> move · <kbd>Space</kbd> answer
+            </p>
+          </div>
+          <StepButton
+            direction="next"
+            question={hasNext ? list[index + 1] : undefined}
+            primary={revealed}
+            onClick={() => onGo(index + 1)}
+          />
+        </nav>
+
+        {contentsOpen && (
+          <Contents
+            list={list}
+            index={index}
+            browsing={browsing}
+            topic={topic}
+            listFor={listFor}
+            onSwitch={(t, q) => {
+              setContentsOpen(false)
+              onSwitch(t, q)
+            }}
+            chapterOf={chapterOf}
+            onPick={(i) => {
+              setContentsOpen(false)
+              onGo(i)
+            }}
+            onClose={() => setContentsOpen(false)}
+          />
         )}
       </div>
 
-      {SHOW_SESSIONS && sessions.length > 0 && (
-        <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px]">
-          <span className="text-muted">
-            Covered in study session{sessions.length > 1 ? 's' : ''}:
-          </span>
-          {sessions.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              onClick={() => onOpenLesson(l.id)}
-              className="flex items-center gap-1.5 font-medium text-ink-strong hover:underline"
-            >
-              {l.title}
-              <ArrowRight className="size-3.5" strokeWidth={2} />
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Previous and next by name, pinned to the bottom of the screen so they never move. A drill
-          pins its message box there instead (its arrows stay at the top). */}
-      {!drilling && (
-        <>
-          <div className="h-10 shrink-0" />
-          <nav
-            aria-label="Previous and next question"
-            className="sticky bottom-0 z-10 mt-auto flex h-[68px] shrink-0 items-center justify-between gap-6 border-t border-card-border bg-page"
-          >
-            {hasPrev ? (
-              <StepLink
-                direction="prev"
-                question={list[index - 1]}
-                onClick={() => onGo(index - 1)}
-              />
-            ) : (
-              <span />
-            )}
-            {hasNext && (
-              <StepLink
-                direction="next"
-                question={list[index + 1]}
-                onClick={() => onGo(index + 1)}
-              />
-            )}
-          </nav>
-        </>
-      )}
-
-      {contentsOpen && (
-        <Contents
-          list={list}
-          index={index}
-          browsing={browsing}
-          topic={topic}
-          listFor={listFor}
-          onSwitch={(t, q) => {
-            setContentsOpen(false)
-            onSwitch(t, q)
-          }}
-          chapterOf={chapterOf}
-          onPick={(i) => {
-            setContentsOpen(false)
-            onGo(i)
-          }}
-          onClose={() => setContentsOpen(false)}
-        />
+      {drillMode && (
+        <CoachPanel ref={panelRef} id={panelId} onClose={() => endDrill(opener.current)}>
+          <DrillPanel
+            key={x.id}
+            question={x}
+            startMode={drillMode}
+            onClose={() => endDrill(opener.current)}
+            onShowAnswer={() => {
+              endDrill(answerToggleRef)
+              setRevealed(true)
+            }}
+            // The next question's drill starts the way they were answering (e.g. still talking).
+            onNext={
+              hasNext
+                ? () => {
+                    setDrillMode(loadDrillMode())
+                    onGo(index + 1)
+                  }
+                : undefined
+            }
+            // Another question picked in the panel: it opens here, the panel staying open. One
+            // outside this list opens in its own topic, as from Contents.
+            onSwitchQuestion={(q) => {
+              const at = list.findIndex((y) => y.id === q.id)
+              if (at >= 0) onGo(at)
+              else onSwitch(chapterOf(q), q)
+            }}
+          />
+        </CoachPanel>
       )}
     </div>
   )
-  return page
 }
 
-function StepLink({
+// The Coach's panel. From 1024px it docks beside the card and isn't modal, so the card stays in
+// reach; narrower, it's a modal sheet over the page. One dialog either way, so the drill inside
+// carries on across a resize or a zoom over that line. Escape closes it (after the composer's
+// menu, when that's open).
+const WIDE = '(min-width: 1024px)'
+
+function CoachPanel({
+  ref,
+  id,
+  onClose,
+  children,
+}: {
+  ref: RefObject<HTMLDialogElement | null>
+  id: string
+  onClose: () => void
+  children: ReactNode
+}) {
+  const modal = useRef(true)
+  useLayoutEffect(() => {
+    const dialog = ref.current!
+    const wide = window.matchMedia?.(WIDE)
+    const place = () => {
+      const focused = dialog.contains(document.activeElement)
+        ? (document.activeElement as HTMLElement)
+        : null
+      dialog.close()
+      modal.current = !wide?.matches
+      if (modal.current) dialog.showModal()
+      else dialog.show()
+      focused?.focus({ preventScroll: true })
+    }
+    place()
+    wide?.addEventListener('change', place)
+    return () => {
+      wide?.removeEventListener('change', place)
+      dialog.close()
+    }
+  }, [ref])
+  return (
+    <dialog
+      ref={ref}
+      id={id}
+      aria-label="Practice with Coach"
+      className="coach-panel"
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return
+        // An open menu inside takes the Escape; the panel stays
+        if ((e.target as Element).closest('details[open]')) return e.preventDefault()
+        // A modal sheet closes through its cancel event
+        if (!modal.current) onClose()
+      }}
+    >
+      {children}
+    </dialog>
+  )
+}
+
+// Previous or Next under the card: a short label, with a one-line preview of that question where
+// there's room. The whole question is its name and tooltip. At either end of the list it stays, off.
+function StepButton({
   direction,
   question,
+  primary = false,
   onClick,
 }: {
   direction: 'prev' | 'next'
-  question: Question
+  question?: Question
+  primary?: boolean
   onClick: () => void
 }) {
   const next = direction === 'next'
+  const label = next ? 'Next' : 'Previous'
+  const Icon = next ? ChevronRight : ChevronLeft
   return (
     <button
       type="button"
+      disabled={!question}
       onClick={onClick}
-      title={question.q}
-      aria-label={`${next ? 'Next' : 'Previous'}: ${question.q}`}
+      title={question?.q}
+      aria-label={question ? `${label} question: ${question.q}` : `${label} question`}
       className={cn(
-        'flex max-w-[48%] min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-row',
+        'question-step flex w-full min-w-0 items-center gap-2 rounded-lg border px-3 py-1.5 transition-colors disabled:pointer-events-none disabled:opacity-40',
         next ? 'flex-row-reverse text-right' : 'text-left',
+        primary && question
+          ? 'border-ink-strong bg-ink-strong text-on-ink hover:bg-ink'
+          : 'border-card-border-hover bg-surface text-ink-strong hover:bg-row',
       )}
     >
-      {next ? (
-        <ChevronRight className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
-      ) : (
-        <ChevronLeft className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
-      )}
-      <span className="line-clamp-2 min-w-0 text-[13px] leading-snug font-medium text-ink-strong">
-        {question.q}
+      <Icon className="size-4 shrink-0" strokeWidth={2} />
+      <span className="min-w-0">
+        <span className="block text-[13.5px] font-medium">{label}</span>
+        {question && (
+          <span className="question-step-preview block truncate text-[12px] opacity-75">
+            {question.q}
+          </span>
+        )}
       </span>
     </button>
   )
@@ -797,7 +925,7 @@ const WATCH_OUT = /^Watch out:\s*/i
 function KeyPoints({ points }: { points: string[] }) {
   return (
     <section aria-label="Key points to remember" className="mt-6 max-w-[60ch]">
-      <h2 className="text-[12px] font-medium text-muted">Key points to remember</h2>
+      <h2 className="study-card-label">Key points to remember</h2>
       <ul className="mt-2.5 space-y-2">
         {points.map((point) => {
           const warn = WATCH_OUT.test(point)
@@ -923,36 +1051,5 @@ function FiltersMenu({
         </div>
       )}
     </div>
-  )
-}
-
-const START_ICON = { voice: AudioLines, chat: Keyboard }
-
-// One button: the drill starts in the way the student last answered (talking, by default), and
-// they can switch inside it. The icon says which way it will start.
-function DrillLauncher({
-  ref,
-  onStart,
-  className,
-}: {
-  ref?: Ref<HTMLButtonElement>
-  onStart: (mode: DrillMode) => void
-  className?: string
-}) {
-  const mode = loadDrillMode()
-  const Icon = START_ICON[mode]
-  return (
-    <button
-      ref={ref}
-      type="button"
-      onClick={() => onStart(loadDrillMode())}
-      className={cn(
-        'flex h-9 items-center gap-2 rounded-lg bg-brand px-4 text-[13px] font-medium text-page hover:brightness-95',
-        className,
-      )}
-    >
-      <Icon className="size-4" strokeWidth={2} />
-      Drill this question
-    </button>
   )
 }

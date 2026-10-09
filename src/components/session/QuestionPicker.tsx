@@ -9,14 +9,19 @@ import { Modal } from '../shared/Modal'
 const ALL = CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c])
 const SHOWN = 50
 
-// Attach a question from the bank to the next study turn: this session's questions first, or a
-// search of the whole bank (the Question Bank's own search). Only the wording shows here; the
-// answer stays hidden. `onClose` gets the question picked, after the dialog's exit.
+// Pick a question from the bank: a study session's questions first, or a search of the whole bank
+// (the Question Bank's own search). Only the wording shows here; the answer stays hidden. Study
+// attaches it to the next turn; a drill moves on to it. `onClose` gets the question picked, after
+// the dialog's exit.
 export default function QuestionPicker({
   lessonId,
+  title = 'Attach a question',
+  note = 'Your tutor sees it with your next message. Its answer stays hidden until you show it.',
   onClose,
 }: {
   lessonId: string
+  title?: string
+  note?: string
   onClose: (picked?: Question) => void
 }) {
   const [query, setQuery] = useState('')
@@ -27,7 +32,7 @@ export default function QuestionPicker({
     : ALL.filter((x) => x.lesson === lessonId || x.lessons?.includes(lessonId))
   return (
     <Modal
-      label="Attach a question"
+      label={title}
       className="items-center justify-center p-4 max-[700px]:p-0"
       onClose={() => onClose(picked.current)}
     >
@@ -35,11 +40,9 @@ export default function QuestionPicker({
         <div className="flex items-start gap-4 px-6 pt-5 pb-3 max-[700px]:px-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-[18px] leading-6 font-semibold tracking-[-0.015em] text-ink-strong">
-              Attach a question
+              {title}
             </h2>
-            <p className="mt-1 text-[12.5px] text-card-body">
-              Your tutor sees it with your next message. Its answer stays hidden until you show it.
-            </p>
+            <p className="mt-1 text-[12.5px] text-card-body">{note}</p>
           </div>
           <button
             type="button"
@@ -60,7 +63,7 @@ export default function QuestionPicker({
           {q
             ? `${found.length} ${found.length === 1 ? 'match' : 'matches'}${found.length > SHOWN ? `, the first ${SHOWN} shown` : ''}`
             : found.length
-              ? `${found.length} ${found.length === 1 ? 'question' : 'questions'} in this session`
+              ? `${found.length} ${found.length === 1 ? 'question' : 'questions'} in this study session`
               : 'Search to find a question'}
         </p>
         <ul className="min-h-0 flex-1 overflow-y-auto px-3 py-2 max-[700px]:px-1">

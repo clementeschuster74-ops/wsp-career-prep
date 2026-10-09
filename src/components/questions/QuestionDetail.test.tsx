@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import { chapterOf, questionByNumber } from '@/data/questions'
 import { QuestionDetail } from './QuestionDetail'
 
@@ -61,9 +61,7 @@ test('answer reveal keeps its body and focused toggle while hidden content becom
   expect(body).toHaveAttribute('aria-hidden', 'false')
 })
 
-test('a drill takes over the bottom bar: its answer box, not Previous and Next', async () => {
-  const user = userEvent.setup()
-  const onTopic = vi.fn()
+const renderList = (onGo = vi.fn(), onTopic = vi.fn()) => {
   const list = [questionByNumber('ACC-5')!, questionByNumber('ACC-6')!]
   render(
     <QuestionDetail
@@ -74,35 +72,82 @@ test('a drill takes over the bottom bar: its answer box, not Previous and Next',
       listFor={() => list}
       onSwitch={() => {}}
       chapterOf={chapterOf}
-      onGo={() => {}}
+      onGo={onGo}
       onBack={() => {}}
       onTopic={onTopic}
       onOpenLesson={() => {}}
     />,
   )
-  const steps = () => screen.queryByRole('navigation', { name: 'Previous and next question' })
-  expect(steps()).toBeInTheDocument()
+}
+
+test('a question opens as a study card; the Coach opens only on request, beside it', async () => {
+  const user = userEvent.setup()
+  const onGo = vi.fn()
+  const onTopic = vi.fn()
+  renderList(onGo, onTopic)
+  // A card, not a drill: nothing asks for an answer until the student chooses to practice
+  expect(screen.queryByRole('region', { name: 'Drill' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('textbox', { name: 'Message' })).not.toBeInTheDocument()
   // Focus starts on the question, not the page
   expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
-  // The answer card reads in the order it shows: Drill, then Show answer, then the switch
-  const drill = screen.getByRole('button', { name: 'Drill this question' })
+  // The card reads in the order it shows: Show answer, the switch, then practice
   const show = screen.getByRole('button', { name: 'Show answer' })
   const always = screen.getByRole('switch')
-  expect(drill.compareDocumentPosition(show) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  const practice = screen.getByRole('button', { name: 'Practice with Coach' })
   expect(show.compareDocumentPosition(always) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(always.compareDocumentPosition(practice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   // The answers switch is labeled on screen, and the topic crumb links to the topic
-  expect(screen.getByRole('switch')).toHaveTextContent('Always show answers')
+  expect(always).toHaveTextContent('Always show answers')
   await user.click(screen.getByRole('button', { name: 'Accounting' }))
   expect(onTopic).toHaveBeenCalledTimes(1)
 
-  await user.click(screen.getByRole('button', { name: 'Drill this question' }))
-  expect(steps()).not.toBeInTheDocument()
-  expect(screen.getByRole('textbox', { name: 'Message' })).toHaveAttribute(
+  // The student's own tags sit by the star, one at most; the score stays read-only
+  expect(screen.getByText('Not yet scored')).toBeInTheDocument()
+  const mastered = screen.getByRole('button', { name: 'Mark as mastered' })
+  const weak = screen.getByRole('button', { name: 'Mark as weak' })
+  await user.click(mastered)
+  expect(mastered).toHaveAttribute('aria-pressed', 'true')
+  await user.click(weak)
+  expect(weak).toHaveAttribute('aria-pressed', 'true')
+  expect(mastered).toHaveAttribute('aria-pressed', 'false')
+
+  // Previous and Next sit under the card with the position; the full question is in the name
+  const steps = within(screen.getByRole('navigation', { name: 'Previous and next question' }))
+  expect(steps.getByText('1 of 2')).toBeInTheDocument()
+  expect(steps.getByRole('button', { name: 'Previous question' })).toBeDisabled()
+  await user.click(steps.getByRole('button', { name: /^Next question: / }))
+  expect(onGo).toHaveBeenCalledWith(1)
+
+  await user.click(practice)
+  const panel = within(screen.getByRole('dialog', { name: 'Practice with Coach' }))
+  expect(panel.getByRole('textbox', { name: 'Message' })).toHaveAttribute(
     'placeholder',
     'Type your answer…',
   )
-  await user.click(screen.getAllByRole('button', { name: 'End drill' })[0])
-  expect(steps()).toBeInTheDocument()
-  // Ending the drill puts focus back on the Drill button
-  expect(screen.getByRole('button', { name: 'Drill this question' })).toHaveFocus()
+  // The card and its navigation stay
+  expect(screen.getByRole('navigation', { name: 'Previous and next question' })).toBeVisible()
+  await user.click(panel.getByRole('button', { name: 'Close practice' }))
+  expect(screen.queryByRole('dialog', { name: 'Practice with Coach' })).not.toBeInTheDocument()
+  // Closing puts focus back on the button that opened it
+  expect(practice).toHaveFocus()
+})
+
+test('beside the card on wide screens, the panel is not modal and Escape closes it', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query === '(min-width: 1024px)',
+    addEventListener() {},
+    removeEventListener() {},
+  }))
+  const show = vi.spyOn(HTMLDialogElement.prototype, 'show')
+  const user = userEvent.setup()
+  renderList()
+  await user.click(screen.getByRole('button', { name: 'Practice with Coach' }))
+  expect(show).toHaveBeenCalled()
+  const box = screen.getByRole('textbox', { name: 'Message' })
+  await waitFor(() => expect(box).toHaveFocus())
+  await user.keyboard('{Escape}')
+  expect(screen.queryByRole('dialog', { name: 'Practice with Coach' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Practice with Coach' })).toHaveFocus()
+  show.mockRestore()
+  vi.unstubAllGlobals()
 })
