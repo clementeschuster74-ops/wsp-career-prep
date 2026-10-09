@@ -151,6 +151,50 @@ test('Study: typing lists matching sessions; Enter opens the best one or says no
   expect(screen.getByRole('status')).toHaveTextContent('No study session matches “qqqq”.')
 })
 
+test('Study takes files: Add files in its + (not Mock’s), and the session opens on the message and files', async () => {
+  const sent: { text: string; files?: { name: string; content: string }[] }[] = []
+  vi.stubGlobal('fetch', async (url: string, init: { body: string }) => {
+    if (url === '/api/session') sent.push(JSON.parse(init.body))
+    return { ok: false, json: async () => ({}) }
+  })
+  const user = userEvent.setup({ applyAccept: false })
+  coachTab.set('sessions')
+  sessionType.set('mock')
+  render(<App />)
+  const menu = async () => {
+    await user.click(screen.getByRole('button', { name: 'Coach actions' }))
+    const items = screen.getAllByRole('menuitem').map((item) => item.textContent)
+    await user.keyboard('{Escape}')
+    return items
+  }
+  expect(await menu()).toEqual(['Browse all interviews'])
+  await user.click(screen.getByRole('button', { name: 'Session type: Mock interview' }))
+  await user.click(screen.getByRole('menuitemradio', { name: /^Study/ }))
+  expect(await menu()).toEqual(['Add filesUpload from computer'])
+
+  await user.click(screen.getByRole('button', { name: 'Coach actions' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Add files' }))
+  await user.upload(document.querySelector<HTMLInputElement>('input[type=file]')!, [
+    new File(['Gordon growth vs exit multiple.'], 'notes.md', { type: 'text/markdown' }),
+  ])
+  expect(await screen.findByRole('list', { name: 'Attached files' })).toHaveTextContent('notes.md')
+  await user.type(field(), 'Terminal value{Enter}')
+  expect(window.location.pathname).toMatch(/^\/sessions\/./)
+  // The message, with the file's name, opens the conversation; the tutor gets the file itself
+  const first = await screen.findByText(/^Attached: notes\.md/)
+  expect(first.textContent).toBe('Attached: notes.md\n\nTerminal value')
+  await vi.waitFor(() => expect(sent).toHaveLength(1))
+  expect(sent[0]).toMatchObject({
+    text: 'Terminal value',
+    files: [{ name: 'notes.md', content: 'Gordon growth vs exit multiple.' }],
+  })
+  // Saved: the address holds the conversation, so a reload resumes instead of resending, and the
+  // hand-off is gone from the history entry
+  await waitFor(() => expect(new URL(window.location.href).searchParams.get('c')).not.toBe('new'))
+  expect(window.history.state?.files).toBeUndefined()
+  vi.unstubAllGlobals()
+})
+
 test('Mock interview starts setup with the message as the student’s first turn', async () => {
   const user = userEvent.setup()
   coachTab.set('sessions')

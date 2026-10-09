@@ -23,6 +23,8 @@ export async function aiSession(body: {
   text: string
   // A question from the bank attached to this turn, and whether the student has seen its answer.
   attached?: { number: string; q: string; a: string; answerShown: boolean } | null
+  // Text files the student attached to this message.
+  files?: { name: string; content: string }[]
 }): Promise<SessionReply | null> {
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), 30_000)
