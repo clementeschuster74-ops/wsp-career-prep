@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
   mockTitle,
@@ -9,7 +9,9 @@ import {
 } from '@/data/progress'
 import { questionByNumber } from '@/data/questions'
 import { setupLine, type MockSetup } from '@/data/mock'
+import { openMockSetup } from '@/lib/coachMode'
 import { setRole, useRole } from '@/lib/role'
+import { MockHome } from './MockHome'
 import { MockInterviews } from './MockInterviews'
 
 beforeEach(() => {
@@ -30,51 +32,39 @@ function Page() {
 const card = () => within(screen.getByRole('dialog'))
 const thread = () => within(screen.getByRole('region', { name: 'Set up a mock interview' }))
 
-test('the home screen: the button, recommendations from your record, and the role’s interviews', async () => {
+// The catalog's buttons, in order (suggestions from the student's record come first).
+const catalog = () => screen.getAllByRole('button', { name: /min|round/ })
+
+test('All interviews: recommendations from your record first, then the role’s, with a search', async () => {
   const user = userEvent.setup()
   toggleStar(questionByNumber('ACC-5')!.id)
-  render(<MockInterviews />)
-  expect(screen.getByText('Practice for the real conversation.')).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Start a Mock Interview' })).toBeInTheDocument()
-
+  render(<MockHome />)
+  expect(screen.getByRole('heading', { level: 1, name: 'All interviews' })).toBeInTheDocument()
   // Nothing drilled yet: starred, and the must-know questions not tried
-  const forYou = within(screen.getByRole('region', { name: 'Recommended for You' }))
-  expect(forYou.getByRole('button', { name: /^Your Starred Questions/ })).toBeInTheDocument()
+  expect(catalog()[0]).toHaveAccessibleName(/^Your starred questions/)
   expect(
-    forYou.getByRole('button', { name: /^Always-Asked Questions You Haven’t Tried/ }),
+    screen.getByRole('button', { name: /^Always-asked questions you haven’t tried/ }),
   ).toBeInTheDocument()
   expect(
-    forYou.queryByRole('button', { name: /^Strengthen Your Weak Areas/ }),
+    screen.queryByRole('button', { name: /^Strengthen your weak areas/ }),
   ).not.toBeInTheDocument()
-
-  expect(forYou.getAllByRole('button')).toHaveLength(2)
-  // Both ways to start are visible together, rather than hiding the catalog in a section footer.
-  const welcome = within(screen.getByRole('region', { name: 'Practice for the real conversation.' }))
-  expect(welcome.getByRole('button', { name: 'Browse all interviews' })).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: /^Technical Screen/ })).not.toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Browse all interviews' }))
-  const suggested = within(screen.getByRole('region', { name: 'All interviews' }))
-  expect(suggested.getByRole('button', { name: /^First Round/ })).toHaveTextContent(
+  expect(screen.getByRole('button', { name: /^First round/ })).toHaveTextContent(
     '25–30 min · Adaptive',
   )
-  expect(suggested.getByRole('button', { name: /^LBO Fundamentals/ })).toBeInTheDocument()
   await user.type(screen.getByRole('searchbox', { name: 'Find an interview' }), 'no-such-format')
   expect(screen.getByRole('status')).toHaveTextContent('No interviews match')
   await user.clear(screen.getByRole('searchbox', { name: 'Find an interview' }))
-  await user.type(screen.getByRole('searchbox', { name: 'Find an interview' }), 'LBO Fundamentals')
-  expect(suggested.getByRole('button', { name: /^LBO Fundamentals/ })).toBeVisible()
-  expect(suggested.queryByRole('button', { name: /^First Round/ })).not.toBeInTheDocument()
+  await user.type(screen.getByRole('searchbox', { name: 'Find an interview' }), 'LBO fundamentals')
+  expect(screen.getByRole('button', { name: /^LBO fundamentals/ })).toBeVisible()
+  expect(screen.queryByRole('button', { name: /^First round/ })).not.toBeInTheDocument()
 })
 
-test('switching the role changes the catalog', async () => {
-  const user = userEvent.setup()
+test('switching the role changes the catalog', () => {
   setRole('Private Equity')
-  render(<MockInterviews />)
-  await user.click(screen.getByRole('button', { name: 'Browse all interviews' }))
-  const suggested = within(screen.getByRole('region', { name: 'All interviews' }))
-  expect(suggested.getByRole('button', { name: /^LBO Technical/ })).toBeInTheDocument()
-  expect(suggested.getByRole('button', { name: /^Deal Walkthrough/ })).toBeInTheDocument()
-  expect(suggested.queryByRole('button', { name: /^Technical Screen/ })).not.toBeInTheDocument()
+  render(<MockHome />)
+  expect(screen.getByRole('button', { name: /^LBO technical/ })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Deal walkthrough/ })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /^Technical screen/ })).not.toBeInTheDocument()
 })
 
 test('weak areas: low scores bring a weak-areas interview and a tune-up on the weakest topics', () => {
@@ -83,30 +73,48 @@ test('weak areas: low scores bring a weak-areas interview and a tune-up on the w
       verdict: 'needs-work',
       points: ['missed', 'missed', 'partial'],
     })
-  render(<MockInterviews />)
-  const forYou = within(screen.getByRole('region', { name: 'Recommended for You' }))
-  expect(forYou.getByRole('button', { name: /^Strengthen Your Weak Areas/ })).toBeInTheDocument()
-  expect(forYou.getByRole('button', { name: /^Accounting Tune-Up/ })).toBeInTheDocument()
+  render(<MockHome />)
+  expect(catalog()[0]).toHaveAccessibleName(/^Strengthen your weak areas/)
+  expect(screen.getByRole('button', { name: /^Accounting tune-up/ })).toBeInTheDocument()
   expect(
-    forYou.queryByRole('button', { name: /^Always-Asked Questions You Haven’t Tried/ }),
+    screen.queryByRole('button', { name: /^Always-asked questions you haven’t tried/ }),
   ).not.toBeInTheDocument()
 })
 
 test('a custom interview: one question at a time in a card, each answer kept in the thread', async () => {
   const user = userEvent.setup()
+  window.history.replaceState(null, '', '/mock-interviews/new')
   const { rerender } = render(<Page />)
-  await user.click(screen.getByRole('button', { name: 'Start a Mock Interview' }))
-  expect(window.location.pathname).toBe('/mock-interviews/new')
-  rerender(<Page />)
 
-  // The role comes from the app's setting, so the first question is what to practice
-  expect(thread().getByText('Let’s set up a mock interview')).toBeInTheDocument()
+  // The role comes from the app's setting, so the first question is what to practice. One
+  // coordinator line, no message the student didn't send, and the question only in its card.
   expect(
     thread().getByText('Let’s set up your Investment Banking mock interview.'),
   ).toBeInTheDocument()
+  expect(thread().queryByText('Let’s set up a mock interview')).not.toBeInTheDocument()
   expect(card().getByText('What kind of interview would you like to run?')).toBeInTheDocument()
+  expect(screen.getAllByText('What kind of interview would you like to run?')).toHaveLength(1)
+  expect(screen.getByRole('textbox', { name: 'Message the coordinator' })).toHaveAttribute(
+    'placeholder',
+    'Tell the coordinator what you want',
+  )
+  // On a phone the card and the composer swap places ("Type instead" / "Show choices")
+  expect(screen.getByRole('button', { name: 'Type instead' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  )
+  await user.click(screen.getByRole('button', { name: 'Type instead' }))
+  expect(
+    screen.getByRole('textbox', { name: 'Message the coordinator' }).closest('.mock-dock'),
+  ).toHaveAttribute('data-own-words', 'true')
+  expect(screen.getByRole('button', { name: 'Show choices' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+  await user.click(screen.getByRole('button', { name: 'Show choices' }))
+  await waitFor(() => expect(card().getByRole('button', { name: /^Full interview/ })).toHaveFocus())
   // It can still be changed for this interview, through Adjust setup
-  await user.click(card().getByRole('button', { name: /^Focus on Specific Topics/ }))
+  await user.click(card().getByRole('button', { name: /^Focus on specific topics/ }))
   expect(card().getByText('Which topics should I focus on?')).toBeInTheDocument()
   expect(card().getByRole('button', { name: 'Done' })).toBeDisabled()
   await user.click(card().getByRole('button', { name: /^LBO \/ Sponsors/ }))
@@ -155,8 +163,20 @@ test('keyboard: number keys pick an option', async () => {
   window.history.replaceState(null, '', '/mock-interviews/new')
   render(<Page />)
   await user.keyboard('2')
-  expect(thread().getByText('Technical-Heavy, got it.')).toBeInTheDocument()
+  expect(thread().getByText('Technical-heavy, got it.')).toBeInTheDocument()
   expect(card().getByText('How challenging should I make it?')).toBeInTheDocument()
+})
+
+test('keyboard: starting the interview moves focus to the answer box, not the page', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/mock-interviews/new')
+  render(<Page />)
+  await user.keyboard('2')
+  await user.keyboard('1')
+  expect(card().getByText('Ready to begin?')).toBeInTheDocument()
+  await user.keyboard('1')
+  expect(await screen.findByRole('region', { name: 'Interview' })).toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveFocus()
 })
 
 test('in their own words: the coordinator applies what they said and moves on', async () => {
@@ -204,15 +224,13 @@ test('when the AI is unavailable it says so and asks the same question again', a
 
 test('a suggested interview skips to the confirmation, with a way out', async () => {
   const user = userEvent.setup()
-  const { rerender } = render(<Page />)
-  await user.click(screen.getByRole('button', { name: 'Browse all interviews' }))
-  const grid = within(screen.getByRole('region', { name: 'All interviews' }))
-  await user.click(grid.getByRole('button', { name: /^Technical Screen/ }))
+  const { rerender } = render(<MockHome />)
+  await user.click(screen.getByRole('button', { name: /^Technical screen/ }))
   rerender(<Page />)
-  expect(thread().getByText('Give me a Technical Screen mock interview.')).toBeInTheDocument()
+  expect(thread().getByText('Let’s do the technical screen interview.')).toBeInTheDocument()
   expect(
     thread().getByText(
-      /^You picked Technical Screen\. A concentrated technical interview .* It’s about 8 questions \(20 min\) at standard difficulty\./,
+      /^You picked Technical screen\. A concentrated technical interview .* It’s about 8 questions \(20 min\) at standard difficulty\./,
     ),
   ).toBeInTheDocument()
   expect(card().getByText('Ready to begin?')).toBeInTheDocument()
@@ -224,7 +242,7 @@ test('choosing Advanced persists advanced difficulty while retaining the standar
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/mock-interviews/new')
   render(<Page />)
-  await user.click(card().getByRole('button', { name: /^Technical-Heavy/ }))
+  await user.click(card().getByRole('button', { name: /^Technical-heavy/ }))
   await user.click(card().getByRole('button', { name: /^Advanced/ }))
   await user.click(card().getByRole('button', { name: 'Start interview' }))
   const saved = JSON.parse(localStorage.getItem('question-progress') ?? '{}')
@@ -238,4 +256,15 @@ test('choosing Advanced persists advanced difficulty while retaining the standar
   expect(setupLine((interview as MockInterview).setup as MockSetup)).toBe(
     'Technical · Advanced · Standard length',
   )
+})
+
+test('a first message from the AI Coach start screen goes to the coordinator as it opens', async () => {
+  window.history.replaceState(null, '', '/mock-interviews')
+  openMockSetup(undefined, 'a quick LBO round')
+  render(<Page />)
+  expect(window.location.pathname).toBe('/mock-interviews/new')
+  expect(thread().getByText('a quick LBO round')).toBeInTheDocument()
+  // No AI here: it says so plainly, and the setup question stays open
+  expect(await thread().findByText(/I couldn’t follow that/)).toBeInTheDocument()
+  expect(card().getByText('What kind of interview would you like to run?')).toBeInTheDocument()
 })

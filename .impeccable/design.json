@@ -84,6 +84,13 @@
         "displayName": "Hairline",
         "canonical": "#dfe6e1"
       },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control Border",
+        "canonical": "#7f8d84",
+        "dark": "#617669",
+        "purpose": "Borders of form controls: search fields and filter buttons."
+      },
       "level-easy": {
         "role": "semantic",
         "displayName": "Easy",
@@ -129,17 +136,27 @@
       {
         "name": "feedback",
         "value": "120ms",
-        "purpose": "Hover and press color changes."
+        "purpose": "Hover and press color changes; exits."
       },
       {
         "name": "reveal",
         "value": "180ms",
-        "purpose": "Menus opening."
+        "purpose": "Sliding indicators, menus, popovers and small entrances."
       },
       {
         "name": "disclosure",
         "value": "220ms",
-        "purpose": "Expanding sections."
+        "purpose": "Height changes, drawers and panels."
+      },
+      {
+        "name": "morph",
+        "value": "320ms",
+        "purpose": "A data mark easing to a new value."
+      },
+      {
+        "name": "grow",
+        "value": "480ms",
+        "purpose": "A data mark's first appearance."
       },
       {
         "name": "ease-out",
@@ -201,7 +218,7 @@
       "refersTo": "input-search",
       "description": "List search with icon.",
       "html": "<label class=\"ds-search\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input placeholder=\"Search all questions\"></label>",
-      "css": ".ds-search{display:flex;align-items:center;gap:6px;height:30px;width:280px;padding-left:10px;border:1px solid var(--color-card-border-hover,#bdcdc2);border-radius:6px;background:var(--color-surface,#fff);color:var(--color-search-icon,#747474)}.ds-search:focus-within{border-color:var(--color-search-border-focus,#b9bec4)}.ds-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:400 12.5px Inter,system-ui,sans-serif;color:var(--color-ink,#1f242b);caret-color:var(--color-brand,#236747)}"
+      "css": ".ds-search{display:flex;align-items:center;gap:6px;min-height:38px;width:340px;max-width:100%;padding-left:10px;border:1px solid var(--color-control-border,#7f8d84);border-radius:8px;background:var(--color-surface,#fff);color:var(--color-search-icon,#747474)}.ds-search:has(input:focus-visible){outline:2px solid var(--color-focus,#287d56);outline-offset:3px}.ds-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:400 13px Inter,system-ui,sans-serif;color:var(--color-ink,#1f242b);caret-color:var(--color-brand,#236747)}"
     },
     {
       "name": "Topic Chip",
@@ -269,8 +286,8 @@
       "**Do** keep Bankers' Green for selection, progress and the brand mark (The Highlighter Rule).",
       "**Do** keep surfaces flat at rest and use tone plus hairlines for structure.",
       "**Do** keep every interactive target at least 44px on touch, with the 2px Progress Green focus ring visible, and honor `prefers-reduced-motion`.",
-      "**Do** use the motion tokens: feedback 120ms, reveal 180ms, disclosure 220ms, easing `cubic-bezier(0.16, 1, 0.3, 1)`. Motion communicates state and continuity, and never delays access to content.",
-      "**Do** keep the study states in the canonical order everywhere: Mastered, Starred, Weak. Flag reports a problem and is never a bookmark.",
+      "**Do** use the motion tokens and the shared indicator (see Motion). Motion communicates state and continuity, and never delays access to content.",
+      "**Do** show the study states as Mastered | Weak, then Starred: Mastered and Weak are the two ends of one score (a single choice), Starred is a bookmark that combines with either. Flag reports a problem and is never a bookmark.",
       "**Do** design empty, loading, error, long-content, expanded and collapsed states, and check every change at 320px, 390px, tablet, laptop and large desktop and at 200% zoom with no horizontal overflow.",
       "**Do** keep dialogs focus-contained with Escape to close and focus restored afterwards; announce status changes to screen readers; never convey meaning by color alone."
     ],

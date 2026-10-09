@@ -1,0 +1,391 @@
+// GPT-Live voice over WebRTC (https://developers.openai.com/api/docs/guides/voice-webrtc?api=live).
+// The workspace gateway exchanges the SDP offer (/coach-api/live/session) and answers delegated
+// turns with the Coach's DeepSeek path (/coach-api/live/delegate), so no key reaches the browser.
+// Framework-agnostic; useLiveVoice (below) is the React binding, orbState/level drive the Orb.
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import type { OrbState } from '@/components/questions/Orb'
+
+export type LiveVoiceStatus =
+  | 'idle'
+  | 'connecting'
+  | 'listening'
+  | 'speaking'
+  | 'thinking'
+  | 'closing'
+  | 'ended'
+  | 'error'
+export type LiveVoiceErrorCode = 'microphone' | 'not-configured' | 'busy' | 'network' | 'provider'
+export type LiveVoiceEndReason = 'user' | 'idle' | 'limit' | 'hidden' | 'replaced'
+export interface LiveTurn {
+  role: 'user' | 'assistant'
+  text: string
+}
+export interface LiveVoiceSnapshot {
+  status: LiveVoiceStatus
+  muted: boolean
+  transcript: readonly LiveTurn[]
+  error: { code: LiveVoiceErrorCode; message: string } | null
+  // A heads-up for the status line, e.g. shortly before the hard session cap.
+  notice: string | null
+  endReason: LiveVoiceEndReason | null
+  // From session.closed: the confirmed billed seconds and why the session ended. Null until
+  // confirmed; usageSeconds holds the latest session.usage.updated value meanwhile.
+  usageSeconds: number | null
+  closeReason: string | null
+}
+export interface LiveVoiceOptions {
+  base?: string
+  maxSeconds?: number
+  idleSeconds?: number
+  // A ready microphone stream (tests); otherwise getUserMedia is asked on start().
+  stream?: MediaStream
+}
+
+const SERVER_ERRORS: Record<string, LiveVoiceErrorCode> = {
+  VOICE_NOT_CONFIGURED: 'not-configured',
+  VOICE_BUSY: 'busy',
+  VOICE_NETWORK: 'network',
+}
+// Sized for a full mock interview: a 60-minute interview that runs long is never cut off, but a
+// forgotten session still ends. Candidates pause to think, and muting keeps the session alive.
+export const MAX_SESSION_SECONDS = 75 * 60
+export const IDLE_SECONDS = 5 * 60
+const HEADS_UP_SECONDS = 2 * 60
+const SPEAKING_LEVEL = 0.02
+const TALKING_LEVEL = 0.05
+
+class VoiceFailure extends Error {
+  readonly code: LiveVoiceErrorCode
+  constructor(code: LiveVoiceErrorCode, message: string) {
+    super(message)
+    this.code = code
+  }
+}
+
+let current: LiveVoice | null = null // one live session per tab
+
+export const orbState = (status: LiveVoiceStatus): OrbState =>
+  status === 'speaking' ? 'speaking' : status === 'listening' ? 'listening' : 'thinking'
+
+export function appendDelta(turns: readonly LiveTurn[], role: LiveTurn['role'], delta: string) {
+  const last = turns.at(-1)
+  return last?.role === role
+    ? [...turns.slice(0, -1), { role, text: last.text + delta }]
+    : [...turns, { role, text: delta }]
+}
+
+function rms(analyser: AnalyserNode | null, buffer: Float32Array<ArrayBuffer>) {
+  if (!analyser) return 0
+  analyser.getFloatTimeDomainData(buffer)
+  let sum = 0
+  for (const sample of buffer) sum += sample * sample
+  return Math.min(1, Math.sqrt(sum / buffer.length) * 4)
+}
+
+export class LiveVoice {
+  private snap: LiveVoiceSnapshot = {
+    status: 'idle',
+    muted: false,
+    transcript: [],
+    error: null,
+    notice: null,
+    endReason: null,
+    usageSeconds: null,
+    closeReason: null,
+  }
+  private listeners = new Set<() => void>()
+  private peer: RTCPeerConnection | null = null
+  private channel: RTCDataChannel | null = null
+  private mic: MediaStream | null = null
+  private audio: HTMLAudioElement | null = null
+  private context: AudioContext | null = null
+  private input: AnalyserNode | null = null
+  private output: AnalyserNode | null = null
+  private buffer = new Float32Array(512)
+  private ticker = 0
+  private closeTimer = 0
+  private startedAt = 0
+  private lastActivity = 0
+  private speakingUntil = 0
+  private pending = 0
+  private inputLevel = 0
+  private outputLevel = 0
+  private readonly options: LiveVoiceOptions
+  private readonly base: string
+  private readonly maxMs: number
+  private readonly idleMs: number
+
+  constructor(options: LiveVoiceOptions = {}) {
+    this.options = options
+    this.base = options.base ?? '/coach-api/live'
+    this.maxMs = (options.maxSeconds ?? MAX_SESSION_SECONDS) * 1000
+    this.idleMs = (options.idleSeconds ?? IDLE_SECONDS) * 1000
+  }
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => this.listeners.delete(listener)
+  }
+  getSnapshot = () => this.snap
+
+  // 0–1 for the Orb: the microphone while listening, the assistant's audio while speaking.
+  level() {
+    if (this.snap.status === 'speaking') return this.outputLevel
+    return this.snap.status === 'listening' && !this.snap.muted ? this.inputLevel : 0
+  }
+
+  private set(patch: Partial<LiveVoiceSnapshot>) {
+    this.snap = { ...this.snap, ...patch }
+    this.listeners.forEach((listener) => listener())
+  }
+
+  private get live() {
+    return ['listening', 'speaking', 'thinking'].includes(this.snap.status)
+  }
+
+  async start() {
+    if (this.live || this.snap.status === 'connecting' || this.snap.status === 'closing') return
+    if (current && current !== this) current.end('replaced')
+    // oxlint-disable-next-line typescript/no-this-alias -- the tab-wide one-session registry
+    current = this
+    this.set({
+      status: 'connecting',
+      muted: false,
+      transcript: [],
+      error: null,
+      notice: null,
+      endReason: null,
+      usageSeconds: null,
+      closeReason: null,
+    })
+    try {
+      this.mic =
+        this.options.stream ??
+        (await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {
+          throw new VoiceFailure(
+            'microphone',
+            'Microphone access is needed for voice. Allow it in the browser and try again.',
+          )
+        }))
+      this.context = new AudioContext()
+      this.input = this.analyse(this.mic)
+      const peer = (this.peer = new RTCPeerConnection())
+      this.audio = new Audio()
+      this.audio.autoplay = true
+      peer.addEventListener('track', ({ track }) => {
+        const stream = new MediaStream([track])
+        this.audio!.srcObject = stream
+        void this.audio!.play().catch(() => undefined)
+        this.output = this.analyse(stream)
+      })
+      peer.addEventListener('connectionstatechange', () => {
+        if (peer.connectionState === 'failed' && this.peer === peer)
+          this.fail(new VoiceFailure('network', 'The voice connection dropped. Try again.'))
+      })
+      for (const track of this.mic.getAudioTracks()) peer.addTrack(track, this.mic)
+      // The event channel must exist before the offer.
+      const channel = (this.channel = peer.createDataChannel('oai-events'))
+      channel.addEventListener('message', ({ data }) => this.onEvent(JSON.parse(data)))
+      channel.addEventListener('close', () => {
+        if (this.channel === channel && this.snap.status !== 'ended') this.finish()
+      })
+      await peer.setLocalDescription(await peer.createOffer())
+      await iceGathered(peer)
+      const response = await fetch(`${this.base}/session`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sdp: peer.localDescription?.sdp }),
+      }).catch(() => {
+        throw new VoiceFailure('network', 'Could not reach the voice service. Check the connection.')
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        const error = result?.error ?? {}
+        throw response.status === 404
+          ? new VoiceFailure('not-configured', 'Voice needs the WSP workspace server.')
+          : new VoiceFailure(
+              SERVER_ERRORS[error.code] ?? 'provider',
+              error.message ?? 'Voice could not start.',
+            )
+      }
+      if (this.peer !== peer) return // ended while connecting
+      // This HTTP request started the session: never send session.start.
+      await peer.setRemoteDescription({ type: 'answer', sdp: result.transport.sdp })
+    } catch (error) {
+      this.fail(
+        error instanceof VoiceFailure
+          ? error
+          : new VoiceFailure('provider', 'Voice could not start. Try again.'),
+      )
+    }
+  }
+
+  setMuted(muted: boolean) {
+    this.mic?.getAudioTracks().forEach((track) => (track.enabled = !muted))
+    this.set({ muted })
+  }
+
+  // Typed text while voice is on: with client delegation it goes straight to our backend, and
+  // the answer comes back as speakable commentary (live-delegation guide, "Accept typed input").
+  sendText(text: string) {
+    const typed = text.trim().slice(0, 1500)
+    if (!typed || !this.live) return
+    this.set({ transcript: [...this.snap.transcript, { role: 'user', text: typed }] })
+    this.send('session.thinking.append', { delegation_id: null, content: `The candidate typed: ${typed}` })
+    void this.answer(null)
+  }
+
+  // Graceful close: send session.close and keep everything open until session.closed.
+  // `now` releases at once (pagehide cannot wait for the final event).
+  end(reason: LiveVoiceEndReason = 'user', now = false) {
+    if (this.snap.status === 'ended' || this.snap.status === 'error' || this.snap.status === 'idle')
+      return
+    this.set({ endReason: reason })
+    if (!this.live) return this.finish()
+    this.set({ status: 'closing' })
+    this.send('session.close')
+    if (now) return this.finish()
+    this.closeTimer = window.setTimeout(() => this.finish(), 15_000)
+  }
+
+  private analyse(stream: MediaStream) {
+    const analyser = this.context!.createAnalyser()
+    analyser.fftSize = 512
+    this.context!.createMediaStreamSource(stream).connect(analyser)
+    return analyser
+  }
+
+  private send(type: string, fields: Record<string, unknown> = {}) {
+    if (this.channel?.readyState !== 'open') return
+    this.channel.send(JSON.stringify({ type, event_id: `wsp_${crypto.randomUUID()}`, ...fields }))
+  }
+
+  private onEvent(event: Record<string, any>) {
+    switch (event.type) {
+      case 'session.started':
+        this.startedAt = this.lastActivity = Date.now()
+        this.ticker = window.setInterval(() => this.tick(), 100)
+        this.set({ status: 'listening' })
+        break
+      case 'session.input_transcript.delta':
+      case 'session.output_transcript.delta':
+        this.lastActivity = Date.now()
+        this.set({
+          transcript: appendDelta(
+            this.snap.transcript,
+            event.type.includes('input') ? 'user' : 'assistant',
+            String(event.delta ?? ''),
+          ),
+        })
+        break
+      case 'session.delegation.created':
+        void this.answer(String(event.delegation.id))
+        break
+      case 'session.usage.updated':
+        this.set({ usageSeconds: event.usage?.seconds ?? this.snap.usageSeconds })
+        break
+      case 'session.closed':
+        this.set({ usageSeconds: event.usage?.seconds ?? null, closeReason: event.reason ?? null })
+        this.finish()
+        break
+      case 'error':
+        console.warn('GPT-Live error', event.error?.code ?? event.error?.type)
+        break
+    }
+  }
+
+  // Answer one delegated (or typed) turn through the gateway and return it as commentary.
+  private async answer(delegationId: string | null) {
+    this.pending++
+    this.lastActivity = Date.now()
+    if (this.live) this.set({ status: 'thinking' })
+    let content = "I couldn't reach the coach just now. Please try again."
+    try {
+      const response = await fetch(`${this.base}/delegate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transcript: this.snap.transcript.slice(-40) }),
+      })
+      const result = await response.json()
+      if (typeof result.content === 'string' && result.content) content = result.content
+    } catch {
+      // Keep the honest failure line.
+    }
+    this.pending--
+    this.lastActivity = Date.now()
+    this.send('session.commentary.append', { delegation_id: delegationId, content })
+  }
+
+  private tick() {
+    const now = Date.now()
+    this.inputLevel = rms(this.input, this.buffer)
+    this.outputLevel = rms(this.output, this.buffer)
+    if (this.outputLevel > SPEAKING_LEVEL) this.speakingUntil = now + 400
+    const speaking = now < this.speakingUntil
+    if (speaking || this.pending || (!this.snap.muted && this.inputLevel > TALKING_LEVEL))
+      this.lastActivity = now
+    if (now - this.startedAt > this.maxMs) return this.end('limit')
+    if (!this.snap.notice && now - this.startedAt > this.maxMs - HEADS_UP_SECONDS * 1000)
+      this.set({ notice: 'About 2 minutes left in this voice session' })
+    if (now - this.lastActivity > this.idleMs) return this.end('idle')
+    const status = speaking ? 'speaking' : this.pending ? 'thinking' : 'listening'
+    if (this.live && status !== this.snap.status) this.set({ status })
+  }
+
+  private fail(error: VoiceFailure) {
+    if (this.snap.status === 'ended') return
+    this.release()
+    this.set({ status: 'error', error: { code: error.code, message: error.message } })
+  }
+
+  private finish() {
+    this.release()
+    this.set({ status: 'ended' })
+  }
+
+  private release() {
+    clearInterval(this.ticker)
+    clearTimeout(this.closeTimer)
+    this.mic?.getTracks().forEach((track) => track.stop())
+    this.channel?.close()
+    this.peer?.close()
+    void this.context?.close().catch(() => undefined)
+    if (this.audio) this.audio.srcObject = null
+    this.peer = this.channel = this.mic = this.audio = this.context = this.input = this.output = null
+    this.pending = 0
+    this.inputLevel = this.outputLevel = 0
+    if (current === this) current = null
+  }
+}
+
+function iceGathered(peer: RTCPeerConnection) {
+  return new Promise<void>((resolve, reject) => {
+    const timeout = setTimeout(
+      () => reject(new VoiceFailure('network', 'Voice could not connect. Try again.')),
+      10_000,
+    )
+    const check = () => {
+      if (peer.iceGatheringState !== 'complete') return
+      clearTimeout(timeout)
+      peer.removeEventListener('icegatheringstatechange', check)
+      resolve()
+    }
+    peer.addEventListener('icegatheringstatechange', check)
+    check()
+  })
+}
+
+// Leaving or hiding the page ends the tab's session.
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => current?.end('hidden', true))
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') current?.end('hidden')
+  })
+}
+
+export function useLiveVoice(options?: LiveVoiceOptions) {
+  const [voice] = useState(() => new LiveVoice(options))
+  const snapshot = useSyncExternalStore(voice.subscribe, voice.getSnapshot)
+  useEffect(() => () => voice.end(), [voice])
+  return { voice, snapshot }
+}

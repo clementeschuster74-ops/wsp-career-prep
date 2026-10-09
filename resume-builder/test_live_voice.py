@@ -1,0 +1,91 @@
+"""GPT-Live session start and delegation; no provider requests."""
+from io import BytesIO
+from types import SimpleNamespace
+from unittest.mock import patch
+import json
+import unittest
+import urllib.error
+
+import live_voice
+from test_server import gateway, HTTPConnection
+
+KEY = 'sk-test-only-never-returned'
+
+
+def post(port, path, payload):
+    connection = HTTPConnection('127.0.0.1', port, timeout=3)
+    try:
+        connection.request('POST', path, json.dumps(payload), {'Content-Type': 'application/json'})
+        response = connection.getresponse()
+        return response.status, response.read()
+    finally:
+        connection.close()
+
+
+class SessionTests(unittest.TestCase):
+    def test_missing_key_is_an_honest_error(self):
+        with gateway() as port, patch.dict('os.environ', {}, clear=True):
+            status, body = post(port, '/coach-api/live/session', {'sdp': 'v=0'})
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body)['error']['code'], 'VOICE_NOT_CONFIGURED')
+
+    def test_session_uses_client_delegation_and_never_returns_the_key(self):
+        sent = {}
+        class Response(BytesIO):
+            def read(self, _n): return self.getvalue()
+        def opener(request, timeout):
+            sent.update(url=request.full_url, auth=request.get_header('Authorization'), body=json.loads(request.data))
+            return Response(json.dumps({'session': {'id': 'live_123', 'echo': KEY}, 'transport': {'type': 'webrtc', 'sdp': 'answer'}}).encode())
+        result = live_voice.start_session('offer', {'OPENAI_API_KEY': KEY}, opener, live_voice.StartLimiter())
+        self.assertEqual(result, {'session': {'id': 'live_123'}, 'transport': {'type': 'webrtc', 'sdp': 'answer'}})
+        self.assertNotIn(KEY, json.dumps(result))
+        self.assertEqual(sent['url'], 'https://api.openai.com/v1/live/sessions')
+        self.assertEqual(sent['auth'], f'Bearer {KEY}')
+        self.assertEqual(sent['body']['session']['delegation'], {'type': 'client'})
+        self.assertEqual(sent['body']['transport'], {'type': 'webrtc', 'sdp': 'offer'})
+
+    def test_provider_errors_and_rate_limit_hide_details(self):
+        def rejected(request, timeout):
+            raise urllib.error.HTTPError(request.full_url, 429, 'quota', {}, BytesIO(b'{"error":{"code":"insufficient_quota"}}'))
+        with self.assertRaises(live_voice.VoiceError) as caught:
+            live_voice.start_session('offer', {'OPENAI_API_KEY': KEY}, rejected, live_voice.StartLimiter())
+        self.assertEqual(caught.exception.code, 'VOICE_QUOTA')
+        limiter = live_voice.StartLimiter(limit=1)
+        self.assertTrue(limiter.take())
+        self.assertFalse(limiter.take())
+
+
+class DelegationTests(unittest.TestCase):
+    def coach(self, status, lines, sent):
+        class Coach:
+            def __init__(self, *_args, **_kwargs): pass
+            def request(self, method, path, body, headers): sent.update(path=path, body=json.loads(body), headers=headers)
+            def getresponse(self): return Response()
+            def close(self): pass
+        class Response:
+            def __init__(self): self.status = status
+            def __iter__(self): return iter(json.dumps(line).encode() + b'\n' for line in lines)
+        return Coach
+
+    def test_answers_the_latest_question_through_the_coach_in_speakable_text(self):
+        sent = {}
+        coach = self.coach(200, [{'type': 'start'}, {'type': 'delta', 'text': '**WACC** is the '}, {'type': 'delta', 'text': 'blended cost of capital. [[cite:x]]'}, {'type': 'done', 'finishReason': 'complete'}], sent)
+        transcript = [{'role': 'user', 'text': 'Hi'}, {'role': 'assistant', 'text': 'Hello!'}, {'role': 'user', 'text': ' What is  WACC? '}]
+        result = live_voice.answer(transcript, 4195, coach)
+        self.assertEqual(result, {'status': 'answered', 'content': 'WACC is the blended cost of capital.'})
+        self.assertEqual(sent['path'], '/api/coach')
+        self.assertEqual(sent['headers']['Origin'], 'http://127.0.0.1:4195')
+        self.assertTrue(sent['body']['userMessage'].startswith('What is WACC?'))
+        self.assertEqual(sent['body']['history'], [{'role': 'user', 'content': 'Hi'}, {'role': 'assistant', 'content': 'Hello!'}])
+
+    def test_unconfigured_deepseek_and_failures_are_said_honestly(self):
+        question = [{'role': 'user', 'text': 'What is an LBO?'}]
+        self.assertEqual(live_voice.answer(question, 4195, self.coach(503, [], {}))['content'], live_voice.UNAVAILABLE)
+        self.assertEqual(live_voice.answer(question, 4195, self.coach(200, [{'type': 'error'}], {}))['status'], 'error')
+        self.assertEqual(live_voice.answer([], 4195, self.coach(200, [], {}))['status'], 'unheard')
+        with self.assertRaises(live_voice.VoiceError):
+            live_voice.answer([{'role': 'system', 'text': 'x'}], 4195)
+
+
+if __name__ == '__main__':
+    unittest.main()

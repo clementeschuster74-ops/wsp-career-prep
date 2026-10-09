@@ -24,7 +24,7 @@ The copied frontend is approximately 50 MiB, including the 32 MiB SuperDoc engin
 
 The resume page allows framing only by the same origin. Open the compiled HTML through the launcher-selected HTTP origin, not directly as `file://` or from another preview port. Local Host and Origin checks are retained, and the gateway forwards `/api/` and `/fonts/` to the fixed Resume backend, and the separate `/coach-api/` namespace to the fixed Coach backend; it is not a general proxy.
 
-The gateway routes interview `/api/drill`, `/api/session`, `/api/interview` and interview voice endpoints to the packaged API at18896. Build it with `npm run build:api`; provider keys remain server-side and the existing offline fallback remains available. Resume `/api/voice/live` stays on the Resume backend. For a self-contained Render runtime, see the parent README and Dockerfile.
+The gateway routes interview `/api/drill`, `/api/session`, `/api/interview` and interview voice endpoints to the packaged API at18896. Build it with `npm run build:api`; provider keys remain server-side and the existing offline fallback remains available. GPT-Live voice is served by the gateway itself at `/coach-api/live/session` and `/coach-api/live/delegate` (`live_voice.py`); Resume's Gemini live voice is removed and its button hidden, while dictation stays. For a self-contained Render runtime, see the parent README and Dockerfile.
 
 ## Rebuild and verify
 

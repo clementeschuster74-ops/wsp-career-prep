@@ -75,6 +75,20 @@ def coach_environment(environment):
     return result
 
 
+def gateway_environment(environment):
+    """GPT-Live voice needs OPENAI_API_KEY in the gateway only: the environment, else the local .env."""
+    result = dict(environment)
+    if not result.get('OPENAI_API_KEY'):
+        try:
+            for line in (ROOT.parent / '.env').read_text().splitlines():
+                name, _, value = line.partition('=')
+                if name.strip() == 'OPENAI_API_KEY' and value.strip():
+                    result['OPENAI_API_KEY'] = value.strip().strip('"\'')
+        except OSError:
+            pass  # Voice then reports that it isn't set up; never log credentials.
+    return result
+
+
 def healthy(port, path, key, expected=None):
     try:
         with urlopen(f'http://127.0.0.1:{port}{path}', timeout=3) as response:
@@ -161,6 +175,7 @@ if __name__ == '__main__':
             'coachPort',
             [sys.executable, str(ROOT / 'server.py'), '--port', str(workspace_port), '--coach-port', str(COACH_PORT)],
             ROOT.parent,
+            gateway_environment(os.environ),
             expected=COACH_PORT,
         )
         subprocess.run(['open', f'http://127.0.0.1:{workspace_port}/questions?topic=accounting'], check=True)

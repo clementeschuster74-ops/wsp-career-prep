@@ -4,7 +4,7 @@ import { catalogFor } from '@/data/mockCatalog'
 import { lastScore, type DrillRecord } from '@/data/progress'
 import { TOPIC_QUESTIONS } from '@/data/questions'
 
-// The interviews suggested on the Mock Interviews page, for the app's role: Recommended for You
+// The interviews suggested on the Mock Interviews page, for the app's role: A good place to start
 // (built from the student's own record) and the role's catalog (the headline set, then More
 // interviews). Picking one opens the coordinator with its prompt said and the setup filled in.
 export type Suggestion = {
@@ -56,7 +56,7 @@ function forYou(
     const k = Math.min(weak, 8)
     out.push({
       id: 'needs-work',
-      title: 'Strengthen Your Weak Areas',
+      title: 'Strengthen your weak areas',
       time: timeOf({ ...DEFAULT_SETUP, count: k }),
       detail: 'Built around the topics where you’ve struggled most recently.',
       prompt: 'Give me a mock interview on the questions I’ve scored under 6 and my weak spots.',
@@ -70,7 +70,7 @@ function forYou(
     const setup = { ...DEFAULT_SETUP, mix: 'technical' as const, topics, count: 6 }
     out.push({
       id: 'tune-up',
-      title: `${topics.map((t) => CHAPTER_SHORT[t]).join(' & ')} Tune-Up`,
+      title: `${topics.map((t) => CHAPTER_SHORT[t]).join(' & ')} tune-up`,
       time: timeOf(setup),
       detail: 'Recommended based on your recent drill performance.',
       prompt: `Give me a quick tune-up on ${topics.join(' and ')}.`,
@@ -88,7 +88,7 @@ function forYou(
     }
     out.push({
       id: 'starred',
-      title: 'Your Starred Questions',
+      title: 'Your starred questions',
       time: timeOf(setup),
       detail: `${plural(starred, 'question', 'questions')} you’ve starred, asked like a real interview.`,
       prompt: 'Give me a mock interview on my starred questions.',
@@ -106,7 +106,7 @@ function forYou(
     const k = Math.min(untried, 8)
     out.push({
       id: 'not-tried',
-      title: 'Always-Asked Questions You Haven’t Tried',
+      title: 'Always-asked questions you haven’t tried',
       time: timeOf({ ...DEFAULT_SETUP, count: k }),
       detail: 'Always-asked questions on your list you haven’t drilled yet.',
       prompt: 'Give me a mock interview on the always-asked questions I haven’t drilled yet.',

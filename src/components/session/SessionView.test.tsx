@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { conversationById, resetProgress } from '@/data/progress'
+import { conversationById, recordSessionConcept, resetProgress } from '@/data/progress'
 import { syllabusFor } from '@/data/syllabus'
 import { SessionView } from './SessionView'
 
@@ -54,6 +54,44 @@ test('a study session works through its concepts, saving each check', async () =
   // Saved, so the Study Sessions card and Focus Areas can see it
   const saved = JSON.parse(localStorage.getItem('question-progress') ?? '{}')
   expect(saved.sessions['acc-fs-3'][syllabus[0].id].status).toBe('understood')
+})
+
+test('In this session: each concept’s state, the current goal, the conversations and Start over', async () => {
+  const user = userEvent.setup()
+  recordSessionConcept('acc-fs-3', syllabus[2].id, 'shaky')
+  const opened: string[] = []
+  render(
+    <SessionView
+      session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
+      onBack={() => {}}
+      onOpenLesson={() => {}}
+      onOpenConversation={(id) => opened.push(id)}
+    />,
+  )
+  await screen.findByText('Welcome. Why is depreciation called non-cash?')
+  const rail = within(screen.getByRole('complementary', { name: 'In this session' }))
+  expect(rail.getByText(`0 of ${syllabus.length} understood · 1 shaky`)).toBeInTheDocument()
+  expect(rail.getByRole('img', { name: 'Shaky' })).toBeInTheDocument()
+  expect(rail.getByText('Shaky, we’ll come back to it')).toBeInTheDocument()
+  // Nothing said yet: no conversation to list or start over
+  expect(rail.queryByRole('button', { name: 'Start over' })).not.toBeInTheDocument()
+
+  await user.type(screen.getByRole('textbox', { name: 'Your response' }), 'No cash leaves.{Enter}')
+  await screen.findByText(/Next, the tax shield/)
+  expect(rail.getByText(`1 of ${syllabus.length} understood · 1 shaky`)).toBeInTheDocument()
+  const items = rail.getAllByRole('listitem')
+  expect(within(items[0]).getByRole('img', { name: 'Understood' })).toBeInTheDocument()
+  expect(within(items[1]).getByRole('img', { name: 'Current' })).toBeInTheDocument()
+  expect(items[1]).toHaveAttribute('aria-current', 'step')
+  expect(items[1]).toHaveTextContent(syllabus[1].goal)
+  expect(rail.getByText(/^Started \w+ \d+ · 1 conversation$/)).toBeInTheDocument()
+  // Narrower screens reach the same content from the breadcrumb bar
+  expect(screen.getByRole('button', { name: `Concept 2 of ${syllabus.length}` })).toHaveAttribute(
+    'aria-haspopup',
+    'dialog',
+  )
+  await user.click(rail.getByRole('button', { name: 'Start over' }))
+  expect(opened).toEqual(['new'])
 })
 
 test('opened from Focus Areas, the tutor is told which concept to start with', async () => {

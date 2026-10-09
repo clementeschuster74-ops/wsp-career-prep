@@ -5,6 +5,7 @@ import { goToPage } from '@/lib/lastPlace'
 import { workspaceOrigin } from '@/lib/workspace'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { useRole } from '@/lib/role'
+import { takeCoachRequest, type CoachRequest } from '@/lib/coachBridge'
 
 export type CoachView = 'coach' | 'paper-lbo'
 const TITLES = { coach: 'Coach', 'paper-lbo': 'Paper LBO' }
@@ -33,6 +34,24 @@ export function CoachWorkspace({ view, active = true }: { view: CoachView; activ
     )
   }, [view, role, origin, active])
   useEffect(synchronize, [synchronize])
+  // A request from elsewhere in the app (lib/coachBridge) is posted once the Coach is ready, then
+  // dropped, so a frame reload never sends it again. Until then it stays here, never lost.
+  const [request, setRequest] = useState<CoachRequest | null>(null)
+  useEffect(() => {
+    if (!active || view !== 'coach' || status === 'loading') return
+    const take = () => {
+      const taken = takeCoachRequest()
+      if (taken) setRequest(taken)
+    }
+    take()
+    window.addEventListener('wsp-coach-request', take)
+    return () => window.removeEventListener('wsp-coach-request', take)
+  }, [active, view, status])
+  useEffect(() => {
+    if (status !== 'ready' || !request || !origin) return
+    frame.current?.contentWindow?.postMessage({ type: 'wsp-coach-request', request }, origin)
+    setRequest(null)
+  }, [status, request, origin])
   useEffect(() => {
     if (!origin) return
     const timer = window.setTimeout(
@@ -110,6 +129,16 @@ export function CoachWorkspace({ view, active = true }: { view: CoachView; activ
                   </>
                 )}
               </p>
+              {request?.kind === 'ask' && (
+                <figure className="w-full max-w-md text-left text-sm">
+                  <figcaption className="text-muted">
+                    {origin ? 'Not sent yet. It goes to the Coach when it reconnects:' : 'Not sent:'}
+                  </figcaption>
+                  <blockquote className="mt-2 max-h-40 overflow-auto rounded-lg border border-card-border bg-surface p-3 whitespace-pre-wrap">
+                    {request.text}
+                  </blockquote>
+                </figure>
+              )}
               {origin && (
                 <>
                   <button

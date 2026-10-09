@@ -36,7 +36,7 @@ try {
           : route.continue(),
       )
       const page = await context.newPage()
-      await page.goto(`${origin}/WSP%20Interview%20Prep.html#/coach`)
+      await page.goto(`${origin}/WSP%20Interview%20Prep.html#/ask`)
       const iframe = page.locator('iframe[title="Coach workspace"][aria-hidden="false"]')
       await iframe.waitFor()
       const frame = await (await iframe.elementHandle()).contentFrame()
@@ -58,6 +58,11 @@ try {
         )
       }
       await fits()
+      assert.deepEqual(
+        await menu.getByRole('menuitem').locator('strong').allInnerTexts(),
+        ['Add files', 'Attach question'],
+        'Web search is native to answers, not a menu item',
+      )
       await page.screenshot({ path: `output/ui-polish/attachment-fixed-${width}-${theme}.png` })
       const files = menu.getByRole('menuitem').filter({ hasText: 'Add files' })
       await files.focus()

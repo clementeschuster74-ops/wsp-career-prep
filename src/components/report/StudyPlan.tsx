@@ -24,7 +24,7 @@ import { cn } from '@/lib/utils'
 // test, then the plan's current week, with the whole plan in a dialog (at /progress?plan).
 
 const link =
-  'text-left text-ink underline decoration-card-border-hover underline-offset-4 hover:decoration-ink'
+  'text-left text-ink underline decoration-card-border-hover underline-offset-4 transition-colors hover:decoration-ink'
 
 export function PlanLine() {
   const progress = useProgress()
@@ -130,7 +130,7 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="flex size-8 shrink-0 items-center justify-center rounded-md text-icon-muted hover:bg-row hover:text-ink-strong"
+            className="flex size-8 shrink-0 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
           >
             <X className="size-4" strokeWidth={2} />
           </button>
@@ -185,7 +185,7 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
                           type="button"
                           aria-expanded={all}
                           onClick={() => setAll((a) => !a)}
-                          className="mt-1 ml-[68px] min-h-8 rounded-md px-2 text-[12.5px] text-card-body hover:bg-row hover:text-ink-strong max-[430px]:ml-0"
+                          className="mt-1 ml-[68px] min-h-8 rounded-md px-2 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong max-[430px]:ml-0"
                         >
                           {all ? 'Show fewer' : `Show ${current.length - VISIBLE} more`}
                         </button>
@@ -202,7 +202,7 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
           <button
             type="button"
             onClick={() => navigate(`${TEST_PATH}?new`)}
-            className="min-h-9 rounded-lg border border-card-border-hover bg-surface px-3 text-[12.5px] text-ink hover:bg-row"
+            className="min-h-9 rounded-lg border border-card-border-hover bg-surface px-3 text-[12.5px] text-ink transition-colors hover:bg-row"
           >
             Retake the test
           </button>
@@ -210,14 +210,14 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
             type="button"
             disabled={building}
             onClick={() => replan(role, goals, progress)}
-            className="min-h-9 rounded-lg border border-card-border-hover bg-surface px-3 text-[12.5px] text-ink hover:bg-row disabled:opacity-60"
+            className="min-h-9 rounded-lg border border-card-border-hover bg-surface px-3 text-[12.5px] text-ink transition-colors hover:bg-row disabled:opacity-60"
           >
             {building ? 'Updating…' : 'Update plan'}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-9 rounded-lg bg-ink-strong px-3.5 text-[12.5px] font-medium text-on-ink hover:bg-ink"
+            className="min-h-9 rounded-lg bg-ink-strong px-3.5 text-[12.5px] font-medium text-on-ink transition-colors hover:bg-ink"
           >
             Done
           </button>
@@ -236,7 +236,7 @@ function PlanRow({ item, onOpen }: { item: PlanItem; onOpen: () => void }) {
       type="button"
       onClick={onOpen}
       className={cn(
-        '-mx-2 flex min-h-9 w-[calc(100%+16px)] items-center gap-2.5 rounded-md px-2 text-left text-[13px] hover:bg-row',
+        '-mx-2 flex min-h-9 w-[calc(100%+16px)] items-center gap-2.5 rounded-md px-2 text-left text-[13px] transition-colors hover:bg-row',
         item.done ? 'text-muted' : 'text-ink',
       )}
     >

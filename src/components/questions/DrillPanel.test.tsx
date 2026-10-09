@@ -121,3 +121,52 @@ test('the mic keeps listening through a browser auto-stop, and ignores late resu
   expect(drill.getByText('The cash went out earlier as capex in investing')).toBeInTheDocument()
   expect(drill.queryByText(/\(late\)/)).not.toBeInTheDocument()
 }, 15_000)
+
+test('an answer typed while the interviewer is speaking stops that line from opening the mic', async () => {
+  recognizers.length = 0
+  spoken.length = 0
+  const held: { onend?: () => void }[] = []
+  const synth = window.speechSynthesis as unknown as { speak: (u: unknown) => void }
+  const speak = synth.speak
+  synth.speak = (u) => {
+    const line = u as { text: string; onend?: () => void }
+    spoken.push(line.text)
+    held.push(line)
+  }
+  // The interviewer's reply waits until the test lets it through
+  let reply = () => {}
+  const fetch = vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation((url) =>
+      String(url) === '/api/drill'
+        ? new Promise((_, fail) => (reply = () => fail(new Error('offline'))))
+        : Promise.reject(new Error('offline')),
+    )
+  try {
+    const { DrillPanel } = await import('./DrillPanel')
+    const { questionByNumber } = await import('@/data/questions')
+    const user = userEvent.setup()
+    render(
+      <DrillPanel question={questionByNumber('ACC-5')!} startMode="voice" onClose={() => {}} />,
+    )
+    await waitFor(() => expect(spoken).toHaveLength(1))
+    // The question shows as a caption under the orb
+    expect(screen.getByText(spoken[0])).toBeInTheDocument()
+    await user.type(
+      screen.getByRole('textbox', { name: 'Message' }),
+      'Depreciation lowers net income but is not a cash outflow{Enter}',
+    )
+    // The first line ends late, while the interviewer is still thinking: the mic stays closed
+    act(() => held[0].onend?.())
+    expect(recognizers).toHaveLength(0)
+    expect(screen.queryByRole('img', { name: 'Listening' })).not.toBeInTheDocument()
+    // It opens after the interviewer's reply instead
+    act(reply)
+    await waitFor(() => expect(spoken).toHaveLength(2))
+    act(() => held[1].onend?.())
+    expect(recognizers).toHaveLength(1)
+  } finally {
+    synth.speak = speak
+    fetch.mockRestore()
+  }
+}, 15_000)

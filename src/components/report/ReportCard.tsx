@@ -23,6 +23,7 @@ import { useRole } from '@/lib/role'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { navigate, useLocation } from '@/lib/router'
 import { TIER_LABEL } from '@/data/questionMeta'
+import { exit } from '@/lib/motion'
 import { testItems, TEST_SIZE } from '@/data/placement'
 import { nextPlanItem, planApplies } from '@/data/plan'
 import { daysUntil, useGoals, type Goals } from '@/lib/goals'
@@ -66,6 +67,9 @@ function Dashboard() {
         </h1>
         <RolePicker />
       </div>
+
+      {/* Practice over time leads, like a usage page; the next step follows */}
+      <Practice progress={progress} />
 
       <div className="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-3">
         <NextStep step={nextStep(card, progress, role, goals)} />
@@ -114,8 +118,6 @@ function Dashboard() {
           </dl>
         </div>
       </Panel>
-
-      <Practice progress={progress} />
 
       <div className="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-3">
         <ScoreTrend progress={progress} className="lg:col-span-2" />
@@ -271,7 +273,7 @@ function NextStep({ step }: { step: ReturnType<typeof nextStep> }) {
         <button
           type="button"
           onClick={() => navigate(step.action.to)}
-          className="flex min-h-11 items-center gap-2 rounded-lg bg-ink-strong px-5 text-[14px] font-medium whitespace-nowrap text-on-ink hover:bg-ink"
+          className="flex min-h-11 items-center gap-2 rounded-lg bg-ink-strong px-5 text-[14px] font-medium whitespace-nowrap text-on-ink transition-colors hover:bg-ink"
         >
           {step.action.label}
           <ArrowRight className="size-4" strokeWidth={2} />
@@ -382,7 +384,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
   const action = topicAction(t, useProgress().drills)
   return (
     // The topic name is the row's link (stretched over it); the action sits above it.
-    <li className="report-topic relative grid grid-cols-[minmax(0,1fr)_132px_56px_minmax(110px,160px)_minmax(150px,auto)] items-center gap-4 px-1 py-3 hover:bg-row">
+    <li className="report-topic relative grid grid-cols-[minmax(0,1fr)_132px_56px_minmax(110px,160px)_minmax(150px,auto)] items-center gap-4 px-1 py-3 transition-colors hover:bg-row">
       <button
         type="button"
         onClick={() => navigate(questionsUrl({ ...ALL, yours: true, topic: t.topic }))}
@@ -448,12 +450,15 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
 function HowItWorks({ role }: { role: Role }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  // It fades out before it unmounts.
+  const close = () => exit(panelRef.current, () => setOpen(false))
   useEffect(() => {
     if (!open) return
     const onPointerDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
+      if (!rootRef.current?.contains(e.target as Node)) close()
     }
-    const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && close()
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
     return () => {
@@ -467,7 +472,7 @@ function HowItWorks({ role }: { role: Role }) {
       className="relative"
       // Tabbing away closes it, so it never covers what has focus
       onBlur={(e) => {
-        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close()
       }}
     >
       <button
@@ -475,17 +480,18 @@ function HowItWorks({ role }: { role: Role }) {
         aria-label="How your level is worked out"
         aria-expanded={open}
         aria-controls="level-explanation"
-        onClick={() => setOpen((o) => !o)}
-        className="flex size-8 items-center justify-center rounded-md text-icon-muted hover:bg-row hover:text-ink-strong"
+        onClick={() => (open ? close() : setOpen(true))}
+        className="flex size-8 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
       >
         <Info className="size-4" strokeWidth={2} />
       </button>
       {open && (
         <div
+          ref={panelRef}
           id="level-explanation"
           role="dialog"
           aria-label="How your level is worked out"
-          className="report-explanation absolute top-full right-0 z-30 mt-1.5 w-[340px] space-y-2.5 rounded-xl border border-card-border bg-surface p-4 text-[12.5px] leading-normal text-card-body shadow-lg"
+          className="report-explanation wsp-popover absolute top-full right-0 z-30 mt-1.5 w-[340px] space-y-2.5 rounded-xl border border-card-border bg-surface p-4 text-[12.5px] leading-normal text-card-body shadow-lg"
         >
           <p>
             <span className="font-medium text-ink-strong">Always-asked questions</span> are the ones
@@ -537,11 +543,15 @@ function Ladder({
       {LEVELS.map((l, i) => (
         <li key={l} aria-current={i === index ? 'step' : undefined}>
           <span className="block h-1.5 overflow-hidden rounded-full bg-ink/10">
+            {/* Filled one rung after another */}
             <span
-              className="block h-full rounded-full bg-meter"
-              style={{
-                width: `${i < index ? 100 : i === index ? Math.max(4, Math.round(progress * 100)) : 0}%`,
-              }}
+              className="meter-fill block h-full rounded-full bg-meter"
+              style={
+                {
+                  '--i': i,
+                  width: `${i < index ? 100 : i === index ? Math.max(4, Math.round(progress * 100)) : 0}%`,
+                } as React.CSSProperties
+              }
             />
           </span>
           <span

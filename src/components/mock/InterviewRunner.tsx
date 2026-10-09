@@ -1,10 +1,12 @@
-import { ChevronLeft, Minus, Plus, X } from 'lucide-react'
+import { ArrowRight, ChevronRight, Minus, Plus, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { outOf10, scoreAnswer, verdictOf } from '@/data/drill'
 import {
+  average,
   INTERVIEWERS,
   nextQuestion,
   nextTarget,
+  outOf,
   roundOpening,
   setupLine,
   shapeOf,
@@ -17,7 +19,11 @@ import { questionByNumber } from '@/data/questions'
 import type { Role } from '@/data/curriculum'
 import { aiInterviewAnswer, aiInterviewFollowUp, aiInterviewSummary } from '@/lib/interviewAI'
 import { useSpeech, useVoice } from '@/lib/speech'
-import { AIComposer } from '../shared/AIComposer'
+import { AIComposer, Typing } from '../shared/AIComposer'
+import { Breadcrumb } from '../shared/Breadcrumb'
+import { ModeLabel } from '../coach/ModePicker'
+import { navigate } from '@/lib/router'
+import { PAGE_PATH } from '@/lib/routes'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { VoiceView, type VoicePhase } from '../questions/DrillPanel'
 import { SetupThread } from './MockCoordinator'
@@ -34,25 +40,19 @@ import { SetupThread } from './MockCoordinator'
 export function InterviewRunner({
   id,
   active = true,
-  onExit,
   onNew,
 }: {
   id: string
   active?: boolean
-  onExit: () => void
   onNew: () => void
 }) {
   const progress = useProgress()
   const m = progress.mocks[id]
   if (!m) return <p className="pt-12 text-[14px] text-muted">This mock interview isn’t here.</p>
-  return m.done ? (
-    <Results m={m} onExit={onExit} onNew={onNew} />
-  ) : (
-    <Running key={m.id} m={m} active={active} onExit={onExit} />
-  )
+  return m.done ? <Results m={m} onNew={onNew} /> : <Running key={m.id} m={m} active={active} />
 }
 
-function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onExit: () => void }) {
+function Running({ m, active }: { m: MockInterview; active: boolean }) {
   const activeRef = useRef(active)
   const busyRef = useRef(false)
   const progress = useProgress()
@@ -87,20 +87,20 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
 
   const lastCoach = [...turns].reverse().find((t) => t.from === 'coach')?.text
   const spoken = useRef<string | null>(null)
-  // In voice mode, each new interviewer line is asked out loud, once, and then the mic opens. The
-  // chat is silent.
-  const sayLine = useEffectEvent((text: string) => {
-    if (!activeRef.current || !voiceLive.current || mutedRef.current) return
+  // In voice mode, each new interviewer line is asked out loud, once, and then the mic opens unless
+  // it's muted (mute turns off only the mic). The chat is silent.
+  const speak = (text: string) => {
+    if (!activeRef.current || !voiceLive.current) return
     const turn = ++playback.current
     speech.stop()
     setPhase('speaking')
     voice.say(text, () => {
-      if (turn !== playback.current || !activeRef.current || !voiceLive.current || mutedRef.current)
-        return
+      if (turn !== playback.current || !activeRef.current || !voiceLive.current) return
       setPhase('listening')
-      speech.start()
+      if (!mutedRef.current) speech.start()
     })
-  })
+  }
+  const sayLine = useEffectEvent(speak)
   const hushAll = useEffectEvent(() => {
     playback.current++
     voice.hush()
@@ -132,6 +132,11 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
     if (transcript) transcript.scrollTop = transcript.scrollHeight
   }, [turns.length, busy, view])
   useEffect(() => () => pauseMode(), [])
+  // Starting from setup removes the option that had focus: it goes on to the answer box instead.
+  useEffect(() => {
+    if (activeRef.current && document.activeElement === document.body)
+      inputRef.current?.focus({ preventScroll: true })
+  }, [])
 
   const save = (next: MockInterview) => saveMock(next)
 
@@ -253,13 +258,17 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
   }
 
   // ---- Voice mode
-  // The answer ends on a pause (or a tap on the orb) and goes straight to the interviewer.
-  const endTurn = () => {
-    if (!activeRef.current || !voiceLive.current || mutedRef.current || busyRef.current) return
+  // The answer ends on a pause, a tap on the orb or a typed message sent from the composer, and
+  // goes straight to the interviewer.
+  const endTurn = (typed = '') => {
+    if (!activeRef.current || !voiceLive.current || busyRef.current) return
+    if (mutedRef.current && !typed) return
     speech.stop()
-    const said = speech.transcript.trim()
+    const said = [speech.transcript.trim(), typed].filter(Boolean).join(' ')
     speech.setTranscript('')
     if (!said) return setPhase('missed')
+    // A typed answer can arrive mid-line: the line's end must not open the mic while waiting.
+    playback.current++
     setPhase('thinking')
     send(said)
   }
@@ -292,14 +301,9 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
     mutedRef.current = false
     setVoiceMuted(false)
     if (dictating) setDraft(speech.transcript)
-    speech.stop()
     speech.setTranscript('')
     setView('voice')
-    setPhase('speaking')
-    const turn = ++playback.current
-    voice.say(lastCoach ?? '', () => {
-      if (turn === playback.current) listen()
-    })
+    speak(lastCoach ?? '')
   }
   const leaveVoice = () => {
     playback.current++
@@ -309,6 +313,15 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
     speech.stop()
     voice.hush()
     setView('chat')
+  }
+  // The mic is off when muted, or closed on the student's turn (nothing heard, a mic error); the
+  // toggle shows that, and pressing it then opens the mic.
+  const micOff = voiceMuted || (!speech.listening && (phase === 'listening' || phase === 'missed'))
+  const toggleMute = () => {
+    mutedRef.current = !micOff
+    setVoiceMuted(mutedRef.current)
+    if (mutedRef.current) speech.stop()
+    else if (!busyRef.current && !voice.speaking) listen()
   }
 
   // The next round of a Superday: a new interviewer, a fresh conversation.
@@ -342,23 +355,9 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
 
   return (
     <div className="mock-stage mx-auto flex min-h-0 max-w-[820px] flex-col pt-3">
-      <div className="flex h-[50px] shrink-0 items-center justify-between gap-4 pt-1">
-        <div className="flex min-w-0 items-center gap-3">
-          <button
-            type="button"
-            onClick={onExit}
-            aria-label="Back to Mock Interviews"
-            className="-ml-1 flex size-7 shrink-0 items-center justify-center rounded-md text-crumb hover:bg-row hover:text-ink-strong"
-          >
-            <ChevronLeft className="size-[18px]" strokeWidth={2} />
-          </button>
-          <p className="min-w-0 truncate text-[12.5px] font-medium text-ink-strong">
-            Mock interview
-            <span className="font-normal text-muted"> · {setupLine(setup)}</span>
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <span className="mr-2 text-[12px] text-muted tabular-nums">
+      <Breadcrumb mode="mock" current={setupLine(setup)}>
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          <span className="mr-2 text-[12.5px] text-muted tabular-nums">
             {rounds > 1 && `Round ${round + 1} of ${rounds} · `}
             {Math.min(done + (m.current && !m.current.followUp ? 1 : 0), total)} of {total}
           </span>
@@ -366,13 +365,15 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
             type="button"
             onClick={end}
             disabled={busy}
-            className="flex h-8 items-center gap-1 rounded-md px-2 text-[12px] text-muted hover:bg-row hover:text-ink-strong"
+            aria-label="End interview"
+            className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-[13px] text-muted hover:bg-row hover:text-ink-strong"
           >
-            <X className="size-3.5" strokeWidth={2} />
-            End interview
+            <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            {/* Just "End" on small phones, leaving room for the interview's name */}
+            End<span className="max-[430px]:hidden">interview</span>
           </button>
         </div>
-      </div>
+      </Breadcrumb>
 
       {between ? (
         <RoundBreak
@@ -383,82 +384,70 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
           onNext={startRound}
           onEnd={end}
         />
-      ) : view === 'voice' ? (
-        <VoiceView
-          phase={busy ? 'thinking' : phase}
-          level={level}
-          prompt={lastCoach ?? ''}
-          onDone={endTurn}
-          onRetry={listen}
-          onLeave={leaveVoice}
-          muted={voiceMuted}
-          error={speech.error}
-          onToggleMute={() => {
-            playback.current++
-            mutedRef.current = !mutedRef.current
-            setVoiceMuted(mutedRef.current)
-            if (mutedRef.current) {
-              speech.stop()
-              voice.hush()
-            } else if (!busyRef.current) listen()
-          }}
-        />
       ) : (
         <>
-          <section
-            ref={transcriptRef}
-            aria-label="Interview"
-            className="mock-transcript min-h-0 flex-1 space-y-5 overflow-y-auto pt-6 pb-6"
-          >
-            {round === 0 && m.setupTurns && (
-              <details className="setup-disclosure rounded-lg border border-card-border px-4 py-3">
-                <summary className="cursor-pointer text-[13px] font-medium text-muted hover:text-ink">
-                  <Plus size={15} aria-hidden="true" className="setup-show" />
-                  <Minus size={15} aria-hidden="true" className="setup-hide" />
-                  <span className="setup-show">Show interview setup</span>
-                  <span className="setup-hide">Hide interview setup</span>
-                </summary>
-                <div className="mt-5 space-y-5">
-                  <SetupThread turns={m.setupTurns} />
-                </div>
-              </details>
-            )}
-            {turns.map((t, i) =>
-              t.from === 'coach' ? (
-                <p key={i} className="text-[16px] leading-[1.55] text-ink-strong">
-                  {t.text}
-                </p>
-              ) : (
-                <div key={i} className="flex justify-end">
-                  <p className="max-w-[80%] rounded-lg bg-student px-4 py-2.5 text-[15px] leading-[1.45] whitespace-pre-line text-student-ink">
+          {view === 'voice' ? (
+            <VoiceView
+              fit
+              line={lastCoach}
+              phase={busy ? 'thinking' : phase}
+              level={level}
+              onDone={endTurn}
+              muted={voiceMuted}
+              error={speech.error}
+            />
+          ) : (
+            <section
+              ref={transcriptRef}
+              aria-label="Interview"
+              className="mock-transcript min-h-0 flex-1 space-y-5 overflow-y-auto pt-6 pb-6"
+            >
+              {round === 0 && m.setupTurns && (
+                <details className="setup-disclosure rounded-lg border border-card-border px-4 py-3">
+                  <summary className="cursor-pointer text-[13px] font-medium text-muted hover:text-ink">
+                    <Plus size={15} aria-hidden="true" className="setup-show" />
+                    <Minus size={15} aria-hidden="true" className="setup-hide" />
+                    <span className="setup-show">Show interview setup</span>
+                    <span className="setup-hide">Hide interview setup</span>
+                  </summary>
+                  <div className="mt-5 space-y-5">
+                    <SetupThread turns={m.setupTurns} />
+                  </div>
+                </details>
+              )}
+              {turns.map((t, i) =>
+                t.from === 'coach' ? (
+                  <p key={i} className="text-[16px] leading-[1.55] text-ink-strong">
                     {t.text}
                   </p>
-                </div>
-              ),
-            )}
-            {busy && (
-              <p className="flex gap-1 py-1" aria-label="Interviewer is thinking">
-                {[0, 150, 300].map((delay) => (
-                  <span
-                    key={delay}
-                    className="size-1.5 animate-bounce rounded-full bg-icon-muted"
-                    style={{ animationDelay: `${delay}ms` }}
-                  />
-                ))}
-              </p>
-            )}
-          </section>
-          <div className="mock-dock shrink-0 bg-page pt-2 pb-4">
+                ) : (
+                  <div key={i} className="flex justify-end">
+                    <p className="max-w-[80%] rounded-lg bg-student px-4 py-2.5 text-[15px] leading-[1.45] whitespace-pre-line text-student-ink">
+                      {t.text}
+                    </p>
+                  </div>
+                ),
+              )}
+              {busy && <Typing label="Interviewer is thinking" />}
+            </section>
+          )}
+          {/* Pinned, so where the stage has to scroll (a narrow, short screen) the controls stay in view */}
+          <div className="mock-dock sticky bottom-0 z-10 shrink-0 bg-page pt-2 pb-4">
             <AIComposer
               inputRef={inputRef}
               label="Your answer"
+              placeholder="Answer the interviewer"
               value={dictating ? speech.transcript : draft}
               onChange={setDraft}
-              onSend={() => send()}
+              onSend={view === 'voice' ? () => endTurn(draft.trim()) : () => send()}
               busy={busy}
               disabled={!active}
               dictating={dictating}
-              error={speech.error}
+              error={view === 'chat' ? speech.error : null}
+              voiceActive={view === 'voice'}
+              voiceMicOff={micOff}
+              onMuteVoice={toggleMute}
+              onEndVoice={leaveVoice}
               onVoice={enterVoice}
               onDictate={() => {
                 if (dictating) {
@@ -470,6 +459,7 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
                 }
               }}
               actions={[{ label: 'End interview and see results', onClick: end }]}
+              mode={<ModeLabel mode="mock" />}
             />
           </div>
         </>
@@ -477,9 +467,6 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
     </div>
   )
 }
-
-const average = (scores: number[]) =>
-  scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10 : null
 
 // Between Superday rounds: how that round went, then on to the next interviewer.
 function RoundBreak({
@@ -502,14 +489,12 @@ function RoundBreak({
   return (
     <section
       aria-label="Between rounds"
-      className="mt-10 flex flex-col items-center rounded-xl bg-report px-6 py-10 text-center"
+      className="mt-10 flex flex-col items-center rounded-xl border border-card-border bg-surface px-6 py-10 text-center"
     >
       <p className="text-[13px] text-muted">
         Round {round + 1} of {rounds} done
       </p>
-      <p className="mt-1 text-[26px] font-semibold text-ink-strong tabular-nums">
-        {avg === null ? '—' : `${avg.toFixed(1)}/10`}
-      </p>
+      <p className="mt-1 text-[26px] font-semibold text-ink-strong tabular-nums">{outOf(avg)}</p>
       <p className="mt-1 text-[13px] text-card-body">
         Average score across {answers.length} questions
       </p>
@@ -539,49 +524,32 @@ function RoundBreak({
 }
 
 // The assessment once it's over: how it went overall, per round for a Superday, and each question.
-function Results({
-  m,
-  onExit,
-  onNew,
-}: {
-  m: MockInterview
-  onExit: () => void
-  onNew: () => void
-}) {
+function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
   const answers = m.rounds.flatMap((r) => r.answers)
   const avg = average(answers.map((a) => a.score))
   const setup = m.setup as MockSetup
   return (
-    <div className="mx-auto max-w-[820px] pt-[47px] pb-16">
-      <button
-        type="button"
-        onClick={onExit}
-        className="-ml-1 flex items-center gap-1 rounded-md px-1 text-[12.5px] text-muted hover:bg-row hover:text-ink-strong"
-      >
-        <ChevronLeft className="size-4" strokeWidth={2} />
-        Mock Interviews
-      </button>
-      <h1 className="mt-3 text-[26px] leading-8 font-semibold text-ink-strong">
+    <div className="mx-auto max-w-[820px] pt-3 pb-16">
+      <Breadcrumb mode="mock" current="Results" />
+      <h2 className="mt-6 text-[24px] leading-8 font-semibold tracking-[-0.025em] text-ink-strong">
         Mock interview results
-      </h1>
+      </h2>
       <p className="mt-2 text-[13px] text-muted">
         {new Date(m.startedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ·{' '}
         {m.role} · {setupLine(setup)}
       </p>
 
-      <section aria-label="How it went" className="mt-8 rounded-xl bg-report p-6">
+      <section
+        aria-label="How it went"
+        className="mt-8 rounded-xl border border-card-border bg-surface p-6"
+      >
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
-          <p className="text-[26px] font-semibold text-ink-strong tabular-nums">
-            {avg === null ? '—' : `${avg.toFixed(1)}/10`}
-          </p>
+          <p className="text-[26px] font-semibold text-ink-strong tabular-nums">{outOf(avg)}</p>
           <p className="text-[13px] text-card-body">
             Average across {answers.length} {answers.length === 1 ? 'question' : 'questions'}
             {m.rounds.length > 1 &&
               ` · ${m.rounds
-                .map((r, i) => {
-                  const a = average(r.answers.map((x) => x.score))
-                  return `Round ${i + 1}: ${a === null ? '—' : a.toFixed(1)}`
-                })
+                .map((r, i) => `Round ${i + 1}: ${outOf(average(r.answers.map((x) => x.score)))}`)
                 .join(' · ')}`}
           </p>
         </div>
@@ -601,21 +569,34 @@ function Results({
       </section>
 
       {answers.length > 0 && (
-        <section aria-label="Each question" className="mt-10">
-          <h2 className="text-[15px] font-semibold text-ink-strong">Each question</h2>
+        <section aria-labelledby="mock-results-questions" className="mt-10">
+          <h3 id="mock-results-questions" className="text-[15px] font-semibold text-ink-strong">
+            Each question
+          </h3>
           <ol className="mt-3 divide-y divide-card-border border-y border-card-border">
             {answers.map((a, i) => (
-              <li key={`${a.number}-${i}`} className="flex items-start gap-4 py-3">
-                <span className="w-12 shrink-0 pt-px text-[14px] font-semibold text-ink-strong tabular-nums">
-                  {a.score}/10
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] text-ink">{a.asked}</span>
-                  {a.takeaway && (
-                    <span className="mt-0.5 block text-[12.5px] text-card-body">{a.takeaway}</span>
-                  )}
-                </span>
-                <span className="shrink-0 text-[12px] text-muted">{a.number}</span>
+              <li key={`${a.number}-${i}`}>
+                <button
+                  type="button"
+                  onClick={() => navigate(`${PAGE_PATH['question-bank']}/${a.number}`)}
+                  className="-mx-2 flex w-[calc(100%+16px)] items-start gap-4 rounded-lg px-2 py-3 text-left hover:bg-row"
+                >
+                  <span className="w-14 shrink-0 pt-px text-[14px] font-semibold text-ink-strong tabular-nums">
+                    {outOf(a.score)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] text-ink">{a.asked}</span>
+                    {a.takeaway && (
+                      <span className="mt-0.5 block text-[12.5px] text-card-body">
+                        {a.takeaway}
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1 text-[12px] text-muted">
+                    {a.number}
+                    <ChevronRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                </button>
               </li>
             ))}
           </ol>
@@ -623,12 +604,9 @@ function Results({
       )}
 
       <div className="mt-8 flex gap-2">
-        <button
-          type="button"
-          onClick={onNew}
-          className="flex h-9 items-center rounded-lg bg-brand px-4 text-[13px] font-medium text-page hover:brightness-95"
-        >
+        <button type="button" onClick={onNew} className="interview-primary">
           New mock interview
+          <ArrowRight size={17} aria-hidden="true" />
         </button>
       </div>
     </div>

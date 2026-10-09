@@ -18,6 +18,7 @@ colors:
   card-border: '#dfe6e1'
   card-border-hover: '#bdcdc2'
   field-border: '#d9e0dc'
+  control-border: '#7f8d84'
   level-easy: '#3fb27f'
   level-medium: '#e0a42c'
   level-hard: '#e0605a'
@@ -97,8 +98,8 @@ components:
   input-search:
     backgroundColor: '{colors.surface}'
     textColor: '{colors.ink}'
-    rounded: '{rounded.sm}'
-    height: '30px'
+    rounded: '{rounded.md}'
+    height: '38px'
 ---
 
 # Design System: WSP Interview Prep
@@ -154,11 +155,17 @@ A near-monochrome green-grey neutral system with a single deep finance green acc
   unselected tabs.
 - **Hairline** (#DFE6E1; dark #2B3730), **Hairline Hover** (#BDCDC2), **Field Border** (#D9E0DC):
   dividers, card and field strokes.
+- **Control Border** (#7f8d84; dark #617669, `--color-control-border`): the outline of interactive
+  fields and controls (search, Filters, study-state toggles, selects), at least 3:1 against Paper,
+  Surface and Row Tint.
 
 ### Semantic
 
 - **Difficulty** dots keep their established meaning: Easy #3FB27F, Medium #E0A42C, Hard #E0605A.
   Same values in both themes.
+- **Shaky** (#8A5A12; dark #E0A42C, `--color-shaky`): a study concept the quick check found shaky,
+  for its half-filled mark and its one-line note. At least 4.5:1 on Surface and Paper in both
+  themes, so it can carry text; never the light amber on a light surface.
 
 ### Named Rules
 
@@ -183,7 +190,7 @@ document: hierarchy comes from weight, size and tracking rather than from a seco
   paired with a 25px Bankers' Green icon. Some views use 26px.
 - **Title** (600, 15 to 18px, -0.015em): section headings and question prompts in lists.
 - **Body** (400, 13 to 14px, about 1.5 line height): answers, coach messages, descriptions.
-- **Label** (500, 11.5 to 12.5px): metadata (topic, difficulty, "Asked 5 ways"), chips, small
+- **Label** (500, 11.5 to 12.5px): metadata (topic, difficulty, "5 wordings"), chips, small
   buttons, search fields.
 
 ### Named Rules
@@ -226,6 +233,42 @@ Gently rounded and consistent: small controls and fields at 6px, buttons and mos
 larger panels and composers at 10 to 12px, pills and avatars fully round. Borders are 1px hairlines;
 the selected tab is a 2px Bankers' Green underline, not a filled pill.
 
+## Motion
+
+Calm, precise, fast. Motion explains a state change (what moved, what opened, what is selected);
+it never decorates, bounces, overshoots or loops (the voice orb is the one ambient loop), and it
+never delays a result: state changes at once and the animation runs on top.
+
+- **Tokens** (`:root` in `src/index.css`, the only source; Tailwind's `transition-*` utilities
+  default to them, and `lib/motion.ts` reads them): feedback 120ms (hover colors, exits), reveal
+  180ms (sliding indicators, menus, popovers, small entrances), disclosure 220ms (height changes,
+  drawers, panels), morph 320ms (a data mark easing to a new value), grow 480ms (a data mark's first
+  appearance). One easing, `--motion-ease-out` `cubic-bezier(0.16, 1, 0.3, 1)`; only the star's
+  swell uses ease-in-out.
+- **The sliding indicator.** Every segmented control and underline tab list has one indicator
+  that slides to the selection instead of each item restyling itself: `useIndicator` measures the
+  selected item into `--x/--y/--w/--h` on a `.slide-indicator` container, whose `::before` is the
+  pill (colored with `before:` utilities) or, with `.slide-underline`, the 2px Bankers' Green bar.
+  It snaps into place when it first shows or the layout resizes and fades out when nothing is
+  selected. Used by Practice's range and view tabs, the Question Bank's view tabs and Mastered |
+  Weak, and the Score trend's week marker. Labels keep one weight so nothing shifts under it.
+- **Height** changes ease with the `.answer-reveal` grid-rows pattern (answers, wordings) or, when
+  content is swapped, `useHeightShift` (Practice's views, This week's goals form) with the new
+  content fading in. Content-sized controls never move while something opens below them.
+- **Entrances** play once on mount, never on re-render: `.enter-fade`, `.enter-rise` (8px, a drill
+  or answer card), `.enter-message` (6px; the learner's bubble comes from the right), `.enter-pop`
+  (chips, counts, the search clear). Data marks (`.meter-fill`, `.trend-bar`) grow from zero on first
+  view, the level ladder 60ms apart.
+- **Overlays**: menus and popovers (`.wsp-popover`) drop 4px in; dialogs fade their backdrop and
+  rise 6px from 98%; drawers slide in from their edge. Exits are faster and play before unmount
+  (`exit()` sets `data-closing`); focus returns as before.
+- **Theme** changes crossfade the whole page once with a view transition, not per-element
+  transitions.
+- **Reduced motion**: every keyframe sits under `prefers-reduced-motion: no-preference`;
+  transitions inside `.app-shell` and the indicators' `::before` drop to 0s; `lib/motion.ts` skips
+  its animations, so everything still changes, instantly. Never animate focus rings, number
+  count-ups, typing effects, search results, list reorders or page-wide entrance cascades.
+
 ## Components
 
 ### Buttons
@@ -244,8 +287,9 @@ Refined and restrained.
 
 - **Topic chips:** 34px tall, 7px corners, Row Tint fill, Card Body text at 12px.
 - **Selected:** Bankers' Green Soft fill, Bankers' Green text and border, medium weight.
-- **Study states** (Weak, Starred, Mastered) appear as a segmented group of outline toggles with
-  icons; their meanings are fixed.
+- **Study states** sit beside the search: Mastered and Weak as one single-choice pair (they are the
+  two ends of the latest score), Starred as its own toggle; their meanings are fixed and each one's
+  definition shows on hover and focus.
 
 ### Cards / Containers
 
@@ -257,31 +301,90 @@ Refined and restrained.
 
 ### Inputs / Fields
 
-- **Style:** Surface fill, 1px border (Field Border or Hairline Hover), 6 to 8px corners, 12.5px
-  text, Muted placeholder.
-- **Focus:** the border shifts to the focus color; the caret is Bankers' Green.
+- **Style:** Surface fill, 1px Control Border, 6 to 8px corners, 12.5 to 13px text, Muted
+  placeholder.
+- **Focus:** the 2px Progress Green ring; the caret is Bankers' Green.
 
 ### Navigation
 
-- **Sidebar:** Sidebar Wash background, icon plus label rows. The active item is Bankers' Green Soft
-  with Bankers' Green semibold text; hover is Row Tint. Collapses to an icon rail; becomes a menu
-  on phones.
-- **Tabs** ("Your list" / "All questions"): text tabs on a hairline baseline; selected is Ink Strong
-  with a 2px Bankers' Green underline, unselected is Muted.
+- **Sidebar:** Sidebar Wash background, icon plus label rows for the six pages, then Dark theme and
+  Demo progress pinned at the bottom. No history list: past work is reached from each AI Coach
+  mode's page and Progress's Recent activity. The active item is Bankers' Green Soft with Bankers'
+  Green semibold text; hover is Row Tint. Collapses to an icon rail; becomes a menu on phones. AI
+  Coach stays current on every AI Coach page and always opens its start screen.
+- **AI Coach switch:** the start screen's only place switch, a small "Chat | Sessions" control
+  centred in its header (on its own row on phones): two equal 34px tabs on a Tab Tint track with
+  3px padding, and a Surface pill with a hairline shadow that slides to the selected tab (200ms,
+  the motion ease-out; instant under reduced motion). Labels keep one weight, so nothing shifts.
+  Never a full-width segmented slab.
+- **AI Coach breadcrumb:** inside the AI Coach every page has one breadcrumb bar: a 44px back
+  chevron, then "AI Coach / Chat", or "AI Coach / Sessions /" the type as a small Bankers' Green
+  Soft chip (Study or Mock) and the page (truncating). Back returns to the start screen on the same
+  place and type. On phones "AI Coach" drops out and the chip shows only its icon.
+- **Tabs** ("Your list" / "All questions"): medium-weight text tabs on a hairline baseline;
+  selected is Ink Strong over a 2px Bankers' Green underline that slides between tabs, unselected
+  is Muted.
 
 ### Question Row (signature)
 
 Each question is a full-width row: a small letter-spaced ID (ACC-1), the prompt as a title, then a
-metadata line of icon plus label pairs (frequency, difficulty with its colored bars, "Asked N
-ways"), and quiet icon actions (reveal, star, open) on the right. Rows are separated by hairlines,
-not boxed.
+metadata line of icon plus label pairs (frequency in ink, difficulty with its colored bars, "N
+wordings"), and quiet icon actions (reveal, star) plus an open chevron on the right. The whole row
+opens the question; only the eye reveals the answer inline. Rows are separated by hairlines, not
+boxed.
 
 ### AI Composer (signature)
 
-One shared composer for Study, Ask Coach and Mock Interview: a rounded Surface field with an
-actions menu, dictation, hands-free voice ("Talk it through") and send, used the same way in every
-AI mode. It stays attached to the conversation, grows with its input, makes send and stop obvious,
+One shared composer for Ask, Study and Mock interview: a rounded Surface field with an actions
+menu, dictation, hands-free voice ("Talk it through") and send, used the same way in every AI
+mode. The AI Coach's start screen uses it too, without the voice button. It stays attached to the conversation, grows with its input, makes send and stop obvious,
 and preserves drafts and keyboard behavior.
+
+**Voice state.** Voice keeps the same pill in the same place, like a call: "+" and the field stay
+(typing still works and Enter sends), and two 44px round controls replace dictate, voice and send.
+The mic toggle is a quiet ink-tinted circle while live and a solid Hard red circle
+(`--color-level-hard` darkened 15%, white icon) whenever the mic is off: muted, or closed on the
+student's turn (after typing, nothing heard, a mic error). "Mute microphone" with `aria-pressed`
+mutes only the mic, and pressing it while off is the one way to reopen it. End voice is the solid
+Bankers' Green circle, the same fill as Send. No status strip; in study and setup the field reads
+"Listening… pause to send" while the mic is open. In drills and mock interviews the orb sits above
+the pill, then the interviewer's line as a muted caption (max 64ch, scrolls past 4.5 lines), then
+one short muted line (Listening…, Microphone muted, Didn't catch that, or the mic error) that is
+also the polite live region. The orb shrinks on short screens so the pill never leaves the screen.
+
+**Mode slot.** Between the field and the controls sits one optional slot for the AI Coach's mode.
+On the start screen's Sessions it holds the type picker, a Row Tint pill (icon, Study or Mock
+interview, chevron) whose radio menu opens upward from the bottom-pinned composer; inside a
+conversation it is a quiet Muted label, because the mode is fixed there. In a narrow composer the
+field takes the first row and +, the mode, dictation and send share the second.
+
+### AI Coach start
+
+Laid out like a chat app's start, short and calm: the header (title left, the switch centred, the
+role right), the greeting (a 28px heading and one sentence that follow the place and type, fading
+in when they change) centred in the free space, then a short action list directly above the
+composer, which is pinned at the bottom in a 760px column, where it stays during a conversation,
+with one muted line under it. Each action is a 48px row with no border: a 28px Bankers' Green Soft
+square holding the icon, the title, and a meta line (muted for work in progress, Bankers' Green for
+a suggestion). Chat shows the Coach's three starters; Sessions shows Jump back in (up to three,
+study and mock together) and two suggestions for the type, with a See all link.
+
+### Study library
+
+AI Coach / Sessions / Study / All sessions: small titled sections (in progress, For you, Finished),
+then every session with search, topic tabs and filters. Work in progress sits in one
+hairline-bordered list (a type badge, title, next step, a count with a thin Progress Green bar,
+when); suggestions are two-column cards with "N concepts"; finished rows carry their meta and one
+action. Empty sections say so in one honest line.
+
+### Study session rail
+
+From 1100px a study session has a 320px Surface rail, "In this session", beside the 720px chat:
+the understood count and bar, then the syllabus in order, one mark per concept (understood is a
+filled Progress Green check, shaky a half-filled Shaky circle with its note, current a Progress
+Green ring and dot on a Row Tint band with its goal, not started a faint ring), and a footer with
+when it started, its conversations and Start over. Narrower, a "Concept X of Y" button in the
+breadcrumb bar opens the same content as a modal sheet (from the side; from the bottom on phones).
 
 ### Coach Conversation (signature)
 
@@ -302,11 +405,11 @@ recolored generic chatbot.
 - **Do** keep surfaces flat at rest and use tone plus hairlines for structure.
 - **Do** keep every interactive target at least 44px on touch, with the 2px Progress Green focus
   ring visible, and honor `prefers-reduced-motion`.
-- **Do** use the motion tokens: feedback 120ms, reveal 180ms, disclosure 220ms, easing
-  `cubic-bezier(0.16, 1, 0.3, 1)`. Motion communicates state and continuity, and never delays access
-  to content.
-- **Do** keep the study states in the canonical order everywhere: Mastered, Starred, Weak. Flag
-  reports a problem and is never a bookmark.
+- **Do** use the motion tokens and the shared indicator (see Motion). Motion communicates state
+  and continuity, and never delays access to content.
+- **Do** show the study states as Mastered | Weak, then Starred: Mastered and Weak are the two ends
+  of one score (a single choice), Starred is a bookmark that combines with either. Flag reports a
+  problem and is never a bookmark.
 - **Do** design empty, loading, error, long-content, expanded and collapsed states, and check
   every change at 320px, 390px, tablet, laptop and large desktop and at 200% zoom with no
   horizontal overflow.

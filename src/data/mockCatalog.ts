@@ -36,7 +36,7 @@ const ask = (count: number) => ({ count })
 
 const firstRound = (detail: string, topics: Chapter[] = []): CatalogInterview => ({
   id: 'first-round',
-  title: 'First Round',
+  title: 'First round',
   time: '25–30 min',
   detail,
   prompt: 'Give me a realistic first-round interview.',
@@ -44,7 +44,7 @@ const firstRound = (detail: string, topics: Chapter[] = []): CatalogInterview =>
 })
 const behavioral = (detail: string): CatalogInterview => ({
   id: 'behavioral',
-  title: 'Behavioral & Fit',
+  title: 'Behavioral & fit',
   time: '20 min',
   detail,
   prompt: 'Let’s practice behavioral and fit questions.',
@@ -60,12 +60,16 @@ const topic = (
   extra: Partial<MockSetup> & { more?: true } = {},
 ): CatalogInterview => {
   const { more, ...setup } = extra
+  // Mid-sentence, a sentence-case title drops its capital (acronyms like LBO keep theirs).
+  const spoken = /^[A-Z][a-z]/.test(title) ? title[0].toLowerCase() + title.slice(1) : title
+  // A title that already ends in "interview" ("Case interview") isn't said twice.
+  const kind = /\binterview$/i.test(spoken) ? spoken : `${spoken} interview`
   return {
     id,
     title,
     time,
     detail,
-    prompt: `Give me a ${title} mock interview.`,
+    prompt: `Let’s do the ${kind}.`,
     setup: { mix: 'technical', topics, difficulty: 'adaptive', ...ask(count), ...setup },
     ...(more ? { more } : {}),
   }
@@ -78,7 +82,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'technical-screen',
-      'Technical Screen',
+      'Technical screen',
       '20 min',
       'A concentrated technical interview across accounting, equity value and capital structure, valuation, M&A and LBO fundamentals.',
       [ACC, EV, VAL, MA, LBO],
@@ -99,7 +103,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'deep-dive',
-      'Technical Deep Dive',
+      'Technical deep dive',
       '30 min',
       'Harder technical questions with multi-step follow-ups, to show whether you really understand the concepts.',
       [],
@@ -108,7 +112,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'accounting',
-      'Accounting & Statements',
+      'Accounting & statements',
       '15–20 min',
       'Financial statements, how they link, working capital and common accounting changes.',
       [ACC],
@@ -135,7 +139,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'lbo',
-      'LBO Fundamentals',
+      'LBO fundamentals',
       '20 min',
       'How an LBO works, returns, leverage and paper LBOs.',
       [LBO],
@@ -144,7 +148,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'brainteasers',
-      'Brainteasers & Mental Math',
+      'Brainteasers & mental math',
       '15 min',
       'Quick math and logic problems, worked out loud.',
       [BT],
@@ -153,7 +157,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'judgment',
-      'Practical Judgment',
+      'Practical judgment',
       '20 min',
       'Deal and on-the-job judgment calls, and how you’d handle them.',
       [IND, BEH],
@@ -165,7 +169,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     firstRound('LBO fundamentals, deal experience, investment judgment and fit.', [LBO, IND, BEH]),
     topic(
       'lbo-technical',
-      'LBO Technical',
+      'LBO technical',
       '20 min',
       'Returns, leverage, debt paydown, entry and exit assumptions, and sensitivities.',
       [LBO],
@@ -173,7 +177,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'investment-judgment',
-      'Investment Judgment',
+      'Investment judgment',
       '20 min',
       'Business quality, forming a thesis, risks, diligence and downside cases.',
       [IND],
@@ -181,7 +185,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'deal-walkthrough',
-      'Deal Walkthrough',
+      'Deal walkthrough',
       '20 min',
       'Walk through a transaction and defend the thesis, valuation, risks and your contribution.',
       [IND, LBO, BEH],
@@ -191,7 +195,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     behavioral('Why PE, why this fund, deal experience, career goals and investing mindset.'),
     {
       id: 'advanced',
-      title: 'Advanced Interview',
+      title: 'Advanced interview',
       time: '30–45 min',
       detail:
         'A tougher adaptive interview combining LBO mechanics, investment judgment and deal discussion.',
@@ -208,7 +212,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     firstRound('A realistic first-round mix of fit, accounting, capital structure and valuation.'),
     topic(
       'rx-technical',
-      'Restructuring Technical',
+      'Restructuring technical',
       '20 min',
       'Accounting, capital structure, valuation and how distress changes the numbers.',
       [ACC, EV, VAL, CF],
@@ -216,7 +220,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'distressed',
-      'Distressed Credit',
+      'Distressed credit',
       '20 min',
       'Debt, credit and what happens when a company can’t pay, with follow-ups.',
       [CF, EV],
@@ -225,7 +229,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'waterfall',
-      'Capital Structure & Waterfall',
+      'Capital structure & waterfall',
       '20 min',
       'Who gets paid in what order, recoveries and how the capital structure fits together.',
       [EV, CF],
@@ -233,7 +237,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'case',
-      'Case Interview',
+      'Case interview',
       '30 min',
       'Work through a situation like a live restructuring and defend your judgment.',
       [IND, EV, BEH],
@@ -245,7 +249,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
   'Hedge Fund / Equity Research': [
     topic(
       'stock-pitch',
-      'Stock Pitch',
+      'Stock pitch',
       '20 min',
       'Pitch an idea and defend it: the thesis, valuation, catalysts and what could go wrong.',
       [IND, VAL, BEH],
@@ -254,7 +258,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'thesis',
-      'Investment Thesis',
+      'Investment thesis',
       '20 min',
       'Business quality, drivers, risks and how you’d form a view on a company.',
       [IND, VAL],
@@ -262,7 +266,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'earnings',
-      'Earnings & Valuation',
+      'Earnings & valuation',
       '20 min',
       'Reading financial statements, earnings drivers, multiples and valuation.',
       [ACC, VAL, EV],
@@ -283,7 +287,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     firstRound('A realistic first-round mix of fit, accounting, modeling and corporate finance.'),
     topic(
       'accounting',
-      'Accounting & Statements',
+      'Accounting & statements',
       '15–20 min',
       'Financial statements, how they link, working capital and common accounting changes.',
       [ACC],
@@ -291,7 +295,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'modeling',
-      'Modeling & Excel Logic',
+      'Modeling & Excel logic',
       '20 min',
       'Building and checking a model, forecasting and the logic behind the formulas.',
       [MOD, ACC],
@@ -299,7 +303,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'corp-fin',
-      'Corporate Finance',
+      'Corporate finance',
       '20 min',
       'Budgeting, capital allocation, cost of capital and valuation basics.',
       [CF, VAL],
@@ -319,7 +323,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'brainteasers',
-      'Brainteasers & Mental Math',
+      'Brainteasers & mental math',
       '15 min',
       'Quick math and logic problems, worked out loud.',
       [BT],
@@ -327,7 +331,7 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
     topic(
       'markets-pressure',
-      'Markets Under Pressure',
+      'Markets under pressure',
       '20 min',
       'Markets and math questions at a faster pace, with follow-ups.',
       [CF, BT],

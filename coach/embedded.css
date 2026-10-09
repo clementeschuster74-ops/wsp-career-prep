@@ -75,7 +75,7 @@ html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-s
   border: 1px solid var(--line-strong); background: transparent; color: var(--muted); opacity: 1;
 }
 html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]):has(:is(textarea, [contenteditable="true"]):focus-visible) {
-  outline: 2px solid var(--muted); outline-offset: 2px;
+  outline: 2px solid var(--focus-ring); outline-offset: 3px;
 }
 html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) :is(.coach-composer-input, .coach-voice-input, [contenteditable="true"]),
 html[data-embedded-host] .book-passage-question-field textarea {
@@ -216,7 +216,17 @@ summary::-webkit-details-marker { display: none; }
 summary::marker { content: ''; }
 summary::after { content: '+'; margin-inline-start: 10px; }
 details[open] > summary::after { content: '−'; }
-html[data-embedded-host] select:not([multiple]):not([size]) { appearance: none; padding-inline-end: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237b8d80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.5zM15 5l4 4'/%3E%3C/svg%3E"); background-position: right 10px center; background-size: 14px 14px; background-repeat: no-repeat; }
+html[data-embedded-host] select:not([multiple]):not([size]) { appearance: none; padding-inline-end: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237b8d80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right 10px center; background-size: 14px 14px; background-repeat: no-repeat; }
+/* Question chooser: header, search and filters stay in place; only the results scroll. */
+html[data-embedded-host="coach"] .coach-attachment-popover[data-view="questions"] { display: flex; flex-direction: column; }
+html[data-embedded-host="coach"] .coach-question-chooser { flex: 1 1 auto; min-height: 0; grid-template-rows: auto auto auto minmax(6rem, 1fr); }
+html[data-embedded-host="coach"] .coach-question-chooser-cap { margin: 0; padding: 8px 4px; border-block-end: 1px solid var(--line); color: var(--muted); font-size: 0.75rem; }
+/* Phones keep the filters side by side and Attach beside each question, so more results show. */
+@media (max-width: 43.75rem) {
+  html[data-embedded-host="coach"] .coach-question-chooser-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-embedded-host="coach"] .coach-question-chooser-results li { grid-template-columns: minmax(0, 1fr) auto; }
+  html[data-embedded-host="coach"] .coach-question-chooser-results li > button { width: auto; }
+}
 /* Existing chat/voice motion stays owned by Coach; menu feedback follows the shared shell. */
 html[data-embedded-host="coach"] .coach-response-menu {
   top: calc(100% + 6px);
@@ -255,3 +265,5 @@ html[data-embedded-host] .coach-history-menu > button.danger {
   html[data-embedded-host="coach"] .coach-view.coach-history-enabled,
   html[data-embedded-host="coach"] :is(.coach-view, .coach-history-sheet-layer) .coach-history-drawer { transition: none; }
 }
+/* Gemini live voice was removed; GPT-Live voice arrives with the rebuilt Coach. No dead button meanwhile. */
+[data-coach-voice-trigger] { display: none !important; }

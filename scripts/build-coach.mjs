@@ -24,8 +24,69 @@ assert.equal([...input.matchAll(publication)].length, 1, 'Books publication boun
 const hostPath = resolve(source, 'src/features/coach/CoachFeatureHost.tsx');
 const host = await readFile(hostPath, 'utf8');
 assert.equal(sha256(host), '75c59aaa2c60e3fa2efa79c4ea916eb9dd8fa34a0d7d0e6338c1f1301449a733', 'Coach startup source changed; review adaptation.');
+// Requests from the host app (coach/embedded.js relays them): Ask starts a new chat and sends its
+// text as the first message, through the draft the Coach composer sends, so a failed send keeps it
+// there; Attach opens the composer's question chooser; a bank question opens its thread. A new
+// chat that already holds an unsent draft keeps both and sends neither.
+const hostRequests = `  const { ready, openQuestionThread } = coach;
+  const [hostRequest, setHostRequest] = useState<{
+    readonly kind: "ask" | "attach" | "question";
+    readonly text?: string;
+    readonly id?: string;
+    readonly answerShown?: boolean;
+    readonly threadId?: string | null;
+  } | null>(null);
+  useEffect(() => {
+    const take = (): void => {
+      const request = (globalThis as { __wspCoachRequest?: typeof hostRequest }).__wspCoachRequest;
+      (globalThis as { __wspCoachRequest?: unknown }).__wspCoachRequest = undefined;
+      if (request) setHostRequest(request);
+    };
+    take();
+    document.addEventListener("wsp-coach-request", take);
+    return () => document.removeEventListener("wsp-coach-request", take);
+  }, []);
+  useEffect(() => {
+    const request = hostRequest;
+    if (request === null || !ready || coach.devicePersistenceConsent?.status !== "granted") return;
+    if (request.kind === "question") {
+      setHostRequest(null);
+      // An ID the Coach doesn't know opens an empty chat beside its error, not the last thread.
+      const known = coach.repository.get(request.id ?? "") !== null;
+      void (known ? Promise.resolve(null) : coach.newGeneralThread())
+        .then(() => openQuestionThread(request.id ?? "", "library", request.answerShown ? "revealed" : "hidden"))
+        .then((threadId) => { if (threadId !== null) coach.selectThread(threadId); });
+      return;
+    }
+    if (request.threadId === undefined) {
+      setHostRequest({ ...request, threadId: null });
+      void coach.newGeneralThread().then((threadId) => {
+        if (threadId === null) return setHostRequest(null);
+        const text = request.text ?? "";
+        const draft = coach.drafts[threadId] ?? "";
+        if (draft.trim() && text) {
+          coach.setDraft(threadId, draft + "\\n\\n" + text);
+          return setHostRequest(null);
+        }
+        if (text) coach.setDraft(threadId, text);
+        setHostRequest({ ...request, threadId });
+      });
+      return;
+    }
+    const threadId = request.threadId;
+    if (threadId === null || coach.activeThreadId !== threadId) return;
+    if (request.kind === "attach") {
+      setHostRequest(null);
+      requestAnimationFrame(() => document.dispatchEvent(new Event("wsp-coach-open-chooser")));
+    } else if (coach.drafts[threadId] === request.text) {
+      setHostRequest(null);
+      void coach.send(threadId, (request.text ?? "").trim());
+    }
+  }, [coach, hostRequest, openQuestionThread, ready]);
+`;
 const transforms = [
   ['      loadEmbeddedBookAuthority(),', '      Promise.resolve(embeddedBookKnowledgeAuthority()),'],
+  ['  const { ready, openQuestionThread } = coach;\n', hostRequests],
 ];
 let adaptedHost = host;
 for (const [before, after] of transforms) {
@@ -45,21 +106,70 @@ const session = await readFile(sessionPath, 'utf8');
 assert.equal(sha256(session), 'd29ce1eb65e849112fa3132d3bed1efd95f60703ae9fda9440a92e404acb327e', 'Coach session source changed; review draft handoff.');
 const endBoundary = '  const endVoiceAndRestoreFocus = (): void => {\n';
 assert.equal(session.split(endBoundary).length, 2, 'Coach draft handoff boundary changed.');
+// The Coach server decides when an answer needs the web, so the manual Web search toggle is
+// off for good: its saved draft positions are cleared and sends never request it.
+const searchToggle = '  const webSearchAvailable = !bookMode && coach.textProvider?.webSearch === true;\n';
+assert.equal(session.split(searchToggle).length, 2, 'Coach web search toggle boundary changed.');
 const adaptedSession = session.replace(endBoundary, endBoundary + `    if (coach.voice.lifecycle !== "local" && coach.voice.draft.trim()) {
       const spokenDraft = coach.voice.draft;
       coach.setDraft(thread.id, draft.trim() && draft.trim() !== spokenDraft.trim()
         ? draft + "\\n\\n" + spokenDraft : spokenDraft);
     }
-`);
+`).replace(searchToggle, '  const webSearchAvailable = false;\n');
 // The pinned composer assumes at least 160px above it. Embedded landscape windows
 // can be shorter; overlay the composer within the viewport instead of clipping actions.
+// The question chooser needs room for its controls and about four results (480px).
 const composerPath = resolve(source, 'src/features/coach/CoachComposer.tsx');
 const composer = await readFile(composerPath, 'utf8');
 assert.equal(sha256(composer), '518036d0885590c905627efaff10631f4db850374389c1b650f735acaaf2757f', 'Coach composer source changed; review popover adaptation.');
-const popoverBoundary = '          bottom: Math.max(viewportPadding, window.innerHeight - rect.top + 10),\n          maxHeight: Math.max(160, rect.top - 26),';
-assert.equal(composer.split(popoverBoundary).length, 2, 'Coach popover positioning boundary changed.');
-const adaptedComposer = composer.replace(popoverBoundary, `          bottom: rect.top - 26 < 160 ? viewportPadding : Math.max(viewportPadding, window.innerHeight - rect.top + 10),
-          maxHeight: Math.max(0, rect.top - 26 < 160 ? window.innerHeight - viewportPadding * 2 : rect.top - 26),`);
+// Overlaid, the chooser spans the whole composer so none of it (or the heading above) peeks out.
+let adaptedComposer = composer;
+for (const [before, after] of [
+  ['        const desiredWidth = popover === "questions" ? 560 : 384;', `        const overlay = rect.top - 26 < (popover === "questions" ? 480 : 160);
+        const desiredWidth = popover === "questions" ? Math.max(560, overlay ? rect.width : 0) : 384;`],
+  ['          bottom: Math.max(viewportPadding, window.innerHeight - rect.top + 10),\n          maxHeight: Math.max(160, rect.top - 26),', `          bottom: overlay ? viewportPadding : Math.max(viewportPadding, window.innerHeight - rect.top + 10),
+          maxHeight: Math.max(0, overlay ? window.innerHeight - viewportPadding * 2 : rect.top - 26),`],
+  // The "+" menu keeps Add files and Attach question; web search is native (see CoachSession).
+  ['    const webSearchExplanationId = `${id}-web-search-explanation`;\n', ''],
+  [`    const clearWebSearch = (): void => {
+      const input = richInputRef.current;
+      const offset = input === null ? resolvedWebSearchOffset : readRichComposer(input).webSearchOffset;
+      pendingTextareaCaretRef.current = { offset, focus: true };
+      onWebSearchChange(false);
+    };
+
+    const toggleWebSearch = (): void => {
+      if (!webSearchAvailable) return;
+      if (webSearch) {
+        clearWebSearch();
+      } else {
+        const offset = boundedOffset(value, inputRef.current?.selectionStart ?? lastTextareaSelectionRef.current);
+        pendingRichCaretRef.current = { offset, side: "after", focus: true };
+        onWebSearchChange(true, offset);
+      }
+      closePopover(false);
+    };
+
+`, ''],
+  [`            <button
+              type="button"
+              role="menuitem"
+              aria-disabled={webSearchAvailable ? undefined : "true"}
+              aria-describedby={webSearchAvailable ? undefined : webSearchExplanationId}
+              data-active={webSearch ? "true" : undefined}
+              onClick={toggleWebSearch}
+            >
+              <span className="coach-attachment-menu-icon">{attachmentIcon("web")}</span>
+              <span><strong>{t("coach.message.webSearch")}</strong><small>{webSearchAvailable ? t(webSearch ? "coach.composer.searchEnabled" : "coach.composer.findSources") : "Search service not connected"}</small></span>
+            </button>
+            <span id={webSearchExplanationId} className="sr-only">
+              Connect a search service to the local Coach server to enable web search.
+            </span>
+`, ''],
+]) {
+  assert.equal(adaptedComposer.split(before).length, 2, 'Coach composer adaptation boundary changed.');
+  adaptedComposer = adaptedComposer.replace(before, after);
+}
 const appPath = resolve(source, 'src/App.tsx');
 let adaptedApp = await readFile(appPath, 'utf8');
 assert.equal(sha256(adaptedApp), '379f6af9d2a55c59d2891d6001e424b1b3ae9fb12f27b8af2cf3f74362363c8b', 'Coach app source changed; review direct-entry adaptation.');
@@ -85,6 +195,86 @@ packs = packs.replace('return bookKnowledgeAuthority(readKnowledgePayload());', 
 await writeFile(resolve(root, 'coach/book-authority.json'), JSON.stringify(authority, null, 2) + '\n');
 // The Coach uses only the main Question Bank: its own corpus files are swapped for generated ones.
 const questionData = await coachQuestionData(root);
+// The question chooser lists questions in the app's order (topic, then number, as questions.json
+// is). Section and Difficulty narrow the list before its limit; a search shows the ranked matches,
+// then every question whose number starts with, or whose prompt contains, what was typed.
+const chooserBoundary = `    const sections = useMemo(() => {
+      if (repository === undefined) return [];
+      return [...new Set(repository.list().map(({ section }) => section))].sort((left, right) => left.localeCompare(right, "en-US"));
+    }, [repository]);
+
+    const questionResults = useMemo(() => {
+      if (repository === undefined) return [];
+      const query = questionSearch.trim();
+      const candidates = query.length === 0
+        ? repository.list()
+        : repository.search({ text: query, limit: 80 }).flatMap(({ questionId }) => {
+            const question = repository.get(questionId);
+            return question === null ? [] : [question];
+          });
+      return candidates.filter((question) => (
+        (sectionFilter.length === 0 || question.section === sectionFilter)
+        && (difficultyFilter.length === 0 || question.difficulty === difficultyFilter)
+      )).slice(0, 20);
+    }, [difficultyFilter, questionSearch, repository, sectionFilter]);
+`;
+assert.equal(adaptedComposer.split(chooserBoundary).length, 2, 'Coach question chooser boundary changed.');
+const topics = JSON.stringify([...new Set(questionData['questions.json'].map(({ section }) => section))]);
+adaptedComposer = adaptedComposer.replace(chooserBoundary, () => `    const orderedQuestions = useMemo(() => {
+      const topics = ${topics};
+      return repository === undefined ? [] : repository.list().sort((left, right) => (
+        topics.indexOf(left.section) - topics.indexOf(right.section)
+        || left.id.localeCompare(right.id, "en-US", { numeric: true })
+      ));
+    }, [repository]);
+
+    const sections = useMemo(() => [...new Set(orderedQuestions.map(({ section }) => section))], [orderedQuestions]);
+
+    const questionResults = useMemo(() => {
+      const limit = 400; // a whole topic, fast to render; the chooser says when more match
+      const capped = (list: readonly Question[]) => Object.assign(list.slice(0, limit), { total: list.length });
+      const filter = {
+        ...(sectionFilter === "" ? {} : { section: sectionFilter }),
+        ...(difficultyFilter === "" ? {} : { difficulty: difficultyFilter }),
+      };
+      const pool = orderedQuestions.filter((question) => (
+        (filter.section === undefined || question.section === filter.section)
+        && (filter.difficulty === undefined || question.difficulty === filter.difficulty)
+      ));
+      const query = questionSearch.trim().toLowerCase();
+      if (repository === undefined || query.length === 0) return capped(pool);
+      const ids = new Set(pool.map(({ id }) => id));
+      const number = query.replace(/[^a-z0-9]/g, "");
+      const words = query.split(/\\s+/);
+      const ranked = repository.search({ text: query, ...filter }).flatMap(({ questionId }) => {
+        const question = repository.get(questionId);
+        return question !== null && ids.has(question.id) ? [question] : [];
+      });
+      const plain = pool.filter(({ id, question, concept, subtopic }) => (
+        (number.length > 0 && id.toLowerCase().replace(/[^a-z0-9]/g, "").startsWith(number))
+        || words.every((word) => \`\${question} \${concept} \${subtopic}\`.toLowerCase().includes(word))
+      ));
+      return capped([...new Map([...ranked, ...plain].map((question) => [question.id, question])).values()]);
+    }, [difficultyFilter, orderedQuestions, questionSearch, repository, sectionFilter]);
+
+    // The host app's Attach request opens this chooser in the Coach view's composer.
+    useEffect(() => {
+      if (!attachmentsEnabled || !composerRef.current?.closest(".coach-view")) return;
+      const open = (): void => setPopover("questions");
+      document.addEventListener("wsp-coach-open-chooser", open);
+      return () => document.removeEventListener("wsp-coach-open-chooser", open);
+    }, [attachmentsEnabled]);
+`);
+for (const [before, after] of [
+  // Fits the search field at 320px.
+  ['placeholder={t("coach.composer.searchPlaceholder")}', 'placeholder="ID, concept, topic or question"'],
+  ['{questionResults.length === 0 ? <p role="status">{t("coach.composer.noQuestions")}</p> : (',
+    `{questionResults.total > questionResults.length ? <p className="coach-question-chooser-cap">Showing {questionResults.length.toLocaleString("en-US")} of {questionResults.total.toLocaleString("en-US")}. Pick a section or search to narrow it.</p> : null}
+              {questionResults.length === 0 ? <p role="status">{t("coach.composer.noQuestions")}</p> : (`],
+]) {
+  assert.equal(adaptedComposer.split(before).length, 2, 'Coach question chooser boundary changed.');
+  adaptedComposer = adaptedComposer.replace(before, () => after);
+}
 const { catalogVersion } = questionData['questionBankManifest.generated.json'];
 const [first] = questionData['questions.json'];
 const total = questionData['questions.json'].length.toLocaleString('en-US');

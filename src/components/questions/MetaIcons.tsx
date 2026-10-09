@@ -4,29 +4,39 @@ import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questions'
 import { TIER_LABEL, type ListTier } from '@/data/questionMeta'
 import { cn } from '@/lib/utils'
 
-// Small dark label beside its child on hover: above it, or to its left where rows would clip it.
-// The child carries the accessible name itself; the bubble is decoration.
+// Small dark label beside its child on hover and keyboard focus: above it, below it (from its left
+// or right edge, where a centered one could run off a phone screen), or to its left where rows
+// would clip it. The child carries the accessible name itself; the bubble is decoration, unless it
+// has an `id` for the child's aria-describedby. It fades in after a 150ms pause, and out at once.
 export function Tooltip({
   label,
   side = 'top',
+  id,
   children,
 }: {
   label: string
-  side?: 'top' | 'left' | 'bottom'
+  side?: 'top' | 'left' | 'bottom' | 'bottom-start' | 'bottom-end'
+  id?: string
   children: ReactNode
 }) {
   return (
     <span className="group/tip relative inline-flex">
       {children}
       <span
-        aria-hidden="true"
+        id={id}
+        role={id ? 'tooltip' : undefined}
+        aria-hidden={id ? undefined : true}
         className={cn(
-          'pointer-events-none absolute z-30 rounded-md bg-ink-strong px-2 py-1 text-[11px] font-medium whitespace-nowrap text-on-ink opacity-0 transition-opacity delay-150 group-focus-within/tip:opacity-100 group-hover/tip:opacity-100',
+          'pointer-events-none absolute z-30 rounded-md bg-ink-strong px-2 py-1 text-[11px] font-medium whitespace-nowrap text-on-ink opacity-0 transition-opacity group-focus-within/tip:opacity-100 group-focus-within/tip:delay-150 group-hover/tip:opacity-100 group-hover/tip:delay-150',
           side === 'top'
             ? 'bottom-full left-1/2 mb-1.5 -translate-x-1/2'
             : side === 'bottom'
               ? 'top-full left-1/2 mt-1.5 -translate-x-1/2'
-              : 'top-1/2 right-full mr-1.5 -translate-y-1/2',
+              : side === 'bottom-start'
+                ? 'top-full left-0 mt-1.5'
+                : side === 'bottom-end'
+                  ? 'top-full right-0 mt-1.5'
+                  : 'top-1/2 right-full mr-1.5 -translate-y-1/2',
         )}
       >
         {label}
@@ -66,13 +76,18 @@ export function DifficultyIcon({ level, className }: { level: Difficulty; classN
   )
 }
 
-// How often a question is asked for the role: a flame for always, a loop for frequently.
+// How often a question is asked for the role: a flame for always, a loop for frequently. Ink, not a
+// difficulty or progress color, so it never reads as either.
 export function TierIcon({ tier, className }: { tier: ListTier; className?: string }) {
   const Icon = tier === 'must-know' ? Flame : Repeat
   return (
     <Icon
       aria-hidden="true"
-      className={cn('size-3.5', tier === 'must-know' ? 'text-level-hard' : 'text-meter', className)}
+      className={cn(
+        'size-3.5',
+        tier === 'must-know' ? 'text-ink-strong' : 'text-icon-muted',
+        className,
+      )}
       strokeWidth={2}
     />
   )
@@ -86,8 +101,8 @@ export const MetaPipe = () => (
 )
 
 // How often it's asked for the role (when it's on the role's list), how hard it is, and how many
-// ways it's asked. Sits under the question. `hideWays` leaves out "Asked N ways", for pages that
-// show it as a control of their own.
+// wordings it has. Sits under the question. `hideWays` leaves out "N wordings", for pages that show
+// it as a control of their own.
 export function QuestionMeta({
   question: x,
   tier,
@@ -114,7 +129,7 @@ export function QuestionMeta({
       {!hideWays && x.variants && x.variants.length > 0 && (
         <span className="flex items-center gap-1.5">
           <MessagesSquare aria-hidden="true" className="size-3.5 text-icon-muted" strokeWidth={2} />
-          Asked {x.variants.length + 1} ways
+          {x.variants.length + 1} wordings
         </span>
       )}
     </span>

@@ -61,7 +61,7 @@ try {
             ['questions', 'Clear search', 'Search your list'],
             ['sessions', 'Clear search', 'Search all sessions'],
             ['progress', 'How your level is worked out'],
-            ['mock-interviews/new', 'Back to Mock Interviews'],
+            ['mock-interviews/new', 'Back to Sessions'],
           ]) {
             await page.goto(`${origin}/WSP%20Interview%20Prep.html#/${route}`)
             if (search)
@@ -111,7 +111,7 @@ try {
         }
         if (width === 390) {
           await page.goto(`${origin}/WSP%20Interview%20Prep.html#/sessions/bh-s-2`)
-          const dots = page.locator('[aria-label="Coach is typing"] .animate-bounce')
+          const dots = page.locator('[aria-label="Coach is typing"] .wsp-typing-dot')
           await dots.first().waitFor()
           check(
             await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches),

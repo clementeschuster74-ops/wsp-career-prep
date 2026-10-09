@@ -72,8 +72,9 @@ before a new release can start.
 `render.yaml` is the optional configuration for a separate new free service, not a command to
 replace the existing service. Do not apply that Blueprint for the requested replacement.
 
-Provider keys are server-only Render settings: `DEEPSEEK_API_KEY` for text Coach, Resume AI and the study plan,
-`GEMINI_API_KEY` for live voice, `ANTHROPIC_API_KEY` for interview drills/study/mock AI, and optional
+Provider keys are server-only Render settings: `DEEPSEEK_API_KEY` for text Coach, Resume AI and the
+study plan, `OPENAI_API_KEY` for GPT-Live voice (read by the gateway only), `GEMINI_API_KEY` for Resume
+document vision, job search and dictation, `ANTHROPIC_API_KEY` for interview drills/study/mock AI, and optional
 `ELEVENLABS_API_KEY` plus `ELEVENLABS_VOICE_ID` for spoken interview audio. Without keys, exports,
 editing, practice and browser persistence still work, but provider-backed features remain unavailable
 or use the existing explicit offline fallbacks. The hosted supervisor requires either an optional
@@ -97,10 +98,8 @@ forms; `node scripts/check-mobile-navigation.mjs` checks menu motion and reduced
 `node scripts/check-draft-retention.mjs` checks unsent Study, practice and mock setup drafts.
 These checks reject non-local origins and save screenshots under `output/mobile/`.
 
-Resume Coach starts in text mode. Voice explicitly opens the existing live session and shows its
-orb above the same composer; Mute/Unmute controls the microphone, and End voice releases audio and
-returns to text without clearing the draft. Press Voice again to restart. The focused
-`node resume-builder/check-voice.mjs` uses synthetic audio/provider responses, not a real microphone.
+Voice is GPT-Live with DeepSeek answering through the Coach; see the "Voice lifecycle" section
+of `docs/combined-workspace.md`. Resume Coach's old Gemini live voice is hidden; dictation stays.
 
 Editable laptop designs: [WSP combined workspace in Figma](https://www.figma.com/design/fN4MJtZkng1SjjqL1kOhQf).
 
@@ -152,8 +151,7 @@ sessions and mock interviews to scripted replies.
   - `mock/`: Mock Interviews (the setup coordinator, the interview, results)
   - `report/`: Progress, the landing page (next step, practice grid, level, topics)
   - `home/`: Study Sessions' cards, topic tabs and For you
-  - `sidebar/`: main nav, recent sessions and interviews, the demo progress menu
-  - `search/`: search across study history (⌘K)
+  - `sidebar/`: main nav, the theme switch and the demo progress menu
   - `shared/`: pieces several pages use (role picker, list search box)
 - `src/data/`
   - `questions/`, `variants/`: the 2,020 questions and their alternate wordings

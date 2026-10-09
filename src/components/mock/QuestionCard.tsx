@@ -95,10 +95,10 @@ export function QuestionCard({
     <div
       role="dialog"
       aria-label={title}
-      className="mb-2 rounded-2xl border border-card-border-hover bg-surface p-2 shadow-sm"
+      className="mb-2 rounded-xl border border-card-border-hover bg-surface p-2"
     >
       <p className="px-2 pt-1.5 pb-2 text-[14.5px] leading-snug text-ink-strong">{title}</p>
-      <div className="max-h-[min(40dvh,360px)] divide-y divide-card-border overflow-y-auto">
+      <div className="divide-y divide-card-border">
         {options.map((o, i) => {
           const on = multi?.selected.includes(o.id)
           const focused = focus === i
@@ -159,7 +159,7 @@ export function QuestionCard({
             aria-hidden="true"
             className="flex size-7 shrink-0 items-center justify-center rounded-md bg-row text-muted"
           >
-            <Pencil className="size-3.5" strokeWidth={2} />
+            <Pencil className="size-3.5" strokeWidth={1.75} />
           </span>
           {writing ? (
             <input
@@ -177,13 +177,13 @@ export function QuestionCard({
                 }
               }}
               placeholder="Say what you want instead"
-              className="h-7 min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-placeholder"
+              className="h-10 min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-placeholder"
             />
           ) : (
             <button
               type="button"
               onClick={() => setWriting(true)}
-              className="h-7 min-w-0 flex-1 text-left text-[14px] text-muted hover:text-ink-strong"
+              className="h-10 min-w-0 flex-1 text-left text-[14px] text-muted hover:text-ink-strong"
             >
               Something else
             </button>
@@ -222,7 +222,7 @@ function Action({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'h-8 shrink-0 rounded-lg px-3 text-[13px] transition-colors disabled:opacity-40',
+        'h-10 shrink-0 rounded-lg px-4 text-[13px] transition-colors disabled:border-card-border disabled:bg-tab disabled:text-muted',
         primary
           ? 'bg-brand font-medium text-page hover:brightness-95'
           : 'border border-card-border-hover text-ink hover:bg-row',
