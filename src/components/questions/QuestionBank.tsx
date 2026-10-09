@@ -2,7 +2,6 @@ import {
   ArrowDownUp,
   Calculator,
   ChartNoAxesColumnIncreasing,
-  CircleCheck,
   ChevronLeft,
   Flame,
   Gauge,
@@ -10,12 +9,13 @@ import {
   Goal,
   LibraryBig,
   Star,
+  TriangleAlert,
 } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { useRole } from '@/lib/role'
-import { DifficultyIcon, TierIcon, Tooltip } from '@/components/questions/MetaIcons'
+import { CrownIcon, DifficultyIcon, TierIcon, Tooltip } from '@/components/questions/MetaIcons'
 import { QuestionDetail, type Browsing } from '@/components/questions/QuestionDetail'
 import { QuestionRow } from '@/components/questions/QuestionRow'
 import { YourList } from '@/components/questions/YourList'
@@ -79,9 +79,8 @@ export function QuestionBank({
   const scores = view.scores
   const starredOnly = view.starred
   const sort: SortId = view.sort ?? 'number'
-  // The view tabs' underline and the Mastered / Weak thumb slide to what's selected.
+  // The view tabs' underline slides to what's selected.
   const viewTabs = useIndicator<HTMLDivElement>(yours)
-  const scoreThumb = useIndicator<HTMLDivElement>(scores.join())
   // Filter changes replace the history entry and go back to page 1.
   const update = (patch: Partial<QuestionView>) =>
     navigate(
@@ -281,7 +280,7 @@ export function QuestionBank({
       options: SCORE_BANDS.map((b) => ({
         id: b.id,
         label: b.label,
-        icon: <ScoreDot band={b.id} />,
+        icon: scoreIcon(b.id, scores.includes(b.id)),
       })),
     },
   ]
@@ -319,12 +318,6 @@ export function QuestionBank({
     </div>
   )
 
-  // The quick study-state filters. Mastered and Weak are two ends of the latest score, so they're
-  // one choice; Starred is a bookmark and combines with either.
-  const scoreStates = [
-    { label: 'Mastered', band: '8-10', hint: 'Latest drill scored 8–10', icon: CircleCheck },
-    { label: 'Weak', band: '0-4', hint: 'Latest drill scored below 5', icon: Gauge },
-  ] as const
   // The filters behind the open question's list, for its "Browsing" line, each removable there.
   const scope = yours ? (listTopic ? `Your list: ${listTopic}` : 'Your list') : chapter
   const browsingFor = (set: (patch: Partial<QuestionView>) => void): Browsing => ({
@@ -359,7 +352,7 @@ export function QuestionBank({
         label:
           scoreStates.find((x) => x.band === b.id)?.label ??
           (b.id === 'none' ? b.label : `Score ${b.label}`),
-        icon: <ScoreDot band={b.id} />,
+        icon: scoreIcon(b.id, true),
         remove: () => set({ scores: scores.filter((x) => x !== b.id) }),
       })),
       ...(starredOnly
@@ -367,7 +360,7 @@ export function QuestionBank({
             {
               key: 'starred',
               label: 'Starred',
-              icon: <Star className="size-3.5" strokeWidth={2} />,
+              icon: <Star className="size-3.5 fill-current text-star" strokeWidth={2} />,
               remove: () => set({ starred: false }),
             },
           ]
@@ -478,13 +471,11 @@ export function QuestionBank({
       )}
     </p>
   )
-  // `thumb`: the group's sliding indicator shows which is on, instead of the button's own tint.
-  const stateButton = (on: boolean, thumb = false) =>
+  // A study-state toggle: `active` colors it when on; off, it's muted ink with a row hover.
+  const stateButton = (on: boolean, active: string) =>
     cn(
       'flex min-h-[30px] items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors max-[700px]:px-2',
-      on
-        ? cn('text-brand', !thumb && 'bg-brand-soft')
-        : 'text-ink hover:bg-row hover:text-ink-strong',
+      on ? active : 'text-ink hover:bg-row hover:text-ink-strong',
     )
   const stateGroup =
     'flex items-stretch gap-0.5 rounded-lg border border-control-border bg-surface p-[3px] max-[700px]:p-0'
@@ -576,28 +567,27 @@ export function QuestionBank({
           aria-label="Question progress"
           className="flex gap-2 max-[700px]:order-last"
         >
-          <div
-            ref={scoreThumb}
-            className={cn(stateGroup, 'slide-indicator before:rounded-md before:bg-brand-soft')}
-          >
-            {scoreStates.map(({ label, band, hint, icon: Icon }) => {
-              const on = scores.includes(band)
-              return (
-                <Tooltip key={band} label={hint} id={`${hintId}-${band}`} side="bottom-start">
+          {scoreStates.map(({ label, band, hint, icon: Icon, color, filled, tint }) => {
+            const on = scores.includes(band)
+            return (
+              <div key={band} className={stateGroup}>
+                <Tooltip label={hint} id={`${hintId}-${band}`} side="bottom-start">
                   <button
                     type="button"
                     aria-pressed={on}
                     aria-describedby={`${hintId}-${band}`}
-                    onClick={() => update({ scores: on ? [] : [band] })}
-                    className={stateButton(on, true)}
+                    onClick={() =>
+                      update({ scores: on ? scores.filter((x) => x !== band) : [...scores, band] })
+                    }
+                    className={stateButton(on, cn(color, tint, filled && '[&>svg]:fill-current'))}
                   >
                     <Icon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
                     {label}
                   </button>
                 </Tooltip>
-              )
-            })}
-          </div>
+              </div>
+            )
+          })}
           <div className={stateGroup}>
             <Tooltip label="Your saved questions" id={`${hintId}-starred`} side="bottom-end">
               <button
@@ -605,7 +595,7 @@ export function QuestionBank({
                 aria-pressed={starredOnly}
                 aria-describedby={`${hintId}-starred`}
                 onClick={() => update({ starred: !starredOnly })}
-                className={stateButton(starredOnly)}
+                className={stateButton(starredOnly, 'bg-star/10 text-star')}
               >
                 <Star aria-hidden="true" className="star-fill size-3.5" strokeWidth={1.75} />
                 Starred
@@ -866,6 +856,43 @@ function ScoreDot({ band }: { band: ScoreBand }) {
               : 'bg-level-easy',
       )}
     />
+  )
+}
+
+// The study-state toggles: Mastered and Weak each add or remove their band, so both can be on at
+// once. `color` is the icon and label color, also in the Browsing chips; `tint` is the on-state
+// background; `filled` says whether the icon fills in when on (the triangle's "!" would vanish).
+const scoreStates = [
+  {
+    label: 'Mastered',
+    band: '8-10',
+    hint: 'Latest drill scored 8–10',
+    icon: CrownIcon,
+    color: 'text-brand',
+    filled: true,
+    tint: 'bg-brand-soft',
+  },
+  {
+    label: 'Weak',
+    band: '0-4',
+    hint: 'Latest drill scored below 5',
+    icon: TriangleAlert,
+    color: 'text-weak',
+    filled: false,
+    tint: 'bg-weak/10',
+  },
+] as const
+
+// A score band's icon in its color, filled when it's on; the other bands keep their dot.
+const scoreIcon = (band: ScoreBand, on: boolean) => {
+  const state = scoreStates.find((x) => x.band === band)
+  return state ? (
+    <state.icon
+      className={cn('size-3.5', state.color, on && state.filled && 'fill-current')}
+      strokeWidth={2}
+    />
+  ) : (
+    <ScoreDot band={band} />
   )
 }
 

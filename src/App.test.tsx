@@ -949,8 +949,19 @@ test('Weak, Starred and Mastered shortcuts use existing scores and saved stars',
   expect(window.location.search).toContain('score=0-4')
   await user.click(shortcuts.getByRole('button', { name: 'Starred' }))
   expect(screen.getByRole('button', { name: /^ACC-5\D/ })).toBeInTheDocument()
+  // Mastered adds its band beside Weak's, so both stay on until one is turned off
   await user.click(shortcuts.getByRole('button', { name: 'Mastered' }))
+  expect(shortcuts.getByRole('button', { name: 'Weak' })).toHaveAttribute('aria-pressed', 'true')
+  expect(shortcuts.getByRole('button', { name: 'Mastered' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await user.click(shortcuts.getByRole('button', { name: 'Weak' }))
   expect(shortcuts.getByRole('button', { name: 'Weak' })).toHaveAttribute('aria-pressed', 'false')
+  expect(shortcuts.getByRole('button', { name: 'Mastered' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   expect(main().queryByRole('button', { name: /^ACC-\d+/ })).not.toBeInTheDocument()
   // The empty view and the filter chip name the band as the toolbar does
   expect(

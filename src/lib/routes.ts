@@ -95,12 +95,13 @@ export type QuestionView = {
   page: number
 }
 
-// One value per filter (an older link with several keeps the first).
-const pick = <T extends string>(raw: string | null, allowed: readonly { id: T }[]) =>
+// One value per filter (an older link with several keeps the first), unless `max` allows more:
+// score bands, since Mastered and Weak can be on together.
+const pick = <T extends string>(raw: string | null, allowed: readonly { id: T }[], max = 1) =>
   allowed
     .map((a) => a.id)
     .filter((id) => raw?.split(',').includes(id))
-    .slice(0, 1)
+    .slice(0, max)
 
 export function readQuestionView(params: URLSearchParams): QuestionView {
   return {
@@ -109,7 +110,7 @@ export function readQuestionView(params: URLSearchParams): QuestionView {
     tiers: pick(params.get('tier'), LIST_TIERS),
     q: params.get('q') ?? '',
     difficulties: pick(params.get('difficulty'), DIFFICULTIES),
-    scores: pick(params.get('score'), SCORE_BANDS),
+    scores: pick(params.get('score'), SCORE_BANDS, Infinity),
     starred: params.get('starred') === '1',
     concept: params.get('concept'),
     sort: SORTS.find((s) => s.id === params.get('sort'))?.id ?? 'number',

@@ -328,7 +328,7 @@ export function QuestionDetail({
               }}
               className={cn(
                 'flex size-9 items-center justify-center rounded-lg border border-control-border transition-colors hover:bg-row',
-                starred ? 'text-ink-strong' : 'text-icon-muted hover:text-ink-strong',
+                starred ? 'text-star' : 'text-icon-muted hover:text-ink-strong',
               )}
             >
               <Star className="star-fill size-4" strokeWidth={1.75} />
@@ -622,7 +622,7 @@ function Contents({
             className={cn(
               'flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-control-border px-2.5 text-[12.5px] whitespace-nowrap transition-colors',
               starredOnly
-                ? 'border-brand bg-brand-soft font-medium text-brand'
+                ? 'border-star bg-star/10 font-medium text-star'
                 : 'text-ink hover:bg-row',
             )}
           >
@@ -658,7 +658,7 @@ function Contents({
                   {progress.starred[x.id] && (
                     <Star
                       aria-label="Starred"
-                      className="mt-0.5 size-3.5 shrink-0 fill-current text-ink-strong"
+                      className="mt-0.5 size-3.5 shrink-0 fill-current text-star"
                       strokeWidth={1.75}
                     />
                   )}
