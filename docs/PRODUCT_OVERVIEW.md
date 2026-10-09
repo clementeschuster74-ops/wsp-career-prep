@@ -197,18 +197,18 @@ for your role, with every question one tab away under **All questions**.
 
 ### The question page
 
-- The question as the heading, with its details: **last score** ("Last score: 7/10" or "Not yet
-  scored"), difficulty, and "N wordings" (expands to the variants).
-- **Drill this question** and **Show answer**. The answer stays hidden by default so you test
-  yourself first; **Space** also reveals it.
-- **Always show answers** (a labeled switch beside Show answer): a browsing preference for the
-  questions to come. It never changes the question you're on.
+- A study card: the breadcrumb (topic / section / number), difficulty and the **last score**
+  ("Last score 7/10" or "Not yet scored"), then the question, large and centered.
+- **Reveal answer** (or **Space**) shows the ideal answer, the other ways it's asked ("Also asked
+  as") and the key points. The answer starts hidden on every question so you test yourself first.
+- **Mastered**, **Weak** and **Star** beside it, and a **…** menu with **Report a problem** (sent
+  to the Coach's question-reports service; the page says whether it went).
+- **Back / Next** under the question with where you are ("3 of 226"), plus the arrow keys and a
+  Shortcuts list; on phones they're a bar at the bottom of the screen.
 - **Filters** and **Contents** at the top: Contents lists every question in the list you're
   stepping through (searchable, with a Starred view and topic switch).
-- **Previous / Next** in a footer pinned to the bottom of the screen, with the neighbors' titles,
-  plus arrow buttons at the top and the arrow keys. While a drill is open its answer box takes the
-  footer's place.
-- **Star** to save a question.
+- **Ask Coach about this question** beside the card opens the drill (typed or out loud) in a panel
+  beside it on a laptop, full screen on tablets and phones.
 
 **Why:** the page is built for self-testing, which is how people actually prepare: read the
 question, try it (out loud), then check. The drill lives right on this page so practicing is one
@@ -419,12 +419,12 @@ How you're doing on the material that matters for your role, and what to do next
 - Your **level** is the lower of what the two support, so a few great drills can't look advanced,
   and lots of shaky ones can't either:
 
-| Level                | Coverage         | Average score                                  |
-| -------------------- | ---------------- | ---------------------------------------------- |
-| Intern               | (starting point) |                                                |
-| Analyst              | 25%              | 6+                                             |
-| Associate            | 60%              | 7.5+                                           |
-| Managing Director    | 85%              | 8.5+, and half your frequently-asked questions |
+| Level             | Coverage         | Average score                                  |
+| ----------------- | ---------------- | ---------------------------------------------- |
+| Intern            | (starting point) |                                                |
+| Analyst           | 25%              | 6+                                             |
+| Associate         | 60%              | 7.5+                                           |
+| Managing Director | 85%              | 8.5+, and half your frequently-asked questions |
 
 - **Managing Director is the goal**; the other levels are milestones. The level line fills by how
   far you are toward the next milestone, and a line names the goal and what's left, in order
