@@ -84,6 +84,13 @@
         "displayName": "Hairline",
         "canonical": "#dfe6e1"
       },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control Border",
+        "canonical": "#7f8d84",
+        "dark": "#617669",
+        "purpose": "Borders of form controls: search fields and filter buttons."
+      },
       "level-easy": {
         "role": "semantic",
         "displayName": "Easy",
@@ -201,7 +208,7 @@
       "refersTo": "input-search",
       "description": "List search with icon.",
       "html": "<label class=\"ds-search\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input placeholder=\"Search all questions\"></label>",
-      "css": ".ds-search{display:flex;align-items:center;gap:6px;height:30px;width:280px;padding-left:10px;border:1px solid var(--color-card-border-hover,#bdcdc2);border-radius:6px;background:var(--color-surface,#fff);color:var(--color-search-icon,#747474)}.ds-search:focus-within{border-color:var(--color-search-border-focus,#b9bec4)}.ds-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:400 12.5px Inter,system-ui,sans-serif;color:var(--color-ink,#1f242b);caret-color:var(--color-brand,#236747)}"
+      "css": ".ds-search{display:flex;align-items:center;gap:6px;min-height:38px;width:340px;max-width:100%;padding-left:10px;border:1px solid var(--color-control-border,#7f8d84);border-radius:8px;background:var(--color-surface,#fff);color:var(--color-search-icon,#747474)}.ds-search:has(input:focus-visible){outline:2px solid var(--color-focus,#287d56);outline-offset:3px}.ds-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:400 13px Inter,system-ui,sans-serif;color:var(--color-ink,#1f242b);caret-color:var(--color-brand,#236747)}"
     },
     {
       "name": "Topic Chip",

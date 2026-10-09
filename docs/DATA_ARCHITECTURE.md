@@ -10,7 +10,7 @@ things work today, what's wrong with that, and the proposed design. Read it alon
   Bank opens on your list, the Report Card measures against it, mock interviews draw from it, and
   Study Sessions' For you recommends sessions teaching your weak spots, then ones you've started,
   then the ones whose concepts cover the most of it. The old frequency tags are gone from the data.
-  Students see the tiers as **Always asked** (must-know) and **Usually asked** (essential).
+  Students see the tiers as **Always asked** (must-know) and **Frequently asked** (essential).
 - **Open review items:** [TIER_REVIEW.md](TIER_REVIEW.md) (questions to write, product decisions,
   and judgment calls for instructors).
 - **Last updated:** October 5, 2026
@@ -220,7 +220,7 @@ sessionCoverage(role)                             // must-know and essential con
 
 The Question Bank, Study Sessions, Mock Interviews and Report Card all read from it. The four rules
 in [How each screen decides what matters](#how-each-screen-decides-what-matters) are deleted. The
-labels students see (Always asked, Usually asked) are `LIST_TIERS` in `src/data/questionMeta.ts`.
+labels students see (Always asked, Frequently asked) are `LIST_TIERS` in `src/data/questionMeta.ts`.
 
 Data change: each question gets a per-role tier, replacing `frequency`. The pilots keep tiers in a
 separate file per topic, `src/data/tiers/<topic>.json`, keyed by question number with a one-line
@@ -252,7 +252,7 @@ Each screen gets the same two layers: **what you need first, everything else beh
 
 | Screen              | First                                                                                           | Behind it                         |
 | ------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------- |
-| **Question Bank**   | Your list: one list, each row marked Always or Usually asked, sorted by number by default       | All questions, topic by topic     |
+| **Question Bank**   | Your list: one list, each row marked Always or Frequently asked, sorted by number by default    | All questions, topic by topic     |
 | **Study Sessions**  | Sessions teaching list concepts you're weak on or haven't covered                               | The full library                  |
 | **Mock Interviews** | Suggestions drawn from your list: what needs work, a weak-topic tune-up, always-asked not tried | Custom setup from the coordinator |
 | **Report Card**     | Coverage and strength on your list's must-know, with half the essential for the top level       | Per-topic next steps              |
@@ -541,7 +541,7 @@ All steps are built; what's left is step 1's instructor review.
 - **Frequency:** the old role-independent always / often / sometimes tag. Replaced by tiers and
   removed from the data.
 - **Tier:** a question's importance for one role: must-know, essential, or other. Students see
-  must-know as "Always asked" and essential as "Usually asked" (`LIST_TIERS` in
+  must-know as "Always asked" and essential as "Frequently asked" (`LIST_TIERS` in
   `src/data/questionMeta.ts`).
 - **Your list:** a role's must-know plus essential questions. The shared definition of what matters.
 - **Concept:** one idea a student must understand. Questions test concepts; sessions teach them.
