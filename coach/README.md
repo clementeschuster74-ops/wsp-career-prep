@@ -36,6 +36,6 @@ The original4194 saved conversations, Books and settings remain on their origina
 - Live Text Coach returned HTTP200 and rendered a correct depreciation explanation for one synthetic financial question, using isolated browser storage. See `evidence/text-coach-live.png`.
 - Actual voice authentication issued a token (HTTP200), but Gemini closed the WebSocket with code1011 before setup completed, categorized as billing/quota. No audio was received and no physical microphone was activated. The visible recovery explains that account limit and offers Keep typing. Provider billing must be resolved before live spoken conversation can be verified; this integration does not change billing or purchase credits.
 
-The original integration evidence above is historical. Current local UI verification, including emulated phone layouts, is recorded in `docs/mobile-verification.md`. Physical devices, live microphone input and successful Gemini speech output remain unverified.
+The original integration evidence above is historical. Current local UI verification, including emulated phone layouts, uses the `scripts/check-mobile*.mjs` browser checks. Physical devices, live microphone input and successful Gemini speech output remain unverified.
 
 `node coach/check-navigation.mjs` checks Paper LBO entry, hidden duplicate navigation, original back behavior and the Coach mock starter routing signal without creating a second chat drill.

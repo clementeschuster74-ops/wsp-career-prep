@@ -2,3 +2,7 @@ dist
 node_modules
 package-lock.json
 docs/*.html
+
+# Vendored Claude Code skills and Impeccable output
+.claude/
+.impeccable/
