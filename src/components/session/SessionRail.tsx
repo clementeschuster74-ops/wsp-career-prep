@@ -44,7 +44,7 @@ export function SessionSheetButton(props: Props) {
         aria-haspopup="dialog"
         onClick={() => sheet.current?.showModal()}
       >
-        Concept {n} of {syllabus.length}
+        <span className="max-[430px]:sr-only">Concept</span> {n} of {syllabus.length}
       </button>
       {/* A native modal dialog: focus stays inside, Escape closes it, focus returns. */}
       <dialog
