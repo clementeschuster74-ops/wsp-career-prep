@@ -231,7 +231,7 @@ test('a suggested interview skips to the confirmation, with a way out', async ()
   const grid = within(screen.getByRole('region', { name: 'All interviews' }))
   await user.click(grid.getByRole('button', { name: /^Technical screen/ }))
   rerender(<Page />)
-  expect(thread().getByText('Give me a technical screen mock interview.')).toBeInTheDocument()
+  expect(thread().getByText('Give me a mock interview on technical screen.')).toBeInTheDocument()
   expect(
     thread().getByText(
       /^You picked Technical screen\. A concentrated technical interview .* It’s about 8 questions \(20 min\) at standard difficulty\./,
