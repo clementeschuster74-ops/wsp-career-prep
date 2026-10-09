@@ -289,6 +289,7 @@ const shownCount = () => {
     : main().getAllByRole('button', { name: /^[A-Z]+-\d+/ }).length
 }
 
+// A heavy full render: 15s, since it passes in ~2s alone but overruns 5s when the whole suite shares the CPU
 test('question bank filters by difficulty and score', async () => {
   const user = userEvent.setup()
   render(<App />)
@@ -342,7 +343,7 @@ test('question bank filters by difficulty and score', async () => {
 
   // One topic at a time; there's no All topics tab
   expect(screen.queryByRole('tab', { name: 'All topics' })).not.toBeInTheDocument()
-})
+}, 15_000)
 
 test('students star questions and filter to their starred ones', async () => {
   resetProgress()
