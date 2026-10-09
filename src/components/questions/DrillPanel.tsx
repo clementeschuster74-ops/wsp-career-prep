@@ -491,6 +491,11 @@ export function DrillPanel({
     else if (messages.length > 1)
       endRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [messages.length, lastFrom])
+  // Voice mode sits at the drill's bottom, right above the pinned message box: bring it into view
+  // so the orb, caption and status aren't left under the box or below the fold on short screens.
+  useEffect(() => {
+    if (view === 'voice') rootRef.current?.scrollIntoView?.({ block: 'end' })
+  }, [view])
 
   return (
     // In place of the answer, under the question, on the page itself: no card and no scrolling box.
@@ -499,7 +504,8 @@ export function DrillPanel({
     <section
       ref={rootRef}
       aria-label={stage.kind === 'study' ? 'Study session' : 'Drill'}
-      className="flex min-h-[360px] flex-1 flex-col"
+      // Voice mode sizes the drill to the orb, caption and status; the chat gets a floor.
+      className={cn('flex flex-1 flex-col', view === 'chat' && 'min-h-[360px]')}
     >
       {/* The ways out: give up and see the answer, or just stop. A study session doesn't show its
           concepts here; the coach says what it covers, and tracks them behind the scenes. */}
@@ -661,8 +667,9 @@ export function VoiceView({
     <div className="flex min-h-min flex-1 flex-col items-center px-6 pt-2 pb-2">
       <div
         className={cn(
-          'flex min-h-10 w-full flex-1 items-end justify-center',
-          fit && '[container-type:size]',
+          'flex w-full flex-1 items-end justify-center',
+          // The drill grows to hold the full orb; the mock's fixed stage shrinks it to fit
+          fit ? '[container-type:size] min-h-10' : 'min-h-min',
         )}
       >
         <button
@@ -690,16 +697,16 @@ export function VoiceView({
         </p>
       )}
 
-      <div className="mt-1 w-full shrink-0 text-center">
+      {/* Keeps its line when the cue is for screen readers only, so nothing jumps as it shows */}
+      <div className="mt-1 min-h-lh w-full shrink-0 text-center text-[14px]">
         {error && (
-          <p role="alert" className="text-[14px] text-level-hard">
+          <p role="alert" className="text-level-hard">
             {error}
           </p>
         )}
         <p
           role="status"
           className={cn(
-            'text-[14px]',
             phase === 'missed' && !muted ? 'text-ink-strong' : 'text-muted',
             !muted && !error && (phase === 'speaking' || phase === 'thinking') && 'sr-only',
           )}
