@@ -315,6 +315,10 @@ Learning the ideas behind the questions, with an AI tutor, one concept at a time
   unfinished conversation (from the past week). **New conversation** (in "In this session", once
   you've said something) begins a fresh one; earlier ones stay saved and are found through Search history.
   Starting from a drill or the Report Card always starts a new conversation.
+- **Your own notes:** the composer's **+** adds text files (.txt, .md, .csv, .json; up to 3, 12 KB
+  each, as in Chat) to your next message, for the tutor to discuss. Only their names are saved in
+  the conversation. On the AI Coach's Study, a message sent with files opens the best-matching
+  session as a new conversation that starts with it.
 - **Inline from a drill:** the same tutor, saved the same way, but it carries on from the drill:
   "OK, this question is covered in our … study session. You can always find it under Study
   Sessions, but we'll start it right here."

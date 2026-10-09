@@ -409,6 +409,12 @@ Mock, chevron) whose radio menu opens upward from the bottom-pinned composer; in
 conversation it is a quiet Muted label, because the mode is fixed there. In a narrow composer the
 field takes the first row and +, the mode, dictation and send share the second.
 
+**`+` menu.** Only what attaches to the next message, plus a way in where there's no other:
+Chat has Add files and Attach question; Study (start screen) has Add files; a tutored study
+session has Add files and Attach question; Mock on the start screen has Browse all interviews.
+Added text files show as removable Row Tint chips in a wrapping row above the field, under an
+attached question when there's one.
+
 ### AI Coach start
 
 Laid out like a chat app's start, short and calm: the header (title left, the switch centred, the

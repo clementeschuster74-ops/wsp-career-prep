@@ -274,7 +274,11 @@
     grid-row: 3;
   }
 }
-/* Files added in Chat: a wrapping row of the same pills, each with its remove button. */
+/* Added files: a wrapping row of the same pills, each with its remove button (under an attached
+   question when there's one). */
+.wsp-composer-attachment > * + .wsp-composer-files {
+  margin-top: 6px;
+}
 .wsp-composer-files {
   display: flex;
   flex-wrap: wrap;
