@@ -19,7 +19,7 @@ import { CURRICULA, type Chapter } from '@/data/curriculum'
 import { useProgress } from '@/data/progress'
 import { useRole } from '@/lib/role'
 import { useWeakLessons } from '@/lib/weakLessons'
-import { tabKeys, viewTab } from '@/lib/utils'
+import { rovingTabs, viewTab } from '@/lib/utils'
 import { isAIMode, PAGES } from '@/data/nav'
 import { findLesson, type SessionRef } from '@/data/sessions'
 import { goToAIWorkspace, goToPage, rememberPlace } from '@/lib/lastPlace'
@@ -252,7 +252,7 @@ export default function App() {
               </div>
               <div className="study-library-toolbar mt-4 flex flex-wrap items-center justify-between gap-3">
                 {/* For you, or the whole library; status is a filter on the library */}
-                <div role="tablist" aria-label="Show" onKeyDown={tabKeys} className="flex gap-6">
+                <div role="tablist" aria-label="Show" {...rovingTabs} className="flex gap-6">
                   {[
                     { label: 'For you', on: forYou, all: false },
                     { label: 'All sessions', on: !forYou, all: true },

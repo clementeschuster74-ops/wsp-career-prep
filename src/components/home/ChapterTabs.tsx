@@ -1,5 +1,5 @@
 import { CHAPTERS, type Chapter } from '@/data/curriculum'
-import { cn, tabKeys } from '@/lib/utils'
+import { cn, rovingTabs } from '@/lib/utils'
 
 // Topic chips, one per topic: the selected one is highlighted in the brand green. They wrap onto
 // another row when they don't fit; phones get a select instead.
@@ -67,7 +67,7 @@ export function ChapterTabs({
           )}
         </select>
       </label>
-      <div role="tablist" aria-label="Topic" onKeyDown={tabKeys} className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Topic" {...rovingTabs} className="flex flex-wrap gap-2">
         {order.map((c) => tab(c, value === c, () => onChange(c), c, count?.(c)))}
         {all && tab('all', value === null, all.onSelect, all.label, all.count)}
       </div>

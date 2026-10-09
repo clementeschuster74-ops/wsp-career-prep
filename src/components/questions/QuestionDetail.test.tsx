@@ -82,6 +82,14 @@ test('a drill takes over the bottom bar: its answer box, not Previous and Next',
   )
   const steps = () => screen.queryByRole('navigation', { name: 'Previous and next question' })
   expect(steps()).toBeInTheDocument()
+  // Focus starts on the question, not the page
+  expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+  // The answer card reads in the order it shows: Drill, then Show answer, then the switch
+  const drill = screen.getByRole('button', { name: 'Drill this question' })
+  const show = screen.getByRole('button', { name: 'Show answer' })
+  const always = screen.getByRole('switch')
+  expect(drill.compareDocumentPosition(show) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(show.compareDocumentPosition(always) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   // The answers switch is labeled on screen, and the topic crumb links to the topic
   expect(screen.getByRole('switch')).toHaveTextContent('Always show answers')
   await user.click(screen.getByRole('button', { name: 'Accounting' }))
@@ -95,4 +103,6 @@ test('a drill takes over the bottom bar: its answer box, not Previous and Next',
   )
   await user.click(screen.getAllByRole('button', { name: 'End drill' })[0])
   expect(steps()).toBeInTheDocument()
+  // Ending the drill puts focus back on the Drill button
+  expect(screen.getByRole('button', { name: 'Drill this question' })).toHaveFocus()
 })

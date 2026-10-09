@@ -40,7 +40,7 @@ import {
 } from '@/data/questions'
 import { historyState, navigate, useLocation } from '@/lib/router'
 import { questionsUrl, readQuestionView, subpath, type QuestionView } from '@/lib/routes'
-import { cn, normalize, tabKeys, viewTab } from '@/lib/utils'
+import { cn, normalize, rovingTabs, viewTab } from '@/lib/utils'
 
 export function QuestionBank({
   onOpenLesson,
@@ -455,7 +455,7 @@ export function QuestionBank({
       <div
         role="tablist"
         aria-label="Questions"
-        onKeyDown={tabKeys}
+        {...rovingTabs}
         className="mt-8 flex gap-6 border-b border-card-border max-[700px]:mt-5"
       >
         {[
@@ -539,19 +539,22 @@ export function QuestionBank({
             })}
           </div>
           <div className={stateGroup}>
-            <button
-              type="button"
-              aria-pressed={starredOnly}
-              onClick={() => update({ starred: !starredOnly })}
-              className={stateButton(starredOnly)}
-            >
-              <Star
-                aria-hidden="true"
-                className={cn('size-3.5', starredOnly && 'fill-current')}
-                strokeWidth={1.75}
-              />
-              Starred
-            </button>
+            <Tooltip label="Your saved questions" id={`${hintId}-starred`} side="bottom-start">
+              <button
+                type="button"
+                aria-pressed={starredOnly}
+                aria-describedby={`${hintId}-starred`}
+                onClick={() => update({ starred: !starredOnly })}
+                className={stateButton(starredOnly)}
+              >
+                <Star
+                  aria-hidden="true"
+                  className={cn('size-3.5', starredOnly && 'fill-current')}
+                  strokeWidth={1.75}
+                />
+                Starred
+              </button>
+            </Tooltip>
           </div>
         </div>
         <FilterMenu
