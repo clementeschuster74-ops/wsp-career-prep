@@ -89,9 +89,6 @@ export function DrillPanel({
   onClose: () => void
   // Takes this question to the AI Coach for an open conversation about it (the header's link).
   onOpenInCoach?: () => void
-  // Not shown: the answer is revealed on the question's card. Still accepted until the page stops
-  // passing it.
-  onShowAnswer?: () => void
   onNext?: () => void
   // Moves the drill to another question, picked from the bank (the + menu).
   onSwitchQuestion?: (question: Question) => void
@@ -520,7 +517,9 @@ export function DrillPanel({
         <CoachMark className="size-[22px] text-brand" />
         <h2 className="text-[15px] font-semibold text-ink-strong">Coach</h2>
         {/* The question's number, where the header has room for it */}
-        <span className="text-[13px] text-muted max-[359px]:hidden">{base.number}</span>
+        <span className="text-[13px] whitespace-nowrap text-muted max-[359px]:hidden">
+          {base.number}
+        </span>
         <span className="flex-1" />
         {onOpenInCoach && (
           <button

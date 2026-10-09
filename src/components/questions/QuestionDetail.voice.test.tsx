@@ -31,8 +31,12 @@ const props = () => {
 test('focus stays in the drill as it starts talking and as it switches to the chat', async () => {
   const user = userEvent.setup()
   render(<QuestionDetail {...props()} />)
-  await user.click(screen.getByRole('button', { name: 'Answer out loud' }))
-  expect(screen.getByRole('button', { name: /Interviewer|done answering/ })).toHaveFocus()
+  // Voice starts inside the Coach (the card has no separate voice button)
+  await user.click(screen.getByRole('button', { name: 'Ask Coach about this question' }))
+  await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
+  expect(screen.getByRole('dialog', { name: 'Coach' })).toContainElement(
+    document.activeElement as HTMLElement,
+  )
   await user.click(screen.getByRole('button', { name: 'End voice' }))
   await waitFor(() => expect(screen.getByRole('textbox', { name: 'Message' })).toHaveFocus())
 })
