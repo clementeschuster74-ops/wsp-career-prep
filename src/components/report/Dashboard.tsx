@@ -356,9 +356,7 @@ export function RecentActivity({ progress }: { progress: Progress }) {
                 >
                   <Icon className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] text-ink-strong">
-                      {item.title}
-                    </span>
+                    <span className="block text-[13.5px] text-ink-strong">{item.title}</span>
                     <span className="block text-[12px] text-card-body">
                       {item.detail} · {relative(item.at)}
                     </span>
