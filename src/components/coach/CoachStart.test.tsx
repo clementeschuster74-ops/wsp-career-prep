@@ -47,10 +47,9 @@ test('Chat is the general Coach: its starters, the attach action and send go to 
   await user.click(screen.getByLabelText('Coach actions'))
   await user.click(screen.getByRole('button', { name: 'Attach a question from the bank' }))
   expect(takeCoachRequest()).toEqual({ kind: 'attach' })
+  // The Coach's chats are in the sidebar's history, not behind a link here
   await user.click(screen.getByRole('button', { name: 'Back to Chat' }))
-  await user.click(screen.getByRole('button', { name: 'Your chats' }))
-  expect(window.location.pathname).toBe('/ask')
-  expect(takeCoachRequest()).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Your chats' })).not.toBeInTheDocument()
 })
 
 test('the Chat | Sessions switch: arrows move and select, and the choice is remembered', async () => {
