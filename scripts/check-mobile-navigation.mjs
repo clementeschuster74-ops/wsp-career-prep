@@ -39,19 +39,15 @@ try {
     await menu.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished.catch(()=>{}))));
     assert.deepEqual(await menu.boundingBox(),{x:0,y:0,width,height:844});
     await checkHeader(page,width,true);
-    const column=await page.locator('.sidebar-expanded-content').boundingBox();
+    const column=await page.locator('.sidebar-body').boundingBox();
     assert.ok(Math.abs(column.x+column.width/2-width/2)<1,'Menu column is centered');
     if (Math.abs(column.x-16)>1 || Math.abs(column.width-(width-32))>1) {
       const failure=`${width}/${theme}/${reducedMotion}: navigation must use ${width-32}px with 16px gutters; got ${column.width}px at x=${column.x}`;
       widthFailures.push(failure);
       console.error(failure);
     }
-    const hierarchy=await page.locator('.sidebar-frame').evaluate(e=>{
-      const nav=getComputedStyle(e.querySelector('.sidebar-link'));
-      const search=getComputedStyle(e.querySelector('.sidebar-history > button'));
-      return {navSize:parseFloat(nav.fontSize),searchSize:parseFloat(search.fontSize),weight:Number(nav.fontWeight),height:parseFloat(nav.height)};
-    });
-    assert.ok(hierarchy.navSize>hierarchy.searchSize && hierarchy.weight>=600 && hierarchy.height>=56,'Main navigation carries more weight than secondary search');
+    const navHeight=await page.locator('.sidebar-link').first().evaluate(e=>parseFloat(getComputedStyle(e).height));
+    assert.ok(navHeight>=56,'Phone navigation rows are at least 56px tall');
     assert.deepEqual(await page.locator('main').boundingBox(),mainBefore,'Navigation never squeezes or moves the page');
     await page.screenshot({path:`output/mobile/navigation-centered-${width}-${reducedMotion}.png`});
     await page.getByRole('button',{name:'Close navigation',exact:true}).click();
@@ -71,8 +67,8 @@ try {
   for(const theme of ['light','dark']) {
     const page=await browser.newPage({viewport:{width:896,height:849},reducedMotion:'reduce'});
     await page.addInitScript(theme=>localStorage.setItem('theme',theme),theme);
-    await page.goto(`${origin}/WSP%20Interview%20Prep.html#/coach`);
-    await page.getByRole('heading',{name:'AI Coach',exact:true}).waitFor();
+    await page.goto(`${origin}/WSP%20Interview%20Prep.html#/ask`);
+    await page.getByRole('navigation',{name:'Breadcrumb'}).waitFor();
     await page.locator('.module-workspace:not([data-loading]) iframe').waitFor();
     await checkHeader(page,896);
     await page.screenshot({path:`output/mobile/menu-coach-896-${theme}.png`});

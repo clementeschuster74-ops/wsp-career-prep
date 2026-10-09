@@ -143,18 +143,15 @@ try {
       )
       await reachable(options.last(), page)
       await input.fill('Synthetic unsent setup draft')
-      await page
-        .getByRole('navigation', { name: 'AI Coach modes' })
-        .getByRole('button', { name: 'Study', exact: true })
-        .click()
-      await page
-        .getByRole('navigation', { name: 'AI Coach modes' })
-        .getByRole('button', { name: 'Mock Interview', exact: true })
-        .click()
+      // Away to Study's page and back: the retained setup keeps its draft
+      await page.evaluate(() => {
+        location.hash = '#/sessions'
+      })
+      await page.evaluate(() => history.back())
       assert.equal(
         await input.inputValue(),
         'Synthetic unsent setup draft',
-        'Mode switch preserves draft',
+        'Leaving and returning preserves draft',
       )
       if (width <= 430) {
         await page.setViewportSize({ width, height: 420 })
@@ -203,7 +200,7 @@ try {
         )
         await page.screenshot({ path: `${output}/${label}-review.png` })
       }
-      await page.getByRole('button', { name: 'Back to Mock Interviews' }).scrollIntoViewIfNeeded()
+      await page.getByRole('button', { name: 'Back to Sessions' }).scrollIntoViewIfNeeded()
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
         false,

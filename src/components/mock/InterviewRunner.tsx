@@ -2,9 +2,11 @@ import { ArrowRight, ChevronRight, Minus, Plus, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { outOf10, scoreAnswer, verdictOf } from '@/data/drill'
 import {
+  average,
   INTERVIEWERS,
   nextQuestion,
   nextTarget,
+  outOf,
   roundOpening,
   setupLine,
   shapeOf,
@@ -19,6 +21,7 @@ import { aiInterviewAnswer, aiInterviewFollowUp, aiInterviewSummary } from '@/li
 import { useSpeech, useVoice } from '@/lib/speech'
 import { AIComposer, Typing } from '../shared/AIComposer'
 import { Breadcrumb } from '../shared/Breadcrumb'
+import { ModeLabel } from '../coach/ModePicker'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { useComposerDraft } from '@/lib/composerDraft'
@@ -37,25 +40,19 @@ import { SetupThread } from './MockCoordinator'
 export function InterviewRunner({
   id,
   active = true,
-  onExit,
   onNew,
 }: {
   id: string
   active?: boolean
-  onExit: () => void
   onNew: () => void
 }) {
   const progress = useProgress()
   const m = progress.mocks[id]
   if (!m) return <p className="pt-12 text-[14px] text-muted">This mock interview isn’t here.</p>
-  return m.done ? (
-    <Results m={m} onExit={onExit} onNew={onNew} />
-  ) : (
-    <Running key={m.id} m={m} active={active} onExit={onExit} />
-  )
+  return m.done ? <Results m={m} onNew={onNew} /> : <Running key={m.id} m={m} active={active} />
 }
 
-function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onExit: () => void }) {
+function Running({ m, active }: { m: MockInterview; active: boolean }) {
   const activeRef = useRef(active)
   const busyRef = useRef(false)
   const progress = useProgress()
@@ -358,12 +355,7 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
 
   return (
     <div className="mock-stage mx-auto flex min-h-0 max-w-[820px] flex-col pt-3">
-      <Breadcrumb
-        parent="Mock interviews"
-        current={setupLine(setup)}
-        backLabel="Back to mock interviews"
-        onBack={onExit}
-      >
+      <Breadcrumb mode="mock" current={setupLine(setup)}>
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <span className="mr-2 text-[12.5px] text-muted tabular-nums">
             {rounds > 1 && `Round ${round + 1} of ${rounds} · `}
@@ -467,6 +459,7 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
                 }
               }}
               actions={[{ label: 'End interview and see results', onClick: end }]}
+              mode={<ModeLabel mode="mock" />}
             />
           </div>
         </>
@@ -474,11 +467,6 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
     </div>
   )
 }
-
-const average = (scores: number[]) =>
-  scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10 : null
-// Every score on these screens reads the same way: one decimal, out of 10.
-const outOf = (score: number | null) => (score === null ? '—' : `${score.toFixed(1)}/10`)
 
 // Between Superday rounds: how that round went, then on to the next interviewer.
 function RoundBreak({
@@ -536,26 +524,13 @@ function RoundBreak({
 }
 
 // The assessment once it's over: how it went overall, per round for a Superday, and each question.
-function Results({
-  m,
-  onExit,
-  onNew,
-}: {
-  m: MockInterview
-  onExit: () => void
-  onNew: () => void
-}) {
+function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
   const answers = m.rounds.flatMap((r) => r.answers)
   const avg = average(answers.map((a) => a.score))
   const setup = m.setup as MockSetup
   return (
     <div className="mx-auto max-w-[820px] pt-3 pb-16">
-      <Breadcrumb
-        parent="Mock interviews"
-        current="Results"
-        backLabel="Back to mock interviews"
-        onBack={onExit}
-      />
+      <Breadcrumb mode="mock" current="Results" />
       <h2 className="mt-6 text-[24px] leading-8 font-semibold tracking-[-0.025em] text-ink-strong">
         Mock interview results
       </h2>

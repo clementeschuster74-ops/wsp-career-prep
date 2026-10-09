@@ -61,7 +61,7 @@ try {
             ['questions', 'Clear search', 'Search your list'],
             ['sessions', 'Clear search', 'Search all sessions'],
             ['progress', 'How your level is worked out'],
-            ['mock-interviews/new', 'Back to Mock Interviews'],
+            ['mock-interviews/new', 'Back to Sessions'],
           ]) {
             await page.goto(`${origin}/WSP%20Interview%20Prep.html#/${route}`)
             if (search)

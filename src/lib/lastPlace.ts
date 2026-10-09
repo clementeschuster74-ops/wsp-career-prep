@@ -1,5 +1,5 @@
 import { navigate } from './router'
-import { isAIMode, type Page } from '@/data/nav'
+import type { Page } from '@/data/nav'
 import { PAGE_PATH, pageOf } from './routes'
 
 // Each section remembers the last page open in it (a question, a study session, a filtered list),
@@ -11,7 +11,7 @@ import { PAGE_PATH, pageOf } from './routes'
 type Place = { to: string }
 const KEY = 'last-place'
 
-function load(): Partial<Record<Page | 'interview-coach' | 'ai-coach', Place>> {
+function load(): Partial<Record<Page, Place>> {
   try {
     return JSON.parse(sessionStorage.getItem(KEY) ?? '{}')
   } catch {
@@ -27,12 +27,7 @@ export function rememberPlace(path: string, search: string) {
   const query = params.toString()
   const page = pageOf(path)
   const place = { to: path + (query ? `?${query}` : '') }
-  places = {
-    ...places,
-    [page]: place,
-    ...(isAIMode(page) ? { 'ai-coach': place } : {}),
-    ...(page === 'coach' || page === 'mock-interviews' ? { 'interview-coach': place } : {}),
-  }
+  places = { ...places, [page]: place }
   try {
     sessionStorage.setItem(KEY, JSON.stringify(places))
   } catch {
@@ -44,13 +39,6 @@ export function goToPage(page: Page, from: Page, defaultTo = PAGE_PATH[page]) {
   const last = page === from ? undefined : places[page]
   // A remembered library is not unfinished work; an explicit start action may open setup.
   navigate(last?.to === PAGE_PATH[page] ? defaultTo : (last?.to ?? defaultTo))
-  window.scrollTo(0, 0)
-}
-
-// One sidebar destination, while each mode still remembers its own unfinished work.
-export function goToAIWorkspace(from: Page) {
-  const last = places['ai-coach'] ?? places['interview-coach'] ?? places.coaching
-  navigate(isAIMode(from) ? PAGE_PATH.coaching : (last?.to ?? PAGE_PATH.coaching))
   window.scrollTo(0, 0)
 }
 

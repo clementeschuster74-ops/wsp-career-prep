@@ -1,5 +1,6 @@
 import type { Chapter } from '@/data/curriculum'
 import type { Page } from '@/data/nav'
+import { ASK_PATH } from './coachBridge'
 import {
   DIFFICULTIES,
   LIST_TIERS,
@@ -16,7 +17,10 @@ import {
 //   /questions/ACC-12           one question (same query: the list it's stepping through)
 //   /sessions?topic=valuation   Study Sessions, on a topic tab
 //   /sessions/acc-fs-1          one study session
-//   /mock-interviews, /progress (old /report-card and /focus-areas links land there too)
+//   /coach                      the AI Coach start screen; /ask is Ask's chat (the embedded Coach)
+//   /mock-interviews/new, /mock-interviews/<id>   a mock's setup, run or results (a bare
+//                               /mock-interviews opens the start screen in Mock interview)
+//   /progress (old /report-card and /focus-areas links land there too)
 // "/" and anything unknown show Progress, the landing page.
 export const PAGE_PATH: Record<Page, string> = {
   'question-bank': '/questions',
@@ -25,6 +29,7 @@ export const PAGE_PATH: Record<Page, string> = {
   'report-card': '/progress',
   'resume-builder': '/resume-builder',
   coach: '/coach',
+  ask: ASK_PATH,
   books: '/books',
   'practice-tools': '/practice-tools',
   'paper-lbo': '/paper-lbo',

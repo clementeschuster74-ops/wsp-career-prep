@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
-import { recordDrill, recordSessionConcept, resetProgress, saveConversation } from '@/data/progress'
+import { recordDrill, recordSessionConcept, resetProgress } from '@/data/progress'
 import { syllabusFor } from '@/data/syllabus'
 import { questionByNumber } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
@@ -9,26 +9,24 @@ import { findLesson } from '@/data/sessions'
 const main = () => within(screen.getByRole('main'))
 
 // The library, a topic at a time (Study Sessions opens on For you).
-const library = (path = '/sessions?topic=accounting&show=all') =>
-  window.history.replaceState(null, '', path)
+const library = (path = '/sessions?topic=accounting') => window.history.replaceState(null, '', path)
 
-test('opens on For you; All shows Accounting with its Red Book sections', async () => {
+test('the study library: an overview, then Accounting with its Red Book sections', async () => {
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/sessions')
   render(<App />)
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI Coach')
-  expect(
-    screen.getByRole('heading', { level: 1, name: 'AI Coach' }).querySelector('svg'),
-  ).toHaveAttribute('aria-hidden', 'true')
-  expect(screen.getByRole('tab', { name: 'For you' })).toHaveAttribute('aria-selected', 'true')
-  // Status isn't a tab; it's a filter on All sessions
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Study sessions')
+  expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
+    /^AI Coach\/Sessions\/Study\s*All sessions/,
+  )
+  await screen.findByRole('region', { name: 'Finished' })
+  // Status isn't a tab; it's a filter
   expect(screen.queryByRole('tab', { name: 'In progress' })).not.toBeInTheDocument()
-  expect(screen.getByRole('region', { name: 'For you' })).toBeInTheDocument()
-  expect(screen.queryByRole('tablist', { name: 'Topic' })).not.toBeInTheDocument()
-
-  await user.click(screen.getByRole('tab', { name: 'All sessions' }))
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-    'Study Sessions',
+    'Pick up where you left off',
+    'For you, from your drills and mocks',
+    'Finished',
+    'All sessions',
     'Financial Statements & Accrual Concepts',
     'Financial Statement Analysis',
     'Advanced Accounting',
@@ -43,9 +41,9 @@ test('opens on For you; All shows Accounting with its Red Book sections', async 
       name: 'Done',
     }),
   )
-  expect(window.location.search).toBe('?topic=accounting&show=all&status=complete')
+  expect(window.location.search).toBe('?topic=accounting&status=complete')
   await user.click(main().getByRole('button', { name: 'Remove Done' }))
-  expect(window.location.search).toBe('?topic=accounting&show=all')
+  expect(window.location.search).toBe('?topic=accounting')
 })
 
 test('each section shows its completion count and a card per session, from real progress', () => {
@@ -70,7 +68,7 @@ test('search filters cards within the chapter', async () => {
   await user.type(search, 'deferred revenue')
   expect(main().getByText('Working Capital Line Items')).toBeInTheDocument()
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-    'Study Sessions',
+    'All sessions',
     'Financial Statements & Accrual Concepts',
   ])
 
@@ -86,19 +84,7 @@ test('search filters cards within the chapter', async () => {
   // Escape clears the search
   await user.keyboard('{Escape}')
   expect(search).toHaveValue('')
-  expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(4)
-})
-
-test('searching from For you moves to All sessions', async () => {
-  const user = userEvent.setup()
-  window.history.replaceState(null, '', '/sessions')
-  render(<App />)
-  await user.type(main().getByRole('searchbox', { name: 'Search all sessions' }), 'W')
-  expect(screen.getByRole('tab', { name: 'All sessions' })).toHaveAttribute('aria-selected', 'true')
-  expect(window.location.search).toContain('show=all')
-  // the box keeps focus as it moves, so typing carries on
-  await user.keyboard('ACC')
-  expect(main().getByRole('searchbox', { name: 'Search all sessions' })).toHaveValue('WACC')
+  expect(screen.getByRole('heading', { level: 2, name: 'Advanced Accounting' })).toBeVisible()
 })
 
 test('chapter tabs switch the curriculum', async () => {
@@ -130,9 +116,12 @@ test('clicking a card opens its coaching session, and back returns to the page',
       .getAllByRole('button', { name: /^Margins, EBITDA & Non-Recurring Items/ })
       .at(-1)!,
   )
+  // AI Coach / the fixed mode / the session, and the composer shows the mode, not a chip
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
-    'Financial Statement Analysis/Margins, EBITDA & Non-Recurring Items',
+    /^AI Coach\/Sessions\/Study\s*Margins, EBITDA & Non-Recurring Items/,
   )
+  expect(screen.getByTitle('The mode is set for this conversation')).toHaveTextContent('Study')
+  expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
   expect(screen.getByText(/why do you think they prefer it over net income/)).toBeInTheDocument()
 
   // Send is off until there's text; Enter sends and the coach answers
@@ -144,44 +133,12 @@ test('clicking a card opens its coaching session, and back returns to the page',
     await screen.findByText(/walk me through a quick example/, {}, { timeout: 2000 }),
   ).toBeInTheDocument()
 
-  // Back returns to the library as it was (a real Back)
-  await user.click(screen.getByRole('button', { name: 'Back to all sessions' }))
-  await user.click(await main().findByRole('button', { name: /^Taxes: DTLs/ }))
-  await user.click(screen.getByRole('button', { name: 'Back to all sessions' }))
-  expect(await screen.findByRole('heading', { name: 'Advanced Accounting' })).toBeInTheDocument()
-  expect(window.location.search).toContain('show=all')
-})
-
-test('sidebar recents: study sessions and mock interviews accordions', async () => {
-  const user = userEvent.setup()
-  resetProgress()
-  // A fresh start has nothing; sessions appear once started (sample statuses are gone)
-  const { unmount } = render(<App />)
+  // Back goes to the AI Coach start screen, on Sessions with Study picked
+  await user.click(screen.getByRole('button', { name: 'Back to Sessions' }))
+  expect(window.location.pathname).toBe('/coach')
   expect(
-    within(screen.getByRole('complementary')).getByText('No study sessions yet.'),
+    screen.getByRole('heading', { level: 2, name: 'What do you want to learn?' }),
   ).toBeInTheDocument()
-  unmount()
-
-  for (const c of syllabusFor('acc-fs-1')) recordSessionConcept('acc-fs-1', c.id, 'understood')
-  recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'shaky')
-  render(<App />)
-  const sidebar = within(screen.getByRole('complementary'))
-  const study = sidebar.getByRole('button', { name: /^Study Sessions/, expanded: true })
-  expect(study).toHaveAttribute('aria-expanded', 'true')
-  expect(study).toHaveTextContent('2')
-  // In progress first, then complete
-  const started = findLesson('acc-fs-4')!.lesson.title
-  const done = findLesson('acc-fs-1')!.lesson.title
-  const text = screen.getByRole('complementary').textContent!
-  expect(text.indexOf(started)).toBeGreaterThan(-1)
-  expect(text.indexOf(started)).toBeLessThan(text.indexOf(done))
-  expect(sidebar.getByText('No mock interviews yet.')).toBeInTheDocument()
-
-  await user.click(study)
-  expect(study).toHaveAttribute('aria-expanded', 'false')
-  expect(sidebar.getByText(started).closest('[inert]')).not.toBeNull()
-  expect(sidebar.queryByRole('button', { name: started })).not.toBeInTheDocument()
-  resetProgress()
 })
 
 test('a question reopened from the sidebar goes back to its list, not the page you were just on', async () => {
@@ -228,7 +185,8 @@ test('opens on Progress; main nav switches between Question Bank, AI Coach and P
   expect(await screen.findByRole('heading', { level: 1, name: 'Progress' })).toBeInTheDocument()
 
   await user.click(nav.getByRole('button', { name: 'AI Coach' }))
-  expect(screen.getByRole('region', { name: 'For you' })).toBeInTheDocument()
+  expect(window.location.pathname).toBe('/coach')
+  expect(screen.getByRole('tablist', { name: 'AI Coach' })).toBeInTheDocument()
 })
 
 test('sidebar collapses to an icon rail that still navigates, and expands again', async () => {
@@ -606,8 +564,13 @@ test('the URL records where you are, so links and reloads land in the same place
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
     'The Three Financial Statements',
   )
-  await user.click(screen.getByRole('button', { name: 'AI Coach' }))
-  expect(window.location.pathname).toBe('/sessions')
+  // The AI Coach item opens its start screen, wherever in it you were
+  await user.click(
+    within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', {
+      name: 'AI Coach',
+    }),
+  )
+  expect(window.location.pathname).toBe('/coach')
 })
 
 test('"Always show answers" opens answers on the questions that follow, and is remembered', async () => {
@@ -730,7 +693,7 @@ test('search looks across every topic, current topic first, on both pages', asyn
   const user = userEvent.setup()
 
   // Study Sessions: WACC isn't in Accounting, but Valuation covers it
-  window.history.replaceState(null, '', '/sessions?topic=accounting&q=WACC')
+  window.history.replaceState(null, '', '/sessions?topic=accounting&show=all&q=WACC')
   const { unmount } = render(<App />)
   expect(screen.getByText('No matches in Accounting.')).toBeInTheDocument()
   expect(screen.getByText('Also in other topics')).toBeInTheDocument()
@@ -877,7 +840,7 @@ test('leaving a section from the sidebar and coming back returns to where you we
   const sidebar = within(screen.getByRole('complementary'))
 
   await user.click(sidebar.getByRole('button', { name: 'AI Coach' }))
-  expect(window.location.pathname).toBe('/sessions')
+  expect(window.location.pathname).toBe('/coach')
   await user.click(sidebar.getByRole('button', { name: 'Question Bank' }))
   expect(window.location.pathname).toBe('/questions/ACC-2')
   expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(question!)
@@ -885,40 +848,6 @@ test('leaving a section from the sidebar and coming back returns to where you we
   // Clicking the section you're in goes to its top level
   await user.click(sidebar.getByRole('button', { name: 'Question Bank' }))
   expect(window.location.pathname).toBe('/questions')
-})
-
-test('search finds a past study conversation by what was said, and opens it there', async () => {
-  const user = userEvent.setup()
-  resetProgress()
-  saveConversation({
-    id: 'c1',
-    lessonId: 'acc-fs-3',
-    startedAt: 1,
-    origin: { kind: 'drill', number: 'ACC-40' },
-    messages: [
-      { from: 'coach', text: 'Okay, let’s do a guided study session on this next.' },
-      { from: 'student', text: 'Why is goodwill tested for impairment?' },
-    ],
-    current: null,
-    covered: [],
-  })
-  render(<App />)
-
-  // ⌘K (or the sidebar's Search) opens it
-  await user.keyboard('{Meta>}k{/Meta}')
-  const dialog = within(screen.getByRole('dialog', { name: 'Search your study history' }))
-  await user.type(dialog.getByRole('textbox', { name: 'Search' }), 'impairment')
-  const session = within(dialog.getByRole('region', { name: 'Depreciation, Capex & Intangibles' }))
-  expect(session.getByText(/from drill ACC-40/)).toBeInTheDocument()
-  expect(session.getByText('impairment')).toBeInTheDocument()
-
-  await user.click(session.getByText(/from drill ACC-40/))
-  expect(
-    screen.queryByRole('dialog', { name: 'Search your study history' }),
-  ).not.toBeInTheDocument()
-  expect(window.location.pathname).toBe('/sessions/acc-fs-3')
-  expect(window.location.search).toBe('?c=c1&m=1')
-  expect(await screen.findByText('Why is goodwill tested for impairment?')).toBeInTheDocument()
 })
 
 test('Weak, Starred and Mastered shortcuts use existing scores and saved stars', async () => {
@@ -992,7 +921,6 @@ test('the Score filter finds questions by how their latest drill went', async ()
 })
 
 test('Study Sessions: For you points at sessions that teach your weak spots, without explaining it', async () => {
-  const user = userEvent.setup()
   resetProgress()
   // The same concept missed in two questions makes it a weak spot
   recordDrill(questionByNumber('ACC-5')!.id, {
@@ -1007,7 +935,9 @@ test('Study Sessions: For you points at sessions that teach your weak spots, wit
   })
   window.history.replaceState(null, '', '/sessions')
   render(<App />)
-  const forYou = within(screen.getByRole('region', { name: 'For you' }))
+  const forYou = within(
+    await screen.findByRole('region', { name: 'For you, from your drills and mocks' }),
+  )
   // The session that teaches the missed concept is suggested, with no "Covers your weak spot" line
   const weakSession = findLesson(questionByNumber('ACC-6')!.lesson)!.lesson.title
   expect(await forYou.findByText(weakSession)).toBeInTheDocument()
@@ -1016,7 +946,6 @@ test('Study Sessions: For you points at sessions that teach your weak spots, wit
   expect(forYou.queryByText(/^Teaches|Continue where/)).not.toBeInTheDocument()
 
   // Library cards don't mention weak spots or progress either
-  await user.click(screen.getByRole('tab', { name: 'All sessions' }))
   expect(main().queryByText(/your weak spot/)).not.toBeInTheDocument()
   expect(main().queryByRole('progressbar')).not.toBeInTheDocument()
   expect(screen.queryByText('Core for Investment Banking')).not.toBeInTheDocument()

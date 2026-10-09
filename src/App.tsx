@@ -1,5 +1,4 @@
 import { ArrowLeft } from 'lucide-react'
-import { AIWorkspaceHeader } from '@/components/coach/AIWorkspaceHeader'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { CurriculumSections, SessionSearchResults } from '@/components/home/CurriculumSections'
@@ -7,23 +6,21 @@ import { SESSION_STATUSES } from '@/data/sessionStatus'
 import { FilterMenu } from '@/components/questions/FilterControls'
 import { StatusIcon } from '@/components/home/CurriculumSections'
 import type { LessonStatus } from '@/data/curriculum'
-import { ForYouSessions } from '@/components/home/ForYouSessions'
 import { PlaceholderPage } from '@/components/home/PlaceholderPage'
 import { CoachWorkspace } from '@/components/coach/CoachWorkspace'
+import { CoachStart } from '@/components/coach/CoachStart'
+import { Breadcrumb } from '@/components/shared/Breadcrumb'
+import { RolePicker } from '@/components/shared/RolePicker'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
 import { ListSearch } from '@/components/shared/ListSearch'
-import { SearchDialog } from '@/components/search/SearchDialog'
 import { SessionView } from '@/components/session/SessionView'
 import { Sidebar } from '@/components/sidebar/Sidebar'
 import { CURRICULA, type Chapter } from '@/data/curriculum'
-import { useProgress } from '@/data/progress'
-import { useRole } from '@/lib/role'
-import { useWeakLessons } from '@/lib/weakLessons'
-import { rovingTabs, viewTab } from '@/lib/utils'
-import { isAIMode, PAGES } from '@/data/nav'
+import { isAIPage, PAGES } from '@/data/nav'
 import { findLesson, type SessionRef } from '@/data/sessions'
-import { goToAIWorkspace, goToPage, rememberPlace } from '@/lib/lastPlace'
-import { historyState, navigate, useLocation } from '@/lib/router'
+import { goToPage, rememberPlace } from '@/lib/lastPlace'
+import { goTo } from '@/lib/coachMode'
+import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
 
 // The Question Bank carries ~2,000 questions, so it loads only when opened.
@@ -33,6 +30,13 @@ const QuestionBank = lazy(() =>
 // Mock Interviews draw on the same questions too.
 const MockInterviews = lazy(() =>
   import('@/components/mock/MockInterviews').then((m) => ({ default: m.MockInterviews })),
+)
+// Mock interview's catalog, and the study library's overview, read the same data.
+const MockHome = lazy(() =>
+  import('@/components/mock/MockHome').then((m) => ({ default: m.MockHome })),
+)
+const SessionsOverview = lazy(() =>
+  import('@/components/coach/SessionLists').then((m) => ({ default: m.SessionsOverview })),
 )
 // Progress, the landing page, reads the same questions, so it loads on demand too.
 const ReportCard = lazy(() =>
@@ -56,14 +60,15 @@ export default function App() {
   const { path, params } = useLocation()
   const page = pageOf(path)
   const resumeActive = page === 'resume-builder' || page === 'networking'
-  const interviewActive = page === 'mock-interviews' || page === 'coach'
-  const aiActive = isAIMode(page)
+  const askActive = page === 'ask'
   const sidebarPage =
-    aiActive
+    isAIPage(page)
       ? 'coaching'
       : page === 'paper-lbo' || page === 'practice-tools'
         ? 'question-bank'
         : page
+  // Mock interview's page (a bare /mock-interviews; an old ?source= link opens setup).
+  const mockHome = path === PAGE_PATH['mock-interviews'] && !params.get('source')
   useEffect(() => {
     if (page === 'practice-tools') navigate('/questions', { replace: true })
   }, [page])
@@ -71,70 +76,38 @@ export default function App() {
   if (resumeActive && !resumeVisited) setResumeVisited(true)
   const [mockVisited, setMockVisited] = useState(page === 'mock-interviews')
   if (page === 'mock-interviews' && !mockVisited) setMockVisited(true)
-  const [coachVisited, setCoachVisited] = useState(page === 'coach')
-  if (page === 'coach' && !coachVisited) setCoachVisited(true)
+  const [coachVisited, setCoachVisited] = useState(askActive)
+  if (askActive && !coachVisited) setCoachVisited(true)
   const topic = topicFromSlug(params.get('topic'))
   const chapter: Chapter = topic && topic !== 'all' ? topic : 'Accounting'
   const lessonId = page === 'coaching' ? subpath(path, 'coaching') : null
   const session: SessionRef | null =
     lessonId && findLesson(lessonId) ? { kind: 'lesson', lessonId } : null
-  // The Study Sessions search, kept in the URL like the Question Bank's.
+  // The search, Study's or the library's, kept in the URL like the Question Bank's.
   const query = page === 'coaching' ? (params.get('q') ?? '') : ''
   // `sessionKey` remounts the chat each time a session is opened, so reopening starts it fresh.
   const [sessionKey, setSessionKey] = useState(0)
-  const sessionsUrl = `${PAGE_PATH.coaching}?topic=${topicSlug(chapter)}`
   // `from` is a question just drilled, so the session can open on what that drill missed.
-  // Opened from the Study Sessions page, its back arrow returns there as it was (filter, topic).
   const openLesson = (id: string, from?: string) => {
-    navigate(`${PAGE_PATH.coaching}/${id}${from ? `?from=${encodeURIComponent(from)}` : ''}`, {
-      state: page === 'coaching' && !lessonId ? { fromList: true } : undefined,
-    })
+    navigate(`${PAGE_PATH.coaching}/${id}${from ? `?from=${encodeURIComponent(from)}` : ''}`)
     setSessionKey((k) => k + 1)
     window.scrollTo(0, 0)
   }
   const current = PAGES.find((p) => p.id === sidebarPage)!
-  // Study Sessions, tailored: the role, the sessions teaching weak spots, and a filter (in the URL).
-  const role = useRole()
-  const progress = useProgress()
-  const weak = useWeakLessons(progress)
-  // For you is the default (no `show` in the URL); All sessions (show=all) browses the library by
-  // topic, with a Status filter. An older link's show=in-progress (etc.) is All sessions with that
-  // status.
-  const rawShow = params.get('show')
-  const forYou = !rawShow || rawShow === 'for-you'
-  // The library (All sessions, or any search) rather than For you's picks.
-  const library = !forYou || !!query.trim()
+  // /sessions is the study library: what's in progress, For you and finished, then every session a
+  // topic at a time, with a Status filter. An older link's show=in-progress (etc.) is that status.
   const statusFilter: LessonStatus | null =
-    SESSION_STATUSES.find((f) => f.id === (params.get('status') ?? rawShow))?.id ?? null
+    SESSION_STATUSES.find((f) => f.id === (params.get('status') ?? params.get('show')))?.id ?? null
   const libraryUrl = (topic: Chapter, status: LessonStatus | null, q = '') =>
-    `${PAGE_PATH.coaching}?topic=${topicSlug(topic)}${q ? `&q=${encodeURIComponent(q)}` : ''}&show=all${status ? `&status=${status}` : ''}`
-  const showUrl = (all: boolean) =>
-    all ? libraryUrl(chapter, statusFilter) : `${PAGE_PATH.coaching}?topic=${topicSlug(chapter)}`
+    `${PAGE_PATH.coaching}?topic=${topicSlug(topic)}${q ? `&q=${encodeURIComponent(q)}` : ''}${status ? `&status=${status}` : ''}`
   const setStatus = (status: LessonStatus | null) =>
     navigate(libraryUrl(chapter, status, query), { replace: true })
-  // Search looks through the whole library (every topic, current one first), so from For you it
-  // moves to All sessions; For you is a few picks, not a list to search.
+  // The library's search looks through every topic, the current one first.
   const setQuery = (q: string) =>
-    navigate(forYou && !q ? showUrl(false) : libraryUrl(chapter, statusFilter, q), {
-      replace: true,
-    })
-  // Search across study history: the sidebar's Search, or ⌘K / Ctrl+K anywhere.
-  const [searching, setSearching] = useState(false)
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        setSearching((s) => !s)
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [])
-  // A conversation opens at a message (`m`), from search.
-  const openConversation = (id: string, conversation: string, at?: number) => {
-    navigate(
-      `${PAGE_PATH.coaching}/${id}?c=${encodeURIComponent(conversation)}${at !== undefined ? `&m=${at}` : ''}`,
-    )
+    navigate(libraryUrl(chapter, statusFilter, q), { replace: true })
+  // Another saved conversation of a session (Start over opens a new one).
+  const openConversation = (id: string, conversation: string) => {
+    navigate(`${PAGE_PATH.coaching}/${id}?c=${encodeURIComponent(conversation)}`)
     setSessionKey((k) => k + 1)
   }
   // Remember where the student is in each section, for coming back to it from the sidebar.
@@ -145,34 +118,14 @@ export default function App() {
     <div className="app-shell flex min-h-screen">
       <Sidebar
         page={sidebarPage}
-        onNavigate={(p) => p === 'coaching' ? goToAIWorkspace(page) : goToPage(p, page)}
-        onOpen={openLesson}
-        onSearch={() => setSearching(true)}
+        // AI Coach always opens on its start screen; the other pages pick up where you were.
+        onNavigate={(p) => (p === 'coaching' ? goTo(PAGE_PATH.coach) : goToPage(p, page))}
       />
-      {searching && (
-        <SearchDialog
-          onClose={() => setSearching(false)}
-          onOpenSession={(id) => {
-            setSearching(false)
-            openLesson(id)
-          }}
-          onOpenConversation={(id, conversation, at) => {
-            setSearching(false)
-            openConversation(id, conversation, at)
-          }}
-          onOpenMock={(id) => {
-            setSearching(false)
-            navigate(`${PAGE_PATH['mock-interviews']}/${id}`)
-          }}
-        />
-      )}
       <main
         className="app-workspace relative min-w-0 flex-1 px-6"
-        data-interview={interviewActive || undefined}
-        data-ai-workspace={aiActive || undefined}
+        data-ask={askActive || undefined}
         data-tool={page === 'paper-lbo' || undefined}
       >
-        {aiActive && <AIWorkspaceHeader page={page} />}
         {page === 'paper-lbo' && (
           <div className="tool-modebar">
             <button type="button" onClick={() => goToPage('question-bank', page)}>
@@ -182,14 +135,16 @@ export default function App() {
             <span>Paper LBO</span>
           </div>
         )}
-        {(mockVisited || interviewActive) && (
+        {mockVisited && (
           <div
             className="mock-mode"
             hidden={page !== 'mock-interviews'}
             inert={page !== 'mock-interviews'}
           >
             <Suspense
-              fallback={<p className="pt-[47px] text-[13px] text-muted">Loading questions…</p>}
+              fallback={
+                !mockHome && <p className="pt-[47px] text-[13px] text-muted">Loading questions…</p>
+              }
             >
               <MockInterviews active={page === 'mock-interviews'} />
             </Suspense>
@@ -201,8 +156,15 @@ export default function App() {
             view={page === 'networking' ? 'networking' : 'resume'}
           />
         )}
-        {coachVisited && <CoachWorkspace view="coach" active={page === 'coach'} />}
-        {resumeActive || page === 'practice-tools' || page === 'coach' ? null : page === 'paper-lbo' ? (
+        {askActive && (
+          <div className="ask-crumb">
+            <Breadcrumb mode="ask" />
+          </div>
+        )}
+        {coachVisited && <CoachWorkspace view="coach" active={askActive} />}
+        {resumeActive || page === 'practice-tools' || askActive ? null : page === 'coach' ? (
+          <CoachStart onOpenLesson={openLesson} />
+        ) : page === 'paper-lbo' ? (
           <CoachWorkspace view="paper-lbo" />
         ) : session ? (
           <SessionView
@@ -211,12 +173,9 @@ export default function App() {
             focus={params.get('focus') ?? undefined}
             from={params.get('from') ?? undefined}
             conversation={params.get('c') ?? undefined}
-            at={params.has('m') ? Number(params.get('m')) : undefined}
             // Another conversation (or a new one) reopens the session on it
             onOpenConversation={(id) => openConversation(lessonId!, id)}
-            onBack={() =>
-              historyState()?.fromList ? window.history.back() : navigate(sessionsUrl)
-            }
+            onBack={() => goTo(PAGE_PATH.coaching)}
             onOpenLesson={openLesson}
           />
         ) : page === 'question-bank' ? (
@@ -237,7 +196,13 @@ export default function App() {
           >
             <ReportCard />
           </Suspense>
-        ) : page === 'mock-interviews' ? null : page !== 'coaching' ? (
+        ) : page === 'mock-interviews' ? (
+          mockHome && (
+            <Suspense fallback={null}>
+              <MockHome />
+            </Suspense>
+          )
+        ) : page !== 'coaching' ? (
           <PlaceholderPage
             title={current.label}
             blurb={current.blurb}
@@ -245,109 +210,80 @@ export default function App() {
             message={page === 'books' ? 'No books loaded' : undefined}
           />
         ) : (
-          <>
-            <div className="study-library mx-auto max-w-[1024px] pb-16">
-              <div className="study-session-header flex items-start justify-between gap-4">
-                <h2 className="text-[21px] leading-7 font-semibold text-ink-strong">Study Sessions</h2>
-              </div>
-              <div className="study-library-toolbar mt-4 flex flex-wrap items-center justify-between gap-3">
-                {/* For you, or the whole library; status is a filter on the library */}
-                <div role="tablist" aria-label="Show" {...rovingTabs} className="flex gap-6">
-                  {[
-                    { label: 'For you', on: forYou, all: false },
-                    { label: 'All sessions', on: !forYou, all: true },
-                  ].map((t) => (
-                    <button
-                      key={t.label}
-                      type="button"
-                      role="tab"
-                      aria-selected={t.on}
-                      tabIndex={t.on ? 0 : -1}
-                      onClick={() => !t.on && navigate(showUrl(t.all), { replace: true })}
-                      className={viewTab(t.on)}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
-                <ListSearch value={query} onChange={setQuery} label="Search all sessions" />
-              </div>
-              {/* For you cuts across topics; All sessions browses the library a topic at a time.
-                  The search box stays in one place for both, so typing on For you (which moves
-                  to All sessions) keeps its focus. */}
-              {library && (
-                <div className="mt-5">
-                  <ChapterTabs
-                    value={chapter}
-                    onChange={(c) =>
-                      navigate(libraryUrl(c, statusFilter, query), { replace: true })
-                    }
-                    // How many sessions each topic has, like the Question Bank's counts
-                    count={(c) => CURRICULA[c].reduce((n, sec) => n + sec.lessons.length, 0)}
-                  />
-                </div>
-              )}
-              {/* Search and Filters, like the Question Bank's: Status, with what's on as a chip */}
-              <div className="mt-4 flex flex-wrap items-center gap-2" hidden={!library}>
-                {library && (
-                  <FilterMenu
-                    facets={[
-                      {
-                        key: 'status',
-                        label: 'Status',
-                        icon: <StatusIcon status="in-progress" size={16} />,
-                        selected: statusFilter ? [statusFilter] : [],
-                        options: SESSION_STATUSES.map((f) => ({
-                          id: f.id,
-                          label: f.label,
-                          icon:
-                            f.id === 'not-started' ? (
-                              <span className="size-3 rounded-full border-[1.5px] border-status" />
-                            ) : (
-                              <StatusIcon status={f.id} size={14} />
-                            ),
-                        })),
-                      },
-                    ]}
-                    chips={SESSION_STATUSES.filter((f) => f.id === statusFilter).map((f) => ({
-                      key: f.id,
+          <div className="study-library mx-auto max-w-[1024px] pb-16">
+            <Breadcrumb mode="study" current="All sessions">
+              <span className="ml-auto max-[600px]:hidden">
+                <RolePicker />
+              </span>
+            </Breadcrumb>
+            <h1 className="mt-4">Study sessions</h1>
+            {/* What's in progress, For you and finished; a search or filter goes straight to the
+                library below. */}
+            {!query.trim() && !statusFilter && (
+              <Suspense fallback={null}>
+                <SessionsOverview onOpenLesson={openLesson} />
+              </Suspense>
+            )}
+            {/* The whole library a topic at a time, with search and a Status filter */}
+            <div className="study-library-toolbar mt-10 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-[18px] font-semibold text-ink-strong">All sessions</h2>
+              <ListSearch value={query} onChange={setQuery} label="Search all sessions" />
+            </div>
+            <div className="mt-5">
+              <ChapterTabs
+                value={chapter}
+                onChange={(c) => navigate(libraryUrl(c, statusFilter, query), { replace: true })}
+                // How many sessions each topic has, like the Question Bank's counts
+                count={(c) => CURRICULA[c].reduce((n, sec) => n + sec.lessons.length, 0)}
+              />
+            </div>
+            {/* Filters, like the Question Bank's: Status, with what's on as a chip */}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <FilterMenu
+                facets={[
+                  {
+                    key: 'status',
+                    label: 'Status',
+                    icon: <StatusIcon status="in-progress" size={16} />,
+                    selected: statusFilter ? [statusFilter] : [],
+                    options: SESSION_STATUSES.map((f) => ({
+                      id: f.id,
                       label: f.label,
-                      remove: () => setStatus(null),
-                    }))}
-                    onToggle={(_, id) =>
-                      setStatus(statusFilter === id ? null : (id as LessonStatus))
-                    }
-                    onClear={() => setStatus(null)}
-                  />
-                )}
-              </div>
-              {library ? (
-                <div className="mt-3">
-                  {query.trim() ? (
-                    <SessionSearchResults
-                      current={chapter}
-                      query={query}
-                      status={statusFilter}
-                      onOpen={openLesson}
-                    />
-                  ) : (
-                    <CurriculumSections
-                      curriculum={CURRICULA[chapter]}
-                      status={statusFilter}
-                      onOpen={openLesson}
-                    />
-                  )}
-                </div>
-              ) : (
-                <ForYouSessions
-                  role={role}
-                  weak={weak}
+                      icon:
+                        f.id === 'not-started' ? (
+                          <span className="size-3 rounded-full border-[1.5px] border-status" />
+                        ) : (
+                          <StatusIcon status={f.id} size={14} />
+                        ),
+                    })),
+                  },
+                ]}
+                chips={SESSION_STATUSES.filter((f) => f.id === statusFilter).map((f) => ({
+                  key: f.id,
+                  label: f.label,
+                  remove: () => setStatus(null),
+                }))}
+                onToggle={(_, id) => setStatus(statusFilter === id ? null : (id as LessonStatus))}
+                onClear={() => setStatus(null)}
+              />
+            </div>
+            <div className="mt-3">
+              {query.trim() ? (
+                <SessionSearchResults
+                  current={chapter}
+                  query={query}
+                  status={statusFilter}
                   onOpen={openLesson}
-                  onBrowse={() => navigate(showUrl(true), { replace: true })}
+                />
+              ) : (
+                <CurriculumSections
+                  curriculum={CURRICULA[chapter]}
+                  status={statusFilter}
+                  onOpen={openLesson}
                 />
               )}
             </div>
-          </>
+          </div>
         )}
       </main>
     </div>

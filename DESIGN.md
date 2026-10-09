@@ -163,6 +163,9 @@ A near-monochrome green-grey neutral system with a single deep finance green acc
 
 - **Difficulty** dots keep their established meaning: Easy #3FB27F, Medium #E0A42C, Hard #E0605A.
   Same values in both themes.
+- **Shaky** (#8A5A12; dark #E0A42C, `--color-shaky`): a study concept the quick check found shaky,
+  for its half-filled mark and its one-line note. At least 4.5:1 on Surface and Paper in both
+  themes, so it can carry text; never the light amber on a light surface.
 
 ### Named Rules
 
@@ -304,9 +307,20 @@ Refined and restrained.
 
 ### Navigation
 
-- **Sidebar:** Sidebar Wash background, icon plus label rows. The active item is Bankers' Green Soft
-  with Bankers' Green semibold text; hover is Row Tint. Collapses to an icon rail; becomes a menu
-  on phones.
+- **Sidebar:** Sidebar Wash background, icon plus label rows for the six pages, then Dark theme and
+  Demo progress pinned at the bottom. No history list: past work is reached from each AI Coach
+  mode's page and Progress's Recent activity. The active item is Bankers' Green Soft with Bankers'
+  Green semibold text; hover is Row Tint. Collapses to an icon rail; becomes a menu on phones. AI
+  Coach stays current on every AI Coach page and always opens its start screen.
+- **AI Coach switch:** the start screen's only place switch, a small "Chat | Sessions" control
+  centred in its header (on its own row on phones): two equal 34px tabs on a Tab Tint track with
+  3px padding, and a Surface pill with a hairline shadow that slides to the selected tab (200ms,
+  the motion ease-out; instant under reduced motion). Labels keep one weight, so nothing shifts.
+  Never a full-width segmented slab.
+- **AI Coach breadcrumb:** inside the AI Coach every page has one breadcrumb bar: a 44px back
+  chevron, then "AI Coach / Chat", or "AI Coach / Sessions /" the type as a small Bankers' Green
+  Soft chip (Study or Mock) and the page (truncating). Back returns to the start screen on the same
+  place and type. On phones "AI Coach" drops out and the chip shows only its icon.
 - **Tabs** ("Your list" / "All questions"): medium-weight text tabs on a hairline baseline;
   selected is Ink Strong over a 2px Bankers' Green underline that slides between tabs, unselected
   is Muted.
@@ -321,9 +335,9 @@ boxed.
 
 ### AI Composer (signature)
 
-One shared composer for Study, Ask Coach and Mock Interview: a rounded Surface field with an
-actions menu, dictation, hands-free voice ("Talk it through") and send, used the same way in every
-AI mode. It stays attached to the conversation, grows with its input, makes send and stop obvious,
+One shared composer for Ask, Study and Mock interview: a rounded Surface field with an actions
+menu, dictation, hands-free voice ("Talk it through") and send, used the same way in every AI
+mode. The AI Coach's start screen uses it too, without the voice button. It stays attached to the conversation, grows with its input, makes send and stop obvious,
 and preserves drafts and keyboard behavior.
 
 **Voice state.** Voice keeps the same pill in the same place, like a call: "+" and the field stay
@@ -337,7 +351,40 @@ Bankers' Green circle, the same fill as Send. No status strip; in study and setu
 the pill, then the interviewer's line as a muted caption (max 64ch, scrolls past 4.5 lines), then
 one short muted line (Listening…, Microphone muted, Didn't catch that, or the mic error) that is
 also the polite live region. The orb shrinks on short screens so the pill never leaves the screen.
-The space between the field and the controls stays free for a mode picker.
+
+**Mode slot.** Between the field and the controls sits one optional slot for the AI Coach's mode.
+On the start screen's Sessions it holds the type picker, a Row Tint pill (icon, Study or Mock
+interview, chevron) whose radio menu opens upward from the bottom-pinned composer; inside a
+conversation it is a quiet Muted label, because the mode is fixed there. In a narrow composer the
+field takes the first row and +, the mode, dictation and send share the second.
+
+### AI Coach start
+
+Laid out like a chat app's start, short and calm: the header (title left, the switch centred, the
+role right), the greeting (a 28px heading and one sentence that follow the place and type, fading
+in when they change) centred in the free space, then a short action list directly above the
+composer, which is pinned at the bottom in a 760px column, where it stays during a conversation,
+with one muted line under it. Each action is a 48px row with no border: a 28px Bankers' Green Soft
+square holding the icon, the title, and a meta line (muted for work in progress, Bankers' Green for
+a suggestion). Chat shows the Coach's three starters; Sessions shows Jump back in (up to three,
+study and mock together) and two suggestions for the type, with a See all link.
+
+### Study library
+
+AI Coach / Sessions / Study / All sessions: small titled sections (in progress, For you, Finished),
+then every session with search, topic tabs and filters. Work in progress sits in one
+hairline-bordered list (a type badge, title, next step, a count with a thin Progress Green bar,
+when); suggestions are two-column cards with "N concepts"; finished rows carry their meta and one
+action. Empty sections say so in one honest line.
+
+### Study session rail
+
+From 1100px a study session has a 320px Surface rail, "In this session", beside the 720px chat:
+the understood count and bar, then the syllabus in order, one mark per concept (understood is a
+filled Progress Green check, shaky a half-filled Shaky circle with its note, current a Progress
+Green ring and dot on a Row Tint band with its goal, not started a faint ring), and a footer with
+when it started, its conversations and Start over. Narrower, a "Concept X of Y" button in the
+breadcrumb bar opens the same content as a modal sheet (from the side; from the bottom on phones).
 
 ### Coach Conversation (signature)
 

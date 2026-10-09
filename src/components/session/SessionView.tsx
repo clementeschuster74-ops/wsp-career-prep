@@ -1,7 +1,8 @@
-import { ArrowRight, Check, LoaderCircle, RotateCcw } from 'lucide-react'
+import { ArrowRight, Check, LoaderCircle } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   conversationById,
+  conversationsFor,
   conversationToResume,
   newConversation,
   recordSessionConcept,
@@ -24,6 +25,8 @@ import { cn, midSentence } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { AIComposer, Typing, useConversationVoice } from '../shared/AIComposer'
 import { Breadcrumb } from '../shared/Breadcrumb'
+import { ModeLabel } from '../coach/ModePicker'
+import { SessionRail, SessionSheetButton } from './SessionRail'
 
 const BUILD_STEPS = [
   'Understanding your question',
@@ -41,7 +44,7 @@ const BUILD_STEP_MS = 650
 // Each time the student studies a session is a conversation, saved as it goes (data/progress):
 // opening the session resumes the latest unfinished one, `conversation` picks one (or "new"), and
 // coming from the Report Card or a drill always starts a new one. Start over begins a new one;
-// earlier ones are found through Search history.
+// earlier ones stay saved and reopen from Progress's Recent activity.
 //
 // The tutor opens by saying what the session covers and what the student's drills show about its
 // concepts (none drilled yet, which need work, or all solid, plus what a drill it came from
@@ -51,7 +54,6 @@ export function SessionView({
   focus,
   from,
   conversation,
-  at,
   onOpenConversation,
   onBack,
   onOpenLesson,
@@ -60,13 +62,11 @@ export function SessionView({
   focus?: string
   from?: string
   conversation?: string
-  // A message to open at (from search): scrolled to and highlighted until the student replies.
-  at?: number
   onOpenConversation?: (id: string) => void
   onBack: () => void
   onOpenLesson: (lessonId: string) => void
 }) {
-  const [{ crumb, title, plan, messages: opening }] = useState(() => openSession(session))
+  const [{ title, plan, messages: opening }] = useState(() => openSession(session))
   const lessonId = session.kind === 'lesson' ? session.lessonId : null
   const lesson = lessonId ? findLesson(lessonId)?.lesson : undefined
   const syllabus = lessonId ? syllabusFor(lessonId) : []
@@ -138,15 +138,7 @@ export function SessionView({
     if (!building) inputRef.current?.focus()
   }, [building])
 
-  const [highlight, setHighlight] = useState(at)
-  const openAt = useRef(at)
   useEffect(() => {
-    // Opened at a message: show it once, then follow the conversation as usual
-    if (openAt.current !== undefined) {
-      document.querySelector(`[data-at="${openAt.current}"]`)?.scrollIntoView?.({ block: 'center' })
-      openAt.current = undefined
-      return
-    }
     endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' })
   }, [messages, typing, buildStep])
 
@@ -248,7 +240,6 @@ export function SessionView({
     audio.beforeSend()
     const history = messages
     started.current = true
-    setHighlight(undefined)
     setMessages((m) => [...m, message('student', text)])
     setDraft('')
     setTyping(true)
@@ -257,96 +248,81 @@ export function SessionView({
     setTyping(false)
   }
 
+  // "In this session": the concepts and this session's conversations (a lesson with a tutor).
+  const startOver = () => {
+    audio.onEndVoice()
+    setDraft('')
+    onOpenConversation?.('new')
+  }
+  const rail =
+    lessonId && tutored && onOpenConversation
+      ? {
+          syllabus: checklist,
+          status,
+          current,
+          conversations: conversationsFor(progress, lessonId),
+          open: convoId,
+          onOpenConversation,
+          onStartOver: messages.some((m) => m.from === 'student') ? startOver : undefined,
+        }
+      : null
+
   return (
     <div className="study-session flex h-[100dvh] flex-col pt-3">
-      <Breadcrumb parent={crumb} current={title} backLabel="Back to all sessions" onBack={onBack}>
-        {/* A fresh conversation, once this one has started. Earlier ones stay saved and are found
-            through Search history. */}
-        {lessonId &&
-          tutored &&
-          onOpenConversation &&
-          messages.some((m) => m.from === 'student') && (
-            <button
-              type="button"
-              onClick={() => {
-                setDraft('')
-                onOpenConversation('new')
-              }}
-              className="ml-auto flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[13px] text-muted hover:bg-row hover:text-ink-strong"
-            >
-              <RotateCcw className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              Start over
-            </button>
-          )}
+      <Breadcrumb mode="study" current={title}>
+        {rail && <SessionSheetButton {...rail} />}
       </Breadcrumb>
 
-      <div className="study-transcript min-h-0 flex-1 overflow-y-auto px-1 pt-8 pb-6" aria-live="polite">
-        <div className="study-thread space-y-6">
-          {building && session.kind === 'custom' && (
-            <BuildingSteps topic={session.session.topic} step={buildStep} />
-          )}
-          {!building && plan && <PlanCard plan={plan} onOpenLesson={onOpenLesson} />}
-          {!building &&
-            messages.map((m, i) =>
-              m.from === 'coach' ? (
-                <p
-                  key={m.id}
-                  data-at={i}
-                  data-speaker="coach"
-                  className={cn(
-                    'wsp-conversation-message',
-                    i === highlight && 'rounded-lg bg-level-medium/15 px-3 py-2',
-                  )}
-                >
-                  {m.text}
-                </p>
-              ) : (
-                <div
-                  key={m.id}
-                  data-at={i}
-                  className={cn(
-                    'flex justify-end',
-                    i === highlight && 'rounded-lg bg-level-medium/15 px-3 py-2',
-                  )}
-                >
-                  <p className="wsp-conversation-message" data-speaker="student">
-                    {m.text}
-                  </p>
-                </div>
-              ),
-            )}
-          {typing && <Typing label="Coach is typing" />}
-        </div>
-        <div ref={endRef} />
-      </div>
+      <div className="study-body flex min-h-0 flex-1">
+        <div className="study-chat flex min-w-0 flex-1 flex-col">
+          <div
+            className="study-transcript min-h-0 flex-1 overflow-y-auto px-1 pt-8 pb-6"
+            aria-live="polite"
+          >
+            <div className="study-thread space-y-6">
+              {building && session.kind === 'custom' && (
+                <BuildingSteps topic={session.session.topic} step={buildStep} />
+              )}
+              {!building && plan && <PlanCard plan={plan} onOpenLesson={onOpenLesson} />}
+              {!building &&
+                messages.map((m) =>
+                  m.from === 'coach' ? (
+                    <p key={m.id} data-speaker="coach" className="wsp-conversation-message">
+                      {m.text}
+                    </p>
+                  ) : (
+                    <div key={m.id} className="flex justify-end">
+                      <p className="wsp-conversation-message" data-speaker="student">
+                        {m.text}
+                      </p>
+                    </div>
+                  ),
+                )}
+              {typing && <Typing label="Coach is typing" />}
+            </div>
+            <div ref={endRef} />
+          </div>
 
-      <div className="study-composer-dock shrink-0">
-        <AIComposer
-          inputRef={inputRef}
-          label="Your response"
-          placeholder="Answer in your own words"
-          value={shown}
-          onSend={send}
-          busy={typing || building}
-          dictating={audio.speech.listening}
-          error={audio.speech.error}
-          {...audio}
-          actions={[
-            { label: 'Choose a study session', onClick: onBack },
-            ...(onOpenConversation && lessonId && tutored
-              ? [
-                  {
-                    label: 'New conversation',
-                    onClick: () => {
-                      audio.onEndVoice()
-                      setDraft('')
-                      onOpenConversation('new')
-                    },
-                  },
-                ]
-              : []),
-          ]}
-        />
+          <div className="study-composer-dock shrink-0">
+            <AIComposer
+              inputRef={inputRef}
+              label="Your response"
+              placeholder="Answer in your own words"
+              value={shown}
+              onSend={send}
+              busy={typing || building}
+              dictating={audio.speech.listening}
+              error={audio.speech.error}
+              {...audio}
+              actions={[
+                { label: 'Choose a study session', onClick: onBack },
+                ...(rail ? [{ label: 'New conversation', onClick: startOver }] : []),
+              ]}
+              mode={<ModeLabel mode="study" />}
+            />
+          </div>
+        </div>
+        {rail && <SessionRail {...rail} />}
       </div>
     </div>
   )

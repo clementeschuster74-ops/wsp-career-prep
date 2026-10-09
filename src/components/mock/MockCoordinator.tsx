@@ -24,6 +24,7 @@ import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { AIComposer, Typing, useConversationVoice } from '../shared/AIComposer'
 import { Breadcrumb } from '../shared/Breadcrumb'
+import { ModeLabel } from '../coach/ModePicker'
 import { QuestionCard, type CardOption } from './QuestionCard'
 import { suggestionsFor, type Suggestion } from './suggestions'
 
@@ -133,9 +134,12 @@ function pickedLine(x: Suggestion, role: Role, available: number | null) {
 
 export function MockCoordinator({
   start,
+  message,
   active = true,
 }: {
   start: string | null
+  // The student's first message, typed on the AI Coach start screen: sent as soon as it opens.
+  message?: string
   active?: boolean
 }) {
   const activeRef = useRef(active)
@@ -448,6 +452,16 @@ export function MockCoordinator({
     setTurns((all) => [...all, q])
   }
 
+  const sendFirst = useEffectEvent(() => {
+    if (message) say(message, false)
+  })
+  const sentFirst = useRef(false)
+  useEffect(() => {
+    if (sentFirst.current) return
+    sentFirst.current = true
+    sendFirst()
+  }, [])
+
   // Starting turns this screen into the interview (Back from it returns to Mock Interviews).
   const begin = (answer: SetupTurn | null, s = setup, r = role) => {
     if (!activeRef.current) return
@@ -550,12 +564,7 @@ export function MockCoordinator({
       ref={stageRef}
       className="mock-stage mock-setup mx-auto flex min-h-0 max-w-[820px] flex-col pt-3"
     >
-      <Breadcrumb
-        parent="Mock interviews"
-        current="Setup"
-        backLabel="Back to mock interviews"
-        onBack={() => navigate(PAGE_PATH['mock-interviews'])}
-      />
+      <Breadcrumb mode="mock" current="Setup" />
 
       <section
         ref={transcriptRef}
@@ -615,6 +624,7 @@ export function MockCoordinator({
               onClick: () => setTurns((all) => [...all, ask('adjust', '')]),
             },
           ]}
+          mode={<ModeLabel mode="mock" />}
         />
       </div>
     </div>
