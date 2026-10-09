@@ -181,8 +181,13 @@ export const resetProgress = () => update(EMPTY)
 // Replaces everything at once (demo progress for reviewers; see data/demo).
 export const replaceProgress = (next: Progress) => update(next)
 
-// Saves a study conversation (new or continued), stamped with when.
+// Saves a study conversation (new or continued), stamped with when. Reopening one without
+// changing it isn't activity, so it keeps its time.
 export function saveConversation(c: Omit<Conversation, 'updatedAt'>) {
+  const was = progress.conversations[c.id]
+  const content = (x: Omit<Conversation, 'updatedAt'>) =>
+    JSON.stringify([x.messages, x.current, x.covered])
+  if (was && content(was) === content(c)) return
   const saved = { ...c, updatedAt: Date.now() }
   update({ ...progress, conversations: { ...progress.conversations, [c.id]: saved } })
 }

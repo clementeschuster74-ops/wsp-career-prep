@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, CalendarDays, MessageSquareText, UsersRound } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { dayKey, practiceThisWeek } from '@/data/activity'
 import {
   lastScore,
@@ -61,10 +62,19 @@ export function Bar({ value, className }: { value: number; className?: string })
 
 const quietButton =
   'flex min-h-8 items-center gap-1 rounded-md px-2 text-[12.5px] text-card-body hover:bg-row hover:text-ink-strong'
+// The page's outlined buttons (44px tall on phones, from the workspace's touch-target rule).
+export const secondaryButton =
+  'flex min-h-9 items-center gap-1 rounded-lg border border-card-border-hover bg-surface px-3 text-[12.5px] whitespace-nowrap text-ink hover:bg-row'
 
 export function ThisWeek({ progress }: { progress: Progress }) {
   const goals = useGoals()
   const [editing, setEditing] = useState(false)
+  const editButton = useRef<HTMLButtonElement>(null)
+  // Closing the form puts focus back on Edit goals, which it replaced.
+  const close = () => {
+    flushSync(() => setEditing(false))
+    editButton.current?.focus()
+  }
   const done = practiceThisWeek(progress)
   const left = goals.weeklyGoal - done
   return (
@@ -73,14 +83,19 @@ export function ThisWeek({ progress }: { progress: Progress }) {
       title="This week"
       action={
         !editing && (
-          <button type="button" onClick={() => setEditing(true)} className={quietButton}>
+          <button
+            ref={editButton}
+            type="button"
+            onClick={() => setEditing(true)}
+            className={quietButton}
+          >
             Edit goals
           </button>
         )
       }
     >
       {editing ? (
-        <GoalsForm onDone={() => setEditing(false)} />
+        <GoalsForm onDone={close} />
       ) : (
         <>
           <p className="text-[13px] text-card-body">
@@ -92,7 +107,7 @@ export function ThisWeek({ progress }: { progress: Progress }) {
             {left > 0 ? `${left} to go by Saturday.` : 'Weekly goal reached.'}
           </p>
           <div className="mt-4 flex items-center gap-2 border-t border-card-border pt-3 text-[13px]">
-            <CalendarDays className="size-4 shrink-0 text-icon-muted" strokeWidth={1.75} />
+            <CalendarDays className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
             {goals.interviewDate ? (
               <span className="text-ink">{countdown(goals.interviewDate)}</span>
             ) : (
@@ -138,11 +153,18 @@ function GoalsForm({ onDone }: { onDone: () => void }) {
         setGoals({ interviewDate: date || null, weeklyGoal: weekly })
         onDone()
       }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return
+        e.preventDefault()
+        onDone()
+      }}
       className="space-y-3"
     >
       <label className="block text-[12px] text-card-body">
         Interview date
         <input
+          // Opening the form starts on its first field
+          autoFocus
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
@@ -209,14 +231,14 @@ export function MockSummary({ progress }: { progress: Progress }) {
             <span className="block text-[12px] text-card-body">
               Latest · {relative(latest.updatedAt)}
             </span>
-            <span className="mt-0.5 block truncate text-[13.5px] font-medium text-ink-strong">
+            <span className="mt-0.5 block text-[13.5px] font-medium text-ink-strong">
               {mockTitle(latest)}
             </span>
             <span className="mt-1 block text-[13px] text-card-body">
               <span className="text-[20px] leading-7 font-semibold text-ink-strong">
                 {score === null ? '—' : score.toFixed(1)}
-              </span>{' '}
-              average score out of 10
+              </span>
+              /10 average
             </span>
           </button>
         ) : (
@@ -230,7 +252,10 @@ export function MockSummary({ progress }: { progress: Progress }) {
             onClick={() =>
               navigate(`${PAGE_PATH['mock-interviews']}/${ongoing ? ongoing.id : 'new'}`)
             }
-            className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-card-border-hover px-4 text-[13px] font-medium text-ink-strong hover:bg-row"
+            className={cn(
+              secondaryButton,
+              'w-full justify-center gap-2 font-medium text-ink-strong',
+            )}
           >
             {ongoing ? 'Resume your mock interview' : 'Start a mock interview'}
             <ArrowRight className="size-4" strokeWidth={2} />
@@ -286,7 +311,7 @@ function recentItems(progress: Progress, n = 6): Item[] {
         ? 'Mock interview in progress'
         : score === null
           ? 'Mock interview'
-          : `Mock interview · ${score.toFixed(1)}/10`,
+          : `Mock interview · averaged ${score.toFixed(1)}/10`,
       to: `${PAGE_PATH['mock-interviews']}/${m.id}`,
     })
   }
@@ -308,7 +333,7 @@ export function RecentActivity({ progress }: { progress: Progress }) {
                   onClick={() => navigate(item.to)}
                   className="-mx-2 flex w-[calc(100%+16px)] items-center gap-3 rounded-lg px-2 py-2.5 text-left hover:bg-row"
                 >
-                  <Icon className="size-4 shrink-0 text-icon-muted" strokeWidth={1.75} />
+                  <Icon className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] text-ink-strong">
                       {item.title}
