@@ -1942,7 +1942,15 @@ select {
   }
   .sidebar-nav {
     flex: none;
-    margin-top: 16px;
+    margin-top: clamp(16px, 3dvh, 32px);
+  }
+  /* Rows and gaps grow with the screen's height so the menu fills it without crowding Coach controls. */
+  .sidebar-nav > .slide-indicator {
+    display: grid;
+    gap: clamp(4px, 2.2dvh, 28px);
+  }
+  .sidebar-nav > .slide-indicator > * {
+    margin-top: 0;
   }
   .sidebar-footer {
     width: 100%;
@@ -1957,7 +1965,7 @@ select {
     display: grid;
     grid-template-columns: 24px minmax(0, 1fr);
     gap: 16px;
-    height: 56px;
+    height: clamp(56px, 8.5dvh, 92px);
     font-size: 18px;
     font-weight: 600;
     line-height: 24px;
