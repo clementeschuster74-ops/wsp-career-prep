@@ -275,9 +275,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             }}
           />
           <p className="coach-start-note">
-            {tab === 'chat'
-              ? 'Coach can make mistakes. Check important figures.'
-              : 'Your progress saves as you go.'}
+            AI Coach can make mistakes. Double-check important answers.
           </p>
         </div>
       </div>
