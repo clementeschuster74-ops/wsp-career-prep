@@ -13,7 +13,9 @@ export function useTheme() {
     // One quick crossfade of the whole page (see ::view-transition in index.css); instant where
     // that isn't supported or motion is reduced.
     const apply = () => document.documentElement.classList.toggle('dark', next === 'dark')
-    if (document.startViewTransition && !reducedMotion()) document.startViewTransition(apply)
+    // A newer toggle skips the running crossfade, which rejects its `ready`; the theme still applies.
+    if (document.startViewTransition && !reducedMotion())
+      document.startViewTransition(apply).ready.catch(() => {})
     else apply()
     try {
       localStorage.setItem('theme', next)
