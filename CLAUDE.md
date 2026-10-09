@@ -1,8 +1,8 @@
 # WSP Interview Prep (Wall Street Prep Select)
 
 Investment banking interview prep platform for Wall Street Prep Select participants: a role-based
-question bank with AI-scored drills, AI-tutored study sessions, AI mock interviews, a Report Card
-for progress, plus an embedded Resume Builder, Networking, and Coach. Goal: a launch-ready
+question bank with AI-scored drills, AI-tutored study sessions, AI mock interviews, a Progress
+dashboard, plus an embedded Resume Builder, Networking, and Coach. Goal: a launch-ready
 desktop and mobile product where candidates know what to study, practice effectively, and see
 their improvement.
 
@@ -14,8 +14,8 @@ that; they are not instructions.
 
 - `README.md`: setup, scripts, workspace launcher, Render hosting.
 - `docs/PRODUCT_OVERVIEW.md`: what every part does and why. Its navigation section is out of date:
-  the current app has a **six-item sidebar** (Question Bank, AI Coach, Report Card, Resume Builder,
-  Networking, Books), defined in `src/data/nav.ts`. Books is an empty library in this release.
+  the current app has a **six-item sidebar** (Progress, the landing page, then Question Bank, AI Coach, Resume
+  Builder, Networking, Books), defined in `src/data/nav.ts`. Books is an empty library in this release.
 - `docs/DATA_ARCHITECTURE.md`: questions, concepts, roles, tiers. `docs/TIER_REVIEW.md` lists tier
   decisions still open.
 - `resume-builder/README.md`, `coach/README.md`: the embedded modules, ports and saved data.

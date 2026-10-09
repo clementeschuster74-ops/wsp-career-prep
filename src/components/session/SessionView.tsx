@@ -20,7 +20,7 @@ import {
   type SessionRef,
 } from '@/data/sessions'
 import { aiSession } from '@/lib/sessionAI'
-import { cn } from '@/lib/utils'
+import { cn, midSentence } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { AIComposer, useConversationVoice } from '../shared/AIComposer'
 
@@ -99,7 +99,7 @@ export function SessionView({
     ? [
         message(
           'coach',
-          `Let's start with ${focusTitle.charAt(0).toLowerCase()}${focusTitle.slice(1)}, since that's what's been tripping you up. Once you've got it, we can keep going with the rest of this session, or you can test yourself on it from the Report Card.`,
+          `Let's start with ${midSentence(focusTitle)}, since that's what's been tripping you up. Once you've got it, we can keep going with the rest of this session, or you can test yourself on it from the Report Card.`,
         ),
         ...opening,
       ]

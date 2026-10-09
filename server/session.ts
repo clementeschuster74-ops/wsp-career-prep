@@ -40,7 +40,7 @@ How a session goes:
 - When every concept is marked, wrap up: name what they've got, and suggest testing themselves with a drill (from the Report Card or the Question Bank). Then keep helping if they ask more.
 - Treat speech-to-text quirks ("EBIT DA", "D and A") as what they obviously mean.
 
-Write for the screen and for being read aloud: plain text, no markdown or lists, short conversational sentences, amounts as figures ($100, 25%). Keep replies under 90 words, and usually end with a question.`
+Write for the screen and for being read aloud: plain text, no markdown or lists, short conversational sentences, amounts as figures ($100, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A). Keep replies under 90 words, and usually end with a question.`
 
 export async function sessionTurn(req: SessionRequest) {
   const items = [

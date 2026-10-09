@@ -43,7 +43,7 @@ export const questionsIn = (sectionId: string) => QUESTIONS[sectionId] ?? []
 const SECTION_CHAPTER: Record<string, Chapter> = Object.fromEntries(
   CHAPTERS.flatMap((c) => CURRICULA[c].map((s) => [s.id, c])),
 )
-export const chapterOf = (x: Question) => SECTION_CHAPTER[x.id.replace(/-\d+$/, '')]
+export const chapterOf = (x: Pick<Question, 'id'>) => SECTION_CHAPTER[x.id.replace(/-\d+$/, '')]
 
 // Each topic's questions, by number.
 export const TOPIC_QUESTIONS: Record<Chapter, Question[]> = Object.fromEntries(

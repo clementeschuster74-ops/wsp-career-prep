@@ -51,3 +51,10 @@ test('then half the frequently-asked questions, then done', () => {
   expect(done.done).toBe(true)
   expect(done.goalProgress).toBe(1)
 })
+
+test("a topic that isn't graded starts at 0% to the goal, not partway", () => {
+  // Brainteasers has no always-asked questions for Investment Banking, only frequently-asked ones.
+  const g = topicGrade('Brainteasers', 'Investment Banking', {})
+  expect(g.graded).toBe(false)
+  expect(g.goalProgress).toBe(0)
+})

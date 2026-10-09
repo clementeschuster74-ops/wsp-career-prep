@@ -2,7 +2,7 @@ import {
   FileText,
   BookOpen,
   Users,
-  GraduationCap,
+  ChartColumnIncreasing,
   LibraryBig,
   MessageCircleQuestion,
   type LucideIcon,
@@ -30,6 +30,12 @@ export const isAIMode = (page: Page) => AI_MODES.some((mode) => mode.id === page
 
 export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }[] = [
   {
+    id: 'report-card',
+    label: 'Progress',
+    icon: ChartColumnIncreasing,
+    blurb: 'What to do next, how much you practice, and how ready you are for your role.',
+  },
+  {
     id: 'question-bank',
     label: 'Question Bank',
     icon: LibraryBig,
@@ -41,13 +47,6 @@ export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }
     icon: MessageCircleQuestion,
     blurb:
       "Work through a topic with a coach who asks questions, pushes on weak spots, and explains when you're stuck.",
-  },
-  {
-    id: 'report-card',
-    label: 'Report Card',
-    icon: GraduationCap,
-    blurb:
-      'See how ready you are for your interviews, where you’re strong and weak, and what to do next.',
   },
   {
     id: 'resume-builder',

@@ -44,11 +44,13 @@ study session that teaches it.
 
 Six-item sidebar (`src/data/nav.ts`):
 
+- **Progress** (the landing page, at `/progress`): one next step, a practice grid of the past
+  year with figures for 7 days / 30 days / all time, the level for the chosen role, weak spots,
+  and each topic's next step.
 - **Question Bank**: browse questions by topic, "Your list" (role-tailored) vs "All questions",
   filters, Weak / Starred / Mastered, drill any question.
 - **AI Coach**: one AI workspace with three modes: Study (tutored concept sessions), Ask Coach
   (open coaching), Mock Interview (realistic, no coaching until the end).
-- **Report Card**: level for the chosen role, strengths, weak spots, next step.
 - **Resume Builder**, **Networking**: embedded modules for the rest of recruiting.
 - **Books**: an empty library in this release.
 
@@ -69,7 +71,7 @@ reload, Back and shared links work. Voice first, typing always available.
 - Scores are out of 10. Taught answers are capped at 4/10. A weak spot needs 2+ questions.
 - Distributed as a standalone HTML file and as a combined workspace hosted on Render.
 - Open decisions: Wealth Management role; behavioral answers as advice vs first-person samples;
-  Report Card trend; resume-based mock questions; past drill attempts per question.
+  Progress trend; resume-based mock questions; past drill attempts per question.
 
 ## Brand Commitments
 

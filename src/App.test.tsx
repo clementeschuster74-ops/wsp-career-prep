@@ -14,9 +14,12 @@ const library = (path = '/sessions?topic=accounting&show=all') =>
 
 test('opens on For you; All shows Accounting with its Red Book sections', async () => {
   const user = userEvent.setup()
+  window.history.replaceState(null, '', '/sessions')
   render(<App />)
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI Coach')
-  expect(screen.getByRole('heading', { level: 1, name: 'AI Coach' }).querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'AI Coach' }).querySelector('svg'),
+  ).toHaveAttribute('aria-hidden', 'true')
   expect(screen.getByRole('tab', { name: 'For you' })).toHaveAttribute('aria-selected', 'true')
   // Status isn't a tab; it's a filter on All sessions
   expect(screen.queryByRole('tab', { name: 'In progress' })).not.toBeInTheDocument()
@@ -205,14 +208,13 @@ test('a question reopened from the sidebar goes back to its list, not the page y
   expect(screen.getByRole('heading', { level: 1, name: 'Question Bank' })).toBeInTheDocument()
 })
 
-test('main nav switches between Question Bank, Study Sessions, Interview Coach and Report Card', async () => {
+test('opens on Progress; main nav switches between Question Bank, AI Coach and Progress', async () => {
   const user = userEvent.setup()
+  window.history.replaceState(null, '', '/')
   render(<App />)
   const nav = within(screen.getByRole('navigation', { name: 'Main' }))
-  expect(nav.getByRole('button', { name: 'AI Coach' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  )
+  expect(await screen.findByRole('heading', { level: 1, name: 'Progress' })).toBeInTheDocument()
+  expect(nav.getByRole('button', { name: 'Progress' })).toHaveAttribute('aria-current', 'page')
 
   await user.click(nav.getByRole('button', { name: 'Question Bank' }))
   expect(
@@ -220,12 +222,10 @@ test('main nav switches between Question Bank, Study Sessions, Interview Coach a
   ).toBeInTheDocument()
 
   await user.click(nav.getByRole('button', { name: 'AI Coach' }))
-  expect(
-    await screen.findByRole('heading', { level: 1, name: 'AI Coach' }),
-  ).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { level: 1, name: 'AI Coach' })).toBeInTheDocument()
 
-  await user.click(nav.getByRole('button', { name: 'Report Card' }))
-  expect(await screen.findByRole('heading', { level: 1, name: 'Report Card' })).toBeInTheDocument()
+  await user.click(nav.getByRole('button', { name: 'Progress' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Progress' })).toBeInTheDocument()
 
   await user.click(nav.getByRole('button', { name: 'AI Coach' }))
   expect(screen.getByRole('region', { name: 'For you' })).toBeInTheDocument()
@@ -772,7 +772,7 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   // Old Focus Areas links land on the Report Card
   window.history.replaceState(null, '', '/focus-areas')
   render(<App />)
-  const readiness = within(await screen.findByRole('region', { name: 'Readiness' }))
+  const readiness = within(await screen.findByRole('region', { name: 'Your level' }))
   // A level, not a number, with coverage and strength shown separately and what the next level takes
   expect(readiness.getByText('Intern', { selector: 'p' })).toBeInTheDocument()
   // Measured on the must-know questions on the role's list, the same list the Question Bank opens on
@@ -784,24 +784,30 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
       /^Left: practice 40 more always-asked questions · raise your average to 8.5 · practice \d+ frequently-asked questions\.$/,
     ),
   ).toBeInTheDocument()
-  const topics = within(screen.getByRole('region', { name: 'Topics' }))
+  // Progress leads with one next step (unfinished work first, else the first practice on the list)
+  expect(
+    within(screen.getByRole('region', { name: 'Next step' })).getByRole('button', {
+      name: /^(Resume|Continue|Start drill|Start)$/,
+    }),
+  ).toBeInTheDocument()
+  const topics = within(screen.getByRole('region', { name: 'By topic' }))
   const row = (topic: string) =>
     topics.getByRole('button', { name: topic }).closest('li') as HTMLElement
   // No old Core / Light labels; each topic says where it stands and what to do next
   expect(row('Accounting')).not.toHaveTextContent(/Core/)
   expect(row('Accounting')).toHaveTextContent(
-    /Not tested.*0 of 6 always asked.*Start: 6 to practice/,
+    /Not tested.*0 of 6 always asked.*0% to goal.*Practice 6/,
   )
   // A topic with only frequently-asked questions for the role isn't graded
   expect(row('Brainteasers')).toHaveTextContent(
-    /Not graded.*0 of 3 frequently asked.*Practice 2 frequently asked/,
+    /Not graded.*0 of 3 frequently asked.*0% to goal.*Practice 2/,
   )
   // "Not tested yet" is folded into the table
   expect(screen.queryByRole('region', { name: 'Not tested yet' })).not.toBeInTheDocument()
 
   // The action opens straight into practice: the first of those questions with its drill started,
   // browsing Your list filtered to just them
-  await user.click(within(row('Accounting')).getByRole('button', { name: /^Start/ }))
+  await user.click(within(row('Accounting')).getByRole('button', { name: /^Practice 6/ }))
   expect(window.location.pathname).toBe('/questions/ACC-1')
   expect(window.location.search).toBe(
     '?list=yours&topic=accounting&tier=must-know&score=none&drill=1',
@@ -816,17 +822,17 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   ).toHaveLength(6)
   await user.click(
     within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', {
-      name: 'Report Card',
+      name: 'Progress',
     }),
   )
   expect(
-    await screen.findByRole('region', { name: 'Topics' }, { timeout: 3000 }),
+    await screen.findByRole('region', { name: 'By topic' }, { timeout: 3000 }),
   ).toBeInTheDocument()
 
   // The role changes the list, and is remembered
   await user.selectOptions(screen.getByRole('combobox', { name: 'Role' }), 'Sales & Trading')
   expect(
-    within(screen.getByRole('region', { name: 'Topics' }))
+    within(screen.getByRole('region', { name: 'By topic' }))
       .getByRole('button', { name: 'Brainteasers' })
       .closest('li'),
   ).toHaveTextContent('0 of 8 always asked')
@@ -955,6 +961,7 @@ test('Study Sessions: For you points at sessions that teach your weak spots, wit
       .keyPoints!.filter((p) => !/^Watch out/.test(p))
       .map(() => 'missed'),
   })
+  window.history.replaceState(null, '', '/sessions')
   render(<App />)
   const forYou = within(screen.getByRole('region', { name: 'For you' }))
   // The session that teaches the missed concept is suggested, with no "Covers your weak spot" line

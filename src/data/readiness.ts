@@ -75,13 +75,17 @@ function measure(core: Question[], extra: Question[], drills: Record<string, Dri
     extraMore: Math.max(0, extraNeeded - extraPracticed),
   }
   const done = level === NEEDS.length - 1
-  // How close to the goal, 0 to 1: the three parts weighed equally.
+  // How close to the goal, 0 to 1: the three parts weighed equally. A topic with no always-asked
+  // questions for the role (not graded) only has the frequently-asked part.
+  const extraProgress = extraNeeded ? Math.min(1, extraPracticed / extraNeeded) : 1
   const goalProgress = done
     ? 1
-    : ((mustNeeded ? Math.min(1, practiced / mustNeeded) : 1) +
-        (core.length ? Math.min(1, (strength ?? 0) / goal.strength) : 1) +
-        (extraNeeded ? Math.min(1, extraPracticed / extraNeeded) : 1)) /
-      3
+    : !core.length
+      ? extraProgress
+      : ((mustNeeded ? Math.min(1, practiced / mustNeeded) : 1) +
+          Math.min(1, (strength ?? 0) / goal.strength) +
+          extraProgress) /
+        3
   return {
     level: LEVELS[level],
     levelIndex: level,

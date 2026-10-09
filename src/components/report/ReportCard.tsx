@@ -1,7 +1,19 @@
-import { ArrowRight, Check, GraduationCap, Info } from 'lucide-react'
+import { ArrowRight, ChartColumnIncreasing, Check, Info } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Role } from '@/data/curriculum'
-import { lastScore, useProgress, type DrillRecord } from '@/data/progress'
+import {
+  conversationsFor,
+  lastScore,
+  mockTitle,
+  mocksByDate,
+  useProgress,
+  type DrillRecord,
+} from '@/data/progress'
+import { findLesson } from '@/data/sessions'
+import { sessionStatus } from '@/data/sessionStatus'
+import { useWeakLessons } from '@/lib/weakLessons'
+import { PAGE_PATH } from '@/lib/routes'
+import { Practice } from './Practice'
 import type { Question } from '@/data/questions'
 import { LEVELS, reportCard, type Measure, type TopicGrade } from '@/data/readiness'
 import { useRole } from '@/lib/role'
@@ -11,9 +23,10 @@ import { TIER_LABEL } from '@/data/questionMeta'
 import { questionsUrl, type QuestionView } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
-// The Report Card: how ready the student is for the role they're preparing for, from how they've
-// drilled (see data/readiness). Low scores themselves are found with the Question Bank's Score
-// filter; this page stays high level.
+// Progress, the landing page: the next thing to do, practice over time (see data/activity), and
+// how ready the student is for the role they're preparing for, from how they've drilled (see
+// data/readiness). Low scores themselves are found with the Question Bank's Score filter; this
+// page stays high level.
 
 const ALL: QuestionView = {
   topic: null,
@@ -31,35 +44,38 @@ export function ReportCard() {
   const progress = useProgress()
   const role = useRole()
   const card = reportCard(role, progress.drills)
+  const weak = useWeakLessons(progress)
 
   return (
-    <div className="report-card mx-auto max-w-[1024px] pt-[47px] pb-16">
+    <div className="report-card mx-auto max-w-[1024px] pt-10 pb-16">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <h1 className="flex items-center gap-3 text-[26px] leading-8 font-semibold text-ink-strong">
-          <GraduationCap className="size-[26px] shrink-0" strokeWidth={1.75} />
-          Report Card
+          <ChartColumnIncreasing className="size-[26px] shrink-0" strokeWidth={1.75} />
+          Progress
         </h1>
         <RolePicker />
       </div>
 
-      {/* Overall readiness, always with what it's based on */}
-      <section aria-label="Readiness" className="relative mt-8 rounded-xl bg-report p-6">
-        <div className="absolute top-5 right-5">
+      <NextStep card={card} progress={progress} />
+
+      {/* The level for the role, always with what it's based on */}
+      <section aria-labelledby="level-title" className="mt-8">
+        <div className="flex items-center justify-between gap-3">
+          <Title id="level-title">Your level</Title>
           <HowItWorks role={role} />
         </div>
-        <div className="grid items-center gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          {/* The level and the line toward the next one */}
+        <div className="report-level mt-3 grid gap-x-10 gap-y-5 rounded-xl border border-card-border bg-surface px-5 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)] md:items-center">
           <div className="min-w-0">
-            <p className="text-[26px] leading-8 font-semibold text-ink-strong">
+            <p className="text-[22px] leading-7 font-semibold text-ink-strong">
               {card.overall.level}
             </p>
             <Ladder
               index={card.overall.levelIndex}
               progress={card.overall.progress}
-              className="mt-4"
+              className="mt-3"
             />
             {/* The goal is the top level; the others are milestones on the way */}
-            <p className="mt-5 text-[13px] leading-normal text-card-body">
+            <p className="mt-4 max-w-[64ch] text-[13px] leading-normal text-card-body">
               <span className="font-medium text-ink-strong">
                 Goal: {LEVELS[LEVELS.length - 1]}.
               </span>{' '}
@@ -67,30 +83,42 @@ export function ReportCard() {
             </p>
           </div>
           {/* What the level rests on */}
-          <div className="report-metrics flex justify-center gap-8 md:justify-end md:pr-6">
-            <Ring
+          <dl className="grid grid-cols-2 gap-6">
+            <Gauge
               label="Coverage"
               value={`${Math.round(card.overall.coverage * 100)}%`}
               share={card.overall.coverage}
               detail={`${card.overall.practiced} of ${card.overall.total} always-asked questions`}
             />
-            <Ring
+            <Gauge
               label="Strength"
               value={card.overall.strength === null ? '—' : card.overall.strength.toFixed(1)}
               share={(card.overall.strength ?? 0) / 10}
-              detail="Average score of questions drilled"
+              detail="Average latest score on them"
             />
-          </div>
+          </dl>
         </div>
       </section>
 
-      <section aria-label="Topics" className="mt-10">
-        <Title>By topic</Title>
+      <Practice progress={progress} />
+      <WeakSpots weak={weak} />
+
+      <section aria-labelledby="topics-title" className="mt-8">
+        <Title id="topics-title">By topic</Title>
         <p className="mt-1 text-[12.5px] text-card-body">
-          Each topic on your list, and the next step toward{' '}
-          {LEVELS[LEVELS.length - 1].toLowerCase()}.
+          Each topic on your list and its next step toward {LEVELS[LEVELS.length - 1]}.
         </p>
-        <ul className="mt-3 divide-y divide-card-border border-y border-card-border">
+        <div
+          aria-hidden="true"
+          className="report-topic-head mt-3 grid grid-cols-[minmax(0,1fr)_132px_56px_minmax(110px,160px)_minmax(150px,auto)] gap-4 px-1 pb-2 text-[11.5px] text-muted"
+        >
+          <span>Topic</span>
+          <span>Level</span>
+          <span>Avg</span>
+          <span>To goal</span>
+          <span className="text-right">Next step</span>
+        </div>
+        <ul className="divide-y divide-card-border border-y border-card-border">
           {card.topics.map((t) => (
             <TopicRow key={t.topic} grade={t} />
           ))}
@@ -107,39 +135,164 @@ export function ReportCard() {
 // Each step opens straight into practice: the first of its questions (in Your list's order, by
 // number) with the drill started, browsing Your list filtered to just those, so Next goes to the
 // next one and Back to that short list.
-type Action = { label: string; to: string }
+type Action = { label: string; to: string; reason?: string }
+
+// The one thing to do next: unfinished work first (the latest mock interview or study session),
+// otherwise the first step on the list toward the goal, otherwise a mock interview.
+function nextStep(
+  card: ReturnType<typeof reportCard>,
+  progress: ReturnType<typeof useProgress>,
+): { title: string; detail: string; action: Action } {
+  const mock = mocksByDate(progress).find((m) => !m.done)
+  const study = Object.values(progress.conversations)
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .map((c) => ({ c, found: findLesson(c.lessonId) }))
+    .find(({ found }) => found && sessionStatus(found.lesson, progress) === 'in-progress')
+  if (mock && (!study || mock.updatedAt >= study.c.updatedAt))
+    return {
+      title: `Finish your mock interview: ${mockTitle(mock)}`,
+      detail: 'Pick up at the question you were on.',
+      action: { label: 'Resume', to: `${PAGE_PATH['mock-interviews']}/${mock.id}` },
+    }
+  if (study) {
+    const { lesson } = study.found!
+    const latest = conversationsFor(progress, lesson.id)[0]
+    return {
+      title: `Finish your study session: ${lesson.title}`,
+      detail: 'Continue the conversation where you left it.',
+      action: {
+        label: 'Continue',
+        to: `${PAGE_PATH.coaching}/${lesson.id}?c=${encodeURIComponent(latest?.id ?? study.c.id)}`,
+      },
+    }
+  }
+  for (const t of card.topics) {
+    const action = topicAction(t, progress.drills)
+    if (action)
+      return {
+        title: `Practice ${t.topic}`,
+        detail: action.reason ?? action.label,
+        action: { ...action, label: 'Start drill' },
+      }
+  }
+  return {
+    title: 'Run a mock interview',
+    detail: 'Every topic on your list is at the goal. Test it under interview conditions.',
+    action: { label: 'Start', to: `${PAGE_PATH['mock-interviews']}/new` },
+  }
+}
+
+function NextStep({
+  card,
+  progress,
+}: {
+  card: ReturnType<typeof reportCard>
+  progress: ReturnType<typeof useProgress>
+}) {
+  const step = nextStep(card, progress)
+  return (
+    <section aria-labelledby="next-title" className="mt-8">
+      <Title id="next-title">Next step</Title>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-card-border bg-surface px-5 py-4">
+        <div className="min-w-0">
+          <p className="text-[18px] leading-6 font-semibold text-ink-strong">{step.title}</p>
+          <p className="mt-1 text-[13px] text-card-body">{step.detail}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate(step.action.to)}
+          className="flex min-h-11 items-center gap-2 rounded-lg bg-ink-strong px-5 text-[14px] font-medium whitespace-nowrap text-on-ink hover:bg-ink"
+        >
+          {step.action.label}
+          <ArrowRight className="size-4" strokeWidth={2} />
+        </button>
+      </div>
+    </section>
+  )
+}
+
+// Concepts missed across drills and mock interviews, each with the study session that teaches it.
+function WeakSpots({ weak }: { weak: Record<string, string[]> }) {
+  const lessons = Object.entries(weak)
+  if (!lessons.length) return null
+  return (
+    <section aria-labelledby="weak-title" className="mt-8">
+      <Title id="weak-title">Weak spots</Title>
+      <p className="mt-1 text-[12.5px] text-card-body">
+        Ideas you've missed on more than one question. Study them with the tutor.
+      </p>
+      <ul className="mt-3 divide-y divide-card-border border-y border-card-border">
+        {lessons.map(([lessonId, concepts]) => (
+          <li
+            key={lessonId}
+            className="flex flex-wrap items-center justify-between gap-3 px-1 py-3"
+          >
+            <span className="min-w-0 text-[13.5px] text-ink">{concepts.join(' · ')}</span>
+            <button
+              type="button"
+              onClick={() => navigate(`${PAGE_PATH.coaching}/${lessonId}`)}
+              className="flex min-h-9 items-center gap-1 rounded-md border border-card-border-hover bg-surface px-2.5 text-[12px] whitespace-nowrap text-ink hover:bg-row"
+            >
+              Study it
+              <ArrowRight className="size-3.5" strokeWidth={2} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 function topicAction(t: TopicGrade, drills: Record<string, DrillRecord>): Action | null {
   const g = t.toGoal
   if (t.done) return null
-  const drill = (label: string, questions: Question[], patch: Partial<QuestionView>) => {
+  const drill = (
+    label: string,
+    reason: string,
+    questions: Question[],
+    patch: Partial<QuestionView>,
+  ) => {
     const first = [...questions].sort((a, b) =>
       a.number.localeCompare(b.number, undefined, { numeric: true }),
     )[0]
     const view = { ...ALL, yours: true, topic: t.topic, ...patch }
-    return { label, to: first ? questionsUrl(view, first.number, true) : questionsUrl(view) }
+    return {
+      label,
+      reason,
+      to: first ? questionsUrl(view, first.number, true) : questionsUrl(view),
+    }
   }
+  const questions = (n: number) => (n === 1 ? 'question' : 'questions')
   // 1. Practice the always-asked questions not done yet.
   if (g.more > 0)
     return drill(
-      t.practiced ? `Practice ${g.more} more` : `Start: ${g.more} to practice`,
+      `Practice ${g.more}`,
+      `${g.more} always-asked ${questions(g.more)} left to practice.`,
       t.untested,
       { tiers: ['must-know'], scores: ['none'] },
     )
   // 2. Raise the average, worst first.
   if (g.needsStrength) {
     if (t.low.length)
-      return drill(`Redo ${t.low.length} under 5`, t.low, { tiers: ['must-know'], scores: ['0-4'] })
+      return drill(
+        `Redo ${t.low.length} under 5`,
+        `${t.low.length} always-asked ${questions(t.low.length)} scored under 5. Redo them to raise your average.`,
+        t.low,
+        { tiers: ['must-know'], scores: ['0-4'] },
+      )
     if (t.mid.length)
-      return drill(`Redo ${t.mid.length} scored 5–7`, t.mid, {
-        tiers: ['must-know'],
-        scores: ['5-7'],
-      })
+      return drill(
+        `Redo ${t.mid.length} scored 5–7`,
+        `${t.mid.length} always-asked ${questions(t.mid.length)} scored 5–7. Redo them to raise your average.`,
+        t.mid,
+        { tiers: ['must-know'], scores: ['5-7'] },
+      )
     // Everything's 8+ but the average is short: the lowest-scoring one first.
     const lowest = [...t.practicedQuestions].sort(
       (a, b) => (lastScore(drills[a.id]) ?? 0) - (lastScore(drills[b.id]) ?? 0),
     )
     return {
       label: `Raise to ${g.strength}+`,
+      reason: `Your average is under ${g.strength}. Start with your lowest score.`,
       to: questionsUrl(
         { ...ALL, yours: true, topic: t.topic, tiers: ['must-know'] },
         lowest[0]?.number,
@@ -149,10 +302,12 @@ function topicAction(t: TopicGrade, drills: Record<string, DrillRecord>): Action
   }
   // 3. Practice half the frequently-asked ones.
   if (g.extraMore > 0)
-    return drill(`Practice ${g.extraMore} frequently asked`, t.essentialUntested, {
-      tiers: ['essential'],
-      scores: ['none'],
-    })
+    return drill(
+      `Practice ${g.extraMore}`,
+      `${g.extraMore} frequently-asked ${questions(g.extraMore)} left to practice.`,
+      t.essentialUntested,
+      { tiers: ['essential'], scores: ['none'] },
+    )
   return null
 }
 
@@ -160,7 +315,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
   const action = topicAction(t, useProgress().drills)
   return (
     // The topic name is the row's link (stretched over it); the action sits above it.
-    <li className="report-topic relative grid grid-cols-[minmax(0,1fr)_132px_64px_minmax(120px,170px)_170px] items-center gap-4 px-1 py-3 hover:bg-row">
+    <li className="report-topic relative grid grid-cols-[minmax(0,1fr)_132px_56px_minmax(110px,160px)_minmax(150px,auto)] items-center gap-4 px-1 py-3 hover:bg-row">
       <button
         type="button"
         onClick={() => navigate(questionsUrl({ ...ALL, yours: true, topic: t.topic }))}
@@ -183,10 +338,11 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
             : `${t.essentialPracticed} of ${t.essential} ${TIER_LABEL.essential.label.toLowerCase()}`}
         </span>
       </span>
-      <span
-        className="text-[13px] text-ink tabular-nums"
-        title="Average score on this topic's always-asked questions"
-      >
+      <span className="text-[13px] text-ink tabular-nums">
+        <span className="sr-only">Average score </span>
+        <span aria-hidden="true" className="hidden text-muted max-[760px]:inline">
+          Avg{' '}
+        </span>
         {t.graded && t.strength !== null ? (
           t.strength.toFixed(1)
         ) : (
@@ -204,7 +360,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
           <button
             type="button"
             onClick={() => navigate(action.to)}
-            className="flex h-7 items-center gap-1 rounded-md border border-card-border-hover bg-surface px-2.5 text-[12px] whitespace-nowrap text-ink hover:bg-row"
+            className="flex min-h-8 items-center gap-1 rounded-md border border-card-border-hover bg-surface px-2.5 text-[12px] whitespace-nowrap text-ink hover:bg-row"
           >
             {action.label}
             <ArrowRight className="size-3.5" strokeWidth={2} />
@@ -212,7 +368,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
         ) : (
           <span className="flex items-center gap-1 text-[12px] font-medium text-ink-strong">
             <Check className="size-3.5 text-level-easy" strokeWidth={2.5} />
-            {t.graded ? LEVELS[LEVELS.length - 1] : 'Done'}
+            Done
           </span>
         )}
       </span>
@@ -250,13 +406,13 @@ function HowItWorks({ role }: { role: Role }) {
     }
   }, [open])
   return (
-    <div ref={rootRef} className="relative -mt-1 -mr-1">
+    <div ref={rootRef} className="relative">
       <button
         type="button"
         aria-label="How your level is worked out"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex size-7 items-center justify-center rounded-md text-icon-muted hover:bg-row hover:text-ink-strong"
+        className="flex size-8 items-center justify-center rounded-md text-icon-muted hover:bg-row hover:text-ink-strong"
       >
         <Info className="size-4" strokeWidth={2} />
       </button>
@@ -337,8 +493,8 @@ function Ladder({
   )
 }
 
-// A ring meter with its number in the middle.
-function Ring({
+// A figure with a thin bar under it: the number says how it's going, the bar how full.
+function Gauge({
   label,
   value,
   share,
@@ -349,35 +505,17 @@ function Ring({
   share: number
   detail: string
 }) {
-  const r = 34
-  const around = 2 * Math.PI * r
-  const filled = Math.min(1, Math.max(0, share)) * around
   return (
-    <figure className="flex w-[104px] flex-col items-center text-center">
-      <div className="relative size-[88px]">
-        <svg viewBox="0 0 80 80" className="size-full -rotate-90" aria-hidden="true">
-          <circle cx="40" cy="40" r={r} fill="none" strokeWidth="7" className="stroke-ink/10" />
-          <circle
-            cx="40"
-            cy="40"
-            r={r}
-            fill="none"
-            strokeWidth="7"
-            strokeLinecap="round"
-            stroke="currentColor"
-            strokeDasharray={`${filled} ${around}`}
-            className={cn('text-meter', share <= 0 && 'opacity-0')}
-          />
-        </svg>
-        <span className="absolute inset-0 flex items-center justify-center text-[19px] font-semibold text-ink-strong tabular-nums">
+    <div className="min-w-0">
+      <dt className="text-[12px] text-card-body">{label}</dt>
+      <dd>
+        <span className="block text-[20px] leading-7 font-semibold text-ink-strong tabular-nums">
           {value}
         </span>
-      </div>
-      <figcaption className="mt-2">
-        <span className="block text-[12.5px] font-medium text-ink">{label}</span>
-        <span className="block text-[11.5px] leading-snug text-muted">{detail}</span>
-      </figcaption>
-    </figure>
+        <Bar value={share} className="mt-1.5 h-1.5" />
+        <span className="mt-1.5 block text-[11.5px] leading-snug text-muted">{detail}</span>
+      </dd>
+    </div>
   )
 }
 
@@ -397,6 +535,8 @@ function goalText(m: Measure) {
   return text
 }
 
-const Title = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="text-[15px] font-semibold text-ink-strong">{children}</h2>
+const Title = ({ children, id }: { children: React.ReactNode; id?: string }) => (
+  <h2 id={id} className="text-[15px] font-semibold text-ink-strong">
+    {children}
+  </h2>
 )

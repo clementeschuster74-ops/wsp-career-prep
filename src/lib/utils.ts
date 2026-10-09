@@ -10,3 +10,8 @@ export function cn(...inputs: ClassValue[]) {
 export function normalize(text: string) {
   return text.toLowerCase().replace(/\b([a-z0-9]{2,}?)s\b/g, '$1')
 }
+
+// A title lowercased to sit mid-sentence, keeping acronyms as written: any word with two or more
+// capitals stays ("DCF strengths" -> "DCF strengths", "Free cash flow" -> "free cash flow").
+export const midSentence = (text: string) =>
+  text.replace(/\S+/g, (w) => (/[A-Z].*[A-Z]/.test(w) ? w : w.toLowerCase()))
