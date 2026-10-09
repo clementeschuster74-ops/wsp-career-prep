@@ -212,9 +212,10 @@ export function Sidebar({
     action()
   }
   const navigationId = useId()
-  // The current page's highlight slides between nav items (the shared indicator, lib/motion).
-  const navList = useIndicator<HTMLUListElement>(page, "[aria-current='page']")
   const rail = collapsed && !mobile
+  // The current page's highlight slides between nav items (the shared indicator, lib/motion), and
+  // to the rail's square as it collapses (the list keeps its width, so nothing else resizes).
+  const navList = useIndicator<HTMLUListElement>(`${page} ${rail}`, "[aria-current='page']")
   const SidebarToggleIcon = mobile && !collapsed ? X : Menu
   const toggleLabel = mobile
     ? collapsed
