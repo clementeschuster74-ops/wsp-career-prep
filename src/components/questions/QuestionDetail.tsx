@@ -1,13 +1,10 @@
 import {
   ArrowRight,
-  Plus,
-  Minus,
   ChevronLeft,
   ChevronRight,
   Eye,
   EyeOff,
   ListOrdered,
-  MessagesSquare,
   SlidersHorizontal,
   AudioLines,
   Keyboard,
@@ -33,7 +30,7 @@ import { numberOf, type Question } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
 import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
 import { DrillPanel } from './DrillPanel'
-import { MetaPipe, Tooltip } from './MetaIcons'
+import { MetaPipe, Tooltip, Wordings, WordingsToggle } from './MetaIcons'
 import { exit, play, popStar } from '@/lib/motion'
 import { cn, normalize } from '@/lib/utils'
 import { QuestionMeta } from './MetaIcons'
@@ -141,6 +138,7 @@ export function QuestionDetail({
   // The variants list, open for one question at a time (closes when you move on).
   const [waysOpenFor, setWaysOpenFor] = useState<string | null>(null)
   const waysOpen = waysOpenFor === x.id
+  const wordingsId = useId()
   const hasPrev = index > 0
   const hasNext = index < list.length - 1
 
@@ -306,47 +304,16 @@ export function QuestionDetail({
                 these wordings either way */}
             {x.variants && x.variants.length > 0 && <MetaPipe />}
             {x.variants && x.variants.length > 0 && (
-              <button
-                type="button"
-                aria-expanded={waysOpen}
-                onClick={() => setWaysOpenFor(waysOpen ? null : x.id)}
-                className="flex items-center gap-1 text-[12px] text-muted hover:text-ink-strong"
-              >
-                <MessagesSquare className="size-3.5 text-icon-muted" strokeWidth={2} />
-                {x.variants.length + 1} wordings
-                {/* + turns to − by fading its upright */}
-                <span aria-hidden="true" className="grid *:col-start-1 *:row-start-1">
-                  <Minus className="size-3.5" strokeWidth={2} />
-                  <Plus
-                    className={cn('size-3.5 transition-opacity', waysOpen && 'opacity-0')}
-                    strokeWidth={2}
-                  />
-                </span>
-              </button>
+              <WordingsToggle
+                count={x.variants.length + 1}
+                open={waysOpen}
+                onToggle={() => setWaysOpenFor(waysOpen ? null : x.id)}
+                controls={wordingsId}
+              />
             )}
           </div>
           {x.variants && x.variants.length > 0 && (
-            <div
-              className="answer-reveal"
-              data-open={waysOpen}
-              aria-hidden={!waysOpen}
-              inert={!waysOpen}
-            >
-              <section aria-label="Also asked as" className="answer-reveal-body">
-                <h2 className="pt-3 text-[12px] font-medium text-muted">Also asked as</h2>
-                <ul className="mt-2 space-y-1.5">
-                  {x.variants.map((v) => (
-                    <li key={v} className="flex gap-2.5 text-[14px] leading-snug text-ink">
-                      <span
-                        aria-hidden="true"
-                        className="mt-[7px] size-1.5 shrink-0 rounded-full bg-icon-muted"
-                      />
-                      <span>{v}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </div>
+            <Wordings id={wordingsId} variants={x.variants} open={waysOpen} />
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
