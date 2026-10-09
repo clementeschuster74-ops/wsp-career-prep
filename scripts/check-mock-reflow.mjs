@@ -200,7 +200,7 @@ try {
         )
         await page.screenshot({ path: `${output}/${label}-review.png` })
       }
-      await page.getByRole('button', { name: 'Back to Mock interview' }).scrollIntoViewIfNeeded()
+      await page.getByRole('button', { name: 'Back to Sessions' }).scrollIntoViewIfNeeded()
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
         false,
