@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 import { outOf10, type PointResult, type Verdict } from './drill'
+import type { PlanReply } from './planSchema'
 import { SCORE_BANDS, type ScoreBand } from './questionMeta'
 import type { SessionStatus } from './syllabus'
 
@@ -34,6 +35,30 @@ export type Progress = {
   conversations: Record<string, Conversation>
   // Mock interviews, by id.
   mocks: Record<string, MockInterview>
+  // The latest placement test and the study plan built from it (data/placement, data/plan).
+  placement?: Placement
+  plan?: StudyPlan
+}
+
+// A placement test: the role it's for, its questions (ids) in the order asked, when it started
+// and finished, and how many answers the local rules scored (AI wasn't available). The answers
+// themselves are ordinary drills saved since it started.
+export type Placement = {
+  role: string
+  items: string[]
+  startedAt: number
+  finishedAt?: number
+  byRules: number
+}
+// The weeks up to the interview, made for this role, date and weekly goal, starting `start`
+// (YYYY-MM-DD), by DeepSeek or by the local rules.
+export type StudyPlan = PlanReply & {
+  role: string
+  interviewDate: string
+  weeklyGoal: number
+  start: string
+  createdAt: number
+  by: 'ai' | 'rules'
 }
 
 // One mock interview: its setup, the transcript and scored answers of each round, and the
@@ -102,6 +127,8 @@ function load(): Progress {
       sessions: saved.sessions ?? {},
       conversations: saved.conversations ?? {},
       mocks: saved.mocks ?? {},
+      placement: Array.isArray(saved.placement?.items) ? saved.placement : undefined,
+      plan: Array.isArray(saved.plan?.weeks) ? saved.plan : undefined,
     }
   } catch {
     return EMPTY
@@ -174,6 +201,12 @@ export function recordDrill(
 }
 
 export const drillHistory = (id: string) => progress.drills[id]
+
+// From the latest saved test, so answers scored late (AI replies arrive after the next question)
+// don't overwrite each other.
+export const savePlacement = (next: (current: Placement | undefined) => Placement) =>
+  update({ ...progress, placement: next(progress.placement) })
+export const savePlan = (plan: StudyPlan) => update({ ...progress, plan })
 
 // Clears everything (tests, and the reviewers' demo menu).
 export const resetProgress = () => update(EMPTY)

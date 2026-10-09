@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react'
+import { WEEKLY_GOALS } from '@/data/planSchema'
 
 // The student's own targets, remembered in this browser: the date of their interview (or none)
 // and how much they mean to practice each week (questions answered plus concepts studied).
 export type Goals = { interviewDate: string | null; weeklyGoal: number }
-export const WEEKLY_GOALS = [10, 20, 30, 50] as const
+export { WEEKLY_GOALS }
 
 const KEY = 'goals'
 const DEFAULT: Goals = { interviewDate: null, weeklyGoal: 20 }

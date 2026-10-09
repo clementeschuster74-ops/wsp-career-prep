@@ -1,0 +1,85 @@
+import { selectTest, testItems, TEST_SIZE } from './placement'
+import { planRequest, rulePlan } from './plan'
+import { checkPlan, weeksUntil, type PlanRequest } from './planSchema'
+import type { DrillRecord, Placement, Progress } from './progress'
+import { chapterOf, questionById } from './questions'
+import { tierOf, yourListFlat } from './relevance'
+
+const ROLE = 'Investment Banking'
+const wrong = (at: number): DrillRecord => ({
+  verdict: 'needs-work',
+  at,
+  attempts: [{ at, verdict: 'needs-work', points: ['missed', 'missed', 'missed'] }],
+})
+
+describe('placement test', () => {
+  const ids = selectTest(ROLE, {})
+  const questions = ids.map((id) => questionById(id)!)
+
+  it('picks 50 different questions from the role list, spread across its topics', () => {
+    expect(ids).toHaveLength(TEST_SIZE)
+    expect(new Set(ids).size).toBe(TEST_SIZE)
+    const list = new Set(yourListFlat(ROLE).map((x) => x.id))
+    expect(ids.every((id) => list.has(id))).toBe(true)
+    const perTopic = new Map<string, number>()
+    for (const x of questions) perTopic.set(chapterOf(x), (perTopic.get(chapterOf(x)) ?? 0) + 1)
+    expect(Math.min(...perTopic.values())).toBeGreaterThanOrEqual(2)
+    const always = questions.filter((x) => tierOf(ROLE, x) === 'must-know').length
+    expect(always / TEST_SIZE).toBeGreaterThan(0.55)
+    // Topics take turns: the first round asks each topic once.
+    expect(new Set(questions.slice(0, perTopic.size).map(chapterOf)).size).toBe(perTopic.size)
+  })
+
+  it('drops the rest of a topic after its first two answers are both wrong', () => {
+    const test: Placement = { role: ROLE, items: ids, startedAt: 1, byRules: 0 }
+    const topic = chapterOf(questions[0])
+    const [a, b, ...rest] = questions.filter((x) => chapterOf(x) === topic)
+    const items = testItems(test, { [a.id]: wrong(2), [b.id]: wrong(3) })
+    const of = (id: string) => items.find((i) => i.question.id === id)!
+    expect(of(a.id).result).toBe('wrong')
+    expect(rest.every((x) => of(x.id).dropped)).toBe(true)
+    expect(items.filter((i) => chapterOf(i.question) !== topic).some((i) => i.dropped)).toBe(false)
+  })
+})
+
+describe('study plan', () => {
+  const progress: Progress = {
+    starred: {},
+    drills: {},
+    focus: {},
+    sessions: {},
+    conversations: {},
+    mocks: {},
+  }
+  const req: PlanRequest = planRequest(
+    ROLE,
+    { interviewDate: '2026-11-13', weeklyGoal: 20 },
+    progress,
+    '2026-10-09',
+  )
+
+  it('plans by rules within the same checks the AI plan must pass', () => {
+    const plan = rulePlan(req)
+    expect(plan.weeks).toHaveLength(weeksUntil(req.today, req.interviewDate))
+    expect(checkPlan(plan, req)).toEqual(plan)
+  })
+
+  it('rejects a plan with an unknown or repeated ID, the wrong weeks, or a week over the goal', () => {
+    const plan = rulePlan(req)
+    const [q1, q2] = req.questions.map((q) => q.number)
+    const week = (questions: string[]) => ({ focus: 'Accounting', sessions: [], questions })
+    const weeks = (first: ReturnType<typeof week>) => [first, ...plan.weeks.slice(1)]
+    expect(checkPlan({ ...plan, weeks: weeks(week(['ACC-99999'])) }, req)).toBeNull()
+    expect(checkPlan({ ...plan, weeks: weeks(week([q1, q1])) }, req)).toBeNull()
+    expect(checkPlan({ ...plan, weeks: plan.weeks.slice(1) }, req)).toBeNull()
+    expect(checkPlan({ ...plan, weeks: weeks(week(Array(21).fill(q2))) }, req)).toBeNull()
+    expect(checkPlan({ ...plan, extra: true }, req)).toBeNull()
+    // A frequently-asked question a week before an always-asked one.
+    const later = req.questions.find((q) => q.tier === 'frequently')!.number
+    const swapped = plan.weeks.map((w, i) => ({
+      ...w,
+      questions: i === 0 ? [later] : w.questions.filter((n) => n !== later),
+    }))
+    expect(checkPlan({ ...plan, weeks: swapped }, req)).toBeNull()
+  })
+})

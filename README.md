@@ -72,8 +72,8 @@ before a new release can start.
 `render.yaml` is the optional configuration for a separate new free service, not a command to
 replace the existing service. Do not apply that Blueprint for the requested replacement.
 
-Provider keys are server-only Render settings: `DEEPSEEK_API_KEY` for text Coach and Resume AI,
-`OPENAI_API_KEY` for GPT-Live voice (read by the gateway only), `GEMINI_API_KEY` for Resume
+Provider keys are server-only Render settings: `DEEPSEEK_API_KEY` for text Coach, Resume AI and the
+study plan, `OPENAI_API_KEY` for GPT-Live voice (read by the gateway only), `GEMINI_API_KEY` for Resume
 document vision, job search and dictation, `ANTHROPIC_API_KEY` for interview drills/study/mock AI, and optional
 `ELEVENLABS_API_KEY` plus `ELEVENLABS_VOICE_ID` for spoken interview audio. Without keys, exports,
 editing, practice and browser persistence still work, but provider-backed features remain unavailable

@@ -5,12 +5,14 @@ import { POST as drill } from '../api/drill/index.ts';
 import { GET as drillStatus } from '../api/drill/status.ts';
 import { POST as session } from '../api/session.ts';
 import { POST as interview } from '../api/interview.ts';
+import { POST as plan } from '../api/plan.ts';
 import { POST as voice } from '../api/voice/index.ts';
 import { GET as voiceStatus } from '../api/voice/status.ts';
 
 const routes = new Map([
   ['/api/drill', ['POST', drill]], ['/api/drill/status', ['GET', drillStatus]],
   ['/api/session', ['POST', session]], ['/api/interview', ['POST', interview]],
+  ['/api/plan', ['POST', plan]],
   ['/api/voice', ['POST', voice]], ['/api/voice/status', ['GET', voiceStatus]],
 ]);
 const port = Number(process.env.PORT ?? 18896);
