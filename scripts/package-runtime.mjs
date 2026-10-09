@@ -29,7 +29,7 @@ const coachFiles = [
   'scripts/deepseek-usage.mjs', 'scripts/local-request-origin.mjs', 'scripts/question-bank-core.mjs',
   'scripts/question-bank-retrieval.mjs', 'scripts/serve-dist.mjs',
   'scripts/study-playlist-generation.mjs', 'scripts/text-coach-provider.mjs',
-  'scripts/publication-text.mjs', 'src/features/books/bookKnowledgeRuntime.js',
+  'src/features/books/bookKnowledgeRuntime.js',
   'src/features/books/bookPassageSummaryContract.js', 'src/features/coach/coachTitleContract.js',
   'src/services/bankQuestionRetriever.js', 'src/services/financeQueryNormalization.js',
   'src/data/bookKnowledge.generated.json', 'src/data/questions.json',
