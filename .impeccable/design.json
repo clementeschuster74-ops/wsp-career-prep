@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-09T05:21:42+00:00",
+  "generatedAt": "2026-10-09T05:41:30+00:00",
   "title": "Design System: WSP Interview Prep",
   "extensions": {
     "colorMeta": {
@@ -254,6 +254,11 @@
         "section": "typography"
       },
       {
+        "name": "The Real Container Rule",
+        "body": "A container exists only when it marks a real object, boundary, state or interaction: dialogs, menus, tables, attachments, charts, grouped question context, focused forms. No panels nested in panels, no borders around every piece of content, no floating dashboard tiles.",
+        "section": "layout"
+      },
+      {
         "name": "The Flat-At-Rest Rule",
         "body": "Panels, rows and cards never carry a resting shadow. A shadow means \"this floats over the page\".",
         "section": "elevation"
@@ -264,13 +269,18 @@
       "**Do** keep Bankers' Green for selection, progress and the brand mark (The Highlighter Rule).",
       "**Do** keep surfaces flat at rest and use tone plus hairlines for structure.",
       "**Do** keep every interactive target at least 44px on touch, with the 2px Progress Green focus ring visible, and honor `prefers-reduced-motion`.",
-      "**Do** use the motion tokens: feedback 120ms, reveal 180ms, disclosure 220ms, easing `cubic-bezier(0.16, 1, 0.3, 1)`."
+      "**Do** use the motion tokens: feedback 120ms, reveal 180ms, disclosure 220ms, easing `cubic-bezier(0.16, 1, 0.3, 1)`. Motion communicates state and continuity, and never delays access to content.",
+      "**Do** keep the study states in the canonical order everywhere: Mastered, Starred, Weak. Flag reports a problem and is never a bookmark.",
+      "**Do** design empty, loading, error, long-content, expanded and collapsed states, and check every change at 320px, 390px, tablet, laptop and large desktop and at 200% zoom with no horizontal overflow.",
+      "**Do** keep dialogs focus-contained with Escape to close and focus restored afterwards; announce status changes to screen readers; never convey meaning by color alone."
     ],
     "donts": [
       "**Don't** use the blue #0B8ECC from older WSP design notes; the brand color is Bankers' Green.",
       "**Don't** add a second typeface or decorative display type.",
       "**Don't** add resting shadows, gradients or large green fills to panels and cards.",
-      "**Don't** restyle the difficulty colors or the Weak / Starred / Mastered / Flag states; their meanings are locked."
+      "**Don't** restyle the difficulty colors or the Weak / Starred / Mastered / Flag states; their meanings are locked.",
+      "**Don't** use glass, glows, bevels, bouncing or decorative animation, novelty AI visuals or generic chatbot styling.",
+      "**Don't** show fake functionality: no attachment, browsing, model-selection or voice controls that don't work, and never imply Coach has question context when it doesn't."
     ]
   }
 }
