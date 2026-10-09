@@ -146,7 +146,7 @@ test('a question reopened from the sidebar goes back to its list, not the page y
   render(<App />)
   const nav = within(screen.getByRole('navigation', { name: 'Main' }))
   await openQuestionBank(user)
-  await user.click(screen.getByRole('button', { name: /^ACC-1\D/ }))
+  await user.click(screen.getByRole('button', { name: 'Open question ACC-1' }))
   expect(window.location.pathname).toBe('/questions/ACC-1')
 
   // Away to Mock Interviews, then back: the sidebar reopens the question
@@ -494,7 +494,9 @@ test('a question opened from a filtered list says so, and can widen to the whole
   const hard = shownCount()
   const firstHard = main().getAllByRole('button', { name: /^ACC-\d+/ })[0]
   const title = firstHard.querySelector('.font-medium.text-ink-strong')!.textContent!
-  await user.click(firstHard)
+  await user.click(
+    within(firstHard.closest('li')!).getByRole('button', { name: /^Open question ACC-/ }),
+  )
 
   // The page says how many filters are on; the menu says which, and where you are in the list
   await user.click(screen.getByRole('button', { name: 'Filters (1 on)' }))
@@ -533,7 +535,7 @@ test('the URL records where you are, so links and reloads land in the same place
   expect(window.location.search).toBe('?topic=valuation&difficulty=hard&score=none')
 
   // Opening a question adds a history entry; its back arrow is a real Back
-  await user.click(main().getAllByRole('button', { name: /^VAL-\d+\D/ })[0])
+  await user.click(main().getAllByRole('button', { name: /^Open question VAL-\d+/ })[0])
   expect(window.location.pathname).toMatch(/^\/questions\/VAL-\d+$/)
   await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
@@ -695,7 +697,7 @@ test('search looks across every topic, current topic first, on both pages', asyn
   render(<App />)
   expect(await screen.findByText('Also in other topics')).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 2, name: 'Valuation' })).toBeInTheDocument()
-  await user.click(main().getAllByRole('button', { name: /^VAL-\d+\D/ })[0])
+  await user.click(main().getAllByRole('button', { name: /^Open question VAL-\d+/ })[0])
   expect(
     within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByText('Valuation'),
   ).toBeInTheDocument()
@@ -990,7 +992,7 @@ test('the Question Bank opens on your list for the role, with everything under A
   expect(main().queryByRole('group', { name: /: Always asked$/ })).not.toBeInTheDocument()
 
   // A question opened from the list steps through the list
-  await user.click(list.getByRole('button', { name: /^ACC-1\D/ }))
+  await user.click(list.getByRole('button', { name: 'Open question ACC-1' }))
   expect(window.location.pathname).toBe('/questions/ACC-1')
   expect(window.location.search).toBe('?list=yours&topic=accounting')
   await user.click(screen.getByRole('button', { name: 'Next question' }))
