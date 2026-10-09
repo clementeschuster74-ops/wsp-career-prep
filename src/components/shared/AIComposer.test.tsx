@@ -88,14 +88,55 @@ test('unsupported voice reports capability while preserving the text path', asyn
   expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
 })
 
-function VoiceHarness({ active = true }: { active?: boolean }) {
+test('voice on keeps the pill: mute and end replace dictate, voice and send, and typing still sends', async () => {
+  const send = vi.fn(),
+    mute = vi.fn(),
+    end = vi.fn()
+  const props = {
+    value: 'Typed while talking',
+    onChange: () => {},
+    onSend: send,
+    label: 'Message',
+    onDictate: () => {},
+    onVoice: () => {},
+    actions: [],
+    voiceActive: true,
+    onMuteVoice: mute,
+    onEndVoice: end,
+  }
+  const root = render(<AIComposer {...props} />)
+  for (const name of ['Send', 'Start dictation', 'Start voice conversation'])
+    expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  expect(screen.getByLabelText('Coach actions')).toBeInTheDocument()
+  const toggle = screen.getByRole('button', { name: 'Mute microphone' })
+  expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  const user = userEvent.setup()
+  toggle.focus()
+  await user.keyboard('{Enter}')
+  expect(mute).toHaveBeenCalledTimes(1)
+  root.rerender(<AIComposer {...props} voiceMuted />)
+  expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  expect(toggle).toHaveAttribute('title', 'Unmute microphone')
+  fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })
+  expect(send).toHaveBeenCalledTimes(1)
+  await user.click(screen.getByRole('button', { name: 'End voice' }))
+  expect(end).toHaveBeenCalledTimes(1)
+})
+
+function VoiceHarness({
+  active = true,
+  onSend = () => {},
+}: {
+  active?: boolean
+  onSend?: () => void
+}) {
   const [draft, setDraft] = useState('Typed draft')
   const audio = useConversationVoice(draft, setDraft, 'Coach reply', active)
   return (
     <AIComposer
       value={audio.speech.listening ? audio.speech.transcript : draft}
-      onChange={setDraft}
-      onSend={() => {}}
+      onSend={onSend}
       label="Message"
       dictating={audio.speech.listening}
       actions={[]}
@@ -104,20 +145,23 @@ function VoiceHarness({ active = true }: { active?: boolean }) {
   )
 }
 
-test('voice is opt-in; mute, end and navigation block late playback from restarting recognition', async () => {
+test('voice is opt-in; mute turns off only the mic; end and navigation block late playback', async () => {
   const root = render(<VoiceHarness />)
   const user = userEvent.setup()
   expect(speech.start).not.toHaveBeenCalled()
   expect(voice.say).not.toHaveBeenCalled()
   await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
+  // The button stays in its slot as End voice, so keyboard focus isn't lost.
+  expect(screen.getByRole('button', { name: 'End voice' })).toHaveFocus()
   const afterPlayback = voice.say.mock.calls[0][1]
-  await user.click(screen.getByRole('button', { name: 'Mute voice' }))
+  const mute = screen.getByRole('button', { name: 'Mute microphone' })
+  await user.click(mute)
+  expect(mute).toHaveAttribute('aria-pressed', 'true')
+  expect(voice.hush).not.toHaveBeenCalled()
   act(afterPlayback)
   expect(speech.start).not.toHaveBeenCalled()
-  await user.click(screen.getByRole('button', { name: 'Resume voice' }))
+  await user.click(mute)
   expect(speech.start).toHaveBeenCalledWith('Typed draft')
-  act(afterPlayback)
-  expect(speech.start).toHaveBeenCalledTimes(1)
   speech.listening = true
   speech.transcript = 'Typed draft plus dictated words'
   root.rerender(<VoiceHarness />)
@@ -128,6 +172,7 @@ test('voice is opt-in; mute, end and navigation block late playback from restart
   speech.listening = false
   root.rerender(<VoiceHarness />)
   expect(screen.getByRole('textbox')).toHaveValue('Typed draft plus dictated words')
+  expect(screen.getByRole('button', { name: 'Start voice conversation' })).toHaveFocus()
   await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
   const afterRestart = voice.say.mock.calls.at(-1)![1]
   act(afterPlayback)
@@ -136,6 +181,29 @@ test('voice is opt-in; mute, end and navigation block late playback from restart
   act(afterRestart)
   expect(speech.start).toHaveBeenCalledTimes(starts)
   expect(voice.hush).toHaveBeenCalled()
+})
+
+test('with voice on, a pause sends the spoken words, and typing takes over from the mic', () => {
+  vi.useFakeTimers()
+  const send = vi.fn()
+  const root = render(<VoiceHarness onSend={send} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Start voice conversation' }))
+  speech.listening = true
+  speech.transcript = 'Spoken answer'
+  root.rerender(<VoiceHarness onSend={send} />)
+  const field = screen.getByRole('textbox')
+  expect(field).toHaveValue('Spoken answer')
+  expect(field).not.toHaveAttribute('readonly')
+  act(() => vi.advanceTimersByTime(2500))
+  expect(send).toHaveBeenCalledTimes(1)
+  fireEvent.change(field, { target: { value: 'Spoken answer, typed' } })
+  expect(speech.stop).toHaveBeenCalled()
+  speech.listening = false
+  root.rerender(<VoiceHarness onSend={send} />)
+  expect(field).toHaveValue('Spoken answer, typed')
+  fireEvent.keyDown(field, { key: 'Enter' })
+  expect(send).toHaveBeenCalledTimes(2)
+  vi.useRealTimers()
 })
 
 test('each mode can name what the composer is for', () => {

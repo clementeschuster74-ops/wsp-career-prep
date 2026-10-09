@@ -326,7 +326,6 @@ export function SessionView({
           label="Your response"
           placeholder="Answer in your own words"
           value={shown}
-          onChange={setDraft}
           onSend={send}
           busy={typing || building}
           dictating={audio.speech.listening}
