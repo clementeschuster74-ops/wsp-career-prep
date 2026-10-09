@@ -1,4 +1,4 @@
-import { Keyboard, ListChecks } from 'lucide-react'
+import { Keyboard, ListChecks, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { CHAPTERS, chaptersFor, ROLES, type Chapter, type Role } from '@/data/curriculum'
 import { TIER_LABEL } from '@/data/questionMeta'
@@ -622,6 +622,7 @@ export function MockCoordinator({
           {...audio}
           actions={[
             {
+              icon: SlidersHorizontal,
               label: 'Adjust interview setup',
               onClick: () => setTurns((all) => [...all, ask('adjust', '')]),
             },

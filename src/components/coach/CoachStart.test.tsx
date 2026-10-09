@@ -45,12 +45,40 @@ test('Chat is the general Coach: its starters, the attach action and send go to 
   await user.type(field(), 'Why does EBITDA ignore capex?{Enter}')
   expect(takeCoachRequest()).toEqual({ kind: 'ask', text: 'Why does EBITDA ignore capex?' })
   await user.click(screen.getByRole('button', { name: 'Back to Chat' }))
-  await user.click(screen.getByLabelText('Coach actions'))
-  await user.click(screen.getByRole('button', { name: 'Attach a question from the bank' }))
+  await user.click(screen.getByRole('button', { name: 'Coach actions' }))
+  expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+    'Add filesUpload from computer',
+    'Attach questionChoose from Question Bank',
+  ])
+  await user.click(screen.getByRole('menuitem', { name: 'Attach question' }))
   expect(takeCoachRequest()).toEqual({ kind: 'attach' })
   // The Coach's chats are in the sidebar's history, not behind a link here
   await user.click(screen.getByRole('button', { name: 'Back to Chat' }))
   expect(screen.queryByRole('button', { name: 'Your chats' })).not.toBeInTheDocument()
+})
+
+test('Chat sends added files with its message, within the Coach limits', async () => {
+  const user = userEvent.setup({ applyAccept: false })
+  render(<App />)
+  const pick = async (...files: File[]) => {
+    await user.click(screen.getByRole('button', { name: 'Coach actions' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Add files' }))
+    await user.upload(document.querySelector<HTMLInputElement>('input[type=file]')!, files)
+  }
+  await pick(new File(['%PDF'], 'deck.pdf', { type: 'application/pdf' }))
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Supported files are .txt, .md, .csv, and .json up to 12 KB each.',
+  )
+  await pick(new File(['Revenue grew 12%.'], 'notes.txt', { type: 'text/plain' }))
+  const list = await screen.findByRole('list', { name: 'Attached files' })
+  expect(list).toHaveTextContent('notes.txt')
+  expect(field()).toHaveFocus()
+  await user.type(field(), 'Summarize my notes{Enter}')
+  expect(takeCoachRequest()).toEqual({
+    kind: 'ask',
+    text: 'Summarize my notes',
+    files: [{ name: 'notes.txt', type: 'text/plain', size: 17, content: 'Revenue grew 12%.' }],
+  })
 })
 
 test('the Chat | Sessions switch: arrows move and select, and the choice is remembered', async () => {
