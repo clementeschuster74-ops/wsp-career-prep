@@ -396,7 +396,7 @@ From 1100px a study session has a 320px Surface rail, "In this session", beside 
 the understood count and bar, then the syllabus in order, one mark per concept (understood is a
 filled Progress Green check, shaky a half-filled Shaky circle with its note, current a Progress
 Green ring and dot on a Row Tint band with its goal, not started a faint ring), and a footer with
-when it started, its conversations and Start over. Narrower, a "Concept X of Y" button in the
+when it started, its conversations and New conversation. Narrower, a "Concept X of Y" button in the
 breadcrumb bar opens the same content as a modal sheet (from the side; from the bottom on phones).
 
 ### Coach Conversation (signature)

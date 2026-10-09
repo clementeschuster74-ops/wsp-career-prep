@@ -34,7 +34,7 @@ import { tierOf, topicQuestionsFor, yourList, type ListTopic, type Tier } from '
 import {
   DIFFICULTIES,
   chapterOf,
-  numberOf,
+  matchesSearch,
   questionByNumber,
   type Question,
 } from '@/data/questions'
@@ -115,7 +115,7 @@ export function QuestionBank({
     (!f.scores.length || f.scores.includes(scoreBandOf(progress.drills[x.id]))) &&
     (!f.starred || !!progress.starred[x.id]) &&
     (!view.concept || conceptsOf(x).includes(view.concept)) &&
-    (!q || normalize(`${numberOf(x)} ${x.q} ${(x.variants ?? []).join(' ')} ${x.a}`).includes(q))
+    matchesSearch(x, q)
   const current: Filters = { tiers, difficulties, scores, starred: starredOnly }
   const matches = (x: Question) => passes(x, current)
   const byRole = chaptersFor(role)

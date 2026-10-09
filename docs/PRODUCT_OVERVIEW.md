@@ -310,8 +310,8 @@ Learning the ideas behind the questions, with an AI tutor, one concept at a time
   correctly _with the reasoning, in your own words_ and it's **understood**; need it explained (or
   give a bare "December") and it's **shaky**.
 - **Conversations are saved**, like a normal AI chat. Opening a session resumes your latest
-  unfinished conversation (from the past week). **Start over** (top right, once you've said
-  something) begins a fresh one; earlier ones stay saved and are found through Search history.
+  unfinished conversation (from the past week). **New conversation** (in "In this session", once
+  you've said something) begins a fresh one; earlier ones stay saved and are found through Search history.
   Starting from a drill or the Report Card always starts a new conversation.
 - **Inline from a drill:** the same tutor, saved the same way, but it carries on from the drill:
   "OK, this question is covered in our … study session. You can always find it under Study
