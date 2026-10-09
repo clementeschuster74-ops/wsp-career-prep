@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 // Small dark label beside its child on hover and keyboard focus: above it, below it (from its left
 // or right edge, where a centered one could run off a phone screen), or to its left where rows
 // would clip it. The child carries the accessible name itself; the bubble is decoration, unless it
-// has an `id` for the child's aria-describedby.
+// has an `id` for the child's aria-describedby. It fades in after a 150ms pause, and out at once.
 export function Tooltip({
   label,
   side = 'top',
@@ -27,7 +27,7 @@ export function Tooltip({
         role={id ? 'tooltip' : undefined}
         aria-hidden={id ? undefined : true}
         className={cn(
-          'pointer-events-none absolute z-30 rounded-md bg-ink-strong px-2 py-1 text-[11px] font-medium whitespace-nowrap text-on-ink opacity-0 transition-opacity delay-150 group-focus-within/tip:opacity-100 group-hover/tip:opacity-100',
+          'pointer-events-none absolute z-30 rounded-md bg-ink-strong px-2 py-1 text-[11px] font-medium whitespace-nowrap text-on-ink opacity-0 transition-opacity group-focus-within/tip:opacity-100 group-focus-within/tip:delay-150 group-hover/tip:opacity-100 group-hover/tip:delay-150',
           side === 'top'
             ? 'bottom-full left-1/2 mb-1.5 -translate-x-1/2'
             : side === 'bottom'

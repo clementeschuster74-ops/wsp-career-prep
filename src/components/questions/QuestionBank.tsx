@@ -40,6 +40,7 @@ import {
 } from '@/data/questions'
 import { historyState, navigate, useLocation } from '@/lib/router'
 import { questionsUrl, readQuestionView, subpath, type QuestionView } from '@/lib/routes'
+import { useIndicator } from '@/lib/motion'
 import { cn, normalize, rovingTabs, viewTab } from '@/lib/utils'
 
 export function QuestionBank({
@@ -78,6 +79,9 @@ export function QuestionBank({
   const scores = view.scores
   const starredOnly = view.starred
   const sort: SortId = view.sort ?? 'number'
+  // The view tabs' underline and the Mastered / Weak thumb slide to what's selected.
+  const viewTabs = useIndicator<HTMLDivElement>(yours)
+  const scoreThumb = useIndicator<HTMLDivElement>(scores.join())
   // Filter changes replace the history entry and go back to page 1.
   const update = (patch: Partial<QuestionView>) =>
     navigate(
@@ -471,10 +475,13 @@ export function QuestionBank({
     { label: 'Mastered', band: '8-10', hint: 'Latest drill scored 8–10', icon: CircleCheck },
     { label: 'Weak', band: '0-4', hint: 'Latest drill scored below 5', icon: Gauge },
   ] as const
-  const stateButton = (on: boolean) =>
+  // `thumb`: the group's sliding indicator shows which is on, instead of the button's own tint.
+  const stateButton = (on: boolean, thumb = false) =>
     cn(
-      'flex min-h-[30px] items-center gap-1.5 rounded-md px-2.5 text-[12.5px] whitespace-nowrap transition-colors max-[700px]:px-2',
-      on ? 'bg-brand-soft font-medium text-brand' : 'text-ink hover:bg-row hover:text-ink-strong',
+      'flex min-h-[30px] items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors max-[700px]:px-2',
+      on
+        ? cn('text-brand', !thumb && 'bg-brand-soft')
+        : 'text-ink hover:bg-row hover:text-ink-strong',
     )
   const stateGroup =
     'flex items-stretch gap-0.5 rounded-lg border border-control-border bg-surface p-[3px] max-[700px]:p-0'
@@ -499,10 +506,11 @@ export function QuestionBank({
       </div>
       {/* Your list first; everything, with topics and filters, behind it */}
       <div
+        ref={viewTabs}
         role="tablist"
         aria-label="Questions"
         {...rovingTabs}
-        className="mt-8 flex gap-6 border-b border-card-border max-[700px]:mt-5"
+        className="slide-indicator slide-underline mt-8 flex gap-6 border-b border-card-border max-[700px]:mt-5"
       >
         {[
           { label: 'Your list', on: yours, url: yoursUrl },
@@ -565,7 +573,10 @@ export function QuestionBank({
           aria-label="Question progress"
           className="flex gap-2 max-[700px]:order-last"
         >
-          <div className={stateGroup}>
+          <div
+            ref={scoreThumb}
+            className={cn(stateGroup, 'slide-indicator before:rounded-md before:bg-brand-soft')}
+          >
             {scoreStates.map(({ label, band, hint, icon: Icon }) => {
               const on = scores.includes(band)
               return (
@@ -575,7 +586,7 @@ export function QuestionBank({
                     aria-pressed={on}
                     aria-describedby={`${hintId}-${band}`}
                     onClick={() => update({ scores: on ? [] : [band] })}
-                    className={stateButton(on)}
+                    className={stateButton(on, true)}
                   >
                     <Icon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
                     {label}
@@ -593,11 +604,7 @@ export function QuestionBank({
                 onClick={() => update({ starred: !starredOnly })}
                 className={stateButton(starredOnly)}
               >
-                <Star
-                  aria-hidden="true"
-                  className={cn('size-3.5', starredOnly && 'fill-current')}
-                  strokeWidth={1.75}
-                />
+                <Star aria-hidden="true" className="star-fill size-3.5" strokeWidth={1.75} />
                 Starred
               </button>
             </Tooltip>

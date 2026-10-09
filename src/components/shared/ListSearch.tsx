@@ -28,7 +28,7 @@ export function ListSearch({
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear search"
-          className="mr-1 flex size-7 shrink-0 items-center justify-center rounded text-search-icon hover:bg-row hover:text-ink-strong"
+          className="enter-pop mr-1 flex size-7 shrink-0 items-center justify-center rounded text-search-icon transition-colors hover:bg-row hover:text-ink-strong"
         >
           <X className="size-3.5" strokeWidth={2} />
         </button>
