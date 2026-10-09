@@ -68,6 +68,9 @@ function Dashboard() {
         <RolePicker />
       </div>
 
+      {/* Practice over time leads, like a usage page; the next step follows */}
+      <Practice progress={progress} />
+
       <div className="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-3">
         <NextStep step={nextStep(card, progress, role, goals)} />
         <ThisWeek progress={progress} />
@@ -115,8 +118,6 @@ function Dashboard() {
           </dl>
         </div>
       </Panel>
-
-      <Practice progress={progress} />
 
       <div className="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-3">
         <ScoreTrend progress={progress} className="lg:col-span-2" />
