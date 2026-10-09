@@ -147,7 +147,7 @@ export function ResumeBuilder({
                     Reconnect
                   </button>
                   <a
-                    className="text-sm text-ink underline underline-offset-4"
+                    className="inline-flex min-h-11 items-center text-sm text-ink underline underline-offset-4"
                     href={
                       hosted
                         ? `${origin}/resume-builder/`
