@@ -394,9 +394,11 @@ focus to the Coach button.
 
 One shared composer for Ask, Study and Mock interview: a rounded Surface field with an actions
 menu, dictation, hands-free voice ("Talk it through") and send, used the same way in every AI
-mode. The AI Coach's start screen uses it too, without the voice button. It stays attached to the conversation, grows with its input, makes send and stop obvious,
-and preserves drafts and keyboard behavior. Focus shows no ring: the field's border firms from
-Hairline Hover to Control Border (3:1), with the caret in the field.
+mode. The AI Coach's start screen uses it too: Chat's voice button talks live in place, Mock
+interview's opens the setup in voice, and Study has dictation only. It stays attached to the
+conversation, grows with its input, makes send and stop obvious, and preserves drafts and keyboard
+behavior. Focus shows no ring: the field's border firms from Hairline Hover to Control Border
+(3:1), with the caret in the field.
 
 **Voice state.** Voice keeps the same pill in the same place, like a call: "+" and the field stay
 (typing still works and Enter sends), and two 44px round controls replace dictate, voice and send.
@@ -415,7 +417,8 @@ On the start screen's Sessions it holds the type picker, a compact 36px pill (ic
 chevron; 13px, 44px hit area) whose ~200px radio menu opens upward with two 44px rows: a plain
 muted icon, the name, and a Bankers' Green check on the current type. Inside a
 conversation it is a quiet Muted label, because the mode is fixed there. In a narrow composer the
-field takes the first row and +, the mode, dictation and send share the second.
+field takes the first row and +, the mode, dictation (and Mock's voice) and send share the second;
+below a 336px composer the pill drops its name and keeps its icon and chevron.
 
 **`+` menu.** Only what attaches to the next message, plus a way in where there's no other:
 Chat has Add files and Attach question; Study (start screen) has Add files; a tutored study

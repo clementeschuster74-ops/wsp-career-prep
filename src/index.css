@@ -1022,6 +1022,13 @@ select {
     left: -52px;
   }
 }
+/* Below 336px the row can't hold +, the pill, dictation, voice and send, so the pill shows just its
+   icon (its aria-label still names the type). */
+@container (max-width: 335px) {
+  .coach-picker-name {
+    display: none;
+  }
+}
 @media (max-width: 700px) {
   .coach-start-head {
     grid-template-columns: minmax(0, 1fr) auto;

@@ -484,10 +484,12 @@ export function useConversationVoice(
     speech,
     voiceActive: enabled,
     voiceMicOff: micOff,
-    onVoice: () => {
+    // On, reading the latest reply aloud; or, with a message just sent, waiting for its reply.
+    onVoice: (awaitingReply = false) => {
       live.current = true
       setEnabled(true)
-      speakReply(reply)
+      if (awaitingReply) setWaiting(true)
+      else speakReply(reply)
     },
     onEndVoice: end,
     onMuteVoice: () => {

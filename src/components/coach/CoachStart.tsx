@@ -34,7 +34,8 @@ const JumpBackIn = lazy(() => import('./SessionLists').then((m) => ({ default: m
 //   the same composer); DeepSeek answers through the Coach, as in a typed chat.
 //   Sessions: structured practice; the composer's picker chooses Study (sending opens the best
 //   matching session; with files added, as a new conversation that starts with the message and
-//   the files) or Mock interview (sending starts setup with it as the first message).
+//   the files) or Mock interview (sending starts setup with it as the first message; its voice
+//   button starts setup in voice, with the message if one is typed). Study has dictation only.
 export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => void }) {
   const [tab, setTab] = useState<CoachTab>(coachTab.get)
   const [type, setType] = useState<SessionType>(sessionType.get)
@@ -183,16 +184,18 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             dictating={speech.listening}
             voiceActive={talking}
             voiceMicOff={live.voiceMicOff}
-            voiceReady={live.voiceReady}
+            // Mock's voice is the setup's (browser speech in and out): the composer's default.
+            voiceReady={tab === 'chat' ? live.voiceReady : undefined}
             onMuteVoice={live.onMuteVoice}
             onEndVoice={live.onEndVoice}
             onVoice={
-              tab === 'chat'
-                ? () => {
+              mode === 'study'
+                ? undefined
+                : () => {
                     speech.stop()
-                    live.start()
+                    if (mode === 'ask') live.start()
+                    else openMockSetup(undefined, text || undefined, true)
                   }
-                : undefined
             }
             onDictate={() => {
               if (speech.listening) {

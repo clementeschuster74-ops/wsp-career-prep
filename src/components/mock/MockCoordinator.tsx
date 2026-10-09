@@ -20,7 +20,7 @@ import {
 import { saveMock, useProgress, type SetupTurn } from '@/data/progress'
 import { aiCoordinator } from '@/lib/interviewAI'
 import { useRole } from '@/lib/role'
-import { navigate } from '@/lib/router'
+import { historyState, navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { AIComposer, Typing, useConversationVoice } from '../shared/AIComposer'
 import { Breadcrumb } from '../shared/Breadcrumb'
@@ -135,11 +135,14 @@ function pickedLine(x: Suggestion, role: Role, available: number | null) {
 export function MockCoordinator({
   start,
   message,
+  voice,
   active = true,
 }: {
   start: string | null
   // The student's first message, typed on the AI Coach start screen: sent as soon as it opens.
   message?: string
+  // Voice asked for on the start screen: the setup opens in voice.
+  voice?: boolean
   active?: boolean
 }) {
   const activeRef = useRef(active)
@@ -460,6 +463,16 @@ export function MockCoordinator({
     sentFirst.current = true
     sendFirst()
   }, [])
+  // Voice asked for on the start screen comes on as the setup opens, and leaves the history entry
+  // (keeping the rest), so a reload or Back doesn't open the mic without a click. With the first
+  // message still unanswered it waits for the reply; otherwise it reads the latest line, then
+  // listens.
+  const startVoice = useEffectEvent(() => {
+    if (!voice || !activeRef.current) return
+    window.history.replaceState({ ...historyState(), voice: undefined }, '')
+    audio.onVoice(!!message && turns.length === 1)
+  })
+  useEffect(() => startVoice(), [voice])
 
   // Starting turns this screen into the interview (Back from it returns to Mock Interviews).
   const begin = (answer: SetupTurn | null, s = setup, r = role) => {

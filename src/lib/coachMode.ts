@@ -14,7 +14,6 @@ export const COACH_MODES: Record<
   CoachMode,
   {
     name: string
-    desc: string
     icon: LucideIcon
     heading: string
     // The line under the heading, for the role being prepared for.
@@ -24,7 +23,6 @@ export const COACH_MODES: Record<
 > = {
   ask: {
     name: 'Chat',
-    desc: 'Ask about any question or concept',
     icon: MessageSquareText,
     heading: 'What can I help you with?',
     sub: () =>
@@ -33,7 +31,6 @@ export const COACH_MODES: Record<
   },
   study: {
     name: 'Study',
-    desc: 'Learn a topic one concept at a time',
     icon: BookOpen,
     heading: 'What do you want to learn?',
     sub: () =>
@@ -42,7 +39,6 @@ export const COACH_MODES: Record<
   },
   mock: {
     name: 'Mock interview',
-    desc: 'Rehearse a realistic interview, then get feedback',
     icon: UsersRound,
     heading: 'Practice for the real conversation.',
     sub: (role) => `A realistic mock for ${role}. Focused feedback when you finish.`,
@@ -87,10 +83,11 @@ export function goTo(path: string) {
 }
 
 // A new mock interview's setup: on a suggested interview (`start`), or with the student's own first
-// message to the coordinator. The message rides on the history entry, not in the address.
-export const openMockSetup = (start?: string, message?: string) =>
+// message to the coordinator, and in voice when asked. Both ride on the history entry, not in the
+// address.
+export const openMockSetup = (start?: string, message?: string, voice?: boolean) =>
   navigate(`/mock-interviews/new${start ? `?start=${start}` : ''}`, {
-    state: message ? { message } : undefined,
+    state: message || voice ? { message, voice } : undefined,
   })
 
 // A study session as a new conversation that starts with the student's message and files (sent in
