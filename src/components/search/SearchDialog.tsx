@@ -254,7 +254,7 @@ export function SearchDialog({
                       onClick={row.open}
                       className={cn(
                         'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2',
-                        i === current && 'bg-row',
+                        i === current && 'bg-tab',
                       )}
                     >
                       <Icon
