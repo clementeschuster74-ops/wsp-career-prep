@@ -2,7 +2,7 @@
 
 Source is the original `WSP - HTML` release, revision `e99e7d79a6f07fd5727017e08e7309968c20a5ad`. Its release handoff identifies port4194 and the standalone artifact. The artifact SHA256 exactly matched `76f5084d189d3abb039245abb13a6d089ac3776a0389d351a49273ae8c1fbf6b`. The builder checks this provenance and refuses credential-bearing runtime configuration. The original checkout, private credential variant and saved data were not modified or copied.
 
-`node scripts/build-coach.mjs` packages the verified keyless release with external integration adapters and hash-guarded source adaptations. The current approximately 11.8 MiB artifact retains its supplementary corpus and PDF engine; embedded Books and retrieval data were removed for the existing 512 MB deployment. The supplementary corpus does not replace or mutate the primary interview app's question bank.
+`node scripts/build-coach.mjs` packages the verified keyless release with external integration adapters and hash-guarded source adaptations. The Coach uses only the main Question Bank: `scripts/coach-questions.mjs` generates its question data from `src/data/questions` (IDs are the app's numbers, e.g. `ACC-1`), which the build embeds in the approximately 8.7 MiB artifact and writes to `runtime/coach/src/data` for the Coach server. The Coach's own 3,721-question corpus is no longer shipped. Rebuild after the main questions change. Embedded Books and retrieval data were removed for the existing 512 MB deployment.
 
 ## Feature and interface inventory
 

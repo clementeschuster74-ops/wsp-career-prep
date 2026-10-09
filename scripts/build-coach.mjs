@@ -5,6 +5,8 @@ import { resolve, dirname, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { homedir, tmpdir } from 'node:os';
 import { bookKnowledgeAuthority } from '../runtime/coach/src/features/books/bookKnowledgeRuntime.js';
+import { serializeGeneratedJson } from '../runtime/coach/scripts/question-bank-core.mjs';
+import { coachQuestionData, RETRIEVER_ID_SEARCH, SERVER_FILES } from './coach-questions.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = resolve(process.argv[2] || process.env.WSP_COACH_SOURCE || resolve(homedir(), '.codex/worktrees/4ae7/WSP - HTML'));
@@ -81,15 +83,38 @@ packs = packs.replace('return bookKnowledgeAuthority(readKnowledgePayload());', 
   .replace('export async function embeddedBookGrounding(queryValue: string): Promise<BookGroundingResult | null> {',
     'export async function embeddedBookGrounding(queryValue: string): Promise<BookGroundingResult | null> {\n  return validateBookGroundingResult({ schemaVersion: 1, status: "no_match", authority: embeddedBookKnowledgeAuthority(), primaryNotes: [], passages: [] });');
 await writeFile(resolve(root, 'coach/book-authority.json'), JSON.stringify(authority, null, 2) + '\n');
+// The Coach uses only the main Question Bank: its own corpus files are swapped for generated ones.
+const questionData = await coachQuestionData(root);
+const { catalogVersion } = questionData['questionBankManifest.generated.json'];
+const [first] = questionData['questions.json'];
+const total = questionData['questions.json'].length.toLocaleString('en-US');
+const oldFirstQuestion = 'Describe the three financial statements and what each one tells you?';
+// The render-failure page quotes the first question.
+const mountPath = resolve(source, 'src/mountApp.tsx');
+const mount = await readFile(mountPath, 'utf8');
+assert.equal(sha256(mount), '2318ff2e8d6938ba7fe1566a45eff461bc332584ec368be0da0afae5deaf006d', 'Coach recovery source changed; review question adaptation.');
+assert.equal(mount.split(oldFirstQuestion).length, 2, 'Coach recovery question boundary changed.');
+const retrieverPath = resolve(source, 'src/services/bankQuestionRetriever.js');
+const retriever = await readFile(retrieverPath, 'utf8');
+assert.equal(retriever.split(RETRIEVER_ID_SEARCH[0]).length, 2, 'Coach question ID search boundary changed.');
+const replacements = new Map([[hostPath, adaptedHost], [voicePath, adaptedVoice], [sessionPath, adaptedSession],
+  [composerPath, adaptedComposer], [appPath, adaptedApp], [packsPath, packs],
+  [mountPath, mount.replace(oldFirstQuestion, () => `{${JSON.stringify(first.question)}}`)],
+  [retrieverPath, retriever.replace(...RETRIEVER_ID_SEARCH)],
+  ...Object.entries(questionData).map(([name, value]) => [resolve(source, 'src/data', name), JSON.stringify(value)])]);
+const replaced = new Set();
 const { build } = await import(pathToFileURL(resolve(source, 'node_modules/vite/dist/node/index.js')).href);
 const outDir = await mkdtemp(resolve(tmpdir(), 'wsp-coach-no-books-'));
 let moduleSource;
 try {
-  await build({ root: source, configFile: resolve(source, 'vite.config.ts'), base: './', publicDir: false,
-    plugins: [{ name: 'coach-without-books', enforce: 'pre', transform(code, id) { return id === hostPath ? adaptedHost : id === voicePath ? adaptedVoice : id === sessionPath ? adaptedSession : id === composerPath ? adaptedComposer : id === appPath ? adaptedApp : id === packsPath ? packs : null; } }],
+  // The runner config loader writes no temporary file into the upstream checkout.
+  await build({ root: source, configFile: resolve(source, 'vite.config.ts'), configLoader: 'runner', base: './', publicDir: false,
+    plugins: [{ name: 'coach-adaptations', enforce: 'pre', transform(code, id) { if (!replacements.has(id)) return null; replaced.add(id); return replacements.get(id); } }],
+    define: { __REPORT_CATALOG_VERSION__: JSON.stringify(catalogVersion) },
     build: { outDir, emptyOutDir: true, cssCodeSplit: false, assetsInlineLimit: Number.MAX_SAFE_INTEGER,
       modulePreload: false, rolldownOptions: { output: { codeSplitting: false } } },
   });
+  assert.deepEqual([...replaced].sort(), [...replacements.keys()].sort(), 'Every Coach adaptation and question file must be replaced.');
   const built = await readFile(resolve(outDir, 'index.html'), 'utf8');
   const entry = built.match(/<script\s+type="module"[^>]*\ssrc="([^"]+)"[^>]*><\/script>/);
   assert(entry, 'Missing rebuilt Coach entry');
@@ -99,6 +124,19 @@ let leanInput = input.replace(publication, '');
 const moduleTag = /<script type="module">[\s\S]*?<\/script>/g;
 assert.equal([...leanInput.matchAll(moduleTag)].length, 1);
 leanInput = leanInput.replace(moduleTag, () => `<script type="module">${moduleSource.replace(/<\/script/gi, '<\\/script')}</script>`);
+// The static loading preview shows the first question and the count of the bank the Coach now uses.
+for (const [before, after] of [
+  ['1 of 3,721 ready', `1 of ${total} ready`],
+  ['<span>Accounting</span><span>Easy</span><span>Preview / 3,721</span>', `<span>${first.section}</span><span>${first.difficulty}</span><span>Preview / ${total}</span>`],
+  ['data-bootstrap-question-id="A1.1"', `data-bootstrap-question-id="${first.id}"`],
+  ['<h2 data-font-role="mono">A1.1</h2>', `<h2 data-font-role="mono">${first.id}</h2>`],
+  [oldFirstQuestion, first.question.replace(/&/g, '&amp;').replace(/</g, '&lt;')],
+  ['Ask Coach about A1.1', `Ask Coach about ${first.id}`],
+  ['"More actions for A1.1" title="More actions for A1.1"', `"More actions for ${first.id}" title="More actions for ${first.id}"`],
+]) {
+  assert.equal(leanInput.split(before).length, 2, 'Coach loading preview boundary changed.');
+  leanInput = leanInput.replace(before, () => after);
+}
 const scriptHashes = [...leanInput.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
   .map(([, script]) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`);
 leanInput = leanInput.replace(/script-src 'self' blob:[^;]+/, `script-src 'self' blob: ${scriptHashes.join(' ')}`);
@@ -108,5 +146,6 @@ const output = leanInput.replace(/<script\b/, '<script src="/coach/embedded.js">
 assert.notEqual(output, input);
 await mkdir(resolve(root, 'coach'), { recursive: true });
 await writeFile(resolve(root, 'coach/index.html'), output);
-await writeFile(resolve(root, 'coach/provenance.json'), JSON.stringify({ source: basename(source), revision: 'e99e7d79a6f07fd5727017e08e7309968c20a5ad', sourceSha256: expected, packagedSha256: sha256(output), bytes: Buffer.byteLength(output), evidence: 'output/playwright/plasma-merge-4194/HANDOFF.md', includes: ['original Coach engine and single microphone pipeline', 'embedded question corpus'], excludes: ['Books PDFs, packs and knowledge payload', 'private credential variant', 'browser storage', 'server secrets'] }, null, 2) + '\n');
+for (const name of SERVER_FILES) await writeFile(resolve(root, 'runtime/coach/src/data', name), serializeGeneratedJson(questionData[name]));
+await writeFile(resolve(root, 'coach/provenance.json'), JSON.stringify({ source: basename(source), revision: 'e99e7d79a6f07fd5727017e08e7309968c20a5ad', sourceSha256: expected, packagedSha256: sha256(output), bytes: Buffer.byteLength(output), questionCatalogVersion: catalogVersion, evidence: 'output/playwright/plasma-merge-4194/HANDOFF.md', includes: ['original Coach engine and single microphone pipeline', `main question bank (${total})`], excludes: ["the Coach's own question corpus", 'Books PDFs, packs and knowledge payload', 'private credential variant', 'browser storage', 'server secrets'] }, null, 2) + '\n');
 console.log(`Packaged verified keyless Coach release (${(Buffer.byteLength(output) / 1048576).toFixed(1)} MiB).`);
