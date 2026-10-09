@@ -1,4 +1,4 @@
-import { Eye, X } from 'lucide-react'
+import { ArrowUpRight, X } from 'lucide-react'
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   coachTurn,
@@ -32,6 +32,7 @@ import { speechSupported, useSpeech, useVoice } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { AIComposer, Typing, attachQuestion } from '../shared/AIComposer'
+import { CoachMark } from '../shared/CoachMark'
 import { AnswerText } from './AnswerText'
 import { Orb, type OrbState } from './Orb'
 import { loadDrillMode, saveDrillMode, type DrillMode } from '@/lib/drillMode'
@@ -79,14 +80,17 @@ export function DrillPanel({
   question: base,
   startMode,
   onClose,
-  onShowAnswer,
+  onOpenInCoach,
   onNext,
   onSwitchQuestion,
 }: {
   question: Question
   startMode: DrillMode
   onClose: () => void
-  // Ends the drill and reveals the ideal answer (nothing is recorded unless it was already scored).
+  // Takes this question to the AI Coach for an open conversation about it (the header's link).
+  onOpenInCoach?: () => void
+  // Not shown: the answer is revealed on the question's card. Still accepted until the page stops
+  // passing it.
   onShowAnswer?: () => void
   onNext?: () => void
   // Moves the drill to another question, picked from the bank (the + menu).
@@ -502,123 +506,117 @@ export function DrillPanel({
     else if (messages.length > 1)
       endRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [messages.length, lastFrom])
-  // Voice mode sits at the drill's bottom, right above the pinned message box: bring it into view
-  // so the orb, caption and status aren't left under the box or below the fold on short screens.
-  useEffect(() => {
-    if (view === 'voice') rootRef.current?.scrollIntoView?.({ block: 'end' })
-  }, [view])
 
   return (
-    // The Coach's panel beside the question's card (a sheet on smaller screens), which scrolls:
-    // its header stays at the top and the message box at the bottom, in voice and chat alike.
+    // The Coach's panel: a side panel from 1024px, full screen below. It fills the panel's height:
+    // the header on top, the conversation scrolling between, the message box pinned at the bottom
+    // above the home indicator.
     <section
       ref={rootRef}
       aria-label={stage.kind === 'study' ? 'Study session' : 'Drill'}
-      className="flex flex-1 flex-col"
+      className="flex min-h-0 flex-1 flex-col"
     >
-      {/* What this is, and the ways out: give up and see the answer, or just close. A study session
-          doesn't show its concepts here; the coach says what it covers, and tracks them behind
-          the scenes. */}
-      <div className="sticky top-0 z-10 flex min-h-14 shrink-0 items-center gap-1 border-b border-card-border bg-page pr-2 pl-5">
-        <h2 className="mr-auto text-[15px] font-semibold text-ink-strong">
-          {stage.kind === 'study' ? 'Study session' : 'Practice with Coach'}
-        </h2>
-        {onShowAnswer && stage.kind !== 'study' && (
+      <div className="flex min-h-15 shrink-0 items-center gap-2.5 border-b border-card-border pr-2 pl-5">
+        <CoachMark className="size-[22px] text-brand" />
+        <h2 className="text-[15px] font-semibold text-ink-strong">Coach</h2>
+        {/* The question's number, where the header has room for it */}
+        <span className="text-[13px] text-muted max-[359px]:hidden">{base.number}</span>
+        <span className="flex-1" />
+        {onOpenInCoach && (
           <button
             type="button"
             onClick={() => {
               speech.stop()
               voice.hush()
-              onShowAnswer()
+              onOpenInCoach()
             }}
-            className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] text-muted hover:bg-row hover:text-ink-strong"
+            className="flex h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-[12.5px] font-medium text-brand hover:bg-row"
           >
-            <Eye className="size-3.5" strokeWidth={2} />
-            Show answer
+            Open in AI Coach
+            <ArrowUpRight className="size-3.5" strokeWidth={2} />
           </button>
         )}
         <button
           type="button"
-          aria-label="Close practice"
+          aria-label="Close Coach"
           title="Close"
           onClick={onClose}
-          className="flex size-10 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
+          className="flex size-11 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
         >
           <X className="size-[18px]" strokeWidth={2} />
         </button>
       </div>
 
-      {view === 'voice' ? (
-        <VoiceView
-          autoFocus={focusOrb}
-          line={lastLine}
-          phase={phase}
-          level={level}
-          onDone={endTurn}
-          muted={voiceMuted}
-          error={speech.error}
-        />
-      ) : (
-        <div className="flex-1 space-y-4 px-5 py-4">
-          {messages.map((m) =>
-            m.from === 'coach' ? (
-              <p
-                key={m.id}
-                className={cn('text-[14.5px] leading-[1.55] text-ink-strong', arrived(m.id))}
-              >
-                {m.text}
-              </p>
-            ) : m.from === 'student' ? (
-              <div key={m.id} className="flex justify-end">
-                <p
-                  data-speaker="student"
-                  className={cn(
-                    'max-w-[85%] rounded-lg bg-student px-3.5 py-2 text-[14.5px] leading-[1.45] whitespace-pre-line text-student-ink',
-                    arrived(m.id),
-                  )}
-                >
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+        {view === 'voice' ? (
+          <VoiceView
+            autoFocus={focusOrb}
+            line={lastLine}
+            phase={phase}
+            level={level}
+            onDone={endTurn}
+            muted={voiceMuted}
+            error={speech.error}
+          />
+        ) : (
+          <div className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-6 pt-6 pb-4">
+            {messages.map((m) =>
+              m.from === 'coach' ? (
+                <p key={m.id} className={cn('text-[15px] leading-[1.6] text-ink', arrived(m.id))}>
                   {m.text}
                 </p>
-              </div>
-            ) : m.from === 'result' ? (
-              <ResultCard
-                key={m.id}
-                className={arrived(m.id) || undefined}
-                score={m.score}
-                debrief={m.text}
-                ideal={x.a}
-                onStudy={openStudy}
-                // A retry is asked in one of the question's other wordings, when it has them
-                onRetry={() => {
-                  const next = pickWording(base, drillHistory(base.id)?.asked, asked)
-                  setAsked(next)
-                  restartWith(`Sure. From the top: ${next}`)
-                }}
-                onNext={onNext}
-              />
-            ) : (
-              <div key={m.id} className={cn('space-y-3', arrived(m.id))}>
-                <p className="text-[14.5px] leading-[1.55] text-ink-strong">{m.text}</p>
-                {lesson && openStudy && stage.kind !== 'study' && (
-                  <button
-                    type="button"
-                    onClick={openStudy}
-                    className="flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-[12.5px] font-medium text-page hover:brightness-95"
+              ) : m.from === 'student' ? (
+                <div key={m.id} className="flex justify-end">
+                  <p
+                    data-speaker="student"
+                    className={cn(
+                      'max-w-[85%] rounded-lg bg-student px-3.5 py-2 text-[14.5px] leading-[1.45] whitespace-pre-line text-student-ink',
+                      arrived(m.id),
+                    )}
                   >
-                    Continue as study session: {lesson.title}
-                  </button>
-                )}
-              </div>
-            ),
-          )}
-          {busy && <Typing label="Coach is thinking" />}
-          {/* Kept in view above the pinned message box as the conversation grows */}
-          <div ref={endRef} className="scroll-mb-28" />
-        </div>
-      )}
+                    {m.text}
+                  </p>
+                </div>
+              ) : m.from === 'result' ? (
+                <ResultCard
+                  key={m.id}
+                  className={arrived(m.id) || undefined}
+                  score={m.score}
+                  debrief={m.text}
+                  ideal={x.a}
+                  onStudy={openStudy}
+                  // A retry is asked in one of the question's other wordings, when it has them
+                  onRetry={() => {
+                    const next = pickWording(base, drillHistory(base.id)?.asked, asked)
+                    setAsked(next)
+                    restartWith(`Sure. From the top: ${next}`)
+                  }}
+                  onNext={onNext}
+                />
+              ) : (
+                <div key={m.id} className={cn('space-y-3', arrived(m.id))}>
+                  <p className="text-[15px] leading-[1.6] text-ink">{m.text}</p>
+                  {lesson && openStudy && stage.kind !== 'study' && (
+                    <button
+                      type="button"
+                      onClick={openStudy}
+                      className="flex min-h-11 items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-left text-[12.5px] font-medium text-page hover:brightness-95"
+                    >
+                      Continue as study session: {lesson.title}
+                    </button>
+                  )}
+                </div>
+              ),
+            )}
+            {busy && <Typing label="Coach is thinking" />}
+            {/* Kept in view as the conversation grows */}
+            <div ref={endRef} />
+          </div>
+        )}
+      </div>
 
       {/* Pinned to the bottom of the panel; the same bar in chat and voice */}
-      <div className="sticky bottom-0 z-10 bg-page px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
+      <div className="mx-auto w-full max-w-3xl shrink-0 px-4 pt-2 pb-[max(20px,env(safe-area-inset-bottom))]">
         <AIComposer
           inputRef={inputRef}
           label="Message"
@@ -807,11 +805,8 @@ function ResultCard({
   return (
     <section
       aria-label="Drill result"
-      // Scrolled to below the panel's header
-      className={cn(
-        'scroll-mt-18 space-y-4 text-[14.5px] leading-[1.6] text-ink-strong',
-        className,
-      )}
+      // Scrolled to the top of the conversation
+      className={cn('scroll-mt-4 space-y-4 text-[14.5px] leading-[1.6] text-ink-strong', className)}
     >
       <p className="text-[15px] font-semibold">
         Score: {ten}/10

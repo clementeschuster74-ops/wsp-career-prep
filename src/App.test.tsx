@@ -698,7 +698,7 @@ test('drilling a question in the side panel: answer, coaching and one retry, a r
   ).toBeInTheDocument()
 
   // The result is remembered on the question
-  await user.click(study.getByRole('button', { name: 'Close practice' }))
+  await user.click(study.getByRole('button', { name: 'Close Coach' }))
   expect(screen.getByText(/^Last score/)).toHaveTextContent('Last score 7/10')
 })
 
@@ -859,7 +859,7 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   )
   expect(await screen.findByRole('region', { name: 'Drill' })).toBeInTheDocument()
   // Back goes to that short list
-  await user.click(screen.getByRole('button', { name: 'Close practice' }))
+  await user.click(screen.getByRole('button', { name: 'Close Coach' }))
   await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
   expect(

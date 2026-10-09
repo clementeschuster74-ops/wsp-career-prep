@@ -126,7 +126,7 @@ test('a question opens as a study card; the Coach opens only on request, beside 
   )
   // The card and its navigation stay
   expect(screen.getByRole('navigation', { name: 'Previous and next question' })).toBeVisible()
-  await user.click(panel.getByRole('button', { name: 'Close practice' }))
+  await user.click(panel.getByRole('button', { name: 'Close Coach' }))
   expect(screen.queryByRole('dialog', { name: 'Practice with Coach' })).not.toBeInTheDocument()
   // Closing puts focus back on the button that opened it
   expect(practice).toHaveFocus()
