@@ -64,5 +64,10 @@ const BY_NUMBER: Record<string, Question> = Object.fromEntries(
 )
 export const questionByNumber = (n: string) => BY_NUMBER[n.toLowerCase()]
 
+const BY_ID: Record<string, Question> = Object.fromEntries(
+  CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c].map((x) => [x.id, x])),
+)
+export const questionById = (id: string) => BY_ID[id]
+
 // Every way this question is asked: the main wording first, then its variants.
 export const wordingsOf = (x: Question) => [x.q, ...(x.variants ?? [])]

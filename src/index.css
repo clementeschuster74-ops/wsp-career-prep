@@ -26,6 +26,8 @@
   --color-student: #dfede4;
   --color-report: #e8f0eb;
   --color-meter: #287d56;
+  /* Chart marks: the meter green, and a darker step in dark mode that still reads as a mark. */
+  --color-chart: #287d56;
   --color-student-ink: #244e38;
   --color-send: #c4cfdd;
   --color-box-border: #d9d9d9;
@@ -79,6 +81,7 @@
   --color-student: #263e30;
   --color-report: #1b2d23;
   --color-meter: #8cd6ab;
+  --color-chart: #33a370;
   --color-student-ink: #e2f2e8;
   --color-send: #3a424c;
   --color-box-border: #2f353c;
