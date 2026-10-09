@@ -55,18 +55,28 @@ export/import tools to move it deliberately. Opening `WSP Interview Prep.html` d
 
 ## Voice lifecycle
 
-Voice is OpenAI GPT-Live (`gpt-live-1`) over WebRTC, with **client delegation**: GPT-Live runs the
-spoken conversation and hands every finance or interview question back to us, and the Coach's
-DeepSeek text path (question-bank grounded) answers it. Gemini live voice was removed; Resume
+DeepSeek is the AI Coach's brain: Chat (the Coach runtime's `/api/coach`), study sessions
+(`/api/session`) and mock interviews (`/api/interview`, scoring still rule-anchored), all through
+`server/deepseek.ts` except Chat. Voice is OpenAI GPT-Live (`gpt-live-1`) over WebRTC with **client
+delegation**: it only listens and speaks, and hands each turn back to us for DeepSeek to answer.
+Voice is in the AI Coach's Chat, study sessions and mock interviews; Question Bank drills and mock
+setup keep the browser's voice. Gemini live voice was removed; Resume
 Builder's Gemini dictation and other Gemini features are unchanged.
 
 - **Session start**: the browser engine (`src/lib/liveVoice.ts`) sends its SDP offer to the gateway,
   `POST /coach-api/live/session` (`resume-builder/live_voice.py`). The gateway calls
-  `POST https://api.openai.com/v1/live/sessions` with `OPENAI_API_KEY` and the voice prompt, and
+  `POST https://api.openai.com/v1/live/sessions` with `OPENAI_API_KEY` and the prompt for the
+  request's `mode` (`chat`, `study` or `mock`; study and mock relay every turn and say the reply as
+  written), and
   returns only the session ID and SDP answer. The key never reaches the browser. Locally the
   launcher passes `OPENAI_API_KEY` from the project's `.env` to the gateway process only; on Render
   it is a service environment variable.
-- **Delegation**: on `session.delegation.created` the engine posts the recent transcript to
+- **Delegation in a study session or mock interview**: the engine takes what the candidate said
+  since the last turn and runs the screen's own typed turn with it (`/api/session` or
+  `/api/interview`, DeepSeek), so spoken and typed turns are one saved conversation and scoring,
+  progress and Recent activity see them; the reply goes back with `session.commentary.append`. The
+  question on the table is said when voice starts.
+- **Delegation in Chat**: on `session.delegation.created` the engine posts the recent transcript to
   `POST /coach-api/live/delegate`. The gateway sends the latest question to the Coach runtime's
   `/api/coach` (DeepSeek, flash tier) with a short-spoken-answer note, strips markdown, and the
   engine returns the text with `session.commentary.append` for GPT-Live to say. Typed text while
@@ -80,4 +90,4 @@ Builder's Gemini dictation and other Gemini features are unchanged.
   `pagehide` sends `session.close` and releases at once. Muting turns the microphone track off but
   doesn't stop billing, so the idle timeout still applies.
 
-The Coach and Resume Builder hide their old Gemini voice buttons until the GPT-Live Coach UI ships.
+The embedded Coach and Resume Builder hide their old Gemini voice buttons.
