@@ -112,8 +112,15 @@ export function ReportCard() {
         <ScoreTrend progress={progress} className="lg:col-span-2" />
         <MockSummary progress={progress} />
       </div>
-      {/* Each card as tall as what's in it */}
-      <div className="mt-8 grid items-start gap-x-6 gap-y-8 lg:grid-cols-2">
+      {/* Each card as tall as what's in it; on a first visit both empty cards line up */}
+      <div
+        className={cn(
+          'mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-2',
+          [progress.drills, progress.conversations, progress.mocks].some(
+            (x) => Object.keys(x).length,
+          ) && 'items-start',
+        )}
+      >
         <RecentActivity progress={progress} />
         <WeakSpots weak={weak} />
       </div>
