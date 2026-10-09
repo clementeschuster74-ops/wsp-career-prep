@@ -1,4 +1,4 @@
-import { Flame, MessagesSquare, Repeat } from 'lucide-react'
+import { ChevronDown, Flame, MessagesSquare, Repeat } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questions'
 import { TIER_LABEL, type ListTier } from '@/data/questionMeta'
@@ -133,5 +133,78 @@ export function QuestionMeta({
         </span>
       )}
     </span>
+  )
+}
+
+// "N wordings" as a control: an outlined chip whose chevron turns when the other wordings, shown by
+// <Wordings>, are open. The question page and each list row use it.
+export function WordingsToggle({
+  count,
+  open,
+  onToggle,
+  controls,
+}: {
+  count: number
+  open: boolean
+  onToggle: () => void
+  controls: string
+}) {
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={controls}
+      onClick={onToggle}
+      className="relative flex h-7 items-center gap-1.5 rounded-md border border-card-border-hover bg-surface px-2 text-[12px] font-medium text-ink transition-colors hover:bg-row hover:text-ink-strong"
+    >
+      <MessagesSquare aria-hidden="true" className="size-3.5 text-icon-muted" strokeWidth={2} />
+      {count} wordings
+      <ChevronDown
+        aria-hidden="true"
+        className={cn(
+          'size-3.5 text-icon-muted transition-transform duration-200 motion-reduce:transition-none',
+          open && 'rotate-180',
+        )}
+        strokeWidth={2}
+      />
+    </button>
+  )
+}
+
+// The other ways interviewers ask a question, revealed in place under it.
+export function Wordings({
+  id,
+  variants,
+  open,
+  className,
+}: {
+  id: string
+  variants: string[]
+  open: boolean
+  className?: string
+}) {
+  return (
+    <div
+      id={id}
+      className={cn('answer-reveal', className)}
+      data-open={open}
+      aria-hidden={!open}
+      inert={!open}
+    >
+      <section aria-label="Also asked as" className="answer-reveal-body">
+        <p className="pt-3 text-[12px] font-medium text-muted">Also asked as</p>
+        <ul className="mt-2 space-y-1.5">
+          {variants.map((v) => (
+            <li key={v} className="flex gap-2.5 text-[14px] leading-snug text-ink">
+              <span
+                aria-hidden="true"
+                className="mt-[7px] size-1.5 shrink-0 rounded-full bg-icon-muted"
+              />
+              <span>{v}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   )
 }
