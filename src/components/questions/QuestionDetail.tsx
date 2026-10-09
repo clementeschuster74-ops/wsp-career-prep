@@ -370,7 +370,7 @@ export function QuestionDetail({
             {!revealed && (
               <DrillLauncher ref={drillRef} onStart={setDrillMode} className="answer-drill" />
             )}
-            <div className="answer-header flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <div className="answer-header flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
               <span className="text-[12px] font-medium text-muted max-[700px]:basis-full">
                 {revealed ? 'Ideal answer' : null}
               </span>
@@ -844,6 +844,9 @@ function FiltersMenu({
   className?: string
 }) {
   const [open, setOpen] = useState(false)
+  // The panel opens toward the wider side of the button, so it stays on screen when the bar wraps
+  // and the button sits at the left edge (phones, zoom).
+  const [alignLeft, setAlignLeft] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -873,7 +876,11 @@ function FiltersMenu({
         type="button"
         aria-expanded={open}
         aria-label={on ? `Filters (${on} on)` : 'Filters'}
-        onClick={() => setOpen((o) => !o)}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect()
+          setAlignLeft(r.left + r.width / 2 < window.innerWidth / 2)
+          setOpen((o) => !o)
+        }}
         className={cn(
           'flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] transition-colors',
           open
@@ -899,7 +906,10 @@ function FiltersMenu({
         <div
           role="dialog"
           aria-label="Filters"
-          className="absolute top-full right-0 z-30 mt-2 flex w-max max-w-[min(640px,90vw)] flex-col items-start gap-3 rounded-xl border border-card-border bg-surface p-4 shadow-lg"
+          className={cn(
+            'absolute top-full z-30 mt-2 flex w-max max-w-[min(640px,calc(100vw-1.5rem))] flex-col items-start gap-3 rounded-xl border border-card-border bg-surface p-4 shadow-lg',
+            alignLeft ? 'left-0' : 'right-0',
+          )}
         >
           <BrowsingLine browsing={browsing} position={position} onShowAll={onShowAll} />
           {browsing.controls && (
