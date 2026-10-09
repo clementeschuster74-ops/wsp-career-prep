@@ -163,6 +163,9 @@ A near-monochrome green-grey neutral system with a single deep finance green acc
 
 - **Difficulty** dots keep their established meaning: Easy #3FB27F, Medium #E0A42C, Hard #E0605A.
   Same values in both themes.
+- **Shaky** (#8A5A12; dark #E0A42C, `--color-shaky`): a study concept the quick check found shaky,
+  for its half-filled mark and its one-line note. At least 4.5:1 on Surface and Paper in both
+  themes, so it can carry text; never the light amber on a light surface.
 
 ### Named Rules
 
@@ -268,9 +271,15 @@ Refined and restrained.
 
 ### Navigation
 
-- **Sidebar:** Sidebar Wash background, icon plus label rows. The active item is Bankers' Green Soft
-  with Bankers' Green semibold text; hover is Row Tint. Collapses to an icon rail; becomes a menu
-  on phones.
+- **Sidebar:** Sidebar Wash background, icon plus label rows for the six pages, then Dark theme and
+  Demo progress pinned at the bottom. No history list: past work is reached from each AI Coach
+  mode's page and Progress's Recent activity. The active item is Bankers' Green Soft with Bankers'
+  Green semibold text; hover is Row Tint. Collapses to an icon rail; becomes a menu on phones. AI
+  Coach stays current on every AI Coach page and always opens its start screen.
+- **AI Coach breadcrumb:** inside the AI Coach every page has one breadcrumb bar instead of a mode
+  switcher: a 44px back chevron, "AI Coach", the mode as a small Bankers' Green Soft chip, then the
+  page (truncating). Back goes to the mode's page, and from there to the start screen. On phones
+  "AI Coach" drops out and the chip shows only its icon.
 - **Tabs** ("Your list" / "All questions"): text tabs on a hairline baseline; selected is Ink Strong
   with a 2px Bankers' Green underline, unselected is Muted.
 
@@ -284,9 +293,9 @@ boxed.
 
 ### AI Composer (signature)
 
-One shared composer for Study, Ask Coach and Mock Interview: a rounded Surface field with an
-actions menu, dictation, hands-free voice ("Talk it through") and send, used the same way in every
-AI mode. It stays attached to the conversation, grows with its input, makes send and stop obvious,
+One shared composer for Ask, Study and Mock interview: a rounded Surface field with an actions
+menu, dictation, hands-free voice ("Talk it through") and send, used the same way in every AI
+mode. The AI Coach's start and mode pages use it too, without the voice button. It stays attached to the conversation, grows with its input, makes send and stop obvious,
 and preserves drafts and keyboard behavior.
 
 **Voice state.** Voice keeps the same pill in the same place, like a call: "+" and the field stay
@@ -296,7 +305,30 @@ The mic toggle is a quiet ink-tinted circle while live and a solid Hard red circ
 mutes only the mic. End voice is the solid Bankers' Green circle, the same fill as Send. No status
 strip; in drills and mock interviews the orb sits above the pill with one short muted line
 (Listening…, Microphone muted, Didn't catch that, or the mic error with Try again) that is also the
-polite live region. The space between the field and the controls stays free for a mode picker.
+polite live region.
+
+**Mode slot.** Between the field and the controls sits one optional slot for the AI Coach's mode.
+On the start and mode pages it holds the mode as a Bankers' Green Soft pill (icon, name, a 36px ×
+that becomes 44px on phones, where only the short name shows); inside a conversation it is a quiet
+Muted label, because the mode is fixed there. In a narrow composer the field takes the first row
+and +, the mode, dictation and send share the second.
+
+### AI Coach start and mode pages
+
+A centred 760px column: a heading and one sentence that follow the mode (fading in when it
+changes), the composer, then only what helps in that mode, in small titled sections: rows in one
+hairline-bordered list for work to pick up or finished (title, next step, an understood count
+with a thin Progress Green bar, when), two-column cards for suggestions, and a Bankers' Green text
+link for the full list. Empty sections say so in one honest line.
+
+### Study session rail
+
+From 1100px a study session has a 320px Surface rail, "In this session", beside the 720px chat:
+the understood count and bar, then the syllabus in order, one mark per concept (understood is a
+filled Progress Green check, shaky a half-filled Shaky circle with its note, current a Progress
+Green ring and dot on a Row Tint band with its goal, not started a faint ring), and a footer with
+when it started, its conversations and Start over. Narrower, a "Concept X of Y" button in the
+breadcrumb bar opens the same content as a modal sheet (from the side; from the bottom on phones).
 
 ### Coach Conversation (signature)
 
