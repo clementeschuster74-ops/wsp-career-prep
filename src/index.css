@@ -128,6 +128,14 @@ body {
   background: var(--color-brand-soft);
   color: var(--color-ink-strong);
 }
+/* Every outline rests in the focus color, so transition-colors can't fade the ring in. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    outline-color: var(--color-focus);
+  }
+}
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
@@ -199,10 +207,11 @@ select {
   outline: none;
 }
 /* End search dialog. */
+/* The theme switch's 36x24 track gets a 44x44 target, clear of the Demo button beside it. */
 .app-sidebar button[role='switch']::after {
   content: '';
   position: absolute;
-  inset: -4px;
+  inset: -10px -4px;
 }
 .app-sidebar .sidebar-link:hover {
   background: var(--color-row);
@@ -1830,15 +1839,11 @@ select {
   width: 216px;
   margin-inline: 14px 10px;
 }
-/* The toggle's three bars turn: into an X while the phone menu is open, a quarter turn while the
-   wide sidebar is a rail. */
-.sidebar-toggle :is(svg, path) {
-  transform-box: fill-box;
+/* The toggle's three bars turn a quarter: while the phone menu is open, and while the wide sidebar
+   is a rail. */
+.sidebar-toggle > svg {
   transform-origin: center;
-  transition:
-    rotate var(--motion-reveal) var(--motion-ease-out),
-    translate var(--motion-reveal) var(--motion-ease-out),
-    opacity var(--motion-reveal) var(--motion-ease-out);
+  transition: rotate var(--motion-reveal) var(--motion-ease-out);
 }
 @media (min-width: 901px) {
   /* Above the workspace, so the rail's tooltips aren't painted under its header. */
@@ -2001,8 +2006,14 @@ select {
   .app-workspace > .study-session {
     height: calc(100dvh - var(--app-nav-height));
   }
-  /* Nav and chat controls scroll together; the theme row stays pinned at the bottom. */
+  /* The menu fits the screen: the Coach's chats take their own height (their lists scroll inside
+     when long), and the six links share what's left, 44px to 80px each, spread evenly. Only when
+     even 44px links can't fit (a landscape phone, 200% zoom) does the whole body scroll. The theme
+     row stays pinned at the bottom. */
   .sidebar-body {
+    --menu-link-min: 44px;
+    --menu-gap: 4px;
+    container-type: size;
     width: calc(100% - 32px);
     margin-inline: auto;
     overflow-y: auto;
@@ -2013,16 +2024,46 @@ select {
     overflow: hidden;
   }
   .sidebar-nav {
-    flex: none;
-    margin-top: clamp(16px, 3dvh, 32px);
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    margin-top: 16px;
   }
-  /* Rows and gaps grow with the screen's height so the menu fills it without crowding Coach controls. */
   .sidebar-nav > .slide-indicator {
-    display: grid;
-    gap: clamp(4px, 2.2dvh, 28px);
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--menu-gap);
   }
   .sidebar-nav > .slide-indicator > * {
-    margin-top: 0;
+    display: flex;
+    flex: 1 1 0;
+    min-height: var(--menu-link-min);
+    max-height: 80px;
+    margin: 0;
+  }
+  /* At most what the links leave free (and never less than a heading, two rows and See all). */
+  .sidebar-chats {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    max-height: max(
+      192px,
+      100cqh - 40px -
+        (var(--menu-links) * (var(--menu-link-min) + var(--menu-gap)) - var(--menu-gap))
+    );
+  }
+  .sidebar-chats > section {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .sidebar-chats > section > ul {
+    min-height: 44px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .sidebar-footer {
     width: 100%;
@@ -2037,7 +2078,7 @@ select {
     display: grid;
     grid-template-columns: 24px minmax(0, 1fr);
     gap: 16px;
-    height: clamp(56px, 8.5dvh, 92px);
+    height: auto;
     font-size: 18px;
     font-weight: 600;
     line-height: 24px;
@@ -2071,17 +2112,8 @@ select {
     border-radius: 8px;
     color: var(--color-ink);
   }
-  /* Open, the top and bottom bars meet at the middle's center as an X; the middle fades. */
-  .sidebar-toggle[aria-expanded='true'] path:first-child {
-    translate: 0 7px;
-    rotate: 45deg;
-  }
-  .sidebar-toggle[aria-expanded='true'] path:nth-child(2) {
-    opacity: 0;
-  }
-  .sidebar-toggle[aria-expanded='true'] path:last-child {
-    translate: 0 -7px;
-    rotate: -45deg;
+  .sidebar-toggle[aria-expanded='true'] > svg {
+    rotate: 90deg;
   }
   .sidebar-toggle:hover {
     background: var(--color-tab);
@@ -2099,9 +2131,6 @@ select {
   .app-sidebar button:not([role='switch']) {
     min-width: 44px;
     min-height: 44px;
-  }
-  .app-sidebar button[role='switch']::after {
-    inset: -12px -4px;
   }
 }
 /* Sideways submenus need room for both levels, including the desktop sidebar. */

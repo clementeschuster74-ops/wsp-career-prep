@@ -29,6 +29,9 @@ import { useLocation } from '@/lib/router'
 import { DemoMenu, showDemo } from './DemoMenu'
 import { PAGE_PATH } from '@/lib/routes'
 
+// The search shortcut (App.tsx takes ⌘K or Ctrl+K), labelled for this platform.
+const SEARCH_KEYS = /Mac|iP(hone|ad|od)/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
+
 type Row = {
   id: string
   title: string
@@ -185,6 +188,7 @@ function ListRow({ row }: { row: Row }) {
   return (
     <li
       ref={root}
+      data-row={row.id}
       className="group/row relative"
       onKeyDown={(e) => {
         if (e.key !== 'Escape' || !menu) return
@@ -261,11 +265,15 @@ function ListRow({ row }: { row: Row }) {
   )
 }
 
-// A titled list of rows (Pinned, Recents) in the expanded sidebar.
+// A titled list of rows (Pinned, Recents) in the expanded sidebar. Its title is a label, not a
+// heading, so the sidebar's lists never come before the page's h1 in the heading outline.
 function RowSection({ label, rows }: { label: string; rows: Row[] }) {
+  const id = useId()
   return (
-    <section aria-label={label} className="mt-4">
-      <h3 className="px-4 pb-1 text-[12px] font-medium text-muted">{label}</h3>
+    <section aria-labelledby={id} className="mt-4">
+      <p id={id} className="px-4 pb-1 text-[12px] font-medium text-muted">
+        {label}
+      </p>
       <ul>
         {rows.map((row) => (
           <ListRow key={row.id} row={row} />
@@ -333,6 +341,9 @@ export function Sidebar({
   const [panel, setPanel] = useState<Panel | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement | null>(null)
+  // A chat just pinned or unpinned: it moves between Pinned and Recents, so its "…" button is
+  // remounted, and keyboard focus follows it there.
+  const refocus = useRef<string | null>(null)
   const [mobile, setMobile] = useState(
     () => window.matchMedia?.('(max-width: 900px)').matches ?? false,
   )
@@ -407,7 +418,10 @@ export function Sidebar({
         ...c,
         id: `chat ${c.id}`,
         open: () => openFromSidebar(() => openCoach({ kind: 'thread', id: c.id })),
-        pin: () => pinCoachChat(c.id, !c.pinned),
+        pin: () => {
+          refocus.current = `chat ${c.id}`
+          pinCoachChat(c.id, !c.pinned)
+        },
       }))
   const study: Row[] = studyHistory(progress).map((s) => ({
     ...s,
@@ -430,6 +444,16 @@ export function Sidebar({
         ]
   // The expanded sidebar's Recents: everything unpinned, newest first; ⌘K finds the rest.
   const recents = [...recent, ...study, ...mocks].sort((a, b) => b.at - a.at).slice(0, 8)
+  useLayoutEffect(() => {
+    const id = refocus.current
+    refocus.current = null
+    const root = sidebarRef.current
+    if (!id || !root || root.contains(document.activeElement)) return
+    const row = [...root.querySelectorAll<HTMLElement>('[data-row]')].find(
+      (r) => r.dataset.row === id,
+    )
+    row?.querySelector<HTMLElement>('[aria-haspopup=menu]')?.focus()
+  }, [chats])
   const openPanel = (next: Panel) => (event: React.MouseEvent<HTMLButtonElement>) => {
     trigger.current = event.currentTarget
     setPanel(next)
@@ -476,7 +500,7 @@ export function Sidebar({
       }}
       className="sidebar-toggle flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-tab hover:text-ink"
     >
-      {/* Lucide's Menu, drawn here so its bars can turn into an X (index.css) */}
+      {/* Lucide's Menu, drawn here so its bars can turn a quarter (index.css) */}
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -529,9 +553,11 @@ export function Sidebar({
           <img src={wspLogo} alt="" className="h-[18px] w-auto dark:hidden" />
           <img src={wspLogoDark} alt="" className="hidden h-[18px] w-auto dark:block" />
         </button>
-        {/* On the AI Coach: search (⌘K) in the header; in the phone's closed bar, a new chat. */}
+        {/* On the AI Coach, phones only: search in the menu's header; in the closed bar, a new
+            chat. Wide screens search from the chat controls below. */}
         {coach &&
-          (mobile && collapsed ? (
+          mobile &&
+          (collapsed ? (
             <button
               type="button"
               aria-label="New conversation"
@@ -545,9 +571,6 @@ export function Sidebar({
               type="button"
               aria-label="Search"
               aria-keyshortcuts="Meta+K"
-              title={mobile ? undefined : 'Search (⌘K)'}
-              aria-hidden={rail}
-              inert={rail}
               onClick={() => openFromSidebar(onSearch)}
               className="sidebar-brand-action"
             >
@@ -557,7 +580,11 @@ export function Sidebar({
       </div>
 
       {/* Collapsed on a wide screen, the nav stays as an icon rail; on a phone it closes. */}
-      <div id={navigationId} className="sidebar-body">
+      <div
+        id={navigationId}
+        className="sidebar-body"
+        style={{ '--menu-links': PAGES.length } as React.CSSProperties}
+      >
         <nav
           aria-label="Main"
           className="sidebar-nav mt-6"
@@ -595,15 +622,15 @@ export function Sidebar({
           </ul>
         </nav>
 
-        {/* The chats. Expanded: New conversation, then the AI Coach's Pinned and Recents listed,
-            like a chat app's sidebar. In the rail: icons (named by tooltip) for New conversation
-            and, on the AI Coach, Search and the Pinned and History flyouts. The phone menu has
-            no New conversation (its top bar has one on the AI Coach). */}
+        {/* The chats. Expanded: New conversation, then on the AI Coach Search (⌘K) and its Pinned
+            and Recents listed, like a chat app's sidebar. In the rail: icons (named by tooltip) for
+            New conversation and, on the AI Coach, Search and the Pinned and History flyouts. The
+            phone menu has no New conversation (its top bar has one on the AI Coach). */}
         {(!mobile || (coach && (pinned.length > 0 || recents.length > 0))) && (
           <div
             role="group"
             aria-label="Chats"
-            className="enter-fade mt-6 border-t border-sidebar-border pt-5"
+            className="sidebar-chats enter-fade mt-6 border-t border-sidebar-border pt-5"
             aria-hidden={mobile && collapsed}
             inert={mobile && collapsed}
           >
@@ -614,26 +641,32 @@ export function Sidebar({
                   label="New conversation"
                   onClick={() => openFromSidebar(onNewConversation)}
                 />
-                {coach && rail && (
-                  <>
-                    <ChatControl
-                      icon={Search}
-                      label="Search"
-                      aria-keyshortcuts="Meta+K"
-                      onClick={onSearch}
-                    />
-                    {(['pinned', 'history'] as const).map((p) => (
-                      <ChatControl
-                        key={p}
-                        icon={p === 'pinned' ? Pin : Clock}
-                        label={p === 'pinned' ? 'Pinned' : 'History'}
-                        aria-haspopup="dialog"
-                        aria-expanded={panel === p}
-                        onClick={openPanel(p)}
-                      />
-                    ))}
-                  </>
+                {coach && (
+                  <ChatControl
+                    icon={Search}
+                    label="Search"
+                    aria-keyshortcuts="Meta+K"
+                    onClick={onSearch}
+                  >
+                    {!rail && (
+                      <kbd aria-hidden="true" className="ml-auto font-sans text-[12px] text-muted">
+                        {SEARCH_KEYS}
+                      </kbd>
+                    )}
+                  </ChatControl>
                 )}
+                {coach &&
+                  rail &&
+                  (['pinned', 'history'] as const).map((p) => (
+                    <ChatControl
+                      key={p}
+                      icon={p === 'pinned' ? Pin : Clock}
+                      label={p === 'pinned' ? 'Pinned' : 'History'}
+                      aria-haspopup="dialog"
+                      aria-expanded={panel === p}
+                      onClick={openPanel(p)}
+                    />
+                  ))}
               </div>
             )}
             {coach && !rail && (
