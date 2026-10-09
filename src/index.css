@@ -2007,11 +2007,12 @@ select {
     height: calc(100dvh - var(--app-nav-height));
   }
   /* The menu fits the screen: the Coach's chats take their own height (their lists scroll inside
-     when long), and the six links share what's left, 44px to 80px each, spread evenly. Only when
-     even 44px links can't fit (a landscape phone, 200% zoom) does the whole body scroll. The theme
-     row stays pinned at the bottom. */
+     when long), and the six links, one compact group from the top, share what's left at 44px to
+     56px each; any height beyond that stays empty at the bottom. Only when even 44px links can't
+     fit (a landscape phone, 200% zoom) does the whole body scroll. The theme row stays pinned. */
   .sidebar-body {
     --menu-link-min: 44px;
+    --menu-link-max: 56px;
     --menu-gap: 4px;
     container-type: size;
     width: calc(100% - 32px);
@@ -2027,20 +2028,21 @@ select {
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
+    max-height: calc(
+      var(--menu-links) * (var(--menu-link-max) + var(--menu-gap)) - var(--menu-gap)
+    );
     margin-top: 16px;
   }
   .sidebar-nav > .slide-indicator {
     display: flex;
     flex: 1;
     flex-direction: column;
-    justify-content: space-between;
     gap: var(--menu-gap);
   }
   .sidebar-nav > .slide-indicator > * {
     display: flex;
     flex: 1 1 0;
     min-height: var(--menu-link-min);
-    max-height: 80px;
     margin: 0;
   }
   /* At most what the links leave free (and never less than a heading, two rows and See all). */
