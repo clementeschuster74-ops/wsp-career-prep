@@ -14,6 +14,8 @@ let pending: CoachRequest | null = null
 export function openCoach(request: CoachRequest | null = null) {
   pending = request
   navigate(ASK_PATH)
+  // Navigating to the page already open changes nothing, so tell CoachWorkspace directly.
+  window.dispatchEvent(new Event('wsp-coach-request'))
 }
 
 export function takeCoachRequest() {

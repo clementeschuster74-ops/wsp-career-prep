@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { CoachWorkspace } from './CoachWorkspace'
+import { openCoach } from '@/lib/coachBridge'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -53,13 +54,73 @@ it('rejects foreign and stale readiness, recovers, suspends while hidden, and de
   root.rerender(<CoachWorkspace view="coach" active={false} />)
   expect(frame).not.toBeVisible()
   expect(frame).toHaveAttribute('inert')
-  expect(post).toHaveBeenCalledWith({ type: 'wsp-coach-visibility', active: false }, window.location.origin)
+  expect(post).toHaveBeenCalledWith(
+    { type: 'wsp-coach-visibility', active: false },
+    window.location.origin,
+  )
   root.rerender(<CoachWorkspace view="coach" />)
   expect(screen.getByTitle('Coach workspace')).toBe(frame)
   expect(frame).toBeVisible()
-  expect(post).toHaveBeenCalledWith({ type: 'wsp-coach-visibility', active: true }, window.location.origin)
+  expect(post).toHaveBeenCalledWith(
+    { type: 'wsp-coach-visibility', active: true },
+    window.location.origin,
+  )
   root.unmount()
   expect(frame.isConnected).toBe(false)
+})
+
+it('posts a pending request once the Coach is ready, exactly once, and keeps unsent text visible', () => {
+  vi.useFakeTimers()
+  const root = render(<CoachWorkspace view="coach" />)
+  const frame = screen.getByTitle('Coach workspace') as HTMLIFrameElement
+  const post = vi.spyOn(frame.contentWindow!, 'postMessage')
+  const ready = () =>
+    fireEvent(
+      window,
+      new MessageEvent('message', {
+        origin: window.location.origin,
+        source: frame.contentWindow,
+        data: { type: 'wsp-coach-ready' },
+      }),
+    )
+  const sent = () => post.mock.calls.filter(([data]) => data.type === 'wsp-coach-request')
+  act(() => openCoach({ kind: 'ask', text: 'Walk me through a DCF.' }))
+  expect(sent()).toHaveLength(0) // still loading
+  ready()
+  expect(sent()).toEqual([
+    [
+      { type: 'wsp-coach-request', request: { kind: 'ask', text: 'Walk me through a DCF.' } },
+      window.location.origin,
+    ],
+  ])
+  ready() // the frame reloaded
+  act(() => frame.dispatchEvent(new Event('load')))
+  expect(sent()).toHaveLength(1)
+  // Already on the Coach: the request still arrives.
+  act(() => openCoach({ kind: 'question', id: 'ACC-12', answerShown: false }))
+  expect(sent().at(-1)?.[0].request).toEqual({ kind: 'question', id: 'ACC-12', answerShown: false })
+  root.unmount()
+
+  // Never ready: the student sees their message instead of losing it, and it goes once reconnected.
+  render(<CoachWorkspace view="coach" />)
+  act(() => openCoach({ kind: 'ask', text: 'What is WACC?' }))
+  act(() => vi.advanceTimersByTime(15000))
+  expect(screen.getByText('What is WACC?')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }))
+  const retry = screen.getByTitle('Coach workspace') as HTMLIFrameElement
+  const retryPost = vi.spyOn(retry.contentWindow!, 'postMessage')
+  fireEvent(
+    window,
+    new MessageEvent('message', {
+      origin: window.location.origin,
+      source: retry.contentWindow,
+      data: { type: 'wsp-coach-ready' },
+    }),
+  )
+  expect(retryPost).toHaveBeenCalledWith(
+    { type: 'wsp-coach-request', request: { kind: 'ask', text: 'What is WACC?' } },
+    window.location.origin,
+  )
 })
 
 it('explains direct-file mode instead of mounting a cross-origin Coach frame', () => {

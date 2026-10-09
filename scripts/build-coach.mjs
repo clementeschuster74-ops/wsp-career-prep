@@ -24,8 +24,69 @@ assert.equal([...input.matchAll(publication)].length, 1, 'Books publication boun
 const hostPath = resolve(source, 'src/features/coach/CoachFeatureHost.tsx');
 const host = await readFile(hostPath, 'utf8');
 assert.equal(sha256(host), '75c59aaa2c60e3fa2efa79c4ea916eb9dd8fa34a0d7d0e6338c1f1301449a733', 'Coach startup source changed; review adaptation.');
+// Requests from the host app (coach/embedded.js relays them): Ask starts a new chat and sends its
+// text as the first message, through the draft the Coach composer sends, so a failed send keeps it
+// there; Attach opens the composer's question chooser; a bank question opens its thread. A new
+// chat that already holds an unsent draft keeps both and sends neither.
+const hostRequests = `  const { ready, openQuestionThread } = coach;
+  const [hostRequest, setHostRequest] = useState<{
+    readonly kind: "ask" | "attach" | "question";
+    readonly text?: string;
+    readonly id?: string;
+    readonly answerShown?: boolean;
+    readonly threadId?: string | null;
+  } | null>(null);
+  useEffect(() => {
+    const take = (): void => {
+      const request = (globalThis as { __wspCoachRequest?: typeof hostRequest }).__wspCoachRequest;
+      (globalThis as { __wspCoachRequest?: unknown }).__wspCoachRequest = undefined;
+      if (request) setHostRequest(request);
+    };
+    take();
+    document.addEventListener("wsp-coach-request", take);
+    return () => document.removeEventListener("wsp-coach-request", take);
+  }, []);
+  useEffect(() => {
+    const request = hostRequest;
+    if (request === null || !ready || coach.devicePersistenceConsent?.status !== "granted") return;
+    if (request.kind === "question") {
+      setHostRequest(null);
+      // An ID the Coach doesn't know opens an empty chat beside its error, not the last thread.
+      const known = coach.repository.get(request.id ?? "") !== null;
+      void (known ? Promise.resolve(null) : coach.newGeneralThread())
+        .then(() => openQuestionThread(request.id ?? "", "library", request.answerShown ? "revealed" : "hidden"))
+        .then((threadId) => { if (threadId !== null) coach.selectThread(threadId); });
+      return;
+    }
+    if (request.threadId === undefined) {
+      setHostRequest({ ...request, threadId: null });
+      void coach.newGeneralThread().then((threadId) => {
+        if (threadId === null) return setHostRequest(null);
+        const text = request.text ?? "";
+        const draft = coach.drafts[threadId] ?? "";
+        if (draft.trim() && text) {
+          coach.setDraft(threadId, draft + "\\n\\n" + text);
+          return setHostRequest(null);
+        }
+        if (text) coach.setDraft(threadId, text);
+        setHostRequest({ ...request, threadId });
+      });
+      return;
+    }
+    const threadId = request.threadId;
+    if (threadId === null || coach.activeThreadId !== threadId) return;
+    if (request.kind === "attach") {
+      setHostRequest(null);
+      requestAnimationFrame(() => document.dispatchEvent(new Event("wsp-coach-open-chooser")));
+    } else if (coach.drafts[threadId] === request.text) {
+      setHostRequest(null);
+      void coach.send(threadId, (request.text ?? "").trim());
+    }
+  }, [coach, hostRequest, openQuestionThread, ready]);
+`;
 const transforms = [
   ['      loadEmbeddedBookAuthority(),', '      Promise.resolve(embeddedBookKnowledgeAuthority()),'],
+  ['  const { ready, openQuestionThread } = coach;\n', hostRequests],
 ];
 let adaptedHost = host;
 for (const [before, after] of transforms) {
@@ -57,10 +118,17 @@ const adaptedSession = session.replace(endBoundary, endBoundary + `    if (coach
 const composerPath = resolve(source, 'src/features/coach/CoachComposer.tsx');
 const composer = await readFile(composerPath, 'utf8');
 assert.equal(sha256(composer), '518036d0885590c905627efaff10631f4db850374389c1b650f735acaaf2757f', 'Coach composer source changed; review popover adaptation.');
-const popoverBoundary = '          bottom: Math.max(viewportPadding, window.innerHeight - rect.top + 10),\n          maxHeight: Math.max(160, rect.top - 26),';
-assert.equal(composer.split(popoverBoundary).length, 2, 'Coach popover positioning boundary changed.');
-let adaptedComposer = composer.replace(popoverBoundary, `          bottom: rect.top - 26 < (popover === "questions" ? 480 : 160) ? viewportPadding : Math.max(viewportPadding, window.innerHeight - rect.top + 10),
-          maxHeight: Math.max(0, rect.top - 26 < (popover === "questions" ? 480 : 160) ? window.innerHeight - viewportPadding * 2 : rect.top - 26),`);
+// Overlaid, the chooser spans the whole composer so none of it (or the heading above) peeks out.
+let adaptedComposer = composer;
+for (const [before, after] of [
+  ['        const desiredWidth = popover === "questions" ? 560 : 384;', `        const overlay = rect.top - 26 < (popover === "questions" ? 480 : 160);
+        const desiredWidth = popover === "questions" ? Math.max(560, overlay ? rect.width : 0) : 384;`],
+  ['          bottom: Math.max(viewportPadding, window.innerHeight - rect.top + 10),\n          maxHeight: Math.max(160, rect.top - 26),', `          bottom: overlay ? viewportPadding : Math.max(viewportPadding, window.innerHeight - rect.top + 10),
+          maxHeight: Math.max(0, overlay ? window.innerHeight - viewportPadding * 2 : rect.top - 26),`],
+]) {
+  assert.equal(adaptedComposer.split(before).length, 2, 'Coach popover positioning boundary changed.');
+  adaptedComposer = adaptedComposer.replace(before, after);
+}
 const appPath = resolve(source, 'src/App.tsx');
 let adaptedApp = await readFile(appPath, 'utf8');
 assert.equal(sha256(adaptedApp), '379f6af9d2a55c59d2891d6001e424b1b3ae9fb12f27b8af2cf3f74362363c8b', 'Coach app source changed; review direct-entry adaptation.');
@@ -122,7 +190,8 @@ adaptedComposer = adaptedComposer.replace(chooserBoundary, () => `    const orde
     const sections = useMemo(() => [...new Set(orderedQuestions.map(({ section }) => section))], [orderedQuestions]);
 
     const questionResults = useMemo(() => {
-      const limit = 400; // a whole topic; chat grounding keeps its own small limit
+      const limit = 400; // a whole topic, fast to render; the chooser says when more match
+      const capped = (list: readonly Question[]) => Object.assign(list.slice(0, limit), { total: list.length });
       const filter = {
         ...(sectionFilter === "" ? {} : { section: sectionFilter }),
         ...(difficultyFilter === "" ? {} : { difficulty: difficultyFilter }),
@@ -132,7 +201,7 @@ adaptedComposer = adaptedComposer.replace(chooserBoundary, () => `    const orde
         && (filter.difficulty === undefined || question.difficulty === filter.difficulty)
       ));
       const query = questionSearch.trim().toLowerCase();
-      if (repository === undefined || query.length === 0) return pool.slice(0, limit);
+      if (repository === undefined || query.length === 0) return capped(pool);
       const ids = new Set(pool.map(({ id }) => id));
       const number = query.replace(/[^a-z0-9]/g, "");
       const words = query.split(/\\s+/);
@@ -140,13 +209,31 @@ adaptedComposer = adaptedComposer.replace(chooserBoundary, () => `    const orde
         const question = repository.get(questionId);
         return question !== null && ids.has(question.id) ? [question] : [];
       });
-      const plain = pool.filter(({ id, question }) => (
+      const plain = pool.filter(({ id, question, concept, subtopic }) => (
         (number.length > 0 && id.toLowerCase().replace(/[^a-z0-9]/g, "").startsWith(number))
-        || words.every((word) => question.toLowerCase().includes(word))
+        || words.every((word) => \`\${question} \${concept} \${subtopic}\`.toLowerCase().includes(word))
       ));
-      return [...new Map([...ranked, ...plain].map((question) => [question.id, question])).values()].slice(0, limit);
+      return capped([...new Map([...ranked, ...plain].map((question) => [question.id, question])).values()]);
     }, [difficultyFilter, orderedQuestions, questionSearch, repository, sectionFilter]);
+
+    // The host app's Attach request opens this chooser in the Coach view's composer.
+    useEffect(() => {
+      if (!attachmentsEnabled || !composerRef.current?.closest(".coach-view")) return;
+      const open = (): void => setPopover("questions");
+      document.addEventListener("wsp-coach-open-chooser", open);
+      return () => document.removeEventListener("wsp-coach-open-chooser", open);
+    }, [attachmentsEnabled]);
 `);
+for (const [before, after] of [
+  // Fits the search field at 320px.
+  ['placeholder={t("coach.composer.searchPlaceholder")}', 'placeholder="ID, concept, topic or question"'],
+  ['{questionResults.length === 0 ? <p role="status">{t("coach.composer.noQuestions")}</p> : (',
+    `{questionResults.total > questionResults.length ? <p className="coach-question-chooser-cap">Showing {questionResults.length.toLocaleString("en-US")} of {questionResults.total.toLocaleString("en-US")}. Pick a section or search to narrow it.</p> : null}
+              {questionResults.length === 0 ? <p role="status">{t("coach.composer.noQuestions")}</p> : (`],
+]) {
+  assert.equal(adaptedComposer.split(before).length, 2, 'Coach question chooser boundary changed.');
+  adaptedComposer = adaptedComposer.replace(before, () => after);
+}
 const { catalogVersion } = questionData['questionBankManifest.generated.json'];
 const [first] = questionData['questions.json'];
 const total = questionData['questions.json'].length.toLocaleString('en-US');
