@@ -35,9 +35,8 @@ test('matches session titles, and every word of a query anywhere in a message', 
   expect(hit.conversations[0].conversation.id).toBe('a')
 })
 
-test('with nothing typed, lists recent conversations, newest first', () => {
-  const recent = searchHistory('', saved)
-  expect(recent.map((h) => h.lesson.id)).toEqual(['acc-fs-3', 'acc-fs-1'])
+test('finds nothing with nothing typed (the dialog lists recent history instead)', () => {
+  expect(searchHistory('  ', saved)).toEqual([])
 })
 
 test('lists Coach chats by title, newest first, leaving out archived and never-used ones', () => {
@@ -58,5 +57,5 @@ test('lists Coach chats by title, newest first, leaving out archived and never-u
   ])
   expect(chats.map((c) => c.id)).toEqual(['b', 'a'])
   expect(searchChats('dcf', chats).map((c) => c.title)).toEqual(['DCF basics'])
-  expect(searchChats('', chats)).toHaveLength(2)
+  expect(searchChats('', chats)).toEqual([])
 })

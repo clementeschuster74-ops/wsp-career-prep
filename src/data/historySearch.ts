@@ -13,12 +13,15 @@ import { sessionProgress, sessionStatus } from './sessionStatus'
 // The student's history, for the sidebar and its search (⌘K): study sessions, mock interviews and
 // Coach chats. The sidebar lists each newest first, by last activity. Search finds study sessions
 // by title and their saved conversations by what was said (grouped by session, with a snippet
-// around the first match), mock interviews by their transcripts, and chats by title. With no
-// query, it lists recent ones to browse.
+// around the first match), mock interviews by their transcripts, and chats by title. An empty
+// query finds nothing; the search lists recent history from studyHistory and mockHistory instead.
 
 const LESSONS = CHAPTERS.flatMap((chapter) =>
   CURRICULA[chapter].flatMap((section) => section.lessons.map((lesson) => ({ lesson, chapter }))),
 )
+
+export const chapterOf = (lessonId: string) =>
+  LESSONS.find((l) => l.lesson.id === lessonId)?.chapter
 
 export type HistoryItem = { id: string; title: string; status: LessonStatus; at: number }
 const newest = (a: { at: number }, b: { at: number }) => b.at - a.at
@@ -82,28 +85,9 @@ export function searchHistory(
   rawQuery: string,
   conversations: Record<string, Conversation>,
 ): SessionHit[] {
-  const all = Object.values(conversations).sort((a, b) => b.updatedAt - a.updatedAt)
   const query = rawQuery.trim().toLowerCase()
-  const byLesson = (id: string) => LESSONS.find((l) => l.lesson.id === id)
-
-  // Nothing typed: recent conversations, grouped by session, most recent first.
-  if (!query) {
-    const groups: SessionHit[] = []
-    for (const c of all.slice(0, 12)) {
-      const found = byLesson(c.lessonId)
-      if (!found) continue
-      let group = groups.find((g) => g.lesson.id === c.lessonId)
-      if (!group) groups.push((group = { ...found, titleMatch: false, conversations: [] }))
-      const last = c.messages.length - 1
-      group.conversations.push({
-        conversation: c,
-        at: Math.max(0, last),
-        snippet: ['', '', (c.messages[last]?.text ?? '').slice(0, SNIPPET * 2)],
-      })
-    }
-    return groups
-  }
-
+  if (!query) return []
+  const all = Object.values(conversations).sort((a, b) => b.updatedAt - a.updatedAt)
   const terms = query.split(/\s+/).filter(Boolean)
   const hits: SessionHit[] = []
   for (const { lesson, chapter } of LESSONS) {
@@ -138,15 +122,9 @@ export type MockHit = {
   snippet: ConversationHit['snippet']
 }
 export function searchMocks(rawQuery: string, mocks: Record<string, MockInterview>): MockHit[] {
-  const all = Object.values(mocks).sort((a, b) => b.updatedAt - a.updatedAt)
   const query = rawQuery.trim().toLowerCase()
-  if (!query)
-    return all.slice(0, 4).map((m) => ({
-      mock: m,
-      round: 0,
-      at: 0,
-      snippet: ['', '', m.rounds[0]?.turns.at(-1)?.text.slice(0, SNIPPET * 2) ?? ''],
-    }))
+  if (!query) return []
+  const all = Object.values(mocks).sort((a, b) => b.updatedAt - a.updatedAt)
   const terms = query.split(/\s+/).filter(Boolean)
   const hits: MockHit[] = []
   for (const m of all) {
@@ -167,10 +145,10 @@ export function searchMocks(rawQuery: string, mocks: Record<string, MockIntervie
   return hits
 }
 
-// Coach chats whose title matches (they're already newest first); a few recent ones with no query.
+// Coach chats whose title matches (they're already newest first).
 export function searchChats(rawQuery: string, chats: Chat[]): Chat[] {
   const query = rawQuery.trim().toLowerCase()
-  if (!query) return chats.slice(0, 4)
+  if (!query) return []
   const terms = query.split(/\s+/).filter(Boolean)
   return chats.filter((c) => findMatch(c.title, query, terms))
 }
