@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   activityByDay,
   dayKey,
+  nextDay,
   practiceByTopic,
   practiceStats,
   startOfDay,
@@ -40,17 +41,11 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 export function Practice({ progress }: { progress: Progress }) {
   const [range, setRange] = useState<number | null>(30)
   const [view, setView] = useState<'overview' | 'topics'>('overview')
-  // Topics keeps at least the Overview's height, so switching views doesn't move the page.
-  const [minHeight, setMinHeight] = useState<number>()
-  const panelRef = useRef<HTMLDivElement>(null)
-  const show = (v: typeof view) => {
-    if (view === 'overview') setMinHeight(panelRef.current?.offsetHeight)
-    setView(v)
-  }
   const stats = useMemo(() => practiceStats(progress, range), [progress, range])
   const topics = useMemo(() => practiceByTopic(progress, range), [progress, range])
   const days = useMemo(() => activityByDay(progress), [progress])
   const empty = days.size === 0
+  const topicsShown = view === 'topics' && !empty
   const rangeName = RANGES.find((r) => r.id === range)!.label.toLowerCase()
   const figures = [
     { label: 'Questions answered', value: stats.answered },
@@ -93,13 +88,13 @@ export function Practice({ progress }: { progress: Progress }) {
                   aria-selected={view === v.id}
                   aria-controls="practice-panel"
                   tabIndex={view === v.id ? 0 : -1}
-                  onClick={() => show(v.id)}
+                  onClick={() => setView(v.id)}
                   onKeyDown={(e) => {
                     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
                     e.preventDefault()
                     const other = view === 'overview' ? 'topics' : 'overview'
                     const to = e.key === 'Home' ? 'overview' : e.key === 'End' ? 'topics' : other
-                    show(to)
+                    setView(to)
                     document.getElementById(`practice-tab-${to}`)?.focus()
                   }}
                   className="-mb-px min-h-11 border-b-2 border-transparent text-[13px] text-card-body hover:text-ink-strong aria-selected:border-brand aria-selected:font-medium aria-selected:text-ink-strong"
@@ -128,30 +123,35 @@ export function Practice({ progress }: { progress: Progress }) {
           </div>
         )}
         <div
-          ref={panelRef}
           id="practice-panel"
-          style={{ minHeight: view === 'topics' ? minHeight : undefined }}
           role={empty ? undefined : 'tabpanel'}
           aria-labelledby={empty ? undefined : `practice-tab-${view}`}
+          className="grid"
         >
-          {view === 'topics' && !empty ? (
-            <TopicShares topics={topics} rangeName={rangeName} />
-          ) : (
-            <>
-              {!empty && (
-                <dl className="grid grid-cols-2 gap-x-6 py-4 sm:grid-cols-4">
-                  {figures.map((f) => (
-                    <div key={f.label} className="flex min-w-0 flex-col justify-between py-1">
-                      <dt className="text-[12px] text-card-body">{f.label}</dt>
-                      <dd className="mt-0.5 text-[20px] leading-7 font-semibold text-ink-strong tabular-nums">
-                        {f.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              <ActivityGrid days={days} />
-            </>
+          {/* Topics lies over the Overview, which stays laid out but hidden, so switching views
+              never makes the card shorter, at any width. */}
+          <div
+            className={cn('col-start-1 row-start-1', topicsShown && 'invisible')}
+            inert={topicsShown}
+          >
+            {!empty && (
+              <dl className="grid grid-cols-2 gap-x-6 py-4 sm:grid-cols-4">
+                {figures.map((f) => (
+                  <div key={f.label} className="flex min-w-0 flex-col justify-between py-1">
+                    <dt className="text-[12px] text-card-body">{f.label}</dt>
+                    <dd className="mt-0.5 text-[20px] leading-7 font-semibold text-ink-strong tabular-nums">
+                      {f.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <ActivityGrid days={days} />
+          </div>
+          {topicsShown && (
+            <div className="col-start-1 row-start-1">
+              <TopicShares topics={topics} rangeName={rangeName} />
+            </div>
           )}
         </div>
       </div>
@@ -188,17 +188,20 @@ function TopicShares({
           <li
             key={t.topic}
             className={cn(
-              'py-2.5',
+              '@container py-2.5',
               i > 0 && 'border-t border-card-border',
               i === rows && 'lg:border-t-0',
             )}
           >
             <div className="flex items-baseline justify-between gap-3">
-              <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+              {/* Name and detail share a line only on rows wide enough for most topics (the name
+                  truncates on a rare long one); all rows in a list are the same width, so they
+                  switch together and stay alike. */}
+              <p className="flex min-w-0 flex-col @min-[25rem]:flex-row @min-[25rem]:items-baseline @min-[25rem]:gap-x-2">
                 <span className="max-w-full truncate text-[13.5px] font-medium text-ink-strong">
                   {t.topic}
                 </span>
-                <span className="text-[12px] text-card-body tabular-nums">
+                <span className="text-[12px] text-card-body tabular-nums @min-[25rem]:whitespace-nowrap">
                   {[
                     t.answered && `${plural(t.answered, 'question')} answered`,
                     t.concepts && `${plural(t.concepts, 'concept')} studied`,
@@ -246,27 +249,30 @@ function ActivityGrid({ days }: { days: Map<string, Day> }) {
     if (!total(day)) return `${date}: no practice`
     return `${date}: ${plural(day!.answered, 'question')} answered, ${plural(day!.concepts, 'concept')} studied`
   }
-  // Narrow cards hide the oldest weeks; focus never goes before the oldest day shown.
-  const firstShown = () => refs.current.findIndex((el) => el?.offsetParent)
   const move = (i: number) => {
-    const next = Math.max(firstShown(), Math.min(lastIndex, i))
-    setSelected(next)
-    refs.current[next]?.focus()
+    setSelected(i)
+    refs.current[i]?.focus()
   }
-  // Centered above the square, kept within the grid's width.
+  // Centered above the square, kept within the grid's width, and placed again whenever the grid
+  // resizes; hidden if its day is no longer shown.
   useLayoutEffect(() => {
     const cell = tip === null ? null : refs.current[tip]
     const box = boxRef.current
     const el = tipRef.current
     if (!cell || !box || !el) return
-    const b = box.getBoundingClientRect()
-    const c = cell.getBoundingClientRect()
-    const left = c.left - b.left + c.width / 2 - el.offsetWidth / 2
-    el.style.left = `${Math.max(0, Math.min(b.width - el.offsetWidth, left))}px`
-    el.style.top = `${c.top - b.top - el.offsetHeight - 6}px`
+    const place = () => {
+      if (!cell.offsetParent) return setTip(null)
+      const b = box.getBoundingClientRect()
+      const c = cell.getBoundingClientRect()
+      const left = c.left - b.left + c.width / 2 - el.offsetWidth / 2
+      el.style.left = `${Math.max(0, Math.min(b.width - el.offsetWidth, left))}px`
+      el.style.top = `${c.top - b.top - el.offsetHeight - 6}px`
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(box)
+    return () => observer.disconnect()
   }, [tip])
-  const keys: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }
-  const jumps: Record<string, number> = { Home: 0, End: lastIndex }
 
   return (
     <div className="practice-grid">
@@ -286,9 +292,12 @@ function ActivityGrid({ days }: { days: Map<string, Day> }) {
             aria-label="Practice by day"
             className="flex gap-[3px]"
             onMouseLeave={() => setTip(null)}
-            // Leaving the grid returns its tab stop to today, which every width shows.
+            // Leaving the grid hides the label and returns the tab stop to today, which every
+            // width shows. Moving between days keeps the label up, so it doesn't fade in again.
             onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget)) setSelected(lastIndex)
+              if (e.currentTarget.contains(e.relatedTarget)) return
+              setTip(null)
+              setSelected(lastIndex)
             }}
           >
             {Array.from({ length: WEEKS }, (_, w) => {
@@ -325,14 +334,14 @@ function ActivityGrid({ days }: { days: Map<string, Day> }) {
                         aria-label={describe(i)}
                         onMouseEnter={() => setTip(i)}
                         onFocus={() => setTip(i)}
-                        onBlur={() => setTip(null)}
                         onClick={() => move(i)}
                         onKeyDown={(e) => {
-                          const to = e.key in keys ? i + keys[e.key] : jumps[e.key]
-                          if (to === undefined) return
+                          // Narrow cards hide the oldest weeks, so keys stop at the oldest shown.
+                          const first = refs.current.findIndex((el) => el?.offsetParent)
+                          const to = nextDay(e.key, i, first, lastIndex)
+                          if (to === null) return
                           e.preventDefault()
-                          // Arrows stop at the oldest week shown; Home goes to its first day.
-                          if (e.key === 'Home' || to >= firstShown()) move(to)
+                          move(to)
                         }}
                         className="size-(--cell) rounded-[3px] outline-offset-1 focus-visible:outline-2"
                         style={{ background: SHADES[shade(n)] }}

@@ -127,3 +127,16 @@ export function startOfDay(t: number) {
   const d = new Date(t)
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
 }
+
+const STEPS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }
+
+// The practice grid's keyboard: the day a key moves focus to from day `i`, where days `first` to
+// `last` (today) are shown. Arrows stop at the edges, Home is the first day shown, End is today;
+// null for other keys.
+export function nextDay(key: string, i: number, first: number, last: number) {
+  if (key === 'Home') return first
+  if (key === 'End') return last
+  if (!(key in STEPS)) return null
+  const to = i + STEPS[key]
+  return to < first ? i : Math.min(last, to)
+}
