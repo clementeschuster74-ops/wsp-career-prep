@@ -81,7 +81,7 @@ try {
       assert.ok(m.scrollWidth <= m.clientWidth + 1, `${label}: ${role} long token wraps`);
       assert.ok(m.contrast >= 4.5, `${label}: ${role} contrast ${m.contrast}`);
     }
-    for (const name of ['Dictate', 'Talk it through', 'Send']) assert.equal(await page.getByRole('button', { name, exact: true }).isVisible(), true);
+    for (const name of ['Start dictation', 'Start voice conversation', 'Send']) assert.equal(await page.getByRole('button', { name, exact: true }).isVisible(), true);
     const studyInput = await metrics(input);
     assert.deepEqual([studyInput.font, studyInput.line, studyInput.weight], ['16px', '24px', '400']);
     await noOverflow(page, `Study ${label}`);

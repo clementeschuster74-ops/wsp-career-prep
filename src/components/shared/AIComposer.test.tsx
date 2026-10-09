@@ -57,8 +57,8 @@ test('composer keeps voice and send separate, supports actions, and does not sen
   expect(send).not.toHaveBeenCalled()
   fireEvent.keyDown(field, { key: 'Enter' })
   expect(send).toHaveBeenCalledTimes(1)
-  await user.click(screen.getByRole('button', { name: 'Talk it through' }))
-  await user.click(screen.getByRole('button', { name: 'Dictate' }))
+  await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
+  await user.click(screen.getByRole('button', { name: 'Start dictation' }))
   expect(talk).toHaveBeenCalledTimes(1)
   expect(dictate).toHaveBeenCalledTimes(1)
   await user.click(screen.getByLabelText('Coach actions'))
@@ -81,7 +81,7 @@ test('unsupported voice reports capability while preserving the text path', asyn
       actions={[]}
     />,
   )
-  await userEvent.setup().click(screen.getByRole('button', { name: 'Talk it through' }))
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Start voice conversation' }))
   expect(screen.getByRole('status')).toHaveTextContent('Voice is unavailable in this browser')
   expect(talk).not.toHaveBeenCalled()
   expect(screen.getByRole('textbox')).toHaveValue('Draft stays')
@@ -109,7 +109,7 @@ test('voice is opt-in; mute, end and navigation block late playback from restart
   const user = userEvent.setup()
   expect(speech.start).not.toHaveBeenCalled()
   expect(voice.say).not.toHaveBeenCalled()
-  await user.click(screen.getByRole('button', { name: 'Talk it through' }))
+  await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
   const afterPlayback = voice.say.mock.calls[0][1]
   await user.click(screen.getByRole('button', { name: 'Mute voice' }))
   act(afterPlayback)
@@ -128,7 +128,7 @@ test('voice is opt-in; mute, end and navigation block late playback from restart
   speech.listening = false
   root.rerender(<VoiceHarness />)
   expect(screen.getByRole('textbox')).toHaveValue('Typed draft plus dictated words')
-  await user.click(screen.getByRole('button', { name: 'Talk it through' }))
+  await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
   const afterRestart = voice.say.mock.calls.at(-1)![1]
   act(afterPlayback)
   expect(speech.start).toHaveBeenCalledTimes(starts)
@@ -136,4 +136,24 @@ test('voice is opt-in; mute, end and navigation block late playback from restart
   act(afterRestart)
   expect(speech.start).toHaveBeenCalledTimes(starts)
   expect(voice.hush).toHaveBeenCalled()
+})
+
+test('each mode can name what the composer is for', () => {
+  render(
+    <AIComposer
+      value=""
+      onChange={() => {}}
+      onSend={() => {}}
+      label="Your response"
+      placeholder="Answer in your own words"
+      onDictate={() => {}}
+      onVoice={() => {}}
+      actions={[]}
+    />,
+  )
+  expect(screen.getByRole('textbox', { name: 'Your response' })).toHaveAttribute(
+    'placeholder',
+    'Answer in your own words',
+  )
+  expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
 })

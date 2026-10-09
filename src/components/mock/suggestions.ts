@@ -4,7 +4,7 @@ import { catalogFor } from '@/data/mockCatalog'
 import { lastScore, type DrillRecord } from '@/data/progress'
 import { TOPIC_QUESTIONS } from '@/data/questions'
 
-// The interviews suggested on the Mock Interviews page, for the app's role: Recommended for You
+// The interviews suggested on the Mock Interviews page, for the app's role: A good place to start
 // (built from the student's own record) and the role's catalog (the headline set, then More
 // interviews). Picking one opens the coordinator with its prompt said and the setup filled in.
 export type Suggestion = {

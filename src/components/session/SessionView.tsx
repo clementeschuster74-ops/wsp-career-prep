@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronLeft, LoaderCircle, RotateCcw } from 'lucide-react'
+import { ArrowRight, Check, LoaderCircle, RotateCcw } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   conversationById,
@@ -22,7 +22,8 @@ import {
 import { aiSession } from '@/lib/sessionAI'
 import { cn, midSentence } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
-import { AIComposer, useConversationVoice } from '../shared/AIComposer'
+import { AIComposer, Typing, useConversationVoice } from '../shared/AIComposer'
+import { Breadcrumb } from '../shared/Breadcrumb'
 
 const BUILD_STEPS = [
   'Understanding your question',
@@ -257,29 +258,8 @@ export function SessionView({
   }
 
   return (
-    <div className="study-session flex h-[100dvh] flex-col">
-      <nav aria-label="Breadcrumb" className="flex min-h-[50px] shrink-0 flex-wrap items-center gap-2 py-1">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Back to all sessions"
-          className="-ml-1 flex size-11 shrink-0 items-center justify-center rounded-md text-crumb hover:bg-row hover:text-ink-strong"
-        >
-          <ChevronLeft className="size-[18px]" strokeWidth={2} />
-        </button>
-        <ol className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1 text-[14.5px] leading-5 font-medium text-ink-strong">
-          <li className="min-w-0 max-w-full">
-            <button type="button" onClick={onBack} className="max-w-full text-left [overflow-wrap:anywhere] hover:underline">
-              {crumb}
-            </button>
-          </li>
-          <li aria-hidden="true" className="text-crumb">
-            /
-          </li>
-          <li className="min-w-0 [overflow-wrap:anywhere]" aria-current="page">
-            {title}
-          </li>
-        </ol>
+    <div className="study-session flex h-[100dvh] flex-col pt-3">
+      <Breadcrumb parent={crumb} current={title} backLabel="Back to all sessions" onBack={onBack}>
         {/* A fresh conversation, once this one has started. Earlier ones stay saved and are found
             through Search history. */}
         {lessonId &&
@@ -292,13 +272,13 @@ export function SessionView({
                 setDraft('')
                 onOpenConversation('new')
               }}
-              className="ml-auto flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] text-muted hover:bg-row hover:text-ink-strong"
+              className="ml-auto flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[13px] text-muted hover:bg-row hover:text-ink-strong"
             >
-              <RotateCcw className="size-3.5" strokeWidth={2} />
+              <RotateCcw className="size-4" strokeWidth={1.75} aria-hidden="true" />
               Start over
             </button>
           )}
-      </nav>
+      </Breadcrumb>
 
       <div className="study-transcript min-h-0 flex-1 overflow-y-auto px-1 pt-8 pb-6" aria-live="polite">
         <div className="study-thread space-y-6">
@@ -335,17 +315,7 @@ export function SessionView({
                 </div>
               ),
             )}
-          {typing && (
-            <p className="flex gap-1 py-2" aria-label="Coach is typing">
-              {[0, 150, 300].map((delay) => (
-                <span
-                  key={delay}
-                  className="size-1.5 animate-bounce rounded-full bg-crumb"
-                  style={{ animationDelay: `${delay}ms` }}
-                />
-              ))}
-            </p>
-          )}
+          {typing && <Typing label="Coach is typing" />}
         </div>
         <div ref={endRef} />
       </div>
@@ -354,6 +324,7 @@ export function SessionView({
         <AIComposer
           inputRef={inputRef}
           label="Your response"
+          placeholder="Answer in your own words"
           value={shown}
           onChange={setDraft}
           onSend={send}
@@ -401,7 +372,7 @@ function BuildingSteps({ topic, step }: { topic: string; step: number }) {
             {i < step ? (
               <Check className="size-4 text-ink-strong" strokeWidth={2.25} />
             ) : i === step ? (
-              <LoaderCircle className="size-4 animate-spin text-crumb" strokeWidth={2} />
+              <LoaderCircle className="size-4 animate-spin text-icon-muted" strokeWidth={2} />
             ) : (
               <span className="size-4" />
             )}
@@ -456,7 +427,7 @@ function PlanCard({
                   {r.title}
                   <span className="text-card-body">· {r.section}</span>
                   <ArrowRight
-                    className="size-3.5 text-crumb group-hover:text-ink-strong"
+                    className="size-3.5 text-icon-muted group-hover:text-ink-strong"
                     strokeWidth={2}
                   />
                 </button>

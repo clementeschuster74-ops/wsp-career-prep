@@ -43,7 +43,7 @@ export function MockHome() {
               ongoing ? navigate(`${PAGE_PATH['mock-interviews']}/${ongoing.id}`) : coordinate()
             }
           >
-            {ongoing ? 'Continue interview' : 'Start a Mock Interview'}
+            {ongoing ? 'Continue interview' : 'Start a mock interview'}
             <ArrowRight size={17} aria-hidden="true" />
           </button>
           <button
@@ -71,16 +71,15 @@ export function MockHome() {
         </div>
       </section>
 
-      <section
-        aria-label={browse ? 'All interviews' : 'Recommended for You'}
-        className="interview-options"
-      >
+      <section aria-labelledby="interview-options-title" className="interview-options">
         <div className="interview-options-heading">
-          <h3>{browse ? 'All interviews' : 'A good place to start'}</h3>
+          <h3 id="interview-options-title">
+            {browse ? 'All interviews' : 'A good place to start'}
+          </h3>
         </div>
         {browse && (
           <label className="interview-catalog-search">
-            <Search size={16} aria-hidden="true" />
+            <Search size={16} strokeWidth={1.75} aria-hidden="true" />
             <input
               type="search"
               aria-label="Find an interview"

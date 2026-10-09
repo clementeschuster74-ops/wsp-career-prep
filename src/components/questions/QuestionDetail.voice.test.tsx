@@ -22,7 +22,7 @@ test('opening a drill through navigation does not reuse a saved voice preference
     />,
   )
   expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Talk it through' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Start voice conversation' })).toBeInTheDocument()
   expect(
     screen.queryByRole('button', { name: 'End voice and switch to chat' }),
   ).not.toBeInTheDocument()

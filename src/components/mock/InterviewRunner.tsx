@@ -1,4 +1,4 @@
-import { ChevronLeft, Minus, Plus, X } from 'lucide-react'
+import { ArrowRight, ChevronRight, Minus, Plus, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { outOf10, scoreAnswer, verdictOf } from '@/data/drill'
 import {
@@ -17,7 +17,10 @@ import { questionByNumber } from '@/data/questions'
 import type { Role } from '@/data/curriculum'
 import { aiInterviewAnswer, aiInterviewFollowUp, aiInterviewSummary } from '@/lib/interviewAI'
 import { useSpeech, useVoice } from '@/lib/speech'
-import { AIComposer } from '../shared/AIComposer'
+import { AIComposer, Typing } from '../shared/AIComposer'
+import { Breadcrumb } from '../shared/Breadcrumb'
+import { navigate } from '@/lib/router'
+import { PAGE_PATH } from '@/lib/routes'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { VoiceView, type VoicePhase } from '../questions/DrillPanel'
 import { SetupThread } from './MockCoordinator'
@@ -342,23 +345,14 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
 
   return (
     <div className="mock-stage mx-auto flex min-h-0 max-w-[820px] flex-col pt-3">
-      <div className="flex h-[50px] shrink-0 items-center justify-between gap-4 pt-1">
-        <div className="flex min-w-0 items-center gap-3">
-          <button
-            type="button"
-            onClick={onExit}
-            aria-label="Back to Mock Interviews"
-            className="-ml-1 flex size-7 shrink-0 items-center justify-center rounded-md text-crumb hover:bg-row hover:text-ink-strong"
-          >
-            <ChevronLeft className="size-[18px]" strokeWidth={2} />
-          </button>
-          <p className="min-w-0 truncate text-[12.5px] font-medium text-ink-strong">
-            Mock interview
-            <span className="font-normal text-muted"> · {setupLine(setup)}</span>
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <span className="mr-2 text-[12px] text-muted tabular-nums">
+      <Breadcrumb
+        parent="Mock interviews"
+        current={setupLine(setup)}
+        backLabel="Back to Mock Interviews"
+        onBack={onExit}
+      >
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          <span className="mr-2 text-[12.5px] text-muted tabular-nums">
             {rounds > 1 && `Round ${round + 1} of ${rounds} · `}
             {Math.min(done + (m.current && !m.current.followUp ? 1 : 0), total)} of {total}
           </span>
@@ -366,13 +360,13 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
             type="button"
             onClick={end}
             disabled={busy}
-            className="flex h-8 items-center gap-1 rounded-md px-2 text-[12px] text-muted hover:bg-row hover:text-ink-strong"
+            className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-[13px] text-muted hover:bg-row hover:text-ink-strong"
           >
-            <X className="size-3.5" strokeWidth={2} />
+            <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
             End interview
           </button>
         </div>
-      </div>
+      </Breadcrumb>
 
       {between ? (
         <RoundBreak
@@ -436,17 +430,7 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
                 </div>
               ),
             )}
-            {busy && (
-              <p className="flex gap-1 py-1" aria-label="Interviewer is thinking">
-                {[0, 150, 300].map((delay) => (
-                  <span
-                    key={delay}
-                    className="size-1.5 animate-bounce rounded-full bg-icon-muted"
-                    style={{ animationDelay: `${delay}ms` }}
-                  />
-                ))}
-              </p>
-            )}
+            {busy && <Typing label="Interviewer is thinking" />}
           </section>
           <div className="mock-dock shrink-0 bg-page pt-2 pb-4">
             <AIComposer
@@ -480,6 +464,8 @@ function Running({ m, active, onExit }: { m: MockInterview; active: boolean; onE
 
 const average = (scores: number[]) =>
   scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10 : null
+// Every score on these screens reads the same way: one decimal, out of 10.
+const outOf = (score: number | null) => (score === null ? '—' : `${score.toFixed(1)}/10`)
 
 // Between Superday rounds: how that round went, then on to the next interviewer.
 function RoundBreak({
@@ -502,14 +488,12 @@ function RoundBreak({
   return (
     <section
       aria-label="Between rounds"
-      className="mt-10 flex flex-col items-center rounded-xl bg-report px-6 py-10 text-center"
+      className="mt-10 flex flex-col items-center rounded-xl border border-card-border bg-surface px-6 py-10 text-center"
     >
       <p className="text-[13px] text-muted">
         Round {round + 1} of {rounds} done
       </p>
-      <p className="mt-1 text-[26px] font-semibold text-ink-strong tabular-nums">
-        {avg === null ? '—' : `${avg.toFixed(1)}/10`}
-      </p>
+      <p className="mt-1 text-[26px] font-semibold text-ink-strong tabular-nums">{outOf(avg)}</p>
       <p className="mt-1 text-[13px] text-card-body">
         Average score across {answers.length} questions
       </p>
@@ -552,36 +536,32 @@ function Results({
   const avg = average(answers.map((a) => a.score))
   const setup = m.setup as MockSetup
   return (
-    <div className="mx-auto max-w-[820px] pt-[47px] pb-16">
-      <button
-        type="button"
-        onClick={onExit}
-        className="-ml-1 flex items-center gap-1 rounded-md px-1 text-[12.5px] text-muted hover:bg-row hover:text-ink-strong"
-      >
-        <ChevronLeft className="size-4" strokeWidth={2} />
-        Mock Interviews
-      </button>
-      <h1 className="mt-3 text-[26px] leading-8 font-semibold text-ink-strong">
+    <div className="mx-auto max-w-[820px] pt-3 pb-16">
+      <Breadcrumb
+        parent="Mock interviews"
+        current="Results"
+        backLabel="Back to Mock Interviews"
+        onBack={onExit}
+      />
+      <h2 className="mt-6 text-[24px] leading-8 font-semibold tracking-[-0.025em] text-ink-strong">
         Mock interview results
-      </h1>
+      </h2>
       <p className="mt-2 text-[13px] text-muted">
         {new Date(m.startedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ·{' '}
         {m.role} · {setupLine(setup)}
       </p>
 
-      <section aria-label="How it went" className="mt-8 rounded-xl bg-report p-6">
+      <section
+        aria-label="How it went"
+        className="mt-8 rounded-xl border border-card-border bg-surface p-6"
+      >
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
-          <p className="text-[26px] font-semibold text-ink-strong tabular-nums">
-            {avg === null ? '—' : `${avg.toFixed(1)}/10`}
-          </p>
+          <p className="text-[26px] font-semibold text-ink-strong tabular-nums">{outOf(avg)}</p>
           <p className="text-[13px] text-card-body">
             Average across {answers.length} {answers.length === 1 ? 'question' : 'questions'}
             {m.rounds.length > 1 &&
               ` · ${m.rounds
-                .map((r, i) => {
-                  const a = average(r.answers.map((x) => x.score))
-                  return `Round ${i + 1}: ${a === null ? '—' : a.toFixed(1)}`
-                })
+                .map((r, i) => `Round ${i + 1}: ${outOf(average(r.answers.map((x) => x.score)))}`)
                 .join(' · ')}`}
           </p>
         </div>
@@ -601,21 +581,34 @@ function Results({
       </section>
 
       {answers.length > 0 && (
-        <section aria-label="Each question" className="mt-10">
-          <h2 className="text-[15px] font-semibold text-ink-strong">Each question</h2>
+        <section aria-labelledby="mock-results-questions" className="mt-10">
+          <h3 id="mock-results-questions" className="text-[15px] font-semibold text-ink-strong">
+            Each question
+          </h3>
           <ol className="mt-3 divide-y divide-card-border border-y border-card-border">
             {answers.map((a, i) => (
-              <li key={`${a.number}-${i}`} className="flex items-start gap-4 py-3">
-                <span className="w-12 shrink-0 pt-px text-[14px] font-semibold text-ink-strong tabular-nums">
-                  {a.score}/10
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] text-ink">{a.asked}</span>
-                  {a.takeaway && (
-                    <span className="mt-0.5 block text-[12.5px] text-card-body">{a.takeaway}</span>
-                  )}
-                </span>
-                <span className="shrink-0 text-[12px] text-muted">{a.number}</span>
+              <li key={`${a.number}-${i}`}>
+                <button
+                  type="button"
+                  onClick={() => navigate(`${PAGE_PATH['question-bank']}/${a.number}`)}
+                  className="-mx-2 flex w-[calc(100%+16px)] items-start gap-4 rounded-lg px-2 py-3 text-left hover:bg-row"
+                >
+                  <span className="w-14 shrink-0 pt-px text-[14px] font-semibold text-ink-strong tabular-nums">
+                    {outOf(a.score)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] text-ink">{a.asked}</span>
+                    {a.takeaway && (
+                      <span className="mt-0.5 block text-[12.5px] text-card-body">
+                        {a.takeaway}
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1 text-[12px] text-muted">
+                    {a.number}
+                    <ChevronRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                </button>
               </li>
             ))}
           </ol>
@@ -623,12 +616,9 @@ function Results({
       )}
 
       <div className="mt-8 flex gap-2">
-        <button
-          type="button"
-          onClick={onNew}
-          className="flex h-9 items-center rounded-lg bg-brand px-4 text-[13px] font-medium text-page hover:brightness-95"
-        >
+        <button type="button" onClick={onNew} className="interview-primary">
           New mock interview
+          <ArrowRight size={17} aria-hidden="true" />
         </button>
       </div>
     </div>

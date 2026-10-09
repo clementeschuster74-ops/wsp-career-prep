@@ -23,7 +23,7 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   expect(document.querySelector<HTMLElement>('main')!.inert).toBe(true)
   expect(document.body.style.overflow).toBe('hidden')
   await user.keyboard('{Shift>}{Tab}{/Shift}')
-  expect(screen.getByRole('button', { name: 'Log out' })).toHaveFocus()
+  expect(screen.getByRole('button', { name: 'Demo progress' })).toHaveFocus()
   await user.keyboard('{Tab}')
   expect(toggle).toHaveFocus()
   await user.keyboard('{Escape}')
@@ -40,7 +40,7 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   vi.unstubAllGlobals()
 })
 
-test('sidebar and history retain their nodes and focus while collapsed descendants become inert', async () => {
+test('a wide screen collapses to an icon rail; the history and theme row become inert', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   const user = userEvent.setup()
   render(
@@ -59,7 +59,13 @@ test('sidebar and history retain their nodes and focus while collapsed descendan
   expect(toggle.querySelector('svg')).toHaveClass('size-6', 'lucide-menu')
   expect(toggle).toHaveFocus()
   expect(content).toHaveAttribute('inert')
-  expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
+  // The rail keeps every destination, named and with a tooltip, and marks the current one.
+  const rail = screen.getByRole('navigation', { name: 'Main' })
+  const current = screen.getByRole('button', { name: 'Question Bank' })
+  expect(rail).toContainElement(current)
+  expect(current).toHaveAttribute('aria-current', 'page')
+  expect(current).toHaveAttribute('title', 'Question Bank')
+  expect(screen.queryByRole('switch', { name: 'Dark theme' })).not.toBeInTheDocument()
   await user.keyboard('{Enter}')
   expect(document.getElementById(content.id)).toBe(content)
   expect(content).not.toHaveAttribute('inert')
