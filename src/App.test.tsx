@@ -377,23 +377,20 @@ test('question bank shows 50 questions a page, with a choice of page size', asyn
   await user.selectOptions(pages.getByRole('combobox'), '50')
 })
 
-test('row text and eye share an inline answer while starring and arrow navigation stay independent', async () => {
+test('row text opens an inline answer while starring and arrow navigation stay independent', async () => {
   resetProgress()
   const user = userEvent.setup()
   render(<App />)
   const row = await openQuestionBank(user)
   const listItem = within(row.closest('li')!)
-  const eye = listItem.getByRole('button', { name: 'Quick view' })
   const originalUrl = window.location.pathname + window.location.search
   expect(row).toHaveAttribute('aria-expanded', 'false')
-  expect(row.getAttribute('aria-controls')).toBe(eye.getAttribute('aria-controls'))
   const answer = document.getElementById(row.getAttribute('aria-controls')!)!
   expect(answer).toHaveAttribute('inert')
 
   await user.click(row)
   expect(window.location.pathname + window.location.search).toBe(originalUrl)
   expect(row).toHaveAttribute('aria-expanded', 'true')
-  expect(eye).toHaveAttribute('aria-expanded', 'true')
   expect(answer).toHaveTextContent(/income statement/i)
   expect(answer).not.toHaveAttribute('inert')
   expect(listItem.getByRole('region')).toBeVisible()
@@ -419,17 +416,12 @@ test('row text and eye share an inline answer while starring and arrow navigatio
   expect(row).toHaveAttribute('aria-expanded', 'true')
   await user.keyboard(' ')
   expect(row).toHaveAttribute('aria-expanded', 'false')
-  await user.click(eye)
-  expect(row).toHaveAttribute('aria-expanded', 'true')
-  await user.keyboard('{Escape}')
-  expect(row).toHaveAttribute('aria-expanded', 'false')
-  expect(eye).toHaveFocus()
   const secondRow = screen.getByRole('button', { name: /^ACC-2\D/ })
   await user.click(row)
   await user.click(secondRow)
   expect(row).toHaveAttribute('aria-expanded', 'false')
   expect(secondRow).toHaveAttribute('aria-expanded', 'true')
-  await user.click(eye)
+  await user.click(row)
   expect(row).toHaveAttribute('aria-expanded', 'true')
   expect(secondRow).toHaveAttribute('aria-expanded', 'false')
   expect(document.getElementById(row.getAttribute('aria-controls')!)).toBe(answer)
@@ -444,19 +436,18 @@ test('row text and eye share an inline answer while starring and arrow navigatio
   expect(restoredRow).toHaveFocus()
 })
 
-test('the eye reveals an inline answer; the arrow opens the question page', async () => {
+test('the question reveals an inline answer; the arrow opens the question page', async () => {
   resetProgress()
   const user = userEvent.setup()
   render(<App />)
-  await openQuestionBank(user)
+  const row = await openQuestionBank(user)
 
-  // The eye shares the inline answer, and clicking again hides it.
-  const eye = screen.getAllByRole('button', { name: 'Quick view' })[0]
-  await user.click(eye)
-  const inlineAnswer = document.getElementById(eye.getAttribute('aria-controls')!)!
+  // The question shows the inline answer, and clicking again hides it.
+  await user.click(row)
+  const inlineAnswer = document.getElementById(row.getAttribute('aria-controls')!)!
   expect(inlineAnswer).toHaveTextContent(/income statement/i)
   expect(inlineAnswer).toHaveAttribute('aria-hidden', 'false')
-  await user.click(eye)
+  await user.click(row)
   expect(inlineAnswer).toHaveAttribute('aria-hidden', 'true')
 
   // Only the arrow opens the question page, where the answer starts hidden.

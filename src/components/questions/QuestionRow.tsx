@@ -1,13 +1,13 @@
-import { ChevronRight, Eye, EyeOff, Star } from 'lucide-react'
-import { useId, useRef, type MouseEvent } from 'react'
+import { ChevronRight, Star } from 'lucide-react'
+import { useId, useRef } from 'react'
 import { toggleStar } from '@/data/progress'
 import { numberOf, type Question } from '@/data/questions'
 import type { ListTier } from '@/data/questionMeta'
 import { cn } from '@/lib/utils'
-import { QuestionMeta, Tooltip } from './MetaIcons'
+import { QuestionMeta } from './MetaIcons'
 import { AnswerText } from './AnswerText'
 
-// The question and eye reveal the same inline answer; only the arrow leaves the list.
+// The question reveals its inline answer (the open row is tinted); only the arrow leaves the list.
 export function QuestionRow({
   question: x,
   tier,
@@ -26,14 +26,9 @@ export function QuestionRow({
 }) {
   const panelId = useId()
   const questionRef = useRef<HTMLButtonElement>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
-  const toggleAnswer = (event: MouseEvent<HTMLButtonElement>) => {
-    buttonRef.current = event.currentTarget
-    onQuickToggle(!quickOpen)
-  }
   const closeAnswer = () => {
     onQuickToggle(false)
-    ;(buttonRef.current ?? questionRef.current)?.focus()
+    questionRef.current?.focus()
   }
 
   return (
@@ -57,7 +52,7 @@ export function QuestionRow({
           type="button"
           aria-expanded={quickOpen}
           aria-controls={panelId}
-          onClick={toggleAnswer}
+          onClick={() => onQuickToggle(!quickOpen)}
           className="question-row-summary mr-2 flex min-w-0 flex-1 items-start gap-3 py-5 text-left"
         >
           {/* Permanent number, the same under any filter */}
@@ -71,27 +66,6 @@ export function QuestionRow({
             <QuestionMeta question={x} tier={tier} className="mt-1" />
           </span>
         </button>
-        <Tooltip label={quickOpen ? 'Hide answer' : 'Show answer'}>
-          <button
-            type="button"
-            aria-label="Quick view"
-            aria-expanded={quickOpen}
-            aria-controls={panelId}
-            onClick={toggleAnswer}
-            className={cn(
-              'flex size-8 shrink-0 items-center justify-center rounded-md transition-colors',
-              quickOpen
-                ? 'text-brand hover:bg-brand-soft'
-                : 'text-icon-muted hover:bg-row hover:text-ink-strong',
-            )}
-          >
-            {quickOpen ? (
-              <EyeOff className="size-4" strokeWidth={1.75} />
-            ) : (
-              <Eye className="size-4" strokeWidth={1.75} />
-            )}
-          </button>
-        </Tooltip>
         <button
           type="button"
           aria-pressed={starred}
