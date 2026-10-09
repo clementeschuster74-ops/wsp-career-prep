@@ -4,13 +4,15 @@ import {
   ChevronLeft,
   ClipboardCheck,
   Clock,
+  LibraryBig,
+  ListChecks,
   Mic,
   Minus,
   Save,
   X,
 } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
-import { CHAPTER_SHORT, type Role } from '@/data/curriculum'
+import { Fragment, useEffect, useId, useState } from 'react'
+import { CHAPTER_SHORT, type Chapter, type Role } from '@/data/curriculum'
 import { isWatchOut, scoreAnswer, scoreFromAI, type DrillScore } from '@/data/drill'
 import { daysUntil, useGoals } from '@/lib/goals'
 import {
@@ -18,13 +20,12 @@ import {
   selectTest,
   testItems,
   testTopics,
-  TEST_SIZE,
   type TestItem,
 } from '@/data/placement'
 import { formatDay, planApplies, replan, usePlanBuilding } from '@/data/plan'
 import type { TestResult } from '@/data/planSchema'
 import { recordDrill, savePlacement, useProgress, type Placement } from '@/data/progress'
-import type { Question } from '@/data/questions'
+import { chapterOf, questionById, type Question } from '@/data/questions'
 import { TIER_LABEL } from '@/data/questionMeta'
 import { tierOf } from '@/data/relevance'
 import { aiAttempt } from '@/lib/drillAI'
@@ -72,10 +73,11 @@ export function PlacementTest() {
   )
 }
 
+// The workspace's h1 rule sets the title's size and its icon's.
 function Title({ children }: { children: React.ReactNode }) {
   return (
-    <h1 className="mt-3 flex items-center gap-3 text-[26px] leading-8 font-semibold text-ink-strong">
-      <ClipboardCheck className="size-[26px] shrink-0 text-brand" strokeWidth={1.75} />
+    <h1 className="mt-3 flex items-center gap-3 text-ink-strong">
+      <ClipboardCheck className="shrink-0" strokeWidth={1.75} />
       {children}
     </h1>
   )
@@ -85,47 +87,96 @@ function Start({ role }: { role: Role }) {
   const progress = useProgress()
   const goals = useGoals()
   const days = goals.interviewDate ? daysUntil(goals.interviewDate) : -1
+  const items = selectTest(role, progress.drills)
+  // The topics it covers, in the order they're first asked, with how many questions each.
+  const topics = new Map<string, number>()
+  for (const id of items) {
+    const topic = chapterOf(questionById(id)!)
+    topics.set(topic, (topics.get(topic) ?? 0) + 1)
+  }
+  // Starting again replaces the role's last test; its answers stay as practice.
+  const last = progress.placement?.role === role ? progress.placement : undefined
   const start = () => {
-    const items = selectTest(role, progress.drills)
     savePlacement(() => ({ role, items, startedAt: Date.now(), byRules: 0 }))
     navigate(TEST_PATH, { replace: true })
   }
+  const facts = [
+    {
+      icon: LibraryBig,
+      title: `${items.length} questions`,
+      // A topic and its count never split across lines.
+      detail: [...topics].map(([topic, n], i) => (
+        <Fragment key={topic}>
+          {i > 0 && ' · '}
+          <span className="whitespace-nowrap">
+            {CHAPTER_SHORT[topic as Chapter] ?? topic} {n}
+          </span>
+        </Fragment>
+      )),
+    },
+    {
+      icon: Clock,
+      title: 'About an hour',
+      detail: `Each question has a ${SECONDS_PER_QUESTION}-second guide; it never cuts you off.`,
+    },
+    {
+      icon: Mic,
+      title: 'Out loud or typed',
+      detail: 'Speak your answer with dictation, or type it. Two to four sentences is enough.',
+    },
+    {
+      icon: ListChecks,
+      title: 'Scored at the end',
+      detail:
+        'Each answer is scored against the question’s key points: right, partly right or wrong. There’s no feedback until you finish.',
+    },
+    {
+      icon: Save,
+      title: 'Stop whenever you like',
+      detail: 'Every answer is saved as you go and counts as practice.',
+    },
+  ]
   return (
     <>
       <Title>Placement test</Title>
-      <p className="mt-4 max-w-[64ch] text-[14px] leading-relaxed text-ink">
-        {TEST_SIZE} questions from your {role} list, across every topic on it. Answer each one once,
-        out loud or typed, the way you would in the interview. There’s no feedback until the end;{' '}
+      <p className="mt-3 max-w-[64ch] text-[14px] leading-relaxed text-ink">
+        {items.length} questions from your {role} list, each answered once, the way you would in the
+        interview.{' '}
         {days >= 0
-          ? `then your plan for the ${days === 1 ? 'day' : `${days} days`} to ${formatDay(goals.interviewDate!)} is built from what you got right.`
-          : 'then, with your interview date set on Progress, your plan is built from what you got right.'}
+          ? `Then your plan for the ${days === 1 ? 'day' : `${days} days`} to ${formatDay(goals.interviewDate!)} is built from what you got right.`
+          : 'Then, with your interview date set on Progress, your plan is built from what you got right.'}
       </p>
-      <ul className="mt-6 divide-y divide-card-border border-y border-card-border text-[13px]">
-        {[
-          [
-            Clock,
-            `About an hour. Each question has a ${SECONDS_PER_QUESTION}-second guide; it never cuts you off.`,
-          ],
-          [Mic, 'Speak your answer with dictation, or type it. Two to four sentences is enough.'],
-          [Save, 'Stop whenever you like. Every answer is saved as you go and counts as practice.'],
-        ].map(([Icon, text]) => (
-          <li key={text as string} className="flex items-center gap-3 py-3">
-            <Icon className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
-            {text as string}
-          </li>
+      {/* One fact per row: what it is, then the detail; side by side when there's room */}
+      <dl className="mt-8 divide-y divide-card-border border-y border-card-border">
+        {facts.map(({ icon: Icon, title, detail }) => (
+          <div
+            key={title}
+            className="grid grid-cols-[16px_190px_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 py-3.5 max-[700px]:grid-cols-[16px_minmax(0,1fr)]"
+          >
+            <Icon
+              aria-hidden="true"
+              className="size-4 translate-y-[3px] self-start text-icon-muted"
+              strokeWidth={2}
+            />
+            <dt className="text-[13.5px] leading-5 font-medium text-ink-strong">{title}</dt>
+            <dd className="text-[13px] leading-5 text-card-body max-[700px]:col-start-2">
+              {detail}
+            </dd>
+          </div>
         ))}
-      </ul>
-      <p className="mt-3 text-[12px] text-card-body">
-        Each answer is scored against the question’s key points: right, partly right or wrong.
-      </p>
-      <button
-        type="button"
-        onClick={start}
-        className={cn(primary, 'mt-7 min-h-11 px-5 text-[14px]')}
-      >
-        Start the test
-        <ArrowRight className="size-4" strokeWidth={2} />
-      </button>
+      </dl>
+      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <button type="button" onClick={start} className={cn(primary, 'min-h-11 px-5 text-[14px]')}>
+          {last ? 'Start again' : 'Start the test'}
+          <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
+        </button>
+        {last && (
+          <p className="min-w-0 flex-[1_1_260px] text-[12.5px] leading-5 text-card-body">
+            This replaces your test from {formatDay(last.startedAt)}. Its answers stay in your
+            practice.
+          </p>
+        )}
+      </div>
     </>
   )
 }
