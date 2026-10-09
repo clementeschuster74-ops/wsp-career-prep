@@ -28,6 +28,9 @@ export type SessionRequest = {
   history: Turn[]
   // The student's message; empty to open the session.
   text: string
+  // A Question Bank question the student attached to this message, and whether they've seen its
+  // answer.
+  attached?: { number: string; q: string; a: string; answerShown: boolean } | null
 }
 
 const TUTOR = `You are a patient, sharp finance tutor coaching a candidate for investment banking and private equity interviews in a one-on-one study session. You teach Socratically: one question at a time, building on what they say, pushing gently on weak spots, and explaining briefly (a few sentences, never a lecture) when they're stuck. You're warm and direct, and you never make them feel dumb.
@@ -71,6 +74,8 @@ export async function sessionTurn(req: SessionRequest) {
     req.focus &&
       `They came from their Report Card, where "${req.focus.title}" is flagged as a weak spot.`,
     record && `Their drill record on this session's concepts:\n${record}`,
+    req.attached &&
+      `With this message they attached ${req.attached.number} from the Question Bank: "${req.attached.q}". Its ideal answer, for you: ${req.attached.a}\n${req.attached.answerShown ? 'They have seen this answer.' : "They haven't seen this answer, so don't recite it: help them work it out."}`,
   ]
     .filter(Boolean)
     .join('\n\n')

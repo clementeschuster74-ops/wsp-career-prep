@@ -147,9 +147,75 @@
   line-height: 20px;
   color: var(--color-muted);
 }
+/* No + menu: the field takes its column. */
+.ai-composer.wsp-ai-composer:has(> .wsp-composer-more[hidden]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-left: 20px;
+}
+/* An attachment (a question attached in study): a row above the field, a Row Tint pill with the
+   same 44px controls, and its answer under it once shown. */
+.wsp-composer-attachment {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  padding-top: 4px;
+}
+.wsp-composer-chip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 44px;
+  padding-left: 14px;
+  border-radius: 22px;
+  background: var(--color-row);
+  font-size: 13px;
+  color: var(--color-ink);
+}
+.wsp-composer-chip > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wsp-composer-chip b {
+  margin-right: 6px;
+  font-weight: 500;
+  color: var(--color-ink-strong);
+}
+.wsp-composer-chip button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding-inline: 10px;
+  border-radius: 22px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-ink-strong);
+}
+.wsp-composer-chip button:hover {
+  background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+.wsp-composer-chip-answer {
+  max-height: min(160px, 25dvh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 10px 14px 4px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-card-body);
+  white-space: pre-wrap;
+}
 @container (max-width: 480px) {
   .ai-composer.wsp-ai-composer {
     grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .ai-composer.wsp-ai-composer:has(> .wsp-composer-more[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
   }
   .ai-composer.wsp-ai-composer textarea {
     grid-column: 1 / -1;
@@ -161,5 +227,12 @@
   .wsp-composer-controls {
     grid-row: 2;
     justify-self: end;
+  }
+  /* With an attachment on top, everything moves down a row. */
+  .ai-composer.wsp-ai-composer:has(> .wsp-composer-attachment) textarea {
+    grid-row: 2;
+  }
+  .wsp-ai-composer:has(> .wsp-composer-attachment) :is(.wsp-composer-more, .wsp-composer-controls) {
+    grid-row: 3;
   }
 }

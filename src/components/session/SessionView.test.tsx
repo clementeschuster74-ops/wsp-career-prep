@@ -36,13 +36,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 test('a study session works through its concepts, saving each check', async () => {
   const user = userEvent.setup()
-  render(
-    <SessionView
-      session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
-      onBack={() => {}}
-      onOpenLesson={() => {}}
-    />,
-  )
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
   // The concepts are tracked, not shown
   expect(screen.queryByRole('region', { name: 'Concepts in this session' })).not.toBeInTheDocument()
   // The tutor opens instead of the scripted opener
@@ -56,14 +50,13 @@ test('a study session works through its concepts, saving each check', async () =
   expect(saved.sessions['acc-fs-3'][syllabus[0].id].status).toBe('understood')
 })
 
-test('In this session: each concept’s state, the current goal, the conversations and Start over', async () => {
+test('In this session: each concept’s state, the current goal, the conversations and New conversation', async () => {
   const user = userEvent.setup()
   recordSessionConcept('acc-fs-3', syllabus[2].id, 'shaky')
   const opened: string[] = []
   render(
     <SessionView
       session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
-      onBack={() => {}}
       onOpenLesson={() => {}}
       onOpenConversation={(id) => opened.push(id)}
     />,
@@ -73,8 +66,8 @@ test('In this session: each concept’s state, the current goal, the conversatio
   expect(rail.getByText(`0 of ${syllabus.length} understood · 1 shaky`)).toBeInTheDocument()
   expect(rail.getByRole('img', { name: 'Shaky' })).toBeInTheDocument()
   expect(rail.getByText('Shaky, we’ll come back to it')).toBeInTheDocument()
-  // Nothing said yet: no conversation to list or start over
-  expect(rail.queryByRole('button', { name: 'Start over' })).not.toBeInTheDocument()
+  // Nothing said yet: no conversation to list, nor a new one to start
+  expect(rail.queryByRole('button', { name: 'New conversation' })).not.toBeInTheDocument()
 
   await user.type(screen.getByRole('textbox', { name: 'Your response' }), 'No cash leaves.{Enter}')
   await screen.findByText(/Next, the tax shield/)
@@ -90,7 +83,7 @@ test('In this session: each concept’s state, the current goal, the conversatio
     'aria-haspopup',
     'dialog',
   )
-  await user.click(rail.getByRole('button', { name: 'Start over' }))
+  await user.click(rail.getByRole('button', { name: 'New conversation' }))
   expect(opened).toEqual(['new'])
 })
 
@@ -99,7 +92,6 @@ test('opened from Focus Areas, the tutor is told which concept to start with', a
     <SessionView
       session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
       focus="depreciation-tax-shield"
-      onBack={() => {}}
       onOpenLesson={() => {}}
     />,
   )
@@ -128,7 +120,6 @@ test('multiline messages retain exact text and harmless markup when saved and re
     <SessionView
       session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
       conversation={conversation}
-      onBack={() => {}}
       onOpenLesson={() => {}}
     />
   )
@@ -167,7 +158,6 @@ test('each time you study is a saved conversation: reopening resumes it, and you
       session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
       conversation={conversation}
       onOpenConversation={(id) => opened.push(id)}
-      onBack={() => {}}
       onOpenLesson={() => {}}
     />
   )
@@ -190,9 +180,9 @@ test('each time you study is a saved conversation: reopening resumes it, and you
   expect(calls.length).toBe(calledBefore)
   expect(conversationById(id!)!.updatedAt).toBe(savedAt)
 
-  // Start over begins a new one (there's no list of past conversations here)
+  // New conversation begins a new one (there's no list of past conversations here)
   expect(screen.queryByRole('button', { name: /^Conversations/ })).not.toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Start over' }))
+  await user.click(screen.getByRole('button', { name: 'New conversation' }))
   expect(opened).toEqual(['new'])
   second.unmount()
 
@@ -202,4 +192,91 @@ test('each time you study is a saved conversation: reopening resumes it, and you
     await screen.findByText('Welcome. Why is depreciation called non-cash?'),
   ).toBeInTheDocument()
   expect(screen.queryByText('No cash leaves.')).not.toBeInTheDocument()
+})
+
+// Opens the + menu's picker.
+async function openPicker(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByLabelText('Coach actions'))
+  await user.click(screen.getByRole('button', { name: 'Attach a question from the bank' }))
+  return within(await screen.findByRole('dialog', { name: 'Attach a question' }))
+}
+type Sent = { text: string; attached: unknown }
+
+test('the + menu attaches a question from the bank: a removable chip, its answer hidden until shown, sent with the next turn', async () => {
+  const user = userEvent.setup()
+  const { CHAPTERS } = await import('@/data/curriculum')
+  const { TOPIC_QUESTIONS } = await import('@/data/questions')
+  const all = CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c])
+  const ours = all.find((x) => x.lesson === 'acc-fs-3')!
+  const other = all.find((x) => x.lesson !== 'acc-fs-3')!
+  render(
+    <SessionView
+      session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
+      onOpenConversation={() => {}}
+      onOpenLesson={() => {}}
+    />,
+  )
+  await screen.findByText('Welcome. Why is depreciation called non-cash?')
+  // The menu only attaches: choosing a session and starting a new conversation live elsewhere
+  await user.click(screen.getByLabelText('Coach actions'))
+  expect(
+    screen.getByRole('button', { name: 'Attach a question from the bank' }).parentElement!.children,
+  ).toHaveLength(1)
+  await user.click(screen.getByLabelText('Coach actions'))
+
+  // The picker opens on this session's questions, focus in its search, answers not shown
+  let picker = await openPicker(user)
+  expect(picker.getByRole('searchbox', { name: 'Search the Question Bank' })).toHaveFocus()
+  expect(picker.getByRole('button', { name: new RegExp(`^${ours.number}\\b`) })).toBeVisible()
+  expect(picker.queryByText(ours.a)).not.toBeInTheDocument()
+  // Search covers the whole bank
+  await user.type(picker.getByRole('searchbox'), other.number)
+  await user.click(picker.getByRole('button', { name: new RegExp(`^${other.number}\\b`) }))
+  const chip = await screen.findByRole('group', { name: `Attached ${other.number}` })
+  expect(chip).toHaveTextContent(other.q)
+  expect(screen.getByRole('textbox', { name: 'Your response' })).toHaveFocus()
+  // Removed, it's gone
+  await user.click(within(chip).getByRole('button', { name: `Remove ${other.number}` }))
+  expect(screen.queryByRole('group', { name: /^Attached/ })).not.toBeInTheDocument()
+
+  // Attach this session's question, show its answer, then send
+  picker = await openPicker(user)
+  await user.click(picker.getByRole('button', { name: new RegExp(`^${ours.number}\\b`) }))
+  const attached = await screen.findByRole('group', { name: `Attached ${ours.number}` })
+  const toggle = within(attached).getByRole('button', { name: 'Show answer' })
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  const answer = document.getElementById(toggle.getAttribute('aria-controls')!)!
+  expect(answer).toHaveTextContent(ours.a.slice(0, 40))
+  expect(answer).not.toBeVisible()
+  await user.click(toggle)
+  expect(answer).toBeVisible()
+  expect(toggle).toHaveAccessibleName('Hide answer')
+  await user.type(
+    screen.getByRole('textbox', { name: 'Your response' }),
+    'Walk me through it.{Enter}',
+  )
+  await screen.findByText(/Next, the tax shield/)
+  const sent = calls.at(-1) as unknown as Sent
+  expect(sent.text).toBe('Walk me through it.')
+  expect(sent.attached).toEqual({ number: ours.number, q: ours.q, a: ours.a, answerShown: true })
+  // It goes with that turn only, and the transcript keeps which question it was
+  expect(screen.queryByRole('group', { name: /^Attached/ })).not.toBeInTheDocument()
+  expect(screen.getByText(`${ours.number} · ${ours.q}`, { exact: false })).toBeInTheDocument()
+})
+
+test('the tutor is told when an attached question’s answer was never shown', async () => {
+  const user = userEvent.setup()
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
+  await screen.findByText('Welcome. Why is depreciation called non-cash?')
+  const picker = await openPicker(user)
+  await user.click(picker.getAllByRole('button', { name: /^[A-Z]+-\d+\b/ })[0])
+  await screen.findByRole('group', { name: /^Attached/ })
+  await user.type(screen.getByRole('textbox', { name: 'Your response' }), 'Help?{Enter}')
+  await screen.findByText(/Next, the tax shield/)
+  expect((calls.at(-1) as unknown as Sent).attached).toMatchObject({ answerShown: false })
+  // Without anything attached, nothing goes
+  const before = calls.length
+  await user.type(screen.getByRole('textbox', { name: 'Your response' }), 'More?{Enter}')
+  await vi.waitFor(() => expect(calls).toHaveLength(before + 1))
+  expect((calls.at(-1) as unknown as Sent).attached).toBeNull()
 })

@@ -99,7 +99,7 @@ test('voice on keeps the pill: mute and end replace dictate, voice and send, and
     label: 'Message',
     onDictate: () => {},
     onVoice: () => {},
-    actions: [],
+    actions: [{ label: 'Choose lesson', onClick: () => {} }],
     voiceActive: true,
     onMuteVoice: mute,
     onEndVoice: end,

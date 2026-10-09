@@ -1,5 +1,6 @@
-import { ArrowRight, Check, LoaderCircle } from 'lucide-react'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { ArrowRight, Check, LoaderCircle, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
+import type { Question } from '@/data/questions'
 import {
   conversationById,
   conversationsFor,
@@ -28,6 +29,13 @@ import { Breadcrumb } from '../shared/Breadcrumb'
 import { ModeLabel } from '../coach/ModePicker'
 import { SessionRail, SessionSheetButton } from './SessionRail'
 
+// The picker reads the whole Question Bank, so it loads when first opened.
+const QuestionPicker = lazy(() => import('./QuestionPicker'))
+
+// A question attached to the next turn, and whether the student has shown its answer (`open`: it
+// shows now; `shown`: it has been shown, which the tutor is told).
+type Attached = { question: Question; open: boolean; shown: boolean }
+
 const BUILD_STEPS = [
   'Understanding your question',
   'Finding related curriculum',
@@ -43,8 +51,10 @@ const BUILD_STEP_MS = 650
 //
 // Each time the student studies a session is a conversation, saved as it goes (data/progress):
 // opening the session resumes the latest unfinished one, `conversation` picks one (or "new"), and
-// coming from the Report Card or a drill always starts a new one. Start over begins a new one;
-// earlier ones stay saved and reopen from Progress's Recent activity.
+// coming from the Report Card or a drill always starts a new one. New conversation (in "In this
+// session") begins a new one, keeping how each concept stands; earlier ones stay saved and reopen
+// from the rail and Progress's Recent activity. The composer's + attaches a question from the bank
+// to the next turn.
 //
 // The tutor opens by saying what the session covers and what the student's drills show about its
 // concepts (none drilled yet, which need work, or all solid, plus what a drill it came from
@@ -55,7 +65,6 @@ export function SessionView({
   from,
   conversation,
   onOpenConversation,
-  onBack,
   onOpenLesson,
 }: {
   session: SessionRef
@@ -63,7 +72,6 @@ export function SessionView({
   from?: string
   conversation?: string
   onOpenConversation?: (id: string) => void
-  onBack: () => void
   onOpenLesson: (lessonId: string) => void
 }) {
   const [{ title, plan, messages: opening }] = useState(() => openSession(session))
@@ -117,6 +125,8 @@ export function SessionView({
     `study:${lessonId ?? (session.kind === 'custom' ? session.session.id : '')}:${conversation ?? resumed?.id ?? 'new'}:${focus ?? ''}:${from ?? ''}`,
   )
   const [typing, setTyping] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const [attached, setAttached] = useState<Attached | null>(null)
   const turn = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -172,7 +182,7 @@ export function SessionView({
 
   // One tutor turn: the reply, the concept it's on now, and any quick checks just finished. Null
   // when AI isn't available.
-  const tutor = async (history: Message[], text: string) => {
+  const tutor = async (history: Message[], text: string, attachment?: Attached | null) => {
     if (!tutored || !lesson) return null
     record.current ??= await drillRecord()
     const reply = await aiSession({
@@ -185,6 +195,14 @@ export function SessionView({
       fromDrill: record.current.fromDrill,
       history: history.map((m) => ({ from: m.from, text: m.text })),
       text,
+      attached: attachment
+        ? {
+            number: attachment.question.number,
+            q: attachment.question.q,
+            a: attachment.question.a,
+            answerShown: attachment.shown,
+          }
+        : null,
     })
     if (!reply) return null
     setCurrent(reply.current)
@@ -240,16 +258,37 @@ export function SessionView({
     audio.beforeSend()
     const history = messages
     started.current = true
-    setMessages((m) => [...m, message('student', text)])
+    // An attached question goes with this turn only; the transcript keeps which one it was.
+    const sent = attached
+    setMessages((m) => [
+      ...m,
+      message('student', sent ? `${sent.question.number} · ${sent.question.q}\n\n${text}` : text),
+    ])
     setDraft('')
+    setAttached(null)
     setTyping(true)
-    const reply = (await tutor(history, text)) ?? coachReply(turn.current++)
+    const reply = (await tutor(history, text, sent)) ?? coachReply(turn.current++)
     setMessages((m) => [...m, message('coach', reply)])
     setTyping(false)
   }
 
+  // A picked question is attached, and the field gets focus once the picker has handed it back.
+  const refocus = useRef(false)
+  const pickQuestion = (question?: Question) => {
+    setPicking(false)
+    if (!question) return
+    setAttached({ question, open: false, shown: false })
+    refocus.current = true
+  }
+  useEffect(() => {
+    if (!refocus.current) return
+    refocus.current = false
+    inputRef.current?.focus()
+  })
+
   // "In this session": the concepts and this session's conversations (a lesson with a tutor).
-  const startOver = () => {
+  // A new conversation keeps how each concept stands (saved apart from the conversations).
+  const startNew = () => {
     audio.onEndVoice()
     setDraft('')
     onOpenConversation?.('new')
@@ -263,7 +302,7 @@ export function SessionView({
           conversations: conversationsFor(progress, lessonId),
           open: convoId,
           onOpenConversation,
-          onStartOver: messages.some((m) => m.from === 'student') ? startOver : undefined,
+          onNewConversation: messages.some((m) => m.from === 'student') ? startNew : undefined,
         }
       : null
 
@@ -307,23 +346,75 @@ export function SessionView({
             <AIComposer
               inputRef={inputRef}
               label="Your response"
-              placeholder="Answer in your own words"
+              placeholder={attached ? 'Ask about this question' : 'Answer in your own words'}
               value={shown}
               onSend={send}
               busy={typing || building}
               dictating={audio.speech.listening}
               error={audio.speech.error}
               {...audio}
-              actions={[
-                { label: 'Choose a study session', onClick: onBack },
-                ...(rail ? [{ label: 'New conversation', onClick: startOver }] : []),
-              ]}
+              // Only a tutor can take an attached question.
+              actions={
+                tutored && lesson
+                  ? [{ label: 'Attach a question from the bank', onClick: () => setPicking(true) }]
+                  : []
+              }
+              attachment={
+                attached && (
+                  <AttachedQuestion
+                    attached={attached}
+                    onToggle={() => setAttached({ ...attached, open: !attached.open, shown: true })}
+                    onRemove={() => {
+                      setAttached(null)
+                      inputRef.current?.focus()
+                    }}
+                  />
+                )
+              }
               mode={<ModeLabel mode="study" />}
             />
+            {picking && lessonId && (
+              <Suspense fallback={null}>
+                <QuestionPicker lessonId={lessonId} onClose={pickQuestion} />
+              </Suspense>
+            )}
           </div>
         </div>
         {rail && <SessionRail {...rail} />}
       </div>
+    </div>
+  )
+}
+
+// The attached question in the composer: its number and wording, Show answer (the answer opens
+// under it), and remove. It pops in when attached.
+function AttachedQuestion({
+  attached: { question, open },
+  onToggle,
+  onRemove,
+}: {
+  attached: Attached
+  onToggle: () => void
+  onRemove: () => void
+}) {
+  const answerId = useId()
+  return (
+    <div className="enter-pop">
+      <div className="wsp-composer-chip" role="group" aria-label={`Attached ${question.number}`}>
+        <span title={question.q}>
+          <b>{question.number}</b>
+          {question.q}
+        </span>
+        <button type="button" aria-expanded={open} aria-controls={answerId} onClick={onToggle}>
+          {open ? 'Hide' : 'Show'} <span className="@max-[400px]:sr-only">answer</span>
+        </button>
+        <button type="button" aria-label={`Remove ${question.number}`} onClick={onRemove}>
+          <X className="size-4" strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
+      <p id={answerId} className="wsp-composer-chip-answer" hidden={!open}>
+        {question.a}
+      </p>
     </div>
   )
 }

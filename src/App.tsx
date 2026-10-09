@@ -105,7 +105,7 @@ export default function App() {
   // The library's search looks through every topic, the current one first.
   const setQuery = (q: string) =>
     navigate(libraryUrl(chapter, statusFilter, q), { replace: true })
-  // Another saved conversation of a session (Start over opens a new one).
+  // Another saved conversation of a session (New conversation opens a new one).
   const openConversation = (id: string, conversation: string) => {
     navigate(`${PAGE_PATH.coaching}/${id}?c=${encodeURIComponent(conversation)}`)
     setSessionKey((k) => k + 1)
@@ -175,7 +175,6 @@ export default function App() {
             conversation={params.get('c') ?? undefined}
             // Another conversation (or a new one) reopens the session on it
             onOpenConversation={(id) => openConversation(lessonId!, id)}
-            onBack={() => goTo(PAGE_PATH.coaching)}
             onOpenLesson={openLesson}
           />
         ) : page === 'question-bank' ? (
