@@ -1,13 +1,14 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { COACH_MODES, type CoachMode, type SessionType } from '@/lib/coachMode'
+import { exit } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 const TYPES: SessionType[] = ['study', 'mock']
 
 // Sessions' type picker, in the composer where a chat app keeps its model picker: a pill that opens
 // a radio menu of Study and Mock interview. Arrows, Home and End move; Enter or Space picks; Escape
-// (back to the pill), Tab or a click elsewhere closes it.
+// (back to the pill), Tab or a click elsewhere closes it, playing its exit; focus moves at once.
 export function SessionPicker({
   value,
   onChange,
@@ -24,7 +25,7 @@ export function SessionPicker({
     ...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? []),
   ]
   const close = (focusPill = true) => {
-    setOpen(false)
+    exit(menu.current, () => setOpen(false))
     if (focusPill) pill.current?.focus()
   }
 
@@ -36,7 +37,7 @@ export function SessionPicker({
       ?.focus()
     const outside = (event: PointerEvent) => {
       const target = event.target as Node
-      if (!menu.current?.contains(target) && !pill.current?.contains(target)) setOpen(false)
+      if (!menu.current?.contains(target) && !pill.current?.contains(target)) close(false)
     }
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
@@ -62,7 +63,7 @@ export function SessionPicker({
   }
 
   return (
-    <div className="coach-picker">
+    <div className="coach-picker enter-fade">
       <button
         ref={pill}
         type="button"
@@ -71,7 +72,7 @@ export function SessionPicker({
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         aria-label={`Session type: ${current.name}`}
-        onClick={() => setOpen(!open)}
+        onClick={() => (open ? close(false) : setOpen(true))}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault()
@@ -79,8 +80,16 @@ export function SessionPicker({
           }
         }}
       >
-        <current.icon className="size-4 shrink-0 text-brand" strokeWidth={2} aria-hidden="true" />
-        <span className="coach-picker-name">{current.name}</span>
+        {/* The type crossfades as it changes. */}
+        <current.icon
+          key={`${value} icon`}
+          className="enter-fade size-4 shrink-0 text-brand"
+          strokeWidth={2}
+          aria-hidden="true"
+        />
+        <span key={value} className="coach-picker-name enter-fade">
+          {current.name}
+        </span>
         <ChevronDown
           className={cn('coach-picker-chevron size-3.5 shrink-0', open && 'rotate-180')}
           strokeWidth={2}

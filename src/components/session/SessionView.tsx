@@ -119,6 +119,9 @@ export function SessionView({
   const [draft, setDraft] = useComposerDraft(
     `study:${lessonId ?? (session.kind === 'custom' ? session.session.id : '')}:${conversation ?? resumed?.id ?? 'new'}:${focus ?? ''}:${from ?? ''}`,
   )
+  // Messages fade in as they arrive (as in a drill); a resumed conversation opens as it stands.
+  const [opened] = useState(() => new Set(messages.map((m) => m.id)))
+  const arrived = (id: string) => !opened.has(id) && 'enter-message'
   const [typing, setTyping] = useState(false)
   const turn = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
@@ -305,6 +308,7 @@ export function SessionView({
                       data-speaker="coach"
                       className={cn(
                         'wsp-conversation-message',
+                        arrived(m.id),
                         i === highlight && 'rounded-lg bg-level-medium/15 px-3 py-2',
                       )}
                     >
@@ -316,8 +320,10 @@ export function SessionView({
                       data-at={i}
                       className={cn(
                         'flex justify-end',
+                        arrived(m.id),
                         i === highlight && 'rounded-lg bg-level-medium/15 px-3 py-2',
                       )}
+                      data-speaker="student"
                     >
                       <p className="wsp-conversation-message" data-speaker="student">
                         {m.text}

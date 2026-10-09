@@ -204,7 +204,7 @@ function Runner({ test }: { test: Placement }) {
       {next ? (
         <Ask key={next.question.id} item={next} role={role} onAnswer={submit} />
       ) : (
-        <p role="status" className="mt-6 text-[13px] text-card-body">
+        <p role="status" className="enter-fade mt-6 text-[13px] text-card-body">
           Scoring your last {pending.length === 1 ? 'answer' : `${pending.length} answers`}…
         </p>
       )}
@@ -244,7 +244,7 @@ function Ask({
         e.preventDefault()
         if (answer) done(answer)
       }}
-      className="mt-6 rounded-xl border border-card-border bg-surface px-6 py-5 max-[700px]:px-4"
+      className="enter-fade mt-6 rounded-xl border border-card-border bg-surface px-6 py-5 max-[700px]:px-4"
     >
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-[12px] text-card-body">
@@ -392,7 +392,7 @@ function Results({ test }: { test: Placement }) {
         {test.byRules ? `${test.byRules} scored by key terms, AI wasn’t available` : 'scored by AI'}
       </p>
 
-      <div className="mt-6 rounded-xl border border-card-border bg-surface px-5 py-4">
+      <div className="enter-rise mt-6 rounded-xl border border-card-border bg-surface px-5 py-4">
         <p className="text-[13px] text-card-body">
           <span className="text-[20px] leading-7 font-semibold text-ink-strong">{right}</span> right
           · <span className="font-semibold text-ink-strong">{partly}</span> partly right ·{' '}
