@@ -109,7 +109,7 @@ export function QuestionRow({
             className={cn(
               icon,
               starred
-                ? 'text-ink-strong hover:bg-tab'
+                ? 'text-star hover:bg-tab'
                 : 'text-icon-muted hover:bg-tab hover:text-ink-strong',
             )}
           >
