@@ -93,19 +93,22 @@ function FooterRow({ collapsed }: { collapsed: boolean }) {
         aria-checked={dark}
         aria-label="Dark theme"
         onClick={() => setTheme(dark ? 'light' : 'dark')}
-        className="relative h-5 w-9 shrink-0 rounded-full bg-tab transition-colors"
+        className="relative flex h-6 w-9 shrink-0 items-center rounded-full"
       >
-        <span
-          className={cn(
-            'absolute top-0.5 left-0.5 flex size-4 items-center justify-center rounded-full bg-surface text-icon-muted shadow-sm transition-transform',
-            dark && 'translate-x-4',
-          )}
-        >
-          {dark ? (
-            <Moon className="size-2.5" strokeWidth={2.5} />
-          ) : (
-            <Sun className="size-2.5" strokeWidth={2.5} />
-          )}
+        {/* The 20px track sits in a 24px-tall target */}
+        <span className="relative h-5 w-9 rounded-full bg-tab transition-colors">
+          <span
+            className={cn(
+              'absolute top-0.5 left-0.5 flex size-4 items-center justify-center rounded-full bg-surface text-icon-muted shadow-sm transition-transform',
+              dark && 'translate-x-4',
+            )}
+          >
+            {dark ? (
+              <Moon className="size-2.5" strokeWidth={2.5} />
+            ) : (
+              <Sun className="size-2.5" strokeWidth={2.5} />
+            )}
+          </span>
         </span>
       </button>
       {showDemo && <DemoMenu />}
@@ -269,7 +272,6 @@ export function Sidebar({
                   type="button"
                   onClick={() => openFromSidebar(() => onNavigate(p.id))}
                   aria-current={page === p.id ? 'page' : undefined}
-                  title={rail ? p.label : undefined}
                   className={cn(
                     'sidebar-link flex h-10 w-full items-center gap-3 rounded-lg px-4 text-left text-[14px] transition-colors',
                     page === p.id

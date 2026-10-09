@@ -46,6 +46,10 @@ test('a mock interview asks question after question with no scores, then assesse
   const interview = () => within(screen.getByRole('region', { name: 'Interview' }))
   expect(interview().getByText(/^Hi, thanks for coming in\./)).toBeInTheDocument()
   expect(screen.getByText('1 of 8')).toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveAttribute(
+    'placeholder',
+    'Answer the interviewer',
+  )
 
   for (let i = 0; i < 8; i++) {
     await user.type(screen.getByRole('textbox', { name: 'Your answer' }), `Answer ${i + 1}{Enter}`)

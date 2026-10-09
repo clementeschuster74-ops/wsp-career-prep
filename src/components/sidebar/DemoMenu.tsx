@@ -46,7 +46,10 @@ export function DemoMenu() {
         title="Demo progress"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={cn('flex items-center justify-center text-ink opacity-50 hover:opacity-100', open && 'opacity-100')}
+        className={cn(
+          'flex size-6 items-center justify-center rounded-md text-ink opacity-50 hover:opacity-100',
+          open && 'opacity-100',
+        )}
       >
         <FlaskConical className="size-4" strokeWidth={1.75} />
       </button>

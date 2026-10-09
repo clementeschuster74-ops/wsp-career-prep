@@ -11,7 +11,7 @@ test('unrelated sidebar navigation retains the entire unfinished mock setup', as
   window.history.replaceState(null, '', '/mock-interviews/new')
   const user = userEvent.setup()
   render(<App />)
-  await user.click(await screen.findByRole('button', { name: /Technical-Heavy/ }))
+  await user.click(await screen.findByRole('button', { name: /Technical-heavy/ }))
   const draft = screen.getByRole('textbox', { name: 'Message the coordinator' })
   await user.type(draft, 'Keep this while checking progress')
   await user.click(screen.getByRole('button', { name: 'Progress' }))
@@ -28,7 +28,7 @@ test('switching modes preserves setup choices and draft without hidden keyboard 
   window.history.replaceState(null, '', '/mock-interviews/new')
   const user = userEvent.setup()
   render(<App />)
-  await user.click(await screen.findByRole('button', { name: /Technical-Heavy/ }))
+  await user.click(await screen.findByRole('button', { name: /Technical-heavy/ }))
   const draft = screen.getByRole('textbox', { name: 'Message the coordinator' })
   await user.type(draft, 'Keep this setup draft')
   await user.click(screen.getByRole('button', { name: 'Ask Coach' }))
@@ -40,7 +40,7 @@ test('switching modes preserves setup choices and draft without hidden keyboard 
   expect(screen.getByRole('dialog', { name: 'How challenging should I make it?' })).toBeVisible()
   expect(
     within(screen.getByRole('region', { name: 'Set up a mock interview' })).getByText(
-      'Technical-Heavy',
+      'Technical-heavy',
     ),
   ).toBeInTheDocument()
 })

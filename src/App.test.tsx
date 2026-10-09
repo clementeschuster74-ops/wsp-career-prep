@@ -236,10 +236,8 @@ test('sidebar collapses to an icon rail that still navigates, and expands again'
   render(<App />)
   await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
   const rail = within(screen.getByRole('navigation', { name: 'Main' }))
-  expect(rail.getByRole('button', { name: 'Question Bank' })).toHaveAttribute(
-    'title',
-    'Question Bank',
-  )
+  // Its label stays in the item (shown as a tooltip on hover and focus)
+  expect(rail.getByRole('button', { name: 'Question Bank' })).toHaveTextContent('Question Bank')
   expect(screen.queryByRole('switch', { name: 'Dark theme' })).not.toBeInTheDocument()
   await user.click(rail.getByRole('button', { name: 'Question Bank' }))
   expect(rail.getByRole('button', { name: 'Question Bank' })).toHaveAttribute(

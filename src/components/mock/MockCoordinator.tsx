@@ -61,18 +61,18 @@ const AFTER: Partial<Record<Step, string>> = {
 const PRACTICE: { id: Practice; label: string; detail: string }[] = [
   {
     id: 'full',
-    label: 'Full Interview',
+    label: 'Full interview',
     detail: 'Behavioral and technical, like the real thing',
   },
   {
     id: 'technical',
-    label: 'Technical-Heavy',
+    label: 'Technical-heavy',
     detail: 'Accounting, valuation, M&A, LBOs and more',
   },
-  { id: 'behavioral', label: 'Behavioral-Heavy', detail: 'Your story, motivation and judgment' },
+  { id: 'behavioral', label: 'Behavioral-heavy', detail: 'Your story, motivation and judgment' },
   {
     id: 'topics',
-    label: 'Focus on Specific Topics',
+    label: 'Focus on specific topics',
     detail: 'Technical questions on topics you pick',
   },
 ]
@@ -198,6 +198,7 @@ export function MockCoordinator({
   const dictating = speech.listening
   const transcriptRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
+  const dockRef = useRef<HTMLDivElement>(null)
   const pause = useEffectEvent(() => {
     if (speech.listening) setText(speech.transcript)
     speech.stop()
@@ -212,9 +213,15 @@ export function MockCoordinator({
   useEffect(() => {
     const transcript = transcriptRef.current
     if (transcript) transcript.scrollTop = transcript.scrollHeight
-    // Where the stage itself scrolls (a short phone screen), bring the open card fully into view.
-    const stage = stageRef.current
-    if (stage) stage.scrollTop = stage.scrollHeight
+    // Where the stage itself scrolls (a phone, or 200% zoom), bring the open card into view: all of
+    // it when it fits, otherwise from its question down.
+    const stage = stageRef.current,
+      dock = dockRef.current
+    if (stage && dock)
+      stage.scrollTop =
+        dock.offsetHeight <= stage.clientHeight
+          ? stage.scrollHeight
+          : stage.scrollTop + dock.getBoundingClientRect().top - stage.getBoundingClientRect().top
   }, [turns.length, busy, step])
 
   // Ask a question: the agent's line, then the question, and open its card.
@@ -542,7 +549,7 @@ export function MockCoordinator({
       <Breadcrumb
         parent="Mock interviews"
         current="Setup"
-        backLabel="Back to Mock Interviews"
+        backLabel="Back to mock interviews"
         onBack={() => navigate(PAGE_PATH['mock-interviews'])}
       />
 
@@ -556,6 +563,7 @@ export function MockCoordinator({
       </section>
 
       <div
+        ref={dockRef}
         className="mock-dock shrink-0 bg-page pt-2 pb-4"
         data-card={card ? true : undefined}
         data-own-words={ownWords || audio.voiceActive || dictating || undefined}
@@ -565,9 +573,17 @@ export function MockCoordinator({
           <button
             type="button"
             className="mock-dock-switch"
+            aria-expanded={ownWords}
             onClick={() => {
               setOwnWords(!ownWords)
-              if (!ownWords) requestAnimationFrame(() => inputRef.current?.focus())
+              // Focus follows the swap: into the composer, or back to the first choice.
+              requestAnimationFrame(() =>
+                ownWords
+                  ? dockRef.current
+                      ?.querySelector<HTMLElement>('[role="dialog"] button:not(:disabled)')
+                      ?.focus()
+                  : inputRef.current?.focus(),
+              )
             }}
           >
             {ownWords ? (

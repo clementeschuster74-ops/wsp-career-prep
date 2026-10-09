@@ -363,7 +363,6 @@ select {
   .app-shell * {
     transition-duration: 0s !important;
   }
-  .app-shell .animate-bounce,
   .orb,
   .orb-cloud {
     animation: none !important;
@@ -1030,13 +1029,14 @@ select {
     min-height: 112px;
   }
 }
-/* Below desktop the setup stage scrolls as one piece: the open card shows in full (no scroller
-   inside it) and the transcript takes what's left, keeping the latest line in view. */
+/* Below desktop the setup stage scrolls as one piece, with no scroller inside it: the transcript
+   at its own height, then the open card in full. */
 @media (max-width: 900px) {
   .mock-setup .mock-transcript {
-    flex: 1 1 auto;
-    min-height: 64px;
+    flex: none;
+    min-height: 0;
     max-height: none;
+    overflow: visible;
   }
   .mock-setup .mock-dock {
     flex: none;
@@ -1071,7 +1071,8 @@ select {
   display: none;
 }
 
-.app-workspace .setup-disclosure summary::before {
+/* Its own +/− icons replace the generic marker, open or closed. */
+.app-workspace details.setup-disclosure > summary::before {
   content: none;
 }
 
@@ -1229,6 +1230,10 @@ select {
   margin-inline: 14px 10px;
 }
 @media (min-width: 901px) {
+  /* Above the workspace, so the rail's tooltips aren't painted under its header. */
+  .sidebar-frame {
+    z-index: 20;
+  }
   .sidebar-brand {
     margin-inline-start: 6px;
   }
@@ -1249,6 +1254,25 @@ select {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+  /* The rail's label shows as a tooltip beside its icon on hover and keyboard focus. Fixed
+     positioning escapes the rail's clip; with no top set it stays centered on its item. */
+  .sidebar-frame[data-collapsed='true'] .sidebar-link:is(:hover, :focus-visible) .sidebar-label {
+    position: fixed;
+    left: 64px;
+    z-index: 50;
+    width: auto;
+    height: auto;
+    padding: 4px 8px;
+    overflow: visible;
+    clip-path: none;
+    border-radius: 6px;
+    background: var(--color-ink-strong);
+    color: var(--color-page);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    pointer-events: none;
   }
 }
 .sidebar-body {
@@ -1331,6 +1355,10 @@ select {
     margin-inline: auto;
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+  /* Closed, its scrollbar must not show beside the top bar. */
+  .sidebar-frame[data-collapsed='true'] .sidebar-body {
+    overflow: hidden;
   }
   .sidebar-nav {
     flex: none;
