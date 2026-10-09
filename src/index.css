@@ -2013,6 +2013,9 @@ select {
   .sidebar-toggle:hover {
     background: var(--color-tab);
   }
+}
+/* Phones, and touch screens that keep the desktop sidebar (a landscape tablet): 44px sidebar targets. */
+@media (max-width: 900px), (pointer: coarse) {
   .app-sidebar button:not([role='switch']) {
     min-width: 44px;
     min-height: 44px;
