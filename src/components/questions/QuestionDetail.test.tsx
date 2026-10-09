@@ -43,7 +43,7 @@ test.skip('a question covered in several lists each one, plural', () => {
 test('answer reveal keeps its body and focused toggle while hidden content becomes inert', async () => {
   const user = userEvent.setup()
   renderWith()
-  const toggle = screen.getByRole('button', { name: 'Show answer' })
+  const toggle = screen.getByRole('button', { name: 'Reveal answer' })
   const body = document.getElementById(toggle.getAttribute('aria-controls')!)!
   expect(body).toHaveAttribute('inert')
   expect(body).toHaveAttribute('aria-hidden', 'true')
@@ -52,7 +52,7 @@ test('answer reveal keeps its body and focused toggle while hidden content becom
   expect(toggle).toHaveFocus()
   expect(body).not.toHaveAttribute('inert')
   await user.keyboard(' ')
-  expect(screen.getByRole('button', { name: 'Show answer' })).toBe(toggle)
+  expect(screen.getByRole('button', { name: 'Reveal answer' })).toBe(toggle)
   expect(toggle).toHaveFocus()
   expect(document.getElementById(body.id)).toBe(body)
   expect(body).toHaveAttribute('inert')
@@ -90,15 +90,18 @@ test('a question opens as a study card; the Coach opens only on request, beside 
   expect(screen.queryByRole('textbox', { name: 'Message' })).not.toBeInTheDocument()
   // Focus starts on the question, not the page
   expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
-  // The card reads in the order it shows: Show answer, the switch, then practice
-  const show = screen.getByRole('button', { name: 'Show answer' })
-  const always = screen.getByRole('switch')
-  const practice = screen.getByRole('button', { name: 'Practice with Coach' })
-  expect(show.compareDocumentPosition(always) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(always.compareDocumentPosition(practice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  // The answers switch is labeled on screen, and the topic crumb links to the topic
-  expect(always).toHaveTextContent('Always show answers')
-  await user.click(screen.getByRole('button', { name: 'Accounting' }))
+  // The card reads in the order it shows: Reveal, the student's marks, then the way through
+  const reveal = screen.getByRole('button', { name: 'Reveal answer' })
+  const star = screen.getByRole('button', { name: 'Star question' })
+  const practice = screen.getByRole('button', { name: 'Ask Coach about this question' })
+  expect(reveal.compareDocumentPosition(star) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  // None of the old extra controls: no answers switch, no separate voice or Discuss buttons
+  expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Answer out loud' })).not.toBeInTheDocument()
+  // The breadcrumb names the topic, its section and the number; the topic links to the topic
+  const crumb = within(screen.getByRole('navigation', { name: 'Breadcrumb' }))
+  expect(crumb.getByText('ACC-5')).toBeInTheDocument()
+  await user.click(crumb.getByRole('button', { name: 'Accounting' }))
   expect(onTopic).toHaveBeenCalledTimes(1)
 
   // The student's own tags sit by the star, one at most; the score stays read-only
@@ -114,12 +117,12 @@ test('a question opens as a study card; the Coach opens only on request, beside 
   // Previous and Next sit under the card with the position; the full question is in the name
   const steps = within(screen.getByRole('navigation', { name: 'Previous and next question' }))
   expect(steps.getByText('1 of 2')).toBeInTheDocument()
-  expect(steps.getByRole('button', { name: 'Previous question' })).toBeDisabled()
+  expect(steps.getByRole('button', { name: 'Back' })).toBeDisabled()
   await user.click(steps.getByRole('button', { name: /^Next question: / }))
   expect(onGo).toHaveBeenCalledWith(1)
 
   await user.click(practice)
-  const panel = within(screen.getByRole('dialog', { name: 'Practice with Coach' }))
+  const panel = within(screen.getByRole('dialog', { name: 'Coach' }))
   expect(panel.getByRole('textbox', { name: 'Message' })).toHaveAttribute(
     'placeholder',
     'Type your answer…',
@@ -127,7 +130,7 @@ test('a question opens as a study card; the Coach opens only on request, beside 
   // The card and its navigation stay
   expect(screen.getByRole('navigation', { name: 'Previous and next question' })).toBeVisible()
   await user.click(panel.getByRole('button', { name: 'Close Coach' }))
-  expect(screen.queryByRole('dialog', { name: 'Practice with Coach' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('dialog', { name: 'Coach' })).not.toBeInTheDocument()
   // Closing puts focus back on the button that opened it
   expect(practice).toHaveFocus()
 })
@@ -141,13 +144,38 @@ test('beside the card on wide screens, the panel is not modal and Escape closes 
   const show = vi.spyOn(HTMLDialogElement.prototype, 'show')
   const user = userEvent.setup()
   renderList()
-  await user.click(screen.getByRole('button', { name: 'Practice with Coach' }))
+  await user.click(screen.getByRole('button', { name: 'Ask Coach about this question' }))
   expect(show).toHaveBeenCalled()
   const box = screen.getByRole('textbox', { name: 'Message' })
   await waitFor(() => expect(box).toHaveFocus())
   await user.keyboard('{Escape}')
-  expect(screen.queryByRole('dialog', { name: 'Practice with Coach' })).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Practice with Coach' })).toHaveFocus()
+  expect(screen.queryByRole('dialog', { name: 'Coach' })).not.toBeInTheDocument()
+  const ask = screen.getByRole('button', { name: 'Ask Coach about this question' })
+  expect(ask).toHaveFocus()
+  // Docked, it also closes on Escape from the card
+  await user.click(ask)
+  screen.getByRole('heading', { level: 1 }).focus()
+  await user.keyboard('{Escape}')
+  expect(screen.queryByRole('dialog', { name: 'Coach' })).not.toBeInTheDocument()
+  await waitFor(() => expect(ask).toHaveFocus())
   show.mockRestore()
   vi.unstubAllGlobals()
+})
+
+test('the … menu is a keyboard menu whose one item opens Report a problem', async () => {
+  const user = userEvent.setup()
+  renderList()
+  const more = screen.getByRole('button', { name: 'More actions' })
+  more.focus()
+  await user.keyboard('{Enter}')
+  const item = within(screen.getByRole('menu', { name: 'More actions' })).getByRole('menuitem', {
+    name: 'Report a problem',
+  })
+  expect(item).toHaveFocus()
+  await user.keyboard('{Escape}')
+  await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+  expect(more).toHaveFocus()
+  await user.keyboard('{ArrowDown}')
+  await user.keyboard('{Enter}')
+  expect(screen.getByRole('dialog', { name: 'Report a problem with ACC-5' })).toBeInTheDocument()
 })

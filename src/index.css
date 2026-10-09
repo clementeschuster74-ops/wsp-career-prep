@@ -153,7 +153,7 @@ select {
   --workspace-gutter: clamp(28px, 3.5vw, 64px);
   padding-inline: var(--workspace-gutter);
 }
-/* Pages share one 1120px column; a question's page keeps its 820px reading column. */
+/* Pages share one 1120px column; a question's page sets its own (question-main). */
 .app-workspace > .mx-auto:where(:not(.question-detail)) {
   max-width: 1120px;
 }
@@ -497,22 +497,6 @@ select {
 @media (max-width: 600px) {
   .ai-composer {
     --composer-text-size: 16px;
-  }
-}
-@media (max-width: 700px) {
-  .question-navigation {
-    height: auto;
-    min-height: 50px;
-    flex-wrap: wrap;
-    row-gap: 12px;
-    padding-block: 12px;
-  }
-  .question-navigation > nav {
-    flex-basis: 100%;
-  }
-  .question-navigation > div {
-    flex-wrap: wrap;
-    width: 100%;
   }
 }
 /* Short screens scroll the stage instead of squeezing the conversation to a text sliver. */
@@ -2297,85 +2281,127 @@ select {
   }
 }
 
-/* A question's study card: the question large, the answer at a reading measure. The title scales
-   with the card, so it keeps its presence beside the Coach's panel and on phones. */
-.study-card {
-  container-type: inline-size;
-  padding: 24px 32px 28px;
+/* A question's study card (QuestionDetail): the question large and centered, the answer at a
+   reading measure under it, the actions, then Back / Next. The question keeps its place when the
+   answer opens: only the space under it closes up, easing with the answer. Beside it from 1024px,
+   the Ask Coach card; under it below. */
+.question-main {
+  max-width: 1104px;
+  padding-bottom: 48px;
 }
-.study-card .question-title {
-  font-size: clamp(22px, 12px + 2.6cqi, 32px);
-  line-height: 1.22;
-  letter-spacing: -0.025em;
-  text-wrap: pretty;
-}
-/* A narrow card gives its facts the full width and puts the student's marks on the next line. */
-@container (max-width: 400px) {
-  .study-card-top {
-    flex-wrap: wrap;
-  }
-  .study-card-meta {
-    flex-basis: 100%;
-  }
-  .study-card-marks {
-    margin-left: auto;
-  }
-}
-.study-card-label {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-/* Previous, where this is, Next: right under the card, held at the bottom of the screen while a
-   long answer scrolls. The previews go where the buttons get narrow (phones, beside the Coach). */
-.question-steps {
-  container-type: inline-size;
-  position: sticky;
-  bottom: 0;
-  z-index: 10;
+.study-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  margin-top: 4px;
-  padding-block: 12px max(12px, env(safe-area-inset-bottom));
-  background: var(--color-page);
+  gap: 16px;
+  align-items: start;
 }
-.question-step {
-  min-height: 48px;
-}
-/* The keys, only where there's a keyboard to press them. */
-.key-hint {
-  display: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .key-hint {
-    display: block;
+@media (min-width: 1024px) {
+  .study-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(240px, 22vw, 300px);
+    gap: 24px;
   }
-}
-@container (max-width: 520px) {
-  .question-step-preview,
-  .key-hint {
+  /* With the Coach open its panel takes the companion's place, and the card the column. */
+  .question-detail[data-coach] .question-main {
+    max-width: 780px;
+  }
+  .question-detail[data-coach] .study-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .question-detail[data-coach] .study-companion {
     display: none;
   }
 }
-.key-hint kbd {
-  padding: 0 4px;
+.question-card {
+  padding: 14px 32px 20px;
+  box-shadow:
+    0 1px 2px rgb(15 19 24 / 0.04),
+    0 10px 28px rgb(15 19 24 / 0.04);
+}
+.dark .question-card {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.22),
+    0 10px 28px rgb(0 0 0 / 0.22);
+}
+/* The title's space scales with the card (cqi), its type too. */
+.question-stage {
+  container-type: inline-size;
+}
+.question-card .question-title {
+  margin-block: clamp(56px, 13cqi, 104px) clamp(64px, 15cqi, 120px);
+  padding-inline: clamp(0px, 3cqi, 24px);
+  font-size: clamp(24px, 14px + 2.6cqi, 32px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  transition: margin-block-end var(--motion-disclosure) var(--motion-ease-out);
+}
+/* Focus starts on the title so reading starts there; it isn't a control, so no ring. */
+.question-card .question-title:focus {
+  outline: none;
+}
+.question-stage[data-revealed] .question-title {
+  margin-block-end: clamp(32px, 5cqi, 40px);
+}
+.question-card-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.question-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-card-border);
+}
+.question-keys kbd {
+  display: inline-flex;
+  min-width: 24px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
   border: 1px solid var(--color-card-border-hover);
-  border-radius: 4px;
+  border-radius: 6px;
+  background: var(--color-page);
   font-family: inherit;
-  font-size: 10.5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-ink-strong);
 }
 @media (max-width: 700px) {
-  .study-card {
-    padding: 16px 16px 20px;
+  .question-card {
+    padding: 6px 20px 16px;
+  }
+}
+/* Phones: Back, where this is, and Next become a bar fixed at the bottom, above the home
+   indicator, and the page leaves room for it. */
+@media (max-width: 639px) {
+  .question-main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .question-steps {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    gap: 10px;
+    margin: 0;
+    padding: 10px 16px max(16px, env(safe-area-inset-bottom));
+    background: var(--color-surface);
+  }
+  .question-steps > button {
+    flex: 1;
+    height: 48px;
+    justify-content: center;
+  }
+  .question-steps > span {
+    min-width: 64px;
   }
 }
 
 /* The Coach's panel (CoachPanel): from 1024px docked to the right edge beside the card, full
-   height and not modal; narrower, a modal sheet from the side, the whole screen on phones. */
+   height and not modal; narrower, modal and full screen. */
 .coach-panel {
   margin: 0;
   padding: 0;
@@ -2399,12 +2425,11 @@ select {
   border-left: 1px solid var(--color-card-border);
 }
 .coach-panel:modal {
-  inset: 0 0 0 auto;
-  width: min(480px, 100vw);
+  inset: 0;
+  width: 100vw;
   max-width: none;
   height: 100dvh;
   max-height: none;
-  border-left: 1px solid var(--color-card-border);
 }
 .coach-panel::backdrop {
   background: color-mix(in srgb, var(--color-ink-strong) 35%, transparent);
@@ -2416,26 +2441,6 @@ select {
     margin-right: calc(-1 * var(--workspace-gutter));
   }
 }
-/* Beside the panel on a small laptop the column is phone-narrow: the breadcrumb takes its own row,
-   as on phones. */
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .question-detail[data-coach] .question-navigation {
-    height: auto;
-    flex-wrap: wrap;
-    row-gap: 8px;
-    padding-block: 8px;
-  }
-  .question-detail[data-coach] .question-navigation > nav {
-    flex-basis: 100%;
-  }
-}
-@media (max-width: 600px) {
-  .coach-panel:modal {
-    width: 100vw;
-    border-left: 0;
-  }
-}
-
 /* The practice grid shows the past year where it fits, then 26 weeks, then 13 on phones. Its
    squares grow with the space, from 10px to 22px, so the weeks shown span the card. */
 .practice-grid {

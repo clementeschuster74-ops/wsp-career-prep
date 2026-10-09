@@ -8,10 +8,13 @@ import { CoachMark } from '../shared/CoachMark'
 export function CoachCompanion({
   onOpen,
   open,
+  controls,
   className,
 }: {
   onOpen: () => void
   open: boolean
+  // The panel's id, named while it's open
+  controls?: string
   className?: string
 }) {
   const id = useId()
@@ -20,6 +23,7 @@ export function CoachCompanion({
       type="button"
       aria-haspopup="dialog"
       aria-expanded={open}
+      aria-controls={open ? controls : undefined}
       aria-labelledby={`${id}-t`}
       aria-describedby={`${id}-d`}
       data-open={open || undefined}

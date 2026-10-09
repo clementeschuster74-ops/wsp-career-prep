@@ -185,12 +185,8 @@ test('a question reopened from the sidebar goes back to its list, not the page y
   await user.click(nav.getByRole('button', { name: 'Question Bank' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions/ACC-1'))
 
-  // The breadcrumb goes to the Question Bank list
-  await user.click(
-    within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', {
-      name: 'Question Bank',
-    }),
-  )
+  // The back link goes to the Question Bank list
+  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
   expect(screen.getByRole('heading', { level: 1, name: 'Question Bank' })).toBeInTheDocument()
 })
@@ -441,7 +437,7 @@ test('a row shows its answer inline, while the star and the arrow stay independe
   // The arrow opens the question; Back keeps the open answer
   await user.click(listItem.getByRole('button', { name: 'Open question ACC-1' }))
   expect(window.location.pathname).toBe('/questions/ACC-1')
-  await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
   const restoredRow = await screen.findByRole('button', { name: /^ACC-1\D/ })
   expect(restoredRow).toHaveAttribute('aria-expanded', 'true')
   await user.click(restoredRow)
@@ -473,7 +469,7 @@ test('the question reveals an inline answer; the arrow opens the question page',
   ).toBeInTheDocument()
   expect(crumb.getByText('ACC-1')).toBeInTheDocument()
   const h1 = () => screen.getByRole('heading', { level: 1 }).textContent
-  const showAnswer = screen.getByRole('button', { name: 'Show answer' })
+  const showAnswer = screen.getByRole('button', { name: 'Reveal answer' })
   expect(document.getElementById(showAnswer.getAttribute('aria-controls')!)).toHaveAttribute(
     'aria-hidden',
     'true',
@@ -489,7 +485,7 @@ test('the question reveals an inline answer; the arrow opens the question page',
   await user.click(screen.getByRole('button', { name: /^Next question:/ }))
   const second = h1()
   expect(second).not.toBe(first1)
-  expect(screen.getByRole('button', { name: 'Show answer' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Reveal answer' })).toBeInTheDocument()
   await user.keyboard('{ArrowRight}')
   expect(h1()).not.toBe(second)
   await user.keyboard('{ArrowLeft}')
@@ -517,7 +513,7 @@ test('the question reveals an inline answer; the arrow opens the question page',
   expect(crumbs.getByText('VAL-1')).toBeInTheDocument()
   expect(crumbs.getByText('Valuation')).toBeInTheDocument()
 
-  await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
   expect(
     await screen.findByRole('heading', { level: 1, name: 'Question Bank' }),
   ).toBeInTheDocument()
@@ -551,7 +547,7 @@ test('a question opened from a filtered list says so, and can widen to the whole
   expect(browsing.queryByRole('button', { name: /^Show all/ })).not.toBeInTheDocument()
 
   // Back on the list, the filters are cleared too
-  await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
   await screen.findByRole('tab', { name: 'All questions' })
   expect(shownCount()).toBe(all)
 })
@@ -575,7 +571,7 @@ test('the URL records where you are, so links and reloads land in the same place
   // Opening a question adds a history entry; its back arrow is a real Back
   await user.click(main().getAllByRole('button', { name: /^Open question VAL-\d+/ })[0])
   expect(window.location.pathname).toMatch(/^\/questions\/VAL-\d+$/)
-  await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
   expect(window.location.search).toBe('?topic=valuation&difficulty=hard&score=none')
   unmount()
@@ -603,45 +599,28 @@ test('the URL records where you are, so links and reloads land in the same place
   expect(window.location.pathname).toBe('/coach')
 })
 
-test('"Always show answers" opens answers on the questions that follow, and is remembered', async () => {
+test('revealing shows the ideal answer, its other wordings and key points; the next question starts hidden', async () => {
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/questions/ACC-1')
-  const { unmount } = render(<App />)
-  const toggle = await screen.findByRole('switch', { name: 'Always show answers' })
-  expect(toggle).toHaveAttribute('aria-checked', 'false')
-  expect(screen.getByRole('button', { name: 'Show answer' })).toBeInTheDocument()
-
-  // Switching it never changes the question on screen
-  await user.click(toggle)
-  expect(screen.getByRole('button', { name: 'Show answer' })).toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Show answer' }))
-  await user.click(toggle)
-  await user.click(toggle)
-  expect(screen.getByRole('button', { name: 'Hide answer' })).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  )
-  // Key points sit under the ideal answer
-  const points = within(screen.getByRole('region', { name: 'Key points to remember' }))
-  expect(points.getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
-  // Hide flips just this question
-  await user.click(screen.getByRole('button', { name: 'Hide answer' }))
-  expect(screen.getByRole('button', { name: 'Show answer' })).toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: /^Next question:/ }))
-  expect(screen.getByRole('button', { name: 'Hide answer' })).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  )
-  unmount()
-
   render(<App />)
-  expect(await screen.findByRole('switch', { name: 'Always show answers' })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  )
+  const reveal = await screen.findByRole('button', { name: 'Reveal answer' })
+  await user.click(reveal)
   expect(screen.getByRole('button', { name: 'Hide answer' })).toHaveAttribute(
     'aria-expanded',
     'true',
+  )
+  // The answer, then "Also asked as", then the key points
+  const answer = screen.getByRole('region', { name: 'Ideal answer' })
+  const wordings = screen.getByRole('region', { name: 'Also asked as' })
+  const points = screen.getByRole('region', { name: 'Key points to remember' })
+  expect(answer.compareDocumentPosition(wordings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(wordings.compareDocumentPosition(points) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(within(points).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
+  // Next is the main action now; the next question opens with its answer hidden
+  await user.click(screen.getByRole('button', { name: /^Next question:/ }))
+  expect(screen.getByRole('button', { name: 'Reveal answer' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
   )
 })
 
@@ -650,7 +629,7 @@ test('drilling a question in the side panel: answer, coaching and one retry, a r
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/questions/ACC-5')
   render(<App />)
-  await user.click(await screen.findByRole('button', { name: 'Practice with Coach' }))
+  await user.click(await screen.findByRole('button', { name: 'Ask Coach about this question' }))
   const drill = within(screen.getByRole('region', { name: 'Drill' }))
   // The interviewer opens with one of the question's wordings, picked at random
   const acc5 = questionByNumber('ACC-5')!
@@ -860,7 +839,7 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   expect(await screen.findByRole('region', { name: 'Drill' })).toBeInTheDocument()
   // Back goes to that short list
   await user.click(screen.getByRole('button', { name: 'Close Coach' }))
-  await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
   expect(
     within(screen.getByRole('list', { name: 'Your list' })).getAllByRole('listitem'),
@@ -1098,7 +1077,7 @@ test('the Question Bank opens on your list for the role, with everything under A
   expect(window.location.search).toBe('?list=yours&topic=accounting')
   await user.click(screen.getByRole('button', { name: /^Next question:/ }))
   expect(window.location.pathname).toBe('/questions/ACC-2')
-  await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
 
   // All topics, then the same filters as All questions plus Tier
