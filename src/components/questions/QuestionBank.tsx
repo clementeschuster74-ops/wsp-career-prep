@@ -482,53 +482,56 @@ export function QuestionBank({
 
   return (
     <div className="question-bank mx-auto max-w-[1120px] pt-[47px] pb-16">
-      {/* The title, a practice tool, and the role everything here is tailored to */}
-      <div className="question-bank-header flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto flex items-center gap-3 text-[28px] leading-9 font-semibold tracking-[-0.035em] text-ink-strong">
+      {/* The title and the role everything here is tailored to */}
+      <div className="question-bank-header flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h1 className="flex items-center gap-3 text-[28px] leading-9 font-semibold tracking-[-0.035em] text-ink-strong">
           <LibraryBig className="size-[25px] shrink-0 text-brand" strokeWidth={1.75} />
           Question Bank
         </h1>
+        <RolePicker />
+      </div>
+      {/* Your list first; everything, with topics and filters, behind it. The rail ends with the
+          practice tool, a separate workspace, so it's a link at the far end, not a third tab. */}
+      <div className="mt-8 flex items-start justify-between gap-4 border-b border-card-border max-[700px]:mt-4">
+        <div
+          ref={viewTabs}
+          role="tablist"
+          aria-label="Questions"
+          {...rovingTabs}
+          className="slide-indicator slide-underline flex gap-6 max-[360px]:gap-4"
+        >
+          {[
+            { label: 'Your list', on: yours, url: yoursUrl },
+            {
+              label: 'All questions',
+              on: !yours,
+              url: questionsUrl({ ...view, yours: false, topic: chapter, tiers: [], page: 1 }),
+            },
+          ].map((t) => (
+            <button
+              key={t.label}
+              type="button"
+              role="tab"
+              aria-selected={t.on}
+              tabIndex={t.on ? 0 : -1}
+              onClick={() => !t.on && navigate(t.url)}
+              className={viewTab(t.on)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           onClick={() => navigate('/paper-lbo')}
-          className="flex min-h-[38px] items-center gap-2 rounded-lg px-3 text-[13px] text-ink transition-colors hover:bg-row hover:text-ink-strong"
+          className="-mb-px flex h-[43px] items-center gap-1.5 self-start pb-[14px] text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:text-ink-strong [&>svg]:text-icon-muted hover:[&>svg]:text-brand"
         >
-          <Calculator className="size-4 text-icon-muted" strokeWidth={1.75} aria-hidden="true" />
+          <Calculator className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           Paper LBO
         </button>
-        <RolePicker />
-      </div>
-      {/* Your list first; everything, with topics and filters, behind it */}
-      <div
-        ref={viewTabs}
-        role="tablist"
-        aria-label="Questions"
-        {...rovingTabs}
-        className="slide-indicator slide-underline mt-8 flex gap-6 border-b border-card-border max-[700px]:mt-5"
-      >
-        {[
-          { label: 'Your list', on: yours, url: yoursUrl },
-          {
-            label: 'All questions',
-            on: !yours,
-            url: questionsUrl({ ...view, yours: false, topic: chapter, tiers: [], page: 1 }),
-          },
-        ].map((t) => (
-          <button
-            key={t.label}
-            type="button"
-            role="tab"
-            aria-selected={t.on}
-            tabIndex={t.on ? 0 : -1}
-            onClick={() => !t.on && navigate(t.url)}
-            className={viewTab(t.on)}
-          >
-            {t.label}
-          </button>
-        ))}
       </div>
 
-      <div className="question-topics mt-6 max-[700px]:mt-4">
+      <div className="question-topics mt-5 max-[700px]:mt-4">
         {yours ? (
           // Your list's topics, with how many questions each has on it; the first topic by default
           <ChapterTabs
@@ -554,19 +557,17 @@ export function QuestionBank({
       </div>
 
       {/* Search, the study states, then one Filters menu; what's on shows after it as removable
-          chips, so nothing before them moves when a filter is turned on */}
-      <div className="question-toolbar mt-6 flex flex-wrap items-center gap-2 pb-[18px] max-[700px]:mt-4 max-[700px]:pb-3">
+          chips, so nothing before them moves when a filter is turned on. The menu's chips flow as
+          the toolbar's own items, so Filters keeps its place on the study states' line. Search
+          gives up width (to 200px) before anything wraps. On phones the menu opens from the
+          toolbar's left edge, wherever Filters lands, so it stays on screen. */}
+      <div className="question-toolbar mt-4 flex flex-wrap items-center gap-2 pb-4 max-[700px]:relative max-[700px]:mt-3 max-[700px]:gap-1.5 max-[700px]:pb-3 max-[700px]:[&_.relative:has(>[data-level=root])]:static [&>:last-child]:contents min-[701px]:[&>label]:max-w-[340px] min-[701px]:[&>label]:flex-[1_1_200px]">
         <ListSearch
           value={query}
           onChange={setQuery}
           label={yours ? 'Search your list' : 'Search all questions'}
         />
-        {/* Last on phones: Filters starts its line, so its menu opens on screen */}
-        <div
-          role="group"
-          aria-label="Question progress"
-          className="flex gap-2 max-[700px]:order-last"
-        >
+        <div role="group" aria-label="Question progress" className="flex gap-2 max-[700px]:gap-1.5">
           {scoreStates.map(({ label, band, hint, icon: Icon, color, filled, tint }) => {
             const on = scores.includes(band)
             return (
