@@ -23,8 +23,8 @@ export const PAUSE_TO_SEND = 3500
 // One composer for every AI conversation. With voice on it stays the same pill, as on a call: the
 // field still takes typing (Enter sends it), and mute and end take the place of dictate, voice and
 // send. `mode` sits in the free space before them: the AI Coach's removable mode chip, or the fixed
-// mode inside a conversation.
-// Without `onVoice` there is no voice button.
+// mode inside a conversation. `attachment` sits in a row above the field (a question attached in
+// study). Without `onVoice` there is no voice button; without `actions`, no + menu.
 export function AIComposer({
   value,
   onChange,
@@ -44,6 +44,7 @@ export function AIComposer({
   onMuteVoice,
   onEndVoice,
   mode,
+  attachment,
 }: {
   value: string
   onChange: (value: string) => void
@@ -65,6 +66,7 @@ export function AIComposer({
   onMuteVoice?: () => void
   onEndVoice?: () => void
   mode?: ReactNode
+  attachment?: ReactNode
 }) {
   const [notice, setNotice] = useState('')
   const menu = useRef<HTMLDetailsElement>(null)
@@ -98,8 +100,10 @@ export function AIComposer({
           send()
         }}
       >
+        {attachment && <div className="wsp-composer-attachment">{attachment}</div>}
         <details
           ref={menu}
+          hidden={actions.length === 0}
           className="wsp-composer-more"
           onKeyDown={(event) => {
             if (event.key === 'Escape' && menu.current) {

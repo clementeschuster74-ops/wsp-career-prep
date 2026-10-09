@@ -1,5 +1,6 @@
 import { CHAPTERS, CURRICULA, type Chapter } from './curriculum'
 import type { Question } from './questionMeta'
+import { normalize } from '@/lib/utils'
 
 // The Question Bank: our own interview questions with ideal answers. One JSON file per curriculum
 // section in ./questions (named by section id), so questions share the Study Sessions sections
@@ -71,3 +72,8 @@ export const questionById = (id: string) => BY_ID[id]
 
 // Every way this question is asked: the main wording first, then its variants.
 export const wordingsOf = (x: Question) => [x.q, ...(x.variants ?? [])]
+
+// The Question Bank's search: a question matches when its number, wordings or answer contain the
+// query (already `normalize`d; empty matches everything).
+export const matchesSearch = (x: Question, q: string) =>
+  !q || normalize(`${x.number} ${wordingsOf(x).join(' ')} ${x.a}`).includes(q)

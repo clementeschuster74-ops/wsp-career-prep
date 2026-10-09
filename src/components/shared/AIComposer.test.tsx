@@ -99,7 +99,7 @@ test('voice on keeps the pill: mute and end replace dictate, voice and send, and
     label: 'Message',
     onDictate: () => {},
     onVoice: () => {},
-    actions: [],
+    actions: [{ label: 'Choose lesson', onClick: () => {} }],
     voiceActive: true,
     onMuteVoice: mute,
     onEndVoice: end,
@@ -239,4 +239,22 @@ test('each mode can name what the composer is for', () => {
     'Answer in your own words',
   )
   expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+  // No actions, no + menu
+  expect(screen.getByLabelText('Coach actions').closest('details')).toHaveAttribute('hidden')
+})
+
+test('an attachment sits inside the composer', () => {
+  render(
+    <AIComposer
+      value=""
+      onChange={() => {}}
+      onSend={() => {}}
+      label="Your response"
+      onDictate={() => {}}
+      actions={[{ label: 'Attach', onClick: () => {} }]}
+      attachment={<span>ACC-1 attached</span>}
+    />,
+  )
+  expect(screen.getByText('ACC-1 attached').closest('form')).toHaveClass('wsp-ai-composer')
+  expect(screen.getByLabelText('Coach actions').closest('details')).not.toHaveAttribute('hidden')
 })

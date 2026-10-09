@@ -463,7 +463,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
                   speech.start(draft)
                 }
               }}
-              actions={[{ label: 'End interview and see results', onClick: end }]}
+              actions={[]}
               mode={<ModeLabel mode="mock" />}
             />
           </div>

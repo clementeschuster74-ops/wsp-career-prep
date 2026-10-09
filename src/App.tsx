@@ -121,7 +121,7 @@ export default function App() {
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [])
-  // Another saved conversation of a session (Start over opens a new one), or one found by search,
+  // Another saved conversation of a session (New conversation opens a new one), or one found by search,
   // opened at a message (`m`).
   const openConversation = (id: string, conversation: string, at?: number) => {
     navigate(
@@ -245,7 +245,6 @@ export default function App() {
             at={params.has('m') ? Number(params.get('m')) : undefined}
             // Another conversation (or a new one) reopens the session on it
             onOpenConversation={(id) => openConversation(lessonId!, id)}
-            onBack={() => goTo(PAGE_PATH.coaching)}
             onOpenLesson={openLesson}
           />
         ) : page === 'question-bank' ? (
