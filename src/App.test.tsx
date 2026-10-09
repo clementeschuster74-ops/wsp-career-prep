@@ -146,7 +146,7 @@ test('a question reopened from the sidebar goes back to its list, not the page y
   render(<App />)
   const nav = within(screen.getByRole('navigation', { name: 'Main' }))
   await openQuestionBank(user)
-  await user.click(screen.getByRole('button', { name: /^ACC-1\D/ }))
+  await user.click(screen.getByRole('button', { name: 'Open question ACC-1' }))
   expect(window.location.pathname).toBe('/questions/ACC-1')
 
   // Away to Mock Interviews, then back: the sidebar reopens the question
@@ -356,22 +356,21 @@ test('question bank shows 50 questions a page, with a choice of page size', asyn
   await user.selectOptions(pages.getByRole('combobox'), '50')
 })
 
-test('a row opens its question, while only the eye shows the answer inline and the star stays put', async () => {
+test('a row shows its answer inline, while the star and the arrow stay independent', async () => {
   resetProgress()
   const user = userEvent.setup()
   render(<App />)
   const row = await openQuestionBank(user)
   const listItem = within(row.closest('li')!)
-  const eye = listItem.getByRole('button', { name: 'Show answer' })
   const originalUrl = window.location.pathname + window.location.search
-  expect(row).not.toHaveAttribute('aria-expanded')
-  const answer = document.getElementById(eye.getAttribute('aria-controls')!)!
+  expect(row).toHaveAttribute('aria-expanded', 'false')
+  const answer = document.getElementById(row.getAttribute('aria-controls')!)!
   expect(answer).toHaveAttribute('inert')
 
-  // The eye shows the answer in place; its name follows what it does
-  await user.click(eye)
-  expect(eye).toHaveAccessibleName('Hide answer')
-  expect(eye).toHaveAttribute('aria-expanded', 'true')
+  // The row shows the answer in place
+  await user.click(row)
+  expect(window.location.pathname + window.location.search).toBe(originalUrl)
+  expect(row).toHaveAttribute('aria-expanded', 'true')
   expect(answer).toHaveTextContent(/income statement/i)
   expect(answer).not.toHaveAttribute('inert')
   expect(listItem.getByRole('region')).toBeVisible()
@@ -380,65 +379,56 @@ test('a row opens its question, while only the eye shows the answer inline and t
     'aria-pressed',
     'true',
   )
-  expect(eye).toHaveAttribute('aria-expanded', 'true')
+  expect(row).toHaveAttribute('aria-expanded', 'true')
   expect(window.location.pathname + window.location.search).toBe(originalUrl)
 
-  // Escape closes it and returns to the eye; the keyboard reopens it
+  // Escape closes it and returns to the row; the keyboard reopens it
   await user.keyboard('{Escape}')
-  expect(eye).toHaveAttribute('aria-expanded', 'false')
+  expect(row).toHaveAttribute('aria-expanded', 'false')
   expect(answer).toHaveAttribute('inert')
   expect(listItem.queryByRole('region')).not.toBeInTheDocument()
-  expect(eye).toHaveFocus()
+  expect(row).toHaveFocus()
   await user.keyboard('{Enter}')
-  expect(eye).toHaveAttribute('aria-expanded', 'true')
+  expect(row).toHaveAttribute('aria-expanded', 'true')
   await user.keyboard(' ')
-  expect(eye).toHaveAttribute('aria-expanded', 'false')
+  expect(row).toHaveAttribute('aria-expanded', 'false')
 
   // One answer open at a time
-  const secondEye = within(
-    screen.getByRole('button', { name: /^ACC-2\D/ }).closest('li')!,
-  ).getByRole('button', { name: 'Show answer' })
-  await user.click(eye)
-  await user.click(secondEye)
-  expect(eye).toHaveAttribute('aria-expanded', 'false')
-  expect(secondEye).toHaveAttribute('aria-expanded', 'true')
-  await user.click(eye)
-  expect(secondEye).toHaveAttribute('aria-expanded', 'false')
+  const secondRow = screen.getByRole('button', { name: /^ACC-2\D/ })
+  await user.click(row)
+  await user.click(secondRow)
+  expect(row).toHaveAttribute('aria-expanded', 'false')
+  expect(secondRow).toHaveAttribute('aria-expanded', 'true')
+  await user.click(row)
+  expect(secondRow).toHaveAttribute('aria-expanded', 'false')
   expect(window.location.pathname + window.location.search).toBe(originalUrl)
 
-  // The row itself (mouse or keyboard) opens the question; Back keeps the open answer
-  row.focus()
-  await user.keyboard('{Enter}')
+  // The arrow opens the question; Back keeps the open answer
+  await user.click(listItem.getByRole('button', { name: 'Open question ACC-1' }))
   expect(window.location.pathname).toBe('/questions/ACC-1')
   await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
   const restoredRow = await screen.findByRole('button', { name: /^ACC-1\D/ })
-  const restoredEye = within(restoredRow.closest('li')!).getByRole('button', {
-    name: 'Hide answer',
-  })
-  expect(restoredEye).toHaveAttribute('aria-expanded', 'true')
-  await user.click(restoredEye)
-  expect(restoredEye).toHaveAttribute('aria-expanded', 'false')
+  expect(restoredRow).toHaveAttribute('aria-expanded', 'true')
   await user.click(restoredRow)
-  expect(window.location.pathname).toBe('/questions/ACC-1')
+  expect(restoredRow).toHaveAttribute('aria-expanded', 'false')
 })
 
-test('the eye reveals an inline answer; the row opens the question page', async () => {
+test('the question reveals an inline answer; the arrow opens the question page', async () => {
   resetProgress()
   const user = userEvent.setup()
   render(<App />)
-  await openQuestionBank(user)
+  const row = await openQuestionBank(user)
 
-  // The eye shares the inline answer, and clicking again hides it.
-  const eye = screen.getAllByRole('button', { name: 'Show answer' })[0]
-  await user.click(eye)
-  const inlineAnswer = document.getElementById(eye.getAttribute('aria-controls')!)!
+  // The question shows the inline answer, and clicking again hides it.
+  await user.click(row)
+  const inlineAnswer = document.getElementById(row.getAttribute('aria-controls')!)!
   expect(inlineAnswer).toHaveTextContent(/income statement/i)
   expect(inlineAnswer).toHaveAttribute('aria-hidden', 'false')
-  await user.click(eye)
+  await user.click(row)
   expect(inlineAnswer).toHaveAttribute('aria-hidden', 'true')
 
-  // The row opens the question page, where the answer starts hidden.
-  await user.click(screen.getByRole('button', { name: /^ACC-1\D/ }))
+  // Only the arrow opens the question page, where the answer starts hidden.
+  await user.click(screen.getByRole('button', { name: 'Open question ACC-1' }))
   const crumb = within(screen.getByRole('navigation', { name: 'Breadcrumb' }))
   expect(
     screen.getByRole('heading', {
@@ -504,7 +494,9 @@ test('a question opened from a filtered list says so, and can widen to the whole
   const hard = shownCount()
   const firstHard = main().getAllByRole('button', { name: /^ACC-\d+/ })[0]
   const title = firstHard.querySelector('.font-medium.text-ink-strong')!.textContent!
-  await user.click(firstHard)
+  await user.click(
+    within(firstHard.closest('li')!).getByRole('button', { name: /^Open question ACC-/ }),
+  )
 
   // The page says how many filters are on; the menu says which, and where you are in the list
   await user.click(screen.getByRole('button', { name: 'Filters (1 on)' }))
@@ -543,7 +535,7 @@ test('the URL records where you are, so links and reloads land in the same place
   expect(window.location.search).toBe('?topic=valuation&difficulty=hard&score=none')
 
   // Opening a question adds a history entry; its back arrow is a real Back
-  await user.click(main().getAllByRole('button', { name: /^VAL-\d+\D/ })[0])
+  await user.click(main().getAllByRole('button', { name: /^Open question VAL-\d+/ })[0])
   expect(window.location.pathname).toMatch(/^\/questions\/VAL-\d+$/)
   await user.click(screen.getByRole('button', { name: 'Back to all questions' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
@@ -705,7 +697,7 @@ test('search looks across every topic, current topic first, on both pages', asyn
   render(<App />)
   expect(await screen.findByText('Also in other topics')).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 2, name: 'Valuation' })).toBeInTheDocument()
-  await user.click(main().getAllByRole('button', { name: /^VAL-\d+\D/ })[0])
+  await user.click(main().getAllByRole('button', { name: /^Open question VAL-\d+/ })[0])
   expect(
     within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByText('Valuation'),
   ).toBeInTheDocument()
@@ -1000,7 +992,7 @@ test('the Question Bank opens on your list for the role, with everything under A
   expect(main().queryByRole('group', { name: /: Always asked$/ })).not.toBeInTheDocument()
 
   // A question opened from the list steps through the list
-  await user.click(list.getByRole('button', { name: /^ACC-1\D/ }))
+  await user.click(list.getByRole('button', { name: 'Open question ACC-1' }))
   expect(window.location.pathname).toBe('/questions/ACC-1')
   expect(window.location.search).toBe('?list=yours&topic=accounting')
   await user.click(screen.getByRole('button', { name: 'Next question' }))

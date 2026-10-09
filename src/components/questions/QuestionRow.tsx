@@ -1,4 +1,4 @@
-import { ChevronRight, Eye, EyeOff, Star } from 'lucide-react'
+import { ChevronRight, Star } from 'lucide-react'
 import { useId, useRef } from 'react'
 import { toggleStar } from '@/data/progress'
 import { numberOf, type Question } from '@/data/questions'
@@ -8,7 +8,8 @@ import { cn } from '@/lib/utils'
 import { QuestionMeta, Tooltip } from './MetaIcons'
 import { AnswerText } from './AnswerText'
 
-// The whole row opens the question; the eye alone shows its answer inline, and the star saves it.
+// The whole row shows its answer inline (tinted while open); the star saves it and the arrow opens
+// the question's page.
 export function QuestionRow({
   question: x,
   tier,
@@ -26,10 +27,10 @@ export function QuestionRow({
   onOpen: () => void
 }) {
   const panelId = useId()
-  const eyeRef = useRef<HTMLButtonElement>(null)
+  const rowRef = useRef<HTMLButtonElement>(null)
   const closeAnswer = () => {
     onQuickToggle(false)
-    eyeRef.current?.focus()
+    rowRef.current?.focus()
   }
   const icon =
     'relative flex size-8 shrink-0 items-center justify-center rounded-md transition-colors'
@@ -49,10 +50,13 @@ export function QuestionRow({
           quickOpen && 'bg-tab',
         )}
       >
-        {/* Its click area stretches over the row; the eye and star sit above it */}
+        {/* Its click area stretches over the row; the star and arrow sit above it */}
         <button
+          ref={rowRef}
           type="button"
-          onClick={onOpen}
+          aria-expanded={quickOpen}
+          aria-controls={panelId}
+          onClick={() => onQuickToggle(!quickOpen)}
           className="question-row-summary mr-2 flex min-w-0 flex-1 items-start gap-3 py-5 text-left after:absolute after:inset-0"
         >
           {/* Permanent number, the same under any filter */}
@@ -66,28 +70,6 @@ export function QuestionRow({
             <QuestionMeta question={x} tier={tier} className="mt-1" />
           </span>
         </button>
-        <Tooltip label={quickOpen ? 'Hide answer' : 'Show answer'}>
-          <button
-            ref={eyeRef}
-            type="button"
-            aria-label={quickOpen ? 'Hide answer' : 'Show answer'}
-            aria-expanded={quickOpen}
-            aria-controls={panelId}
-            onClick={() => onQuickToggle(!quickOpen)}
-            className={cn(
-              icon,
-              quickOpen
-                ? 'text-brand hover:bg-brand-soft'
-                : 'text-icon-muted hover:bg-tab hover:text-ink-strong',
-            )}
-          >
-            {quickOpen ? (
-              <EyeOff className="size-4" strokeWidth={1.75} />
-            ) : (
-              <Eye className="size-4" strokeWidth={1.75} />
-            )}
-          </button>
-        </Tooltip>
         <Tooltip label={starred ? 'Unstar' : 'Star'}>
           <button
             type="button"
@@ -107,11 +89,16 @@ export function QuestionRow({
             <Star className="star-fill size-4" strokeWidth={1.75} />
           </button>
         </Tooltip>
-        <ChevronRight
-          aria-hidden="true"
-          className="question-row-open size-4 shrink-0 text-icon-muted"
-          strokeWidth={1.75}
-        />
+        <Tooltip label="Open question">
+          <button
+            type="button"
+            aria-label={`Open question ${numberOf(x)}`}
+            onClick={onOpen}
+            className={cn(icon, 'text-icon-muted hover:bg-tab hover:text-ink-strong')}
+          >
+            <ChevronRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          </button>
+        </Tooltip>
       </div>
 
       <div

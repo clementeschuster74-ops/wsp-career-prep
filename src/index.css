@@ -1963,8 +1963,8 @@ select {
   .app-workspace .ai-composer > button {
     min-width: 44px;
   }
-  /* The number shares its line with the eye and star; the text runs full width below. The whole
-     row opens the question. */
+  /* The number shares its line with the star and the arrow; the text runs full width below. The
+     whole row shows the answer. */
   .question-row-main {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -1977,9 +1977,6 @@ select {
   }
   .question-row-main > :nth-child(3) {
     grid-area: 1 / 3;
-  }
-  .question-row-open {
-    display: none;
   }
   .question-row-summary {
     grid-area: 1 / 1 / 3 / 4;
