@@ -39,7 +39,7 @@ try {
     await menu.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished.catch(()=>{}))));
     assert.deepEqual(await menu.boundingBox(),{x:0,y:0,width,height:844});
     await checkHeader(page,width,true);
-    const column=await page.locator('.sidebar-expanded-content').boundingBox();
+    const column=await page.locator('.sidebar-nav').boundingBox();
     assert.ok(Math.abs(column.x+column.width/2-width/2)<1,'Menu column is centered');
     if (Math.abs(column.x-16)>1 || Math.abs(column.width-(width-32))>1) {
       const failure=`${width}/${theme}/${reducedMotion}: navigation must use ${width-32}px with 16px gutters; got ${column.width}px at x=${column.x}`;
@@ -48,10 +48,9 @@ try {
     }
     const hierarchy=await page.locator('.sidebar-frame').evaluate(e=>{
       const nav=getComputedStyle(e.querySelector('.sidebar-link'));
-      const search=getComputedStyle(e.querySelector('.sidebar-history > button'));
-      return {navSize:parseFloat(nav.fontSize),searchSize:parseFloat(search.fontSize),weight:Number(nav.fontWeight),height:parseFloat(nav.height)};
+      return {weight:Number(nav.fontWeight),height:parseFloat(nav.height)};
     });
-    assert.ok(hierarchy.navSize>hierarchy.searchSize && hierarchy.weight>=600 && hierarchy.height>=56,'Main navigation carries more weight than secondary search');
+    assert.ok(hierarchy.weight>=600 && hierarchy.height>=56,'Main navigation rows are 56px and semibold');
     assert.deepEqual(await page.locator('main').boundingBox(),mainBefore,'Navigation never squeezes or moves the page');
     await page.screenshot({path:`output/mobile/navigation-centered-${width}-${reducedMotion}.png`});
     await page.getByRole('button',{name:'Close navigation',exact:true}).click();

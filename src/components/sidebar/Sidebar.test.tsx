@@ -13,6 +13,10 @@ const coach = vi.hoisted(() => ({ chats: [] as Chat[] }))
 vi.mock('@/data/coachChats', () => ({ useCoachChats: () => coach.chats }))
 
 const props = { onOpen: () => {}, onSearch: () => {}, onNewConversation: () => {} }
+const CONTROLS = ['New conversation', 'Search', 'Pinned', 'History']
+beforeEach(() => {
+  coach.chats = []
+})
 
 test('phone navigation starts collapsed and returns focus after choosing a destination', async () => {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 900px)' }))
@@ -22,7 +26,7 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   render(
     <>
       <Sidebar
-        page="question-bank"
+        page="coaching"
         onNavigate={navigate}
         {...props}
         onNewConversation={newConversation}
@@ -34,14 +38,24 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   expect(toggle).toHaveTextContent('Menu')
   expect(toggle.querySelector('svg')).toHaveClass('size-6', 'lucide-menu')
   expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
+  // The closed bar offers a new chat, as a chat app's does
+  await user.click(screen.getByRole('button', { name: 'New conversation' }))
+  expect(newConversation).toHaveBeenCalledOnce()
   await user.click(toggle)
   expect(toggle).toHaveAccessibleName('Close navigation')
   expect(toggle).toHaveTextContent('Close')
   const menu = within(screen.getByRole('dialog', { name: 'Navigation' }))
-  expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true')
-  // The full-screen menu carries the history too
-  expect(menu.getByRole('button', { name: /^Search history/ })).toBeInTheDocument()
-  expect(menu.getByRole('button', { name: /^Study sessions/ })).toBeInTheDocument()
+  expect(screen.getByRole('dialog', { name: 'Navigation' })).toHaveAttribute('aria-modal', 'true')
+  // The open menu has search in its header and New conversation under the nav (no flyouts)
+  expect(menu.getByRole('button', { name: 'Search' })).toHaveAttribute(
+    'aria-keyshortcuts',
+    'Meta+K',
+  )
+  expect(
+    within(menu.getByRole('group', { name: 'Chats' }))
+      .getAllByRole('button')
+      .map((b) => b.textContent),
+  ).toEqual(['New conversation'])
   expect(document.querySelector<HTMLElement>('main')!.inert).toBe(true)
   expect(document.body.style.overflow).toBe('hidden')
   await user.keyboard('{Shift>}{Tab}{/Shift}')
@@ -59,65 +73,85 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
   expect(toggle).toHaveFocus()
   expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
-  // New conversation closes the menu too
+  // New conversation closes the menu too, and so does the logo, which goes to Progress
   await user.click(toggle)
   await user.click(screen.getByRole('button', { name: 'New conversation' }))
-  expect(newConversation).toHaveBeenCalledOnce()
+  expect(newConversation).toHaveBeenCalledTimes(2)
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await user.click(toggle)
+  await user.click(screen.getByRole('button', { name: 'Wall Street Prep, go to Progress' }))
+  expect(navigate).toHaveBeenLastCalledWith('report-card')
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
   vi.unstubAllGlobals()
 })
 
-test('a wide screen collapses to an icon rail; the history and theme row become inert', async () => {
+test('a wide screen collapses to an icon rail that keeps the chat controls', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
-  resetProgress()
   const user = userEvent.setup()
   const newConversation = vi.fn()
+  const search = vi.fn()
   render(
     <Sidebar
-      page="question-bank"
+      page="coaching"
       onNavigate={() => {}}
       {...props}
+      onSearch={search}
       onNewConversation={newConversation}
     />,
   )
   const toggle = screen.getByRole('button', { name: 'Collapse sidebar' })
   expect(toggle.textContent).toBe('')
-  const history = screen.getByRole('button', { name: /^Study sessions\s*0$/ })
-  const historyBody = document.getElementById(history.getAttribute('aria-controls')!)!
-  const content = history.closest('.sidebar-history')!
-  await user.click(history)
-  expect(history).toHaveFocus()
-  expect(history).toHaveAttribute('aria-expanded', 'false')
-  expect(historyBody).toHaveAttribute('inert')
+  const footer = screen.getByRole('switch', { name: 'Dark theme' }).closest('.sidebar-footer')!
+  expect(
+    within(screen.getByRole('group', { name: 'Chats' }))
+      .getAllByRole('button')
+      .map((b) => b.textContent),
+  ).toEqual(['New conversation'])
   await user.click(toggle)
   expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBe(toggle)
   expect(toggle.querySelector('svg')).toHaveClass('size-6', 'lucide-menu')
   expect(toggle).toHaveFocus()
-  expect(content).toHaveAttribute('inert')
-  // The rail keeps every destination, named (its label is the hover/focus tooltip), and marks the
-  // current one; New conversation stays in it as an icon button.
+  expect(footer).toHaveAttribute('inert')
+  // The rail keeps every destination and chat control, named (its label is the hover/focus
+  // tooltip), and marks the current page.
   const rail = screen.getByRole('navigation', { name: 'Main' })
-  const current = screen.getByRole('button', { name: 'Question Bank' })
+  const current = screen.getByRole('button', { name: 'AI Coach' })
   expect(rail).toContainElement(current)
   expect(current).toHaveAttribute('aria-current', 'page')
-  expect(current.querySelector('.sidebar-label')).toHaveTextContent('Question Bank')
+  expect(current.querySelector('.sidebar-label')).toHaveTextContent('AI Coach')
   expect(screen.queryByRole('switch', { name: 'Dark theme' })).not.toBeInTheDocument()
-  const start = screen.getByRole('button', { name: 'New conversation' })
-  expect(start.querySelector('.sidebar-label')).toHaveTextContent('New conversation')
-  await user.click(start)
+  const chats = within(screen.getByRole('group', { name: 'Chats' })).getAllByRole('button')
+  expect(chats.map((b) => b.querySelector('.sidebar-label')?.textContent)).toEqual(CONTROLS)
+  await user.click(chats[0])
   expect(newConversation).toHaveBeenCalledOnce()
+  await user.click(chats[1])
+  expect(search).toHaveBeenCalledOnce()
+  expect(chats[1]).toHaveAttribute('aria-keyshortcuts', 'Meta+K')
   await user.click(toggle)
-  expect(content).not.toHaveAttribute('inert')
-  expect(screen.getByRole('button', { name: /^Study sessions\s*0$/ })).toBe(history)
-  expect(history).toHaveAttribute('aria-expanded', 'false')
-  expect(document.getElementById(historyBody.id)).toBe(historyBody)
+  expect(footer).not.toHaveAttribute('inert')
   vi.unstubAllGlobals()
 })
 
-test('the history stays current: newest activity first, live, with the open one marked', async () => {
+test('the chat controls show only on the AI Coach', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  const { rerender } = render(<Sidebar page="report-card" onNavigate={() => {}} {...props} />)
+  expect(screen.queryByRole('group', { name: 'Chats' })).not.toBeInTheDocument()
+  for (const name of CONTROLS) expect(screen.queryByRole('button', { name })).toBeNull()
+  rerender(<Sidebar page="coaching" onNavigate={() => {}} {...props} />)
+  expect(screen.getByRole('group', { name: 'Chats' })).toHaveClass('enter-fade')
+  rerender(<Sidebar page="question-bank" onNavigate={() => {}} {...props} />)
+  expect(screen.queryByRole('group', { name: 'Chats' })).not.toBeInTheDocument()
+  vi.unstubAllGlobals()
+})
+
+test('History lists study sessions, mocks and unpinned chats, newest first, live', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   vi.useFakeTimers({ toFake: ['Date'] })
   resetProgress()
+  coach.chats = [
+    { id: 't2', title: 'LBO returns', at: 2, pinned: true },
+    { id: 't1', title: 'DCF basics', at: 1, pinned: false },
+  ]
   const opened = vi.fn()
   const user = userEvent.setup()
   vi.setSystemTime(1_000)
@@ -126,38 +160,28 @@ test('the history stays current: newest activity first, live, with the open one 
   recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'shaky')
   go('/sessions/acc-fs-1')
   render(<Sidebar page="coaching" onNavigate={() => {}} {...props} onOpen={opened} />)
-  const sidebar = screen.getByRole('complementary')
-  const group = (name: RegExp) =>
-    document.getElementById(
-      within(sidebar).getByRole('button', { name }).getAttribute('aria-controls')!,
-    )!
-  const titles = () =>
-    within(group(/^Study sessions/))
+  await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
+  const trigger = screen.getByRole('button', { name: 'History' })
+  expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await user.click(trigger)
+  expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  const panel = within(screen.getByRole('dialog', { name: 'History' }))
+  const titles = (group: string) =>
+    within(panel.getByRole('region', { name: group }))
       .getAllByRole('button')
-      .map((b) => b.textContent)
+      .map((b) => b.querySelector('.truncate')!.textContent)
   const done = findLesson('acc-fs-1')!.lesson.title
   const started = findLesson('acc-fs-4')!.lesson.title
-  expect(within(sidebar).getByRole('button', { name: /^Study sessions\s*2$/ })).toBeInTheDocument()
-  // By last activity, not status or book order
-  expect(titles()).toEqual([started, done])
-  const open = within(group(/^Study sessions/)).getByRole('button', {
-    name: new RegExp(`^Complete ?${done}$`),
-  })
-  expect(open).toHaveAttribute('aria-current', 'true')
-  await user.click(open)
-  expect(opened).toHaveBeenCalledWith('acc-fs-1')
+  // By last activity, not status or book order, each group counted; pinned chats stay in Pinned
+  expect(titles('Study sessions')).toEqual([started, done])
+  expect(panel.getByRole('heading', { name: /^Study sessions\s*2$/ })).toBeInTheDocument()
+  expect(titles('Chats')).toEqual(['DCF basics'])
+  expect(panel.queryByRole('region', { name: 'Mock interviews' })).toBeNull()
 
-  // Studying again moves it to the top without a reload; a new session joins the list.
+  // Studying again moves it to the top without a reload; a mock joins its group.
   vi.setSystemTime(3_000)
   act(() => recordSessionConcept('acc-fs-1', syllabusFor('acc-fs-1')[0].id, 'understood'))
-  expect(titles()).toEqual([done, started])
-  vi.setSystemTime(4_000)
-  act(() => recordSessionConcept('acc-fs-3', syllabusFor('acc-fs-3')[0].id, 'shaky'))
-  expect(titles()[0]).toBe(findLesson('acc-fs-3')!.lesson.title)
-  expect(within(sidebar).getByRole('button', { name: /^Study sessions\s*3$/ })).toBeInTheDocument()
-
-  // Mock interviews too, by the same titles as the AI Coach's lists
-  expect(within(group(/^Mock interviews/)).getByText('No mock interviews yet.')).toBeInTheDocument()
+  expect(titles('Study sessions')).toEqual([done, started])
   act(() =>
     saveMock({
       id: 'm1',
@@ -175,37 +199,98 @@ test('the history stays current: newest activity first, live, with the open one 
       rounds: [],
     }),
   )
-  expect(
-    within(group(/^Mock interviews/)).getByRole('button', {
-      name: /^In progress ?Technical · Quick round$/,
-    }),
-  ).toBeInTheDocument()
-  expect(within(group(/^Chats/)).getByText('No chats yet.')).toBeInTheDocument()
+  expect(titles('Mock interviews')).toEqual(['Technical · Quick round'])
+
+  // The open session is marked; choosing it opens it, closes the panel and returns focus.
+  const open = panel.getByRole('button', { name: new RegExp(`^${done}`) })
+  expect(open).toHaveAttribute('aria-current', 'true')
+  await user.click(open)
+  expect(opened).toHaveBeenCalledWith('acc-fs-1')
+  expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  expect(trigger).toHaveFocus()
+  coach.chats = []
   resetProgress()
   vi.useRealTimers()
   go('/')
   vi.unstubAllGlobals()
 })
 
-test('Chats lists the Coach’s threads, newest first, and opens one in Ask', async () => {
+test('Pinned lists the pinned chats and opens one in Ask', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
-  coach.chats = [
-    { id: 't2', title: 'LBO returns', at: 2 },
-    { id: 't1', title: 'DCF basics', at: 1 },
-  ]
   const user = userEvent.setup()
-  render(<Sidebar page="report-card" onNavigate={() => {}} {...props} />)
-  const chats = screen.getByRole('button', { name: /^Chats\s*2$/, expanded: true })
-  const list = document.getElementById(chats.getAttribute('aria-controls')!)!
+  const first = render(<Sidebar page="coaching" onNavigate={() => {}} {...props} />)
+  await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
+  await user.click(screen.getByRole('button', { name: 'Pinned' }))
   expect(
-    within(list)
-      .getAllByRole('button')
-      .map((b) => b.textContent),
-  ).toEqual(['LBO returns', 'DCF basics'])
-  await user.click(within(list).getByRole('button', { name: 'DCF basics' }))
+    within(screen.getByRole('dialog', { name: 'Pinned' })).getByText('No pinned chats yet.'),
+  ).toBeInTheDocument()
+  first.unmount()
+  coach.chats = [
+    { id: 't2', title: 'LBO returns', at: 2, pinned: true },
+    { id: 't1', title: 'DCF basics', at: 1, pinned: false },
+  ]
+  render(<Sidebar page="coaching" onNavigate={() => {}} {...props} />)
+  await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
+  await user.click(screen.getByRole('button', { name: 'Pinned' }))
+  const panel = within(screen.getByRole('dialog', { name: 'Pinned' }))
+  expect(
+    panel.getAllByRole('button').map((b) => b.querySelector('.truncate')?.textContent),
+  ).toEqual(['LBO returns'])
+  await user.click(panel.getByRole('button', { name: /^LBO returns/ }))
   expect(window.location.pathname).toBe('/ask')
-  expect(takeCoachRequest()).toEqual({ kind: 'thread', id: 't1' })
+  expect(takeCoachRequest()).toEqual({ kind: 'thread', id: 't2' })
   coach.chats = []
   go('/')
+  vi.unstubAllGlobals()
+})
+
+test('expanded, Pinned and Recents list chats and sessions; a chat’s menu pins it', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  vi.useFakeTimers({ toFake: ['Date'] })
+  resetProgress()
+  vi.setSystemTime(1_500)
+  recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'shaky')
+  coach.chats = [
+    { id: 't3', title: 'LBO returns', at: 3_000, pinned: true },
+    { id: 't2', title: 'DCF basics', at: 2_000, pinned: false },
+    ...Array.from({ length: 8 }, (_, i) => ({
+      id: `old${i}`,
+      title: `Old chat ${i}`,
+      at: 100 - i,
+      pinned: false,
+    })),
+  ]
+  const search = vi.fn()
+  const user = userEvent.setup()
+  render(<Sidebar page="coaching" onNavigate={() => {}} {...props} onSearch={search} />)
+  const titles = (name: string) =>
+    within(screen.getByRole('region', { name }))
+      .getAllByRole('button')
+      .filter((b) => !b.hasAttribute('aria-haspopup'))
+      .map((b) => b.textContent)
+  expect(titles('Pinned')).toEqual(['LBO returns'])
+  // Unpinned chats and study sessions together, newest first, eight at most
+  expect(titles('Recents')).toEqual([
+    'DCF basics',
+    findLesson('acc-fs-4')!.lesson.title,
+    ...Array.from({ length: 6 }, (_, i) => `Old chat ${i}`),
+  ])
+  await user.click(screen.getByRole('button', { name: 'See all' }))
+  expect(search).toHaveBeenCalledOnce()
+  // The "…" menu pins a chat through the Coach; Escape closes the menu alone
+  const more = screen.getByRole('button', { name: 'More for DCF basics' })
+  await user.click(more)
+  expect(screen.getByRole('menuitem', { name: 'Pin' })).toHaveFocus()
+  await user.keyboard('{Escape}')
+  expect(screen.queryByRole('menu')).toBeNull()
+  expect(more).toHaveFocus()
+  await user.click(more)
+  await user.click(screen.getByRole('menuitem', { name: 'Pin' }))
+  expect(takeCoachRequest()).toEqual({ kind: 'pin', id: 't2', pinned: true })
+  await user.click(screen.getByRole('button', { name: 'More for LBO returns' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Unpin' }))
+  expect(takeCoachRequest()).toEqual({ kind: 'pin', id: 't3', pinned: false })
+  resetProgress()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
