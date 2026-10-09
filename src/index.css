@@ -2287,11 +2287,6 @@ select {
 .question-step {
   min-height: 48px;
 }
-@container (max-width: 520px) {
-  .question-step-preview {
-    display: none;
-  }
-}
 /* The keys, only where there's a keyboard to press them. */
 .key-hint {
   display: none;
@@ -2299,6 +2294,12 @@ select {
 @media (hover: hover) and (pointer: fine) {
   .key-hint {
     display: block;
+  }
+}
+@container (max-width: 520px) {
+  .question-step-preview,
+  .key-hint {
+    display: none;
   }
 }
 .key-hint kbd {
