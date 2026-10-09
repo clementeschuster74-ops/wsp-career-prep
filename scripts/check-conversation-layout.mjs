@@ -87,11 +87,11 @@ try {
     await noOverflow(page, `Study ${label}`);
     const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
     assert.ok(await breadcrumb.locator('ol').evaluate(el => el.scrollWidth <= el.clientWidth + 1), `${label}: breadcrumbs stay within their space`);
-    const back = await breadcrumb.getByRole('button', { name: 'Back to all sessions' }).boundingBox();
+    const back = await breadcrumb.getByRole('button', { name: 'Back to Study' }).boundingBox();
     assert.ok(back.width >= 44 && back.height >= 44, `${label}: back target remains 44px`);
     if ([1440, 390].includes(width)) await page.screenshot({ path: `${output}/conversation-study-${label}.png` });
 
-    await page.getByRole('button', { name: 'Ask Coach', exact: true }).click();
+    await page.evaluate(() => { location.hash = '#/ask' });
     const frame = await (await page.locator('iframe[title="Coach workspace"]').elementHandle()).contentFrame();
     const askInput = frame.locator('.coach-composer-input').first();
     await askInput.waitFor();

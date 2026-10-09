@@ -67,8 +67,8 @@ try {
   for(const theme of ['light','dark']) {
     const page=await browser.newPage({viewport:{width:896,height:849},reducedMotion:'reduce'});
     await page.addInitScript(theme=>localStorage.setItem('theme',theme),theme);
-    await page.goto(`${origin}/WSP%20Interview%20Prep.html#/coach`);
-    await page.getByRole('heading',{name:'AI Coach',exact:true}).waitFor();
+    await page.goto(`${origin}/WSP%20Interview%20Prep.html#/ask`);
+    await page.getByRole('navigation',{name:'Breadcrumb'}).waitFor();
     await page.locator('.module-workspace:not([data-loading]) iframe').waitFor();
     await checkHeader(page,896);
     await page.screenshot({path:`output/mobile/menu-coach-896-${theme}.png`});

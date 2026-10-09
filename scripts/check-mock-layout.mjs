@@ -47,9 +47,15 @@ try {
       const page = await context.newPage();
       const errors = []; page.on('pageerror', e => errors.push(e.message));
       await page.goto(`${app}#/mock-interviews`);
-      const start = page.getByRole('button', { name: 'Start a mock interview', exact: true });
-      await start.waitFor();
-      await roleControl(page);
+      // Mock interview's page: AI Coach / Mock interview, the composer with its chip, then the
+      // interviews. Phones set the role on the start screen instead (the breadcrumb has no room).
+      await page.getByRole('heading', { name: 'Practice for the real conversation.' }).waitFor();
+      if (width > 600) await roleControl(page);
+      const setUp = async () => {
+        await page.getByLabel('Coach actions').click();
+        await page.getByRole('button', { name: 'Set up an interview step by step', exact: true }).click();
+        await page.getByRole('dialog', { name: 'What kind of interview would you like to run?' }).waitFor();
+      };
       const cards = page.locator('.interview-suggestion');
       const card = cards.first();
       const background = () => card.evaluate(el => getComputedStyle(el).backgroundColor);
@@ -63,27 +69,14 @@ try {
       await card.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))));
       assert.equal(await background(), theme === 'dark' ? 'rgb(40, 54, 46)' : 'rgb(237, 242, 239)', 'Hover retains distinct feedback');
       await page.mouse.move(0, 0);
-      await card.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))));
-      const intro = await box(page.locator('.interview-welcome > p'));
-      const primary = await box(start);
-      assert.ok(primary.y >= intro.y + intro.height + 8, 'Start sits below its introduction, not detached to the right');
-      assert.ok(Math.abs(primary.x - intro.x) <= 1, 'Start aligns with introduction');
       const browse = page.getByRole('button', { name: 'Browse all interviews', exact: true });
-      assert.equal(await browse.evaluate(el => !!el.closest('.interview-start-actions')), true, 'Catalog action belongs with the primary path');
-      const catalogButton = await box(browse);
-      assert.ok(catalogButton.y + catalogButton.height <= height, 'Catalog action is visible without scrolling');
-      assert.ok(catalogButton.height >= 44 && primary.height >= 44, 'Both entry actions are touch-sized');
-      assert.ok(await browse.evaluate(el => parseFloat(getComputedStyle(el).borderTopWidth) >= 1), 'Catalog action has a visible boundary');
-      if (width <= 700) {
-        assert.ok(catalogButton.y >= primary.y + primary.height, 'Phone actions stack in task order');
-        assert.ok(Math.abs(primary.width - intro.width) < 1 && Math.abs(catalogButton.width - primary.width) < 1, 'Phone actions use available width');
-      }
+      assert.ok((await box(browse)).height >= 44, 'Catalog action is touch-sized');
+      assert.ok((await box(page.getByRole('button', { name: 'Remove Mock interview' }))).height >= (width <= 600 ? 44 : 36), 'Chip removal is touch-sized');
       await noOverflow(page);
       if ([1440, 896, 390].includes(width)) await page.screenshot({ path: `${output}/mock-home-${label}.png` });
 
-      await start.click();
-      await page.getByRole('dialog', { name: 'What kind of interview would you like to run?' }).waitFor();
-      await page.getByRole('button', { name: 'Back to Mock Interviews', exact: true }).click();
+      await setUp();
+      await page.getByRole('button', { name: 'Back to Mock interview', exact: true }).click();
       await browse.focus();
       await page.keyboard.press('Enter');
       const showRecommendations = page.getByRole('button', { name: 'Show recommendations', exact: true });
@@ -102,18 +95,17 @@ try {
       const answer = page.getByRole('textbox', { name: 'Your answer', exact: true });
       await answer.fill('Synthetic unsent saved interview draft');
       const mockUrl = page.url();
-      await page.getByRole('button', { name: 'Back to Mock Interviews', exact: true }).click();
-      const resume = page.getByRole('button', { name: 'Continue interview', exact: true });
+      await page.getByRole('button', { name: 'Back to Mock interview', exact: true }).click();
+      const resume = page.getByRole('region', { name: 'Continue' }).getByRole('button');
       await resume.waitFor();
-      await page.getByRole('button', { name: 'Start a new mock', exact: true }).click();
-      await page.getByRole('dialog', { name: 'What kind of interview would you like to run?' }).waitFor();
-      await page.getByRole('button', { name: 'Back to Mock Interviews', exact: true }).click();
+      await setUp();
+      await page.getByRole('button', { name: 'Back to Mock interview', exact: true }).click();
       await resume.click();
       assert.equal(page.url(), mockUrl, 'Continue reopens the same saved interview');
       assert.equal(await answer.inputValue(), 'Synthetic unsent saved interview draft');
       await page.reload(); await answer.waitFor();
       assert.equal(await answer.inputValue(), 'Synthetic unsent saved interview draft', 'Draft survives reload');
-      await page.getByRole('button', { name: 'Back to Mock Interviews', exact: true }).click();
+      await page.goto(`${app}#/coach`);
       const role = await roleControl(page);
       await role.focus();
       for (const key of ['Space', 'ArrowDown', 'Enter']) await page.keyboard.press(key);
@@ -127,21 +119,14 @@ try {
       await roleControl(page);
       await role.evaluate(el => el.style.removeProperty('appearance'));
       await role.selectOption('Investment Banking');
-      const headers = [];
-      for (const mode of ['Study', 'Ask Coach', 'Mock Interview']) {
-        await page.getByRole('navigation', { name: 'AI Coach modes' }).getByRole('button', { name: mode, exact: true }).click();
-        await roleControl(page);
-        headers.push(await box(page.locator('.ai-workspace-header')));
-        if (mode === 'Ask Coach') {
-          const frame = await (await page.locator('iframe[title="Coach workspace"]').elementHandle()).contentFrame();
-          const composer = frame.locator('.coach-composer').first(); await composer.waitFor();
-          const bounds = await box(composer), frameBounds = await box(page.locator('iframe[title="Coach workspace"]'));
-          assert.ok(bounds.y + bounds.height <= frameBounds.y + frameBounds.height + 1, 'Composer fits the retained content height');
-        }
-        await noOverflow(page);
-        if (width === 896) await page.screenshot({ path: `${output}/mock-header-${mode.toLowerCase().replaceAll(' ', '-')}-${label}.png` });
-      }
-      assert.equal(new Set(headers.map(h => h.height)).size, 1, 'Mode header height is stable');
+      // Ask's chat: the Coach's composer fits under its breadcrumb bar
+      await page.evaluate(() => { location.hash = '#/ask' });
+      const frame = await (await page.locator('iframe[title="Coach workspace"]').elementHandle()).contentFrame();
+      const composer = frame.locator('.coach-composer').first(); await composer.waitFor();
+      const bounds = await box(composer), frameBounds = await box(page.locator('iframe[title="Coach workspace"]'));
+      assert.ok(bounds.y + bounds.height <= frameBounds.y + frameBounds.height + 1, 'Composer fits the retained content height');
+      await noOverflow(page);
+      if (width === 896) await page.screenshot({ path: `${output}/ask-${label}.png` });
       for (const route of ['questions', 'progress']) {
         await page.goto(`${app}#/${route}`); const sharedRole = await roleControl(page);
         await sharedRole.selectOption(selected); await page.reload(); await sharedRole.waitFor();
@@ -150,7 +135,7 @@ try {
       }
       assert.deepEqual(errors, [], `${label}: no page errors`);
       assert.deepEqual(blocked.filter(request => !request.startsWith('GET ')), [], `${label}: no provider or mutation requests attempted`);
-      console.log(`PASS ${label}: start/catalog/resume/draft, roles, mode headers and layout`);
+      console.log(`PASS ${label}: start/catalog/resume/draft, roles, Ask height and layout`);
       await context.close();
     }
   }
