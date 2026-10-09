@@ -236,17 +236,36 @@ select {
   bottom: -8%;
   animation: orb-drift-a 13s ease-in-out infinite reverse;
 }
-.orb-speaking {
-  animation: orb-pulse 1.1s ease-in-out infinite;
+/* One breathing loop in every state; a state sets how far it swells (eased over 300ms) and Orb.tsx
+   sets how fast, so switching state never restarts it. */
+@property --orb-t {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
 }
-.orb-speaking .orb-cloud {
-  animation-duration: 3.5s;
+@property --orb-base {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.98;
 }
-.orb-listening {
+@property --orb-swell {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.03;
+}
+.orb {
+  scale: calc(var(--orb-base) + var(--orb-t) * var(--orb-swell));
   animation: orb-breathe 3.2s ease-in-out infinite;
+  transition:
+    --orb-base 300ms ease-out,
+    --orb-swell 300ms ease-out,
+    opacity 300ms ease-out;
+}
+.orb-speaking {
+  --orb-base: 1;
+  --orb-swell: 0.05;
 }
 .orb-thinking {
-  animation: orb-breathe 1.6s ease-in-out infinite;
   opacity: 0.85;
 }
 
@@ -268,22 +287,9 @@ select {
     transform: translate(-16%, 10%) rotate(-10deg);
   }
 }
-@keyframes orb-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-}
 @keyframes orb-breathe {
-  0%,
-  100% {
-    transform: scale(0.98);
-  }
   50% {
-    transform: scale(1.01);
+    --orb-t: 1;
   }
 }
 /* "Working on it" dots: a slow fade in turn, never a bounce. */
@@ -1024,12 +1030,172 @@ select {
   content: none;
 }
 
-/* Motion explains control ownership: menus arrive from their trigger, details open in place. */
+/* Motion explains control ownership: menus arrive from their trigger, details open in place. One
+   set of durations and one easing (DESIGN.md, Motion); Tailwind's transition utilities use them. */
 :root {
   --motion-feedback: 120ms;
   --motion-reveal: 180ms;
   --motion-disclosure: 220ms;
+  --motion-morph: 320ms;
+  --motion-grow: 480ms;
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@theme {
+  --default-transition-duration: var(--motion-feedback);
+  --default-transition-timing-function: var(--motion-ease-out);
+}
+
+/* One sliding indicator for segmented controls and underline tabs. useIndicator (lib/motion.ts)
+   measures the selected item into --x, --y, --w and --h; the ::before covers it as a pill (colored
+   with before: utilities) or, with .slide-underline, draws a 2px bar along its bottom edge. */
+@layer components {
+  .slide-indicator {
+    position: relative;
+  }
+  .slide-indicator > * {
+    position: relative;
+  }
+  .slide-indicator::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--w);
+    height: var(--h);
+    translate: var(--x) var(--y);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-feedback) var(--motion-ease-out);
+  }
+  .slide-indicator[data-indicator]::before {
+    opacity: 1;
+  }
+  .slide-indicator[data-indicator='slide']::before {
+    transition-property: opacity, translate, width, height;
+    transition-duration: var(--motion-feedback), var(--motion-reveal), var(--motion-reveal),
+      var(--motion-reveal);
+  }
+  .slide-underline::before {
+    height: 2px;
+    translate: var(--x) calc(var(--y) + var(--h) - 2px);
+    background: var(--color-brand);
+  }
+}
+
+/* In a sliding list the bar replaces viewTab's own per-tab underline. */
+.slide-underline > [role='tab'] {
+  border-bottom-color: transparent;
+}
+
+/* A star fills by fading its fill in, not by swapping icons. */
+.star-fill {
+  fill: currentColor;
+  fill-opacity: 0;
+  transition: fill-opacity var(--motion-feedback) var(--motion-ease-out);
+}
+[aria-pressed='true'] > .star-fill {
+  fill-opacity: 1;
+}
+
+/* Data marks grow in from zero when first shown, then ease to new values. */
+.meter-fill {
+  transition: width var(--motion-morph) var(--motion-ease-out);
+}
+.trend-bar {
+  transition:
+    height var(--motion-morph) var(--motion-ease-out),
+    opacity var(--motion-feedback);
+}
+@keyframes wsp-grow-x {
+  from {
+    width: 0;
+  }
+}
+@keyframes wsp-grow-y {
+  from {
+    height: 0;
+  }
+}
+
+/* Mount entrances, never replayed: what just arrived fades in from a few pixels away. */
+@keyframes wsp-enter {
+  from {
+    opacity: var(--enter-opacity, 0);
+    translate: var(--enter-x, 0) var(--enter-y, 0);
+    scale: var(--enter-scale, 1);
+  }
+}
+@keyframes wsp-exit {
+  to {
+    opacity: var(--exit-opacity, 0);
+    translate: var(--exit-x, 0) var(--exit-y, 0);
+  }
+}
+.enter-rise {
+  --enter-y: 8px;
+  --enter-time: var(--motion-disclosure);
+}
+.enter-message {
+  --enter-y: 6px;
+}
+.enter-message[data-speaker='student'] {
+  --enter-x: 8px;
+  --enter-y: 0;
+}
+.enter-pop {
+  --enter-scale: 0.92;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.enter-fade, .enter-rise, .enter-message, .enter-pop) {
+    animation: wsp-enter var(--enter-time, var(--motion-reveal)) var(--motion-ease-out) backwards;
+  }
+  .meter-fill {
+    animation: wsp-grow-x var(--motion-grow) var(--motion-ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+  .trend-bar {
+    animation: wsp-grow-y var(--motion-grow) var(--motion-ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 20ms);
+  }
+  /* Dialogs: the backdrop fades; a centered dialog rises 6px from 98%, a drawer slides in from its
+     edge. Closing (data-closing, see exit() in lib/motion.ts) plays the reverse, faster. */
+  .workspace-modal[open]::backdrop {
+    animation: wsp-enter var(--motion-reveal) ease-out;
+  }
+  .workspace-modal[open] > * {
+    --enter-y: 6px;
+    --enter-scale: 0.98;
+    animation: wsp-enter var(--motion-reveal) var(--motion-ease-out);
+  }
+  .workspace-modal[data-drawer] > * {
+    --enter-opacity: 1;
+    --enter-x: 100%;
+    --enter-y: 0;
+    --enter-scale: 1;
+    animation-duration: var(--motion-disclosure);
+  }
+  .workspace-modal[data-closing]::backdrop {
+    animation: wsp-exit var(--motion-feedback) ease-out forwards;
+  }
+  .workspace-modal[data-closing] > * {
+    --exit-y: 4px;
+    animation: wsp-exit var(--motion-feedback) ease-out forwards;
+  }
+  .workspace-modal[data-drawer][data-closing] > * {
+    --exit-opacity: 1;
+    --exit-x: 100%;
+    --exit-y: 0;
+    animation-duration: var(--motion-reveal);
+  }
+  .app-shell .wsp-popover[data-closing] {
+    animation: wsp-exit var(--motion-feedback) ease-out forwards;
+  }
+}
+/* The theme switch crossfades the whole page once (theme.ts), instead of transitioning every element. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-reveal);
 }
 .interview-action,
 .interview-primary,
@@ -1051,6 +1217,13 @@ select {
     transform: translateY(0);
   }
 }
+@keyframes wsp-submenu-grow {
+  from {
+    height: 0;
+    padding-block: 0;
+    opacity: 0;
+  }
+}
 @keyframes wsp-submenu-open {
   from {
     opacity: 0.65;
@@ -1062,12 +1235,26 @@ select {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .app-shell [role='menu'] {
+  .app-shell :is([role='menu'], .wsp-popover) {
     animation: wsp-menu-open var(--motion-reveal) var(--motion-ease-out);
     transform-origin: top left;
   }
   .app-shell [role='menu'][data-level]:not([data-level='root']) {
     animation-name: wsp-submenu-open;
+  }
+  /* Below 1100px a facet's options open inside the menu (see the max-width: 1100px block), so
+     they drop in place, growing to their height where the browser can animate to auto. */
+  @media (max-width: 1100px) {
+    .app-shell [role='menu'][data-level]:not([data-level='root']) {
+      animation-name: wsp-menu-open;
+    }
+    @supports (interpolate-size: allow-keywords) {
+      .app-shell [role='menu'][data-level]:not([data-level='root']) {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        animation: wsp-submenu-grow var(--motion-disclosure) var(--motion-ease-out);
+      }
+    }
   }
   @supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
     .setup-disclosure {
@@ -1559,6 +1746,7 @@ select {
 }
 @media (prefers-reduced-motion: reduce) {
   .ai-workspace-modes::before,
+  .slide-indicator::before,
   .sidebar-frame,
   .sidebar-logo,
   .sidebar-expanded-content,
@@ -1569,42 +1757,25 @@ select {
   }
 }
 
+/* The drill and the answer's controls share the first row and stay put; the answer opens below. */
 .answer-surface {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'drill header' 'body body';
   column-gap: 16px;
   align-items: center;
 }
-.answer-surface[data-open='true'] {
-  grid-template-areas: 'header header' 'body body' 'drill drill';
-}
-.answer-header {
-  grid-area: header;
-}
-.answer-reveal {
-  grid-area: body;
+.answer-surface > .answer-reveal {
+  grid-column: 1 / -1;
 }
 .answer-drill {
-  grid-area: drill;
   justify-self: start;
 }
-.answer-surface[data-open='false'] .answer-header > span {
-  display: none;
-}
-.answer-surface[data-open='false'] .answer-drill {
-  margin-top: 0;
-}
-/* Phones stack the card: the drill first while the answer is hidden, after it once shown. */
+/* Phones stack the card: the drill, then the answer's controls, then the answer. */
 @media (max-width: 700px) {
   .answer-surface {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'drill' 'header' 'body';
   }
-  .answer-surface[data-open='true'] {
-    grid-template-areas: 'header' 'body' 'drill';
-  }
-  .answer-surface[data-open='false'] .answer-header {
+  .answer-header {
     margin-top: 8px;
   }
   .answer-drill {

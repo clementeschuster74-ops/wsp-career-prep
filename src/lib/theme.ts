@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { reducedMotion } from './motion'
 
 export type Theme = 'light' | 'dark'
 
@@ -9,7 +10,11 @@ export function useTheme() {
     document.documentElement.classList.contains('dark') ? 'dark' : 'light',
   )
   const setTheme = (next: Theme) => {
-    document.documentElement.classList.toggle('dark', next === 'dark')
+    // One quick crossfade of the whole page (see ::view-transition in index.css); instant where
+    // that isn't supported or motion is reduced.
+    const apply = () => document.documentElement.classList.toggle('dark', next === 'dark')
+    if (document.startViewTransition && !reducedMotion()) document.startViewTransition(apply)
+    else apply()
     try {
       localStorage.setItem('theme', next)
     } catch {

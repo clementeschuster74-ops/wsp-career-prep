@@ -230,6 +230,42 @@ Gently rounded and consistent: small controls and fields at 6px, buttons and mos
 larger panels and composers at 10 to 12px, pills and avatars fully round. Borders are 1px hairlines;
 the selected tab is a 2px Bankers' Green underline, not a filled pill.
 
+## Motion
+
+Calm, precise, fast. Motion explains a state change (what moved, what opened, what is selected);
+it never decorates, bounces, overshoots or loops (the voice orb is the one ambient loop), and it
+never delays a result: state changes at once and the animation runs on top.
+
+- **Tokens** (`:root` in `src/index.css`, the only source; Tailwind's `transition-*` utilities
+  default to them, and `lib/motion.ts` reads them): feedback 120ms (hover colors, exits), reveal
+  180ms (sliding indicators, menus, popovers, small entrances), disclosure 220ms (height changes,
+  drawers, panels), morph 320ms (a data mark easing to a new value), grow 480ms (a data mark's first
+  appearance). One easing, `--motion-ease-out` `cubic-bezier(0.16, 1, 0.3, 1)`; only the star's
+  swell uses ease-in-out.
+- **The sliding indicator.** Every segmented control and underline tab list has one indicator
+  that slides to the selection instead of each item restyling itself: `useIndicator` measures the
+  selected item into `--x/--y/--w/--h` on a `.slide-indicator` container, whose `::before` is the
+  pill (colored with `before:` utilities) or, with `.slide-underline`, the 2px Bankers' Green bar.
+  It snaps into place when it first shows or the layout resizes and fades out when nothing is
+  selected. Used by Practice's range and view tabs, the Question Bank's view tabs and Mastered |
+  Weak, and the Score trend's week marker. Labels keep one weight so nothing shifts under it.
+- **Height** changes ease with the `.answer-reveal` grid-rows pattern (answers, wordings) or, when
+  content is swapped, `useHeightShift` (Practice's views, This week's goals form) with the new
+  content fading in. Content-sized controls never move while something opens below them.
+- **Entrances** play once on mount, never on re-render: `.enter-fade`, `.enter-rise` (8px, a drill
+  or answer card), `.enter-message` (6px; the learner's bubble comes from the right), `.enter-pop`
+  (chips, counts, the search clear). Data marks (`.meter-fill`, `.trend-bar`) grow from zero on first
+  view, the level ladder 60ms apart.
+- **Overlays**: menus and popovers (`.wsp-popover`) drop 4px in; dialogs fade their backdrop and
+  rise 6px from 98%; drawers slide in from their edge. Exits are faster and play before unmount
+  (`exit()` sets `data-closing`); focus returns as before.
+- **Theme** changes crossfade the whole page once with a view transition, not per-element
+  transitions.
+- **Reduced motion**: every keyframe sits under `prefers-reduced-motion: no-preference`;
+  transitions inside `.app-shell` and the indicators' `::before` drop to 0s; `lib/motion.ts` skips
+  its animations, so everything still changes, instantly. Never animate focus rings, number
+  count-ups, typing effects, search results, list reorders or page-wide entrance cascades.
+
 ## Components
 
 ### Buttons
@@ -271,8 +307,9 @@ Refined and restrained.
 - **Sidebar:** Sidebar Wash background, icon plus label rows. The active item is Bankers' Green Soft
   with Bankers' Green semibold text; hover is Row Tint. Collapses to an icon rail; becomes a menu
   on phones.
-- **Tabs** ("Your list" / "All questions"): text tabs on a hairline baseline; selected is Ink Strong
-  with a 2px Bankers' Green underline, unselected is Muted.
+- **Tabs** ("Your list" / "All questions"): medium-weight text tabs on a hairline baseline;
+  selected is Ink Strong over a 2px Bankers' Green underline that slides between tabs, unselected
+  is Muted.
 
 ### Question Row (signature)
 
@@ -321,9 +358,8 @@ recolored generic chatbot.
 - **Do** keep surfaces flat at rest and use tone plus hairlines for structure.
 - **Do** keep every interactive target at least 44px on touch, with the 2px Progress Green focus
   ring visible, and honor `prefers-reduced-motion`.
-- **Do** use the motion tokens: feedback 120ms, reveal 180ms, disclosure 220ms, easing
-  `cubic-bezier(0.16, 1, 0.3, 1)`. Motion communicates state and continuity, and never delays access
-  to content.
+- **Do** use the motion tokens and the shared indicator (see Motion). Motion communicates state
+  and continuity, and never delays access to content.
 - **Do** show the study states as Mastered | Weak, then Starred: Mastered and Weak are the two ends
   of one score (a single choice), Starred is a bookmark that combines with either. Flag reports a
   problem and is never a bookmark.
