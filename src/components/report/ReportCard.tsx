@@ -13,7 +13,7 @@ import { findLesson } from '@/data/sessions'
 import { sessionStatus } from '@/data/sessionStatus'
 import { useWeakLessons } from '@/lib/weakLessons'
 import { PAGE_PATH } from '@/lib/routes'
-import { Bar, MockSummary, Panel, RecentActivity, ThisWeek } from './Dashboard'
+import { Bar, MockSummary, Panel, RecentActivity, secondaryButton, ThisWeek } from './Dashboard'
 import { Practice } from './Practice'
 import { ScoreTrend } from './ScoreTrend'
 import type { Question } from '@/data/questions'
@@ -64,12 +64,13 @@ export function ReportCard() {
       </div>
 
       {/* The level for the role, always with what it's based on */}
-      <section aria-labelledby="level-title" className="mt-8">
-        <div className="flex items-center justify-between gap-3">
-          <Title id="level-title">Your level</Title>
-          <HowItWorks role={role} />
-        </div>
-        <div className="report-level mt-3 grid gap-x-10 gap-y-5 rounded-xl border border-card-border bg-surface px-5 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)] md:items-center">
+      <Panel
+        id="level-title"
+        title="Your level"
+        action={<HowItWorks role={role} />}
+        className="mt-8"
+      >
+        <div className="grid gap-x-10 gap-y-5 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)] md:items-center">
           <div className="min-w-0">
             <p className="text-[22px] leading-7 font-semibold text-ink-strong">
               {card.overall.level}
@@ -103,7 +104,7 @@ export function ReportCard() {
             />
           </dl>
         </div>
-      </section>
+      </Panel>
 
       <Practice progress={progress} />
 
@@ -111,7 +112,15 @@ export function ReportCard() {
         <ScoreTrend progress={progress} className="lg:col-span-2" />
         <MockSummary progress={progress} />
       </div>
-      <div className="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-2">
+      {/* Each card as tall as what's in it; on a first visit both empty cards line up */}
+      <div
+        className={cn(
+          'mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-2',
+          [progress.drills, progress.conversations, progress.mocks].some(
+            (x) => Object.keys(x).length,
+          ) && 'items-start',
+        )}
+      >
         <RecentActivity progress={progress} />
         <WeakSpots weak={weak} />
       </div>
@@ -240,7 +249,7 @@ function WeakSpots({ weak }: { weak: Record<string, string[]> }) {
             <button
               type="button"
               onClick={() => navigate(`${PAGE_PATH.coaching}/${lessonId}`)}
-              className="flex min-h-9 items-center gap-1 rounded-md border border-card-border-hover bg-surface px-2.5 text-[12px] whitespace-nowrap text-ink hover:bg-row"
+              className={secondaryButton}
             >
               Study it
               <ArrowRight className="size-3.5" strokeWidth={2} />
@@ -368,15 +377,16 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
         {action ? (
           <button
             type="button"
+            aria-label={`${action.label}: ${t.topic}`}
             onClick={() => navigate(action.to)}
-            className="flex min-h-8 items-center gap-1 rounded-md border border-card-border-hover bg-surface px-2.5 text-[12px] whitespace-nowrap text-ink hover:bg-row"
+            className={secondaryButton}
           >
             {action.label}
             <ArrowRight className="size-3.5" strokeWidth={2} />
           </button>
         ) : (
           <span className="flex items-center gap-1 text-[12px] font-medium text-ink-strong">
-            <Check className="size-3.5 text-level-easy" strokeWidth={2.5} />
+            <Check className="size-3.5 text-level-easy" strokeWidth={2} />
             Done
           </span>
         )}
@@ -403,11 +413,19 @@ function HowItWorks({ role }: { role: Role }) {
     }
   }, [open])
   return (
-    <div ref={rootRef} className="relative">
+    <div
+      ref={rootRef}
+      className="relative"
+      // Tabbing away closes it, so it never covers what has focus
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+      }}
+    >
       <button
         type="button"
         aria-label="How your level is worked out"
         aria-expanded={open}
+        aria-controls="level-explanation"
         onClick={() => setOpen((o) => !o)}
         className="flex size-8 items-center justify-center rounded-md text-icon-muted hover:bg-row hover:text-ink-strong"
       >
@@ -415,6 +433,7 @@ function HowItWorks({ role }: { role: Role }) {
       </button>
       {open && (
         <div
+          id="level-explanation"
           role="dialog"
           aria-label="How your level is worked out"
           className="report-explanation absolute top-full right-0 z-30 mt-1.5 w-[340px] space-y-2.5 rounded-xl border border-card-border bg-surface p-4 text-[12.5px] leading-normal text-card-body shadow-lg"
