@@ -147,9 +147,10 @@ export function AIComposer({
                 key="mic"
                 type="button"
                 className="wsp-composer-mute"
+                // One name, its state in aria-pressed; the tooltip says the same
                 aria-label="Mute microphone"
                 aria-pressed={voiceMicOff}
-                title={voiceMicOff ? 'Turn microphone on' : 'Mute microphone'}
+                title="Mute microphone"
                 disabled={disabled}
                 onClick={onMuteVoice}
               >
