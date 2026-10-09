@@ -5,8 +5,9 @@ import { TIER_LABEL, type ListTier } from '@/data/questionMeta'
 import { cn } from '@/lib/utils'
 
 // Small dark label beside its child on hover and keyboard focus: above it, below it (from its left
-// edge, where a centered one could run off a phone screen), or to its left where rows would clip it. The child carries the accessible name itself; the bubble is decoration, unless
-// it has an `id` for the child's aria-describedby.
+// or right edge, where a centered one could run off a phone screen), or to its left where rows
+// would clip it. The child carries the accessible name itself; the bubble is decoration, unless it
+// has an `id` for the child's aria-describedby.
 export function Tooltip({
   label,
   side = 'top',
@@ -14,7 +15,7 @@ export function Tooltip({
   children,
 }: {
   label: string
-  side?: 'top' | 'left' | 'bottom' | 'bottom-start'
+  side?: 'top' | 'left' | 'bottom' | 'bottom-start' | 'bottom-end'
   id?: string
   children: ReactNode
 }) {
@@ -33,7 +34,9 @@ export function Tooltip({
               ? 'top-full left-1/2 mt-1.5 -translate-x-1/2'
               : side === 'bottom-start'
                 ? 'top-full left-0 mt-1.5'
-                : 'top-1/2 right-full mr-1.5 -translate-y-1/2',
+                : side === 'bottom-end'
+                  ? 'top-full right-0 mt-1.5'
+                  : 'top-1/2 right-full mr-1.5 -translate-y-1/2',
         )}
       >
         {label}
