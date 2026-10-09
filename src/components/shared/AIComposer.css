@@ -18,9 +18,9 @@
   background: color-mix(in srgb, var(--color-page) 94%, var(--color-ink) 6%);
   box-shadow: none;
 }
+/* Focus firms the border to Control Border (3:1) instead of a ring; the caret marks the field. */
 .ai-composer.wsp-ai-composer:has(textarea:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 3px;
+  border-color: var(--color-control-border);
 }
 .ai-composer.wsp-ai-composer textarea {
   field-sizing: content;
