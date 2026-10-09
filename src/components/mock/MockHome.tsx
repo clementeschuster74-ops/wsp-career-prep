@@ -1,116 +1,62 @@
-import { ArrowLeft, ArrowRight, List, Search } from 'lucide-react'
+import { ArrowRight, Search } from 'lucide-react'
 import { useState } from 'react'
+import { Breadcrumb } from '@/components/shared/Breadcrumb'
+import { RolePicker } from '@/components/shared/RolePicker'
 import { DIFFICULTIES, sourceQuestions } from '@/data/mock'
-import { mocksByDate, mockTitle, useProgress } from '@/data/progress'
+import { useProgress } from '@/data/progress'
+import { openMockSetup } from '@/lib/coachMode'
 import { useRole } from '@/lib/role'
-import { navigate } from '@/lib/router'
-import { PAGE_PATH } from '@/lib/routes'
 import { suggestionsFor, type Suggestion } from './suggestions'
 
-const coordinate = (start?: string) =>
-  navigate(`${PAGE_PATH['mock-interviews']}/new${start ? `?start=${start}` : ''}`)
-
+// Every interview for the role (/mock-interviews), reached from Sessions' "Browse all interviews":
+// suggested ones from the student's record first, then the role's catalog, with a search.
 export function MockHome() {
   const progress = useProgress()
   const role = useRole()
   const lists = { drills: progress.drills, starred: progress.starred }
   const all = suggestionsFor(role, (s) => sourceQuestions(s, role, lists).length, progress.drills)
-  const ongoing = mocksByDate(progress).find((m) => !m.done && m.role === role)
-  const [browse, setBrowse] = useState(false)
   const [query, setQuery] = useState('')
-  const shown = browse
-    ? all.filter((item) =>
-        `${item.title} ${item.detail}`.toLowerCase().includes(query.trim().toLowerCase()),
-      )
-    : all.slice(0, 2)
+  const shown = all.filter((item) =>
+    `${item.title} ${item.detail}`.toLowerCase().includes(query.trim().toLowerCase()),
+  )
 
   return (
-    <div className="interview-home">
-      <section className="interview-welcome" aria-labelledby="interview-welcome-title">
-        <h2 id="interview-welcome-title">
-          {ongoing ? 'Pick up where you left off.' : 'Practice for the real conversation.'}
-        </h2>
-        <p>
-          {ongoing
-            ? `${mockTitle(ongoing)}. Your answers and progress are saved.`
-            : 'Work through a realistic mock. Get focused feedback when you finish.'}
-        </p>
-        <div className="interview-start-actions">
-          <button
-            type="button"
-            className="interview-primary"
-            onClick={() =>
-              ongoing ? navigate(`${PAGE_PATH['mock-interviews']}/${ongoing.id}`) : coordinate()
-            }
-          >
-            {ongoing ? 'Continue interview' : 'Start a mock interview'}
-            <ArrowRight size={17} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="interview-action"
-            aria-expanded={browse}
-            aria-controls="interview-suggestions"
-            onClick={() => {
-              setBrowse(!browse)
-              setQuery('')
-            }}
-          >
-            {browse ? 'Show recommendations' : 'Browse all interviews'}
-            {browse ? (
-              <ArrowLeft size={17} aria-hidden="true" />
-            ) : (
-              <List size={17} aria-hidden="true" />
-            )}
-          </button>
-          {ongoing && (
-            <button type="button" className="interview-secondary" onClick={() => coordinate()}>
-              Start a new mock
-            </button>
-          )}
-        </div>
-      </section>
-
-      <section aria-labelledby="interview-options-title" className="interview-options">
-        <div className="interview-options-heading">
-          <h3 id="interview-options-title">
-            {browse ? 'All interviews' : 'A good place to start'}
-          </h3>
-        </div>
-        {browse && (
-          <label className="interview-catalog-search">
-            <Search size={16} strokeWidth={1.75} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="Find an interview"
-              placeholder="Find an interview"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
+    <div className="mx-auto max-w-[1024px] pt-3 pb-16">
+      <Breadcrumb mode="mock" current="All interviews">
+        <span className="ml-auto max-[600px]:hidden">
+          <RolePicker />
+        </span>
+      </Breadcrumb>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <h1>All interviews</h1>
+        <label className="interview-catalog-search">
+          <Search size={16} strokeWidth={1.75} aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Find an interview"
+            placeholder="Find an interview"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+      </div>
+      <div id="interview-suggestions" className="interview-suggestions mt-6" data-browsing>
+        {shown.map((item) => (
+          <SuggestionRow key={item.id} item={item} />
+        ))}
+        {!shown.length && (
+          <p className="interview-no-results" role="status">
+            No interviews match “{query}”. Try a topic or interview type.
+          </p>
         )}
-        <div
-          id="interview-suggestions"
-          className="interview-suggestions"
-          data-browsing={browse || undefined}
-        >
-          {shown.map((item) => (
-            <SuggestionRow key={item.id} item={item} />
-          ))}
-          {!shown.length && (
-            <p className="interview-no-results" role="status">
-              No interviews match “{query}”. Try a topic or interview type.
-            </p>
-          )}
-        </div>
-      </section>
+      </div>
     </div>
   )
 }
 
 function SuggestionRow({ item }: { item: Suggestion }) {
   return (
-    <button type="button" className="interview-suggestion" onClick={() => coordinate(item.id)}>
+    <button type="button" className="interview-suggestion" onClick={() => openMockSetup(item.id)}>
       <span className="interview-suggestion-copy">
         <span className="interview-suggestion-title">{item.title}</span>
         <span className="interview-suggestion-detail">{item.detail}</span>

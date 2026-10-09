@@ -48,11 +48,21 @@ export const rovingTabs = {
   },
 }
 
-// A page's view tabs ("Your list" / "All questions"): text on a hairline baseline, the selected one
-// underlined in the brand green (by a sliding bar in a .slide-underline list). One weight either
+// A page's view tabs ("Your list" / "All questions") in a .slide-underline list: text on a hairline
+// baseline, the selected one underlined by the list's sliding brand-green bar. One weight either
 // way, so labels don't shift.
 export const viewTab = (on: boolean) =>
   cn(
-    '-mb-px h-[43px] border-b-2 pb-3 text-[14px] font-medium whitespace-nowrap transition-colors',
-    on ? 'border-brand text-ink-strong' : 'border-transparent text-muted hover:text-ink-strong',
+    '-mb-px h-[43px] pb-[14px] text-[14px] font-medium whitespace-nowrap transition-colors',
+    on ? 'text-ink-strong' : 'text-muted hover:text-ink-strong',
   )
+
+// When something happened, in days: Today, Yesterday, 3 days ago, then the date.
+export function relativeDay(t: number, now = Date.now()) {
+  const midnight = (x: number) => new Date(x).setHours(0, 0, 0, 0)
+  const days = Math.round((midnight(now) - midnight(t)) / 86_400_000)
+  if (days <= 0) return 'Today'
+  if (days === 1) return 'Yesterday'
+  if (days < 7) return `${days} days ago`
+  return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}

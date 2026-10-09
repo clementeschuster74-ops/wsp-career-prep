@@ -1,9 +1,10 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import App from './App'
+import { navigate } from './lib/router'
 
-it('groups Study, Coach and mocks under one sidebar item and puts Paper LBO in Question Bank', async () => {
+it('groups the AI Coach start screen, Ask, Study and mocks under one sidebar item and puts Paper LBO in Question Bank', async () => {
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/coach')
   render(<App />)
@@ -16,20 +17,20 @@ it('groups Study, Coach and mocks under one sidebar item and puts Paper LBO in Q
     'Networking',
     'Books',
   ])
-  expect(nav.getByRole('button', { name: 'AI Coach' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  )
-  const modes = within(screen.getByRole('navigation', { name: 'AI Coach modes' }))
-  expect(modes.getAllByRole('button').map((button) => button.textContent)).toEqual([
-    'Study', 'Ask Coach', 'Mock Interview',
-  ])
-  await user.click(modes.getByRole('button', { name: 'Mock Interview' }))
-  await user.click(await screen.findByRole('button', { name: 'Start a mock interview' }))
-  expect(
-    await screen.findByRole('textbox', { name: 'Message the coordinator' }),
-  ).toBeInTheDocument()
-  expect(window.location.pathname).toBe('/mock-interviews/new')
+  expect(nav.getByRole('button', { name: 'AI Coach' })).toHaveAttribute('aria-current', 'page')
+  // The start screen; Ask, setup and the Coach each keep the item current
+  expect(screen.queryByTitle('Coach workspace')).not.toBeInTheDocument()
+  for (const path of [
+    '/ask',
+    '/sessions',
+    '/sessions/acc-fs-1',
+    '/mock-interviews',
+    '/mock-interviews/new',
+  ]) {
+    act(() => navigate(path))
+    expect(await screen.findByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument()
+    expect(nav.getByRole('button', { name: 'AI Coach' })).toHaveAttribute('aria-current', 'page')
+  }
   expect(screen.getByTitle('Coach workspace')).not.toBeVisible()
   await user.click(nav.getByRole('button', { name: 'Question Bank' }))
   await user.click(await screen.findByRole('button', { name: 'Paper LBO' }))

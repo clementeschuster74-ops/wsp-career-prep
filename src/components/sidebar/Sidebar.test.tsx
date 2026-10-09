@@ -8,7 +8,7 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   const navigate = vi.fn()
   render(
     <>
-      <Sidebar page="question-bank" onNavigate={navigate} onOpen={() => {}} onSearch={() => {}} />
+      <Sidebar page="question-bank" onNavigate={navigate} />
       <main className="app-workspace">Workspace</main>
     </>,
   )
@@ -40,25 +40,21 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   vi.unstubAllGlobals()
 })
 
-test('a wide screen collapses to an icon rail; the history and theme row become inert', async () => {
+test('a wide screen collapses to an icon rail; the theme row becomes inert', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   const user = userEvent.setup()
-  render(
-    <Sidebar page="question-bank" onNavigate={() => {}} onOpen={() => {}} onSearch={() => {}} />,
-  )
+  render(<Sidebar page="question-bank" onNavigate={() => {}} />)
   const toggle = screen.getByRole('button', { name: 'Collapse sidebar' })
   expect(toggle.textContent).toBe('')
-  const content = document.getElementById(toggle.getAttribute('aria-controls')!)!
-  const history = screen.getByRole('button', { name: /^Study Sessions\s*0$/ })
-  const historyBody = document.getElementById(history.getAttribute('aria-controls')!)!
-  await user.click(history)
-  expect(history).toHaveFocus()
-  expect(historyBody).toHaveAttribute('inert')
+  // Only the six pages: no history list or history search
+  expect(screen.getAllByRole('button', { name: /^(?!Collapse|Dark|Demo)/ })).toHaveLength(6)
+  expect(screen.queryByText('Search history')).not.toBeInTheDocument()
+  const footer = screen.getByRole('switch', { name: 'Dark theme' }).closest('.sidebar-footer')!
   await user.click(toggle)
   expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBe(toggle)
   expect(toggle.querySelector('svg')).toHaveClass('size-6', 'lucide-menu')
   expect(toggle).toHaveFocus()
-  expect(content).toHaveAttribute('inert')
+  expect(footer).toHaveAttribute('inert')
   // The rail keeps every destination, named (its label is the hover/focus tooltip), and marks the
   // current one.
   const rail = screen.getByRole('navigation', { name: 'Main' })
@@ -68,10 +64,6 @@ test('a wide screen collapses to an icon rail; the history and theme row become 
   expect(current.querySelector('.sidebar-label')).toHaveTextContent('Question Bank')
   expect(screen.queryByRole('switch', { name: 'Dark theme' })).not.toBeInTheDocument()
   await user.keyboard('{Enter}')
-  expect(document.getElementById(content.id)).toBe(content)
-  expect(content).not.toHaveAttribute('inert')
-  expect(screen.getByRole('button', { name: /^Study Sessions\s*0$/ })).toBe(history)
-  expect(history).toHaveAttribute('aria-expanded', 'false')
-  expect(document.getElementById(historyBody.id)).toBe(historyBody)
+  expect(footer).not.toHaveAttribute('inert')
   vi.unstubAllGlobals()
 })

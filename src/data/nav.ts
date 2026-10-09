@@ -8,7 +8,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-// Study, open coaching and realistic mock interviews are modes of one AI workspace.
+// The AI Coach is one workspace: its start screen (coach), Ask's chat (ask), Study's sessions
+// (coaching) and mock interviews. The sidebar's AI Coach item stays current on all of them.
 export type Page =
   | 'question-bank'
   | 'coaching'
@@ -16,17 +17,14 @@ export type Page =
   | 'report-card'
   | 'resume-builder'
   | 'coach'
+  | 'ask'
   | 'books'
   | 'practice-tools'
   | 'paper-lbo'
   | 'networking'
 
-export const AI_MODES: { id: Page; label: string }[] = [
-  { id: 'coaching', label: 'Study' },
-  { id: 'coach', label: 'Ask Coach' },
-  { id: 'mock-interviews', label: 'Mock Interview' },
-]
-export const isAIMode = (page: Page) => AI_MODES.some((mode) => mode.id === page)
+const AI_PAGES: Page[] = ['coach', 'ask', 'coaching', 'mock-interviews']
+export const isAIPage = (page: Page) => AI_PAGES.includes(page)
 
 export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }[] = [
   {
