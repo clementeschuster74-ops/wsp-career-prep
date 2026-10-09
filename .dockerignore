@@ -24,7 +24,6 @@
 !coach/book-authority.json
 !coach/embedded.js
 !coach/embedded.css
-!coach/voice-bridge.js
 !Dockerfile
 **/node_modules/**
 **/__pycache__/**
