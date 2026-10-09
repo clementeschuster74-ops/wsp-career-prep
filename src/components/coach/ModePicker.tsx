@@ -80,7 +80,7 @@ export function SessionPicker({
           }
         }}
       >
-        {/* The type crossfades as it changes. */}
+        {/* The type crossfades as it changes; the pill says just "Mock" for Mock interview. */}
         <current.icon
           key={`${value} icon`}
           className="enter-fade size-4 shrink-0 text-brand"
@@ -88,11 +88,11 @@ export function SessionPicker({
           aria-hidden="true"
         />
         <span key={value} className="coach-picker-name enter-fade">
-          {current.name}
+          {value === 'mock' ? 'Mock' : current.name}
         </span>
         <ChevronDown
-          className={cn('coach-picker-chevron size-3.5 shrink-0', open && 'rotate-180')}
-          strokeWidth={2}
+          className={cn('coach-picker-chevron size-4 shrink-0', open && 'rotate-180')}
+          strokeWidth={1.75}
           aria-hidden="true"
         />
       </button>
@@ -149,7 +149,7 @@ export function ModeLabel({ mode }: { mode: CoachMode }) {
     <span className="coach-mode-label" title="The mode is set for this conversation">
       <m.icon className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" />
       <span className="sr-only">Mode: </span>
-      {m.name}
+      {mode === 'mock' ? 'Mock' : m.name}
     </span>
   )
 }

@@ -37,7 +37,7 @@ export const COACH_MODES: Record<
     heading: 'What do you want to learn?',
     sub: () =>
       'Your tutor teaches one concept at a time and checks you understood it before moving on.',
-    placeholder: 'Name a topic, like terminal value or the three statements',
+    placeholder: 'Name a topic, like terminal value',
   },
   mock: {
     name: 'Mock interview',
