@@ -3,6 +3,7 @@ import { lazy, Suspense, useId, useRef, useState, type ReactNode } from 'react'
 import { AIComposer } from '@/components/shared/AIComposer'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { RolePicker } from '@/components/shared/RolePicker'
+import { Skeleton } from '@/components/shared/Skeleton'
 import { matchingLessons } from '@/data/sessions'
 import { openCoach } from '@/lib/coachBridge'
 import {
@@ -33,6 +34,8 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   const [type, setType] = useState<SessionType>(sessionType.get)
   const [draft, setDraft] = useState('')
   const [notice, setNotice] = useState('')
+  // The action rows rise in once, on the first view; after that a switch only crossfades the list.
+  const [rise, setRise] = useState(true)
   const speech = useSpeech()
   const role = useRole()
   const field = useRef<HTMLTextAreaElement>(null)
@@ -79,12 +82,18 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
         <RolePicker />
       </header>
       <div id={panelId} role="tabpanel" aria-label={m.name} className="coach-start-body">
-        {/* Keyed on the mode, so the copy fades in again when it changes. */}
-        <div key={mode} className="coach-start-intro">
+        {/* Keyed on the mode, so the copy fades in again when it changes (as does the list). */}
+        <div key={mode} className="coach-start-intro enter-fade">
           <h2>{m.heading}</h2>
           <p>{m.sub(role)}</p>
         </div>
-        <div className="coach-start-dock">
+        <div
+          className="coach-start-dock"
+          data-rise={rise || undefined}
+          onAnimationEnd={(e) =>
+            !e.currentTarget.getAnimations?.({ subtree: true }).length && setRise(false)
+          }
+        >
           {tab === 'chat' ? (
             <ActionList
               title="Suggestions"
@@ -108,9 +117,19 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
               <ActionRow icon={UsersRound} title="Run a mock drill" onClick={mockDrill} />
             </ActionList>
           ) : (
-            <Suspense fallback={null}>
-              <JumpBackIn type={type} query={text} onOpenLesson={onOpenLesson} />
-            </Suspense>
+            <div>
+              <Suspense
+                fallback={
+                  <Skeleton
+                    label="Loading sessions"
+                    bars={['ml-3.5 h-4 w-28', 'mt-2 h-12', 'mt-1 h-12', 'mt-1 h-12']}
+                    className="mb-2.5"
+                  />
+                }
+              >
+                <JumpBackIn key={type} type={type} query={text} onOpenLesson={onOpenLesson} />
+              </Suspense>
+            </div>
           )}
           <AIComposer
             inputRef={field}
@@ -171,7 +190,7 @@ export function ActionList({
 }) {
   const id = useId()
   return (
-    <section className="coach-actions" aria-labelledby={id}>
+    <section className="coach-actions enter-fade" aria-labelledby={id}>
       <div className="coach-actions-head">
         <h2 id={id} className={hideTitle ? 'sr-only' : undefined}>
           {title}

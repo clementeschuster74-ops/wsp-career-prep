@@ -738,17 +738,6 @@ select {
   text-wrap: pretty;
   color: var(--color-card-body);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .coach-start-intro > * {
-    transition:
-      opacity var(--motion-reveal) var(--motion-ease-out),
-      translate var(--motion-reveal) var(--motion-ease-out);
-    @starting-style {
-      opacity: 0;
-      translate: 0 4px;
-    }
-  }
-}
 .coach-start-dock {
   position: sticky;
   bottom: 0;
@@ -775,7 +764,7 @@ select {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* The switch: a Tab Tint track and a Surface pill that slides between two equal tabs. */
+/* The switch: a Tab Tint track and a Surface pill (its sliding indicator) between two equal tabs. */
 .coach-switch {
   position: relative;
   display: inline-grid;
@@ -801,17 +790,10 @@ select {
 .coach-switch button[aria-selected='true'] {
   color: var(--color-ink-strong);
 }
-.coach-switch-pill {
-  position: absolute;
-  inset: 3px auto 3px 3px;
-  width: calc((100% - 8px) / 2);
+.coach-switch::before {
   border-radius: 9999px;
   background: var(--color-surface);
   box-shadow: 0 1px 2px #0f13181f;
-  transition: transform 200ms var(--motion-ease-out);
-}
-.coach-switch[data-tab='sessions'] .coach-switch-pill {
-  transform: translateX(calc(100% + 2px));
 }
 /* The actions above the composer: one row per action, no card borders. */
 .coach-actions {
@@ -978,7 +960,6 @@ select {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .coach-switch-pill,
   .coach-picker-chevron {
     transition: none;
   }
@@ -1232,25 +1213,6 @@ select {
   .study-rail-convo,
   .study-rail-restart {
     min-height: 44px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .study-sheet[open] {
-    animation: wsp-sheet-in var(--motion-disclosure) var(--motion-ease-out);
-  }
-}
-@keyframes wsp-sheet-in {
-  from {
-    translate: 24px 0;
-    opacity: 0.6;
-  }
-}
-@media (max-width: 600px) {
-  @keyframes wsp-sheet-in {
-    from {
-      translate: 0 24px;
-      opacity: 0.6;
-    }
   }
 }
 .study-rail-convo {
@@ -1539,8 +1501,62 @@ select {
     --exit-y: 0;
     animation-duration: var(--motion-reveal);
   }
-  .app-shell .wsp-popover[data-closing] {
+  .app-shell :is([role='menu'], .wsp-popover)[data-closing] {
     animation: wsp-exit var(--motion-feedback) ease-out forwards;
+  }
+  /* Sessions' type menu opens upward from the bottom-pinned composer, so it rises into place. */
+  .app-shell .coach-picker-menu {
+    --enter-y: 4px;
+    --exit-y: 4px;
+    animation-name: wsp-enter;
+  }
+  /* The start screen's action rows rise in on its first view, 30ms apart where the browser can
+     count them (CoachStart). */
+  .coach-start-dock[data-rise] .coach-actions li {
+    --enter-y: 8px;
+    animation: wsp-enter var(--motion-disclosure) var(--motion-ease-out) backwards;
+    animation-delay: calc((sibling-index() - 1) * 30ms);
+  }
+  /* An embedded module fades in over its loading skeleton when ready, and again when shown. */
+  .module-workspace:not([data-loading]) > iframe {
+    animation: wsp-enter var(--motion-reveal) var(--motion-ease-out) backwards;
+  }
+  /* The study sheet slides in from its edge (up from the bottom on phones) and back out. */
+  .study-sheet {
+    --enter-opacity: 1;
+    --enter-x: 100%;
+    --exit-opacity: 1;
+    --exit-x: 100%;
+  }
+  .study-sheet::backdrop {
+    --enter-opacity: 0;
+    --enter-x: 0;
+    --exit-opacity: 0;
+    --exit-x: 0;
+  }
+  .study-sheet[open] {
+    animation: wsp-enter var(--motion-disclosure) var(--motion-ease-out);
+  }
+  .study-sheet[open]::backdrop {
+    animation: wsp-enter var(--motion-reveal) ease-out;
+  }
+  .study-sheet[data-closing] {
+    animation: wsp-exit var(--motion-reveal) ease-out forwards;
+  }
+  .study-sheet[data-closing]::backdrop {
+    animation: wsp-exit var(--motion-reveal) ease-out forwards;
+  }
+  @media (max-width: 600px) {
+    .study-sheet {
+      --enter-x: 0;
+      --enter-y: 100%;
+      --exit-x: 0;
+      --exit-y: 100%;
+    }
+    .study-sheet::backdrop {
+      --enter-y: 0;
+      --exit-y: 0;
+    }
   }
 }
 /* The theme switch crossfades the whole page once (theme.ts), instead of transitioning every element. */
