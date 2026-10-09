@@ -315,6 +315,12 @@ export function QuestionBank({
     </div>
   )
 
+  // The quick study-state filters. Mastered and Weak are two ends of the latest score, so they're
+  // one choice; Starred is a bookmark and combines with either.
+  const scoreStates = [
+    { label: 'Mastered', band: '8-10', hint: 'Latest drill scored 8–10', icon: CircleCheck },
+    { label: 'Weak', band: '0-4', hint: 'Latest drill scored below 5', icon: Gauge },
+  ] as const
   // The filters behind the open question's list, for its "Browsing" line, each removable there.
   const scope = yours ? (listTopic ? `Your list: ${listTopic}` : 'Your list') : chapter
   const browsingFor = (set: (patch: Partial<QuestionView>) => void): Browsing => ({
@@ -345,7 +351,10 @@ export function QuestionBank({
       })),
       ...SCORE_BANDS.filter((b) => scores.includes(b.id)).map((b) => ({
         key: `score-${b.id}`,
-        label: b.id === 'none' ? b.label : `Score ${b.label}`,
+        // Named as the toolbar names them (Mastered, Weak) where it has a name for the band
+        label:
+          scoreStates.find((x) => x.band === b.id)?.label ??
+          (b.id === 'none' ? b.label : `Score ${b.label}`),
         icon: <ScoreDot band={b.id} />,
         remove: () => set({ scores: scores.filter((x) => x !== b.id) }),
       })),
@@ -465,12 +474,6 @@ export function QuestionBank({
       )}
     </p>
   )
-  // The quick study-state filters. Mastered and Weak are two ends of the latest score, so they're
-  // one choice; Starred is a bookmark and combines with either.
-  const scoreStates = [
-    { label: 'Mastered', band: '8-10', hint: 'Latest drill scored 8–10', icon: CircleCheck },
-    { label: 'Weak', band: '0-4', hint: 'Latest drill scored below 5', icon: Gauge },
-  ] as const
   const stateButton = (on: boolean) =>
     cn(
       'flex min-h-[30px] items-center gap-1.5 rounded-md px-2.5 text-[12.5px] whitespace-nowrap transition-colors max-[700px]:px-2',

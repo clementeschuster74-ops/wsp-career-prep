@@ -958,6 +958,11 @@ test('Weak, Starred and Mastered shortcuts use existing scores and saved stars',
   await user.click(shortcuts.getByRole('button', { name: 'Mastered' }))
   expect(shortcuts.getByRole('button', { name: 'Weak' })).toHaveAttribute('aria-pressed', 'false')
   expect(main().queryByRole('button', { name: /^ACC-\d+/ })).not.toBeInTheDocument()
+  // The empty view and the filter chip name the band as the toolbar does
+  expect(
+    main().getByText(/No questions in Accounting match these filters: Mastered, Starred\./),
+  ).toBeInTheDocument()
+  expect(main().getByRole('button', { name: 'Remove Mastered' })).toBeInTheDocument()
   await user.click(shortcuts.getByRole('button', { name: 'Starred' }))
   expect(main().getAllByRole('button', { name: /^ACC-\d+/ })).toHaveLength(1)
   expect(screen.getByRole('button', { name: /^ACC-6\D/ })).toBeInTheDocument()
