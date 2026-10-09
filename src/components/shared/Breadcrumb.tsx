@@ -29,7 +29,7 @@ export function Breadcrumb({
         type="button"
         onClick={back}
         aria-label={`Back to ${place}`}
-        className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-card-border text-ink-strong hover:border-card-border-hover hover:bg-row pointer-coarse:size-11"
+        className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-control-border text-ink-strong hover:bg-row pointer-coarse:size-11"
       >
         <ChevronLeft className="size-5" strokeWidth={2} aria-hidden="true" />
       </button>

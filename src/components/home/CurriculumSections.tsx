@@ -168,7 +168,7 @@ function SectionHeader({ id, title, aside }: { id: string; title: string; aside?
   )
 }
 
-// Dark outline with a solid fill in the row's color (see .icon-duotone in index.css).
+// The ink outline with a solid fill in the row's color (see .icon-duotone in index.css).
 export function LessonIcon({ icon: Icon }: { icon: PhosphorIcon }) {
   return (
     <span className="flex size-[47px] shrink-0 items-center justify-center">
