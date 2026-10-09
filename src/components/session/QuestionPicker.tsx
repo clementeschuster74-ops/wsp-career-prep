@@ -72,7 +72,7 @@ export default function QuestionPicker({
                 onClick={() => (picked.current = x)}
                 className="flex min-h-11 w-full items-baseline gap-3 rounded-lg px-3 py-2.5 text-left text-[13.5px] leading-[1.45] text-ink hover:bg-row"
               >
-                <span className="w-14 shrink-0 text-[12px] font-medium text-card-body tabular-nums">
+                <span className="w-16 shrink-0 text-[12px] font-medium whitespace-nowrap text-card-body tabular-nums">
                   {x.number}
                 </span>{' '}
                 <span className="min-w-0">{x.q}</span>
