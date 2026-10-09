@@ -2,11 +2,13 @@ import { CoachMark } from '@/components/shared/CoachMark'
 import {
   BookOpen,
   Clock,
+  Ellipsis,
   Menu,
   MessageSquareText,
   MessagesSquare,
   Moon,
   Pin,
+  PinOff,
   Search,
   SquarePen,
   Sun,
@@ -20,16 +22,25 @@ import { useTheme } from '@/lib/theme'
 import { PAGES, type Page } from '@/data/nav'
 import { cn, relativeDay } from '@/lib/utils'
 import { useCoachChats } from '@/data/coachChats'
-import { exit, useIndicator } from '@/lib/motion'
+import { useIndicator } from '@/lib/motion'
 import { mockHistory, studyHistory } from '@/data/historySearch'
 import { useProgress } from '@/data/progress'
-import { openCoach } from '@/lib/coachBridge'
+import { openCoach, pinCoachChat } from '@/lib/coachBridge'
 import { goTo } from '@/lib/coachMode'
 import { useLocation } from '@/lib/router'
 import { DemoMenu, showDemo } from './DemoMenu'
 import { PAGE_PATH } from '@/lib/routes'
 
-type Row = { id: string; title: string; at: number; active?: boolean; open: () => void }
+type Row = {
+  id: string
+  title: string
+  at: number
+  active?: boolean
+  open: () => void
+  // A Coach chat's pin: whether it's pinned, and the action that flips it.
+  pinned?: boolean
+  pin?: () => void
+}
 type Group = { label: string; icon: LucideIcon; rows: Row[] }
 type Panel = 'pinned' | 'history'
 
@@ -84,50 +95,37 @@ function ChatControl({
   )
 }
 
-// Pinned or History, opened from the chat controls: a flyout beside the sidebar on a wide screen,
-// the study sheet (from the bottom on phones) over the phone menu. A native modal dialog either
-// way, so focus moves in, Escape and an outside click close it, and only one is open at a time.
+// Pinned or History, opened from the rail: a flyout beside it. A native modal dialog, so focus
+// moves in and only one is open at a time; Escape and an outside click close it.
 function ChatPanel({
   panel,
   groups,
-  empty,
-  mobile,
   dialog,
   onClose,
 }: {
   panel: Panel | null
   groups: Group[]
-  empty: string
-  mobile: boolean
   dialog: React.RefObject<HTMLDialogElement | null>
   onClose: () => void
 }) {
   const titleId = useId()
-  const hide = () => {
+  const close = () => {
     dialog.current?.close()
-    dialog.current?.removeAttribute('data-closing')
     onClose()
   }
-  // Escape, the backdrop and the close button play the sheet's slide out; a row closes it at once.
-  const close = () => exit(dialog.current, hide)
   const shown = groups.filter((g) => g.rows.length)
   return (
     <dialog
       ref={dialog}
       aria-labelledby={titleId}
-      className={mobile ? 'study-sheet' : 'chat-flyout enter-pop'}
+      className="chat-flyout enter-pop"
       onClick={(event) => event.target === dialog.current && close()}
       onCancel={(event) => {
         event.preventDefault()
         close()
       }}
     >
-      <div className={mobile ? 'study-sheet-body' : 'p-2'}>
-        {mobile && (
-          <button type="button" className="study-sheet-close" aria-label="Close" onClick={close}>
-            <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
-          </button>
-        )}
+      <div className="p-2">
         <h2
           id={titleId}
           className="flex min-h-9 items-center px-2.5 text-[15px] font-semibold text-ink-strong"
@@ -135,7 +133,11 @@ function ChatPanel({
           {panel === 'pinned' ? 'Pinned' : 'History'}
         </h2>
         {shown.length === 0 && (
-          <p className="px-2.5 pt-1 pb-2 text-[13px] leading-relaxed text-card-body">{empty}</p>
+          <p className="px-2.5 pt-1 pb-2 text-[13px] leading-relaxed text-card-body">
+            {panel === 'pinned'
+              ? 'No pinned chats yet.'
+              : 'No study sessions, mock interviews or chats yet.'}
+          </p>
         )}
         {shown.map((g) => (
           <section key={g.label} aria-label={g.label} className="mt-1">
@@ -153,7 +155,7 @@ function ChatPanel({
                   icon={g.icon}
                   row={row}
                   onChoose={() => {
-                    hide()
+                    close()
                     row.open()
                   }}
                 />
@@ -163,6 +165,115 @@ function ChatPanel({
         ))}
       </div>
     </dialog>
+  )
+}
+
+// One chat, study session or mock in the expanded sidebar: its title, left-aligned. A chat also
+// has a "…" menu (on hover or focus, always on touch screens) to pin or unpin it, and a pin mark
+// while pinned.
+function ListRow({ row }: { row: Row }) {
+  const [menu, setMenu] = useState(false)
+  const root = useRef<HTMLLIElement>(null)
+  const more = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!menu) return
+    root.current?.querySelector<HTMLElement>('[role=menuitem]')?.focus()
+    const outside = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setMenu(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [menu])
+  return (
+    <li
+      ref={root}
+      className="group/row relative"
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !menu) return
+        // Closes the menu only, not the phone menu around it.
+        e.stopPropagation()
+        setMenu(false)
+        more.current?.focus()
+      }}
+    >
+      <button
+        type="button"
+        aria-current={row.active || undefined}
+        onClick={row.open}
+        className={cn(
+          'sidebar-row flex h-11 w-full items-center rounded-lg px-4 text-left text-[14px] transition-colors hover:bg-row hover:text-ink-strong',
+          row.pin && 'pr-11',
+          row.active ? 'bg-row font-medium text-ink-strong' : 'text-ink',
+        )}
+      >
+        <span className="truncate">{row.title}</span>
+      </button>
+      {row.pin && (
+        <>
+          {row.pinned && (
+            <Pin
+              className="pointer-events-none absolute top-1/2 right-3.5 size-3.5 -translate-y-1/2 text-icon-muted transition-opacity group-focus-within/row:opacity-0 group-hover/row:opacity-0 [@media(hover:none)]:hidden"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          )}
+          <button
+            ref={more}
+            type="button"
+            aria-label={`More for ${row.title}`}
+            aria-haspopup="menu"
+            aria-expanded={menu}
+            onClick={() => setMenu((m) => !m)}
+            className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-lg text-muted opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 hover:text-ink-strong aria-expanded:opacity-100 [@media(hover:none)]:opacity-100"
+          >
+            <Ellipsis className="size-4" strokeWidth={2} aria-hidden="true" />
+          </button>
+          {menu && (
+            <div
+              role="menu"
+              aria-label={row.title}
+              className="wsp-popover absolute top-full right-0 z-40 -mt-1 w-44 rounded-xl border border-card-border bg-surface p-1.5 shadow-lg"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenu(false)
+                  more.current?.focus()
+                  row.pin!()
+                }}
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[14px] text-ink hover:bg-row hover:text-ink-strong"
+              >
+                {row.pinned ? (
+                  <PinOff
+                    className="size-4 text-icon-muted"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Pin className="size-4 text-icon-muted" strokeWidth={1.75} aria-hidden="true" />
+                )}
+                {row.pinned ? 'Unpin' : 'Pin'}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </li>
+  )
+}
+
+// A titled list of rows (Pinned, Recents) in the expanded sidebar.
+function RowSection({ label, rows }: { label: string; rows: Row[] }) {
+  return (
+    <section aria-label={label} className="mt-4">
+      <h3 className="px-4 pb-1 text-[12px] font-medium text-muted">{label}</h3>
+      <ul>
+        {rows.map((row) => (
+          <ListRow key={row.id} row={row} />
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -238,6 +349,9 @@ export function Sidebar({
       setResizing(false)
       // Phones start closed; back on a wide screen the sidebar opens again.
       setCollapsed(media?.matches ?? false)
+      // The rail's flyouts belong to wide screens.
+      dialog.current?.close()
+      setPanel(null)
     }
     media?.addEventListener?.('change', changed)
     return () => media?.removeEventListener?.('change', changed)
@@ -250,8 +364,6 @@ export function Sidebar({
     document.body.style.overflow = 'hidden'
     if (main) main.inert = true
     const keydown = (event: KeyboardEvent) => {
-      // A chat panel open over the menu handles its own keys.
-      if ((event.target as Element | null)?.closest?.('dialog')) return
       if (event.key === 'Escape') {
         event.preventDefault()
         setCollapsed(true)
@@ -294,31 +406,31 @@ export function Sidebar({
       .filter((c) => c.pinned === pinned)
       .map((c) => ({
         ...c,
+        id: `chat ${c.id}`,
         open: () => openFromSidebar(() => openCoach({ kind: 'thread', id: c.id })),
+        pin: () => pinCoachChat(c.id, !c.pinned),
       }))
+  const study: Row[] = studyHistory(progress).map((s) => ({
+    ...s,
+    active: path === `${PAGE_PATH.coaching}/${s.id}`,
+    open: () => openFromSidebar(() => onOpen(s.id)),
+  }))
+  const mocks: Row[] = mockHistory(progress).map((m) => {
+    const to = `${PAGE_PATH['mock-interviews']}/${m.id}`
+    return { ...m, active: path === to, open: () => openFromSidebar(() => goTo(to)) }
+  })
+  const pinned = chatRows(true)
+  const recent = chatRows(false)
   const groups: Group[] =
     panel === 'pinned'
-      ? [{ label: 'Chats', icon: MessageSquareText, rows: chatRows(true) }]
+      ? [{ label: 'Chats', icon: MessageSquareText, rows: pinned }]
       : [
-          {
-            label: 'Study sessions',
-            icon: BookOpen,
-            rows: studyHistory(progress).map((s) => ({
-              ...s,
-              active: path === `${PAGE_PATH.coaching}/${s.id}`,
-              open: () => openFromSidebar(() => onOpen(s.id)),
-            })),
-          },
-          {
-            label: 'Mock interviews',
-            icon: MessagesSquare,
-            rows: mockHistory(progress).map((m) => {
-              const to = `${PAGE_PATH['mock-interviews']}/${m.id}`
-              return { ...m, active: path === to, open: () => openFromSidebar(() => goTo(to)) }
-            }),
-          },
-          { label: 'Chats', icon: MessageSquareText, rows: chatRows(false) },
+          { label: 'Study sessions', icon: BookOpen, rows: study },
+          { label: 'Mock interviews', icon: MessagesSquare, rows: mocks },
+          { label: 'Chats', icon: MessageSquareText, rows: recent },
         ]
+  // The expanded sidebar's Recents: everything unpinned, newest first; ⌘K finds the rest.
+  const recents = [...recent, ...study, ...mocks].sort((a, b) => b.at - a.at).slice(0, 8)
   const openPanel = (next: Panel) => (event: React.MouseEvent<HTMLButtonElement>) => {
     trigger.current = event.currentTarget
     setPanel(next)
@@ -328,12 +440,11 @@ export function Sidebar({
     const d = dialog.current
     if (!panel || !d) return
     if (!d.open) d.showModal()
-    if (mobile) return d.removeAttribute('style')
     const rail = sidebarRef.current?.getBoundingClientRect().right ?? 0
     const top = trigger.current?.getBoundingClientRect().top ?? 8
     d.style.left = `${rail + 8}px`
     d.style.top = `${Math.max(8, Math.min(top - 8, innerHeight - d.offsetHeight - 8))}px`
-  }, [panel, mobile])
+  }, [panel])
   const closePanel = () => {
     setPanel(null)
     trigger.current?.focus()
@@ -412,6 +523,31 @@ export function Sidebar({
           <img src={wspLogo} alt="" className="h-[18px] w-auto dark:hidden" />
           <img src={wspLogoDark} alt="" className="hidden h-[18px] w-auto dark:block" />
         </button>
+        {/* On the AI Coach: search (⌘K) in the header; in the phone's closed bar, a new chat. */}
+        {coach &&
+          (mobile && collapsed ? (
+            <button
+              type="button"
+              aria-label="New conversation"
+              onClick={onNewConversation}
+              className="sidebar-brand-action"
+            >
+              <SquarePen className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label="Search"
+              aria-keyshortcuts="Meta+K"
+              title={mobile ? undefined : 'Search (⌘K)'}
+              aria-hidden={rail}
+              inert={rail}
+              onClick={() => openFromSidebar(onSearch)}
+              className="sidebar-brand-action"
+            >
+              <Search className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          ))}
       </div>
 
       {/* Collapsed on a wide screen, the nav stays as an icon rail; on a phone it closes. */}
@@ -453,58 +589,65 @@ export function Sidebar({
           </ul>
         </nav>
 
-        {/* The AI Coach's chat controls: rows here, icons (named by tooltip) in the rail. */}
+        {/* The AI Coach's chats. Expanded: New conversation, then Pinned and Recents listed, like
+            a chat app's sidebar. In the rail: icons (named by tooltip) for New conversation,
+            Search, and the Pinned and History flyouts. */}
         {coach && (
           <div
             role="group"
             aria-label="Chats"
-            className="enter-fade mt-6 space-y-1.5 border-t border-sidebar-border pt-5"
+            className="enter-fade mt-6 border-t border-sidebar-border pt-5"
             aria-hidden={mobile && collapsed}
             inert={mobile && collapsed}
           >
-            <ChatControl
-              icon={SquarePen}
-              label="New conversation"
-              onClick={() => openFromSidebar(onNewConversation)}
-            />
-            <ChatControl
-              icon={Search}
-              label="Search"
-              aria-keyshortcuts="Meta+K"
-              onClick={() => openFromSidebar(onSearch)}
-            >
-              <kbd
-                aria-hidden="true"
-                className="sidebar-kbd ml-auto font-sans text-[12px] text-muted-faint max-[900px]:hidden"
-              >
-                ⌘K
-              </kbd>
-            </ChatControl>
-            {(['pinned', 'history'] as const).map((p) => (
+            <div className="space-y-1.5">
               <ChatControl
-                key={p}
-                icon={p === 'pinned' ? Pin : Clock}
-                label={p === 'pinned' ? 'Pinned' : 'History'}
-                aria-haspopup="dialog"
-                aria-expanded={panel === p}
-                onClick={openPanel(p)}
+                icon={SquarePen}
+                label="New conversation"
+                onClick={() => openFromSidebar(onNewConversation)}
               />
-            ))}
+              {rail && (
+                <>
+                  <ChatControl
+                    icon={Search}
+                    label="Search"
+                    aria-keyshortcuts="Meta+K"
+                    onClick={onSearch}
+                  />
+                  {(['pinned', 'history'] as const).map((p) => (
+                    <ChatControl
+                      key={p}
+                      icon={p === 'pinned' ? Pin : Clock}
+                      label={p === 'pinned' ? 'Pinned' : 'History'}
+                      aria-haspopup="dialog"
+                      aria-expanded={panel === p}
+                      onClick={openPanel(p)}
+                    />
+                  ))}
+                </>
+              )}
+            </div>
+            {!rail && (
+              <>
+                {pinned.length > 0 && <RowSection label="Pinned" rows={pinned} />}
+                {recents.length > 0 && (
+                  <>
+                    <RowSection label="Recents" rows={recents} />
+                    <button
+                      type="button"
+                      onClick={() => openFromSidebar(onSearch)}
+                      className="sidebar-row flex h-11 w-full items-center rounded-lg px-4 text-left text-[14px] text-muted transition-colors hover:bg-row hover:text-ink-strong"
+                    >
+                      See all
+                    </button>
+                  </>
+                )}
+              </>
+            )}
           </div>
         )}
       </div>
-      <ChatPanel
-        panel={panel}
-        groups={groups}
-        empty={
-          panel === 'pinned'
-            ? 'No pinned chats yet.'
-            : 'No study sessions, mock interviews or chats yet.'
-        }
-        mobile={mobile}
-        dialog={dialog}
-        onClose={closePanel}
-      />
+      {rail && <ChatPanel panel={panel} groups={groups} dialog={dialog} onClose={closePanel} />}
       <FooterRow collapsed={collapsed} />
     </aside>
   )

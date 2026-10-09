@@ -1822,8 +1822,24 @@ select {
   padding-bottom: 16px;
   overflow-y: auto;
 }
-.sidebar-frame[data-collapsed='true'] .sidebar-kbd {
-  display: none;
+/* The header's one action on AI Coach pages (search; a new chat in the phone's closed bar). */
+.sidebar-brand-action {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: auto;
+  border-radius: 8px;
+  color: var(--color-muted);
+  transition:
+    background-color var(--motion-feedback),
+    color var(--motion-feedback);
+}
+.sidebar-brand-action:hover {
+  background: var(--color-tab);
+  color: var(--color-ink);
 }
 /* Pinned and History beside the sidebar (ChatPanel): a modal dialog over a clear backdrop, placed
    by the sidebar beside its trigger; it pops in (.enter-pop) and closes at once. */
@@ -1933,13 +1949,13 @@ select {
   }
   .sidebar-link {
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) 24px;
-    gap: 8px;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 16px;
     height: 56px;
     font-size: 18px;
     font-weight: 600;
     line-height: 24px;
-    text-align: center;
+    text-align: left;
   }
   .sidebar-link > span > svg {
     width: 20px;
@@ -1956,6 +1972,14 @@ select {
   .sidebar-brand > .sidebar-toggle {
     position: absolute;
     left: 0;
+  }
+  .sidebar-brand > .sidebar-brand-action {
+    position: absolute;
+    right: 0;
+    color: var(--color-ink);
+  }
+  .sidebar-row {
+    font-size: 16px;
   }
   .sidebar-toggle {
     width: 84px;
@@ -1986,6 +2010,11 @@ select {
 @media (max-width: 360px) {
   .sidebar-brand {
     justify-content: flex-end;
+  }
+  /* With the AI Coach's action on the right, the logo centers between it and the toggle. */
+  .sidebar-brand:has(> .sidebar-brand-action) {
+    justify-content: center;
+    padding-inline: 84px 44px;
   }
 }
 /* Sideways submenus need room for both levels, including the desktop sidebar. */

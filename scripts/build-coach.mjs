@@ -27,14 +27,16 @@ assert.equal(sha256(host), '75c59aaa2c60e3fa2efa79c4ea916eb9dd8fa34a0d7d0e6338c1
 // Requests from the host app (coach/embedded.js relays them): Ask starts a new chat and sends its
 // text as the first message, through the draft the Coach composer sends, so a failed send keeps it
 // there; Attach opens the composer's question chooser; a bank question opens its thread; a thread
-// request (the app sidebar's Chats) selects that saved chat, and an unknown id is ignored. A new
-// chat that already holds an unsent draft keeps both and sends neither.
+// request (the app sidebar's Chats) selects that saved chat, and an unknown id is ignored; a pin
+// request pins or unpins one through the Coach's own action. A new chat that already holds an
+// unsent draft keeps both and sends neither.
 const hostRequests = `  const { ready, openQuestionThread } = coach;
   const [hostRequest, setHostRequest] = useState<{
-    readonly kind: "ask" | "attach" | "question" | "thread";
+    readonly kind: "ask" | "attach" | "question" | "thread" | "pin";
     readonly text?: string;
     readonly id?: string;
     readonly answerShown?: boolean;
+    readonly pinned?: boolean;
     readonly threadId?: string | null;
   } | null>(null);
   useEffect(() => {
@@ -62,6 +64,11 @@ const hostRequests = `  const { ready, openQuestionThread } = coach;
     if (request.kind === "thread") {
       setHostRequest(null);
       coach.selectThread(request.id ?? "");
+      return;
+    }
+    if (request.kind === "pin") {
+      setHostRequest(null);
+      void coach.setThreadPinned(request.id ?? "", request.pinned === true);
       return;
     }
     if (request.threadId === undefined) {
