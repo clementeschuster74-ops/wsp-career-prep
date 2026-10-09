@@ -353,6 +353,34 @@ score with its band dot, read-only, and the "N wordings" control), and quiet ico
 triangle, star) plus an open chevron on the right. The whole row reveals the answer inline; the
 chevron opens the question. Rows are separated by hairlines, not boxed.
 
+### Study card (signature)
+
+A question's own page (QuestionDetail): above it, a quiet "‹ Question Bank" back link, with
+Filters and Contents on the right (icons only on phones). The card, a 16px-radius Surface with the
+same soft two-layer lift as the Ask Coach card beside it, reads top to bottom:
+
+- **Top row**: a muted breadcrumb, Topic / Section / **ID** (the section truncates first), the
+  difficulty, and on the right the read-only score ("Last score N/10" with its band dot, or "Not
+  yet scored").
+- **The question** as the hero: 24 to 32px semibold, centered, balanced, with fixed space above
+  it, so revealing the answer never moves it; only the space under it closes up, easing with the
+  answer.
+- **The answer**, once revealed, after a hairline: the ideal answer (16px at a 66ch measure), "Also
+  asked as" (the other wordings), then "Key points to remember" (small Bankers' Green dots; a
+  "Watch out" point gets an amber triangle). Labels are 13px semibold Muted, sentence case.
+- **Actions**: the Bankers' Green "Reveal answer" (full width on phones), then the crown, triangle
+  and star as plain 20 to 21px icons in 44px round hit areas, no boxes, and a "…" menu holding
+  "Report a problem". Revealed, the button becomes a quiet Row Tint "Hide answer" and Next turns
+  Bankers' Green.
+- **Back / N of M / Next** after a hairline, with a small "Shortcuts" popover (← → Space Esc) at
+  the right. On phones they become a bar fixed to the bottom with 48px buttons; Shortcuts goes.
+  The question text lives only in the buttons' accessible names.
+
+Report a problem is a small dialog (what's wrong, an optional note, Send) that posts to the Coach's
+question-reports service and says plainly whether it was sent; it never shows success it didn't
+get. The Ask Coach card sits beside the card from 1024px (a full-width row under it below); the
+Coach opens docked beside the card from 1024px and full screen below.
+
 ### AI Composer (signature)
 
 One shared composer for Ask, Study and Mock interview: a rounded Surface field with an actions
@@ -419,6 +447,10 @@ but compact, behind a disclosure, and never pushes the conversation out of the f
 History stays available without overpowering the conversation; menus open next to the control that
 invoked them. It should look like WSP built an excellent learning conversation, never like a
 recolored generic chatbot.
+
+## Ideas for later
+
+- Answer out loud could open the voice coach on this question (not built).
 
 ## Do's and Don'ts
 
