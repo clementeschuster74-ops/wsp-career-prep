@@ -1,11 +1,18 @@
-import { ChevronRight, Star } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { lastScore, scoreBandOf, toggleStar, toggleTag, type DrillRecord } from '@/data/progress'
 import { numberOf, type Question } from '@/data/questions'
 import { TAGS, type ListTier, type Tag } from '@/data/questionMeta'
-import { popStar } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { QuestionMeta, ScoreDot, TAG_UI, Tooltip, Wordings, WordingsToggle } from './MetaIcons'
+import {
+  QuestionMeta,
+  ScoreDot,
+  StarIcon,
+  TAG_UI,
+  Tooltip,
+  Wordings,
+  WordingsToggle,
+} from './MetaIcons'
 import { AnswerText } from './AnswerText'
 
 // The whole row shows its answer inline (tinted while open); its wordings open under the question.
@@ -129,7 +136,7 @@ export function QuestionRow({
                 >
                   <Icon
                     aria-hidden="true"
-                    className={cn('size-4', on && filled && 'fill-current')}
+                    className={cn('mark-icon size-4', on && filled && 'fill-current')}
                     strokeWidth={1.75}
                   />
                 </button>
@@ -141,10 +148,7 @@ export function QuestionRow({
               type="button"
               aria-pressed={starred}
               aria-label={starred ? 'Unstar question' : 'Star question'}
-              onClick={(e) => {
-                if (!starred) popStar(e.currentTarget)
-                toggleStar(x.id)
-              }}
+              onClick={() => toggleStar(x.id)}
               className={cn(
                 icon,
                 starred
@@ -152,7 +156,7 @@ export function QuestionRow({
                   : 'text-icon-muted hover:bg-tab hover:text-ink-strong',
               )}
             >
-              <Star className="star-fill size-4" strokeWidth={1.75} />
+              <StarIcon className="star-fill mark-icon size-4" />
             </button>
           </Tooltip>
           {/* Its bubble ends at the row's right edge, so it can't run off a phone */}
