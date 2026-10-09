@@ -1567,6 +1567,44 @@ select {
   .module-workspace:not([data-loading]) > iframe {
     animation: wsp-enter var(--motion-reveal) var(--motion-ease-out) backwards;
   }
+  /* The Coach's panel eases in from the right: its content within its own box beside the card,
+     the whole sheet over the page (up from the bottom on phones). Closing plays it back, faster. */
+  .coach-panel:not(:modal)[open] > * {
+    --enter-x: 24px;
+    animation: wsp-enter var(--motion-disclosure) var(--motion-ease-out);
+  }
+  .coach-panel:not(:modal)[data-closing] > * {
+    --exit-x: 24px;
+    animation: wsp-exit var(--motion-feedback) ease-out forwards;
+  }
+  .coach-panel:modal {
+    --enter-opacity: 1;
+    --enter-x: 100%;
+    --exit-opacity: 1;
+    --exit-x: 100%;
+    animation: wsp-enter var(--motion-disclosure) var(--motion-ease-out);
+  }
+  .coach-panel::backdrop {
+    --enter-opacity: 0;
+    --enter-x: 0;
+    --enter-y: 0;
+    --exit-opacity: 0;
+    --exit-x: 0;
+    --exit-y: 0;
+    animation: wsp-enter var(--motion-reveal) ease-out;
+  }
+  .coach-panel:modal[data-closing],
+  .coach-panel[data-closing]::backdrop {
+    animation: wsp-exit var(--motion-reveal) ease-out forwards;
+  }
+  @media (max-width: 600px) {
+    .coach-panel:modal {
+      --enter-x: 0;
+      --enter-y: 100%;
+      --exit-x: 0;
+      --exit-y: 100%;
+    }
+  }
   /* The study sheet slides in from its edge (up from the bottom on phones) and back out. */
   .study-sheet {
     --enter-opacity: 1;
@@ -2212,30 +2250,116 @@ select {
   }
 }
 
-/* The drill and the answer's controls share the first row and stay put; the answer opens below. */
-.answer-surface {
+/* A question's study card: the question large, the answer at a reading measure. The title scales
+   with the card, so it keeps its presence beside the Coach's panel and on phones. */
+.study-card {
+  container-type: inline-size;
+  padding: 24px 32px 28px;
+}
+.study-card .question-title {
+  font-size: clamp(22px, 12px + 2.6cqi, 32px);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+.study-card-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+/* Previous, where this is, Next: right under the card, held at the bottom of the screen while a
+   long answer scrolls. The previews go where the buttons get narrow (phones, beside the Coach). */
+.question-steps {
+  container-type: inline-size;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 16px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding-block: 12px max(12px, env(safe-area-inset-bottom));
+  background: var(--color-page);
 }
-.answer-surface > .answer-reveal {
-  grid-column: 1 / -1;
+.question-step {
+  min-height: 48px;
 }
-.answer-drill {
-  justify-self: start;
+@container (max-width: 520px) {
+  .question-step-preview {
+    display: none;
+  }
 }
-/* Phones stack the card: the drill, then the answer's controls, then the answer. */
+/* The keys, only where there's a keyboard to press them. */
+.key-hint {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .key-hint {
+    display: block;
+  }
+}
+.key-hint kbd {
+  padding: 0 4px;
+  border: 1px solid var(--color-card-border-hover);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 10.5px;
+}
 @media (max-width: 700px) {
-  .answer-surface {
-    grid-template-columns: minmax(0, 1fr);
+  .study-card {
+    padding: 16px 16px 20px;
   }
-  .answer-header {
-    margin-top: 8px;
+}
+
+/* The Coach's panel (CoachPanel): from 1024px docked to the right edge beside the card, full
+   height and not modal; narrower, a modal sheet from the side, the whole screen on phones. */
+.coach-panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.coach-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+.coach-panel:not(:modal) {
+  position: sticky;
+  inset: 0 auto auto;
+  flex: none;
+  width: clamp(340px, 30vw, 440px);
+  height: 100dvh;
+  margin-left: clamp(20px, 2.5vw, 40px);
+  border-left: 1px solid var(--color-card-border);
+}
+.coach-panel:modal {
+  inset: 0 0 0 auto;
+  width: min(480px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border-left: 1px solid var(--color-card-border);
+}
+.coach-panel::backdrop {
+  background: color-mix(in srgb, var(--color-ink-strong) 35%, transparent);
+}
+@media (min-width: 1024px) {
+  .question-detail[data-coach] {
+    display: flex;
+    align-items: flex-start;
+    margin-right: calc(-1 * var(--workspace-gutter));
   }
-  .answer-drill {
-    justify-self: stretch;
-    justify-content: center;
+}
+@media (max-width: 600px) {
+  .coach-panel:modal {
+    width: 100vw;
+    border-left: 0;
   }
 }
 

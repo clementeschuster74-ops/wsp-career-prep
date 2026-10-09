@@ -503,18 +503,20 @@ export function DrillPanel({
   }, [view])
 
   return (
-    // In place of the answer, under the question, on the page itself: no card and no scrolling box.
-    // It fills the screen down to the page's footer in voice and chat alike, with the message box at
-    // the bottom; a long chat grows down the page, the message box staying pinned above the footer.
+    // The Coach's panel beside the question's card (a sheet on smaller screens), which scrolls:
+    // its header stays at the top and the message box at the bottom, in voice and chat alike.
     <section
       ref={rootRef}
       aria-label={stage.kind === 'study' ? 'Study session' : 'Drill'}
-      // Voice mode sizes the drill to the orb, caption and status; the chat gets a floor.
-      className={cn('enter-rise flex flex-1 flex-col', view === 'chat' && 'min-h-[360px]')}
+      className="flex flex-1 flex-col"
     >
-      {/* The ways out: give up and see the answer, or just stop. A study session doesn't show its
-          concepts here; the coach says what it covers, and tracks them behind the scenes. */}
-      <div className="flex h-9 shrink-0 items-center justify-end gap-1">
+      {/* What this is, and the ways out: give up and see the answer, or just close. A study session
+          doesn't show its concepts here; the coach says what it covers, and tracks them behind
+          the scenes. */}
+      <div className="sticky top-0 z-10 flex min-h-14 shrink-0 items-center gap-1 border-b border-card-border bg-page pr-2 pl-5">
+        <h2 className="mr-auto text-[14px] font-semibold text-ink-strong">
+          {stage.kind === 'study' ? 'Study session' : 'Practice with Coach'}
+        </h2>
         {onShowAnswer && stage.kind !== 'study' && (
           <button
             type="button"
@@ -523,7 +525,7 @@ export function DrillPanel({
               voice.hush()
               onShowAnswer()
             }}
-            className="flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] text-muted hover:bg-row hover:text-ink-strong"
+            className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] text-muted hover:bg-row hover:text-ink-strong"
           >
             <Eye className="size-3.5" strokeWidth={2} />
             Show answer
@@ -531,11 +533,12 @@ export function DrillPanel({
         )}
         <button
           type="button"
+          aria-label="Close practice"
+          title="Close"
           onClick={onClose}
-          className="flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] text-muted hover:bg-row hover:text-ink-strong"
+          className="flex size-10 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
         >
-          <X className="size-3.5" strokeWidth={2} />
-          End drill
+          <X className="size-[18px]" strokeWidth={2} />
         </button>
       </div>
 
@@ -550,7 +553,7 @@ export function DrillPanel({
           error={speech.error}
         />
       ) : (
-        <div className="flex-1 space-y-4 py-4">
+        <div className="flex-1 space-y-4 px-5 py-4">
           {messages.map((m) =>
             m.from === 'coach' ? (
               <p
@@ -608,9 +611,8 @@ export function DrillPanel({
         </div>
       )}
 
-      {/* Pinned to the bottom of the screen (the question page drops its previous/next footer
-          while a drill is open); the same bar in chat and voice */}
-      <div className="sticky bottom-0 z-10 bg-page pt-2 pb-3">
+      {/* Pinned to the bottom of the panel; the same bar in chat and voice */}
+      <div className="sticky bottom-0 z-10 bg-page px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
         <AIComposer
           inputRef={inputRef}
           label="Message"
@@ -777,7 +779,8 @@ function ResultCard({
   return (
     <section
       aria-label="Drill result"
-      className={cn('scroll-mt-4 space-y-4 text-[14.5px] leading-[1.6] text-ink-strong', className)}
+      // Scrolled to below the panel's header
+      className={cn('scroll-mt-18 space-y-4 text-[14.5px] leading-[1.6] text-ink-strong', className)}
     >
       <p className="text-[15px] font-semibold">
         Score: {ten}/10
@@ -815,7 +818,7 @@ function ResultCard({
       )}
       <div>
         <p className="font-semibold">What do you want to do next?</p>
-        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+        <div className="mt-2 grid gap-2">
           {next.map((o) => (
             <button
               key={o.label}
