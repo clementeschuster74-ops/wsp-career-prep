@@ -57,6 +57,10 @@
   /* Study states: Weak's red and Starred's gold; each label passes 4.5:1 on its 10% tint. */
   --color-weak: #b42318;
   --color-star: #94600a;
+  /* The study marks' icons, brighter than the text colors above (graphics: 3:1 or more on white). */
+  --color-mark-mastered: #1f9d5c;
+  --color-mark-weak: #e5484d;
+  --color-mark-star: #c48600;
 
   /* Question difficulty dots retain the established semantic colors. */
   --color-level-easy: #3fb27f;
@@ -113,6 +117,9 @@
   --color-shaky: #e0a42c;
   --color-weak: #f0756d;
   --color-star: #f5c451;
+  --color-mark-mastered: #5fd394;
+  --color-mark-weak: #f87171;
+  --color-mark-star: #fbbf24;
 }
 
 body {
@@ -1477,10 +1484,13 @@ select {
   }
 }
 
-/* The study marks stay outlines when on: a pressed star turns gold, and a
-   pressed mark (.mark-icon) grows a little. */
+/* A pressed study mark takes its color, the crown and the star fill in (.mark-fill; the triangle
+   stays an outline), and a pressed mark (.mark-icon) grows a little. */
 [aria-pressed='true'] > .star-fill {
-  color: var(--color-star);
+  color: var(--color-mark-star);
+}
+[aria-pressed='true'] > svg .mark-fill {
+  fill: currentColor;
 }
 .mark-icon {
   transition: scale var(--motion-feedback) var(--motion-ease-out);

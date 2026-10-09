@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import {
+  Fragment,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -347,6 +348,46 @@ export function QuestionDetail({
                   : 'max-sm:mt-1.5 max-sm:w-full max-sm:justify-center max-sm:gap-1',
               )}
             >
+              {/* Crown, star, triangle: the student's original platform's order. */}
+              {TAGS.map(({ id, label }) => {
+                const on = tag === id
+                const { icon: Icon, mark } = TAG_UI[id]
+                const name = label.toLowerCase()
+                return (
+                  <Fragment key={id}>
+                    <Tooltip label={on ? `Unmark ${name}` : `Mark as ${name}`}>
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        aria-label={`Mark as ${name}`}
+                        onClick={() => toggleTag(x.id, id)}
+                        className={cn(
+                          markButton,
+                          on ? mark : 'text-icon-muted hover:text-ink-strong',
+                        )}
+                      >
+                        <Icon className="mark-icon size-[22px]" />
+                      </button>
+                    </Tooltip>
+                    {id === 'mastered' && (
+                      <Tooltip label={starred ? 'Unstar' : 'Star'}>
+                        <button
+                          type="button"
+                          aria-pressed={starred}
+                          aria-label={starred ? 'Unstar question' : 'Star question'}
+                          onClick={() => toggleStar(x.id)}
+                          className={cn(
+                            markButton,
+                            starred ? 'text-mark-star' : 'text-icon-muted hover:text-ink-strong',
+                          )}
+                        >
+                          <StarIcon className="mark-icon size-[22px]" />
+                        </button>
+                      </Tooltip>
+                    )}
+                  </Fragment>
+                )
+              })}
               <Tooltip label="Ask Coach">
                 <button
                   ref={coachRef}
@@ -359,41 +400,6 @@ export function QuestionDetail({
                   className={cn(markButton, 'text-brand')}
                 >
                   <CoachMark className="size-[22px]" />
-                </button>
-              </Tooltip>
-              {TAGS.map(({ id, label }) => {
-                const on = tag === id
-                const { icon: Icon, color } = TAG_UI[id]
-                const name = label.toLowerCase()
-                return (
-                  <Tooltip key={id} label={on ? `Unmark ${name}` : `Mark as ${name}`}>
-                    <button
-                      type="button"
-                      aria-pressed={on}
-                      aria-label={`Mark as ${name}`}
-                      onClick={() => toggleTag(x.id, id)}
-                      className={cn(
-                        markButton,
-                        on ? color : 'text-icon-muted hover:text-ink-strong',
-                      )}
-                    >
-                      <Icon className="mark-icon size-[22px]" />
-                    </button>
-                  </Tooltip>
-                )
-              })}
-              <Tooltip label={starred ? 'Unstar' : 'Star'}>
-                <button
-                  type="button"
-                  aria-pressed={starred}
-                  aria-label={starred ? 'Unstar question' : 'Star question'}
-                  onClick={() => toggleStar(x.id)}
-                  className={cn(
-                    markButton,
-                    starred ? 'text-star' : 'text-icon-muted hover:text-ink-strong',
-                  )}
-                >
-                  <StarIcon className="mark-icon size-[22px]" />
                 </button>
               </Tooltip>
               <MoreMenu question={x} />
@@ -868,7 +874,7 @@ function Contents({
                       role="img"
                       aria-hidden={false}
                       aria-label="Starred"
-                      className="mt-0.5 size-3.5 shrink-0 text-star"
+                      className="mt-0.5 size-3.5 shrink-0 fill-current text-mark-star"
                     />
                   )}
                 </button>
@@ -1004,8 +1010,9 @@ function FiltersMenu({
 }) {
   const [open, setOpen] = useState(false)
   // The panel opens toward the wider side of the button, so it stays on screen when the bar wraps
-  // and the button sits at the left edge (phones, zoom).
+  // and the button sits at the left edge (phones, zoom), and is no wider than the room on that side.
   const [alignLeft, setAlignLeft] = useState(false)
+  const [room, setRoom] = useState(640)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -1026,7 +1033,9 @@ function FiltersMenu({
         aria-label={on ? `Filters (${on} on)` : 'Filters'}
         onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect()
-          setAlignLeft(r.left + r.width / 2 < window.innerWidth / 2)
+          const left = r.left + r.width / 2 < window.innerWidth / 2
+          setAlignLeft(left)
+          setRoom(left ? window.innerWidth - r.left - 12 : r.right - 12)
           if (open) close(false)
           else setOpen(true)
         }}
@@ -1052,9 +1061,10 @@ function FiltersMenu({
           role="dialog"
           aria-label="Filters"
           className={cn(
-            'wsp-popover absolute top-full z-30 mt-2 flex w-max max-w-[min(640px,calc(100vw-1.5rem))] flex-col items-start gap-3 rounded-xl border border-card-border bg-surface p-4 shadow-lg',
+            'wsp-popover absolute top-full z-30 mt-2 flex w-max flex-col items-start gap-3 rounded-xl border border-card-border bg-surface p-4 shadow-lg',
             alignLeft ? 'left-0' : 'right-0',
           )}
+          style={{ maxWidth: Math.min(640, room) }}
         >
           <BrowsingLine browsing={browsing} position={position} onShowAll={onShowAll} />
           {browsing.controls && (

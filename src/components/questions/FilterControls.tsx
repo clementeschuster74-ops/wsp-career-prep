@@ -358,7 +358,7 @@ export function FilterMenu({
                   aria-hidden="true"
                   className="flex size-4 shrink-0 items-center justify-center text-icon-muted"
                 >
-                  <StarIcon className={cn('size-4', starred && 'text-star')} />
+                  <StarIcon className={cn('size-4', starred && 'fill-current text-mark-star')} />
                 </span>
                 Starred
                 {check(!!starred)}

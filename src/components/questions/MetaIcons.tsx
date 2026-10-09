@@ -95,10 +95,10 @@ export function TierIcon({ tier, className }: { tier: ListTier; className?: stri
   )
 }
 
-// The study marks (Mastered, Weak, Starred) as drawn on the student's original platform: plain
-// outlines on a 24-unit grid. They never fill in; when on, the stroke takes the mark's color, and
-// a pressed mark (.mark-icon) grows a little.
-const mark = (paths: string[]) =>
+// The study marks (Mastered, Weak, Starred) as drawn on the student's original platform: outlines
+// on a 24-unit grid. When on, they take the mark's color, the crown and the star fill in (their
+// first path, `fill`), the triangle stays an outline, and a pressed mark (.mark-icon) grows a little.
+const mark = (paths: string[], fill = false) =>
   function MarkIcon({ strokeWidth = 1.75, ...props }: SVGProps<SVGSVGElement>) {
     return (
       <svg
@@ -111,32 +111,38 @@ const mark = (paths: string[]) =>
         strokeLinejoin="round"
         {...props}
       >
-        {paths.map((d) => (
-          <path key={d} d={d} />
+        {paths.map((d, i) => (
+          <path key={d} d={d} className={fill && i === 0 ? 'mark-fill' : undefined} />
         ))}
       </svg>
     )
   }
-export const CrownIcon = mark(['M4 19 3 6l5 5 4-7 4 7 5-5-1 13H4Z', 'M5 19h14'])
+export const CrownIcon = mark(['M4 19 3 6l5 5 4-7 4 7 5-5-1 13H4Z', 'M5 19h14'], true)
 export const WeakIcon = mark(['M12 3 2.8 20h18.4L12 3Z', 'M12 9v5', 'M12 17.25h.01'])
-export const StarIcon = mark([
-  'm12 3 2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 17.03l-5.5 2.89 1.05-6.12L3.1 9.47l6.15-.9L12 3Z',
-])
+export const StarIcon = mark(
+  [
+    'm12 3 2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 17.03l-5.5 2.89 1.05-6.12L3.1 9.47l6.15-.9L12 3Z',
+  ],
+  true,
+)
 
 // The student's tags as drawn everywhere (the toolbar, the filters, their chips and each row):
-// `color` for the icon and label, `tint` the on-state background, `filled` whether the icon fills
-// in when on (neither does: the marks stay outlines), and `hint` what the toolbar's filter shows.
+// `color` for the label, `mark` the brighter icon color, `tint` the on-state background, `filled`
+// whether the icon fills in when on (the crown does; the triangle stays an outline), and `hint`
+// what the toolbar's filter shows.
 export const TAG_UI = {
   mastered: {
     icon: CrownIcon,
     color: 'text-brand',
+    mark: 'text-mark-mastered',
     tint: 'bg-brand-soft',
-    filled: false,
+    filled: true,
     hint: 'Questions you marked mastered',
   },
   weak: {
     icon: WeakIcon,
     color: 'text-weak',
+    mark: 'text-mark-weak',
     tint: 'bg-weak/10',
     filled: false,
     hint: 'Questions you marked weak',
@@ -145,11 +151,11 @@ export const TAG_UI = {
 
 // A tag's icon in its color (filled in when on, if TAG_UI says so).
 export function TagIcon({ tag, on, className }: { tag: Tag; on: boolean; className?: string }) {
-  const { icon: Icon, color, filled } = TAG_UI[tag]
+  const { icon: Icon, mark, filled } = TAG_UI[tag]
   return (
     <Icon
       aria-hidden="true"
-      className={cn('size-3.5 shrink-0', color, on && filled && 'fill-current', className)}
+      className={cn('size-3.5 shrink-0', mark, on && filled && 'fill-current', className)}
       strokeWidth={2}
     />
   )

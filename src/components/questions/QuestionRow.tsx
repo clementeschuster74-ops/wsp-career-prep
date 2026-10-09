@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react'
-import { useId, useRef, useState } from 'react'
+import { Fragment, useId, useRef, useState } from 'react'
 import { lastScore, scoreBandOf, toggleStar, toggleTag, type DrillRecord } from '@/data/progress'
 import { numberOf, type Question } from '@/data/questions'
 import { TAGS, type ListTier, type Tag } from '@/data/questionMeta'
@@ -119,46 +119,51 @@ export function QuestionRow({
         <div className="question-row-actions relative flex items-center gap-0.5">
           {TAGS.map(({ id, label }) => {
             const on = tag === id
-            const { icon: Icon, color, filled } = TAG_UI[id]
+            const { icon: Icon, mark, filled } = TAG_UI[id]
             const name = label.toLowerCase()
+            // Crown, star, triangle: the student's original platform's order.
             return (
-              <Tooltip key={id} label={on ? `Unmark ${name}` : `Mark as ${name}`}>
-                <button
-                  type="button"
-                  aria-pressed={on}
-                  aria-label={`Mark as ${name}`}
-                  onClick={() => toggleTag(x.id, id)}
-                  className={cn(
-                    icon,
-                    'hover:bg-tab',
-                    on ? color : 'text-icon-muted hover:text-ink-strong',
-                  )}
-                >
-                  <Icon
-                    aria-hidden="true"
-                    className={cn('mark-icon size-4', on && filled && 'fill-current')}
-                    strokeWidth={1.75}
-                  />
-                </button>
-              </Tooltip>
+              <Fragment key={id}>
+                <Tooltip label={on ? `Unmark ${name}` : `Mark as ${name}`}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    aria-label={`Mark as ${name}`}
+                    onClick={() => toggleTag(x.id, id)}
+                    className={cn(
+                      icon,
+                      'hover:bg-tab',
+                      on ? mark : 'text-icon-muted hover:text-ink-strong',
+                    )}
+                  >
+                    <Icon
+                      aria-hidden="true"
+                      className={cn('mark-icon size-4', on && filled && 'fill-current')}
+                      strokeWidth={1.75}
+                    />
+                  </button>
+                </Tooltip>
+                {id === 'mastered' && (
+                  <Tooltip label={starred ? 'Unstar' : 'Star'}>
+                    <button
+                      type="button"
+                      aria-pressed={starred}
+                      aria-label={starred ? 'Unstar question' : 'Star question'}
+                      onClick={() => toggleStar(x.id)}
+                      className={cn(
+                        icon,
+                        starred
+                          ? 'text-ink-strong hover:bg-tab'
+                          : 'text-icon-muted hover:bg-tab hover:text-ink-strong',
+                      )}
+                    >
+                      <StarIcon className="star-fill mark-icon size-4" />
+                    </button>
+                  </Tooltip>
+                )}
+              </Fragment>
             )
           })}
-          <Tooltip label={starred ? 'Unstar' : 'Star'}>
-            <button
-              type="button"
-              aria-pressed={starred}
-              aria-label={starred ? 'Unstar question' : 'Star question'}
-              onClick={() => toggleStar(x.id)}
-              className={cn(
-                icon,
-                starred
-                  ? 'text-ink-strong hover:bg-tab'
-                  : 'text-icon-muted hover:bg-tab hover:text-ink-strong',
-              )}
-            >
-              <StarIcon className="star-fill mark-icon size-4" />
-            </button>
-          </Tooltip>
           {/* Its bubble ends at the row's right edge, so it can't run off a phone */}
           <Tooltip label="Open question" side="top-end">
             <button
