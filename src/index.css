@@ -1511,9 +1511,6 @@ select {
   .report-card {
     padding-top: 24px;
   }
-  .report-level {
-    padding: 16px;
-  }
   .report-explanation {
     width: min(340px, calc(100vw - 32px));
     max-height: 60dvh;

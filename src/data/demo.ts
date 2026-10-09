@@ -1,5 +1,5 @@
 import type { Role } from './curriculum'
-import { isWatchOut, type PointResult } from './drill'
+import { isWatchOut, outOf10, type PointResult } from './drill'
 import {
   replaceProgress,
   type Conversation,
@@ -22,7 +22,7 @@ import { midSentence } from '@/lib/utils'
 //   3. every always-asked, two of them under 5: Analyst, redo those
 //   4. two always-asked at 6–7: Analyst, four more to practice
 // The rest untouched. Plus a few stars, two study sessions (one done, one part way), and a
-// finished mock interview.
+// finished mock interview whose answers are saved as drills, as a real one's are.
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -33,14 +33,15 @@ function pointsFor(x: Question, score: number): PointResult[] {
   return Array.from({ length: n }, (_, i) => (i < hits ? 'hit' : 'missed'))
 }
 
+const attempt = (x: Question, score: number, at: number) => ({
+  at,
+  verdict:
+    score >= 8 ? ('ready' as const) : score >= 5 ? ('almost' as const) : ('needs-work' as const),
+  points: pointsFor(x, score),
+})
+
 function drill(x: Question, scores: number[], daysAgo: number): DrillRecord {
-  const attempts = scores.map((score, i) => {
-    const at = Date.now() - (daysAgo - i) * DAY
-    const points = pointsFor(x, score)
-    const verdict =
-      score >= 8 ? ('ready' as const) : score >= 5 ? ('almost' as const) : ('needs-work' as const)
-    return { at, verdict, points }
-  })
+  const attempts = scores.map((score, i) => attempt(x, score, Date.now() - (daysAgo - i) * DAY))
   const last = attempts.at(-1)!
   return { verdict: last.verdict, at: last.at, asked: [x.q], attempts }
 }
@@ -122,7 +123,12 @@ export function loadDemoProgress(role: Role) {
   )
   if (asked.length) {
     const at = Date.now() - 3 * DAY
-    const scores = [9, 7, 8]
+    // Each answer scored like a drill, from its key points
+    const scores = asked.map((x, i) => outOf10(pointsFor(x, [9, 7, 8][i])))
+    for (const [i, x] of asked.entries()) {
+      const attempts = [...(drills[x.id]?.attempts ?? []), attempt(x, scores[i], at)]
+      drills[x.id] = { verdict: attempts.at(-1)!.verdict, at, asked: [x.q], attempts }
+    }
     mocks['demo-mock'] = {
       id: 'demo-mock',
       role,
