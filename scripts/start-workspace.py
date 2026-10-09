@@ -90,7 +90,7 @@ def main():
     try:
         origin, port = configuration(os.environ)
         environment = dict(os.environ, WSP_PUBLIC_ORIGIN=origin, PYTHONUNBUFFERED='1')
-        private_environment = {key: value for key, value in environment.items() if key not in {'WORKSPACE_USERNAME', 'WORKSPACE_PASSWORD'}}
+        private_environment = {key: value for key, value in environment.items() if key not in {'WORKSPACE_USERNAME', 'WORKSPACE_PASSWORD', 'OPENAI_API_KEY'}}
         def stop(signum, _frame):
             raise SystemExit(128 + signum)
         for signum in (signal.SIGTERM, signal.SIGINT):

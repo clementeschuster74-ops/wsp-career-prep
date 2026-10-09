@@ -20,7 +20,7 @@ function applyTheme(theme) {
 }
 applyTheme(new URL(location.href).searchParams.get('theme') || 'dark');
 
-// Voice is an explicit session, not a persisted decorative orb preference.
+// Live voice is removed (embedded.css hides its button); keep its panel hidden with it.
 const voicePanel = document.getElementById('coach-live-session');
 const voiceControls = document.querySelector('.voice-live-controls');
 document.querySelector('.coach-composer').before(voicePanel);
