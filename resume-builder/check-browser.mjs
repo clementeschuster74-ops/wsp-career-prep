@@ -2,10 +2,9 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { readFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 
-const source = process.env.WSP_RESUME_SOURCE || resolve(homedir(), 'Desktop/render-deploy-wsp');
+const source = process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume');
 const workspaceOrigin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18897';
 const { chromium } = await import(pathToFileURL(resolve(source, 'node_modules/playwright/index.mjs')));
 const browser = await chromium.launch({ headless: true });
@@ -80,7 +79,7 @@ normalize=lambda s:re.sub(r"[^a-z0-9]","",s.lower())
 assert "Synthetic Integration Check" in " ".join(paragraphs)
 assert all(normalize(p) in normalize(text) for p in paragraphs), "Native PDF lost document content"
 print("PASS: live native UI PDF/DOCX retain every paragraph, including the saved edit.")`;
-  process.stdout.write(execFileSync(process.env.RESUME_PYTHON || 'python3', ['-c', verifyContent], { input: JSON.stringify(nativeExports) }));
+  process.stdout.write(execFileSync(process.env.RESUME_PYTHON || resolve(import.meta.dirname, '../.workspace-runtime/python/bin/python'), ['-c', verifyContent], { input: JSON.stringify(nativeExports) }));
   const importedNative = await context.request.post(`${workspaceOrigin}/api/import`, { data: { filename: 'synthetic-native.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', contentBase64: nativeExports.docx } });
   assert.equal(importedNative.status(), 200, 'Native DOCX reimport');
   const shell = await context.newPage();

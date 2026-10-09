@@ -1,11 +1,11 @@
 // Layout-only regression: isolated storage, no microphone, provider or account requests.
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const source = process.env.WSP_RESUME_SOURCE || resolve(homedir(), 'Desktop/render-deploy-wsp')
+const source =
+  process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume')
 const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898'
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname), 'Local verification only')
 const { chromium } = await import(

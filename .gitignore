@@ -46,3 +46,6 @@ docs/*.html
 # QA run reports (transcripts from npm run qa)
 qa/reports/
 .vercel
+
+# Local copy of the bundled Resume engine and its installed dependencies (resume-builder/launch.py).
+.workspace-runtime/

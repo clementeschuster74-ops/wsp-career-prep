@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { homedir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
-const source = process.env.WSP_RESUME_SOURCE || resolve(homedir(), 'Desktop/render-deploy-wsp');
+const source = process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume');
 const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898';
 // Verify a selective release without accidentally testing unrelated working-tree CSS.
 const stagedCss = process.env.WSP_VERIFY_STAGED_ADAPTER ? execFileSync('git', ['show', ':resume-builder/embedded.css'], { encoding: 'utf8' }) : null;

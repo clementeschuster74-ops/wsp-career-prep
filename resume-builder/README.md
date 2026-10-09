@@ -6,7 +6,7 @@ The WSP sidebar embeds the complete existing Resume Builder frontend, including 
 
 Double-click `Start WSP Workspace.command` in the parent folder and use the HTTP browser tab it opens. On first use the gateway scans18897–18906 without stopping unrelated listeners. Its chosen port is persisted in `.workspace-port` and reused across restarts, preserving the browser storage origin. If that saved port is occupied by another service, startup reports the conflict rather than silently moving saved work to a different origin. Keep the local services running.
 
-The launcher reuses the original service at port 18895. If absent, it starts the existing `render-deploy-wsp/server.py` using the installed Python 3.12 runtime. It never restarts an existing process or copies credentials. The Coach launcher delegates to its existing server wrapper, which uses the original configured Keychain connection. `WSP_RESUME_SOURCE` and `RESUME_PYTHON` can point to another complete installation. An occupied, unhealthy port is an explicit error, not grounds to stop that process.
+The launcher reuses a healthy service at port 18895. If absent, it starts the bundled `runtime/resume` engine, assembled with this folder's frontend into the ignored `.workspace-runtime/` exactly as the Dockerfile does. The first run installs its Python 3.12 venv (via `uv`), npm packages and Playwright Chromium there; later runs reinstall only when `requirements.txt` or `package-lock.json` change. Requirements: `uv`, `node` 22 and `npm` on PATH. Delete `.workspace-runtime/` to force a clean reinstall. It never restarts an existing process or copies credentials. Coach reads its keys from the macOS Keychain (account `codex-wsp-html`). An occupied, unhealthy port is an explicit error, not grounds to stop that process.
 
 Manual gateway command from the WSP project: `python3 resume-builder/server.py --port 18897 --backend-port 18895`.
 
@@ -18,9 +18,9 @@ To bring an existing library across, open the original Resume Builder, open any 
 
 ## Runtime and portability boundary
 
-This is a full frontend integration, not an offline rewrite of the Python application. The HTML loads the packaged Resume Builder assets from the gateway. Imports, analysis, actual PDF/DOCX exports, job services and AI use the existing backend at 18895. AI/voice also need the original provider connection and account availability. No capabilities are simulated. If the backend is unavailable, the app shows its recovery state rather than an empty replacement library.
+This is a full frontend integration, not an offline rewrite of the Python application. The HTML loads the packaged Resume Builder assets from the gateway. Imports, analysis, actual PDF/DOCX exports, job services and AI use the bundled backend at 18895. AI/voice also need the original provider connection and account availability. No capabilities are simulated. If the backend is unavailable, the app shows its recovery state rather than an empty replacement library.
 
-The copied frontend is approximately 50 MiB, including the 32 MiB SuperDoc engine/workers and synthetic resume corpus. Its exact files and hashes are in `manifest.json`. Distributing only the main HTML is insufficient for Resume Builder; include this folder and a compatible original backend installation. Backend Python dependencies, native document rendering, fonts and provider configuration remain requirements of that installation.
+The copied frontend is approximately 50 MiB, including the 32 MiB SuperDoc engine/workers and synthetic resume corpus. Its exact files and hashes are in `manifest.json`. Distributing only the main HTML is insufficient for Resume Builder; share the whole project folder (the launcher installs the backend's dependencies on first run).
 
 The resume page allows framing only by the same origin. Open the compiled HTML through the launcher-selected HTTP origin, not directly as `file://` or from another preview port. Local Host and Origin checks are retained, and the gateway forwards `/api/` and `/fonts/` to the fixed Resume backend, and the separate `/coach-api/` namespace to the fixed Coach backend; it is not a general proxy.
 

@@ -99,5 +99,20 @@ class PackagedCoachTests(unittest.TestCase):
                 self.assertEqual(environment, {'PATH': '/bin'})
 
 
+class LocalRuntimeTests(unittest.TestCase):
+    def test_install_runs_until_success_then_only_when_inputs_change(self):
+        with TemporaryDirectory() as directory:
+            stamp = Path(directory) / 'ready'
+            with patch.object(launch.subprocess, 'run', side_effect=subprocess.CalledProcessError(1, 'npm')):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    launch.install_once(stamp, b'lock-1', [['npm', 'ci']], Path(directory))
+            self.assertFalse(stamp.exists())  # An interrupted install retries on the next launch.
+            with patch.object(launch.subprocess, 'run') as run:
+                launch.install_once(stamp, b'lock-1', [['npm', 'ci']], Path(directory))
+                launch.install_once(stamp, b'lock-1', [['npm', 'ci']], Path(directory))
+                self.assertEqual(run.call_count, 1)
+                launch.install_once(stamp, b'lock-2', [['npm', 'ci']], Path(directory))
+                self.assertEqual(run.call_count, 2)
+
 if __name__ == '__main__':
     unittest.main()

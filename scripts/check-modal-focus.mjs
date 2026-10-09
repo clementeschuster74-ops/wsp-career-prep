@@ -1,13 +1,12 @@
 // Local, isolated browser regression: overlays must own focus, then restore it.
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 const { chromium } = await import(
   pathToFileURL(
     resolve(
-      process.env.WSP_RESUME_SOURCE || resolve(homedir(), 'Desktop/render-deploy-wsp'),
+      process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume'),
       'node_modules/playwright/index.mjs',
     ),
   )
