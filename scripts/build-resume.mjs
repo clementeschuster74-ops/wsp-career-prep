@@ -3,6 +3,7 @@ import { resolve, dirname, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
+import { execFileSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = resolve(process.argv[2] || process.env.WSP_RESUME_SOURCE || resolve(homedir(), 'Desktop/render-deploy-wsp'));
@@ -71,6 +72,8 @@ if (voice.split(worklet).length !== 2 || voice.split(acquiredStream).length !== 
 await writeFile(resolve(target, 'voice.mjs'), voice
   .replace(worklet, 'this.audio.audioWorklet.addModule(new URL("./voice-capture.worklet.js", import.meta.url))')
   .replace(acquiredStream, acquiredStream + '\n      stream.getAudioTracks().forEach(track => { track.enabled = !this.muted; });'));
+// Our Resume Builder changes (ATS score UI, import, editor, speed); fails closed if upstream moved.
+execFileSync('git', ['apply', '--directory=resume-builder/app', 'scripts/resume-app.patch'], { cwd: root });
 const manifest = [];
 async function inventory(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
