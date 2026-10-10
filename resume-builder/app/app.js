@@ -192,7 +192,7 @@ const IMPORT_MIME_TYPES = new Set([
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ]);
 const LAYOUT = {
-  editor: { default: 380, min: 300, max: 560, offset: 0, variable: "--editor-width" },
+  editor: { default: 380, min: 300, max: 960, offset: 0, variable: "--editor-width" },
   inspector: { default: 360, min: 320, max: 520, offset: 0, variable: "--inspector-width" },
 };
 const openNodesByResume = new Map();
