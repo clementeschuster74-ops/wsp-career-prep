@@ -496,6 +496,11 @@ resume = import_text(head + "EDUCATION\nPeriod | Institution | Qualification | L
 assert resume["source"]["unread"] == [] and entries(resume) == [
     (SCHOOL, DEGREE, "01.10.2021 - 30.09.2024"), ("Kessler Brandt", "Working Student, Corporate Banking", "01.10.2022 - 28.02.2025"),
     ("Lakeview Investment Society", "Head of Research", "10/2025 - present")], (resume["source"]["unread"], entries(resume))
+# The same role as this app's PDF prints it ('Org | Place  dates' over the title): with no title word, the title is the line apart.
+resume = import_text(head + "EXPERIENCE\nKessler Brandt | Bad Homburg\t01.10.2022 – 28.02.2025\nWorking Student, Corporate Banking\n• Prepared credit analyses",
+                     preserve_unmapped=True)
+assert entries(resume) == [("Kessler Brandt", "Working Student, Corporate Banking", "01.10.2022 - 28.02.2025")], entries(resume)
+assert fields(resume)[2][0]["location"] == "Bad Homburg", fields(resume)[2][0]
 # A remark after the title ('Intern (part-time)') leaves it the title, with the organization on the line above.
 resume = import_text(head + "EXPERIENCE\nThistle Point Capital\nPrivate Equity Intern (part-time) | Boston, MA\nJan 2026 – May 2026\n• Built the returns model",
                      preserve_unmapped=True)
