@@ -16,6 +16,7 @@ import ai_service
 from ai_service import AIError, provider_status, check_connection, coach_reply, coach_title, generate_intake_proposals, organize_pasted_resume, propose_rewrites, validate_intake_proposal, validate_proposal
 from coach_edits import validate as validate_coach_edits
 import coach_run
+from keyword_gaps import keyword_gaps
 import docs_service
 from render_process import CANCELLED, disconnected
 from document_io import (
@@ -495,7 +496,7 @@ class Handler(BaseHTTPRequestHandler):
                                                  as_of=assessment["asOfDate"]),
                                  "assessmentContext": assessment, "audit": audit})
             elif path == "/api/job-match":
-                self._send_json(match_job(data.get("resume"), data.get("jobText", "")))
+                self._send_json(keyword_gaps(match_job(data.get("resume"), data.get("jobText", "")), data.get("resume"), data.get("baseResume")))
             elif path == "/api/tailor":
                 self._send_json(tailor_resume(data))
             elif path == "/api/jobs":

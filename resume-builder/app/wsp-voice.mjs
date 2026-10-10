@@ -106,7 +106,7 @@ var u = class {
 			let e = this.options.stream ?? await navigator.mediaDevices.getUserMedia({ audio: !0 }).catch(() => {
 				throw new o("microphone", "Microphone access is needed for voice. Allow it in the browser and try again.");
 			});
-			if (t !== this.starts || this.snap.status !== "connecting") return e.getTracks().forEach((e) => e.stop());
+			if (t !== this.starts || this.getSnapshot().status !== "connecting") return e.getTracks().forEach((e) => e.stop());
 			this.mic = e, e.getAudioTracks().forEach((e) => e.enabled = !this.snap.muted), this.context = new AudioContext(), this.input = this.analyse(this.mic);
 			let r = this.peer = new RTCPeerConnection();
 			this.audio = new Audio(), this.audio.autoplay = !0, r.addEventListener("track", ({ track: e }) => {

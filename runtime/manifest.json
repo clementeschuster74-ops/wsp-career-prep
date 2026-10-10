@@ -21,7 +21,8 @@
     "Whole-tree render ownership and Linux orphan reaping",
     "Release validated DOCX buffers before rendering",
     "Coach searches the web natively when an answer needs it",
-    "Gemini live-voice issuer removed (GPT-Live runs in the gateway)"
+    "Gemini live-voice issuer removed (GPT-Live runs in the gateway)",
+    "Check job match lists keyword gaps (after Resume-Matcher)"
   ],
   "files": [
     {
@@ -97,7 +98,7 @@
     {
       "path": "resume/server.py",
       "sourceSha256": "0f23443ff41162928de30a43cb11f6220bd98fdf8a20bb8001c65d2914a928d6",
-      "packagedSha256": "0f61d5e6e67c86f09cdf72debce862cd8d78c60fb0b90d8dc05b6be4cf15f3ee"
+      "packagedSha256": "55de6868f66a68fd643bff4d8f49231d43385f0ee5b0fe300437b3289a4d6efc"
     },
     {
       "path": "resume/tailor_service.py",
@@ -263,6 +264,11 @@
       "path": "resume/render_process.py",
       "sourceSha256": "6ce53b959f149eaebfa8805a083c61faf140e9250d8bb43fe2f34ae15a75bdaa",
       "packagedSha256": "6ce53b959f149eaebfa8805a083c61faf140e9250d8bb43fe2f34ae15a75bdaa"
+    },
+    {
+      "path": "resume/keyword_gaps.py",
+      "sourceSha256": "e379a84266f00a7b0918183071299b9b2e0237d3eed90d29473b6e08f11ca35c",
+      "packagedSha256": "e379a84266f00a7b0918183071299b9b2e0237d3eed90d29473b6e08f11ca35c"
     },
     {
       "path": "resume/chromium-renderer.mjs",
