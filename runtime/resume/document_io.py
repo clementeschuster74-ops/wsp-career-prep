@@ -1692,6 +1692,7 @@ def audit_with_page_fit(
             "status": "overflow",
             "blocking": True,
             "message": str(exc),
+            "axis": exc.axis,
             "nodeId": exc.node_id,
             "field": exc.field,
         }
