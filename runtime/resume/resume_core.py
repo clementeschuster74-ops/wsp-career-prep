@@ -639,6 +639,25 @@ STRONG_VERBS = {
 WEAK_PHRASES = ("responsible for", "helped with", "worked on", "duties included", "tasked with", "involved in")
 
 
+def _near_duplicates(nodes: list[dict], min_length: int) -> list[dict]:
+    """Bullets that repeat an earlier one at 84%+ text similarity. Each later bullet stops at its first match and
+    cheap upper bounds run before the full ratio, so long drafts stay fast."""
+    texts = [re.sub(r"\W+", " ", node["text"].lower()).strip() for node in nodes]
+    matcher, found = SequenceMatcher(None), []
+    for index, right in enumerate(texts):
+        if len(right) < min_length:
+            continue
+        matcher.set_seq2(right)
+        for left in texts[:index]:
+            if len(left) < min_length:
+                continue
+            matcher.set_seq1(left)
+            if left == right or matcher.real_quick_ratio() >= 0.84 and matcher.quick_ratio() >= 0.84 and matcher.ratio() >= 0.84:
+                found.append(nodes[index])
+                break
+    return found
+
+
 def _issue(rule: str, severity: str, node_id: str, field: str, title: str, message: str, suggestion: str, penalty: int, *, safe: bool = False) -> dict[str, Any]:
     return {
         "id": f"{rule}:{node_id}:{field}",
@@ -1121,12 +1140,8 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         if not re.search(r"\d", text):
             issues.append(_issue("no-measure", "minor", bullet["id"], "text", "Could a verified number add context?", "No digits were found. This check does not assess numbers written as words or qualitative evidence.", "Add a number only if you can verify it; otherwise keep the qualitative result.", 1))
 
-    for index, left in enumerate(evidence_bullets):
-        left_text = re.sub(r"\W+", " ", left["text"].lower()).strip()
-        for right in evidence_bullets[index + 1 :]:
-            right_text = re.sub(r"\W+", " ", right["text"].lower()).strip()
-            if min(len(left_text), len(right_text)) > 60 and SequenceMatcher(None, left_text, right_text).ratio() >= 0.84:
-                issues.append(_issue("duplicate-bullet", "major", right["id"], "text", "Check this repeated point", "Two bullets have at least 84% text similarity. Review whether they describe different contributions.", "If these bullets describe the same work, trim the overlap or replace one with a distinct supported contribution. Keep separate points when each adds evidence.", 3))
+    for right in _near_duplicates(evidence_bullets, 61):
+        issues.append(_issue("duplicate-bullet", "major", right["id"], "text", "Check this repeated point", "Two bullets have at least 84% text similarity. Review whether they describe different contributions.", "If these bullets describe the same work, trim the overlap or replace one with a distinct supported contribution. Keep separate points when each adds evidence.", 3))
 
     for fragment in text_fragments(resume):
         text = fragment["text"]
@@ -1499,12 +1514,8 @@ def deterministic_resume_audit(
         if opener and len(nodes) > 1:
             for bullet in nodes[1:]:
                 add(_audit_item("language", "repeated-opening-verb", bullet["id"], "text", "Repeated opening verb", f"“{opener.title()}” opens {len(nodes)} bullets.", status="Inconsistent", question="Can a different accurate verb describe this action without strengthening ownership?"))
-    for index, (left, _) in enumerate(bullets):
-        left_text = re.sub(r"\W+", " ", left["text"].lower()).strip()
-        for right, _ in bullets[index + 1:]:
-            right_text = re.sub(r"\W+", " ", right["text"].lower()).strip()
-            if min(len(left_text), len(right_text)) >= 40 and SequenceMatcher(None, left_text, right_text).ratio() >= 0.84:
-                add(_audit_item("language", "near-duplicate-bullet", right["id"], "text", "Duplicate or near-duplicate bullet", "This bullet communicates nearly the same evidence as another bullet.", status="Inconsistent", question="Is there distinct evidence for this bullet?"))
+    for right in _near_duplicates([bullet for bullet, _ in bullets], 40):
+        add(_audit_item("language", "near-duplicate-bullet", right["id"], "text", "Duplicate or near-duplicate bullet", "This bullet communicates nearly the same evidence as another bullet.", status="Inconsistent", question="Is there distinct evidence for this bullet?"))
     if len(sentence_styles) > 1 and bullets:
         add(_audit_item("language", "mixed-bullet-sentence-style", bullets[0][0]["id"], "text", "Mixed fragment and sentence style", "Some bullets end with terminal punctuation while others do not.", status="Inconsistent", question="Choose one supported bullet style."))
     for group, tenses in tense_groups.items():
