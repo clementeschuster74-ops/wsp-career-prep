@@ -59,18 +59,48 @@ new MutationObserver(() => {
 }).observe(document.body, { attributes: true, attributeFilter: ['data-app-section'] });
 startupReady();
 
-// Opening an item menu focuses its first enabled action. When that is Delete (the Default resume's
-// card, a section whose only action is Delete), focus stays on the More button instead, so one
-// Enter can't start a deletion; Tab still moves into the menu.
-let openingMenu = null;
-document.addEventListener('beforetoggle', ({ target, newState }) => {
-  if (newState !== 'open' || !target.matches?.('.item-action-menu')) return;
-  openingMenu = target;
-  queueMicrotask(() => { openingMenu = null; }); // Runs after the opening click's own focus call.
-}, true);
-document.addEventListener('focusin', ({ target }) => {
-  if (openingMenu?.contains(target) && target.matches('[data-library-action="delete"], [data-action="remove"]')) openingMenu.previousElementSibling.focus({ preventScroll: true });
-});
+// Editor rows keep two controls on the title line, "…" and the disclosure chevron (embedded.css), so
+// the title gets the row's width. Rename, Show/Hide and a bullet's Rewrite with AI and Copy move
+// into "…" as named menu items (a bullet's Edit repeats opening the row). Upstream re-renders rows,
+// so this re-runs on every editor change, and focus it sends to a moved item (after Rename or
+// Show/Hide) lands on that row's "…" instead of a closed menu. Opening a menu focuses its first
+// enabled item, which is therefore never Delete (check-editor-actions.mjs).
+const editorSections = document.getElementById('editor-sections');
+new MutationObserver(() => {
+  for (const row of editorSections.querySelectorAll('[data-selection-node]:has(> .item-actions > :is(.section-rename, .item-visibility), > .bullet-quick-actions > :not([data-action="edit-bullet"]))')) {
+    const items = row.querySelectorAll(':scope > .item-actions > :is(.section-rename, .item-visibility), :scope > .bullet-quick-actions > :not([data-action="edit-bullet"])');
+    for (const item of items) item.classList.replace('icon-button', 'compact');
+    const menu = row.querySelector(':scope > .item-actions > .item-action-menu');
+    menu.prepend(...items);
+    menu.prepend(...menu.querySelectorAll(':scope > .bullet-quick-ai')); // Rewrite with AI leads.
+  }
+  for (const item of editorSections.querySelectorAll('.item-action-menu > .compact[title]:not(.bullet-quick-ai, :has(> .menu-label))')) {
+    const name = document.createElement('span'); // The menu shows the action's name; upstream's copy feedback rewrites it.
+    name.className = 'menu-label';
+    name.textContent = item.title;
+    item.append(name);
+  }
+}).observe(editorSections, { childList: true, subtree: true });
+const focusElement = HTMLElement.prototype.focus;
+HTMLElement.prototype.focus = function (options) {
+  const menu = this.closest('#editor-sections .item-action-menu:not(:popover-open)');
+  focusElement.call(menu ? menu.previousElementSibling : this, options);
+};
+
+// Library: Find jobs sits at the end of the tab row (embedded.css), and each card's Duplicate moves
+// into its "…" menu as the first item, so a card shows Tailor for job and "…" and its menu opens on
+// Duplicate, never Delete. Upstream's grid click handler serves the moved items; cards re-render on
+// every library change.
+document.querySelector('.resume-library-tabs').after(document.getElementById('resume-library-jobs'));
+const libraryGrid = document.getElementById('resume-library-grid');
+new MutationObserver(() => {
+  for (const copy of libraryGrid.querySelectorAll('.library-card-actions > [data-library-action="copy"]')) {
+    const label = document.createElement('strong'); // The menu's item anatomy.
+    label.append(copy.querySelector('svg'), copy.textContent);
+    copy.replaceChildren(label);
+    copy.parentElement.querySelector('.library-action-menu').prepend(copy);
+  }
+}).observe(libraryGrid, { childList: true });
 
 // Opening Download switches upstream to preview-only, collapsing the editor or Review pane beside
 // the paper. Where the paper already shows beside it, the pane comes back in the same task, so the
