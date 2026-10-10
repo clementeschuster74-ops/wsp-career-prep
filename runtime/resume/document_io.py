@@ -9,6 +9,7 @@ from io import BytesIO
 from html import escape
 import json
 from pathlib import Path
+import itertools
 import re
 import threading
 import unicodedata
@@ -1214,7 +1215,9 @@ def _docx_source_text(doc: Document, *, for_import: bool = False) -> str:
                         for content, _ in sorted(cells, key=lambda cell: -cell[1]):
                             lines.extend(content)
                     else:
-                        lines.append(" | ".join(" ".join(content) for content, _ in cells if content))
+                        # A header row (name | place, title | date): read it line by line, as it shows.
+                        lines.extend(" | ".join(part for part in row_line if part)
+                                     for row_line in itertools.zip_longest(*(content for content, _ in cells), fillvalue=""))
         return lines
     return "\n".join(lines_in(doc.element.body, doc))
 
