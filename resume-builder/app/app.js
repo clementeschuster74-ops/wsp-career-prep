@@ -2401,7 +2401,7 @@ async function nameCoachConversation(chat, resumeId) {
       || !message?.trim() || message.length > 6000 || !chat.messages.some(item => item.role === "assistant")) return;
   coachTitleAttempts.add(chat);
   try {
-    const result = await api("/api/chat-title", { message }, { signal: AbortSignal.timeout(12000) });
+    const result = await api("/api/chat-title", { message, resume: store.current() }, { signal: AbortSignal.timeout(12000) });
     if (typeof result.title !== "string" || !result.title.trim() || result.title.length > 60
         || chat.title || !coachThreads.get(resumeId)?.chats.includes(chat) || coachThreads.get(resumeId)?.persistence.retired) return;
     chat.title = result.title.trim();

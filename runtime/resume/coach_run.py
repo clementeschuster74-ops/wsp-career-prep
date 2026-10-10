@@ -236,7 +236,7 @@ def _advance(run):
                 return {"state": "complete", "reply": reversal["reply"], "context": context}
             if mode == "grade" or envelope["permission"] == "read-only":
                 # Keep the existing advice/grade routes outside the edit loop.
-                response = ai.coach_response(original, mode, envelope, context, visual, data.get("maxLines", 2))
+                response = ai.coach_response(original, mode, envelope, context, visual, data.get("maxLines", 2), run["deadline"])
                 return {"state": "complete", **response}
         if run["versions"] >= MAX_VERSIONS:
             raise _error("Coach could not finish within three drafts. Nothing was applied. Try a more specific request.")
