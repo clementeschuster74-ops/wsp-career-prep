@@ -206,11 +206,11 @@ analyze_resume(long_job, as_of=TODAY)
 assert __import__("time").perf_counter() - started < 10
 
 today = __import__("datetime").date(2026, 10, 10)
-for good in ("May 2024", "Sept. 2023", "07/2024", "2024", "Summer 2025", "Expected May 2027", "07/2024 - Present", "June 2023 – August 2023", "2022 to 2024", "2022-09 – present", "Jul ’24"):  # what the importer reads, and only that
+for good in ("May 2024", "Sept. 2023", "07/2024", "2024", "Summer 2025", "Expected May 2027", "07/2024 - Present", "June 2023 – August 2023", "2022 to 2024", "2022-09 – present", "Jul ’24", "01.10.2021 – 30.09.2024"):  # what the importer reads, and only that
     assert date_problem(good, today) is None, good
 assert date_problem("a while ago", today) == "not-a-date" and date_problem("Q3 2026", today) == "not-a-date"
 assert date_problem("August 2024 – July 2024", today) == "reversed" and date_problem("July 2030 – Present", today) == "reversed"
-assert date_problem("2022-09 – 2021-03", today) == "reversed"
+assert date_problem("2022-09 – 2021-03", today) == "reversed" and date_problem("01.03.2025 – 28.02.2025", today) == "reversed"
 # Every Design date style reads back; two-digit years cost 3 once as a content finding that names where the fix is.
 for style in ("long", "short", "numeric", "dotted", "shortYear", "slash", "year"):
     styled = deepcopy(demo)
