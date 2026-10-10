@@ -30,6 +30,7 @@ import { aiSession } from '@/lib/sessionAI'
 import { aiAttempt, aiChat, aiExplain } from '@/lib/drillAI'
 import { speechSupported, useSpeech, useVoice } from '@/lib/speech'
 import { cn } from '@/lib/utils'
+import { brandButton } from '@/components/shared/buttons'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { AIComposer, Typing, attachQuestion } from '../shared/AIComposer'
 import { CoachMark } from '../shared/CoachMark'
@@ -599,7 +600,10 @@ export function DrillPanel({
                     <button
                       type="button"
                       onClick={openStudy}
-                      className="flex min-h-11 items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-left text-[12.5px] font-medium text-page hover:brightness-95"
+                      className={cn(
+                        brandButton,
+                        'min-h-11 justify-start px-4 py-2 text-left whitespace-normal',
+                      )}
                     >
                       Continue as study session: {lesson.title}
                     </button>
@@ -849,7 +853,7 @@ function ResultCard({
               key={o.label}
               type="button"
               onClick={o.onClick}
-              className="flex flex-col items-start justify-start rounded-lg border border-card-border-hover px-3 py-2.5 text-left transition-colors hover:bg-row"
+              className="flex flex-col items-start justify-start rounded-full border border-card-border-hover px-5 py-2.5 text-left transition-colors hover:bg-row"
             >
               <span className="block text-[13.5px] font-medium">{o.label}</span>
               <span className="mt-0.5 block text-[12.5px] leading-snug text-card-body">

@@ -544,7 +544,7 @@ select {
   gap: 16px;
   min-height: 44px;
   padding: 12px 20px;
-  border-radius: 10px;
+  border-radius: 9999px;
   font-size: 14px;
   line-height: 20px;
   font-weight: 600;
@@ -1172,9 +1172,9 @@ select {
 }
 .study-done-action {
   min-height: 36px;
-  padding-inline: 12px;
+  padding-inline: 14px;
   border: 1px solid var(--color-card-border-hover);
-  border-radius: 8px;
+  border-radius: 9999px;
   font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
@@ -1243,9 +1243,9 @@ select {
   flex: none;
   min-height: 44px;
   margin-left: auto;
-  padding-inline: 12px;
+  padding-inline: 14px;
   border: 1px solid var(--color-card-border-hover);
-  border-radius: 8px;
+  border-radius: 9999px;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
@@ -1349,9 +1349,9 @@ select {
   align-items: center;
   gap: 6px;
   min-height: 36px;
-  padding-inline: 12px;
+  padding-inline: 14px;
   border: 1px solid var(--color-card-border-hover);
-  border-radius: 8px;
+  border-radius: 9999px;
   font-size: 13px;
   color: var(--color-ink-strong);
 }

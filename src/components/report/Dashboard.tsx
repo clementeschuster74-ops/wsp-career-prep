@@ -18,6 +18,7 @@ import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { useHeightShift } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { primaryButton, secondaryButton } from '@/components/shared/buttons'
 import { PlanLine } from './StudyPlan'
 
 // The Progress dashboard's smaller panels: this week against the student's goal, their mock
@@ -64,11 +65,9 @@ export function Bar({ value, className }: { value: number; className?: string })
   )
 }
 
+// A text-only button (Edit goals, Cancel): no outline at rest, the same pill on hover.
 const quietButton =
-  'flex min-h-8 items-center gap-1 rounded-md px-2 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong'
-// The page's outlined pill buttons (44px tall on phones, from the workspace's touch-target rule).
-export const secondaryButton =
-  'flex min-h-9 items-center gap-1 rounded-full border border-card-border-hover bg-surface px-3.5 text-[12.5px] whitespace-nowrap text-ink transition-colors hover:bg-row'
+  'flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong'
 
 export function ThisWeek({ progress }: { progress: Progress }) {
   const goals = useGoals()
@@ -207,13 +206,10 @@ function GoalsForm({ onSave, onCancel }: { onSave: (goals: Goals) => void; onCan
         </select>
       </label>
       <div className="ml-auto flex gap-2">
-        <button type="button" onClick={onCancel} className={cn(quietButton, 'min-h-9 px-3')}>
+        <button type="button" onClick={onCancel} className={cn(quietButton, 'min-h-9 px-3.5')}>
           Cancel
         </button>
-        <button
-          type="submit"
-          className="flex min-h-9 items-center rounded-lg bg-ink-strong px-3.5 text-[12.5px] font-medium text-on-ink transition-colors hover:bg-ink"
-        >
+        <button type="submit" className={primaryButton}>
           Save
         </button>
       </div>
@@ -273,10 +269,7 @@ export function MockSummary({ progress }: { progress: Progress }) {
             onClick={() =>
               navigate(`${PAGE_PATH['mock-interviews']}/${ongoing ? ongoing.id : 'new'}`)
             }
-            className={cn(
-              secondaryButton,
-              'w-full justify-center gap-2 font-medium text-ink-strong',
-            )}
+            className={cn(secondaryButton, 'w-full gap-2 font-medium text-ink-strong')}
           >
             {ongoing ? 'Resume your mock interview' : 'Start a mock interview'}
             <ArrowRight className="size-4" strokeWidth={2} />

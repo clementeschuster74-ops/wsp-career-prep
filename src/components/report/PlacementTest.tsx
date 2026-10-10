@@ -34,15 +34,16 @@ import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH, PLAN_PATH, TEST_PATH } from '@/lib/routes'
 import { speechSupported, useSpeech } from '@/lib/speech'
 import { cn } from '@/lib/utils'
-import { Bar, secondaryButton } from './Dashboard'
+import { Bar } from './Dashboard'
+import { primaryButton, secondaryButton } from '@/components/shared/buttons'
 
 // The placement test, inside Progress at /progress/test (docs/placement-and-plan.md): a start
 // page, then one question at a time, then the results and the plan built from them. It reuses the
 // drill's scoring and saving: each answer is an ordinary drill, so the rest of Progress, Weak
 // spots and the Question Bank all see it.
 
-const primary =
-  'flex min-h-10 items-center justify-center gap-2 rounded-lg bg-ink-strong px-[18px] text-[13.5px] font-medium whitespace-nowrap text-on-ink transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50'
+// The test's size of the app's primary button, matching I don't know beside it.
+const primary = cn(primaryButton, 'min-h-10 gap-2 px-[18px] text-[13.5px]')
 
 export function PlacementTest() {
   const progress = useProgress()
@@ -380,7 +381,7 @@ function Ask({
         <button
           type="button"
           onClick={() => done(null)}
-          className={cn(secondaryButton, 'min-h-10 justify-center px-3.5 text-[13px]')}
+          className={cn(secondaryButton, 'min-h-10 text-[13px]')}
         >
           I don’t know
         </button>

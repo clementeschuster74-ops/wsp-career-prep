@@ -23,6 +23,8 @@ import { AIComposer, Typing } from '../shared/AIComposer'
 import { Breadcrumb } from '../shared/Breadcrumb'
 import { ModeLabel } from '../coach/ModePicker'
 import { navigate } from '@/lib/router'
+import { cn } from '@/lib/utils'
+import { brandButton, secondaryButton } from '../shared/buttons'
 import { PAGE_PATH } from '@/lib/routes'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { useLiveComposer } from '@/lib/liveVoice'
@@ -424,7 +426,7 @@ function RoundBreak({
           type="button"
           onClick={onNext}
           disabled={busy}
-          className="flex h-9 items-center rounded-lg bg-brand px-4 text-[13px] font-medium text-page hover:brightness-95"
+          className={cn(brandButton, 'px-4 text-[13px]')}
         >
           Start round {round + 2}
         </button>
@@ -432,7 +434,7 @@ function RoundBreak({
           type="button"
           onClick={onEnd}
           disabled={busy}
-          className="flex h-9 items-center rounded-lg border border-card-border-hover px-4 text-[13px] text-ink hover:bg-row"
+          className={cn(secondaryButton, 'px-4 text-[13px]')}
         >
           End here and see results
         </button>

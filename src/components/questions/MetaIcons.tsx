@@ -3,6 +3,7 @@ import type { ReactNode, SVGProps } from 'react'
 import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questions'
 import { TIER_LABEL, type ListTier, type ScoreBand, type Tag } from '@/data/questionMeta'
 import { cn } from '@/lib/utils'
+import { secondaryButton } from '@/components/shared/buttons'
 
 // Small dark label beside its child on hover and keyboard focus: above or below it (or from its
 // left or right edge, where a centered one could run off a phone screen), or to its left where rows
@@ -242,7 +243,10 @@ export function WordingsToggle({
       aria-expanded={open}
       aria-controls={controls}
       onClick={onToggle}
-      className="relative flex h-7 items-center gap-1.5 rounded-md border border-card-border-hover bg-surface px-2 text-[12px] font-medium text-ink transition-colors hover:bg-row hover:text-ink-strong"
+      className={cn(
+        secondaryButton,
+        'relative h-7 min-h-7 px-2.5 text-[12px] font-medium hover:text-ink-strong',
+      )}
     >
       <MessagesSquare aria-hidden="true" className="size-3.5 text-icon-muted" strokeWidth={2} />
       {count} wordings

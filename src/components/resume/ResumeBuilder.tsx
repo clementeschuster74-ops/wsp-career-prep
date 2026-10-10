@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '@/lib/router'
 import { workspaceOrigin } from '@/lib/workspace'
+import { cn } from '@/lib/utils'
+import { primaryButton } from '@/components/shared/buttons'
 import { FileText, RefreshCw } from 'lucide-react'
 
 export function ResumeBuilder({
@@ -133,7 +135,7 @@ export function ResumeBuilder({
               {origin && (
                 <>
                   <button
-                    className="flex h-10 items-center gap-2 rounded-lg bg-ink-strong px-4 text-sm font-medium text-page"
+                    className={cn(primaryButton, 'min-h-10 gap-2 px-4 text-sm')}
                     onClick={() => {
                       setStatus('loading')
                       setAttempt((n) => n + 1)
