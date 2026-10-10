@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-// The editor adaptations in embedded.mjs/embedded.css: a menu never opens with focus on Delete,
-// Download keeps the editor (or Review) pane beside the paper, and section actions stay on the
-// title line at every width. Isolated contexts on the demo library; writes are refused.
+// The editor adaptations in embedded.mjs/embedded.css: every item menu opens on a safe first item
+// (never Delete), focus sent to an item moved into a closed menu lands on its "…", Download keeps the
+// editor (or Review) pane beside the paper, and section actions stay on the title line at every
+// width. Isolated contexts on the demo library; writes are refused.
 const source = process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume');
 const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898';
 const { chromium } = await import(pathToFileURL(resolve(source, 'node_modules/playwright/index.mjs')));
@@ -27,30 +28,28 @@ const focusIs = (page, selector) => page.evaluate(selector => document.activeEle
 try {
   {
     const { context, page, errors } = await open();
-    // The Default resume's menu: Set as default is disabled, so Delete would be first.
+    // Library cards and the open resume's editor rows (rendered behind the library) all have menus.
+    const firsts = await page.locator('.item-action-menu').evaluateAll(menus => menus.map(menu => menu.querySelector('button:not(:disabled)')).filter(Boolean).map(item => item.dataset.action || item.dataset.libraryAction));
+    assert.ok(firsts.length > 20 && !firsts.some(action => ['remove', 'delete'].includes(action)), `No menu opens on Delete: ${[...new Set(firsts)]}`);
+    // A card shows Tailor for job, Preview and "…"; Duplicate opens its menu, even on the Default card.
     const card = page.locator('.resume-library-card').filter({ has: page.locator('.library-default') });
+    assert.equal(await card.locator('.library-card-actions > button').evaluateAll(items => items.map(item => item.dataset.libraryAction || item.dataset.action).join()), 'tailor,preview,item-options');
     await card.locator('.library-card-more').focus();
     await page.keyboard.press('Enter');
-    assert.ok(await card.locator('.library-action-menu').evaluate(menu => menu.matches(':popover-open')));
-    assert.ok(await focusIs(page, '.library-card-more'), 'Default card menu opens with focus on More, not Delete');
-    await page.keyboard.press('Tab');
-    assert.ok(await page.evaluate(() => !!document.activeElement.closest('.library-action-menu')), 'Tab moves into the menu');
-    await page.keyboard.press('Escape');
-    // Other menus keep upstream's first-action focus.
-    const other = page.locator('.resume-library-card').filter({ hasNot: page.locator('.library-default') }).first();
-    await other.locator('.library-card-more').focus();
-    await page.keyboard.press('Enter');
-    assert.ok(await focusIs(page, '[data-library-action="default"]'), 'Other cards still focus their first action');
+    assert.ok(await focusIs(page, '.library-action-menu:popover-open > [data-library-action="copy"]'), 'Default card menu opens on Duplicate');
     await page.keyboard.press('Escape');
 
     await openEditor(page);
-    // A section whose menu holds only Delete section.
-    const trigger = page.locator('.section-editor-row > .item-actions > [data-action="item-options"]').first();
-    assert.equal(await trigger.evaluate(button => [...button.nextElementSibling.querySelectorAll('button:not(:disabled)')].map(item => item.dataset.action).join()), 'remove');
-    await trigger.focus();
+    // Show/Hide moved into the section menu: its re-render focuses the row's "…", not a closed menu.
+    const row = page.locator('.section-editor-row').first();
+    await row.locator(':scope > .item-actions > [data-action="item-options"]').focus();
     await page.keyboard.press('Enter');
-    assert.ok(await focusIs(page, '[data-action="item-options"]'), 'Section menu opens with focus on Actions, not Delete section');
-    await page.keyboard.press('Escape');
+    assert.ok(await focusIs(page, ':popover-open > [data-action="rename-section"]'), 'Section menu opens on Rename section');
+    await page.keyboard.press('Tab');
+    assert.ok(await focusIs(page, ':popover-open > [data-action="toggle-hidden"]'));
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('.section-editor-row')?.matches('.is-hidden'));
+    assert.ok(await page.evaluate(() => document.activeElement === document.querySelector('.section-editor-row > .item-actions > [data-action="item-options"]')), 'Hiding a section returns focus to its "…"');
 
     for (const view of ['content', 'inspector']) {
       const mode = view === 'content' ? 'editor' : 'inspector';
@@ -78,7 +77,7 @@ try {
     console.log(`PASS ${layout.editorWidth ? `1440 with a ${layout.editorWidth}px editor` : `${layout.width} touch`}: ${rows.length} section rows keep their actions on the title line.`);
     await context.close();
   }
-  console.log('PASS: menus open without focus on Delete; Download keeps the editor and Review panes open.');
+  console.log('PASS: menus open on a safe first item, moved items return focus to "…", Download keeps the editor and Review panes open.');
 } finally {
   await browser.close();
 }
