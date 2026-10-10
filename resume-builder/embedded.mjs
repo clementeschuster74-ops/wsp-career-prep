@@ -102,6 +102,14 @@ new MutationObserver(() => {
   }
 }).observe(libraryGrid, { childList: true });
 
+// Edit document opens at 100%, wider than a phone; there the page uses SuperDoc's own fit-width mode
+// (it follows resizes until a zoom is picked). Its Vue app is the embed's only handle on the editor.
+const docsWorkspace = document.getElementById('docs-workspace');
+new MutationObserver(() => {
+  if (docsWorkspace.hasAttribute('aria-busy') || innerWidth >= 768) return;
+  document.querySelector('#docs-host > div')?.__vue_app__?.config.globalProperties.$superdoc?.setZoomMode('fit-width');
+}).observe(docsWorkspace, { attributes: true, attributeFilter: ['aria-busy'] });
+
 // Opening Download switches upstream to preview-only, collapsing the editor or Review pane beside
 // the paper. Where the paper already shows beside it, the pane comes back in the same task, so the
 // collapse is never painted: upstream's resize handler re-applies body[data-workspace-mode].
