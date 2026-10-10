@@ -560,4 +560,20 @@ resume = import_text(head + "Deal Experience\nHarlow Grant, Chicago, IL\nAssocia
                      "Education\nLakeview State University, Lakeview, OH\nB.S. in Finance (May 2023)", preserve_unmapped=True)
 assert [(section["title"], [entry["type"] for entry in section["entries"]]) for section in resume["sections"][1:]] == [
     ("Deal Experience", ["experience"]), ("Education", ["education"])], resume["sections"]
+# A Word table row of three cells (dates | entry | place): the place and dates join the entry's header, not a new entry after its bullets.
+doc = Document()
+doc.add_paragraph("EXPERIENCE")
+table = doc.add_table(rows=0, cols=3)
+for when, lines, place in (("Jun 2025 – Aug 2025", ["Harlow Grant", "Summer Analyst", "- Built a merger model"], "Chicago, IL"),
+                           ("Sep 2023 – May 2025", ["Pine Hollow Outfitters", "Store Supervisor", "- Scheduled a team of nine"], "Columbus, OH")):
+    cells = table.add_row().cells
+    cells[0].text, cells[2].text = when, place
+    cells[1].text = lines[0]
+    for line in lines[1:]:
+        cells[1].add_paragraph(line)
+raw = io.BytesIO()
+doc.save(raw)
+resume = document_io.import_docx(raw.getvalue(), "three-cells.docx")
+assert entries(resume) == [("Harlow Grant", "Summer Analyst", "Jun 2025 - Aug 2025"), ("Pine Hollow Outfitters", "Store Supervisor", "Sep 2023 - May 2025")], entries(resume)
+assert [job["location"] for job in fields(resume)[2]] == ["Chicago, IL", "Columbus, OH"], fields(resume)[2]
 print("Resume import checks passed.")
