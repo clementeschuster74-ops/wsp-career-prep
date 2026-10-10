@@ -172,10 +172,14 @@ test('a chat pinned in the phone menu stays listed and focused, even past the th
   rerender(<Sidebar page="question-bank" onNavigate={() => {}} {...props} />)
   expect(titles('Pinned')).toEqual(['Chat 0', 'Chat 1', 'Chat 2', 'Chat 6'])
   expect(screen.getByRole('button', { name: 'More for Chat 6' })).toHaveFocus()
+  // Closed and opened again, the menu is back to three rows a list: the kept chat doesn't return.
+  await user.keyboard('{Escape}')
+  await user.click(screen.getByRole('button', { name: 'Menu' }))
+  expect(titles('Pinned')).toEqual(['Chat 0', 'Chat 1', 'Chat 2'])
   // Gone altogether (deleted in the Coach), focus stays in the menu, on Search.
-  await user.click(screen.getByRole('button', { name: 'More for Chat 6' }))
+  await user.click(screen.getByRole('button', { name: 'More for Chat 0' }))
   await user.click(screen.getByRole('menuitem', { name: 'Unpin' }))
-  coach.chats = coach.chats.filter((c) => c.id !== 'c6')
+  coach.chats = coach.chats.filter((c) => c.id !== 'c0')
   rerender(<Sidebar page="question-bank" onNavigate={() => {}} {...props} />)
   expect(screen.getByRole('button', { name: 'Search' })).toHaveFocus()
   vi.unstubAllGlobals()
