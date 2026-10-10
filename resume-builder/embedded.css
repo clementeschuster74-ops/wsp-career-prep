@@ -186,6 +186,9 @@ html, body { min-width: 0; }
 .resume-library-card-copy > span, .resume-library-card-copy .library-edited { font-size: 12px; }
 .library-card-actions > :is(button, .library-card-preview) { border-radius: 999px; font-size: 13px; }
 .library-card-actions > .library-card-tailor { color: var(--color-ink-strong); }
+/* Tailor for job: a crisp wand on the 24px icon grid (upstream's path is shifted and clipped). */
+.library-card-actions > .library-card-tailor > svg { display: none; }
+.library-card-actions > .library-card-tailor::before { content: ''; width: 18px; height: 18px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72M14 7l3 3M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4M11 3H9'/%3E%3C/svg%3E") center / 18px no-repeat; }
 .library-card-actions > button:not(.library-card-preview):not(.library-card-more) { grid-template-columns: 18px minmax(0, 1fr); justify-items: initial; }
 .library-card-actions { grid-template-columns: auto 44px; justify-content: space-between; } /* Tailor for job and "…"; Duplicate is in "…". */
 .library-card-actions > .library-card-preview { border-color: var(--color-card-border); background: var(--color-surface); box-shadow: none; }
