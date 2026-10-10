@@ -1,322 +1,1185 @@
 {
   "reference": "Wall Street Prep finance resume format",
-  "scoringBasis": "Layout, finance-format fidelity, bullet construction, language, and consistency; candidate seniority and career content do not determine score.",
-  "pageDesign": "Scores 2 through 10 are full one-page resumes. Both score-1 resumes are intentionally overlong two-page examples.",
+  "scoringBasis": "Holistic grade from an investment banking / private equity recruiter's view: bullet evidence (action, scale, result), finance-format fidelity (WSP banking template: education, experience, leadership, skills; employer and location on one line, title and dates on the next), complete contact details and dates, concision and consistency. A layout risk in the source file lowers the grade only where a recruiter or parser would lose information. All people, firms and schools are fictional.",
+  "pageDesign": "Every resume is one page except Brandon Mills, Cody Harmon, Riley Novak, which are intentionally overlong. Source layouts: Casual headings and paragraph bullets; Contact details in a table; Contact details in the Word page header; Dates in a left-hand column; Decorative bullets and nonstandard headings; Inconsistent fonts and styles; Keyword-stuffed skills table; Modern sans-serif with contact in the footer; One-line entries with centered headings; Scanned printout (image-only PDF); Single-column finance resume in Arial; Two-column sidebar resume; Two-page paragraph resume; Typewriter-style plain text, two pages; Unformatted two-page Word document; WSP banking template; WSP banking template with selected transactions; Whole resume inside a two-column table; Word two-column section layout.",
+  "readBack": "expectedReadBack lists what a correct ATS-style parser should read from each source file (null: the file does not contain it); entries cover education, experience and leadership, with the degree as the education role. expectedAtsRisks lists what that parser should flag.",
   "rubric": {
-    "10": "Near-reference finance format; concise quantified bullets; consistent typography, spacing, dates, and hierarchy.",
-    "9": "Excellent finance format and language with one minor density or consistency issue.",
-    "8": "Strong finance resume with small wording, date, or section-order imperfections.",
-    "7": "Good resume with a material convention issue such as a headshot, excess length, or uneven bullet evidence.",
-    "6": "Average resume with mixed bullet quality and several mild consistency issues.",
-    "5": "Mediocre resume with visible format drift, generic bullets, or an unnecessary summary/photo layout.",
-    "4": "Weak resume with nonstandard structure, vague bullets, and multiple inconsistencies.",
-    "3": "Poor resume with obvious layout and language problems, typos, or parser-stress formatting.",
-    "2": "Very poor resume with major hierarchy, typography, consistency, and bullet-quality problems.",
-    "1": "Lowest-quality readable fixture; finance format is largely absent and writing is sparse or ineffective."
+    "10": "Reference quality in the WSP banking template; every bullet shows action, scale and result; complete and consistent.",
+    "9": "Excellent; one cosmetic or minor wording issue.",
+    "8": "Strong content with one real format or completeness gap (missing GPA, header contact, mixed dates).",
+    "7": "Good content with a material convention issue (summary or objective, footer contact, process bullets without outcomes).",
+    "6": "Average: mixed bullet quality, several 'Responsible for' bullets or inconsistent formatting.",
+    "5": "Mediocre: generic bullets with few numbers, layout that stresses parsers, fluff.",
+    "4": "Weak: nonstandard headings or table layout, vague bullets, missing dates or locations.",
+    "3": "Poor: casual headings, paragraph bullets, missing contact details or dates, or an unreadable scan.",
+    "2": "Very poor: buzzword or paragraph content, impossible or missing dates, padded to two pages or keyword-stuffed.",
+    "1": "Lowest: almost no relevant content, missing contact details and dates, unformatted, two pages."
   },
   "resumes": [
     {
-      "filename": "01-score-07-sofia-marin-private-equity-vice-president.pdf",
-      "person": "Sofia Marin",
-      "financeRole": "Private Equity Vice President",
-      "template": "Traditional finance with headshot",
-      "format": "pdf",
-      "qualityScore": 7,
-      "headshot": true,
-      "pageCount": 1,
-      "intentionalIssues": [
-        "Headshot is nonstandard for a US finance resume",
-        "One bullet lacks a completed measurable result",
-        "Uses hyphens instead of en dashes in dates"
-      ]
-    },
-    {
-      "filename": "02-score-05-amina-yusuf-wealth-management-analyst.docx",
-      "person": "Amina Yusuf",
-      "financeRole": "Wealth Management Analyst",
-      "template": "Modern wealth-management sidebar",
-      "format": "docx",
-      "qualityScore": 5,
-      "headshot": true,
-      "pageCount": 1,
-      "intentionalIssues": [
-        "Two-column photo layout departs from finance convention",
-        "Mixed date styles",
-        "Several bullets are generic or weakly quantified"
-      ]
-    },
-    {
-      "filename": "03-score-03-bradley-kim-commercial-banking-relationship-manager.pdf",
-      "person": "Bradley Kim",
-      "financeRole": "Commercial Banking Relationship Manager",
-      "template": "Colored commercial-banking profile",
-      "format": "pdf",
-      "qualityScore": 3,
-      "headshot": true,
-      "pageCount": 1,
-      "intentionalIssues": [
-        "Headshot and colored styling",
-        "Typos",
-        "Inconsistent dates and punctuation",
-        "Repetitive and vague bullets",
-        "Objective statement"
-      ]
-    },
-    {
-      "filename": "04-score-02-luca-bianchi-private-wealth-advisor.docx",
-      "person": "Luca Bianchi",
-      "financeRole": "Private Wealth Advisor",
-      "template": "Oversized private-wealth sidebar",
-      "format": "docx",
-      "qualityScore": 2,
-      "headshot": true,
-      "pageCount": 1,
-      "intentionalIssues": [
-        "Large photo sidebar",
-        "Sans-serif styling and weak hierarchy",
-        "Fragment-like bullets",
-        "Inconsistent dates, punctuation, and location formats",
-        "Generic summary"
-      ]
-    },
-    {
-      "filename": "05-score-01-maya-thompson-finance-student.pdf",
-      "person": "Maya Thompson",
-      "financeRole": "Finance Student",
-      "template": "Color-block student resume",
-      "format": "pdf",
-      "qualityScore": 1,
-      "headshot": true,
-      "pageCount": 2,
-      "intentionalIssues": [
-        "Bright color blocks and oversized photo",
-        "Weak objective",
-        "Repetitive and generic bullets",
-        "Poor section hierarchy",
-        "Inconsistent capitalization and punctuation",
-        "Irrelevant padding across two pages",
-        "Unnecessarily long two-page resume"
-      ]
-    },
-    {
-      "filename": "06-score-10-marcus-lee-investment-banking-analyst.docx",
-      "person": "Marcus Lee",
-      "financeRole": "Investment Banking Analyst",
-      "template": "Reference-style investment banking",
+      "id": "demo-01-avery-lin",
+      "filename": "01-avery-lin.docx",
+      "person": "Avery Lin",
+      "financeRole": "Investment Banking Summer Analyst",
+      "template": "WSP banking template",
+      "layout": "wsp-docx",
       "format": "docx",
       "qualityScore": 10,
-      "headshot": false,
       "pageCount": 1,
-      "intentionalIssues": []
+      "intentionalIssues": [],
+      "expectedReadBack": {
+        "name": "Avery Lin",
+        "email": "avery.lin@example.com",
+        "phone": "(212) 555-0148",
+        "location": "New York, NY",
+        "link": "linkedin.com/in/example-avery-lin",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Halbrook University, Calder School of Business",
+            "role": "Bachelor of Science in Finance and Accounting",
+            "date": "May 2027"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Harrowgate Partners",
+            "role": "Investment Banking Summer Analyst, Industrials Group",
+            "date": "Jun 2026 – Aug 2026"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Pell Ridge Capital",
+            "role": "Private Equity Intern (part-time)",
+            "date": "Jan 2026 – Apr 2026"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Merriden Savings Bank",
+            "role": "Commercial Credit Intern",
+            "date": "Jun 2025 – Aug 2025"
+          },
+          {
+            "section": "Leadership and Extracurriculars",
+            "org": "Halbrook Investment Banking Society",
+            "role": "Vice President, Technical Training",
+            "date": "Sep 2024 – Present"
+          },
+          {
+            "section": "Leadership and Extracurriculars",
+            "org": "Calder Student Managed Fund",
+            "role": "Senior Analyst, Industrials Sector",
+            "date": "Jan 2025 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
     },
     {
-      "filename": "07-score-09-arjun-patel-quantitative-developer.pdf",
-      "person": "Arjun Patel",
-      "financeRole": "Quantitative Developer",
-      "template": "Compact quantitative finance",
-      "format": "pdf",
-      "qualityScore": 9,
-      "headshot": false,
-      "pageCount": 1,
-      "intentionalIssues": [
-        "One technical bullet is slightly dense"
-      ]
-    },
-    {
-      "filename": "08-score-08-priya-shah-corporate-finance-senior-analyst.docx",
-      "person": "Priya Shah",
-      "financeRole": "Corporate Finance Senior Analyst",
-      "template": "Classic corporate finance",
-      "format": "docx",
-      "qualityScore": 8,
-      "headshot": false,
-      "pageCount": 1,
-      "intentionalIssues": [
-        "Uses numeric rather than month-year dates",
-        "One bullet is longer than ideal"
-      ]
-    },
-    {
-      "filename": "09-score-06-emily-rodriguez-fp-and-a-analyst.pdf",
-      "person": "Emily Rodriguez",
-      "financeRole": "FP&A Analyst",
-      "template": "Modern FP&A summary",
+      "id": "demo-02-mei-tanaka",
+      "filename": "02-mei-tanaka.pdf",
+      "person": "Mei Tanaka",
+      "financeRole": "Investment Banking Summer Analyst",
+      "template": "Two-column sidebar resume",
+      "layout": "sidebar-pdf",
       "format": "pdf",
       "qualityScore": 6,
-      "headshot": false,
       "pageCount": 1,
       "intentionalIssues": [
-        "Summary is unnecessary",
-        "Mixed state/date formatting",
-        "One vague bullet",
-        "Bullets vary in specificity"
+        "Two-column sidebar layout puts contact, education and skills beside the experience",
+        "Summary paragraph with generic claims ('detail-oriented', 'passion for finance')",
+        "Three bullets start with 'Responsible for' or 'Assisted' and give no result",
+        "Skills shown as self-rated bars in the file"
+      ],
+      "expectedReadBack": {
+        "name": "Mei Tanaka",
+        "email": "mei.tanaka@example.com",
+        "phone": "(614) 555-0127",
+        "location": "Columbus, OH",
+        "link": "linkedin.com/in/example-mei-tanaka",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Dunmore State University",
+            "role": "BBA in Accounting, Minor in Economics",
+            "date": "May 2028"
+          },
+          {
+            "section": "Experience",
+            "org": "Kessler & Wray CPAs",
+            "role": "Audit Intern",
+            "date": "May 2026 – Aug 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Dunmore State University Business Office",
+            "role": "Student Accounts Assistant",
+            "date": "Sep 2025 – Present"
+          },
+          {
+            "section": "Leadership & Activities",
+            "org": "Dunmore Finance & Investment Club",
+            "role": "Treasurer",
+            "date": "Sep 2024 – Present"
+          },
+          {
+            "section": "Leadership & Activities",
+            "org": "Campus Tax Help Clinic",
+            "role": "Volunteer Preparer",
+            "date": "Jan 2026 – Apr 2026"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Two-column layout: a parser reading left to right can interleave sidebar and experience lines",
+        "Contact details sit in the sidebar, not on a header line",
+        "Skill ratings are drawn as bars, which carry no readable text"
       ]
     },
     {
-      "filename": "10-score-02-taylor-morgan-bank-teller.docx",
-      "person": "Taylor Morgan",
-      "financeRole": "Bank Teller",
-      "template": "Old-school objective resume",
-      "format": "docx",
+      "id": "demo-03-brandon-mills",
+      "filename": "03-brandon-mills.pdf",
+      "person": "Brandon Mills",
+      "financeRole": "Finance Internship",
+      "template": "Two-page paragraph resume",
+      "layout": "paragraph-pdf",
+      "format": "pdf",
       "qualityScore": 2,
-      "headshot": false,
-      "pageCount": 1,
+      "pageCount": 2,
       "intentionalIssues": [
-        "Generic objective",
-        "Mixed fonts, capitalization, punctuation, and date formats",
-        "Weak task-only bullets",
-        "Oversized headings and excess whitespace"
+        "Two pages for a sophomore with little experience",
+        "Objective paragraph instead of a focused header",
+        "Jobs written as first-person paragraphs, no bullets",
+        "Missing or vague dates ('Summers', 'Fall 2025 – now', none for the restaurant job)",
+        "High school entry and fantasy football listed",
+        "Soft-skill list ('Hard working', 'Team player') as skills",
+        "'References available upon request' line",
+        "Full street address, no LinkedIn, casual email handle"
+      ],
+      "expectedReadBack": {
+        "name": "Brandon Mills",
+        "email": "bmills.money@example.com",
+        "phone": "(216) 555-0163",
+        "location": "4417 Linden Ridge Rd, Cleveland, OH 44109",
+        "link": null,
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Lakemont University",
+            "role": "Business major (concentration undecided)",
+            "date": "2025 – 2029"
+          },
+          {
+            "section": "Education",
+            "org": "St. Brendan High School",
+            "role": "High school diploma",
+            "date": "Graduated 2025"
+          },
+          {
+            "section": "Work Experience",
+            "org": "Gianni's Pizzeria",
+            "role": "Server / Cashier",
+            "date": null
+          },
+          {
+            "section": "Work Experience",
+            "org": "Mills Lawn Care",
+            "role": "Owner",
+            "date": "Summers"
+          },
+          {
+            "section": "Work Experience",
+            "org": "Lakemont University Recreation Center",
+            "role": "Front Desk Attendant",
+            "date": "Fall 2025 – now"
+          },
+          {
+            "section": "Activities",
+            "org": "Lakemont Investment Club",
+            "role": "Member",
+            "date": null
+          },
+          {
+            "section": "Activities",
+            "org": "Fantasy football league",
+            "role": "Commissioner",
+            "date": null
+          },
+          {
+            "section": "Activities",
+            "org": "Intramural basketball",
+            "role": "Player",
+            "date": null
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "No dates on the restaurant job; vague dates elsewhere",
+        "Paragraph experience: a parser cannot split duties into bullets",
+        "Content runs onto a second page"
       ]
     },
     {
-      "filename": "11-score-10-nadia-chen-investment-banking-associate.pdf",
-      "person": "Nadia Chen",
+      "id": "demo-04-ethan-park",
+      "filename": "04-ethan-park.docx",
+      "person": "Ethan Park",
       "financeRole": "Investment Banking Associate",
-      "template": "Reference-style associate deal sheet",
-      "format": "pdf",
-      "qualityScore": 10,
-      "headshot": false,
-      "pageCount": 1,
-      "intentionalIssues": []
-    },
-    {
-      "filename": "12-score-08-keisha-bennett-nonprofit-finance-manager.docx",
-      "person": "Keisha Bennett",
-      "financeRole": "Nonprofit Finance Manager",
-      "template": "Nonprofit finance chronology",
-      "format": "docx",
-      "qualityScore": 8,
-      "headshot": false,
-      "pageCount": 1,
-      "intentionalIssues": [
-        "One present-tense bullet sits among past-tense accomplishments",
-        "Education detail is compressed"
-      ]
-    },
-    {
-      "filename": "13-score-06-jordan-brooks-financial-regulation-law-student.pdf",
-      "person": "Jordan Brooks",
-      "financeRole": "Financial Regulation Law Student",
-      "template": "Legal and regulatory academic",
-      "format": "pdf",
-      "qualityScore": 6,
-      "headshot": false,
-      "pageCount": 1,
-      "intentionalIssues": [
-        "Several bullets are too long",
-        "Activities and writing are combined",
-        "Mixed location conventions"
-      ]
-    },
-    {
-      "filename": "14-score-04-devin-clark-career-change-corporate-banking.docx",
-      "person": "Devin Clark",
-      "financeRole": "Career Change Candidate - Corporate Banking",
-      "template": "Career-change functional hybrid",
-      "format": "docx",
-      "qualityScore": 4,
-      "headshot": false,
-      "pageCount": 1,
-      "intentionalIssues": [
-        "First-person summary is unfocused",
-        "Finance evidence is thin",
-        "Mixed date/location formats",
-        "Nonstandard section order",
-        "Bullets describe duties more than impact"
-      ]
-    },
-    {
-      "filename": "15-score-01-noah-williams-entry-level-finance.pdf",
-      "person": "Noah Williams",
-      "financeRole": "Entry Level Finance",
-      "template": "Inconsistent entry-level basic",
-      "format": "pdf",
-      "qualityScore": 1,
-      "headshot": false,
-      "pageCount": 2,
-      "intentionalIssues": [
-        "Overstuffed content with irrelevant sections",
-        "Generic objective",
-        "Weak fragments instead of accomplishment bullets",
-        "Inconsistent labels, dates, punctuation, and spacing",
-        "Poor visual hierarchy",
-        "Unnecessarily long two-page resume"
-      ]
-    },
-    {
-      "filename": "16-score-09-rachel-stein-chief-financial-officer.docx",
-      "person": "Rachel Stein",
-      "financeRole": "Chief Financial Officer",
-      "template": "Dense executive finance",
+      "template": "Single-column finance resume in Arial",
+      "layout": "arial-docx",
       "format": "docx",
       "qualityScore": 9,
-      "headshot": false,
       "pageCount": 1,
       "intentionalIssues": [
-        "Dense executive experience section"
+        "Arial body font and a left-aligned header instead of the serif finance template (cosmetic)",
+        "Current-role bullets mix present and past tense"
+      ],
+      "expectedReadBack": {
+        "name": "Ethan Park",
+        "email": "ethan.park@example.com",
+        "phone": "(312) 555-0119",
+        "location": "Chicago, IL",
+        "link": "linkedin.com/in/example-ethan-park",
+        "entries": [
+          {
+            "section": "Professional Experience",
+            "org": "Wexley Moore LLP",
+            "role": "Senior Associate, Transaction Advisory Services",
+            "date": "Sep 2024 – Present"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Wexley Moore LLP",
+            "role": "Associate, Transaction Advisory Services",
+            "date": "Sep 2022 – Aug 2024"
+          },
+          {
+            "section": "Education",
+            "org": "Carroway University",
+            "role": "Bachelor of Business Administration in Accounting",
+            "date": "May 2022"
+          },
+          {
+            "section": "Leadership",
+            "org": "Wexley Moore Campus Recruiting",
+            "role": "Recruiting Lead, Carroway University",
+            "date": "Jan 2023 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Promotion shown as two roles under one firm: a parser must keep both titles and both date ranges"
       ]
     },
     {
-      "filename": "17-score-04-olivia-grant-treasury-manager.pdf",
-      "person": "Olivia Grant",
-      "financeRole": "Treasury Manager",
-      "template": "Two-column treasury profile",
+      "id": "demo-05-brianna-cole",
+      "filename": "05-brianna-cole.pdf",
+      "person": "Brianna Cole",
+      "financeRole": "Investment Banking Internship",
+      "template": "Decorative bullets and nonstandard headings",
+      "layout": "dingbat-pdf",
       "format": "pdf",
       "qualityScore": 4,
-      "headshot": false,
       "pageCount": 1,
       "intentionalIssues": [
-        "Two-column layout is less ATS-friendly",
-        "Profile consumes space",
-        "Bullets are duty-focused and lightly quantified",
-        "Mixed dates and locations"
+        "Objective statement with no specifics",
+        "Nonstandard headings ('Work History', 'What I Bring')",
+        "Decorative arrow and check-mark bullets",
+        "Bullets start with 'Responsible for' and 'Helped' and show no results",
+        "Leadership entries have no dates",
+        "Skills section mixes soft skills with tools",
+        "Date shown as 'Summer 2026'"
+      ],
+      "expectedReadBack": {
+        "name": "Brianna Cole",
+        "email": "brianna.cole@example.com",
+        "phone": "(404) 555-0131",
+        "location": "Atlanta, GA",
+        "link": "linkedin.com/in/example-brianna-cole",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Brightwater University",
+            "role": "Bachelor of Business Administration, Finance",
+            "date": "Expected 2029"
+          },
+          {
+            "section": "Work History",
+            "org": "Magnolia Row Wealth Advisors",
+            "role": "Intern",
+            "date": "Summer 2026"
+          },
+          {
+            "section": "Work History",
+            "org": "Hollis Department Store",
+            "role": "Sales Associate",
+            "date": "2024 – 2026"
+          },
+          {
+            "section": "Leadership",
+            "org": "Brightwater Women in Finance",
+            "role": "Member",
+            "date": null
+          },
+          {
+            "section": "Leadership",
+            "org": "Delta Rho Sorority",
+            "role": "Philanthropy Chair",
+            "date": null
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Dingbat bullet glyphs can come through as stray symbols or letters",
+        "Leadership entries have no dates",
+        "'What I Bring' is not a standard skills heading",
+        "'Summer 2026' has no month range"
       ]
     },
     {
-      "filename": "18-score-05-carlos-vega-real-estate-finance-associate.docx",
-      "person": "Carlos Vega",
-      "financeRole": "Real Estate Finance Associate",
-      "template": "Real-estate transaction resume",
+      "id": "demo-06-grace-holloway",
+      "filename": "06-grace-holloway.docx",
+      "person": "Grace Holloway",
+      "financeRole": "Private Equity Associate",
+      "template": "Contact details in a table",
+      "layout": "table-contact-docx",
+      "format": "docx",
+      "qualityScore": 7,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Professional summary at the top restates the job target",
+        "Several consulting-process bullets without financial outcomes ('Worked closely with client teams')",
+        "Contact details placed in a three-cell Word table"
+      ],
+      "expectedReadBack": {
+        "name": "Grace Holloway",
+        "email": "grace.holloway@example.com",
+        "phone": "(202) 555-0174",
+        "location": "Washington, DC",
+        "link": "linkedin.com/in/example-grace-holloway",
+        "entries": [
+          {
+            "section": "Professional Experience",
+            "org": "Ashby Quinn Consulting",
+            "role": "Consultant",
+            "date": "Aug 2025 – Present"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Ashby Quinn Consulting",
+            "role": "Business Analyst",
+            "date": "Aug 2023 – Jul 2025"
+          },
+          {
+            "section": "Education",
+            "org": "Westmere College",
+            "role": "Bachelor of Arts in Economics and Mathematics",
+            "date": "May 2023"
+          },
+          {
+            "section": "Leadership",
+            "org": "Westmere Consulting Group",
+            "role": "President",
+            "date": "Sep 2020 – May 2023"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Contact details inside a Word table: some parsers skip table cells or join them into one line"
+      ]
+    },
+    {
+      "id": "demo-07-cody-harmon",
+      "filename": "07-cody-harmon.pdf",
+      "person": "Cody Harmon",
+      "financeRole": "Finance Internship",
+      "template": "Typewriter-style plain text, two pages",
+      "layout": "plain-text-pdf",
+      "format": "pdf",
+      "qualityScore": 1,
+      "pageCount": 2,
+      "intentionalIssues": [
+        "Two pages with almost no finance content",
+        "No phone number, no location, no LinkedIn",
+        "No dates on any entry",
+        "Headings 'About Me', 'Stuff I've Done' and 'Other'",
+        "Everything written as paragraphs",
+        "Personal investing described with no detail",
+        "Driver's license, typing speed and a family reference listed"
+      ],
+      "expectedReadBack": {
+        "name": "Cody Harmon",
+        "email": "cody.harmon@example.com",
+        "phone": null,
+        "location": null,
+        "link": null,
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Coldwater Community College",
+            "role": "Business Administration (currently attending)",
+            "date": null
+          },
+          {
+            "section": "Education",
+            "org": "Pinecrest High School",
+            "role": "Diploma",
+            "date": null
+          },
+          {
+            "section": "Stuff I've Done",
+            "org": "Brennan Logistics",
+            "role": "Warehouse Associate",
+            "date": null
+          },
+          {
+            "section": "Stuff I've Done",
+            "org": "The Copper Kettle",
+            "role": "Dishwasher",
+            "date": null
+          },
+          {
+            "section": "Stuff I've Done",
+            "org": "Personal investing",
+            "role": "Self-directed",
+            "date": null
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "No phone number or location to read",
+        "No dates on any entry",
+        "'Stuff I've Done' is not a recognizable experience heading",
+        "Monospaced text with manual spacing; job titles and employers share one line"
+      ]
+    },
+    {
+      "id": "demo-08-sofia-delgado",
+      "filename": "08-sofia-delgado.pdf",
+      "person": "Sofia Delgado",
+      "financeRole": "Investment Banking Summer Analyst",
+      "template": "WSP banking template",
+      "layout": "wsp-pdf",
+      "format": "pdf",
+      "qualityScore": 9,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "One summer analyst bullet ('Assisted with drafting...') has no result",
+        "Interests line is generic ('Travel, music, reading')"
+      ],
+      "expectedReadBack": {
+        "name": "Sofia Delgado",
+        "email": "sofia.delgado@example.com",
+        "phone": "(305) 555-0152",
+        "location": "Miami, FL",
+        "link": "linkedin.com/in/example-sofia-delgado",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Kingsbridge University",
+            "role": "Bachelor of Science in Business Administration, Finance",
+            "date": "May 2028"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Sablewood Capital",
+            "role": "Investment Banking Summer Analyst, Real Estate and Lodging",
+            "date": "Jun 2026 – Aug 2026"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Delgado & Sons Hardware",
+            "role": "Finance and Operations Intern",
+            "date": "May 2025 – Aug 2025"
+          },
+          {
+            "section": "Leadership and Extracurriculars",
+            "org": "Kingsbridge Undergraduate Finance Association",
+            "role": "Director of Mentorship",
+            "date": "Sep 2024 – Present"
+          },
+          {
+            "section": "Leadership and Extracurriculars",
+            "org": "Miami Youth Financial Literacy Program",
+            "role": "Volunteer Instructor",
+            "date": "Jan 2025 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "demo-09-kevin-osei",
+      "filename": "09-kevin-osei.pdf",
+      "person": "Kevin Osei",
+      "financeRole": "Investment Banking Internship",
+      "template": "One-line entries with centered headings",
+      "layout": "inline-pdf",
+      "format": "pdf",
+      "qualityScore": 5,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Employer, title and dates squeezed onto one line separated by dashes",
+        "Generic bullets with few numbers ('Worked on financial models', 'Helped the team')",
+        "Date styles mixed ('June 2026–August 2026', '2025-2026', '2024-Present')",
+        "Separate coursework section repeats the education entry",
+        "Mixed tense in the ticket office role"
+      ],
+      "expectedReadBack": {
+        "name": "Kevin Osei",
+        "email": "kevin.osei@example.com",
+        "phone": "(713) 555-0136",
+        "location": "Houston, TX",
+        "link": "linkedin.com/in/example-kevin-osei",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Rivermark State University",
+            "role": "B.A. Economics",
+            "date": "2028"
+          },
+          {
+            "section": "Experience",
+            "org": "Larchmere Energy Partners",
+            "role": "Finance Intern",
+            "date": "June 2026–August 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Rivermark State University Athletics",
+            "role": "Ticket Office Assistant",
+            "date": "2025-2026"
+          },
+          {
+            "section": "Leadership",
+            "org": "African Students Association",
+            "role": "Treasurer",
+            "date": "2025-Present"
+          },
+          {
+            "section": "Leadership",
+            "org": "Rivermark Investment Club",
+            "role": "Member",
+            "date": "2024-Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Employer, title, dates and location on one dash-separated line: a parser can assign the wrong part to each field",
+        "Graduation date given as a year only"
+      ]
+    },
+    {
+      "id": "demo-10-derek-lawson",
+      "filename": "10-derek-lawson.pdf",
+      "person": "Derek Lawson",
+      "financeRole": "Corporate Finance Analyst",
+      "template": "Scanned printout (image-only PDF)",
+      "layout": "scan-pdf",
+      "format": "pdf",
+      "qualityScore": 3,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Uploaded as a scan of a printed page: the PDF has no selectable text",
+        "Objective statement with no target firm or role",
+        "Vague bullets with no numbers ('Helped members with accounts and loans')",
+        "Dates are years only; no GPA",
+        "Activities listed without roles or dates"
+      ],
+      "expectedReadBack": {
+        "name": "Derek Lawson",
+        "email": "derek.lawson@example.com",
+        "phone": "(602) 555-0181",
+        "location": "Phoenix, AZ",
+        "link": null,
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Ellison State University",
+            "role": "Bachelor of Science in Finance",
+            "date": "2027"
+          },
+          {
+            "section": "Experience",
+            "org": "Desert Sun Credit Union",
+            "role": "Member Services Representative",
+            "date": "2025 – 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Lawson Mobile Detailing",
+            "role": "Owner",
+            "date": "2023 – 2025"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Image-only PDF: a text-based parser reads nothing; only OCR recovers the content",
+        "Year-only dates"
+      ]
+    },
+    {
+      "id": "demo-11-jonah-whitfield",
+      "filename": "11-jonah-whitfield.pdf",
+      "person": "Jonah Whitfield",
+      "financeRole": "Private Equity Associate",
+      "template": "WSP banking template with selected transactions",
+      "layout": "wsp-pdf",
+      "format": "pdf",
+      "qualityScore": 10,
+      "pageCount": 1,
+      "intentionalIssues": [],
+      "expectedReadBack": {
+        "name": "Jonah Whitfield",
+        "email": "jonah.whitfield@example.com",
+        "phone": "(917) 555-0104",
+        "location": "New York, NY",
+        "link": "linkedin.com/in/example-jonah-whitfield",
+        "entries": [
+          {
+            "section": "Professional Experience",
+            "org": "Ostrander Lyle & Co.",
+            "role": "Investment Banking Analyst, Healthcare Group",
+            "date": "Jul 2024 – Present"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Ostrander Lyle & Co.",
+            "role": "Investment Banking Summer Analyst",
+            "date": "Jun 2023 – Aug 2023"
+          },
+          {
+            "section": "Education",
+            "org": "Pemberton University",
+            "role": "Bachelor of Science in Economics, Finance and Statistics",
+            "date": "May 2024"
+          },
+          {
+            "section": "Leadership and Extracurriculars",
+            "org": "Pemberton Investment Partners",
+            "role": "Portfolio Manager, Healthcare",
+            "date": "Sep 2021 – May 2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Summer analyst and full-time analyst roles at the same bank: a parser must keep both"
+      ]
+    },
+    {
+      "id": "demo-12-nathan-pierce",
+      "filename": "12-nathan-pierce.docx",
+      "person": "Nathan Pierce",
+      "financeRole": "Investment Banking Analyst",
+      "template": "Whole resume inside a two-column table",
+      "layout": "table-body-docx",
+      "format": "docx",
+      "qualityScore": 4,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Whole resume laid out in a Word table with dates in the left column",
+        "Long buzzword summary ('Results-driven', 'drive value')",
+        "Sales bullets with little finance relevance",
+        "Dates inconsistent ('2021 – Now', 'Summer 2018')",
+        "No locations on any role",
+        "Skills mix tools, soft skills and 'Financial modeling (learning)'"
+      ],
+      "expectedReadBack": {
+        "name": "Nathan Pierce",
+        "email": "nathan.pierce@example.com",
+        "phone": "(720) 555-0145",
+        "location": "Denver, CO",
+        "link": "linkedin.com/in/example-nathan-pierce",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Summit Ridge Office Systems",
+            "role": "Senior Account Executive",
+            "date": "2021 – Now"
+          },
+          {
+            "section": "Experience",
+            "org": "Summit Ridge Office Systems",
+            "role": "Account Executive",
+            "date": "2019 – 2021"
+          },
+          {
+            "section": "Experience",
+            "org": "Front Range Brewing Co.",
+            "role": "Taproom Shift Lead",
+            "date": "Summer 2018"
+          },
+          {
+            "section": "Education",
+            "org": "Front Range State University",
+            "role": "B.S. Marketing",
+            "date": "2019"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Body inside a table: dates in the left column can attach to the wrong role",
+        "Roles have no location",
+        "'2021 – Now' is not a standard end date"
+      ]
+    },
+    {
+      "id": "demo-13-hannah-weiss",
+      "filename": "13-hannah-weiss.docx",
+      "person": "Hannah Weiss",
+      "financeRole": "Investment Banking Summer Analyst",
+      "template": "Contact details in the Word page header",
+      "layout": "header-contact-docx",
+      "format": "docx",
+      "qualityScore": 8,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Name and contact details live in the Word page header",
+        "GPA omitted",
+        "One vague bullet ('Assisted with various projects for the deal team')",
+        "Relevant coursework line lists eight courses"
+      ],
+      "expectedReadBack": {
+        "name": "Hannah Weiss",
+        "email": "hannah.weiss@example.com",
+        "phone": "(412) 555-0129",
+        "location": "Pittsburgh, PA",
+        "link": "linkedin.com/in/example-hannah-weiss",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Northvale University",
+            "role": "Bachelor of Science in Economics, Minor in Computer Science",
+            "date": "May 2028"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Ironmere Capital Advisors",
+            "role": "Investment Banking Summer Analyst",
+            "date": "Jun 2026 – Aug 2026"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Northvale University Department of Economics",
+            "role": "Research Assistant",
+            "date": "Jan 2026 – May 2026"
+          },
+          {
+            "section": "Leadership and Extracurriculars",
+            "org": "Northvale Women in Business",
+            "role": "Corporate Relations Chair",
+            "date": "Sep 2025 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Contact details in the page header: many parsers skip headers and footers, losing the name, email and phone"
+      ]
+    },
+    {
+      "id": "demo-14-riley-novak",
+      "filename": "14-riley-novak.docx",
+      "person": "Riley Novak",
+      "financeRole": "Financial Analyst",
+      "template": "Unformatted two-page Word document",
+      "layout": "plain-docx",
+      "format": "docx",
+      "qualityScore": 1,
+      "pageCount": 2,
+      "intentionalIssues": [
+        "No email address",
+        "Two pages of retail duties unrelated to finance",
+        "Headings are plain lines with no formatting",
+        "Durations ('7 years') instead of dates",
+        "Every bullet starts with 'Duties included'",
+        "Objective asks for any position",
+        "Education lists 'Some college' and high school"
+      ],
+      "expectedReadBack": {
+        "name": "Riley Novak",
+        "email": null,
+        "phone": "(503) 555-0177",
+        "location": "Portland, OR",
+        "link": null,
+        "entries": [
+          {
+            "section": "Work History",
+            "org": "Evergreen Outdoor Supply",
+            "role": "Assistant Store Manager",
+            "date": "7 years"
+          },
+          {
+            "section": "Work History",
+            "org": "Rose City Grocery",
+            "role": "Cashier / Stock Clerk",
+            "date": "3 years"
+          },
+          {
+            "section": "Work History",
+            "org": "Portland Parks Summer Camp",
+            "role": "Counselor",
+            "date": "2 summers"
+          },
+          {
+            "section": "Work History",
+            "org": "Cascade Cinemas",
+            "role": "Concessions Lead",
+            "date": "2 years"
+          },
+          {
+            "section": "Volunteer Work",
+            "org": "Portland Animal Rescue",
+            "role": "Volunteer",
+            "date": "Weekends"
+          },
+          {
+            "section": "Education",
+            "org": "Cascade Valley Community College",
+            "role": "Some college, general studies (2 years)",
+            "date": null
+          },
+          {
+            "section": "Education",
+            "org": "Lincoln Park High School",
+            "role": "Diploma",
+            "date": null
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "No email address to read",
+        "No dates: durations only",
+        "Unformatted headings are hard to tell apart from body lines",
+        "Content runs onto a second page"
+      ]
+    },
+    {
+      "id": "demo-15-carlos-rivera",
+      "filename": "15-carlos-rivera.docx",
+      "person": "Carlos Rivera",
+      "financeRole": "Investment Banking Analyst",
+      "template": "Inconsistent fonts and styles",
+      "layout": "mixed-format-docx",
+      "format": "docx",
+      "qualityScore": 6,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Fonts, bold and italic used differently on each entry",
+        "Dates padded with spaces instead of a right tab",
+        "GPA omitted",
+        "Finance intern role dated with a year only",
+        "Two 'Responsible for' bullets"
+      ],
+      "expectedReadBack": {
+        "name": "Carlos Rivera",
+        "email": "carlos.rivera@example.com",
+        "phone": "(214) 555-0158",
+        "location": "Dallas, TX",
+        "link": "linkedin.com/in/example-carlos-rivera",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Brackwell Bank",
+            "role": "Credit Analyst, Commercial Banking",
+            "date": "Jul 2024 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Trinity Freight Solutions",
+            "role": "Finance Intern",
+            "date": "2023"
+          },
+          {
+            "section": "Education",
+            "org": "Bramwell University",
+            "role": "Bachelor of Business Administration, Finance",
+            "date": "May 2024"
+          },
+          {
+            "section": "Leadership",
+            "org": "Latino Business Society",
+            "role": "Vice President of Finance",
+            "date": "Aug 2021 – May 2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Dates pushed right with spaces: a parser can glue them to the location",
+        "Year-only date on the internship"
+      ]
+    },
+    {
+      "id": "demo-16-kayla-simmons",
+      "filename": "16-kayla-simmons.docx",
+      "person": "Kayla Simmons",
+      "financeRole": "Financial Analyst",
+      "template": "Keyword-stuffed skills table",
+      "layout": "keyword-table-docx",
+      "format": "docx",
+      "qualityScore": 2,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Buzzword summary claiming expertise in M&A, LBO, private equity and more",
+        "Skills table stuffed with 30 keywords the experience does not support",
+        "Bullets restate buzzwords instead of results",
+        "Summer internship still dated 'Present' after it ended",
+        "Barista role ends before it starts (Aug 2025 – Jan 2025)",
+        "GPA omitted; graduation year only"
+      ],
+      "expectedReadBack": {
+        "name": "Kayla Simmons",
+        "email": "kayla.simmons@example.com",
+        "phone": "(615) 555-0193",
+        "location": "Nashville, TN",
+        "link": "linkedin.com/in/example-kayla-simmons",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Harpeth Marketing Group",
+            "role": "Marketing Intern",
+            "date": "May 2026 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Cumberland Coffee Roasters",
+            "role": "Barista",
+            "date": "Aug 2025 – Jan 2025"
+          },
+          {
+            "section": "Education",
+            "org": "Easton Hill College",
+            "role": "BBA in Marketing, Minor in Finance",
+            "date": "2027"
+          },
+          {
+            "section": "Activities",
+            "org": "Easton Hill Marketing Club",
+            "role": "Member",
+            "date": "2024 – 2025"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Skills in a four-column table: cells can be read out of order",
+        "Impossible date range (end before start)",
+        "Keyword list without supporting evidence"
+      ]
+    },
+    {
+      "id": "demo-17-rahul-mehta",
+      "filename": "17-rahul-mehta.pdf",
+      "person": "Rahul Mehta",
+      "financeRole": "Investment Banking Analyst",
+      "template": "Dates in a left-hand column",
+      "layout": "dates-left-pdf",
+      "format": "pdf",
+      "qualityScore": 8,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Dates set in a left-hand column beside each entry",
+        "Date formats mixed ('07/2024 – Present' and 'Jun 2023 – Aug 2023')",
+        "'Other' skills line lists soft skills"
+      ],
+      "expectedReadBack": {
+        "name": "Rahul Mehta",
+        "email": "rahul.mehta@example.com",
+        "phone": "(704) 555-0112",
+        "location": "Charlotte, NC",
+        "link": "linkedin.com/in/example-rahul-mehta",
+        "entries": [
+          {
+            "section": "Professional Experience",
+            "org": "Halverton Bank",
+            "role": "Corporate Banking Analyst, Diversified Industries",
+            "date": "07/2024 – Present"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Halverton Bank",
+            "role": "Corporate Banking Summer Analyst",
+            "date": "Jun 2023 – Aug 2023"
+          },
+          {
+            "section": "Education",
+            "org": "Marlow University",
+            "role": "Bachelor of Science in Business Administration, Finance",
+            "date": "May 2024"
+          },
+          {
+            "section": "Leadership",
+            "org": "Marlow South Asian Students Association",
+            "role": "Treasurer",
+            "date": "Aug 2022 – May 2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Dates in a separate left column: reading order can put each date before the wrong employer",
+        "Numeric '07/2024' date style mixed with month names"
+      ]
+    },
+    {
+      "id": "demo-18-olivia-bennett",
+      "filename": "18-olivia-bennett.docx",
+      "person": "Olivia Bennett",
+      "financeRole": "Wealth Management Analyst",
+      "template": "Word two-column section layout",
+      "layout": "two-column-docx",
       "format": "docx",
       "qualityScore": 5,
-      "headshot": false,
       "pageCount": 1,
       "intentionalIssues": [
-        "Summary is unnecessary",
-        "Mixed date and location formats",
-        "Several vague task bullets",
-        "Impact is unevenly quantified"
+        "Body set in Word's two-column page layout",
+        "Profile made of adjectives ('Ambitious and hardworking')",
+        "Generic internship bullets ('Assisted advisors with portfolio reviews.')",
+        "Bullet punctuation inconsistent (some end with periods)",
+        "Leadership bullet gives no scale"
+      ],
+      "expectedReadBack": {
+        "name": "Olivia Bennett",
+        "email": "olivia.bennett@example.com",
+        "phone": "(619) 555-0166",
+        "location": "San Diego, CA",
+        "link": "linkedin.com/in/example-olivia-bennett",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Pacific Crest University",
+            "role": "Bachelor of Arts in Economics",
+            "date": "May 2027"
+          },
+          {
+            "section": "Experience",
+            "org": "Coastline Private Wealth",
+            "role": "Wealth Management Intern",
+            "date": "Jun 2026 – Aug 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Pacific Crest University Admissions",
+            "role": "Campus Tour Guide",
+            "date": "Sep 2024 – May 2026"
+          },
+          {
+            "section": "Leadership",
+            "org": "Pacific Crest Women in Economics",
+            "role": "Events Coordinator",
+            "date": "Sep 2025 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Two text columns: a parser reading across the page can merge lines from both columns"
       ]
     },
     {
-      "filename": "19-score-07-elias-romero-finance-professor-cv.pdf",
-      "person": "Elias Romero",
-      "financeRole": "Finance Professor",
-      "template": "One-page academic finance CV",
-      "format": "pdf",
-      "qualityScore": 7,
-      "headshot": false,
-      "pageCount": 1,
-      "intentionalIssues": [
-        "Academic CV section mix diverges from the traditional finance template",
-        "Dense publications and presentations section"
-      ]
-    },
-    {
-      "filename": "20-score-03-morgan-oneal-small-business-finance-manager.docx",
-      "person": "Morgan O'Neal",
-      "financeRole": "Small Business Finance Manager",
-      "template": "Duplicated-header parser stress",
+      "id": "demo-19-ashley-nguyen",
+      "filename": "19-ashley-nguyen.docx",
+      "person": "Ashley Nguyen",
+      "financeRole": "Investment Banking Internship",
+      "template": "Casual headings and paragraph bullets",
+      "layout": "plain-docx",
       "format": "docx",
       "qualityScore": 3,
-      "headshot": false,
       "pageCount": 1,
       "intentionalIssues": [
-        "Repeated identity header across columns",
-        "Table-based parser stress layout",
-        "Unusual section names",
-        "Mixed date and location formats",
-        "Vague and lightly quantified bullets"
+        "Headings 'About Me', 'Stuff I've Done' and 'Things I'm Good At'",
+        "No phone number",
+        "No dates on two entries",
+        "First-person paragraph bullets",
+        "Skills mix tools, a language and 'working with people'",
+        "'References available upon request' line"
+      ],
+      "expectedReadBack": {
+        "name": "Ashley Nguyen",
+        "email": "ashley.nguyen@example.com",
+        "phone": null,
+        "location": "San Jose, CA",
+        "link": "linkedin.com/in/example-ashley-nguyen",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Bayview State University",
+            "role": "B.S. Accounting",
+            "date": "2028"
+          },
+          {
+            "section": "Stuff I've Done",
+            "org": "Nguyen Family Nail Salon",
+            "role": "Bookkeeper",
+            "date": null
+          },
+          {
+            "section": "Stuff I've Done",
+            "org": "Bayview State Accounting Society",
+            "role": "Member",
+            "date": null
+          },
+          {
+            "section": "Stuff I've Done",
+            "org": "Self-employed",
+            "role": "Math Tutor",
+            "date": "2024 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "No phone number to read",
+        "Two entries have no dates",
+        "'Stuff I've Done' and 'Things I'm Good At' are not recognizable section headings"
+      ]
+    },
+    {
+      "id": "demo-20-tyler-brooks",
+      "filename": "20-tyler-brooks.pdf",
+      "person": "Tyler Brooks",
+      "financeRole": "Investment Banking Analyst",
+      "template": "Modern sans-serif with contact in the footer",
+      "layout": "footer-contact-pdf",
+      "format": "pdf",
+      "qualityScore": 7,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Phone, email and LinkedIn placed in the page footer",
+        "Objective statement at the top",
+        "Experience heading reads 'Work History'",
+        "One role has no location",
+        "'Helped draft the management presentation' gives no result"
+      ],
+      "expectedReadBack": {
+        "name": "Tyler Brooks",
+        "email": "tyler.brooks@example.com",
+        "phone": "(314) 555-0138",
+        "location": "St. Louis, MO",
+        "link": "linkedin.com/in/example-tyler-brooks",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Ashcombe University",
+            "role": "Bachelor of Science in Business Administration, Finance and Economics",
+            "date": "May 2027"
+          },
+          {
+            "section": "Work History",
+            "org": "Corvane Group",
+            "role": "Investment Banking Summer Analyst, Middle Market M&A",
+            "date": "Jun 2026 – Aug 2026"
+          },
+          {
+            "section": "Work History",
+            "org": "Brickline Property Management",
+            "role": "Financial Analyst Intern",
+            "date": "May 2025 – Aug 2025"
+          },
+          {
+            "section": "Leadership",
+            "org": "Ashcombe Investment Banking Club",
+            "role": "President",
+            "date": "Sep 2024 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Contact details at the bottom of the page: some parsers expect them under the name",
+        "One role has no location"
       ]
     }
   ]
