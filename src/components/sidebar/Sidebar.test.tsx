@@ -149,6 +149,38 @@ test('the phone menu keeps a short history: three pinned, three recent, Search f
   vi.unstubAllGlobals()
 })
 
+test('a chat pinned in the phone menu stays listed and focused, even past the three shown', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 900px)' }))
+  coach.chats = Array.from({ length: 10 }, (_, i) => ({
+    id: `c${i}`,
+    title: `Chat ${i}`,
+    at: 100 - i,
+    pinned: i < 4,
+  }))
+  const user = userEvent.setup()
+  const { rerender } = render(<Sidebar page="question-bank" onNavigate={() => {}} {...props} />)
+  await user.click(screen.getByRole('button', { name: 'Menu' }))
+  const titles = (name: string) =>
+    within(screen.getByRole('region', { name }))
+      .getAllByRole('button')
+      .filter((b) => !b.hasAttribute('aria-haspopup'))
+      .map((b) => b.textContent)
+  await user.click(screen.getByRole('button', { name: 'More for Chat 6' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Pin' }))
+  // The Coach pins it without touching its time: it's older than the three pinned rows shown.
+  coach.chats = coach.chats.map((c) => (c.id === 'c6' ? { ...c, pinned: true } : c))
+  rerender(<Sidebar page="question-bank" onNavigate={() => {}} {...props} />)
+  expect(titles('Pinned')).toEqual(['Chat 0', 'Chat 1', 'Chat 2', 'Chat 6'])
+  expect(screen.getByRole('button', { name: 'More for Chat 6' })).toHaveFocus()
+  // Gone altogether (deleted in the Coach), focus stays in the menu, on Search.
+  await user.click(screen.getByRole('button', { name: 'More for Chat 6' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Unpin' }))
+  coach.chats = coach.chats.filter((c) => c.id !== 'c6')
+  rerender(<Sidebar page="question-bank" onNavigate={() => {}} {...props} />)
+  expect(screen.getByRole('button', { name: 'Search' })).toHaveFocus()
+  vi.unstubAllGlobals()
+})
+
 test('a wide screen collapses to an icon rail that keeps the chat controls', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   const user = userEvent.setup()

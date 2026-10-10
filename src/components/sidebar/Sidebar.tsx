@@ -80,7 +80,7 @@ function ChatControl({
   label,
   children,
   ...props
-}: { icon: LucideIcon; label: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+}: { icon: LucideIcon; label: string } & React.ComponentProps<'button'>) {
   return (
     <button
       type="button"
@@ -342,8 +342,11 @@ export function Sidebar({
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement | null>(null)
   // A chat just pinned or unpinned: it moves between Pinned and Recents, so its "…" button is
-  // remounted, and keyboard focus follows it there.
+  // remounted, and keyboard focus follows it there. It stays listed (`kept`) even when older than
+  // the rows a list shows, until the menu closes or the page changes.
   const refocus = useRef<string | null>(null)
+  const [kept, setKept] = useState<string | null>(null)
+  const searchRef = useRef<HTMLButtonElement>(null)
   const [mobile, setMobile] = useState(
     () => window.matchMedia?.('(max-width: 900px)').matches ?? false,
   )
@@ -365,6 +368,7 @@ export function Sidebar({
     media?.addEventListener?.('change', changed)
     return () => media?.removeEventListener?.('change', changed)
   }, [])
+  useEffect(() => setKept(null), [collapsed, page])
   useEffect(() => {
     if (!mobile || collapsed) return
     const main = document.querySelector<HTMLElement>('main.app-workspace')
@@ -417,6 +421,7 @@ export function Sidebar({
         open: () => openFromSidebar(() => openCoach({ kind: 'thread', id: c.id })),
         pin: () => {
           refocus.current = `chat ${c.id}`
+          setKept(`chat ${c.id}`)
           pinCoachChat(c.id, !c.pinned)
         },
       }))
@@ -441,10 +446,12 @@ export function Sidebar({
         ]
   // The expanded sidebar's Recents: everything unpinned, newest first; Search finds the rest. The
   // phone menu keeps a short history (three of each) so its links keep their room.
-  const recents = [...recent, ...study, ...mocks]
-    .sort((a, b) => b.at - a.at)
-    .slice(0, mobile ? 3 : 8)
-  const pinnedShown = mobile ? pinned.slice(0, 3) : pinned
+  const short = (rows: Row[], n: number) => rows.filter((r, i) => i < n || r.id === kept)
+  const recents = short(
+    [...recent, ...study, ...mocks].sort((a, b) => b.at - a.at),
+    mobile ? 3 : 8,
+  )
+  const pinnedShown = short(pinned, mobile ? 3 : Infinity)
   useLayoutEffect(() => {
     const id = refocus.current
     refocus.current = null
@@ -453,7 +460,8 @@ export function Sidebar({
     const row = [...root.querySelectorAll<HTMLElement>('[data-row]')].find(
       (r) => r.dataset.row === id,
     )
-    row?.querySelector<HTMLElement>('[aria-haspopup=menu]')?.focus()
+    // Gone from both lists (the Coach deleted it): focus stays in the sidebar, on Search.
+    ;(row?.querySelector<HTMLElement>('[aria-haspopup=menu]') ?? searchRef.current)?.focus()
   }, [chats])
   const openPanel = (next: Panel) => (event: React.MouseEvent<HTMLButtonElement>) => {
     trigger.current = event.currentTarget
@@ -630,6 +638,7 @@ export function Sidebar({
               />
             )}
             <ChatControl
+              ref={searchRef}
               icon={Search}
               label="Search"
               aria-keyshortcuts="Meta+K"
