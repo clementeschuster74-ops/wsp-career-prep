@@ -87,7 +87,7 @@ _, _, jobs, _ = fields(import_text(layout(LAYOUTS["pipes"]).replace("Jun 2026 �
 assert (jobs[0]["organization"], jobs[0]["date"].replace("–", "-")) == ("Marlow Street Capital", "Aug 2026 - Jun 2026"), jobs
 
 # 4. Bullet glyphs are stripped; unknown lines are kept, one row per line, never dropped.
-for glyph in ("●", "○", "■", "➢", "►", "✓", "", "", "1.", "-", "*"):
+for glyph in ("●", "○", "■", "➢", "►", "✓", "", "", "1.", "-", "*", "→", "»", "§", "⦿"):
     _, _, jobs, _ = fields(import_text(layout(LAYOUTS["pipes"]).replace("• ", glyph + " "), preserve_unmapped=True))
     assert jobs[0]["bullets"][0]["text"] == JOBS[0][4][0], (glyph, jobs[0]["bullets"][0]["text"])
 resume = import_text(layout(LAYOUTS["pipes"]) + "\n\nREFERENCES\n" + "\n".join(f"Odd line {n} ∞∞" for n in range(3)), preserve_unmapped=True)
@@ -259,4 +259,50 @@ for firm in ("Goldman Sachs", "J.P. Morgan", "Société Générale"):
         back, _ = document_io._parse_pdf(document_io.build_pdf(exported), "export.pdf", fit=False)
         got = [(job["organization"], job["role"], job["date"]) for job in fields(back)[2]]
         assert got == [(job["organization"], job["role"], job["date"]) for job in jobs], (firm, grouping, got)
+
+# 11. Layouts from outside the demos: role-first 'Title, Employer' over 'ISO dates | City', 'Degree, School',
+# one-line roles with their own place, a section's title/employer order, labelled contact pairs, dated details,
+# wrapped sentences, a date range inside a title, collapsed column gaps and a LinkedIn copy.
+rows = entries(import_text(head + "Experience\nCredit Analyst, Hollis Landesbank\n2023-04 – present | Hamburg\n• Monitored covenants for 30 borrowers\n"
+                           "Education\nB.Sc. Economics, Marlow School of Finance\n2019-10 – 2023-02 | Hamburg\nEMPLOYMENT HISTORY\n"
+                           "Clerk, Pinewood Supply — Dayton, OH\t2021 – 2024\nSales Associate, Ridge Motors — Dayton, OH\n"
+                           "ADDITIONAL EXPERIENCE\nProcess Engineer | Halvard Polymers, Austin, TX\tJun 2019 – Feb 2023\n• Ran yield reviews\n"
+                           "Process Improvement | Brightwater Chemicals, Houston, TX\tMar 2023 – Dec 2024\n• Cut changeover time by 20% across two\nlines\n"
+                           "WORK EXPERIENCE\nNorthgate Advisory\tBoston, MA\nSenior Associate (Associate 2021 – 2023)\tJul 2021 – Present\n"
+                           "• Built the model for a merger announced in\nMarch 2025\nVOLUNTEER EXPERIENCE\nHarbor Food Bank | Detroit, MI | 2022\nVolunteer\n• Sorted donations\n"
+                           "EDUCATION\nHartsmere University\tBristol, UK\nBSc (Hons) Economics\t2018 – 2021\nDissertation: Covenants in European buyouts, 2010 – 2019",
+                           preserve_unmapped=True))
+assert rows == [("Hollis Landesbank", "Credit Analyst", "2023-04 - present"), ("Marlow School of Finance", "B.Sc. Economics", "2019-10 - 2023-02"),
+                ("Pinewood Supply", "Clerk", "2021 - 2024"), ("Ridge Motors", "Sales Associate", ""),
+                ("Halvard Polymers", "Process Engineer", "Jun 2019 - Feb 2023"), ("Brightwater Chemicals", "Process Improvement", "Mar 2023 - Dec 2024"),
+                ("Northgate Advisory", "Senior Associate (Associate 2021 – 2023)", "Jul 2021 - Present"), ("Harbor Food Bank", "Volunteer", "2022"),
+                ("Hartsmere University", "BSc (Hons) Economics", "2018 - 2021")], rows
+resume = import_text("Personal information\nName: Pat Quinn\nAddress: 12 Harbour Road, Leeds, UK\tMobile: +44 7700 900123\nEmail: pat.quinn@example.com\n"
+                     "EXPERIENCE\nHalvard Brothers New York, NY\nAnalyst, Industrials Group Jun 2025 – Aug 2025\n• Built a merger model\n"
+                     "University of Lakeview Ann Arbor, MI\nBBA in Finance May 2026", preserve_unmapped=True)
+personal = fields(resume)[0]
+assert (personal["name"], personal["address"], personal["phone"], personal["email"]) == ("Pat Quinn", "12 Harbour Road, Leeds, UK", "+44 7700 900123", "pat.quinn@example.com"), personal
+assert entries(resume) == [("Halvard Brothers", "Analyst, Industrials Group", "Jun 2025 - Aug 2025"), ("University of Lakeview", "BBA in Finance", "May 2026")], entries(resume)
+assert [entry["location"] for section in resume["sections"] for entry in section["entries"] if "location" in entry] == ["New York, NY", "Ann Arbor, MI"]
+resume = import_text("Pat Quinn\nPat Quinn\nAbout\nExperience\nHalvard Brothers\nHalvard Brothers\nFull-time · 1 yr 2 mos\nAnalyst, Industrials Group\n"
+                     "Jun 2025 - Aug 2025 · 3 mos\nNew York, New York, United States · On-site\nBuilt merger models for two sell-side processes.\n"
+                     "Ridge Motors\nSales Intern\nInternship\nMar 2024 - May 2024 · 3 mos", preserve_unmapped=True)
+assert entries(resume) == [("Halvard Brothers", "Analyst, Industrials Group", "Jun 2025 - Aug 2025"), ("Ridge Motors", "Sales Intern", "Mar 2024 - May 2024")], entries(resume)
+# Unplaced lines stay one row each, however many; an uploaded two-column file gets the file message, not the paste one.
+resume = import_text(layout(LAYOUTS["pipes"]).replace("Investment Banking Summer Analyst", "Investment Banking Summer Analyst\n" + "\n".join(f"∞ {n} ∞" for n in range(30))), preserve_unmapped=True)
+assert [entry["value"] for section in resume["sections"] if section["title"] == REVIEW_TITLE for entry in section["entries"]] == [f"∞ {n} ∞" for n in range(30)]
+side = "Pat Quinn\t\t\tEXPERIENCE\npat@example.com\t\t\t• Built a model\nSKILLS\t\t\t• Ran a process\n"
+assert any("two columns pasted" in flag["message"] for flag in import_text(side)["reviewFlags"])
+assert any("read out of order" in flag["message"] for flag in import_text(side, source_kind="pdf-import")["reviewFlags"])
+# A Word table per entry: name | place over title | dates, read line by line.
+doc = Document()
+doc.add_paragraph(NAME); doc.add_paragraph(EMAIL); doc.add_paragraph("EXPERIENCE")
+cells = doc.add_table(rows=1, cols=2).rows[0].cells
+for cell, lines in zip(cells, (["Halvard Brothers", "Analyst, Energy Group"], ["Houston, TX", "Jul 2023 – Present"])):
+    cell.text = lines[0]
+    cell.add_paragraph(lines[1])
+doc.add_paragraph("Built the returns model for a $540 million sale", style="List Bullet")
+raw = io.BytesIO()
+doc.save(raw)
+assert entries(document_io.import_docx(raw.getvalue(), "rows.docx")) == [("Halvard Brothers", "Analyst, Energy Group", "Jul 2023 - Present")]
 print("Resume import checks passed.")
