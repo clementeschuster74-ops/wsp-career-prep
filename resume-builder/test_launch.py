@@ -98,6 +98,19 @@ class PackagedCoachTests(unittest.TestCase):
                 self.assertEqual(result['PATH'], '/bin')
                 self.assertEqual(environment, {'PATH': '/bin'})
 
+    def test_resume_engine_gets_the_coach_deepseek_key_and_its_own_port(self):
+        environment = {'PATH': '/bin', 'PORT': '9999'}
+        with patch.object(launch.sys, 'platform', 'darwin'), patch.object(
+            launch.subprocess, 'check_output', side_effect=['synthetic-coach\n', 'synthetic-search\n']
+        ):
+            result = launch.resume_environment(environment)
+        self.assertEqual(result['DEEPSEEK_API_KEY'], 'synthetic-coach')
+        self.assertEqual(result['RESUME_APP_PORT'], '18895')
+        self.assertNotIn('PORT', result)
+        self.assertEqual(environment, {'PATH': '/bin', 'PORT': '9999'})
+        with patch.object(launch.sys, 'platform', 'linux'):
+            self.assertNotIn('DEEPSEEK_API_KEY', launch.resume_environment({'PATH': '/bin'}))
+
 
 class LocalRuntimeTests(unittest.TestCase):
     def test_install_runs_until_success_then_only_when_inputs_change(self):
