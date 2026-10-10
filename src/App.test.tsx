@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 import {
@@ -1163,4 +1163,36 @@ test('topic tabs are one Tab stop, moved through with the arrow keys', async () 
   await user.tab({ shift: true })
   expect(fresh().at(-1)).toHaveFocus()
   expect(fresh().filter((t) => t.tabIndex === 0)).toEqual([fresh().at(-1)])
+})
+
+test('the Paper LBO loads on pointing, stays loaded, and Escape returns focus to its button', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions')
+  render(<App />)
+  const trigger = await screen.findByRole('button', { name: 'Paper LBO' })
+  // Not on keyboard focus or a touch passing over it: only a mouse resting on it
+  trigger.focus()
+  fireEvent.pointerEnter(trigger, { pointerType: 'touch' })
+  expect(screen.queryByTitle('Paper LBO workspace')).not.toBeInTheDocument()
+  await user.hover(trigger)
+  const frame = screen.getByTitle('Paper LBO workspace')
+  await user.click(trigger)
+  expect(window.location.pathname).toBe('/paper-lbo')
+  expect(screen.getByTitle('Paper LBO workspace')).toBe(frame)
+  await user.keyboard('{Escape}')
+  expect(window.location.pathname).toBe('/questions')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Paper LBO' })).toHaveFocus())
+  // Kept, hidden, for the next opening
+  expect(screen.getByTitle('Paper LBO workspace')).toBe(frame)
+})
+
+test('leaving a Paper LBO opened by link never leaves focus in its hidden frame', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/paper-lbo')
+  render(<App />)
+  screen.getByTitle('Paper LBO workspace').focus()
+  await user.keyboard('{Escape}')
+  expect(window.location.pathname).toBe('/questions')
+  // Focus waits on the workspace until the Question Bank loads; then its Paper LBO button takes it
+  expect(await screen.findByRole('button', { name: 'Paper LBO' })).toHaveFocus()
 })
