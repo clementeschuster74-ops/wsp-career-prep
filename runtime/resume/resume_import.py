@@ -21,8 +21,8 @@ _INVISIBLE = re.compile("[\u200b-\u200d\u2060\ufeff\ufe0f\u2600-\u26ff\u2709\U00
 _BULLET = re.compile(r"^(?:[•●◦○▪■□▫➢➤►▸▹✓✔✦❖◆◇⁃∙·*→»§⦿\uf0a7\uf0a8\uf0b7\uf076\uf0d8\uf0fc]|[-–—](?=\s)|[on](?=\s)|\d{1,2}[.)](?=\s))\s*")
 _SUB_BULLETS = "o◦○□▫\uf0a7"
 _COLUMNS = re.compile(r"\t+|\s{2,}|\s*\|\s*|\s+[·•◇◆❖♦⋄]\s+|\s+[–—]\s+")
-_POINT = (rf"(?:(?:{MONTH_PATTERN}\.?|Spring|Summer|Fall|Autumn|Winter)\s*[,/]?\s*(?:19|20)\d{{2}}|{MONTH_PATTERN}\.?\s*['’]\d{{2}}"
-          r"|\d{1,2}/(?:19|20)?\d{2}|(?:\d{1,2}\.)?\d{1,2}\.(?:19|20)\d{2}|(?:19|20)\d{2}-(?:0[1-9]|1[0-2])(?!\d)|(?:19|20)\d{2})")
+_POINT = (rf"(?:(?:{MONTH_PATTERN}\.?(?:\s+\d{{1,2}}(?:st|nd|rd|th)?\b)?|Spring|Summer|Fall|Autumn|Winter)\s*[,/]?\s*(?:19|20)\d{{2}}|{MONTH_PATTERN}\.?\s*['’]\d{{2}}"
+          r"|\d{1,2}/\d{1,2}/(?:19|20)\d{2}|\d{1,2}/(?:19|20)?\d{2}|(?:\d{1,2}\.)?\d{1,2}\.(?:19|20)\d{2}|(?:19|20)\d{2}-(?:0[1-9]|1[0-2])(?!\d)|(?:19|20)\d{2})")
 _DATE = re.compile(rf"\(?(?<![\w/$.-])(?:(?:Expected|Anticipated|Graduat\w*|Since|Closed|Signed)\s*:?\s+)?{_POINT}"
                    rf"(?:\s*(?:-|–|—|to|until|through)\s*(?:{_POINT}|Present|Current|Now|Today|Ongoing))?(?:\s*\([^()]*\d[^()]*\))?\)?(?![\w/%])", re.I)
 _DURATION = re.compile(r"\(([^()]*\b(?:years?|months?|summers?|semesters?|weekends?)\b[^()]*)\)\s*$", re.I)  # '(3 years)' in place of dates
