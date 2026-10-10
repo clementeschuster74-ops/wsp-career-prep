@@ -111,16 +111,13 @@ def _fact_sequence(text: str) -> list[str]:
             if word not in {"a", "an", "the"}]
 
 
-FOCUS_ORDER = ("must-have", "tool", "seniority", "preferred", "responsibility")
-
-
 def _job_focus(job_text: str, resume: dict) -> tuple[list, list]:
     """Requirements the resume supports, most important first, with their evidence IDs; and the gaps."""
     try:
         match = match_job(resume, job_text)
     except ValueError:
         return [], []
-    requirements = sorted((r for r in match["requirements"] if not r["excluded"]), key=lambda r: FOCUS_ORDER.index(r["category"]))
+    requirements = sorted((r for r in match["requirements"] if not r["excluded"]), key=lambda r: ai.REQUIREMENT_PRIORITY.index(r["category"]))
     supported = [{"requirement": r["text"][:160], "status": r["status"], "evidence_ids": sorted({e["nodeId"] for e in r["evidence"]})}
                  for r in requirements if r["status"] != "missing"]
     return supported[:12], [r["text"][:160] for r in requirements if r["status"] == "missing"][:8]

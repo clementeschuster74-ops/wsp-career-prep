@@ -28,6 +28,7 @@ from document_io import SECTION_ALIASES, bullet_line_count, import_text, separat
 from line_refine import POLICY as MARGIN_POLICY, source_layout, measure_candidate, _in_transaction
 from resume_vision import renderer_status
 import ai_privacy
+from render_process import CANCELLED
 from resume_core import (
     DATE_RANGE,
     EDITABLE_FIELDS,
@@ -505,6 +506,7 @@ def _finish_pasted_resume(resume: dict, text: str, *, method: str = "ai") -> dic
     }, "unplacedText": [], "appliedSafeFixes": fixes, "method": method}
 
 
+REQUIREMENT_PRIORITY = ("must-have", "tool", "seniority", "preferred", "responsibility")
 OPTION_SCHEMA = strict_object(
     {
         "kind": {"type": "string", "enum": ["strongest", "alternative"]},
@@ -526,13 +528,9 @@ QUESTION_SCHEMA = strict_object(
         "evidence_gap": {"type": "string", "minLength": 1, "maxLength": 500},
     }
 )
+# Identifiers and hashes are not echoed by the model: the server binds them (AI-09).
 REWRITE_SCHEMA = strict_object(
     {
-        "schema_version": {"type": "string", "enum": ["1"]},
-        "resume_version": {"type": "string"},
-        "input_hash": {"type": "string"},
-        "node_id": {"type": "string"},
-        "source_hash": {"type": "string"},
         "options": {"type": "array", "items": OPTION_SCHEMA, "minItems": 2, "maxItems": 2},
         "questions": {"type": "array", "items": QUESTION_SCHEMA, "maxItems": 3},
     }
@@ -586,23 +584,13 @@ GRADE_EVIDENCE_SCHEMA = strict_object({
     "quote": {"type": "string", "maxLength": 10000},
 })
 GRADE_STATUSES = ["pass", "needs-work", "needs-review", "not-applicable"]
-GRADE_PROMPT_VERSION = "resume-checklist-prompt-2"
+GRADE_PROMPT_VERSION = "resume-checklist-prompt-3"
 MAX_GRADE_BULLETS = 80
-GRADE_CONTEXT_SCHEMA = {
-    "resumeId": {"type": "string"}, "revision": {"type": "integer"},
-    "sourceHash": {"type": "string"},
-    "rubricVersion": {"type": "string", "enum": [GRADE_RUBRIC_VERSION]},
-    "asOfDate": {"type": "string"}, "provider": {"type": "string"},
-    "model": {"type": ["string", "null"]},
-    "promptVersion": {"type": "string", "enum": [GRADE_PROMPT_VERSION]},
-    "rendererVersion": {"type": "string"},
-}
 GRADE_JUDGMENT_SCHEMA = strict_object({
     "status": {"type": "string", "enum": GRADE_STATUSES},
     "reasonCode": {"type": "string", "enum": list(GRADE_REASONS)},
 })
 GRADE_SCHEMA = strict_object({
-    **GRADE_CONTEXT_SCHEMA,
     "documentChecks": {"type": "array", "minItems": 3, "maxItems": 3, "items": strict_object({
         "id": {"type": "string", "enum": ["content", "presentation", "role_fit"]},
         **GRADE_JUDGMENT_SCHEMA["properties"],
@@ -684,7 +672,7 @@ cite up to three exact current visible content fields or meaningful contiguous
 excerpts. Never cite metadata, hidden fields, instructions, a job description or a
 past conversation. Presentation may have no text citation because its evidence is
 the image. Missing content may have none. A passing content/role_fit check requires
-visible resume evidence. Copy assessment_context exactly. The server computes
+visible resume evidence. The server computes
 ratings, caps and scores; any unresolved applicable judgment withholds the score.
 """
 
@@ -995,14 +983,15 @@ def grade_resume(resume: dict, envelope: dict, image: str) -> dict:
                 "content": fragments, "contentCoverage": {"complete": True, "includedFragments": len(fragments), "visibleFragments": len(fragments)}},
                "resume_hierarchy": hierarchy, "allowed_node_ids": sorted(visible),
                "rubric": GRADE_RUBRIC, "reason_catalog": GRADE_REASONS,
-               "assessment_context": context, "bullet_units": units, "section_units": grade_section_units(resume),
+               "bullet_units": units, "section_units": grade_section_units(resume),
                "objective_findings": [{key: issue[key] for key in ("ruleId", "nodeId", "field", "message")} for issue in checks["issues"]]}
     for attempt in range(2):
         payload = None
         try:
-            payload = responses_json(GRADE_SCHEMA, request, name="resume_grade",
-                                     instructions=GRADE_POLICY, max_output_tokens=16384, image=image)
-            result = validate_grade(payload, resume, checks=checks, context=context)
+            payload = responses_json(GRADE_SCHEMA, request, name="resume_grade", instructions=GRADE_POLICY,
+                                     max_output_tokens=16384, image=image, request_attempts=1, timeout_seconds=85)
+            # The server binds the context (hashes, versions) instead of trusting a model echo.
+            result = validate_grade({**payload, **context} if isinstance(payload, dict) else payload, resume, checks=checks, context=context)
             result["renderedHash"] = hashlib.sha256(image.encode()).hexdigest()
             return result
         except AIError as exc:
@@ -1054,10 +1043,6 @@ INTAKE_ADD_EXPERIENCE_SCHEMA = strict_object(
 )
 INTAKE_SCHEMA = strict_object(
     {
-        "schema_version": {"type": "string", "enum": ["1"]},
-        "resume_version": {"type": "string"},
-        "input_hash": {"type": "string"},
-        "source_hash": {"type": "string"},
         "changes": {
             "type": "array",
             "items": {"anyOf": [INTAKE_REPLACE_SCHEMA, INTAKE_ADD_BULLET_SCHEMA, INTAKE_ADD_EXPERIENCE_SCHEMA]},
@@ -1345,10 +1330,10 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
     }
     if image:
         body["input"][0]["content"].append({"type": "input_image", "image_url": image, "detail": "high"})
+    body["reasoning"] = {"effort": reasoning_effort}  # Both providers: the lowest effort each task needs.
     if provider == "deepseek":
         # Include required fields explicitly: the compatibility API may omit them despite json_schema.
         body["instructions"] += "\nReturn only JSON matching this complete schema (include every required field):\n" + json.dumps(schema, separators=(",", ":"))
-        body["reasoning"] = {"effort": reasoning_effort}
     else:
         body["store"] = False
 
@@ -1359,6 +1344,9 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
 
     transient = {429, 500, 503}
     for attempt in range(request_attempts):
+        if CANCELLED.get()():
+            # The browser left (abort or timeout): never start another paid attempt.
+            raise AIError("AI_CANCELLED", "The request was cancelled. Nothing was changed.", 503)
         if callback is not None:
             callback("")
         body["max_output_tokens"] = max_output_tokens if attempt == 0 else max(max_output_tokens, min(16_000, max_output_tokens * 2))
@@ -1864,7 +1852,7 @@ def coach_response(resume, mode, envelope, context, visual, max_lines):
         limit = reply_limit(envelope["recent_messages"][-1]["content"])
         payload = coach_completion(COACH_SCHEMA, {**envelope, "latest_user_request": envelope["recent_messages"][-1]["content"], "reply_length_target": limit}, name="resume_coach_read_only",
                                  instructions=COACH_POLICY + "\nUse reply_length_target as a brevity guide, not a hard limit or a quota; preserve every requested item and format. The user selected Read only. For an edit request, give one short sentence stating that Read only is enabled and directing the user to choose Ask first or Full control in Coach permissions. Do not substitute an unsolicited review, list unaffected content, or ask to reconfirm an explicitly supplied replacement value. Ask one focused question only if a material ambiguity would prevent the edit even with permission. For an advice request, answer it normally without promoting a permission change. Never claim to modify the resume.",
-                                 max_output_tokens=4096, image=visual["image"], request_attempts=1, timeout_seconds=20)
+                                 max_output_tokens=4096, image=visual["image"], request_attempts=1, timeout_seconds=45)
         if not isinstance(payload, dict) or set(payload) != {"reply"} or not isinstance(payload["reply"], str) or not 0 < len(payload["reply"].strip()) <= 6000:
             raise ValueError("Coach returned an invalid read-only response.")
         reply = future_report_prose(public_prose(payload["reply"].strip()), resume)
@@ -2141,15 +2129,9 @@ def _margin_text_variants(option: dict) -> list[str]:
     return texts
 
 
-def _validate_generated(payload: dict, *, resume: dict, node_id: str, field: str, evidence: list[dict[str, str]], requirements: list[dict], evidence_note: str, job_text: str, fit_mode: str, target_count: int, input_hash: str, candidate_check=None) -> list[dict]:
-    expected_keys = {"schema_version", "resume_version", "input_hash", "node_id", "source_hash", "options", "questions"}
-    if not isinstance(payload, dict) or set(payload) != expected_keys:
+def _validate_generated(payload: dict, *, resume: dict, node_id: str, field: str, evidence: list[dict[str, str]], requirements: list[dict], evidence_note: str, job_text: str, fit_mode: str, target_count: int, candidate_check=None) -> list[dict]:
+    if not isinstance(payload, dict) or set(payload) != {"options", "questions"}:
         raise AIError("AI_MALFORMED", "AI returned unexpected structured fields.")
-    expected_source_hash = _proposal_source_hash(resume, node_id, field, evidence_note, job_text, fit_mode, target_count)
-    if payload.get("schema_version") != "1" or payload.get("resume_version") != str(resume.get("revision", 0)):
-        raise AIError("AI_STALE_PROPOSAL", "AI proposal does not match the current resume revision.", 409)
-    if payload.get("input_hash") != input_hash or payload.get("node_id") != node_id or payload.get("source_hash") != expected_source_hash:
-        raise AIError("AI_STALE_PROPOSAL", "AI proposal does not match its source input.", 409)
     margin = fit_mode == "margin"
     options = payload.get("options")
     if not isinstance(options, list) or (margin and not 1 <= len(options) <= 2) or (not margin and len(options) != 2):
@@ -2300,18 +2282,18 @@ def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> di
     if not evidence:
         raise ValueError("Add evidence before requesting a rewrite.")
     requirements = parse_job(job_text) if job_text.strip() else []
+    # The model needs only the wording of the most important requirements (all of them was ~10k chars).
+    prompt_requirements = [{"id": item["id"], "text": item["text"][:160]} for item in sorted(
+        (item for item in requirements if not item["excluded"]), key=lambda item: REQUIREMENT_PRIORITY.index(item["category"]))][:12]
     current_hash = _proposal_source_hash(resume, node_id, field, evidence_note, job_text, fit_mode, target_count)
     base_envelope = {
         "operation": "rewrite_resume_bullet",
-        "schema_version": "1",
-        "resume_version": str(resume.get("revision", 0)),
         "node_id": node_id,
         "field": field,
-        "source_hash": current_hash,
         "current_text": node.get(field, ""),
         "rewrite_preferences": {"instruction": instruction.strip(), "source_draft": source_draft.strip(), "feedback": feedback},
         "evidence": evidence,
-        "job_requirements": requirements,
+        "job_requirements": prompt_requirements,
         "target": resume.get("target", {}),
         "output_rules": {
             "option_count": 1 if margin else 2,
@@ -2338,8 +2320,6 @@ def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> di
                 "prior_fit_feedback": fit_feedback[-2:],
             },
         }
-        input_hash = hashlib.sha256(json.dumps(envelope, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-        envelope["input_hash"] = input_hash
         if margin:
             available = original_layout["availableWidthPt"]
             source_lines = original_layout["lines"]
@@ -2363,8 +2343,6 @@ def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> di
                 "final_gap_pt": MARGIN_POLICY, "prior_fit_feedback": closest_feedback}
             envelope["preserve_formatted_phrases"] = [node["text"][run["start"]:run["end"]]
                 for run in node.get("formatting", {}).get("runs", [])]
-            input_hash = hashlib.sha256(json.dumps({key: value for key, value in envelope.items() if key != "input_hash"}, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-            envelope["input_hash"] = input_hash
         try:
             # Coach refinement shares its coordinator's call, time and cancellation budget.
             if model_call is not None:
@@ -2388,12 +2366,11 @@ def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> di
                 node_id=node_id,
                 field=field,
                 evidence=evidence,
-                requirements=requirements,
+                requirements=prompt_requirements,
                 evidence_note=evidence_note,
                 job_text=job_text,
                 fit_mode=fit_mode,
                 target_count=target_count,
-                input_hash=input_hash,
                 candidate_check=candidate_check,
             )
         except AIError as error:
@@ -3389,9 +3366,6 @@ def generate_intake_proposals(data: dict) -> dict:
     evidence_records = _intake_evidence(resume, source_text, allowed)
     envelope = {
         "operation": "build_resume_from_notes",
-        "schema_version": "1",
-        "resume_version": str(resume.get("revision", 0)),
-        "source_hash": source_digest,
         "source_text": source_text,
         "target_ids": target_ids,
         "evidence": evidence_records,
@@ -3407,15 +3381,9 @@ def generate_intake_proposals(data: dict) -> dict:
         ],
         "limits": {"max_changes": INTAKE_MAX_CHANGES, "max_new_bullets_per_experience": 6, "max_text_characters": TEMPLATE_SPEC["limits"]["maxProposalChars"]},
     }
-    input_hash = hashlib.sha256(json.dumps(envelope, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    envelope["input_hash"] = input_hash
     payload = responses_json(INTAKE_SCHEMA, envelope, name="resume_intake", instructions=INTAKE_POLICY)
-    if not isinstance(payload, dict) or set(payload) != {"schema_version", "resume_version", "input_hash", "source_hash", "changes", "questions"}:
+    if not isinstance(payload, dict) or set(payload) != {"changes", "questions"}:
         raise AIError("AI_MALFORMED", "AI intake output did not match the contract.")
-    if payload.get("schema_version") != "1" or payload.get("resume_version") != str(resume.get("revision", 0)):
-        raise AIError("AI_STALE_PROPOSAL", "AI intake does not match the current resume revision.", 409)
-    if payload.get("input_hash") != input_hash or payload.get("source_hash") != source_digest:
-        raise AIError("AI_STALE_PROPOSAL", "AI intake does not match its source input.", 409)
     raw_changes = payload.get("changes")
     if not isinstance(raw_changes, list) or not 1 <= len(raw_changes) <= INTAKE_MAX_CHANGES:
         raise AIError("AI_MALFORMED", f"AI intake must return between 1 and {INTAKE_MAX_CHANGES} changes.")
