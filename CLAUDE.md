@@ -101,6 +101,17 @@ the problem, with no redundancy and the smallest footprint in code and file size
 - **Never simplify away** validation, data-loss handling, security or accessibility. Leave one
   small runnable check for non-trivial logic.
 
+## Reports (always on)
+
+Report changes briefly and show them. No walls of text.
+
+- Lead with the outcome in one or two lines, then at most a few short bullets (what changed, what
+  was and was not checked, what needs the user's decision).
+- Illustrate whenever a picture beats words: a screenshot of the rendered change, a before/after
+  pair, a small table or diagram. Prefer these over describing the change in prose.
+- Link files as `path:line`; don't paste diffs or restate code.
+- Skip process narration, background and caveats that don't change what the user does next.
+
 ## Model and effort choice (cost guide)
 
 Pick the model and effort together, by cost per task, not by model name. A smaller model at high
