@@ -169,6 +169,31 @@ test('beside the card on wide screens, the panel is not modal and Escape closes 
   vi.unstubAllGlobals()
 })
 
+test('docked, the panel’s left edge resizes it from the keyboard and remembers the width', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query === '(min-width: 1024px)',
+    addEventListener() {},
+    removeEventListener() {},
+  }))
+  const user = userEvent.setup()
+  renderList()
+  await user.click(screen.getByRole('button', { name: 'Ask Coach about this question' }))
+  const panel = screen.getByRole('dialog', { name: 'Coach' })
+  const edge = within(panel).getByRole('separator', { name: 'Coach width' })
+  edge.focus()
+  await user.keyboard('{ArrowLeft}')
+  expect(edge).toHaveAttribute('aria-valuenow', '356')
+  expect(panel.style.getPropertyValue('--coach-width')).toBe('356px')
+  expect(localStorage.getItem('coach-panel-width')).toBe('356')
+  // End is the widest (60% of the window), Enter goes back to the default
+  await user.keyboard('{End}')
+  expect(edge).toHaveAttribute('aria-valuenow', String(Math.round(window.innerWidth * 0.6)))
+  await user.keyboard('{Enter}')
+  expect(panel.style.getPropertyValue('--coach-width')).toBe('')
+  expect(localStorage.getItem('coach-panel-width')).toBeNull()
+  vi.unstubAllGlobals()
+})
+
 test('the … menu is a keyboard menu whose one item opens Report a problem', async () => {
   const user = userEvent.setup()
   renderList()

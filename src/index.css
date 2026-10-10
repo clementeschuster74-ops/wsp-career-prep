@@ -2419,10 +2419,46 @@ select {
   position: sticky;
   inset: 0 auto auto;
   flex: none;
-  width: clamp(340px, 30vw, 440px);
+  width: var(--coach-width, clamp(340px, 30vw, 440px));
+  max-width: 60vw;
   height: 100dvh;
   margin-left: clamp(20px, 2.5vw, 40px);
   border-left: 1px solid var(--color-card-border);
+}
+/* The docked panel's left edge: a grip that drags its width; the line lights on hover, focus and drag. */
+.coach-resizer {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 1;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.coach-resizer::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 3px;
+  transition: background-color var(--motion-feedback);
+}
+.coach-resizer::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 14px);
+  left: 5px;
+  width: 2px;
+  height: 28px;
+  border-radius: 2px;
+  background: var(--color-card-border-hover);
+}
+.coach-resizer:is(:hover, :focus-visible, :active)::before {
+  background: var(--color-focus);
+}
+.coach-panel:modal .coach-resizer {
+  display: none;
 }
 .coach-panel:modal {
   inset: 0;

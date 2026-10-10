@@ -24,6 +24,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
   type RefObject,
 } from 'react'
@@ -546,6 +547,22 @@ export function QuestionDetail({
 // menu, when that's open). The drill inside brings its own header and Close.
 const WIDE = '(min-width: 1024px)'
 
+// Docked, its left edge drags it wider or narrower (as the Resume Builder's panes do): arrow keys
+// move that edge 16px (48px with Shift), Home and End go to the narrowest and widest, Enter or a
+// double-click goes back to the default, and Escape cancels a drag. The width is remembered.
+const WIDTH_KEY = 'coach-panel-width'
+const MIN_WIDTH = 340
+const maxWidth = () => Math.max(MIN_WIDTH, Math.round(window.innerWidth * 0.6))
+const fit = (width: number) => Math.min(maxWidth(), Math.max(MIN_WIDTH, Math.round(width)))
+function loadWidth() {
+  try {
+    const width = Number(localStorage.getItem(WIDTH_KEY))
+    return width >= MIN_WIDTH ? width : null
+  } catch {
+    return null // Storage can be blocked; the default width applies.
+  }
+}
+
 function CoachPanel({
   ref,
   id,
@@ -558,6 +575,29 @@ function CoachPanel({
   children: ReactNode
 }) {
   const modal = useRef(true)
+  const [width, setWidth] = useState(loadWidth)
+  const [shown, setShown] = useState(MIN_WIDTH)
+  const drag = useRef<{ x: number; from: number; saved: number | null } | null>(null)
+  const resize = (next: number | null) => {
+    setWidth(next)
+    try {
+      if (next === null) localStorage.removeItem(WIDTH_KEY)
+      else localStorage.setItem(WIDTH_KEY, String(next))
+    } catch {
+      // Storage can be blocked; the width still applies until the page reloads.
+    }
+  }
+  const endDrag = (cancel: boolean) => {
+    if (cancel && drag.current) setWidth(drag.current.saved)
+    else if (drag.current) resize(width)
+    drag.current = null
+  }
+  useLayoutEffect(() => {
+    const dialog = ref.current!
+    const observer = new ResizeObserver(() => setShown(Math.round(dialog.offsetWidth)))
+    observer.observe(dialog)
+    return () => observer.disconnect()
+  }, [ref])
   useLayoutEffect(() => {
     const dialog = ref.current!
     const wide = window.matchMedia?.(WIDE)
@@ -584,6 +624,7 @@ function CoachPanel({
       id={id}
       aria-label="Coach"
       className="coach-panel"
+      style={width ? ({ '--coach-width': `${width}px` } as CSSProperties) : undefined}
       onCancel={(e) => {
         e.preventDefault()
         onClose()
@@ -596,6 +637,49 @@ function CoachPanel({
         if (!modal.current) onClose()
       }}
     >
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Coach width"
+        aria-valuemin={MIN_WIDTH}
+        aria-valuemax={maxWidth()}
+        aria-valuenow={width ?? shown}
+        tabIndex={0}
+        title="Drag to resize. Arrow keys work too; double-click resets."
+        className="coach-resizer"
+        onPointerDown={(e) => {
+          if (e.button !== 0 || !e.isPrimary) return
+          e.preventDefault()
+          e.currentTarget.focus({ preventScroll: true })
+          e.currentTarget.setPointerCapture(e.pointerId)
+          drag.current = { x: e.clientX, from: ref.current!.offsetWidth, saved: width }
+        }}
+        onPointerMove={(e) => {
+          if (drag.current) setWidth(fit(drag.current.from - (e.clientX - drag.current.x)))
+        }}
+        onPointerUp={() => endDrag(false)}
+        onPointerCancel={() => endDrag(true)}
+        onLostPointerCapture={() => endDrag(true)}
+        onDoubleClick={() => resize(null)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && drag.current) {
+            e.stopPropagation()
+            return endDrag(true)
+          }
+          const now = width ?? shown
+          const step = e.shiftKey ? 48 : 16
+          const next = {
+            ArrowLeft: now + step,
+            ArrowRight: now - step,
+            Home: MIN_WIDTH,
+            End: maxWidth(),
+          }[e.key]
+          if (e.key === 'Enter') resize(null)
+          else if (next !== undefined) resize(fit(next))
+          else return
+          e.preventDefault()
+        }}
+      />
       {children}
     </dialog>
   )
