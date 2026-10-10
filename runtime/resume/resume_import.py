@@ -467,6 +467,10 @@ def _split_by_dates(head: list[dict], education: bool = False) -> list[list[dict
     """Several dated headers in one run are several entries (dates on their first or last line);
     undated schools each start their own entry."""
     dated = [position for position, item in enumerate(head) if item["kind"] == "date"]
+    # A remark's date in parentheses below a header dated in its own column stays in that entry: 'Org  05/2022' over
+    # 'Finance Society treasurer (2020–21)'; titles dated only in parentheses each start one ('Analyst (2020–21)').
+    column = [position for position in dated if not line_date(head[position]["text"]).group().startswith("(")]
+    dated = [position for position in dated if position in column or not column or position < column[0]]
     if len(dated) < 2 and not education:  # one-line headers each with their own place: 'Clerk, Org — Atlanta, GA'
         placed = [position for position, item in enumerate(head)
                   if any(is_location(part.strip()) or _trailing_location(part.strip())[1] for part in _COLUMNS.split(item["text"]))]
