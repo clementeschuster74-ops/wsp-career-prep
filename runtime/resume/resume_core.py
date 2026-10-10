@@ -864,7 +864,7 @@ CHECKLIST_HEURISTICS = {
     "limited-bullet-detail", "degree-capitalization", "honors-capitalization",
     "profile-section", "redundant-modeling-section", "transaction-context",
     # Typography is a review item: parse problems cost points through the ATS read-back instead.
-    "bullet-right-edge",
+    "bullet-right-edge", "informal-present",
 }
 # This catalog accounts for the existing rules; it does not introduce a second score.
 CHECKLIST_RULES = (
@@ -892,6 +892,7 @@ CHECKLIST_RULES = (
     ("missing-experience-organization", "structure", "Experience organizations provided", "experience"),
     ("missing-experience-role", "structure", "Experience roles provided", "experience"),
     ("missing-experience-date", "structure", "Experience dates provided", "experience"),
+    ("informal-present", "review", "Current roles end in “Present”", "experience"),
     ("missing-experience-bullets", "structure", "Started roles include evidence bullets", "started-experience"),
     ("missing-skills", "structure", "Skills provided", "always"),
     ("placeholder-content", "structure", "No unfinished placeholders", "text"),
@@ -901,6 +902,7 @@ CHECKLIST_RULES = (
     ("bullet-right-edge", "presentation", "Measured bullet endings meet the WSP fit target", "bullet-layouts"),
     ("first-person", "language", "Bullets omit first-person pronouns", "bullets"),
     ("weak-opener", "language", "Bullets open with your own action", "bullets"),
+    ("vague-wording", "language", "Bullets name the work", "bullets"),
     ("summary-fluff", "language", "No generic self-descriptions", "text"),
     ("skills-stuffing", "language", "Focused skills list without repeats", "text"),
     ("references-line", "language", "No references line", "text"),
