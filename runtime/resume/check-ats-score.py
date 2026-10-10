@@ -58,6 +58,9 @@ bare_contact = deepcopy(demo)
 section(bare_contact, "personal")["entries"][0].update(email="", phone="")
 result, rows = failed(bare_contact)
 assert earned(result, "contact") == 8 and {r["field"] for r in rows} == {"email", "phone"}, rows
+nameless = deepcopy(demo)
+section(nameless, "personal")["entries"][0]["name"] = ""
+assert [(c["earned"], c["summary"]) for c in read_back(nameless)["components"]][0] == (11, "Name missing")
 empty = blank_resume()
 assert ats_block(empty, build_pdf(empty), 50, None, TODAY)["score"] <= 20
 # A date parsers can't read is blamed, and charged, once on the date; References isn't charged as a heading.
@@ -114,6 +117,20 @@ found = {(i["rule"], i["nodeId"]): i["penalty"] for i in result["issues"]}
 assert {("weak-opener", "bullet-vague"), ("vague-wording", "bullet-vague"), ("first-person", "bullet-vague")} <= set(found), found
 assert 5 <= found[("weak-opener", "bullet-vague")] + found[("vague-wording", "bullet-vague")] + found[("first-person", "bullet-vague")] <= 8
 assert found[("skills-stuffing", "skill-terms")] == 6 and found[("informal-present", job["id"])] == 0
+# Unplaced import text costs its share of the resume: one stray line a little, half the resume the full 40 and the 39 cap.
+def unplaced(resume, lines):
+    resume = deepcopy(resume)
+    resume["sections"].append({"id": "sec-review", "type": "skills", "title": "Text to review", "hidden": False,
+                               "entries": [{"id": "review-1", "type": "labeled", "hidden": False, "label": "", "value": "\n".join(lines)}]})
+    result = analyze_resume(resume, as_of=TODAY)
+    return result["score"], next(i for i in result["issues"] if i["rule"] == "unplaced-import-content")
+
+
+clean = analyze_resume(avery, as_of=TODAY)["score"]
+stray_score, stray = unplaced(avery, ["and presented the findings to the deal team"])
+half_score, half = unplaced(avery, [t["text"] for t in __import__("resume_core").text_fragments(avery)])
+assert stray["penalty"] == 3 and stray_score == clean - 3 and stray["message"].startswith("1 line in Text to review needs a section"), (stray_score, stray)
+assert half["penalty"] == 40 and half_score <= 39, (half_score, half)
 # One inconsistency costs once, however many entries it touches.
 mixed = deepcopy(avery)
 for entry, written in zip((e for s in mixed["sections"] for e in s["entries"] if e.get("type") == "experience"), ("June 2024 – August 2024", "Jan 2023 – Mar 2023", "Sept 2022 – Dec 2022")):
