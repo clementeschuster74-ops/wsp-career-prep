@@ -2045,12 +2045,12 @@ select {
   }
   /* The menu fits the screen: the Coach's chats take their own height (their lists scroll inside
      when long), and the six links, one compact group from the top, share what's left at 44px to
-     56px each; any height beyond that stays empty at the bottom. Only when even 44px links can't
+     64px each; any height beyond that stays empty at the bottom. Only when even 44px links can't
      fit (a landscape phone, 200% zoom) does the whole body scroll. The theme row stays pinned. */
   .sidebar-body {
     --menu-link-min: 44px;
-    --menu-link-max: 56px;
-    --menu-gap: 4px;
+    --menu-link-max: 64px;
+    --menu-gap: 6px;
     container-type: size;
     width: calc(100% - 32px);
     margin-inline: auto;
