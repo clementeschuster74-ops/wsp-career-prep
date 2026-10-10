@@ -380,9 +380,21 @@ def no_result(texts):
 
 
 task, done = "Prepared meeting materials and portfolio reports", "Built a pricing model the desk used to quote new clients"
-assert no_result([task] * 5) == [(15, "5 of 5 experience bullets name no number, scale or result, so a reader can't tell what the work achieved.")]
+assert no_result([task] * 5) == [(15, "5 of 5 experience bullets name no number, scale or result of finance work, so a reader can't tell what the work achieved.")]
 assert no_result([task, task] + [done] * 2)[0][0] == 8 and no_result([task] + [done] * 9) == []
 assert no_result(["Cut month-end close from eight days to five", "Reconciled 40 accounts weekly"]) == []
+# Roles that name no finance work cost up to 15 by their share, and their numbers are not evidence of relevant results.
+def off_target(texts):
+    resume = deepcopy(avery)
+    jobs = [e for s in resume["sections"] for e in s["entries"] if e.get("type") == "experience"]
+    jobs[0].update(role="Social Media Intern", organization="Pollen Studio", bullets=[{"id": f"m-{n}", "type": "bullet", "level": 0, "hidden": False, "text": text} for n, text in enumerate(texts)])
+    return {i["rule"]: (i["penalty"], i["message"]) for i in analyze_resume(resume, as_of=TODAY)["issues"] if i["rule"] in {"no-finance-work", "no-result"}}, len(jobs)
+
+
+found, roles = off_target(["Grew the account's followers from 800 to 2,100 in one term", "Ran 9 A/B tests on email flows"])
+assert found["no-finance-work"] == (round(15 / roles), f"1 of {roles} roles name no finance work, such as deals, valuation, investing, credit or accounting, so a finance recruiter can't see experience relevant to the role."), found
+assert found["no-result"][1].startswith("2 of "), found
+assert off_target(["Built a DCF for a $40 million acquisition of a regional brand"])[0] == {}  # one finance bullet makes the role relevant
 # A summary of stock phrases costs more the more of them it strings together.
 def fluff(text):
     resume = deepcopy(avery)

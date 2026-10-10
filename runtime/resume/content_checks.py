@@ -1,9 +1,9 @@
 """Resume-writing content checks that cost points (in-repo source, not an upstream snapshot).
 
 General resume-writing rules, deterministic and explained in plain words: weak bullet openers, vague wording, bullets that
-show no scale or result (charged by their share), generic self-descriptions, a keyword-stuffed list under any heading, a
-references line, personal details a US finance resume leaves out, and 'Now' as an end date (a 0-point note). A qualitative
-result counts as a result; nothing here asks for a number in every bullet.
+show no scale or result and roles that show no finance work (each charged by their share), generic self-descriptions, a
+keyword-stuffed list under any heading, a references line, personal details a US finance resume leaves out, and 'Now' as
+an end date (a 0-point note). A qualitative result counts as a result; nothing here asks for a number in every bullet.
 First person in bullets is the existing `first-person` rule in resume_core.
 """
 from __future__ import annotations
@@ -21,6 +21,11 @@ RESULT = re.compile(r"\d|%|\b(?:one|two|three|four|five|six|seven|eight|nine|ten
                     r"|used (?:by|in|for|to)|adopted|approved|result(?:ing|ed) in|le(?:d|ading) to|so that|reduc(?:ed|ing)|cut(?:ting)?|improv(?:ed|ing)"
                     r"|increas(?:ed|ing)|sav(?:ed|ing)|won|renegotiat\w*|accelerat(?:ed|ing)|raised|grew)\b", re.I)
 NO_RESULT_POINTS = 15  # charged in proportion to the share of experience bullets without one
+# Finance work this app's roles (banking, PE, restructuring, research, FP&A, trading) screen for. A role whose title,
+# organization and bullets name none of it is charged by its share, as much as results weigh: relevance and impact weigh most.
+FINANCE = re.compile(r"\b(?:financ\w*|invest\w*|bank\w*|capital|equity|credit|loans?|lend\w*|underwrit\w*|valuation|dcf|lbo|m&a|merger\w*|accretion"
+                     r"|diligence|deals?|transactions?|accounting|accountants?|audit\w*|tax|treasur\w*|portfolios?|funds?|fundrais\w*|stocks?"
+                     r"|securities|bonds?|fixed income|trad(?:er|ers|ing)|hedge|asset management|wealth|bookkeep\w*|reconcil\w*|cfo|fp&a|restructuring)\b", re.I)
 SUMMARY_TITLE = re.compile(r"(?:professional |career )?(?:summary|objective|profile)|about me", re.I)
 SKILLS_TITLE = re.compile(r"skill|competenc|technical|tools|expertise|proficienc|keyword|capabilit", re.I)
 NOT_SKILLS = re.compile(r"interests?|languages?|hobbies|references?", re.I)
@@ -33,7 +38,7 @@ PERSONAL_LABEL = (r"date of birth|birth ?date|d\.?o\.?b\.?|age|nationality|citiz
 PERSONAL = re.compile(rf"(?:^|[|•·;\n]\s*)(?:({PERSONAL_LABEL})\s*:|(born|geboren)\s+(?:on\s+|in\s+|am\s+)?\d)", re.I)
 MAX_SKILLS = 20
 # rule: (points per finding, most points the rule can cost)
-POINTS = {"no-result": (NO_RESULT_POINTS, NO_RESULT_POINTS), "weak-opener": (3, 12), "vague-wording": (2, 6), "summary-fluff": (4, 10), "skills-stuffing": (6, 6), "references-line": (4, 4), "personal-details": (4, 4),
+POINTS = {"no-result": (NO_RESULT_POINTS, NO_RESULT_POINTS), "no-finance-work": (NO_RESULT_POINTS, NO_RESULT_POINTS), "weak-opener": (3, 12), "vague-wording": (2, 6), "summary-fluff": (4, 10), "skills-stuffing": (6, 6), "references-line": (4, 4), "personal-details": (4, 4),
           "informal-present": (0, 0)}
 
 
@@ -72,11 +77,22 @@ def content_issues(issues: list[dict], sections: list[dict], bullets: list[dict]
             found.append(make_issue("vague-wording", "major", bullet["id"], "text", "Say what the work was",
                                     f"“{vague[1]}” leaves the work unnamed, so a reader can't judge what you did.",
                                     "Name the specific task or output instead. Keep only facts you can support.", 0))
-    bare = [bullet for bullet in bullets if not RESULT.search(bullet["text"])]
+    roles = [entry for section in sections for entry in section.get("entries", []) if entry.get("type") == "experience" and not entry.get("hidden")]
+    off = [entry for entry in roles if not FINANCE.search(" ".join(value for _, _, value in _strings(entry)))]
+    if off:
+        issue = make_issue("no-finance-work", "major", off[0]["id"], "role", "Show your finance experience",
+                           f"{len(off)} of {len(roles)} roles name no finance work, such as deals, valuation, investing, credit or accounting, "
+                           "so a finance recruiter can't see experience relevant to the role.",
+                           "Lead with the finance roles, clubs, projects or coursework you have and keep unrelated jobs brief. Never invent experience.", 0)
+        issue["penalty"] = max(1, round(NO_RESULT_POINTS * len(off) / len(roles)))
+        found.append(issue)
+    # A number in a role with no finance work is not evidence of relevant impact ('grew Instagram followers 300%').
+    unrelated = {node["id"] for entry in off for node, _, _ in _strings(entry)}
+    bare = [bullet for bullet in bullets if bullet["id"] in unrelated or not RESULT.search(bullet["text"])]
     charged = len(bare) - len(bullets) // 10  # one bullet in ten may describe a task; the rest are charged by their share
     if charged > 0:
         issue = make_issue("no-result", "major", bare[0]["id"], "text", "Show the scale or result of your work",
-                           f"{len(bare)} of {len(bullets)} experience bullets name no number, scale or result, so a reader can't tell what the work achieved.",
+                           f"{len(bare)} of {len(bullets)} experience bullets name no number, scale or result of finance work, so a reader can't tell what the work achieved.",
                            "Add what you can support: a size, a count, the time saved or what the work was used for. Never invent a number.", 0)
         issue["penalty"] = max(1, round(NO_RESULT_POINTS * charged / len(bullets)))
         found.append(issue)
