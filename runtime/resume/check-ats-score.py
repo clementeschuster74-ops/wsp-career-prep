@@ -140,6 +140,26 @@ stray_score, stray = unplaced(avery, ["and presented the findings to the deal te
 half_score, half = unplaced(avery, [t["text"] for t in __import__("resume_core").text_fragments(avery)])
 assert stray["penalty"] == 3 and stray_score == clean - 3 and stray["message"].startswith("1 line in Text to review needs a section"), (stray_score, stray)
 assert half["penalty"] == 40 and half_score <= 39, (half_score, half)
+# Labelled personal details cost 4 once, wherever they sit; work authorization, prose and an Interests line don't.
+def personal_rows(*values, bullet=None):
+    resume = deepcopy(avery)
+    resume["sections"].append({"id": "sec-details", "type": "skills", "title": "Additional Information", "hidden": False, "entries": [
+        {"id": f"detail-{n}", "type": "labeled", "hidden": False, "label": label, "value": value} for n, (label, value) in enumerate(values)]})
+    if bullet:
+        next(e for s in resume["sections"] for e in s["entries"] if e.get("type") == "experience")["bullets"][0]["text"] = bullet
+    return [i for i in analyze_resume(resume, as_of=TODAY)["issues"] if i["rule"] == "personal-details"]
+
+
+details = personal_rows(("", "Date of birth: 14 March 1999 | Nationality: Swiss"), ("Marital status", "Single"))
+assert [i["penalty"] for i in details] == [4] and "date of birth" in details[0]["message"] and "marital status" in details[0]["message"], details
+assert [i["penalty"] for i in personal_rows(("", "Geburtsdatum: 14.03.1999"))] == [4]
+assert not personal_rows(("Work authorization", "Authorized to work in the US; no visa sponsorship required"), ("Interests", "Chess, hiking, jazz"),
+                         bullet="Built a funding model for a US national bank and its citizenship and immigration practice clients")
+# Common duty openers are weak openers, colon and noun forms ("Preparation of ...") included.
+for opener in ("Responsible for", "Duties included", "Involved in", "Tasks:", "Responsibilities included", "Support of the team in", "Preparation of"):
+    duty = deepcopy(avery)
+    next(e for s in duty["sections"] for e in s["entries"] if e.get("type") == "experience")["bullets"][0]["text"] = f"{opener} preparing client pitch materials"
+    assert any(i["rule"] == "weak-opener" and i["penalty"] == 3 for i in analyze_resume(duty, as_of=TODAY)["issues"]), opener
 # One inconsistency costs once, however many entries it touches.
 mixed = deepcopy(avery)
 for entry, written in zip((e for s in mixed["sections"] for e in s["entries"] if e.get("type") == "experience"), ("June 2024 – August 2024", "Jan 2023 – Mar 2023", "Sept 2022 – Dec 2022")):
