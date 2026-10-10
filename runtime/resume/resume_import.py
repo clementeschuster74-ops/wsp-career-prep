@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from difflib import SequenceMatcher
 from pathlib import Path
 
 from resume_core import MAX_RESUME_NODES, MONTH_PATTERN, US_STATE_ABBREVIATIONS, blank_resume, iter_nodes, new_id, utc_now, validate_resume
@@ -119,9 +120,18 @@ def _unspaced(line: str) -> str:
     return " ".join(splits.get(len(word), [word]))
 
 
-def heading_kind(text: str) -> str | None:
-    """The kind of a real section heading ('education', 'experience', ...), or None."""
+def _heading_word(word: str) -> str:
+    """A heading word, also misspelled by a letter or two ('experiance', 'educaton'); other words as they are."""
+    if word in _HEADING_WORDS or len(word) < 5:
+        return word
+    return next((known for known in _HEADING_WORDS if known[0] == word[0] and abs(len(known) - len(word)) <= 1
+                 and SequenceMatcher(None, word, known).ratio() >= 0.85), word)
+
+
+def heading_kind(text: str, typos: bool = True) -> str | None:
+    """The kind of a real section heading ('education', 'experience', ...), or None; typos=False reads only words spelled right."""
     key = _collapse(re.sub(r"[&/,+]", " and ", text.strip().rstrip(":").lower()))
+    key = " ".join(map(_heading_word, key.split())) if typos else key
     words = key.split()
     if not 1 <= len(words) <= 6 or len(text) > 60 or not set(words) <= _HEADING_WORDS or set(words) <= {"and", "of", "the", "my"}:
         return None
