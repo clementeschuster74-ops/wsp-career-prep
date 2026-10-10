@@ -64,6 +64,20 @@ assert "names 30 items" in kayla["skills-stuffing"]["message"] and ashley["refer
 riley_openers = [i for i in analyze_resume(riley, as_of=TODAY)["issues"] if i["rule"] == "weak-opener"]
 assert len(riley_openers) > 4 and sum(i["penalty"] for i in riley_openers) == 12  # capped
 assert not any(re.search(r"\b(number|metric|quantif)", i["suggestion"], re.I) for i in brianna.values() if i["rule"] in {"weak-opener", "summary-fluff"})
+# One first-person, duty-worded, vague bullet costs a visible, proportionate amount; a keyword list under any heading is stuffing;
+# 'Now' as an end date is a 0-point note.
+avery = deepcopy(next(item for item in DEMO_LIBRARY["resumes"] if item["id"] == "demo-01-avery-lin"))
+job = next(e for s in avery["sections"] if s["type"] == "experience" for e in s["entries"] if e["type"] == "experience")
+job["bullets"].append({"id": "bullet-vague", "type": "bullet", "level": 0, "hidden": False, "text": "I was responsible for helping with various tasks as needed"})
+job["date"] = "Jun 2026 – Now"
+summary = {"id": "sec-terms", "type": "skills", "title": "Summary", "hidden": False, "entries": [{"id": "skill-terms", "type": "labeled", "hidden": False, "label": "",
+           "value": ", ".join(f"Tool {n}" for n in range(23))}]}
+avery["sections"].append(summary)
+result = analyze_resume(avery, as_of=TODAY)
+found = {(i["rule"], i["nodeId"]): i["penalty"] for i in result["issues"]}
+assert {("weak-opener", "bullet-vague"), ("vague-wording", "bullet-vague"), ("first-person", "bullet-vague")} <= set(found), found
+assert 5 <= found[("weak-opener", "bullet-vague")] + found[("vague-wording", "bullet-vague")] + found[("first-person", "bullet-vague")] <= 8
+assert found[("skills-stuffing", "skill-terms")] == 6 and found[("informal-present", job["id"])] == 0
 
 today = __import__("datetime").date(2026, 10, 10)
 for good in ("May 2024", "Sept. 2023", "07/2024", "2024", "Summer 2025", "Expected May 2027", "07/2024 - Present", "June 2023 – August 2023", "2022 to 2024"):
