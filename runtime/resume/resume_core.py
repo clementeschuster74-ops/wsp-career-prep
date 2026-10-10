@@ -895,6 +895,7 @@ CHECKLIST_RULES = (
     ("informal-present", "review", "Current roles end in “Present”", "experience"),
     ("date-order", "structure", "Date ranges run forward", "experience"),
     ("year-only-date", "structure", "Role dates show months", "experience"),
+    ("two-digit-year", "structure", "Dates show four-digit years", "dates"),
     ("missing-experience-bullets", "structure", "Started roles include evidence bullets", "started-experience"),
     ("missing-skills", "structure", "Skills provided", "always"),
     ("placeholder-content", "structure", "No unfinished placeholders", "text"),
@@ -1127,6 +1128,16 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
                 if not bullets and not experience_starts_in_future(entry, today):
                     issues.append(_issue("missing-experience-bullets", "major", entry["id"], "role", "Experience has no evidence bullets", "The role is listed without responsibilities, output, or impact.", "Add one or two evidence-backed bullets.", 6))
             evidence_bullets.extend(bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip())
+    # Two-digit years ('Jun ’26', '06/26') read back as dates, but recruiters and some ATSs misread them: once per resume.
+    fmt = resolve_design(resume.get("presentation") or {})["format"]
+    dated = [entry for section in sections for entry in section.get("entries", [])
+             if not entry.get("hidden") and entry.get("type") in {"education", "experience"} and entry.get("date", "").strip()]
+    typed = next((entry for entry in dated if re.search(r"['’]\d{2}\b|\b\d{1,2}/\d{2}(?!\d)", entry["date"])), None)
+    two_digit = typed or (dated[0] if dated and fmt["dateStyle"] == "shortYear" else None)
+    if two_digit:
+        issues.append(_issue("two-digit-year", "minor", two_digit["id"], "date", "Write four-digit years",
+                             f"“{display_entry_date(two_digit, fmt)}” has a two-digit year, which recruiters and some ATSs misread.",
+                             "Write the full year, such as Jun 2026." if typed else "Choose a date style with four-digit years in Design.", 3))
 
     visible_ids = visible_node_ids(resume)
     for node, parent in iter_nodes(resume):
