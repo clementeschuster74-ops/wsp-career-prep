@@ -185,8 +185,11 @@ NOTE = ("Held-out calibration set: fictional candidates in layouts the 20 demo r
 
 
 def main(here=HERE, layouts=LAYOUTS, render=render, note=NOTE):
-    """Render every candidate in here/candidates.json and write here/manifest.json (holdout2 reuses this)."""
-    candidates = json.loads((here / "candidates.json").read_text())
+    """Render every candidate in here/candidates.json and write here/manifest.json (later sets reuse this).
+    candidates.json is a list, or {"rubric": ..., "candidates": [...]} (holdout4), whose rubric and each
+    candidate's layoutGroup and qualityLevel are carried into the manifest."""
+    data = json.loads((here / "candidates.json").read_text())
+    candidates, head = (data["candidates"], {"rubric": data["rubric"]}) if isinstance(data, dict) else (data, {})
     manifest = []
     for n, candidate in enumerate(candidates, 1):
         filename = f"{n:02d}-{candidate['slug']}.{layouts[candidate['layout']]['kind']}"
@@ -194,10 +197,10 @@ def main(here=HERE, layouts=LAYOUTS, render=render, note=NOTE):
         assert pages in (None, candidate["pageCount"]), f"{filename}: {pages} pages, expected {candidate['pageCount']}"
         manifest.append({"id": f"{here.name}-{n:02d}-{candidate['slug']}", "filename": filename, "person": candidate["contact"]["name"],
                          "financeRole": candidate["financeRole"], "template": candidate["template"], "layout": candidate["layout"],
-                         "format": filename.rsplit(".", 1)[1], "qualityScore": candidate["grade"], "pageCount": candidate["pageCount"],
+                         **{key: candidate[key] for key in ("layoutGroup", "qualityLevel") if key in candidate}, "format": filename.rsplit(".", 1)[1], "qualityScore": candidate["grade"], "pageCount": candidate["pageCount"],
                          "intentionalIssues": candidate["intentionalIssues"], "expectedReadBack": base.expected_read_back(candidate),
                          "expectedAtsRisks": candidate["expectedAtsRisks"]})
-    (here / "manifest.json").write_text(json.dumps({"note": note, "resumes": manifest}, ensure_ascii=False, indent=2) + "\n")
+    (here / "manifest.json").write_text(json.dumps({"note": note, **head, "resumes": manifest}, ensure_ascii=False, indent=2) + "\n")
     print(f"Wrote {len(manifest)} held-out resumes to {here.name}/")
 
 
