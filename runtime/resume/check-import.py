@@ -550,4 +550,9 @@ expect_standard(resume, "numbered headings")
 resume = import_text(head + "EXPERIENCE\nHarlow Grant — Chicago, IL\tJun 2025 – Aug 2025\nPortfolio Management Intern, Industrials\n• Wrote two initiation notes",
                      preserve_unmapped=True)
 assert entries(resume) == [("Harlow Grant", "Portfolio Management Intern, Industrials", "Jun 2025 - Aug 2025")], entries(resume)
+# 'Deal Experience' over dated roles is an experience heading, not an empty deal list.
+resume = import_text(head + "Deal Experience\nHarlow Grant, Chicago, IL\nAssociate, Leveraged Finance (Jul 2023 – Present)\n• Led the financing model for a $300 million buyout\n"
+                     "Education\nLakeview State University, Lakeview, OH\nB.S. in Finance (May 2023)", preserve_unmapped=True)
+assert [(section["title"], [entry["type"] for entry in section["entries"]]) for section in resume["sections"][1:]] == [
+    ("Deal Experience", ["experience"]), ("Education", ["education"])], resume["sections"]
 print("Resume import checks passed.")
