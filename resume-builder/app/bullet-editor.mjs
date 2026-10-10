@@ -12,6 +12,11 @@ function content(node) {
 
 const isGuide = text => /^[_`]{3,}$/.test(String(text || "").replace(/\s/g, ""));
 const rewriteLabel = text => !text.trim() || isGuide(text) ? "Draft a bullet with AI" : "Rewrite with AI";
+// The Rewrite button exists only with AI on.
+const labelRewrite = (editor, text) => {
+  const rewrite = editor.querySelector('[data-bullet-action="improve"]');
+  if (rewrite) rewrite.title = rewrite.ariaLabel = rewriteLabel(text);
+};
 const icon = paths => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const alignmentPaths = { left: "M4 5h16M4 10h10M4 15h16M4 20h10", center: "M4 5h16M7 10h10M4 15h16M7 20h10", right: "M4 5h16M10 10h10M4 15h16M10 20h10", justify: "M4 5h16M4 10h16M4 15h16M4 20h16" };
 
@@ -144,9 +149,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, split, beginE
     }
     draft.value = value; draft.dirty = draft.persistFailed || JSON.stringify(value) !== draft.source;
     drafts.set(key, draft);
-    const rewrite = editor.querySelector('[data-bullet-action="improve"]');
-    rewrite.title = rewriteLabel(value.text);
-    rewrite.setAttribute("aria-label", rewrite.title);
+    labelRewrite(editor, value.text);
     if (!node) throw new Error("This bullet is no longer active. Return to its resume to continue editing.");
     return draft;
   };
@@ -308,8 +311,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, split, beginE
         input.style.textAlign = value.formatting?.align || editor.dataset.bulletDefaultAlign;
         syncAlignment(editor);
         link.hidden = true; button.hidden = true; ranges.delete(editor); status(editor, "Current text restored");
-        const rewrite = editor.querySelector('[data-bullet-action="improve"]');
-        rewrite.title = rewriteLabel(value.text); rewrite.setAttribute("aria-label", rewrite.title);
+        labelRewrite(editor, value.text);
         restore(editor); pressed(editor); return;
       }
       if (action === "improve") { if (await finish(editor, true)) await improve(input.dataset.bulletId); return; }
