@@ -1,14 +1,16 @@
 """Resume-writing content checks that cost points (in-repo source, not an upstream snapshot).
 
 General resume-writing rules, deterministic and explained in plain words: weak bullet openers, vague wording, generic
-self-descriptions, a keyword-stuffed list under any heading, a references line and 'Now' as an end date (a 0-point note). Nothing here asks for numbers.
+self-descriptions, a keyword-stuffed list under any heading, a references line, personal details a US finance resume leaves out,
+and 'Now' as an end date (a 0-point note). Nothing here asks for numbers.
 First person in bullets is the existing `first-person` rule in resume_core.
 """
 from __future__ import annotations
 
 import re
 
-WEAK_OPENER = re.compile(r"(?:(?:I|we)\s+(?:(?:was|were|am|are|have been|had been)\s+)?)?(responsible for|duties included|helped|assisted|worked on|worked (?:closely )?with|tasked with|involved in|in charge of|participated in)\b", re.I)
+WEAK_OPENER = re.compile(r"(?:(?:I|we)\s+(?:(?:was|were|am|are|have been|had been)\s+)?)?(responsible for|(?:my\s+)?(?:duties|tasks|responsibilities)(?:\s+included|(?=\s*:))"
+                         r"|(?:support|assistance|preparation|participation|involvement|handling|booking|maintenance|coordination) (?:of|with|in)|helped|assisted|worked on|worked (?:closely )?with|tasked with|involved in|in charge of|participated in)\b", re.I)
 FLUFF = re.compile(r"\b(hard[- ]?working|team player|detail[- ](?:oriented|driven)|go-getter|passionate|passion for|results[- ](?:driven|oriented)"
                    r"|self[- ]starter|(?:highly )?motivated|dynamic|ambitious|dependable|(?:fast|quick) learner|people person|strategic thinker"
                    r"|proven (?:track record|expertise)|strong work ethic|(?:good|strong|excellent) communicator|(?:strong|excellent) communication skills)\b", re.I)
@@ -17,9 +19,14 @@ SKILLS_TITLE = re.compile(r"skill|competenc|technical|tools|expertise|proficienc
 NOT_SKILLS = re.compile(r"interests?|languages?|hobbies|references?", re.I)
 VAGUE = re.compile(r"\b(various|as needed|etc|and more|other duties|a lot of|stuff)\b", re.I)
 REFERENCES = re.compile(r"\breferences?\b.*\bavailable\b|\bavailable (?:up)?on request\b", re.I)
+# Labelled personal details (English, German, French, Spanish); prose such as 'a US national bank' has no label.
+PERSONAL_LABEL = (r"date of birth|birth ?date|d\.?o\.?b\.?|age|nationality|citizenship|marital status|civil status|gender|sex|religion"
+                  r"|geburtsdatum|staatsangeh(?:ö|oe)rigkeit|nationalität|familienstand|date de naissance|nationalité|situation familiale|état civil"
+                  r"|fecha de nacimiento|nacionalidad|estado civil")
+PERSONAL = re.compile(rf"(?:^|[|•·;\n]\s*)(?:({PERSONAL_LABEL})\s*:|(born|geboren)\s+(?:on\s+|in\s+|am\s+)?\d)", re.I)
 MAX_SKILLS = 20
 # rule: (points per finding, most points the rule can cost)
-POINTS = {"weak-opener": (3, 12), "vague-wording": (2, 6), "summary-fluff": (4, 10), "skills-stuffing": (6, 6), "references-line": (4, 4),
+POINTS = {"weak-opener": (3, 12), "vague-wording": (2, 6), "summary-fluff": (4, 10), "skills-stuffing": (6, 6), "references-line": (4, 4), "personal-details": (4, 4),
           "informal-present": (0, 0)}
 
 
@@ -31,6 +38,17 @@ def _keyword_list(text: str) -> bool:
     """A run of eight or more short comma, semicolon or pipe separated terms, under any heading."""
     terms = _terms(text)
     return len(terms) >= 8 and all(len(term.split()) <= 4 for term in terms)
+
+
+def _strings(node: dict):
+    """Every visible text field under a node, with its node and field name."""
+    for key, value in node.items():
+        if isinstance(value, str) and key not in {"id", "type"}:
+            yield node, key, value
+        elif isinstance(value, list):
+            for child in value:
+                if isinstance(child, dict) and not child.get("hidden"):
+                    yield from _strings(child)
 
 
 def content_issues(issues: list[dict], sections: list[dict], bullets: list[dict], make_issue) -> list[dict]:
@@ -86,6 +104,15 @@ def content_issues(issues: list[dict], sections: list[dict], bullets: list[dict]
                                     "Employers ask for references when they need them, so this line takes space without adding evidence.",
                                     "Delete the references line or section.", 0))
             break
+    # Date of birth, nationality, marital status and the like, wherever the import put them: once per resume.
+    personal = [(node, field, (match[1] or match[2]) if (match := PERSONAL.search(value)) else value.strip(" :"))
+                for section in sections if not section.get("hidden") for node, field, value in _strings(section)
+                if PERSONAL.search(value) or field == "label" and re.fullmatch(PERSONAL_LABEL, value.strip(" :"), re.I)]
+    if personal:
+        labels = list(dict.fromkeys(label.lower() for _, _, label in personal))
+        found.append(make_issue("personal-details", "minor", personal[0][0]["id"], personal[0][1], "Leave out personal details",
+                                f"US finance resumes leave out “{'”, “'.join(labels)}”: employers don't need {'it' if len(labels) == 1 else 'them'}, and {'it invites' if len(labels) == 1 else 'they invite'} bias.",
+                                "Remove date of birth, age, nationality, marital status and similar details. Work authorization can stay.", 0))
     spent: dict[str, int] = {}
     for issue in found:
         per, cap = POINTS[issue["rule"]]

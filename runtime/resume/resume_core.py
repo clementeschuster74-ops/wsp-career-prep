@@ -909,6 +909,7 @@ CHECKLIST_RULES = (
     ("summary-fluff", "language", "No generic self-descriptions", "text"),
     ("skills-stuffing", "language", "Focused skills list without repeats", "text"),
     ("references-line", "language", "No references line", "text"),
+    ("personal-details", "language", "No date of birth, nationality or marital status", "text"),
     ("space-before-punctuation", "language", "Punctuation spacing", "text"),
     ("degree-capitalization", "language", "Official degree capitalization review", "education"),
     ("honors-capitalization", "language", "Official honor capitalization review", "text"),
