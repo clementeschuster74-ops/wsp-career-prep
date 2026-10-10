@@ -104,7 +104,7 @@ export function readBulletEditor(input) {
   return { text, formatting };
 }
 
-export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = () => {}, endEdit = () => {}, improve, notify = () => {} }) {
+export function bindBulletEditors(root, { getNode, getScope, save, split, beginEdit = () => {}, endEdit = () => {}, improve, notify = () => {} }) {
   const doc = root.ownerDocument || root, ranges = new WeakMap(), composing = new WeakSet(), controller = new AbortController();
   let applyingCommand = false;
   const on = (target, type, listener, options = {}) => target.addEventListener(type, listener, { ...options, signal: controller.signal });
@@ -216,7 +216,9 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
     } catch (error) { return report(editor, error); }
   };
   const command = (editor, action, value = null) => {
-    restore(editor);
+    // Fast typing outruns selectionchange: a live caret in this editor wins over the cached range.
+    const input = inputFor(editor), selection = doc.getSelection();
+    if (doc.activeElement !== input || !selection?.rangeCount || !input.contains(selection.anchorNode)) restore(editor);
     applyingCommand = true;
     try {
       doc.execCommand("styleWithCSS", false, false);
@@ -225,6 +227,28 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
     } finally { applyingCommand = false; }
     inputFor(editor).dataset.bulletTouched = "true";
     commit(editor); capture(editor); pressed(editor);
+  };
+  // Enter and multi-line paste split the bullet at the caret into new bullets, as on the paper.
+  const splitBullet = (editor, lines, caret) => {
+    const input = inputFor(editor), selection = doc.getSelection();
+    if (!selection?.rangeCount || !input.contains(selection.anchorNode)) restore(editor);
+    input.dataset.bulletTouched = "true";
+    if (!commit(editor)) return;
+    const range = doc.getSelection().getRangeAt(0);
+    const part = before => {
+      const piece = doc.createRange();
+      piece.selectNodeContents(input);
+      if (before) piece.setEnd(range.startContainer, range.startOffset); else piece.setStart(range.endContainer, range.endOffset);
+      return piece.cloneContents();
+    };
+    const contents = lines.map((line, index) => {
+      const span = doc.createElement("span");
+      span.style.textAlign = input.style.textAlign;
+      span.dataset.bulletAlign = input.dataset.bulletAlign;
+      span.append(index ? "" : part(true), line, index === lines.length - 1 ? part(false) : "");
+      return readBulletEditor(span);
+    });
+    split(input.dataset.bulletId, contents, editor.dataset.bulletScope, caret);
   };
   const syncAlignment = editor => {
     const button = editor.querySelector('[data-bullet-action="align"]');
@@ -328,7 +352,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
       } else if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
         event.preventDefault(); event.stopPropagation(); finish(editor);
       } else if (event.key === "Enter" && event.target.matches(".bullet-editor-input")) {
-        event.preventDefault(); command(editor, "insertText", " ");
+        event.preventDefault(); splitBullet(editor, ["", ""], 0);
       } else if (event.key === "Enter" && event.target.matches("[data-bullet-link]")) {
         event.preventDefault(); editor.querySelector('[data-bullet-action="apply-link"]').click();
       }
@@ -339,8 +363,11 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
     if (!input) return;
     event.preventDefault(); event.stopPropagation();
     const text = (event.clipboardData || event.dataTransfer)?.getData("text/plain") || "";
-    const editor = input.closest(".bullet-rich-editor"); capture(editor);
-    try { command(editor, "insertText", text.replace(/[\r\n]+/g, " ")); } catch (error) { report(editor, error); }
+    const editor = input.closest(".bullet-rich-editor"), lines = text.replace(/\r\n?/g, "\n").split("\n");
+    try {
+      if (type === "paste" && lines.length > 1) splitBullet(editor, lines, lines.at(-1).length);
+      else { capture(editor); command(editor, "insertText", text.replace(/[\r\n]+/g, " ")); }
+    } catch (error) { report(editor, error); }
   });
   const cleanup = () => controller.abort();
   cleanup.syncNode = node => {
