@@ -62,6 +62,15 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('.unread-notice').length === 2);
   assert.equal(await page.locator('#preview-score .score-gauge').textContent(), '—');
   assert.match(await score(), /not scored\. Couldn’t read your contact details from this file/);
+  await page.click('#preview-score'); // Review: unread parts are "Not checked", never a red miss.
+  await page.waitForSelector('.ats-field[data-ok="null"]', { timeout: 30000 });
+  assert.match(await page.locator('#issue-list .ats-note').first().textContent(), /^We couldn’t read your contact details and your Experience section from the file, so these weren’t checked\./);
+  assert.equal(await page.locator('.ats-field[data-ok="false"]', { hasText: "Couldn't read from your file" }).count(), 0);
+  assert.equal(await page.locator('.ats-field[data-ok="null"] .ats-field-label span').first().textContent(), 'Not checked');
+  await page.goto(`${workspaceOrigin}/resume-builder/`);
+  await page.waitForSelector('#resume-library-dialog[open]');
+  await page.locator('[data-library-open]').first().click();
+  await page.waitForFunction(() => document.querySelectorAll('.unread-notice').length === 2);
   await page.locator('.section-editor-row:has(.personal-editor) > details > summary').click();
   await page.locator('.personal-editor input[data-field="name"]').fill('Jordan Example II');
   assert.equal(await page.locator('.unread-notice').count(), 1, 'Editing contact clears its notice');

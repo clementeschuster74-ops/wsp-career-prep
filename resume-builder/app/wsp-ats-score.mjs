@@ -9,20 +9,27 @@ const IMPORTANCE = { required: 'Required', preferred: 'Preferred' };
 export function atsMarkup(ats, { escapeHtml, fieldAction }) {
   if (!ats) return '';
   const value = text => text == null || text === '' ? '<em>Nothing</em>' : escapeHtml(text);
+  // ok null: a part the importer couldn't read from the uploaded file, so it wasn't checked (neutral, still editable).
   const row = field => `<li class="ats-field" data-ok="${field.ok}">
-      <p class="ats-field-label"><strong>${escapeHtml(field.label)}</strong><span>${field.ok ? 'Read as written' : 'Not read as written'}</span></p>
-      <dl><div><dt>You wrote</dt><dd>${value(field.expected)}</dd></div><div><dt>Read back</dt><dd>${value(field.read)}</dd></div></dl>
+      <p class="ats-field-label"><strong>${escapeHtml(field.label)}</strong><span>${field.ok ? 'Read as written' : field.ok === null ? 'Not checked' : 'Not read as written'}</span></p>
+      <dl><div><dt>You wrote</dt><dd>${value(field.expected)}</dd></div>${field.ok === null ? '' : `<div><dt>Read back</dt><dd>${value(field.read)}</dd></div>`}</dl>
       ${field.cause ? `<p class="ats-field-cause">${escapeHtml(field.cause)}</p>` : ''}
       ${!field.ok && field.nodeId && field.field ? `<div class="issue-actions">${fieldAction(field)}</div>` : ''}
     </li>`;
   const fields = Array.isArray(ats.fields) ? ats.fields : [];
-  const misses = fields.filter(field => !field.ok);
+  const misses = fields.filter(field => field.ok === false);
+  const unchecked = fields.filter(field => field.ok === null);
   const read = fields.filter(field => field.ok);
+  const checked = misses.length + read.length;
+  const parts = [...new Set(unchecked.map(field => field.group === 'contact' ? 'your contact details' : `your ${field.label.replace(/ heading$/, '')} section`))];
+  const note = unchecked.length
+    ? `We couldn’t read ${new Intl.ListFormat('en').format(parts)} from the file, so ${unchecked.length === 1 ? 'it wasn’t' : 'these weren’t'} checked.${checked ? ` ${read.length} of ${checked} checked fields were read as you wrote them.` : ''}`
+    : misses.length ? `${misses.length} of ${fields.length} fields were not read as you wrote them.` : `All ${fields.length} fields were read as you wrote them.`;
   // What to fix comes first; the scoring method stays one tap away.
   return `${fields.length ? `<section class="ats-section" aria-labelledby="ats-read-title">
     <h4 id="ats-read-title">What an ATS reads from your PDF</h4>
-    <p class="ats-note">${misses.length ? `${misses.length} of ${fields.length} fields were not read as you wrote them.` : `All ${fields.length} fields were read as you wrote them.`}</p>
-    ${misses.length ? `<ul class="ats-fields">${misses.map(row).join('')}</ul>` : ''}
+    <p class="ats-note">${note}</p>
+    ${misses.length + unchecked.length ? `<ul class="ats-fields">${[...misses, ...unchecked].map(row).join('')}</ul>` : ''}
     ${read.length ? `<details class="ats-read"><summary>Read as written (${read.length})</summary><ul class="ats-fields">${read.map(row).join('')}</ul></details>` : ''}
   </section>` : ''}
   <section class="ats-section" aria-labelledby="ats-parts-title">

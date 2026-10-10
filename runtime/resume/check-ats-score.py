@@ -253,12 +253,13 @@ assert analysis["score"] is None is result["score"] and analysis["notScored"] ==
 assert not [i for i in analysis["issues"] if i["rule"].startswith("missing-")], analysis["issues"]
 contact_rows = [r for r in result["fields"] if r["group"] == "contact"]
 assert len(contact_rows) == 5 and all(r["cause"] == UNREAD for r in contact_rows) and result["components"][0]["summary"] == UNREAD
+assert all(r["ok"] is None for r in contact_rows) and contact_rows[0]["expected"] == section(contactless, "personal")["entries"][0]["name"]  # not checked, not blanked
 assert not analysis["coverage"]["objectiveComplete"] and next(c for c in analysis["checks"] if c["id"] == "missing-email")["status"] == "not-checked"
 jobless = deepcopy(demo)
 section(jobless, "experience")["entries"] = []
 analysis, result = unread_case(jobless, section(jobless, "experience")["id"])
 assert analysis["score"] is None is result["score"] and not any(i["rule"] == "missing-experience-section" for i in analysis["issues"])
-assert [r["cause"] for r in result["fields"] if r["nodeId"] == section(jobless, "experience")["id"]] == [UNREAD]
+assert [(r["cause"], r["expected"], r["ok"]) for r in result["fields"] if r["nodeId"] == section(jobless, "experience")["id"]] == [(UNREAD, section(jobless, "experience")["title"], None)]
 skillless = deepcopy(demo)
 section(skillless, "skills")["entries"] = []
 charged, charged_ats = unread_case(deepcopy(skillless), None)
