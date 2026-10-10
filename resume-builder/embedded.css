@@ -267,6 +267,8 @@ select:not([multiple]):not([size]), #clone-dialog select {
 :where(body:not([data-app-section="crm"])) :is(button, input, select, textarea, summary):focus-visible,
 :where(body:not([data-app-section="crm"])) [contenteditable]:focus-visible,
 :where(body:not([data-app-section="crm"])) [tabindex]:focus-visible { outline-width: 2px; outline-offset: 3px; }
+/* A selected rail row (where focus lands after a keyboard move or Undo) keeps the standard ring. */
+[data-selection-node].is-selected > details > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 /* A dialog taller than the window is a keyboard-focusable scroller; it gets the same ring, inset. */
 .resume-dialog:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 /* Back to resumes: the icon file paints a white disc; its ring and arrow come from tokens instead. */
@@ -295,6 +297,8 @@ select:not([multiple]):not([size]), #clone-dialog select {
   width: 10px; height: 18px; pointer-events: none;
   background: radial-gradient(circle, var(--color-icon-faint) 1.5px, transparent 2px) 0 0 / 5px 6px;
 }
+/* The narrow rail reads left-aligned; a bullet's justify/center setting shows on the paper and its Align button. */
+#editor-sections .bullet-editor-input { text-align: start !important; }
 /* Collapsed bullet cards preview two lines. */
 .bullet-editor > details:not([open]) > summary strong { display: -webkit-box; -webkit-line-clamp: 2; }
 /* Hidden items keep the disabled fill (Tab Tint) when selected and in dark, where Row Tint barely shows. */
