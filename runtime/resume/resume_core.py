@@ -1023,8 +1023,11 @@ def unread_parts(resume: dict[str, Any]) -> dict[str, str]:
 
 
 def not_scored_reason(resume: dict[str, Any]) -> str | None:
-    """Unread contact or an unread education/experience section withholds the score instead of charging it as absent."""
-    core = {"contact"} | {section["id"] for section in resume["sections"] if section["type"] in {"education", "experience"}}
+    """Unread contact or an unread education/experience section withholds the score instead of charging it as absent.
+    A section is core by its type or its heading (an Experience heading whose lines were kept as rows)."""
+    from resume_import import heading_kind  # resume_import imports this module
+    core = {"contact"} | {section["id"] for section in resume["sections"]
+                          if {section["type"], heading_kind(section.get("title", ""))} & {"education", "experience"}}
     return next((reason for part, reason in unread_parts(resume).items() if part in core), None)
 
 
