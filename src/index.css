@@ -173,6 +173,10 @@ select {
   --workspace-gutter: clamp(28px, 3.5vw, 64px);
   padding-inline: var(--workspace-gutter);
 }
+/* Focus waits on the workspace only while the Paper LBO button loads (lib/lastPlace parkFocus). */
+.app-workspace:focus {
+  outline: none;
+}
 /* Pages share one 1120px column; a question's page sets its own (question-main). */
 .app-workspace > .mx-auto:where(:not(.question-detail)) {
   max-width: 1120px;
@@ -451,7 +455,7 @@ select {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   font-size: 14px;
   color: var(--color-muted);
 }

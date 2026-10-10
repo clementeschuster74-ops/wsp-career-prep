@@ -46,6 +46,7 @@ import {
 } from '@/data/questions'
 import { historyState, navigate, useLocation } from '@/lib/router'
 import { questionsUrl, readQuestionView, subpath, type QuestionView } from '@/lib/routes'
+import { returnFocus } from '@/lib/lastPlace'
 import { useIndicator } from '@/lib/motion'
 import { cn, normalize, rovingTabs, viewTab } from '@/lib/utils'
 
@@ -566,8 +567,12 @@ export function QuestionBank({
           ))}
         </div>
         <button
+          ref={returnFocus}
           type="button"
           onClick={() => navigate('/paper-lbo')}
+          // A mouse resting on it starts loading the Paper LBO (App keeps it), so it is ready on the
+          // click; not a touch scrolling past, keyboard focus, or a connection saving data.
+          onPointerEnter={(e) => e.pointerType === 'mouse' && !saveData() && preloadLbo()}
           className="-mb-px flex h-[43px] items-center gap-1.5 self-start pb-[14px] text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:text-ink-strong [&>svg]:text-icon-muted hover:[&>svg]:text-brand"
         >
           <Calculator className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -870,6 +875,9 @@ function Pager({
   )
 }
 
+const preloadLbo = () => window.dispatchEvent(new Event('wsp-paper-lbo-preload'))
+const saveData = () =>
+  (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true
 const listSize = (list: ListTopic[]) =>
   list.reduce((n, t) => n + t.mustKnow.length + t.essential.length, 0)
 

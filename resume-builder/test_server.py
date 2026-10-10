@@ -12,7 +12,10 @@ import subprocess
 import socket
 import tempfile
 import sys
+import os
+import time
 import unittest
+from email.utils import formatdate
 
 from server import Handler, credentials, public_origin
 
@@ -73,7 +76,7 @@ class GatewayTests(unittest.TestCase):
             def write(self, chunk):
                 self.size += len(chunk); self.largest = max(self.largest, len(chunk))
         handler = object.__new__(Handler)
-        handler.command, handler.wfile = 'GET', Sink()
+        handler.command, handler.wfile, handler.headers = 'GET', Sink(), {}
         headers = {}
         handler.send_response = lambda status: self.assertEqual(status, 200)
         handler.send_header = lambda name, value: headers.update({name: value})
@@ -86,6 +89,58 @@ class GatewayTests(unittest.TestCase):
         self.assertLessEqual(handler.wfile.largest, 65536)
         self.assertEqual(headers['Content-Length'], str(200 * 65536))
         self.assertIn("frame-ancestors 'self'", headers['Content-Security-Policy'])
+
+    def test_unchanged_files_revalidate_without_resending(self):
+        with gateway() as port:
+            status, headers, body = request(port, '/coach/embedded.js')
+            self.assertEqual((status, headers['Cache-Control']), (200, 'private, no-cache'))
+            self.assertTrue(body)
+            tag, modified = headers['ETag'], headers['Last-Modified']
+            cases = [
+                ({'If-None-Match': tag}, 304),
+                ({'If-None-Match': f'W/{tag}'}, 304),  # weakened by a compressing proxy
+                ({'If-None-Match': f'"old", W/{tag}'}, 304),
+                ({'If-None-Match': '*'}, 304),
+                ({'If-None-Match': '"old"', 'If-Modified-Since': modified}, 200),  # the ETag decides
+                ({'If-Modified-Since': modified}, 304),
+                ({'If-Modified-Since': 'Thu, 01 Jan 1970 00:00:00 GMT'}, 200),
+                ({'If-Modified-Since': 'not a date'}, 200),
+            ]
+            for validator, expected in cases:
+                status, _, body = request(port, '/coach/embedded.js', validator)
+                self.assertEqual(status, expected, validator)
+                self.assertEqual(body == b'', expected == 304, validator)
+            self.assertEqual(request(port)[1]['Cache-Control'], 'no-store')
+
+    def revalidate_by_date(self, written, since):
+        # One file, last modified at `written`, asked for If-Modified-Since `since`.
+        handler = object.__new__(Handler)
+        handler.command, handler.wfile = 'GET', Mock()
+        handler.headers = {'If-Modified-Since': formatdate(since, usegmt=True)}
+        sent, headers = [], {}
+        handler.send_response = sent.append
+        handler.send_header = lambda name, value: headers.update({name: value})
+        handler.end_headers = lambda: None
+        with tempfile.NamedTemporaryFile() as source:
+            source.write(b'x')
+            source.flush()
+            os.utime(source.name, (written, written))
+            handler.respond(200, None, 'text/plain', source=source)
+        return sent[0], headers
+
+    def test_a_file_written_this_second_cannot_revalidate_by_date(self):
+        # A same-size rewrite later in that second would otherwise get a stale 304.
+        written = int(time.time()) + 5  # still within its second when served, without racing the clock
+        status, headers = self.revalidate_by_date(written, written)
+        self.assertEqual(status, 200)
+        self.assertNotIn('Last-Modified', headers)
+        self.assertIn('ETag', headers)
+
+    def test_a_file_replaced_by_an_older_copy_is_sent_again(self):
+        # cp -p, rsync -a or a restore moves the time backwards; only the exact time is unchanged.
+        written = int(time.time()) - 3600
+        self.assertEqual(self.revalidate_by_date(written, written)[0], 304)
+        self.assertEqual(self.revalidate_by_date(written, written + 600)[0], 200)
 
     def test_asset_burst_is_queued_before_accepting(self):
         # An HTTP/2 proxy fans out assets before the 0.5-CPU accept loop runs.

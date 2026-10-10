@@ -123,6 +123,55 @@ it('posts a pending request once the Coach is ready, exactly once, and keeps uns
   )
 })
 
+it('reloads a kept Paper LBO once after other tabs save, never in view, so no save is refused', () => {
+  vi.useFakeTimers()
+  const root = render(<CoachWorkspace view="paper-lbo" active={false} />)
+  const frame = () => screen.getByTitle('Paper LBO workspace') as HTMLIFrameElement
+  const ready = () =>
+    fireEvent(
+      window,
+      new MessageEvent('message', {
+        origin: window.location.origin,
+        source: frame().contentWindow,
+        data: { type: 'wsp-coach-ready' },
+      }),
+    )
+  // Another tab's save reaches the frame's own window; its own saves reach only this one.
+  const save = (key: string | null, where: Window = frame().contentWindow!) =>
+    act(() => where.dispatchEvent(new StorageEvent('storage', { key })))
+  ready()
+  const kept = frame()
+  save('wspPaperLbo.v1', window)
+  save('theme')
+  act(() => vi.advanceTimersByTime(2000))
+  expect(frame()).toBe(kept)
+
+  // Hidden: a burst of keystrokes in another tab reloads it once, a second after the last.
+  for (let i = 0; i < 8; i++) {
+    save('wspPaperLbo.v1')
+    act(() => vi.advanceTimersByTime(300))
+  }
+  expect(frame()).toBe(kept)
+  act(() => vi.advanceTimersByTime(1000))
+  const fresh = frame()
+  expect(fresh).not.toBe(kept)
+  expect(
+    screen.getByRole('status', { name: 'Loading Paper LBO', hidden: true }),
+  ).toBeInTheDocument()
+  ready()
+  act(() => vi.advanceTimersByTime(2000))
+  expect(frame()).toBe(fresh)
+
+  // In view, it stays stale rather than reload under the student, until they leave it.
+  root.rerender(<CoachWorkspace view="paper-lbo" />)
+  save('wspPaperLbo.v1')
+  act(() => vi.advanceTimersByTime(2000))
+  expect(frame()).toBe(fresh)
+  root.rerender(<CoachWorkspace view="paper-lbo" active={false} />)
+  expect(frame()).not.toBe(fresh)
+  root.unmount()
+})
+
 it('explains direct-file mode instead of mounting a cross-origin Coach frame', () => {
   const realWindow = window
   vi.stubGlobal(
