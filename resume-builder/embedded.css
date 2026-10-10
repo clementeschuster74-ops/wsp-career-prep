@@ -220,7 +220,7 @@ html, body { min-width: 0; }
 :root[data-wsp-theme="dark"] .crm-section-indicator { background: #333c44; box-shadow: none; }
 :root[data-wsp-theme="dark"] #resume-library-dialog { background: var(--color-background); }
 :root[data-wsp-theme="dark"] :is(.section-editor-row, .detail-editor.draggable, .design-group, .header-tools-menu, #clone-dialog[data-coach="true"]) { background: var(--color-surface); }
-:root[data-wsp-theme="dark"] :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher, .workspace-edit-actions button, .coach-starters button, .design-number, #download-menu .header-menu-action, .review-score-copy select) { background: var(--color-surface-subordinate); }
+:root[data-wsp-theme="dark"] :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher, .workspace-edit-actions button, .coach-starters button, .design-number, #download-menu .header-menu-action) { background: var(--color-surface-subordinate); }
 :root[data-wsp-theme="dark"] :is(.workspace-navigation, .workspace-view-switcher) button[aria-current="page"] { background: var(--color-selected-surface); color: var(--color-brand-strong); box-shadow: none; }
 :root[data-wsp-theme="dark"] :is(.paper, .resume-library-thumbnail, .library-preview-paper, .superdoc) { color-scheme: light; }
 :root[data-wsp-theme="dark"] :is(.resume-library-card, .editor-pane, .inspector-pane, .workspace-bar) { background: var(--color-surface); }
@@ -374,12 +374,19 @@ button.secondary, .tailor-posting-link {
 .coach-starters:disabled button { color: var(--color-muted-foreground); cursor: not-allowed; }
 #coach-panel-ask #ai-configuration { padding: 0 8px; font-size: 14px; color: var(--color-muted-foreground); }
 #download-review { width: 100%; margin-top: 8px; }
+/* Drag label: an invalid drop reads as an error chip and its hint wraps instead of truncating. */
+#resume-drag-label[data-valid="false"] { opacity: 1; border: 1px solid currentColor; background: var(--color-surface); color: var(--color-danger); white-space: normal; text-overflow: clip; }
 
 /* Resume Builder score card: resume score + skill match rings, breakdown, PDF read-back, job match.
    Scoped to #panel-score, #preview-score and the Review tab; nothing here reaches Networking. */
 .score-progress { stroke: var(--color-danger); }
 [data-tone="okay"] .score-progress { stroke: var(--color-warning); }
 #panel-score .review-score-card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+/* Caption and action notes share one left edge and one text rhythm. */
+#panel-score .review-fix-action { display: grid; gap: 8px; }
+#panel-score #review-with-ai { margin-top: 8px; }
+#panel-score :is(#review-score-caption, #review-assess-help, #review-fix-help) { margin: 0; font-size: .875rem; line-height: 1.5; text-align: start; }
+#panel-score .review-score-copy select { background-color: var(--color-surface-subordinate); }
 #panel-score .score-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #panel-score .score-view {
   display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 8px 12px 8px 8px;

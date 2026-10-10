@@ -3605,7 +3605,11 @@ function syncReviewFixControl() {
     : !bootstrap?.ai?.configured ? `${AI_OFF} Fix flagged items in the editor.`
     : bootstrap.ai.renderer?.available === false ? "Page rendering is unavailable. Restart the local server."
     : coachController || activeDictation ? "Finish the current Coach request or recording first." : "";
+  // AI off: one note (under Assess) replaces both AI actions; no disabled buttons.
+  const aiOff = !bootstrap?.ai?.configured;
+  button.hidden = aiOff;
   button.disabled = Boolean(reason);
+  $("#review-fix-help").hidden = aiOff;
   $("#review-fix-help").textContent = reason || "Undo anytime.";
   $("#review-fix-help").classList.toggle("visually-hidden", !reason);
 }
@@ -3617,10 +3621,11 @@ function syncReviewAssessmentControl() {
   const session = coachSession();
   const retry = !coachController && session.retryMode === "grade" && Boolean(session.retryContent);
   const reason = store.current().documentRef ? "Full-document assessment is not available. Review mapped text with Coach."
-    : !bootstrap.ai.configured ? `${AI_OFF} The checks below still work.`
+    : !bootstrap.ai.configured ? `${AI_OFF} The checks below still work; fix flagged items in the editor.`
     : bootstrap.ai.renderer?.available === false ? "Page rendering is unavailable. Restart the local server."
     : coachController || activeDictation ? pending ? "Checking every visible section and bullet. You can keep reviewing the page."
       : "Finish the current Coach request or recording first." : "";
+  button.hidden = !bootstrap.ai.configured;
   button.disabled = Boolean(reason);
   button.textContent = pending ? "Assessing…" : retry ? "Retry assessment" : reviewGradeIsCurrent(latestReviewGrade()) ? "Assess again" : "Assess resume with AI";
   button.setAttribute("aria-busy", String(pending));
@@ -3721,7 +3726,7 @@ function renderAnalysis() {
   }
   if (ai) {
     els.issueList.innerHTML = gradeCurrent ? checklistMarkup(grade.checks)
-      : '<div class="review-empty"><h4>Review the finished page</h4><p>Use Assess resume with AI above to check the current writing, evidence and layout. A score appears only after every required check is complete.</p></div>';
+      : `<div class="review-empty"><h4>Review the finished page</h4><p>${bootstrap.ai.configured ? "Use Assess resume with AI above to check the current writing, evidence and layout. A score appears only after every required check is complete." : `${AI_OFF} Format &amp; structure checks still work.`}</p></div>`;
     return;
   }
   els.issueList.innerHTML = current ? `${atsMarkup(analysis.ats, { escapeHtml, fieldAction: issueAction })}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
