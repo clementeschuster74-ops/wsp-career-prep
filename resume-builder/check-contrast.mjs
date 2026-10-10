@@ -52,8 +52,9 @@ try {
       await app.evaluate(theme => { document.documentElement.dataset.wspTheme = theme; }, theme);
       const message = await app.locator('.coach-message.user').evaluate(element => ({ text: element.textContent, ink: getComputedStyle(element).color, background: getComputedStyle(element).backgroundColor }));
       assert.ok(message.text.includes('Please help improve'));
-      assert.equal(message.background, theme === 'dark' ? 'rgb(21, 29, 26)' : 'rgb(240, 244, 241)');
-      assert.equal(message.ink, theme === 'dark' ? 'rgb(240, 244, 241)' : 'rgb(38, 51, 43)');
+      // Row Tint and Ink from src/index.css (embedded.css mirrors them; check-design-tokens.mjs).
+      assert.equal(message.background, theme === 'dark' ? 'rgb(29, 42, 34)' : 'rgb(237, 242, 239)');
+      assert.equal(message.ink, theme === 'dark' ? 'rgb(232, 239, 233)' : 'rgb(31, 36, 43)');
       assert.equal(await app.locator('#coach-input').inputValue(), 'Unsent draft remains here.');
       await app.screenshot({ path: `/tmp/wsp-contrast-${theme}.png` });
     }
