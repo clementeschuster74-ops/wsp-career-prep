@@ -171,19 +171,36 @@ function ChatPanel({
 
 // One chat, study session or mock in the expanded sidebar: its title, left-aligned. A chat also
 // has a "…" menu (on hover or focus, always on touch screens) to pin or unpin it, and a pin mark
-// while pinned.
+// while pinned. The menu is fixed under its button (over it near the screen's foot), so a list
+// that scrolls inside can't clip it; any scroll closes it.
 function ListRow({ row }: { row: Row }) {
-  const [menu, setMenu] = useState(false)
+  const [menu, setMenu] = useState<React.CSSProperties | null>(null)
   const root = useRef<HTMLLIElement>(null)
   const more = useRef<HTMLButtonElement>(null)
+  const place = (): React.CSSProperties => {
+    const r = more.current!.getBoundingClientRect()
+    const { clientWidth: w, clientHeight: h } = document.documentElement
+    return h - r.bottom < 64
+      ? { right: w - r.right, bottom: h - r.top - 4 }
+      : { right: w - r.right, top: r.bottom - 4 }
+  }
   useEffect(() => {
     if (!menu) return
-    root.current?.querySelector<HTMLElement>('[role=menuitem]')?.focus()
+    root.current?.querySelector<HTMLElement>('[role=menuitem]')?.focus({ preventScroll: true })
     const outside = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setMenu(false)
+      if (!root.current?.contains(e.target as Node)) setMenu(null)
+    }
+    const scrolled = () => {
+      if (root.current?.contains(document.activeElement))
+        more.current?.focus({ preventScroll: true })
+      setMenu(null)
     }
     document.addEventListener('pointerdown', outside)
-    return () => document.removeEventListener('pointerdown', outside)
+    document.addEventListener('scroll', scrolled, true)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('scroll', scrolled, true)
+    }
   }, [menu])
   return (
     <li
@@ -194,7 +211,7 @@ function ListRow({ row }: { row: Row }) {
         if (e.key !== 'Escape' || !menu) return
         // Closes the menu only, not the phone menu around it.
         e.stopPropagation()
-        setMenu(false)
+        setMenu(null)
         more.current?.focus()
       }}
     >
@@ -224,8 +241,8 @@ function ListRow({ row }: { row: Row }) {
             type="button"
             aria-label={`More for ${row.title}`}
             aria-haspopup="menu"
-            aria-expanded={menu}
-            onClick={() => setMenu((m) => !m)}
+            aria-expanded={!!menu}
+            onClick={() => setMenu((m) => (m ? null : place()))}
             className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-lg text-muted opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 hover:text-ink-strong aria-expanded:opacity-100 [@media(hover:none)]:opacity-100"
           >
             <Ellipsis className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -234,13 +251,14 @@ function ListRow({ row }: { row: Row }) {
             <div
               role="menu"
               aria-label={row.title}
-              className="wsp-popover absolute top-full right-0 z-40 -mt-1 w-44 rounded-xl border border-card-border bg-surface p-1.5 shadow-lg"
+              style={menu}
+              className="wsp-popover fixed z-40 w-44 rounded-xl border border-card-border bg-surface p-1.5 shadow-lg"
             >
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => {
-                  setMenu(false)
+                  setMenu(null)
                   more.current?.focus()
                   row.pin!()
                 }}
