@@ -26,11 +26,12 @@ _SEASON = "Spring|Summer|Fall|Autumn|Winter"
 _POINT = (rf"(?:(?:{MONTH_PATTERN}\.?(?:\s+\d{{1,2}}(?:st|nd|rd|th)?\b)?|{_SEASON})\s*[,/]?\s*(?:19|20)\d{{2}}|{MONTH_PATTERN}\.?\s*['’]\d{{2}}"
           r"|\d{1,2}/\d{1,2}/(?:19|20)?\d{2}|\d{1,2}/(?:19|20)?\d{2}|(?:\d{1,2}\.)?\d{1,2}\.(?:19|20)\d{2}|(?:19|20)\d{2}-(?:0[1-9]|1[0-2])(?!\d)|(?:19|20)\d{2})")
 _RANGE = r"\s*(?:-|–|—|to|until|through)\s*"
+_ESTIMATE = r"expected|anticipated|projected|estimated|est\."  # '10/09/27 (expected)'
 # A range from a month or season to a dated end ('Jan–Apr ’26'); a year to a two-digit year ('2024–26', not '2024 - 15 deals');
 # an open end ('2024 -' at the end of its column).
 _DATE = re.compile(rf"\(?(?<![\w/$.-])(?:(?:Expected|Anticipated|Graduat\w*|Since|Closed|Signed)\s*:?\s+)?"
                    rf"(?:(?:{MONTH_PATTERN}\.?|{_SEASON}){_RANGE}{_POINT}|{_POINT}(?:{_RANGE}(?:{_POINT}|Present|Current|Now|Today|Ongoing|['’]?\d{{2}}(?![\d/.,:]|\s+[a-z]))"
-                   r"|\s*[-–—](?=\s*(?:$|\t|\s\s|\|)))?)(?:\s*\([^()]*\d[^()]*\))?\)?(?![\w/%])", re.I)
+                   rf"|\s*[-–—](?=\s*(?:$|\t|\s\s|\|)))?)(?:\s*\((?:[^()]*\d[^()]*|{_ESTIMATE})\))?\)?(?![\w/%])", re.I)
 _DURATION = re.compile(r"\(([^()]*\b(?:years?|months?|summers?|semesters?|weekends?)\b[^()]*)\)\s*$", re.I)  # '(3 years)' in place of dates
 _DETAIL = re.compile(r"^([A-Z][\w&/'’().+ -]{0,38}?)\s*:\s*(\S.*)$")
 _GPA = re.compile(r"(?:(?:Cumulative|Overall|Major|Cum\.?)\s+)?GPA\s*(?:of\s*)?:?\s*(\d\.\d{1,2}(?:\s*/\s*\d(?:\.\d{1,2})?)?)|(\d\.\d{1,2}(?:\s*/\s*\d(?:\.\d{1,2})?)?)\s+GPA", re.I)
@@ -502,6 +503,8 @@ def _header_fields(source: _Source, head: list[dict], education: bool) -> dict:
                 continue
             if education and not fields["gpa"] and re.fullmatch(r"[0-4]\.\d{1,2}(?:\s*/\s*\d(?:\.\d{1,2})?)?", part):
                 fields["gpa"] = part
+            elif fields["date"] and re.fullmatch(rf"(?i)\((?:{_ESTIMATE})\)", part):
+                fields["date"] += " " + part  # the date column's second line: '21/09/26 – 10/09/27' over '(expected)'
             elif not fields["location"] and is_location(part):
                 fields["location"], fields["where"] = part, index
             else:
