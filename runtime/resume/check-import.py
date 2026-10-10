@@ -621,4 +621,9 @@ for wrapped, link, rest in (("linkedin.com/in/example-patricia-quinnel\nlington"
 for dated in ("03/09/26 – 30/06/27\tKellen Business School, Leeds, UK\n(expected)\tMSc Finance", "03/09/26 – 30/06/27 (expected)\tKellen Business School, Leeds, UK\nMSc Finance"):
     resume = import_text(head + "EDUCATION\n" + dated + "\n– Modules: Valuation, Private Equity", preserve_unmapped=True)
     assert entries(resume) == [("Kellen Business School", "MSc Finance", "03/09/26 - 30/06/27 (expected)")], entries(resume)
+# A bullet's last line with no capital letter ('40bp', '12% a year') ends the bullet, also right before the next dated entry.
+resume = import_text(head + "EXPERIENCE\n06/2025 – 08/2025\tHarlow Grant LLC, Chicago\nSummer Analyst\n– Refinanced a term loan, which cut the margin by\n40bp\n"
+                     "06/2024 – 08/2024\tPine Hollow Outfitters Inc., Columbus\nStore Supervisor\n– Ran the register", preserve_unmapped=True)
+assert [bullet["text"] for job in fields(resume)[2] for bullet in job["bullets"]] == ["Refinanced a term loan, which cut the margin by 40bp", "Ran the register"], fields(resume)[2]
+assert entries(resume) == [("Harlow Grant LLC", "Summer Analyst", "06/2025 - 08/2025"), ("Pine Hollow Outfitters Inc.", "Store Supervisor", "06/2024 - 08/2024")], entries(resume)
 print("Resume import checks passed.")

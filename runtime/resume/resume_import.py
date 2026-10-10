@@ -413,7 +413,8 @@ def _items(source: _Source, indexes: list[int]) -> list[dict]:
                 header = previous["kind"] == "bullet" and _title_case(re.sub(r"\s*\([^()]*\)$", "", item["text"])) and (
                     re.search(r"\s[-–—|]\s|\t|,\s", item["text"]) and (_keyword_score(item["text"], _TITLE_WORDS) or _org_like(item["text"]))
                     or any(after["kind"] == "bullet" and after["level"] or after["kind"] == "desc" for after in items[position + 1:position + 2]))
-                wrapped = (item["text"][:1].islower() or continued or item["text"].endswith(",")
+                # A line with no capital letter ('75bp') is never a header: it ends the sentence above.
+                wrapped = (item["text"][:1].islower() or continued or item["text"].endswith(",") or not re.search(r"[A-Z]", item["text"])
                            or (previous["kind"] != "detail" and item["kind"] == "head" and not listed and not header and not ending.endswith((".", "!", "?", ";", ":"))
                                and not date_ahead(position) and [after["kind"] for after in items[position + 1:position + 2]] != ["head"]))
             if wrapped:
