@@ -1,8 +1,9 @@
 """Contact details never reach an AI provider: requests and page images carry masks.
 
 A mask keeps a value's shape (letters -> x, digits -> 0), so the rendered contact line keeps
-its width. Presence and validity stay checked locally by resume_core; AI edits never target
-the personal fields (see ai_service._apply_intake_changes).
+its width. A street address (it has a number) is masked; a plain city/state location is not,
+as entries share it. Presence and validity stay checked locally by resume_core; AI edits
+never target the personal fields (see ai_service._apply_intake_changes).
 """
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -23,6 +24,11 @@ NOTE = ("\nThe candidate's name, email, phone, address and links are masked for 
 _pairs = ContextVar("contact_pairs", default=None)  # None: no private scope entered
 
 
+def _private(field: str, value: str) -> bool:
+    # A city/state location is shared with entry locations and is not a street address.
+    return field != "address" or any(c.isdigit() for c in value)
+
+
 def mask(value: str) -> str:
     return "".join("0" if c.isdigit() else ("X" if c.isupper() else "x") if c.isalpha() else c for c in value)
 
@@ -37,7 +43,7 @@ def _contact_pairs(resume) -> tuple:
             continue
         for field in CONTACT_FIELDS:
             value = node.get(field)
-            if isinstance(value, str) and value.strip():
+            if isinstance(value, str) and value.strip() and _private(field, value):
                 value = value.strip()
                 found[value] = mask(value)
                 if field == "website":
@@ -85,7 +91,7 @@ def redact(resume: dict) -> dict:
         for node, _ in iter_nodes(copy):
             if node.get("type") == "personal":
                 for field in CONTACT_FIELDS:
-                    if isinstance(node.get(field), str):
+                    if isinstance(node.get(field), str) and _private(field, node[field]):
                         node[field] = mask(node[field])
         if isinstance(copy.get("title"), str):
             copy["title"] = _scrub_text(copy["title"])
