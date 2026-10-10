@@ -973,14 +973,14 @@ test('Mastered and Weak are your own tags, apart from the score', async () => {
   expect(weak).toHaveAttribute('aria-pressed', 'false')
   await user.click(row('ACC-7').getByRole('button', { name: 'Mark as weak' }))
 
-  // Weak and Mastered add up; the chip names the tag and the score filter stays off
+  // Weak and Mastered add up; the pressed buttons show it (no chip) and the score filter stays off
   await user.click(tags.getByRole('button', { name: 'Weak' }))
   expect(shown()).toEqual(['ACC-7'])
   await user.click(tags.getByRole('button', { name: 'Mastered' }))
   expect(shown()).toEqual(['ACC-5', 'ACC-7'])
   expect(new URLSearchParams(window.location.search).get('tag')).toBe('weak,mastered')
   expect(window.location.search).not.toContain('score=')
-  expect(main().getByRole('button', { name: 'Remove Mastered' })).toBeInTheDocument()
+  expect(main().queryByRole('button', { name: 'Remove Mastered' })).not.toBeInTheDocument()
   // Untagging it takes it out of the view
   await user.click(row('ACC-5').getByRole('button', { name: 'Mark as mastered' }))
   expect(shown()).toEqual(['ACC-7'])
