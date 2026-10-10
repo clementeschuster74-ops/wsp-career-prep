@@ -106,6 +106,9 @@ html, body { min-width: 0; }
 :root .coach-composer #coach-send:not(:disabled) .figma-icon { filter: brightness(0) invert(1); }
 :root[data-wsp-theme="dark"] .coach-composer #coach-send:not(:disabled) .figma-icon { filter: brightness(0) invert(.12); }
 :root .coach-composer #coach-send:disabled { color: var(--color-muted-foreground); }
+/* The composer's tools (permissions, dictate, voice) read in Ink Strong, brighter than dark's shared icon grey. */
+:root .coach-composer #coach-permission { color: var(--color-ink-strong); }
+:root[data-wsp-theme="dark"] .coach-composer :is(#coach-mic, #coach-live):not(:disabled) .figma-icon { filter: brightness(0) invert(.96); }
 @media (forced-colors: none) {
   :root #skip-resume-duplicate:checked { color: var(--button-primary-fg); border-color: var(--color-action); }
 }
@@ -247,6 +250,8 @@ button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { bord
   background: var(--color-surface-subordinate);
   color: var(--color-foreground);
 }
+/* Dark Row Tint barely parts from the Surface panel, so the student's bubble steps up to Tab. */
+:root[data-wsp-theme="dark"] :is(.coach-message.user, .docs-message.is-user) { background: var(--color-tab); }
 @media screen and (min-width: 901px) {
   .preview-pane { padding-inline-end: 20px; }
   .preview-quick-actions { position: static; width: auto; padding: 0; border: 0; background: transparent; }
