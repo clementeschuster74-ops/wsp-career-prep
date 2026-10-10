@@ -534,6 +534,11 @@ resume = import_text(head + "Experience\nMarlow Street Capital, New York, NY\nSu
 assert [section["title"] for section in resume["sections"]][1:] == ["Experience", "Retail Leadership", "Analytical Training", "Education"], resume["sections"]
 assert entries(resume) == [("Marlow Street Capital", "Summer Analyst", "Jun 2026 - Aug 2026"), *[("Pine Hollow Outfitters", "Store Supervisor", "May 2023 - Present")] * 2,
                            ("Lakeview State University", "B.S. in Finance", "May 2027")], entries(resume)
+# The same in capitals, as this app's PDF prints it ('Org | Place  dates' over the title), when the file's headings are capitals.
+resume = import_text(head + "EXPERIENCE\nMarlow Street Capital | New York, NY\tJun 2026 – Aug 2026\nSummer Analyst\n• Built a merger model\n"
+                     "RETAIL LEADERSHIP\nPine Hollow Outfitters | Columbus, OH\tMay 2023 – Present\nStore Supervisor\n• Scheduled a team of nine", preserve_unmapped=True)
+assert [section["title"] for section in resume["sections"]][1:] == ["Experience", "Retail Leadership"], resume["sections"]
+assert entries(resume) == [("Marlow Street Capital", "Summer Analyst", "Jun 2026 - Aug 2026"), ("Pine Hollow Outfitters", "Store Supervisor", "May 2023 - Present")], entries(resume)
 # A dot leader between a name and its dates ('Org, City, ST . . . . May 2027', 'Org ........ 2024') is a column gap, not part of the name.
 resume = import_text(head + "EDUCATION\nLakeview State University, Lakeview, OH . . . . . . . . . . . . . . May 2027\nB.S. in Finance\n\n"
                      "EXPERIENCE\nMarlow Street Capital, New York, NY ...................... Jun 2026 – Aug 2026\nSummer Analyst\n"
