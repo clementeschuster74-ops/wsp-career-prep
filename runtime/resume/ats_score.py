@@ -11,7 +11,8 @@ from datetime import date
 import re
 import unicodedata
 
-from document_io import SECTION_ALIASES, ImportUploadError, _parse_pdf, _presentation
+from document_io import ImportUploadError, _parse_pdf, _presentation
+from resume_import import heading_kind
 from resume_core import MONTH_PATTERN, display_entry_date, resolve_design, text_fragments, visible_node_ids
 
 CONTACT_FIELDS = (("name", "Name", 4), ("email", "Email", 4), ("phone", "Phone", 3), ("address", "Location", 2), ("website", "Link", 2))
@@ -110,7 +111,7 @@ def _sections(resume: dict, text: str, rows: list) -> dict:
     for section in sections:
         title = section.get("title", "").strip()
         key = _heading_key(title)
-        read, standard = bool(key) and key in lines, key in SECTION_ALIASES
+        read, standard = bool(key) and key in lines, heading_kind(title) is not None
         ok = read and standard
         ok_count += ok
         cause = ("This section has no heading, so a parser can't tell what it holds" if not key
@@ -215,7 +216,7 @@ def ats_block(resume: dict, pdf: bytes | None, objective_score: int, page_fit: d
         problem = (page_fit or {}).get("message") or "The resume could not be exported."
     else:
         try:
-            parsed, text = _parse_pdf(pdf, "read-back.pdf")
+            parsed, text = _parse_pdf(pdf, "read-back.pdf", fit=False)
         except ImportUploadError as exc:
             problem = str(exc)
         except Exception as exc:  # A parser defect must not break analysis; it shows as an unread file.

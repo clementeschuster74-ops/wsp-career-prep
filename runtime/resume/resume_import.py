@@ -1,0 +1,663 @@
+"""Rule-based resume text parser (an in-repo source, not an upstream snapshot).
+
+Reads a resume the way a typical applicant tracking system does: section headings by
+vocabulary or capitals, entries by dates and line shape (tabs, wide gaps, pipes, one- or
+two-line headers), contact details by pattern anywhere in the header band. Every source
+line is either placed in a field or kept, one row per line, under "Text to review".
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from pathlib import Path
+
+from resume_core import MAX_RESUME_NODES, MONTH_PATTERN, US_STATE_ABBREVIATIONS, blank_resume, iter_nodes, new_id, utc_now, validate_resume
+
+REVIEW_TITLE = "Text to review"
+_INVISIBLE = re.compile("[\u200b-\u200d\u2060\ufeff\ufe0f\u2600-\u26ff\u2709\U0001f000-\U0001faff]")
+_BULLET = re.compile(r"^(?:[•●◦○▪■□▫➢➤►▸▹✓✔✦❖◆◇⁃∙·*\uf0a7\uf0a8\uf0b7\uf076\uf0d8\uf0fc]|[-–—](?=\s)|[on](?=\s)|\d{1,2}[.)](?=\s))\s*")
+_SUB_BULLETS = "o◦○□▫\uf0a7"
+_COLUMNS = re.compile(r"\t+|\s{2,}|\s*\|\s*|\s+[·•◇◆❖♦⋄]\s+|\s+[–—]\s+")
+_POINT = (rf"(?:(?:{MONTH_PATTERN}\.?|Spring|Summer|Fall|Autumn|Winter)\s*[,/]?\s*(?:19|20)\d{{2}}|{MONTH_PATTERN}\.?\s*['’]\d{{2}}"
+          r"|\d{1,2}/(?:19|20)?\d{2}|\d{1,2}\.(?:19|20)\d{2}|(?:19|20)\d{2})")
+_DATE = re.compile(rf"\(?(?<![\w/$.-])(?:(?:Expected|Anticipated|Graduat\w*|Since|Closed|Signed)\s*:?\s+)?{_POINT}"
+                   rf"(?:\s*(?:-|–|—|to|until|through)\s*(?:{_POINT}|Present|Current|Now|Today|Ongoing))?(?:\s*\([^()]*\d[^()]*\))?\)?(?![\w/%])", re.I)
+_DETAIL = re.compile(r"^([A-Z][\w&/'’().+ -]{0,38}?)\s*:\s*(\S.*)$")
+_GPA = re.compile(r"(?:(?:Cumulative|Overall|Major|Cum\.?)\s+)?GPA\s*(?:of\s*)?:?\s*(\d\.\d{1,2}(?:\s*/\s*\d(?:\.\d{1,2})?)?)|(\d\.\d{1,2}(?:\s*/\s*\d(?:\.\d{1,2})?)?)\s+GPA", re.I)
+_EMAIL = re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+_URL = re.compile(r"(?:https?://|www\.)[^\s|,;·•]+|\b(?:[\w-]+\.)+(?:com|org|net|io|me|dev|co|ai|app|edu|us|uk|ca|info)\b(?:/[^\s|,;·•]*)?", re.I)
+_PHONE = re.compile(r"(?<![\w/.])(?:\+\d{1,3}[\s.-]?)?(?:\(\d{1,4}\)[\s.-]?)?\d{2,5}(?:[\s.-]\d{2,5}){1,4}(?![\w/])")
+_CONTACT_SEPARATORS = re.compile(r"\t+|\s{2,}|\s*[|•·◇◆❖♦⋄✦]\s*|\s+[–—-]\s+")
+_CONTACT_LABEL = re.compile(r"(?i)(?:e-?mail|phone|tel|mobile|cell|linkedin|website|portfolio|github|address|location)\s*:?")
+_SCHOOL = re.compile(r"\b(?:University|College|Institute|School|Academy|Polytechnic|Conservatory|Universit[éeà]|Universidad)\b", re.I)
+_DEGREE = re.compile(r"\b(?:Bachelor|Master|Doctor|Associate(?:'s)? (?:of|in|degree)|B\.\s?[AS]\.?|BA|BS|BSc|B\.?B\.?A\.?|BSBA|M\.\s?[AS]\.?|MSc|M\.?B\.?A\.?|Ph\.?D\.?|J\.?D\.?|Minor|Major|Concentration|Diploma|Certificate|Candidate|Exchange|Study Abroad)\b", re.I)
+TRANSACTION_HEADING = re.compile(r"^(?:selected |representative |notable )?(?:transaction|deal)s?(?: experience)?:?$", re.I)
+_PAGE_MARK = re.compile(r"(?i)^(?:page\s+)?\d+\s*(?:of|/)\s*\d+$|^page\s+\d+$")
+# Our own word lists (no third-party code): what a section heading, a job title and an organization usually contain.
+_HEADING_WORDS = set("""education educational academic academics background history record experience experiences
+    professional work employment career internship internships relevant related additional other selected leadership
+    activities activity extracurricular extracurriculars extra-curricular involvement volunteer volunteering community
+    service campus affiliations memberships organizations skills skill technical computer certifications certificates
+    licenses languages language interests hobbies awards honors honours achievements accomplishments publications
+    presentations qualifications competencies proficiencies core key summary profile objective about me statement
+    overview contact information details projects project research coursework courses training tools technologies
+    personal finance financial investment banking industry military teaching and of the my""".split())
+_HEADING_KINDS = (
+    ("contact", r"\bcontact\b"),
+    ("education", r"\beducation|\bacademic (?:background|history|record)\b|^academics$"),
+    ("summary", r"\b(?:summary|profile|objective|about|overview|statement)\b"),
+    ("leadership", r"\b(?:leadership|activit|extracurricular|extra-curricular|involvement|volunteer|community|service|affiliations|memberships|organizations)"),
+    ("experience", r"\b(?:experiences?|employment|work history|internships?|career history|professional history|projects?|research)\b"),
+    ("list", r"."),
+)
+_TITLE_WORDS = set("""analyst analysts associate intern interns internship manager director president vp vice officer treasurer
+    secretary chair chairman chairwoman chairperson founder co-founder cofounder engineer developer consultant assistant
+    coordinator specialist representative researcher fellow member lead leader captain head trader advisor adviser tutor
+    teacher instructor volunteer mentor ambassador editor writer apprentice trainee clerk supervisor administrator
+    accountant auditor scientist designer strategist banker extern delegate organizer recruiter chief ceo cfo coo cto
+    owner principal""".split())
+_ORG_WORDS = set("""inc llc llp lp ltd plc corp corporation company co group partners capital bank securities advisors
+    advisory holdings management ventures equity fund funds associates consulting university college institute school
+    academy club society association foundation council committee organization network firm labs laboratory
+    technologies solutions services financial investments trust hospital center centre agency department government
+    museum church team league chapter fraternity sorority union exchange markets research""".split())
+_CITY_PREFIXES = {"New", "San", "Los", "Las", "St.", "Saint", "Fort", "Salt", "Santa", "El", "Palo", "Kansas", "Oklahoma", "Jersey", "Hong", "Tel", "Mexico", "Rio", "Sao", "São"}
+_TABLE_LABELS = {"school", "degree", "dates", "date", "gpa", "company", "employer", "organization", "title", "role", "position", "location", "institution"}
+_COUNTRIES = {"usa", "us", "u.s.", "united states", "canada", "united kingdom", "uk", "england", "scotland", "ireland", "india",
+              "china", "hong kong", "singapore", "japan", "korea", "south korea", "germany", "france", "switzerland", "netherlands",
+              "spain", "italy", "australia", "new zealand", "brazil", "mexico", "uae", "united arab emirates", "israel", "nigeria",
+              "south africa", "sweden", "norway", "denmark", "belgium", "luxembourg", "austria", "poland", "taiwan", "philippines"}
+
+
+def _collapse(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def clean_line(line: str) -> str:
+    """Compatibility form of a source line: NFKC, no emoji or zero-width marks, unmapped PDF
+    glyphs (cid:N) read as bullets; tabs kept."""
+    return re.sub(r"\(cid:\d+\)", "•", _INVISIBLE.sub("", unicodedata.normalize("NFKC", line))).strip()
+
+
+def heading_kind(text: str) -> str | None:
+    """The kind of a real section heading ('education', 'experience', ...), or None."""
+    key = _collapse(re.sub(r"[&/,+]", " and ", text.strip().rstrip(":").lower()))
+    words = key.split()
+    if not 1 <= len(words) <= 6 or len(text) > 60 or not set(words) <= _HEADING_WORDS or set(words) <= {"and", "of", "the", "my"}:
+        return None
+    return next(kind for kind, pattern in _HEADING_KINDS if re.search(pattern, key))
+
+
+def _caps_heading(text: str) -> bool:
+    return (len(text) <= 40 and 1 <= len(text.split()) <= 5 and bool(re.fullmatch(r"[A-Z][A-Z&/,' -]*", text))
+            and not _keyword_score(text, _TITLE_WORDS) and not _keyword_score(text, _ORG_WORDS))
+
+
+def heading_title(text: str) -> str:
+    text = _collapse(text.rstrip(":"))
+    if not text.isupper():
+        return text
+    small = {"and", "of", "the", "in", "for", "&"}
+    return " ".join(word.lower() if index and word.lower() in small else word.capitalize() for index, word in enumerate(text.split()))
+
+
+def line_date(text: str):
+    """The date span of a header line: at either end, or set off as its own column."""
+    for match in _DATE.finditer(text):
+        before, after = text[:match.start()], text[match.end():]
+        if (not before.strip() or not after.strip(" .;,)") or re.search(r"(?:\t|\s{2}|[|·•,(–—-])\s*$", before)
+                or re.match(r"\s*(?:\t|\s{2}|[|·•])", after)):
+            return match
+    return None
+
+
+def _date_value(match) -> str:
+    value = _collapse(match.group())
+    return value[1:-1] if value.startswith("(") and value.endswith(")") and value.count("(") == 1 else value
+
+
+def _is_phone(value: str) -> bool:
+    digits = re.sub(r"\D", "", value)
+    return 7 <= len(digits) <= 15 and not re.fullmatch(r"(?:19|20)\d{2}\D+(?:19|20)\d{2}", value.strip())
+
+
+def is_location(text: str, *, strict: bool = False) -> bool:
+    """City, State / City, Country (optionally a street and ZIP), or Remote."""
+    text = text.strip()
+    if re.fullmatch(r"(?i)remote|hybrid", text):
+        return True
+    parts = [part.strip() for part in text.split(",")]
+    if not 2 <= len(parts) <= 4 or not all(re.fullmatch(r"[A-Z0-9][\w.'’#-]*(?: [\w.'’#-]+){0,3}", part) for part in parts):
+        return False
+    last = re.sub(r"\s+\d{5}(?:-\d{4})?$", "", parts[-1]).lower().rstrip(".")
+    if _SCHOOL.search(parts[0]) or _keyword_score(parts[0], _ORG_WORDS | _TITLE_WORDS):
+        return False  # an organization or title before the place
+    if last in US_STATE_ABBREVIATIONS or last in _COUNTRIES:
+        return True
+    return (not strict and not re.search(r"\d", text) and all(len(part.split()) <= 3 and part.istitle() for part in parts)
+            and not _keyword_score(text, _TITLE_WORDS | _ORG_WORDS) and not _DEGREE.search(text))
+
+
+def _trailing_location(text: str) -> tuple[str, str]:
+    """Split 'Organization, City, ST' or 'Organization City, ST' (a collapsed column gap)."""
+    parts = text.split(",")
+    for size in (2, 1):
+        if len(parts) > size and "," in ",".join(parts[-size:]) and is_location(",".join(parts[-size:]), strict=True):
+            return ",".join(parts[:-size]).strip(), ",".join(parts[-size:]).strip()
+    if len(parts) == 2 and is_location("City," + parts[1], strict=True):
+        words = parts[0].split()
+        marks = [position for position, word in enumerate(words[:-1]) if _keyword_score(word, _ORG_WORDS | _TITLE_WORDS) or _SCHOOL.search(word)]
+        start = marks[-1] + 1 if marks else len(words) - 1 - (len(words) > 2 and words[-2] in _CITY_PREFIXES)
+        if 0 < start < len(words):
+            return " ".join(words[:start]), " ".join(words[start:]) + "," + parts[1]
+    return text, ""
+
+
+def _keyword_score(text: str, words: set[str]) -> int:
+    tokens = re.findall(r"[a-z][a-z-]*", text.lower())
+    return 2 * (bool(tokens) and tokens[-1] in words) + any(token in words for token in tokens)
+
+
+def _is_contact(text: str) -> bool:
+    return bool(_EMAIL.search(text) or _URL.search(text) or any(_is_phone(m.group()) for m in _PHONE.finditer(text)))
+
+
+def take_contact(text: str, personal: dict) -> tuple[list[str], list[str]]:
+    """Move email, links, phone and one location from a line into personal. Returns (placed, other pieces)."""
+    placed = []
+    for pattern, field, valid in ((_EMAIL, "email", None), (_URL, "website", None), (_PHONE, "phone", _is_phone)):
+        for match in list(pattern.finditer(text)):
+            value = match.group().rstrip(".")
+            if valid and not valid(value):
+                continue
+            if field == "website":
+                personal[field] = " | ".join(filter(None, [personal.get(field), value]))
+            elif personal.get(field):
+                continue
+            else:
+                personal[field] = value
+            placed.append(value)
+            text = text.replace(value, "\t", 1)
+    pieces = []
+    for piece in _CONTACT_SEPARATORS.split(text):
+        piece = piece.strip(" ,;:|·•-–—/")
+        if not piece:
+            continue
+        if _CONTACT_LABEL.fullmatch(piece):
+            placed.append(piece)
+        elif not personal.get("address") and is_location(piece):
+            personal["address"] = piece
+            placed.append(piece)
+        else:
+            pieces.append(piece)
+    return placed, pieces
+
+
+def parse_contact(text: str, personal: dict) -> None:
+    take_contact(text, personal)
+
+
+class _Source:
+    """Source lines plus a record of which text from each line was placed."""
+
+    def __init__(self, lines: list[str]):
+        self.lines = lines
+        self.used: dict[int, list[str]] = {}
+        self.whole: set[int] = set()
+
+    def use(self, index: int, *values: str) -> None:
+        self.used.setdefault(index, []).extend(value for value in values if value)
+
+    def unplaced(self) -> list[int]:
+        missing = []
+        for index, line in enumerate(self.lines):
+            if not line or index in self.whole:
+                continue
+            rest = _collapse(line)
+            rest = _BULLET.sub("", rest)
+            for value in self.used.get(index, []):
+                rest = rest.replace(_collapse(value), " ", 1)
+            rest = re.sub(r"(?i)\b(?:(?:cumulative|overall|major|cum\.?)\s+)?gpa\b", " ", rest)
+            if re.search(r"[^\W_]", rest):
+                missing.append(index)
+        return missing
+
+
+def _node(kind: str, **fields) -> dict:
+    prefix = {"education": "edu", "experience": "exp", "transaction": "tx", "labeled": "skill"}.get(kind, kind)
+    return {"id": new_id(prefix), "type": kind, **fields, "hidden": False}
+
+
+def _items(source: _Source, indexes: list[int]) -> list[dict]:
+    """Classify each line, then fold wrapped continuation lines into the line above."""
+    items = []
+    for index in indexes:
+        line = source.lines[index]
+        if not line:
+            items.append({"kind": "blank"})
+            continue
+        if re.fullmatch(r"[_`]+", line):
+            items.append({"kind": "guide", "idx": [index]})
+            continue
+        bullet = _BULLET.match(line)
+        if bullet and line[bullet.end():].strip():
+            items.append({"kind": "bullet", "idx": [index], "text": _collapse(line[bullet.end():]), "level": int(line[0] in _SUB_BULLETS)})
+            continue
+        columns = [part.strip() for part in _COLUMNS.split(line) if part.strip()]
+        if len(columns) > 1 and all(part.lower() in _TABLE_LABELS for part in columns):
+            source.whole.add(index)  # a table's column titles
+            continue
+        detail = _DETAIL.match(line)
+        kind = ("tx" if TRANSACTION_HEADING.match(line) else "date" if line_date(line)
+                else "detail" if detail and len(detail.group(1).split()) <= 5
+                else "desc" if len(line.split()) >= 8 and len(columns) == 1 else "head")
+        items.append({"kind": kind, "idx": [index], "text": line, "level": 0})
+
+    def date_ahead(position):
+        for item in items[position + 1:position + 3]:
+            if item["kind"] in {"bullet", "desc", "blank"}:
+                return False
+            if item["kind"] == "date":
+                return True
+        return False
+
+    folded = []
+    for position, item in enumerate(items):
+        previous = folded[-1] if folded else None
+        if (previous and item["kind"] in {"head", "desc"} and previous["kind"] in {"bullet", "desc", "detail"}
+                and len([part for part in _COLUMNS.split(item["text"]) if part.strip()]) == 1):
+            ending = previous["text"].rstrip()
+            if (item["text"][:1].islower() or ending.endswith((",", "&", "/", "-", " and", " of", " to", " the", " with", " for", " in"))
+                    or (previous["kind"] != "detail" and item["kind"] == "head" and not ending.endswith((".", "!", "?", ";", ":")) and not date_ahead(position))):
+                previous["text"] = f"{ending} {_collapse(item['text'])}"
+                previous["idx"] += item["idx"]
+                continue
+        folded.append(item)
+    return folded
+
+
+def _segments(items: list[dict]) -> list[dict]:
+    """Group header lines with the bullets/details that follow them."""
+    segments, current, transactions = [], None, False
+    for item in items:
+        kind = item["kind"]
+        if kind == "blank":
+            if current:
+                current["open"] = False
+        elif kind == "tx":
+            transactions = True
+            current = {"tx": item, "head": [], "body": [], "open": False}
+            segments.append(current)
+        elif kind in {"head", "date"}:
+            if current is None or current["body"] or not current["open"] or "tx" in current:
+                current = {"head": [], "body": [], "open": True, "transactions": transactions}
+                segments.append(current)
+            current["head"].append(item)
+        else:
+            if current is None:
+                current = {"head": [], "body": [], "open": True, "transactions": transactions}
+                segments.append(current)
+            current["body"].append(item)
+    return segments
+
+
+def _split_by_dates(head: list[dict]) -> list[list[dict]]:
+    """Several dated headers in one run are several entries (dates on their first or last line)."""
+    dated = [position for position, item in enumerate(head) if item["kind"] == "date"]
+    if len(dated) < 2:
+        return [head]
+    if dated[0] == 0:
+        bounds = dated + [len(head)]
+        return [head[start:end] for start, end in zip(bounds, bounds[1:])]
+    bounds = [0] + [position + 1 for position in dated[:-1]] + [len(head)]
+    return [head[start:end] for start, end in zip(bounds, bounds[1:])]
+
+
+def _header_fields(source: _Source, head: list[dict], education: bool) -> dict:
+    texts, fields = [], {"date": "", "location": "", "gpa": ""}
+    for item in head:
+        index, text = item["idx"][0], item["text"]
+        match = line_date(text)
+        if match and not fields["date"]:
+            fields["date"] = _date_value(match)
+            source.use(index, fields["date"])
+            text = text[:match.start()] + "\t" + text[match.end():]
+        gpa = _GPA.search(text)
+        if gpa and not fields["gpa"]:
+            fields["gpa"] = gpa.group(1) or gpa.group(2)
+            source.use(index, fields["gpa"])
+            text = text.replace(gpa.group(), "\t", 1)
+        for part in _COLUMNS.split(text):
+            part = part.strip(" ,;:|·•–—-")
+            if not part:
+                continue
+            if education and not fields["gpa"] and re.fullmatch(r"[0-4]\.\d{1,2}(?:\s*/\s*\d(?:\.\d{1,2})?)?", part):
+                fields["gpa"] = part
+            elif not fields["location"] and is_location(part):
+                fields["location"] = part
+            else:
+                part, location = _trailing_location(part)
+                if location and not fields["location"]:
+                    fields["location"] = location
+                    source.use(index, location)
+                texts.append((index, part))
+                continue
+            source.use(index, part)
+    return {"texts": texts, **fields}
+
+
+def _education(source: _Source, fields: dict) -> dict:
+    texts = fields["texts"]
+    school = next((text for text in texts if _SCHOOL.search(text[1]) and not _DEGREE.search(text[1])), None) \
+        or next((text for text in texts if _SCHOOL.search(text[1])), None)
+    degree = next((text for text in texts if text is not school and _DEGREE.search(text[1])), None)
+    rest = [text for text in texts if text is not school and text is not degree]
+    school = school or (rest.pop(0) if rest else None)
+    degree = degree or (rest.pop(0) if rest else None)
+    for index, text in filter(None, [school, degree, *rest]):
+        source.use(index, text)
+    return _node("education", organization=school[1] if school else "", location=fields["location"], date=fields["date"],
+                 degree=degree[1] if degree else "", gpa=fields["gpa"],
+                 details=[_node("detail", label="", value=text) for _, text in rest])
+
+
+def _experience(source: _Source, fields: dict) -> dict:
+    texts = fields["texts"]
+    if len(texts) == 1:
+        index, text = texts[0]
+        parts = re.split(r"\s+at\s+|,\s+|\s+-\s+", text, maxsplit=1)
+        if len(parts) == 2 and (_keyword_score(parts[0], _TITLE_WORDS) > _keyword_score(parts[0], _ORG_WORDS)
+                                or _keyword_score(parts[1], _TITLE_WORDS) > _keyword_score(parts[1], _ORG_WORDS)):
+            texts = [(index, parts[0].strip()), (index, parts[1].strip())]
+    lean = lambda text: _keyword_score(text[1], _TITLE_WORDS) - _keyword_score(text[1], _ORG_WORDS)
+    role = max(texts, key=lean, default=None)
+    role = role if role and lean(role) > 0 else None
+    rest = [text for text in texts if text is not role]
+    organization = min(rest, key=lean, default=None)
+    organization = organization if organization and lean(organization) < 0 else (rest[0] if rest else None)
+    rest = [text for text in rest if text is not organization]
+    role = role or (rest.pop(0) if rest else None)
+    # A second column on the organization's own line is its location.
+    place = next((text for text in rest if organization and text[0] == organization[0]), None) if not fields["location"] else None
+    rest = [text for text in rest if text is not place]
+    location = place[1] if place else fields["location"]
+    for index, text in filter(None, [organization, role, place]):
+        source.use(index, text)
+    return _node("experience", organization=organization[1] if organization else "", location=location,
+                 date=fields["date"], role=role[1] if role else "", bullets=[])
+
+
+def _place(source: _Source, item: dict) -> None:
+    for index in item["idx"]:
+        source.use(index, _BULLET.sub("", _collapse(source.lines[index])))
+
+
+def _bullet(source: _Source, item: dict) -> dict:
+    _place(source, item)
+    return _node("bullet", text=item["text"], level=item.get("level", 0))
+
+
+def _entries(source: _Source, indexes: list[int], mode: str) -> tuple[list[dict], list[dict], list[dict]]:
+    """Entries of a dated section. Returns (education, experience, list rows); empty when it is not dated."""
+    segments = _segments(_items(source, indexes))
+    if mode != "education" and not any(segment["head"] and (any(item["kind"] == "date" for item in segment["head"])
+                                                            or any(item["kind"] == "bullet" for item in segment["body"]))
+                                       for segment in segments):
+        return [], [], []
+    education, experience, rows, owner = [], [], [], None
+    for segment in segments:
+        if "tx" in segment:
+            source.whole.update(segment["tx"]["idx"])
+            owner = _node("transaction", title=segment["tx"]["text"], bullets=[])
+            experience.append(owner)
+            continue
+        if segment["transactions"]:
+            for item in segment["head"]:
+                source.use(item["idx"][0], item["text"])
+                owner = _node("transaction", title=_collapse(item["text"]), bullets=[])
+                experience.append(owner)
+            heads = []
+        else:
+            heads = _split_by_dates(segment["head"]) if segment["head"] else []
+        for head in heads:
+            fields = _header_fields(source, head, mode == "education")
+            is_school = mode == "education" or (mode == "auto" and any(_SCHOOL.search(text) or _DEGREE.search(text) for _, text in fields["texts"]))
+            owner = _education(source, fields) if is_school else _experience(source, fields)
+            (education if is_school else experience).append(owner)
+        if owner is None:
+            continue  # body lines before any header stay in Text to review
+        bulleted = False
+        for item in segment["body"]:
+            text = item.get("text", "")
+            if item["kind"] == "guide":
+                last = (owner.get("bullets") or [None])[-1]
+                if last and last["type"] == "bullet":
+                    if last.get("targetLines", 0) >= 6:
+                        raise ValueError("A bullet line guide cannot exceed 6 lines.")
+                    last["targetLines"] = last.get("targetLines", 0) + 1
+                    source.whole.update(item["idx"])
+                continue
+            if owner["type"] == "education":
+                detail = _DETAIL.match(text)
+                label, value = detail.groups() if detail else ("", text)
+                if re.fullmatch(r"(?i)(?:cumulative |overall |major )?gpa", label.strip()) and not owner["gpa"]:
+                    owner["gpa"] = value.strip()
+                elif not owner["degree"] and not detail and _DEGREE.search(text):
+                    gpa = _GPA.search(text)
+                    if gpa and not owner["gpa"]:
+                        owner["gpa"], text = gpa.group(1) or gpa.group(2), text.replace(gpa.group(), " ")
+                    owner["degree"] = _collapse(text).strip(" ,;|")
+                else:
+                    owner["details"].append(_node("detail", label=label.strip(), value=_collapse(value)))
+                _place(source, item)
+                continue
+            if mode == "auto" and item["kind"] == "detail" and bulleted:
+                rows.append(_node("labeled", label=item["text"].split(":", 1)[0].strip(), value=_collapse(item["text"].split(":", 1)[1])))
+                _place(source, item)
+                continue
+            bulleted = bulleted or item["kind"] == "bullet"
+            owner["bullets"].append(_bullet(source, item))
+    return education, experience, rows
+
+
+def _rows(source: _Source, indexes: list[int], *, paragraphs: bool = False) -> list[dict]:
+    """Labeled rows ('Label: value', 'Label<tab>value' or plain lines); wrapped lines join the row above."""
+    rows, previous = [], None
+    for index in indexes:
+        line = source.lines[index]
+        if not line or re.fullmatch(r"[_`]+", line):
+            previous = None
+            source.whole.add(index)
+            continue
+        bullet = _BULLET.match(line)
+        text = line[bullet.end():].strip() if bullet and line[bullet.end():].strip() else line
+        source.use(index, _collapse(text))
+        if previous and not bullet and (paragraphs or text[:1].islower() or previous["value"].endswith((",", "&", "/", "-", ";", " and"))):
+            previous["value"] += " " + _collapse(text)
+            continue
+        detail = _DETAIL.match(text)
+        columns = re.split(r"\t+|\s{2,}", text, maxsplit=1)
+        if detail and len(detail.group(1).split()) <= 5:
+            label, value = detail.groups()
+        elif len(columns) == 2 and len(columns[0].split()) <= 3 and not re.search(r"\d", columns[0]):
+            label, value = columns
+        else:
+            label, value = "", text
+        previous = _node("labeled", label=_collapse(label), value=_collapse(value))
+        rows.append(previous)
+    return rows
+
+
+def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
+    """Split into the header band and (heading index, kind, title, line indexes) blocks."""
+    lines = source.lines
+    nonblank = [index for index, line in enumerate(lines) if line]
+
+    def next_dated(position):
+        following = nonblank[position + 1:position + 2]
+        return bool(following) and not _is_contact(lines[following[0]]) and bool(line_date(lines[following[0]]))
+
+    band, blocks, position = [], [], 0
+    while position < len(nonblank):
+        line = lines[nonblank[position]]
+        if (heading_kind(line) or TRANSACTION_HEADING.match(line) or _BULLET.match(line)
+                or (not _is_contact(line) and (line_date(line) or (position and next_dated(position))))):
+            break
+        band.append(nonblank[position])
+        position += 1
+    current = (None, "auto", "", [])
+    for index in range(nonblank[position] if position < len(nonblank) else len(lines), len(lines)):
+        line = lines[index]
+        bulleted = _BULLET.match(line) and not re.fullmatch(r"[-–—*o]+", line)
+        later = [later for later in nonblank if later > index][:1]
+        kind = None if bulleted or not line else heading_kind(line)
+        if not kind and line and not bulleted and _caps_heading(line) and not (later and line_date(lines[later[0]])):
+            kind = "generic"
+        if kind and not TRANSACTION_HEADING.match(line):
+            if current[0] is not None or current[3]:
+                blocks.append(current)
+            source.whole.add(index)
+            current = (index, kind, heading_title(line), [])
+        else:
+            current[3].append(index)
+    if current[0] is not None or current[3]:
+        blocks.append(current)
+    return band, blocks
+
+
+def _structure(lines: list[str]) -> tuple[_Source, dict, list[dict], list[str]]:
+    source = _Source(lines)
+    personal = _node("personal", name="", address="", phone="", email="", website="")
+    sections, notes, profile = [], [], []
+    band, blocks = _blocks(source)
+
+    def section(kind, title, entries):
+        sections.append({"id": new_id("section"), "type": kind, "title": title, "hidden": False, "entries": entries})
+
+    def contact_lines(indexes):
+        for index in indexes:
+            line = source.lines[index]
+            if re.match(r"(?i)^(?:resume|curriculum vitae|cv)$", line) or _PAGE_MARK.match(line):
+                source.whole.add(index)
+                continue
+            placed, pieces = take_contact(line, personal)
+            source.use(index, *placed)
+            if pieces and not personal["name"] and len(pieces[0].split()) <= 6 and not re.search(r"\d", pieces[0]):
+                personal["name"] = pieces.pop(0)
+                source.use(index, personal["name"])
+            if pieces:
+                profile.append(index)
+
+    contact_lines(band)
+    for heading, kind, title, indexes in blocks:
+        if kind == "contact":
+            contact_lines(indexes)
+            continue
+        # A repeated page header (the name again, page numbers) is not content.
+        for index in indexes:
+            line = source.lines[index]
+            if line and (_PAGE_MARK.match(line) or (personal["name"] and re.match(re.escape(personal["name"]) + r"(?:\s*[-–|,]\s*page\s*\d+|\s+continued)?$", line, re.I))):
+                source.whole.add(index)
+        indexes = [index for index in indexes if index not in source.whole]
+        if kind in {"summary", "list"}:
+            rows = _rows(source, indexes, paragraphs=kind == "summary")
+            section("skills", title, rows)
+            continue
+        mode = "education" if kind == "education" else "auto" if heading is None else "experience"
+        education, experience, rows = _entries(source, indexes, mode)
+        if heading is None:
+            if education:
+                section("education", "Education", education)
+            if experience:
+                section("experience", "Experience", experience)
+            if rows:
+                section("skills", "Skills", rows)
+            continue
+        if education or experience:
+            section("education" if kind == "education" else "experience", title, education + experience)
+            continue
+        section("skills", title, _rows(source, indexes))
+        if kind == "experience":
+            notes.append(f"No dated roles were recognized under “{title}”. Its lines are kept as text rows; check them.")
+    if profile:
+        rows = _rows(source, profile)
+        for row in rows:
+            row["value"] = _collapse(" | ".join(part for part in _CONTACT_SEPARATORS.split(row["value"]) if not _is_contact(part)))
+        sections.insert(0, {"id": new_id("section"), "type": "skills", "title": "Profile", "hidden": False, "entries": rows})
+    interleaved = sum(len([part for part in re.split(r"\t+|\s{3,}", line) if part.strip()]) > 1
+                      and any(heading_kind(part) or _BULLET.match(part.strip()) for part in re.split(r"\t+|\s{3,}", line)[1:])
+                      for line in lines if line)
+    if interleaved >= 2:
+        notes.append("This text looks like two columns pasted side by side. Paste one column at a time, or upload the PDF.")
+    return source, personal, sections, notes
+
+
+def _node_count(sections: list[dict]) -> int:
+    return sum(1 for _ in iter_nodes({"sections": sections}))
+
+
+def import_text(text: str, label: str = "Pasted resume", *, source_kind: str = "pasted-text", preserve_unmapped: bool = False) -> dict:
+    """Parse resume text. preserve_unmapped keeps unplaced lines in Text to review (one row each)."""
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("Pasted resume text is empty.")
+    if len(text) > 100_000:
+        raise ValueError("Pasted resume text is too long.")
+    lines = [clean_line(line) for line in text.splitlines()]
+    trailing_markers = sum(len(match.group()) for line in lines if not re.fullmatch(r"[_`]+", line) and (match := re.search(r"[_`]+$", line)))
+    lines = [line if re.fullmatch(r"[_`]+", line) else re.sub(r"[_`]+$", "", line).rstrip() for line in lines]
+    if not any(line and not re.fullmatch(r"[_`]+", line) for line in lines):
+        raise ValueError("No usable resume text was found.")
+
+    # Keep the whole structure within the node limit: parse the longest prefix that fits
+    # and carry the rest, unparsed, into Text to review.
+    budget = MAX_RESUME_NODES - 12
+    source, personal, sections, notes = _structure(lines)
+    cut = len(lines)
+    if _node_count(sections) + len(source.unplaced()) > budget:
+        low, high = 0, len(lines)
+        while low < high:
+            middle = (low + high + 1) // 2
+            trial = _structure(lines[:middle])
+            fits = _node_count(trial[2]) + min(len(trial[0].unplaced()), 20) <= budget
+            low, high = (middle, high) if fits else (low, middle - 1)
+        cut = low
+        source, personal, sections, notes = _structure(lines[:cut])
+        notes.append(f"This resume has more than {MAX_RESUME_NODES} items, the most one resume can hold. "
+                     f"Everything after line {cut} is kept unsorted in {REVIEW_TITLE}.")
+
+    resume = blank_resume()
+    name = personal["name"]
+    resume.update(
+        id=new_id("resume"),
+        title=heading_title(name) if name and label in {"", "Pasted resume"} else f"Imported — {Path(label).stem}" if label else "Imported resume",
+        createdAt=utc_now(), updatedAt=utc_now(),
+        source={"kind": source_kind, "label": label, "needsReview": True},
+        reviewFlags=[{"id": new_id("review"), "severity": "major", "message": "Check that the imported names, dates and details match your original file."}],
+    )
+    personal_section = next(section for section in resume["sections"] if section["type"] == "personal")
+    personal_section["entries"] = [personal]
+    resume["sections"] = [personal_section, *sections]
+    flag = lambda severity, message: resume["reviewFlags"].append({"id": new_id("review"), "severity": severity, "message": message})
+    for note in notes:
+        flag("major", note)
+    if trailing_markers:
+        flag("minor", f"Removed {trailing_markers} trailing underscore/backtick layout marker(s) during import.")
+    guides = sum(bullet.get("targetLines", 0) for bullet, _ in iter_nodes(resume) if bullet.get("type") == "bullet")
+    if guides:
+        flag("minor", f"Preserved {guides} of {sum(bool(re.fullmatch(r'[_`]+', line)) for line in lines)} underscore/backtick guide line(s) as bullet length targets; review each target.")
+    if not name:
+        flag("major", "No name was found at the top. Add it under Personal information.")
+
+    unplaced = [_collapse(source.lines[index]) for index in source.unplaced()]
+    overflow = [_collapse(line) for line in lines[cut:] if line]
+    if preserve_unmapped and (unplaced or overflow):
+        rows = unplaced if len(unplaced) <= 20 else ["\n".join(unplaced)]
+        rows += ["\n".join(overflow)] if overflow else []
+        resume["sections"].append({"id": new_id("section"), "type": "skills", "title": REVIEW_TITLE, "hidden": False,
+                                   "entries": [_node("labeled", label="", value=row[start:start + 10_000])
+                                               for row in rows for start in range(0, len(row), 10_000)]})
+        flag("major", f"{len(unplaced) + len(overflow)} line(s) need placement. They are kept in {REVIEW_TITLE}; move each to the right section before exporting.")
+    elif unplaced or overflow:
+        flag("minor", f"{len(unplaced) + len(overflow)} imported line(s) could not be mapped confidently.")
+    return validate_resume(resume)
