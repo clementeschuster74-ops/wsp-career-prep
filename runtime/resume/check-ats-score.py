@@ -145,10 +145,25 @@ analyze_resume(long_job, as_of=TODAY)
 assert __import__("time").perf_counter() - started < 10
 
 today = __import__("datetime").date(2026, 10, 10)
-for good in ("May 2024", "Sept. 2023", "07/2024", "2024", "Summer 2025", "Expected May 2027", "07/2024 - Present", "June 2023 – August 2023", "2022 to 2024"):
+for good in ("May 2024", "Sept. 2023", "07/2024", "2024", "Summer 2025", "Expected May 2027", "07/2024 - Present", "June 2023 – August 2023", "2022 to 2024", "2022-09 – present", "Jul ’24"):  # what the importer reads, and only that
     assert date_problem(good, today) is None, good
-assert date_problem("a while ago", today) == "not-a-date" and date_problem("Jul ’24", today) == "not-a-date"
+assert date_problem("a while ago", today) == "not-a-date" and date_problem("Q3 2026", today) == "not-a-date"
 assert date_problem("August 2024 – July 2024", today) == "reversed" and date_problem("July 2030 – Present", today) == "reversed"
+assert date_problem("2022-09 – 2021-03", today) == "reversed"
+# Our own export reads back what the import read: a date remark inside a title, a school-leaving qualification as the degree,
+# and a heading over an entry that names its own organization (recognized or not).
+own = deepcopy(demo)
+first_job = section(own, "experience")["entries"][0]
+first_job["role"] = "Senior Associate, Coverage (Associate 2021 – 2023)"
+first_job["date"] = "2022-09 – Present"
+school = section(own, "education")["entries"][0]
+school["degree"] = "A Levels: Mathematics (A*), Economics (A*), Physics (A)"
+leadership = next(s for s in own["sections"] if s["title"].lower().startswith("leadership"))
+for title, recognized in (("Positions of Responsibility", True), ("Things I Have Led", False)):
+    leadership["title"] = title
+    result, rows = failed(own)
+    assert [r["field"] for r in rows] == ([] if recognized else ["title"]), (title, rows)
+    assert earned(result, "entries") == 25, (title, result["components"])
 
 # Line-ending typography is reviewed, never deducted.
 bullet = next(b for e in section(demo, "experience")["entries"] for b in e.get("bullets", []) if b.get("type") == "bullet")
