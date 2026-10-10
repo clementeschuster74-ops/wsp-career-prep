@@ -3166,6 +3166,7 @@ async function sendCoachMessage({ retry = false, mode = "auto", prompt = "", voi
   const messages = session.messages;
   const focus = selectionId !== RESUME_ROOT_ID && findNode(resume, selectionId)
     ? { resumeId: resume.id, revision: resume.revision, nodeId: selectionId, label: cleanInline(selectionLabel(selectionId)).slice(0, 120), ...(selectedLine ? { selectedLine } : {}) } : null;
+  if (!retry && !voice && messages.at(-1)?.role === "user" && messages.at(-1).content === content) messages.pop();
   if (!retry && !voice) messages.push({ role: "user", content, ...(focus ? { focus } : {}) });
   // The voice transcript is already in the conversation. Exclude any spoken
   // acknowledgement after it so the editing request still ends with the user.
@@ -4021,13 +4022,17 @@ function focusField(nodeId, field, surface = "editor") {
   requestAnimationFrame(reveal);
 }
 
+function matchKeywords(title, note, keywords) {
+  return keywords?.length ? `<section class="match-keywords"><h3>${title}</h3><p>${note}</p><ul>${keywords.map(keyword => `<li>${escapeHtml(keyword)}</li>`).join("")}</ul></section>` : "";
+}
+
 function renderJobMatch() {
   if (!jobMatch) {
     els.jobSummary.innerHTML = "";
     els.jobResults.innerHTML = "";
     return;
   }
-  els.jobSummary.innerHTML = `<div class="match-line"><strong>${Number.isFinite(jobMatch.score) ? `${jobMatch.score}%` : "—"}</strong><div><h3>${Number.isFinite(jobMatch.score) ? "Evidence match" : "Unassessable evidence match"}</h3><p>${jobMatch.counts.matched} matched · ${jobMatch.counts.partial} partial · ${jobMatch.counts.missing} missing · ${jobMatch.counts.unsupported} unsupported</p></div></div><p>${escapeHtml(jobMatch.explanation)}</p>`;
+  els.jobSummary.innerHTML = `<div class="match-line"><strong>${Number.isFinite(jobMatch.score) ? `${jobMatch.score}%` : "—"}</strong><div><h3>${Number.isFinite(jobMatch.score) ? "Evidence match" : "Unassessable evidence match"}</h3><p>${jobMatch.counts.matched} matched · ${jobMatch.counts.partial} partial · ${jobMatch.counts.missing} missing · ${jobMatch.counts.unsupported} unsupported</p></div></div><p>${escapeHtml(jobMatch.explanation)}</p>${matchKeywords("Missing keywords", "Job terms this resume never uses. Add one only where it is true.", jobMatch.missingKeywords)}${matchKeywords("In your base resume, not this copy", "Tailoring left these out. Add back any that fit this job.", jobMatch.baseKeywords)}`;
   els.jobResults.innerHTML = jobMatch.requirements.map((requirement) => `<details class="requirement ${escapeHtml(requirement.status)}">
     <summary><span>${escapeHtml(requirement.status)}</span><strong>${escapeHtml(requirement.category)}</strong></summary>
     <p>${escapeHtml(requirement.text)}</p>
@@ -4053,7 +4058,7 @@ async function analyzeJob() {
   renderJobMatch();
   els.jobSummary.textContent = "Checking this resume against the job description…";
   try {
-    const result = await api("/api/job-match", { resume, jobText: text });
+    const result = await api("/api/job-match", { resume, jobText: text, baseResume: store.data.resumes.find(item => item.id === resume.baseResumeId) });
     if (requestId !== jobRequestId || !stateIsCurrent(stateToken) || store.current().target.jobText.trim() !== text) {
       if (requestId === jobRequestId) els.jobSummary.innerHTML = `<p role="alert">The resume or job description changed. Check the match again.</p>`;
       return;

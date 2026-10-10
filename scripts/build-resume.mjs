@@ -60,7 +60,22 @@ const voiceReplacements = [
   ['  if (!bootstrap.voice?.configured) {', '  if (mode !== "live" && !bootstrap.voice?.configured) {'],
   ['!voiceSupported() || !bootstrap.voice?.configured;', '!voiceSupported() || (lastCoachVoiceMode !== "live" && !bootstrap.voice?.configured);'],
 ];
-for (const [before, after] of [...motionReplacements, ...voiceReplacements]) {
+// Check job match sends a tailored copy's base resume and lists the keyword gaps the engine finds
+// (runtime/resume/keyword_gaps.py, after Resume-Matcher) under the evidence match.
+const jobMatchReplacements = [
+  ['    const result = await api("/api/job-match", { resume, jobText: text });',
+    '    const result = await api("/api/job-match", { resume, jobText: text, baseResume: store.data.resumes.find(item => item.id === resume.baseResumeId) });'],
+  ['<p>${escapeHtml(jobMatch.explanation)}</p>`;',
+    '<p>${escapeHtml(jobMatch.explanation)}</p>${matchKeywords("Missing keywords", "Job terms this resume never uses. Add one only where it is true.", jobMatch.missingKeywords)}${matchKeywords("In your base resume, not this copy", "Tailoring left these out. Add back any that fit this job.", jobMatch.baseKeywords)}`;'],
+  ['function renderJobMatch() {',
+    'function matchKeywords(title, note, keywords) {\n  return keywords?.length ? `<section class="match-keywords"><h3>${title}</h3><p>${note}</p><ul>${keywords.map(keyword => `<li>${escapeHtml(keyword)}</li>`).join("")}</ul></section>` : "";\n}\n\nfunction renderJobMatch() {'],
+];
+// Sending a failed message again replaces it, so the conversation never shows it twice.
+const coachReplacements = [
+  ['  if (!retry && !voice) messages.push({ role: "user", content, ...(focus ? { focus } : {}) });',
+    '  if (!retry && !voice && messages.at(-1)?.role === "user" && messages.at(-1).content === content) messages.pop();\n  if (!retry && !voice) messages.push({ role: "user", content, ...(focus ? { focus } : {}) });'],
+];
+for (const [before, after] of [...motionReplacements, ...voiceReplacements, ...jobMatchReplacements, ...coachReplacements]) {
   if (application.split(before).length !== 2) throw new Error(`Resume app contract changed: ${before}`);
   application = application.replace(before, after);
 }
