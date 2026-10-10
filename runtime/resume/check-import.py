@@ -611,4 +611,10 @@ assert [bullet["text"] for job in fields(resume)[2] for bullet in job["bullets"]
 resume = import_text(head + "EXPERIENCE\n03/2025 – 08/2025\tKessler Brandt GmbH, Offenbach am Main\nWorking Student, Corporate Banking\n– Prepared credit analyses\n"
                      "01/2024 – 06/2024\tVarela Capital Ltda., Rio de Janeiro\nAnalyst Intern\n– Built comps", preserve_unmapped=True)
 assert [(job["organization"], job["location"]) for job in fields(resume)[2]] == [("Kessler Brandt GmbH", "Offenbach am Main"), ("Varela Capital Ltda.", "Rio de Janeiro")], fields(resume)[2]
+# A long link wrapped mid-word in a narrow column ('.../example-patricia-quinnel' / 'lington') is read whole; a short one keeps the next line.
+for wrapped, link, rest in (("linkedin.com/in/example-patricia-quinnel\nlington", "linkedin.com/in/example-patricia-quinnellington", []),
+                            ("linkedin.com/in/pq\nexcel", "linkedin.com/in/pq", ["excel"])):
+    resume = import_text(f"Pat Quinn\nCONTACT\n{EMAIL}\n{wrapped}\n" + layout(LAYOUTS["pipes"]).split("\n", 2)[2], preserve_unmapped=True)
+    review = [entry["value"] for section in resume["sections"] if section["title"] in {REVIEW_TITLE, "Profile"} for entry in section["entries"]]
+    assert fields(resume)[0]["website"] == link and review == rest, (fields(resume)[0], review)
 print("Resume import checks passed.")
