@@ -630,4 +630,8 @@ assert entries(resume) == [("Harlow Grant LLC", "Summer Analyst", "06/2025 - 08/
 resume = import_text(head + "EDUCATION\nLakeview State University\tMay 2027\nB.S. in Finance\n• GPA: 3.65; Investment Club treasurer\n• Dean's List", preserve_unmapped=True)
 school = fields(resume)[1][0]
 assert (school["gpa"], [detail["value"] for detail in school["details"]]) == ("3.65", ["Investment Club treasurer", "Dean's List"]), school
+# A remark dated in parentheses under a header dated in its own column stays in that entry, also as this app's PDF prints it.
+resume = import_text(head + "EDUCATION\nLakeview State University\tMay 2027\nB.S. in Finance\tGPA: 3.65\nInvestment Club treasurer (2024–2025)", preserve_unmapped=True)
+assert entries(resume) == [("Lakeview State University", "B.S. in Finance", "May 2027")], entries(resume)
+assert [detail["value"] for detail in fields(resume)[1][0]["details"]] == ["Investment Club treasurer (2024–2025)"], fields(resume)[1]
 print("Resume import checks passed.")
