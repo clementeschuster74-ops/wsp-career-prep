@@ -1739,6 +1739,7 @@ def import_audit_upload(data: dict) -> dict:
         "needsReview": True,
         "sha256": file_hash,
         "sizeBytes": len(raw),
+        "unread": imported["source"].get("unread", []),
     }
     candidate, content_fixes = standardize_resume_candidate(candidate)
 
