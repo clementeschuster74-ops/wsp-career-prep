@@ -194,7 +194,7 @@
       "refersTo": "button-primary",
       "description": "Default primary action: a full pill (`primaryButton`).",
       "html": "<button class=\"ds-btn-primary\">Start drill</button>",
-      "css": ".ds-btn-primary{height:36px;padding:0 14px;border:0;border-radius:9999px;background:var(--color-ink-strong,#0f1318);color:var(--color-page,#fafbfa);font:500 14px/1 Inter,system-ui,sans-serif;transition:background-color 120ms}.ds-btn-primary:hover{background:var(--color-ink,#1f242b)}.ds-btn-primary:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
+      "css": ".ds-btn-primary{height:36px;padding:0 14px;border:0;border-radius:9999px;background:var(--color-ink-strong,#0f1318);color:var(--color-page,#fafbfa);font:500 12.5px/1 Inter,system-ui,sans-serif;transition:background-color 120ms}.ds-btn-primary:hover{background:var(--color-ink,#1f242b)}.ds-btn-primary:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
     },
     {
       "name": "Brand Button",
@@ -202,7 +202,7 @@
       "refersTo": "button-brand",
       "description": "The key action in a flow, such as starting a mock interview: a full pill (`brandButton`).",
       "html": "<button class=\"ds-btn-brand\">Start interview</button>",
-      "css": ".ds-btn-brand{height:36px;padding:0 14px;border:0;border-radius:9999px;background:var(--color-brand,#236747);color:var(--color-page,#fafbfa);font:500 13px/1 Inter,system-ui,sans-serif}.ds-btn-brand:hover{filter:brightness(.95)}.ds-btn-brand:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
+      "css": ".ds-btn-brand{height:36px;padding:0 14px;border:0;border-radius:9999px;background:var(--color-brand,#236747);color:var(--color-page,#fafbfa);font:500 12.5px/1 Inter,system-ui,sans-serif}.ds-btn-brand:hover{filter:brightness(.95)}.ds-btn-brand:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
     },
     {
       "name": "Secondary Button",
@@ -210,7 +210,7 @@
       "refersTo": "button-secondary",
       "description": "Quiet outline action: a full pill (`secondaryButton`). Every filled and outlined text button in the app is a pill.",
       "html": "<button class=\"ds-btn-secondary\">Study the concept</button>",
-      "css": ".ds-btn-secondary{height:36px;padding:0 14px;border:1px solid var(--color-card-border-hover,#bdcdc2);border-radius:9999px;background:var(--color-surface,#fff);color:var(--color-ink,#1f242b);font:400 13px/1 Inter,system-ui,sans-serif;transition:background-color 120ms}.ds-btn-secondary:hover{background:var(--color-row,#edf2ef)}.ds-btn-secondary:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
+      "css": ".ds-btn-secondary{height:36px;padding:0 14px;border:1px solid var(--color-card-border-hover,#bdcdc2);border-radius:9999px;background:var(--color-surface,#fff);color:var(--color-ink,#1f242b);font:400 12.5px/1 Inter,system-ui,sans-serif;transition:background-color 120ms}.ds-btn-secondary:hover{background:var(--color-row,#edf2ef)}.ds-btn-secondary:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
     },
     {
       "name": "Search Field",

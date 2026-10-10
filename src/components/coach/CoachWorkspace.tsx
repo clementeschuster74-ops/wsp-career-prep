@@ -3,6 +3,8 @@ import { Calculator, RefreshCw } from 'lucide-react'
 import { navigate } from '@/lib/router'
 import { goToPage } from '@/lib/lastPlace'
 import { workspaceOrigin } from '@/lib/workspace'
+import { cn } from '@/lib/utils'
+import { primaryButton } from '@/components/shared/buttons'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { Skeleton } from '@/components/shared/Skeleton'
 import { useRole } from '@/lib/role'
@@ -199,7 +201,7 @@ export function CoachWorkspace({ view, active = true }: { view: CoachView; activ
             {origin && (
               <>
                 <button
-                  className="flex h-11 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-page"
+                  className={cn(primaryButton, 'min-h-11 gap-2 px-4 text-sm')}
                   onClick={() => {
                     setStatus('loading')
                     setAttempt((n) => n + 1)

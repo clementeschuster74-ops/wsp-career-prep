@@ -853,7 +853,7 @@ function ResultCard({
               key={o.label}
               type="button"
               onClick={o.onClick}
-              className="flex flex-col items-start justify-start rounded-full border border-card-border-hover px-5 py-2.5 text-left transition-colors hover:bg-row"
+              className="flex flex-col items-start justify-start rounded-lg border border-card-border-hover px-3 py-2.5 text-left transition-colors hover:bg-row"
             >
               <span className="block text-[13.5px] font-medium">{o.label}</span>
               <span className="mt-0.5 block text-[12.5px] leading-snug text-card-body">

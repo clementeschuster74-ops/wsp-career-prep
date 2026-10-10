@@ -3,7 +3,7 @@ import { useId, useRef, useState } from 'react'
 import { Modal } from '@/components/shared/Modal'
 import { numberOf, type Question } from '@/data/questions'
 import { cn } from '@/lib/utils'
-import { brandButton, primaryButton } from '@/components/shared/buttons'
+import { brandButton, primaryButton, quietButton } from '@/components/shared/buttons'
 // The question catalog the Coach's report service checks reports against (the Coach is built from
 // the same questions, so it's the version its server expects).
 import { catalogVersion } from '../../../runtime/coach/src/data/questionBankCatalog.lock.json'
@@ -200,7 +200,7 @@ export function ReportDialog({ question, onClose }: { question: Question; onClos
               <button
                 type="button"
                 data-close
-                className="flex h-11 items-center rounded-full px-4 text-[14px] font-medium text-ink hover:bg-row"
+                className={cn(quietButton, 'min-h-11 px-4 text-[14px] font-medium text-ink')}
               >
                 Cancel
               </button>

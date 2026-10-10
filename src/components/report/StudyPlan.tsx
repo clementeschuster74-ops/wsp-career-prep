@@ -14,7 +14,7 @@ import { useProgress, type StudyPlan } from '@/data/progress'
 import { questionByNumber } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
 import { Modal } from '@/components/shared/Modal'
-import { primaryButton, secondaryButton } from '@/components/shared/buttons'
+import { primaryButton, quietButton, secondaryButton } from '@/components/shared/buttons'
 import { daysUntil, useGoals } from '@/lib/goals'
 import { useRole } from '@/lib/role'
 import { navigate, useLocation } from '@/lib/router'
@@ -187,7 +187,7 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
                           type="button"
                           aria-expanded={all}
                           onClick={() => setAll((a) => !a)}
-                          className="mt-1 ml-[68px] min-h-8 rounded-md px-2 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong max-[430px]:ml-0"
+                          className={cn(quietButton, 'mt-1 ml-[66px] max-[430px]:-ml-0.5')}
                         >
                           {all ? 'Show fewer' : `Show ${current.length - VISIBLE} more`}
                         </button>
@@ -204,7 +204,7 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
           <button
             type="button"
             onClick={() => navigate(`${TEST_PATH}?new`)}
-            className={secondaryButton}
+            className={cn(secondaryButton, 'px-3')}
           >
             Retake the test
           </button>
@@ -212,7 +212,7 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
             type="button"
             disabled={building}
             onClick={() => replan(role, goals, progress)}
-            className={secondaryButton}
+            className={cn(secondaryButton, 'px-3')}
           >
             {building ? 'Updating…' : 'Update plan'}
           </button>

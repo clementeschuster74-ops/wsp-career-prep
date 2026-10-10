@@ -35,7 +35,7 @@ import { PAGE_PATH, PLAN_PATH, TEST_PATH } from '@/lib/routes'
 import { speechSupported, useSpeech } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { Bar } from './Dashboard'
-import { primaryButton, secondaryButton } from '@/components/shared/buttons'
+import { primaryButton, quietButton, secondaryButton } from '@/components/shared/buttons'
 
 // The placement test, inside Progress at /progress/test (docs/placement-and-plan.md): a start
 // page, then one question at a time, then the results and the plan built from them. It reuses the
@@ -57,7 +57,7 @@ export function PlacementTest() {
         <button
           type="button"
           onClick={() => navigate(PAGE_PATH['report-card'])}
-          className="touch-target -ml-2 flex min-h-8 items-center gap-1 rounded-md px-2 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong"
+          className={cn(quietButton, 'touch-target -ml-2.5')}
         >
           <ChevronLeft className="size-3.5" strokeWidth={2} />
           Progress
@@ -247,7 +247,7 @@ function Runner({ test }: { test: Placement }) {
         <button
           type="button"
           onClick={() => navigate(PAGE_PATH['report-card'])}
-          className="flex min-h-8 shrink-0 items-center rounded-md px-2 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong"
+          className={cn(quietButton, 'shrink-0')}
         >
           Stop for now
         </button>

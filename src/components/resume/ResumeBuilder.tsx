@@ -135,7 +135,7 @@ export function ResumeBuilder({
               {origin && (
                 <>
                   <button
-                    className={cn(primaryButton, 'min-h-10 gap-2 px-4 text-sm')}
+                    className={cn(primaryButton, 'min-h-11 gap-2 px-4 text-sm')}
                     onClick={() => {
                       setStatus('loading')
                       setAttempt((n) => n + 1)
