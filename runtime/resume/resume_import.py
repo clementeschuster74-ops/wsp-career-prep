@@ -213,7 +213,7 @@ def is_location(text: str, *, strict: bool = False) -> bool:
     if last in US_STATE_ABBREVIATIONS or last in _COUNTRIES:
         return True
     return (not strict and not re.search(r"\d", text) and all(len(part.split()) <= 3 and part.istitle() for part in parts)
-            and not _keyword_score(text, _TITLE_WORDS | _ORG_WORDS) and not _DEGREE.search(text))
+            and not _keyword_score(text, _TITLE_WORDS | _ORG_WORDS | _HEADING_WORDS) and not _DEGREE.search(text))
 
 
 def _trailing_location(text: str) -> tuple[str, str]:
@@ -477,13 +477,13 @@ def _header_fields(source: _Source, head: list[dict], education: bool) -> dict:
             fields["gpa"] = gpa.group(1) or gpa.group(2)
             source.use(index, fields["gpa"])
             text = text.replace(gpa.group(), "\t", 1)
-        parts = [part.strip(" ,;:|·•–—-") for part in _split_columns(text)]
-        parts = [part for part in parts if part]
-        for position, part in enumerate(parts):
+        for part in _split_columns(text):
+            part = part.strip(" ,;:|·•–—-")
+            if not part:
+                continue
             if education and not fields["gpa"] and re.fullmatch(r"[0-4]\.\d{1,2}(?:\s*/\s*\d(?:\.\d{1,2})?)?", part):
                 fields["gpa"] = part
-            # Before a role's last column, only a sure place ('Working Student, Corporate Banking | Bad Homburg' is a title).
-            elif not fields["location"] and is_location(part, strict=not education and position < len(parts) - 1):
+            elif not fields["location"] and is_location(part):
                 fields["location"], fields["where"] = part, index
             else:
                 part, location = _trailing_location(part)
@@ -551,7 +551,9 @@ def _experience(source: _Source, fields: dict, employer: dict | None = None) -> 
     at_place = [text for text in rest if text[0] == fields["where"]] if role is None and len({index for index, _ in texts}) > 1 else []
     organization = at_place[0] if at_place else organization if organization and lean(organization) < 0 else (rest[0] if rest else None)
     rest = [text for text in rest if text is not organization]
-    role = role or (rest.pop(0) if rest else None)
+    # No clear title: a line of its own, before a second column on the organization's line ('Org | Place' / 'Title').
+    role = role or next((text for text in rest if organization and text[0] != organization[0]), rest[0] if rest else None)
+    rest = [text for text in rest if text is not role]
     # A second column on the organization's own line is its location.
     place = next((text for text in rest if organization and text[0] == organization[0]), None) if not fields["location"] else None
     rest = [text for text in rest if text is not place]
