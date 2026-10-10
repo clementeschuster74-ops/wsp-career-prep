@@ -571,7 +571,7 @@ def _experience(source: _Source, fields: dict, employer: dict | None = None) -> 
     node = _node("experience", organization=organization[1] if organization else "", location=location,
                  date=fields["date"], role=role[1] if role else "", bullets=[])
     if role and organization and role[0] == organization[0]:  # both on one line: which comes first, and how sure
-        node["_order"] = (texts.index(role) < texts.index(organization), lean(role) > lean(organization))
+        node["_order"] = (texts.index(role) < texts.index(organization), lean(role) > 0 or lean(organization) < -1)  # sure: a title word, or a name ending in an organization word
     return node
 
 
@@ -716,13 +716,19 @@ def _entries_of(source: _Source, segments: list[dict], mode: str) -> tuple[list[
             else:
                 main_glyph = glyph(item) if item["kind"] == "bullet" else main_glyph
                 owner["bullets"].append(_bullet(source, item))
-    # 'Title | Employer' or 'Employer | Title': a section keeps one order, read from its clear entries.
-    orders = [(entry, entry.pop("_order")) for entry in experience if "_order" in entry]
-    sure = [title_first for _, (title_first, clear) in orders if clear]
-    for entry, (title_first, clear) in orders:
-        if not clear and sure and 2 * sure.count(not title_first) > len(sure):
-            entry["organization"], entry["role"] = entry["role"], entry["organization"]
     return education, experience, rows
+
+
+def _keep_order(sections: list[dict]) -> None:
+    """'Title | Employer' or 'Employer | Title': a section keeps one order, read from its clear entries, or else the
+    file's ('Corporate Finance II | LBO Case Study, team of 4' under Projects, in a file of 'Employer | Title' roles)."""
+    groups = [[(entry, entry.pop("_order")) for entry in section["entries"] if "_order" in entry] for section in sections if section["type"] == "experience"]
+    everywhere = [title_first for orders in groups for _, (title_first, clear) in orders if clear]
+    for orders in groups:
+        sure = [title_first for _, (title_first, clear) in orders if clear] or everywhere
+        for entry, (title_first, clear) in orders:
+            if not clear and sure and 2 * sure.count(not title_first) > len(sure):
+                entry["organization"], entry["role"] = entry["role"], entry["organization"]
 
 
 def _rows(source: _Source, indexes: list[int], *, paragraphs: bool = False) -> list[dict]:
@@ -941,6 +947,7 @@ def _structure(lines: list[str]) -> tuple[_Source, dict, list[dict], list[str], 
         section("skills", title, _rows(source, indexes))
         if kind == "experience":
             notes.append(f"No dated roles were recognized under “{title}”. Its lines are kept as text rows; check them.")
+    _keep_order(sections)
     ends = [start for _, start, _ in spans[1:]] + [len(sections)]
     spans = [(kind, sections[start:end], indexes) for (kind, start, indexes), end in zip(spans, ends)]  # each block's sections and lines
     if profile:

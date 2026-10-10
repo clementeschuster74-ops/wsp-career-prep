@@ -592,4 +592,8 @@ assert [section["title"] for section in resume["sections"]][1:] == ["Career Back
 assert entries(resume) == [("Harlow Grant", "MBA Summer Associate, Leveraged Finance", "Summer 2025"), ("Pine Hollow Outfitters, Inc.", "Store Manager", "2021-24"),
                            ("Pine Hollow Outfitters, Inc.", "Assistant Manager", "2019-21")], entries(resume)
 assert [bullet["text"] for job in fields(resume)[2] for bullet in job["bullets"]] == ["Built the financing model", "Ran a team of 30", "Opened the store"]
+# A section with no clear 'Employer | Title' entry takes the file's order: a course and its project, in a file of employer-first roles.
+resume = import_text(head + "EXPERIENCE\nHarlow Grant | Summer Analyst | Jun 2025 – Aug 2025\n– Built a merger model\nPROJECTS\n"
+                     "Advanced Valuation (FIN 610) | Merger Case, team of 3 | Spring 2025\n– Presented a merger case", preserve_unmapped=True)
+assert entries(resume) == [("Harlow Grant", "Summer Analyst", "Jun 2025 - Aug 2025"), ("Advanced Valuation (FIN 610)", "Merger Case, team of 3", "Spring 2025")], entries(resume)
 print("Resume import checks passed.")
