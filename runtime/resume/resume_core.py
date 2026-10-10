@@ -1120,7 +1120,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
                                  "Move each line into the section it belongs to, or delete it. Text to review blocks download until it's empty.", penalty))
     # Content that runs onto a second page is a length question, not a broken layout: an experienced hire may use two
     # pages, an analyst or intern should fit one. A line whose parts collide is a layout defect at any level.
-    if page_fit and page_fit.get("blocking") is True and "export boundary" in page_fit.get("message", ""):
+    if page_fit and page_fit.get("blocking") is True and page_fit.get("axis") == "vertical":
         years = career_years(resume, today)
         experienced = years is not None and years >= 5
         issues.append(_issue("two-page-resume", "minor" if experienced else "major", page_fit.get("nodeId") or resume["id"], page_fit.get("field") or "sections",
