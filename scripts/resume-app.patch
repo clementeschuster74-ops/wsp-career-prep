@@ -1,16 +1,16 @@
 diff --git a/app.js b/app.js
-index 715acb7..86629e1 100644
+index 715acb7..03f6986 100644
 --- a/app.js
 +++ b/app.js
 @@ -1,14 +1,15 @@
  import { installWorkspaceNavigation } from "./wsp-navigation.mjs";
-+import { atsMarkup, jobMatchCounts, jobMatchMarkup } from "./wsp-ats-score.mjs";
++import { atsMarkup, jobMatchCounts, jobMatchMarkup, qualityMarkup, resumeScore } from "./wsp-ats-score.mjs";
  import { presentationConsistencyFindings } from "./presentation-consistency.mjs";
  import { bindPageEditor } from "./page-editor.mjs";
  import { CoachStorage } from "./coach-storage.mjs";
  import { DESIGN_FIELDS, resolveDesign, validDesignValue, bulletMarker, contactDelimiter, displayEntryDate, experienceGroups } from "./presentation.mjs";
 -import { ResumeStore, STORAGE_KEY, childCollection, deepClone, editorItemHidden, findNode, moveDestination, uid } from "./state.mjs";
-+import { ResumeStore, STORAGE_KEY, childCollection, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid, unreadParts } from "./state.mjs";
++import { RESUME_FIELDS, ResumeStore, STORAGE_KEY, childCollection, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid, unreadParts } from "./state.mjs";
  import { measureBulletLayout, marginFits, renderedTextLines } from "./bullet-layout.mjs";
  import { renderBulletEditor, bindBulletEditors, readBulletEditor } from "./bullet-editor.mjs";
  import { renderInlineFormat, normalizeBulletFormatting, safeInlineHref } from "./inline-format.mjs";
@@ -20,7 +20,7 @@ index 715acb7..86629e1 100644
  import { mountCrm } from "./crm.mjs";
  import { createDocumentWorkspace } from "./docs-workspace.mjs";
  import { loadCoachRichText } from "./coach-renderer.mjs";
-@@ -45,6 +46,8 @@ let analysisError = "";
+@@ -45,11 +46,19 @@ let analysisError = "";
  let reviewDetail = "analysis";
  let consistencyError = "";
  let jobMatch;
@@ -29,7 +29,18 @@ index 715acb7..86629e1 100644
  let proposalBundle;
  let marginRefine = false;
  let saveTimer;
-@@ -67,7 +70,6 @@ const VOICE_PALETTE_KEY = "ai-resume-builder:voice-palette:v1";
+ let storageError;
+ let analysisStateToken;
++// The AI quality review behind the Resume score (/api/quality-review): it runs after a pause in editing.
++let qualityReview = null;
++let qualityStateToken;
++let qualityError = "";
++let qualityController = null;
++let qualityTimer;
+ const rejectedDrafts = new Map();
+ let analysisTimer;
+ let fitFrame;
+@@ -67,7 +76,6 @@ const VOICE_PALETTE_KEY = "ai-resume-builder:voice-palette:v1";
  const VOICE_ORB_VISIBILITY_KEY = "ai-resume-builder:voice-orb-visible:v1";
  let pendingScoreMessage = false;
  let analysisRequestId = 0;
@@ -37,7 +48,7 @@ index 715acb7..86629e1 100644
  let previewZoom = "fit";
  let previewEditing = false;
  let previewReadZoom = "fit";
-@@ -125,6 +127,9 @@ const TEMPLATE_CHOICES = [["classic", "Finance", "Traditional serif · centered
+@@ -125,6 +133,9 @@ const TEMPLATE_CHOICES = [["classic", "Finance", "Traditional serif · centered
  const RESUME_ACCENTS = new Set(["ink", "primary-blue", "program-blue", "corporate-slate", "orange"]);
  const COACH_MESSAGE_LIMIT = 8;
  const COACH_INPUT_LIMIT = 8000;
@@ -47,7 +58,7 @@ index 715acb7..86629e1 100644
  const COACH_ARCHIVE_LIMIT = 1500000; // Keep all chats; report the limit instead of dropping older messages.
  const COMPACT_WORKSPACE = "(max-width: 1100px)";
  const ONE_PANE_WORKSPACE = "(max-width: 700px)";
-@@ -299,7 +304,7 @@ async function api(path, body, { signal } = {}) {
+@@ -299,7 +310,7 @@ async function api(path, body, { signal } = {}) {
    });
    const payload = await response.json().catch(() => ({ error: { code: "UNREADABLE_RESPONSE", message: "The local server returned an unreadable response." } }));
    if (!response.ok) {
@@ -56,7 +67,7 @@ index 715acb7..86629e1 100644
      error.code = payload.error?.code || "REQUEST_FAILED";
      error.status = response.status;
      error.details = payload.error || {};
-@@ -314,9 +319,15 @@ function toast(message, state = "") {
+@@ -314,9 +325,15 @@ function toast(message, state = "") {
    els.toast.dataset.state = state;
    els.toast.hidden = false;
    clearTimeout(toast.timer);
@@ -72,7 +83,7 @@ index 715acb7..86629e1 100644
  function setStatus(element, message, state = "") {
    const changed = element.textContent !== message;
    if (element.id === "import-state") {
-@@ -447,7 +458,8 @@ function fieldControl(node, field, label, { multiline = false, placeholder = "",
+@@ -447,7 +464,8 @@ function fieldControl(node, field, label, { multiline = false, placeholder = "",
  function editorNodeLabel(node, maxLength = Array.isArray(node.entries) ? Infinity : 80) {
    if (node.type === "bullet" && (!node.text?.trim() || isBulletGuide(node.text))) return "New bullet";
    if (node.type === "labeled" && !node.label && !node.value) return "New label";
@@ -82,7 +93,7 @@ index 715acb7..86629e1 100644
  }
  
  function itemVisibility(node, label = editorNodeLabel(node)) {
-@@ -471,20 +483,20 @@ function itemActions(node, { allowHide = true, allowDelete = true } = {}) {
+@@ -471,20 +489,20 @@ function itemActions(node, { allowHide = true, allowDelete = true } = {}) {
      <button type="button" class="quiet icon-button" data-action="item-options" data-node-id="${id}" popovertarget="actions-${id}" aria-label="Actions for ${escapedTarget}" title="Actions for ${escapedTarget}"><img class="figma-icon" src="assets/figma/item-more.svg" width="18" height="18" alt="" aria-hidden="true" /></button>
      <div id="actions-${id}" class="item-action-menu" popover role="group" aria-label="Actions for ${escapedTarget}">
        ${node.type === "bullet" ? `<button type="button" class="quiet compact" data-action="duplicate-bullet" data-node-id="${id}" aria-label="Duplicate bullet: ${escapedTarget}"><img class="figma-icon" src="assets/figma/menu-duplicate.svg" width="20" height="20" alt="" aria-hidden="true" />Duplicate bullet</button>` : ""}
@@ -106,7 +117,7 @@ index 715acb7..86629e1 100644
          <strong${section ? ` title="${escapeHtml(label)}"` : ""}>${node.type === "bullet" ? `<span class="bullet-heading-label">Bullet ${bulletIndex + 1}</span><span class="bullet-heading-preview">${escapeHtml(label)}</span>` : escapeHtml(label)}</strong>
          <span class="disclosure-chevron" aria-hidden="true"></span>
        </summary>
-@@ -493,6 +505,7 @@ function editorDisclosure(node, content, { className = "entry-editor", label = e
+@@ -493,6 +511,7 @@ function editorDisclosure(node, content, { className = "entry-editor", label = e
      ${section ? `<span class="section-name-field" hidden><input class="section-title-input" type="text" aria-label="Section title" data-node-id="${escapeHtml(node.id)}" data-field="title" data-surface="editor" value="${escapeHtml(node.title)}" /></span>` : ""}
      ${itemActions(node, { allowHide: node.type !== "bullet" })}
      ${quickActions}
@@ -114,7 +125,7 @@ index 715acb7..86629e1 100644
    </article>`;
  }
  
-@@ -507,11 +520,11 @@ function bulletEditor(bullet, parentType) {
+@@ -507,11 +526,11 @@ function bulletEditor(bullet, parentType) {
        ["edit-bullet", "Edit bullet", '<path d="m16 3 5 5-12 12H4v-5L16 3Zm-2 2 5 5"/>'],
        ["copy-bullet", "Copy bullet"],
        ["toggle-hidden"],
@@ -128,7 +139,7 @@ index 715acb7..86629e1 100644
      ${level}
    `, { className: "bullet-editor", label: editorNodeLabel(bullet, Infinity), quickActions });
  }
-@@ -520,7 +533,7 @@ function addBulletControls(entry) {
+@@ -520,7 +539,7 @@ function addBulletControls(entry) {
    const id = escapeHtml(entry.id);
    return `<div class="add-bullet-controls" role="group" aria-label="Add content to ${escapeHtml(editorNodeLabel(entry))}">
      <button type="button" class="secondary compact" data-action="add-bullet" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add bullet</button>
@@ -137,7 +148,7 @@ index 715acb7..86629e1 100644
      ${entry.type === "experience" ? `<button type="button" class="quiet compact" data-action="add-transaction" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v14h5M4 8h5M12 8h8M12 17h8"/></svg>Add transaction experience</button>` : ""}
    </div>`;
  }
-@@ -582,7 +595,29 @@ function sectionEditor(section) {
+@@ -582,7 +601,29 @@ function sectionEditor(section) {
    return editorDisclosure(section, `
        <div class="entries">${entries || `<p class="empty-state">No entries yet.</p>`}</div>
        ${addControls ? `<div class="add-row">${addControls}</div>` : ""}
@@ -168,7 +179,7 @@ index 715acb7..86629e1 100644
  }
  
  function libraryKind(resume) {
-@@ -631,7 +666,7 @@ function renderResumeLibrary() {
+@@ -631,7 +672,7 @@ function renderResumeLibrary() {
    }
    els.resumeLibraryPanel.setAttribute("aria-labelledby", `resume-library-tab-${resumeLibraryTab}`);
    const query = cleanInline(els.resumeLibrarySearch.value).toLocaleLowerCase();
@@ -177,7 +188,7 @@ index 715acb7..86629e1 100644
    const label = resumeLibraryTab === "tailored" ? "tailored" : "base";
    els.resumeLibraryResults.textContent = query
      ? `${resumes.length} ${label} resume${resumes.length === 1 ? " matches" : "s match"} “${els.resumeLibrarySearch.value.trim()}”.`
-@@ -640,29 +675,30 @@ function renderResumeLibrary() {
+@@ -640,29 +681,30 @@ function renderResumeLibrary() {
      const active = resume.id === store.data.activeResumeId;
      const id = escapeHtml(resume.id);
      const title = escapeHtml(resume.title || "Untitled resume");
@@ -214,7 +225,7 @@ index 715acb7..86629e1 100644
    libraryThumbnailObserver?.disconnect();
    libraryThumbnailObserver = new IntersectionObserver(entries => {
      for (const entry of entries) {
-@@ -715,15 +751,17 @@ async function openLibraryResume(resumeId) {
+@@ -715,15 +757,17 @@ async function openLibraryResume(resumeId) {
    els.resumeLibraryDialog.close();
  }
  
@@ -235,7 +246,7 @@ index 715acb7..86629e1 100644
    newResumeFile = null;
    delete $("#new-resume-composer").dataset.dragActive;
    syncNewResumeSource();
-@@ -733,12 +771,12 @@ async function openNewResumeDialog() {
+@@ -733,12 +777,12 @@ async function openNewResumeDialog() {
      pasteImportController?.abort();
      if (els.standardizeDialog.open) {
        if (fromLibrary) els.standardizeDialog.addEventListener("close", () => {
@@ -250,7 +261,7 @@ index 715acb7..86629e1 100644
        return;
      }
      resumeLibraryReturnFocus = null;
-@@ -749,14 +787,21 @@ async function openNewResumeDialog() {
+@@ -749,14 +793,21 @@ async function openNewResumeDialog() {
    }, { once: true });
  }
  
@@ -277,7 +288,7 @@ index 715acb7..86629e1 100644
    setStatus(els.importState, "", "idle");
  }
  
-@@ -957,7 +1002,6 @@ async function standardizeFromResumeLibrary(files, { title = "" } = {}) {
+@@ -957,7 +1008,6 @@ async function standardizeFromResumeLibrary(files, { title = "" } = {}) {
    if (files.length !== 1) {
      resetStandardizationDialog();
      setStatus(els.resumeLibraryState, "Choose one PDF or DOCX at a time. No files were imported.", "error");
@@ -285,7 +296,7 @@ index 715acb7..86629e1 100644
      els.resumeLibraryDropzone.focus({ preventScroll: true });
      return;
    }
-@@ -967,7 +1011,6 @@ async function standardizeFromResumeLibrary(files, { title = "" } = {}) {
+@@ -967,7 +1017,6 @@ async function standardizeFromResumeLibrary(files, { title = "" } = {}) {
    openStandardizationDialog();
    els.standardizeDialog.addEventListener("close", returnToResumeLibrary, { once: true });
    await standardizeResumeFile(file, { title });
@@ -293,7 +304,7 @@ index 715acb7..86629e1 100644
  }
  
  function renderHeader() {
-@@ -1078,6 +1121,9 @@ function applyResumePresentation() {
+@@ -1078,6 +1127,9 @@ function applyResumePresentation() {
      if (input.type === "checkbox") input.checked = activeDesign.format[field] === "on";
      else input.value = designDisplayValue(field, resumePresentation().format[field] ?? (field === "headerAlign" ? "auto" : activeDesign.format[field]));
    }
@@ -303,7 +314,7 @@ index 715acb7..86629e1 100644
    for (const range of $$("[data-design-range]")) updateDesignRange(range, activeDesign.format[range.dataset.designRange]);
    for (const button of $$("[data-design-value]")) button.setAttribute("aria-pressed", String(activeDesign.format[button.dataset.designKey] === button.dataset.designValue));
    for (const button of $$("[data-design-toggle]")) button.setAttribute("aria-pressed", String(Boolean(activeDesign.format[button.dataset.designToggle])));
-@@ -1121,7 +1167,7 @@ function renderDesignControls() {
+@@ -1121,7 +1173,7 @@ function renderDesignControls() {
        return `<fieldset class="design-choice-field"><legend>${label}</legend><div class="design-segments design-segments-${key}">${options.map(([value, text]) => `<button type="button" data-design-key="${key}" data-design-value="${value}" aria-label="${escapeHtml(key === "delimiter" ? ({ bar: "Vertical bar", dot: "Dot", dash: "Dash", diamond: "Diamond", floral: "Floral diamond", none: "None" })[value] : text)}" title="${escapeHtml(text)}" aria-pressed="false">${symbols[value] || text}</button>`).join("")}</div></fieldset>`;
      }
      if (field.color) return `<fieldset class="design-choice-field"><legend>${label}</legend><div class="design-colors">${colors.map(([color, name]) => `<button type="button" class="design-swatch" data-design-key="${key}" data-design-color="${color}" style="--swatch:${color}" aria-label="${label}: ${name}" title="${name}" aria-pressed="false"><span aria-hidden="true"></span></button>`).join("")}<label class="design-custom-color" title="Custom ${label.toLowerCase()}"><span class="visually-hidden">Custom ${label.toLowerCase()}</span><input type="color" id="design-${key}" data-design-field="${key}" aria-label="Custom ${label.toLowerCase()}"></label></div></fieldset>`;
@@ -312,7 +323,7 @@ index 715acb7..86629e1 100644
      const unit = designDisplayValue(key, 72) === 1 ? "in" : field.unit;
      const unitDescription = { in: "inches", pt: "points", "×": "Line height multiplier" }[unit];
      return `<div class="design-field"><label for="design-${key}">${label}</label>${descriptions[key] ? `<p class="design-help visually-hidden" id="help-${key}">${descriptions[key]}</p>` : ""}<div class="design-slider-field"><input type="range" data-design-range="${key}" min="${field.min}" max="${field.max}" step="any" aria-label="${label} slider"><span class="design-number"><input id="design-${key}" data-design-field="${key}" type="number" min="${designDisplayValue(key, field.min)}" max="${designDisplayValue(key, field.max)}" step="any" inputmode="decimal" aria-describedby="unit-${key}${descriptions[key] ? ` help-${key}` : ""}"><span aria-hidden="true">${unit}</span><span id="unit-${key}" class="visually-hidden">${unitDescription}</span></span></div></div>`;
-@@ -1600,7 +1646,7 @@ function handleSelectionKeydown(event, surface) {
+@@ -1600,7 +1652,7 @@ function handleSelectionKeydown(event, surface) {
          event.target.value = event.target.dataset.originalTitle;
          handleFieldInput(event);
        }
@@ -321,7 +332,7 @@ index 715acb7..86629e1 100644
        event.target.blur();
        event.target.closest(".section-editor-row").querySelector(".section-rename").focus({ preventScroll: true });
        return true;
-@@ -1619,6 +1665,13 @@ function handleSelectionKeydown(event, surface) {
+@@ -1619,6 +1671,13 @@ function handleSelectionKeydown(event, surface) {
      if (!event.repeat) void removeResumeNode(selectedPreviewNodeId, surface);
      return true;
    }
@@ -335,7 +346,7 @@ index 715acb7..86629e1 100644
    if (event.key === "Enter") {
      if (!editSelection(surface)) return false;
      event.preventDefault();
-@@ -1779,6 +1832,23 @@ function renderPreview() {
+@@ -1779,6 +1838,23 @@ function renderPreview() {
    scheduleFitCheck();
  }
  
@@ -359,7 +370,7 @@ index 715acb7..86629e1 100644
  function selectedPreviewModule() {
    return selectedPreviewNodeId
      ? $(`.preview-module[data-draggable-node="${selectorValue(selectedPreviewNodeId)}"]`, els.preview)
-@@ -1788,8 +1858,8 @@ function selectedPreviewModule() {
+@@ -1788,8 +1864,8 @@ function selectedPreviewModule() {
  function updatePreviewRefineControls() {
    const module = selectedPreviewField ? null : selectedPreviewModule();
    const selectedBullet = module?.matches(".resume-bullet");
@@ -370,7 +381,7 @@ index 715acb7..86629e1 100644
    if (!$("#preview-refine-tools").hidden) positionRefineTools();
    $(".preview-header")?.classList.toggle("has-preview-selection", Boolean(module));
  }
-@@ -1890,6 +1960,7 @@ function positionRefineTools() {
+@@ -1890,6 +1966,7 @@ function positionRefineTools() {
  
  function showRefineTools() {
    if (previewEditing || !selectedPreviewModule()?.matches(".resume-bullet")) return;
@@ -378,7 +389,7 @@ index 715acb7..86629e1 100644
    $("#preview-refine-tools").hidden = false;
    positionRefineTools();
  }
-@@ -1990,12 +2061,19 @@ function scheduleFitCheck() {
+@@ -1990,12 +2067,19 @@ function scheduleFitCheck() {
    fitFrame = requestAnimationFrame(measureFit);
  }
  
@@ -398,7 +409,7 @@ index 715acb7..86629e1 100644
    const lineageKey = importLineageKey();
    if (!lineageKey) return "";
    const lineage = activeImportLineage();
-@@ -2018,6 +2096,7 @@ function syncExportControls() {
+@@ -2018,6 +2102,7 @@ function syncExportControls() {
      if (reason) button.title = reason;
      else button.removeAttribute("title");
    }
@@ -406,7 +417,7 @@ index 715acb7..86629e1 100644
    const message = !fitMeasurementPending && overflowNodes.length ? "Fix page overflow before downloading." : reason;
    setStatus(els.downloadState, message || (exporting.size ? `Preparing ${[...exporting].map(format => format.toUpperCase()).join(" and ")}…` : ""), "idle");
    if (!fitMeasurementPending && !overflowNodes.length && reason) setStatus(els.fitState, reason, "warn");
-@@ -2082,6 +2161,7 @@ function patchPeers(origin, nodeId, field, value) {
+@@ -2082,6 +2167,7 @@ function patchPeers(origin, nodeId, field, value) {
      }
    });
    if (node?.type === "bullet" && field === "text") bulletEditors?.syncNode(node);
@@ -414,7 +425,7 @@ index 715acb7..86629e1 100644
    const row = $(`[data-selection-node="${selectorValue(nodeId)}"]`, els.editorSections);
    if (node && row) {
      const label = editorNodeLabel(node);
-@@ -2168,7 +2248,7 @@ function syncAiFitControls() {
+@@ -2168,7 +2254,7 @@ function syncAiFitControls() {
    $("#ai-source-text").textContent = hasText ? node.text : "Add your notes to the conversation to write this bullet.";
    $("#ai-source-text").hidden = node?.type !== "bullet";
    $("#coach-bullet-length").hidden = node?.type !== "bullet";
@@ -423,7 +434,7 @@ index 715acb7..86629e1 100644
    $(".coach-line-limit").hidden = node?.type === "bullet";
    const settings = aiFitSettings();
    if (els.aiFitMode) els.aiFitMode.value = settings.fitMode;
-@@ -2355,7 +2435,7 @@ async function nameCoachConversation(chat, resumeId) {
+@@ -2355,7 +2441,7 @@ async function nameCoachConversation(chat, resumeId) {
        || !message?.trim() || message.length > 6000 || !chat.messages.some(item => item.role === "assistant")) return;
    coachTitleAttempts.add(chat);
    try {
@@ -432,7 +443,7 @@ index 715acb7..86629e1 100644
      if (typeof result.title !== "string" || !result.title.trim() || result.title.length > 60
          || chat.title || !coachThreads.get(resumeId)?.chats.includes(chat) || coachThreads.get(resumeId)?.persistence.retired) return;
      chat.title = result.title.trim();
-@@ -2576,7 +2656,7 @@ function coachJobMarkup(message, index) {
+@@ -2576,7 +2662,7 @@ function coachJobMarkup(message, index) {
    if (!message.jobContext) return "";
    try { jobFields(message.jobContext); } catch { return ""; }
    const evidence = message.jobEvidence && message.researchRevision === store.current().revision && findNode(store.current(), message.jobEvidence);
@@ -441,7 +452,7 @@ index 715acb7..86629e1 100644
  }
  
  function coachAppliedChanges(message) {
-@@ -2896,12 +2976,12 @@ function renderCoach({ scrollToLatest = false } = {}) {
+@@ -2896,12 +2982,12 @@ function renderCoach({ scrollToLatest = false } = {}) {
    const { messages, status } = session;
    let markup = messages.length
      ? messages.map((message, index) => `<article class="coach-message ${escapeHtml(message.role)}" aria-label="${message.role === "user" ? "Your message" : "AI response"}">${message.role === "assistant" ? `<div class="coach-rich-text">${coachReplyMarkup(message)}</div>` : `<p>${escapeHtml(message.content)}</p>`}${coachGradeMarkup(message)}${coachDraftMarkup(message, index)}${coachJobMarkup(message, index)}</article>`).join("")
@@ -456,7 +467,7 @@ index 715acb7..86629e1 100644
    const streamingText = coachStreams.get(session);
    if (streamingText) markup += `<article class="coach-message assistant" data-coach-stream aria-label="AI response" aria-busy="true"><div class="coach-rich-text" inert>${coachReplyMarkup({ content: streamingText })}</div></article>`;
    if (status.state === "loading" && !streamingText) {
-@@ -2929,7 +3009,7 @@ function renderCoach({ scrollToLatest = false } = {}) {
+@@ -2929,7 +3015,7 @@ function renderCoach({ scrollToLatest = false } = {}) {
  function syncCoachControls() {
    const loading = Boolean(coachController);
    els.aiConfiguration.hidden = bootstrap.ai.configured && bootstrap.ai.renderer?.available !== false;
@@ -465,7 +476,7 @@ index 715acb7..86629e1 100644
    const starters = $(".coach-empty-state", els.coachMessages);
    if (starters) {
      const wasHidden = starters.hidden;
-@@ -2953,7 +3033,7 @@ function syncCoachControls() {
+@@ -2953,7 +3039,7 @@ function syncCoachControls() {
      $(".coach-send-icon", els.coachSend).toggleAttribute("hidden", loading);
      $(".coach-stop-icon", els.coachSend).toggleAttribute("hidden", !loading);
      els.coachSend.setAttribute("aria-label", loading ? "Stop Coach response" : "Send message to Coach");
@@ -474,7 +485,7 @@ index 715acb7..86629e1 100644
    }
    if (els.coachRetry) {
      els.coachRetry.hidden = loading || (!coachSession().retryContent && !coachSession().retryJob);
-@@ -3046,7 +3126,7 @@ function initializeCoachOrb() {
+@@ -3046,7 +3132,7 @@ function initializeCoachOrb() {
      syncCoachOrb();
    });
    // Preload is non-blocking: a GPU/bundle failure must never stop the editor.
@@ -483,7 +494,7 @@ index 715acb7..86629e1 100644
      coachOrb = mountVoiceOrb($(".voice-orb"), coachOrbLevel);
      syncCoachOrb();
    }).catch(() => { $(".voice-orb").dataset.renderer = "fallback"; });
-@@ -3063,7 +3143,7 @@ function syncCoachVoiceFeedback() {
+@@ -3063,7 +3149,7 @@ function syncCoachVoiceFeedback() {
      : /credits|billing/i.test(status.textContent) ? "Voice billing needs attention" : "Voice couldn’t connect";
    const retry = $("#coach-voice-retry");
    retry.hidden = limit;
@@ -492,7 +503,7 @@ index 715acb7..86629e1 100644
  }
  
  function dismissCoachVoiceFeedback() {
-@@ -3166,6 +3246,7 @@ async function sendCoachMessage({ retry = false, mode = "auto", prompt = "", voi
+@@ -3166,6 +3252,7 @@ async function sendCoachMessage({ retry = false, mode = "auto", prompt = "", voi
    const messages = session.messages;
    const focus = selectionId !== RESUME_ROOT_ID && findNode(resume, selectionId)
      ? { resumeId: resume.id, revision: resume.revision, nodeId: selectionId, label: cleanInline(selectionLabel(selectionId)).slice(0, 120), ...(selectedLine ? { selectedLine } : {}) } : null;
@@ -500,7 +511,7 @@ index 715acb7..86629e1 100644
    if (!retry && !voice) messages.push({ role: "user", content, ...(focus ? { focus } : {}) });
    // The voice transcript is already in the conversation. Exclude any spoken
    // acknowledgement after it so the editing request still ends with the user.
-@@ -3468,7 +3549,7 @@ function issueAction(issue) {
+@@ -3468,7 +3555,7 @@ function issueAction(issue) {
      return `<button type="button" class="secondary compact" data-add-issue-bullet="${escapeHtml(issue.nodeId)}">Add bullet</button>`;
    }
    const found = findNode(store.current(), issue.nodeId);
@@ -509,7 +520,7 @@ index 715acb7..86629e1 100644
      ? `<button type="button" class="secondary compact" data-issue-ai="${escapeHtml(issue.nodeId)}">Ask AI</button>`
      : "";
    return `<button type="button" class="secondary compact" data-issue-node="${escapeHtml(issue.nodeId)}" data-issue-field="${escapeHtml(issue.field)}">${found?.node.type === "bullet" && issue.field === "text" ? "Edit bullet" : "Edit field"}</button>${ai}`;
-@@ -3479,18 +3560,40 @@ function scoreRingSvg(score) {
+@@ -3479,18 +3566,51 @@ function scoreRingSvg(score) {
    return `<svg viewBox="0 0 40 40" data-tone="${tone}" aria-hidden="true"><circle class="score-track" cx="20" cy="20" r="17"/><circle class="score-progress" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${score === null ? 100 : 100 - score}"/></svg>`;
  }
  
@@ -532,6 +543,17 @@ index 715acb7..86629e1 100644
 +  return Number.isFinite(jobMatch?.score) ? jobMatch.score : null;
 +}
 +
++// With AI on, the Resume score is the quality review scaled by the PDF read-back; with AI off, the
++// read-back and rule checks alone (the quick check).
++function displayedScore() {
++  if (!bootstrap?.ai?.configured) return analysis?.ats?.score ?? null;
++  return qualityReview?.resumeId === store.current().id ? resumeScore(qualityReview, analysis?.ats) : null;
++}
++
++function scoreUpdating() {
++  return analysisStateToken !== store.stateToken() || Boolean(bootstrap?.ai?.configured && !qualityError && qualityStateToken !== store.stateToken());
++}
++
  function renderScoreShortcut({ failed = false } = {}) {
    const button = $("#preview-score");
 -  const current = !failed && !store.current().documentRef && analysis && analysisStateToken === store.stateToken();
@@ -544,8 +566,8 @@ index 715acb7..86629e1 100644
 -  button.lastElementChild.innerHTML = `${label}${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
 -  button.setAttribute("aria-label", `${label}: ${score === null ? "unavailable" : `${score} out of 100`}${scope ? `. ${scope}` : ""}. Open score review`);
 +  const reason = notScored(store.current());
-+  const score = failed || reason || store.current().documentRef ? null : analysis?.ats?.score ?? null;
-+  const updating = score !== null && analysisStateToken !== store.stateToken();
++  const score = failed || reason || store.current().documentRef ? null : displayedScore();
++  const updating = score !== null && scoreUpdating();
 +  const match = jobMatchScore();
 +  const scope = updating ? "Updating…" : match === null ? reason?.scope || "" : `Skill match ${match}`;
 +  const spoken = `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
@@ -559,7 +581,7 @@ index 715acb7..86629e1 100644
  }
  
  function reviewGradeIsCurrent(grade) {
-@@ -3527,7 +3630,7 @@ function checklistRowMarkup(check) {
+@@ -3527,7 +3647,7 @@ function checklistRowMarkup(check) {
    const found = check.nodeId && findNode(store.current(), check.nodeId);
    const units = Array.isArray(check.units) ? check.units : [];
    const pointEffect = Number.isFinite(check.pointEffect) ? check.pointEffect : 0;
@@ -568,7 +590,7 @@ index 715acb7..86629e1 100644
    return `<details class="review-check" data-check-id="${escapeHtml(check.id)}" data-check-status="${escapeHtml(check.status)}">
      <summary><span>${escapeHtml(check.title)}</span><span class="review-check-status">${escapeHtml(REVIEW_CHECK_STATUSES[check.status])}</span></summary>
      <div class="review-check-body"><p class="review-check-points">${escapeHtml(pointCopy)}</p>
-@@ -3553,10 +3656,14 @@ function syncReviewFixControl() {
+@@ -3553,10 +3673,14 @@ function syncReviewFixControl() {
    if (!button) return;
    const reason = store?.current()?.documentRef ? "Use Coach in the document editor for this resume."
      : coachPermission === "read-only" ? "Enable edits in Coach permissions to use AI fixes."
@@ -584,7 +606,7 @@ index 715acb7..86629e1 100644
    $("#review-fix-help").textContent = reason || "Undo anytime.";
    $("#review-fix-help").classList.toggle("visually-hidden", !reason);
  }
-@@ -3568,10 +3675,11 @@ function syncReviewAssessmentControl() {
+@@ -3568,10 +3692,11 @@ function syncReviewAssessmentControl() {
    const session = coachSession();
    const retry = !coachController && session.retryMode === "grade" && Boolean(session.retryContent);
    const reason = store.current().documentRef ? "Full-document assessment is not available. Review mapped text with Coach."
@@ -597,7 +619,7 @@ index 715acb7..86629e1 100644
    button.disabled = Boolean(reason);
    button.textContent = pending ? "Assessing…" : retry ? "Retry assessment" : reviewGradeIsCurrent(latestReviewGrade()) ? "Assess again" : "Assess resume with AI";
    button.setAttribute("aria-busy", String(pending));
-@@ -3589,10 +3697,47 @@ function assessCurrentResume() {
+@@ -3589,10 +3714,53 @@ function assessCurrentResume() {
    void sendCoachMessage({ retry, mode: "grade", prompt: "Review the current resume’s writing, evidence and finished page. Give a concise assessment and actionable priorities without changing facts." });
  }
  
@@ -608,7 +630,7 @@ index 715acb7..86629e1 100644
 +  if (documentMode) scoreView = "resume";
 +  const current = analysis && analysisStateToken === store.stateToken();
 +  const reason = documentMode ? null : notScored(resume);
-+  const score = documentMode || analysisError || reason ? null : analysis?.ats?.score ?? null;
++  const score = documentMode || analysisError || reason ? null : displayedScore();
 +  const match = jobMatchScore();
 +  const jobText = resume.target.jobText?.trim();
 +  const rings = {
@@ -635,7 +657,13 @@ index 715acb7..86629e1 100644
 +    : analysisError ? `Couldn’t check your resume. ${analysisError}`
 +    : !current ? analysis ? "Updating after your edit…" : "Checking your resume…"
 +    : $("#review-source").value === "ai" ? !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment ${aiScore} of 100`
-+    : score === null ? "Score unavailable. Check again." : "Read back from your exported PDF by this app’s resume parser";
++    : !bootstrap.ai.configured ? score === null ? "Score unavailable. Check again." : "Quick check of format and wording rules. AI review is off."
++    : qualityError ? `Couldn’t review quality. ${qualityError}`
++    : qualityStateToken !== store.stateToken() ? score === null ? "Reviewing quality…" : "Updating after your edit…"
++    : score === null ? "Score unavailable. Check again." : "Quality, spelling and how cleanly an ATS reads your PDF";
++  const fieldPicker = $("#resume-field");
++  fieldPicker.closest("label").hidden = !bootstrap.ai.configured || documentMode;
++  fieldPicker.value = resume.target.field || "finance";
 +}
 +
  function renderAnalysis() {
@@ -646,7 +674,7 @@ index 715acb7..86629e1 100644
    const consistency = reviewDetail === "consistency";
    els.issueList.hidden = consistency;
    $("#panel-consistency").hidden = !consistency;
-@@ -3601,8 +3746,6 @@ function renderAnalysis() {
+@@ -3601,8 +3769,6 @@ function renderAnalysis() {
      button.setAttribute("aria-selected", String(active)); button.tabIndex = active ? 0 : -1;
    }
    if (store.current().documentRef || docsWorkspace?.active()) {
@@ -655,7 +683,7 @@ index 715acb7..86629e1 100644
      els.issueList.innerHTML = '<div class="review-empty"><h4>Full-document checks are unavailable</h4><p>Coach can review mapped text, but some document content cannot be checked reliably. Review the full document in the editor before exporting.</p></div>';
      els.consistencySummary.textContent = "Full-document consistency has not been checked.";
      els.consistencyList.innerHTML = "";
-@@ -3612,23 +3755,13 @@ function renderAnalysis() {
+@@ -3612,23 +3778,13 @@ function renderAnalysis() {
    }
    if (consistency) renderConsistency();
    if (analysisError) {
@@ -679,7 +707,7 @@ index 715acb7..86629e1 100644
    if (consistency) return;
    els.issueList.setAttribute("aria-labelledby", `review-${reviewDetail}-tab`);
    if (reviewDetail === "guidance") {
-@@ -3649,10 +3782,10 @@ function renderAnalysis() {
+@@ -3649,10 +3805,11 @@ function renderAnalysis() {
    }
    if (ai) {
      els.issueList.innerHTML = gradeCurrent ? checklistMarkup(grade.checks)
@@ -688,11 +716,12 @@ index 715acb7..86629e1 100644
      return;
    }
 -  els.issueList.innerHTML = current ? checklistMarkup(analysis.checks)
-+  els.issueList.innerHTML = current ? `${scorable(store.current()) ? atsMarkup(analysis.ats, { escapeHtml, fieldAction: issueAction }) : ""}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
++  const quality = bootstrap.ai.configured && qualityStateToken === store.stateToken() ? qualityMarkup(qualityReview, { escapeHtml, fieldAction: issueAction, fieldName: RESUME_FIELDS.get(qualityReview.field) }) : "";
++  els.issueList.innerHTML = current ? `${scorable(store.current()) ? quality + atsMarkup(analysis.ats, { escapeHtml, fieldAction: issueAction }) : ""}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
      : '<div class="review-empty" role="status"><h4>Checking your resume…</h4><p>The updated checklist will appear here.</p></div>';
  }
  
-@@ -3752,9 +3885,33 @@ async function refreshImportedAudit(resume, stateToken, signal, embeddedAudit) {
+@@ -3752,9 +3909,34 @@ async function refreshImportedAudit(resume, stateToken, signal, embeddedAudit) {
    }
  }
  
@@ -718,6 +747,7 @@ index 715acb7..86629e1 100644
  async function runAnalysis({ announce = false } = {}) {
    if (store.current()?.documentRef || docsWorkspace?.active()) return;
    clearTimeout(analysisTimer);
++  scheduleQualityReview();
 +  // Startup shows the library first: check the resume that is opened, not the one behind it.
 +  if (els.resumeLibraryDialog.open) {
 +    els.resumeLibraryDialog.addEventListener("close", scheduleAnalysis, { once: true });
@@ -726,7 +756,7 @@ index 715acb7..86629e1 100644
    analysisController?.abort();
    const controller = new AbortController();
    analysisController = controller;
-@@ -3767,6 +3924,7 @@ async function runAnalysis({ announce = false } = {}) {
+@@ -3767,6 +3949,7 @@ async function runAnalysis({ announce = false } = {}) {
    els.reanalyze.textContent = "Checking resume…";
    els.scoreSummary.setAttribute("aria-busy", "true");
    try {
@@ -734,8 +764,32 @@ index 715acb7..86629e1 100644
      const result = await api("/api/analyze", { resume, sourceText: activeImportLineage()?.parsedText || "" }, { signal: controller.signal });
      if (requestId !== analysisRequestId || !stateIsCurrent(stateToken)) return;
      analysis = result;
-@@ -3803,7 +3961,7 @@ async function runAnalysis({ announce = false } = {}) {
+@@ -3801,9 +3984,31 @@ async function runAnalysis({ announce = false } = {}) {
+   }
+ }
  
++function scheduleQualityReview() {
++  clearTimeout(qualityTimer);
++  qualityController?.abort();
++  if (bootstrap?.ai?.configured && !store.current().documentRef) qualityTimer = setTimeout(runQualityReview, 2500);
++}
++
++async function runQualityReview() {
++  const controller = qualityController = new AbortController();
++  const resume = store.current(), stateToken = store.stateToken();
++  try {
++    const result = await api("/api/quality-review", { resume }, { signal: controller.signal });
++    if (!stateIsCurrent(stateToken)) return;
++    [qualityReview, qualityStateToken, qualityError] = [{ ...result, resumeId: resume.id }, stateToken, ""];
++  } catch (error) {
++    if (error.name === "AbortError" || !stateIsCurrent(stateToken)) return;
++    qualityError = error.message;
++  } finally {
++    if (qualityController === controller) qualityController = null;
++  }
++  renderAnalysis();
++}
++
  function scheduleAnalysis() {
    clearTimeout(analysisTimer);
 -  analysisTimer = setTimeout(runAnalysis, 500);
@@ -743,7 +797,7 @@ index 715acb7..86629e1 100644
  }
  
  function responsiveWorkspace() {
-@@ -3897,7 +4055,7 @@ function setPreviewEditing(editing, { restoreWorkspace = true } = {}) {
+@@ -3897,7 +4102,7 @@ function setPreviewEditing(editing, { restoreWorkspace = true } = {}) {
  function selectWorkspaceMode(mode, { focus = false } = {}) {
    if (!["editor", "preview", "inspector"].includes(mode)) return;
    // Contextual actions can reopen a pane before its outgoing animation finishes.
@@ -752,7 +806,7 @@ index 715acb7..86629e1 100644
    if (previewEditing && mode !== "preview") setPreviewEditing(false, { restoreWorkspace: false });
    document.body.dataset.workspaceMode = mode;
    const tool = WRITING_TABS.find(id => !$(`#panel-${id}`).hidden) || "content";
-@@ -4021,53 +4179,14 @@ function focusField(nodeId, field, surface = "editor") {
+@@ -4021,53 +4226,14 @@ function focusField(nodeId, field, surface = "editor") {
    requestAnimationFrame(reveal);
  }
  
@@ -812,7 +866,7 @@ index 715acb7..86629e1 100644
  }
  
  function proposalFitStatus(count, target, unit) {
-@@ -4346,9 +4465,9 @@ function renderProposals() {
+@@ -4346,9 +4512,9 @@ function renderProposals() {
    $("#copilot-facts-hint").textContent = needsFacts ? "Start here" : els.aiEvidence.value.trim() ? "Added" : "Optional";
    $("#copilot-evidence").required = !intake && needsFacts;
    const connectionFailure = ["AI_AUTH_CONFIGURATION", "AI_CREDITS_REQUIRED", "AI_RATE_LIMITED", "AI_NETWORK", "AI_TIMEOUT", "AI_MODEL_UNAVAILABLE", "AI_CONFIGURATION_ERROR", "AI_UNAVAILABLE", "AI_RENDERER_UNAVAILABLE", "AI_VISION_REQUIRED"].includes(bootstrap.ai.code);
@@ -824,7 +878,7 @@ index 715acb7..86629e1 100644
    $("#copilot-controls").hidden = intake;
    $("#copilot-settings-summary").textContent = $("#copilot-goal").value !== "improve" || $("#copilot-instruction").value.trim() || els.aiEvidence.value.trim() ? "Custom settings" : "";
    $("#copilot-generate").disabled = Boolean(proposalController || proposalValidationController) || !bootstrap.ai.configured;
-@@ -4423,33 +4542,28 @@ function renderProposals() {
+@@ -4423,33 +4589,28 @@ function renderProposals() {
    if (stale) setStatus(els.aiState, "The resume changed. Your alternatives are kept here; draft again to use the current content.", "warn");
  }
  
@@ -878,7 +932,7 @@ index 715acb7..86629e1 100644
  }
  
  function refineProposal(optionId, regenerate = false) {
-@@ -4557,7 +4671,7 @@ async function generateProposals({ rewriteInstruction = "", sourceDraft = "", fe
+@@ -4557,7 +4718,7 @@ async function generateProposals({ rewriteInstruction = "", sourceDraft = "", fe
      toast("Select a bullet first.", "warn");
      return;
    }
@@ -887,7 +941,7 @@ index 715acb7..86629e1 100644
    const sourceText = findNode(store.current(), nodeId)?.node.text || "";
    if ((!sourceText.trim() || isBulletGuide(sourceText)) && !els.aiEvidence.value.trim()) {
      openProposalPanel({ bullet: true });
-@@ -4800,6 +4914,7 @@ function selectTab(tab, { focus = false, activateWorkspace = true } = {}) {
+@@ -4800,6 +4961,7 @@ function selectTab(tab, { focus = false, activateWorkspace = true } = {}) {
    const writing = WRITING_TABS.includes(tab);
    const ids = writing ? WRITING_TABS : INSPECTOR_TABS.includes(tab) ? INSPECTOR_TABS : [];
    if (!ids.length) return;
@@ -895,7 +949,7 @@ index 715acb7..86629e1 100644
    const side = writing ? "editor" : "inspector";
    if (tab === "proposals") els.tabProposals.hidden = false;
    else if (!writing) proposalReturnTab = tab;
-@@ -4855,16 +4970,12 @@ function clearTransientResults() {
+@@ -4855,16 +5017,12 @@ function clearTransientResults() {
    intakeController = null;
    intakeValidationController = null;
    analysisRequestId += 1;
@@ -913,7 +967,7 @@ index 715acb7..86629e1 100644
    if (els.generateProposals) {
      els.generateProposals.disabled = !bootstrap.ai.configured || !els.aiTarget.value;
      els.generateProposals.textContent = "Draft two proposals";
-@@ -5191,7 +5302,9 @@ function setTailoringBusy(busy) {
+@@ -5191,7 +5349,9 @@ function setTailoringBusy(busy) {
    $("#clone-save-job").disabled = busy;
    const native = store.data.resumes.find(item => item.id === els.cloneDialog.dataset.resumeId)?.documentRef;
    els.confirmClone.textContent = coach ? "Research this job" : native ? "Edit copy for this job" : "Tailor and open copy";
@@ -924,7 +978,7 @@ index 715acb7..86629e1 100644
    $("#clone-job-help").classList.toggle("visually-hidden", coach);
    if (coach) $("#clone-job-help").textContent = "Research uses public job details. Your resume stays unchanged.";
    if (native && form && !coach) $("#clone-dialog-title").textContent = "Edit a copy for this job";
-@@ -5248,6 +5361,10 @@ async function tailorResume(event) {
+@@ -5248,6 +5408,10 @@ async function tailorResume(event) {
      return;
    }
    const saveBeforeTailoring = Boolean(role && company);
@@ -935,7 +989,7 @@ index 715acb7..86629e1 100644
    if (rejectedDrafts.size) {
      setStatus($("#clone-state"), "Resolve the highlighted fields in the editor before tailoring. Your job details are kept here.", "error");
      return;
-@@ -5291,8 +5408,11 @@ async function tailorResume(event) {
+@@ -5291,8 +5455,11 @@ async function tailorResume(event) {
      setTailoringBusy(false);
      els.cloneDialog.close();
      els.editorSections.focus({ preventScroll: true });
@@ -949,7 +1003,7 @@ index 715acb7..86629e1 100644
      if (!saveBeforeTailoring && result.target.company.trim()) {
        try { await saveJob(localStorage, { role: result.target.role, company: result.target.company, jobText }); }
        catch { toast("Your tailored copy is ready. The job could not be saved in this browser.", "warn"); }
-@@ -5311,6 +5431,7 @@ async function tailorResume(event) {
+@@ -5311,6 +5478,7 @@ async function tailorResume(event) {
  }
  
  function refreshActiveResume({ save = true } = {}) {
@@ -957,7 +1011,7 @@ index 715acb7..86629e1 100644
    clearTransientResults();
    closeProposalPanel({ restoreFocus: false });
    renderAll({ preserveFocus: false });
-@@ -5321,11 +5442,9 @@ function refreshActiveResume({ save = true } = {}) {
+@@ -5321,11 +5489,9 @@ function refreshActiveResume({ save = true } = {}) {
  }
  
  function invalidateDerivedResults() {
@@ -971,7 +1025,7 @@ index 715acb7..86629e1 100644
    if (proposalBundle) renderProposals();
    if (standardizationSession && !standardizationSession.opened && els.standardizeDialog?.open) renderStandardizationResult(standardizationSession);
    syncExportControls();
-@@ -5435,12 +5554,15 @@ async function removeResumeNode(nodeId, surface = "editor") {
+@@ -5435,12 +5601,15 @@ async function removeResumeNode(nodeId, surface = "editor") {
    } finally { nodeDeletionPending = false; }
  }
  
@@ -989,7 +1043,7 @@ index 715acb7..86629e1 100644
      visit(node.entries || node.details || node.bullets, name);
    });
    visit(store.current().sections);
-@@ -5450,11 +5572,11 @@ function moveTargets(nodeId) {
+@@ -5450,11 +5619,11 @@ function moveTargets(nodeId) {
  function updateMoveDescription() {
    const nodeId = $("#move-dialog").dataset.nodeId;
    const select = $("#move-destination");
@@ -1003,7 +1057,7 @@ index 715acb7..86629e1 100644
    $("#move-description").textContent = !type
      ? `Choose a destination for ${description}. To change its order within ${editorNodeLabel(found.parent)}, drag the row or focus its heading and press Shift+Up or Shift+Down.`
      : `Moves ${type !== found.node.type ? type === "bullet" ? "this item as a bullet, keeping its label and text," : "this item as a labeled row, keeping its text," : description} to the end of ${select.selectedOptions[0].textContent}. You can undo this move.`;
-@@ -5466,8 +5588,8 @@ function openMoveDialog(nodeId) {
+@@ -5466,8 +5635,8 @@ function openMoveDialog(nodeId) {
    const dialog = $("#move-dialog");
    dialog.dataset.nodeId = nodeId;
    const found = findNode(store.current(), nodeId);
@@ -1014,7 +1068,7 @@ index 715acb7..86629e1 100644
    $("#move-item-name").textContent = `${editorNodeLabel(found.node)} — currently in ${editorNodeLabel(found.parent)}.`;
    $("#move-destination").innerHTML = '<option value="">Choose a destination…</option>' + targets.map(target => `<option value="${escapeHtml(target.id)}">${escapeHtml(target.label)}</option>`).join("");
    updateMoveDescription();
-@@ -5475,9 +5597,9 @@ function openMoveDialog(nodeId) {
+@@ -5475,9 +5644,9 @@ function openMoveDialog(nodeId) {
    $("#move-destination").focus();
  }
  
@@ -1026,7 +1080,7 @@ index 715acb7..86629e1 100644
      if (!moved) return false;
      for (const id of selectionPathIds(parentId)) openNodes().add(id);
      selectedPreviewNodeId = nodeId;
-@@ -5623,6 +5745,7 @@ function handleFieldInput(event) {
+@@ -5623,6 +5792,7 @@ function handleFieldInput(event) {
    const target = event.target.closest("[data-node-id][data-field]");
    if (!target || composing) return;
    const value = target.matches("input, textarea") ? target.value : target.textContent;
@@ -1034,7 +1088,7 @@ index 715acb7..86629e1 100644
    try {
      if (target.matches("#preview .bullet-text")) {
        store.setBulletContent(target.dataset.nodeId, readBulletEditor(target), { textEdit: true });
-@@ -5646,6 +5769,11 @@ function handleFieldInput(event) {
+@@ -5646,6 +5816,11 @@ function handleFieldInput(event) {
  function handleFieldBlur(event) {
    const target = event.target.closest("[data-node-id][data-field]");
    if (!target) return;
@@ -1046,7 +1100,7 @@ index 715acb7..86629e1 100644
    if (target.getAttribute("aria-invalid") === "true") { store.endTextEdit(); return; }
    if (target.isContentEditable) {
      const value = cleanInline(target.textContent);
-@@ -5694,7 +5822,7 @@ function downloadBlob(blob, filename) {
+@@ -5694,7 +5869,7 @@ function downloadBlob(blob, filename) {
  
  function importConversionProblem(response) {
    if (auditFindings(response.audit).some(item => item.ruleId === "unclassified-source-content")) {
@@ -1055,7 +1109,7 @@ index 715acb7..86629e1 100644
    }
    const sections = response.validation?.candidate?.sections || [];
    if (!sections.some(section => section.type !== "personal" && section.entries?.length)) {
-@@ -5721,7 +5849,7 @@ function setImportBusy(busy, filename = "") {
+@@ -5721,7 +5896,7 @@ function setImportBusy(busy, filename = "") {
    $("#standardize-progress").hidden = !busy;
    $("#standardize-filename").textContent = filename;
    els.standardizeFile.disabled = busy;
@@ -1064,7 +1118,7 @@ index 715acb7..86629e1 100644
  }
  
  function resetStandardizationDialog() {
-@@ -5836,7 +5964,7 @@ async function standardizeResumeFile(file, { title = standardizationTitle } = {}
+@@ -5836,7 +6011,7 @@ async function standardizeResumeFile(file, { title = standardizationTitle } = {}
        standardizationController = null;
        els.standardizeFile.value = "";
        setImportBusy(false);
@@ -1073,7 +1127,7 @@ index 715acb7..86629e1 100644
      }
    }
  }
-@@ -5905,12 +6033,18 @@ function fileToBase64(file) {
+@@ -5905,12 +6080,18 @@ function fileToBase64(file) {
  async function importResume(payload) {
    if (pasteImportController) return;
    if (!payload.text.trim()) {
@@ -1093,7 +1147,7 @@ index 715acb7..86629e1 100644
    const stateToken = store.stateToken();
    const title = $("#new-resume-name").value.trim();
    const controls = [$("#new-resume-name"), els.pasteResume, els.importUpload, els.newBlank];
-@@ -5925,6 +6059,7 @@ async function importResume(payload) {
+@@ -5925,6 +6106,7 @@ async function importResume(payload) {
      if (result.unplacedText?.length) throw new Error("Some text could not be placed in your resume. Keep each school, role, and its details together, then try again. Your original text is still here.");
      if (title) result.resume.title = title;
      store.addResume(result.resume);
@@ -1101,7 +1155,7 @@ index 715acb7..86629e1 100644
      store.saveVersion("Imported resume");
      if (result.source?.parsedText && result.audit?.groups) {
        const file = new File([result.source.parsedText], result.source.filename, { type: "text/plain" });
-@@ -5936,7 +6071,7 @@ async function importResume(payload) {
+@@ -5936,7 +6118,7 @@ async function importResume(payload) {
      }
      refreshActiveResume();
      els.newDialog.close();
@@ -1110,7 +1164,7 @@ index 715acb7..86629e1 100644
    } catch (error) {
      const reason = controller.signal.aborted ? controller.signal.reason : error;
      if (els.newDialog.open && reason?.name !== "AbortError") {
-@@ -5957,8 +6092,9 @@ async function importResume(payload) {
+@@ -5957,8 +6139,9 @@ async function importResume(payload) {
      clearTimeout(timeout);
      if (pasteImportController === controller) {
        pasteImportController = null;
@@ -1121,7 +1175,7 @@ index 715acb7..86629e1 100644
      }
    }
  }
-@@ -5989,9 +6125,9 @@ function bindVoice() {
+@@ -5989,9 +6172,9 @@ function bindVoice() {
  function startVoice(target, button, status, startLabel, stopLabel, mode = "dictation") {
    if (activeDictation || coachController) return;
    if (target === els.coachInput) lastCoachVoiceMode = mode;
@@ -1133,7 +1187,7 @@ index 715acb7..86629e1 100644
      syncCoachControls();
      return;
    }
-@@ -6102,7 +6238,8 @@ function selectReorderNode(drag, nodeId) {
+@@ -6102,7 +6285,8 @@ function selectReorderNode(drag, nodeId) {
    $$(".is-dragging").forEach(item => item.classList.remove("is-dragging"));
    selectPreviewNode(nodeId);
    $(drag.focusSelector)?.closest(".preview-module, [data-selection-node]")?.classList.add("is-dragging");
@@ -1143,7 +1197,7 @@ index 715acb7..86629e1 100644
  }
  
  // Hit-test the whole group, including gaps, instead of requiring a precise row hit.
-@@ -6115,12 +6252,7 @@ function reorderDestination(drag) {
+@@ -6115,12 +6299,7 @@ function reorderDestination(drag) {
    const nodes = $$(selector, pane);
    // Sidebar insertion follows the heading, even when its open fields fill the pane.
    const placementRect = node => (preview ? node : $(":scope > details > summary", node) || node).getBoundingClientRect();
@@ -1157,7 +1211,7 @@ index 715acb7..86629e1 100644
    const source = childCollection(store.current(), drag.nodeId);
    if (!source) return null;
    // Each logical gap has one anchor, regardless of which side the pointer enters.
-@@ -6128,6 +6260,7 @@ function reorderDestination(drag) {
+@@ -6128,6 +6307,7 @@ function reorderDestination(drag) {
      const target = childCollection(store.current(), destination.node.dataset.draggableNode);
      const remaining = target.list.filter(node => node.id !== drag.nodeId);
      const index = remaining.findIndex(node => node.id === destination.node.dataset.draggableNode) + (destination.position === "after" ? 1 : 0);
@@ -1165,7 +1219,7 @@ index 715acb7..86629e1 100644
      const anchor = remaining[index - 1] || remaining[0];
      const node = nodes.find(node => node.dataset.draggableNode === anchor.id);
      return {
-@@ -6191,13 +6324,10 @@ function paintReorder(drag, scroll = false, elapsed = 16) {
+@@ -6191,13 +6371,10 @@ function paintReorder(drag, scroll = false, elapsed = 16) {
      marker.dataset.position = position;
      marker.dataset.targetId = drag.destination.node.dataset.draggableNode;
    }
@@ -1182,7 +1236,7 @@ index 715acb7..86629e1 100644
    label.style.left = `${Math.max(8, Math.min(drag.x + 16, innerWidth - label.offsetWidth - 8))}px`;
    label.style.top = `${Math.max(8, Math.min(drag.y + 18, innerHeight - label.offsetHeight - 8))}px`;
  }
-@@ -6212,9 +6342,6 @@ function activateReorder(drag) {
+@@ -6212,9 +6389,6 @@ function activateReorder(drag) {
    drag.capture.setPointerCapture(drag.pointerId);
    selectReorderNode(drag, drag.nodeId);
    document.body.classList.add("is-reordering");
@@ -1192,7 +1246,7 @@ index 715acb7..86629e1 100644
    const tick = time => {
      if (reorderDrag !== drag) return;
      paintReorder(drag, true, Math.min(32, time - (drag.lastFrame || time - 16)));
-@@ -6242,7 +6369,7 @@ function bindReordering() {
+@@ -6242,7 +6416,7 @@ function bindReordering() {
      if (!nodeId || ((childCollection(store.current(), nodeId)?.list.length || 0) < 2 && !moveTargets(nodeId).length && store.current().sections.length < 2)) return;
      const surface = capture.closest("#preview") ? "preview" : "editor";
      const drag = reorderDrag = {
@@ -1201,7 +1255,7 @@ index 715acb7..86629e1 100644
        capture, surface, pointerId: event.pointerId, pointerType: event.pointerType,
        startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY,
        active: false, frame: 0, focusSelector: reorderFocusSelector(nodeId, surface),
-@@ -6283,9 +6410,7 @@ function bindReordering() {
+@@ -6283,9 +6457,7 @@ function bindReordering() {
      clearDragState({ restoreFocus: true });
      if (!drag.active) return;
      if (!unchanged || !destination) {
@@ -1212,7 +1266,7 @@ index 715acb7..86629e1 100644
        return;
      }
      if (destination.unchanged) return;
-@@ -6321,6 +6446,12 @@ function bindReordering() {
+@@ -6321,6 +6493,12 @@ function bindReordering() {
    document.addEventListener("dragstart", event => { if (reorderDrag) event.preventDefault(); });
  }
  
@@ -1225,7 +1279,7 @@ index 715acb7..86629e1 100644
  function reorderFocusSelector(nodeId, surface) {
    const id = selectorValue(nodeId);
    return surface === "preview" ? `#preview .preview-module[data-draggable-node="${id}"]`
-@@ -6617,7 +6748,7 @@ function bindStaticEvents() {
+@@ -6617,7 +6795,7 @@ function bindStaticEvents() {
      openLibraryResume(button.dataset.libraryOpen);
    });
    els.resumeLibraryNew.addEventListener("click", openNewResumeDialog);
@@ -1234,7 +1288,7 @@ index 715acb7..86629e1 100644
    for (const type of ["dragenter", "dragover"]) {
      els.resumeLibraryDialog.addEventListener(type, (event) => {
        if (!Array.from(event.dataTransfer?.types || []).includes("Files")) return;
-@@ -6635,14 +6766,17 @@ function bindStaticEvents() {
+@@ -6635,14 +6813,17 @@ function bindStaticEvents() {
      event.stopPropagation();
      standardizeFromResumeLibrary(event.dataTransfer.files);
    });
@@ -1254,7 +1308,7 @@ index 715acb7..86629e1 100644
    });
    $("#edit-resume-fields").addEventListener("click", () => {
      setHeaderToolsOpen(false);
-@@ -6795,14 +6929,30 @@ function bindStaticEvents() {
+@@ -6795,14 +6976,30 @@ function bindStaticEvents() {
      save: (id, content, scope) => {
        if (scope !== store.current().id) throw new Error("Return to this bullet's resume to continue editing.");
        store.setBulletContent(id, content, { textEdit: true });
@@ -1290,7 +1344,7 @@ index 715acb7..86629e1 100644
      },
      improve: openBulletCoach,
      notify: toast,
-@@ -6816,6 +6966,17 @@ function bindStaticEvents() {
+@@ -6816,6 +7013,17 @@ function bindStaticEvents() {
    els.editorSections.addEventListener("input", handleFieldInput);
    els.editorSections.addEventListener("focusout", handleFieldBlur);
    els.editorSections.addEventListener("click", handleEditorAction);
@@ -1308,7 +1362,7 @@ index 715acb7..86629e1 100644
    els.editorSections.addEventListener("click", (event) => {
      if (event.target.closest('[data-action="write-bullets"], [data-action="ai-target"], [data-bullet-action="improve"]')) return;
      const row = event.target.closest("[data-selection-node]");
-@@ -6849,7 +7010,10 @@ function bindStaticEvents() {
+@@ -6849,7 +7057,10 @@ function bindStaticEvents() {
    $("#move-form").addEventListener("submit", async event => {
      event.preventDefault();
      const nodeId = $("#move-dialog").dataset.nodeId, parentId = $("#move-destination").value;
@@ -1320,7 +1374,7 @@ index 715acb7..86629e1 100644
    });
    els.editorSections.addEventListener("change", (event) => {
      const select = event.target.closest("select[data-action='bullet-level']");
-@@ -7066,8 +7230,9 @@ function bindStaticEvents() {
+@@ -7066,8 +7277,9 @@ function bindStaticEvents() {
    $("#new-resume-form").addEventListener("submit", event => {
      event.preventDefault();
      if (pasteImportController) return;
@@ -1332,7 +1386,7 @@ index 715acb7..86629e1 100644
        const title = $("#new-resume-name").value.trim();
        openStandardizationDialog();
        els.newDialog.close();
-@@ -7076,6 +7241,7 @@ function bindStaticEvents() {
+@@ -7076,6 +7288,7 @@ function bindStaticEvents() {
      }
      try {
        store.createFromTemplate("blank", { title: $("#new-resume-name").value });
@@ -1340,7 +1394,7 @@ index 715acb7..86629e1 100644
        refreshActiveResume();
        els.newDialog.close();
      }
-@@ -7116,15 +7282,19 @@ function bindStaticEvents() {
+@@ -7116,15 +7329,19 @@ function bindStaticEvents() {
      if (els.cloneDialog.dataset.resumeId !== store.data.activeResumeId) return;
      tailorReturnFocus = null;
      els.cloneDialog.close();
@@ -1366,7 +1420,7 @@ index 715acb7..86629e1 100644
    els.cloneResume.addEventListener("click", () => {
      setHeaderToolsOpen(false, { restoreFocus: true });
      openCloneDialog();
-@@ -7219,6 +7389,11 @@ function bindStaticEvents() {
+@@ -7219,6 +7436,11 @@ function bindStaticEvents() {
    });
  
    els.downloadPdf.addEventListener("click", () => downloadResume("pdf"));
@@ -1378,15 +1432,17 @@ index 715acb7..86629e1 100644
    els.downloadDocx.addEventListener("click", () => downloadResume("docx"));
    els.backupJson.addEventListener("click", async () => {
      try {
-@@ -7257,6 +7432,7 @@ function bindStaticEvents() {
+@@ -7257,6 +7479,9 @@ function bindStaticEvents() {
    els.closeProposals.addEventListener("click", () => closeProposalPanel());
    els.reanalyze.addEventListener("click", () => runAnalysis({ announce: true }));
    $("#review-source").addEventListener("change", () => { renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
++  $("#resume-field").append(...[...RESUME_FIELDS].map(([value, label]) => new Option(label, value)));
++  $("#resume-field").addEventListener("change", event => updateInput(event.target, () => store.setTarget("field", event.target.value)));
 +  for (const view of ["resume", "job"]) $(`#score-view-${view}`).addEventListener("click", () => { scoreView = view; renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
    const reviewTabs = [...document.querySelectorAll("[data-review-detail]")];
    for (const button of reviewTabs) button.addEventListener("click", () => { reviewDetail = button.dataset.reviewDetail; renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
    $(".review-detail-tabs").addEventListener("keydown", event => {
-@@ -7341,12 +7517,8 @@ function bindStaticEvents() {
+@@ -7341,12 +7566,8 @@ function bindStaticEvents() {
    });
    els.jobResults.addEventListener("click", (event) => {
      const target = event.target.closest("[data-issue-node]");
@@ -1400,7 +1456,7 @@ index 715acb7..86629e1 100644
    els.aiTarget.addEventListener("change", () => {
      if (coachController) { syncCoachContext(); return; }
      selectPreviewNode(els.aiTarget.value);
-@@ -7770,12 +7942,28 @@ function bindStaticEvents() {
+@@ -7770,12 +7991,28 @@ function bindStaticEvents() {
    // The parent sidebar can resize this iframe one frame before its window resize event.
    new ResizeObserver(updatePreviewScale).observe($(".paper-stage"));
    window.addEventListener("resize", () => { workspaceTransition?.skipTransition(); sizeTemplateGallery(); sizeLibraryPreview(); syncResponsiveState(); syncHeaderToolsPosition(); updatePreviewScale(); resizeCoachInput(); scheduleFitCheck(); });
@@ -1431,7 +1487,7 @@ index 715acb7..86629e1 100644
    window.addEventListener("storage", (event) => {
      if (event.key === COACH_PERMISSION_KEY || event.key === null) updateCoachPermission(loadCoachPermission());
      for (const archive of coachThreads.values()) archive.persistence.observe(event);
-@@ -7826,9 +8014,9 @@ function collectElements() {
+@@ -7826,9 +8063,9 @@ function collectElements() {
    const ids = [
      "resume-picker", "new-resume", "clone-resume", "delete-resume", "resume-title", "undo", "redo", "save-version", "save-state", "toggle-header-tools", "header-tools-menu", "toggle-download", "download-menu",
      "resume-library-dialog", "resume-library-search", "resume-library-results", "resume-library-grid", "resume-library-panel", "resume-library-new",
@@ -1443,7 +1499,7 @@ index 715acb7..86629e1 100644
      "job-summary", "job-results", "ai-configuration", "ai-target", "ai-fit-mode", "ai-line-target", "ai-character-target", "ai-evidence", "mic-toggle", "generate-proposals", "voice-state",
      "coach-messages", "coach-input", "coach-send", "coach-retry", "coach-mic", "coach-voice-state", "intake-notes", "intake-mic", "build-draft", "intake-state",
      "consistency-summary", "consistency-list", "fix-all-consistency",
-@@ -7865,7 +8053,13 @@ export async function init() {
+@@ -7865,7 +8102,13 @@ export async function init() {
      document.documentElement.style.setProperty("--paper-pad-right", `${page.marginRightIn}in`);
      document.documentElement.style.setProperty("--paper-pad-bottom", `${page.marginBottomIn}in`);
      document.documentElement.style.setProperty("--paper-pad-left", `${page.marginLeftIn}in`);
@@ -1604,7 +1660,7 @@ index 0c8fd7c..65e5ee1 100644
 +/* SuperDoc prints each link URL after its text; a resume shows the link text only. */
 +@media print { .superdoc-link::after { content: none !important; } }
 diff --git a/index.html b/index.html
-index f37cf1d..707bbd1 100644
+index f37cf1d..ab6eff9 100644
 --- a/index.html
 +++ b/index.html
 @@ -7,7 +7,6 @@
@@ -1658,7 +1714,7 @@ index f37cf1d..707bbd1 100644
            </aside>
          </header>
          <div id="page-toolbar" class="page-toolbar" role="group" aria-label="Document editing" hidden>
-@@ -344,7 +343,10 @@
+@@ -344,11 +343,15 @@
            <section id="panel-score" class="inspector-panel" role="tabpanel" aria-labelledby="tab-score">
              <h2 class="review-report-heading visually-hidden">Resume review</h2>
              <div class="review-score-card">
@@ -1670,7 +1726,12 @@ index f37cf1d..707bbd1 100644
                <div class="review-score-copy">
                  <h3 id="review-assessment-title" class="visually-hidden">Resume checks</h3>
                  <label class="review-selector" for="review-source"><span class="visually-hidden">Checklist view</span><select id="review-source"><option value="checks">Format &amp; structure</option><option value="ai">AI content &amp; layout</option></select></label>
-@@ -363,6 +365,14 @@
+                 <p id="review-score-caption" class="score-count" aria-live="polite"></p>
++                <label class="review-field" for="resume-field">Judged as <select id="resume-field"></select></label>
+               </div>
+               <div class="review-fix-action">
+                 <button id="review-assess" type="button" class="primary" aria-describedby="review-assess-help">Assess resume with AI</button>
+@@ -363,6 +366,14 @@
                <button id="tab-consistency" type="button" role="tab" aria-selected="false" aria-controls="panel-consistency" tabindex="-1" data-review-detail="consistency">Consistency</button>
              </div>
              <div id="review-detail-scroll">
@@ -1685,7 +1746,7 @@ index f37cf1d..707bbd1 100644
              <div role="tabpanel" aria-labelledby="review-analysis-tab" tabindex="0" id="issue-list" class="issue-list"></div>
              <section id="panel-consistency" class="review-consistency" role="tabpanel" aria-labelledby="tab-consistency" tabindex="0" hidden>
                <div class="panel-heading-row">
-@@ -385,11 +395,11 @@
+@@ -385,11 +396,11 @@
                  <div id="review-flags" class="review-flags" aria-live="polite"></div>
                </details>
                <details class="score-rubric"><summary>About these assessments</summary>
@@ -1702,7 +1763,7 @@ index f37cf1d..707bbd1 100644
                </details>
                <button id="reanalyze" type="button" class="quiet compact">Check again</button>
              </div>
-@@ -453,8 +463,8 @@
+@@ -453,8 +464,8 @@
            <div class="resume-library-create">
              <button id="resume-library-jobs" type="button" class="secondary" aria-controls="clone-dialog" aria-haspopup="dialog"><img class="figma-icon" src="assets/figma/library-jobs.svg" width="18" height="18" alt=""><span>Find jobs</span></button>
              <button id="resume-library-new" type="button" class="primary"><img class="figma-icon" src="assets/figma/library-add.svg" width="18" height="18" alt=""><span>New resume</span></button>
@@ -1713,7 +1774,7 @@ index f37cf1d..707bbd1 100644
              </button>
            </div>
          </header>
-@@ -470,8 +480,7 @@
+@@ -470,8 +481,7 @@
              <input id="resume-library-search" type="search" placeholder="Search resumes" autocomplete="off" />
            </label>
          </div>
@@ -1723,7 +1784,7 @@ index f37cf1d..707bbd1 100644
          <p id="resume-library-state" class="inline-status" role="status" aria-live="polite"></p>
  
          <section id="resume-library-panel" class="resume-library-panel" role="tabpanel" aria-labelledby="resume-library-tab-base">
-@@ -552,16 +561,20 @@
+@@ -552,16 +562,20 @@
            <button id="new-resume-close" type="button" value="cancel" class="quiet icon-button" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
          </header>
          <section id="new-resume-import" aria-label="Resume content">
@@ -1747,7 +1808,7 @@ index f37cf1d..707bbd1 100644
            <input id="import-file" type="file" accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx" hidden />
          </section>
          <label class="new-resume-name-label" for="new-resume-name">Resume name <span>(optional)</span><input id="new-resume-name" autocomplete="off" placeholder="Untitled resume" /></label>
-@@ -595,6 +608,7 @@
+@@ -595,6 +609,7 @@
            </div>
            <p id="standardize-state" class="inline-status" role="status" aria-live="polite" data-state="idle"></p>
            <button id="standardize-retry" type="button" class="secondary" hidden>Try again</button>
@@ -1755,7 +1816,7 @@ index f37cf1d..707bbd1 100644
          </section>
          <section id="standardize-audit" class="standardize-source" aria-labelledby="standardize-readiness" hidden>
            <h3 id="standardize-readiness" tabindex="-1">Original file</h3>
-@@ -631,22 +645,6 @@
+@@ -631,22 +646,6 @@
        </form>
      </dialog>
  
@@ -1778,7 +1839,7 @@ index f37cf1d..707bbd1 100644
      <dialog id="clone-dialog" class="resume-dialog" aria-labelledby="clone-dialog-title">
        <form id="clone-form" class="dialog-shell tailor-shell">
          <header>
-@@ -663,7 +661,7 @@
+@@ -663,7 +662,7 @@
            <div class="tailor-job-filters">
              <label class="tailor-job-company-filter"><span class="visually-hidden">Filter by company</span><select id="clone-job-filter" aria-label="Filter by company"><option value="">All companies</option></select></label>
              <label class="tailor-job-search"><img class="figma-icon" src="assets/figma/job-search.svg" width="20" height="20" alt="" aria-hidden="true" /><span class="visually-hidden">Search jobs</span><input id="clone-job-search" type="search" placeholder="Search jobs" autocomplete="off" /></label>
@@ -1788,10 +1849,19 @@ index f37cf1d..707bbd1 100644
            <div class="tailor-job-filters tailor-job-detail-filters">
              <label for="clone-job-location">Location<select id="clone-job-location" aria-label="Location"><option value="">All cities</option></select></label>
 diff --git a/state.mjs b/state.mjs
-index 0f46f74..58a9318 100644
+index 0f46f74..e2b9e14 100644
 --- a/state.mjs
 +++ b/state.mjs
-@@ -69,6 +69,25 @@ export function findNode(resume, nodeId) {
+@@ -23,6 +23,8 @@ const PRESENTATION_VALUES = {
+ };
+ 
+ export const PRESENTATION_DEFAULTS = Object.freeze({ preset: "classic", accent: "ink" });
++// The Resume score judges against good resumes in one of these fields (target.field; Finance when unset).
++export const RESUME_FIELDS = new Map([["finance", "Finance"], ["marketing", "Marketing"], ["design", "Design"], ["software", "Software engineering"]]);
+ 
+ export function deepClone(value) {
+   return typeof structuredClone === "function"
+@@ -69,6 +71,25 @@ export function findNode(resume, nodeId) {
    return walk(resume.sections);
  }
  
@@ -1817,7 +1887,7 @@ index 0f46f74..58a9318 100644
  export function editorItemHidden(node) {
    return node.hidden || (node.type === "personal" && Array.isArray(node.entries) && node.entries.length > 0 && node.entries.every(entry => entry.hidden));
  }
-@@ -107,13 +126,13 @@ function repairLegacyTransactionOwner(resume) {
+@@ -107,13 +128,13 @@ function repairLegacyTransactionOwner(resume) {
  }
  
  // All move surfaces use the same destinations; structured activities stay intact.
@@ -1834,7 +1904,7 @@ index 0f46f74..58a9318 100644
    if (node.type === "transaction" && Array.isArray(source.parent.bullets) && source.parent.id !== parentId) return null;
    if (Array.isArray(parent.entries)) {
      if (parent.type === "experience" && ["experience", "transaction"].includes(node.type)) return { list: parent.entries, type: node.type };
-@@ -130,6 +149,9 @@ export function moveDestination(resume, nodeId, parentId) {
+@@ -130,6 +151,9 @@ export function moveDestination(resume, nodeId, parentId) {
    return null;
  }
  
@@ -1844,7 +1914,7 @@ index 0f46f74..58a9318 100644
  function snapshot(resume) {
    return deepClone(resume);
  }
-@@ -187,7 +209,9 @@ function validCandidateShape(resume, { allowImportSourceProvenance = false, allo
+@@ -187,15 +211,18 @@ function validCandidateShape(resume, { allowImportSourceProvenance = false, allo
      || !isText(resume.createdAt, true)
      || !isText(resume.updatedAt, true)
      || !Number.isInteger(resume.revision) || resume.revision < 0
@@ -1855,7 +1925,17 @@ index 0f46f74..58a9318 100644
      || !isText(resume.source.kind, true) || !isText(resume.source.label)
      || typeof resume.source.needsReview !== "boolean"
      || ((allowImportSourceProvenance || Object.hasOwn(resume.source, "sha256") || Object.hasOwn(resume.source, "sizeBytes")) && (!hex64(resume.source.sha256)
-@@ -368,6 +392,7 @@ export class ResumeStore {
+       || !Number.isInteger(resume.source.sizeBytes)
+       || resume.source.sizeBytes < 1
+       || resume.source.sizeBytes > limits.maxImportSourceBytes))
+-    || !hasKeys(resume.target, ["role", "company", "jobText"])
++    || !hasKeys(resume.target, ["role", "company", "jobText"], ["field"])
+     || (![resume.target.role, resume.target.company].every((value) => isText(value)) || !isText(resume.target.jobText, false, limits.maxJobTextChars))
++    || (Object.hasOwn(resume.target, "field") && !RESUME_FIELDS.has(resume.target.field))
+     || !hasKeys(resume.presentation, ["preset", "accent"], ["format"])
+     || (Object.hasOwn(resume.presentation, "format") && !validFormatting(resume.presentation.format))
+     || !PRESENTATION_VALUES.preset.has(resume.presentation.preset)
+@@ -368,6 +395,7 @@ export class ResumeStore {
    }
  
    touch(resume = this.current()) {
@@ -1863,7 +1943,7 @@ index 0f46f74..58a9318 100644
      resume.revision = Number(resume.revision || 0) + 1;
      resume.updatedAt = now();
      this.generation += 1;
-@@ -529,7 +554,10 @@ export class ResumeStore {
+@@ -529,7 +557,10 @@ export class ResumeStore {
      if (asNewResume) {
        next.id = uid("resume");
        next.kind = "base";
@@ -1875,7 +1955,7 @@ index 0f46f74..58a9318 100644
        next.target = { role: "", company: "", jobText: "" };
        next.baseResumeId = null;
        next.createdAt = now();
-@@ -576,6 +604,7 @@ export class ResumeStore {
+@@ -576,6 +607,7 @@ export class ResumeStore {
      if (found.node[field] === value) return;
      found.node[field] = value;
      if (found.node.type === "bullet" && field === "text") delete found.node.formatting;
@@ -1883,7 +1963,7 @@ index 0f46f74..58a9318 100644
      this.touch();
    }
  
-@@ -592,6 +621,7 @@ export class ResumeStore {
+@@ -592,6 +624,7 @@ export class ResumeStore {
        node.text = text;
        if (normalized) node.formatting = normalized;
        else delete node.formatting;
@@ -1891,7 +1971,19 @@ index 0f46f74..58a9318 100644
      };
      if (textEdit) {
        this.beginTextEdit();
-@@ -901,6 +931,7 @@ export class ResumeStore {
+@@ -611,6 +644,11 @@ export class ResumeStore {
+   }
+ 
+   setTarget(field, value) {
++    if (field === "field") { // The kind of role the Resume score judges against; Finance when unset.
++      if (!RESUME_FIELDS.has(value)) throw new Error("Unknown resume field.");
++      if ((this.current().target.field || "finance") !== value) this.mutate(resume => { resume.target.field = value; }, { versionLabel: "Changed resume field" });
++      return;
++    }
+     if (!["role", "company", "jobText"].includes(field)) throw new Error("Unknown target field.");
+     if (!isText(value, false, field === "jobText" ? limits.maxJobTextChars : limits.maxFieldChars)) throw stateError("limit-exceeded", "Target text is invalid or too long.");
+     this.beginTextEdit();
+@@ -901,6 +939,7 @@ export class ResumeStore {
        targetIndex = position ? target.index + (position === "after" ? 1 : 0) - (source.index < target.index ? 1 : 0) : target.index;
      }
      if (targetIndex < 0 || targetIndex >= source.list.length || targetIndex === source.index) return false;
@@ -1899,7 +1991,7 @@ index 0f46f74..58a9318 100644
      this.mutate(() => {
        const [item] = source.list.splice(source.index, 1);
        source.list.splice(targetIndex, 0, item);
-@@ -908,10 +939,10 @@ export class ResumeStore {
+@@ -908,10 +947,10 @@ export class ResumeStore {
      return true;
    }
  
@@ -1912,7 +2004,7 @@ index 0f46f74..58a9318 100644
      if (!destination) throw new Error(["bullet", "transaction"].includes(source?.list[source.index]?.type)
        ? "Bullets and transaction groups stay with their item. Move the whole item instead."
        : "Choose a compatible section or activity for this item.");
-@@ -936,6 +967,10 @@ export class ResumeStore {
+@@ -936,6 +975,10 @@ export class ResumeStore {
      return true;
    }
  
@@ -1923,7 +2015,7 @@ index 0f46f74..58a9318 100644
    clearReviewFlag(flagId) {
      this.mutate((resume) => {
        resume.reviewFlags = (resume.reviewFlags || []).filter((flag) => flag.id !== flagId);
-@@ -1076,7 +1111,17 @@ export class ResumeStore {
+@@ -1076,7 +1119,17 @@ export class ResumeStore {
      if (this.recovery && !reset) throw stateError("recovery-required", this.loadError);
      if (!this.storage || !this.locks?.request) throw stateError("storage-unavailable", "Exclusive browser storage locking is unavailable. Download your draft.");
      const token = replace ? canonicalJson(this.data) : null;
@@ -1942,7 +2034,7 @@ index 0f46f74..58a9318 100644
        const saved = this.storage.getItem(STORAGE_KEY);
        const external = saved !== this.loadedText;
        if (external && replace) {
-@@ -1096,7 +1141,6 @@ export class ResumeStore {
+@@ -1096,7 +1149,6 @@ export class ResumeStore {
        else if (external) this.acceptSync(staged, raw);
        else { this.data.libraryRevision = staged.libraryRevision; this.loadedText = raw; this.dirty = false; this.conflict = false; }
        return true;
@@ -1950,7 +2042,7 @@ index 0f46f74..58a9318 100644
    }
  
    async restoreBackup(backup) {
-@@ -1109,18 +1153,25 @@ export class ResumeStore {
+@@ -1109,18 +1161,25 @@ export class ResumeStore {
    async saveNow() { return this.persist(); }
  }
  

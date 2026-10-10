@@ -23,6 +23,8 @@ const PRESENTATION_VALUES = {
 };
 
 export const PRESENTATION_DEFAULTS = Object.freeze({ preset: "classic", accent: "ink" });
+// The Resume score judges against good resumes in one of these fields (target.field; Finance when unset).
+export const RESUME_FIELDS = new Map([["finance", "Finance"], ["marketing", "Marketing"], ["design", "Design"], ["software", "Software engineering"]]);
 
 export function deepClone(value) {
   return typeof structuredClone === "function"
@@ -218,8 +220,9 @@ function validCandidateShape(resume, { allowImportSourceProvenance = false, allo
       || !Number.isInteger(resume.source.sizeBytes)
       || resume.source.sizeBytes < 1
       || resume.source.sizeBytes > limits.maxImportSourceBytes))
-    || !hasKeys(resume.target, ["role", "company", "jobText"])
+    || !hasKeys(resume.target, ["role", "company", "jobText"], ["field"])
     || (![resume.target.role, resume.target.company].every((value) => isText(value)) || !isText(resume.target.jobText, false, limits.maxJobTextChars))
+    || (Object.hasOwn(resume.target, "field") && !RESUME_FIELDS.has(resume.target.field))
     || !hasKeys(resume.presentation, ["preset", "accent"], ["format"])
     || (Object.hasOwn(resume.presentation, "format") && !validFormatting(resume.presentation.format))
     || !PRESENTATION_VALUES.preset.has(resume.presentation.preset)
@@ -641,6 +644,11 @@ export class ResumeStore {
   }
 
   setTarget(field, value) {
+    if (field === "field") { // The kind of role the Resume score judges against; Finance when unset.
+      if (!RESUME_FIELDS.has(value)) throw new Error("Unknown resume field.");
+      if ((this.current().target.field || "finance") !== value) this.mutate(resume => { resume.target.field = value; }, { versionLabel: "Changed resume field" });
+      return;
+    }
     if (!["role", "company", "jobText"].includes(field)) throw new Error("Unknown target field.");
     if (!isText(value, false, field === "jobText" ? limits.maxJobTextChars : limits.maxFieldChars)) throw stateError("limit-exceeded", "Target text is invalid or too long.");
     this.beginTextEdit();

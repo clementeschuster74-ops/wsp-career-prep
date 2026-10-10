@@ -65,3 +65,33 @@ export function jobMatchMarkup(match, { escapeHtml }) {
     </li>`;
   }).join('');
 }
+
+// The Resume score with AI on: the quality review (runtime/resume/quality_review.py), scaled by how
+// cleanly an ATS reads the exported PDF back (the four read-back parts, 70 points): a perfect read keeps
+// the grade, half a read keeps 85% of it. A withheld score (unread contact or core section) stays withheld.
+export function resumeScore(review, ats) {
+  if (!Number.isFinite(review?.quality) || !Number.isFinite(ats?.score)) return null;
+  const read = (ats.components || []).filter(part => part.id !== 'content').reduce((sum, part) => sum + Number(part.earned), 0);
+  return Math.round(review.quality * (0.7 + 0.3 * Math.min(read, 70) / 70));
+}
+
+const CRITERIA = { relevance: 'Relevance', impact: 'Impact', clarity: 'Clarity', structure: 'Structure', polish: 'Polish' };
+
+// The review's five ratings and its spelling mistakes, each with the existing "Edit field" action.
+export function qualityMarkup(review, { escapeHtml, fieldAction, fieldName }) {
+  if (!review?.ratings) return '';
+  const typos = Array.isArray(review.spelling) ? review.spelling : [];
+  return `<section class="ats-section" aria-labelledby="quality-title">
+    <h4 id="quality-title">Quality</h4>
+    <p class="ats-note">Rated against good ${escapeHtml(fieldName || 'Finance')} resumes at your stage.</p>
+    <dl class="ats-parts">${Object.entries(CRITERIA).filter(([id]) => review.ratings[id]).map(([id, label]) => `<div>
+      <dt>${label}</dt><dd class="ats-points">${Number(review.ratings[id].rating)} / 5</dd>
+      <dd class="ats-part-summary">${escapeHtml(review.ratings[id].reason)}</dd></div>`).join('')}</dl>
+  </section>
+  <section class="ats-section" aria-labelledby="spelling-title">
+    <h4 id="spelling-title">Spelling</h4>
+    ${typos.length ? `<ul class="ats-fields">${typos.map(typo => `<li class="ats-field" data-ok="false">
+      <p class="ats-field-label"><strong>${escapeHtml(typo.word)}</strong><span>Should be “${escapeHtml(typo.correction)}”</span></p>
+      <div class="issue-actions">${fieldAction(typo)}</div></li>`).join('')}</ul>` : '<p class="ats-note">No spelling mistakes found.</p>'}
+  </section>`;
+}

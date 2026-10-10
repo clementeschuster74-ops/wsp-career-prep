@@ -535,6 +535,11 @@ button.secondary, .tailor-posting-link, :is(button.secondary, .tailor-posting-li
 #panel-score #review-with-ai { margin-top: 8px; }
 #panel-score :is(#review-score-caption, #review-assess-help, #review-fix-help) { margin: 0; font-size: .875rem; line-height: 1.5; text-align: start; }
 #panel-score .review-score-copy select { background-color: var(--color-surface-subordinate); }
+/* The field the Resume score is judged against: one quiet line under the caption ("Judged as Finance"). */
+#panel-score .review-field { display: flex; align-items: center; gap: 2px; margin: 0 0 -6px; color: var(--color-muted-foreground); font-size: .875rem; }
+#panel-score :is(.review-field[hidden], [data-score-view="job"] .review-field) { display: none; }
+#panel-score .review-field select { width: auto; min-height: 44px; padding-inline: 6px 28px; border-color: transparent; background-color: transparent; color: var(--color-strong-foreground); font-size: .875rem; font-weight: 600; }
+#panel-score .review-field select:hover { background-color: var(--color-surface-subordinate); }
 #panel-score .score-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #panel-score .score-view {
   display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 8px 12px 8px 8px;
