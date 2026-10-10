@@ -13,6 +13,8 @@ from typing import Any, Iterable
 from uuid import uuid4
 from urllib.parse import urlsplit
 
+from content_checks import content_issues
+
 
 SCHEMA_VERSION = 1
 LIMITS = {
@@ -879,6 +881,10 @@ CHECKLIST_RULES = (
     ("long-bullet", "presentation", "Rendered bullet line limits", "bullet-lines"),
     ("bullet-right-edge", "presentation", "Measured bullet endings meet the WSP fit target", "bullet-layouts"),
     ("first-person", "language", "Bullets omit first-person pronouns", "bullets"),
+    ("weak-opener", "language", "Bullets open with your own action", "bullets"),
+    ("summary-fluff", "language", "No generic self-descriptions", "text"),
+    ("skills-stuffing", "language", "Focused skills list without repeats", "text"),
+    ("references-line", "language", "No references line", "text"),
     ("space-before-punctuation", "language", "Punctuation spacing", "text"),
     ("degree-capitalization", "language", "Official degree capitalization review", "education"),
     ("honors-capitalization", "language", "Official honor capitalization review", "text"),
@@ -1131,6 +1137,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         if re.search(r"\bDean[’']s list\b", text):
             issues.append(_issue("honors-capitalization", "minor", fragment["nodeId"], fragment["field"], "Verify honors capitalization", "“Dean’s list” may need title capitalization as an official honor.", "Confirm the school’s official wording before changing it.", 1))
 
+    issues = content_issues(issues, sections, evidence_bullets, _issue)
     if not any(section["type"] == "education" and any(entry.get("type") == "education" and not entry.get("hidden") for entry in section.get("entries", [])) for section in sections):
         issues.append(missing_section_issue("missing-education-section", "critical", "education", "Education", "Early-career finance resumes normally need education.", 8))
     if not visible_experiences:
@@ -1190,8 +1197,8 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
     return {
         "score": 100 - penalty,
         "possible": 100,
-        "rulesetVersion": "resume-score-9",
-        "rubricVersion": "resume-score-9",
+        "rulesetVersion": "resume-score-10",
+        "rubricVersion": "resume-score-10",
         "checklistVersion": "resume-checklist-2",
         "checks": checks,
         "scoreKind": "objective-checks",
