@@ -80,7 +80,7 @@ function ChatControl({
   label,
   children,
   ...props
-}: { icon: LucideIcon; label: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+}: { icon: LucideIcon; label: string } & React.ComponentProps<'button'>) {
   return (
     <button
       type="button"
@@ -171,19 +171,38 @@ function ChatPanel({
 
 // One chat, study session or mock in the expanded sidebar: its title, left-aligned. A chat also
 // has a "…" menu (on hover or focus, always on touch screens) to pin or unpin it, and a pin mark
-// while pinned.
+// while pinned. The menu is fixed under its button (over it near the screen's foot), so a list
+// that scrolls inside can't clip it; any scroll or resize, which moves the button, closes it.
 function ListRow({ row }: { row: Row }) {
-  const [menu, setMenu] = useState(false)
+  const [menu, setMenu] = useState<React.CSSProperties | null>(null)
   const root = useRef<HTMLLIElement>(null)
   const more = useRef<HTMLButtonElement>(null)
+  const place = (): React.CSSProperties => {
+    const r = more.current!.getBoundingClientRect()
+    const { clientWidth: w, clientHeight: h } = document.documentElement
+    return h - r.bottom < 64
+      ? { right: w - r.right, bottom: h - r.top - 4 }
+      : { right: w - r.right, top: r.bottom - 4 }
+  }
   useEffect(() => {
     if (!menu) return
-    root.current?.querySelector<HTMLElement>('[role=menuitem]')?.focus()
+    root.current?.querySelector<HTMLElement>('[role=menuitem]')?.focus({ preventScroll: true })
     const outside = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setMenu(false)
+      if (!root.current?.contains(e.target as Node)) setMenu(null)
+    }
+    const moved = () => {
+      if (root.current?.contains(document.activeElement))
+        more.current?.focus({ preventScroll: true })
+      setMenu(null)
     }
     document.addEventListener('pointerdown', outside)
-    return () => document.removeEventListener('pointerdown', outside)
+    document.addEventListener('scroll', moved, true)
+    window.addEventListener('resize', moved)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('scroll', moved, true)
+      window.removeEventListener('resize', moved)
+    }
   }, [menu])
   return (
     <li
@@ -194,7 +213,7 @@ function ListRow({ row }: { row: Row }) {
         if (e.key !== 'Escape' || !menu) return
         // Closes the menu only, not the phone menu around it.
         e.stopPropagation()
-        setMenu(false)
+        setMenu(null)
         more.current?.focus()
       }}
     >
@@ -224,8 +243,8 @@ function ListRow({ row }: { row: Row }) {
             type="button"
             aria-label={`More for ${row.title}`}
             aria-haspopup="menu"
-            aria-expanded={menu}
-            onClick={() => setMenu((m) => !m)}
+            aria-expanded={!!menu}
+            onClick={() => setMenu((m) => (m ? null : place()))}
             className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-lg text-muted opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 hover:text-ink-strong aria-expanded:opacity-100 [@media(hover:none)]:opacity-100"
           >
             <Ellipsis className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -234,13 +253,14 @@ function ListRow({ row }: { row: Row }) {
             <div
               role="menu"
               aria-label={row.title}
-              className="wsp-popover absolute top-full right-0 z-40 -mt-1 w-44 rounded-xl border border-card-border bg-surface p-1.5 shadow-lg"
+              style={menu}
+              className="wsp-popover fixed z-40 w-44 rounded-xl border border-card-border bg-surface p-1.5 shadow-lg"
             >
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => {
-                  setMenu(false)
+                  setMenu(null)
                   more.current?.focus()
                   row.pin!()
                 }}
@@ -342,13 +362,20 @@ export function Sidebar({
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement | null>(null)
   // A chat just pinned or unpinned: it moves between Pinned and Recents, so its "…" button is
-  // remounted, and keyboard focus follows it there.
+  // remounted, and keyboard focus follows it there. It stays listed (`kept`) even when older than
+  // the rows a list shows, until the menu closes or the page changes.
   const refocus = useRef<string | null>(null)
+  const [kept, setKept] = useState<{ id: string; view: string } | null>(null)
+  const searchRef = useRef<HTMLButtonElement>(null)
   const [mobile, setMobile] = useState(
     () => window.matchMedia?.('(max-width: 900px)').matches ?? false,
   )
   const [collapsed, setCollapsed] = useState(mobile)
   const [resizing, setResizing] = useState(false)
+  // Cleared as the view changes (React's state-from-render pattern), so it never comes back.
+  const view = `${page} ${collapsed}`
+  if (kept && kept.view !== view) setKept(null)
+  const keptId = kept?.view === view ? kept.id : null
   const sidebarRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -369,8 +396,6 @@ export function Sidebar({
     if (!mobile || collapsed) return
     const main = document.querySelector<HTMLElement>('main.app-workspace')
     const wasInert = main?.inert ?? false
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     if (main) main.inert = true
     const keydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -397,7 +422,6 @@ export function Sidebar({
     document.addEventListener('keydown', keydown)
     return () => {
       if (main) main.inert = wasInert
-      document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', keydown)
     }
   }, [mobile, collapsed])
@@ -420,6 +444,7 @@ export function Sidebar({
         open: () => openFromSidebar(() => openCoach({ kind: 'thread', id: c.id })),
         pin: () => {
           refocus.current = `chat ${c.id}`
+          setKept({ id: `chat ${c.id}`, view })
           pinCoachChat(c.id, !c.pinned)
         },
       }))
@@ -442,8 +467,14 @@ export function Sidebar({
           { label: 'Mock interviews', icon: MessagesSquare, rows: mocks },
           { label: 'Chats', icon: MessageSquareText, rows: recent },
         ]
-  // The expanded sidebar's Recents: everything unpinned, newest first; ⌘K finds the rest.
-  const recents = [...recent, ...study, ...mocks].sort((a, b) => b.at - a.at).slice(0, 8)
+  // The expanded sidebar's Recents: everything unpinned, newest first; Search finds the rest. The
+  // phone menu keeps a short history (three of each) so its links keep their room.
+  const short = (rows: Row[], n: number) => rows.filter((r, i) => i < n || r.id === keptId)
+  const recents = short(
+    [...recent, ...study, ...mocks].sort((a, b) => b.at - a.at),
+    mobile ? 3 : 8,
+  )
+  const pinnedShown = short(pinned, mobile ? 3 : Infinity)
   useLayoutEffect(() => {
     const id = refocus.current
     refocus.current = null
@@ -452,7 +483,8 @@ export function Sidebar({
     const row = [...root.querySelectorAll<HTMLElement>('[data-row]')].find(
       (r) => r.dataset.row === id,
     )
-    row?.querySelector<HTMLElement>('[aria-haspopup=menu]')?.focus()
+    // Gone from both lists (the Coach deleted it): focus stays in the sidebar, on Search.
+    ;(row?.querySelector<HTMLElement>('[aria-haspopup=menu]') ?? searchRef.current)?.focus()
   }, [chats])
   const openPanel = (next: Panel) => (event: React.MouseEvent<HTMLButtonElement>) => {
     trigger.current = event.currentTarget
@@ -629,6 +661,7 @@ export function Sidebar({
               />
             )}
             <ChatControl
+              ref={searchRef}
               icon={Search}
               label="Search"
               aria-keyshortcuts="Meta+K"
@@ -654,17 +687,20 @@ export function Sidebar({
           </div>
           {!rail && (
             <>
-              {pinned.length > 0 && <RowSection label="Pinned" rows={pinned} />}
+              {pinnedShown.length > 0 && <RowSection label="Pinned" rows={pinnedShown} />}
               {recents.length > 0 && (
                 <>
                   <RowSection label="Recents" rows={recents} />
-                  <button
-                    type="button"
-                    onClick={() => openFromSidebar(onSearch)}
-                    className="sidebar-row flex h-11 w-full items-center rounded-lg px-4 text-left text-[14px] text-muted transition-colors hover:bg-row hover:text-ink-strong"
-                  >
-                    See all
-                  </button>
+                  {/* The phone menu's Search sits just above, so it needs no second way in. */}
+                  {!mobile && (
+                    <button
+                      type="button"
+                      onClick={() => openFromSidebar(onSearch)}
+                      className="sidebar-row flex h-11 w-full items-center rounded-lg px-4 text-left text-[14px] text-muted transition-colors hover:bg-row hover:text-ink-strong"
+                    >
+                      See all
+                    </button>
+                  )}
                 </>
               )}
             </>

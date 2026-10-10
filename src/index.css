@@ -131,6 +131,11 @@ body {
   margin: 0;
   -webkit-font-smoothing: antialiased;
 }
+/* The page holds still under a modal (Modal) or the open phone menu. Derived from what's open, so
+   no order of opening and closing them can leave it locked. */
+body:has(.workspace-modal[open], .app-sidebar[aria-modal='true']) {
+  overflow: hidden;
+}
 ::selection {
   background: var(--color-brand-soft);
   color: var(--color-ink-strong);
@@ -1942,7 +1947,7 @@ select {
   padding-bottom: 16px;
   overflow-y: auto;
 }
-/* The header's one action on AI Coach pages (search; a new chat in the phone's closed bar). */
+/* The phone's closed bar, on AI Coach pages: New conversation, opposite the menu toggle. */
 .sidebar-brand-action {
   display: flex;
   flex-shrink: 0;
@@ -1972,13 +1977,10 @@ select {
   margin: 0;
   padding: 0;
   overflow-y: auto;
-  border: 1px solid var(--color-card-border);
+  border: 1px solid var(--color-control-border);
   border-radius: 12px;
   background: var(--color-surface);
   color: var(--color-ink);
-  box-shadow:
-    0 12px 32px -8px color-mix(in srgb, var(--color-ink-strong) 22%, transparent),
-    0 2px 6px -2px color-mix(in srgb, var(--color-ink-strong) 12%, transparent);
   transform-origin: left top;
 }
 .chat-flyout::backdrop {
@@ -2043,17 +2045,18 @@ select {
   .app-workspace > .study-session {
     height: calc(100dvh - var(--app-nav-height));
   }
-  /* The menu fits the screen: the Coach's chats take their own height (their lists scroll inside
-     when long), and the six links, one compact group from the top, share what's left at 44px to
-     64px each; any height beyond that stays empty at the bottom. Only when even 44px links can't
-     fit (a landscape phone, 200% zoom) does the whole body scroll. The theme row stays pinned. */
+  /* The menu fits the screen: the six links (44px each at least), then Search and the short
+     history (Pinned and Recents, three rows each). The history shrinks first, each list down to
+     its label and one row, scrolling inside; the links grow into any height left, up to 64px
+     each, and anything beyond stays empty at the bottom. Only when even that can't fit (a
+     landscape phone, 200% zoom) does the whole body scroll. The theme row stays pinned. */
   .sidebar-body {
     --menu-link-min: 44px;
     --menu-link-max: 64px;
     --menu-gap: 6px;
-    container-type: size;
     width: calc(100% - 32px);
     margin-inline: auto;
+    padding-bottom: 8px;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -2068,7 +2071,7 @@ select {
     max-height: calc(
       var(--menu-links) * (var(--menu-link-max) + var(--menu-gap)) - var(--menu-gap)
     );
-    margin-top: 16px;
+    margin-top: 12px;
   }
   .sidebar-nav > .slide-indicator {
     display: flex;
@@ -2082,25 +2085,25 @@ select {
     min-height: var(--menu-link-min);
     margin: 0;
   }
-  /* At most what the links leave free (and never less than a heading, two rows and See all). */
   .sidebar-chats {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    max-height: max(
-      192px,
-      100cqh - 40px -
-        (var(--menu-links) * (var(--menu-link-min) + var(--menu-gap)) - var(--menu-gap))
-    );
-  }
-  .sidebar-chats > section {
     display: flex;
     flex: 0 1 auto;
     flex-direction: column;
     min-height: 0;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+  /* Each list keeps its label (22px) and one row; a longer label squeezes the list, never the
+     next section. */
+  .sidebar-chats > section {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 66px;
+    margin-top: 8px;
   }
   .sidebar-chats > section > ul {
-    min-height: 44px;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -2325,34 +2328,63 @@ select {
     overflow-y: auto;
   }
 }
-/* Below tablet width each topic row stacks: name, level and score, the bar, then its action. */
-@media (max-width: 760px) {
+/* By topic follows its own card's width (a container): its section is 42px wider than the rows (the
+   card's border and padding), and the table needs 660px. Narrower, each topic row stacks: the name,
+   then level and score, then the bar with the action's pill at its end. An empty score keeps its
+   place; when nothing is practiced the score and bar both drop out, so the pill moves up beside the
+   level. */
+@container (max-width: 701px) {
   .report-topic-head {
     display: none;
   }
   .report-topic {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px 12px;
-    padding-block: 16px;
+    /* A steady action column keeps every bar the same length */
+    grid-template-columns: minmax(0, 1fr) minmax(max-content, 10rem);
+    gap: 8px 12px;
+    padding-block: 14px;
   }
   .report-topic > button {
     grid-column: 1 / -1;
-    white-space: normal;
-    overflow: visible;
+  }
+  /* The name's link stretches over the whole row, so the row is its touch target */
+  .app-workspace .report-topic > button:first-child {
+    min-height: 0;
+  }
+  .report-topic > span:nth-of-type(2) {
+    justify-self: end;
+  }
+  /* "Avg" labels the score once the header is gone */
+  .report-topic > span:nth-of-type(2) > :nth-child(2) {
+    display: inline;
+  }
+  .report-topic > span[data-empty] {
+    visibility: hidden;
+  }
+  .report-topic > span[data-empty]:has(+ span[data-empty]),
+  .report-topic > span[data-empty] + span[data-empty] {
+    display: none;
+  }
+  .report-topic > span:last-child button {
+    min-height: 44px;
+  }
+}
+/* Phones up to about 400px: a narrower action column leaves the level room. */
+@container (max-width: 381px) {
+  .report-topic {
+    grid-template-columns: minmax(0, 1fr) minmax(max-content, 8.5rem);
+  }
+}
+/* The smallest phones give the level its full width: the bar and the pill take their own lines. */
+@container (max-width: 335px) {
+  .report-topic {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .report-topic > span:nth-of-type(3),
   .report-topic > span:last-child {
     grid-column: 1 / -1;
   }
-  .report-topic > span:last-child {
-    justify-self: stretch;
-  }
-  .report-topic > span:last-child button {
-    min-height: 44px;
-    width: 100%;
-    justify-content: space-between;
-    white-space: normal;
-    text-align: left;
+  .report-topic > span[data-empty] {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

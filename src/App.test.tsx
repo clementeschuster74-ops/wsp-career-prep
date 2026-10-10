@@ -826,13 +826,17 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
     topics.getByRole('button', { name: topic }).closest('li') as HTMLElement
   // No old Core / Light labels; each topic says where it stands and what to do next
   expect(row('Accounting')).not.toHaveTextContent(/Core/)
-  expect(row('Accounting')).toHaveTextContent(
-    /Not tested.*0 of 6 always asked.*0% to goal.*Practice 6/,
+  expect(row('Accounting')).toHaveTextContent(/Not tested.*0 of 6 always asked.*Practice 6/)
+  // Drilled frequently-asked questions count toward the goal before any always-asked one
+  expect(row('Accounting')).toHaveTextContent(/\d+% to goal/)
+  // An untouched graded topic has no average yet: a dash, dropped from the stacked phone row
+  expect(within(row('Valuation')).getByText('Average score').parentElement).toHaveAttribute(
+    'data-empty',
   )
   // A topic with only frequently-asked questions for the role isn't graded
-  expect(row('Brainteasers')).toHaveTextContent(
-    /Not graded.*0 of 3 frequently asked.*0% to goal.*Practice 2/,
-  )
+  expect(row('Brainteasers')).toHaveTextContent(/Not graded.*0 of 3 frequently asked.*Practice 2/)
+  // Nothing practiced yet shows no "0% to goal"
+  expect(row('Brainteasers')).not.toHaveTextContent(/to goal/)
   // "Not tested yet" is folded into the table
   expect(screen.queryByRole('region', { name: 'Not tested yet' })).not.toBeInTheDocument()
 

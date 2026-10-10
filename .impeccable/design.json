@@ -208,7 +208,7 @@
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Quiet outline action.",
+      "description": "Quiet outline action. On Progress and the placement test it is a full pill (border-radius 9999px, `secondaryButton`).",
       "html": "<button class=\"ds-btn-secondary\">Study the concept</button>",
       "css": ".ds-btn-secondary{height:36px;padding:0 14px;border:1px solid var(--color-card-border-hover,#bdcdc2);border-radius:8px;background:var(--color-surface,#fff);color:var(--color-ink,#1f242b);font:400 13px/1 Inter,system-ui,sans-serif;transition:background-color 120ms}.ds-btn-secondary:hover{background:var(--color-row,#edf2ef)}.ds-btn-secondary:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
     },

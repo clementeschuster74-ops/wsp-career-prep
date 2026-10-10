@@ -66,9 +66,9 @@ export function Bar({ value, className }: { value: number; className?: string })
 
 const quietButton =
   'flex min-h-8 items-center gap-1 rounded-md px-2 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong'
-// The page's outlined buttons (44px tall on phones, from the workspace's touch-target rule).
+// The page's outlined pill buttons (44px tall on phones, from the workspace's touch-target rule).
 export const secondaryButton =
-  'flex min-h-9 items-center gap-1 rounded-lg border border-card-border-hover bg-surface px-3 text-[12.5px] whitespace-nowrap text-ink transition-colors hover:bg-row'
+  'flex min-h-9 items-center gap-1 rounded-full border border-card-border-hover bg-surface px-3.5 text-[12.5px] whitespace-nowrap text-ink transition-colors hover:bg-row'
 
 export function ThisWeek({ progress }: { progress: Progress }) {
   const goals = useGoals()

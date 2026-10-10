@@ -1,6 +1,8 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { Sidebar } from './Sidebar'
+import { Modal } from '@/components/shared/Modal'
 import { recordSessionConcept, resetProgress, saveMock } from '@/data/progress'
 import { findLesson } from '@/data/sessions'
 import { syllabusFor } from '@/data/syllabus'
@@ -14,6 +16,8 @@ vi.mock('@/data/coachChats', () => ({ useCoachChats: () => coach.chats }))
 
 const props = { onOpen: () => {}, onSearch: () => {}, onNewConversation: () => {} }
 const CONTROLS = ['New conversation', 'Search', 'Pinned', 'History']
+// index.css holds the page still while this matches.
+const LOCKED = "body:has(.workspace-modal[open], .app-sidebar[aria-modal='true'])"
 beforeEach(() => {
   coach.chats = []
 })
@@ -55,7 +59,7 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   )
   expect(menu.queryByRole('button', { name: 'New conversation' })).not.toBeInTheDocument()
   expect(document.querySelector<HTMLElement>('main')!.inert).toBe(true)
-  expect(document.body.style.overflow).toBe('hidden')
+  expect(document.body.matches(LOCKED)).toBe(true)
   await user.keyboard('{Shift>}{Tab}{/Shift}')
   expect(screen.getByRole('button', { name: 'Demo progress' })).toHaveFocus()
   await user.keyboard('{Tab}')
@@ -64,7 +68,7 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   expect(toggle).toHaveFocus()
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
   expect(document.querySelector<HTMLElement>('main')!.inert).toBe(false)
-  expect(document.body.style.overflow).toBe('')
+  expect(document.body.matches(LOCKED)).toBe(false)
   await user.click(toggle)
   await user.click(screen.getByRole('button', { name: 'Resume Builder' }))
   expect(navigate).toHaveBeenCalledWith('resume-builder')
@@ -76,6 +80,108 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   await user.click(screen.getByRole('button', { name: 'Wall Street Prep, go to Progress' }))
   expect(navigate).toHaveBeenLastCalledWith('report-card')
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  vi.unstubAllGlobals()
+})
+
+test('Search from the phone menu closes it, and the page scrolls again once search closes', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 900px)' }))
+  const user = userEvent.setup()
+  const search = vi.fn()
+  function Page() {
+    const [searching, setSearching] = useState(false)
+    return (
+      <>
+        <Sidebar
+          page="question-bank"
+          onNavigate={() => {}}
+          {...props}
+          onSearch={() => {
+            search()
+            setSearching(true)
+          }}
+        />
+        {searching && (
+          <Modal label="Search history" onClose={() => setSearching(false)}>
+            <button type="button" data-close>
+              Close
+            </button>
+          </Modal>
+        )}
+        <main className="app-workspace">Workspace</main>
+      </>
+    )
+  }
+  render(<Page />)
+  const toggle = screen.getByRole('button', { name: 'Menu' })
+  await user.click(toggle)
+  await user.click(screen.getByRole('button', { name: 'Search' }))
+  expect(search).toHaveBeenCalledOnce()
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getByRole('dialog', { name: 'Search history' })).toBeInTheDocument()
+  expect(document.body.matches(LOCKED)).toBe(true)
+  await user.click(screen.getByRole('button', { name: 'Close' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(document.body.matches(LOCKED)).toBe(false)
+  expect(document.body.style.overflow).toBe('')
+  expect(toggle).toHaveFocus()
+  vi.unstubAllGlobals()
+})
+
+test('the phone menu keeps a short history: three pinned, three recent, Search for the rest', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 900px)' }))
+  coach.chats = Array.from({ length: 10 }, (_, i) => ({
+    id: `c${i}`,
+    title: `Chat ${i}`,
+    at: 100 - i,
+    pinned: i < 4,
+  }))
+  const user = userEvent.setup()
+  render(<Sidebar page="question-bank" onNavigate={() => {}} {...props} />)
+  await user.click(screen.getByRole('button', { name: 'Menu' }))
+  const titles = (name: string) =>
+    within(screen.getByRole('region', { name }))
+      .getAllByRole('button')
+      .filter((b) => !b.hasAttribute('aria-haspopup'))
+      .map((b) => b.textContent)
+  expect(titles('Pinned')).toEqual(['Chat 0', 'Chat 1', 'Chat 2'])
+  expect(titles('Recents')).toEqual(['Chat 4', 'Chat 5', 'Chat 6'])
+  expect(screen.queryByRole('button', { name: 'See all' })).toBeNull()
+  vi.unstubAllGlobals()
+})
+
+test('a chat pinned in the phone menu stays listed and focused, even past the three shown', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 900px)' }))
+  coach.chats = Array.from({ length: 10 }, (_, i) => ({
+    id: `c${i}`,
+    title: `Chat ${i}`,
+    at: 100 - i,
+    pinned: i < 4,
+  }))
+  const user = userEvent.setup()
+  const { rerender } = render(<Sidebar page="question-bank" onNavigate={() => {}} {...props} />)
+  await user.click(screen.getByRole('button', { name: 'Menu' }))
+  const titles = (name: string) =>
+    within(screen.getByRole('region', { name }))
+      .getAllByRole('button')
+      .filter((b) => !b.hasAttribute('aria-haspopup'))
+      .map((b) => b.textContent)
+  await user.click(screen.getByRole('button', { name: 'More for Chat 6' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Pin' }))
+  // The Coach pins it without touching its time: it's older than the three pinned rows shown.
+  coach.chats = coach.chats.map((c) => (c.id === 'c6' ? { ...c, pinned: true } : c))
+  rerender(<Sidebar page="question-bank" onNavigate={() => {}} {...props} />)
+  expect(titles('Pinned')).toEqual(['Chat 0', 'Chat 1', 'Chat 2', 'Chat 6'])
+  expect(screen.getByRole('button', { name: 'More for Chat 6' })).toHaveFocus()
+  // Closed and opened again, the menu is back to three rows a list: the kept chat doesn't return.
+  await user.keyboard('{Escape}')
+  await user.click(screen.getByRole('button', { name: 'Menu' }))
+  expect(titles('Pinned')).toEqual(['Chat 0', 'Chat 1', 'Chat 2'])
+  // Gone altogether (deleted in the Coach), focus stays in the menu, on Search.
+  await user.click(screen.getByRole('button', { name: 'More for Chat 0' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Unpin' }))
+  coach.chats = coach.chats.filter((c) => c.id !== 'c0')
+  rerender(<Sidebar page="question-bank" onNavigate={() => {}} {...props} />)
+  expect(screen.getByRole('button', { name: 'Search' })).toHaveFocus()
   vi.unstubAllGlobals()
 })
 

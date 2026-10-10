@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { exit } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-// Native modality keeps background controls inert and restores focus on dismissal. `drawer` docks
+// Native modality keeps background controls inert and restores focus on dismissal; while it's open
+// the page doesn't scroll (index.css). `drawer` docks
 // it to the right edge (it slides in from there); otherwise it rises into place. Escape and the
 // backdrop play its exit before `onClose`, as does any button inside marked `data-close`.
 export function Modal({
@@ -23,13 +24,10 @@ export function Modal({
   useLayoutEffect(() => {
     const dialog = ref.current!
     const previous = document.activeElement as HTMLElement | null
-    const overflow = document.body.style.overflow
     dialog.showModal()
     dialog.querySelector<HTMLInputElement>('input')?.focus()
-    document.body.style.overflow = 'hidden'
     return () => {
       dialog.close()
-      document.body.style.overflow = overflow
       if (previous?.isConnected) previous.focus({ preventScroll: true })
     }
   }, [])
