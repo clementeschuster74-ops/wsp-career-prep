@@ -245,6 +245,11 @@ analysis, result = unread_case(skillless, section(skillless, "skills")["id"])
 assert any(i["rule"] == "missing-skills" for i in charged["issues"]) and not any(i["rule"] == "missing-skills" for i in analysis["issues"])
 assert analysis["score"] == charged["score"] + 5 and result["score"] > charged_ats["score"] and analysis["notScored"] is None
 assert earned(result, "sections") == 15 and [r["cause"] for r in result["fields"] if r["nodeId"] == section(skillless, "skills")["id"]] == [UNREAD]
+kept = deepcopy(demo)  # an Experience heading whose lines were kept as rows is still core
+kept["sections"].append({"id": "sec-kept", "type": "skills", "title": "Experience", "hidden": False,
+                         "entries": [{"id": "row-kept", "type": "labeled", "hidden": False, "label": "", "value": "Northwind Advisory 2024 analyst work"}]})
+analysis, result = unread_case(kept, "sec-kept")
+assert analysis["score"] is None is result["score"] and result["notScored"] == "We couldn't read this from your file."
 analysis, result = unread_case(contactless, None)  # edited: the user cleared the unread part
 assert analysis["score"] is not None and result["score"] is not None and any(i["rule"] == "missing-email" for i in analysis["issues"])
 # A deleted section's entry, or a repeat, is dropped and never blocks a save; malformed shapes are rejected.
