@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from base64 import b64decode
+from contextlib import suppress
 from copy import deepcopy
 from functools import lru_cache
 import hashlib
@@ -667,8 +668,9 @@ def _bullet_pdf_layout(text: str, level: int, formatting: str, presentation: str
 
 
 class _PdfRenderer:
-    def __init__(self, output: BytesIO, presentation: dict[str, str]):
+    def __init__(self, output: BytesIO, presentation: dict[str, str], pages: bool = False):
         design = resolve_design(presentation)
+        self.pages = pages
         self.format = design["format"]
         page = design["page"]
         _register_pdf_fonts(self.format["font"])
@@ -682,10 +684,15 @@ class _PdfRenderer:
         self.content_width = self.right - self.left
         self.presentation = presentation
         self.roles, self.spacing = _template_contract(presentation)
-        self.y = self.height - page["marginTopIn"] * 72 - 14.5
+        self.top = self.y = self.height - page["marginTopIn"] * 72 - 14.5
 
     def need(self, height: float, node_id: str, field: str) -> None:
-        if self.y - height < self.bottom:
+        if self.y - height < self.bottom and self.pages:  # a natural multi-page build, for read-back only
+            self.canvas.showPage()
+            self.canvas.setFillColor(INK_COLOR)
+            self.canvas.setStrokeColor(INK_COLOR)
+            self.y = self.top
+        elif self.y - height < self.bottom:
             raise LayoutOverflow(node_id, field, f"{node_id}.{field} crosses the one-page export boundary.", axis="vertical", overflow_pt=self.bottom - (self.y - height))
 
     def gap(self, points: float) -> None:
@@ -931,12 +938,13 @@ def _pdf_bullet_list(renderer, bullets: list[dict]) -> None:
             ordinal += 1
 
 
-def build_pdf(resume: dict) -> bytes:
+def build_pdf(resume: dict, *, pages: bool = False) -> bytes:
+    """The one-page export; pages=True flows past the page end instead of raising (ATS read-back of a draft that overflows)."""
     if resume.get("documentRef"):
         raise ValueError("This resume requires its complete Docs document for export.")
     validate_resume(resume)
     output = BytesIO()
-    renderer = _PdfRenderer(output, _presentation(resume))
+    renderer = _PdfRenderer(output, _presentation(resume), pages)
     renderer.canvas.setTitle(resume.get("title") or "Resume")
     renderer.canvas.setSubject("Resume exported from AI Resume Builder")
     renderer.canvas.setCreator("AI Resume Builder")
@@ -1596,6 +1604,9 @@ def audit_with_page_fit(
             "message": "The canonical candidate fits one page and both exports use this snapshot.",
         }
     except LayoutOverflow as exc:
+        if keep_pdf and exc.axis == "vertical":
+            with suppress(LayoutOverflow):  # a later line collision still leaves no PDF to read
+                audit["pdf"] = build_pdf(resume, pages=True)  # an honest read-back of the overflowing draft
         audit["pageFit"] = {
             "status": "overflow",
             "blocking": True,

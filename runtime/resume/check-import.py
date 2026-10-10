@@ -81,6 +81,9 @@ for heading in ("Relevant Experience", "Work History", "Employment", "Internship
     assert heading in [section["title"] for section in resume["sections"]], heading
 resume = import_text(layout(LAYOUTS["pipes"]).replace("PROFESSIONAL EXPERIENCE", "Stuff I Did"), preserve_unmapped=True)
 assert not any(entry.get("role") for section in resume["sections"] if section["type"] == "education" for entry in section["entries"])
+# A date range that ends before it starts keeps its entry and both dates as written (the ATS score flags it).
+_, _, jobs, _ = fields(import_text(layout(LAYOUTS["pipes"]).replace("Jun 2026 – Aug 2026", "Aug 2026 – Jun 2026"), preserve_unmapped=True))
+assert (jobs[0]["organization"], jobs[0]["date"].replace("–", "-")) == ("Marlow Street Capital", "Aug 2026 - Jun 2026"), jobs
 
 # 4. Bullet glyphs are stripped; unknown lines are kept, one row per line, never dropped.
 for glyph in ("●", "○", "■", "➢", "►", "✓", "", "", "1.", "-", "*"):
