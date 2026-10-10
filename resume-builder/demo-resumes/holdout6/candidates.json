@@ -1,0 +1,1037 @@
+{
+  "rubric": {
+    "basis": "Holistic 1-10 grade from an investment banking / private equity recruiter's first screen for the role in financeRole, judged against candidates at the same career stage. Layout is held constant inside each layoutGroup (A, B, C), so it plays no part in the grade: each group has a strong, a mid and a weak resume for different candidates; group D holds one more resume in a fourth layout. Grades and expectedReadBack were fixed before any file was rendered or scored.",
+    "criteria": {
+      "relevance": "How directly the experience prepares the candidate for the target role: IB/PE deal work, then adjacent finance (credit, audit, valuation, FP&A, research), then unrelated jobs.",
+      "impact": "Results the candidate owned: deal sizes, outcomes, what changed because of their work. Duties and attendance count for little.",
+      "clarity": "Specific, concrete bullets a banker could probe in an interview; no vague claims, buzzwords or self-praise.",
+      "progression": "Increasing responsibility and a coherent path toward the target role.",
+      "polish": "Consistent dates and formatting, concise wording, no typos or grammar errors, a professional email address.",
+      "structure": "A sensible finance order (education first for students, experience first for experienced hires), no padded objective, keyword filler, references line or high-school items."
+    },
+    "weighting": "Relevance and impact weigh most, then clarity and polish, then progression and structure. Numbers only help when they show the candidate's impact on relevant work: an irrelevant or vanity metric is not evidence.",
+    "anchors": {
+      "10": "Exceptional for stage: directly relevant deal experience with sizes and outcomes, clear ownership and promotion, flawless.",
+      "9": "Excellent: directly relevant, quantified outcomes throughout; at most a minor gap.",
+      "8": "Strong: relevant experience and real outcomes, with one or two vague or weaker items.",
+      "7": "Good: relevant experience but several bullets describe work rather than results.",
+      "6": "Above average: adjacent finance experience, mostly process bullets with one or two real results; clean.",
+      "5": "Average: adjacent or light finance experience, duty-heavy bullets, passive involvement, little ownership; clean.",
+      "4": "Below average: polished but off-target, or relevant but poorly evidenced.",
+      "3": "Weak: a relevant title described only by vague duties, filler sections, errors and inconsistent formatting.",
+      "2": "Very weak: little relevant experience, duty lists, vague claims, typos, padded objective, poor structure.",
+      "1": "Unusable: almost no content, missing contact details and dates."
+    }
+  },
+  "candidates": [
+    {
+      "slug": "samuel-achterberg",
+      "grade": 9,
+      "layoutGroup": "A",
+      "qualityLevel": "strong",
+      "financeRole": "Private Equity Associate (fifth-year investment banker, now an associate in consumer & retail M&A)",
+      "template": "Left-aligned two-page PDF in Verdana: name with the contact split over two lines, section titles in title case under a full-width rule drawn ABOVE them, each entry stacked on three lines (employer and city, then title, then dates in grey); no running header on page 2",
+      "layout": "stacked-lines-pdf",
+      "pageCount": 2,
+      "intentionalIssues": [
+        "Two pages is long for a PE associate application (minor)",
+        "The analyst-ranking bullet is a claim with little detail (minor)"
+      ],
+      "expectedAtsRisks": [
+        "Employer, title and dates each on their own line; nothing at the right margin",
+        "Section titles sit under a rule drawn above them, not below",
+        "Two titles at one firm, each with its own employer line",
+        "Deal names as bold-italic sub-headings with nested bullets",
+        "The page break falls inside the education entry (GPA on page 1, honors and activities on page 2); page 2 has no running header or repeated name"
+      ],
+      "contact": {
+        "name": "Samuel Achterberg",
+        "location": "Charlotte, NC",
+        "phone": "(704) 555-0138",
+        "email": "sam.achterberg@example.com",
+        "link": "linkedin.com/in/example-samuel-achterberg"
+      },
+      "sections": [
+        {
+          "key": "professional",
+          "title": "Experience",
+          "entries": [
+            {
+              "org": "Halverson Pike & Co.",
+              "location": "Charlotte, NC",
+              "date": "July 2024 – Present",
+              "role": "Associate, Consumer & Retail Investment Banking",
+              "bullets": [
+                "Run day-to-day execution for deal teams of four to six bankers; staff and review the work of five analysts",
+                {"deal": "Sale of Brightfield Pet Nutrition to Corwin Foods ($640 million)", "bullets": [
+                  "Led the sell-side process from marketing materials through signing; managed a data room for 31 bidders and 9 management presentations",
+                  "Built the buyer-synergy analysis behind a final price 1.4x EBITDA above the first-round midpoint"
+                ]},
+                {"deal": "Dividend recapitalization of Saltmarsh Outdoor Brands ($310 million)", "bullets": [
+                  "Built the operating model and leverage cases for lender meetings; the term loan priced 25 bps inside initial talk"
+                ]},
+                {"deal": "Buy-side advisory to Larkin Street Capital on Teaberry Home ($220 million, terminated)", "bullets": [
+                  "Led quality-of-earnings follow-ups and found $9 million of non-recurring add-backs; the sponsor lowered its bid and later withdrew"
+                ]},
+                "Wrote 14 pitch books for sponsor and corporate clients; four led to signed mandates in 2025"
+              ]
+            },
+            {
+              "org": "Halverson Pike & Co.",
+              "location": "Charlotte, NC",
+              "date": "July 2021 – June 2024",
+              "role": "Analyst, Consumer & Retail Investment Banking",
+              "bullets": [
+                {"deal": "Sale of Harbor & Vine Beverage Co. to Fennimore Brands ($1.1 billion)", "bullets": [
+                  "Built the three-statement model, DCF and precedent transactions analysis used in the CIM and the board's fairness discussion",
+                  "Coordinated 140+ diligence requests across six bidders over a 10-week second round"
+                ]},
+                {"deal": "Acquisition of Copperline Kitchens by Ostrander Partners ($385 million)", "bullets": [
+                  "Built the LBO model for the sponsor's investment committee; the returns cases set the final 10.5x EBITDA bid"
+                ]},
+                {"deal": "IPO of Meridian Trail Apparel ($260 million raise)", "bullets": [
+                  "Built the valuation materials for the pricing committee and kept the 22-retailer comparable-companies set current through the roadshow"
+                ]},
+                {"deal": "Sale of Pinecrest Candle Company to Aldous Home Group ($95 million)", "bullets": [
+                  "Drafted the CIM and the management presentation; ran the buyer log for 58 contacted parties"
+                ]},
+                "Ranked in the top bucket of the 2023 analyst class of 18; chosen to recruit and train the incoming analyst class"
+              ]
+            },
+            {
+              "org": "Brixley Valuation Group",
+              "location": "Atlanta, GA",
+              "date": "June 2020 – August 2020",
+              "role": "Summer Analyst, Transaction Opinions",
+              "bullets": [
+                "Built DCF and trading comparables analyses for three fairness opinions on consumer deals of $75 million to $190 million",
+                "Rebuilt the firm's precedent-transactions template, cutting the quarterly update from a full day to two hours"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Piedmont Ridge University",
+              "location": "Davidson, NC",
+              "date": "May 2021",
+              "degree": "B.S. in Business Administration, Concentration in Finance",
+              "gpa": "3.84/4.00",
+              "details": [
+                ["Honors", "Magna Cum Laude; Dean's List all eight semesters"],
+                ["Activities", "Piedmont Ridge Investment Fund, Consumer Sector Head; Finance Society tutor"]
+              ]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills & Interests",
+          "rows": [
+            ["Technical", "LBO, DCF, merger and operating models in Excel; PowerPoint; Capital IQ, FactSet, PitchBook"],
+            ["Licenses", "FINRA Series 79 and 63"],
+            ["Interests", "Long-distance cycling, smoking barbecue, restoring a 1972 sailboat"]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "tobias-wren",
+      "grade": 5,
+      "layoutGroup": "A",
+      "qualityLevel": "mid",
+      "financeRole": "Investment Banking Analyst (manufacturing engineer in a part-time master's in finance at a non-target school; career changer)",
+      "template": "Left-aligned one-page PDF in Verdana: name with the contact split over two lines, section titles in title case under a full-width rule drawn ABOVE them, each entry stacked on three lines (employer and city, then title, then dates in grey); US numeric month/day/year dates",
+      "layout": "stacked-lines-pdf",
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Engineering job described mostly by duties; the welding-cell cost model is the one real result",
+        "Part-time wealth internship is all 'Assisted' and 'Helped with' bullets",
+        "No deal or modeling work beyond a self-study course",
+        "Full month/day/year dates are unusual on a resume"
+      ],
+      "expectedAtsRisks": [
+        "US numeric month/day/year dates ('06/03/2019 – Present')",
+        "Employer, title and dates each on their own line; nothing at the right margin",
+        "Section titles sit under a rule drawn above them, not below",
+        "Two degrees under one Education heading"
+      ],
+      "contact": {
+        "name": "Tobias Wren",
+        "location": "Dayton, OH",
+        "phone": "(937) 555-0161",
+        "email": "tobias.wren@example.com",
+        "link": "linkedin.com/in/example-tobias-wren"
+      },
+      "sections": [
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Miami Valley State University",
+              "location": "Dayton, OH",
+              "date": "08/25/2025 – 05/08/2027",
+              "degree": "M.S. in Finance (part-time evening program)",
+              "gpa": "3.6/4.0",
+              "details": [["Coursework", "Corporate Valuation, Financial Modeling, Fixed Income Securities"]]
+            },
+            {
+              "org": "Erie Plains University",
+              "location": "Toledo, OH",
+              "date": "05/12/2019",
+              "degree": "B.S. in Mechanical Engineering",
+              "gpa": "3.21/4.00",
+              "details": []
+            }
+          ]
+        },
+        {
+          "key": "professional",
+          "title": "Work Experience",
+          "entries": [
+            {
+              "org": "Corlan Industrial Systems",
+              "location": "Dayton, OH",
+              "date": "06/03/2019 – Present",
+              "role": "Manufacturing Engineer II",
+              "bullets": [
+                "Responsible for production line layout and equipment specifications at the pump assembly plant",
+                "Built a cost model for a new automated welding cell that saves $1.2 million a year; the plant controller approved the project",
+                "Worked with the finance team on the annual capital budget for engineering projects",
+                "Participated in supplier meetings and helped compare vendor quotes"
+              ]
+            },
+            {
+              "org": "Ridgeway Wealth Partners",
+              "location": "Dayton, OH",
+              "date": "01/13/2026 – 05/01/2026",
+              "role": "Graduate Finance Intern (part-time)",
+              "bullets": [
+                "Assisted advisors with preparing client review packets",
+                "Updated portfolio spreadsheets and researched stocks for the investment committee",
+                "Helped with a valuation of a local manufacturing business for a client's estate plan"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leadership",
+          "title": "Activities",
+          "entries": [
+            {
+              "org": "MVSU Graduate Finance Association",
+              "location": "Dayton, OH",
+              "date": "09/02/2025 – Present",
+              "role": "Member, Career Committee",
+              "bullets": ["Help organize speaker events with local bankers and wealth managers"]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills",
+          "rows": [
+            ["Technical", "Excel, SolidWorks, Minitab, basic Python"],
+            ["Certifications", "Lean Six Sigma Green Belt; online financial modeling course (self-study, 2025)"],
+            ["Interests", "Woodworking, trail running, Cincinnati Reds"]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "kendra-sowell",
+      "grade": 2,
+      "layoutGroup": "A",
+      "qualityLevel": "weak",
+      "financeRole": "Investment Banking Summer Analyst (sophomore at a non-target school, class of 2029)",
+      "template": "Left-aligned one-page PDF in Verdana: name with the contact split over two lines, section titles in title case under a full-width rule drawn ABOVE them, each entry stacked on three lines (employer and city, then title, then dates in grey); US month-day-year dates with abbreviated months and ordinal suffixes",
+      "layout": "stacked-lines-pdf",
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Padded objective paragraph with typos ('sophmore', 'diffrence')",
+        "Teller and server jobs described only by duties ('Handled cash transactions'); no numbers",
+        "Club membership described as attending meetings",
+        "Restaurant job started in high school",
+        "No GPA; soft-skill keyword list and a References line",
+        "Typos ('there accounts', 'Recieved', 'enviroment') and an unprofessional email address"
+      ],
+      "expectedAtsRisks": [
+        "US month-day-year dates with abbreviated months and ordinals ('Sept. 3rd, 2022 – Present', 'May 27th, 2025 – Aug. 8th, 2025')",
+        "Education date mixes a full date with a month and year ('Aug. 21st, 2025 – May 2029')",
+        "Objective paragraph before education; References line",
+        "No LinkedIn or other link"
+      ],
+      "contact": {
+        "name": "Kendra Sowell",
+        "location": "Shreveport, LA",
+        "phone": "(318) 555-0109",
+        "email": "kendrasowell4ever@example.com",
+        "link": ""
+      },
+      "sections": [
+        {
+          "key": "summary",
+          "title": "Objective",
+          "rows": [["", "Hard working and motivated sophmore looking for a challenging Investment Banking position where I can use my people skills and passion for finance to grow with a company and make a diffrence."]]
+        },
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Red River State University",
+              "location": "Shreveport, LA",
+              "date": "Aug. 21st, 2025 – May 2029",
+              "degree": "Bachelor of Science, Business",
+              "gpa": "",
+              "details": [["Relevant Coursework", "Intro to Accounting, Microeconomics, Business Communications"]]
+            }
+          ]
+        },
+        {
+          "key": "professional",
+          "title": "Experience",
+          "entries": [
+            {
+              "org": "Pelican State Credit Union",
+              "location": "Bossier City, LA",
+              "date": "May 27th, 2025 – Aug. 8th, 2025",
+              "role": "Teller",
+              "bullets": [
+                "Handled cash transactions and balanced my drawer",
+                "Helped members with there accounts and questions",
+                "Recieved great feedback from my manager"
+              ]
+            },
+            {
+              "org": "Cypress Grill",
+              "location": "Shreveport, LA",
+              "date": "Sept. 3rd, 2022 – Present",
+              "role": "Server / Host",
+              "bullets": [
+                "Served customers in a fast paced enviroment",
+                "Trained new hosts",
+                "Responsible for handling payments"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leadership",
+          "title": "Activities",
+          "entries": [
+            {
+              "org": "Red River Finance & Investment Club",
+              "location": "Shreveport, LA",
+              "date": "Oct. 1st, 2025 – Present",
+              "role": "Member",
+              "bullets": ["Attend weekly meetings and learn about the stock market"]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills",
+          "rows": [
+            ["Skills", "Microsoft Office, Excel (basic), Social Media, Customer Service, Team Player, Fast Learner"],
+            ["References", "Available upon request"]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "eleanor-hartigan",
+      "grade": 8,
+      "layoutGroup": "B",
+      "qualityLevel": "strong",
+      "financeRole": "Investment Banking Associate, lateral (transaction advisory senior associate and CPA; career changer from accounting, non-target school)",
+      "template": "Hybrid Word resume grouped by FUNCTION, not employer: name at the left with a bullet-separated contact line, section headings in Word small caps (stored in mixed case) with no rule, each entry as 'Employer, City' in bold then 'Title (dates)' with the dates in parentheses; the same employer appears under two headings and the order across headings is not chronological",
+      "layout": "function-grouped-docx",
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Audit bullets are process only ('Performed audit testing', 'Responsible for')",
+        "Grouping by function breaks chronology: the 2018 internship sits above the 2022-2023 valuation role (minor)"
+      ],
+      "expectedAtsRisks": [
+        "Experience split across function headings ('Transaction Experience', 'Accounting & Valuation Experience') instead of one Experience section",
+        "The same employer appears under two headings with different titles",
+        "Entries are not in reverse-chronological order across the document",
+        "Dates in parentheses after the title; no right-aligned dates",
+        "Section headings formatted as small caps; the stored text is mixed case"
+      ],
+      "contact": {
+        "name": "Eleanor Hartigan",
+        "location": "Milwaukee, WI",
+        "phone": "(414) 555-0187",
+        "email": "eleanor.hartigan@example.com",
+        "link": "linkedin.com/in/example-eleanor-hartigan"
+      },
+      "sections": [
+        {
+          "key": "professional",
+          "title": "Transaction Experience",
+          "entries": [
+            {
+              "org": "Marston Grey LLP",
+              "location": "Chicago, IL",
+              "date": "Jan 2024 – Present",
+              "role": "Senior Associate, Transaction Advisory Services",
+              "bullets": [
+                "Led buy-side quality-of-earnings work on 11 acquisitions of $40 million to $350 million enterprise value for six private equity sponsors",
+                "Found $6.8 million of EBITDA adjustments on a $210 million industrial distribution deal; the sponsor cut its bid by $45 million and signed",
+                "Set the net working capital peg on four deals; the peg on a $120 million packaging acquisition held through the closing true-up",
+                "Supervise two associates and write the diligence report sections presented to sponsors' investment committees"
+              ]
+            },
+            {
+              "org": "Ridgefield Advisors",
+              "location": "Milwaukee, WI",
+              "date": "Jun 2018 – Aug 2018",
+              "role": "Investment Banking Summer Analyst",
+              "bullets": [
+                "Built trading comparables and a precedent transactions set for the $75 million sale of a regional dairy processor",
+                "Drafted profiles of 30 strategic buyers for the confidential information memorandum"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "valuation",
+          "title": "Accounting & Valuation Experience",
+          "entries": [
+            {
+              "org": "Marston Grey LLP",
+              "location": "Chicago, IL",
+              "date": "Sep 2022 – Dec 2023",
+              "role": "Associate, Valuation Services",
+              "bullets": [
+                "Built DCF and guideline public company analyses for purchase price allocations on nine acquisitions",
+                "Valued customer relationships and trade names for a $500 million healthcare roll-up's annual impairment test"
+              ]
+            },
+            {
+              "org": "Pell & Garrow LLP",
+              "location": "Milwaukee, WI",
+              "date": "Sep 2019 – Aug 2022",
+              "role": "Audit Associate",
+              "bullets": [
+                "Performed audit testing for manufacturing and distribution clients",
+                "Responsible for revenue and inventory testing on three engagements"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Lakeshore State University",
+              "location": "Milwaukee, WI",
+              "date": "May 2019",
+              "degree": "B.B.A. in Accounting, Minor in Finance",
+              "gpa": "3.74/4.00",
+              "details": [["Honors", "Beta Alpha Psi; Dean's List six semesters"]]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Certifications & Skills",
+          "rows": [
+            ["Certifications", "Certified Public Accountant (Wisconsin, 2020)"],
+            ["Technical", "Excel financial modeling, Capital IQ, Alteryx, Power BI"],
+            ["Interests", "Curling league, Great Lakes sailing, Polish cooking"]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "dominic-ferro",
+      "grade": 5,
+      "layoutGroup": "B",
+      "qualityLevel": "mid",
+      "financeRole": "Investment Banking Summer Analyst (junior at a non-target commuter school, class of 2028; has only worked part-time jobs alongside classes)",
+      "template": "Hybrid Word resume grouped by FUNCTION, not employer: name at the left with a bullet-separated contact line, section headings in Word small caps (stored in mixed case) with no rule, each entry as 'Employer, City' in bold then 'Title (dates)' with the dates in parentheses; the same employer appears under two headings",
+      "layout": "function-grouped-docx",
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Only part-time roles; bookkeeping and tax preparation are adjacent finance at best",
+        "Duty-heavy bullets ('Record invoices', 'Responsible for client intake'); the overdue-invoice tracker is the one real result",
+        "No GPA listed",
+        "No modeling, valuation or deal exposure"
+      ],
+      "expectedAtsRisks": [
+        "Experience split across function headings ('Finance Experience', 'Customer & Operations Experience')",
+        "The same employer appears under two headings with different titles and years",
+        "Part-time status and hours written inside the title",
+        "Dates in parentheses after the title; no right-aligned dates",
+        "Section headings formatted as small caps; the stored text is mixed case"
+      ],
+      "contact": {
+        "name": "Dominic Ferro",
+        "location": "Paterson, NJ",
+        "phone": "(973) 555-0124",
+        "email": "dominic.ferro@example.com",
+        "link": "linkedin.com/in/example-dominic-ferro"
+      },
+      "sections": [
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Passaic Valley University",
+              "location": "Wayne, NJ",
+              "date": "May 2028",
+              "degree": "B.S. in Finance",
+              "gpa": "",
+              "details": [["Coursework", "Corporate Finance, Intermediate Accounting I and II, Investments"]]
+            }
+          ]
+        },
+        {
+          "key": "professional",
+          "title": "Finance Experience",
+          "entries": [
+            {
+              "org": "Tri-County Heating & Air",
+              "location": "Paterson, NJ",
+              "date": "Jan 2025 – Present",
+              "role": "Bookkeeper (part-time, 15 hrs/week)",
+              "bullets": [
+                "Record invoices, payroll and vendor payments in QuickBooks for a 22-person HVAC contractor",
+                "Prepare the monthly bank reconciliation and a weekly cash report for the owner",
+                "Built an Excel tracker of overdue customer invoices; overdue balances fell from about $60,000 to $25,000 in four months"
+              ]
+            },
+            {
+              "org": "Brightline Tax Service",
+              "location": "Clifton, NJ",
+              "date": "Jan 2026 – Apr 2026",
+              "role": "Seasonal Tax Preparer (part-time)",
+              "bullets": [
+                "Prepared about 90 individual federal and New Jersey returns under a supervising preparer",
+                "Responsible for client intake interviews and document checklists"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "operations",
+          "title": "Customer & Operations Experience",
+          "entries": [
+            {
+              "org": "Harbor Lane Coffee",
+              "location": "Wayne, NJ",
+              "date": "Sep 2024 – Present",
+              "role": "Shift Supervisor (part-time)",
+              "bullets": ["Open and close the store, count the registers and schedule six baristas on weekend shifts"]
+            },
+            {
+              "org": "Brightline Tax Service",
+              "location": "Clifton, NJ",
+              "date": "Jan 2025 – Apr 2025",
+              "role": "Front Desk Associate (part-time)",
+              "bullets": ["Scheduled client appointments and organized tax documents for preparers"]
+            }
+          ]
+        },
+        {
+          "key": "leadership",
+          "title": "Activities",
+          "entries": [
+            {
+              "org": "Passaic Valley Investment Club",
+              "location": "Wayne, NJ",
+              "date": "Sep 2025 – Present",
+              "role": "Member, Equity Research Team",
+              "bullets": ["Presented a buy recommendation on a regional bank stock to the club"]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills",
+          "rows": [
+            ["Technical", "Excel, QuickBooks Online, Bloomberg Market Concepts certificate"],
+            ["Languages", "Italian (conversational)"]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "garrett-mulhaney",
+      "grade": 3,
+      "layoutGroup": "B",
+      "qualityLevel": "weak",
+      "financeRole": "Investment Banking Analyst (automotive sales manager with a communications degree; career changer)",
+      "template": "Hybrid Word resume grouped by FUNCTION, not employer: name at the left with a bullet-separated contact line, section headings in Word small caps (stored in mixed case) with no rule, each entry as 'Employer, City' in bold then 'Title (dates)' with the dates in parentheses; the same job is listed twice under two headings",
+      "layout": "function-grouped-docx",
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Buzzword summary ('Dynamic, results-oriented', 'proven track record') with no evidence",
+        "The same sales manager job repeated under two headings to look like finance experience",
+        "Vanity metric (customer-satisfaction ranking) and vague duties ('drive results on a daily basis')",
+        "No modeling, valuation or deal work; modeling certificate only in progress",
+        "Year-only dates; no GPA",
+        "Typos ('Negociate', 'Responsable') and an unprofessional email address; 'Synergy' in the skills list"
+      ],
+      "expectedAtsRisks": [
+        "The same employer, title and dates appear twice under two different headings",
+        "Experience split across function headings ('Sales Leadership', 'Financial Acumen')",
+        "Year-only dates ('2019 – Present')",
+        "Dates in parentheses after the title; no right-aligned dates",
+        "No LinkedIn or other link"
+      ],
+      "contact": {
+        "name": "Garrett Mulhaney",
+        "location": "Tulsa, OK",
+        "phone": "(918) 555-0176",
+        "email": "garrett.the.closer@example.com",
+        "link": ""
+      },
+      "sections": [
+        {
+          "key": "summary",
+          "title": "Professional Summary",
+          "rows": [["", "Dynamic, results-oriented sales leader with 9+ years of experience driving revenue and exceeding goals. Proven track record of building relationships, negotiating complex deals and leading high-performing teams. Seeking to leverage my transferable skills and passion for the markets in an Investment Banking Analyst role."]]
+        },
+        {
+          "key": "professional",
+          "title": "Sales Leadership",
+          "entries": [
+            {
+              "org": "Summit Ridge Toyota",
+              "location": "Tulsa, OK",
+              "date": "2019 – Present",
+              "role": "Sales Manager",
+              "bullets": [
+                "Lead a team of salespeople and drive results on a daily basis",
+                "Ranked #1 in the dealer group for customer satisfaction scores three years running",
+                "Negociate deals with customers and close sales"
+              ]
+            },
+            {
+              "org": "Cimarron Insurance Group",
+              "location": "Broken Arrow, OK",
+              "date": "2016 – 2019",
+              "role": "Insurance Sales Agent",
+              "bullets": ["Sold auto and home policies and exceeded quota"]
+            }
+          ]
+        },
+        {
+          "key": "finance",
+          "title": "Financial Acumen",
+          "entries": [
+            {
+              "org": "Summit Ridge Toyota",
+              "location": "Tulsa, OK",
+              "date": "2019 – Present",
+              "role": "Sales Manager",
+              "bullets": [
+                "Work with the finance office on financing options and loan approvals for customers",
+                "Responsable for reviewing monthly sales reports and helping with the department budget"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Osage Plains University",
+              "location": "Tahlequah, OK",
+              "date": "2015",
+              "degree": "B.A. Communications",
+              "gpa": "",
+              "details": [["Continuing Education", "Online Financial Modeling Certificate (in progress)"]]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills",
+          "rows": [["", "Leadership, Negotiation, Closing, CRM (DealerSocket), Microsoft Office, Strategic Thinking, Synergy"]]
+        }
+      ]
+    },
+    {
+      "slug": "amara-ellison",
+      "grade": 10,
+      "layoutGroup": "C",
+      "qualityLevel": "strong",
+      "financeRole": "Investment Banking Analyst, full-time (rising senior, class of 2027)",
+      "template": "Google Docs resume downloaded as .docx: name in a borderless two-cell table at the top with the contact items stacked right-aligned in the second cell (one per paragraph), bold underlined title-case headings with no rule, 'Employer — City' in bold with the dates after a right tab, title in italics below; two-digit years with an apostrophe",
+      "layout": "gdocs-header-table-docx",
+      "pageCount": 1,
+      "intentionalIssues": [],
+      "expectedAtsRisks": [
+        "Name and contact in a borderless two-cell table; contact items stacked one per paragraph in the right cell",
+        "Two-digit years with an apostrophe ('Jun '26 – Aug '26')",
+        "Employer and city joined by an em dash; dates after a right tab",
+        "Two titles with year ranges inside one role line"
+      ],
+      "contact": {
+        "name": "Amara Ellison",
+        "location": "Providence, RI",
+        "phone": "(401) 555-0145",
+        "email": "amara.ellison@example.com",
+        "link": "linkedin.com/in/example-amara-ellison"
+      },
+      "sections": [
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Whitford College",
+              "location": "Providence, RI",
+              "date": "May '27",
+              "degree": "B.A. in Economics, Minor in Applied Mathematics",
+              "gpa": "3.92/4.00",
+              "details": [
+                ["Honors", "Whitford Scholar (top 2% of class); Dean's List all semesters"],
+                ["Coursework", "Corporate Finance, Financial Accounting, Econometrics, Real Analysis"]
+              ]
+            }
+          ]
+        },
+        {
+          "key": "professional",
+          "title": "Experience",
+          "entries": [
+            {
+              "org": "Calder Brooks & Co.",
+              "location": "New York, NY",
+              "date": "Jun '26 – Aug '26",
+              "role": "Investment Banking Summer Analyst, Technology M&A",
+              "bullets": [
+                "Built the three-statement model and DCF for the $780 million sale of a vertical software company to a strategic buyer; signed in August",
+                "Ran the outreach tracker for 46 buyers and drafted 12 pages of the CIM, including the market and customer sections",
+                "Built the accretion/dilution analysis for a $1.3 billion stock-and-cash merger pitch; the client hired the firm in September"
+              ]
+            },
+            {
+              "org": "Narrows Point Capital",
+              "location": "Providence, RI",
+              "date": "Jan '26 – Apr '26",
+              "role": "Private Equity Intern (part-time)",
+              "bullets": [
+                "Screened 60+ founder-owned business services companies against the fund's $5-15 million EBITDA criteria; two reached LOI",
+                "Built the LBO model for a $95 million facilities-maintenance platform the investment committee approved at a 22% base-case IRR"
+              ]
+            },
+            {
+              "org": "Bayliss Hart Research",
+              "location": "Boston, MA",
+              "date": "Jun '25 – Aug '25",
+              "role": "Equity Research Summer Intern, Software",
+              "bullets": [
+                "Maintained earnings models for nine covered companies and wrote first drafts of four earnings notes",
+                "Built a seat-count analysis behind the team's downgrade of a $4 billion HR software stock ahead of a 17% guidance cut"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leadership",
+          "title": "Leadership",
+          "entries": [
+            {
+              "org": "Whitford Investment Group",
+              "location": "Providence, RI",
+              "date": "Sep '24 – Present",
+              "role": "President (2025–26); Technology Analyst (2024–25)",
+              "bullets": [
+                "Lead a 40-member student fund managing $1.2 million; the portfolio returned 14.8% in 2025 against 12.1% for its benchmark",
+                "Rebuilt the analyst training program; 11 members won banking or buy-side internships in 2026"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills & Interests",
+          "rows": [
+            ["Technical", "Excel (LBO, DCF, merger models), PowerPoint, Capital IQ, FactSet, Python (pandas)"],
+            ["Languages", "Spanish (fluent)"],
+            ["Interests", "Rowing, Cuban cooking, correspondence chess"]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "peter-lindahl",
+      "grade": 6,
+      "layoutGroup": "C",
+      "qualityLevel": "mid",
+      "financeRole": "Investment Banking Analyst, lateral (first-year commercial banking credit analyst, non-target school)",
+      "template": "Google Docs resume downloaded as .docx: name in a borderless two-cell table at the top with the contact items stacked right-aligned in the second cell (one per paragraph), bold underlined title-case headings with no rule, 'Employer — City' in bold with the dates after a right tab, title in italics below; the experience entries follow the header table with NO heading above them",
+      "layout": "gdocs-header-table-docx",
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Mostly process bullets ('Spread financial statements', 'Responsible for annual reviews'); the $28 million acquisition loan memo is the one real result",
+        "Internship bullets are light ('Supported underwriters')",
+        "No deal or valuation work; LBO modeling only self-taught"
+      ],
+      "expectedAtsRisks": [
+        "No section heading above the experience entries: they follow the header table directly",
+        "Name and contact in a borderless two-cell table; contact items stacked one per paragraph in the right cell",
+        "Two-digit years with an apostrophe ('Jul '25 – Present')",
+        "Experience before education"
+      ],
+      "contact": {
+        "name": "Peter Lindahl",
+        "location": "Grand Rapids, MI",
+        "phone": "(616) 555-0133",
+        "email": "peter.lindahl@example.com",
+        "link": "linkedin.com/in/example-peter-lindahl"
+      },
+      "sections": [
+        {
+          "key": "professional",
+          "title": "Experience",
+          "heading": false,
+          "entries": [
+            {
+              "org": "Granite Shore Bank",
+              "location": "Grand Rapids, MI",
+              "date": "Jul '25 – Present",
+              "role": "Credit Analyst, Commercial Banking",
+              "bullets": [
+                "Spread financial statements and prepare credit memos for middle-market borrowers with $10 million to $150 million of revenue",
+                "Wrote the credit memo for a $28 million acquisition term loan to a plastics manufacturer; the loan committee approved it without changes",
+                "Responsible for annual reviews and covenant compliance monitoring on a portfolio of 35 relationships",
+                "Assist relationship managers with pitch materials for prospective clients"
+              ]
+            },
+            {
+              "org": "Ottawa Bay Financial",
+              "location": "Holland, MI",
+              "date": "May '24 – Aug '24",
+              "role": "Commercial Lending Intern",
+              "bullets": [
+                "Supported underwriters on loan requests from local businesses",
+                "Built a pricing comparison of commercial loans at 12 regional banks for the chief credit officer"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Wexford State University",
+              "location": "Allendale, MI",
+              "date": "May '25",
+              "degree": "B.B.A. in Finance",
+              "gpa": "3.45/4.00",
+              "details": [["Activities", "Wexford Finance Club, Vice President of Programming"]]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills",
+          "rows": [
+            ["Technical", "Excel, Moody's credit spreading software, Capital IQ (basic)"],
+            ["Training", "Self-study course in LBO and M&A modeling (2026)"],
+            ["Interests", "Ice fishing, Detroit Tigers, home espresso"]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "madison-tierney",
+      "grade": 4,
+      "layoutGroup": "C",
+      "qualityLevel": "weak",
+      "financeRole": "Investment Banking or Private Wealth Analyst, full-time (senior at a non-target school, class of 2027)",
+      "template": "Google Docs resume downloaded as .docx: name in a borderless two-cell table at the top with the contact items stacked right-aligned in the second cell (one per paragraph), bold underlined title-case headings with no rule, 'Employer — City' in bold with the dates after a right tab, title in italics below",
+      "layout": "gdocs-header-table-docx",
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Wealth management internship described only by vague duties ('Assisted advisers', 'Helped prepare financial plans'); no numbers",
+        "Retail job pads the experience section",
+        "No GPA; generic coursework list including Marketing and Business Ethics",
+        "Club membership described as attending events",
+        "One typo ('reveiws') and one date in a different style ('2024-Present')"
+      ],
+      "expectedAtsRisks": [
+        "Name and contact in a borderless two-cell table; contact items stacked one per paragraph in the right cell",
+        "Mixed date formats (\"Jun '25 – Aug '25\", '2024-Present')",
+        "Employer and city joined by an em dash; dates after a right tab"
+      ],
+      "contact": {
+        "name": "Madison Tierney",
+        "location": "Scottsdale, AZ",
+        "phone": "(480) 555-0158",
+        "email": "maddie.tierney27@example.com",
+        "link": "linkedin.com/in/example-madison-tierney"
+      },
+      "sections": [
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Sonoran State University",
+              "location": "Tempe, AZ",
+              "date": "May '27",
+              "degree": "B.S. in Business, Finance",
+              "gpa": "",
+              "details": [["Relevant Coursework", "Principles of Finance, Accounting I, Business Statistics, Marketing, Business Ethics"]]
+            }
+          ]
+        },
+        {
+          "key": "professional",
+          "title": "Experience",
+          "entries": [
+            {
+              "org": "Copperleaf Wealth Advisors",
+              "location": "Scottsdale, AZ",
+              "date": "Jun '25 – Aug '25",
+              "role": "Wealth Management Intern",
+              "bullets": [
+                "Assisted advisers with client meetings and portfolio reveiws",
+                "Helped prepare financial plans for clients",
+                "Researched investment opportunities and presented them to the team"
+              ]
+            },
+            {
+              "org": "Desert Sun Boutique",
+              "location": "Tempe, AZ",
+              "date": "2024-Present",
+              "role": "Sales Associate",
+              "bullets": [
+                "Provide excellent customer service and help customers find products",
+                "Handle opening and closing duties"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leadership",
+          "title": "Activities",
+          "entries": [
+            {
+              "org": "Sonoran Women in Business",
+              "location": "Tempe, AZ",
+              "date": "Sep '24 – Present",
+              "role": "Member",
+              "bullets": ["Attend networking events and professional development workshops"]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills",
+          "rows": [["", "Microsoft Excel, PowerPoint, Canva, Social Media, Communication, Teamwork"]]
+        }
+      ]
+    },
+    {
+      "slug": "theodore-quist",
+      "grade": 7,
+      "layoutGroup": "D",
+      "qualityLevel": "mid",
+      "financeRole": "Investment Banking Analyst, full-time (rising senior at a regional school, class of 2027)",
+      "template": "Word-to-PDF resume in Times New Roman: centered name and contact line, numbered section titles ('1.  Education') with no rule, 'Employer, City' joined to the dates by a row of dot leaders drawn as text characters, title in italics below",
+      "layout": "dot-leader-pdf",
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Summer analyst bullets mostly describe work ('Prepared buyer lists', 'Assisted with the CIM', 'Participated in management meetings'); only the DCF bullet names a deal size",
+        "Leadership bullet counts members rather than outcomes (minor)"
+      ],
+      "expectedAtsRisks": [
+        "Dot leaders drawn as text ('. . . .') between the employer line and the dates",
+        "Section titles numbered ('1.  Education', '2.  Experience')",
+        "Full month names in dates ('June 2026 – August 2026')"
+      ],
+      "contact": {
+        "name": "Theodore Quist",
+        "location": "Richmond, VA",
+        "phone": "(804) 555-0112",
+        "email": "theo.quist@example.com",
+        "link": "linkedin.com/in/example-theodore-quist"
+      },
+      "sections": [
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Caldwell Hill University",
+              "location": "Richmond, VA",
+              "date": "May 2027",
+              "degree": "B.S. in Business, Finance and Accounting",
+              "gpa": "3.68/4.00",
+              "details": [["Coursework", "Advanced Corporate Finance, Valuation, Financial Statement Analysis"]]
+            }
+          ]
+        },
+        {
+          "key": "professional",
+          "title": "Experience",
+          "entries": [
+            {
+              "org": "Fairlane Rowe Partners",
+              "location": "Richmond, VA",
+              "date": "June 2026 – August 2026",
+              "role": "Investment Banking Summer Analyst",
+              "bullets": [
+                "Built a DCF and trading comparables for the $140 million sale of a regional HVAC services company",
+                "Prepared buyer lists and updated the deal tracker for two sell-side processes",
+                "Assisted with the CIM, including the industry overview and financial summary pages",
+                "Participated in management meetings and took notes for the deal team"
+              ]
+            },
+            {
+              "org": "Tidewater & Lyle LLP",
+              "location": "Norfolk, VA",
+              "date": "June 2025 – August 2025",
+              "role": "Audit Intern",
+              "bullets": [
+                "Tested revenue and accounts receivable for two construction clients",
+                "Found a $310,000 revenue cutoff error at a client, corrected before the statements were issued"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leadership",
+          "title": "Leadership",
+          "entries": [
+            {
+              "org": "Caldwell Hill Finance Society",
+              "location": "Richmond, VA",
+              "date": "September 2024 – Present",
+              "role": "Vice President, Education",
+              "bullets": [
+                "Teach weekly technical sessions on accounting and valuation to 25 members",
+                "Placed second of 14 teams in the 2026 Mid-Atlantic Case Competition with an LBO of a packaging company"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills & Interests",
+          "rows": [
+            ["Technical", "Excel, PowerPoint, Capital IQ, PitchBook"],
+            ["Interests", "Fly fishing, Civil War history, pickup basketball"]
+          ]
+        }
+      ]
+    }
+  ]
+}
