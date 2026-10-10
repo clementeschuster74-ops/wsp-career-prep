@@ -313,3 +313,70 @@ button.secondary, .tailor-posting-link {
 .coach-starters:disabled button { color: var(--color-muted-foreground); cursor: not-allowed; }
 #coach-panel-ask #ai-configuration { padding: 0 8px; font-size: 14px; color: var(--color-muted-foreground); }
 #download-review { width: 100%; margin-top: 8px; }
+
+/* Resume Builder score card: resume score + skill match rings, breakdown, PDF read-back, job match.
+   Scoped to #panel-score, #preview-score and the Review tab; nothing here reaches Networking. */
+.score-progress { stroke: var(--color-danger); }
+[data-tone="okay"] .score-progress { stroke: var(--color-warning); }
+#panel-score .review-score-card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+#panel-score .score-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#panel-score .score-view {
+  display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 8px 12px 8px 8px;
+  border: 1px solid var(--color-divider); border-radius: 12px; background: transparent; color: var(--color-foreground);
+  font-size: 1rem; font-weight: 500; line-height: 1.3; text-align: start; white-space: normal; box-shadow: none; transform: none;
+}
+#panel-score .score-view:hover { background: var(--color-surface-subordinate); }
+#panel-score .score-view[aria-pressed="true"] { border-color: var(--color-brand-strong); background: var(--color-selected-surface); color: var(--color-brand-strong); }
+#panel-score .score-view:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+#panel-score .score-view .review-score-ring { flex: 0 0 48px; width: 48px; height: 48px; color: var(--color-strong-foreground); font-size: 1.125rem; }
+#panel-score .score-view .review-score-ring svg { stroke-width: 4; }
+#panel-score[data-score-view="job"] :is(.review-selector, .review-fix-action, .review-detail-tabs, #issue-list, #panel-consistency) { display: none; }
+#panel-score:not([data-score-view="job"]) #panel-job { display: none; }
+#panel-score #panel-job { padding: 16px 0; }
+#panel-score #panel-job > p { margin: 0; color: var(--color-muted-foreground); line-height: 1.55; }
+#panel-score #panel-job textarea { min-height: 160px; resize: vertical; }
+#panel-score .job-summary p { margin: 0; color: var(--color-muted-foreground); line-height: 1.55; }
+#panel-score .job-results { margin: 0; padding: 0; list-style: none; }
+#panel-score .requirement { padding: 12px 0; }
+#panel-score .requirement p { margin: 0 0 4px; line-height: 1.5; overflow-wrap: anywhere; }
+#panel-score .requirement-text { color: var(--color-strong-foreground); }
+#panel-score .requirement-meta { color: var(--color-muted-foreground); }
+#panel-score .requirement-meta strong { color: var(--color-foreground); font-weight: 600; }
+#panel-score .requirement[data-status="missing"] .requirement-meta strong { color: var(--color-danger); }
+#panel-score .requirement-evidence > summary { min-height: 44px; padding-block: 12px; cursor: pointer; color: var(--color-muted-foreground); }
+#panel-score .requirement-evidence ul { margin: 0; padding-inline-start: 18px; }
+#panel-score .ats-section { padding: 16px 0; border-bottom: 1px solid var(--color-divider); }
+#panel-score :is(.ats-section h4, .ats-content-title) { margin: 0 0 8px; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
+#panel-score .ats-content-title { margin-top: 16px; }
+#panel-score .ats-note { margin: 0 0 12px; color: var(--color-muted-foreground); line-height: 1.55; }
+#panel-score .ats-parts { display: grid; margin: 0; }
+#panel-score .ats-parts > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 0; border-top: 1px solid var(--color-divider); }
+#panel-score .ats-parts dt { font-weight: 600; color: var(--color-strong-foreground); overflow-wrap: anywhere; }
+#panel-score .ats-parts dd { margin: 0; }
+#panel-score .ats-points { font-variant-numeric: tabular-nums; color: var(--color-strong-foreground); white-space: nowrap; }
+#panel-score .ats-part-summary { grid-column: 1 / -1; color: var(--color-muted-foreground); line-height: 1.5; overflow-wrap: anywhere; }
+#panel-score .ats-fields { margin: 0; padding: 0; list-style: none; }
+#panel-score .ats-field { padding: 12px 0; border-top: 1px solid var(--color-divider); }
+#panel-score .ats-field p { margin: 0 0 6px; line-height: 1.5; overflow-wrap: anywhere; }
+#panel-score .ats-field-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+#panel-score .ats-field-label span { color: var(--color-muted-foreground); font-size: .875rem; }
+#panel-score .ats-field[data-ok="false"] .ats-field-label span { color: var(--color-danger); }
+#panel-score .ats-field dl { display: grid; gap: 4px; margin: 0 0 6px; }
+#panel-score .ats-field dl > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 8px; }
+#panel-score .ats-field dt { color: var(--color-muted-foreground); }
+#panel-score .ats-field dd { margin: 0; overflow-wrap: anywhere; }
+#panel-score .ats-field dd em { color: var(--color-muted-foreground); }
+#panel-score .ats-field-cause { color: var(--color-foreground); }
+#panel-score .ats-read > summary { min-height: 44px; padding-block: 12px; cursor: pointer; font-weight: 600; }
+#panel-score .ats-read > summary:focus-visible, #panel-score .requirement-evidence > summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 6px; }
+/* Phones: the whole review panel scrolls, and the Review tab shows the resume score where its icon was. */
+@media (max-width: 700px) {
+  #inspector-panels:has(> #panel-score:not([hidden])) { overflow-y: auto; }
+  #panel-score { flex: 0 0 auto; overflow: visible; }
+  #panel-score #review-detail-scroll { flex: 0 0 auto; overflow: visible; }
+  .workspace-navigation #workspace-tab-inspector[data-score] > img { display: none; }
+  .workspace-navigation #workspace-tab-inspector[data-score]::before {
+    content: attr(data-score); display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid currentColor; border-radius: 50%;
+    font-size: .8125rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1;
+  }
+}
