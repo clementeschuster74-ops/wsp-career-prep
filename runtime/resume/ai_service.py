@@ -24,7 +24,8 @@ import urllib.error
 import urllib.request
 from uuid import uuid4
 
-from document_io import SECTION_ALIASES, bullet_line_count, import_text, separate_imported_locations
+from document_io import bullet_line_count, import_text, separate_imported_locations
+from resume_import import heading_kind
 from line_refine import POLICY as MARGIN_POLICY, source_layout, measure_candidate, _in_transaction
 from resume_vision import capture_resume, renderer_status
 from resume_core import (
@@ -400,7 +401,7 @@ def _organize_pasted_resume_ai(text: str, label: str) -> dict:
         start = source.find(quote)
         end = start + len(quote)
         # Use original line positions: providers may flatten source_quote newlines.
-        if any(start < line_end and end > line_start and line.lower().strip(":") in SECTION_ALIASES
+        if any(start < line_end and end > line_start and heading_kind(line)
                for line, line_start, line_end in source_lines):
             raise AIError("AI_UNSUPPORTED_CLAIM", "An imported activity crosses a section heading. Separate each activity and try again; nothing was imported.", 422)
         if any(start < previous_end and end > previous_start for previous_start, previous_end in activity_quotes):
@@ -481,7 +482,7 @@ def _organize_pasted_resume_ai(text: str, label: str) -> dict:
     unplaced = []
     for clean, start, end in source_lines:
         remaining = remainder[start:end].strip(" \t•▪*–—-|:,;.`")
-        if remaining and clean.lower().strip(":") not in SECTION_ALIASES:
+        if remaining and not heading_kind(clean):
             unplaced.append(clean)
     if unplaced:
         examples = "; ".join(line[:180] for line in unplaced[:3])
