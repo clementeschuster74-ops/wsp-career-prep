@@ -26,7 +26,6 @@ from uuid import uuid4
 
 from document_io import bullet_line_count, import_text, separate_imported_locations
 from resume_import import REVIEW_TITLE, TRANSACTION_HEADING, heading_kind, heading_title
-from ai_privacy import EMAIL as PRIVATE_EMAIL, PHONE as PRIVATE_PHONE, PROFILE as PRIVATE_PROFILE, mask
 from line_refine import POLICY as MARGIN_POLICY, source_layout, measure_candidate, _in_transaction
 from resume_vision import renderer_status
 import ai_privacy
@@ -286,20 +285,6 @@ def _paste_schema() -> dict:
     return strict_object({"sections": rows(section, 30)})
 
 
-def _mask_contact(text: str, personal: dict) -> str:
-    """The text a provider sees: name, email, phone, links and a street address masked
-    character for character, so every position still matches the original."""
-    values = [personal.get(field, "") for field in ("name", "email", "phone")] + personal.get("website", "").split(" | ")
-    values += re.findall(r"[^\W\d_]{2,}", personal.get("name", ""))
-    if re.search(r"\d", personal.get("address", "")):
-        values.append(personal["address"])
-    for value in sorted({value.strip() for value in values if value.strip()}, key=len, reverse=True):
-        text = re.sub(r"(?<!\w)" + re.escape(value) + r"(?!\w)", lambda match: mask(match[0]), text, flags=re.I)
-    for pattern in (PRIVATE_EMAIL, PRIVATE_PROFILE, PRIVATE_PHONE):
-        text = pattern.sub(lambda match: mask(match[0]), text)
-    return text
-
-
 def organize_pasted_resume(data: dict) -> dict:
     """The rule-based reader drafts and supplies contact details; when AI is available it
     classifies the rest from a contact-masked copy, and only the server builds nodes."""
@@ -325,7 +310,13 @@ def organize_pasted_resume(data: dict) -> dict:
 
 def _organize_pasted_resume_ai(text: str, label: str, draft: dict) -> dict:
     personal = deepcopy(next(entry for section in draft["sections"] if section["type"] == "personal" for entry in section["entries"]))
-    masked = _mask_contact(text, personal)
+    if not personal["name"]:
+        # A header the reader missed (e.g. under "Personal information"): its first name-like line.
+        personal["name"] = next((line.strip() for line in text.splitlines()[:8] if not heading_kind(line.strip())
+                                 and re.fullmatch(r"[^\W\d_]+(?:[ '.-]+[^\W\d_]+){1,3}\.?", line.strip())), "")
+    # The provider sees a copy masked character for character, so every position still matches.
+    with ai_privacy.scope({"sections": [personal]}):
+        masked = ai_privacy.scrub(text)
     schema = _paste_schema()
     # Extraction is cheap-model work: one short attempt at low reasoning, then the rule-based draft.
     payload = responses_json(schema, {"source_text": masked}, name="resume_paste_import",
@@ -1352,7 +1343,7 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
                         if len(raw) > 2_000_000:
                             raise AIError("AI_MALFORMED", "AI response exceeded the safe size limit.")
                         payload = json.loads(raw)
-                    return _json_no_duplicates(extract_output_text(payload))
+                    return ai_privacy.restore(_json_no_duplicates(extract_output_text(payload)))
                 except AIError as exc:
                     if exc.code == "AI_TRUNCATED":
                         logging.getLogger(__name__).warning(
@@ -1418,7 +1409,9 @@ def check_connection(data: dict) -> dict:
 @ai_privacy.private
 def coach_title(data: dict) -> dict:
     message = data.get("message")
-    if set(data) != {"message"} or not isinstance(message, str) or not 1 <= len(message.strip()) <= 6000:
+    # The resume is sent only so its contact details can be masked (see ai_privacy.private).
+    if (set(data) - {"resume"} != {"message"} or not isinstance(message, str) or not 1 <= len(message.strip()) <= 6000
+            or not isinstance(data.get("resume", {}), dict)):
         raise ValueError("Chat naming needs one sent message of 1 to 6,000 characters.")
     schema = strict_object({"title": {"type": "string", "minLength": 1, "maxLength": 60}})
     result = responses_json(schema, {"first_message": message.strip()}, "resume_chat_title",
