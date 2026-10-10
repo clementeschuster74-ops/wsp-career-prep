@@ -5,7 +5,7 @@ import re
 
 from ats_score import ats_block, date_problem
 from document_io import audit_with_page_fit, build_pdf
-from resume_core import DEMO_LIBRARY, analyze_resume, canonical_resume, match_job, parse_job
+from resume_core import DEMO_LIBRARY, analyze_resume, blank_resume, canonical_resume, match_job, parse_job
 
 TODAY = "2026-10-10"
 
@@ -37,6 +37,41 @@ assert worse["score"] < ats["score"]
 later = [entry["organization"] for s in hostile["sections"] for entry in s["entries"] if entry.get("type") == "experience"][1:]
 assert all(f"{org} — organization" not in misses for org in later), misses
 
+def failed(resume):
+    result = read_back(resume)
+    return result, [row for row in result["fields"] if not row["ok"]]
+
+
+def earned(result, component):
+    return next(c["earned"] for c in result["components"] if c["id"] == component)
+
+
+# A character the font lacks costs its own field once, never the whole read-back.
+glyph = deepcopy(demo)
+star = next(b for e in section(glyph, "experience")["entries"] for b in e.get("bullets", []) if b.get("type") == "bullet")
+star["text"] = "★ " + star["text"] + " 中​ ✓"
+result, rows = failed(glyph)
+assert [(r["nodeId"], r["field"]) for r in rows] == [(star["id"], "text")] and "★中✓" in rows[0]["cause"], rows
+assert earned(result, "entries") == 25 and 0 < ats["score"] - result["score"] <= 3
+# Missing contact details cost points; an empty resume scores low.
+bare_contact = deepcopy(demo)
+section(bare_contact, "personal")["entries"][0].update(email="", phone="")
+result, rows = failed(bare_contact)
+assert earned(result, "contact") == 8 and {r["field"] for r in rows} == {"email", "phone"}, rows
+empty = blank_resume()
+assert ats_block(empty, build_pdf(empty), 50, None, TODAY)["score"] <= 20
+# A date parsers can't read is blamed, and charged, once on the date; References isn't charged as a heading.
+for written in ("Jun–Aug 2026", "Q3 2026", "7 years"):
+    dated = deepcopy(demo)
+    section(dated, "experience")["entries"][0]["date"] = written
+    result, rows = failed(dated)
+    assert {r["field"] for r in rows} == {"date"} and f"“{written}” is not a date" in rows[-1]["cause"], rows
+    assert result["components"][2]["summary"] == "1 date not readable", result["components"]
+refs = deepcopy(demo)
+refs["sections"].append({"id": "sec-refs", "type": "skills", "title": "References", "hidden": False,
+                         "entries": [{"id": "refs-1", "type": "labeled", "hidden": False, "label": "", "value": "Available upon request"}]})
+assert read_back(refs)["score"] == ats["score"]
+
 no_pdf = ats_block(demo, None, 39, {"message": "overflow", "nodeId": "x", "field": "text"}, TODAY)
 assert [c["earned"] for c in no_pdf["components"]] == [0, 0, 0, 0, 12] and no_pdf["fields"][0]["nodeId"] == "x"
 
@@ -61,6 +96,7 @@ assert brianna["weak-opener"]["penalty"] == 3 and "Responsible for" in brianna["
 assert brianna["summary-fluff"]["penalty"] > 0 and "weak-phrase" not in brianna  # one finding per weak opener
 kayla, ashley = content("demo-16-kayla-simmons"), content("demo-19-ashley-nguyen")  # 30-item skills; "References: Available upon request"
 assert "names 30 items" in kayla["skills-stuffing"]["message"] and ashley["references-line"]["penalty"] == 4
+assert kayla["date-order"]["penalty"] == 3 and content("demo-15-carlos-rivera")["year-only-date"]["penalty"] == 3  # "Aug 2025 – Jan 2025"; "2023"
 riley_openers = [i for i in analyze_resume(riley, as_of=TODAY)["issues"] if i["rule"] == "weak-opener"]
 assert len(riley_openers) > 4 and sum(i["penalty"] for i in riley_openers) == 12  # capped
 assert not any(re.search(r"\b(number|metric|quantif)", i["suggestion"], re.I) for i in brianna.values() if i["rule"] in {"weak-opener", "summary-fluff"})
@@ -78,6 +114,18 @@ found = {(i["rule"], i["nodeId"]): i["penalty"] for i in result["issues"]}
 assert {("weak-opener", "bullet-vague"), ("vague-wording", "bullet-vague"), ("first-person", "bullet-vague")} <= set(found), found
 assert 5 <= found[("weak-opener", "bullet-vague")] + found[("vague-wording", "bullet-vague")] + found[("first-person", "bullet-vague")] <= 8
 assert found[("skills-stuffing", "skill-terms")] == 6 and found[("informal-present", job["id"])] == 0
+# One inconsistency costs once, however many entries it touches.
+mixed = deepcopy(avery)
+for entry, written in zip((e for s in mixed["sections"] for e in s["entries"] if e.get("type") == "experience"), ("June 2024 – August 2024", "Jan 2023 – Mar 2023", "Sept 2022 – Dec 2022")):
+    entry["date"] = written
+assert sum(i["penalty"] for i in analyze_resume(mixed, as_of=TODAY)["issues"] if i["rule"] == "mixed-month-style") == 2
+# Near-duplicate checks stay fast on a very long draft (they were quadratic in full string comparisons).
+long_job = deepcopy(avery)
+next(e for s in long_job["sections"] for e in s["entries"] if e.get("type") == "experience")["bullets"] = [
+    {"id": f"bullet-many-{n}", "type": "bullet", "level": 0, "hidden": False, "text": f"Built model {n} covering revenue, margins and working capital for client {n * 7}"} for n in range(200)]
+started = __import__("time").perf_counter()
+analyze_resume(long_job, as_of=TODAY)
+assert __import__("time").perf_counter() - started < 10
 
 today = __import__("datetime").date(2026, 10, 10)
 for good in ("May 2024", "Sept. 2023", "07/2024", "2024", "Summer 2025", "Expected May 2027", "07/2024 - Present", "June 2023 – August 2023", "2022 to 2024"):
@@ -118,16 +166,42 @@ assert not any(text.lower().startswith("what you") for text in texts), texts
 result = match_job(resume, jd)
 rows = {item["text"]: item for item in result["requirements"]}
 assert rows["DCF"]["status"] == "matched" and rows["DCF"]["matchedAs"] == "discounted cash flow" and rows["DCF"]["evidenceLocation"] == "experience"
-assert rows["support live M&A processes"]["importance"] == "other" and rows["support live M&A processes"]["matchedAs"] == "sell-side"
+assert rows["support live M&A processes"]["importance"] == "other" and rows["support live M&A processes"]["matchedAs"] == "sell-side process"
 assert rows["Minimum 3.5 GPA"]["status"] == "matched" and rows["Minimum 3.9 GPA"]["status"] == "missing"
 assert rows["Minimum 3.5 GPA"]["kind"] == "credential" and rows["Strong written and verbal communication skills"]["kind"] == "soft"
 assert rows["Advanced Excel"]["status"] == "matched" and rows["Advanced Excel"]["evidenceLocation"] == "skills"  # tools: Skills is evidence
-modeling = rows["Strong financial modeling (DCF, LBO, comparable companies)"]  # "financial modeling" appears in Skills only
-assert modeling["status"] == "partial" and modeling["reason"].startswith("Listed in Skills only"), modeling
+modeling = rows["Strong financial modeling (DCF, LBO, comparable companies)"]  # a DCF model built is financial modeling in use
+assert modeling["status"] == "matched" and modeling["evidenceLocation"] == "experience", modeling
 assert rows["LBO modeling"]["status"] == "matched" and rows["LBO modeling"]["evidenceLocation"] == "experience"
 assert result["summary"]["required"]["total"] == sum(item["importance"] == "required" and not item["excluded"] for item in result["requirements"])
 weights = {"required": 3, "preferred": 1, "other": 1}
 earned = sum(weights[i["importance"]] * {"matched": 1, "partial": .5}.get(i["status"], 0) for i in result["requirements"] if not i["excluded"])
 assert result["score"] == round(100 * earned / sum(weights[i["importance"]] for i in result["requirements"] if not i["excluded"]))
 assert match_job(resume, jd.replace("\n", " "))["score"] is not None  # one-line prose never raises
+prose = ("The ideal candidate will have strong financial modeling skills (DCF, LBO, comps), excellent written and verbal communication skills, "
+         "and proficiency in Excel and PowerPoint.")
+assert [i["text"] for i in parse_job(prose)] == ["strong financial modeling skills (DCF, LBO, comps)", "excellent written and verbal communication skills", "Excel", "PowerPoint"]
+
+
+def match_one(bullet, requirement, extra=None):
+    """Match against a resume whose only evidence is one bullet, Skills, and an optional extra section."""
+    bare = deepcopy(demo)
+    for item in (e for s in bare["sections"] if s["type"] in {"experience", "education"} for e in s["entries"]):
+        item.update({key: [] for key in ("bullets", "details") if key in item})
+    section(bare, "experience")["entries"][0]["bullets"] = [{"id": "bullet-one", "type": "bullet", "level": 0, "hidden": False, "text": bullet}]
+    bare["sections"] += [extra] if extra else []
+    return match_job(bare, requirement)["requirements"][0]
+
+
+assert match_one("Covered buy-side equity research clients and wrote earnings previews", "M&A")["status"] == "missing"
+assert match_one("Reviewed legal precedents and drafted onboarding procedures", "Precedent transactions")["status"] == "missing"
+assert match_one("Drafted pitchbook pages for two industrial clients", "Pitch books")["status"] == "matched"
+assert match_one("Modeled sponsor leveraged buyout returns for a consumer target", "Financial modeling")["status"] == "matched"
+assert match_one("Organized campus events", "Financial modeling")["reason"].startswith("Listed in Skills only")  # Skills: "Excel (financial modeling)"
+# A keyword list counts like Skills wherever it sits; a bullet that uses the terms counts fully.
+terms = {"id": "sec-list", "type": "skills", "title": "Summary", "hidden": False, "entries": [{"id": "list-1", "type": "labeled", "hidden": False, "label": "",
+         "value": "DCF, LBO, M&A, financial modeling, teamwork, Capital IQ, Bloomberg"}]}
+listed = match_one("Organized campus events", "DCF", terms)
+assert listed["status"] == "partial" and listed["reason"].startswith("Only in a list of terms"), listed
+assert match_one("Built DCF, LBO, and comps models for three clients", "DCF", terms)["status"] == "matched"
 print("ats score and job match checks passed")
