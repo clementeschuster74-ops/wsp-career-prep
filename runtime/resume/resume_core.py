@@ -639,6 +639,25 @@ STRONG_VERBS = {
 WEAK_PHRASES = ("responsible for", "helped with", "worked on", "duties included", "tasked with", "involved in")
 
 
+def _near_duplicates(nodes: list[dict], min_length: int) -> list[dict]:
+    """Bullets that repeat an earlier one at 84%+ text similarity. Each later bullet stops at its first match and
+    cheap upper bounds run before the full ratio, so long drafts stay fast."""
+    texts = [re.sub(r"\W+", " ", node["text"].lower()).strip() for node in nodes]
+    matcher, found = SequenceMatcher(None), []
+    for index, right in enumerate(texts):
+        if len(right) < min_length:
+            continue
+        matcher.set_seq2(right)
+        for left in texts[:index]:
+            if len(left) < min_length:
+                continue
+            matcher.set_seq1(left)
+            if left == right or matcher.real_quick_ratio() >= 0.84 and matcher.quick_ratio() >= 0.84 and matcher.ratio() >= 0.84:
+                found.append(nodes[index])
+                break
+    return found
+
+
 def _issue(rule: str, severity: str, node_id: str, field: str, title: str, message: str, suggestion: str, penalty: int, *, safe: bool = False) -> dict[str, Any]:
     return {
         "id": f"{rule}:{node_id}:{field}",
@@ -874,6 +893,8 @@ CHECKLIST_RULES = (
     ("missing-experience-role", "structure", "Experience roles provided", "experience"),
     ("missing-experience-date", "structure", "Experience dates provided", "experience"),
     ("informal-present", "review", "Current roles end in “Present”", "experience"),
+    ("date-order", "structure", "Date ranges run forward", "experience"),
+    ("year-only-date", "structure", "Role dates show months", "experience"),
     ("missing-experience-bullets", "structure", "Started roles include evidence bullets", "started-experience"),
     ("missing-skills", "structure", "Skills provided", "always"),
     ("placeholder-content", "structure", "No unfinished placeholders", "text"),
@@ -1083,7 +1104,16 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
                 for field, label in (("organization", "organization"), ("role", "role"), ("date", "date")):
                     if not entry.get(field, "").strip():
                         issues.append(_issue(f"missing-experience-{field}", "major", entry["id"], field, f"Missing {label}", f"This experience does not show its {label}.", f"Add the {label}.", 3))
-                bullets = [bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip()]
+                written = _normalize_horizontal_whitespace(entry.get("date", ""))
+                interval = DATE_RANGE.fullmatch(written)
+                points = [interval["start"], interval["end"]] if interval else [written] if re.fullmatch(DATE_PART_PATTERN, written, re.I) else []
+                if interval and None not in (start := _date_index(interval["start"]), end := _date_index(interval["end"])) and end < start:
+                    issues.append(_issue("date-order", "major", entry["id"], "date", "Dates run backwards", f"“{written}” ends before it starts.", "Check the dates and put the start first.", 3))
+                elif any(point.lower() != "present" and not MONTH_TOKEN.search(point) for point in points):
+                    # One year-only habit costs once; each such role is still listed.
+                    issues.append(_issue("year-only-date", "minor", entry["id"], "date", "Add months to this date", f"“{written}” doesn't show how long the role lasted.",
+                                         "Write the start and end month, such as Jun 2025 – Aug 2025.", 0 if any(i["rule"] == "year-only-date" for i in issues) else 3))
+                bullets =[bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip()]
                 main_bullets = [bullet for bullet in entry.get("bullets", []) if not bullet.get("hidden") and bullet.get("type") == "bullet" and bullet.get("text", "").strip()]
                 if len(main_bullets) > 5:
                     issues.append(_issue("experience-bullet-count", "major", entry["id"], "role", "Too many main bullets for one role", f"This role has {len(main_bullets)} main bullets; the WSP checklist target is at most five. Nested deal bullets are counted separately.", "Prioritize or combine overlapping contributions without losing supported facts. Do not delete useful evidence merely to meet a count.", 3))
@@ -1123,12 +1153,8 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         if not re.search(r"\d", text):
             issues.append(_issue("no-measure", "minor", bullet["id"], "text", "Could a verified number add context?", "No digits were found. This check does not assess numbers written as words or qualitative evidence.", "Add a number only if you can verify it; otherwise keep the qualitative result.", 1))
 
-    for index, left in enumerate(evidence_bullets):
-        left_text = re.sub(r"\W+", " ", left["text"].lower()).strip()
-        for right in evidence_bullets[index + 1 :]:
-            right_text = re.sub(r"\W+", " ", right["text"].lower()).strip()
-            if min(len(left_text), len(right_text)) > 60 and SequenceMatcher(None, left_text, right_text).ratio() >= 0.84:
-                issues.append(_issue("duplicate-bullet", "major", right["id"], "text", "Check this repeated point", "Two bullets have at least 84% text similarity. Review whether they describe different contributions.", "If these bullets describe the same work, trim the overlap or replace one with a distinct supported contribution. Keep separate points when each adds evidence.", 3))
+    for right in _near_duplicates(evidence_bullets, 61):
+        issues.append(_issue("duplicate-bullet", "major", right["id"], "text", "Check this repeated point", "Two bullets have at least 84% text similarity. Review whether they describe different contributions.", "If these bullets describe the same work, trim the overlap or replace one with a distinct supported contribution. Keep separate points when each adds evidence.", 3))
 
     for fragment in text_fragments(resume):
         text = fragment["text"]
@@ -1148,9 +1174,11 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         issues.append(missing_section_issue("missing-skills", "major", "skills", "Skills", "Recruiter-searchable tools and languages are missing.", 5))
 
     consistency = consistency_analysis(resume)
+    charged: set[str] = set()  # One inconsistency costs once, however many fields it touches.
     for finding in consistency["findings"]:
         if finding["rule"] in {"location-format", "date-range-separator", "mixed-month-style", "mixed-bullet-terminal-punctuation"}:
-            issues.append(_issue(finding["rule"], "minor", finding["nodeId"], finding["field"], "Use a consistent convention", finding["message"], "Review equivalent fields and choose one consistent convention without changing facts.", 2))
+            issues.append(_issue(finding["rule"], "minor", finding["nodeId"], finding["field"], "Use a consistent convention", finding["message"], "Review equivalent fields and choose one consistent convention without changing facts.", 0 if finding["rule"] in charged else 2))
+            charged.add(finding["rule"])
     for fragment in text_fragments(resume):
         if fragment["field"] in {"organization", "role", "degree", "date", "text", "value"} and PLACEHOLDER_VALUE.fullmatch(fragment["text"].strip()):
             issues.append(_issue("placeholder-content", "critical", fragment["nodeId"], fragment["field"], "Replace unfinished placeholder content", "This visible field is a placeholder, not usable resume evidence.", "Supply the supported detail or remove an optional unfinished field.", 5))
@@ -1501,12 +1529,8 @@ def deterministic_resume_audit(
         if opener and len(nodes) > 1:
             for bullet in nodes[1:]:
                 add(_audit_item("language", "repeated-opening-verb", bullet["id"], "text", "Repeated opening verb", f"“{opener.title()}” opens {len(nodes)} bullets.", status="Inconsistent", question="Can a different accurate verb describe this action without strengthening ownership?"))
-    for index, (left, _) in enumerate(bullets):
-        left_text = re.sub(r"\W+", " ", left["text"].lower()).strip()
-        for right, _ in bullets[index + 1:]:
-            right_text = re.sub(r"\W+", " ", right["text"].lower()).strip()
-            if min(len(left_text), len(right_text)) >= 40 and SequenceMatcher(None, left_text, right_text).ratio() >= 0.84:
-                add(_audit_item("language", "near-duplicate-bullet", right["id"], "text", "Duplicate or near-duplicate bullet", "This bullet communicates nearly the same evidence as another bullet.", status="Inconsistent", question="Is there distinct evidence for this bullet?"))
+    for right in _near_duplicates([bullet for bullet, _ in bullets], 40):
+        add(_audit_item("language", "near-duplicate-bullet", right["id"], "text", "Duplicate or near-duplicate bullet", "This bullet communicates nearly the same evidence as another bullet.", status="Inconsistent", question="Is there distinct evidence for this bullet?"))
     if len(sentence_styles) > 1 and bullets:
         add(_audit_item("language", "mixed-bullet-sentence-style", bullets[0][0]["id"], "text", "Mixed fragment and sentence style", "Some bullets end with terminal punctuation while others do not.", status="Inconsistent", question="Choose one supported bullet style."))
     for group, tenses in tense_groups.items():
@@ -1603,11 +1627,14 @@ TOOLS = (
 # Reviewed investment-banking vocabulary: each term with wordings that mean the same thing. Both the
 # job description and the resume are normalised with it, so "DCF" matches "discounted cash flow".
 JOB_TERMS = {
-    "M&A": ("M&A", "mergers and acquisitions", "mergers & acquisitions", "merger and acquisition", "buy-side", "sell-side", "buyside", "sellside"),
+    # Buy-side or sell-side alone also describes research and trading; only a deal context means M&A.
+    "M&A": ("M&A", "mergers and acquisitions", "mergers & acquisitions", "merger and acquisition",
+            *(f"{side} {deal}" for side in ("buy-side", "sell-side", "buyside", "sellside", "buy side", "sell side")
+              for deal in ("M&A", "process", "processes", "mandate", "mandates", "transaction", "transactions", "advisory", "deal", "deals"))),
     "DCF": ("DCF", "DCFs", "discounted cash flow", "discounted cash flows"),
     "LBO": ("LBO", "LBOs", "leveraged buyout", "leveraged buyouts", "leveraged buy-out"),
     "comps": ("comps", "comparable companies", "comparable company", "trading comps", "trading comparables"),
-    "precedent transactions": ("precedent transactions", "precedent transaction", "precedents"),
+    "precedent transactions": ("precedent transactions", "precedent transaction"),
     "Capital IQ": ("Capital IQ", "CapIQ", "Cap IQ", "S&P Capital IQ"),
     "FactSet": ("FactSet",),
     "Bloomberg": ("Bloomberg", "Bloomberg Terminal"),
@@ -1617,13 +1644,14 @@ JOB_TERMS = {
                            "three-statement model", "three-statement models", "3-statement model", "3-statement models", "three statement model"),
     "valuation": ("valuation", "valuations"),
     "accretion/dilution": ("accretion/dilution", "accretion / dilution", "accretion-dilution", "accretion and dilution"),
-    "pitch books": ("pitch books", "pitch book", "pitchbooks"),
+    "pitch books": ("pitch books", "pitch book", "pitchbooks", "pitchbook"),
     "intern": ("intern", "interns", "internship", "internships"),
     "bachelor's degree": ("bachelor's degree", "bachelors degree", "bachelor's", "bachelors", "bachelor", "B.S.", "B.A.", "undergraduate degree"),
     "attention to detail": ("attention to detail", "detail-oriented", "detail oriented"),
 }
 NON_SKILL_TERMS = {"intern", "bachelor's degree", "attention to detail"}
-IMPLIED_TERMS = {"valuation": ("DCF", "comps", "precedent transactions")}  # a valuation method evidences valuation work
+# A valuation method evidences valuation work; a modeled DCF or LBO evidences financial modeling.
+IMPLIED_TERMS = {"valuation": (("DCF", "comps", "precedent transactions"), None), "financial modeling": (("DCF", "LBO"), r"\bmodel")}
 _TERM_LOOKUP = {" ".join(alias.lower().split()): term for term, aliases in JOB_TERMS.items() for alias in aliases}
 _TERM_PATTERN = re.compile(r"(?<![\w+#&])(?:" + "|".join(re.escape(alias).replace(r"\ ", r"\s+") for alias in sorted(_TERM_LOOKUP, key=len, reverse=True)) + r")(?![\w+#&])", re.I)
 _PROTECTED_PHRASES = re.compile(r"\b(?:" + "|".join(re.escape(alias) for alias in _TERM_LOOKUP if " and " in alias) + r"|financial planning and analysis)\b", re.I)
@@ -1651,14 +1679,17 @@ def _job_terms(text: str, *, evidence: bool = False) -> tuple[str, dict[str, lis
     found: dict[str, list[str]] = {}
 
     def replace(match):
+        if match[0] == "PitchBook":  # the data provider, not pitch books
+            return match[0]
         term = _TERM_LOOKUP[" ".join(match[0].lower().split())]
         if match[0] not in found.setdefault(term, []):
             found[term].append(match[0])
         return f" {_term_token(term)} "
+    original = text
     text = _TERM_PATTERN.sub(replace, text.replace("’", "'"))
-    for implied, sources in IMPLIED_TERMS.items() if evidence else ():
+    for implied, (sources, cue) in IMPLIED_TERMS.items() if evidence else ():
         source = next((term for term in sources if term in found), None)
-        if implied not in found and source:
+        if implied not in found and source and (not cue or re.search(cue, original, re.I)):
             found[implied] = found[source]
             text += f" {_term_token(implied)}"
     return " ".join(text.split()), found
@@ -1743,6 +1774,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
         elif re.search(r"\b(?:seeks?|seeking|hiring|looking for)\b", text, re.I):
             continue
         text = re.sub(r"^(?:must (?:have|possess|be)|required|preferred)\s*:?\s*", "", text, flags=re.I)
+        # "The ideal candidate will have ..." introduces the requirement; it is not part of it.
+        text = re.sub(r"^(?:the\s+)?(?:ideal\s+|successful\s+)?(?:candidates?|applicants?|you)\s+(?:will\s+|should\s+|must\s+)?(?:have|possess|bring)\s+", "", text, flags=re.I)
         if not text:
             continue
         negated = bool(re.search(r"\b(?:no|not|never|without)\b", text, re.I))
@@ -1760,6 +1793,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
             text = re.sub(r"\band/or\b", "or", text, flags=re.I)
             # Finance disciplines and parenthetical examples ("(DCF, LBO, comps)") stay whole.
             split_text = _PROTECTED_PHRASES.sub(lambda match: re.sub(r"\band\b", "\x00", match[0], flags=re.I), text)
+            # "written and verbal communication skills" is one skill wherever it sits in a sentence.
+            split_text = re.sub(r"\b(written|verbal|oral)\s+and\s+(?=(?:written|verbal|oral)\b)", "\\1 \x00 ", split_text, flags=re.I)
             split_text = re.sub(r"\([^()]*\)", lambda match: re.sub(r"\band\b", "\x00", re.sub(r"\bor\b", "\x02", match[0].replace(",", "\x01"), flags=re.I), flags=re.I), split_text)
             parts = re.split(r",\s*(?:and\s+)?|\s+and\s+", split_text, flags=re.I)
             # "Strong written and verbal communication skills" is one skill with two adjectives.
@@ -1861,6 +1896,18 @@ def _evidence_locations(resume: dict[str, Any]) -> dict[str, str | None]:
     return locations
 
 
+def _term_list(text: str) -> bool:
+    """A keyword list rather than prose: no opening action verb, and short separated items or mostly known terms."""
+    words = text.split()
+    opener = words[0].lower().strip(",.") if words else ""
+    if not opener or opener in STRONG_VERBS or opener.endswith("ed"):
+        return False
+    items = [item for item in re.split(r"[,|•·]", text) if item.strip()]
+    tokens = _job_terms(text)[0].split()
+    return (len(items) >= 3 and all(len(item.split()) <= 4 for item in items)
+            or len(tokens) >= 3 and sum(token.startswith("ib_") for token in tokens) * 2 >= len(tokens))
+
+
 def _resume_gpa(fragment: dict[str, str]) -> float | None:
     match = (re.match(r"(\d\.\d{1,2})\b", fragment["text"]) if fragment["field"] == "gpa"
              else re.search(r"\bgpa\b\W{0,3}(\d\.\d{1,2})", fragment["text"], re.I))
@@ -1884,8 +1931,9 @@ def match_job(resume: dict[str, Any], job_text: str) -> dict[str, Any]:
         raw = " ".join(clause for clause in re.split(r"[;!?]|(?<!\b[A-Za-z])\.(?!\d)|\bbut\b", fragment["text"], flags=re.I)
                        if not re.search(r"\b(?:no|not|never|without|lack(?:s|ing)?)\b", clause, re.I))
         canon, found = _job_terms(raw, evidence=True)
+        location = locations.get(fragment["nodeId"])
         fragments.append({**fragment, "raw": raw, "canon": canon, "found": found, "tokens": _requirement_tokens(canon),
-                          "location": locations.get(fragment["nodeId"])})
+                          "location": location, "listed": location == "skills" or _term_list(raw)})
     gpas = [(gpa, fragment) for fragment in all_fragments if (gpa := _resume_gpa(fragment)) is not None]
     weighted_total = weighted_earned = 0.0
     results = []
@@ -1915,9 +1963,10 @@ def match_job(resume: dict[str, Any], job_text: str) -> dict[str, Any]:
                 score, option = max(((_job_evidence_score(option, fragment), option) for option in options), key=lambda item: item[0])
                 if score:
                     ranked.append((score, option, fragment))
-            ranked.sort(key=lambda item: item[0], reverse=True)
+            # Equal scores: wording in use beats a list, and work experience beats coursework.
+            ranked.sort(key=lambda item: (item[0], not item[2]["listed"], item[2]["location"] == "experience"), reverse=True)
             best = ranked[0] if ranked else (0.0, None, None)
-            outside_skills = next((item for item in ranked if item[2]["location"] != "skills"), (0.0, None, None))
+            outside_skills = next((item for item in ranked if not item[2]["listed"]), (0.0, None, None))
             software = all(option["tokens"] and option["tokens"] <= SOFTWARE_TOKENS for option in options)
             evidence = [{"nodeId": fragment["nodeId"], "field": fragment["field"], "text": fragment["text"], "confidence": round(score, 2)}
                         for score, _, fragment in ranked[:3] if score >= 0.25]
@@ -1926,7 +1975,8 @@ def match_job(resume: dict[str, Any], job_text: str) -> dict[str, Any]:
                 decisive = outside_skills if outside_skills[0] == 1 else best
                 status, reason = "matched", "Explicit wording supports this requirement or one of its alternatives; this does not verify proficiency."
             elif best[0] == 1:
-                status, reason = "partial", "Listed in Skills only. A role, project or degree that shows this in use would count fully."
+                status, reason = "partial", ("Listed in Skills only" if best[2]["location"] == "skills" else "Only in a list of terms") + \
+                    ". A role, project or degree that shows this in use would count fully."
             elif best[0] >= 0.25:
                 status, reason = "partial", "Related wording exists, but the complete requirement is not demonstrated."
             else:
