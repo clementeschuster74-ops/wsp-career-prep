@@ -532,7 +532,10 @@ export class ResumeStore {
     if (asNewResume) {
       next.id = uid("resume");
       next.kind = "base";
-      next.title = title.trim() || (next.source.label || "Imported resume").replace(/\.(pdf|docx)$/i, "") || "Imported resume";
+      // Like a paste: the person's name when one was read (all-caps headers in title case), else the file name.
+      const name = String(next.sections?.find(section => section.type === "personal")?.entries?.[0]?.name || "").trim();
+      const personName = name === name.toUpperCase() ? name.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, letter => letter.toUpperCase()) : name;
+      next.title = title.trim() || personName || (next.source.label || "Imported resume").replace(/\.(pdf|docx)$/i, "") || "Imported resume";
       next.target = { role: "", company: "", jobText: "" };
       next.baseResumeId = null;
       next.createdAt = now();
