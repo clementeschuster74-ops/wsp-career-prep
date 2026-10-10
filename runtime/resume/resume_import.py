@@ -776,6 +776,19 @@ def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
         return (not lines[index - 1] and len(line.split()) <= 4 and _title_case(line) and bool(re.fullmatch(r"[A-Z][\w'’&/ -]*", line))
                 and not _org_like(line) and not _keyword_score(line, _TITLE_WORDS | _ORG_WORDS) and not _DEGREE.search(line))
 
+    titled = any(heading_kind(line) and not line.isupper() for line in lines if line)
+
+    def peer(index):
+        """A short title-case line holding a section word ('Sales Leadership', 'Customer & Operations Experience') right
+        over an entry that opens with its organization and place, in a file whose known headings are title case too:
+        a heading of no known kind, not part of that entry."""
+        line, after = lines[index], lines[index + 1] if index + 1 < len(lines) else ""
+        words = set(re.findall(r"[a-z]+", line.lower()))
+        return bool(titled and after and len(line.split()) <= 4 and _title_case(line) and re.fullmatch(r"[A-Z][\w'’&/ -]*", line)
+                    and words & _HEADING_WORDS - {"and", "of", "the", "my"} and _keyword_score(line, _TITLE_WORDS | _ORG_WORDS) < 2
+                    and not _DEGREE.search(line) and _org_like(after) and not _keyword_score(_COLUMNS.split(after)[0].split(",")[0], _TITLE_WORDS)
+                    and any(line_date(later) for later in lines[index + 1:index + 4]))
+
     band, blocks, position, opener = [], [], 0, None
     while position < len(nonblank):
         line = lines[nonblank[position]]
@@ -800,7 +813,7 @@ def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
         kind = None if bulleted or not line else heading_kind(line)
         if kind and len(line.split()) == 1 and not line.isupper() and index and _date_column(lines[index - 1]):
             kind = None  # 'Volunteer' right under 'Habitat for Humanity | Detroit, MI | 2022' is the title
-        if index == opener or not kind and line and not bulleted and (_caps_heading(line) or _informal_heading(line)) and not (later and line_date(lines[later[0]]) and not own_organization(later[0])):
+        if index == opener or not kind and line and not bulleted and ((_caps_heading(line) or _informal_heading(line)) and not (later and line_date(lines[later[0]]) and not own_organization(later[0])) or peer(index)):
             kind = "generic"
         if kind and not TRANSACTION_HEADING.match(line):
             if current[0] is not None or current[3]:
