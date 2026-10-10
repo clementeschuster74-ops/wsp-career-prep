@@ -186,10 +186,9 @@ def _entries(resume: dict, parsed: dict | None, today: date, rows: list) -> dict
         second = "degree" if kind == "education" else "role"
         written_date = display_entry_date(entry, fmt) if entry.get("date", "").strip() else ""
         # A date parsers can't read splits apart, and its pieces land in other fields: blame the date.
-        date_cause = None
-        if written_date and date_problem(written_date, today) == "not-a-date":
-            date_cause = (f"Your Design date style prints “{written_date}”, which parsers may not read as a date; choose a style with four-digit years in Design"
-                          if _norm(written_date) != _norm(entry["date"]) else f"“{written_date}” is not a date parsers can read; {DATE_HINT}")
+        # Every Design date style prints a readable date, so an unreadable one is what the user wrote.
+        date_cause = (f"“{written_date}” is not a date parsers can read; {DATE_HINT}"
+                      if written_date and date_problem(written_date, today) == "not-a-date" else None)
         for field, label in (("organization", "school" if kind == "education" else "organization"), (second, second), ("date", "dates")):
             expected = entry.get(field, "").strip()
             if not expected:
