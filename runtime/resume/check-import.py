@@ -607,4 +607,8 @@ resume = import_text(head + "EXPERIENCE\nHarlow Grant - Summer Analyst 2025\n- b
                      "helped with the books and the weekly orders", preserve_unmapped=True)
 assert entries(resume) == [("Harlow Grant", "Summer Analyst", "2025"), ("Lee Family Bakery (family firm)", "", "")], entries(resume)
 assert [bullet["text"] for job in fields(resume)[2] for bullet in job["bullets"]] == ["built models", "client calls", "helped with the books and the weekly orders"]
+# A town with a lowercase particle after an organization ('Kessler Brandt GmbH, Offenbach am Main') is the place, not part of the name.
+resume = import_text(head + "EXPERIENCE\n03/2025 – 08/2025\tKessler Brandt GmbH, Offenbach am Main\nWorking Student, Corporate Banking\n– Prepared credit analyses\n"
+                     "01/2024 – 06/2024\tVarela Capital Ltda., Rio de Janeiro\nAnalyst Intern\n– Built comps", preserve_unmapped=True)
+assert [(job["organization"], job["location"]) for job in fields(resume)[2]] == [("Kessler Brandt GmbH", "Offenbach am Main"), ("Varela Capital Ltda.", "Rio de Janeiro")], fields(resume)[2]
 print("Resume import checks passed.")
