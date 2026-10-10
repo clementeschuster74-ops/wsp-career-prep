@@ -113,7 +113,7 @@ export function BuildSessionPanel({
                 <button
                   type="button"
                   onClick={() => onOpenLesson(top.lesson.id)}
-                  className="flex h-8 items-center gap-1.5 rounded-md bg-ink-strong px-3 text-[12.5px] font-medium text-on-ink hover:bg-ink"
+                  className="flex h-8 items-center gap-1.5 rounded-full bg-ink-strong px-3 text-[12.5px] font-medium text-on-ink hover:bg-ink"
                 >
                   Start that session
                   <ArrowRight className="size-3.5" strokeWidth={2.25} />
@@ -121,7 +121,7 @@ export function BuildSessionPanel({
                 <button
                   type="button"
                   onClick={() => onStart(trimmed)}
-                  className="flex h-8 items-center rounded-md border border-search-border px-3 text-[12.5px] font-medium text-ink-strong hover:border-ink-strong"
+                  className="flex h-8 items-center rounded-full border border-search-border px-3 text-[12.5px] font-medium text-ink-strong hover:border-ink-strong"
                 >
                   Build my own anyway
                 </button>

@@ -13,7 +13,8 @@ import { findLesson } from '@/data/sessions'
 import { sessionStatus } from '@/data/sessionStatus'
 import { useWeakLessons } from '@/lib/weakLessons'
 import { PAGE_PATH, questionsUrl, subpath, TEST_PATH, type QuestionView } from '@/lib/routes'
-import { Bar, MockSummary, Panel, RecentActivity, secondaryButton, ThisWeek } from './Dashboard'
+import { Bar, MockSummary, Panel, RecentActivity, ThisWeek } from './Dashboard'
+import { primaryButton, secondaryButton } from '@/components/shared/buttons'
 import { PlacementTest } from './PlacementTest'
 import { Practice } from './Practice'
 import { ScoreTrend } from './ScoreTrend'
@@ -273,7 +274,7 @@ function NextStep({ step }: { step: ReturnType<typeof nextStep> }) {
         <button
           type="button"
           onClick={() => navigate(step.action.to)}
-          className="flex min-h-11 items-center gap-2 rounded-lg bg-ink-strong px-5 text-[14px] font-medium whitespace-nowrap text-on-ink transition-colors hover:bg-ink"
+          className={cn(primaryButton, 'min-h-11 gap-2 px-5 text-[14px]')}
         >
           {step.action.label}
           <ArrowRight className="size-4" strokeWidth={2} />

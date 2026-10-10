@@ -17,7 +17,7 @@ export function StartSessionButton({
     <button
       type="button"
       className={cn(
-        'flex h-[35px] shrink-0 items-center gap-[6px] rounded-lg px-3 text-[12.5px] font-medium whitespace-nowrap transition-colors',
+        'flex h-[35px] shrink-0 items-center gap-[6px] rounded-full px-3.5 text-[12.5px] font-medium whitespace-nowrap transition-colors',
         variant === 'primary'
           ? 'bg-ink-strong text-on-ink hover:bg-ink'
           : // Stays dark while the build panel it controls is open (aria-expanded).

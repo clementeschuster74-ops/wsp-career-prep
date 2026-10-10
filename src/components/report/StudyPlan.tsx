@@ -14,6 +14,7 @@ import { useProgress, type StudyPlan } from '@/data/progress'
 import { questionByNumber } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
 import { Modal } from '@/components/shared/Modal'
+import { primaryButton, secondaryButton } from '@/components/shared/buttons'
 import { daysUntil, useGoals } from '@/lib/goals'
 import { useRole } from '@/lib/role'
 import { navigate, useLocation } from '@/lib/router'
@@ -203,7 +204,7 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
           <button
             type="button"
             onClick={() => navigate(`${TEST_PATH}?new`)}
-            className="min-h-9 rounded-lg border border-card-border-hover bg-surface px-3 text-[12.5px] text-ink transition-colors hover:bg-row"
+            className={secondaryButton}
           >
             Retake the test
           </button>
@@ -211,15 +212,11 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
             type="button"
             disabled={building}
             onClick={() => replan(role, goals, progress)}
-            className="min-h-9 rounded-lg border border-card-border-hover bg-surface px-3 text-[12.5px] text-ink transition-colors hover:bg-row disabled:opacity-60"
+            className={secondaryButton}
           >
             {building ? 'Updating…' : 'Update plan'}
           </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-9 rounded-lg bg-ink-strong px-3.5 text-[12.5px] font-medium text-on-ink transition-colors hover:bg-ink"
-          >
+          <button type="button" onClick={onClose} className={primaryButton}>
             Done
           </button>
         </div>

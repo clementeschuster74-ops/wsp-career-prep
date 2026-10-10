@@ -194,7 +194,7 @@ export function QuestionDetail({
 
   const position = `${(index + 1).toLocaleString()} of ${list.length.toLocaleString()}`
   const step =
-    'flex h-11 items-center gap-2 rounded-[10px] border text-[14px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40'
+    'flex h-11 items-center gap-2 rounded-full border text-[14px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40'
   const quiet = 'border-card-border-hover bg-surface text-ink-strong hover:bg-row'
   const brand = 'border-brand bg-brand font-semibold text-page hover:brightness-95'
   const markButton =
@@ -319,7 +319,7 @@ export function QuestionDetail({
               aria-controls={answerId}
               onClick={() => setRevealed(!revealed)}
               className={cn(
-                'mr-2 flex h-11 items-center gap-2 rounded-[10px] text-[14.5px] transition-colors',
+                'mr-2 flex h-11 items-center gap-2 rounded-full text-[14.5px] transition-colors',
                 revealed
                   ? 'bg-row pr-4 pl-3 font-medium text-ink hover:bg-tab max-sm:mr-auto'
                   : 'bg-brand pr-5 pl-4 font-semibold text-page hover:brightness-95 max-sm:mr-0 max-sm:h-12 max-sm:w-full max-sm:justify-center',

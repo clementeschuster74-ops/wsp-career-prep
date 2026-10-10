@@ -64,21 +64,21 @@ components:
   button-primary:
     backgroundColor: '{colors.ink-strong}'
     textColor: '{colors.page}'
-    rounded: '{rounded.md}'
-    padding: '0 16px'
-    height: '40px'
+    rounded: '{rounded.full}'
+    padding: '0 14px'
+    height: '36px'
   button-primary-hover:
     backgroundColor: '{colors.ink}'
   button-brand:
     backgroundColor: '{colors.bankers-green}'
     textColor: '{colors.page}'
-    rounded: '{rounded.md}'
-    padding: '0 16px'
+    rounded: '{rounded.full}'
+    padding: '0 14px'
     height: '36px'
   button-secondary:
     backgroundColor: '{colors.surface}'
     textColor: '{colors.ink}'
-    rounded: '{rounded.md}'
+    rounded: '{rounded.full}'
     padding: '0 14px'
     height: '36px'
   button-secondary-hover:
@@ -230,8 +230,9 @@ floats over the page".
 
 ## Shapes
 
-Gently rounded and consistent: small controls and fields at 6px, buttons and most containers at 8px,
-larger panels and composers at 10 to 12px, pills and avatars fully round. Borders are 1px hairlines;
+Gently rounded and consistent: small controls and fields at 6px, most containers at 8px, larger
+panels and composers at 10 to 12px. Text buttons, pills and avatars are fully round: every filled and
+outlined button is a pill, one shape with the rounded AI composer. Borders are 1px hairlines;
 the selected tab is a 2px Bankers' Green underline, not a filled pill.
 
 ## Motion
@@ -287,9 +288,12 @@ never delays a result: state changes at once and the animation runs on top.
 
 Refined and restrained.
 
-- **Shape:** gently rounded (8px). On Progress (and the placement test it opens) the outlined
-  Secondary buttons are full pills sized to their label (`secondaryButton`): Study it, each topic's
-  next step, the mock interview card.
+- **Shape:** a full pill (`rounded-full`), app-wide, for every filled and outlined text button,
+  sized to its label (or full width, like Start a mock interview). The focus ring follows the pill.
+  One source: `primaryButton`, `brandButton` and `secondaryButton` in
+  `src/components/shared/buttons.ts` (36px, 44px on touch); a call site passes only its size.
+  Icon-only square buttons, segmented controls, tabs, chips, filters, option rows and nav rows keep
+  their own shapes.
 - **Primary:** Ink Strong fill with Paper text, 13 to 14px medium, 36 to 40px tall; hover steps to
   Ink.
 - **Brand:** Bankers' Green fill with Paper text for the key action in a flow (for example starting

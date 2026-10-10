@@ -1,6 +1,7 @@
 import { Check, CornerDownLeft, Pencil } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { brandButton, secondaryButton } from '../shared/buttons'
 
 // The coordinator's open question, docked above the composer: numbered options (or checkboxes, to
 // pick several), then "Something else", which moves to the composer to answer in their own words,
@@ -197,10 +198,8 @@ function Action({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'touch-target h-10 shrink-0 rounded-lg px-4 text-[13px] transition-colors disabled:border-card-border disabled:bg-tab disabled:text-muted',
-        primary
-          ? 'bg-brand font-medium text-page hover:brightness-95'
-          : 'border border-card-border-hover text-ink hover:bg-row',
+        primary ? brandButton : secondaryButton,
+        'touch-target h-10 shrink-0 px-4 text-[13px] disabled:border-card-border disabled:bg-tab disabled:text-muted disabled:opacity-100',
       )}
     >
       {children}
