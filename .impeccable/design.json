@@ -110,7 +110,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The welcome screen's greeting only."
+        "purpose": "The welcome screen's greetings only."
       },
       "headline": {
         "displayName": "Headline",

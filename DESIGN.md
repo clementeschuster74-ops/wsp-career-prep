@@ -34,10 +34,10 @@ colors:
 typography:
   display:
     fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif'
-    fontSize: 'clamp(52px, 10vw, 104px)'
+    fontSize: 'clamp(52px, 9vw, 96px)'
     fontWeight: 600
     lineHeight: 1.02
-    letterSpacing: '-0.045em'
+    letterSpacing: '-0.04em'
   headline:
     fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif'
     fontSize: '28px'
@@ -192,8 +192,9 @@ document: hierarchy comes from weight, size and tracking rather than from a seco
 
 ### Hierarchy
 
-- **Display** (600, clamp(52px, 10vw, 104px) / 1.02, -0.045em): only the welcome screen's
-  greeting, over a 19 to 24px Card Body line. Nowhere inside the app.
+- **Display** (600, clamp(52px, 9vw, 96px) / 1.02, -0.04em): only the welcome screen's
+  greetings, over an 18 to 22px Card Body line. Its setup questions use a smaller headline
+  (600, clamp(34px, 5vw, 56px), -0.035em). Nowhere inside the app.
 - **Headline** (600, 28px / 36px, -0.035em): page titles in the workspace (`.app-workspace h1`),
   paired with a 25px Bankers' Green icon. Some views use 26px.
 - **Title** (600, 15 to 18px, -0.015em): section headings and question prompts in lists.
@@ -450,13 +451,25 @@ attached question when there's one.
 ### Welcome screen
 
 A landing moment before the app (`src/components/Welcome.tsx`), once per browser session when it
-opens on Progress; deep links and reloads mid-task go straight in. Its own full screen on Page,
-no sidebar: the logo at the top of a 760px column, then the greeting in Display type, centred
-in the free space and left-aligned. The first open says "Welcome." and asks "What should we
-call you?" (a 48px field, a primary pill Continue, a quiet Skip). Later opens say "Welcome
-back, <name>." with "Ready to get started?", one primary pill (Let's go) and a quiet Change
-name, which is where the name is changed. No stats, imagery or green beyond the logo; one
-fade in at `--motion-disclosure`, none under reduced motion.
+opens on Progress; deep links and reloads mid-task go straight in. Its own full screen on Page, no
+sidebar: a top bar (the logo; during setup, a quiet count of three short meter bars and "1 of 3")
+over a 760px column whose content is anchored at the same height on every step, so nothing jumps.
+
+- **First open (setup):** one step at a time. Welcome to WSP Interview Prep (Display, one line on
+  what it does, Get started), then three counted questions: the name (a 48px field, Continue,
+  Skip), the role (the six `ROLES` as 48px choices in two columns, selected in Bankers' Green
+  Soft; choosing sets the app's one role), and the interview date (the same date Progress counts
+  down to, Continue or Not sure yet). Then "You're set, <name>." with the choices made and Go to
+  Progress. Each step has Back; Enter goes on; Escape does nothing, so setup is never skipped by
+  accident. Focus lands on the step's field, chosen role or button. The name is saved when the
+  date step is passed; setup left before that starts over next time, with the role and date kept.
+- **Later opens:** "Welcome back, <name>." with "Ready to get started?", one primary pill (Let's
+  go) and a quiet Change name, which is where the name is changed. Enter or Escape goes in.
+- **Motion:** the screen fades in once at `--motion-disclosure`; each step slides 12px in from the
+  side it comes from (forward from the right, Back from the left) while fading, 220ms. Nothing
+  waits on it, and none of it plays under reduced motion.
+- No stats, imagery, shadows or gradients; green only for the logo, the count's done bars and the
+  chosen role.
 
 ### AI Coach start
 
