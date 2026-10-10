@@ -66,7 +66,9 @@ def expect_standard(resume, case):
 
 # 1. Common layouts, pasted.
 for case, header in LAYOUTS.items():
-    expect_standard(import_text(layout(header), preserve_unmapped=True), case)
+    resume = import_text(layout(header), preserve_unmapped=True)
+    expect_standard(resume, case)
+    assert resume["source"]["unread"] == [], (case, resume["source"]["unread"])
 
 # 2. Contact on separate lines, international phone, emoji and zero-width marks; a summary at line 3.
 text = layout(LAYOUTS["pipes"]).replace(f"{CITY} | {PHONE} | {EMAIL} | {LINK}", f"📧 {EMAIL}\n+44 20 7946 0958\nLondon, United Kingdom\n{LINK}")
@@ -359,4 +361,46 @@ assert (fields(resume)[0]["email"], fields(resume)[0]["phone"], fields(resume)[0
 assert entries(resume) == [("Valdora Asset Management SGR", "Junior Fixed Income Analyst", "03/2023 - Present"),
                            ("Banca Orsenigo Privata", "Intern, Treasury and Capital Markets", "09/2021 - 02/2022"),
                            ("Università Castelbarco", "Bachelor's Degree in Economics and Management", "09/2017 - 07/2020")], entries(resume)
+
+# 13. Entries come from content (dates, or an organization over bullets); headings only name sections.
+job, job2, school = ("Marlow Street Capital", "Analyst", "Jun 2026 - Aug 2026"), ("Harrow & Pike", "Treasurer", "Sep 2024 - Present"), (SCHOOL, DEGREE, GRAD)
+cases = {  # body lines -> expected (organization, title or degree, dates) and section titles
+    "unknown heading": ("Selected Engagements\nMarlow Street Capital\tNew York, NY\nAnalyst\tJun 2026 – Aug 2026\n• Built a merger model\n"
+                        "Harrow & Pike\tColumbus, OH\nTreasurer\tSep 2024 – Present\n• Ran the budget", [job, job2], ["Selected Engagements"]),
+    "no heading at all": ("Marlow Street Capital\tNew York, NY\nAnalyst\tJun 2026 – Aug 2026\n• Built a merger model\n\n"
+                          f"{SCHOOL}\t{SCHOOL_CITY}\n{DEGREE}\t{GRAD}", [school, job], ["Education", "Experience"]),
+    "dates below the title": ("EXPERIENCE\nAnalyst, Marlow Street Capital\nJun 2026 – Aug 2026\n• Built a merger model\n"
+                              "Treasurer, Harrow & Pike\nSep 2024 – Present\n• Ran the budget", [job, job2], ["Experience"]),
+    "dates on their own line": ("Work History\nJun 2026 – Aug 2026\nMarlow Street Capital | New York, NY\nAnalyst\n• Built a merger model\n\n"
+                                "Sep 2024 – Present\nHarrow & Pike | Columbus, OH\nTreasurer\n• Ran the budget", [job, job2], ["Work History"]),
+    "promotions under one org": ("Roles\nMarlow Street Capital\tNew York, NY\nAssociate\tSep 2027 – Present\n• Led a sale\nAnalyst\tJun 2026 – Aug 2027\n• Built models",
+                                 [("Marlow Street Capital", "Associate", "Sep 2027 - Present"), ("Marlow Street Capital", "Analyst", "Jun 2026 - Aug 2027")], ["Roles"]),
+    "undated org over bullets": ("Marlow Street Capital, New York, NY\nAnalyst\n• Built a merger model\n\nHarrow & Pike, Columbus, OH\nTreasurer\n• Ran the budget",
+                                 [("Marlow Street Capital", "Analyst", ""), ("Harrow & Pike", "Treasurer", "")], ["Experience"]),
+    "a school after roles, under an unknown heading": ("EXPERIENCE\nMarlow Street Capital\tNew York, NY\nAnalyst\tJun 2026 – Aug 2026\n• Built a merger model\n\n"
+                                                       f"Schooling\n{SCHOOL}\t{SCHOOL_CITY}\n{DEGREE}\t{GRAD}", [job, school], ["Experience", "Education"]),
+}
+for case, (body, want, titles) in cases.items():
+    resume = import_text(head + "\n" + body, preserve_unmapped=True)
+    assert entries(resume) == want, (case, entries(resume))
+    assert [section["title"] for section in resume["sections"][1:]] == titles, (case, [section["title"] for section in resume["sections"]])
+    assert resume["source"]["unread"] == [], (case, resume["source"]["unread"])
+# Confidence: what the file had but the reader could not read is recorded, once, with a plain reason.
+resume = import_text(f"{NAME}\n{CITY}\n\nEXPERIENCE\nMarlow Street Capital\tNew York, NY\nAnalyst\tJun 2026 – Aug 2026\n• Built a merger model")
+assert resume["source"]["unread"] == [{"part": "contact", "reason": "We couldn't read your email or phone from this file."}], resume["source"]["unread"]
+resume = import_text(f"{EMAIL} | {PHONE}\n\nEXPERIENCE\nMarlow Street Capital\tNew York, NY\nAnalyst\tJun 2026 – Aug 2026\n• Built a merger model")
+assert [part["part"] for part in resume["source"]["unread"]] == ["contact"] and "name" in resume["source"]["unread"][0]["reason"], resume["source"]["unread"]
+resume = import_text(head + "\nEXPERIENCE\nJun 2026 – Aug 2026\n• Built a merger model\nSep 2024 – Present\n• Ran the budget\n\nSKILLS\nExcel")
+experience = next(section for section in resume["sections"] if section["type"] == "experience")
+assert resume["source"]["unread"] == [{"part": experience["id"], "reason": "We couldn't read the organization, title or dates of most entries under “Experience”."}], resume["source"]["unread"]
+resume = import_text(head + "\nEXPERIENCE\n• Built a merger model\n• Ran the budget\n• Led a sale\nMarlow Street Capital\tNew York, NY\nAnalyst\tJun 2026 – Aug 2026", preserve_unmapped=True)
+experience = next(section for section in resume["sections"] if section["type"] == "experience")
+assert resume["source"]["unread"] == [{"part": experience["id"], "reason": "We couldn't read most of the lines under “Experience” from this file."}], resume["source"]["unread"]
+from resume_core import validate_resume
+for bad in ([{"part": "contact"}], [{"part": "contact", "reason": "x", "extra": 1}], {"part": "contact"}):
+    try:
+        validate_resume({**resume, "source": {**resume["source"], "unread": bad}})
+        raise AssertionError(bad)
+    except ValueError:
+        pass
 print("Resume import checks passed.")
