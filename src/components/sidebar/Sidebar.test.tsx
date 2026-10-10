@@ -127,6 +127,28 @@ test('Search from the phone menu closes it, and the page scrolls again once sear
   vi.unstubAllGlobals()
 })
 
+test('the phone menu keeps a short history: three pinned, three recent, Search for the rest', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 900px)' }))
+  coach.chats = Array.from({ length: 10 }, (_, i) => ({
+    id: `c${i}`,
+    title: `Chat ${i}`,
+    at: 100 - i,
+    pinned: i < 4,
+  }))
+  const user = userEvent.setup()
+  render(<Sidebar page="question-bank" onNavigate={() => {}} {...props} />)
+  await user.click(screen.getByRole('button', { name: 'Menu' }))
+  const titles = (name: string) =>
+    within(screen.getByRole('region', { name }))
+      .getAllByRole('button')
+      .filter((b) => !b.hasAttribute('aria-haspopup'))
+      .map((b) => b.textContent)
+  expect(titles('Pinned')).toEqual(['Chat 0', 'Chat 1', 'Chat 2'])
+  expect(titles('Recents')).toEqual(['Chat 4', 'Chat 5', 'Chat 6'])
+  expect(screen.queryByRole('button', { name: 'See all' })).toBeNull()
+  vi.unstubAllGlobals()
+})
+
 test('a wide screen collapses to an icon rail that keeps the chat controls', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   const user = userEvent.setup()

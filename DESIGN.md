@@ -329,10 +329,14 @@ Refined and restrained.
   page-style row; an icon with a tooltip in the rail) on every page on desktop, never in the
   phone menu. The chat controls (a Search row with a tiny ⌘K hint, then Pinned and Recents;
   Search, Pinned and History flyouts in the rail) show on every page; the phone menu has the
-  same Search row under its links, with Pinned and Recents below it. The active item is Bankers' Green Soft with Bankers' Green semibold
-  text; hover is Row Tint. Collapses to an icon rail; becomes a full-screen menu on phones and
-  tablets that fits without scrolling: the six links stay one compact group from the top (44 to 64px), Pinned
-  and Recents scroll inside themselves, and only a very short screen scrolls the whole menu. The
+  same Search row under its links, then a short history: up to three Pinned and three Recents,
+  with no See all (Search, just above, finds the rest). The active item is Bankers' Green Soft
+  with Bankers' Green semibold text; hover is Row Tint. Collapses to an icon rail; becomes a
+  full-screen menu on phones and tablets that fits without scrolling from 375×667 up (and at
+  320×568 with Recents alone): the history shrinks first, each list to its label and one row and
+  scrolling inside, never overlapping; the six links take what's left, 44 to 64px each, as one
+  compact group from the top. Only a very short screen (a landscape phone, 200% zoom) scrolls the
+  whole menu. The
   toggle is a bare three-bar icon (no text) that turns a quarter as the phone menu opens or while
   the desktop sidebar is the rail (reveal speed, instant under reduced motion). AI Coach stays current on every AI Coach page and always opens its start
   screen.
