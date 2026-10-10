@@ -22,7 +22,7 @@ _BULLET = re.compile(r"^(?:[•●◦○▪■□▫➢➤►▸▹✓✔✦❖�
 _SUB_BULLETS = "o◦○□▫\uf0a7"
 _COLUMNS = re.compile(r"\t+|\s{2,}|\s*\|\s*|\s+[·•◇◆❖♦⋄]\s+|\s+[–—]\s+")
 _POINT = (rf"(?:(?:{MONTH_PATTERN}\.?|Spring|Summer|Fall|Autumn|Winter)\s*[,/]?\s*(?:19|20)\d{{2}}|{MONTH_PATTERN}\.?\s*['’]\d{{2}}"
-          r"|\d{1,2}/(?:19|20)?\d{2}|\d{1,2}\.(?:19|20)\d{2}|(?:19|20)\d{2}-(?:0[1-9]|1[0-2])(?!\d)|(?:19|20)\d{2})")
+          r"|\d{1,2}/(?:19|20)?\d{2}|(?:\d{1,2}\.)?\d{1,2}\.(?:19|20)\d{2}|(?:19|20)\d{2}-(?:0[1-9]|1[0-2])(?!\d)|(?:19|20)\d{2})")
 _DATE = re.compile(rf"\(?(?<![\w/$.-])(?:(?:Expected|Anticipated|Graduat\w*|Since|Closed|Signed)\s*:?\s+)?{_POINT}"
                    rf"(?:\s*(?:-|–|—|to|until|through)\s*(?:{_POINT}|Present|Current|Now|Today|Ongoing))?(?:\s*\([^()]*\d[^()]*\))?\)?(?![\w/%])", re.I)
 _DURATION = re.compile(r"\(([^()]*\b(?:years?|months?|summers?|semesters?|weekends?)\b[^()]*)\)\s*$", re.I)  # '(3 years)' in place of dates
@@ -345,8 +345,11 @@ def _items(source: _Source, indexes: list[int]) -> list[dict]:
             items.append({"kind": "bullet", "idx": [index], "text": _collapse(line[bullet.end():]), "level": int(line[0] in _SUB_BULLETS)})
             continue
         columns = [part.strip() for part in _COLUMNS.split(line) if part.strip()]
-        if len(columns) > 1 and all(part.lower() in _TABLE_LABELS for part in columns):
-            source.whole.add(index)  # a table's column titles
+        known = sum(part.lower() in _TABLE_LABELS for part in columns)
+        # A table's column titles: known ones, beside other one-word titles that name nothing ('Period | Organisation | Position').
+        if len(columns) > 1 and 2 * known >= len(columns) and all(part.lower() in _TABLE_LABELS or re.fullmatch(r"[A-Z][a-z]+", part)
+                                                                  and not _keyword_score(part, _TITLE_WORDS | _ORG_WORDS) for part in columns):
+            source.whole.add(index)
             continue
         detail = _DETAIL.match(line)
         detail = detail if detail and len(detail.group(1).split()) <= 5 and not re.fullmatch(_QUALIFICATION, detail.group(1), re.I) else None
@@ -473,13 +476,13 @@ def _header_fields(source: _Source, head: list[dict], education: bool) -> dict:
             fields["gpa"] = gpa.group(1) or gpa.group(2)
             source.use(index, fields["gpa"])
             text = text.replace(gpa.group(), "\t", 1)
-        for part in _split_columns(text):
-            part = part.strip(" ,;:|·•–—-")
-            if not part:
-                continue
+        parts = [part.strip(" ,;:|·•–—-") for part in _split_columns(text)]
+        parts = [part for part in parts if part]
+        for position, part in enumerate(parts):
             if education and not fields["gpa"] and re.fullmatch(r"[0-4]\.\d{1,2}(?:\s*/\s*\d(?:\.\d{1,2})?)?", part):
                 fields["gpa"] = part
-            elif not fields["location"] and is_location(part):
+            # Before a role's last column, only a sure place ('Working Student, Corporate Banking | Bad Homburg' is a title).
+            elif not fields["location"] and is_location(part, strict=not education and position < len(parts) - 1):
                 fields["location"], fields["where"] = part, index
             else:
                 part, location = _trailing_location(part)

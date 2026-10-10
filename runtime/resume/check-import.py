@@ -486,4 +486,14 @@ assert fields(resume)[0]["address"] == CITY and resume["source"]["unread"] == []
 assert entries(resume) == [("Marlow Street Capital", "Investment Banking Senior Analyst, Industrials", "July 2025 - Present"),
                            ("Marlow Street Capital", "Investment Banking Analyst, Industrials", "July 2023 - June 2025")], entries(resume)
 assert fields(resume)[2][1]["bullets"][0]["text"].endswith("in October 2022"), fields(resume)[2][1]["bullets"]
+# Word role tables: a row of column titles ('Period | Organisation | Position') is not an entry, DD.MM.YYYY ranges are
+# dates, and a 'Title, Group' column before the place is the title, not a place; a one-row section reads whole.
+resume = import_text(head + "EDUCATION\nPeriod | Institution | Qualification | Location\n"
+                     f"01.10.2021 – 30.09.2024 | {SCHOOL} | {DEGREE} | {SCHOOL_CITY}\nWORK EXPERIENCE\nPeriod | Organisation | Position | Location\n"
+                     "01.10.2022 – 28.02.2025 | Kessler Brandt | Working Student, Corporate Banking | Bad Homburg\n• Prepared credit analyses\n"
+                     "LEADERSHIP\nPeriod | Organisation | Position | Location\n10/2025 – present | Lakeview Investment Society | Head of Research | Lakeview, OH\n"
+                     "• Lead 8 analysts writing weekly deal reviews", preserve_unmapped=True)
+assert resume["source"]["unread"] == [] and entries(resume) == [
+    (SCHOOL, DEGREE, "01.10.2021 - 30.09.2024"), ("Kessler Brandt", "Working Student, Corporate Banking", "01.10.2022 - 28.02.2025"),
+    ("Lakeview Investment Society", "Head of Research", "10/2025 - present")], (resume["source"]["unread"], entries(resume))
 print("Resume import checks passed.")
