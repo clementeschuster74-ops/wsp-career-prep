@@ -4,18 +4,22 @@ For each of the 20 demo resumes (manifest.json): score the structured library re
 /api/analyze, upload its source file to /api/import-audit, score the imported candidate, and
 compare what the importer read with expectedReadBack. Prints a table, the misses, and Spearman
 rank correlations between the graders' quality grades and each score. Read-only; no AI calls.
+--set <dir> reads manifest.json and the source files from a local folder instead (the held-out
+set in holdout/); those resumes have no library copies, so only the file columns are reported.
 
-  python3 resume-builder/demo-resumes/calibrate.py [backend_port] [--json results.json]
+  python3 resume-builder/demo-resumes/calibrate.py [backend_port] [--json results.json] [--set dir]
 """
 import base64
 import json
 import re
 import sys
+from pathlib import Path
 import urllib.error
 import urllib.request
 
 PORT = next((arg for arg in sys.argv[1:] if arg.isdigit()), "19280")
 JSON_PATH = sys.argv[sys.argv.index("--json") + 1] if "--json" in sys.argv else None
+SET = Path(sys.argv[sys.argv.index("--set") + 1]) if "--set" in sys.argv else None
 BASE = f"http://127.0.0.1:{PORT}"
 MIME = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 
@@ -114,15 +118,15 @@ def scores(analysis):
 
 def main():
     library = {resume["id"]: resume for resume in call("/api/bootstrap")["initialLibrary"]["resumes"]}
-    manifest = call("/assets/test-resumes/manifest.json")["resumes"]
+    manifest = json.loads((SET / "manifest.json").read_text()) if SET else call("/assets/test-resumes/manifest.json")
     rows = []
-    print(f"{'resume':28} grade  lib score/ats  page fit   file score/ats  read-back")
-    for item in manifest:
-        resume = library[item["id"]]
-        lib_score, lib_ats, page_fit = scores(call("/api/analyze", {"resume": resume}))
-        raw = call(f"/assets/test-resumes/{item['filename']}", raw=True)
+    print(f"{'resume':28} grade  {'' if SET else 'lib score/ats  page fit   '}file score/ats  read-back")
+    for item in manifest["resumes"]:
+        resume = library.get(item["id"])  # a local set has no library copy: no library score, and the seed is the active resume
+        lib_score, lib_ats, page_fit = scores(call("/api/analyze", {"resume": resume})) if resume else (None, None, None)
+        raw = (SET / item["filename"]).read_bytes() if SET else call(f"/assets/test-resumes/{item['filename']}", raw=True)
         imported = call("/api/import-audit", {"filename": item["filename"], "mime": MIME[item["format"]], "contentBase64": base64.b64encode(raw).decode(),
-                                              "activeResume": resume, "stateToken": "calibrate"})
+                                              "activeResume": resume or next(iter(library.values())), "stateToken": "calibrate"})
         if "error" in imported:
             file_score = file_ats = None
             expected = item["expectedReadBack"]
@@ -135,13 +139,14 @@ def main():
                "pageFit": page_fit, "fileScore": file_score, "fileAts": file_ats, "readBack": [hits, total], "misses": misses}
         rows.append(row)
         file = "not scored" if file_score is None else f"{file_score:>5}/{file_ats!s:<5}"
-        print(f"{item['id'][:28]:28} {row['grade']:>5}  {lib_score!s:>5}/{lib_ats!s:<5}  {page_fit!s:10} {file:11}  {hits}/{total}")
+        lib = "" if SET else f"{lib_score!s:>5}/{lib_ats!s:<5}  {page_fit!s:10} "
+        print(f"{item['id'][:28]:28} {row['grade']:>5}  {lib}{file:11}  {hits}/{total}")
     print("\nRead-back misses (expected vs what the importer read):")
     for row in rows:
         for miss in row["misses"]:
             print(f"  {row['id']}: {miss}")
     grades = [row["grade"] for row in rows]
-    summary = {key: spearman(grades, [row[key] for row in rows]) for key in ("libraryScore", "libraryAts", "fileScore", "fileAts")}
+    summary = {key: spearman(grades, [row[key] for row in rows]) for key in ("libraryScore", "libraryAts", "fileScore", "fileAts")[2 if SET else 0:]}
     hits, total = sum(row["readBack"][0] for row in rows), sum(row["readBack"][1] for row in rows)
     summary["readBackFieldAccuracy"] = round(hits / total, 3)
     print("\nSpearman vs grade:", ", ".join(f"{key} {value}" for key, value in summary.items() if key != "readBackFieldAccuracy"))
