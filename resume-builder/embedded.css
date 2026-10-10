@@ -189,6 +189,10 @@ html, body { min-width: 0; }
 .library-card-actions > button:not(.library-card-preview):not(.library-card-more) { grid-template-columns: 18px minmax(0, 1fr); justify-items: initial; }
 .library-card-actions { grid-template-columns: auto 44px; justify-content: space-between; } /* Tailor for job and "…"; Duplicate is in "…". */
 .library-card-actions > .library-card-preview { border-color: var(--color-card-border); background: var(--color-surface); box-shadow: none; }
+/* Hover is a Hairline Hover border and a Row Tint body; green stays for selected and current. */
+.resume-library-card:has(.resume-library-card-open:hover) { border-color: var(--color-card-border-hover); }
+.resume-library-card-open:is(:hover, :focus-visible) .resume-library-card-copy { background: var(--color-row); }
+.resume-library-card-open:is(:hover, :focus-visible) .resume-library-card-copy > strong { color: var(--color-ink-strong); }
 @media (hover: hover) and (pointer: fine) {
   .resume-library-card:not(:hover, :focus-within) .library-card-preview { opacity: 0; } /* The thumbnail opens the resume; Preview shows on hover or focus. */
 }
@@ -281,12 +285,27 @@ button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { bord
   body :is(.toolbar-dropdown-menu, .sd-font-combobox__listbox) :is(.toolbar-dropdown-option, .sd-font-combobox__option) { min-height: 32px; }
 }
 @media (max-width: 480px) { #docs-toolbar { padding-inline: 8px; } }
+#docs-toolbar :is(.sd-toolbar-button, .sd-button-label) { font-size: 13px; }
+@media (pointer: fine) { #docs-toolbar .sd-font-combobox__input { font-size: 13px; } }
+#docs-toolbar .sd-toolbar-item-ctn.sd-disabled { opacity: 1; } /* SuperDoc dims both the item and its button. */
+#docs-toolbar .sd-toolbar-button.sd-disabled { opacity: .4; }
+/* The document row (Version history, multipage exports, Open DOCX) as a slim 13px bar. */
+#docs-workspace .docs-actions { min-height: 44px; padding: 0 16px; gap: 0 12px; flex-wrap: wrap; border-bottom: 1px solid var(--color-card-border); }
+#docs-workspace .docs-actions :is(button, label) { min-height: 36px; padding: 0 12px; font-size: 13px; font-weight: 500; }
+#docs-workspace .docs-actions .quiet:hover { background: var(--color-row); }
+#docs-workspace .docs-actions .secondary { border-color: var(--color-control-border); border-radius: 999px; }
+#docs-workspace .docs-actions .docs-multipage { gap: 8px; padding: 0; color: var(--color-ink); font-weight: 400; }
+#docs-multipage { width: 16px; height: 16px; min-height: 16px; flex-basis: 16px; margin: 0; accent-color: var(--color-brand); }
+@media (pointer: coarse) { #docs-workspace .docs-actions :is(button, label) { min-height: 44px; } }
 /* A text session (Edit document from a resume) returns only its text to the resume: Done editing
    drops fonts, sizes, colors, marks and spacing (upstream's import). So it offers only what
    survives: undo, redo, zoom and search; the Design tab holds the styling. */
 #docs-workspace.is-text-session .superdoc-toolbar > .button-group:not(.superdoc-toolbar-group-side) > :not(:has([data-item="btn-zoom"])),
 #docs-workspace.is-text-session .superdoc-toolbar .sd-toolbar-item-ctn:has([data-item="btn-measurementUnit"]),
 #docs-workspace.is-text-session .v2-context-menu__section:has([data-sd-context-menu-item^="insert-"]) { display: none; }
+/* With four controls the bar hugs them instead of spanning the window. */
+#docs-workspace.is-text-session .superdoc-toolbar { width: fit-content; min-width: 0; }
+#docs-workspace.is-text-session .superdoc-toolbar > .button-group { flex: none !important; min-width: 0 !important; }
 /* SuperDoc's right-click menu in the item-menu style (its engine hard-codes white and blue), without
    Comment: comments are off upstream. */
 #docs-workspace .v2-context-menu { padding: 6px; border-color: var(--color-card-border); border-radius: var(--radius-group); background: var(--color-surface); color: var(--color-ink); font: inherit; box-shadow: 0 3px 11px rgb(25 59 89 / 7%); }
@@ -355,7 +374,7 @@ button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { bord
 :root .entries > .entry-editor:last-child { border-bottom: 0; }
 :root .entry-editor > .editor-disclosure > .editor-disclosure-content { padding: 4px 16px 12px 32px; }
 :root .entry-disclosure > .editor-disclosure-content > :is(.bullet-list, .detail-list) { margin-inline: -16px; border-top: 0; }
-:root :is(.bullet-list, .detail-list) > :is(.bullet-editor, .detail-editor) { --row-indent: 32px; }
+:root :is(.bullet-list, .detail-list) > :is(.bullet-editor, .detail-editor) { --row-indent: 16px; } /* Text lines up with the entry's fields. */
 /* States: hover Row Tint; the current row a 2px Bankers' Green bar (the Highlighter Rule); a hidden
    row a Muted title after an eye-off glyph. */
 :root :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .editor-disclosure > .editor-disclosure-summary:hover { background: var(--color-row); }
@@ -380,6 +399,20 @@ button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { bord
 :root :is(.add-section-bottom, .add-row > button[data-action="add-entry"]) svg { width: 16px; height: 16px; }
 :root .add-row { padding-top: 4px; margin-inline-start: 24px; }
 @media (pointer: coarse) { :root :is(.add-section-bottom, .add-row > button[data-action="add-entry"]) { min-height: 44px; } }
+/* An open entry ends with the same quiet actions (Add bullet, Write with AI, Add transaction
+   experience), in a row under its last bullet. */
+:root .add-bullet-controls { gap: 0 4px; margin: 4px 0 0 -12px; padding: 0; border: 0; }
+:root .add-bullet-controls > button { flex-basis: auto; min-height: 36px; padding: 0 12px; gap: 6px; border: 0; border-radius: 999px; background: transparent; color: var(--color-ink); font-size: 13px; font-weight: 500; }
+:root .add-bullet-controls > button:hover { background: var(--color-row); }
+@media (pointer: coarse) { :root .add-bullet-controls > button { min-height: 44px; } }
+/* Editor fields on the chrome scale: 12px Muted labels over 36px inputs with 13px text (16px on
+   touch, where smaller text makes iOS zoom in). */
+:root #editor-sections .field { gap: 6px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
+:root #editor-sections .field > span { color: var(--color-muted); font-weight: 500; }
+@media (pointer: fine) {
+  :root #editor-sections .field :is(input, select) { height: 36px; min-height: 0; padding-block: 0; border-radius: 8px; font-size: 13px; }
+  :root #editor-sections .field textarea { border-radius: 8px; font-size: 13px; }
+}
 
 /* Top bar: a plain back arrow and a one-line title ("Back to resumes" stays in its accessible name),
    plain undo and redo icons, and 13px menus without boxed rows. The More menu drops what the Design
@@ -398,6 +431,19 @@ button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { bord
 #download-menu > .action-group-label, #download-state:empty { display: none; }
 :root #download-menu .header-menu-action { border-color: transparent; background: transparent; font-size: 13px; }
 :root #download-menu .header-menu-action:hover { background: var(--color-row); }
+/* Edit document, Preview, Review and Download at the library header's 13.5px pill scale; Preview and
+   Review are two independent toggles (no track), selected in Brand Soft with a green ring. */
+:root .workspace-bar :is(#preview-edit, .workspace-view-switcher > button, #toggle-download) { min-height: 40px; padding: 0 16px; gap: 8px; font-size: 13.5px; font-weight: 500; }
+:root .workspace-bar :is(#preview-edit, .workspace-view-switcher > button, #toggle-download) > img { width: 18px; height: 18px; }
+:root .workspace-bar > .workspace-view-switcher { gap: 8px; padding: 0; border: 0; background: transparent; }
+:root .workspace-bar > .workspace-view-switcher > button { border: 1px solid var(--color-control-border); border-radius: 999px; background: var(--color-surface); color: var(--color-ink); }
+:root .workspace-bar > .workspace-view-switcher > button:hover:not([aria-current="page"]) { background: var(--color-row); }
+:root .workspace-bar > .workspace-view-switcher > button[aria-current="page"] { border-color: var(--color-brand); background: var(--color-brand-soft); color: var(--color-brand-strong); }
+@media (pointer: coarse) { :root .workspace-bar :is(#preview-edit, .workspace-view-switcher > button, #toggle-download) { min-height: 44px; } }
+/* The seam tab is the way back to a collapsed editor; while the editor shows, the seam is a drag zone
+   whose tab appears on hover or keyboard focus. */
+body:not(.editor-collapsed) #sidebar-toggle:not(:hover, :focus-visible) > svg,
+body:not(.editor-collapsed) #sidebar-toggle:not(:hover, :focus-visible)::before { opacity: 0; }
 :root #download-state { margin: 4px 12px 6px; color: var(--color-muted); font-size: 12px; }
 /* Zoom is a tertiary control: a 12px label and a 32px select (44px on touch). */
 :root .preview-zoom { font-size: 12px; font-weight: 500; color: var(--color-muted); }
