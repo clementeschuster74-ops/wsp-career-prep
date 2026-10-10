@@ -123,6 +123,40 @@ it('posts a pending request once the Coach is ready, exactly once, and keeps uns
   )
 })
 
+it('reloads a kept Paper LBO when another tab saves one, so it never saves over newer answers', () => {
+  const root = render(<CoachWorkspace view="paper-lbo" active={false} />)
+  const frame = () => screen.getByTitle('Paper LBO workspace') as HTMLIFrameElement
+  const ready = () =>
+    fireEvent(
+      window,
+      new MessageEvent('message', {
+        origin: window.location.origin,
+        source: frame().contentWindow,
+        data: { type: 'wsp-coach-ready' },
+      }),
+    )
+  const save = (key: string | null) =>
+    act(() => window.dispatchEvent(new StorageEvent('storage', { key })))
+  const kept = frame()
+  save('wspPaperLbo.v1') // its own first case, while it loads
+  expect(frame()).toBe(kept)
+  ready()
+  save('theme')
+  expect(frame()).toBe(kept)
+  save('wspPaperLbo.v1')
+  const fresh = frame()
+  expect(fresh).not.toBe(kept)
+  expect(
+    screen.getByRole('status', { name: 'Loading Paper LBO', hidden: true }),
+  ).toBeInTheDocument()
+  // In view, the saves are its own.
+  ready()
+  root.rerender(<CoachWorkspace view="paper-lbo" />)
+  save('wspPaperLbo.v1')
+  expect(frame()).toBe(fresh)
+  root.unmount()
+})
+
 it('explains direct-file mode instead of mounting a cross-origin Coach frame', () => {
   const realWindow = window
   vi.stubGlobal(

@@ -20,7 +20,7 @@ import { Sidebar } from '@/components/sidebar/Sidebar'
 import { CURRICULA, type Chapter } from '@/data/curriculum'
 import { isAIPage, PAGES } from '@/data/nav'
 import { findLesson, type SessionRef } from '@/data/sessions'
-import { goToPage, rememberPlace } from '@/lib/lastPlace'
+import { goToPage, parkFocus, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
 import { play } from '@/lib/motion'
@@ -168,20 +168,22 @@ export default function App() {
       play(main.current, [{ opacity: 0 }, { opacity: 1 }])
     shown.current = view
   }, [view])
-  // Escape leaves the Paper LBO (inside its frame, coach/embedded.js sends the same back message).
-  // Back on the Question Bank, focus returns to the Paper LBO button unless it moved elsewhere.
-  useEffect(() => {
+  // Escape leaves the Paper LBO (inside its frame, coach/embedded.js sends the same back message),
+  // but not from a field or mid-composition. Leaving, focus goes back to the Paper LBO button
+  // (lib/lastPlace) unless it moved elsewhere. A layout effect, so it parks before the button mounts.
+  useLayoutEffect(() => {
     const workspace = main.current
     if (!lboActive || !workspace) return
     const ours = (node: unknown) => node === document.body || workspace.contains(node as Node)
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented && ours(e.target)) leaveLbo()
+      const target = e.target as Element
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || !ours(target)) return
+      if (!target.closest?.('input, textarea')) leaveLbo()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => {
       document.removeEventListener('keydown', onKeyDown)
-      if (ours(document.activeElement))
-        requestAnimationFrame(() => document.getElementById('paper-lbo-trigger')?.focus())
+      if (ours(document.activeElement)) parkFocus(workspace)
     }
   }, [lboActive])
 

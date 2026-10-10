@@ -53,6 +53,20 @@ export function CoachWorkspace({ view, active = true }: { view: CoachView; activ
     frame.current?.contentWindow?.postMessage({ type: 'wsp-coach-request', request }, origin)
     setRequest(null)
   }, [status, request, origin])
+  // The Paper LBO saves only over what it last read, so once another tab saves, a kept frame
+  // would show stale answers and refuse to save. It reloads then, while hidden or in a background
+  // tab. Its own saves come while it loads (its first case) or while this tab is in view.
+  useEffect(() => {
+    if (view !== 'paper-lbo' || !origin || status !== 'ready') return
+    const reload = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== 'wspPaperLbo.v1') return
+      if (active && !document.hidden) return
+      setStatus('loading')
+      setAttempt((n) => n + 1)
+    }
+    window.addEventListener('storage', reload)
+    return () => window.removeEventListener('storage', reload)
+  }, [view, active, origin, status])
   useEffect(() => {
     if (!origin) return
     const timer = window.setTimeout(

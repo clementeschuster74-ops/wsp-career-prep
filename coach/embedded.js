@@ -178,9 +178,11 @@
   document.addEventListener('pointermove', event => {
     if (hostView === 'coach' && historyPreference === false && event.target.closest('.coach-control-rail > button[aria-controls="coach-chat-list"]')) event.stopImmediatePropagation();
   }, true);
-  // Escape leaves the Paper LBO for the Question Bank, unless something in it used the key.
+  // Escape leaves the Paper LBO for the Question Bank, unless something in it used the key, it
+  // came from an answer field, or it ends a composition.
   document.addEventListener('keydown', event => {
-    if (parent !== window && hostView === 'paper-lbo' && event.key === 'Escape' && !event.defaultPrevented) parent.postMessage({ type: 'wsp-paper-lbo-back' }, location.origin);
+    if (parent === window || hostView !== 'paper-lbo' || event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+    if (!event.target.closest?.('input, textarea')) parent.postMessage({ type: 'wsp-paper-lbo-back' }, location.origin);
   });
   document.addEventListener('DOMContentLoaded', () => {
     const observer = new MutationObserver(() => {

@@ -12,7 +12,10 @@ import subprocess
 import socket
 import tempfile
 import sys
+import os
+import time
 import unittest
+from email.utils import formatdate
 
 from server import Handler, credentials, public_origin
 
@@ -92,9 +95,41 @@ class GatewayTests(unittest.TestCase):
             status, headers, body = request(port, '/coach/embedded.js')
             self.assertEqual((status, headers['Cache-Control']), (200, 'private, no-cache'))
             self.assertTrue(body)
-            for validator in ({'If-None-Match': headers['ETag']}, {'If-Modified-Since': headers['Last-Modified']}):
-                self.assertEqual(request(port, '/coach/embedded.js', validator)[::2], (304, b''))
+            tag, modified = headers['ETag'], headers['Last-Modified']
+            cases = [
+                ({'If-None-Match': tag}, 304),
+                ({'If-None-Match': f'W/{tag}'}, 304),  # weakened by a compressing proxy
+                ({'If-None-Match': f'"old", W/{tag}'}, 304),
+                ({'If-None-Match': '*'}, 304),
+                ({'If-None-Match': '"old"', 'If-Modified-Since': modified}, 200),  # the ETag decides
+                ({'If-Modified-Since': modified}, 304),
+                ({'If-Modified-Since': 'Thu, 01 Jan 1970 00:00:00 GMT'}, 200),
+                ({'If-Modified-Since': 'not a date'}, 200),
+            ]
+            for validator, expected in cases:
+                status, _, body = request(port, '/coach/embedded.js', validator)
+                self.assertEqual(status, expected, validator)
+                self.assertEqual(body == b'', expected == 304, validator)
             self.assertEqual(request(port)[1]['Cache-Control'], 'no-store')
+
+    def test_a_file_written_this_second_cannot_revalidate_by_date(self):
+        # A same-size rewrite later in that second would otherwise get a stale 304.
+        handler = object.__new__(Handler)
+        handler.command, handler.wfile = 'GET', Mock()
+        written = time.time() + 5  # still within its second when served, without racing the clock
+        handler.headers = {'If-Modified-Since': formatdate(written + 1, usegmt=True)}
+        sent, headers = [], {}
+        handler.send_response = sent.append
+        handler.send_header = lambda name, value: headers.update({name: value})
+        handler.end_headers = lambda: None
+        with tempfile.NamedTemporaryFile() as source:
+            source.write(b'x')
+            source.flush()
+            os.utime(source.name, (written, written))
+            handler.respond(200, None, 'text/plain', source=source)
+        self.assertEqual(sent, [200])
+        self.assertNotIn('Last-Modified', headers)
+        self.assertIn('ETag', headers)
 
     def test_asset_burst_is_queued_before_accepting(self):
         # An HTTP/2 proxy fans out assets before the 0.5-CPU accept loop runs.

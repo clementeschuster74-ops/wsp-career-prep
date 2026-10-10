@@ -4,7 +4,7 @@ from http.client import HTTPConnection
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from hashlib import sha256
-from email.utils import formatdate
+from email.utils import formatdate, parsedate_to_datetime
 import argparse
 import base64
 import binascii
@@ -15,6 +15,7 @@ import os
 import re
 import select
 import socket
+import time
 from threading import Event, Thread
 
 import live_voice
@@ -85,14 +86,29 @@ class Handler(BaseHTTPRequestHandler):
         except (binascii.Error, ValueError):
             return False
 
+    def unchanged(self, tag, mtime):
+        # Proxies that compress (Render's Cloudflare) weaken ETags, so match weakly, in a list or *;
+        # If-Modified-Since counts only without If-None-Match, as RFC 9110 says.
+        match = self.headers.get('If-None-Match')
+        if match is not None:
+            return match.strip() == '*' or tag in {t.strip().removeprefix('W/') for t in match.split(',')}
+        try:
+            since = parsedate_to_datetime(self.headers.get('If-Modified-Since', ''))
+            return mtime < int(time.time()) and mtime <= since.timestamp()
+        except (TypeError, ValueError):
+            return False
+
     def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None):
-        # A file revalidates, so an unchanged one (the ~9 MB Coach page) is not sent again. Chromium
-        # ignores an ETag on this HTTP/1.0 server's own responses, so Last-Modified goes too.
-        tag = None
+        # A file revalidates, so an unchanged one (the ~9 MB Coach page) is not sent again.
+        tag = modified = None
         if source:
             stat = os.fstat(source.fileno())
-            tag, modified = f'"{stat.st_mtime_ns:x}-{stat.st_size:x}"', formatdate(stat.st_mtime, usegmt=True)
-            if self.headers.get('If-None-Match', self.headers.get('If-Modified-Since')) in {tag, modified}:
+            tag = f'"{stat.st_mtime_ns:x}-{stat.st_ctime_ns:x}-{stat.st_size:x}"'
+            # Chromium ignores an ETag on this HTTP/1.0 server's own responses, so Last-Modified goes
+            # too, but only once its second is over: a rewrite within it would look unchanged.
+            if int(stat.st_mtime) < int(time.time()):
+                modified = formatdate(int(stat.st_mtime), usegmt=True)
+            if self.unchanged(tag, int(stat.st_mtime)):
                 status = 304
         self.send_response(status)
         self.send_header('Content-Type', content_type)
@@ -100,6 +116,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'private, no-cache' if tag else 'no-store')
         if tag:
             self.send_header('ETag', tag)
+        if modified:
             self.send_header('Last-Modified', modified)
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'same-origin')
