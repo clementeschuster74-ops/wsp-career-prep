@@ -660,8 +660,10 @@ export function QuestionBank({
             onChange: (id) => update({ sort: id as SortId }),
           }}
           chips={[
-            // The search box shows its own query.
-            ...browsingFor(update).filters.filter((f) => f.key !== 'q'),
+            // The search box shows its own query, and the pressed study-state buttons their own.
+            ...browsingFor(update).filters.filter(
+              (f) => f.key !== 'q' && f.key !== 'starred' && !f.key.startsWith('tag-'),
+            ),
             ...(sort !== 'number'
               ? [
                   {
