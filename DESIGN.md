@@ -331,7 +331,7 @@ Refined and restrained.
   Search, Pinned and History flyouts in the rail) show on every page; the phone menu has the
   same Search row under its links, with Pinned and Recents below it. The active item is Bankers' Green Soft with Bankers' Green semibold
   text; hover is Row Tint. Collapses to an icon rail; becomes a full-screen menu on phones and
-  tablets that fits without scrolling: the six links stay one compact group from the top (44 to 56px), Pinned
+  tablets that fits without scrolling: the six links stay one compact group from the top (44 to 64px), Pinned
   and Recents scroll inside themselves, and only a very short screen scrolls the whole menu. The
   toggle is a bare three-bar icon (no text) that turns a quarter as the phone menu opens or while
   the desktop sidebar is the rail (reveal speed, instant under reduced motion). AI Coach stays current on every AI Coach page and always opens its start
