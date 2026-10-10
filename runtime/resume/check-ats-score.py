@@ -150,6 +150,17 @@ for good in ("May 2024", "Sept. 2023", "07/2024", "2024", "Summer 2025", "Expect
 assert date_problem("a while ago", today) == "not-a-date" and date_problem("Q3 2026", today) == "not-a-date"
 assert date_problem("August 2024 – July 2024", today) == "reversed" and date_problem("July 2030 – Present", today) == "reversed"
 assert date_problem("2022-09 – 2021-03", today) == "reversed"
+# Every Design date style reads back; two-digit years cost 3 once as a content finding that names where the fix is.
+for style in ("long", "short", "numeric", "dotted", "shortYear", "slash", "year"):
+    styled = deepcopy(demo)
+    styled.setdefault("presentation", {}).setdefault("format", {})["dateStyle"] = style
+    assert not [r for r in failed(styled)[1] if r["field"] == "date"], style
+    two_digit = [i for i in analyze_resume(styled, as_of=TODAY)["issues"] if i["rule"] == "two-digit-year"]
+    assert [(i["penalty"], i["suggestion"]) for i in two_digit] == ([(3, "Choose a date style with four-digit years in Design.")] if style == "shortYear" else []), (style, two_digit)
+typed = deepcopy(demo)
+for entry in section(typed, "experience")["entries"][:2]:
+    entry["date"] = "Jun ’25 – Aug ’25"
+assert [(i["penalty"], i["suggestion"]) for i in analyze_resume(typed, as_of=TODAY)["issues"] if i["rule"] == "two-digit-year"] == [(3, "Write the full year, such as Jun 2026.")]
 # Our own export reads back what the import read: a date remark inside a title, a school-leaving qualification as the degree,
 # and a heading over an entry that names its own organization (recognized or not).
 own = deepcopy(demo)
