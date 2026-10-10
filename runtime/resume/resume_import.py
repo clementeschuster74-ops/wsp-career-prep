@@ -704,7 +704,11 @@ def _entries_of(source: _Source, segments: list[dict], mode: str) -> tuple[list[
                 detail = _DETAIL.match(text)
                 label, value = detail.groups() if detail else ("", text)
                 if re.fullmatch(r"(?i)(?:cumulative |overall |major )?gpa", label.strip()) and not owner["gpa"]:
-                    owner["gpa"] = value.strip()
+                    # 'GPA: 3.52; Finance Society treasurer (2020–21)': the number is the GPA, the rest a detail
+                    number = re.match(r"(\d\.\d{1,2}(?:\s*/\s*\d(?:\.\d{1,2})?)?)\s*[;,|]\s*(?=\S)", value.strip())
+                    owner["gpa"] = number.group(1) if number else value.strip()
+                    if number:
+                        owner["details"].append(_node("detail", label="", value=_collapse(value.strip()[number.end():])))
                 elif not owner["degree"] and not detail and _DEGREE.search(text):
                     gpa = _GPA.search(text)
                     if gpa and not owner["gpa"]:
