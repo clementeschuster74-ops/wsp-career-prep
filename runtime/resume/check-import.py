@@ -500,4 +500,11 @@ assert resume["source"]["unread"] == [] and entries(resume) == [
 resume = import_text(head + "EXPERIENCE\nThistle Point Capital\nPrivate Equity Intern (part-time) | Boston, MA\nJan 2026 – May 2026\n• Built the returns model",
                      preserve_unmapped=True)
 assert entries(resume) == [("Thistle Point Capital", "Private Equity Intern (part-time)", "Jan 2026 - May 2026")], entries(resume)
+# A deal list with no heading after it: an organization line over a dated title opens roles again, not more deals.
+resume = import_text(head + "PROFILE\nFinance professional focused on corporate development.\n\nSELECTED TRANSACTIONS\n"
+                     "• $48 million acquisition of a fleet maintenance provider (2025)\n\nKESTREL LOGISTICS INC. | Chicago, IL\n"
+                     "Senior Analyst, Corporate Development\tMar 2023 – Present\n• Built the acquisition model\n"
+                     "Financial Analyst, FP&A\tJul 2020 – Feb 2023\n• Prepared variance reports", preserve_unmapped=True)
+assert entries(resume) == [("KESTREL LOGISTICS INC.", "Senior Analyst, Corporate Development", "Mar 2023 - Present"),
+                           ("KESTREL LOGISTICS INC.", "Financial Analyst, FP&A", "Jul 2020 - Feb 2023")], entries(resume)
 print("Resume import checks passed.")

@@ -628,14 +628,17 @@ def _entries_of(source: _Source, segments: list[dict], mode: str) -> tuple[list[
                                                             or any(item["kind"] == "bullet" or mode in {"experience", "generic"} and item["kind"] == "desc" for item in segment["body"]))
                                        for segment in segments):
         return [], [], []
-    education, experience, rows, owner, employer = [], [], [], None, None
+    education, experience, rows, owner, employer, roles = [], [], [], None, None, False
     for segment in segments:
+        # An organization line over a dated line ends a deal list: roles that follow with no heading of their own.
+        roles = "tx" not in segment and (roles or len(segment["head"]) > 1 and any(item["kind"] == "date" for item in segment["head"])
+                                         and any(item["kind"] == "head" and _org_like(item["text"]) for item in segment["head"]))
         if "tx" in segment:
             source.whole.update(segment["tx"]["idx"])
             owner = _node("transaction", title=segment["tx"]["text"], bullets=[])  # its own bullets are the deals
             experience.append(owner)
             heads = []
-        elif segment["transactions"]:
+        elif segment["transactions"] and not roles:
             for item in segment["head"]:
                 source.use(item["idx"][0], item["text"])
                 owner = _node("transaction", title=_collapse(item["text"]), bullets=[])
