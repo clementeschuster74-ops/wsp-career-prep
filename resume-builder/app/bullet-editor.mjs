@@ -20,7 +20,7 @@ const alignmentName = value => value === "default" ? "Follow document" : value[0
 const alignmentLabel = value => `Alignment: ${alignmentName(value)}. Next: ${alignmentName(alignmentCycle[(alignmentCycle.indexOf(value) + 1) % alignmentCycle.length])}`;
 const alignmentIcon = value => icon(`<path d="${value === "default" ? "M6 3h9l3 3v15H6V3Zm9 0v4h3M9 11h6M9 15h6" : alignmentPaths[value]}"/>`);
 
-export function renderBulletEditor(node, { scope = "", defaultAlign = "left" } = {}) {
+export function renderBulletEditor(node, { scope = "", defaultAlign = "left", ai = true } = {}) {
   if (!alignments.includes(defaultAlign)) defaultAlign = "left";
   const key = JSON.stringify([scope, node.id]);
   const canonical = content(node), source = JSON.stringify(canonical);
@@ -35,7 +35,7 @@ export function renderBulletEditor(node, { scope = "", defaultAlign = "left" } =
       <button type="button" class="quiet icon-button" data-bullet-action="align" aria-label="${alignmentLabel(align)}" title="${alignmentLabel(align)}">${align === "default" ? '<img class="figma-icon" src="assets/figma/bullet-alignment.svg" width="18" height="18" alt="" aria-hidden="true" />' : alignmentIcon(align)}</button>
       <button type="button" class="quiet icon-button" data-bullet-action="clear" aria-label="Clear formatting" title="Clear formatting"><img class="figma-icon" src="assets/figma/bullet-clear.svg" width="18" height="18" alt="" aria-hidden="true" /></button>
       </div>
-      <button type="button" class="quiet icon-button bullet-rewrite" data-bullet-action="improve" aria-label="${rewriteLabel(draft.value.text)}" title="${rewriteLabel(draft.value.text)}"><span class="workspace-coach-icon" aria-hidden="true"></span></button>
+      ${ai ? `<button type="button" class="quiet icon-button bullet-rewrite" data-bullet-action="improve" aria-label="${rewriteLabel(draft.value.text)}" title="${rewriteLabel(draft.value.text)}"><span class="workspace-coach-icon" aria-hidden="true"></span></button>` : ""}
     </div>
     <div class="bullet-editor-link" role="group" aria-label="Edit link" hidden>
       <label><span>Link address</span><input type="url" data-bullet-link placeholder="https://example.com" autocomplete="off" aria-label="Link address" /></label>
@@ -374,7 +374,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, split, beginE
   cleanup.syncNode = node => {
     for (const editor of root.querySelectorAll(".bullet-rich-editor")) {
       if (inputFor(editor).dataset.bulletId !== node.id || editor.contains(doc.activeElement) || drafts.get(editor.dataset.bulletDraft)?.dirty) continue;
-      editor.outerHTML = renderBulletEditor(node, { scope: editor.dataset.bulletScope, defaultAlign: editor.dataset.bulletDefaultAlign });
+      editor.outerHTML = renderBulletEditor(node, { scope: editor.dataset.bulletScope, defaultAlign: editor.dataset.bulletDefaultAlign, ai: !!editor.querySelector(".bullet-rewrite") });
     }
   };
   cleanup.recoveryDrafts = () => Object.fromEntries([...drafts].filter(([, draft]) => draft.dirty || draft.persistFailed || draft.error).map(([key, draft]) => [key, { value: draft.value, error: draft.error }]));

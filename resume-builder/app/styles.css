@@ -694,7 +694,6 @@ h3 {
   background: rgba(255, 255, 255, .96);
   color: var(--color-brand-strong);
   font-weight: 500;
-  box-shadow: 0 3px 6px rgba(25, 59, 89, .09);
 }
 
 :is(.workspace-navigation, .workspace-view-switcher) svg, #sidebar-toggle svg {
@@ -1041,7 +1040,7 @@ body.inspector-collapsed #inspector-resizer {
   gap: 8px;
   min-height: 48px;
   border-style: dashed;
-  border-radius: 12px;
+  border-radius: 9999px;
   color: var(--color-strong-foreground);
 }
 
@@ -1350,7 +1349,6 @@ body.is-reordering * { cursor: grabbing !important; user-select: none !important
   border-bottom: 1px solid var(--color-border);
   background: rgba(255, 255, 255, .88);
   backdrop-filter: blur(10px);
-  box-shadow: 0 2px 7px rgba(25, 59, 89, .05);
   padding: 8px 16px;
   color: var(--color-strong-foreground);
 }
