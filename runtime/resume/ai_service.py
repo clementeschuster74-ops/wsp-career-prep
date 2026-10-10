@@ -1924,7 +1924,12 @@ def _diff(before: str, after: str) -> list[dict[str, str]]:
 
 
 AUTHORITY_TERMS = {"led", "owned", "managed", "directed", "originated", "negotiated", "executed", "spearheaded"}
-OUTCOME_TERMS = {"increased", "reduced", "generated", "won", "closed", "drove", "delivered"}
+# Qualitative results ("improving accuracy", "informed the decision") are outcome claims too.
+_QUALITATIVE_OUTCOMES = {"improved": "improve", "accelerated": "accelerate", "informed": "inform", "enabled": "enable",
+                         "enhanced": "enhance", "boosted": "boost", "ensured": "ensure", "optimized": "optimize",
+                         "saved": "save", "secured": "secure", "achieved": "achieve", "expanded": "expand",
+                         "maximized": "maximize", "influenced": "influence", "strengthened": "strengthen"}
+OUTCOME_TERMS = {"increased", "reduced", "generated", "won", "closed", "drove", "delivered", "grew", *_QUALITATIVE_OUTCOMES}
 SCOPE_TERMS = {"sole", "primary", "all", "full", "end-to-end", "independently", "company-wide"}
 # Verb inflections express the same claim; a different verb can introduce a new
 # responsibility or mechanism. Do not equate nouns such as "management" with
@@ -1948,7 +1953,13 @@ CLAIM_VERB_FORMS = {
     "automated": {"automate", "automates", "automated", "automating", "automation"},
     "consolidated": {"consolidate", "consolidates", "consolidated", "consolidating", "consolidation"},
     "streamlined": {"streamline", "streamlines", "streamlined", "streamlining"},
+    "grew": {"grow", "grows", "grew", "growing"},
+    **{past: {base, base + "s", past, base.removesuffix("e") + "ing"} for past, base in _QUALITATIVE_OUTCOMES.items()},
 }
+# A rewrite may not add an activity the evidence never attributes to the applicant.
+ACTIVITY_VERBS = STRONG_VERBS | {"presented", "pitched", "advised", "coordinated", "drafted", "reviewed", "conducted",
+                                 "designed", "launched", "organized", "authored", "structured", "sourced",
+                                 "recommended", "briefed", "trained", "mentored", "taught", "audited"}
 METHOD_TERMS = {"automated", "consolidated", "streamlined"}
 _CLAIM_VERB_LOOKUP = {form: claim for claim, forms in CLAIM_VERB_FORMS.items() for form in forms}
 
@@ -1996,6 +2007,14 @@ def validate_candidate(text: str, evidence: list[dict[str, str]], original: str,
         if unsupported:
             terms = ", ".join(sorted(unsupported))
             raise AIError("AI_UNSUPPORTED_CLAIM", f"AI proposal introduced an unsupported {label} claim: {terms}. Add supporting facts or ask to keep the original claim.", 422)
+    if not rationale:
+        activities = {_intake_fact_token(verb) for verb in ACTIVITY_VERBS}
+        supported = {_intake_fact_token(term) for term in evidence_terms}
+        if supported & _EXISTING_BULLET_ACTIONS:
+            supported |= _EXISTING_BULLET_ACTIONS  # Built/developed/created name the same saved work.
+        new = sorted({term for term in candidate_terms if _intake_fact_token(term) in activities - supported})
+        if new:
+            raise AIError("AI_UNSUPPORTED_CLAIM", f"AI proposal introduced an activity the evidence does not support: {', '.join(new)}. Add supporting facts or keep the original wording.", 422)
     first_word = re.search(r"[a-z]+(?:-[a-z]+)?", text.lower())
     leading = _CLAIM_VERB_LOOKUP.get(first_word[0], first_word[0]) if first_word else ""
     if not rationale and leading in METHOD_TERMS:

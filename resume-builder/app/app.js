@@ -5291,8 +5291,11 @@ async function tailorResume(event) {
     setTailoringBusy(false);
     els.cloneDialog.close();
     els.editorSections.focus({ preventScroll: true });
-    const count = (result.changes?.reorderedGroups || 0) + (result.changes?.rewrittenBullets || 0);
-    toast(count ? "Your tailored copy is ready." : "Copy created. AI found no supported content changes for this job.", "ok");
+    const { reorderedGroups = 0, rewrittenBullets = 0 } = result.changes || {};
+    const done = [rewrittenBullets && `${rewrittenBullets} bullet${rewrittenBullets > 1 ? "s" : ""} reworded`,
+      reorderedGroups && `${reorderedGroups} list${reorderedGroups > 1 ? "s" : ""} reordered`].filter(Boolean).join(", ");
+    const notes = (Array.isArray(result.warnings) ? result.warnings : []).filter(note => typeof note === "string" && !note.startsWith("AI found no safe"));
+    toast([done ? `Your tailored copy is ready: ${done}.` : "Copy created. AI found no supported content changes for this job.", ...notes].join(" "), notes.length ? "warn" : "ok");
     if (!saveBeforeTailoring && result.target.company.trim()) {
       try { await saveJob(localStorage, { role: result.target.role, company: result.target.company, jobText }); }
       catch { toast("Your tailored copy is ready. The job could not be saved in this browser.", "warn"); }
