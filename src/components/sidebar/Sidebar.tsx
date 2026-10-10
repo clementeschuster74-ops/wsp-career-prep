@@ -369,8 +369,6 @@ export function Sidebar({
     if (!mobile || collapsed) return
     const main = document.querySelector<HTMLElement>('main.app-workspace')
     const wasInert = main?.inert ?? false
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     if (main) main.inert = true
     const keydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -397,7 +395,6 @@ export function Sidebar({
     document.addEventListener('keydown', keydown)
     return () => {
       if (main) main.inert = wasInert
-      document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', keydown)
     }
   }, [mobile, collapsed])

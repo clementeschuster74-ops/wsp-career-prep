@@ -131,6 +131,11 @@ body {
   margin: 0;
   -webkit-font-smoothing: antialiased;
 }
+/* The page holds still under a modal (Modal) or the open phone menu. Derived from what's open, so
+   no order of opening and closing them can leave it locked. */
+body:has(.workspace-modal[open], .app-sidebar[aria-modal='true']) {
+  overflow: hidden;
+}
 ::selection {
   background: var(--color-brand-soft);
   color: var(--color-ink-strong);
