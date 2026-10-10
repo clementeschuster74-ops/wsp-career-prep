@@ -918,6 +918,7 @@ CHECKLIST_RULES = (
     ("weak-opener", "language", "Bullets open with your own action", "bullets"),
     ("vague-wording", "language", "Bullets name the work", "bullets"),
     ("no-result", "language", "Bullets show scale or results", "bullets"),
+    ("no-finance-work", "language", "Roles show finance work", "experience"),
     ("summary-fluff", "language", "No generic self-descriptions", "text"),
     ("skills-stuffing", "language", "Focused skills list without repeats", "text"),
     ("references-line", "language", "No references line", "text"),
