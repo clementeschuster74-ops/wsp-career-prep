@@ -4,6 +4,7 @@ from threading import Lock
 from time import monotonic
 import secrets
 
+import ai_privacy
 import ai_service as ai
 import coach_edits as edits
 from resume_core import validate_resume, text_fragments
@@ -15,7 +16,8 @@ MAX_RUNS = 12
 MAX_CALLS = 6
 MAX_REVIEW_CALLS = 2
 MAX_VERSIONS = 3
-RUN_SECONDS = 180
+RUN_SECONDS = 180  # The app aborts at 185 s (95 s for a check), so the run ends first.
+CALL_SECONDS = 45  # One edit call (~17k tokens with the page image) must fit; 20 s timed out.
 REVIEW_SECONDS = 90
 TTL_SECONDS = 900
 
@@ -138,7 +140,7 @@ def _model_call(run):
         if run["calls"] >= (MAX_REVIEW_CALLS if run["data"].get("proposal") else MAX_CALLS):
             raise _error("Coach reached its checking limit. Nothing was applied. Try a smaller change.")
         run["calls"] += 1
-    return min(20, remaining)
+    return min(CALL_SECONDS, remaining)
 
 
 def cancel(data):
@@ -169,7 +171,8 @@ def step(data):
         run["busy"] = True
     try:
         _remaining(run)
-        result = _advance(run)
+        with ai_privacy.scope(run["data"]["resume"]):
+            result = _advance(run)
         if result.get("state") in {"ready", "complete"} and ai.public_reply_stream_active():
             result = _final_reply(run, result)
         _remaining(run)
@@ -265,12 +268,15 @@ def _advance(run):
             run["feedback"] = {"validation": str(error), "instruction": "Return a complete replacement batch against the original resume."}
             return {"state": "editing"}
         if not result.get("proposal"):
-            # Advice can contain a mistaken capability refusal. Review it against
-            # the current request before treating an empty edit batch as complete.
-            run.update(candidate=data["resume"], visual=run["before"], proposal=None,
-                       reply=result["reply"], reviewRetried=False, reviewValidation=False, selected=[],
-                       layout={"remainingOverflow": False})
-            return {"state": "reviewing"}
+            # Advice changes nothing: answer after the local prose checks, without a review call.
+            try:
+                reply = edits.future_report_prose(edits.public_prose(result["reply"]), data["resume"])
+            except ai.AIError as error:
+                if run["versions"] >= MAX_VERSIONS:
+                    raise
+                run["feedback"] = {"validation": str(error), "instruction": "Return corrected advice using the current dates. Do not invent accomplishments."}
+                return {"state": "editing"}
+            return {"state": "complete", "reply": reply, "context": run["context"]}
         # Review judges the explanation too; a copy correction can keep the same page.
         draft_hash = edits.digest({"candidate": result["candidate"], "reply": result["reply"],
                                    "changes": [{k: v for k, v in change.items() if k != "id"}
