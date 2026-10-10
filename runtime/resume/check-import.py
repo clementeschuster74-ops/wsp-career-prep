@@ -525,4 +525,13 @@ assert resume["source"]["unread"] == [], resume["source"]["unread"]
 for start, end in (("11/04/2023", "02/17/2024"), ("Nov. 4th, 2023", "Feb 17, 2024"), ("Sept. 2nd, 2023", "Present")):
     resume = import_text(head + f"EXPERIENCE\nThistle Point Capital, Boston, MA\nPrivate Equity Intern\n{start} – {end}\n• Built the returns model", preserve_unmapped=True)
     assert entries(resume) == [("Thistle Point Capital", "Private Equity Intern", f"{start} - {end}")], entries(resume)
+# A title-case heading of no known vocabulary ('Retail Leadership', 'Analytical Training') right over an 'Org, City, ST'
+# entry is a heading, not part of the entry, also when the same employer comes again under it.
+resume = import_text(head + "Experience\nMarlow Street Capital, New York, NY\nSummer Analyst (Jun 2026 – Aug 2026)\n• Built a merger model\n"
+                     "Retail Leadership\nPine Hollow Outfitters, Columbus, OH\nStore Supervisor (May 2023 – Present)\n• Scheduled a team of nine\n"
+                     "Analytical Training\nPine Hollow Outfitters, Columbus, OH\nStore Supervisor (May 2023 – Present)\n• Built the weekly sales report\n"
+                     "Education\nLakeview State University, Lakeview, OH\nB.S. in Finance (May 2027)", preserve_unmapped=True)
+assert [section["title"] for section in resume["sections"]][1:] == ["Experience", "Retail Leadership", "Analytical Training", "Education"], resume["sections"]
+assert entries(resume) == [("Marlow Street Capital", "Summer Analyst", "Jun 2026 - Aug 2026"), *[("Pine Hollow Outfitters", "Store Supervisor", "May 2023 - Present")] * 2,
+                           ("Lakeview State University", "B.S. in Finance", "May 2027")], entries(resume)
 print("Resume import checks passed.")
