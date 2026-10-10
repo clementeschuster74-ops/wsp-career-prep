@@ -64,3 +64,66 @@ const message = document.getElementById('startup-message');
 new MutationObserver(() => {
   if (message && !message.hidden) message.textContent = 'The local Resume Builder service could not be reached. Start the service, then try again. Your saved resumes are unchanged.';
 }).observe(document.getElementById('startup-recovery'), { attributes: true, attributeFilter: ['hidden'] });
+
+// Networking page chrome (styled in embedded.css). The CRM renders into #crm-workspace after this
+// module runs, so wait for its markup, then add the page title once and move the persistent add
+// button into it. Generated content is only marked (Today), never moved or rewritten.
+const crm = document.getElementById('crm-workspace');
+const sizeNetworking = () => {
+  let width = innerWidth;
+  try { width = parent.innerWidth; } catch {} // The outer gutter follows the window, not the iframe.
+  crm.style.setProperty('--networking-window', `${width}px`);
+  crm.toggleAttribute('data-phone', width <= 700);
+};
+addEventListener('resize', sizeNetworking);
+sizeNetworking();
+function mountNetworking() {
+  const topbar = crm.querySelector(':scope > .crm-topbar');
+  if (!topbar) return;
+  const header = document.createElement('header');
+  header.className = 'networking-header';
+  header.innerHTML = '<h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>Networking</h1>';
+  header.append(crm.querySelector('#crm-add'));
+  topbar.before(header);
+  // crm.mjs focuses its visually hidden #crm-heading after view changes, clears and the skip link.
+  // Mouse users keep that (no ring, the view name is still announced); keyboard users move to
+  // something visible: the tab that was pressed, the records, or the page title. When this frame
+  // starts, the outer sidebar's focus ring tells how the user arrived; the listeners on both
+  // windows keep that current after that, and come off when this document unloads.
+  const title = header.querySelector('h1');
+  title.tabIndex = -1;
+  let byPointer = true;
+  try { byPointer = !parent.document.activeElement?.matches(':focus-visible'); } catch {}
+  const listening = new AbortController(), { signal } = listening;
+  const track = target => {
+    target.addEventListener('pointerdown', () => { byPointer = true; }, { capture: true, signal });
+    target.addEventListener('keydown', () => { byPointer = false; }, { capture: true, signal });
+  };
+  track(window);
+  try { if (parent !== window) track(parent); } catch {}
+  addEventListener('pagehide', () => listening.abort());
+  crm.addEventListener('focusin', ({ target, relatedTarget: from }) => {
+    if (target.id !== 'crm-heading' || byPointer) return;
+    const next = from?.matches('[data-crm-view]') ? from : from?.matches('.skip-link') ? crm.querySelector('#crm-results') : title;
+    next.focus({ preventScroll: true });
+  });
+  // One sliding underline for the view tabs (DESIGN.md, The sliding indicator): it slides when the
+  // current tab changes and snaps when it first shows or the layout resizes.
+  const nav = topbar.querySelector('.crm-nav');
+  let placed = false;
+  const place = slide => {
+    const tab = nav.querySelector('[aria-current]');
+    if (!tab?.offsetWidth) { placed = false; return; }
+    nav.dataset.indicator = slide && placed ? 'slide' : 'snap';
+    nav.style.setProperty('--x', `${tab.offsetLeft}px`);
+    nav.style.setProperty('--w', `${tab.offsetWidth}px`);
+    placed = true;
+  };
+  new MutationObserver(() => place(true)).observe(nav, { subtree: true, attributeFilter: ['aria-current'] });
+  new ResizeObserver(() => place(false)).observe(nav);
+  return true;
+}
+new MutationObserver((_, observer) => {
+  if (!crm.querySelector('.networking-header') && mountNetworking()) observer.observe(crm, { childList: true, subtree: true });
+  for (const node of crm.querySelectorAll('.crm-record-due, .crm-task small, .crm-task-date')) node.classList.toggle('is-today', node.textContent.startsWith('Today'));
+}).observe(crm, { childList: true });
