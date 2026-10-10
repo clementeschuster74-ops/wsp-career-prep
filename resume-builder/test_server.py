@@ -112,12 +112,11 @@ class GatewayTests(unittest.TestCase):
                 self.assertEqual(body == b'', expected == 304, validator)
             self.assertEqual(request(port)[1]['Cache-Control'], 'no-store')
 
-    def test_a_file_written_this_second_cannot_revalidate_by_date(self):
-        # A same-size rewrite later in that second would otherwise get a stale 304.
+    def revalidate_by_date(self, written, since):
+        # One file, last modified at `written`, asked for If-Modified-Since `since`.
         handler = object.__new__(Handler)
         handler.command, handler.wfile = 'GET', Mock()
-        written = time.time() + 5  # still within its second when served, without racing the clock
-        handler.headers = {'If-Modified-Since': formatdate(written + 1, usegmt=True)}
+        handler.headers = {'If-Modified-Since': formatdate(since, usegmt=True)}
         sent, headers = [], {}
         handler.send_response = sent.append
         handler.send_header = lambda name, value: headers.update({name: value})
@@ -127,9 +126,21 @@ class GatewayTests(unittest.TestCase):
             source.flush()
             os.utime(source.name, (written, written))
             handler.respond(200, None, 'text/plain', source=source)
-        self.assertEqual(sent, [200])
+        return sent[0], headers
+
+    def test_a_file_written_this_second_cannot_revalidate_by_date(self):
+        # A same-size rewrite later in that second would otherwise get a stale 304.
+        written = int(time.time()) + 5  # still within its second when served, without racing the clock
+        status, headers = self.revalidate_by_date(written, written)
+        self.assertEqual(status, 200)
         self.assertNotIn('Last-Modified', headers)
         self.assertIn('ETag', headers)
+
+    def test_a_file_replaced_by_an_older_copy_is_sent_again(self):
+        # cp -p, rsync -a or a restore moves the time backwards; only the exact time is unchanged.
+        written = int(time.time()) - 3600
+        self.assertEqual(self.revalidate_by_date(written, written)[0], 304)
+        self.assertEqual(self.revalidate_by_date(written, written + 600)[0], 200)
 
     def test_asset_burst_is_queued_before_accepting(self):
         # An HTTP/2 proxy fans out assets before the 0.5-CPU accept loop runs.

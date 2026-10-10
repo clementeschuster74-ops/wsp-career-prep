@@ -88,13 +88,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def unchanged(self, tag, mtime):
         # Proxies that compress (Render's Cloudflare) weaken ETags, so match weakly, in a list or *;
-        # If-Modified-Since counts only without If-None-Match, as RFC 9110 says.
+        # If-Modified-Since counts only without If-None-Match, as RFC 9110 says, and only when it is
+        # exactly the file's time: a file replaced by an older copy (cp -p, rsync -a) is not unchanged.
         match = self.headers.get('If-None-Match')
         if match is not None:
             return match.strip() == '*' or tag in {t.strip().removeprefix('W/') for t in match.split(',')}
         try:
             since = parsedate_to_datetime(self.headers.get('If-Modified-Since', ''))
-            return mtime < int(time.time()) and mtime <= since.timestamp()
+            return mtime < int(time.time()) and int(since.timestamp()) == mtime
         except (TypeError, ValueError):
             return False
 

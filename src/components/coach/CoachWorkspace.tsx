@@ -54,19 +54,35 @@ export function CoachWorkspace({ view, active = true }: { view: CoachView; activ
     setRequest(null)
   }, [status, request, origin])
   // The Paper LBO saves only over what it last read, so once another tab saves, a kept frame
-  // would show stale answers and refuse to save. It reloads then, while hidden or in a background
-  // tab. Its own saves come while it loads (its first case) or while this tab is in view.
+  // shows stale answers and refuses to save. Its own window hears only other tabs' saves (never
+  // its own), which mark it stale. It reloads once, a second after the last of them, while hidden
+  // or in a background tab; else as soon as it is (leaving it, then coming back, recovers it).
+  const stale = useRef(false)
   useEffect(() => {
-    if (view !== 'paper-lbo' || !origin || status !== 'ready') return
-    const reload = (event: StorageEvent) => {
-      if (event.key !== null && event.key !== 'wspPaperLbo.v1') return
-      if (active && !document.hidden) return
+    const win = frame.current?.contentWindow
+    if (view !== 'paper-lbo' || status !== 'ready' || !win) return
+    let timer = 0
+    const reload = () => {
+      if (!stale.current || (active && !document.hidden)) return
+      stale.current = false
       setStatus('loading')
       setAttempt((n) => n + 1)
     }
-    window.addEventListener('storage', reload)
-    return () => window.removeEventListener('storage', reload)
-  }, [view, active, origin, status])
+    const mark = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== 'wspPaperLbo.v1') return
+      stale.current = true
+      window.clearTimeout(timer)
+      timer = window.setTimeout(reload, 1000)
+    }
+    reload()
+    win.addEventListener('storage', mark)
+    document.addEventListener('visibilitychange', reload)
+    return () => {
+      window.clearTimeout(timer)
+      win.removeEventListener('storage', mark)
+      document.removeEventListener('visibilitychange', reload)
+    }
+  }, [view, status, active])
   useEffect(() => {
     if (!origin) return
     const timer = window.setTimeout(
