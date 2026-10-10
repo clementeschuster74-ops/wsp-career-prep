@@ -59,6 +59,36 @@ new MutationObserver(() => {
 }).observe(document.body, { attributes: true, attributeFilter: ['data-app-section'] });
 startupReady();
 
+// Opening an item menu focuses its first enabled action. When that is Delete (the Default resume's
+// card, a section whose only action is Delete), focus stays on the More button instead, so one
+// Enter can't start a deletion; Tab still moves into the menu.
+let openingMenu = null;
+document.addEventListener('beforetoggle', ({ target, newState }) => {
+  if (newState !== 'open' || !target.matches?.('.item-action-menu')) return;
+  openingMenu = target;
+  queueMicrotask(() => { openingMenu = null; }); // Runs after the opening click's own focus call.
+}, true);
+document.addEventListener('focusin', ({ target }) => {
+  if (openingMenu?.contains(target) && target.matches('[data-library-action="delete"], [data-action="remove"]')) openingMenu.previousElementSibling.focus({ preventScroll: true });
+});
+
+// Opening Download switches upstream to preview-only, collapsing the editor or Review pane beside
+// the paper. Where the paper already shows beside it, the pane comes back in the same task, so the
+// collapse is never painted: upstream's resize handler re-applies body[data-workspace-mode].
+const download = document.getElementById('toggle-download');
+let modeBeforeDownload = null;
+document.addEventListener('click', ({ target }) => {
+  const twoPanes = !document.querySelector('.preview-pane').classList.contains('is-measurement-only');
+  modeBeforeDownload = download.contains(target) && twoPanes ? document.body.dataset.workspaceMode : null;
+}, true);
+document.addEventListener('click', () => {
+  const mode = modeBeforeDownload;
+  modeBeforeDownload = null;
+  if (!mode || mode === 'preview' || download.getAttribute('aria-expanded') !== 'true') return;
+  document.body.dataset.workspaceMode = mode;
+  dispatchEvent(new Event('resize'));
+});
+
 // Preserve the original recovery flow and make the local-service dependency actionable.
 const message = document.getElementById('startup-message');
 new MutationObserver(() => {
