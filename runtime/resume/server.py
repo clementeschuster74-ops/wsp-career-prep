@@ -17,6 +17,7 @@ from ai_service import AIError, provider_status, check_connection, coach_reply, 
 from coach_edits import validate as validate_coach_edits
 import coach_run
 from keyword_gaps import keyword_gaps
+import quality_review
 import docs_service
 from render_process import CANCELLED, disconnected
 from ats_score import ats_block
@@ -499,6 +500,8 @@ class Handler(BaseHTTPRequestHandler):
                                           as_of=assessment["asOfDate"])
                 ats = ats_block(resume, pdf, analysis["score"], audit["pageFit"], analysis["asOfDate"])
                 self._send_json({**analysis, "ats": ats, "assessmentContext": assessment, "audit": audit})
+            elif path == "/api/quality-review":
+                self._send_json(quality_review.review(validate_resume(data.get("resume"))))
             elif path == "/api/job-match":
                 self._send_json(keyword_gaps(match_job(data.get("resume"), data.get("jobText", "")), data.get("resume"), data.get("baseResume")))
             elif path == "/api/tailor":

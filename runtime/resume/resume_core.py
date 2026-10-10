@@ -450,6 +450,8 @@ def validate_resume(resume: Any) -> dict[str, Any]:
         raise ValueError("Resume revision must be a nonnegative integer.")
     for key in ("role", "company", "jobText"):
         _validate_text(resume.get("target", {}).get(key, ""), key, limit=LIMITS["maxJobTextChars"] if key == "jobText" else MAX_FIELD_CHARS)
+    if resume.get("target", {}).get("field", "finance") not in {"finance", "marketing", "design", "software"}:
+        raise ValueError("Resume field must be finance, marketing, design or software.")
     source = resume.get("source")
     if not isinstance(source, dict) or not isinstance(source.get("needsReview"), bool):
         raise ValueError("Resume source is malformed.")

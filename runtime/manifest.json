@@ -23,7 +23,8 @@
     "Coach searches the web natively when an answer needs it",
     "Gemini live-voice issuer removed (GPT-Live runs in the gateway)",
     "Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)",
-    "Check job match lists keyword gaps (after Resume-Matcher)"
+    "Check job match lists keyword gaps (after Resume-Matcher)",
+    "Resume score grades quality and spelling with AI"
   ],
   "files": [
     {
@@ -89,7 +90,7 @@
     {
       "path": "resume/resume_core.py",
       "sourceSha256": "c94dd5af19c1a7dd7dd00994000973ca1c6e1aa81cb28518c2b56904b755095b",
-      "packagedSha256": "2c55b1eb011ed8223cc41f90c0144ebbed74ee43f187cd0c67940410c193f44f"
+      "packagedSha256": "50910269c3918f53848c77e53f208107fd4c6b6f882aabcea0ac041c5057a468"
     },
     {
       "path": "resume/resume_vision.py",
@@ -99,7 +100,7 @@
     {
       "path": "resume/server.py",
       "sourceSha256": "0f23443ff41162928de30a43cb11f6220bd98fdf8a20bb8001c65d2914a928d6",
-      "packagedSha256": "b5150a6c89342dd5bae100ee1b14da6225cad0f206e4597fcf9c06ad0395e9e3"
+      "packagedSha256": "0a9d106b70a183f999c3fed7bbf2fb08f432ca5ae7de138abd1b379b835c7dfb"
     },
     {
       "path": "resume/tailor_service.py",
@@ -310,6 +311,11 @@
       "path": "resume/content_checks.py",
       "sourceSha256": "06dad5ac8af9b3338b80def7e8742d1cd551bbae8dc07d290b9322b97d0443b6",
       "packagedSha256": "06dad5ac8af9b3338b80def7e8742d1cd551bbae8dc07d290b9322b97d0443b6"
+    },
+    {
+      "path": "resume/quality_review.py",
+      "sourceSha256": "01fc81d0597fb25a39edd53369bb0845aa60cb4ad71ea852379109a8fbe2c97c",
+      "packagedSha256": "01fc81d0597fb25a39edd53369bb0845aa60cb4ad71ea852379109a8fbe2c97c"
     }
   ]
 }

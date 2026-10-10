@@ -34,6 +34,8 @@ The gateway routes interview `/api/drill`, `/api/session`, `/api/interview` and 
 
 `python3 resume-builder/demo-resumes/calibrate.py <backend-port>` scores each library resume and each uploaded source file and compares the import read-back with the expected fields, then prints Spearman correlations against the grades. Use it before and after changing the score or the importer.
 
+With AI on, the Resume score is a quality grade: `runtime/resume/quality_review.py` sends the resume's text (contact details masked) to the configured model once per version, which rates relevance, impact, clarity, structure and polish 1 to 5 against good resumes in the student's field ("Judged as", Finance by default; also Marketing, Design, Software engineering) and lists each misspelling, kept only when the word really appears in the field it names. Ratings weigh 30/30/20/10/10, each misspelling costs 4 points (16 at most), and how cleanly an ATS reads the PDF scales the result between 70% and 100%. Fit for one job stays in Check job match. With AI off, the card shows the rule-based read-back score as a quick check. `check-quality-review.py` checks the filtering and the math in the assembled engine. `demo-resumes/holdout5/` was graded blind by two reviewers before its one scoring run: Spearman 0.93 against their average (0.95 against the planned grades), strong above mid above weak in every layout group, and 18 of 18 planted misspellings found with no false flags.
+
 ## Rebuild and verify
 
 `node scripts/build-resume.mjs [path-to-original-resume-checkout]` copies only the original public allowlist and approved asset folders. It does not modify the original checkout. Application builds stay owned by the parent WSP build scripts.

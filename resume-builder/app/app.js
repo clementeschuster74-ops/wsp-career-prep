@@ -1,10 +1,10 @@
 import { installWorkspaceNavigation } from "./wsp-navigation.mjs";
-import { atsMarkup, jobMatchCounts, jobMatchMarkup } from "./wsp-ats-score.mjs";
+import { atsMarkup, jobMatchCounts, jobMatchMarkup, qualityMarkup, resumeScore } from "./wsp-ats-score.mjs";
 import { presentationConsistencyFindings } from "./presentation-consistency.mjs";
 import { bindPageEditor } from "./page-editor.mjs";
 import { CoachStorage } from "./coach-storage.mjs";
 import { DESIGN_FIELDS, resolveDesign, validDesignValue, bulletMarker, contactDelimiter, displayEntryDate, experienceGroups } from "./presentation.mjs";
-import { ResumeStore, STORAGE_KEY, childCollection, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid, unreadParts } from "./state.mjs";
+import { RESUME_FIELDS, ResumeStore, STORAGE_KEY, childCollection, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid, unreadParts } from "./state.mjs";
 import { measureBulletLayout, marginFits, renderedTextLines } from "./bullet-layout.mjs";
 import { renderBulletEditor, bindBulletEditors, readBulletEditor } from "./bullet-editor.mjs";
 import { renderInlineFormat, normalizeBulletFormatting, safeInlineHref } from "./inline-format.mjs";
@@ -53,6 +53,12 @@ let marginRefine = false;
 let saveTimer;
 let storageError;
 let analysisStateToken;
+// The AI quality review behind the Resume score (/api/quality-review): it runs after a pause in editing.
+let qualityReview = null;
+let qualityStateToken;
+let qualityError = "";
+let qualityController = null;
+let qualityTimer;
 const rejectedDrafts = new Map();
 let analysisTimer;
 let fitFrame;
@@ -3579,11 +3585,22 @@ function jobMatchScore() {
   return Number.isFinite(jobMatch?.score) ? jobMatch.score : null;
 }
 
+// With AI on, the Resume score is the quality review scaled by the PDF read-back; with AI off, the
+// read-back and rule checks alone (the quick check).
+function displayedScore() {
+  if (!bootstrap?.ai?.configured) return analysis?.ats?.score ?? null;
+  return qualityReview?.resumeId === store.current().id ? resumeScore(qualityReview, analysis?.ats) : null;
+}
+
+function scoreUpdating() {
+  return analysisStateToken !== store.stateToken() || Boolean(bootstrap?.ai?.configured && !qualityError && qualityStateToken !== store.stateToken());
+}
+
 function renderScoreShortcut({ failed = false } = {}) {
   const button = $("#preview-score");
   const reason = notScored(store.current());
-  const score = failed || reason || store.current().documentRef ? null : analysis?.ats?.score ?? null;
-  const updating = score !== null && analysisStateToken !== store.stateToken();
+  const score = failed || reason || store.current().documentRef ? null : displayedScore();
+  const updating = score !== null && scoreUpdating();
   const match = jobMatchScore();
   const scope = updating ? "Updating…" : match === null ? reason?.scope || "" : `Skill match ${match}`;
   const spoken = `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
@@ -3704,7 +3721,7 @@ function renderScoreHeader() {
   if (documentMode) scoreView = "resume";
   const current = analysis && analysisStateToken === store.stateToken();
   const reason = documentMode ? null : notScored(resume);
-  const score = documentMode || analysisError || reason ? null : analysis?.ats?.score ?? null;
+  const score = documentMode || analysisError || reason ? null : displayedScore();
   const match = jobMatchScore();
   const jobText = resume.target.jobText?.trim();
   const rings = {
@@ -3731,7 +3748,13 @@ function renderScoreHeader() {
     : analysisError ? `Couldn’t check your resume. ${analysisError}`
     : !current ? analysis ? "Updating after your edit…" : "Checking your resume…"
     : $("#review-source").value === "ai" ? !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment ${aiScore} of 100`
-    : score === null ? "Score unavailable. Check again." : "Read back from your exported PDF by this app’s resume parser";
+    : !bootstrap.ai.configured ? score === null ? "Score unavailable. Check again." : "Quick check of format and wording rules. AI review is off."
+    : qualityError ? `Couldn’t review quality. ${qualityError}`
+    : qualityStateToken !== store.stateToken() ? score === null ? "Reviewing quality…" : "Updating after your edit…"
+    : score === null ? "Score unavailable. Check again." : "Quality, spelling and how cleanly an ATS reads your PDF";
+  const fieldPicker = $("#resume-field");
+  fieldPicker.closest("label").hidden = !bootstrap.ai.configured || documentMode;
+  fieldPicker.value = resume.target.field || "finance";
 }
 
 function renderAnalysis() {
@@ -3785,7 +3808,8 @@ function renderAnalysis() {
       : `<div class="review-empty"><h4>Review the finished page</h4><p>${bootstrap.ai.configured ? "Use Assess resume with AI above to check the current writing, evidence and layout. A score appears only after every required check is complete." : `${AI_OFF} Format &amp; structure checks still work.`}</p></div>`;
     return;
   }
-  els.issueList.innerHTML = current ? `${scorable(store.current()) ? atsMarkup(analysis.ats, { escapeHtml, fieldAction: issueAction }) : ""}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
+  const quality = bootstrap.ai.configured && qualityStateToken === store.stateToken() ? qualityMarkup(qualityReview, { escapeHtml, fieldAction: issueAction, fieldName: RESUME_FIELDS.get(qualityReview.field) }) : "";
+  els.issueList.innerHTML = current ? `${scorable(store.current()) ? quality + atsMarkup(analysis.ats, { escapeHtml, fieldAction: issueAction }) : ""}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
     : '<div class="review-empty" role="status"><h4>Checking your resume…</h4><p>The updated checklist will appear here.</p></div>';
 }
 
@@ -3907,6 +3931,7 @@ async function runJobMatch(resume, stateToken, signal) {
 async function runAnalysis({ announce = false } = {}) {
   if (store.current()?.documentRef || docsWorkspace?.active()) return;
   clearTimeout(analysisTimer);
+  scheduleQualityReview();
   // Startup shows the library first: check the resume that is opened, not the one behind it.
   if (els.resumeLibraryDialog.open) {
     els.resumeLibraryDialog.addEventListener("close", scheduleAnalysis, { once: true });
@@ -3957,6 +3982,28 @@ async function runAnalysis({ announce = false } = {}) {
       els.scoreSummary.setAttribute("aria-busy", "false");
     }
   }
+}
+
+function scheduleQualityReview() {
+  clearTimeout(qualityTimer);
+  qualityController?.abort();
+  if (bootstrap?.ai?.configured && !store.current().documentRef) qualityTimer = setTimeout(runQualityReview, 2500);
+}
+
+async function runQualityReview() {
+  const controller = qualityController = new AbortController();
+  const resume = store.current(), stateToken = store.stateToken();
+  try {
+    const result = await api("/api/quality-review", { resume }, { signal: controller.signal });
+    if (!stateIsCurrent(stateToken)) return;
+    [qualityReview, qualityStateToken, qualityError] = [{ ...result, resumeId: resume.id }, stateToken, ""];
+  } catch (error) {
+    if (error.name === "AbortError" || !stateIsCurrent(stateToken)) return;
+    qualityError = error.message;
+  } finally {
+    if (qualityController === controller) qualityController = null;
+  }
+  renderAnalysis();
 }
 
 function scheduleAnalysis() {
@@ -7432,6 +7479,8 @@ function bindStaticEvents() {
   els.closeProposals.addEventListener("click", () => closeProposalPanel());
   els.reanalyze.addEventListener("click", () => runAnalysis({ announce: true }));
   $("#review-source").addEventListener("change", () => { renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
+  $("#resume-field").append(...[...RESUME_FIELDS].map(([value, label]) => new Option(label, value)));
+  $("#resume-field").addEventListener("change", event => updateInput(event.target, () => store.setTarget("field", event.target.value)));
   for (const view of ["resume", "job"]) $(`#score-view-${view}`).addEventListener("click", () => { scoreView = view; renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
   const reviewTabs = [...document.querySelectorAll("[data-review-detail]")];
   for (const button of reviewTabs) button.addEventListener("click", () => { reviewDetail = button.dataset.reviewDetail; renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });

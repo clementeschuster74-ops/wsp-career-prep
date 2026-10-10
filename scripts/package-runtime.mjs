@@ -119,7 +119,7 @@ execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-runt
 execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-native-search.patch'], { cwd: root });
 // These are authoritative release sources, not upstream snapshots. The Coach's question data
 // is generated from the main Question Bank by build-coach.mjs.
-for (const file of ['render_process.py', 'ai_privacy.py', 'ats_score.py', 'content_checks.py', 'resume_import.py', 'keyword_gaps.py', 'chromium-renderer.mjs', 'snapshot_document.mjs', 'snapshot_resume.mjs', 'scripts/verify-renderer.mjs']
+for (const file of ['render_process.py', 'ai_privacy.py', 'ats_score.py', 'content_checks.py', 'resume_import.py', 'keyword_gaps.py', 'quality_review.py', 'chromium-renderer.mjs', 'snapshot_document.mjs', 'snapshot_resume.mjs', 'scripts/verify-renderer.mjs']
   .map(file => `resume/${file}`).concat(SERVER_FILES.map(file => `coach/src/data/${file}`))) {
   const bytes = await readFile(resolve(root, 'runtime', file));
   inventory.push({ path: file, sourceSha256: createHash('sha256').update(bytes).digest('hex') });
@@ -130,7 +130,7 @@ for (const file of inventory) {
 await writeFile(resolve(root, 'runtime/manifest.json'), JSON.stringify({
   sources: { resume: 'render-deploy-wsp current compatible runtime', coach: 'WSP - HTML release runtime' },
   exclusions: ['credentials', 'private data', 'raw Book packs', 'browser storage', 'outputs', 'local dependencies'],
-  adaptations: ['Books excluded for 512 MB hosting', 'Coach questions generated from the main Question Bank', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override', 'Bounded asset streaming and cached readiness', 'Whole-tree render ownership and Linux orphan reaping', 'Release validated DOCX buffers before rendering', 'Coach searches the web natively when an answer needs it', 'Gemini live-voice issuer removed (GPT-Live runs in the gateway)', 'Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)', 'Check job match lists keyword gaps (after Resume-Matcher)'],
+  adaptations: ['Books excluded for 512 MB hosting', 'Coach questions generated from the main Question Bank', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override', 'Bounded asset streaming and cached readiness', 'Whole-tree render ownership and Linux orphan reaping', 'Release validated DOCX buffers before rendering', 'Coach searches the web natively when an answer needs it', 'Gemini live-voice issuer removed (GPT-Live runs in the gateway)', 'Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)', 'Check job match lists keyword gaps (after Resume-Matcher)', 'Resume score grades quality and spelling with AI'],
   files: inventory,
 }, null, 2) + '\n');
 console.log(`Snapshotted ${inventory.length} allowlisted runtime files; upstreams unchanged.`);
