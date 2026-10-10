@@ -4,7 +4,7 @@ from copy import deepcopy
 import re
 
 from ats_score import ats_block, date_problem
-from document_io import audit_with_page_fit, build_pdf
+from document_io import _parse_pdf, audit_with_page_fit, build_pdf
 from resume_core import DEMO_LIBRARY, analyze_resume, blank_resume, canonical_resume, match_job, parse_job
 
 TODAY = "2026-10-10"
@@ -58,6 +58,15 @@ bare_contact = deepcopy(demo)
 section(bare_contact, "personal")["entries"][0].update(email="", phone="")
 result, rows = failed(bare_contact)
 assert earned(result, "contact") == 8 and {r["field"] for r in rows} == {"email", "phone"}, rows
+# A full street address flows the contact line onto a second line; the export exists and every detail reads back.
+addressed = deepcopy(demo)
+section(addressed, "personal")["entries"][0].update(address="Hohenzollernstrasse 117, 80796 Munich, Germany",
+                                                     email="lukas.maximilian.brenner@example.com", phone="+49 89 5550 1734", website="linkedin.com/in/example-lukas-maximilian-brenner")
+fit = audit_with_page_fit(addressed, keep_pdf=True)
+assert fit["pageFit"]["status"] == "verified" and fit["pdf"], fit["pageFit"]
+assert not any("Munich" in line and "lukas-maximilian" in line for line in _parse_pdf(fit["pdf"], "x.pdf", fit=False)[1].splitlines())  # it wrapped
+result = ats_block(addressed, fit["pdf"], 80, fit["pageFit"], TODAY)
+assert earned(result, "contact") == 15 and not [r for r in result["fields"] if r["group"] == "contact" and not r["ok"]], result["fields"][:6]
 nameless = deepcopy(demo)
 section(nameless, "personal")["entries"][0]["name"] = ""
 assert [(c["earned"], c["summary"]) for c in read_back(nameless)["components"]][0] == (11, "Name missing")
