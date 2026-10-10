@@ -123,7 +123,8 @@ it('posts a pending request once the Coach is ready, exactly once, and keeps uns
   )
 })
 
-it('reloads a kept Paper LBO when another tab saves one, so it never saves over newer answers', () => {
+it('reloads a kept Paper LBO once after other tabs save, never in view, so no save is refused', () => {
+  vi.useFakeTimers()
   const root = render(<CoachWorkspace view="paper-lbo" active={false} />)
   const frame = () => screen.getByTitle('Paper LBO workspace') as HTMLIFrameElement
   const ready = () =>
@@ -135,25 +136,39 @@ it('reloads a kept Paper LBO when another tab saves one, so it never saves over 
         data: { type: 'wsp-coach-ready' },
       }),
     )
-  const save = (key: string | null) =>
-    act(() => window.dispatchEvent(new StorageEvent('storage', { key })))
-  const kept = frame()
-  save('wspPaperLbo.v1') // its own first case, while it loads
-  expect(frame()).toBe(kept)
+  // Another tab's save reaches the frame's own window; its own saves reach only this one.
+  const save = (key: string | null, where: Window = frame().contentWindow!) =>
+    act(() => where.dispatchEvent(new StorageEvent('storage', { key })))
   ready()
+  const kept = frame()
+  save('wspPaperLbo.v1', window)
   save('theme')
+  act(() => vi.advanceTimersByTime(2000))
   expect(frame()).toBe(kept)
-  save('wspPaperLbo.v1')
+
+  // Hidden: a burst of keystrokes in another tab reloads it once, a second after the last.
+  for (let i = 0; i < 8; i++) {
+    save('wspPaperLbo.v1')
+    act(() => vi.advanceTimersByTime(300))
+  }
+  expect(frame()).toBe(kept)
+  act(() => vi.advanceTimersByTime(1000))
   const fresh = frame()
   expect(fresh).not.toBe(kept)
   expect(
     screen.getByRole('status', { name: 'Loading Paper LBO', hidden: true }),
   ).toBeInTheDocument()
-  // In view, the saves are its own.
   ready()
+  act(() => vi.advanceTimersByTime(2000))
+  expect(frame()).toBe(fresh)
+
+  // In view, it stays stale rather than reload under the student, until they leave it.
   root.rerender(<CoachWorkspace view="paper-lbo" />)
   save('wspPaperLbo.v1')
+  act(() => vi.advanceTimersByTime(2000))
   expect(frame()).toBe(fresh)
+  root.rerender(<CoachWorkspace view="paper-lbo" active={false} />)
+  expect(frame()).not.toBe(fresh)
   root.unmount()
 })
 
