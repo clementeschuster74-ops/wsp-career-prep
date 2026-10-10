@@ -136,6 +136,7 @@ with patch.object(ai, "_provider", lambda: ("deepseek", "https://provider.invali
         for part in body["input"][0]["content"]:
             if part["type"] == "input_image":
                 assert part["image_url"] in images, "A page image must come from the redacted render path"
+    assert any("Chicago, Illinois" in json.dumps(body, ensure_ascii=False) for body in bodies), "Entry locations are evidence, not contact details"
     assert rendered and all(not any(s.casefold() in json.dumps(page).casefold() for s in SECRETS) for page in rendered), "Rendered a page with contact details"
     assert any(part["type"] == "input_image" for body in bodies for part in body["input"][0]["content"]), "Coach still sees the page"
     assert not any(part["type"] == "input_image" for body in bodies if body["text"]["format"]["name"] == "complete_document_coach"
