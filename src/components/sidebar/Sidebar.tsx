@@ -439,8 +439,12 @@ export function Sidebar({
           { label: 'Mock interviews', icon: MessagesSquare, rows: mocks },
           { label: 'Chats', icon: MessageSquareText, rows: recent },
         ]
-  // The expanded sidebar's Recents: everything unpinned, newest first; ⌘K finds the rest.
-  const recents = [...recent, ...study, ...mocks].sort((a, b) => b.at - a.at).slice(0, 8)
+  // The expanded sidebar's Recents: everything unpinned, newest first; Search finds the rest. The
+  // phone menu keeps a short history (three of each) so its links keep their room.
+  const recents = [...recent, ...study, ...mocks]
+    .sort((a, b) => b.at - a.at)
+    .slice(0, mobile ? 3 : 8)
+  const pinnedShown = mobile ? pinned.slice(0, 3) : pinned
   useLayoutEffect(() => {
     const id = refocus.current
     refocus.current = null
@@ -651,17 +655,20 @@ export function Sidebar({
           </div>
           {!rail && (
             <>
-              {pinned.length > 0 && <RowSection label="Pinned" rows={pinned} />}
+              {pinnedShown.length > 0 && <RowSection label="Pinned" rows={pinnedShown} />}
               {recents.length > 0 && (
                 <>
                   <RowSection label="Recents" rows={recents} />
-                  <button
-                    type="button"
-                    onClick={() => openFromSidebar(onSearch)}
-                    className="sidebar-row flex h-11 w-full items-center rounded-lg px-4 text-left text-[14px] text-muted transition-colors hover:bg-row hover:text-ink-strong"
-                  >
-                    See all
-                  </button>
+                  {/* The phone menu's Search sits just above, so it needs no second way in. */}
+                  {!mobile && (
+                    <button
+                      type="button"
+                      onClick={() => openFromSidebar(onSearch)}
+                      className="sidebar-row flex h-11 w-full items-center rounded-lg px-4 text-left text-[14px] text-muted transition-colors hover:bg-row hover:text-ink-strong"
+                    >
+                      See all
+                    </button>
+                  )}
                 </>
               )}
             </>
