@@ -139,7 +139,7 @@ def _sections(resume: dict, text: str, rows: list) -> dict:
     for section in sections:
         title = section.get("title", "").strip()
         key = _heading_key(title)
-        read, standard = bool(key) and key in lines, heading_kind(title) is not None
+        read, standard = bool(key) and key in lines, heading_kind(title, typos=False) is not None  # a misspelled heading is not standard
         ok = read and standard
         ok_count += ok
         cause = ("This section has no heading, so a parser can't tell what it holds" if not key

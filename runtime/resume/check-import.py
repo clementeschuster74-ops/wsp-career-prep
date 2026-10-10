@@ -596,4 +596,10 @@ assert [bullet["text"] for job in fields(resume)[2] for bullet in job["bullets"]
 resume = import_text(head + "EXPERIENCE\nHarlow Grant | Summer Analyst | Jun 2025 – Aug 2025\n– Built a merger model\nPROJECTS\n"
                      "Advanced Valuation (FIN 610) | Merger Case, team of 3 | Spring 2025\n– Presented a merger case", preserve_unmapped=True)
 assert entries(resume) == [("Harlow Grant", "Summer Analyst", "Jun 2025 - Aug 2025"), ("Advanced Valuation (FIN 610)", "Merger Case, team of 3", "Spring 2025")], entries(resume)
+# A heading misspelled by a letter or two is still the heading ('Work Experiance', 'Educaton'); the ATS score reads only right spellings.
+from resume_import import heading_kind
+assert (heading_kind("Work Experiance"), heading_kind("EDUCATON"), heading_kind("Researcher"), heading_kind("Experiance", typos=False)) == ("experience", "education", None, None)
+resume = import_text(head + "Work Experiance\nHarlow Grant - Summer Analyst 2025\n- Built a merger model\nEducaton\nLakeview State University - B.S. in Finance, 2027", preserve_unmapped=True)
+assert [section["title"] for section in resume["sections"]][1:] == ["Work Experiance", "Educaton"], resume["sections"]
+assert entries(resume) == [("Harlow Grant", "Summer Analyst", "2025"), ("Lakeview State University", "B.S. in Finance", "2027")], entries(resume)
 print("Resume import checks passed.")
