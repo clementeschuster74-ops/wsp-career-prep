@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+from collections import OrderedDict
 from copy import deepcopy
 import hashlib
 import io
@@ -11,6 +12,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+from threading import Lock
 from resume_vision import _RENDER_SLOTS as SLOTS
 from render_process import run_renderer
 from zipfile import BadZipFile, ZipFile
@@ -170,9 +172,26 @@ def render_document(document, *, pdf=False, image=False, edits=None):
         SLOTS.release()
 
 
+# ponytail: in-process LRU of finished renders (library thumbnails), bounded by count and bytes.
+_RENDERS = OrderedDict()
+_RENDERS_LOCK = Lock()
+RENDER_CACHE_ITEMS, RENDER_CACHE_BYTES = 32, 12 * 1024 * 1024
+
+
 def render_request(data):
-    result = render_document(data.get('document'), image=bool(data.get('image')))
+    """A document revision renders once: repeat library visits reuse it instead of a Chromium run."""
+    document, image = data.get('document'), bool(data.get('image'))
+    key = (document_bytes(document)[1], document['revision'], image)  # Validated before it is trusted as a key.
+    with _RENDERS_LOCK:
+        if key in _RENDERS:
+            _RENDERS.move_to_end(key)
+            return _RENDERS[key]
+    result = render_document(document, image=image)
     result.pop('inspection', None)
+    with _RENDERS_LOCK:
+        _RENDERS[key] = result
+        while len(_RENDERS) > RENDER_CACHE_ITEMS or sum(len(item.get('image', '')) for item in _RENDERS.values()) > RENDER_CACHE_BYTES:
+            _RENDERS.popitem(last=False)
     return result
 
 

@@ -116,6 +116,12 @@ with patch.object(docs, 'run_renderer', renderer), patch.object(docs.shutil, 'wh
         else:
             raise AssertionError('Renderer failure was swallowed')
         slot_released()
+    # Library thumbnails: one render per document revision, then the cached result.
+    outcome = 'success'
+    count = len(payloads)
+    first = docs.render_request({'document': document, 'image': True})
+    assert docs.render_request({'document': document, 'image': True}) is first and len(payloads) == count + 1, 'A repeat render must be cached'
+    rejected(lambda: docs.render_request({'document': {**document, 'sha256': '0' * 64}, 'image': True}), 'The document snapshot changed. Capture it again.')
 tracemalloc.stop()
 print(json.dumps({'documentBytes': raw_size, 'liveDecodedBytesDuringWorker': measurements,
                   'contracts': 'output, validation, signature, mapping, cancellation, timeout, slots, privacy unchanged'}))
