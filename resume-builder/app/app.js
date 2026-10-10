@@ -452,7 +452,8 @@ function fieldControl(node, field, label, { multiline = false, placeholder = "",
 function editorNodeLabel(node, maxLength = Array.isArray(node.entries) ? Infinity : 80) {
   if (node.type === "bullet" && (!node.text?.trim() || isBulletGuide(node.text))) return "New bullet";
   if (node.type === "labeled" && !node.label && !node.value) return "New label";
-  return cleanInline(node.organization || node.title || node.label || node.name || node.role || node.text || node.value || (node.type === "bullet" ? "Empty bullet" : node.type) || "item").slice(0, maxLength);
+  const label = cleanInline(node.organization || node.title || node.label || node.name || node.role || node.text || node.value || (node.type === "bullet" ? "Empty bullet" : node.type) || "item");
+  return label.length > maxLength ? `${label.slice(0, maxLength - 1).trimEnd()}…` : label;
 }
 
 function itemVisibility(node, label = editorNodeLabel(node)) {
