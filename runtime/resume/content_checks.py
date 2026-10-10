@@ -1,8 +1,9 @@
 """Resume-writing content checks that cost points (in-repo source, not an upstream snapshot).
 
-General resume-writing rules, deterministic and explained in plain words: weak bullet openers, vague wording, generic
-self-descriptions, a keyword-stuffed list under any heading, a references line, personal details a US finance resume leaves out,
-and 'Now' as an end date (a 0-point note). Nothing here asks for numbers.
+General resume-writing rules, deterministic and explained in plain words: weak bullet openers, vague wording, bullets that
+show no scale or result (charged by their share), generic self-descriptions, a keyword-stuffed list under any heading, a
+references line, personal details a US finance resume leaves out, and 'Now' as an end date (a 0-point note). A qualitative
+result counts as a result; nothing here asks for a number in every bullet.
 First person in bullets is the existing `first-person` rule in resume_core.
 """
 from __future__ import annotations
@@ -13,7 +14,13 @@ WEAK_OPENER = re.compile(r"(?:(?:I|we)\s+(?:(?:was|were|am|are|have been|had bee
                          r"|(?:support|assistance|preparation|participation|involvement|handling|booking|maintenance|coordination) (?:of|with|in)|helped|assisted|worked on|worked (?:closely )?with|tasked with|involved in|in charge of|participated in)\b", re.I)
 FLUFF = re.compile(r"\b(hard[- ]?working|team player|detail[- ](?:oriented|driven)|go-getter|passionate|passion for|results[- ](?:driven|oriented)"
                    r"|self[- ]starter|(?:highly )?motivated|dynamic|ambitious|dependable|(?:fast|quick) learner|people person|strategic thinker"
-                   r"|proven (?:track record|expertise)|strong work ethic|(?:good|strong|excellent) communicator|(?:strong|excellent) communication skills)\b", re.I)
+                   r"|proven (?:track record|expertise)|strong work ethic|(?:good|strong|excellent) communicator|(?:strong|excellent) (?:communication|analytical) skills"
+                   r"|fast[- ]paced environment|make an impact|eager to (?:learn|grow)|love for|synergy|add value)\b", re.I)
+# A bullet shows scale or a result when it has a number (digits or a number word) or names an outcome.
+RESULT = re.compile(r"\d|%|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozens?|hundreds?|thousands?|millions?|billions?|half|double|doubled|twice"
+                    r"|used (?:by|in|for|to)|adopted|approved|result(?:ing|ed) in|le(?:d|ading) to|so that|reduc(?:ed|ing)|cut(?:ting)?|improv(?:ed|ing)"
+                    r"|increas(?:ed|ing)|sav(?:ed|ing)|won|renegotiat\w*|accelerat(?:ed|ing)|raised|grew)\b", re.I)
+NO_RESULT_POINTS = 15  # charged in proportion to the share of experience bullets without one
 SUMMARY_TITLE = re.compile(r"(?:professional |career )?(?:summary|objective|profile)|about me", re.I)
 SKILLS_TITLE = re.compile(r"skill|competenc|technical|tools|expertise|proficienc|keyword|capabilit", re.I)
 NOT_SKILLS = re.compile(r"interests?|languages?|hobbies|references?", re.I)
@@ -26,7 +33,7 @@ PERSONAL_LABEL = (r"date of birth|birth ?date|d\.?o\.?b\.?|age|nationality|citiz
 PERSONAL = re.compile(rf"(?:^|[|•·;\n]\s*)(?:({PERSONAL_LABEL})\s*:|(born|geboren)\s+(?:on\s+|in\s+|am\s+)?\d)", re.I)
 MAX_SKILLS = 20
 # rule: (points per finding, most points the rule can cost)
-POINTS = {"weak-opener": (3, 12), "vague-wording": (2, 6), "summary-fluff": (4, 10), "skills-stuffing": (6, 6), "references-line": (4, 4), "personal-details": (4, 4),
+POINTS = {"no-result": (NO_RESULT_POINTS, NO_RESULT_POINTS), "weak-opener": (3, 12), "vague-wording": (2, 6), "summary-fluff": (4, 10), "skills-stuffing": (6, 6), "references-line": (4, 4), "personal-details": (4, 4),
           "informal-present": (0, 0)}
 
 
@@ -65,6 +72,14 @@ def content_issues(issues: list[dict], sections: list[dict], bullets: list[dict]
             found.append(make_issue("vague-wording", "major", bullet["id"], "text", "Say what the work was",
                                     f"“{vague[1]}” leaves the work unnamed, so a reader can't judge what you did.",
                                     "Name the specific task or output instead. Keep only facts you can support.", 0))
+    bare = [bullet for bullet in bullets if not RESULT.search(bullet["text"])]
+    charged = len(bare) - len(bullets) // 10  # one bullet in ten may describe a task; the rest are charged by their share
+    if charged > 0:
+        issue = make_issue("no-result", "major", bare[0]["id"], "text", "Show the scale or result of your work",
+                           f"{len(bare)} of {len(bullets)} experience bullets name no number, scale or result, so a reader can't tell what the work achieved.",
+                           "Add what you can support: a size, a count, the time saved or what the work was used for. Never invent a number.", 0)
+        issue["penalty"] = max(1, round(NO_RESULT_POINTS * charged / len(bullets)))
+        found.append(issue)
     # Generic self-descriptions in a summary, objective or skills line say nothing a reader can check.
     for section in sections:
         summary, skills = bool(SUMMARY_TITLE.fullmatch(section.get("title", "").strip())), section["type"] == "skills"
@@ -73,9 +88,11 @@ def content_issues(issues: list[dict], sections: list[dict], bullets: list[dict]
         for entry in section.get("entries", []):
             terms = list(dict.fromkeys(term.lower() for term in FLUFF.findall(entry.get("value", "")))) if not entry.get("hidden") else []
             if terms:
-                found.append(make_issue("summary-fluff", "major", entry["id"], "value", "Replace generic self-descriptions",
-                                        f"“{'”, “'.join(terms)}” {'is a claim' if len(terms) == 1 else 'are claims'} any candidate can make; employers look for evidence instead.",
-                                        "Cut these words, or show the quality through a specific role, project or result you already list.", 0))
+                fluff = make_issue("summary-fluff", "major", entry["id"], "value", "Replace generic self-descriptions",
+                                   f"“{'”, “'.join(terms)}” {'is a claim' if len(terms) == 1 else 'are claims'} any candidate can make; employers look for evidence instead.",
+                                   "Cut these words, or show the quality through a specific role, project or result you already list.", 0)
+                fluff["penalty"] = 2 + 2 * len(terms)  # the more stock phrases, the less the summary says
+                found.append(fluff)
     # Keyword lists: rows under a skills heading, and a list-shaped row or bullet under any other heading.
     lists = [(entry, "value", entry.get("value", "")) for section in sections if not NOT_SKILLS.fullmatch(section.get("title", "").strip())
              for entry in section.get("entries", []) if entry.get("type") == "labeled" and not entry.get("hidden")
@@ -116,7 +133,7 @@ def content_issues(issues: list[dict], sections: list[dict], bullets: list[dict]
     spent: dict[str, int] = {}
     for issue in found:
         per, cap = POINTS[issue["rule"]]
-        issue["penalty"] = min(per, cap - spent.get(issue["rule"], 0))
+        issue["penalty"] = min(issue["penalty"] or per, cap - spent.get(issue["rule"], 0))
         spent[issue["rule"]] = spent.get(issue["rule"], 0) + issue["penalty"]
     # A weak opener already says what the responsibility-wording review would.
     openers = {issue["nodeId"] for issue in found if issue["rule"] == "weak-opener"}
