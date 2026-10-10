@@ -244,7 +244,8 @@ def _trailing_location(text: str) -> tuple[str, str]:
 
 def _keyword_score(text: str, words: set[str]) -> int:
     tokens = re.findall(r"[a-z][a-z-]*", text.lower())
-    return 2 * (bool(tokens) and tokens[-1] in words) + any(token in words for token in tokens)
+    last = re.findall(r"[a-z][a-z-]*", re.sub(r"\s*\([^()]*\)$", "", text.strip()).lower())[-1:]  # 'Intern (part-time)' ends in its title
+    return 2 * (last[0] in words if last else False) + any(token in words for token in tokens)
 
 
 def _is_contact(text: str) -> bool:

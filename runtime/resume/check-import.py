@@ -496,4 +496,8 @@ resume = import_text(head + "EDUCATION\nPeriod | Institution | Qualification | L
 assert resume["source"]["unread"] == [] and entries(resume) == [
     (SCHOOL, DEGREE, "01.10.2021 - 30.09.2024"), ("Kessler Brandt", "Working Student, Corporate Banking", "01.10.2022 - 28.02.2025"),
     ("Lakeview Investment Society", "Head of Research", "10/2025 - present")], (resume["source"]["unread"], entries(resume))
+# A remark after the title ('Intern (part-time)') leaves it the title, with the organization on the line above.
+resume = import_text(head + "EXPERIENCE\nThistle Point Capital\nPrivate Equity Intern (part-time) | Boston, MA\nJan 2026 – May 2026\n• Built the returns model",
+                     preserve_unmapped=True)
+assert entries(resume) == [("Thistle Point Capital", "Private Equity Intern (part-time)", "Jan 2026 - May 2026")], entries(resume)
 print("Resume import checks passed.")
