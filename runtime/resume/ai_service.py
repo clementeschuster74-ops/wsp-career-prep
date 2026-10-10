@@ -348,18 +348,32 @@ def _organize_pasted_resume_ai(text: str, label: str, draft: dict) -> dict:
     real, seen = normalize(text), normalize(masked).translate(typography)
     used: list[tuple[int, int]] = []
     source_lines, offset = [], 0
+    # Where a field may start and end: line ends and delimiters (tab, wide gap, | • ; , ( ), " at ",
+    # "Label:" on either side, " - ", a bullet).
+    starts, ends = set(), set()
     for line in text.splitlines():
         clean = normalize(line)
         if clean:
             start = real.find(clean, offset)
             offset = start + len(clean)
             source_lines.append((clean, start, offset))
+            cursor = 0
+            for piece in map(normalize, re.split(r"\t|\s{2,}|[|•·▪;,()]|\s(?:at|@)\s|:(?=\s|$)|\s[–—-]\s|^\s*[-*o]\s|\s(?=[A-Z][\w&/.-]*(?: [\w&/.-]+){0,2}:(?:\s|$))", line)):
+                at = clean.find(piece, cursor) if piece else -1
+                if at >= 0:
+                    starts.add(start + at)
+                    ends.add(start + at + len(piece))
+                    cursor = at + len(piece)
 
-    def find(value, bounds=(0, len(seen)), taken=(), pattern=None):
-        """Span of an exact source excerpt (searched in the masked text) inside bounds."""
-        pattern = pattern or r"(?<!\w)" + re.escape(normalize(value).translate(typography)) + r"(?!\w)"
-        for match in re.finditer(pattern, seen[bounds[0]:bounds[1]], re.I):
-            span = (bounds[0] + match.start(), bounds[0] + match.end())
+    def find(value, bounds=(0, len(seen)), taken=(), pattern=None, whole=False):
+        """Span of an exact source excerpt (searched in the masked text) inside bounds. A whole
+        value is complete fields ("4.00" of "3.85/4.00" is not) and never a masked contact detail."""
+        pattern = re.compile(pattern or r"(?<!\w)" + re.escape(normalize(value).translate(typography)) + r"(?!\w)", re.I)
+        position = bounds[0]
+        while match := pattern.search(seen, position, bounds[1]):
+            span, position = match.span(), match.start() + 1
+            if whole and (span[0] not in starts or span[1] not in ends or seen[span[0]:span[1]] != real[span[0]:span[1]].translate(typography)):
+                continue
             if not any(span[0] < end and span[1] > start for start, end in taken):
                 return span
         raise AIError("AI_UNSUPPORTED_CLAIM", "The organized resume contains text that is not in the pasted source.", 422)
@@ -384,7 +398,7 @@ def _organize_pasted_resume_ai(text: str, label: str, draft: dict) -> dict:
         def take(value, unique=False):
             if not normalize(value):
                 return ""
-            span = find(value, block, spans if unique else ())
+            span = find(value, block, spans if unique else (), whole=True)
             spans.append(span)
             return real[span[0]:span[1]]
 
@@ -407,11 +421,11 @@ def _organize_pasted_resume_ai(text: str, label: str, draft: dict) -> dict:
         if not value:
             raise AIError("AI_MALFORMED", "An organized row is empty.")
         if label:
-            span = find("", taken=used, pattern=r"(?<!\w)" + re.escape(label.translate(typography)) + r"\s*:?\s*" + re.escape(value.translate(typography)) + r"(?!\w)")
+            span = find("", taken=used, pattern=r"(?<!\w)" + re.escape(label.translate(typography)) + r"\s*:?\s*" + re.escape(value.translate(typography)) + r"(?!\w)", whole=True)
             text_span = real[span[0]:span[1]]
             split = re.match(re.escape(label.translate(typography)) + r"\s*:?\s*", text_span.translate(typography), re.I).end()
             return node("labeled", label=text_span[:len(label)], value=text_span[split:]), [span]
-        span = find(value, taken=used)
+        span = find(value, taken=used, whole=True)
         return node("labeled", label="", value=real[span[0]:span[1]]), [span]
 
     sections, placed = [], []
