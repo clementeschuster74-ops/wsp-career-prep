@@ -4,6 +4,7 @@ from http.client import HTTPConnection
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from hashlib import sha256
+from email.utils import formatdate
 import argparse
 import base64
 import binascii
@@ -85,10 +86,21 @@ class Handler(BaseHTTPRequestHandler):
             return False
 
     def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None):
+        # A file revalidates, so an unchanged one (the ~9 MB Coach page) is not sent again. Chromium
+        # ignores an ETag on this HTTP/1.0 server's own responses, so Last-Modified goes too.
+        tag = None
+        if source:
+            stat = os.fstat(source.fileno())
+            tag, modified = f'"{stat.st_mtime_ns:x}-{stat.st_size:x}"', formatdate(stat.st_mtime, usegmt=True)
+            if self.headers.get('If-None-Match', self.headers.get('If-Modified-Since')) in {tag, modified}:
+                status = 304
         self.send_response(status)
         self.send_header('Content-Type', content_type)
-        self.send_header('Content-Length', str(os.fstat(source.fileno()).st_size if source else len(body)))
-        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(stat.st_size if source else len(body)))
+        self.send_header('Cache-Control', 'private, no-cache' if tag else 'no-store')
+        if tag:
+            self.send_header('ETag', tag)
+            self.send_header('Last-Modified', modified)
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'same-origin')
         if authenticate:
@@ -104,7 +116,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('Content-Security-Policy', policy[1].decode() + "; frame-ancestors 'self'")
         self.end_headers()
         try:
-            if self.command != 'HEAD':
+            if self.command != 'HEAD' and status != 304:
                 if source:
                     while chunk := source.read(65536):
                         self.wfile.write(chunk)

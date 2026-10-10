@@ -566,8 +566,13 @@ export function QuestionBank({
           ))}
         </div>
         <button
+          id="paper-lbo-trigger"
           type="button"
           onClick={() => navigate('/paper-lbo')}
+          // Pointing at it starts loading the Paper LBO (App keeps it), so it is ready on the click.
+          onPointerEnter={preloadLbo}
+          onPointerDown={preloadLbo}
+          onFocus={preloadLbo}
           className="-mb-px flex h-[43px] items-center gap-1.5 self-start pb-[14px] text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:text-ink-strong [&>svg]:text-icon-muted hover:[&>svg]:text-brand"
         >
           <Calculator className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -870,6 +875,7 @@ function Pager({
   )
 }
 
+const preloadLbo = () => window.dispatchEvent(new Event('wsp-paper-lbo-preload'))
 const listSize = (list: ListTopic[]) =>
   list.reduce((n, t) => n + t.mustKnow.length + t.essential.length, 0)
 

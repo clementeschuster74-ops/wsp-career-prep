@@ -73,7 +73,7 @@ class GatewayTests(unittest.TestCase):
             def write(self, chunk):
                 self.size += len(chunk); self.largest = max(self.largest, len(chunk))
         handler = object.__new__(Handler)
-        handler.command, handler.wfile = 'GET', Sink()
+        handler.command, handler.wfile, handler.headers = 'GET', Sink(), {}
         headers = {}
         handler.send_response = lambda status: self.assertEqual(status, 200)
         handler.send_header = lambda name, value: headers.update({name: value})
@@ -86,6 +86,15 @@ class GatewayTests(unittest.TestCase):
         self.assertLessEqual(handler.wfile.largest, 65536)
         self.assertEqual(headers['Content-Length'], str(200 * 65536))
         self.assertIn("frame-ancestors 'self'", headers['Content-Security-Policy'])
+
+    def test_unchanged_files_revalidate_without_resending(self):
+        with gateway() as port:
+            status, headers, body = request(port, '/coach/embedded.js')
+            self.assertEqual((status, headers['Cache-Control']), (200, 'private, no-cache'))
+            self.assertTrue(body)
+            for validator in ({'If-None-Match': headers['ETag']}, {'If-Modified-Since': headers['Last-Modified']}):
+                self.assertEqual(request(port, '/coach/embedded.js', validator)[::2], (304, b''))
+            self.assertEqual(request(port)[1]['Cache-Control'], 'no-store')
 
     def test_asset_burst_is_queued_before_accepting(self):
         # An HTTP/2 proxy fans out assets before the 0.5-CPU accept loop runs.
