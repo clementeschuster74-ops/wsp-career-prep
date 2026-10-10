@@ -18,7 +18,9 @@ window.addEventListener('wsp-resume-view', event => {
 function applyTheme(theme) {
   if (theme === 'dark' || theme === 'light') document.documentElement.dataset.wspTheme = theme;
 }
-applyTheme(new URL(location.href).searchParams.get('theme') || 'dark');
+// The shell passes ?theme=; a direct open follows the shell's saved theme (same origin), then the system.
+const savedTheme = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
+applyTheme(new URL(location.href).searchParams.get('theme') || savedTheme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
 // Voice is the AI Coach's (wsp-voice.mjs), laid out like it: Dictate, then Voice; the orb above the
 // composer only while voice is on, with no hide toggle; and no orb colors in Coach settings.
@@ -131,11 +133,41 @@ document.addEventListener('click', () => {
   dispatchEvent(new Event('resize'));
 });
 
-// Preserve the original recovery flow and make the local-service dependency actionable.
+// Preserve the original recovery flow, use the shell's wording, and tell the shell at once.
 const message = document.getElementById('startup-message');
 new MutationObserver(() => {
-  if (message && !message.hidden) message.textContent = 'The local Resume Builder service could not be reached. Start the service, then try again. Your saved resumes are unchanged.';
+  if (!message || message.hidden) return;
+  message.textContent = location.protocol === 'https:'
+    ? 'The editor did not finish opening. Try again. Your saved work is unchanged.'
+    : 'Open “Start WSP Workspace.command” in the interview folder, then try again. Your saved resumes remain on this computer.';
+  if (parent !== window) parent.postMessage({ type: 'wsp-resume-failed' }, targetOrigin);
 }).observe(document.getElementById('startup-recovery'), { attributes: true, attributeFilter: ['hidden'] });
+
+// Fetch the document editor's two large modules before "Edit document" is pressed: on pointer or
+// keyboard intent, or once the browser is idle after a resume opens (unless the user saves data).
+// modulepreload shares the module map with docs-editor.mjs's import, so nothing downloads twice and
+// nothing runs early.
+let superdocPrefetched = false;
+const prefetchSuperdoc = () => {
+  if (superdocPrefetched) return;
+  superdocPrefetched = true;
+  for (const path of ['superdoc.js', 'engine/docx-engine.es.js']) {
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: new URL(`assets/superdoc/${path}`, import.meta.url).href }));
+  }
+};
+const editDocument = document.getElementById('preview-edit');
+editDocument.addEventListener('pointerenter', prefetchSuperdoc, { once: true });
+editDocument.addEventListener('focus', prefetchSuperdoc, { once: true });
+const appShell = document.getElementById('app-shell'), library = document.getElementById('resume-library-dialog');
+const prefetchWhenIdle = () => {
+  if (superdocPrefetched || navigator.connection?.saveData || appShell.inert || library.open) return;
+  idleWatch.disconnect();
+  (window.requestIdleCallback || setTimeout)(prefetchSuperdoc);
+};
+const idleWatch = new MutationObserver(prefetchWhenIdle);
+idleWatch.observe(library, { attributes: true, attributeFilter: ['open'] });
+idleWatch.observe(appShell, { attributes: true, attributeFilter: ['inert'] });
+prefetchWhenIdle();
 
 // Networking page chrome (styled in embedded.css). The CRM renders into #crm-workspace after this
 // module runs, so wait for its markup, then add the page title once and move the persistent add

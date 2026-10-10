@@ -78,10 +78,6 @@ for (const [file, before, after] of [
   ['voice_service.py', 'from datetime import datetime, timedelta, timezone\n', ''],
   ['voice_service.py', 'from resume_core import flattened_text, validate_resume\n', ''],
   ['voice_service.py', 'LIVE_MODEL = "gemini-3.1-flash-live-preview"\n', ''],
-  // Check job match adds Resume-Matcher-style keyword gaps (keyword_gaps.py) to the evidence match.
-  ['server.py', 'import coach_run\n', 'import coach_run\nfrom keyword_gaps import keyword_gaps\n'],
-  ['server.py', 'self._send_json(match_job(data.get("resume"), data.get("jobText", "")))',
-    'self._send_json(keyword_gaps(match_job(data.get("resume"), data.get("jobText", "")), data.get("resume"), data.get("baseResume")))'],
 ]) {
   const destination = resolve(root, 'runtime/resume', file);
   const contents = await readFile(destination, 'utf8');
@@ -117,11 +113,13 @@ await writeFile(deploymentPath, deployment);
 // Keep the measured memory/lifecycle corrections repeatable when refreshing the
 // compatible upstream snapshot. Fail closed if its source contracts changed.
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-memory.patch'], { cwd: root });
+// The Resume Builder's ATS read-back score, import parser, AI privacy and speed changes.
+execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-runtime.patch'], { cwd: root });
 // The Coach decides on its own when an answer needs the web (the manual toggle is removed).
 execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-native-search.patch'], { cwd: root });
 // These are authoritative release sources, not upstream snapshots. The Coach's question data
 // is generated from the main Question Bank by build-coach.mjs.
-for (const file of ['render_process.py', 'keyword_gaps.py', 'chromium-renderer.mjs', 'snapshot_document.mjs', 'snapshot_resume.mjs', 'scripts/verify-renderer.mjs']
+for (const file of ['render_process.py', 'ai_privacy.py', 'ats_score.py', 'content_checks.py', 'resume_import.py', 'keyword_gaps.py', 'chromium-renderer.mjs', 'snapshot_document.mjs', 'snapshot_resume.mjs', 'scripts/verify-renderer.mjs']
   .map(file => `resume/${file}`).concat(SERVER_FILES.map(file => `coach/src/data/${file}`))) {
   const bytes = await readFile(resolve(root, 'runtime', file));
   inventory.push({ path: file, sourceSha256: createHash('sha256').update(bytes).digest('hex') });
@@ -132,7 +130,7 @@ for (const file of inventory) {
 await writeFile(resolve(root, 'runtime/manifest.json'), JSON.stringify({
   sources: { resume: 'render-deploy-wsp current compatible runtime', coach: 'WSP - HTML release runtime' },
   exclusions: ['credentials', 'private data', 'raw Book packs', 'browser storage', 'outputs', 'local dependencies'],
-  adaptations: ['Books excluded for 512 MB hosting', 'Coach questions generated from the main Question Bank', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override', 'Bounded asset streaming and cached readiness', 'Whole-tree render ownership and Linux orphan reaping', 'Release validated DOCX buffers before rendering', 'Coach searches the web natively when an answer needs it', 'Gemini live-voice issuer removed (GPT-Live runs in the gateway)', 'Check job match lists keyword gaps (after Resume-Matcher)'],
+  adaptations: ['Books excluded for 512 MB hosting', 'Coach questions generated from the main Question Bank', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override', 'Bounded asset streaming and cached readiness', 'Whole-tree render ownership and Linux orphan reaping', 'Release validated DOCX buffers before rendering', 'Coach searches the web natively when an answer needs it', 'Gemini live-voice issuer removed (GPT-Live runs in the gateway)', 'Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)', 'Check job match lists keyword gaps (after Resume-Matcher)'],
   files: inventory,
 }, null, 2) + '\n');
 console.log(`Snapshotted ${inventory.length} allowlisted runtime files; upstreams unchanged.`);

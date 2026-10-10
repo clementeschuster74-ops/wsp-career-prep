@@ -12,6 +12,11 @@ function content(node) {
 
 const isGuide = text => /^[_`]{3,}$/.test(String(text || "").replace(/\s/g, ""));
 const rewriteLabel = text => !text.trim() || isGuide(text) ? "Draft a bullet with AI" : "Rewrite with AI";
+// The Rewrite button exists only with AI on.
+const labelRewrite = (editor, text) => {
+  const rewrite = editor.querySelector('[data-bullet-action="improve"]');
+  if (rewrite) rewrite.title = rewrite.ariaLabel = rewriteLabel(text);
+};
 const icon = paths => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const alignmentPaths = { left: "M4 5h16M4 10h10M4 15h16M4 20h10", center: "M4 5h16M7 10h10M4 15h16M7 20h10", right: "M4 5h16M10 10h10M4 15h16M10 20h10", justify: "M4 5h16M4 10h16M4 15h16M4 20h16" };
 
@@ -20,7 +25,7 @@ const alignmentName = value => value === "default" ? "Follow document" : value[0
 const alignmentLabel = value => `Alignment: ${alignmentName(value)}. Next: ${alignmentName(alignmentCycle[(alignmentCycle.indexOf(value) + 1) % alignmentCycle.length])}`;
 const alignmentIcon = value => icon(`<path d="${value === "default" ? "M6 3h9l3 3v15H6V3Zm9 0v4h3M9 11h6M9 15h6" : alignmentPaths[value]}"/>`);
 
-export function renderBulletEditor(node, { scope = "", defaultAlign = "left" } = {}) {
+export function renderBulletEditor(node, { scope = "", defaultAlign = "left", ai = true } = {}) {
   if (!alignments.includes(defaultAlign)) defaultAlign = "left";
   const key = JSON.stringify([scope, node.id]);
   const canonical = content(node), source = JSON.stringify(canonical);
@@ -35,7 +40,7 @@ export function renderBulletEditor(node, { scope = "", defaultAlign = "left" } =
       <button type="button" class="quiet icon-button" data-bullet-action="align" aria-label="${alignmentLabel(align)}" title="${alignmentLabel(align)}">${align === "default" ? '<img class="figma-icon" src="assets/figma/bullet-alignment.svg" width="18" height="18" alt="" aria-hidden="true" />' : alignmentIcon(align)}</button>
       <button type="button" class="quiet icon-button" data-bullet-action="clear" aria-label="Clear formatting" title="Clear formatting"><img class="figma-icon" src="assets/figma/bullet-clear.svg" width="18" height="18" alt="" aria-hidden="true" /></button>
       </div>
-      <button type="button" class="quiet icon-button bullet-rewrite" data-bullet-action="improve" aria-label="${rewriteLabel(draft.value.text)}" title="${rewriteLabel(draft.value.text)}"><span class="workspace-coach-icon" aria-hidden="true"></span></button>
+      ${ai ? `<button type="button" class="quiet icon-button bullet-rewrite" data-bullet-action="improve" aria-label="${rewriteLabel(draft.value.text)}" title="${rewriteLabel(draft.value.text)}"><span class="workspace-coach-icon" aria-hidden="true"></span></button>` : ""}
     </div>
     <div class="bullet-editor-link" role="group" aria-label="Edit link" hidden>
       <label><span>Link address</span><input type="url" data-bullet-link placeholder="https://example.com" autocomplete="off" aria-label="Link address" /></label>
@@ -104,7 +109,7 @@ export function readBulletEditor(input) {
   return { text, formatting };
 }
 
-export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = () => {}, endEdit = () => {}, improve, notify = () => {} }) {
+export function bindBulletEditors(root, { getNode, getScope, save, split, beginEdit = () => {}, endEdit = () => {}, improve, notify = () => {} }) {
   const doc = root.ownerDocument || root, ranges = new WeakMap(), composing = new WeakSet(), controller = new AbortController();
   let applyingCommand = false;
   const on = (target, type, listener, options = {}) => target.addEventListener(type, listener, { ...options, signal: controller.signal });
@@ -144,9 +149,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
     }
     draft.value = value; draft.dirty = draft.persistFailed || JSON.stringify(value) !== draft.source;
     drafts.set(key, draft);
-    const rewrite = editor.querySelector('[data-bullet-action="improve"]');
-    rewrite.title = rewriteLabel(value.text);
-    rewrite.setAttribute("aria-label", rewrite.title);
+    labelRewrite(editor, value.text);
     if (!node) throw new Error("This bullet is no longer active. Return to its resume to continue editing.");
     return draft;
   };
@@ -216,7 +219,9 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
     } catch (error) { return report(editor, error); }
   };
   const command = (editor, action, value = null) => {
-    restore(editor);
+    // Fast typing outruns selectionchange: a live caret in this editor wins over the cached range.
+    const input = inputFor(editor), selection = doc.getSelection();
+    if (doc.activeElement !== input || !selection?.rangeCount || !input.contains(selection.anchorNode)) restore(editor);
     applyingCommand = true;
     try {
       doc.execCommand("styleWithCSS", false, false);
@@ -225,6 +230,28 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
     } finally { applyingCommand = false; }
     inputFor(editor).dataset.bulletTouched = "true";
     commit(editor); capture(editor); pressed(editor);
+  };
+  // Enter and multi-line paste split the bullet at the caret into new bullets, as on the paper.
+  const splitBullet = (editor, lines, caret) => {
+    const input = inputFor(editor), selection = doc.getSelection();
+    if (!selection?.rangeCount || !input.contains(selection.anchorNode)) restore(editor);
+    input.dataset.bulletTouched = "true";
+    if (!commit(editor)) return;
+    const range = doc.getSelection().getRangeAt(0);
+    const part = before => {
+      const piece = doc.createRange();
+      piece.selectNodeContents(input);
+      if (before) piece.setEnd(range.startContainer, range.startOffset); else piece.setStart(range.endContainer, range.endOffset);
+      return piece.cloneContents();
+    };
+    const contents = lines.map((line, index) => {
+      const span = doc.createElement("span");
+      span.style.textAlign = input.style.textAlign;
+      span.dataset.bulletAlign = input.dataset.bulletAlign;
+      span.append(index ? "" : part(true), line, index === lines.length - 1 ? part(false) : "");
+      return readBulletEditor(span);
+    });
+    split(input.dataset.bulletId, contents, editor.dataset.bulletScope, caret);
   };
   const syncAlignment = editor => {
     const button = editor.querySelector('[data-bullet-action="align"]');
@@ -284,8 +311,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
         input.style.textAlign = value.formatting?.align || editor.dataset.bulletDefaultAlign;
         syncAlignment(editor);
         link.hidden = true; button.hidden = true; ranges.delete(editor); status(editor, "Current text restored");
-        const rewrite = editor.querySelector('[data-bullet-action="improve"]');
-        rewrite.title = rewriteLabel(value.text); rewrite.setAttribute("aria-label", rewrite.title);
+        labelRewrite(editor, value.text);
         restore(editor); pressed(editor); return;
       }
       if (action === "improve") { if (await finish(editor, true)) await improve(input.dataset.bulletId); return; }
@@ -328,7 +354,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
       } else if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
         event.preventDefault(); event.stopPropagation(); finish(editor);
       } else if (event.key === "Enter" && event.target.matches(".bullet-editor-input")) {
-        event.preventDefault(); command(editor, "insertText", " ");
+        event.preventDefault(); splitBullet(editor, ["", ""], 0);
       } else if (event.key === "Enter" && event.target.matches("[data-bullet-link]")) {
         event.preventDefault(); editor.querySelector('[data-bullet-action="apply-link"]').click();
       }
@@ -339,14 +365,18 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
     if (!input) return;
     event.preventDefault(); event.stopPropagation();
     const text = (event.clipboardData || event.dataTransfer)?.getData("text/plain") || "";
-    const editor = input.closest(".bullet-rich-editor"); capture(editor);
-    try { command(editor, "insertText", text.replace(/[\r\n]+/g, " ")); } catch (error) { report(editor, error); }
+    // Blank lines (and the trailing newline Word and Docs add) never become empty bullets.
+    const editor = input.closest(".bullet-rich-editor"), lines = text.replace(/\r\n?/g, "\n").split("\n").filter(line => line.trim());
+    try {
+      if (type === "paste" && lines.length > 1) splitBullet(editor, lines, lines.at(-1).length);
+      else { capture(editor); command(editor, "insertText", lines.join(" ")); }
+    } catch (error) { report(editor, error); }
   });
   const cleanup = () => controller.abort();
   cleanup.syncNode = node => {
     for (const editor of root.querySelectorAll(".bullet-rich-editor")) {
       if (inputFor(editor).dataset.bulletId !== node.id || editor.contains(doc.activeElement) || drafts.get(editor.dataset.bulletDraft)?.dirty) continue;
-      editor.outerHTML = renderBulletEditor(node, { scope: editor.dataset.bulletScope, defaultAlign: editor.dataset.bulletDefaultAlign });
+      editor.outerHTML = renderBulletEditor(node, { scope: editor.dataset.bulletScope, defaultAlign: editor.dataset.bulletDefaultAlign, ai: !!editor.querySelector(".bullet-rewrite") });
     }
   };
   cleanup.recoveryDrafts = () => Object.fromEntries([...drafts].filter(([, draft]) => draft.dirty || draft.persistFailed || draft.error).map(([key, draft]) => [key, { value: draft.value, error: draft.error }]));

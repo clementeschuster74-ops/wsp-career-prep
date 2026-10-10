@@ -92,15 +92,15 @@ print("PASS: live native UI PDF/DOCX retain every paragraph, including the saved
   const documentBefore = await embedded.locator('#docs-host').innerText();
   assert.ok(documentBefore.includes('Synthetic Integration Check'));
   if (await shell.getByRole('button', {name:/^(Menu|Expand sidebar)$/}).isVisible()) await shell.getByRole('button', {name:/^(Menu|Expand sidebar)$/}).click();
-  await shell.getByRole('button', { name: 'Report Card', exact: true }).click();
-  await shell.getByRole('heading', { name: 'Report Card', exact: true }).waitFor();
+  await shell.getByRole('button', { name: 'Progress', exact: true }).click();
+  await shell.getByRole('heading', { name: 'Progress', exact: true }).waitFor();
   if (await shell.getByRole('button', {name:/^(Menu|Expand sidebar)$/}).isVisible()) await shell.getByRole('button', {name:/^(Menu|Expand sidebar)$/}).click();
   await shell.getByRole('button', { name: 'Resume Builder', exact: true }).click();
   await embedded.locator('#docs-host .superdoc-page').first().waitFor({ state: 'visible' });
   assert.equal(await embedded.locator('#docs-host').innerText(), documentBefore, 'Native document retained after sidebar navigation');
   assert.ok((await embedded.locator('#docs-host .superdoc-page').first().boundingBox()).width > 300);
   assert.deepEqual(errors, []);
-  console.log('PASS: compiled combined HTML retains the open native document across Report Card and Resume Builder navigation.');
+  console.log('PASS: compiled combined HTML retains the open native document across Progress and Resume Builder navigation.');
   console.log(`PASS: 20 demos, field edit/save/reload, actual PDF/DOCX exports, DOCX import, native document runtime and no page errors at ${viewport.width}×${viewport.height}. Isolated browser storage discarded.`);
 } finally {
   await browser.close();

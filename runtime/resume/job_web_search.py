@@ -136,7 +136,7 @@ def _request(payload):
     from voice_service import _voice_key
     key = _voice_key()
     if not key:
-        raise ValueError("Google job search is not configured. Connect Gemini in app settings.")
+        raise ValueError("Web job search is off on this workspace. You can still paste a job description.")
     request = Request("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent",
                       data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": key})
     try:

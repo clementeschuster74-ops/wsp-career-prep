@@ -16,7 +16,7 @@ from zipfile import ZipFile, ZIP_STORED
 
 import ai_service as ai
 import docs_service as docs
-from resume_core import canonical_resume
+from resume_core import canonical_resume, find_node, iter_nodes
 
 
 archive = BytesIO()
@@ -29,11 +29,11 @@ document = {'data': base64.b64encode(raw).decode(), 'sha256': hashlib.sha256(raw
 raw_size = len(raw)
 del raw, archive
 resume = canonical_resume()
-personal = next(section for section in resume['sections'] if section['type'] == 'personal')
-personal['name'] = 'Synthetic Candidate'
-mappings = {'revision': '7', 'fields': [{'nodeId': personal['id'], 'field': 'name', 'blockId': 'p1',
+row = next(node for node, _ in iter_nodes(resume) if node.get('type') == 'labeled')  # Contact fields are never AI targets.
+row['value'] = 'Synthetic Candidate'
+mappings = {'revision': '7', 'fields': [{'nodeId': row['id'], 'field': 'value', 'blockId': 'p1',
     'from': 0, 'to': 19, 'expectedText': 'Synthetic Candidate', 'status': 'mapped'}]}
-change = {'kind': 'replace-field', 'targetId': personal['id'], 'field': 'name',
+change = {'kind': 'replace-field', 'targetId': row['id'], 'field': 'value',
           'originalValue': 'Synthetic Candidate', 'value': 'Updated Candidate'}
 proposal = {'schemaVersion': 'docs-coach-1', 'documentHash': document['sha256'], 'documentRevision': '7',
             'resumeId': resume['id'], 'contextHash': docs.context_hash(resume, mappings), 'changes': [change], 'pageCount': 1}
@@ -93,7 +93,7 @@ with patch.object(docs, 'run_renderer', renderer), patch.object(docs.shutil, 'wh
     slot_released()
     result = docs.validate_proposal(data)
     expected = deepcopy(resume)
-    next(section for section in expected['sections'] if section['type'] == 'personal')['name'] = 'Updated Candidate'
+    find_node(expected, row['id'])[0]['value'] = 'Updated Candidate'
     assert result == {'valid': True, 'candidate': expected, 'documentHash': document['sha256'], 'revision': '7', 'pageCount': 1}
     assert payloads[-1]['edits'] == [{'blockId': 'p1', 'from': 0, 'to': 19,
                                     'expectedText': 'Synthetic Candidate', 'text': 'Updated Candidate'}]
@@ -116,6 +116,12 @@ with patch.object(docs, 'run_renderer', renderer), patch.object(docs.shutil, 'wh
         else:
             raise AssertionError('Renderer failure was swallowed')
         slot_released()
+    # Library thumbnails: one render per document revision, then the cached result.
+    outcome = 'success'
+    count = len(payloads)
+    first = docs.render_request({'document': document, 'image': True})
+    assert docs.render_request({'document': document, 'image': True}) is first and len(payloads) == count + 1, 'A repeat render must be cached'
+    rejected(lambda: docs.render_request({'document': {**document, 'sha256': '0' * 64}, 'image': True}), 'The document snapshot changed. Capture it again.')
 tracemalloc.stop()
 print(json.dumps({'documentBytes': raw_size, 'liveDecodedBytesDuringWorker': measurements,
                   'contracts': 'output, validation, signature, mapping, cancellation, timeout, slots, privacy unchanged'}))

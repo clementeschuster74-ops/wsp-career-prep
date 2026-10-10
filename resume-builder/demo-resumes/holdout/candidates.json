@@ -1,0 +1,361 @@
+[
+  {
+    "slug": "priya-raman",
+    "grade": 9,
+    "financeRole": "Investment Banking Analyst (lateral to private equity)",
+    "template": "LaTeX-style one-page resume (Jake's-resume look, emulated without TeX)",
+    "layout": "latex-pdf",
+    "pageCount": 1,
+    "intentionalIssues": ["One summer bullet describes process without a result"],
+    "expectedAtsRisks": ["Words are placed one by one with no space characters, as pdfTeX writes them", "Small-caps section headings mix two type sizes inside each word"],
+    "contact": {"name": "Priya Raman", "location": "Chicago, IL", "phone": "(312) 555-0172", "email": "priya.raman@example.com", "link": "linkedin.com/in/example-priya-raman"},
+    "sections": [
+      {"key": "education", "title": "Education", "entries": [
+        {"org": "Linwood University", "location": "Evanston, IL", "date": "Sep 2019 – Jun 2023", "degree": "B.A. in Economics, Minor in Mathematics", "gpa": "3.91/4.00",
+         "details": [["Honors", "Phi Beta Kappa; Linwood Scholar (top 5% of class)"]]}
+      ]},
+      {"key": "professional", "title": "Experience", "entries": [
+        {"org": "Castellane & Rowe", "location": "Chicago, IL", "date": "Jul 2023 – Present", "role": "Investment Banking Analyst, Consumer & Retail", "bullets": [
+          "Modeled a $1.1 billion take-private of a specialty food distributor, including an LBO with three financing structures reviewed by the sponsor's investment committee",
+          "Coordinated a $260 million sell-side process for a regional pet care chain; managed diligence requests from 38 bidders across two rounds",
+          "Built accretion/dilution and pro forma capitalization analyses for a $480 million stock-for-stock merger announced in March 2025",
+          "Trained four incoming analysts on the group's operating model template, cutting first-draft turnaround from three days to one"
+        ]},
+        {"org": "Northgate Advisory Partners", "location": "Chicago, IL", "date": "Jun 2022 – Aug 2022", "role": "Summer Analyst, Restructuring", "bullets": [
+          "Prepared a 13-week cash flow forecast for a $75 million revenue auto parts supplier negotiating a forbearance agreement",
+          "Assisted with liquidation analyses and creditor recovery waterfalls for two distressed retail mandates"
+        ]}
+      ]},
+      {"key": "leadership", "title": "Leadership", "entries": [
+        {"org": "Linwood Undergraduate Finance Club", "location": "Evanston, IL", "date": "Sep 2020 – Jun 2023", "role": "President", "bullets": [
+          "Grew membership from 45 to 130 and launched a technical interview program; 19 members placed in banking or private equity roles"
+        ]}
+      ]},
+      {"key": "skills", "title": "Technical Skills", "rows": [
+        ["Software", "Excel, PowerPoint, FactSet, Capital IQ, PitchBook, Python (pandas)"],
+        ["Languages", "Tamil (native), French (intermediate)"],
+        ["Interests", "Long-distance cycling, chess openings, Chicago jazz history"]
+      ]}
+    ]
+  },
+  {
+    "slug": "marcus-hale",
+    "grade": 8,
+    "financeRole": "Investment Banking Senior Associate, Healthcare",
+    "template": "Two-page senior associate resume; selected transactions continue onto page 2 under a running header",
+    "layout": "two-page-pdf",
+    "pageCount": 2,
+    "intentionalIssues": ["Runs to two pages; the analyst-era deal list could be cut to fit one"],
+    "expectedAtsRisks": ["Page 2 repeats the name with a page number above the body", "An employer's transactions split across the page break"],
+    "contact": {"name": "Marcus Hale", "location": "Boston, MA", "phone": "(617) 555-0193", "email": "marcus.hale@example.com", "link": "linkedin.com/in/example-marcus-hale"},
+    "sections": [
+      {"key": "education", "title": "Education", "entries": [
+        {"org": "Penhallow School of Management", "location": "Philadelphia, PA", "date": "Aug 2019 – May 2021", "degree": "Master of Business Administration, Finance and Health Care Management", "gpa": "",
+         "details": [["Honors", "Director's List; Healthcare Club Co-President"]]},
+        {"org": "Easterly College", "location": "Providence, RI", "date": "May 2016", "degree": "B.S. in Biology, Minor in Economics", "gpa": "3.74/4.00", "details": []}
+      ]},
+      {"key": "professional", "title": "Professional Experience", "entries": [
+        {"org": "Larkspur Securities", "location": "Boston, MA", "date": "Jul 2021 – Present", "role": "Senior Associate, Healthcare Investment Banking (Associate 2021 – 2023)", "bullets": [
+          "Lead day-to-day execution for a team of two analysts and one associate on sell-side, buy-side and capital markets mandates for healthcare services and medtech clients",
+          "Own valuation, process letters and buyer negotiations support; present valuation and process updates directly to client boards and sponsor deal teams",
+          {"deal": "$2.4 billion sale of Corvane Diagnostics to a strategic acquirer (sell-side)", "bullets": [
+            "Built the operating model and sum-of-the-parts valuation across three lab segments; ran a two-round auction with 11 first-round bids",
+            "Negotiated the reverse termination fee and regulatory covenants with the buyer's counsel alongside the managing director"]},
+          {"deal": "$650 million acquisition of Bayline Home Health by Westerly Capital (buy-side)", "bullets": [
+            "Led diligence on reimbursement exposure across 14 states and sized a 5.25x leverage package with three lenders",
+            "Prepared the investment committee materials that secured final approval in a compressed four-week timeline"]},
+          {"deal": "$400 million follow-on offering for Sorrel Medical Devices (equity capital markets)", "bullets": [
+            "Drafted the roadshow presentation and investor Q&A; the offering priced at a 2.1% discount and was 4.5x covered"]},
+          {"deal": "$310 million recapitalization of Pinecrest Behavioral Health (debt advisory)", "bullets": [
+            "Modeled covenant headroom under three downside cases and ran the lender process with eight credit funds"]},
+          {"deal": "$180 million sale of Halyard Dental Partners to a financial sponsor (sell-side)", "bullets": [
+            "Managed the data room, management presentation and quality of earnings coordination; closed 14 weeks after launch"]}
+        ]},
+        {"org": "Ashby Mercer & Co.", "location": "New York, NY", "date": "Jul 2016 – Jun 2019", "role": "Investment Banking Analyst, Healthcare", "bullets": [
+          "Promoted to third-year analyst ahead of class; staffed on 12 announced transactions with aggregate value of $9 billion",
+          {"deal": "$1.3 billion merger of Fairhaven Surgical and Tidewater Orthopedics (sell-side)", "bullets": [
+            "Built the merger model, synergy case and contribution analysis used in the fairness opinion"]},
+          {"deal": "$520 million sale of Orchard Pharmacy Services to a strategic acquirer (sell-side)", "bullets": [
+            "Screened 60 buyers and drafted the confidential information memorandum and management presentation"]},
+          {"deal": "$275 million term loan refinancing for Brightmoor Imaging (debt advisory)", "bullets": [
+            "Prepared the lender presentation and credit statistics; the refinancing cut annual interest cost by $6 million"]},
+          {"deal": "$210 million carve-out of Linden Clinical Labs from a diversified healthcare group (sell-side)", "bullets": [
+            "Built the standalone cost model and transition services schedule reviewed by both finalists' diligence teams"]}
+        ]}
+      ]},
+      {"key": "skills", "title": "Skills and Interests", "rows": [
+        ["Technical", "Excel, PowerPoint, FactSet, Capital IQ, Bloomberg, PitchBook"],
+        ["Certifications", "FINRA Series 79 and 63"],
+        ["Interests", "Masters rowing, sourdough baking, Boston marathon volunteer coordinator"]
+      ]}
+    ]
+  },
+  {
+    "slug": "daniel-okafor",
+    "grade": 7,
+    "financeRole": "Private Equity Associate (on-cycle recruiting)",
+    "template": "Word resume with each entry heading in its own borderless two-cell table row",
+    "layout": "entry-table-docx",
+    "pageCount": 1,
+    "intentionalIssues": ["No GPA", "One 'Responsible for' bullet without an outcome"],
+    "expectedAtsRisks": ["Employer and title sit in the left cell; location and dates in the right cell of a separate table per entry"],
+    "contact": {"name": "Daniel Okafor", "location": "Houston, TX", "phone": "(713) 555-0126", "email": "daniel.okafor@example.com", "link": "linkedin.com/in/example-daniel-okafor"},
+    "sections": [
+      {"key": "education", "title": "Education", "entries": [
+        {"org": "Brazos State University, Wexley College of Business", "location": "Houston, TX", "date": "May 2023", "degree": "Bachelor of Business Administration in Finance", "gpa": "",
+         "details": [["Honors", "Wexley Scholars Program; Energy Finance Certificate"]]}
+      ]},
+      {"key": "professional", "title": "Professional Experience", "entries": [
+        {"org": "Redfern Energy Partners", "location": "Houston, TX", "date": "Jul 2023 – Present", "role": "Investment Banking Analyst, Energy Transition", "bullets": [
+          "Built the operating and returns model for a $540 million sale of a renewable natural gas developer to an infrastructure fund",
+          "Ran comparable company and precedent analyses for six utility-scale solar and storage pitches; two converted to mandates",
+          "Responsible for maintaining the group's weekly power and gas market update",
+          "Drafted lender presentations for a $220 million construction financing that closed with four banks"
+        ]},
+        {"org": "Calloway Midstream", "location": "Houston, TX", "date": "Jun 2022 – Aug 2022", "role": "Corporate Development Intern", "bullets": [
+          "Valued three gathering-system bolt-on targets with DCF and EBITDA multiples; one advanced to a $90 million letter of intent",
+          "Summarized 40 pipeline contracts into a volume and tariff database used in the annual budget"
+        ]}
+      ]},
+      {"key": "leadership", "title": "Leadership", "entries": [
+        {"org": "Brazos State Energy Finance Club", "location": "Houston, TX", "date": "Aug 2020 – May 2023", "role": "Treasurer", "bullets": [
+          "Managed a $15,000 budget and organized a 200-person energy finance conference with 12 sponsor firms"
+        ]}
+      ]},
+      {"key": "skills", "title": "Skills and Interests", "rows": [
+        ["Technical", "Excel, PowerPoint, Capital IQ, Enverus, PitchBook"],
+        ["Languages", "Yoruba (fluent)"],
+        ["Interests", "Amateur boxing, Gulf Coast fishing, Afrobeat vinyl collecting"]
+      ]}
+    ]
+  },
+  {
+    "slug": "chloe-ashworth",
+    "grade": 7,
+    "financeRole": "Investment Banking Analyst (London)",
+    "template": "UK curriculum vitae on A4 with a labelled contact block and UK/EU date styles",
+    "layout": "uk-cv-pdf",
+    "pageCount": 1,
+    "intentionalIssues": ["Personal profile paragraph at the top", "Three different date styles in one CV"],
+    "expectedAtsRisks": ["'Curriculum Vitae' title above the name", "Contact details carry labels (Address, Mobile, Email, LinkedIn)", "Dates written as 'Sept 2022', '03/2021' and '07.2020'"],
+    "contact": {"name": "Chloe Ashworth", "location": "London, UK", "phone": "+44 7700 900417", "email": "chloe.ashworth@example.com", "link": "linkedin.com/in/example-chloe-ashworth"},
+    "sections": [
+      {"key": "profile", "title": "Personal Profile", "rows": [
+        ["", "Leveraged finance analyst with three years of deal experience in London, seeking an M&A analyst role in a European mid-market advisory team."]
+      ]},
+      {"key": "professional", "title": "Work Experience", "entries": [
+        {"org": "Ashcombe Fenwick", "location": "London, UK", "date": "Sept 2022 – Present", "role": "Analyst, Leveraged Finance", "bullets": [
+          "Structured debt packages for six sponsor-backed buyouts with enterprise values from £150 million to £900 million",
+          "Built the credit model and downside cases for a £320 million unitranche refinancing of a UK veterinary group",
+          "Prepared credit committee papers and lender presentations; four of five underwritten deals syndicated within two weeks"
+        ]},
+        {"org": "Brightwater & Lisle", "location": "London, UK", "date": "03/2021 – 08/2022", "role": "Graduate Analyst, Transaction Services", "bullets": [
+          "Analysed quality of earnings and net working capital for 11 buy-side due diligence engagements in consumer and leisure",
+          "Drafted report sections on normalised EBITDA adjustments reviewed by the engagement partner"
+        ]},
+        {"org": "Stellmann Privatbank", "location": "Frankfurt, Germany", "date": "07.2020 – 09.2020", "role": "Summer Intern, Corporate Finance", "bullets": [
+          "Compiled trading comparables for German Mittelstand industrial companies for two pitch books"
+        ]}
+      ]},
+      {"key": "education", "title": "Education", "entries": [
+        {"org": "Hartsmere University", "location": "Bristol, UK", "date": "2018 – 2021", "degree": "BSc (Hons) Economics, First Class", "gpa": "",
+         "details": [["Dissertation", "Leverage and covenant quality in European buyouts, 2010 – 2019"]]},
+        {"org": "Kingsbrook Grammar School", "location": "Reading, UK", "date": "2011 – 2018", "degree": "A Levels: Mathematics (A*), Economics (A*), Physics (A)", "gpa": "", "details": []}
+      ]},
+      {"key": "leadership", "title": "Positions of Responsibility", "entries": [
+        {"org": "Hartsmere University Investment Society", "location": "Bristol, UK", "date": "Oct 2019 – Jun 2021", "role": "Head of Equity Research", "bullets": [
+          "Led a team of 12 analysts publishing fortnightly stock pitches; ran the society's first inter-university valuation competition"
+        ]}
+      ]},
+      {"key": "skills", "title": "Skills and Interests", "rows": [
+        ["Languages", "English (native), German (fluent)"],
+        ["IT", "Excel, PowerPoint, Capital IQ, Bloomberg, VBA"],
+        ["Interests", "Fell running, choral singing, restoring vintage bicycles"]
+      ]}
+    ]
+  },
+  {
+    "slug": "elena-marsh",
+    "grade": 6,
+    "financeRole": "Corporate Finance Associate (career changer from chemical engineering)",
+    "template": "Career-changer Word resume: summary and skills first, Relevant and Additional Experience, education last, title-first entry lines",
+    "layout": "title-line-docx",
+    "pageCount": 1,
+    "intentionalIssues": ["Summary at the top", "Engineering bullets read as duties, not results", "Education placed last"],
+    "expectedAtsRisks": ["Title, employer, place and dates on one line ('Title | Employer, City<tab>Dates')", "Experience split under 'Relevant Experience' and 'Additional Experience'"],
+    "contact": {"name": "Elena Marsh", "location": "Denver, CO", "phone": "(720) 555-0154", "email": "elena.marsh@example.com", "link": "linkedin.com/in/example-elena-marsh"},
+    "sections": [
+      {"key": "summary", "title": "Summary", "rows": [
+        ["", "Chemical engineer with six years in plant operations and capital projects, moving into corporate finance; CFA Level II candidate with valuation work on energy and materials companies."]
+      ]},
+      {"key": "skills", "title": "Core Skills", "rows": [
+        ["Finance", "DCF and comparables valuation, three-statement modeling, capital budgeting (NPV, IRR)"],
+        ["Engineering", "Process economics, capex estimating, plant performance analysis"],
+        ["Tools", "Excel, Power BI, Python, Capital IQ"],
+        ["Certifications", "CFA Level I (passed Feb 2024); Level II candidate"]
+      ]},
+      {"key": "professional", "title": "Relevant Experience", "entries": [
+        {"org": "Front Range Equity Research Fellowship", "location": "Denver, CO", "date": "Jan 2025 – Present", "role": "Research Fellow (part-time)", "bullets": [
+          "Published initiation reports on two specialty chemical companies with DCF and peer multiple valuations; one buy call returned 18% in six months",
+          "Built a margin bridge model linking feedstock prices to segment EBITDA for a coverage list of eight companies"
+        ]},
+        {"org": "Granite Ridge Chemicals", "location": "Houston, TX", "date": "Mar 2023 – Dec 2024", "role": "Senior Process Engineer, Capital Projects", "bullets": [
+          "Prepared NPV and payback cases for $140 million of debottlenecking projects; finance approved four of five proposals",
+          "Partnered with corporate FP&A on the annual capex plan and quarterly variance reviews"
+        ]}
+      ]},
+      {"key": "additional", "title": "Additional Experience", "entries": [
+        {"org": "Halvard Polymers", "location": "Baton Rouge, LA", "date": "Jun 2018 – Feb 2023", "role": "Process Engineer", "bullets": [
+          "Responsible for daily monitoring of reactor performance and yield reports",
+          "Worked on safety reviews and shutdown planning for the polymerization unit"
+        ]}
+      ]},
+      {"key": "education", "title": "Education", "entries": [
+        {"org": "Westmark University", "location": "Golden, CO", "date": "May 2018", "degree": "B.S. in Chemical Engineering", "gpa": "3.4/4.0", "details": []}
+      ]}
+    ]
+  },
+  {
+    "slug": "nina-volkova",
+    "grade": 5,
+    "financeRole": "Corporate Banking Analyst (Frankfurt)",
+    "template": "Default Word template on A4: Title and Heading 1/2 styles, 'Role, Employer' headings with ISO dates on the line below",
+    "layout": "word-styles-docx",
+    "pageCount": 1,
+    "intentionalIssues": ["Generic profile", "Vague bullets with few numbers"],
+    "expectedAtsRisks": ["Each entry heading is 'Role, Employer' in one Heading 2 paragraph", "ISO year-month dates ('2022-09 – present') on a separate line with the place"],
+    "contact": {"name": "Nina Volkova", "location": "Frankfurt am Main, Germany", "phone": "+49 69 555 01937", "email": "nina.volkova@example.com", "link": "linkedin.com/in/example-nina-volkova"},
+    "sections": [
+      {"key": "profile", "title": "Profile", "rows": [
+        ["", "Hard-working and motivated banking professional with strong analytical skills and a passion for corporate finance."]
+      ]},
+      {"key": "professional", "title": "Experience", "entries": [
+        {"org": "Rheinfeld Landesbank", "location": "Frankfurt am Main", "date": "2022-09 – present", "role": "Corporate Banking Analyst", "bullets": [
+          "Supported the team in credit analysis for mid-cap corporate clients",
+          "Prepared pitch books and client presentations",
+          "Monitored covenants for a portfolio of 40 borrowers"
+        ]},
+        {"org": "Maasbrook Consulting", "location": "Rotterdam", "date": "2021-03 – 2022-08", "role": "Junior Analyst", "bullets": [
+          "Helped with financial due diligence projects",
+          "Created Excel models for clients in logistics"
+        ]}
+      ]},
+      {"key": "education", "title": "Education", "entries": [
+        {"org": "Taunus School of Finance", "location": "Frankfurt am Main", "date": "2017-10 – 2021-02", "degree": "B.Sc. Business Administration", "gpa": "", "details": [["Focus", "Banking and Corporate Finance"]]}
+      ]},
+      {"key": "skills", "title": "Skills", "rows": [
+        ["Languages", "German (native), Russian (native), English (C1)"],
+        ["IT", "MS Office, SAP, Bloomberg"]
+      ]}
+    ]
+  },
+  {
+    "slug": "jordan-castillo",
+    "grade": 5,
+    "financeRole": "Investment Banking Summer Analyst (sophomore)",
+    "template": "Google Docs-style PDF (Arial 11, Title and heading styles, ● bullets; generated locally, not by Google Docs)",
+    "layout": "gdocs-pdf",
+    "pageCount": 1,
+    "intentionalIssues": ["Objective statement", "Restaurant job given as much space as finance work", "Vague bullets"],
+    "expectedAtsRisks": ["Large Title-style name and unruled 14pt headings", "Bullets are '●' text characters in Arial"],
+    "contact": {"name": "Jordan Castillo", "location": "Tucson, AZ", "phone": "(520) 555-0187", "email": "jordan.castillo@example.com", "link": "linkedin.com/in/example-jordan-castillo"},
+    "sections": [
+      {"key": "objective", "title": "Objective", "rows": [
+        ["", "Motivated and detail-oriented sophomore seeking an investment banking summer analyst position to leverage my passion for finance."]
+      ]},
+      {"key": "education", "title": "Education", "entries": [
+        {"org": "Saguaro State University, Marlow Business School", "location": "Tucson, AZ", "date": "Expected May 2028", "degree": "B.S. in Business Administration, Finance", "gpa": "3.62/4.00",
+         "details": [["Relevant Coursework", "Financial Accounting, Corporate Finance, Statistics"]]}
+      ]},
+      {"key": "professional", "title": "Experience", "entries": [
+        {"org": "Desert Bloom Wealth Advisors", "location": "Tucson, AZ", "date": "May 2025 – Aug 2025", "role": "Wealth Management Intern", "bullets": [
+          "Helped advisors prepare for client meetings",
+          "Updated the CRM with client information",
+          "Researched mutual funds and ETFs for model portfolios"
+        ]},
+        {"org": "Copper Canyon Grill", "location": "Tucson, AZ", "date": "Sep 2023 – Present", "role": "Server", "bullets": [
+          "Provided excellent customer service in a fast-paced environment",
+          "Trained new servers on the menu and point-of-sale system",
+          "Handled cash and card payments accurately"
+        ]}
+      ]},
+      {"key": "leadership", "title": "Activities", "entries": [
+        {"org": "Saguaro State Finance Association", "location": "Tucson, AZ", "date": "Sep 2024 – Present", "role": "Member, Analyst Program", "bullets": [
+          "Participated in weekly stock pitch meetings"
+        ]}
+      ]},
+      {"key": "skills", "title": "Skills", "rows": [
+        ["Skills", "Microsoft Excel, PowerPoint, Google Sheets, teamwork, communication"],
+        ["Languages", "Spanish (fluent)"]
+      ]}
+    ]
+  },
+  {
+    "slug": "sam-whitaker",
+    "grade": 4,
+    "financeRole": "Equity Research Associate",
+    "template": "Symmetric two-column PDF: equal columns under a full-width header",
+    "layout": "twocol-pdf",
+    "pageCount": 1,
+    "intentionalIssues": ["Duty bullets with few numbers", "Year-only and seasonal dates", "Education, leadership and skills beside experience rather than above it"],
+    "expectedAtsRisks": ["Two equal text columns share every line, so a left-to-right reader interleaves them"],
+    "contact": {"name": "Sam Whitaker", "location": "Charlotte, NC", "phone": "(704) 555-0139", "email": "sam.whitaker@example.com", "link": "linkedin.com/in/example-sam-whitaker"},
+    "sections": [
+      {"key": "education", "title": "Education", "column": "left", "entries": [
+        {"org": "Piedmont Ridge University", "location": "Charlotte, NC", "date": "May 2024", "degree": "B.A. in Economics", "gpa": "3.2/4.0",
+         "details": [["Coursework", "Investments, Money and Banking, Econometrics"]]}
+      ]},
+      {"key": "leadership", "title": "Leadership", "column": "left", "entries": [
+        {"org": "Piedmont Ridge Investment Club", "location": "Charlotte, NC", "date": "2021 – 2024", "role": "Member", "bullets": [
+          "Attended weekly meetings and pitched stocks",
+          "Helped organize a speaker event"
+        ]}
+      ]},
+      {"key": "skills", "title": "Skills", "column": "left", "rows": [
+        ["Technical", "Excel, PowerPoint, Bloomberg, FactSet"],
+        ["Other", "Hard-working, team player, fast learner"]
+      ]},
+      {"key": "professional", "title": "Experience", "entries": [
+        {"org": "Catawba Valley Securities", "location": "Charlotte, NC", "date": "Jul 2024 – Present", "role": "Research Associate", "bullets": [
+          "Responsible for updating models for regional banks under coverage",
+          "Wrote parts of earnings notes for the senior analyst",
+          "Maintained comparable company spreadsheets",
+          "Answered questions from the sales team"
+        ]},
+        {"org": "Mint Hill Financial Group", "location": "Matthews, NC", "date": "Summer 2023", "role": "Intern", "bullets": [
+          "Assisted financial advisors with client paperwork",
+          "Researched stocks and funds",
+          "Did data entry for the office"
+        ]}
+      ]}
+    ]
+  },
+  {
+    "slug": "tyrese-coleman",
+    "grade": 2,
+    "financeRole": "Financial Analyst (functional resume)",
+    "template": "Functional resume: skill-area summaries first, one-line employment history with no bullets",
+    "layout": "functional-pdf",
+    "pageCount": 1,
+    "intentionalIssues": ["No location or LinkedIn", "Functional format hides what was done where", "One job has no dates", "Buzzword summary"],
+    "expectedAtsRisks": ["Jobs are one line each ('Title, Employer — City' with dates at the right) and carry no bullets", "Missing location, link and one date"],
+    "contact": {"name": "Tyrese Coleman", "location": "", "phone": "(404) 555-0110", "email": "tyrese.coleman@example.com", "link": ""},
+    "sections": [
+      {"key": "summary", "title": "Professional Summary", "rows": [
+        ["", "Results-driven, dynamic self-starter with a proven track record of synergy and excellence in fast-paced financial environments."]
+      ]},
+      {"key": "skills", "title": "Areas of Expertise", "rows": [
+        ["Financial Analysis", "Budgets, forecasts, reports, Excel"],
+        ["Client Service", "Customer relationships, problem solving, communication"],
+        ["Operations", "Data entry, filing, invoices, scheduling"]
+      ]},
+      {"key": "professional", "title": "Employment History", "entries": [
+        {"org": "Peachtree Office Supply", "location": "Atlanta, GA", "date": "2021 – 2024", "role": "Accounting Clerk", "bullets": []},
+        {"org": "Brookhaven Auto Group", "location": "Atlanta, GA", "date": "", "role": "Sales Associate", "bullets": []}
+      ]},
+      {"key": "education", "title": "Education", "entries": [
+        {"org": "Fulton Ridge Community College", "location": "Atlanta, GA", "date": "2020", "degree": "A.A.S. in Accounting", "gpa": "", "details": []}
+      ]}
+    ]
+  }
+]

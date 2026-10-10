@@ -50,10 +50,13 @@ try {
     await app.locator('#tab-ai').click();
     for (const theme of ['dark', 'light']) {
       await app.evaluate(theme => { document.documentElement.dataset.wspTheme = theme; }, theme);
-      const message = await app.locator('.coach-message.user').evaluate(element => ({ text: element.textContent, ink: getComputedStyle(element).color, background: getComputedStyle(element).backgroundColor }));
+      // One evaluate: Coach re-renders the transcript once its lazy rich-text bundle arrives, which can
+      // detach an element between a locator's lookup and its evaluate.
+      await app.locator('.coach-message.user').waitFor();
+      const message = await app.evaluate(() => { const element = document.querySelector('.coach-message.user'); return { text: element.textContent, ink: getComputedStyle(element).color, background: getComputedStyle(element).backgroundColor }; });
       assert.ok(message.text.includes('Please help improve'));
-      // Row Tint and Ink from src/index.css (the iframe's :root mirror).
-      assert.equal(message.background, theme === 'dark' ? 'rgb(29, 42, 34)' : 'rgb(237, 242, 239)');
+      // Row Tint and Ink from src/index.css (embedded.css mirrors them; check-design-tokens.mjs).
+      assert.equal(message.background, theme === 'dark' ? 'rgb(40, 54, 46)' : 'rgb(237, 242, 239)');
       assert.equal(message.ink, theme === 'dark' ? 'rgb(232, 239, 233)' : 'rgb(31, 36, 43)');
       assert.equal(await app.locator('#coach-input').inputValue(), 'Unsent draft remains here.');
       await app.screenshot({ path: `/tmp/wsp-contrast-${theme}.png` });

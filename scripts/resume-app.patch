@@ -1,0 +1,2012 @@
+diff --git a/app.js b/app.js
+index 715acb7..86629e1 100644
+--- a/app.js
++++ b/app.js
+@@ -1,14 +1,15 @@
+ import { installWorkspaceNavigation } from "./wsp-navigation.mjs";
++import { atsMarkup, jobMatchCounts, jobMatchMarkup } from "./wsp-ats-score.mjs";
+ import { presentationConsistencyFindings } from "./presentation-consistency.mjs";
+ import { bindPageEditor } from "./page-editor.mjs";
+ import { CoachStorage } from "./coach-storage.mjs";
+ import { DESIGN_FIELDS, resolveDesign, validDesignValue, bulletMarker, contactDelimiter, displayEntryDate, experienceGroups } from "./presentation.mjs";
+-import { ResumeStore, STORAGE_KEY, childCollection, deepClone, editorItemHidden, findNode, moveDestination, uid } from "./state.mjs";
++import { ResumeStore, STORAGE_KEY, childCollection, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid, unreadParts } from "./state.mjs";
+ import { measureBulletLayout, marginFits, renderedTextLines } from "./bullet-layout.mjs";
+ import { renderBulletEditor, bindBulletEditors, readBulletEditor } from "./bullet-editor.mjs";
+ import { renderInlineFormat, normalizeBulletFormatting, safeInlineHref } from "./inline-format.mjs";
+ import { jobFields, readSavedJobs, saveJob } from "./saved-jobs.mjs";
+-import { VoiceSession, voiceSupported } from "./voice.mjs";
++import { VoiceSession, voiceSupported } from "./wsp-voice.mjs";
+ import { mountCrm } from "./crm.mjs";
+ import { createDocumentWorkspace } from "./docs-workspace.mjs";
+ import { loadCoachRichText } from "./coach-renderer.mjs";
+@@ -45,6 +46,8 @@ let analysisError = "";
+ let reviewDetail = "analysis";
+ let consistencyError = "";
+ let jobMatch;
++let jobMatchError = "";
++let scoreView = "resume";
+ let proposalBundle;
+ let marginRefine = false;
+ let saveTimer;
+@@ -67,7 +70,6 @@ const VOICE_PALETTE_KEY = "ai-resume-builder:voice-palette:v1";
+ const VOICE_ORB_VISIBILITY_KEY = "ai-resume-builder:voice-orb-visible:v1";
+ let pendingScoreMessage = false;
+ let analysisRequestId = 0;
+-let jobRequestId = 0;
+ let previewZoom = "fit";
+ let previewEditing = false;
+ let previewReadZoom = "fit";
+@@ -125,6 +127,9 @@ const TEMPLATE_CHOICES = [["classic", "Finance", "Traditional serif · centered
+ const RESUME_ACCENTS = new Set(["ink", "primary-blue", "program-blue", "corporate-slate", "orange"]);
+ const COACH_MESSAGE_LIMIT = 8;
+ const COACH_INPUT_LIMIT = 8000;
++const PASTE_LIMIT = 30000; // ai_service.organize_pasted_resume rejects longer pasted text.
++const AI_OFF = "AI is off on this workspace.";
++const isExample = resume => resume.id.startsWith("demo-");
+ const COACH_ARCHIVE_LIMIT = 1500000; // Keep all chats; report the limit instead of dropping older messages.
+ const COMPACT_WORKSPACE = "(max-width: 1100px)";
+ const ONE_PANE_WORKSPACE = "(max-width: 700px)";
+@@ -299,7 +304,7 @@ async function api(path, body, { signal } = {}) {
+   });
+   const payload = await response.json().catch(() => ({ error: { code: "UNREADABLE_RESPONSE", message: "The local server returned an unreadable response." } }));
+   if (!response.ok) {
+-    const error = new Error(payload.error?.message || "Request failed.");
++    const error = new Error(payload.error?.code === "AI_NOT_CONFIGURED" ? `${AI_OFF} Editing, review checks and downloads still work.` : payload.error?.message || "Request failed.");
+     error.code = payload.error?.code || "REQUEST_FAILED";
+     error.status = response.status;
+     error.details = payload.error || {};
+@@ -314,9 +319,15 @@ function toast(message, state = "") {
+   els.toast.dataset.state = state;
+   els.toast.hidden = false;
+   clearTimeout(toast.timer);
++  toast.at = performance.now();
+   toast.timer = setTimeout(() => { els.toast.hidden = true; }, 5000);
+ }
+ 
++// Leaving a tab or view drops an earlier message; one raised by the same action stays.
++function dismissStaleToast() {
++  if (performance.now() - (toast.at || 0) > 600) els.toast.hidden = true;
++}
++
+ function setStatus(element, message, state = "") {
+   const changed = element.textContent !== message;
+   if (element.id === "import-state") {
+@@ -447,7 +458,8 @@ function fieldControl(node, field, label, { multiline = false, placeholder = "",
+ function editorNodeLabel(node, maxLength = Array.isArray(node.entries) ? Infinity : 80) {
+   if (node.type === "bullet" && (!node.text?.trim() || isBulletGuide(node.text))) return "New bullet";
+   if (node.type === "labeled" && !node.label && !node.value) return "New label";
+-  return cleanInline(node.organization || node.title || node.label || node.name || node.role || node.text || node.value || (node.type === "bullet" ? "Empty bullet" : node.type) || "item").slice(0, maxLength);
++  const label = cleanInline(node.organization || node.title || node.label || node.name || node.role || node.text || node.value || (node.type === "bullet" ? "Empty bullet" : node.type) || "item");
++  return label.length > maxLength ? `${label.slice(0, maxLength - 1).trimEnd()}…` : label;
+ }
+ 
+ function itemVisibility(node, label = editorNodeLabel(node)) {
+@@ -471,20 +483,20 @@ function itemActions(node, { allowHide = true, allowDelete = true } = {}) {
+     <button type="button" class="quiet icon-button" data-action="item-options" data-node-id="${id}" popovertarget="actions-${id}" aria-label="Actions for ${escapedTarget}" title="Actions for ${escapedTarget}"><img class="figma-icon" src="assets/figma/item-more.svg" width="18" height="18" alt="" aria-hidden="true" /></button>
+     <div id="actions-${id}" class="item-action-menu" popover role="group" aria-label="Actions for ${escapedTarget}">
+       ${node.type === "bullet" ? `<button type="button" class="quiet compact" data-action="duplicate-bullet" data-node-id="${id}" aria-label="Duplicate bullet: ${escapedTarget}"><img class="figma-icon" src="assets/figma/menu-duplicate.svg" width="20" height="20" alt="" aria-hidden="true" />Duplicate bullet</button>` : ""}
+-      ${moveTargets(node.id).length ? `<button type="button" class="quiet compact" data-action="move-to" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>${node.type === "transaction" ? "Move group…" : ["experience", "education"].includes(node.type) ? "Move to another section…" : "Move to…"}</button>` : ""}
++      ${moveTargets(node.id).length ? `<button type="button" class="quiet compact" data-action="move-to" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>${node.type === "bullet" ? "Move to another job…" : node.type === "transaction" ? "Move group…" : ["experience", "education"].includes(node.type) ? "Move to another section…" : "Move to…"}</button>` : ""}
+       ${node.type === "bullet" && source?.parent?.type === "experience" ? `<button type="button" class="quiet compact" data-action="group-bullet" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10m3 0 3 3-3 3"/></svg>Move into transaction experience</button>` : ""}
+       ${allowDelete ? `<button type="button" class="quiet compact danger" data-action="remove" data-node-id="${id}" aria-label="Delete ${escapedTarget}">${node.type === "bullet" ? '<img class="figma-icon" src="assets/figma/menu-delete.svg" width="20" height="20" alt="" aria-hidden="true" />' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg>'}${Array.isArray(node.entries) ? "Delete section" : node.type === "bullet" ? "Delete bullet" : "Delete item"}</button>` : ""}
+     </div>
+   </div>`;
+ }
+ 
+-function editorDisclosure(node, content, { className = "entry-editor", label = editorNodeLabel(node), quickActions = "" } = {}) {
++function editorDisclosure(node, content, { className = "entry-editor", label = editorNodeLabel(node), quickActions = "", notice = "" } = {}) {
+   const section = Array.isArray(node.entries);
+   const bulletIndex = node.type === "bullet" ? childCollection(store.current(), node.id)?.list.filter(item => item.type === "bullet").findIndex(item => item.id === node.id) : -1;
+   // ponytail: 24 characters is a conservative narrow-row hint; measure fit if localized titles need finer handling.
+   return `<article class="${className} draggable ${editorItemHidden(node) ? "is-hidden" : ""}"${section && label.length > 24 ? ' data-long-title' : ''} data-draggable-node="${escapeHtml(node.id)}" data-selection-node="${escapeHtml(node.id)}" data-surface="editor">
+     <details class="editor-disclosure ${section ? "section-editor" : "entry-disclosure"}" data-draggable-node="${escapeHtml(node.id)}"${openNodes().has(node.id) ? " open" : ""}>
+-      <summary class="editor-disclosure-summary ${section ? "section-disclosure-summary" : ""}" aria-description="Drag to move, or hold then drag on touch. Shift plus Up or Down moves this item. The Actions menu offers more destinations.">
++      <summary class="editor-disclosure-summary ${section ? "section-disclosure-summary" : ""}" aria-description="${node.type === "bullet" ? "Drag to reorder within this job, or hold then drag on touch. Shift plus Up or Down moves this bullet. To move it to another job, use its Actions menu." : "Drag to move, or hold then drag on touch. Shift plus Up or Down moves this item. The Actions menu offers more destinations."}">
+         <strong${section ? ` title="${escapeHtml(label)}"` : ""}>${node.type === "bullet" ? `<span class="bullet-heading-label">Bullet ${bulletIndex + 1}</span><span class="bullet-heading-preview">${escapeHtml(label)}</span>` : escapeHtml(label)}</strong>
+         <span class="disclosure-chevron" aria-hidden="true"></span>
+       </summary>
+@@ -493,6 +505,7 @@ function editorDisclosure(node, content, { className = "entry-editor", label = e
+     ${section ? `<span class="section-name-field" hidden><input class="section-title-input" type="text" aria-label="Section title" data-node-id="${escapeHtml(node.id)}" data-field="title" data-surface="editor" value="${escapeHtml(node.title)}" /></span>` : ""}
+     ${itemActions(node, { allowHide: node.type !== "bullet" })}
+     ${quickActions}
++    ${notice}
+   </article>`;
+ }
+ 
+@@ -507,11 +520,11 @@ function bulletEditor(bullet, parentType) {
+       ["edit-bullet", "Edit bullet", '<path d="m16 3 5 5-12 12H4v-5L16 3Zm-2 2 5 5"/>'],
+       ["copy-bullet", "Copy bullet"],
+       ["toggle-hidden"],
+-      ["ai-target", "Rewrite with AI"],
++      ...bootstrap.ai.configured ? [["ai-target", "Rewrite with AI"]] : [],
+     ].map(([action, label, path]) => action === "toggle-hidden" ? itemVisibility(bullet) : `<button type="button" class="quiet icon-button${action === "ai-target" ? " bullet-quick-ai" : ""}" data-action="${action}" data-node-id="${id}" aria-label="${label}: ${target}" title="${label}">${action === "copy-bullet" ? '<img class="figma-icon" src="assets/figma/bullet-copy.svg" width="18" height="18" alt="" aria-hidden="true" />' : action === "ai-target" ? '<span class="workspace-coach-icon" aria-hidden="true"></span>' : glyph(path)}${action === "ai-target" ? '<span>Rewrite with AI</span>' : ""}</button>`).join("")}
+   </div>`;
+   return editorDisclosure(bullet, `
+-    ${renderBulletEditor(bullet, { scope: store.current().id, defaultAlign: activeDesign?.format.bulletAlign || "left" })}
++    ${renderBulletEditor(bullet, { scope: store.current().id, defaultAlign: activeDesign?.format.bulletAlign || "left", ai: !!bootstrap?.ai?.configured })}
+     ${level}
+   `, { className: "bullet-editor", label: editorNodeLabel(bullet, Infinity), quickActions });
+ }
+@@ -520,7 +533,7 @@ function addBulletControls(entry) {
+   const id = escapeHtml(entry.id);
+   return `<div class="add-bullet-controls" role="group" aria-label="Add content to ${escapeHtml(editorNodeLabel(entry))}">
+     <button type="button" class="secondary compact" data-action="add-bullet" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add bullet</button>
+-    <button type="button" class="quiet compact" data-action="write-bullets" data-node-id="${id}"><span class="workspace-coach-icon" aria-hidden="true"></span>Write with AI</button>
++    ${bootstrap.ai.configured ? `<button type="button" class="quiet compact" data-action="write-bullets" data-node-id="${id}"><span class="workspace-coach-icon" aria-hidden="true"></span>Write with AI</button>` : ""}
+     ${entry.type === "experience" ? `<button type="button" class="quiet compact" data-action="add-transaction" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v14h5M4 8h5M12 8h8M12 17h8"/></svg>Add transaction experience</button>` : ""}
+   </div>`;
+ }
+@@ -582,7 +595,29 @@ function sectionEditor(section) {
+   return editorDisclosure(section, `
+       <div class="entries">${entries || `<p class="empty-state">No entries yet.</p>`}</div>
+       ${addControls ? `<div class="add-row">${addControls}</div>` : ""}
+-  `, { className: "section-editor-row", label: section.title || "Untitled section" });
++  `, { className: "section-editor-row", label: section.title || "Untitled section", notice: unreadNotice(section) });
++}
++
++// The importer couldn't read this part (source.unread). Paste is the one main way out; AI import
++// re-reads this file's text when AI is on and the text is still here; "I've fixed it" clears the flag.
++function unreadNotice(section) {
++  const part = section.type === "personal" ? "contact" : section.id;
++  if (!unreadParts(store.current()).some(item => item.part === part)) return "";
++  const ai = bootstrap.ai.configured && activeImportLineage()?.parsedText;
++  return `<div class="unread-notice" data-unread-part="${escapeHtml(part)}">
++    <p>Couldn’t read this section from your file.</p>
++    <div class="unread-actions">
++      <button type="button" class="secondary compact" data-unread-action="paste">Paste text instead</button>
++      ${ai ? '<button type="button" class="quiet compact" data-unread-action="ai">Try AI import</button>' : ""}
++      <button type="button" class="quiet compact" data-unread-action="fixed">I’ve fixed it</button>
++    </div>
++  </div>`;
++}
++
++// An edited part is no longer unread (state.mjs clears it); its notice goes without a re-render.
++function syncUnreadNotices() {
++  const parts = new Set(unreadParts(store.current()).map(item => item.part));
++  $$(".unread-notice", els.editorSections).forEach(notice => { if (!parts.has(notice.dataset.unreadPart)) notice.remove(); });
+ }
+ 
+ function libraryKind(resume) {
+@@ -631,7 +666,7 @@ function renderResumeLibrary() {
+   }
+   els.resumeLibraryPanel.setAttribute("aria-labelledby", `resume-library-tab-${resumeLibraryTab}`);
+   const query = cleanInline(els.resumeLibrarySearch.value).toLocaleLowerCase();
+-  const resumes = [...groups[resumeLibraryTab]].sort((a, b) => Number(b.id === store.data.defaultResumeId) - Number(a.id === store.data.defaultResumeId)).filter((resume) => !query || [resume.title, resume.target?.role, resume.target?.company].some((value) => cleanInline(value).toLocaleLowerCase().includes(query)));
++  const resumes = [...groups[resumeLibraryTab]].sort((a, b) => Number(isExample(a)) - Number(isExample(b)) || Number(b.id === store.data.defaultResumeId) - Number(a.id === store.data.defaultResumeId) || String(b.updatedAt).localeCompare(String(a.updatedAt))).filter((resume) => !query || [resume.title, resume.target?.role, resume.target?.company].some((value) => cleanInline(value).toLocaleLowerCase().includes(query)));
+   const label = resumeLibraryTab === "tailored" ? "tailored" : "base";
+   els.resumeLibraryResults.textContent = query
+     ? `${resumes.length} ${label} resume${resumes.length === 1 ? " matches" : "s match"} “${els.resumeLibrarySearch.value.trim()}”.`
+@@ -640,29 +675,30 @@ function renderResumeLibrary() {
+     const active = resume.id === store.data.activeResumeId;
+     const id = escapeHtml(resume.id);
+     const title = escapeHtml(resume.title || "Untitled resume");
+-    const isDefault = resume.id === store.data.defaultResumeId;
++    const example = isExample(resume);
++    const isDefault = !example && resume.id === store.data.defaultResumeId;
+     return `<article class="resume-library-card${active ? " is-current" : ""}">
+-      <button type="button" class="resume-library-card-open" data-library-open="${id}" title="${title}" aria-label="${escapeHtml(`${active ? "Continue editing" : "Open resume"}: ${resume.title || "Untitled resume"}`)}"${active ? ' aria-current="page"' : ""}>
++      <button type="button" class="resume-library-card-open" data-library-open="${id}" title="${title}" aria-label="${escapeHtml(`${example ? "Open example resume" : active ? "Continue editing" : "Open resume"}: ${resume.title || "Untitled resume"}`)}"${active ? ' aria-current="page"' : ""}>
+         ${libraryPreview(resume)}
+         ${isDefault ? '<span class="library-default"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>Default</span>' : ""}
+         <span class="resume-library-card-copy">
+           <strong>${title}</strong>
+           ${resume.target?.role || resume.target?.company ? `<span class="library-target">${escapeHtml([resume.target.role, resume.target.company].filter(Boolean).join(" · "))}</span>` : ""}
+-          <span class="library-card-meta"><span class="library-edited">${escapeHtml(libraryDate(resume.updatedAt))}</span></span>
++          <span class="library-card-meta">${example ? '<span class="library-example">Example</span>' : `<span class="library-edited">${escapeHtml(libraryDate(resume.updatedAt))}</span>`}</span>
+         </span>
+       </button>
+       <div class="library-card-actions" role="group" aria-label="Actions for ${title}">
+-        <button type="button" class="quiet library-card-tailor" data-library-action="tailor" data-resume-id="${id}" aria-label="Tailor ${title} for a job"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11 4 4L8 24M15 3v4m-2-2h4M6 5v4M4 7h4m13 10v4m-2-2h4" transform="translate(0 -2)"/></svg><span>Tailor for job</span></button>
++        ${bootstrap.ai.configured || resume.documentRef ? `<button type="button" class="quiet library-card-tailor" data-library-action="tailor" data-resume-id="${id}" aria-label="Tailor ${title} for a job"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11 4 4L8 24M15 3v4m-2-2h4M6 5v4M4 7h4m13 10v4m-2-2h4" transform="translate(0 -2)"/></svg><span>Tailor for job</span></button>` : ""}
+         <button type="button" class="quiet" data-library-action="copy" data-resume-id="${id}" aria-label="Duplicate ${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/></svg><span>Duplicate</span></button>
+         <button type="button" class="secondary library-card-preview" data-library-action="preview" data-resume-id="${id}" aria-label="Preview ${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
+         <button type="button" class="quiet icon-button library-card-more" data-action="item-options" popovertarget="library-actions-${id}" aria-label="More actions for ${title}" title="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+         <div id="library-actions-${id}" class="item-action-menu library-action-menu" popover role="group" aria-label="More actions for ${title}">
+-          <button type="button" class="quiet" data-library-action="default" data-resume-id="${id}"${isDefault ? " disabled" : ""}><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>${isDefault ? "Default resume" : "Set as default"}</strong></button>
++          ${example ? "" : `<button type="button" class="quiet" data-library-action="default" data-resume-id="${id}"${isDefault ? " disabled" : ""}><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>${isDefault ? "Default resume" : "Set as default"}</strong></button>`}
+           <div class="library-action-delete"><button type="button" class="quiet" data-library-action="delete" data-resume-id="${id}"${store.data.resumes.length === 1 ? " disabled" : ""}><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>Delete resume</strong>${store.data.resumes.length === 1 ? '<span>Keep at least one resume in your library.</span>' : ""}</button></div>
+         </div>
+       </div>
+     </article>`;
+-  }).join("") : `<div class="resume-library-empty"><strong>${query ? "No matching resumes" : `No ${label} resumes yet`}</strong><p>${query ? "Try a different title, role, or company, or clear your search." : resumeLibraryTab === "tailored" ? "Open a base resume, then choose Tailor a copy from resume actions." : "Upload a PDF or DOCX above, or start a new resume."}</p><div class="resume-library-empty-actions">${query ? '<button type="button" class="secondary" data-library-clear>Clear search</button>' : resumeLibraryTab === "tailored" ? '<button type="button" class="secondary" data-library-kind="base">View base resumes</button>' : '<button type="button" class="secondary" data-library-new>New resume</button>'}</div></div>`;
++  }).join("") : `<div class="resume-library-empty"><strong>${query ? "No matching resumes" : `No ${label} resumes yet`}</strong><p>${query ? "Try a different title, role, or company, or clear your search." : resumeLibraryTab === "tailored" ? "Open a base resume, then choose Tailor for job from resume actions." : "Paste or upload your resume above, or start a new one."}</p><div class="resume-library-empty-actions">${query ? '<button type="button" class="secondary" data-library-clear>Clear search</button>' : resumeLibraryTab === "tailored" ? '<button type="button" class="secondary" data-library-kind="base">View base resumes</button>' : '<button type="button" class="secondary" data-library-new>New resume</button>'}</div></div>`;
+   libraryThumbnailObserver?.disconnect();
+   libraryThumbnailObserver = new IntersectionObserver(entries => {
+     for (const entry of entries) {
+@@ -715,15 +751,17 @@ async function openLibraryResume(resumeId) {
+   els.resumeLibraryDialog.close();
+ }
+ 
+-async function openNewResumeDialog() {
++async function openNewResumeDialog({ importOnly = false, returnFocus = null } = {}) {
+   try { await docsWorkspace?.flush(); } catch (error) { docsWorkspace.reportError(error); return; }
+   if (els.newDialog.open) return;
+   setHeaderToolsOpen(false);
+   const activeResumeId = store.data.activeResumeId;
+   const fromLibrary = els.resumeLibraryDialog.open;
+-  $("#new-resume-name").value = "";
++  const invoker = fromLibrary && importOnly ? els.resumeLibraryDropzone : els.resumeLibraryNew;
++  // Import opens the same dialog without the blank option; pasted text survives closing until a resume is created.
++  els.newDialog.dataset.mode = importOnly ? "import" : "new";
++  $("#new-dialog-title").textContent = importOnly ? "Paste or upload a resume" : "New resume";
+   $("#new-resume-name").maxLength = bootstrap.limits.maxFieldChars;
+-  els.pasteResume.value = "";
+   newResumeFile = null;
+   delete $("#new-resume-composer").dataset.dragActive;
+   syncNewResumeSource();
+@@ -733,12 +771,12 @@ async function openNewResumeDialog() {
+     pasteImportController?.abort();
+     if (els.standardizeDialog.open) {
+       if (fromLibrary) els.standardizeDialog.addEventListener("close", () => {
+-        if (els.resumeLibraryDialog.open) els.resumeLibraryNew.focus({ preventScroll: true });
++        if (els.resumeLibraryDialog.open) invoker.focus({ preventScroll: true });
+       }, { once: true });
+       return;
+     }
+     if (store.data.activeResumeId === activeResumeId) {
+-      (fromLibrary ? els.resumeLibraryNew : els.toggleHeaderTools).focus({ preventScroll: true });
++      (fromLibrary ? invoker : returnFocus || els.toggleHeaderTools).focus({ preventScroll: true });
+       return;
+     }
+     resumeLibraryReturnFocus = null;
+@@ -749,14 +787,21 @@ async function openNewResumeDialog() {
+   }, { once: true });
+ }
+ 
++function newResumeLabel() {
++  return newResumeFile || els.pasteResume.value.trim() || els.newDialog.dataset.mode === "import" ? "Create resume" : "Create blank resume";
++}
++
+ function syncNewResumeSource() {
+-  els.pasteResume.hidden = Boolean(newResumeFile);
++  for (const element of [els.pasteResume, $(".new-resume-paste-label"), $("#paste-resume-help")]) element.hidden = Boolean(newResumeFile);
+   $("#new-resume-attachment").hidden = !newResumeFile;
+   $("#new-resume-filename").textContent = newResumeFile?.name || "";
+-  const attachLabel = newResumeFile ? "Replace file, PDF or DOCX" : "Upload file, PDF or DOCX";
+-  els.importUpload.setAttribute("aria-label", attachLabel);
+-  els.importUpload.title = attachLabel;
+-  if (!pasteImportController) els.newBlank.textContent = newResumeFile || els.pasteResume.value.trim() ? "Create resume" : "Create blank resume";
++  $("span", els.importUpload).textContent = newResumeFile ? "Replace file" : "Upload PDF or DOCX";
++  const length = els.pasteResume.value.length, over = length > PASTE_LIMIT;
++  const count = $("#paste-resume-count");
++  count.textContent = over ? `${length.toLocaleString()} / ${PASTE_LIMIT.toLocaleString()} characters. Shorten it to continue.` : `${length.toLocaleString()} / ${PASTE_LIMIT.toLocaleString()} characters`;
++  count.dataset.state = over ? "error" : "idle";
++  els.pasteResume.setAttribute("aria-invalid", String(over));
++  if (!pasteImportController) els.newBlank.textContent = newResumeLabel();
+   setStatus(els.importState, "", "idle");
+ }
+ 
+@@ -957,7 +1002,6 @@ async function standardizeFromResumeLibrary(files, { title = "" } = {}) {
+   if (files.length !== 1) {
+     resetStandardizationDialog();
+     setStatus(els.resumeLibraryState, "Choose one PDF or DOCX at a time. No files were imported.", "error");
+-    els.resumeLibraryFile.value = "";
+     els.resumeLibraryDropzone.focus({ preventScroll: true });
+     return;
+   }
+@@ -967,7 +1011,6 @@ async function standardizeFromResumeLibrary(files, { title = "" } = {}) {
+   openStandardizationDialog();
+   els.standardizeDialog.addEventListener("close", returnToResumeLibrary, { once: true });
+   await standardizeResumeFile(file, { title });
+-  els.resumeLibraryFile.value = "";
+ }
+ 
+ function renderHeader() {
+@@ -1078,6 +1121,9 @@ function applyResumePresentation() {
+     if (input.type === "checkbox") input.checked = activeDesign.format[field] === "on";
+     else input.value = designDisplayValue(field, resumePresentation().format[field] ?? (field === "headerAlign" ? "auto" : activeDesign.format[field]));
+   }
++  // The score charges two-digit years; say so where the style is chosen.
++  const dateHelp = $("#help-dateStyle");
++  if (dateHelp) dateHelp.hidden = $("#design-dateStyle")?.value !== "shortYear";
+   for (const range of $$("[data-design-range]")) updateDesignRange(range, activeDesign.format[range.dataset.designRange]);
+   for (const button of $$("[data-design-value]")) button.setAttribute("aria-pressed", String(activeDesign.format[button.dataset.designKey] === button.dataset.designValue));
+   for (const button of $$("[data-design-toggle]")) button.setAttribute("aria-pressed", String(Boolean(activeDesign.format[button.dataset.designToggle])));
+@@ -1121,7 +1167,7 @@ function renderDesignControls() {
+       return `<fieldset class="design-choice-field"><legend>${label}</legend><div class="design-segments design-segments-${key}">${options.map(([value, text]) => `<button type="button" data-design-key="${key}" data-design-value="${value}" aria-label="${escapeHtml(key === "delimiter" ? ({ bar: "Vertical bar", dot: "Dot", dash: "Dash", diamond: "Diamond", floral: "Floral diamond", none: "None" })[value] : text)}" title="${escapeHtml(text)}" aria-pressed="false">${symbols[value] || text}</button>`).join("")}</div></fieldset>`;
+     }
+     if (field.color) return `<fieldset class="design-choice-field"><legend>${label}</legend><div class="design-colors">${colors.map(([color, name]) => `<button type="button" class="design-swatch" data-design-key="${key}" data-design-color="${color}" style="--swatch:${color}" aria-label="${label}: ${name}" title="${name}" aria-pressed="false"><span aria-hidden="true"></span></button>`).join("")}<label class="design-custom-color" title="Custom ${label.toLowerCase()}"><span class="visually-hidden">Custom ${label.toLowerCase()}</span><input type="color" id="design-${key}" data-design-field="${key}" aria-label="Custom ${label.toLowerCase()}"></label></div></fieldset>`;
+-    if (options) return `<label class="design-field" for="design-${key}">${label}<select id="design-${key}" data-design-field="${key}">${options.map(([value, text]) => `<option value="${value}">${escapeHtml(key === "paper" ? value === "letter" ? "Letter (8.5 × 11 in)" : "A4 (210 × 297 mm)" : text)}</option>`).join("")}</select></label>`;
++    if (options) return `<label class="design-field" for="design-${key}">${label}<select id="design-${key}" data-design-field="${key}"${key === "dateStyle" ? ' aria-describedby="help-dateStyle"' : ""}>${options.map(([value, text]) => `<option value="${value}">${escapeHtml(key === "paper" ? value === "letter" ? "Letter (8.5 × 11 in)" : "A4 (210 × 297 mm)" : text)}</option>`).join("")}</select></label>${key === "dateStyle" ? '<p class="design-help" id="help-dateStyle" hidden>Two-digit years may not read in ATS parsers.</p>' : ""}`;
+     const unit = designDisplayValue(key, 72) === 1 ? "in" : field.unit;
+     const unitDescription = { in: "inches", pt: "points", "×": "Line height multiplier" }[unit];
+     return `<div class="design-field"><label for="design-${key}">${label}</label>${descriptions[key] ? `<p class="design-help visually-hidden" id="help-${key}">${descriptions[key]}</p>` : ""}<div class="design-slider-field"><input type="range" data-design-range="${key}" min="${field.min}" max="${field.max}" step="any" aria-label="${label} slider"><span class="design-number"><input id="design-${key}" data-design-field="${key}" type="number" min="${designDisplayValue(key, field.min)}" max="${designDisplayValue(key, field.max)}" step="any" inputmode="decimal" aria-describedby="unit-${key}${descriptions[key] ? ` help-${key}` : ""}"><span aria-hidden="true">${unit}</span><span id="unit-${key}" class="visually-hidden">${unitDescription}</span></span></div></div>`;
+@@ -1600,7 +1646,7 @@ function handleSelectionKeydown(event, surface) {
+         event.target.value = event.target.dataset.originalTitle;
+         handleFieldInput(event);
+       }
+-      if (event.target.getAttribute("aria-invalid") === "true") return true;
++      if (event.target.getAttribute("aria-invalid") === "true" && event.target.value.trim()) return true;
+       event.target.blur();
+       event.target.closest(".section-editor-row").querySelector(".section-rename").focus({ preventScroll: true });
+       return true;
+@@ -1619,6 +1665,13 @@ function handleSelectionKeydown(event, surface) {
+     if (!event.repeat) void removeResumeNode(selectedPreviewNodeId, surface);
+     return true;
+   }
++  const section = surface === "editor" && event.target.matches(".section-disclosure-summary") && event.target.closest("[data-selection-node]").dataset.selectionNode;
++  if (section && event.key === "Enter") return false; // Like Space, Enter toggles the heading; rename stays on the pencil and F2.
++  if (section && event.key === "F2") {
++    event.preventDefault();
++    focusField(section, "title");
++    return true;
++  }
+   if (event.key === "Enter") {
+     if (!editSelection(surface)) return false;
+     event.preventDefault();
+@@ -1779,6 +1832,23 @@ function renderPreview() {
+   scheduleFitCheck();
+ }
+ 
++function labelPreviewModule(node) {
++  const module = $(`.preview-module[data-draggable-node="${selectorValue(node.id)}"]:not(.resume-header)`, els.preview);
++  if (!module) return;
++  module.dataset.moduleLabel = editorNodeLabel(node);
++  module.setAttribute("aria-label", `${module.dataset.moduleLabel}. Select to reorder.`);
++}
++
++// Typing changes one bullet: patch its line on the paper instead of rebuilding the page.
++function renderPreviewBullet(node) {
++  const item = $(`.resume-bullet[data-draggable-node="${selectorValue(node.id)}"]`, els.preview);
++  if (!item) return;
++  $(":scope > .bullet-text", item).outerHTML = editableSpan(node, "text", "Resume bullet", "bullet-text");
++  labelPreviewModule(node);
++  positionSelectedLine();
++  scheduleFitCheck();
++}
++
+ function selectedPreviewModule() {
+   return selectedPreviewNodeId
+     ? $(`.preview-module[data-draggable-node="${selectorValue(selectedPreviewNodeId)}"]`, els.preview)
+@@ -1788,8 +1858,8 @@ function selectedPreviewModule() {
+ function updatePreviewRefineControls() {
+   const module = selectedPreviewField ? null : selectedPreviewModule();
+   const selectedBullet = module?.matches(".resume-bullet");
+-  $("#preview-refine").hidden = !selectedBullet;
+-  $("#preview-fit-margin").hidden = !selectedBullet;
++  $("#preview-refine").hidden = !selectedBullet || !bootstrap.ai.configured;
++  $("#preview-fit-margin").hidden = !selectedBullet || !bootstrap.ai.configured;
+   if (!$("#preview-refine-tools").hidden) positionRefineTools();
+   $(".preview-header")?.classList.toggle("has-preview-selection", Boolean(module));
+ }
+@@ -1890,6 +1960,7 @@ function positionRefineTools() {
+ 
+ function showRefineTools() {
+   if (previewEditing || !selectedPreviewModule()?.matches(".resume-bullet")) return;
++  $("#selection-refine").hidden = !bootstrap.ai.configured;
+   $("#preview-refine-tools").hidden = false;
+   positionRefineTools();
+ }
+@@ -1990,12 +2061,19 @@ function scheduleFitCheck() {
+   fitFrame = requestAnimationFrame(measureFit);
+ }
+ 
++// Import keeps unplaced lines in a "Text to review" section; they must be placed before export.
++function textToReview(resume = store.current()) {
++  return resume?.sections.find(section => !section.hidden && cleanInline(section.title).toLowerCase() === "text to review"
++    && section.entries.some(entry => !entry.hidden && cleanInline(`${entry.label || ""}${entry.value || ""}`)));
++}
++
+ function exportGateReason() {
+   if (store.current()?.documentRef || docsWorkspace?.active()) return docsWorkspace?.error ? "Resolve the document save error before exporting." : "";
+   if (store.recovery || store.conflict || storageError || rejectedDrafts.size) return "Resolve unsaved changes before exporting.";
+   if (!bootstrap.fonts.includes(activeDesign?.format.font || "garamond")) return "Choose an available font in Design before exporting.";
+   if (fitMeasurementPending) return "Checking resume layout before exporting.";
+   if (overflowNodes.length) return `Fix page overflow first: ${overflowNodes.slice(0, 3).map(nodeName).join(", ")}.`;
++  if (textToReview()) return "Move each line in Text to review to the right section, or delete it, before downloading.";
+   const lineageKey = importLineageKey();
+   if (!lineageKey) return "";
+   const lineage = activeImportLineage();
+@@ -2018,6 +2096,7 @@ function syncExportControls() {
+     if (reason) button.title = reason;
+     else button.removeAttribute("title");
+   }
++  $("#download-review").hidden = !reason || !textToReview();
+   const message = !fitMeasurementPending && overflowNodes.length ? "Fix page overflow before downloading." : reason;
+   setStatus(els.downloadState, message || (exporting.size ? `Preparing ${[...exporting].map(format => format.toUpperCase()).join(" and ")}…` : ""), "idle");
+   if (!fitMeasurementPending && !overflowNodes.length && reason) setStatus(els.fitState, reason, "warn");
+@@ -2082,6 +2161,7 @@ function patchPeers(origin, nodeId, field, value) {
+     }
+   });
+   if (node?.type === "bullet" && field === "text") bulletEditors?.syncNode(node);
++  if (node) labelPreviewModule(node);
+   const row = $(`[data-selection-node="${selectorValue(nodeId)}"]`, els.editorSections);
+   if (node && row) {
+     const label = editorNodeLabel(node);
+@@ -2168,7 +2248,7 @@ function syncAiFitControls() {
+   $("#ai-source-text").textContent = hasText ? node.text : "Add your notes to the conversation to write this bullet.";
+   $("#ai-source-text").hidden = node?.type !== "bullet";
+   $("#coach-bullet-length").hidden = node?.type !== "bullet";
+-  $("#coach-fit-margin").hidden = node?.type !== "bullet" || !hasText;
++  $("#coach-fit-margin").hidden = node?.type !== "bullet" || !hasText || !bootstrap.ai.configured;
+   $(".coach-line-limit").hidden = node?.type === "bullet";
+   const settings = aiFitSettings();
+   if (els.aiFitMode) els.aiFitMode.value = settings.fitMode;
+@@ -2355,7 +2435,7 @@ async function nameCoachConversation(chat, resumeId) {
+       || !message?.trim() || message.length > 6000 || !chat.messages.some(item => item.role === "assistant")) return;
+   coachTitleAttempts.add(chat);
+   try {
+-    const result = await api("/api/chat-title", { message }, { signal: AbortSignal.timeout(12000) });
++    const result = await api("/api/chat-title", { message, resume: store.current() }, { signal: AbortSignal.timeout(12000) });
+     if (typeof result.title !== "string" || !result.title.trim() || result.title.length > 60
+         || chat.title || !coachThreads.get(resumeId)?.chats.includes(chat) || coachThreads.get(resumeId)?.persistence.retired) return;
+     chat.title = result.title.trim();
+@@ -2576,7 +2656,7 @@ function coachJobMarkup(message, index) {
+   if (!message.jobContext) return "";
+   try { jobFields(message.jobContext); } catch { return ""; }
+   const evidence = message.jobEvidence && message.researchRevision === store.current().revision && findNode(store.current(), message.jobEvidence);
+-  return `<div class="issue-actions"><button type="button" class="primary" data-coach-job-tailor="${index}" ${coachController ? "disabled" : ""}>Tailor a copy</button>${evidence ? `<button type="button" class="secondary" data-coach-job-evidence="${escapeHtml(message.jobEvidence)}">Show in resume</button>` : ""}</div>`;
++  return `<div class="issue-actions"><button type="button" class="primary" data-coach-job-tailor="${index}" ${coachController ? "disabled" : ""}>Tailor for job</button>${evidence ? `<button type="button" class="secondary" data-coach-job-evidence="${escapeHtml(message.jobEvidence)}">Show in resume</button>` : ""}</div>`;
+ }
+ 
+ function coachAppliedChanges(message) {
+@@ -2896,12 +2976,12 @@ function renderCoach({ scrollToLatest = false } = {}) {
+   const { messages, status } = session;
+   let markup = messages.length
+     ? messages.map((message, index) => `<article class="coach-message ${escapeHtml(message.role)}" aria-label="${message.role === "user" ? "Your message" : "AI response"}">${message.role === "assistant" ? `<div class="coach-rich-text">${coachReplyMarkup(message)}</div>` : `<p>${escapeHtml(message.content)}</p>`}${coachGradeMarkup(message)}${coachDraftMarkup(message, index)}${coachJobMarkup(message, index)}</article>`).join("")
+-    : `<div class="coach-empty-state"><h2>Make your experience stand out.</h2><div class="coach-starters" role="group" aria-label="Conversation starters">
++    : `<div class="coach-empty-state"><h2>Make your experience stand out.</h2><fieldset class="coach-starters" aria-label="Conversation starters"${bootstrap.ai.configured ? "" : ' disabled aria-describedby="ai-configuration"'}>
+       <button type="button" class="secondary" data-coach-prompt="Improve the selected line or bullet using only its existing facts. If nothing is selected, ask which activity to work on."><strong>Rewrite a bullet</strong></button>
+       <button type="button" class="secondary" data-coach-prompt="Help me turn my notes into resume content. Ask me about my role, work, and results, then draft using only the facts I provide."><strong>Draft from notes</strong></button>
+       <button type="button" class="secondary" data-coach-tailor><strong>Tailor for a job</strong></button>
+       <button type="button" class="secondary" data-coach-prompt="Help me adjust my resume’s formatting. Ask which colors, fonts, or spacing I want to change, then propose the changes for me to review."><strong>Adjust formatting</strong></button>
+-    </div></div>`;
++    </fieldset></div>`;
+   const streamingText = coachStreams.get(session);
+   if (streamingText) markup += `<article class="coach-message assistant" data-coach-stream aria-label="AI response" aria-busy="true"><div class="coach-rich-text" inert>${coachReplyMarkup({ content: streamingText })}</div></article>`;
+   if (status.state === "loading" && !streamingText) {
+@@ -2929,7 +3009,7 @@ function renderCoach({ scrollToLatest = false } = {}) {
+ function syncCoachControls() {
+   const loading = Boolean(coachController);
+   els.aiConfiguration.hidden = bootstrap.ai.configured && bootstrap.ai.renderer?.available !== false;
+-  els.aiConfiguration.textContent = !bootstrap.ai.configured ? "Connect your AI provider in settings to send messages." : bootstrap.ai.renderer?.available === false ? "Restart the local server to restore resume previews." : "";
++  els.aiConfiguration.textContent = !bootstrap.ai.configured ? `${AI_OFF} Coach can’t reply, but editing, review checks and downloads still work.` : bootstrap.ai.renderer?.available === false ? "Restart the local server to restore resume previews." : "";
+   const starters = $(".coach-empty-state", els.coachMessages);
+   if (starters) {
+     const wasHidden = starters.hidden;
+@@ -2953,7 +3033,7 @@ function syncCoachControls() {
+     $(".coach-send-icon", els.coachSend).toggleAttribute("hidden", loading);
+     $(".coach-stop-icon", els.coachSend).toggleAttribute("hidden", !loading);
+     els.coachSend.setAttribute("aria-label", loading ? "Stop Coach response" : "Send message to Coach");
+-    els.coachSend.title = loading ? "Stop response" : !bootstrap.ai.configured ? "Connect Coach to send messages" : "Send message";
++    els.coachSend.title = loading ? "Stop response" : !bootstrap.ai.configured ? AI_OFF : "Send message";
+   }
+   if (els.coachRetry) {
+     els.coachRetry.hidden = loading || (!coachSession().retryContent && !coachSession().retryJob);
+@@ -3046,7 +3126,7 @@ function initializeCoachOrb() {
+     syncCoachOrb();
+   });
+   // Preload is non-blocking: a GPU/bundle failure must never stop the editor.
+-  import("./voice-orb.bundle.js").then(({ mountVoiceOrb }) => {
++  import("./wsp-voice.mjs").then(({ mountVoiceOrb }) => {
+     coachOrb = mountVoiceOrb($(".voice-orb"), coachOrbLevel);
+     syncCoachOrb();
+   }).catch(() => { $(".voice-orb").dataset.renderer = "fallback"; });
+@@ -3063,7 +3143,7 @@ function syncCoachVoiceFeedback() {
+     : /credits|billing/i.test(status.textContent) ? "Voice billing needs attention" : "Voice couldn’t connect";
+   const retry = $("#coach-voice-retry");
+   retry.hidden = limit;
+-  retry.disabled = Boolean(coachController || activeDictation) || !voiceSupported() || !bootstrap.voice?.configured;
++  retry.disabled = Boolean(coachController || activeDictation) || !voiceSupported() || (lastCoachVoiceMode !== "live" && !bootstrap.voice?.configured);
+ }
+ 
+ function dismissCoachVoiceFeedback() {
+@@ -3166,6 +3246,7 @@ async function sendCoachMessage({ retry = false, mode = "auto", prompt = "", voi
+   const messages = session.messages;
+   const focus = selectionId !== RESUME_ROOT_ID && findNode(resume, selectionId)
+     ? { resumeId: resume.id, revision: resume.revision, nodeId: selectionId, label: cleanInline(selectionLabel(selectionId)).slice(0, 120), ...(selectedLine ? { selectedLine } : {}) } : null;
++  if (!retry && !voice && messages.at(-1)?.role === "user" && messages.at(-1).content === content) messages.pop();
+   if (!retry && !voice) messages.push({ role: "user", content, ...(focus ? { focus } : {}) });
+   // The voice transcript is already in the conversation. Exclude any spoken
+   // acknowledgement after it so the editing request still ends with the user.
+@@ -3468,7 +3549,7 @@ function issueAction(issue) {
+     return `<button type="button" class="secondary compact" data-add-issue-bullet="${escapeHtml(issue.nodeId)}">Add bullet</button>`;
+   }
+   const found = findNode(store.current(), issue.nodeId);
+-  const ai = found?.node.type === "bullet" && issue.field === "text"
++  const ai = bootstrap.ai.configured && found?.node.type === "bullet" && issue.field === "text"
+     ? `<button type="button" class="secondary compact" data-issue-ai="${escapeHtml(issue.nodeId)}">Ask AI</button>`
+     : "";
+   return `<button type="button" class="secondary compact" data-issue-node="${escapeHtml(issue.nodeId)}" data-issue-field="${escapeHtml(issue.field)}">${found?.node.type === "bullet" && issue.field === "text" ? "Edit bullet" : "Edit field"}</button>${ai}`;
+@@ -3479,18 +3560,40 @@ function scoreRingSvg(score) {
+   return `<svg viewBox="0 0 40 40" data-tone="${tone}" aria-hidden="true"><circle class="score-track" cx="20" cy="20" r="17"/><circle class="score-progress" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${score === null ? 100 : 100 - score}"/></svg>`;
+ }
+ 
++// Contact details alone are not a resume: no number until another section has words in it.
++const hasText = value => typeof value === "string" ? Boolean(value.trim()) && !isBulletGuide(value)
++  : Array.isArray(value) ? value.some(hasText)
++  : value && typeof value === "object" ? Object.entries(value).some(([key, item]) => !["id", "type", "label"].includes(key) && hasText(item)) : false;
++const scorable = resume => resume.sections.some(section => section.type !== "personal" && !section.hidden && hasText(section.entries));
++
++// One not-scored treatment ("—" and a plain reason): the importer couldn't read contact or an education or
++// experience section (the server withholds the score by the same rule), or there is nothing to score yet.
++function notScored(resume) {
++  const sections = new Map(resume.sections.map(section => [section.id, section]));
++  const part = unreadParts(resume).find(item => item.part === "contact" || ["education", "experience"].includes(sections.get(item.part)?.type))?.part;
++  if (part) return { scope: "Not scored", caption: `Couldn’t read ${part === "contact" ? "your contact details" : `your ${sections.get(part).title || "untitled"} section`} from this file, so there’s no score yet. Paste the text instead.` };
++  return scorable(resume) ? null : { scope: "Add content to score", caption: "Not scored yet. Add a summary, education, experience or skills to see a score." };
++}
++
++function jobMatchScore() {
++  return Number.isFinite(jobMatch?.score) ? jobMatch.score : null;
++}
++
+ function renderScoreShortcut({ failed = false } = {}) {
+   const button = $("#preview-score");
+-  const current = !failed && !store.current().documentRef && analysis && analysisStateToken === store.stateToken();
+-  const grade = latestReviewGrade();
+-  const gradeCurrent = current && reviewGradeIsCurrent(grade);
+-  const score = gradeCurrent && analysis.coverage?.objectiveComplete && grade.coverage?.complete ? grade.score : null;
+-  const label = "Resume assessment";
+-  button.lastElementChild.textContent = label;
+-  const scope = !current ? "Checks incomplete" : score === null ? "Not fully assessed" : "Current assessment";
+-  button.lastElementChild.innerHTML = `${label}${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
+-  button.setAttribute("aria-label", `${label}: ${score === null ? "unavailable" : `${score} out of 100`}${scope ? `. ${scope}` : ""}. Open score review`);
++  const reason = notScored(store.current());
++  const score = failed || reason || store.current().documentRef ? null : analysis?.ats?.score ?? null;
++  const updating = score !== null && analysisStateToken !== store.stateToken();
++  const match = jobMatchScore();
++  const scope = updating ? "Updating…" : match === null ? reason?.scope || "" : `Skill match ${match}`;
++  const spoken = `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
++  button.lastElementChild.innerHTML = `Resume score${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
++  button.setAttribute("aria-label", `${spoken.replace(/\.$/, "")}. Open resume checks`);
+   button.querySelector(".score-gauge").innerHTML = `${scoreRingSvg(score)}<span>${score ?? "—"}</span>`;
++  // Phones hide the preview shortcut; the Review tab carries the number instead.
++  const review = $("#workspace-tab-inspector");
++  review.dataset.score = score ?? "—";
++  review.setAttribute("aria-label", `Review. ${spoken}`);
+ }
+ 
+ function reviewGradeIsCurrent(grade) {
+@@ -3527,7 +3630,7 @@ function checklistRowMarkup(check) {
+   const found = check.nodeId && findNode(store.current(), check.nodeId);
+   const units = Array.isArray(check.units) ? check.units : [];
+   const pointEffect = Number.isFinite(check.pointEffect) ? check.pointEffect : 0;
+-  const pointCopy = check.scored ? `${Math.abs(Math.min(0, pointEffect))} points deducted` : check.evaluator === "heuristic" ? "Advice · no points deducted" : "Unscored";
++  const pointCopy = check.scored ? `−${Math.abs(Math.min(0, pointEffect))} points in content checks` : check.evaluator === "heuristic" ? "Advice · no points deducted" : "Unscored";
+   return `<details class="review-check" data-check-id="${escapeHtml(check.id)}" data-check-status="${escapeHtml(check.status)}">
+     <summary><span>${escapeHtml(check.title)}</span><span class="review-check-status">${escapeHtml(REVIEW_CHECK_STATUSES[check.status])}</span></summary>
+     <div class="review-check-body"><p class="review-check-points">${escapeHtml(pointCopy)}</p>
+@@ -3553,10 +3656,14 @@ function syncReviewFixControl() {
+   if (!button) return;
+   const reason = store?.current()?.documentRef ? "Use Coach in the document editor for this resume."
+     : coachPermission === "read-only" ? "Enable edits in Coach permissions to use AI fixes."
+-    : !bootstrap?.ai?.configured ? "Connect Coach to use AI fixes."
++    : !bootstrap?.ai?.configured ? `${AI_OFF} Fix flagged items in the editor.`
+     : bootstrap.ai.renderer?.available === false ? "Page rendering is unavailable. Restart the local server."
+     : coachController || activeDictation ? "Finish the current Coach request or recording first." : "";
++  // AI off: one note (under Assess) replaces both AI actions; no disabled buttons.
++  const aiOff = !bootstrap?.ai?.configured;
++  button.hidden = aiOff;
+   button.disabled = Boolean(reason);
++  $("#review-fix-help").hidden = aiOff;
+   $("#review-fix-help").textContent = reason || "Undo anytime.";
+   $("#review-fix-help").classList.toggle("visually-hidden", !reason);
+ }
+@@ -3568,10 +3675,11 @@ function syncReviewAssessmentControl() {
+   const session = coachSession();
+   const retry = !coachController && session.retryMode === "grade" && Boolean(session.retryContent);
+   const reason = store.current().documentRef ? "Full-document assessment is not available. Review mapped text with Coach."
+-    : !bootstrap.ai.configured ? "Connect your AI provider in server settings to assess your resume."
++    : !bootstrap.ai.configured ? `${AI_OFF} The checks below still work; fix flagged items in the editor.`
+     : bootstrap.ai.renderer?.available === false ? "Page rendering is unavailable. Restart the local server."
+     : coachController || activeDictation ? pending ? "Checking every visible section and bullet. You can keep reviewing the page."
+       : "Finish the current Coach request or recording first." : "";
++  button.hidden = !bootstrap.ai.configured;
+   button.disabled = Boolean(reason);
+   button.textContent = pending ? "Assessing…" : retry ? "Retry assessment" : reviewGradeIsCurrent(latestReviewGrade()) ? "Assess again" : "Assess resume with AI";
+   button.setAttribute("aria-busy", String(pending));
+@@ -3589,10 +3697,47 @@ function assessCurrentResume() {
+   void sendCoachMessage({ retry, mode: "grade", prompt: "Review the current resume’s writing, evidence and finished page. Give a concise assessment and actionable priorities without changing facts." });
+ }
+ 
++function renderScoreHeader() {
++  renderScoreShortcut({ failed: Boolean(analysisError) });
++  const resume = store.current();
++  const documentMode = Boolean(resume.documentRef || docsWorkspace?.active());
++  if (documentMode) scoreView = "resume";
++  const current = analysis && analysisStateToken === store.stateToken();
++  const reason = documentMode ? null : notScored(resume);
++  const score = documentMode || analysisError || reason ? null : analysis?.ats?.score ?? null;
++  const match = jobMatchScore();
++  const jobText = resume.target.jobText?.trim();
++  const rings = {
++    resume: [score, `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}`],
++    job: [match, jobText ? `Skill match ${match === null ? "unavailable" : `${match} of 100`}` : "Skill match: add a job description"],
++  };
++  for (const [view, [value, name]] of Object.entries(rings)) {
++    const button = $(`#score-view-${view}`);
++    button.setAttribute("aria-pressed", String(scoreView === view));
++    button.setAttribute("aria-label", name);
++    button.firstElementChild.innerHTML = `${scoreRingSvg(value)}<strong>${value ?? "—"}</strong>`;
++  }
++  $("#score-view-job").hidden = documentMode;
++  $("#panel-score").dataset.scoreView = scoreView;
++  const grade = latestReviewGrade();
++  const gradeCurrent = current && reviewGradeIsCurrent(grade);
++  const aiScore = gradeCurrent && analysis.coverage?.objectiveComplete && grade.coverage?.complete ? grade.score : null;
++  $("#review-score-caption").textContent = documentMode ? "Document analysis incomplete"
++    : scoreView === "job" ? !jobText ? "Paste a job description below to see your skill match."
++      : jobMatchError ? "Couldn’t check the match."
++      : !jobMatch ? "Checking the job description…"
++      : jobMatchCounts(jobMatch) || `${jobMatch.counts.matched} matched · ${jobMatch.counts.partial} partial · ${jobMatch.counts.missing} missing`
++    : reason ? reason.caption
++    : analysisError ? `Couldn’t check your resume. ${analysisError}`
++    : !current ? analysis ? "Updating after your edit…" : "Checking your resume…"
++    : $("#review-source").value === "ai" ? !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment ${aiScore} of 100`
++    : score === null ? "Score unavailable. Check again." : "Read back from your exported PDF by this app’s resume parser";
++}
++
+ function renderAnalysis() {
+   syncReviewFixControl();
+   syncReviewAssessmentControl();
+-  renderScoreShortcut({ failed: Boolean(analysisError) });
++  renderScoreHeader();
+   const consistency = reviewDetail === "consistency";
+   els.issueList.hidden = consistency;
+   $("#panel-consistency").hidden = !consistency;
+@@ -3601,8 +3746,6 @@ function renderAnalysis() {
+     button.setAttribute("aria-selected", String(active)); button.tabIndex = active ? 0 : -1;
+   }
+   if (store.current().documentRef || docsWorkspace?.active()) {
+-    els.scoreSummary.innerHTML = `<div class="review-score-ring" data-available="false" aria-label="Document analysis incomplete">${scoreRingSvg(null)}<strong>—</strong></div>`;
+-    $("#review-score-caption").textContent = "Document analysis incomplete";
+     els.issueList.innerHTML = '<div class="review-empty"><h4>Full-document checks are unavailable</h4><p>Coach can review mapped text, but some document content cannot be checked reliably. Review the full document in the editor before exporting.</p></div>';
+     els.consistencySummary.textContent = "Full-document consistency has not been checked.";
+     els.consistencyList.innerHTML = "";
+@@ -3612,23 +3755,13 @@ function renderAnalysis() {
+   }
+   if (consistency) renderConsistency();
+   if (analysisError) {
+-    els.scoreSummary.innerHTML = `<p class="error-copy" role="alert">Couldn’t check your resume. ${escapeHtml(analysisError)}</p>`;
+     els.issueList.innerHTML = "";
+-    $("#review-score-caption").textContent = "Check again to update this assessment.";
+     return;
+   }
+   const grade = latestReviewGrade();
+   const current = analysis && analysisStateToken === store.stateToken();
+   const gradeCurrent = current && reviewGradeIsCurrent(grade);
+   const ai = $("#review-source").value === "ai";
+-  const score = gradeCurrent && analysis.coverage?.objectiveComplete && grade.coverage?.complete ? grade.score : null;
+-  const title = "Resume assessment";
+-  $("#review-assessment-title").textContent = title;
+-  const caption = !current ? "Checking your resume…" : !analysis.coverage?.objectiveComplete ? "Checks incomplete · review unchecked items"
+-    : !gradeCurrent ? "Not fully assessed · run AI content and layout checks"
+-    : score === null ? "Review needed · no complete score" : "Writing, structure and finished page assessed";
+-  els.scoreSummary.innerHTML = `<div class="review-score-ring" data-available="${score !== null}" aria-label="${escapeHtml(title)}: ${score === null ? "not available" : `${score} out of 100`}">${scoreRingSvg(score)}<strong>${score ?? "—"}</strong></div>`;
+-  $("#review-score-caption").textContent = !current && analysis ? `${caption}. Updating after your edit…` : caption;
+   if (consistency) return;
+   els.issueList.setAttribute("aria-labelledby", `review-${reviewDetail}-tab`);
+   if (reviewDetail === "guidance") {
+@@ -3649,10 +3782,10 @@ function renderAnalysis() {
+   }
+   if (ai) {
+     els.issueList.innerHTML = gradeCurrent ? checklistMarkup(grade.checks)
+-      : '<div class="review-empty"><h4>Review the finished page</h4><p>Use Assess resume with AI above to check the current writing, evidence and layout. A score appears only after every required check is complete.</p></div>';
++      : `<div class="review-empty"><h4>Review the finished page</h4><p>${bootstrap.ai.configured ? "Use Assess resume with AI above to check the current writing, evidence and layout. A score appears only after every required check is complete." : `${AI_OFF} Format &amp; structure checks still work.`}</p></div>`;
+     return;
+   }
+-  els.issueList.innerHTML = current ? checklistMarkup(analysis.checks)
++  els.issueList.innerHTML = current ? `${scorable(store.current()) ? atsMarkup(analysis.ats, { escapeHtml, fieldAction: issueAction }) : ""}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
+     : '<div class="review-empty" role="status"><h4>Checking your resume…</h4><p>The updated checklist will appear here.</p></div>';
+ }
+ 
+@@ -3752,9 +3885,33 @@ async function refreshImportedAudit(resume, stateToken, signal, embeddedAudit) {
+   }
+ }
+ 
++async function runJobMatch(resume, stateToken, signal) {
++  const jobText = resume.target.jobText.trim();
++  jobMatchError = "";
++  if (!jobText) jobMatch = null;
++  else {
++    try {
++      const result = await api("/api/job-match", { resume, jobText, baseResume: store.data.resumes.find(item => item.id === resume.baseResumeId) }, { signal });
++      if (!stateIsCurrent(stateToken)) return;
++      jobMatch = result;
++    } catch (error) {
++      if (error.name === "AbortError" || !stateIsCurrent(stateToken)) return;
++      jobMatch = null;
++      jobMatchError = error.message;
++    }
++  }
++  renderJobMatch();
++  renderScoreHeader();
++}
++
+ async function runAnalysis({ announce = false } = {}) {
+   if (store.current()?.documentRef || docsWorkspace?.active()) return;
+   clearTimeout(analysisTimer);
++  // Startup shows the library first: check the resume that is opened, not the one behind it.
++  if (els.resumeLibraryDialog.open) {
++    els.resumeLibraryDialog.addEventListener("close", scheduleAnalysis, { once: true });
++    return;
++  }
+   analysisController?.abort();
+   const controller = new AbortController();
+   analysisController = controller;
+@@ -3767,6 +3924,7 @@ async function runAnalysis({ announce = false } = {}) {
+   els.reanalyze.textContent = "Checking resume…";
+   els.scoreSummary.setAttribute("aria-busy", "true");
+   try {
++    void runJobMatch(resume, stateToken, controller.signal);
+     const result = await api("/api/analyze", { resume, sourceText: activeImportLineage()?.parsedText || "" }, { signal: controller.signal });
+     if (requestId !== analysisRequestId || !stateIsCurrent(stateToken)) return;
+     analysis = result;
+@@ -3803,7 +3961,7 @@ async function runAnalysis({ announce = false } = {}) {
+ 
+ function scheduleAnalysis() {
+   clearTimeout(analysisTimer);
+-  analysisTimer = setTimeout(runAnalysis, 500);
++  analysisTimer = setTimeout(runAnalysis, 250);
+ }
+ 
+ function responsiveWorkspace() {
+@@ -3897,7 +4055,7 @@ function setPreviewEditing(editing, { restoreWorkspace = true } = {}) {
+ function selectWorkspaceMode(mode, { focus = false } = {}) {
+   if (!["editor", "preview", "inspector"].includes(mode)) return;
+   // Contextual actions can reopen a pane before its outgoing animation finishes.
+-  if (document.body.dataset.workspaceMode !== mode) workspaceTransition?.skipTransition();
++  if (document.body.dataset.workspaceMode !== mode) { workspaceTransition?.skipTransition(); dismissStaleToast(); }
+   if (previewEditing && mode !== "preview") setPreviewEditing(false, { restoreWorkspace: false });
+   document.body.dataset.workspaceMode = mode;
+   const tool = WRITING_TABS.find(id => !$(`#panel-${id}`).hidden) || "content";
+@@ -4021,53 +4179,14 @@ function focusField(nodeId, field, surface = "editor") {
+   requestAnimationFrame(reveal);
+ }
+ 
+-function renderJobMatch() {
+-  if (!jobMatch) {
+-    els.jobSummary.innerHTML = "";
+-    els.jobResults.innerHTML = "";
+-    return;
+-  }
+-  els.jobSummary.innerHTML = `<div class="match-line"><strong>${Number.isFinite(jobMatch.score) ? `${jobMatch.score}%` : "—"}</strong><div><h3>${Number.isFinite(jobMatch.score) ? "Evidence match" : "Unassessable evidence match"}</h3><p>${jobMatch.counts.matched} matched · ${jobMatch.counts.partial} partial · ${jobMatch.counts.missing} missing · ${jobMatch.counts.unsupported} unsupported</p></div></div><p>${escapeHtml(jobMatch.explanation)}</p>`;
+-  els.jobResults.innerHTML = jobMatch.requirements.map((requirement) => `<details class="requirement ${escapeHtml(requirement.status)}">
+-    <summary><span>${escapeHtml(requirement.status)}</span><strong>${escapeHtml(requirement.category)}</strong></summary>
+-    <p>${escapeHtml(requirement.text)}</p>
+-    <p class="requirement-reason">${escapeHtml(requirement.reason)}</p>
+-    ${requirement.evidence.length ? `<ul>${requirement.evidence.map((item) => `<li><button type="button" class="text-button" data-issue-node="${escapeHtml(item.nodeId)}" data-issue-field="${escapeHtml(item.field)}">${escapeHtml(item.text.slice(0, 140))}</button></li>`).join("")}</ul>` : ""}
+-  </details>`).join("");
++function matchKeywords(title, note, keywords) {
++  return keywords?.length ? `<section class="match-keywords"><h3>${title}</h3><p>${note}</p><ul>${keywords.map(keyword => `<li>${escapeHtml(keyword)}</li>`).join("")}</ul></section>` : "";
+ }
+ 
+-async function analyzeJob() {
+-  if (els.jobText.getAttribute("aria-invalid") === "true") { els.jobText.focus(); return; }
+-  const resume = store.current();
+-  const text = resume.target.jobText.trim();
+-  if (!text) {
+-    els.jobSummary.innerHTML = `<p role="alert">Paste a job description first.</p>`;
+-    els.jobText.focus();
+-    return;
+-  }
+-  const requestId = ++jobRequestId;
+-  const stateToken = store.stateToken();
+-  els.analyzeJob.disabled = true;
+-  els.analyzeJob.textContent = "Checking…";
+-  jobMatch = null;
+-  renderJobMatch();
+-  els.jobSummary.textContent = "Checking this resume against the job description…";
+-  try {
+-    const result = await api("/api/job-match", { resume, jobText: text });
+-    if (requestId !== jobRequestId || !stateIsCurrent(stateToken) || store.current().target.jobText.trim() !== text) {
+-      if (requestId === jobRequestId) els.jobSummary.innerHTML = `<p role="alert">The resume or job description changed. Check the match again.</p>`;
+-      return;
+-    }
+-    jobMatch = result;
+-    renderJobMatch();
+-  } catch (error) {
+-    if (requestId === jobRequestId && stateIsCurrent(stateToken)) els.jobSummary.innerHTML = `<p role="alert">Couldn’t check the match. ${escapeHtml(error.message)} Try again.</p>`;
+-  } finally {
+-    if (requestId === jobRequestId) {
+-      els.analyzeJob.disabled = false;
+-      els.analyzeJob.textContent = "Check match";
+-    }
+-  }
++function renderJobMatch() {
++  els.jobSummary.innerHTML = jobMatchError ? `<p role="alert">Couldn’t check the match. ${escapeHtml(jobMatchError)}</p>`
++    : jobMatch ? `<p>${escapeHtml(jobMatch.explanation)}</p>${matchKeywords("Missing keywords", "Job terms this resume never uses. Add one only where it is true.", jobMatch.missingKeywords)}${matchKeywords("In your base resume, not this copy", "Tailoring left these out. Add back any that fit this job.", jobMatch.baseKeywords)}` : "";
++  els.jobResults.innerHTML = jobMatch ? jobMatchMarkup(jobMatch, { escapeHtml }) : "";
+ }
+ 
+ function proposalFitStatus(count, target, unit) {
+@@ -4346,9 +4465,9 @@ function renderProposals() {
+   $("#copilot-facts-hint").textContent = needsFacts ? "Start here" : els.aiEvidence.value.trim() ? "Added" : "Optional";
+   $("#copilot-evidence").required = !intake && needsFacts;
+   const connectionFailure = ["AI_AUTH_CONFIGURATION", "AI_CREDITS_REQUIRED", "AI_RATE_LIMITED", "AI_NETWORK", "AI_TIMEOUT", "AI_MODEL_UNAVAILABLE", "AI_CONFIGURATION_ERROR", "AI_UNAVAILABLE", "AI_RENDERER_UNAVAILABLE", "AI_VISION_REQUIRED"].includes(bootstrap.ai.code);
+-  $("#copilot-connection").hidden = intake || (bootstrap.ai.configured && !connectionFailure);
++  $("#copilot-connection").hidden = intake || !bootstrap.ai.configured || !connectionFailure;
+   const connectionStatus = bootstrap.ai.renderer?.available === false ? "Renderer unavailable" : bootstrap.ai.status === "Request succeeded" ? "Request succeeded" : "Configured—not verified";
+-  $("#copilot-provider").textContent = bootstrap.ai.configured ? `${bootstrap.ai.provider || "AI"} · ${connectionStatus}` : "AI is not configured for this server.";
++  $("#copilot-provider").textContent = bootstrap.ai.configured ? `${bootstrap.ai.provider || "AI"} · ${connectionStatus}` : AI_OFF;
+   $("#copilot-controls").hidden = intake;
+   $("#copilot-settings-summary").textContent = $("#copilot-goal").value !== "improve" || $("#copilot-instruction").value.trim() || els.aiEvidence.value.trim() ? "Custom settings" : "";
+   $("#copilot-generate").disabled = Boolean(proposalController || proposalValidationController) || !bootstrap.ai.configured;
+@@ -4423,33 +4542,28 @@ function renderProposals() {
+   if (stale) setStatus(els.aiState, "The resume changed. Your alternatives are kept here; draft again to use the current content.", "warn");
+ }
+ 
++// One bullet is one /api/proposals call (~5k tokens), not a full Coach turn (~25k, three calls).
+ function openBulletCoach(nodeId, { fillMargin = false, generate = true } = {}) {
+   const node = findNode(store.current(), nodeId)?.node;
+-  if (node?.type !== "bullet") return;
+-  if (fillMargin) {
+-    if (proposalController || proposalValidationController) return;
+-    const evidenceTarget = `${store.current().id}/${nodeId}`;
+-    if (els.aiEvidence.dataset.target !== evidenceTarget) {
+-      els.aiEvidence.value = "";
+-      els.aiEvidence.dataset.target = evidenceTarget;
+-      evidenceInputVersion++;
+-    }
+-    marginRefine = true;
+-    proposalBundle = null;
+-    selectPreviewNode(nodeId);
+-    proposalReturnFocus = `#preview [data-draggable-node="${selectorValue(nodeId)}"]`;
+-    $("#copilot-goal").value = "fit";
+-    $("#copilot-instruction").value = "";
+-    openProposalPanel({ bullet: true });
+-    setStatus(els.aiState, "");
+-    renderProposals();
+-    if (generate) void generateProposals({ rewriteInstruction: REWRITE_GOALS.fit });
+-    return;
+-  }
+-  const request = !node.text.trim() || isBulletGuide(node.text)
+-    ? "Help me write this bullet. Ask me what I did and what results I can support."
+-    : "Improve this bullet’s wording while preserving its facts.";
+-  prepareCoachRequest(request, nodeId);
++  if (node?.type !== "bullet" || proposalController || proposalValidationController) return;
++  const evidenceTarget = `${store.current().id}/${nodeId}`;
++  if (els.aiEvidence.dataset.target !== evidenceTarget) {
++    els.aiEvidence.value = "";
++    els.aiEvidence.dataset.target = evidenceTarget;
++    evidenceInputVersion++;
++  }
++  const goal = fillMargin ? "fit" : "improve";
++  marginRefine = fillMargin;
++  proposalBundle = null;
++  selectPreviewNode(nodeId);
++  proposalReturnFocus = `#preview [data-draggable-node="${selectorValue(nodeId)}"]`;
++  $("#copilot-goal").value = goal;
++  $("#copilot-instruction").value = "";
++  openProposalPanel({ bullet: true });
++  if (bootstrap.ai.configured) setStatus(els.aiState, "");
++  else setStatus(els.aiState, AI_OFF, "error");
++  renderProposals();
++  if (generate) void generateProposals({ rewriteInstruction: REWRITE_GOALS[goal] });
+ }
+ 
+ function refineProposal(optionId, regenerate = false) {
+@@ -4557,7 +4671,7 @@ async function generateProposals({ rewriteInstruction = "", sourceDraft = "", fe
+     toast("Select a bullet first.", "warn");
+     return;
+   }
+-  if (!bootstrap.ai.configured) { setStatus(els.aiState, "Connect AI to rewrite. Your draft is kept here.", "error"); return; }
++  if (!bootstrap.ai.configured) { setStatus(els.aiState, `${AI_OFF} Your draft is kept here.`, "error"); return; }
+   const sourceText = findNode(store.current(), nodeId)?.node.text || "";
+   if ((!sourceText.trim() || isBulletGuide(sourceText)) && !els.aiEvidence.value.trim()) {
+     openProposalPanel({ bullet: true });
+@@ -4800,6 +4914,7 @@ function selectTab(tab, { focus = false, activateWorkspace = true } = {}) {
+   const writing = WRITING_TABS.includes(tab);
+   const ids = writing ? WRITING_TABS : INSPECTOR_TABS.includes(tab) ? INSPECTOR_TABS : [];
+   if (!ids.length) return;
++  if ($(`#panel-${tab}`)?.hidden) dismissStaleToast();
+   const side = writing ? "editor" : "inspector";
+   if (tab === "proposals") els.tabProposals.hidden = false;
+   else if (!writing) proposalReturnTab = tab;
+@@ -4855,16 +4970,12 @@ function clearTransientResults() {
+   intakeController = null;
+   intakeValidationController = null;
+   analysisRequestId += 1;
+-  jobRequestId += 1;
+   pendingScoreMessage = false;
+   analysis = null;
+   analysisError = "";
+   jobMatch = null;
++  jobMatchError = "";
+   proposalBundle = null;
+-  if (els.analyzeJob) {
+-    els.analyzeJob.disabled = false;
+-    els.analyzeJob.textContent = "Check match";
+-  }
+   if (els.generateProposals) {
+     els.generateProposals.disabled = !bootstrap.ai.configured || !els.aiTarget.value;
+     els.generateProposals.textContent = "Draft two proposals";
+@@ -5191,7 +5302,9 @@ function setTailoringBusy(busy) {
+   $("#clone-save-job").disabled = busy;
+   const native = store.data.resumes.find(item => item.id === els.cloneDialog.dataset.resumeId)?.documentRef;
+   els.confirmClone.textContent = coach ? "Research this job" : native ? "Edit copy for this job" : "Tailor and open copy";
+-  $("#clone-job-help").textContent = native ? "Job details will be saved with the copy for you to edit." : "Include the responsibilities and requirements. AI uses your existing experience to tailor a new copy.";
++  // AI off: Save job stays; the one note replaces the tailoring action.
++  if (!bootstrap.ai.configured && !native && !coach) els.confirmClone.hidden = true;
++  $("#clone-job-help").textContent = native ? "Job details will be saved with the copy for you to edit." : bootstrap.ai.configured ? "Include the responsibilities and requirements. AI uses your existing experience to tailor a new copy." : `${AI_OFF} Save this job now; tailoring a copy needs AI.`;
+   $("#clone-job-help").classList.toggle("visually-hidden", coach);
+   if (coach) $("#clone-job-help").textContent = "Research uses public job details. Your resume stays unchanged.";
+   if (native && form && !coach) $("#clone-dialog-title").textContent = "Edit a copy for this job";
+@@ -5248,6 +5361,10 @@ async function tailorResume(event) {
+     return;
+   }
+   const saveBeforeTailoring = Boolean(role && company);
++  if (!bootstrap.ai.configured) {
++    setStatus($("#clone-state"), `${AI_OFF} Tailoring needs AI, so your resume is unchanged. Your job details are kept here.`, "error");
++    return;
++  }
+   if (rejectedDrafts.size) {
+     setStatus($("#clone-state"), "Resolve the highlighted fields in the editor before tailoring. Your job details are kept here.", "error");
+     return;
+@@ -5291,8 +5408,11 @@ async function tailorResume(event) {
+     setTailoringBusy(false);
+     els.cloneDialog.close();
+     els.editorSections.focus({ preventScroll: true });
+-    const count = (result.changes?.reorderedGroups || 0) + (result.changes?.rewrittenBullets || 0);
+-    toast(count ? "Your tailored copy is ready." : "Copy created. AI found no supported content changes for this job.", "ok");
++    const { reorderedGroups = 0, rewrittenBullets = 0 } = result.changes || {};
++    const done = [rewrittenBullets && `${rewrittenBullets} bullet${rewrittenBullets > 1 ? "s" : ""} reworded`,
++      reorderedGroups && `${reorderedGroups} list${reorderedGroups > 1 ? "s" : ""} reordered`].filter(Boolean).join(", ");
++    const notes = (Array.isArray(result.warnings) ? result.warnings : []).filter(note => typeof note === "string" && !note.startsWith("AI found no safe"));
++    toast([done ? `Your tailored copy is ready: ${done}.` : "Copy created. AI found no supported content changes for this job.", ...notes].join(" "), notes.length ? "warn" : "ok");
+     if (!saveBeforeTailoring && result.target.company.trim()) {
+       try { await saveJob(localStorage, { role: result.target.role, company: result.target.company, jobText }); }
+       catch { toast("Your tailored copy is ready. The job could not be saved in this browser.", "warn"); }
+@@ -5311,6 +5431,7 @@ async function tailorResume(event) {
+ }
+ 
+ function refreshActiveResume({ save = true } = {}) {
++  els.toast.hidden = true; // A message about the previous resume must not linger on the next one.
+   clearTransientResults();
+   closeProposalPanel({ restoreFocus: false });
+   renderAll({ preserveFocus: false });
+@@ -5321,11 +5442,9 @@ function refreshActiveResume({ save = true } = {}) {
+ }
+ 
+ function invalidateDerivedResults() {
++  syncUnreadNotices();
+   if (analysis) renderAnalysis();
+-  if (jobMatch) {
+-    jobMatch = null;
+-    renderJobMatch();
+-  }
++  else renderScoreShortcut({ failed: Boolean(analysisError) });
+   if (proposalBundle) renderProposals();
+   if (standardizationSession && !standardizationSession.opened && els.standardizeDialog?.open) renderStandardizationResult(standardizationSession);
+   syncExportControls();
+@@ -5435,12 +5554,15 @@ async function removeResumeNode(nodeId, surface = "editor") {
+   } finally { nodeDeletionPending = false; }
+ }
+ 
++// The Actions menu is the only path that moves a bullet to another job; drag stays within its job.
++const moveOptions = nodeId => ({ toJob: findNode(store.current(), nodeId)?.node.type === "bullet" });
++
+ function moveTargets(nodeId) {
+   const targets = [];
+-  const source = childCollection(store.current(), nodeId);
++  const owners = new Set(selectionPathIds(nodeId)), options = moveOptions(nodeId);
+   const visit = (nodes, path = []) => (nodes || []).forEach(node => {
+     const name = [...path, editorNodeLabel(node) + (node.hidden ? " (hidden from resume)" : "")];
+-    if (node.id !== source?.parent?.id && moveDestination(store.current(), nodeId, node.id)) targets.push({ id: node.id, label: name.join(" / ") });
++    if (!owners.has(node.id) && moveDestination(store.current(), nodeId, node.id, options)) targets.push({ id: node.id, label: name.join(" / ") });
+     visit(node.entries || node.details || node.bullets, name);
+   });
+   visit(store.current().sections);
+@@ -5450,11 +5572,11 @@ function moveTargets(nodeId) {
+ function updateMoveDescription() {
+   const nodeId = $("#move-dialog").dataset.nodeId;
+   const select = $("#move-destination");
+-  const type = moveDestination(store.current(), nodeId, select.value)?.type;
++  const type = moveDestination(store.current(), nodeId, select.value, moveOptions(nodeId))?.type;
+   const found = findNode(store.current(), nodeId);
+   $("#move-form button[type='submit']").disabled = !type;
+   const contents = found?.node.bullets?.length;
+-  const description = contents ? `the whole group and all ${contents} bullet${contents === 1 ? "" : "s"}` : "the whole item and its contents";
++  const description = found?.node.type === "bullet" ? "this bullet" : contents ? `the whole group and all ${contents} bullet${contents === 1 ? "" : "s"}` : "the whole item and its contents";
+   $("#move-description").textContent = !type
+     ? `Choose a destination for ${description}. To change its order within ${editorNodeLabel(found.parent)}, drag the row or focus its heading and press Shift+Up or Shift+Down.`
+     : `Moves ${type !== found.node.type ? type === "bullet" ? "this item as a bullet, keeping its label and text," : "this item as a labeled row, keeping its text," : description} to the end of ${select.selectedOptions[0].textContent}. You can undo this move.`;
+@@ -5466,8 +5588,8 @@ function openMoveDialog(nodeId) {
+   const dialog = $("#move-dialog");
+   dialog.dataset.nodeId = nodeId;
+   const found = findNode(store.current(), nodeId);
+-  $("#move-dialog-title").textContent = found.node.type === "transaction" ? "Move transaction group" : ["experience", "education"].includes(found.node.type) ? "Move to another section" : "Move item";
+-  $("#move-form button[type='submit']").textContent = found.node.type === "transaction" ? "Move group" : "Move item";
++  $("#move-dialog-title").textContent = found.node.type === "bullet" ? "Move to another job" : found.node.type === "transaction" ? "Move transaction group" : ["experience", "education"].includes(found.node.type) ? "Move to another section" : "Move item";
++  $("#move-form button[type='submit']").textContent = found.node.type === "bullet" ? "Move bullet" : found.node.type === "transaction" ? "Move group" : "Move item";
+   $("#move-item-name").textContent = `${editorNodeLabel(found.node)} — currently in ${editorNodeLabel(found.parent)}.`;
+   $("#move-destination").innerHTML = '<option value="">Choose a destination…</option>' + targets.map(target => `<option value="${escapeHtml(target.id)}">${escapeHtml(target.label)}</option>`).join("");
+   updateMoveDescription();
+@@ -5475,9 +5597,9 @@ function openMoveDialog(nodeId) {
+   $("#move-destination").focus();
+ }
+ 
+-function moveToDestination(nodeId, parentId, targetId = "", position = "after", surface = "editor", isCurrent = () => true) {
++function moveToDestination(nodeId, parentId, targetId = "", position = "after", surface = "editor", isCurrent = () => true, options = {}) {
+   return structuralChange(() => {
+-    const moved = store.transferNode(nodeId, parentId, targetId, position);
++    const moved = store.transferNode(nodeId, parentId, targetId, position, options);
+     if (!moved) return false;
+     for (const id of selectionPathIds(parentId)) openNodes().add(id);
+     selectedPreviewNodeId = nodeId;
+@@ -5623,6 +5745,7 @@ function handleFieldInput(event) {
+   const target = event.target.closest("[data-node-id][data-field]");
+   if (!target || composing) return;
+   const value = target.matches("input, textarea") ? target.value : target.textContent;
++  if (target.matches(".section-title-input") && !value.trim()) { fieldError(target, new Error("Enter a section title.")); return; }
+   try {
+     if (target.matches("#preview .bullet-text")) {
+       store.setBulletContent(target.dataset.nodeId, readBulletEditor(target), { textEdit: true });
+@@ -5646,6 +5769,11 @@ function handleFieldInput(event) {
+ function handleFieldBlur(event) {
+   const target = event.target.closest("[data-node-id][data-field]");
+   if (!target) return;
++  if (target.matches(".section-title-input")) {
++    // Section titles are trimmed; an empty title restores the previous one.
++    const title = target.value.trim() || (target.dataset.originalTitle || "").trim();
++    if (title !== target.value) { target.value = title; handleFieldInput({ target }); }
++  }
+   if (target.getAttribute("aria-invalid") === "true") { store.endTextEdit(); return; }
+   if (target.isContentEditable) {
+     const value = cleanInline(target.textContent);
+@@ -5694,7 +5822,7 @@ function downloadBlob(blob, filename) {
+ 
+ function importConversionProblem(response) {
+   if (auditFindings(response.audit).some(item => item.ruleId === "unclassified-source-content")) {
+-    return "Some text could not be placed reliably, so no resume was created. Your selected file is still available to retry. You can also copy its text into New resume and review the imported result.";
++    return "Some text could not be placed reliably, so no resume was created. Try again, or choose Paste text instead and paste the text from your file.";
+   }
+   const sections = response.validation?.candidate?.sections || [];
+   if (!sections.some(section => section.type !== "personal" && section.entries?.length)) {
+@@ -5721,7 +5849,7 @@ function setImportBusy(busy, filename = "") {
+   $("#standardize-progress").hidden = !busy;
+   $("#standardize-filename").textContent = filename;
+   els.standardizeFile.disabled = busy;
+-  $("#standardize-retry").hidden = true;
++  $("#standardize-retry").hidden = $("#standardize-paste").hidden = true;
+ }
+ 
+ function resetStandardizationDialog() {
+@@ -5836,7 +5964,7 @@ async function standardizeResumeFile(file, { title = standardizationTitle } = {}
+       standardizationController = null;
+       els.standardizeFile.value = "";
+       setImportBusy(false);
+-      $("#standardize-retry").hidden = !els.standardizeDialog.open || !els.standardizeState.textContent;
++      $("#standardize-retry").hidden = $("#standardize-paste").hidden = !els.standardizeDialog.open || !els.standardizeState.textContent;
+     }
+   }
+ }
+@@ -5905,12 +6033,18 @@ function fileToBase64(file) {
+ async function importResume(payload) {
+   if (pasteImportController) return;
+   if (!payload.text.trim()) {
+-    setStatus(els.importState, "Upload a file or paste your resume text to continue.", "warn");
++    setStatus(els.importState, "Paste your resume text or upload a PDF or DOCX to continue.", "warn");
++    els.pasteResume.focus();
++    return;
++  }
++  if (payload.text.length > PASTE_LIMIT) {
++    setStatus(els.importState, `Your text is ${payload.text.length.toLocaleString()} characters; the limit is ${PASTE_LIMIT.toLocaleString()}. Remove extra content, such as references or a cover letter, then try again.`, "error");
+     els.pasteResume.focus();
+     return;
+   }
+   const controller = new AbortController();
+   pasteImportController = controller;
++  els.newDialog.setAttribute("aria-busy", "true");
+   const stateToken = store.stateToken();
+   const title = $("#new-resume-name").value.trim();
+   const controls = [$("#new-resume-name"), els.pasteResume, els.importUpload, els.newBlank];
+@@ -5925,6 +6059,7 @@ async function importResume(payload) {
+     if (result.unplacedText?.length) throw new Error("Some text could not be placed in your resume. Keep each school, role, and its details together, then try again. Your original text is still here.");
+     if (title) result.resume.title = title;
+     store.addResume(result.resume);
++    els.pasteResume.value = $("#new-resume-name").value = "";
+     store.saveVersion("Imported resume");
+     if (result.source?.parsedText && result.audit?.groups) {
+       const file = new File([result.source.parsedText], result.source.filename, { type: "text/plain" });
+@@ -5936,7 +6071,7 @@ async function importResume(payload) {
+     }
+     refreshActiveResume();
+     els.newDialog.close();
+-    toast(result.method === "source-preserved" ? "Draft created from your text. Review its sections and import notes." : "Resume imported. Review the flagged fields.", "ok");
++    toast(textToReview() ? "Draft created. Move each line in Text to review to the right section before downloading." : result.method === "source-preserved" ? "Draft created from your text. Review its sections and import notes." : "Resume imported. Review the flagged fields.", "ok");
+   } catch (error) {
+     const reason = controller.signal.aborted ? controller.signal.reason : error;
+     if (els.newDialog.open && reason?.name !== "AbortError") {
+@@ -5957,8 +6092,9 @@ async function importResume(payload) {
+     clearTimeout(timeout);
+     if (pasteImportController === controller) {
+       pasteImportController = null;
++      els.newDialog.removeAttribute("aria-busy");
+       controls.forEach(button => { button.disabled = false; });
+-      els.newBlank.textContent = els.importState.dataset.state === "error" ? "Try again" : newResumeFile || els.pasteResume.value.trim() ? "Create resume" : "Create blank resume";
++      els.newBlank.textContent = els.importState.dataset.state === "error" ? "Try again" : newResumeLabel();
+     }
+   }
+ }
+@@ -5989,9 +6125,9 @@ function bindVoice() {
+ function startVoice(target, button, status, startLabel, stopLabel, mode = "dictation") {
+   if (activeDictation || coachController) return;
+   if (target === els.coachInput) lastCoachVoiceMode = mode;
+-  if (!bootstrap.voice?.configured) {
++  if (mode !== "live" && !bootstrap.voice?.configured) {
+     status.hidden = false;
+-    setStatus(status, "Voice is not connected to the server. Configure the server-side Gemini provider, then try again. You can keep typing with Coach.", "error");
++    setStatus(status, "Voice is off on this workspace. You can keep typing with Coach.", "error");
+     syncCoachControls();
+     return;
+   }
+@@ -6102,7 +6238,8 @@ function selectReorderNode(drag, nodeId) {
+   $$(".is-dragging").forEach(item => item.classList.remove("is-dragging"));
+   selectPreviewNode(nodeId);
+   $(drag.focusSelector)?.closest(".preview-module, [data-selection-node]")?.classList.add("is-dragging");
+-  toast(`Moving ${nodeName(nodeId)}. Release to place; Escape to cancel.`);
++  // A drag shows no box: the instruction goes to the hidden live region; the line is the visual cue.
++  els.arrangeSelection.textContent = `Moving ${nodeName(nodeId)}. ${findNode(store.current(), nodeId)?.node.type === "bullet" ? "Bullets stay with their job. " : ""}Release to place; Escape to cancel.`;
+ }
+ 
+ // Hit-test the whole group, including gaps, instead of requiring a precise row hit.
+@@ -6115,12 +6252,7 @@ function reorderDestination(drag) {
+   const nodes = $$(selector, pane);
+   // Sidebar insertion follows the heading, even when its open fields fill the pane.
+   const placementRect = node => (preview ? node : $(":scope > details > summary", node) || node).getBoundingClientRect();
+-  // Crossing a section boundary carries its contents together. Returning inside
+-  // restores the original item's local destinations before anything is saved.
+-  const section = nodes.find(node => node.dataset.draggableNode === drag.sectionId);
+-  const bounds = section?.getBoundingClientRect();
+-  const nodeId = bounds && (drag.y < bounds.top || drag.y > bounds.bottom) ? drag.sectionId : drag.originNodeId;
+-  if (nodeId !== drag.nodeId) selectReorderNode(drag, nodeId);
++  // The dragged item never changes: outside its group it may only land in a compatible parent.
+   const source = childCollection(store.current(), drag.nodeId);
+   if (!source) return null;
+   // Each logical gap has one anchor, regardless of which side the pointer enters.
+@@ -6128,6 +6260,7 @@ function reorderDestination(drag) {
+     const target = childCollection(store.current(), destination.node.dataset.draggableNode);
+     const remaining = target.list.filter(node => node.id !== drag.nodeId);
+     const index = remaining.findIndex(node => node.id === destination.node.dataset.draggableNode) + (destination.position === "after" ? 1 : 0);
++    if (contactPinned(store.current(), target.list, source.index, index)) return null;
+     const anchor = remaining[index - 1] || remaining[0];
+     const node = nodes.find(node => node.dataset.draggableNode === anchor.id);
+     return {
+@@ -6191,13 +6324,10 @@ function paintReorder(drag, scroll = false, elapsed = 16) {
+     marker.dataset.position = position;
+     marker.dataset.targetId = drag.destination.node.dataset.draggableNode;
+   }
++  // The insertion line is the drag cue; the label only explains why the item can't land here.
+   const label = $("#resume-drag-label");
+-  label.textContent = drag.destination?.unchanged ? "Current position" : drag.destination?.position === "inside"
+-    ? `Move into ${nodeName(drag.destination.parentId)}` : drag.destination
+-      ? `${drag.destination.position === "before" ? "Before" : "After"} ${nodeName(drag.destination.node.dataset.draggableNode)}`
+-      : `Moving ${nodeName(drag.nodeId)}`;
+-  if (drag.destination && drag.nodeId !== drag.originNodeId) label.textContent = `${nodeName(drag.nodeId)} — ${label.textContent}`;
+-  label.dataset.valid = String(Boolean(drag.destination));
++  label.textContent = !drag.destination && document.elementFromPoint(drag.x, drag.y)?.closest("#editor-panels, .paper-stage") ? dragHint(drag.nodeId) : "";
++  label.hidden = !label.textContent;
+   label.style.left = `${Math.max(8, Math.min(drag.x + 16, innerWidth - label.offsetWidth - 8))}px`;
+   label.style.top = `${Math.max(8, Math.min(drag.y + 18, innerHeight - label.offsetHeight - 8))}px`;
+ }
+@@ -6212,9 +6342,6 @@ function activateReorder(drag) {
+   drag.capture.setPointerCapture(drag.pointerId);
+   selectReorderNode(drag, drag.nodeId);
+   document.body.classList.add("is-reordering");
+-  const label = $("#resume-drag-label");
+-  label.textContent = nodeName(drag.nodeId);
+-  label.hidden = false;
+   const tick = time => {
+     if (reorderDrag !== drag) return;
+     paintReorder(drag, true, Math.min(32, time - (drag.lastFrame || time - 16)));
+@@ -6242,7 +6369,7 @@ function bindReordering() {
+     if (!nodeId || ((childCollection(store.current(), nodeId)?.list.length || 0) < 2 && !moveTargets(nodeId).length && store.current().sections.length < 2)) return;
+     const surface = capture.closest("#preview") ? "preview" : "editor";
+     const drag = reorderDrag = {
+-      nodeId, originNodeId: nodeId, sectionId: selectionPathIds(nodeId)[1],
++      nodeId,
+       capture, surface, pointerId: event.pointerId, pointerType: event.pointerType,
+       startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY,
+       active: false, frame: 0, focusSelector: reorderFocusSelector(nodeId, surface),
+@@ -6283,9 +6410,7 @@ function bindReordering() {
+     clearDragState({ restoreFocus: true });
+     if (!drag.active) return;
+     if (!unchanged || !destination) {
+-      toast(unchanged && selectionNode(drag.nodeId)?.type === "bullet"
+-        ? "Bullet points stay with their item. Move the whole item instead."
+-        : "Move canceled. Release over a compatible section or activity.");
++      toast(unchanged ? `Move canceled. ${dragHint(drag.nodeId)}` : "Move canceled. The resume changed while dragging.");
+       return;
+     }
+     if (destination.unchanged) return;
+@@ -6321,6 +6446,12 @@ function bindReordering() {
+   document.addEventListener("dragstart", event => { if (reorderDrag) event.preventDefault(); });
+ }
+ 
++function dragHint(nodeId) {
++  return findNode(store.current(), nodeId)?.node.type === "bullet"
++    ? "Bullets stay with their job. To move one, use Move to another job… in its Actions menu."
++    : "Release over a compatible section or activity.";
++}
++
+ function reorderFocusSelector(nodeId, surface) {
+   const id = selectorValue(nodeId);
+   return surface === "preview" ? `#preview .preview-module[data-draggable-node="${id}"]`
+@@ -6617,7 +6748,7 @@ function bindStaticEvents() {
+     openLibraryResume(button.dataset.libraryOpen);
+   });
+   els.resumeLibraryNew.addEventListener("click", openNewResumeDialog);
+-  els.resumeLibraryDropzone.addEventListener("click", () => els.resumeLibraryFile.click());
++  els.resumeLibraryDropzone.addEventListener("click", () => openNewResumeDialog({ importOnly: true }));
+   for (const type of ["dragenter", "dragover"]) {
+     els.resumeLibraryDialog.addEventListener(type, (event) => {
+       if (!Array.from(event.dataTransfer?.types || []).includes("Files")) return;
+@@ -6635,14 +6766,17 @@ function bindStaticEvents() {
+     event.stopPropagation();
+     standardizeFromResumeLibrary(event.dataTransfer.files);
+   });
+-  els.resumeLibraryFile.addEventListener("change", () => standardizeFromResumeLibrary(els.resumeLibraryFile.files));
+   els.standardizeDropzone.setAttribute("role", "button");
+   els.standardizeDropzone.setAttribute("aria-controls", "standardize-file");
+   els.importFile.accept = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+   els.standardizeReadiness.tabIndex = -1;
+   els.standardizeResume.addEventListener("click", () => {
+     setHeaderToolsOpen(false, { restoreFocus: true });
+-    openStandardizationDialog();
++    openNewResumeDialog({ importOnly: true });
++  });
++  $("#standardize-paste").addEventListener("click", () => {
++    els.standardizeDialog.close();
++    openNewResumeDialog({ importOnly: true });
+   });
+   $("#edit-resume-fields").addEventListener("click", () => {
+     setHeaderToolsOpen(false);
+@@ -6795,14 +6929,30 @@ function bindStaticEvents() {
+     save: (id, content, scope) => {
+       if (scope !== store.current().id) throw new Error("Return to this bullet's resume to continue editing.");
+       store.setBulletContent(id, content, { textEdit: true });
+-      renderHeader();
+-      renderPreview();
++      const node = findNode(store.current(), id).node;
++      renderPreviewBullet(node);
+       const row = $(`[data-selection-node="${selectorValue(id)}"]`, els.editorSections);
+-      if (row) $(":scope > details > summary .bullet-heading-preview", row).textContent = editorNodeLabel(findNode(store.current(), id).node, Infinity);
++      if (row) $(":scope > details > summary .bullet-heading-preview", row).textContent = editorNodeLabel(node, Infinity);
+       invalidateDerivedResults();
+       scheduleAnalysis();
+-      clearTimeout(saveTimer);
+-      return persistLibrary();
++      scheduleSave();
++    },
++    split: (id, contents, scope, caret) => {
++      if (scope !== store.current().id) throw new Error("Return to this bullet's resume to continue editing.");
++      if (findNode(store.current(), id)?.node.hidden) { toast("Show this bullet on the resume before splitting it.", "warn"); return; }
++      let focusId = "";
++      // Focus the new bullet before the next keystroke arrives.
++      Promise.resolve(structuralChange(() => {
++        focusId = store.replaceBullets([id], contents).at(-1).id;
++        openNodes().add(focusId);
++      })).then(changed => {
++        const input = changed && $(`.bullet-editor-input[data-bullet-id="${selectorValue(focusId)}"]`, els.editorSections);
++        if (!input) return;
++        revealEditorTarget(input);
++        input.focus({ preventScroll: true });
++        setCaret(input, caret);
++        input.scrollIntoView({ block: "nearest" });
++      });
+     },
+     improve: openBulletCoach,
+     notify: toast,
+@@ -6816,6 +6966,17 @@ function bindStaticEvents() {
+   els.editorSections.addEventListener("input", handleFieldInput);
+   els.editorSections.addEventListener("focusout", handleFieldBlur);
+   els.editorSections.addEventListener("click", handleEditorAction);
++  els.editorSections.addEventListener("click", (event) => {
++    const button = event.target.closest("[data-unread-action]");
++    if (!button) return;
++    const part = button.closest(".unread-notice").dataset.unreadPart, row = button.closest("[data-selection-node]").dataset.selectionNode;
++    if (button.dataset.unreadAction === "fixed") {
++      structuralChange(() => store.dismissUnread(part), { focusSelector: `[data-selection-node="${selectorValue(row)}"] > details > summary` });
++      return;
++    }
++    if (button.dataset.unreadAction === "ai") els.pasteResume.value = activeImportLineage()?.parsedText || "";
++    void openNewResumeDialog({ importOnly: true, returnFocus: button });
++  });
+   els.editorSections.addEventListener("click", (event) => {
+     if (event.target.closest('[data-action="write-bullets"], [data-action="ai-target"], [data-bullet-action="improve"]')) return;
+     const row = event.target.closest("[data-selection-node]");
+@@ -6849,7 +7010,10 @@ function bindStaticEvents() {
+   $("#move-form").addEventListener("submit", async event => {
+     event.preventDefault();
+     const nodeId = $("#move-dialog").dataset.nodeId, parentId = $("#move-destination").value;
+-    if (await moveToDestination(nodeId, parentId, "", "after", "editor", () => $("#move-dialog").open && $("#move-dialog").dataset.nodeId === nodeId && $("#move-destination").value === parentId)) $("#move-dialog").close();
++    const label = $("#move-destination").selectedOptions[0]?.textContent;
++    if (!await moveToDestination(nodeId, parentId, "", "after", "editor", () => $("#move-dialog").open && $("#move-dialog").dataset.nodeId === nodeId && $("#move-destination").value === parentId, moveOptions(nodeId))) return;
++    $("#move-dialog").close();
++    toast(`Moved to the end of ${label}. Undo restores it.`, "ok");
+   });
+   els.editorSections.addEventListener("change", (event) => {
+     const select = event.target.closest("select[data-action='bullet-level']");
+@@ -7066,8 +7230,9 @@ function bindStaticEvents() {
+   $("#new-resume-form").addEventListener("submit", event => {
+     event.preventDefault();
+     if (pasteImportController) return;
+-    if (newResumeFile || els.pasteResume.value.trim()) {
+-      if (!newResumeFile) { importResume({ text: els.pasteResume.value, label: "Pasted resume" }); return; }
++    if (newResumeFile || els.pasteResume.value.trim() || els.newDialog.dataset.mode === "import") {
++      // No label: the server names the draft from the parsed name; a typed name still wins below.
++      if (!newResumeFile) { importResume({ text: els.pasteResume.value }); return; }
+       const title = $("#new-resume-name").value.trim();
+       openStandardizationDialog();
+       els.newDialog.close();
+@@ -7076,6 +7241,7 @@ function bindStaticEvents() {
+     }
+     try {
+       store.createFromTemplate("blank", { title: $("#new-resume-name").value });
++      $("#new-resume-name").value = "";
+       refreshActiveResume();
+       els.newDialog.close();
+     }
+@@ -7116,15 +7282,19 @@ function bindStaticEvents() {
+     if (els.cloneDialog.dataset.resumeId !== store.data.activeResumeId) return;
+     tailorReturnFocus = null;
+     els.cloneDialog.close();
+-    $("#job-match-dialog").showModal();
++    scoreView = "job";
++    selectTab("score");
++    renderAnalysis();
+     els.jobText.focus();
+   });
+-  $("#job-match-close").addEventListener("click", () => $("#job-match-dialog").close());
+-  $("#job-match-dialog").addEventListener("close", () => {
+-    if ($("#job-match-dialog").returnValue !== "edit-field") els.toggleHeaderTools.focus({ preventScroll: true });
+-    $("#job-match-dialog").returnValue = "";
++  $("#resume-library-jobs").addEventListener("click", () => {
++    // Find jobs tailors the user's own resume (current, default, then latest), never an example.
++    const latest = [...store.data.resumes].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
++    const own = [store.current(), store.data.resumes.find(item => item.id === store.data.defaultResumeId), ...latest].find(item => item && !isExample(item));
++    if (own) { openCloneDialog(own.id, { browse: true }); return; }
++    setStatus(els.resumeLibraryState, "Add your own resume first. Paste or upload it, then find jobs to tailor it for.", "warn");
++    els.resumeLibraryDropzone.focus({ preventScroll: true });
+   });
+-  $("#resume-library-jobs").addEventListener("click", () => openCloneDialog(store.data.activeResumeId, { browse: true }));
+   els.cloneResume.addEventListener("click", () => {
+     setHeaderToolsOpen(false, { restoreFocus: true });
+     openCloneDialog();
+@@ -7219,6 +7389,11 @@ function bindStaticEvents() {
+   });
+ 
+   els.downloadPdf.addEventListener("click", () => downloadResume("pdf"));
++  $("#download-review").addEventListener("click", () => {
++    const entry = textToReview()?.entries.find(item => !item.hidden);
++    setDownloadOpen(false);
++    if (entry) focusField(entry.id, "value");
++  });
+   els.downloadDocx.addEventListener("click", () => downloadResume("docx"));
+   els.backupJson.addEventListener("click", async () => {
+     try {
+@@ -7257,6 +7432,7 @@ function bindStaticEvents() {
+   els.closeProposals.addEventListener("click", () => closeProposalPanel());
+   els.reanalyze.addEventListener("click", () => runAnalysis({ announce: true }));
+   $("#review-source").addEventListener("change", () => { renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
++  for (const view of ["resume", "job"]) $(`#score-view-${view}`).addEventListener("click", () => { scoreView = view; renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
+   const reviewTabs = [...document.querySelectorAll("[data-review-detail]")];
+   for (const button of reviewTabs) button.addEventListener("click", () => { reviewDetail = button.dataset.reviewDetail; renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
+   $(".review-detail-tabs").addEventListener("keydown", event => {
+@@ -7341,12 +7517,8 @@ function bindStaticEvents() {
+   });
+   els.jobResults.addEventListener("click", (event) => {
+     const target = event.target.closest("[data-issue-node]");
+-    if (target) {
+-      $("#job-match-dialog").close("edit-field");
+-      focusField(target.dataset.issueNode, target.dataset.issueField);
+-    }
++    if (target) focusField(target.dataset.issueNode, target.dataset.issueField);
+   });
+-  els.analyzeJob.addEventListener("click", analyzeJob);
+   els.aiTarget.addEventListener("change", () => {
+     if (coachController) { syncCoachContext(); return; }
+     selectPreviewNode(els.aiTarget.value);
+@@ -7770,12 +7942,28 @@ function bindStaticEvents() {
+   // The parent sidebar can resize this iframe one frame before its window resize event.
+   new ResizeObserver(updatePreviewScale).observe($(".paper-stage"));
+   window.addEventListener("resize", () => { workspaceTransition?.skipTransition(); sizeTemplateGallery(); sizeLibraryPreview(); syncResponsiveState(); syncHeaderToolsPosition(); updatePreviewScale(); resizeCoachInput(); scheduleFitCheck(); });
+-  window.addEventListener("beforeunload", event => {
++  // A reload or close within the save delay must not lose typing: write synchronously as the page hides.
++  const flushSave = () => {
+     const flushed = !bulletEditors || bulletEditors.flush();
+-    if (flushed && !store.dirty && !store.recovery && !store.conflict && !rejectedDrafts.size && ![...coachThreads.values()].some(archive => archive.persistence.unsaved)) return;
++    if (!store.dirty || store.recovery || store.conflict || docsWorkspace?.active()) return flushed;
++    clearTimeout(saveTimer);
++    try {
++      const token = store.stateToken();
++      store.saveNowSync();
++      if (token !== store.stateToken()) renderSyncedLibrary();
++      storageError = null;
++      setStatus(els.saveState, "Saved", "ok");
++      renderStorageState();
++    } catch (error) { storageFailure(error); }
++    return flushed;
++  };
++  window.addEventListener("beforeunload", event => {
++    if (flushSave() && !store.dirty && !store.recovery && !store.conflict && !rejectedDrafts.size && ![...coachThreads.values()].some(archive => archive.persistence.unsaved)) return;
+     event.preventDefault();
+     event.returnValue = "";
+   });
++  window.addEventListener("pagehide", flushSave);
++  document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); });
+   window.addEventListener("storage", (event) => {
+     if (event.key === COACH_PERMISSION_KEY || event.key === null) updateCoachPermission(loadCoachPermission());
+     for (const archive of coachThreads.values()) archive.persistence.observe(event);
+@@ -7826,9 +8014,9 @@ function collectElements() {
+   const ids = [
+     "resume-picker", "new-resume", "clone-resume", "delete-resume", "resume-title", "undo", "redo", "save-version", "save-state", "toggle-header-tools", "header-tools-menu", "toggle-download", "download-menu",
+     "resume-library-dialog", "resume-library-search", "resume-library-results", "resume-library-grid", "resume-library-panel", "resume-library-new",
+-    "resume-library-tab-base", "resume-library-tab-tailored", "resume-library-count-base", "resume-library-count-tailored", "resume-library-file", "resume-library-dropzone", "resume-library-state",
++    "resume-library-tab-base", "resume-library-tab-tailored", "resume-library-count-base", "resume-library-count-tailored", "resume-library-dropzone", "resume-library-state",
+     "download-state", "download-pdf", "download-docx", "backup-json", "restore-json", "restore-file", "review-flags", "editor-sections", "arrange-selection",
+-    "preview", "preview-scale-toggle", "fit-state", "score-summary", "reanalyze", "issue-list", "target-role", "target-company", "job-text", "analyze-job",
++    "preview", "preview-scale-toggle", "fit-state", "score-summary", "reanalyze", "issue-list", "target-role", "target-company", "job-text",
+     "job-summary", "job-results", "ai-configuration", "ai-target", "ai-fit-mode", "ai-line-target", "ai-character-target", "ai-evidence", "mic-toggle", "generate-proposals", "voice-state",
+     "coach-messages", "coach-input", "coach-send", "coach-retry", "coach-mic", "coach-voice-state", "intake-notes", "intake-mic", "build-draft", "intake-state",
+     "consistency-summary", "consistency-list", "fix-all-consistency",
+@@ -7865,7 +8053,13 @@ export async function init() {
+     document.documentElement.style.setProperty("--paper-pad-right", `${page.marginRightIn}in`);
+     document.documentElement.style.setProperty("--paper-pad-bottom", `${page.marginBottomIn}in`);
+     document.documentElement.style.setProperty("--paper-pad-left", `${page.marginLeftIn}in`);
+-    store = new ResumeStore(bootstrap.canonicalResume, bootstrap.blankResume, localStorage, { limits: bootstrap.limits, locks: navigator.locks, seedLibrary: bootstrap.initialLibrary });
++    // The example library may name no selection, and an example is never the default.
++    const seedLibrary = bootstrap.initialLibrary?.resumes?.length ? { ...bootstrap.initialLibrary } : bootstrap.initialLibrary;
++    if (seedLibrary?.resumes?.length) {
++      seedLibrary.activeResumeId ||= seedLibrary.resumes[0].id;
++      if (!seedLibrary.resumes.some(resume => resume.id === seedLibrary.defaultResumeId && !isExample(resume))) delete seedLibrary.defaultResumeId;
++    }
++    store = new ResumeStore(bootstrap.canonicalResume, bootstrap.blankResume, localStorage, { limits: bootstrap.limits, locks: navigator.locks, seedLibrary });
+     docsWorkspace = createDocumentWorkspace({ store, api, download: downloadBlob, notify: toast,
+       onProjection: () => { renderHeader(); invalidateDerivedResults(); },
+       onFinish: () => { renderAll(); selectTab(lastEditorTool); $("#preview-edit").focus({ preventScroll: true }); },
+diff --git a/bullet-editor.mjs b/bullet-editor.mjs
+index c3d7cec..7ed0d7f 100644
+--- a/bullet-editor.mjs
++++ b/bullet-editor.mjs
+@@ -12,6 +12,11 @@ function content(node) {
+ 
+ const isGuide = text => /^[_`]{3,}$/.test(String(text || "").replace(/\s/g, ""));
+ const rewriteLabel = text => !text.trim() || isGuide(text) ? "Draft a bullet with AI" : "Rewrite with AI";
++// The Rewrite button exists only with AI on.
++const labelRewrite = (editor, text) => {
++  const rewrite = editor.querySelector('[data-bullet-action="improve"]');
++  if (rewrite) rewrite.title = rewrite.ariaLabel = rewriteLabel(text);
++};
+ const icon = paths => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+ const alignmentPaths = { left: "M4 5h16M4 10h10M4 15h16M4 20h10", center: "M4 5h16M7 10h10M4 15h16M7 20h10", right: "M4 5h16M10 10h10M4 15h16M10 20h10", justify: "M4 5h16M4 10h16M4 15h16M4 20h16" };
+ 
+@@ -20,7 +25,7 @@ const alignmentName = value => value === "default" ? "Follow document" : value[0
+ const alignmentLabel = value => `Alignment: ${alignmentName(value)}. Next: ${alignmentName(alignmentCycle[(alignmentCycle.indexOf(value) + 1) % alignmentCycle.length])}`;
+ const alignmentIcon = value => icon(`<path d="${value === "default" ? "M6 3h9l3 3v15H6V3Zm9 0v4h3M9 11h6M9 15h6" : alignmentPaths[value]}"/>`);
+ 
+-export function renderBulletEditor(node, { scope = "", defaultAlign = "left" } = {}) {
++export function renderBulletEditor(node, { scope = "", defaultAlign = "left", ai = true } = {}) {
+   if (!alignments.includes(defaultAlign)) defaultAlign = "left";
+   const key = JSON.stringify([scope, node.id]);
+   const canonical = content(node), source = JSON.stringify(canonical);
+@@ -35,7 +40,7 @@ export function renderBulletEditor(node, { scope = "", defaultAlign = "left" } =
+       <button type="button" class="quiet icon-button" data-bullet-action="align" aria-label="${alignmentLabel(align)}" title="${alignmentLabel(align)}">${align === "default" ? '<img class="figma-icon" src="assets/figma/bullet-alignment.svg" width="18" height="18" alt="" aria-hidden="true" />' : alignmentIcon(align)}</button>
+       <button type="button" class="quiet icon-button" data-bullet-action="clear" aria-label="Clear formatting" title="Clear formatting"><img class="figma-icon" src="assets/figma/bullet-clear.svg" width="18" height="18" alt="" aria-hidden="true" /></button>
+       </div>
+-      <button type="button" class="quiet icon-button bullet-rewrite" data-bullet-action="improve" aria-label="${rewriteLabel(draft.value.text)}" title="${rewriteLabel(draft.value.text)}"><span class="workspace-coach-icon" aria-hidden="true"></span></button>
++      ${ai ? `<button type="button" class="quiet icon-button bullet-rewrite" data-bullet-action="improve" aria-label="${rewriteLabel(draft.value.text)}" title="${rewriteLabel(draft.value.text)}"><span class="workspace-coach-icon" aria-hidden="true"></span></button>` : ""}
+     </div>
+     <div class="bullet-editor-link" role="group" aria-label="Edit link" hidden>
+       <label><span>Link address</span><input type="url" data-bullet-link placeholder="https://example.com" autocomplete="off" aria-label="Link address" /></label>
+@@ -104,7 +109,7 @@ export function readBulletEditor(input) {
+   return { text, formatting };
+ }
+ 
+-export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = () => {}, endEdit = () => {}, improve, notify = () => {} }) {
++export function bindBulletEditors(root, { getNode, getScope, save, split, beginEdit = () => {}, endEdit = () => {}, improve, notify = () => {} }) {
+   const doc = root.ownerDocument || root, ranges = new WeakMap(), composing = new WeakSet(), controller = new AbortController();
+   let applyingCommand = false;
+   const on = (target, type, listener, options = {}) => target.addEventListener(type, listener, { ...options, signal: controller.signal });
+@@ -144,9 +149,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
+     }
+     draft.value = value; draft.dirty = draft.persistFailed || JSON.stringify(value) !== draft.source;
+     drafts.set(key, draft);
+-    const rewrite = editor.querySelector('[data-bullet-action="improve"]');
+-    rewrite.title = rewriteLabel(value.text);
+-    rewrite.setAttribute("aria-label", rewrite.title);
++    labelRewrite(editor, value.text);
+     if (!node) throw new Error("This bullet is no longer active. Return to its resume to continue editing.");
+     return draft;
+   };
+@@ -216,7 +219,9 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
+     } catch (error) { return report(editor, error); }
+   };
+   const command = (editor, action, value = null) => {
+-    restore(editor);
++    // Fast typing outruns selectionchange: a live caret in this editor wins over the cached range.
++    const input = inputFor(editor), selection = doc.getSelection();
++    if (doc.activeElement !== input || !selection?.rangeCount || !input.contains(selection.anchorNode)) restore(editor);
+     applyingCommand = true;
+     try {
+       doc.execCommand("styleWithCSS", false, false);
+@@ -226,6 +231,28 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
+     inputFor(editor).dataset.bulletTouched = "true";
+     commit(editor); capture(editor); pressed(editor);
+   };
++  // Enter and multi-line paste split the bullet at the caret into new bullets, as on the paper.
++  const splitBullet = (editor, lines, caret) => {
++    const input = inputFor(editor), selection = doc.getSelection();
++    if (!selection?.rangeCount || !input.contains(selection.anchorNode)) restore(editor);
++    input.dataset.bulletTouched = "true";
++    if (!commit(editor)) return;
++    const range = doc.getSelection().getRangeAt(0);
++    const part = before => {
++      const piece = doc.createRange();
++      piece.selectNodeContents(input);
++      if (before) piece.setEnd(range.startContainer, range.startOffset); else piece.setStart(range.endContainer, range.endOffset);
++      return piece.cloneContents();
++    };
++    const contents = lines.map((line, index) => {
++      const span = doc.createElement("span");
++      span.style.textAlign = input.style.textAlign;
++      span.dataset.bulletAlign = input.dataset.bulletAlign;
++      span.append(index ? "" : part(true), line, index === lines.length - 1 ? part(false) : "");
++      return readBulletEditor(span);
++    });
++    split(input.dataset.bulletId, contents, editor.dataset.bulletScope, caret);
++  };
+   const syncAlignment = editor => {
+     const button = editor.querySelector('[data-bullet-action="align"]');
+     const value = inputFor(editor).dataset.bulletAlign;
+@@ -284,8 +311,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
+         input.style.textAlign = value.formatting?.align || editor.dataset.bulletDefaultAlign;
+         syncAlignment(editor);
+         link.hidden = true; button.hidden = true; ranges.delete(editor); status(editor, "Current text restored");
+-        const rewrite = editor.querySelector('[data-bullet-action="improve"]');
+-        rewrite.title = rewriteLabel(value.text); rewrite.setAttribute("aria-label", rewrite.title);
++        labelRewrite(editor, value.text);
+         restore(editor); pressed(editor); return;
+       }
+       if (action === "improve") { if (await finish(editor, true)) await improve(input.dataset.bulletId); return; }
+@@ -328,7 +354,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
+       } else if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+         event.preventDefault(); event.stopPropagation(); finish(editor);
+       } else if (event.key === "Enter" && event.target.matches(".bullet-editor-input")) {
+-        event.preventDefault(); command(editor, "insertText", " ");
++        event.preventDefault(); splitBullet(editor, ["", ""], 0);
+       } else if (event.key === "Enter" && event.target.matches("[data-bullet-link]")) {
+         event.preventDefault(); editor.querySelector('[data-bullet-action="apply-link"]').click();
+       }
+@@ -339,14 +365,18 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
+     if (!input) return;
+     event.preventDefault(); event.stopPropagation();
+     const text = (event.clipboardData || event.dataTransfer)?.getData("text/plain") || "";
+-    const editor = input.closest(".bullet-rich-editor"); capture(editor);
+-    try { command(editor, "insertText", text.replace(/[\r\n]+/g, " ")); } catch (error) { report(editor, error); }
++    // Blank lines (and the trailing newline Word and Docs add) never become empty bullets.
++    const editor = input.closest(".bullet-rich-editor"), lines = text.replace(/\r\n?/g, "\n").split("\n").filter(line => line.trim());
++    try {
++      if (type === "paste" && lines.length > 1) splitBullet(editor, lines, lines.at(-1).length);
++      else { capture(editor); command(editor, "insertText", lines.join(" ")); }
++    } catch (error) { report(editor, error); }
+   });
+   const cleanup = () => controller.abort();
+   cleanup.syncNode = node => {
+     for (const editor of root.querySelectorAll(".bullet-rich-editor")) {
+       if (inputFor(editor).dataset.bulletId !== node.id || editor.contains(doc.activeElement) || drafts.get(editor.dataset.bulletDraft)?.dirty) continue;
+-      editor.outerHTML = renderBulletEditor(node, { scope: editor.dataset.bulletScope, defaultAlign: editor.dataset.bulletDefaultAlign });
++      editor.outerHTML = renderBulletEditor(node, { scope: editor.dataset.bulletScope, defaultAlign: editor.dataset.bulletDefaultAlign, ai: !!editor.querySelector(".bullet-rewrite") });
+     }
+   };
+   cleanup.recoveryDrafts = () => Object.fromEntries([...drafts].filter(([, draft]) => draft.dirty || draft.persistFailed || draft.error).map(([key, draft]) => [key, { value: draft.value, error: draft.error }]));
+diff --git a/docs-render.css b/docs-render.css
+index 0c8fd7c..65e5ee1 100644
+--- a/docs-render.css
++++ b/docs-render.css
+@@ -4,3 +4,5 @@
+ @font-face { font-family: Garamond; src: url('/fonts/garamond-bold-italic.ttf'); font-weight: 700; font-style: italic; }
+ html, body { margin: 0; padding: 0; background: white; }
+ #document-toolbar { display: none !important; }
++/* SuperDoc prints each link URL after its text; a resume shows the link text only. */
++@media print { .superdoc-link::after { content: none !important; } }
+diff --git a/index.html b/index.html
+index f37cf1d..707bbd1 100644
+--- a/index.html
++++ b/index.html
+@@ -7,7 +7,6 @@
+     <title>Resume Builder | Wall Street Prep</title>
+     <link rel="icon" href="assets/brand/wsp-favicon.svg" type="image/svg+xml" />
+     <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+-    <link rel="modulepreload" href="voice-orb.bundle.js" />
+     <link rel="stylesheet" href="styles.css" />
+     <link rel="stylesheet" href="crm.css" />
+     <link rel="stylesheet" href="docs-workspace.css" />
+@@ -22,7 +21,6 @@
+         <p id="startup-message" hidden></p>
+         <details id="startup-recovery">
+           <summary>Having trouble opening?</summary>
+-          <p id="startup-help">Check your connection and try again. Your saved resumes have not been cleared.</p>
+           <form method="get"><button id="startup-retry" type="submit" class="primary">Try again</button></form>
+         </details>
+         <noscript>Enable JavaScript to open Resume Builder. Your saved resumes remain in this browser.</noscript>
+@@ -72,6 +70,7 @@
+             <button id="download-pdf" type="button" class="quiet header-menu-action" aria-label="Download PDF"><img class="figma-icon" src="assets/figma/export-pdf.svg" width="20" height="20" alt="" /><span>Download PDF</span></button>
+             <button id="download-docx" type="button" class="quiet header-menu-action" aria-label="Download DOCX"><img class="figma-icon" src="assets/figma/export-docx.svg" width="20" height="20" alt="" /><span>Download DOCX</span></button>
+             <p id="download-state" role="status" aria-live="polite"></p>
++            <button id="download-review" type="button" class="secondary" hidden>Show Text to review</button>
+           </div>
+         </div>
+         <div id="header-tools-menu" class="header-tools-menu" popover="manual" role="region" tabindex="-1" aria-label="Resume actions" hidden>
+@@ -83,7 +82,7 @@
+             <button id="docs-mode-ai" type="button" class="quiet header-menu-action" aria-pressed="true"><span class="workspace-coach-icon" aria-hidden="true"></span>Coach</button>
+             <button id="edit-resume-fields" type="button" class="quiet header-menu-action"><img class="figma-icon" src="assets/figma/menu-fields.svg" width="20" height="20" alt="" />Resume fields</button>
+             <button id="open-page-settings" type="button" class="quiet header-menu-action"><img class="figma-icon" src="assets/figma/menu-page-setup.svg" width="20" height="20" alt="" />Page setup</button>
+-            <button id="standardize-resume" type="button" class="quiet header-menu-action" aria-haspopup="dialog" aria-controls="standardize-dialog"><img class="figma-icon" src="assets/figma/menu-upload.svg" width="20" height="20" alt="" />Upload resume</button>
++            <button id="standardize-resume" type="button" class="quiet header-menu-action" aria-haspopup="dialog" aria-controls="new-dialog"><img class="figma-icon" src="assets/figma/menu-upload.svg" width="20" height="20" alt="" />Paste or upload resume</button>
+             <button id="new-resume" type="button" class="quiet header-menu-action" aria-haspopup="dialog" aria-controls="new-dialog"><img class="figma-icon" src="assets/figma/menu-new.svg" width="20" height="20" alt="" />New resume</button>
+           </div>
+           <div class="header-menu-section" role="group" aria-label="Versions">
+@@ -238,7 +237,7 @@
+                     </button>
+                   </div>
+                 </div>
+-                <p id="ai-configuration" class="configuration-note visually-hidden" role="status" hidden></p>
++                <p id="ai-configuration" class="configuration-note" role="status" hidden></p>
+                 <p id="coach-input-help" class="visually-hidden">Enter to send. Shift+Enter for a new line. Coach receives the current resume, its rendered page image, and your selected block when you send. Coach can draft bullets, delete sections, and change organization or formatting according to your permission setting. Ask before changes requires Apply; Full control opens app views and applies new validated drafts; Read only prevents edits. Undo restores applied changes.</p>
+               </div>
+             </section>
+@@ -259,7 +258,7 @@
+             <label class="preview-zoom" for="preview-zoom"><span>Zoom</span><select id="preview-zoom" aria-label="Resume zoom"><option value="fit">Fit page</option><option value="width">Fit width</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
+           </div>
+           <aside class="preview-quick-actions" aria-label="Resume review shortcut">
+-            <button id="preview-score" type="button" class="secondary preview-score" aria-controls="panel-score" aria-label="Open resume checks"><span class="score-gauge" aria-hidden="true">…</span><span>Resume checks</span></button>
++            <button id="preview-score" type="button" class="secondary preview-score" aria-controls="panel-score" aria-label="Open resume checks"><span class="score-gauge" aria-hidden="true">…</span><span>Resume score</span></button>
+           </aside>
+         </header>
+         <div id="page-toolbar" class="page-toolbar" role="group" aria-label="Document editing" hidden>
+@@ -344,7 +343,10 @@
+           <section id="panel-score" class="inspector-panel" role="tabpanel" aria-labelledby="tab-score">
+             <h2 class="review-report-heading visually-hidden">Resume review</h2>
+             <div class="review-score-card">
+-              <div id="score-summary" class="score-summary" aria-live="polite"></div>
++              <div id="score-summary" class="score-summary" role="group" aria-label="Scores">
++                <button id="score-view-resume" type="button" class="score-view" aria-pressed="true"><span class="review-score-ring" aria-hidden="true"></span><span>Resume score</span></button>
++                <button id="score-view-job" type="button" class="score-view" aria-pressed="false"><span class="review-score-ring" aria-hidden="true"></span><span>Skill match</span></button>
++              </div>
+               <div class="review-score-copy">
+                 <h3 id="review-assessment-title" class="visually-hidden">Resume checks</h3>
+                 <label class="review-selector" for="review-source"><span class="visually-hidden">Checklist view</span><select id="review-source"><option value="checks">Format &amp; structure</option><option value="ai">AI content &amp; layout</option></select></label>
+@@ -363,6 +365,14 @@
+               <button id="tab-consistency" type="button" role="tab" aria-selected="false" aria-controls="panel-consistency" tabindex="-1" data-review-detail="consistency">Consistency</button>
+             </div>
+             <div id="review-detail-scroll">
++            <section id="panel-job" aria-label="Skill match">
++              <p>Skill match compares a job description with your resume wording. Your resume stays unchanged.</p>
++              <label for="target-role">Target role<input id="target-role" placeholder="Investment Banking Summer Analyst" /></label>
++              <label for="target-company">Target company<input id="target-company" placeholder="Company name" /></label>
++              <label for="job-text">Job description<textarea id="job-text" rows="8" placeholder="Paste the full job description"></textarea></label>
++              <div id="job-summary" class="job-summary" aria-live="polite"></div>
++              <ul id="job-results" class="job-results"></ul>
++            </section>
+             <div role="tabpanel" aria-labelledby="review-analysis-tab" tabindex="0" id="issue-list" class="issue-list"></div>
+             <section id="panel-consistency" class="review-consistency" role="tabpanel" aria-labelledby="tab-consistency" tabindex="0" hidden>
+               <div class="panel-heading-row">
+@@ -385,11 +395,11 @@
+                 <div id="review-flags" class="review-flags" aria-live="polite"></div>
+               </details>
+               <details class="score-rubric"><summary>About these assessments</summary>
+-                <p>No overall score is shown until the current writing, structure and finished page have been assessed. Format and structure checks list specific deductions; passing them alone never earns a resume 100.</p>
+-                <p>WSP conventions include a LinkedIn profile, at most five main bullets per role, dated leadership activities and clear deal attribution. The bullet-end target reuses Refine’s 0.25–3 pt gap; short endings do not prove poor writing. Never invent details or add filler to satisfy a check.</p>
+-                <p>Missing essentials can cap the score at 59. Import or page-overflow problems can cap it at 39.</p>
+-                <p>The AI checklist reviews the writing, supporting evidence and rendered page. Every check is shown with its status and available evidence. Uncertain checks prevent a complete score. Job fit is not applicable without a job description.</p>
+-                <p>Saved assessments apply to the resume, rubric and settings that were checked. Changes require a new assessment. The AI result cannot exceed the format and structure limit; neither is an employer ATS score or a prediction of hiring success.</p>
++                <p>The resume score needs no AI. Four parts come from exporting your resume to PDF and reading it back with this app’s resume parser: contact details, section headings, roles, schools and dates, and readable text. Each field it reads differently from what you wrote is listed with the likely cause; usually the file’s layout, not you. The fifth part is content checks against WSP conventions.</p>
++                <p>WSP conventions include a LinkedIn profile, at most five main bullets per role, dated leadership activities and clear deal attribution. Bullet-end length is advice and costs no points. Never invent details or add filler to satisfy a check.</p>
++                <p>Skill match compares your resume wording with the job description you paste. Required items count three times as much as others, and a partial match counts half. A skill named only in your Skills section counts as partial.</p>
++                <p>The AI assessment, under AI content &amp; layout, reviews your writing, evidence and finished page. It is separate from the resume score and never replaces it.</p>
++                <p>This app’s parser is not an employer’s applicant tracking system; real systems differ. No score predicts hiring success.</p>
+               </details>
+               <button id="reanalyze" type="button" class="quiet compact">Check again</button>
+             </div>
+@@ -453,8 +463,8 @@
+           <div class="resume-library-create">
+             <button id="resume-library-jobs" type="button" class="secondary" aria-controls="clone-dialog" aria-haspopup="dialog"><img class="figma-icon" src="assets/figma/library-jobs.svg" width="18" height="18" alt=""><span>Find jobs</span></button>
+             <button id="resume-library-new" type="button" class="primary"><img class="figma-icon" src="assets/figma/library-add.svg" width="18" height="18" alt=""><span>New resume</span></button>
+-            <button id="resume-library-dropzone" type="button" class="resume-library-dropzone secondary" aria-controls="resume-library-file" aria-describedby="resume-library-upload-description resume-library-state">
+-              <img class="figma-icon" src="assets/figma/library-upload.svg" width="18" height="18" alt=""><span>Upload</span>
++            <button id="resume-library-dropzone" type="button" class="resume-library-dropzone secondary" aria-haspopup="dialog" aria-controls="new-dialog" aria-describedby="resume-library-upload-description resume-library-state">
++              <img class="figma-icon" src="assets/figma/library-upload.svg" width="18" height="18" alt=""><span>Paste or upload</span>
+             </button>
+           </div>
+         </header>
+@@ -470,8 +480,7 @@
+             <input id="resume-library-search" type="search" placeholder="Search resumes" autocomplete="off" />
+           </label>
+         </div>
+-        <p id="resume-library-upload-description" class="visually-hidden">Choose a PDF or DOCX, or drop it in this window.</p>
+-        <input id="resume-library-file" type="file" accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx" hidden />
++        <p id="resume-library-upload-description" class="visually-hidden">Paste your resume text or choose a PDF or DOCX. You can also drop a file in this window.</p>
+         <p id="resume-library-state" class="inline-status" role="status" aria-live="polite"></p>
+ 
+         <section id="resume-library-panel" class="resume-library-panel" role="tabpanel" aria-labelledby="resume-library-tab-base">
+@@ -552,16 +561,20 @@
+           <button id="new-resume-close" type="button" value="cancel" class="quiet icon-button" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+         </header>
+         <section id="new-resume-import" aria-label="Resume content">
++          <div class="new-resume-paste-label">
++            <label id="paste-resume-label" for="paste-resume">Paste resume text</label>
++            <span id="paste-resume-count" data-state="idle"></span>
++          </div>
++          <p id="paste-resume-help">Copy everything from your resume and paste it here. We sort it into sections and open it in the editor.</p>
+           <div id="new-resume-composer" class="new-resume-composer">
+-            <label id="paste-resume-label" class="visually-hidden" for="paste-resume">Paste your resume text or drop a PDF or DOCX</label>
+-            <textarea id="paste-resume" rows="5" placeholder="Paste your resume text here, or drop a PDF or DOCX." autofocus></textarea>
++            <textarea id="paste-resume" rows="5" aria-describedby="paste-resume-help paste-resume-count" autofocus></textarea>
+             <div id="new-resume-attachment" class="new-resume-attachment" hidden>
+               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5v18h14V8Zm0 0v5h5M8 12h8m-8 4h8"/></svg>
+               <div><strong id="new-resume-filename" aria-live="polite"></strong><span>Ready to import</span></div>
+               <button id="import-remove" type="button" class="quiet icon-button" aria-label="Remove file" title="Remove file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+             </div>
+-            <button id="import-upload" type="button" class="quiet" aria-label="Upload file, PDF or DOCX" title="Upload a PDF or DOCX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></svg></button>
+           </div>
++          <button id="import-upload" type="button" class="secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></svg><span>Upload PDF or DOCX</span></button>
+           <input id="import-file" type="file" accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx" hidden />
+         </section>
+         <label class="new-resume-name-label" for="new-resume-name">Resume name <span>(optional)</span><input id="new-resume-name" autocomplete="off" placeholder="Untitled resume" /></label>
+@@ -595,6 +608,7 @@
+           </div>
+           <p id="standardize-state" class="inline-status" role="status" aria-live="polite" data-state="idle"></p>
+           <button id="standardize-retry" type="button" class="secondary" hidden>Try again</button>
++          <button id="standardize-paste" type="button" class="quiet" aria-haspopup="dialog" aria-controls="new-dialog" hidden>Paste text instead</button>
+         </section>
+         <section id="standardize-audit" class="standardize-source" aria-labelledby="standardize-readiness" hidden>
+           <h3 id="standardize-readiness" tabindex="-1">Original file</h3>
+@@ -631,22 +645,6 @@
+       </form>
+     </dialog>
+ 
+-    <dialog id="job-match-dialog" class="resume-dialog" aria-labelledby="job-match-title">
+-      <div class="dialog-shell">
+-        <header><h2 id="job-match-title">Check job match</h2><button id="job-match-close" type="button" class="quiet icon-button" aria-label="Close job match"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+-        <p>Compare this resume with a job description. Your resume wording stays unchanged.</p>
+-          <section id="panel-job" aria-label="Job match">
+-            <label for="target-role">Target role<input id="target-role" placeholder="Investment Banking Summer Analyst" /></label>
+-            <label for="target-company">Target company<input id="target-company" placeholder="Company name" /></label>
+-            <label for="job-text">Job description<textarea id="job-text" rows="10" placeholder="Paste the full job description"></textarea></label>
+-            <button id="analyze-job" type="button" class="secondary full">Check match</button>
+-            <div id="job-summary" class="job-summary" aria-live="polite"></div>
+-            <div id="job-results" class="job-results"></div>
+-          </section>
+-
+-      </div>
+-    </dialog>
+-
+     <dialog id="clone-dialog" class="resume-dialog" aria-labelledby="clone-dialog-title">
+       <form id="clone-form" class="dialog-shell tailor-shell">
+         <header>
+@@ -663,7 +661,7 @@
+           <div class="tailor-job-filters">
+             <label class="tailor-job-company-filter"><span class="visually-hidden">Filter by company</span><select id="clone-job-filter" aria-label="Filter by company"><option value="">All companies</option></select></label>
+             <label class="tailor-job-search"><img class="figma-icon" src="assets/figma/job-search.svg" width="20" height="20" alt="" aria-hidden="true" /><span class="visually-hidden">Search jobs</span><input id="clone-job-search" type="search" placeholder="Search jobs" autocomplete="off" /></label>
+-            <button id="clone-refresh-jobs" type="button" class="quiet icon-button" aria-label="Refresh openings" title="Refresh openings"><img class="figma-icon job-refresh-image" src="assets/figma/job-refresh-generated.png" width="28" height="28" alt="" aria-hidden="true" /></button>
++            <button id="clone-refresh-jobs" type="button" class="quiet icon-button" aria-label="Refresh openings" title="Refresh openings"><img class="figma-icon" src="assets/figma/job-refresh.svg" width="20" height="20" alt="" aria-hidden="true" /></button>
+           </div>
+           <div class="tailor-job-filters tailor-job-detail-filters">
+             <label for="clone-job-location">Location<select id="clone-job-location" aria-label="Location"><option value="">All cities</option></select></label>
+diff --git a/state.mjs b/state.mjs
+index 0f46f74..58a9318 100644
+--- a/state.mjs
++++ b/state.mjs
+@@ -69,6 +69,25 @@ export function findNode(resume, nodeId) {
+   return walk(resume.sections);
+ }
+ 
++// Parts the importer couldn't read (source.unread): "contact" or a section id, each with a reason. Editing a
++// part or saying it's fixed clears it; an entry for a deleted section is dropped (the server prunes alike).
++export function unreadParts(resume) {
++  const parts = new Set(["contact", ...resume.sections.map(section => section.id)]);
++  return (resume.source.unread || []).filter(item => parts.has(item.part));
++}
++
++function clearUnread(resume, part) {
++  if (!resume.source.unread) return;
++  const unread = unreadParts(resume).filter(item => item.part !== part);
++  if (unread.length) resume.source.unread = unread;
++  else delete resume.source.unread;
++}
++
++const unreadPartOf = (resume, nodeId) => {
++  const section = resume.sections.find(item => item.id !== nodeId && findNode({ sections: [item] }, nodeId)); // Renaming isn't fixing.
++  return section?.type === "personal" ? "contact" : section?.id;
++};
++
+ export function editorItemHidden(node) {
+   return node.hidden || (node.type === "personal" && Array.isArray(node.entries) && node.entries.length > 0 && node.entries.every(entry => entry.hidden));
+ }
+@@ -107,13 +126,13 @@ function repairLegacyTransactionOwner(resume) {
+ }
+ 
+ // All move surfaces use the same destinations; structured activities stay intact.
+-export function moveDestination(resume, nodeId, parentId) {
++export function moveDestination(resume, nodeId, parentId, { toJob = false } = {}) {
+   const source = childCollection(resume, nodeId);
+   const parent = findNode(resume, parentId)?.node;
+   if (!source?.parent || !parent || nodeId === parentId) return null;
+   const node = source.list[source.index];
+-  // A bullet's claims belong to its item; move the complete item instead.
+-  if (node.type === "bullet" && source.parent.id !== parentId) return null;
++  // A bullet's claims belong to its item; only the explicit "Move to another job" action moves one to another job.
++  if (node.type === "bullet" && source.parent.id !== parentId && !(toJob && parent.type === "experience")) return null;
+   if (node.type === "transaction" && Array.isArray(source.parent.bullets) && source.parent.id !== parentId) return null;
+   if (Array.isArray(parent.entries)) {
+     if (parent.type === "experience" && ["experience", "transaction"].includes(node.type)) return { list: parent.entries, type: node.type };
+@@ -130,6 +149,9 @@ export function moveDestination(resume, nodeId, parentId) {
+   return null;
+ }
+ 
++// The contact header stays first on the page.
++export const contactPinned = (resume, list, from, to) => list === resume.sections && list[0]?.type === "personal" && from !== to && (from === 0 || to === 0);
++
+ function snapshot(resume) {
+   return deepClone(resume);
+ }
+@@ -187,7 +209,9 @@ function validCandidateShape(resume, { allowImportSourceProvenance = false, allo
+     || !isText(resume.createdAt, true)
+     || !isText(resume.updatedAt, true)
+     || !Number.isInteger(resume.revision) || resume.revision < 0
+-    || !hasKeys(resume.source, ["kind", "label", "needsReview"], ["sha256", "sizeBytes"])
++    || !hasKeys(resume.source, ["kind", "label", "needsReview"], ["sha256", "sizeBytes", "unread"])
++    || (Object.hasOwn(resume.source, "unread") && !(Array.isArray(resume.source.unread) && resume.source.unread.length <= 20
++      && resume.source.unread.every(item => hasKeys(item, ["part", "reason"]) && isText(item.part, true) && isText(item.reason, true, 200))))
+     || !isText(resume.source.kind, true) || !isText(resume.source.label)
+     || typeof resume.source.needsReview !== "boolean"
+     || ((allowImportSourceProvenance || Object.hasOwn(resume.source, "sha256") || Object.hasOwn(resume.source, "sizeBytes")) && (!hex64(resume.source.sha256)
+@@ -368,6 +392,7 @@ export class ResumeStore {
+   }
+ 
+   touch(resume = this.current()) {
++    clearUnread(resume, null);
+     resume.revision = Number(resume.revision || 0) + 1;
+     resume.updatedAt = now();
+     this.generation += 1;
+@@ -529,7 +554,10 @@ export class ResumeStore {
+     if (asNewResume) {
+       next.id = uid("resume");
+       next.kind = "base";
+-      next.title = title.trim() || (next.source.label || "Imported resume").replace(/\.(pdf|docx)$/i, "") || "Imported resume";
++      // Like a paste: the person's name when one was read (all-caps headers in title case), else the file name.
++      const name = String(next.sections?.find(section => section.type === "personal")?.entries?.[0]?.name || "").trim();
++      const personName = name === name.toUpperCase() ? name.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, letter => letter.toUpperCase()) : name;
++      next.title = title.trim() || personName || (next.source.label || "Imported resume").replace(/\.(pdf|docx)$/i, "") || "Imported resume";
+       next.target = { role: "", company: "", jobText: "" };
+       next.baseResumeId = null;
+       next.createdAt = now();
+@@ -576,6 +604,7 @@ export class ResumeStore {
+     if (found.node[field] === value) return;
+     found.node[field] = value;
+     if (found.node.type === "bullet" && field === "text") delete found.node.formatting;
++    clearUnread(this.current(), unreadPartOf(this.current(), nodeId));
+     this.touch();
+   }
+ 
+@@ -592,6 +621,7 @@ export class ResumeStore {
+       node.text = text;
+       if (normalized) node.formatting = normalized;
+       else delete node.formatting;
++      clearUnread(this.current(), unreadPartOf(this.current(), nodeId));
+     };
+     if (textEdit) {
+       this.beginTextEdit();
+@@ -901,6 +931,7 @@ export class ResumeStore {
+       targetIndex = position ? target.index + (position === "after" ? 1 : 0) - (source.index < target.index ? 1 : 0) : target.index;
+     }
+     if (targetIndex < 0 || targetIndex >= source.list.length || targetIndex === source.index) return false;
++    if (contactPinned(this.current(), source.list, source.index, targetIndex)) throw new Error("Contact information stays at the top of the resume.");
+     this.mutate(() => {
+       const [item] = source.list.splice(source.index, 1);
+       source.list.splice(targetIndex, 0, item);
+@@ -908,10 +939,10 @@ export class ResumeStore {
+     return true;
+   }
+ 
+-  transferNode(nodeId, parentId, targetId = "", position = "after") {
++  transferNode(nodeId, parentId, targetId = "", position = "after", { toJob = false } = {}) {
+     const resume = this.current();
+     const source = childCollection(resume, nodeId);
+-    const destination = moveDestination(resume, nodeId, parentId);
++    const destination = moveDestination(resume, nodeId, parentId, { toJob });
+     if (!destination) throw new Error(["bullet", "transaction"].includes(source?.list[source.index]?.type)
+       ? "Bullets and transaction groups stay with their item. Move the whole item instead."
+       : "Choose a compatible section or activity for this item.");
+@@ -936,6 +967,10 @@ export class ResumeStore {
+     return true;
+   }
+ 
++  dismissUnread(part) {
++    this.mutate(resume => clearUnread(resume, part));
++  }
++
+   clearReviewFlag(flagId) {
+     this.mutate((resume) => {
+       resume.reviewFlags = (resume.reviewFlags || []).filter((flag) => flag.id !== flagId);
+@@ -1076,7 +1111,17 @@ export class ResumeStore {
+     if (this.recovery && !reset) throw stateError("recovery-required", this.loadError);
+     if (!this.storage || !this.locks?.request) throw stateError("storage-unavailable", "Exclusive browser storage locking is unavailable. Download your draft.");
+     const token = replace ? canonicalJson(this.data) : null;
+-    return this.locks.request(`${STORAGE_KEY}:write`, {mode: "exclusive"}, () => {
++    return this.locks.request(`${STORAGE_KEY}:write`, {mode: "exclusive"}, () => this.write(next, { replace, reset, token }));
++  }
++
++  // A hiding page cannot wait for the cross-tab lock, so it runs the same synchronous merge and write directly.
++  saveNowSync() {
++    if (this.recovery) throw stateError("recovery-required", this.loadError);
++    if (!this.storage) throw stateError("storage-unavailable", "Browser storage is unavailable. Download your draft.");
++    return this.write();
++  }
++
++  write(next, { replace = false, reset = false, token = null } = {}) {
+       const saved = this.storage.getItem(STORAGE_KEY);
+       const external = saved !== this.loadedText;
+       if (external && replace) {
+@@ -1096,7 +1141,6 @@ export class ResumeStore {
+       else if (external) this.acceptSync(staged, raw);
+       else { this.data.libraryRevision = staged.libraryRevision; this.loadedText = raw; this.dirty = false; this.conflict = false; }
+       return true;
+-    });
+   }
+ 
+   async restoreBackup(backup) {
+@@ -1109,18 +1153,25 @@ export class ResumeStore {
+   async saveNow() { return this.persist(); }
+ }
+ 
+-// ponytail: whole-library validation is bounded by bootstrap size; use incremental validation only if typing latency warrants it.
+ // One rollback boundary also covers existing operations whose callbacks capture live nodes.
++// Typing only changes the active resume and the text checkpoint, so a keystroke snapshots and
++// validates that resume alone; persist() still validates the whole library before every write.
++const typing = (method, args) => ["setField", "setResumeField", "setTarget"].includes(method) || (method === "setBulletContent" && args[2]?.textEdit === true);
+ for (const method of ["mutate", "setField", "setBulletContent", "setResumeField", "setTarget", "undo", "redo", "activate", "addResume", "deleteCurrent", "saveVersion", "restoreVersion", "setDefaultResume", "addNote", "resolveNote", "acceptDocumentProjection", "commitDocumentRef"]) {
+   const operation = ResumeStore.prototype[method];
+   ResumeStore.prototype[method] = function (...args) {
+-    const before = deepClone({data: this.data, undoStack: this.undoStack, redoStack: this.redoStack, textCheckpoint: this.textCheckpoint, generation: this.generation, dirty: this.dirty});
++    const state = {undoStack: this.undoStack, redoStack: this.redoStack, textCheckpoint: this.textCheckpoint, generation: this.generation, dirty: this.dirty};
++    const index = typing(method, args) ? this.data.resumes.indexOf(this.current()) : -1;
++    const before = index < 0 ? deepClone({data: this.data, ...state}) : {...state, undoStack: [...state.undoStack], redoStack: [...state.redoStack], resume: deepClone(this.data.resumes[index])};
+     try {
+       const result = operation.apply(this, args);
+-      migrateLibrary(this.data);
++      if (index < 0) migrateLibrary(this.data);
++      else if (!safeJson(this.data.resumes[index]) || !validCandidateShape(this.data.resumes[index], {allowMetadata: true})) throw stateError("invalid-library", "Resume content is invalid.");
+       return result;
+     } catch (error) {
+-      Object.assign(this, before);
++      const {resume, ...rest} = before;
++      if (resume) this.data.resumes[index] = resume;
++      Object.assign(this, rest);
+       throw error;
+     }
+   };
+diff --git a/styles.css b/styles.css
+index d208ee7..b6b18a7 100644
+--- a/styles.css
++++ b/styles.css
+@@ -1256,8 +1256,6 @@ body.is-reordering * { cursor: grabbing !important; user-select: none !important
+   pointer-events: none;
+ }
+ 
+-#resume-drag-label[data-valid="false"] { opacity: .65; }
+-
+ .editor-disclosure-summary {
+   cursor: grab;
+   user-select: none;
+@@ -4201,7 +4199,6 @@ body[data-workspace-view="design"] #preview-refine-tools { display: none !import
+ .review-import-details { border-top: 1px solid var(--color-divider); margin-top: 24px; }
+ .review-import-details .review-item { display: block; padding-block: 12px; }
+ .review-import-details p { font-size: 1rem; line-height: 1.55; }
+-#job-match-dialog { width: min(680px, calc(100vw - 28px)); }
+ #panel-job { display: grid; gap: 16px; }
+ #panel-job label { display: grid; gap: 8px; font-size: 1rem; }
+ #panel-job :is(h3, p, li, .requirement summary span) { font-size: 1rem; }
+@@ -4400,8 +4397,6 @@ body.document-editing .preview-pane { padding-inline: 16px; }
+ .review-empty h4 { margin: 0 0 8px; font-size: 1rem; line-height: 1.5; }
+ .review-empty p { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--color-muted-foreground); }
+ .review-empty button { margin-top: 16px; }
+-.review-score-card:has(.error-copy) { grid-template-columns: minmax(0, 1fr); padding-block: 12px; }
+-.review-score-card .error-copy { margin: 0; font-size: 1rem; }
+ #review-detail-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 20px; scrollbar-gutter: stable; }
+ #panel-score .issue-list { margin: 0; }
+ #panel-score .review-result { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; margin: 0; padding: 16px 0; border: 0; border-bottom: 1px solid var(--color-divider); border-radius: 16px; background: transparent; }
