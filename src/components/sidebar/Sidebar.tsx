@@ -96,7 +96,7 @@ function ChatControl({
   )
 }
 
-// Pinned or History, opened from the rail: a flyout beside it. A native modal dialog, so focus
+// Pinned or History: a flyout beside the sidebar. A native modal dialog, so focus
 // moves in and only one is open at a time; Escape and an outside click close it.
 function ChatPanel({
   panel,
@@ -285,20 +285,37 @@ function ListRow({ row }: { row: Row }) {
   )
 }
 
-// A titled list of rows (Pinned, Recents) in the expanded sidebar. Its title is a label, not a
+// A list of rows (Pinned, History) in the expanded sidebar, under its title: on a wide screen the
+// Pinned or History control, which opens the whole list; in the phone menu a label. Neither is a
 // heading, so the sidebar's lists never come before the page's h1 in the heading outline.
-function RowSection({ label, rows }: { label: string; rows: Row[] }) {
+function RowSection({
+  label,
+  rows,
+  control,
+}: {
+  label: string
+  rows: Row[]
+  control?: React.ReactNode
+}) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className="mt-4">
-      <p id={id} className="px-4 pb-1 text-[12px] font-medium text-muted">
-        {label}
-      </p>
-      <ul>
-        {rows.map((row) => (
-          <ListRow key={row.id} row={row} />
-        ))}
-      </ul>
+    <section
+      aria-labelledby={control ? undefined : id}
+      aria-label={control ? label : undefined}
+      className={control ? 'mt-1.5' : 'mt-4'}
+    >
+      {control ?? (
+        <p id={id} className="px-4 pb-1 text-[12px] font-medium text-muted">
+          {label}
+        </p>
+      )}
+      {rows.length > 0 && (
+        <ul>
+          {rows.map((row) => (
+            <ListRow key={row.id} row={row} />
+          ))}
+        </ul>
+      )}
     </section>
   )
 }
@@ -361,7 +378,7 @@ export function Sidebar({
   const [panel, setPanel] = useState<Panel | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement | null>(null)
-  // A chat just pinned or unpinned: it moves between Pinned and Recents, so its "…" button is
+  // A chat just pinned or unpinned: it moves between Pinned and History, so its "…" button is
   // remounted, and keyboard focus follows it there. It stays listed (`kept`) even when older than
   // the rows a list shows, until the menu closes or the page changes.
   const refocus = useRef<string | null>(null)
@@ -385,7 +402,7 @@ export function Sidebar({
       setResizing(false)
       // Phones start closed; back on a wide screen the sidebar opens again.
       setCollapsed(media?.matches ?? false)
-      // The rail's flyouts belong to wide screens.
+      // The flyouts belong to wide screens.
       dialog.current?.close()
       setPanel(null)
     }
@@ -432,7 +449,7 @@ export function Sidebar({
     }
     action()
   }
-  // The chat controls (Search, Pinned, Recents) show on every page; only the phone's closed-bar
+  // The chat controls (Search, Pinned, History) show on every page; only the phone's closed-bar
   // New conversation is the AI Coach's.
   const coach = page === 'coaching'
   const chatRows = (pinned: boolean): Row[] =>
@@ -467,8 +484,8 @@ export function Sidebar({
           { label: 'Mock interviews', icon: MessagesSquare, rows: mocks },
           { label: 'Chats', icon: MessageSquareText, rows: recent },
         ]
-  // The expanded sidebar's Recents: everything unpinned, newest first; Search finds the rest. The
-  // phone menu keeps a short history (three of each) so its links keep their room.
+  // The expanded sidebar's History: everything unpinned, newest first; its flyout and Search find
+  // the rest. The phone menu keeps a short history (three of each) so its links keep their room.
   const short = (rows: Row[], n: number) => rows.filter((r, i) => i < n || r.id === keptId)
   const recents = short(
     [...recent, ...study, ...mocks].sort((a, b) => b.at - a.at),
@@ -504,6 +521,15 @@ export function Sidebar({
     setPanel(null)
     trigger.current?.focus()
   }
+  const flyout = (p: Panel) => (
+    <ChatControl
+      icon={p === 'pinned' ? Pin : Clock}
+      label={p === 'pinned' ? 'Pinned' : 'History'}
+      aria-haspopup="dialog"
+      aria-expanded={panel === p}
+      onClick={openPanel(p)}
+    />
+  )
   const navigationId = useId()
   const rail = collapsed && !mobile
   // The current page's highlight slides between nav items (the shared indicator, lib/motion), and
@@ -641,10 +667,11 @@ export function Sidebar({
           </ul>
         </nav>
 
-        {/* The chats, on every page, under the links. Expanded: New conversation, Search (⌘K),
-            then Pinned and Recents listed, like a chat app's sidebar. In the rail: icons (named by
-            tooltip) for New conversation, Search and the Pinned and History flyouts. The phone
-            menu has no New conversation (its top bar has one on the AI Coach). */}
+        {/* The chats, on every page, under the links: New conversation, Search (⌘K), Pinned and
+            History (both open a flyout of the whole list), the same four in the rail (as icons
+            named by tooltip) and expanded, where Pinned and History each list their latest under
+            them, like a chat app's sidebar. The phone menu has Search and the two short lists,
+            without New conversation (its top bar has one on the AI Coach). */}
         <div
           role="group"
           aria-label="Chats"
@@ -673,41 +700,30 @@ export function Sidebar({
                 </kbd>
               )}
             </ChatControl>
-            {rail &&
-              (['pinned', 'history'] as const).map((p) => (
-                <ChatControl
-                  key={p}
-                  icon={p === 'pinned' ? Pin : Clock}
-                  label={p === 'pinned' ? 'Pinned' : 'History'}
-                  aria-haspopup="dialog"
-                  aria-expanded={panel === p}
-                  onClick={openPanel(p)}
-                />
-              ))}
+            {rail && flyout('pinned')}
+            {rail && flyout('history')}
           </div>
           {!rail && (
             <>
-              {pinnedShown.length > 0 && <RowSection label="Pinned" rows={pinnedShown} />}
-              {recents.length > 0 && (
-                <>
-                  <RowSection label="Recents" rows={recents} />
-                  {/* The phone menu's Search sits just above, so it needs no second way in. */}
-                  {!mobile && (
-                    <button
-                      type="button"
-                      onClick={() => openFromSidebar(onSearch)}
-                      className="sidebar-row flex h-11 w-full items-center rounded-lg px-4 text-left text-[14px] text-muted transition-colors hover:bg-row hover:text-ink-strong"
-                    >
-                      See all
-                    </button>
-                  )}
-                </>
+              {(!mobile || pinnedShown.length > 0) && (
+                <RowSection
+                  label="Pinned"
+                  rows={pinnedShown}
+                  control={mobile ? undefined : flyout('pinned')}
+                />
+              )}
+              {(!mobile || recents.length > 0) && (
+                <RowSection
+                  label="History"
+                  rows={recents}
+                  control={mobile ? undefined : flyout('history')}
+                />
               )}
             </>
           )}
         </div>
       </div>
-      {rail && <ChatPanel panel={panel} groups={groups} dialog={dialog} onClose={closePanel} />}
+      {!mobile && <ChatPanel panel={panel} groups={groups} dialog={dialog} onClose={closePanel} />}
       <FooterRow collapsed={collapsed} />
     </aside>
   )

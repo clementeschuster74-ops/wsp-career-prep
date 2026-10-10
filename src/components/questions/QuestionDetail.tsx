@@ -5,9 +5,11 @@ import {
   Ellipsis,
   Eye,
   EyeOff,
+  FileText,
   Flag,
   Keyboard,
   ListOrdered,
+  MessagesSquare,
   SlidersHorizontal,
   Search,
   TriangleAlert,
@@ -38,7 +40,7 @@ import { Modal } from '@/components/shared/Modal'
 import { AnswerText } from './AnswerText'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { DrillPanel } from './DrillPanel'
-import { DifficultyIcon, StarIcon, TAG_UI, Tooltip, Wordings } from './MetaIcons'
+import { DifficultyIcon, StarIcon, TAG_UI, ToggleChip, Tooltip, Wordings } from './MetaIcons'
 import { ReportDialog } from './ReportProblem'
 
 // One question on its own page, as a study card. `list` is the filtered list the student opened it
@@ -111,6 +113,13 @@ export function QuestionDetail({
   const [shownFor, setShownFor] = useState<string | null>(null)
   const revealed = shownFor === x.id
   const answerId = useId()
+  // Revealed, the key points show and the card fits on screen; the full answer and the other
+  // wordings open on request, each for the question on screen.
+  const [fullFor, setFullFor] = useState<string | null>(null)
+  const [waysFor, setWaysFor] = useState<string | null>(null)
+  const full = fullFor === x.id
+  const ways = waysFor === x.id
+  const fullId = useId()
   const answerRef = useRef<HTMLDivElement>(null)
   const answerToggleRef = useRef<HTMLButtonElement>(null)
   const setRevealed = useCallback(
@@ -226,7 +235,8 @@ export function QuestionDetail({
         </div>
 
         {/* The card reads top to bottom: where it sits, the question, the answer once revealed,
-              the student's actions, then the way through the list. Revealing moves nothing above. */}
+              the student's actions, then the way through the list. Revealing closes up the space around
+              the question, so the card fits on screen. */}
         <article
           ref={cardRef}
           aria-labelledby={titleId}
@@ -288,23 +298,49 @@ export function QuestionDetail({
             inert={!revealed}
           >
             <div className="answer-reveal-body">
-              <div className="flex flex-col gap-7 border-t border-card-border pt-7 pb-8 max-sm:gap-6 max-sm:py-6">
-                <section aria-label="Ideal answer">
-                  <h2 className="question-card-label">Ideal answer</h2>
-                  <AnswerText
-                    text={x.a}
-                    className="mt-2.5 max-w-[66ch] text-[16px] leading-[1.65] text-ink"
+              <div className="border-t border-card-border py-6">
+                {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <ToggleChip
+                    icon={FileText}
+                    label="Full answer"
+                    open={full}
+                    onToggle={() => setFullFor(full ? null : x.id)}
+                    controls={fullId}
                   />
-                </section>
+                  {x.variants && x.variants.length > 0 && (
+                    <ToggleChip
+                      icon={MessagesSquare}
+                      label={`${x.variants.length + 1} wordings`}
+                      open={ways}
+                      onToggle={() => setWaysFor(ways ? null : x.id)}
+                      controls={wordingsId}
+                    />
+                  )}
+                </div>
+                <div
+                  id={fullId}
+                  className="answer-reveal"
+                  data-open={full}
+                  aria-hidden={!full}
+                  inert={!full}
+                >
+                  <section aria-label="Ideal answer" className="answer-reveal-body">
+                    <h2 className="question-card-label pt-5">Ideal answer</h2>
+                    <AnswerText
+                      text={x.a}
+                      className="mt-2.5 max-w-[66ch] text-[16px] leading-[1.65] text-ink"
+                    />
+                  </section>
+                </div>
                 {x.variants && x.variants.length > 0 && (
                   <Wordings
                     id={wordingsId}
                     variants={x.variants}
-                    open
-                    className="max-w-[66ch] [&_section>p]:pt-0 [&_section>p]:text-[13px] [&_section>p]:font-semibold"
+                    open={ways}
+                    className="max-w-[66ch] [&_section>p]:pt-5 [&_section>p]:text-[13px] [&_section>p]:font-semibold"
                   />
                 )}
-                {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
               </div>
             </div>
           </div>
@@ -358,7 +394,7 @@ export function QuestionDetail({
                           on ? mark : 'text-icon-muted hover:text-ink-strong',
                         )}
                       >
-                        <Icon className="mark-icon size-[22px]" />
+                        <Icon className="mark-icon size-[26px]" />
                       </button>
                     </Tooltip>
                     {id === 'mastered' && (
@@ -373,7 +409,7 @@ export function QuestionDetail({
                             starred ? 'text-mark-star' : 'text-icon-muted hover:text-ink-strong',
                           )}
                         >
-                          <StarIcon className="mark-icon size-[22px]" />
+                          <StarIcon className="mark-icon size-[26px]" />
                         </button>
                       </Tooltip>
                     )}
@@ -394,7 +430,7 @@ export function QuestionDetail({
                     drilling ? 'bg-row text-ink-strong' : 'text-icon-muted hover:text-ink-strong',
                   )}
                 >
-                  <CoachMark className="size-[22px]" />
+                  <CoachMark className="size-[26px]" />
                 </button>
               </Tooltip>
               <MoreMenu question={x} />
@@ -630,7 +666,7 @@ function MoreMenu({ question }: { question: Question }) {
             open ? 'bg-row text-ink-strong' : 'text-icon-muted',
           )}
         >
-          <Ellipsis aria-hidden="true" className="size-5" strokeWidth={1.75} />
+          <Ellipsis aria-hidden="true" className="size-6" strokeWidth={1.75} />
         </button>
       </Tooltip>
       {open && (

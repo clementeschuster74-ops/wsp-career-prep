@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, MessagesSquare } from 'lucide-react'
 import { Fragment, useId, useRef, useState } from 'react'
 import { lastScore, scoreBandOf, toggleStar, toggleTag, type DrillRecord } from '@/data/progress'
 import { numberOf, type Question } from '@/data/questions'
@@ -11,7 +11,7 @@ import {
   TAG_UI,
   Tooltip,
   Wordings,
-  WordingsToggle,
+  ToggleChip,
 } from './MetaIcons'
 import { AnswerText } from './AnswerText'
 
@@ -51,7 +51,7 @@ export function QuestionRow({
   }
   const score = lastScore(drill)
   const icon =
-    'relative flex size-8 shrink-0 items-center justify-center rounded-md transition-colors max-[900px]:size-11'
+    'relative flex size-11 shrink-0 items-center justify-center rounded-full transition-colors'
 
   return (
     <li
@@ -99,8 +99,9 @@ export function QuestionRow({
               </span>
             )}
             {x.variants && x.variants.length > 0 && (
-              <WordingsToggle
-                count={x.variants.length + 1}
+              <ToggleChip
+                icon={MessagesSquare}
+                label={`${x.variants.length + 1} wordings`}
                 open={waysOpen}
                 onToggle={() => setWaysOpen((o) => !o)}
                 controls={wordingsId}
@@ -116,7 +117,8 @@ export function QuestionRow({
             />
           )}
         </div>
-        <div className="question-row-actions relative flex items-center gap-0.5">
+        {/* Lined up with the question's first line */}
+        <div className="question-row-actions relative mt-2.5 flex items-center gap-0.5 self-start max-[900px]:mt-0">
           {TAGS.map(({ id, label }) => {
             const on = tag === id
             const { icon: Icon, mark, filled } = TAG_UI[id]
@@ -138,7 +140,7 @@ export function QuestionRow({
                   >
                     <Icon
                       aria-hidden="true"
-                      className={cn('mark-icon size-4', on && filled && 'fill-current')}
+                      className={cn('mark-icon size-5', on && filled && 'fill-current')}
                       strokeWidth={1.75}
                     />
                   </button>
@@ -157,7 +159,7 @@ export function QuestionRow({
                           : 'text-icon-muted hover:bg-tab hover:text-ink-strong',
                       )}
                     >
-                      <StarIcon className="star-fill mark-icon size-4" />
+                      <StarIcon className="star-fill mark-icon size-5" />
                     </button>
                   </Tooltip>
                 )}
@@ -172,7 +174,7 @@ export function QuestionRow({
               onClick={onOpen}
               className={cn(icon, 'text-icon-muted hover:bg-tab hover:text-ink-strong')}
             >
-              <ChevronRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              <ChevronRight aria-hidden="true" className="size-5" strokeWidth={1.75} />
             </button>
           </Tooltip>
         </div>

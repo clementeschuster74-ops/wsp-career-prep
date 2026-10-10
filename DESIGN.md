@@ -219,7 +219,7 @@ borders where two surfaces meet. Shadows are reserved for things that float abov
 ### Shadow Vocabulary
 
 - **Floating menu** (`box-shadow: 0 8px 24px #0000001f`, Tailwind `shadow-lg` in components):
-  dropdowns, popovers, menus. Not the rail's Pinned and History flyouts: those are Surface with a
+  dropdowns, popovers, menus. Not the Pinned and History flyouts: those are Surface with a
   1px Control Border edge (3:1, so they read over a white card) and no shadow.
 - **Hairline lift** (Tailwind `shadow-sm`): rare, small raised controls.
 
@@ -337,13 +337,14 @@ Refined and restrained.
 - **Sidebar:** Sidebar Wash background, icon plus label rows for the six pages, then Dark theme and
   Demo progress pinned at the bottom. Below the pages, after a hairline, New conversation (a
   page-style row; an icon with a tooltip in the rail) on every page on desktop, never in the
-  phone menu. The chat controls (a Search row with a tiny ⌘K hint, then Pinned and Recents;
-  Search, Pinned and History flyouts in the rail) show on every page; the phone menu has the
-  same Search row under its links, then a short history: up to three Pinned and three Recents,
-  with no See all (Search, just above, finds the rest). The active item is Bankers' Green Soft
+  phone menu. The chat controls (a Search row with a tiny ⌘K hint, then Pinned and History rows
+  that open a flyout of the whole list, each listing its latest chats under it; the same four as
+  icons in the rail) show on every page; the phone menu has the same Search row under its links,
+  then a short history: up to three Pinned and three History, under small labels (Search, just
+  above, finds the rest). The active item is Bankers' Green Soft
   with Bankers' Green semibold text; hover is Row Tint. Collapses to an icon rail; becomes a
   full-screen menu on phones and tablets that fits without scrolling from 375×667 up (and at
-  320×568 with Recents alone): the history shrinks first, each list to its label and one row and
+  320×568 with History alone): the history shrinks first, each list to its label and one row and
   scrolling inside, never overlapping; the six links take what's left, 44 to 64px each, as one
   compact group from the top. Only a very short screen (a landscape phone, 200% zoom) scrolls the
   whole menu. The
@@ -370,8 +371,9 @@ Refined and restrained.
 
 Each question is a full-width row: a small letter-spaced ID (ACC-1), the prompt as a title, then a
 metadata line of icon plus label pairs (frequency in ink, difficulty with its colored bars, the last
-score with its band dot, read-only, and the "N wordings" control), and quiet icon toggles (crown,
-star, triangle) plus an open chevron on the right. The whole row reveals the answer inline; the
+score with its band dot, read-only, and the "N wordings" control), and quiet 20px icon toggles
+(crown, star, triangle) plus an open chevron on the right, in 44px round hit areas, level with the
+prompt's first line. The whole row reveals the answer inline; the
 chevron opens the question. Rows are separated by hairlines, not boxed.
 
 ### Study card (signature)
@@ -382,16 +384,17 @@ soft two-layer lift, one centered column up to 780px wide, reads top to bottom:
 
 - **Top row**: a muted breadcrumb, Topic / Section / **ID** (the section truncates first), then
   the difficulty. No score: it isn't what the student needs while studying the card.
-- **The question** as the hero: 24 to 32px semibold, centered, balanced, with fixed space above
-  it, so revealing the answer never moves it; only the space under it closes up, easing with the
-  answer.
-- **The answer**, once revealed, after a hairline: the ideal answer (16px at a 66ch measure), "Also
-  asked as" (the other wordings), then "Key points to remember" (small Bankers' Green dots; a
-  "Watch out" point gets an amber triangle). Labels are 13px semibold Muted, sentence case.
+- **The question** as the hero: 24 to 32px semibold, centered, balanced, with generous space
+  around it that closes up, easing with the answer, when the answer opens.
+- **The answer**, once revealed, after a hairline: "Key points to remember" (small Bankers' Green
+  dots; a "Watch out" point gets an amber triangle), so the revealed card fits on one laptop
+  screen, then two chips that open in place, as in a Question Row: "Full answer" (the ideal
+  answer, 16px at a 66ch measure) and "N wordings" ("Also asked as"). Labels are 13px semibold
+  Muted, sentence case.
 - **Actions**, in order: the Bankers' Green "Reveal answer" (primary; full width on phones), then
   muted icons in one color: the crown, star and triangle, the Coach glyph ("Ask Coach" opens the
   Coach) and a "…" menu holding "Report a problem". All are
-  plain 22px icons in 44px round hit areas, no boxes; a mark that is on grows to 1.18
+  plain 26px icons in 44px round hit areas, no boxes; a mark that is on grows to 1.18
   (`--motion-feedback`). On phones the icons sit centered under Reveal. Revealed, the button
   becomes a quiet Row Tint "Hide answer" and Next turns Bankers' Green.
 - **Back / N of M / Next** after a hairline, with a small "Shortcuts" popover (← → Space Esc) at

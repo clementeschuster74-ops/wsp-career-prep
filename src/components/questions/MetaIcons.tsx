@@ -1,4 +1,4 @@
-import { ChevronDown, Flame, MessagesSquare, Repeat } from 'lucide-react'
+import { ChevronDown, Flame, MessagesSquare, Repeat, type LucideIcon } from 'lucide-react'
 import type { ReactNode, SVGProps } from 'react'
 import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questions'
 import { TIER_LABEL, type ListTier, type ScoreBand, type Tag } from '@/data/questionMeta'
@@ -224,15 +224,17 @@ export function QuestionMeta({
   )
 }
 
-// "N wordings" as a control: an outlined chip whose chevron turns when the other wordings, shown by
-// <Wordings>, are open. The question page and each list row use it.
-export function WordingsToggle({
-  count,
+// A part of a question that opens in place ("N wordings", "Full answer"): an outlined chip whose
+// chevron turns while it's open. The question page and each list row use it.
+export function ToggleChip({
+  icon: Icon,
+  label,
   open,
   onToggle,
   controls,
 }: {
-  count: number
+  icon: LucideIcon
+  label: string
   open: boolean
   onToggle: () => void
   controls: string
@@ -248,8 +250,8 @@ export function WordingsToggle({
         'relative h-7 min-h-7 px-2.5 text-[12px] font-medium hover:text-ink-strong',
       )}
     >
-      <MessagesSquare aria-hidden="true" className="size-3.5 text-icon-muted" strokeWidth={2} />
-      {count} wordings
+      <Icon aria-hidden="true" className="size-3.5 text-icon-muted" strokeWidth={2} />
+      {label}
       <ChevronDown
         aria-hidden="true"
         className={cn(
