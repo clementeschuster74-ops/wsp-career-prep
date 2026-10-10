@@ -28,21 +28,17 @@ const focusIs = (page, selector) => page.evaluate(selector => document.activeEle
 try {
   {
     const { context, page, errors } = await open();
-    // The Default resume's menu: Set as default is disabled, so Delete would be first.
-    const card = page.locator('.resume-library-card').filter({ has: page.locator('.library-default') });
-    assert.equal(await card.locator('.library-card-actions > button').evaluateAll(items => items.map(item => item.dataset.libraryAction || item.dataset.action).join()), 'tailor,copy,preview,item-options');
+    // A card shows Tailor for job (only with AI on), Duplicate, Preview and "…". Its menu focuses the
+    // first enabled action, or stays on "…" when that is Delete (examples can't be Default).
+    const card = page.locator('.resume-library-card').first();
+    assert.match(await card.locator('.library-card-actions > button').evaluateAll(items => items.map(item => item.dataset.libraryAction || item.dataset.action).join()), /^(tailor,)?copy,preview,item-options$/);
+    const first = await card.locator('.library-action-menu button:not(:disabled)').first().getAttribute('data-library-action');
     await card.locator('.library-card-more').focus();
     await page.keyboard.press('Enter');
     assert.ok(await card.locator('.library-action-menu').evaluate(menu => menu.matches(':popover-open')));
-    assert.ok(await focusIs(page, '.library-card-more'), 'Default card menu opens with focus on More, not Delete');
+    assert.ok(await focusIs(page, first === 'delete' ? '.library-card-more' : `[data-library-action="${first}"]`), `Card menu opens on ${first === 'delete' ? 'More, not Delete' : first}`);
     await page.keyboard.press('Tab');
     assert.ok(await page.evaluate(() => !!document.activeElement.closest('.library-action-menu')), 'Tab moves into the menu');
-    await page.keyboard.press('Escape');
-    // Other menus keep upstream's first-action focus.
-    const other = page.locator('.resume-library-card').filter({ hasNot: page.locator('.library-default') }).first();
-    await other.locator('.library-card-more').focus();
-    await page.keyboard.press('Enter');
-    assert.ok(await focusIs(page, '[data-library-action="default"]'), 'Other cards still focus their first action');
     await page.keyboard.press('Escape');
 
     await openEditor(page);

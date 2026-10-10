@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 from base64 import b64decode
+from contextlib import suppress
 from copy import deepcopy
+from functools import lru_cache
 import hashlib
 from io import BytesIO
 from html import escape
 import json
 from pathlib import Path
+import itertools
 import re
 import threading
 import unicodedata
@@ -32,6 +35,7 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph as PdfParagraph
 import pdfplumber
 
+from resume_import import REVIEW_TITLE, heading_kind, import_text, is_location, line_date, parse_contact as _parse_contact
 from resume_core import (
     TEMPLATE_SPEC,
     US_STATE_ABBREVIATIONS,
@@ -606,12 +610,21 @@ def bullet_line_count(text: str, level: int = 0, presentation: dict | None = Non
 def bullet_pdf_layout(resume: dict, node_id: str) -> dict:
     """Measure glyph advances from the actual export draw path, in physical points."""
     node, _ = find_node(resume, node_id)
+    if node.get("type") != "bullet":
+        return {"measurable": False, "lines": 0, "horizontalOverflow": False, "forcedWordBreak": False}
+    # Each measurement renders and re-parses a PDF; unchanged bullets reuse it between analyses.
+    return dict(_bullet_pdf_layout(node.get("text", ""), node.get("level", 0), json.dumps(node.get("formatting"), sort_keys=True),
+                                   json.dumps(_presentation(resume), sort_keys=True)))
+
+
+@lru_cache(maxsize=512)
+def _bullet_pdf_layout(text: str, level: int, formatting: str, presentation: str) -> dict:
+    node = {"id": "bullet", "type": "bullet", "text": text, "level": level, "formatting": json.loads(formatting)}
     result = {"measurable": False, "lines": 0, "horizontalOverflow": False, "forcedWordBreak": False}
-    text = node.get("text", "")
-    if node.get("type") != "bullet" or not text.strip() or _is_bullet_guide(text) or text != text.strip() or re.search(r"[\r\n\t]", text):
+    if not text.strip() or _is_bullet_guide(text) or text != text.strip() or re.search(r"[\r\n\t]", text):
         return result
     output = BytesIO()
-    renderer = _PdfRenderer(output, _presentation(resume))
+    renderer = _PdfRenderer(output, json.loads(presentation))
     left = renderer.left + renderer.spacing["subBulletInsetPt" if node.get("level") == 1 else "bulletInsetPt"]
     width = renderer.right - left
     renderer.bullet(node, first=True)
@@ -656,8 +669,9 @@ def bullet_pdf_layout(resume: dict, node_id: str) -> dict:
 
 
 class _PdfRenderer:
-    def __init__(self, output: BytesIO, presentation: dict[str, str]):
+    def __init__(self, output: BytesIO, presentation: dict[str, str], pages: bool = False):
         design = resolve_design(presentation)
+        self.pages = pages
         self.format = design["format"]
         page = design["page"]
         _register_pdf_fonts(self.format["font"])
@@ -671,10 +685,15 @@ class _PdfRenderer:
         self.content_width = self.right - self.left
         self.presentation = presentation
         self.roles, self.spacing = _template_contract(presentation)
-        self.y = self.height - page["marginTopIn"] * 72 - 14.5
+        self.top = self.y = self.height - page["marginTopIn"] * 72 - 14.5
 
     def need(self, height: float, node_id: str, field: str) -> None:
-        if self.y - height < self.bottom:
+        if self.y - height < self.bottom and self.pages:  # a natural multi-page build, for read-back only
+            self.canvas.showPage()
+            self.canvas.setFillColor(INK_COLOR)
+            self.canvas.setStrokeColor(INK_COLOR)
+            self.y = self.top
+        elif self.y - height < self.bottom:
             raise LayoutOverflow(node_id, field, f"{node_id}.{field} crosses the one-page export boundary.", axis="vertical", overflow_pt=self.bottom - (self.y - height))
 
     def gap(self, points: float) -> None:
@@ -724,22 +743,32 @@ class _PdfRenderer:
         font, size = _pdf_font(role), role["sizePt"]
         parts = [(text, _pdf_contact_symbol_font(self.format["delimiter"]) if family else font, href, padding)
                  for text, family, href, padding in _contact_parts(personal, self.format)]
-        width = sum(pdfmetrics.stringWidth(text, face, size) + 2 * padding for text, face, _, padding in parts)
-        if width > self.content_width:
-            raise LayoutOverflow(personal["id"], "email", f"{personal['id']}.email must fit on one line.", axis="horizontal", overflow_pt=width - self.content_width)
-        self.need(role["lineHeightPt"], personal["id"], "email")
-        x = self.left if self.format["headerAlign"] == "left" else self.right - width if self.format["headerAlign"] == "right" else (self.left + self.right - width) / 2
-        for text, face, href, padding in parts:
-            x += padding
-            self.canvas.setFont(face, size)
-            self.canvas.setFillColor(HexColor(self.format["linkColor"]) if href else INK_COLOR)
-            self.canvas.drawString(x, self.y, text)
-            text_width = pdfmetrics.stringWidth(text, face, size)
-            if href:
-                self.canvas.linkURL(href, (x, self.y - size * .25, x + text_width, self.y + size), relative=0)
-            x += text_width + padding
-        self.canvas.setFillColor(INK_COLOR)
-        self.y -= role["lineHeightPt"]
+        width = lambda row: sum(pdfmetrics.stringWidth(text, face, size) + 2 * padding for text, face, _, padding in row)
+        # A long contact line (a full street address) flows onto a second line at a separator, never through one.
+        rows = [[]]
+        for index in range(0, len(parts), 2):  # values sit at even positions, each later one after its separator
+            joined = rows[-1] + parts[index - 1:index + 1] if index else [parts[index]]
+            if rows[-1] and width(joined) > self.content_width:
+                rows.append([parts[index]])
+            else:
+                rows[-1] = joined
+        widest = max(width(row) for row in rows)
+        if widest > self.content_width:
+            raise LayoutOverflow(personal["id"], "email", f"{personal['id']}.email must fit on one line.", axis="horizontal", overflow_pt=widest - self.content_width)
+        self.need(len(rows) * role["lineHeightPt"], personal["id"], "email")
+        for row in rows:
+            x = self.left if self.format["headerAlign"] == "left" else self.right - width(row) if self.format["headerAlign"] == "right" else (self.left + self.right - width(row)) / 2
+            for text, face, href, padding in row:
+                x += padding
+                self.canvas.setFont(face, size)
+                self.canvas.setFillColor(HexColor(self.format["linkColor"]) if href else INK_COLOR)
+                self.canvas.drawString(x, self.y, text)
+                text_width = pdfmetrics.stringWidth(text, face, size)
+                if href:
+                    self.canvas.linkURL(href, (x, self.y - size * .25, x + text_width, self.y + size), relative=0)
+                x += text_width + padding
+            self.canvas.setFillColor(INK_COLOR)
+            self.y -= role["lineHeightPt"]
         if self.format.get("groupWorkPreferences") == "on" and personal.get("workPreferences"):
             self.gap(self.spacing["detailGapPt"])
             self.centered(personal["workPreferences"], role, personal["id"], "workPreferences", one_line=True, left_aligned=self.format["headerAlign"] == "left")
@@ -920,12 +949,51 @@ def _pdf_bullet_list(renderer, bullets: list[dict]) -> None:
             ordinal += 1
 
 
-def build_pdf(resume: dict) -> bytes:
+INVISIBLE_MARKS = re.compile("[\u00ad\u200b-\u200f\u2060\ufeff]")
+
+
+@lru_cache(maxsize=16)
+def pdf_glyphs(font_id: str) -> frozenset[int]:
+    """Code points every face of this export font can draw."""
+    _register_pdf_fonts(font_id)
+    return frozenset.intersection(*(frozenset(pdfmetrics.getFont(name).face.charToGlyph) for name in _font_names(font_id).values()))
+
+
+def printable(text: str, glyphs: frozenset[int]) -> list[str]:
+    """Each character as the PDF font draws it: invisible marks and glyphs the font lacks are left out (a PDF would
+    otherwise carry a NUL), symbol bullets such as ★ ✓ ◆ print as •."""
+    return ["" if INVISIBLE_MARKS.match(char) else char if ord(char) in glyphs or char in "\n\t"
+            else "•" if 0x25A0 <= ord(char) <= 0x27BF or 0x2B00 <= ord(char) <= 0x2BFF else "" for char in text]
+
+
+def _printable_resume(resume: dict) -> dict:
+    glyphs = pdf_glyphs(resolve_design(_presentation(resume))["format"]["font"])
+    resume = deepcopy(resume)
+    for node, _ in iter_nodes(resume):
+        for key, value in list(node.items()):
+            if isinstance(value, str) and key not in {"id", "type"}:
+                parts = printable(value, glyphs)
+                node[key] = "".join(parts)
+                formatting = node.get("formatting") if key == "text" else None
+                if isinstance(formatting, dict) and formatting.get("text") == value and isinstance(formatting.get("runs"), list):
+                    # Runs use code point offsets: move them with the characters that stay.
+                    offsets = [0]
+                    for part in parts:
+                        offsets.append(offsets[-1] + len(part))
+                    moved = [dict(run, start=offsets[run["start"]], end=offsets[run["end"]]) for run in formatting["runs"]
+                             if isinstance(run, dict) and type(run.get("start")) is int and type(run.get("end")) is int and 0 <= run["start"] < run["end"] <= len(value)]
+                    node["formatting"] = dict(formatting, text=node[key], runs=[run for run in moved if run["start"] < run["end"]])
+    return resume
+
+
+def build_pdf(resume: dict, *, pages: bool = False) -> bytes:
+    """The one-page export; pages=True flows past the page end instead of raising (ATS read-back of a draft that overflows)."""
     if resume.get("documentRef"):
         raise ValueError("This resume requires its complete Docs document for export.")
     validate_resume(resume)
+    resume = _printable_resume(resume)
     output = BytesIO()
-    renderer = _PdfRenderer(output, _presentation(resume))
+    renderer = _PdfRenderer(output, _presentation(resume), pages)
     renderer.canvas.setTitle(resume.get("title") or "Resume")
     renderer.canvas.setSubject("Resume exported from AI Resume Builder")
     renderer.canvas.setCreator("AI Resume Builder")
@@ -1003,19 +1071,6 @@ def _validate_docx(raw: bytes) -> None:
                 raise ImportUploadError("FILE_TOO_LARGE", "The DOCX file expands beyond the safe parsing limit.", 413)
     except BadZipFile as exc:
         raise ImportUploadError("CORRUPT_FILE", "The DOCX file is corrupt.", 422) from exc
-
-
-def _parse_contact(text: str, personal: dict) -> None:
-    parts = [part.strip() for part in re.split(r"\s*[|•◇❖]\s*|\s+[/–—]\s+|\s{2,}", text) if part.strip()]
-    for part in parts:
-        if re.match(r"(?:https?://|www\.|[\w.-]+\.(?:com|org|net|io|me|dev)(?:/|$))", part, re.I):
-            personal["website"] = " | ".join(filter(None, [personal.get("website"), part]))
-        elif "@" in part:
-            personal["email"] = part
-        elif len(re.sub(r"\D", "", part)) >= 10:
-            personal["phone"] = part
-        elif not personal["address"]:
-            personal["address"] = part
 
 
 def _split_org(text: str) -> tuple[str, str, str]:
@@ -1139,13 +1194,32 @@ def _docx_typography_review_flags(doc: Document) -> list[dict]:
     return flags
 
 
-def _docx_source_text(doc: Document, *, join_soft_breaks: bool = False) -> str:
+def _docx_source_text(doc: Document, *, for_import: bool = False) -> str:
+    """Document text; for_import splits soft line breaks into lines and marks Word list paragraphs as bullets."""
+    def boxes(element):
+        """Text boxes anchored in an element, each once: the DrawingML copy, not its VML fallback."""
+        for box in element.iter(qn("w:txbxContent")):
+            above = box.getparent()
+            while above is not element and above.tag not in {qn("w:txbxContent"), "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"}:
+                above = above.getparent()
+            if above is element:
+                yield box
+
     def lines_in(element, parent):
         lines = []
         for child in element.iterchildren():
             if child.tag == qn("w:p"):
-                text = Paragraph(child, parent).text
-                lines.append(text.replace("\n", " ") if join_soft_breaks else text)
+                for box in boxes(child):  # a text-box header (name and contact) reads before its paragraph
+                    lines.extend(lines_in(box, parent))
+                paragraph = Paragraph(child, parent)
+                if for_import:
+                    numbering = child.pPr.numPr if child.pPr is not None else None
+                    listed = numbering is not None or paragraph.style.name.startswith("List")
+                    # A second-level list ('List Bullet 2', or numbering level 1+) reads as a sub-bullet.
+                    nested = re.search(r" [2-9]$", paragraph.style.name) or numbering is not None and numbering.ilvl is not None and numbering.ilvl.val > 0
+                    lines.extend(((("◦ " if nested else "• ") if listed and paragraph.text.strip() else "") + paragraph.text).split("\n"))
+                else:
+                    lines.append(paragraph.text)
             elif child.tag == qn("w:tbl"):
                 table = Table(child, parent)
                 seen = set()
@@ -1158,12 +1232,29 @@ def _docx_source_text(doc: Document, *, join_soft_breaks: bool = False) -> str:
                         content = [line for line in lines_in(cell._tc, cell) if line.strip()]
                         size = max((run.font.size.pt for p in cell.paragraphs[:3] for run in p.runs if run.font.size), default=0)
                         cells.append((content, size))
-                    if any(len(content) > 2 for content, _ in cells):
-                        # Layout columns: start with the main heading, retaining paragraphs and nested tables.
+                    layout = any(len(content) > 2 or any(line.startswith(("• ", "◦ ")) for line in content) for content, _ in cells) or (
+                        cells and cells[0][0] and heading_kind(cells[0][0][0]))
+                    filled = [content for content, _ in cells if content]
+                    # An entry beside a narrow cell of its place and dates: each place or date joins its own header
+                    # line (the organization, the title), as the row shows, not after the bullets.
+                    side = next((content for content in filled if layout and len(filled) == 2 and len(content) <= 3
+                                 and any(line_date(line) for line in content) and all(line_date(line) or is_location(line.strip()) for line in content)), None)
+                    main = next((content for content in filled if content is not side), [])
+                    heads = [index for index, line in enumerate(main) if not line.startswith(("• ", "◦ "))]
+                    if side and len(heads) >= len(side):
+                        main = list(main)
+                        for index, extra in zip(heads, side):
+                            main[index] += "\t" + extra
+                        lines.extend(main)
+                    elif layout:
+                        # Layout columns (several lines, list paragraphs or a section heading in a cell): start with
+                        # the main heading, retaining paragraphs and nested tables.
                         for content, _ in sorted(cells, key=lambda cell: -cell[1]):
                             lines.extend(content)
                     else:
-                        lines.append(" | ".join(" ".join(content) for content, _ in cells if content))
+                        # A header row (name | place, title | date): read it line by line, as it shows.
+                        lines.extend(" | ".join(part for part in row_line if part)
+                                     for row_line in itertools.zip_longest(*(content for content, _ in cells), fillvalue=""))
         return lines
     return "\n".join(lines_in(doc.element.body, doc))
 
@@ -1242,7 +1333,10 @@ def import_docx(raw: bytes, filename: str) -> dict:
     doc = Document(BytesIO(raw))
     styled = any(paragraph.style.name.startswith("Resume ") for paragraph in doc.paragraphs)
     if not styled:
-        return _fit_import_presentation(import_text(_docx_source_text(doc, join_soft_breaks=True), filename, source_kind="docx-import"))
+        # Word headers often hold the name and contact line.
+        header = dict.fromkeys(p.text for section in doc.sections for p in section.header.paragraphs if p.text.strip())
+        text = "\n".join([*header, _docx_source_text(doc, for_import=True)])
+        return _fit_import_presentation(import_text(text, filename, source_kind="docx-import", preserve_unmapped=True))
 
     typography_flags = _docx_typography_review_flags(doc)
     resume = blank_resume()
@@ -1360,26 +1454,6 @@ def import_docx(raw: bytes, filename: str) -> dict:
     return _fit_import_presentation(_finish_import(resume, explicit_sections))
 
 
-SECTION_ALIASES = {
-    "education": "education",
-    "professional experience": "experience",
-    "work experience": "experience",
-    "experience": "experience",
-    "leadership and extracurriculars": "leadership",
-    "leadership & extracurriculars": "leadership",
-    "leadership and extracurricular": "leadership",
-    "leadership & extracurricular": "leadership",
-    "leadership": "leadership",
-    "skills and interests": "skills",
-    "skills & interests": "skills",
-    "skills": "skills",
-    "work history": "experience", "work stuff": "experience", "more work experience": "experience", "other experience": "experience",
-    "school": "education", "training": "education",
-    "skills & things": "skills", "skills i have": "skills", "toolbox": "skills", "what i do": "skills",
-    "activities": "leadership", "community": "leadership",
-}
-
-
 def preserve_unmapped_text(resume: dict, text: str, *, heading_lines=()) -> None:
     raw_lines = [re.sub(r"\s+", " ", line).strip() for line in text.splitlines()]
     # Account for complete source spans, not just a bag of words. Any line
@@ -1392,7 +1466,7 @@ def preserve_unmapped_text(resume: dict, text: str, *, heading_lines=()) -> None
             continue
         start = source.find(line, offset)
         offset = start + len(line)
-        if line in heading_lines or line.lower().strip(":!") in SECTION_ALIASES:
+        if line in heading_lines or heading_kind(line):
             covered[start:offset] = [True] * (offset - start)
     section_ids = {section["id"] for section in resume["sections"]}
     for fragment in sorted(text_fragments(resume), key=lambda item: len(item["text"]), reverse=True):
@@ -1414,323 +1488,15 @@ def preserve_unmapped_text(resume: dict, text: str, *, heading_lines=()) -> None
         start = source.find(line, offset)
         offset = start + len(line)
         remainder = "".join(" " if covered[index] else source[index] for index in range(start, offset))
-        if remainder.strip(" \t•▪*–—-|:,;.`_") and line not in heading_lines and line.lower().strip(":!") not in SECTION_ALIASES:
+        if remainder.strip(" \t•▪*–—-|:,;.`_") and line not in heading_lines and not heading_kind(line):
             unmatched.append(line)
     if unmatched:
-        preserved = "\n".join(unmatched)
-        resume["sections"].append({"id": new_id("section"), "type": "skills", "title": "Text to review", "hidden": False,
-            "entries": [{"id": new_id("labeled"), "type": "labeled", "label": "", "value": preserved[start:start + 10_000], "hidden": False}
-                        for start in range(0, len(preserved), 10_000)]})
-        resume["reviewFlags"].append({"id": new_id("review"), "severity": "major", "message": "Some lines need placement. They are preserved in Text to review; move them to the correct section before exporting."})
-
-
-def import_text(text: str, label: str = "Pasted resume", *, source_kind: str = "pasted-text", preserve_unmapped: bool = False) -> dict:
-    if not isinstance(text, str) or not text.strip():
-        raise ValueError("Pasted resume text is empty.")
-    if len(text) > 100_000:
-        raise ValueError("Pasted resume text is too long.")
-    raw_lines = [re.sub(r"\s+", " ", line).strip() for line in text.splitlines()]
-    guide_rows = sum(bool(re.fullmatch(r"[_`]+", line)) for line in raw_lines)
-    trailing_artifacts = sum(len(match.group()) for line in raw_lines if not re.fullmatch(r"[_`]+", line) and (match := re.search(r"[_`]+$", line)))
-    lines = [line if re.fullmatch(r"[_`]+", line) else re.sub(r"[_`]+$", "", line).strip() for line in raw_lines if line or preserve_unmapped]
-    leading_guides = 0
-    while lines and re.fullmatch(r"[_`]+", lines[0]):
-        lines.pop(0)
-        leading_guides += 1
-    if not lines:
-        raise ValueError("No usable resume text was found.")
-
-    resume = blank_resume()
-    explicit_sections = set()
-    resume.update(
-        id=new_id("resume"),
-        title=f"Imported — {Path(label).stem}" if label else "Imported Resume",
-        createdAt=utc_now(),
-        updatedAt=utc_now(),
-        source={"kind": source_kind, "label": label, "needsReview": True},
-        reviewFlags=[{"id": new_id("review"), "severity": "major", "message": "Check that the imported names, dates and details match your original file."}],
-    )
-    if trailing_artifacts:
-        resume["reviewFlags"].append({"id": new_id("review"), "severity": "minor", "message": f"Removed {trailing_artifacts} trailing underscore/backtick layout marker(s) during import."})
-    for section in resume["sections"]:
-        section["entries"] = []
-    personal_section = next(section for section in resume["sections"] if section["type"] == "personal")
-    while lines and not lines[0]:
-        lines.pop(0)
-    if not lines:
-        raise ValueError("No usable resume text was found.")
-    name = "" if preserve_unmapped and lines[0].lower().strip(":") in SECTION_ALIASES else lines.pop(0)
-    personal = {"id": new_id("personal"), "type": "personal", "name": name, "address": "", "phone": "", "email": "", "hidden": False}
-    personal_section["entries"] = [personal]
-    headline = lines[0] if lines and "@" not in lines[0] and lines[0].lower().strip(":!") not in SECTION_ALIASES else ""
-    section_order = [personal_section["id"]]
-    # A headline may sit between the name and contact row.
-    contact_index = next((i for i, line in enumerate(lines[:5]) if "@" in line and not re.match(r"^[•▪*]", line)), None)
-    if contact_index is not None:
-        contact_line = lines.pop(contact_index)
-        if contact_index and len(re.sub(r"\D", "", lines[contact_index - 1])) >= 10:
-            contact_line = lines.pop(contact_index - 1) + " " + contact_line
-        _parse_contact(contact_line, personal)
-
-    sections = {
-        "education": next(section for section in resume["sections"] if section["type"] == "education"),
-        "experience": next(section for section in resume["sections"] if section["id"] == "sec-professional"),
-        "leadership": next(section for section in resume["sections"] if section["id"] == "sec-leadership"),
-        "skills": next(section for section in resume["sections"] if section["type"] == "skills"),
-    }
-    current_section = sections["experience"]
-    current_entry = None
-    pending_role = False
-    unparsed = leading_guides
-    preserved_guides = 0
-    last_bullet = None
-    heading_lines = set()
-    started_section = False
-    contact_section = False
-    transaction_section = False
-    repeated_header = False
-    consumed_lines = set()
-    for line_index, line in enumerate(lines):
-        if line_index in consumed_lines:
-            continue
-        if not line:
-            if preserve_unmapped:
-                current_entry = last_bullet = None
-                pending_role = False
-            continue
-        if line == name or (name and (line.startswith(name + " - PAGE") or line == name + " CONTINUED")):
-            repeated_header = True
-            continue
-        if repeated_header and headline and line == headline:
-            repeated_header = False
-            continue
-        repeated_header = False
-        if personal.get("email") and personal["email"] in line and len(line) < 250:
-            _parse_contact(line, personal)
-            continue
-        if preserve_unmapped and not line:
-            current_entry = None
-            pending_role = False
-            last_bullet = None
-            continue
-        if re.fullmatch(r"[_`]+", line):
-            if last_bullet is None:
-                unparsed += 1
-            else:
-                target_lines = last_bullet.get("targetLines", 0) + 1
-                if target_lines > 6:
-                    raise ValueError("A bullet line guide cannot exceed 6 lines.")
-                last_bullet["targetLines"] = target_lines
-                preserved_guides += 1
-            continue
-        line = re.sub(r"^(?:\(cid:127\)|n)\s+", "• ", line)
-        bullet_marker = bool(re.match(r"^[•▪*\-–—o◦]\s+", line))
-        if transaction_section and not bullet_marker and re.search(r"[$€£]\s*\d", line) and line_index + 1 < len(lines):
-            following = lines[line_index + 1]
-            if re.fullmatch(r"(?:[a-z][a-z -]*\s*)?\|?\s*(?:Closed\s+)?(?:19|20)\d{2}", following):
-                # A right-aligned deal value/date may wrap independently of its title.
-                line += " " + following
-                consumed_lines.add(line_index + 1)
-        normalized = line.lower().strip(":!")
-        alias = SECTION_ALIASES.get(normalized)
-        if alias:
-            started_section = True
-            contact_section = False
-            transaction_section = False
-            heading_lines.add(line)
-            current_section = sections[alias]
-            if current_section["id"] not in section_order:
-                section_order.append(current_section["id"])
-            explicit_sections.add(current_section["id"])
-            current_entry = None
-            pending_role = False
-            last_bullet = None
-            continue
-        if re.match(r"selected transaction(?:-ish)? experience", normalized):
-            heading_lines.add(line)
-            contact_section = False
-            current_section = sections["experience"]
-            transaction_section = True
-            owner = current_entry if preserve_unmapped and current_entry and current_entry.get("type") == "experience" else None
-            current_entry = {"id": new_id("tx"), "type": "transaction", "title": "Selected Transaction Experience" if preserve_unmapped else line, "hidden": False, "bullets": []}
-            (owner["bullets"] if owner else sections["experience"]["entries"]).append(current_entry)
-            pending_role = False
-            last_bullet = None
-            continue
-        if normalized == "contact":
-            contact_section = True
-            heading_lines.add(line)
-            continue
-        if contact_section and not line.isupper():
-            _parse_contact(line, personal)
-            continue
-        generic_heading = ((line.isupper() and len(line.split()) > 1) or normalized in {"objective", "profile", "summary", "accomplishments", "projects and stuff", "awards maybe", "other", "courses", "references", "random projects", "more skills", "things i did", "activities / more information", "relevant classes", "transferable experience", "client examples", "more client situations"}) and len(line) < 80 and not bullet_marker and not re.search(r"[|@\d]", line)
-        if generic_heading and not pending_role and (started_section or line_index > 2):
-            contact_section = False
-            started_section = True
-            transaction_section = False
-            heading_lines.add(line)
-            current_section = {"id": new_id("section"), "type": "skills", "title": line, "hidden": False, "entries": []}
-            resume["sections"].append(current_section)
-            section_order.append(current_section["id"])
-            explicit_sections.add(current_section["id"])
-            current_entry = last_bullet = None
-            continue
-        if not started_section and not ("|" in line and re.search(r"\b(?:19|20)\d{2}\b", line)):
-            profile = next((s for s in resume["sections"] if s["title"] == "Profile"), None)
-            if profile is None:
-                profile = {"id": new_id("section"), "type": "skills", "title": "Profile", "hidden": False, "entries": []}
-                resume["sections"].append(profile)
-                section_order.append(profile["id"])
-            if not any(entry["value"] == line for entry in profile["entries"]):
-                if len(profile["entries"]) > 1 and not preserve_unmapped:
-                    profile["entries"][-1]["value"] += f" {line}"
-                else:
-                    profile["entries"].append({"id": new_id("detail"), "type": "labeled", "label": "", "value": line, "hidden": False})
-            continue
-        starts_entry = "|" in line and bool(_split_org(line)[2]) and not bullet_marker and (not transaction_section or preserve_unmapped)
-        if starts_entry and current_section["type"] == "skills" and current_section is not sections["skills"]:
-            if current_section["entries"]:
-                current_section = {"id": new_id("section"), "type": "experience", "title": current_section["title"], "hidden": False, "entries": []}
-                resume["sections"].append(current_section)
-                section_order.append(current_section["id"])
-            else:
-                current_section["type"] = "experience"
-        if current_section["type"] == "skills":
-            if bullet_marker:
-                current_section["entries"].append({"id": new_id("skill"), "type": "labeled", "label": "", "value": re.sub(r"^[•▪*\-–—o◦]\s+", "", line), "hidden": False})
-                current_entry = current_section["entries"][-1]
-                continue
-            label_text, separator, value = line.partition(":")
-            if separator:
-                current_section["entries"].append({"id": new_id("skill"), "type": "labeled", "label": label_text.strip(), "value": value.strip(), "hidden": False})
-                current_entry = current_section["entries"][-1]
-            elif current_section["entries"] and current_entry is not None and source_kind != "docx-import":
-                current_section["entries"][-1]["value"] += f" {line}"
-            else:
-                if preserve_unmapped:
-                    unparsed += 1
-                else:
-                    current_section["entries"].append({"id": new_id("skill"), "type": "labeled", "label": "", "value": line, "hidden": False})
-                    if current_section is sections["skills"]:
-                        current_entry = current_section["entries"][-1]
-            last_bullet = None
-            continue
-        if current_section["type"] == "education" and (not current_section["entries"] or ("|" in line and bool(re.search(r"\b(?:19|20)\d{2}\b", line)) and not bullet_marker)):
-            compact_header = _compact_activity_header(line, "education")
-            if compact_header:
-                current_entry = {"id": new_id("edu"), "type": "education", **compact_header, "hidden": False, "details": []}
-                current_section["entries"].append(current_entry)
-                pending_role = False
-                last_bullet = None
-                continue
-            compact_education = re.fullmatch(r"((?:B\.?A\.?|B\.?S\.?|B\.?B\.?A\.?|M\.?B\.?A\.?).*?),\s*(.+?)\s*\(((?:19|20)\d{2})\)", line)
-            if compact_education:
-                degree, organization, date = compact_education.groups()
-                current_entry = {"id": new_id("edu"), "type": "education", "organization": organization, "location": "", "date": date, "degree": degree, "gpa": "", "hidden": False, "details": []}
-                current_section["entries"].append(current_entry)
-                pending_role = False
-                last_bullet = None
-                continue
-            gpa_match = re.search(r"\s+(?:Cumulative\s+)?GPA:\s*(.+)$", line, re.I)
-            header = line[:gpa_match.start()].strip() if gpa_match else line
-            organization, location, date = _split_org(header)
-            current_entry = {"id": new_id("edu"), "type": "education", "organization": organization, "location": location, "date": date, "degree": "", "gpa": gpa_match.group(1).strip() if gpa_match else "", "hidden": False, "details": []}
-            current_section["entries"].append(current_entry)
-            pending_role = True
-            last_bullet = None
-            continue
-        if current_section["type"] == "education" and current_entry:
-            if pending_role and re.fullmatch(r"[A-Z]{2}", line) and current_entry.get("location", "").endswith(","):
-                current_entry["location"] += " " + line
-                continue
-            gpa_line = re.match(r"^(?:Cumulative\s+)?GPA\s*:?\s*(.+)$", line, re.I)
-            if gpa_line:
-                current_entry["gpa"] = gpa_line.group(1)
-            elif pending_role:
-                degree, _, gpa = line.partition("GPA:")
-                current_entry["degree"] = degree.strip()
-                if gpa:
-                    current_entry["gpa"] = gpa.strip()
-                pending_role = False
-            elif ":" in line:
-                label_text, value = line.split(":", 1)
-                current_entry["details"].append({"id": new_id("detail"), "type": "detail", "label": label_text.strip(), "value": value.strip(), "hidden": False})
-            elif current_entry["details"]:
-                current_entry["details"][-1]["value"] += f" {line}"
-            else:
-                current_entry["details"].append({"id": new_id("detail"), "type": "detail", "label": "", "value": line, "hidden": False})
-            last_bullet = None
-            continue
-
-        if starts_entry:
-            transaction_section = False
-            organization, location, date = _split_org(line)
-            if preserve_unmapped:
-                location = location.rstrip(" `")
-            current_entry = {"id": new_id("exp"), "type": "experience", "organization": organization, "location": location, "date": date, "role": "", "hidden": False, "bullets": []}
-            compact_header = _compact_activity_header(line, "experience")
-            current_entry.update(compact_header)
-            current_section["entries"].append(current_entry)
-            pending_role = not bool(compact_header)
-            last_bullet = None
-            continue
-        if current_entry and current_entry.get("type") == "experience" and pending_role:
-            pending_role = False
-            if not bullet_marker:
-                current_entry["role"] = line
-                last_bullet = None
-                continue
-        if current_entry and current_entry.get("type") in {"experience", "transaction"}:
-            if current_entry["type"] == "transaction" and last_bullet is None and current_entry["title"].endswith("|") and re.fullmatch(r"(?:Closed\s+)?(?:19|20)\d{2}", line):
-                current_entry["title"] += " " + line
-                continue
-            if current_entry["type"] == "transaction" and not bullet_marker and (last_bullet is None or "|" in line or line.startswith("Project ")):
-                current_entry = {"id": new_id("tx"), "type": "transaction", "title": line, "hidden": False, "bullets": []}
-                current_section["entries"].append(current_entry)
-                last_bullet = None
-                continue
-            continuation = source_kind != "docx-import" and (not preserve_unmapped or line[:1].islower())
-            if last_bullet is not None and not bullet_marker and continuation:
-                last_bullet["text"] += f" {line}"
-                continue
-            if not bullet_marker and not preserve_unmapped and source_kind != "docx-import":
-                unparsed += 1
-                last_bullet = None
-                continue
-            nested = bool(re.match(r"^[o◦]", line) and bullet_marker) or bool(preserve_unmapped and current_entry.get("type") == "transaction" and not bullet_marker)
-            cleaned = re.sub(r"^[•▪*\-–—o◦]+\s*", "", line) if bullet_marker else line
-            last_bullet = {"id": new_id("bullet"), "type": "bullet", "text": cleaned, "level": 1 if nested else 0, "hidden": False}
-            current_entry["bullets"].append(last_bullet)
-        else:
-            # Unstructured activities remain individual editable rows under their source heading.
-            if preserve_unmapped:
-                unparsed += 1
-                continue
-            if not current_section["entries"]:
-                if current_section is sections["experience"] and _split_org(line)[2] and "|" not in line:
-                    # Retain the words, but do not certify an ambiguous employer/role boundary.
-                    unparsed += 1
-                current_section["type"] = "skills"
-            if current_section["type"] == "skills":
-                value = re.sub(r"^[•▪*\-–—o◦]\s+", "", line) if bullet_marker else line
-                current_section["entries"].append({"id": new_id("detail"), "type": "labeled", "label": "", "value": value, "hidden": False})
-                if bullet_marker:
-                    current_entry = current_section["entries"][-1]
-            else:
-                unparsed += 1
-    if preserved_guides:
-        resume["reviewFlags"].append({"id": new_id("review"), "severity": "minor", "message": f"Preserved {preserved_guides} of {guide_rows} underscore/backtick guide line(s) as bullet length targets; review each target."})
-    if not started_section and len(lines) > 1:
-        unparsed += 1
-    unparsed += sum(not section["entries"] for section in resume["sections"] if section["id"].startswith("section-") and section["id"] in explicit_sections)
-    if unparsed:
-        resume["reviewFlags"].append({"id": new_id("review"), "severity": "minor", "message": f"{unparsed} imported line(s) could not be mapped confidently."})
-    if preserve_unmapped:
-        preserve_unmapped_text(resume, text, heading_lines=heading_lines)
-    if not preserve_unmapped:
-        resume["sections"].sort(key=lambda section: section_order.index(section["id"]) if section["id"] in section_order else len(section_order))
-    return _finish_import(resume, explicit_sections)
+        # One row per line so each can be moved; a long remainder stays one block within the node limit.
+        rows = unmatched if len(unmatched) <= 20 else ["\n".join(unmatched)]
+        resume["sections"].append({"id": new_id("section"), "type": "skills", "title": REVIEW_TITLE, "hidden": False,
+            "entries": [{"id": new_id("labeled"), "type": "labeled", "label": "", "value": row[start:start + 10_000], "hidden": False}
+                        for row in rows for start in range(0, len(row), 10_000)]})
+        resume["reviewFlags"].append({"id": new_id("review"), "severity": "major", "message": f"Some lines need placement. They are preserved in {REVIEW_TITLE}; move them to the correct section before exporting."})
 
 
 def _canonical_hash(value: object) -> str:
@@ -1738,19 +1504,7 @@ def _canonical_hash(value: object) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def _pdf_page_text(page, *, split_columns: bool = True) -> str:
-    """Rebuild semantic lines from positioned words, including drawn bullet squares."""
-    words = page.extract_words(x_tolerance=2, y_tolerance=2, extra_attrs=["size"])
-    if split_columns and len(words) > 60:
-        # ponytail: split only a continuous clear gutter; irregular/overlapping columns still require review.
-        gutters = [x for x in range(int(page.width * .25), int(page.width * .6))
-                   if not any(word["x0"] < x + 3 and word["x1"] > x - 3 for word in words)]
-        if gutters:
-            x = gutters[len(gutters) // 2]
-            left = [word for word in words if word["x1"] <= x]
-            right = [word for word in words if word["x0"] >= x]
-            if min(len(left), len(right)) > 25 and all(max(w["bottom"] for w in side) - min(w["top"] for w in side) > page.height * .35 for side in (left, right)):
-                return "\n".join(_pdf_page_text(page.crop(box), split_columns=False) for box in ((0, 0, x, page.height), (x, 0, page.width, page.height)))
+def _pdf_lines(words: list[dict]) -> list[list[dict]]:
     lines: list[list[dict]] = []
     for word in sorted(words, key=lambda item: (item["top"], item["x0"])):
         center = (word["top"] + word["bottom"]) / 2
@@ -1763,29 +1517,90 @@ def _pdf_page_text(page, *, split_columns: bool = True) -> str:
             line = []
             lines.append(line)
         line.append(word)
-
-    bullets = [
-        ((shape["top"] + shape["bottom"]) / 2, shape["x0"])
-        for shape in page.rects
-        if shape.get("fill") and 1 <= shape.get("width", 0) <= 8 and 1 <= shape.get("height", 0) <= 8
-    ]
-    output = []
     for line in lines:
         line.sort(key=lambda item: item["x0"])
-        parts = [unicodedata.normalize("NFKC", line[0]["text"])]
-        for previous, word in zip(line, line[1:]):
-            gap = word["x0"] - previous["x1"]
-            separator = " " if gap > min(previous["size"], word["size"]) * 0.18 else ""
-            parts.append(separator + unicodedata.normalize("NFKC", word["text"]))
-        text = "".join(parts).strip()
-        center = sum((item["top"] + item["bottom"]) / 2 for item in line) / len(line)
-        if any(abs(bullet_center - center) <= 6 and bullet_x < line[0]["x0"] for bullet_center, bullet_x in bullets):
-            text = f"• {text}"
-        output.append(text)
-    return "\n".join(output)
+    return lines
 
 
-def _parse_pdf(raw: bytes, filename: str) -> tuple[dict, str]:
+_ICON_FONT = re.compile(r"(?i)dingbat|wingding|webding|awesome|icon")
+
+
+def _pdf_line_text(line: list[dict], gutter: float | None = None) -> str:
+    """Words joined by spaces; a gap wider than two em is a column break (tab). An icon-font glyph
+    (phone, envelope, pin) reads as a bullet at the start of a line and as a separator inside it.
+    A gutter (between a label column and its content) is a column break too."""
+    text = lambda word, first: ("•" if first else "|") if _ICON_FONT.search(word.get("fontname", "")) else unicodedata.normalize("NFKC", word["text"])
+    parts = [text(line[0], True)]
+    for previous, word in zip(line, line[1:]):
+        gap, size = word["x0"] - previous["x1"], min(previous["size"], word["size"])
+        across = gutter is not None and previous["x1"] <= gutter <= word["x0"]
+        parts.append(("\t" if gap > size * 2 or across else " " if gap > size * 0.18 else "") + text(word, False))
+    return "".join(parts).strip()
+
+
+def _pdf_columns(lines: list[list[dict]], width: float) -> tuple[list[list[dict]] | None, float | None]:
+    """([header band, left, right] word groups, None) when a clear gutter runs below the header band;
+    (None, gutter) when the left side only labels the right (read rows across, split at the gutter)."""
+    def is_column(words):
+        texts = [_pdf_line_text(line) for line in _pdf_lines(words)]
+        # Dates, places and section headings only label the other side (a Europass CV): read rows across instead.
+        filler = sum(bool(line_date(text) or is_location(text) or heading_kind(text)) and len(text.split()) <= 6 for text in texts)
+        return len(texts) >= 5 and sum(map(len, texts)) >= 100 and filler * 2 < len(texts)
+
+    for start in range(min(len(lines), 12)):
+        body = [word for line in lines[start:] for word in line]
+        gaps, edge = [], None
+        for x0, x1 in sorted((word["x0"], word["x1"]) for word in body):
+            if edge is not None and x0 - edge >= 8 and width * .2 < (x0 + edge) / 2 < width * .75:
+                gaps.append((x0 - edge, (x0 + edge) / 2))
+            edge = x1 if edge is None else max(edge, x1)
+        if gaps:
+            gutter = max(gaps)[1]
+            left = [word for word in body if word["x1"] <= gutter]
+            right = [word for word in body if word["x0"] >= gutter]
+            if is_column(left) and is_column(right):
+                return [[word for line in lines[:start] for word in line], left, right], None
+            if start == 0 and is_column(right) and len(_pdf_lines(left)) >= 5:
+                return None, gutter
+    return None, None
+
+
+def _pdf_page_text(page) -> tuple[str, str]:
+    """Rebuild reading-order lines from positioned words: columns below the header band, tabs for
+    wide gaps, a blank line for a wide vertical gap, and drawn bullet squares. Returns (text, aside):
+    a narrower column read last (a sidebar) is set aside so the main column runs on into the next page."""
+    words = page.extract_words(x_tolerance=2, y_tolerance=2, extra_attrs=["size", "fontname"])
+    bullets = [((shape["top"] + shape["bottom"]) / 2, shape["x0"]) for shape in page.rects
+               if shape.get("fill") and 1 <= shape.get("width", 0) <= 8 and 1 <= shape.get("height", 0) <= 8]
+    lines = _pdf_lines(words)
+    parts = []
+    groups, gutter = _pdf_columns(lines, page.width)
+    groups = groups or [words]
+    opener = lambda group: max(word["size"] for word in _pdf_lines(group)[0])
+    if len(groups) == 3 and opener(groups[2]) > 1.2 * opener(groups[1]):
+        groups = [groups[0], groups[2], groups[1]]  # the column that opens with the name (the largest text) reads first
+    for group in groups:
+        output = []
+        parts.append(output)
+        group_lines = _pdf_lines(group)
+        steps = sorted(b[0]["top"] - a[0]["top"] for a, b in zip(group_lines, group_lines[1:]))
+        pitch = steps[len(steps) // 2] if steps else 0
+        for index, line in enumerate(group_lines):
+            if index and pitch and line[0]["top"] - group_lines[index - 1][0]["top"] > pitch * 1.7:
+                output.append("")
+            text = _pdf_line_text(line, gutter)
+            center = sum((item["top"] + item["bottom"]) / 2 for item in line) / len(line)
+            if any(abs(bullet_center - center) <= 6 and line[0]["x0"] - 20 < bullet_x < line[0]["x0"] for bullet_center, bullet_x in bullets):
+                text = f"• {text}"
+            output.append(text)
+    span = lambda group: max(word["x1"] for word in group) - min(word["x0"] for word in group)
+    aside = len(groups) == 3 and span(groups[2]) < span(groups[1])
+    texts = ["\n".join(output) for output in parts]
+    return "\n".join(texts[:-1] if aside else texts), texts[-1] if aside else ""
+
+
+def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, str]:
+    """(resume, text) read from a PDF; fit=False skips the presentation fitting (an extra PDF build)."""
     if not raw.startswith(b"%PDF"):
         raise ImportUploadError("CORRUPT_FILE", "The PDF file is corrupt or has an invalid PDF signature.", 422)
     try:
@@ -1794,18 +1609,22 @@ def _parse_pdf(raw: bytes, filename: str) -> tuple[dict, str]:
                 raise ImportUploadError("EMPTY_FILE", "The PDF contains no pages.", 422)
             if len(pdf.pages) > 50:
                 raise ImportUploadError("FILE_TOO_LARGE", "The PDF has more than the 50-page safe parsing limit.", 413)
-            text = "\n".join(_pdf_page_text(page) for page in pdf.pages)
+            # A glyph a PDF font lacks extracts as a control character: lose that character, not the file.
+            pages = [_pdf_page_text(page) for page in pdf.pages]
+            text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", "\n".join([main for main, _ in pages] + [aside for _, aside in pages if aside]))
     except ImportUploadError:
         raise
     except Exception as exc:
         raise ImportUploadError("CORRUPT_FILE", "The PDF could not be opened because it is corrupt, encrypted, or incomplete.", 422) from exc
     if not text.strip():
-        raise ImportUploadError("EMPTY_FILE", "No selectable resume text was found in the PDF. Scanned image-only PDFs are not supported.", 422)
+        raise ImportUploadError("EMPTY_FILE", "This PDF has no selectable text (it looks like a scanned image), so it can't be read or scored. Paste the resume text instead.", 422)
     try:
-        resume = import_text(text, filename, source_kind="pdf-import")
-        return _fit_import_presentation(resume), text
+        resume = import_text(text, filename, source_kind="pdf-import", preserve_unmapped=True)
     except ValueError as exc:
         raise ImportUploadError("PARSE_ERROR", f"The PDF text could not be classified: {exc}", 422) from exc
+    except Exception as exc:  # never surface a raw parser error
+        raise ImportUploadError("PARSE_ERROR", "The PDF text could not be sorted into resume sections. Paste the text instead.", 422) from exc
+    return (_fit_import_presentation(resume) if fit else resume), text
 
 
 def _parse_docx(raw: bytes, filename: str) -> tuple[dict, str, list[dict]]:
@@ -1846,6 +1665,7 @@ def audit_with_page_fit(
     *,
     applied_safe_fixes: list[dict] | None = None,
     source_findings: list[dict] | None = None,
+    keep_pdf: bool = False,
 ) -> dict:
     audit = deterministic_resume_audit(
         resume,
@@ -1878,18 +1698,24 @@ def audit_with_page_fit(
                 "question": "Shorten with only supported facts to stay within the rendered-line limit.",
             })
     try:
-        build_pdf(resume)
-        build_docx(resume)
+        # The PDF renderer is the only fit check; DOCX export runs the same check itself.
+        pdf = build_pdf(resume)
+        if keep_pdf:
+            audit["pdf"] = pdf  # for the ATS read-back; the caller removes it before sending JSON
         audit["pageFit"] = {
             "status": "verified",
             "blocking": False,
             "message": "The canonical candidate fits one page and both exports use this snapshot.",
         }
     except LayoutOverflow as exc:
+        if keep_pdf and exc.axis == "vertical":
+            with suppress(LayoutOverflow):  # a later line collision still leaves no PDF to read
+                audit["pdf"] = build_pdf(resume, pages=True)  # an honest read-back of the overflowing draft
         audit["pageFit"] = {
             "status": "overflow",
             "blocking": True,
             "message": str(exc),
+            "axis": exc.axis,
             "nodeId": exc.node_id,
             "field": exc.field,
         }
@@ -1937,6 +1763,7 @@ def import_audit_upload(data: dict) -> dict:
         "needsReview": True,
         "sha256": file_hash,
         "sizeBytes": len(raw),
+        "unread": imported["source"].get("unread", []),
     }
     candidate, content_fixes = standardize_resume_candidate(candidate)
 
@@ -2022,7 +1849,7 @@ def import_upload(data: dict) -> dict:
         return import_docx(raw, filename)
     if suffix == ".txt" and mime in {"text/plain", "application/octet-stream", ""}:
         try:
-            return import_text(raw.decode("utf-8-sig"), filename, source_kind="text-import")
+            return import_text(raw.decode("utf-8-sig"), filename, source_kind="text-import", preserve_unmapped=True)
         except UnicodeDecodeError as exc:
             raise ValueError("Text upload must be UTF-8 encoded.") from exc
     raise ValueError("Supported imports are .pdf, .docx, and UTF-8 .txt files.")

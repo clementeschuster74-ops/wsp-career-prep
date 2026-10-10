@@ -53,7 +53,7 @@ runpy.run_path('server.py',run_name='__main__')`;
   assert(bootstrap?.canonicalResume, 'Packaged bootstrap unavailable');
   assert.equal(bootstrap.checklistVersion, 'resume-checklist-2');
   const resume = bootstrap.canonicalResume;
-  for (const asset of ['/wsp-navigation.mjs', '/embedded.mjs', '/embedded.css', '/docs-render.html']) {
+  for (const asset of ['/wsp-navigation.mjs', '/wsp-ats-score.mjs', '/embedded.mjs', '/embedded.css', '/docs-render.html']) {
     assert.equal((await fetch(origin + asset)).status, 200, asset);
   }
   const post = (path, data) => fetch(origin + path, {

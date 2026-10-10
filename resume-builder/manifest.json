@@ -9,8 +9,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 464960,
-      "sha256": "299c5922fcd7ee80265d3e9e7df01dda6d37f088cb33b815013ca966c7b28364"
+      "bytes": 478182,
+      "sha256": "52fda5b343d673327bdfd9f48b8ca6d37c5ef737954c1d1d74458c80052334fb"
     },
     {
       "path": "assets/brand/wsp-coach.png",
@@ -528,119 +528,119 @@
       "sha256": "0aee2d4dfb302789f47192ad74c585f2ec99ede97ca1047935104ee864126be1"
     },
     {
-      "path": "assets/test-resumes/01-score-07-sofia-marin-private-equity-vice-president.pdf",
-      "bytes": 3631589,
-      "sha256": "deef47e1ec038c03af1880d9a7f8a7a4559e2bb5647bc6d414c26cd4e93dd1fa"
+      "path": "assets/test-resumes/01-avery-lin.docx",
+      "bytes": 38349,
+      "sha256": "b8700b27c6a0f3817e7cbc2c89b08d504dd24568eab85e5a8a120742674df054"
     },
     {
-      "path": "assets/test-resumes/02-score-05-amina-yusuf-wealth-management-analyst.docx",
-      "bytes": 2034763,
-      "sha256": "55ed94fdb8b8755498d1e29b40567fcbef1ed232a9e4499f6a22ab0706f114a5"
+      "path": "assets/test-resumes/02-mei-tanaka.pdf",
+      "bytes": 5487,
+      "sha256": "b280a68eba7df1baed89d5df1c81bc2931b48d7d118465f159512a872a3b1e24"
     },
     {
-      "path": "assets/test-resumes/03-score-03-bradley-kim-commercial-banking-relationship-manager.pdf",
-      "bytes": 3424559,
-      "sha256": "fd90994773ae973129a655e5f472b25e0d2a7d7a81e898b8abb2797b27058bd7"
+      "path": "assets/test-resumes/03-brandon-mills.pdf",
+      "bytes": 3818,
+      "sha256": "259cd6e38a91f0c619bc46324f4d74d15b2f553e136f729d2e9564947acbc553"
     },
     {
-      "path": "assets/test-resumes/04-score-02-luca-bianchi-private-wealth-advisor.docx",
-      "bytes": 2162854,
-      "sha256": "151b50664dc3898980be2b8f391ad327a1b8f41476b30abc66488e0da42d8e94"
+      "path": "assets/test-resumes/04-ethan-park.docx",
+      "bytes": 37787,
+      "sha256": "186849b4deafda13f8ef02871b57e4f2e2a12afa9ff62d8a2243d3ff2ac82493"
     },
     {
-      "path": "assets/test-resumes/05-score-01-maya-thompson-finance-student.pdf",
-      "bytes": 3882977,
-      "sha256": "bf19af1c6d93b9d8ed6ea8c87bd00a3afe4c14e9bcbff7d82e96ccaab26ac765"
+      "path": "assets/test-resumes/05-brianna-cole.pdf",
+      "bytes": 3221,
+      "sha256": "b4192d00f4c648361aab5addc893ccde07f0233179e171dee1104cca337a6cd8"
     },
     {
-      "path": "assets/test-resumes/06-score-10-marcus-lee-investment-banking-analyst.docx",
-      "bytes": 39138,
-      "sha256": "80d17d11665830456187b6eeefff3cb4cc75c4dcafb96dd6a0be3a24faa229f5"
+      "path": "assets/test-resumes/06-grace-holloway.docx",
+      "bytes": 37862,
+      "sha256": "44bf4323fd19390ad6bba1906a2db1fac2ae3f756fd27f2eb8fc17a633316240"
     },
     {
-      "path": "assets/test-resumes/07-score-09-arjun-patel-quantitative-developer.pdf",
-      "bytes": 120422,
-      "sha256": "e197ffdcad06a00c7073348b3a55de82425d17fac8ebf2a3bc833b05f1174e45"
+      "path": "assets/test-resumes/07-cody-harmon.pdf",
+      "bytes": 3581,
+      "sha256": "d30f0d2727040db344e380e394a004ac29b8b13cc1e633cebe7bd1f8daa99055"
     },
     {
-      "path": "assets/test-resumes/08-score-08-priya-shah-corporate-finance-senior-analyst.docx",
-      "bytes": 38876,
-      "sha256": "5e55f491b867b9a8c3eec06c4d0d7497d6fea353bcd1703edf6e86e02a7af240"
+      "path": "assets/test-resumes/08-sofia-delgado.pdf",
+      "bytes": 4330,
+      "sha256": "ae6d78491333dcfd24f0f83824deabbbe51f0636c88b60d4a65f6293d8129e4f"
     },
     {
-      "path": "assets/test-resumes/09-score-06-emily-rodriguez-fp-and-a-analyst.pdf",
-      "bytes": 120171,
-      "sha256": "7a8de5849080879789335da735f855403b927431bd77cc95c6032b830ac891e9"
+      "path": "assets/test-resumes/09-kevin-osei.pdf",
+      "bytes": 2895,
+      "sha256": "5f2da9b0e754ea8a622baf9825904290ca86914c78308510bb3ae26f85741377"
     },
     {
-      "path": "assets/test-resumes/10-score-02-taylor-morgan-bank-teller.docx",
-      "bytes": 38317,
-      "sha256": "8ac747b2019c8d9c1972dd84a8527d39a6143b4317bde313b934a672d5a6d828"
+      "path": "assets/test-resumes/10-derek-lawson.pdf",
+      "bytes": 107928,
+      "sha256": "c8d546e491c39e29b9603331063ae5d7c5166e57a9f7af3709e73a4dd77602c5"
     },
     {
-      "path": "assets/test-resumes/11-score-10-nadia-chen-investment-banking-associate.pdf",
-      "bytes": 120497,
-      "sha256": "756d5068cd5e3580f838862ce2ddbc9441228ed8f5b127d929512bdc24dcc5dc"
+      "path": "assets/test-resumes/11-jonah-whitfield.pdf",
+      "bytes": 4325,
+      "sha256": "c4bd03bd9e5cfbdfa7ca4a97b9a14e61b182f06e7bcb666980c5d5aeaf4c737e"
     },
     {
-      "path": "assets/test-resumes/12-score-08-keisha-bennett-nonprofit-finance-manager.docx",
-      "bytes": 38762,
-      "sha256": "b907719d60a8561e60ce31683ccf8dc0622380a5a7faa59df83d6691796481b6"
+      "path": "assets/test-resumes/12-nathan-pierce.docx",
+      "bytes": 37687,
+      "sha256": "b2bcb7b44ef0a110b7cd4fd022162cba280f7cead7b0d66a769e9760f7a1c880"
     },
     {
-      "path": "assets/test-resumes/13-score-06-jordan-brooks-financial-regulation-law-student.pdf",
-      "bytes": 120257,
-      "sha256": "705aa60ca49adb22fde97e7569edcb1e7e273d721ac9c9d5b190bab69d867989"
+      "path": "assets/test-resumes/13-hannah-weiss.docx",
+      "bytes": 38282,
+      "sha256": "d422617e8f0442f15a85d242d5c390c8a8c20b03d839bf5838a84ce0bda05248"
     },
     {
-      "path": "assets/test-resumes/14-score-04-devin-clark-career-change-corporate-banking.docx",
-      "bytes": 38695,
-      "sha256": "b21b9325740eaeea993fb7f633a6b4fffca5793218494cda971d992e16d0fdc2"
+      "path": "assets/test-resumes/14-riley-novak.docx",
+      "bytes": 37789,
+      "sha256": "9cc0d99e5d9d6d8872f6a615e2b663e92f5dbf6abe0585a94ccf95827b62fca6"
     },
     {
-      "path": "assets/test-resumes/15-score-01-noah-williams-entry-level-finance.pdf",
-      "bytes": 5775,
-      "sha256": "e9dda71475638b5f3fd473beef51c8824c75412cf1c4be5b95768faac0cb20c7"
+      "path": "assets/test-resumes/15-carlos-rivera.docx",
+      "bytes": 37692,
+      "sha256": "46fb4123058b5b12a456b33b1d0247fe137999e5bd2c738bf0e4f235cde305b4"
     },
     {
-      "path": "assets/test-resumes/16-score-09-rachel-stein-chief-financial-officer.docx",
-      "bytes": 39104,
-      "sha256": "7bbcf7721af012ef3db3fca7d7f9a90ab035e88af30ab48a7edcc57fac836c5b"
+      "path": "assets/test-resumes/16-kayla-simmons.docx",
+      "bytes": 37837,
+      "sha256": "7807bab65dbf5d1ace95de1138fcab77c26902a5effe20ace62566e59a87232c"
     },
     {
-      "path": "assets/test-resumes/17-score-04-olivia-grant-treasury-manager.pdf",
-      "bytes": 120513,
-      "sha256": "64329c7c01851017c94d2bc3c548cb19d145b958b9897b683cc3fa3d33eba8a7"
+      "path": "assets/test-resumes/17-rahul-mehta.pdf",
+      "bytes": 3744,
+      "sha256": "6e110704ad56598f0722da83e0cd04cbafe57511eb4b53ce6e0ee1f8b1581ee9"
     },
     {
-      "path": "assets/test-resumes/18-score-05-carlos-vega-real-estate-finance-associate.docx",
-      "bytes": 38957,
-      "sha256": "83ce0ca6dc55a717980895eb65734cdc089840ff1fdc69d4683f2c4fe195314a"
+      "path": "assets/test-resumes/18-olivia-bennett.docx",
+      "bytes": 37560,
+      "sha256": "9e7ced69e69e3ae9dba1bdac4209e326b6c77caef96a6ea76aa74ca923e209fa"
     },
     {
-      "path": "assets/test-resumes/19-score-07-elias-romero-finance-professor-cv.pdf",
-      "bytes": 120291,
-      "sha256": "5254559554761709fd8a014d698f0b75eecff3004af677ed48ea14bebebd8167"
+      "path": "assets/test-resumes/19-ashley-nguyen.docx",
+      "bytes": 37243,
+      "sha256": "b9296b34c9509744bf42eca9d40683bb4735e4b627749c1d0102e03224ba5597"
     },
     {
-      "path": "assets/test-resumes/20-score-03-morgan-oneal-small-business-finance-manager.docx",
-      "bytes": 38836,
-      "sha256": "6b543551b2bced52f1c56ea61a060eb0c812c9e09cd5fbe63a54f759955c027f"
+      "path": "assets/test-resumes/20-tyler-brooks.pdf",
+      "bytes": 3506,
+      "sha256": "0d913582667a07dcef47dda01e561adcdc92bb5a5575c4351774936c086427db"
     },
     {
       "path": "assets/test-resumes/demo-library.json",
-      "bytes": 248291,
-      "sha256": "fcd35f042d9355255d49db2e8060f7ca163f10b7c99a5afdfdbcfe21a7ac067e"
+      "bytes": 144632,
+      "sha256": "df94a62f013fbcfaefbc8db4917ad6f5d284fa4e957a30dee948a7374aa05b14"
     },
     {
       "path": "assets/test-resumes/manifest.json",
-      "bytes": 11453,
-      "sha256": "0e21dbe0f07f78b27dad4aca04644552f30b5e58189be311ba1f18abf802a748"
+      "bytes": 42835,
+      "sha256": "14af4be42df12a461d2eed7f73398cf84adac8317d60d7f473c698aa79bc5104"
     },
     {
       "path": "bullet-editor.mjs",
-      "bytes": 23872,
-      "sha256": "15cf95710364fe9b823d1ffd83ab7be8d8affc7679d17230856f5bb9543da049"
+      "bytes": 25595,
+      "sha256": "646ce6767daf7dc7335905d5d1c811169cc85d837a9399a02222edbc71d97ae5"
     },
     {
       "path": "bullet-layout.mjs",
@@ -689,8 +689,8 @@
     },
     {
       "path": "docs-render.css",
-      "bytes": 497,
-      "sha256": "f1353470c3224ea4178c2af4c92f72254e7f955dfbd6959a7f309eac87cb1a0f"
+      "bytes": 653,
+      "sha256": "dea5e38a36b8df152ecb16774ed4c656e97fcf85dbcf586c64637342e04a30b6"
     },
     {
       "path": "docs-render.html",
@@ -724,8 +724,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 79035,
-      "sha256": "f9d72f80de21e39818741db5c9d7f5d0f0184130465fe0c46029f013891602c3"
+      "bytes": 79234,
+      "sha256": "7063ff831c8849cb756054b03cccd3d202312e8412c758f43018c8745a88d2b1"
     },
     {
       "path": "inline-format.mjs",
@@ -759,13 +759,13 @@
     },
     {
       "path": "state.mjs",
-      "bytes": 57401,
-      "sha256": "a2193ba2907dc2736fc0b446dd1845f5bf798552f1f659ea445b6b31c4cc9746"
+      "bytes": 60979,
+      "sha256": "359e46d1204e02defb1c36586070d9dc2bb516aa61a7be48c32592715591112c"
     },
     {
       "path": "styles.css",
-      "bytes": 211785,
-      "sha256": "e71afefbe49b4560742d02ca23093b7cfccb75510c02b783055fab817d9eb33d"
+      "bytes": 211503,
+      "sha256": "c7d2c9ce6311089be5cc8b2840dcedc29a43d61b14c656ea59964cbb69c008ed"
     },
     {
       "path": "sync.mjs",
@@ -781,6 +781,11 @@
       "path": "voice.mjs",
       "bytes": 19807,
       "sha256": "517dd07aa06709965669715410e518c49d0ebc5e2e8100f352b8ed3d097c7d8f"
+    },
+    {
+      "path": "wsp-ats-score.mjs",
+      "bytes": 5332,
+      "sha256": "4317a62c495dd7d2d2b4cb8f9cca99444d1cf3bd189561c393245535e66d7c6c"
     },
     {
       "path": "wsp-navigation.mjs",

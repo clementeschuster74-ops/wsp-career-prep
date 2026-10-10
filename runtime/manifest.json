@@ -22,13 +22,14 @@
     "Release validated DOCX buffers before rendering",
     "Coach searches the web natively when an answer needs it",
     "Gemini live-voice issuer removed (GPT-Live runs in the gateway)",
+    "Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)",
     "Check job match lists keyword gaps (after Resume-Matcher)"
   ],
   "files": [
     {
       "path": "resume/ai_service.py",
       "sourceSha256": "7fd3aa3d3d0b37b362a13cd6a00f797feb4225d1300e7d67d8c8c4d59a32e5a5",
-      "packagedSha256": "7fd3aa3d3d0b37b362a13cd6a00f797feb4225d1300e7d67d8c8c4d59a32e5a5"
+      "packagedSha256": "d10f9ab503f5b8ac70e93f990877fb6a48926f093d9e0c10c93e32dbfd5cb2c0"
     },
     {
       "path": "resume/bb_job_feeds.py",
@@ -38,12 +39,12 @@
     {
       "path": "resume/coach_edits.py",
       "sourceSha256": "e8b3047bbc1ddd7dfe9515d5a4086d03941dd855de614c39d2b4b0b59d20a39e",
-      "packagedSha256": "e8b3047bbc1ddd7dfe9515d5a4086d03941dd855de614c39d2b4b0b59d20a39e"
+      "packagedSha256": "2ecbf3944133e5def4c8c0a7b22bd17f086212743ed5e467a2c2052c195a5433"
     },
     {
       "path": "resume/coach_run.py",
       "sourceSha256": "0240155be0cc61b1c56606d61fae60724f0ec4a0fa1a170f86921734a984bbe9",
-      "packagedSha256": "0240155be0cc61b1c56606d61fae60724f0ec4a0fa1a170f86921734a984bbe9"
+      "packagedSha256": "dbde891ad1e709d6ca901f773e5e813073fac972e7415097225a0a0a78ee44c6"
     },
     {
       "path": "resume/deployment.py",
@@ -53,12 +54,12 @@
     {
       "path": "resume/docs_service.py",
       "sourceSha256": "1ab98baa10bfa9f30df287ec29e1e178d66eb0e8e46321b79f0d16b54cb369d5",
-      "packagedSha256": "e5404617a13c08053068adecc49da2f1b9aee6f7ccb47a77272187eb482eebca"
+      "packagedSha256": "a305fa6437830ab40aa939d19af5e66750c7d934de872d6d6da100b1d484e582"
     },
     {
       "path": "resume/document_io.py",
       "sourceSha256": "d7e96189cf577ae8f2476a39da07fc9b2b6e1a93df7a0c3d4f899dca54cc3819",
-      "packagedSha256": "d7e96189cf577ae8f2476a39da07fc9b2b6e1a93df7a0c3d4f899dca54cc3819"
+      "packagedSha256": "6361a41367a619aff3ed5ff182424c9843e0bb3dd5eadf5a407b932965c48f7d"
     },
     {
       "path": "resume/gmail_service.py",
@@ -73,12 +74,12 @@
     {
       "path": "resume/job_web_search.py",
       "sourceSha256": "ce36e712582e46b5bb4d731ad233defa46ccd0d6e8f9e5060cf0ff0b9e394191",
-      "packagedSha256": "ce36e712582e46b5bb4d731ad233defa46ccd0d6e8f9e5060cf0ff0b9e394191"
+      "packagedSha256": "bfeebfa22e8a651ef58712932b8ba2d168e4089f500652658df271fb0ea6e450"
     },
     {
       "path": "resume/line_refine.py",
       "sourceSha256": "1e1e5f8bb8d6d6f608fb9a729a097d270d3c901e8cc210f1e9706efdf5da860f",
-      "packagedSha256": "1e1e5f8bb8d6d6f608fb9a729a097d270d3c901e8cc210f1e9706efdf5da860f"
+      "packagedSha256": "b1c0ac2e8707081c60b41537e9346efa129cecd1dda0e673c876b689488ca921"
     },
     {
       "path": "resume/public_job_feeds.py",
@@ -88,7 +89,7 @@
     {
       "path": "resume/resume_core.py",
       "sourceSha256": "c94dd5af19c1a7dd7dd00994000973ca1c6e1aa81cb28518c2b56904b755095b",
-      "packagedSha256": "c94dd5af19c1a7dd7dd00994000973ca1c6e1aa81cb28518c2b56904b755095b"
+      "packagedSha256": "2c55b1eb011ed8223cc41f90c0144ebbed74ee43f187cd0c67940410c193f44f"
     },
     {
       "path": "resume/resume_vision.py",
@@ -98,12 +99,12 @@
     {
       "path": "resume/server.py",
       "sourceSha256": "0f23443ff41162928de30a43cb11f6220bd98fdf8a20bb8001c65d2914a928d6",
-      "packagedSha256": "55de6868f66a68fd643bff4d8f49231d43385f0ee5b0fe300437b3289a4d6efc"
+      "packagedSha256": "b5150a6c89342dd5bae100ee1b14da6225cad0f206e4597fcf9c06ad0395e9e3"
     },
     {
       "path": "resume/tailor_service.py",
       "sourceSha256": "91e4ce3b3ba0624d4529ed86a9ee0d14467420d73a9f860ee8c5af43223a3cf3",
-      "packagedSha256": "91e4ce3b3ba0624d4529ed86a9ee0d14467420d73a9f860ee8c5af43223a3cf3"
+      "packagedSha256": "77b0ae5292a3009113dfb6af384a0bbc71e75964458af4390fcd280766abc733"
     },
     {
       "path": "resume/voice_service.py",
@@ -266,11 +267,6 @@
       "packagedSha256": "6ce53b959f149eaebfa8805a083c61faf140e9250d8bb43fe2f34ae15a75bdaa"
     },
     {
-      "path": "resume/keyword_gaps.py",
-      "sourceSha256": "e379a84266f00a7b0918183071299b9b2e0237d3eed90d29473b6e08f11ca35c",
-      "packagedSha256": "e379a84266f00a7b0918183071299b9b2e0237d3eed90d29473b6e08f11ca35c"
-    },
-    {
       "path": "resume/chromium-renderer.mjs",
       "sourceSha256": "38d7965e66de1f48a408764d48891c49bc25f95114686ac1067a2b780829e5bc",
       "packagedSha256": "38d7965e66de1f48a408764d48891c49bc25f95114686ac1067a2b780829e5bc"
@@ -289,6 +285,31 @@
       "path": "resume/scripts/verify-renderer.mjs",
       "sourceSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2",
       "packagedSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2"
+    },
+    {
+      "path": "resume/ai_privacy.py",
+      "sourceSha256": "13e3b6131b6100fcc90f30a59e04275c5d50e0c23db44a603e3b40ae59eacb27",
+      "packagedSha256": "13e3b6131b6100fcc90f30a59e04275c5d50e0c23db44a603e3b40ae59eacb27"
+    },
+    {
+      "path": "resume/ats_score.py",
+      "sourceSha256": "6ec690270905f2ccecc512e45fb0d7dbcbdae6178c41f54435c1df99a704619f",
+      "packagedSha256": "6ec690270905f2ccecc512e45fb0d7dbcbdae6178c41f54435c1df99a704619f"
+    },
+    {
+      "path": "resume/resume_import.py",
+      "sourceSha256": "4b7dcb0a00ac219c67459d16a42bc51e7cf495e4b68712db4b8c3ae5fa0f8e27",
+      "packagedSha256": "4b7dcb0a00ac219c67459d16a42bc51e7cf495e4b68712db4b8c3ae5fa0f8e27"
+    },
+    {
+      "path": "resume/keyword_gaps.py",
+      "sourceSha256": "e379a84266f00a7b0918183071299b9b2e0237d3eed90d29473b6e08f11ca35c",
+      "packagedSha256": "e379a84266f00a7b0918183071299b9b2e0237d3eed90d29473b6e08f11ca35c"
+    },
+    {
+      "path": "resume/content_checks.py",
+      "sourceSha256": "06dad5ac8af9b3338b80def7e8742d1cd551bbae8dc07d290b9322b97d0443b6",
+      "packagedSha256": "06dad5ac8af9b3338b80def7e8742d1cd551bbae8dc07d290b9322b97d0443b6"
     }
   ]
 }

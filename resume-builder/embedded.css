@@ -1,6 +1,7 @@
-/* The outer WSP shell owns product navigation; document geometry stays untouched.
+/* ===== Resume Builder design tokens =====
    The iframe is a separate document, so the first two blocks mirror src/index.css (@theme and .dark):
-   same names, same values; test_embedded_tokens.py keeps them in step. */
+   same names, same values; check-design-tokens.mjs and test_embedded_tokens.py fail when they drift.
+   The third block points the upstream names at them, so the theme switch only redefines the mirror. */
 :root {
   --color-page: #fafbfa;
   --color-surface: #ffffff;
@@ -10,6 +11,7 @@
   --color-muted: #606e65;
   --color-placeholder: #657269;
   --color-icon-muted: #66756c;
+  --color-icon-faint: #7c8780;
   --color-control-border: #7f8d84;
   --color-tab: #e7ece9;
   --color-search-icon: #747474;
@@ -21,6 +23,7 @@
   --color-brand: #236747;
   --color-brand-soft: #dfede4;
   --color-focus: #287d56;
+  --color-shaky: #8a5a12;
   --color-weak: #b42318;
 }
 :root[data-wsp-theme="dark"] {
@@ -32,6 +35,7 @@
   --color-muted: #c4d0c7;
   --color-placeholder: #b9c8be;
   --color-icon-muted: #b9c8be;
+  --color-icon-faint: #a8bbae;
   --color-control-border: #617669;
   --color-tab: #28362e;
   --color-search-icon: #b9c8be;
@@ -43,6 +47,7 @@
   --color-brand: #a0e6bc;
   --color-brand-soft: #263e30;
   --color-focus: #92ddb1;
+  --color-shaky: #e0a42c;
   --color-weak: #f0756d;
 }
 /* Upstream's variables, pointed at those tokens, so both themes follow them. Primary buttons are
@@ -59,20 +64,23 @@
   --wsp-program-blue: var(--color-brand);
   --wsp-corporate-slate: var(--color-muted);
   --wsp-metadata: var(--color-muted);
+  --wsp-disabled: var(--color-icon-faint);
   --wsp-focus: var(--color-focus);
+  --focus-ring: var(--color-focus);
   --color-foreground: var(--color-ink);
   --color-strong-foreground: var(--color-ink-strong);
   --color-muted-foreground: var(--color-muted);
-  --color-preview: #e3e7e5;
+  --color-border: var(--color-card-border-hover);
+  --color-divider: var(--color-card-border);
+  --color-preview: var(--color-card-border); /* the canvas behind white paper: at least 1.2:1 against it */
   --color-brand-strong: var(--color-brand);
   --color-brand-border: var(--color-control-border);
-  --color-brand-hover: #1b5037;
   --color-soft-brand: var(--color-brand-soft);
   --color-soft-action: var(--color-brand-soft);
   --soft-blue-bg: var(--color-brand-soft);
   --color-selected-surface: var(--color-brand-soft);
   --color-success: var(--color-brand);
-  --color-warning: #825719;
+  --color-warning: var(--color-shaky);
   --color-danger: var(--color-weak);
   --color-reverse: var(--color-on-ink);
   --color-action: var(--color-brand);
@@ -84,10 +92,11 @@
   --input-border: var(--color-control-border);
   --color-modal-overlay: rgb(16 28 21 / 30%);
 }
+/* The outer WSP shell owns product navigation; document geometry stays untouched. */
 .app-header { display: none; }
 .crm-library-nav, .resume-library-navigation { display: none !important; }
 body[data-app-section="crm"] #docs-workspace { display: none !important; }
-html { scrollbar-color: #53616c transparent; }
+html { scrollbar-color: var(--color-icon-faint) transparent; }
 html, body { min-width: 0; }
 /* One neutral boundary and one keyboard ring for each AI entry surface. */
 :root .coach-composer, :root #docs-coach-form, :root .new-resume-composer {
@@ -102,7 +111,7 @@ html, body { min-width: 0; }
 }
 :root .coach-composer #coach-send { border: 1px solid var(--color-border); background: transparent; color: var(--color-foreground); }
 :root .coach-composer #coach-send:not(:disabled) { border-color: var(--color-action); background: var(--color-action); color: var(--button-primary-fg); }
-:root .coach-composer #coach-send:hover:not(:disabled) { border-color: var(--color-brand-hover); background: var(--color-brand-hover); }
+:root .coach-composer #coach-send:hover:not(:disabled) { filter: brightness(.95); }
 :root .coach-composer #coach-send:not(:disabled) .figma-icon { filter: brightness(0) invert(1); }
 :root[data-wsp-theme="dark"] .coach-composer #coach-send:not(:disabled) .figma-icon { filter: brightness(0) invert(.12); }
 :root .coach-composer #coach-send:disabled { color: var(--color-muted-foreground); }
@@ -160,6 +169,8 @@ html, body { min-width: 0; }
   :root .coach-composer #coach-input, :root #docs-coach-input, :root .new-resume-composer textarea,
   :root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea) { font-size: 16px; }
   :root .personal-editor .field input, :root .design-group select { background: var(--input-bg); }
+  /* Stacked fields lose the row divider, so the input carries its own 3:1 boundary. */
+  :root .personal-editor .field input { border-color: var(--input-border); }
   :root .coach-composer :is(#coach-send, #coach-mic, #coach-permission) { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
 }
 @media (max-width: 700px) {
@@ -255,8 +266,9 @@ button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { bord
 @media screen and (min-width: 901px) {
   .preview-pane { padding-inline-end: 20px; }
   .preview-quick-actions { position: static; width: auto; padding: 0; border: 0; background: transparent; }
-  .preview-score { width: auto; min-height: 44px; flex-direction: row; padding: 6px 12px; gap: 8px; font-size: 13px; }
-  .preview-score .score-gauge { width: 32px; height: 32px; flex-basis: 32px; font-size: 13px; }
+  .preview-score { width: auto; min-height: 44px; flex-direction: row; padding: 4px 12px; gap: 8px; font-size: 13px; }
+  /* 36px leaves room for "100" inside the stroke at any zoom. */
+  .preview-score .score-gauge { width: 36px; height: 36px; flex-basis: 36px; font-size: 12px; }
 }
 /* Printed document tokens are independent of interface theme, including measurement fixtures. */
 .paper, #docs-host .superdoc-page {
@@ -346,10 +358,6 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field { min-width: 44px; }
 #docs-workspace .v2-context-menu__section:has([data-sd-context-menu-item="comment"]) + * { margin-top: 0; padding-top: 0; border-top: 0; }
 :root[data-wsp-theme="dark"] {
   color-scheme: dark;
-  --wsp-disabled: #87988d;
-  --color-preview: #303835;
-  --color-brand-hover: #b4e8c8;
-  --color-warning: #efc684;
   --color-modal-overlay: rgb(3 9 6 / 44%);
 }
 :root[data-wsp-theme="dark"] .figma-icon { filter: brightness(0) invert(.83); }
@@ -361,7 +369,7 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field { min-width: 44px; }
 :root[data-wsp-theme="dark"] .primary:not(:disabled) .figma-icon { filter: brightness(0) invert(.12); }
 :root[data-wsp-theme="dark"] .primary:not(:disabled) { color: var(--button-primary-fg); }
 :root[data-wsp-theme="dark"] :is(.section-editor-row, .detail-editor.draggable, .design-group, .header-tools-menu, #clone-dialog[data-coach="true"]) { background: var(--color-surface); }
-:root :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher, .workspace-edit-actions button, .coach-starters button, #download-menu .header-menu-action, .review-score-copy select) { background: var(--color-surface-subordinate); }
+:root :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher, .workspace-edit-actions button, .coach-starters button, #download-menu .header-menu-action) { background: var(--color-surface-subordinate); }
 :root :is(.workspace-navigation, .workspace-view-switcher) button[aria-current="page"] { background: var(--color-selected-surface); color: var(--color-brand-strong); box-shadow: none; }
 :root[data-wsp-theme="dark"] :is(.paper, .resume-library-thumbnail, .library-preview-paper, .superdoc) { color-scheme: light; }
 :root[data-wsp-theme="dark"] :is(.resume-library-card, .editor-pane, .inspector-pane, .workspace-bar) { background: var(--color-surface); }
@@ -398,11 +406,48 @@ summary::marker { content: ''; }
 :is(#coach-focus-details, .coach-grade-details, #panel-score .issue) > summary::after { content: '+'; background: none; border: 0; width: 16px; height: 16px; transform: none; rotate: none; line-height: 16px; font-size: 18px; font-weight: 400; }
 :is(#coach-focus-details, .coach-grade-details, #panel-score .issue)[open] > summary::after { content: '−'; transform: none; rotate: none; }
 :is(.design-group select, .design-number) { border-color: var(--color-control-border); background-color: var(--color-surface); }
-select:not([multiple]):not([size]), #clone-dialog select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237b8d80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-size: 14px 14px; background-repeat: no-repeat; background-position: right 14px center; }
+/* Selects: one chevron drawn in the muted token, so it follows the theme (no icon file with a fixed hex). */
+select:not([multiple]):not([size]), #clone-dialog select {
+  background-image:
+    linear-gradient(45deg, transparent calc(50% - .75px), var(--color-muted) calc(50% - .75px) calc(50% + .75px), transparent calc(50% + .75px)),
+    linear-gradient(-45deg, transparent calc(50% - .75px), var(--color-muted) calc(50% - .75px) calc(50% + .75px), transparent calc(50% + .75px));
+  background-size: 6px 6px; background-repeat: no-repeat; background-position: right 20px center, right 14px center;
+}
 /* Reuse the editor's existing menu fade and disclosure transitions. */
 :root { --motion-control: 180ms; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (appearance: base-select) { select::picker(select) { animation: action-surface-in 180ms ease-out; } }
+}
+
+/* ===== Resume Builder: buttons and editor cues (DESIGN.md) =====
+   Scoped away from Networking with :where(), so each rule keeps the specificity of the upstream rule it
+   adjusts and every more specific upstream shape still wins. */
+/* Text buttons are full pills (src/components/shared/buttons.ts); the resume picker is a row. */
+:where(body:not([data-app-section="crm"])) button:where(:not(.resume-library-trigger)),
+:where(body:not([data-app-section="crm"])) .tailor-posting-link { border-radius: 9999px; }
+/* A dialog taller than the window is a keyboard-focusable scroller; it gets the same ring, inset. */
+.resume-dialog:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+/* Save state: quiet text beside undo/redo (upstream keeps it visually hidden). */
+.export-controls > #save-state { position: static; width: auto; height: auto; margin: 0 4px; overflow: visible; clip: auto; color: var(--color-muted); font-size: 13px; }
+.export-controls > #save-state[data-state="error"] { color: var(--color-weak); }
+.export-controls > #toggle-download { order: -1; }
+/* Short landscape windows: one bar row (the resume title truncates) and an icon-only Download (as on
+   phones), so Coach keeps its composer in view. */
+@media (min-width: 701px) and (max-height: 500px) {
+  .workspace-bar { flex-wrap: nowrap; }
+  .export-controls > #toggle-download { width: 44px; height: 44px; padding: 0; }
+  .export-controls > #toggle-download > span { display: none; }
+}
+/* The narrow rail reads left-aligned; a bullet's justify/center setting shows on the paper and its Align button. */
+#editor-sections .bullet-editor-input { text-align: start !important; }
+/* Paper bullets: a 44px grip in the margin while a bullet is hovered or selected (drag starts there). */
+#preview .resume-bullet { position: relative; }
+@media screen {
+  #preview:not(.is-page-editing) .resume-bullet:is(.is-hovered, .is-selected, :hover)::before {
+    content: ""; position: absolute; z-index: 1; inset-inline-end: 100%; top: 50%; translate: 0 -50%;
+    box-sizing: border-box; width: 44px; height: 44px; padding: 13px 17px; cursor: grab;
+    background: radial-gradient(circle, color-mix(in srgb, currentColor 55%, transparent) 1.25px, transparent 1.75px) content-box 0 0 / 5px 6px;
+  }
 }
 
 /* Dialogs are opaque Surface (upstream's Coach dialog is translucent white). */
@@ -457,6 +502,99 @@ button.secondary, .tailor-posting-link, :is(button.secondary, .tailor-posting-li
     border: 2px solid var(--color-surface);
   }
 }
+
+/* Resume Builder opening and import: labelled paste field, upload pill below it (never over the
+   text), example tags, the visible AI-off note and the Text to review link in Download. */
+.new-resume-paste-label { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.new-resume-shell #paste-resume-label { display: inline; font-weight: 600; color: var(--color-strong-foreground); }
+#paste-resume-count { font-size: 13px; line-height: 1.5; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
+#paste-resume-count[data-state="error"] { color: var(--color-danger); }
+#paste-resume-help { margin: 4px 0 12px; font-size: 14px; line-height: 1.5; color: var(--color-muted-foreground); }
+.new-resume-composer textarea, .new-resume-attachment { padding-bottom: 16px; }
+#import-upload { position: static; display: inline-flex; align-items: center; gap: 8px; width: auto; height: auto; margin-top: 12px; padding: 9px 16px; background: var(--button-secondary-bg); color: var(--button-secondary-fg); }
+.library-example { padding: 2px 8px; border: 1px solid var(--color-border); border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--color-muted-foreground); }
+.coach-starters { min-width: 0; margin: 0; padding: 0; border: 0; }
+.coach-starters:disabled button { color: var(--color-muted-foreground); cursor: not-allowed; }
+#coach-panel-ask #ai-configuration { padding: 0 8px; font-size: 14px; color: var(--color-muted-foreground); }
+#download-review { width: 100%; margin-top: 8px; }
+/* A part the importer couldn't read: one plain line and its actions under the row's title, full width. */
+#editor-sections .unread-notice { grid-column: 1 / -1; display: grid; gap: 8px; padding: 0 16px 12px var(--row-indent, 16px); }
+#editor-sections .unread-notice p { margin: 0; color: var(--color-ink); font-size: 13px; line-height: 1.5; }
+#editor-sections .unread-actions { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+#editor-sections .unread-actions button { min-height: 44px; padding: 0 14px; font-size: 13px; font-weight: 500; }
+/* Drag label: shown only to say why a drop can't land here, as an error chip whose hint wraps. */
+#resume-drag-label { border: 1px solid currentColor; background: var(--color-surface); color: var(--color-danger); white-space: normal; text-overflow: clip; }
+
+/* Resume Builder score card: resume score + skill match rings, breakdown, PDF read-back, job match.
+   Scoped to #panel-score, #preview-score and the Review tab; nothing here reaches Networking. */
+.score-progress { stroke: var(--color-danger); }
+[data-tone="okay"] .score-progress { stroke: var(--color-warning); }
+#panel-score .review-score-card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+/* Caption and action notes share one left edge and one text rhythm. */
+#panel-score .review-fix-action { display: grid; gap: 8px; }
+#panel-score #review-with-ai { margin-top: 8px; }
+#panel-score :is(#review-score-caption, #review-assess-help, #review-fix-help) { margin: 0; font-size: .875rem; line-height: 1.5; text-align: start; }
+#panel-score .review-score-copy select { background-color: var(--color-surface-subordinate); }
+#panel-score .score-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#panel-score .score-view {
+  display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 8px 12px 8px 8px;
+  border: 1px solid var(--color-divider); border-radius: 12px; background: transparent; color: var(--color-foreground);
+  font-size: 1rem; font-weight: 500; line-height: 1.3; text-align: start; white-space: normal; box-shadow: none; transform: none;
+}
+#panel-score .score-view:hover { background: var(--color-surface-subordinate); }
+#panel-score .score-view[aria-pressed="true"] { border-color: var(--color-brand-strong); background: var(--color-selected-surface); color: var(--color-brand-strong); }
+#panel-score .score-view:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+#panel-score .score-view .review-score-ring { flex: 0 0 48px; width: 48px; height: 48px; color: var(--color-strong-foreground); font-size: 1.125rem; }
+#panel-score .score-view .review-score-ring svg { stroke-width: 4; }
+#panel-score[data-score-view="job"] :is(.review-selector, .review-fix-action, .review-detail-tabs, #issue-list, #panel-consistency) { display: none; }
+#panel-score:not([data-score-view="job"]) #panel-job { display: none; }
+#panel-score #panel-job { padding: 16px 0; }
+#panel-score #panel-job > p { margin: 0; color: var(--color-muted-foreground); line-height: 1.55; }
+#panel-score #panel-job textarea { min-height: 160px; resize: vertical; }
+#panel-score .job-summary p { margin: 0; color: var(--color-muted-foreground); line-height: 1.55; }
+#panel-score .job-results { margin: 0; padding: 0; list-style: none; }
+#panel-score .requirement { padding: 12px 0; }
+#panel-score .requirement p { margin: 0 0 4px; line-height: 1.5; overflow-wrap: anywhere; }
+#panel-score .requirement-text { color: var(--color-strong-foreground); }
+#panel-score .requirement-meta { color: var(--color-muted-foreground); }
+#panel-score .requirement-meta strong { color: var(--color-foreground); font-weight: 600; }
+#panel-score .requirement[data-status="missing"] .requirement-meta strong { color: var(--color-danger); }
+#panel-score .requirement-evidence > summary { min-height: 44px; padding-block: 12px; cursor: pointer; color: var(--color-muted-foreground); }
+#panel-score .requirement-evidence ul { margin: 0; padding-inline-start: 18px; }
+#panel-score .ats-section { padding: 16px 0; border-bottom: 1px solid var(--color-divider); }
+#panel-score :is(.ats-section h4, .ats-content-title) { margin: 0 0 8px; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
+#panel-score .ats-content-title { margin-top: 16px; }
+#panel-score .ats-note { margin: 0 0 12px; color: var(--color-muted-foreground); line-height: 1.55; }
+#panel-score .ats-parts { display: grid; margin: 0; }
+#panel-score .ats-parts > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 0; border-top: 1px solid var(--color-divider); }
+#panel-score .ats-parts dt { font-weight: 600; color: var(--color-strong-foreground); overflow-wrap: anywhere; }
+#panel-score .ats-parts dd { margin: 0; }
+#panel-score .ats-points { font-variant-numeric: tabular-nums; color: var(--color-strong-foreground); white-space: nowrap; }
+#panel-score .ats-part-summary { grid-column: 1 / -1; color: var(--color-muted-foreground); line-height: 1.5; overflow-wrap: anywhere; }
+#panel-score .ats-fields { margin: 0; padding: 0; list-style: none; }
+#panel-score .ats-field { padding: 12px 0; border-top: 1px solid var(--color-divider); }
+#panel-score .ats-field p { margin: 0 0 6px; line-height: 1.5; overflow-wrap: anywhere; }
+#panel-score .ats-field-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+#panel-score .ats-field-label span { color: var(--color-muted-foreground); font-size: .875rem; }
+#panel-score .ats-field[data-ok="false"] .ats-field-label span { color: var(--color-danger); }
+#panel-score .ats-field dl { display: grid; gap: 4px; margin: 0 0 6px; }
+#panel-score .ats-field dl > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 8px; }
+#panel-score .ats-field dt { color: var(--color-muted-foreground); }
+#panel-score .ats-field dd { margin: 0; overflow-wrap: anywhere; }
+#panel-score .ats-field dd em { color: var(--color-muted-foreground); }
+#panel-score .ats-field-cause { color: var(--color-foreground); }
+#panel-score .ats-read > summary { min-height: 44px; padding-block: 12px; cursor: pointer; font-weight: 600; }
+#panel-score .ats-read > summary:focus-visible, #panel-score .requirement-evidence > summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 6px; }
+/* Phones: the whole review panel scrolls, and the Review tab shows the resume score where its icon was. */
+@media (max-width: 700px) {
+  #inspector-panels:has(> #panel-score:not([hidden])) { overflow-y: auto; }
+  #panel-score { flex: 0 0 auto; overflow: visible; }
+  #panel-score #review-detail-scroll { flex: 0 0 auto; overflow: visible; }
+  .workspace-navigation #workspace-tab-inspector[data-score] > img { display: none; }
+  .workspace-navigation #workspace-tab-inspector[data-score]::before {
+    content: attr(data-score); display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid currentColor; border-radius: 50%;
+    font-size: .8125rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1;
+  }
 
 /* ===== Networking (#crm-workspace) =====
    Matches the WSP pages (DESIGN.md): one 1120px column, a page title, underline tabs, hairline rows,

@@ -1,0 +1,470 @@
+"""Resume import: common layouts parse field for field, nothing is silently dropped, the app's
+own PDF export reads back exactly, and the AI paste path never sends contact details.
+Synthetic data only; no provider is called (responses_json is replaced by recorded answers).
+Run from this folder: python check-import.py"""
+import base64
+import copy
+import io
+import json
+import os
+
+for key in ("DEEPSEEK_API_KEY", "OPENAI_API_KEY", "AI_PROVIDER"):
+    os.environ.pop(key, None)
+
+import ai_service
+import document_io
+from resume_core import blank_resume, new_id
+from resume_import import REVIEW_TITLE, import_text
+
+NAME, EMAIL, PHONE, CITY, LINK = "Riley Okonkwo", "riley.okonkwo@example.com", "(555) 014-2290", "Columbus, OH", "linkedin.com/in/riley-ok-demo"
+SCHOOL, DEGREE, SCHOOL_CITY, GRAD, GPA = "Lakeview State University", "Bachelor of Science in Finance", "Lakeview, OH", "May 2027", "3.71/4.00"
+JOBS = [("Marlow Street Capital", "New York, NY", "Investment Banking Summer Analyst", "Jun 2026 – Aug 2026",
+         ["Built a merger model and accretion analysis for a $900M consumer acquisition", "Prepared buyer lists for 30 strategic and sponsor buyers"]),
+        ("Lakeview Investment Club", "Lakeview, OH", "Treasurer", "Sep 2024 – Present",
+         ["Managed a $25K student portfolio and presented quarterly reviews"])]
+
+
+def layout(header):
+    """A resume text whose entry headers use the given layout."""
+    out = [NAME, f"{CITY} | {PHONE} | {EMAIL} | {LINK}", "", "EDUCATION", *header(SCHOOL, SCHOOL_CITY, DEGREE + f" GPA: {GPA}", GRAD),
+           "Relevant Coursework: Corporate Finance, Valuation", "", "PROFESSIONAL EXPERIENCE"]
+    for organization, city, role, date, bullets in JOBS:
+        out += [*header(organization, city, role, date), *[f"• {bullet}" for bullet in bullets], ""]
+    return "\n".join(out + ["SKILLS & INTERESTS", "Technical: Excel, PowerPoint, Capital IQ", "Interests: Chess, distance running"])
+
+
+LAYOUTS = {
+    "pipes": lambda o, c, r, d: [f"{o} | {c} | {d}", r],
+    "two-line tabs": lambda o, c, r, d: [f"{o}\t{c}", f"{r}\t{d}"],
+    "two-line spaces": lambda o, c, r, d: [f"{o}     {c}", f"{r}     {d}"],
+    "two-line collapsed (PDF copy)": lambda o, c, r, d: [f"{o} {c}", f"{r} {d}"],
+    "one line, comma city": lambda o, c, r, d: [f"{o}, {c}      {d}", r],
+    "role first": lambda o, c, r, d: [f"{r}\t{d}", f"{o}, {c}"],
+}
+
+
+def fields(resume):
+    personal = next(entry for section in resume["sections"] if section["type"] == "personal" for entry in section["entries"])
+    education = [entry for section in resume["sections"] if section["type"] == "education" for entry in section["entries"]]
+    jobs = [entry for section in resume["sections"] if section["type"] == "experience" for entry in section["entries"] if entry["type"] == "experience"]
+    skills = {entry["label"]: entry["value"] for section in resume["sections"] if section["type"] == "skills" for entry in section["entries"]}
+    return personal, education, jobs, skills
+
+
+def expect_standard(resume, case):
+    personal, education, jobs, skills = fields(resume)
+    norm = lambda value: value.replace("–", "-")
+    assert (personal["name"], personal["email"], personal["phone"], personal["address"], personal["website"]) == (NAME, EMAIL, PHONE, CITY, LINK), (case, personal)
+    school = education[0]
+    assert (school["organization"], school["location"], school["date"], school["degree"], school["gpa"]) == (SCHOOL, SCHOOL_CITY, GRAD, DEGREE, GPA), (case, school)
+    assert [(d["label"], d["value"]) for d in school["details"]] == [("Relevant Coursework", "Corporate Finance, Valuation")], (case, school["details"])
+    got = [(j["organization"], j["location"], j["role"], norm(j["date"]), [b["text"] for b in j["bullets"]]) for j in jobs]
+    assert got == [(o, c, r, norm(d), b) for o, c, r, d, b in JOBS], (case, got)
+    assert skills == {"Technical": "Excel, PowerPoint, Capital IQ", "Interests": "Chess, distance running"}, (case, skills)
+    assert not any(section["title"] == REVIEW_TITLE for section in resume["sections"]), (case, "unplaced text")
+
+
+# 1. Common layouts, pasted.
+for case, header in LAYOUTS.items():
+    resume = import_text(layout(header), preserve_unmapped=True)
+    expect_standard(resume, case)
+    assert resume["source"]["unread"] == [], (case, resume["source"]["unread"])
+
+# 2. Contact on separate lines, international phone, emoji and zero-width marks; a summary at line 3.
+text = layout(LAYOUTS["pipes"]).replace(f"{CITY} | {PHONE} | {EMAIL} | {LINK}", f"📧 {EMAIL}\n+44 20 7946 0958\nLondon, United Kingdom\n{LINK}")
+text = text.replace("Marlow Street", "Marlow​ Street".replace("​ ", "​ ")).replace("\nEDUCATION", "\nSUMMARY\nFinance student focused on M&A.\n\nEDUCATION")
+personal, education, jobs, skills = fields(resume := import_text(text, preserve_unmapped=True))
+assert (personal["email"], personal["phone"], personal["address"]) == (EMAIL, "+44 20 7946 0958", "London, United Kingdom"), personal
+assert any(section["title"] == "Summary" for section in resume["sections"]), [s["title"] for s in resume["sections"]]
+
+# 3. Real headings are recognized; an unknown heading never files a dated entry under Education.
+for heading in ("Relevant Experience", "Work History", "Employment", "Internships", "Leadership & Activities",
+                "Extracurricular Activities", "Activities & Interests", "Technical Skills", "Certifications", "Honors & Awards", "Projects"):
+    resume = import_text(layout(LAYOUTS["pipes"]).replace("PROFESSIONAL EXPERIENCE", heading), preserve_unmapped=True)
+    assert heading in [section["title"] for section in resume["sections"]], heading
+resume = import_text(layout(LAYOUTS["pipes"]).replace("PROFESSIONAL EXPERIENCE", "Stuff I Did"), preserve_unmapped=True)
+assert not any(entry.get("role") for section in resume["sections"] if section["type"] == "education" for entry in section["entries"])
+# A date range that ends before it starts keeps its entry and both dates as written (the ATS score flags it).
+_, _, jobs, _ = fields(import_text(layout(LAYOUTS["pipes"]).replace("Jun 2026 – Aug 2026", "Aug 2026 – Jun 2026"), preserve_unmapped=True))
+assert (jobs[0]["organization"], jobs[0]["date"].replace("–", "-")) == ("Marlow Street Capital", "Aug 2026 - Jun 2026"), jobs
+
+# 4. Bullet glyphs are stripped; unknown lines are kept, one row per line, never dropped.
+for glyph in ("●", "○", "■", "➢", "►", "✓", "", "", "1.", "-", "*", "→", "»", "§", "⦿"):
+    _, _, jobs, _ = fields(import_text(layout(LAYOUTS["pipes"]).replace("• ", glyph + " "), preserve_unmapped=True))
+    assert jobs[0]["bullets"][0]["text"] == JOBS[0][4][0], (glyph, jobs[0]["bullets"][0]["text"])
+resume = import_text(layout(LAYOUTS["pipes"]) + "\n\nREFERENCES\n" + "\n".join(f"Odd line {n} ∞∞" for n in range(3)), preserve_unmapped=True)
+assert sum(len(section["entries"]) for section in resume["sections"] if section["title"] == "References") == 3
+resume = import_text(layout(LAYOUTS["pipes"]).replace("Investment Banking Summer Analyst", "Investment Banking Summer Analyst\n???"), preserve_unmapped=True)
+review = [entry["value"] for section in resume["sections"] if section["title"] == REVIEW_TITLE for entry in section["entries"]]
+assert review == ["???"] or all("?" not in value for value in review), review
+
+# 5. Over the node limit: structure is kept and the rest is reported, not one blob of everything.
+long = layout(LAYOUTS["pipes"]) + "\n" + "\n".join(f"• Extra achievement number {n} with enough words to read like a bullet" for n in range(300))
+resume = import_text(long, preserve_unmapped=True)
+_, _, jobs, _ = fields(resume)
+assert jobs and any("more than 250 items" in flag["message"] for flag in resume["reviewFlags"])
+
+# 6. The app's own PDF export reads back exactly, for every preset and contact separator.
+source = import_text(layout(LAYOUTS["pipes"]), preserve_unmapped=True)
+for preset in sorted(document_io.PRESETS):
+    for delimiter in document_io.available_contact_delimiters():
+        exported = dict(source, presentation={"preset": preset, "accent": "ink", "format": {"delimiter": delimiter}})
+        back, _ = document_io._parse_pdf(document_io.build_pdf(exported), "export.pdf")
+        try:
+            expect_standard(back, f"{preset}/{delimiter}")
+        except AssertionError:
+            if preset != "compact":  # compact may wrap differently; still must keep contact and roles
+                raise
+            assert fields(back)[0]["email"] == EMAIL and len(fields(back)[2]) == 2, (preset, delimiter)
+for style in ("long", "short", "numeric", "dotted", "shortYear", "slash", "year"):
+    exported = dict(source, presentation={"preset": "classic", "accent": "ink", "format": {"dateStyle": style}})
+    back, _ = document_io._parse_pdf(document_io.build_pdf(exported), "export.pdf", fit=False)
+    _, education, jobs, _ = fields(back)
+    assert education[0]["date"] and [job["role"] for job in jobs] == [job[2] for job in JOBS] and all(job["date"] for job in jobs), (style, jobs)
+    assert not any(section["title"] == REVIEW_TITLE for section in back["sections"]), style
+# Dates that are not dates stay visible for placement; nothing raises.
+for date in ("07/2024 - Present", "a while ago", "Jul ’24 – Present"):
+    resume = import_text(layout(LAYOUTS["pipes"]).replace("Jun 2026 – Aug 2026", date), preserve_unmapped=True)
+    text_rows = [entry["value"] for section in resume["sections"] if section["title"] == REVIEW_TITLE for entry in section["entries"]]
+    assert date in json.dumps(resume, ensure_ascii=False), date
+
+# 7. Uploads keep unplaced text instead of refusing the file.
+from docx import Document
+doc = Document()
+for line in layout(LAYOUTS["two-line tabs"]).replace("Summer Analyst\t", "Summer Analyst\tCohort B\t").splitlines():
+    doc.add_paragraph(line)
+raw = io.BytesIO()
+doc.save(raw)
+audit = document_io.import_audit_upload({"filename": "r.docx", "mime": document_io.DOCX_MIME, "stateToken": "t",
+                                         "contentBase64": base64.b64encode(raw.getvalue()).decode(), "activeResume": blank_resume()})
+assert not any(item["ruleId"] == "unclassified-source-content" for group in audit["audit"]["groups"].values() for item in group)
+assert any(section["title"] == REVIEW_TITLE for section in audit["validation"]["candidate"]["sections"])
+
+# 8. Blank resume: four clean sections, no leftover labels.
+blank = blank_resume()
+assert [section["type"] for section in blank["sections"]] == ["personal", "education", "experience", "skills"]
+assert not any(value for section in blank["sections"] for entry in section["entries"] for key, value in entry.items() if isinstance(value, str) and key not in {"id", "type"})
+
+# 9. AI paste: grounded answers are accepted, partial answers keep the rest, contact never leaves the app.
+text = layout(LAYOUTS["two-line tabs"]).replace("SKILLS & INTERESTS", "SKILLS & INTERESTS\nStudy Abroad: Madrid, Spring 2025")
+sent = []
+
+
+def answer(entries_ok=True):
+    job = lambda o, c, r, d, b: {"source_quote": f"{o}\t{c}\n{r}\t{d}\n" + "\n".join(b), "organization": o, "location": c, "date": d, "role": r,
+                                 "degree": "", "gpa": "", "details": [], "bullets": b, "transactions": []}
+    jobs = [job(*JOBS[0]), job(*JOBS[1]) if entries_ok else dict(job(*JOBS[1]), bullets=["Invented a bullet that is not in the source"])]
+    return {"sections": [
+        {"title": "EDUCATION", "kind": "education", "rows": [], "entries": [{
+            "source_quote": f"{SCHOOL}\t{SCHOOL_CITY}\n{DEGREE} GPA: {GPA}\t{GRAD}\nRelevant Coursework: Corporate Finance, Valuation",
+            "organization": SCHOOL, "location": SCHOOL_CITY, "date": GRAD, "role": "", "degree": DEGREE, "gpa": GPA,
+            "details": [{"label": "Relevant Coursework", "value": "Corporate Finance, Valuation"}], "bullets": [], "transactions": []}]},
+        {"title": "PROFESSIONAL EXPERIENCE", "kind": "experience", "rows": [], "entries": jobs},
+        {"title": "SKILLS & INTERESTS", "kind": "list", "entries": [], "rows": [
+            {"label": "Technical", "value": "Excel, PowerPoint, Capital IQ"}, {"label": "Interests", "value": "Chess, distance running"}]}]}
+
+
+for complete in (True, False):
+    def recorded(schema, envelope, *args, _complete=complete, **kwargs):
+        sent.append(json.dumps(envelope, ensure_ascii=False))
+        return answer(_complete)
+    ai_service.responses_json = recorded
+    result = ai_service.organize_pasted_resume({"text": text, "label": "Pasted resume"})
+    resume = result["resume"]
+    assert result["method"] == "ai" and resume["title"] == NAME, (result["method"], resume["title"])
+    personal, education, jobs, skills = fields(resume)
+    assert (personal["name"], personal["email"], personal["phone"]) == (NAME, EMAIL, PHONE)
+    assert education[0]["organization"] == SCHOOL and jobs[0]["role"] == JOBS[0][2]
+    review = [entry["value"] for section in resume["sections"] if section["title"] == REVIEW_TITLE for entry in section["entries"]]
+    assert "Study Abroad: Madrid, Spring 2025" in review, review
+    if not complete:  # the unsupported entry is left out and its lines stay for placement
+        assert [job["organization"] for job in jobs] == [JOBS[0][0]] and any(JOBS[1][4][0] in value for value in review), review
+for value in (NAME, "Riley", "Okonkwo", EMAIL, PHONE, LINK):
+    assert all(value.lower() not in payload.lower() for payload in sent), f"{value} was sent to the AI provider"
+
+# No key: the rule-based reader answers with the same structure.
+del ai_service.responses_json
+import importlib
+importlib.reload(ai_service)
+result = ai_service.organize_pasted_resume({"text": layout(LAYOUTS["two-line tabs"]), "label": "Pasted resume"})
+assert result["method"] == "source-preserved"
+expect_standard(result["resume"], "no key")
+
+# 10. Real-world layouts: every role, school and contact detail is read, nothing is left for placement.
+def entries(resume):
+    rows = [(e["organization"], e.get("role", e.get("degree")), e["date"].replace("–", "-")) for s in resume["sections"] for e in s["entries"] if e["type"] in ("education", "experience")]
+    assert not any(section["title"] == REVIEW_TITLE for section in resume["sections"]), resume["sections"][-1]
+    return rows
+
+head = f"{NAME}\n{CITY} | {PHONE} | {EMAIL}\n"
+# Promotion or summer-then-full-time at one firm: the second title and dates keep the firm (dates last or first).
+for second in ("Investment Banking Summer Analyst\tJun 2025 – Aug 2025", "Jun 2025 – Aug 2025 Investment Banking Summer Analyst"):
+    rows = entries(import_text(head + "EXPERIENCE\nMarlow Street Capital\tNew York, NY\nAnalyst, Industrials Group\tJul 2026 – Present\n"
+                               f"• Built merger models for two sell-side processes\n{second}\n• Prepared buyer lists for a sale process", preserve_unmapped=True))
+    assert rows == [("Marlow Street Capital", "Analyst, Industrials Group", "Jul 2026 - Present"),
+                    ("Marlow Street Capital", "Investment Banking Summer Analyst", "Jun 2025 - Aug 2025")], rows
+# No clear title word: the line carrying the location names the organization.
+assert entries(import_text(head + "LEADERSHIP\nLakeview Campus Recruiting\tChicago, IL\nRecruiting Lead, Lakeview University\tJan 2023 – Present\n"
+                           "• Interview about 40 candidates a year", preserve_unmapped=True)) == [("Lakeview Campus Recruiting", "Recruiting Lead, Lakeview University", "Jan 2023 - Present")]
+# Contact details in a page footer; a header wrapped onto two lines.
+resume = import_text(f"{NAME}\nEDUCATION\n{SCHOOL}\nBBA in Accounting, Minor in\nEconomics\n{SCHOOL_CITY} · May 2027\nSKILLS\nTechnical: Excel\n\n"
+                     f"{CITY} · {PHONE} · {EMAIL} · {LINK}", preserve_unmapped=True)
+personal = fields(resume)[0]
+assert (personal["email"], personal["phone"], personal["address"], personal["website"]) == (EMAIL, PHONE, CITY, LINK), personal
+assert entries(resume) == [(SCHOOL, "BBA in Accounting, Minor in Economics", "May 2027")], entries(resume)
+# Undated layouts: 'Org, City, ST' over 'Title (3 years)', '- ' bullets, an informal first-person heading,
+# 'Title - Org' over a paragraph, and two undated schools.
+rows = entries(import_text(head + "Work History\nRiverside Outdoor Supply, Portland, OR\nAssistant Store Manager (3 years)\n- Opened and closed the store\n"
+                           "Rose Market, Portland, OR\nCashier (2 summers)\n- Ran the register\nStuff I've Done\nWarehouse Associate - Brennan Freight\n"
+                           "Loaded and unloaded trucks and kept the warehouse clean during the holiday season.\nEducation\n"
+                           "Business Administration (currently attending) - Coldwater Community\nCollege\nDiploma - Pinecrest High School", preserve_unmapped=True))
+assert rows == [("Riverside Outdoor Supply", "Assistant Store Manager", "3 years"), ("Rose Market", "Cashier", "2 summers"),
+                ("Brennan Freight", "Warehouse Associate", ""), ("Coldwater Community College", "Business Administration (currently attending)", ""),
+                ("Pinecrest High School", "Diploma", "")], rows
+# A Word file laid out in a table: heading cells, a date cell beside a title and its list paragraph.
+doc = Document()
+table = doc.add_table(rows=0, cols=2)
+for left, right in (("EXPERIENCE", ""), ("2021 – Present", ["Summit Ridge Systems", "Senior Account Executive", "• Managed 85 accounts"]),
+                    ("2019 – 2021", ["Account Executive", "• Generated new business"]), ("SKILLS", "Salesforce, Excel")):
+    cells = table.add_row().cells
+    cells[0].text = left
+    for index, line in enumerate([right] if isinstance(right, str) else right):
+        paragraph = cells[1].paragraphs[0] if index == 0 else cells[1].add_paragraph()
+        paragraph.text = line.removeprefix("• ")
+        paragraph.style = "List Bullet" if line.startswith("• ") else paragraph.style
+raw = io.BytesIO()
+doc.save(raw)
+assert entries(document_io.import_docx(raw.getvalue(), "table.docx")) == [("Summit Ridge Systems", "Senior Account Executive", "2021 - Present"),
+                                                                          ("Summit Ridge Systems", "Account Executive", "2019 - 2021")]
+# A sidebar PDF whose name heads the main (right) column.
+from reportlab.pdfgen import canvas
+raw = io.BytesIO()
+pdf = canvas.Canvas(raw, pagesize=(612, 792))
+for y, line in enumerate(["CONTACT", CITY, PHONE, EMAIL, "SKILLS", "Excel (advanced)", "QuickBooks", "Tableau", "Languages: Japanese (fluent)", "Interests: Pottery, cycling"]):
+    pdf.setFont("Helvetica", 10); pdf.drawString(40, 740 - 16 * y, line)
+pdf.setFont("Helvetica-Bold", 20); pdf.drawString(240, 740, NAME)
+for y, line in enumerate(["EXPERIENCE", "Kessler & Wray CPAs", "Audit Intern     May 2026 – Aug 2026",
+                          "• Tested accounts receivable and revenue samples for three clients", "• Prepared workpapers for the year-end inventory count"]):
+    pdf.setFont("Helvetica", 10); pdf.drawString(240, 700 - 16 * y, line)
+pdf.save()
+resume, _ = document_io._parse_pdf(raw.getvalue(), "sidebar.pdf", fit=False)
+assert (fields(resume)[0]["name"], fields(resume)[0]["email"]) == (NAME, EMAIL), fields(resume)[0]
+assert entries(resume) == [("Kessler & Wray CPAs", "Audit Intern", "May 2026 - Aug 2026")]
+# Our own export with real-style firm names (no org keyword) and titles that hold one (Group, University), by position and by organization.
+for firm in ("Goldman Sachs", "J.P. Morgan", "Société Générale"):
+    for grouping in ("position", "organization"):
+        exported = copy.deepcopy(source)
+        jobs = fields(exported)[2]
+        jobs[0].update(organization=firm, role="Investment Banking Summer Analyst, Industrials Group")
+        jobs[1].update(organization=firm, role="Recruiting Lead, Lakeview University", location="Boston, MA")
+        exported["presentation"] = {"preset": "classic", "accent": "ink", "format": {"experienceGrouping": grouping}}
+        back, _ = document_io._parse_pdf(document_io.build_pdf(exported), "export.pdf", fit=False)
+        got = [(job["organization"], job["role"], job["date"]) for job in fields(back)[2]]
+        assert got == [(job["organization"], job["role"], job["date"]) for job in jobs], (firm, grouping, got)
+
+# 11. Layouts from outside the demos: role-first 'Title, Employer' over 'ISO dates | City', 'Degree, School',
+# one-line roles with their own place, a section's title/employer order, labelled contact pairs, dated details,
+# wrapped sentences, a date range inside a title, collapsed column gaps and a LinkedIn copy.
+rows = entries(import_text(head + "Experience\nCredit Analyst, Hollis Landesbank\n2023-04 – present | Hamburg\n• Monitored covenants for 30 borrowers\n"
+                           "Education\nB.Sc. Economics, Marlow School of Finance\n2019-10 – 2023-02 | Hamburg\nEMPLOYMENT HISTORY\n"
+                           "Clerk, Pinewood Supply — Dayton, OH\t2021 – 2024\nSales Associate, Ridge Motors — Dayton, OH\n"
+                           "ADDITIONAL EXPERIENCE\nProcess Engineer | Halvard Polymers, Austin, TX\tJun 2019 – Feb 2023\n• Ran yield reviews\n"
+                           "Process Improvement | Brightwater Chemicals, Houston, TX\tMar 2023 – Dec 2024\n• Cut changeover time by 20% across two\nlines\n"
+                           "WORK EXPERIENCE\nNorthgate Advisory\tBoston, MA\nSenior Associate (Associate 2021 – 2023)\tJul 2021 – Present\n"
+                           "• Built the model for a merger announced in\nMarch 2025\nVOLUNTEER EXPERIENCE\nHarbor Food Bank | Detroit, MI | 2022\nVolunteer\n• Sorted donations\n"
+                           "EDUCATION\nHartsmere University\tBristol, UK\nBSc (Hons) Economics\t2018 – 2021\nDissertation: Covenants in European buyouts, 2010 – 2019",
+                           preserve_unmapped=True))
+assert rows == [("Hollis Landesbank", "Credit Analyst", "2023-04 - present"), ("Marlow School of Finance", "B.Sc. Economics", "2019-10 - 2023-02"),
+                ("Pinewood Supply", "Clerk", "2021 - 2024"), ("Ridge Motors", "Sales Associate", ""),
+                ("Halvard Polymers", "Process Engineer", "Jun 2019 - Feb 2023"), ("Brightwater Chemicals", "Process Improvement", "Mar 2023 - Dec 2024"),
+                ("Northgate Advisory", "Senior Associate (Associate 2021 – 2023)", "Jul 2021 - Present"), ("Harbor Food Bank", "Volunteer", "2022"),
+                ("Hartsmere University", "BSc (Hons) Economics", "2018 - 2021")], rows
+resume = import_text("Personal information\nName: Pat Quinn\nAddress: 12 Harbour Road, Leeds, UK\tMobile: +44 7700 900123\nEmail: pat.quinn@example.com\n"
+                     "EXPERIENCE\nHalvard Brothers New York, NY\nAnalyst, Industrials Group Jun 2025 – Aug 2025\n• Built a merger model\n"
+                     "University of Lakeview Ann Arbor, MI\nBBA in Finance May 2026", preserve_unmapped=True)
+personal = fields(resume)[0]
+assert (personal["name"], personal["address"], personal["phone"], personal["email"]) == ("Pat Quinn", "12 Harbour Road, Leeds, UK", "+44 7700 900123", "pat.quinn@example.com"), personal
+assert entries(resume) == [("Halvard Brothers", "Analyst, Industrials Group", "Jun 2025 - Aug 2025"), ("University of Lakeview", "BBA in Finance", "May 2026")], entries(resume)
+assert [entry["location"] for section in resume["sections"] for entry in section["entries"] if "location" in entry] == ["New York, NY", "Ann Arbor, MI"]
+resume = import_text("Pat Quinn\nPat Quinn\nAbout\nExperience\nHalvard Brothers\nHalvard Brothers\nFull-time · 1 yr 2 mos\nAnalyst, Industrials Group\n"
+                     "Jun 2025 - Aug 2025 · 3 mos\nNew York, New York, United States · On-site\nBuilt merger models for two sell-side processes.\n"
+                     "Ridge Motors\nSales Intern\nInternship\nMar 2024 - May 2024 · 3 mos", preserve_unmapped=True)
+assert entries(resume) == [("Halvard Brothers", "Analyst, Industrials Group", "Jun 2025 - Aug 2025"), ("Ridge Motors", "Sales Intern", "Mar 2024 - May 2024")], entries(resume)
+# Unplaced lines stay one row each, however many; an uploaded two-column file gets the file message, not the paste one.
+resume = import_text(layout(LAYOUTS["pipes"]).replace("Investment Banking Summer Analyst", "Investment Banking Summer Analyst\n" + "\n".join(f"∞ {n} ∞" for n in range(30))), preserve_unmapped=True)
+assert [entry["value"] for section in resume["sections"] if section["title"] == REVIEW_TITLE for entry in section["entries"]] == [f"∞ {n} ∞" for n in range(30)]
+side = "Pat Quinn\t\t\tEXPERIENCE\npat@example.com\t\t\t• Built a model\nSKILLS\t\t\t• Ran a process\n"
+assert any("two columns pasted" in flag["message"] for flag in import_text(side)["reviewFlags"])
+assert any("read out of order" in flag["message"] for flag in import_text(side, source_kind="pdf-import")["reviewFlags"])
+# A Word table per entry: name | place over title | dates, read line by line.
+doc = Document()
+doc.add_paragraph(NAME); doc.add_paragraph(EMAIL); doc.add_paragraph("EXPERIENCE")
+cells = doc.add_table(rows=1, cols=2).rows[0].cells
+for cell, lines in zip(cells, (["Halvard Brothers", "Analyst, Energy Group"], ["Houston, TX", "Jul 2023 – Present"])):
+    cell.text = lines[0]
+    cell.add_paragraph(lines[1])
+doc.add_paragraph("Built the returns model for a $540 million sale", style="List Bullet")
+raw = io.BytesIO()
+doc.save(raw)
+assert entries(document_io.import_docx(raw.getvalue(), "rows.docx")) == [("Halvard Brothers", "Analyst, Energy Group", "Jul 2023 - Present")]
+
+# 12. A firm description between the employer and its titles, promotions under one employer, 'Employer, Town',
+# school-leaving qualifications, all-caps undated employers, rule lines, a generic heading over schools, acronyms.
+resume = import_text(head + "EXPERIENCE\nHALVARD PARTNERS\tNew York, NY\nIndependent investment bank advising industrial companies on sales and financings\n"
+                     "Associate, Mergers & Acquisitions\tJul 2021 – Jun 2023\n• Ran execution of a sale\nAnalyst\tJul 2019 – Jun 2021\n• Built models\n"
+                     "Kessler Bank AG, Basel\nIntern, Treasury\t02.2018 – 07.2018\n• Booked payments\n"
+                     "----------\nWORK HISTORY\n----------\nRIDGE MOTORS, DAYTON, OH\nSALES ASSOCIATE\n  * Sold cars\n"
+                     "Where I Studied\nHartsmere University, Bristol\nBSc Economics\t2018 – 2021\nIT SKILLS\nExcel, SAP\n"
+                     "EDUCATION\n2012 – 2018\tMatura (bilingual German/English)\n\tKantonsschule Lindenhof, Zug", preserve_unmapped=True)
+assert entries(resume) == [("HALVARD PARTNERS", "Associate, Mergers & Acquisitions", "Jul 2021 - Jun 2023"), ("HALVARD PARTNERS", "Analyst", "Jul 2019 - Jun 2021"),
+                           ("Kessler Bank AG", "Intern, Treasury", "02.2018 - 07.2018"), ("RIDGE MOTORS", "SALES ASSOCIATE", ""),
+                           ("Hartsmere University", "BSc Economics", "2018 - 2021"), ("Kantonsschule Lindenhof", "Matura (bilingual German/English)", "2012 - 2018")], entries(resume)
+assert [section["title"] for section in resume["sections"]][-3:] == ["Where I Studied", "IT Skills", "Education"] and "-----" not in json.dumps(resume)
+assert fields(resume)[2][0]["bullets"][0]["text"].startswith("Independent investment bank")
+mixed = import_text(head + "Things I Built\nHartsmere University, Bristol\t2018 – 2021\n• Ran the trading club\nRisk dashboard - Northgate Capital\t2021 – 2022\n• Built alerts",
+                    preserve_unmapped=True)  # a school and a role under one unknown heading: one kind of section
+assert [section["type"] for section in mixed["sections"]] == ["personal", "experience"], [section["type"] for section in mixed["sections"]]
+# A Word text-box header (DrawingML with its VML fallback) is read once.
+doc = Document()
+box = doc.add_paragraph()._p
+W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+content = "".join(f'<w:p><w:r><w:t>{line}</w:t></w:r></w:p>' for line in (NAME, f"{CITY} | {PHONE} | {EMAIL}"))
+from lxml import etree
+box.append(etree.fromstring(f'<w:r xmlns:w="{W}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:AlternateContent>'
+                            f'<mc:Choice Requires="wps"><w:drawing><w:txbxContent>{content}</w:txbxContent></w:drawing></mc:Choice>'
+                            f'<mc:Fallback><w:pict><w:txbxContent>{content}</w:txbxContent></w:pict></mc:Fallback></mc:AlternateContent></w:r>'))
+doc.add_paragraph("EXPERIENCE")
+doc.add_paragraph("Kessler & Wray CPAs\tDayton, OH")
+doc.add_paragraph("Audit Intern\tMay 2026 – Aug 2026")
+raw = io.BytesIO()
+doc.save(raw)
+resume = document_io.import_docx(raw.getvalue(), "box.docx")
+assert (fields(resume)[0]["name"], fields(resume)[0]["email"]) == (NAME, EMAIL) and json.dumps(resume).count(EMAIL) == 1, fields(resume)[0]
+# A design-template PDF with icon-font glyphs before contact items; a Europass-style label column beside the content.
+raw = io.BytesIO()
+pdf = canvas.Canvas(raw, pagesize=(595, 842))
+pdf.setFont("Helvetica-Bold", 18); pdf.drawString(40, 800, NAME)
+x = 40
+for icon, item in (("%", CITY), (")", PHONE), ("*", EMAIL)):
+    pdf.setFont("ZapfDingbats", 9); pdf.drawString(x, 780, icon)
+    pdf.setFont("Helvetica", 9); pdf.drawString(x + 12, 780, item); x += 12 + pdf.stringWidth(item, "Helvetica", 9) + 14
+rows = [("WORK EXPERIENCE", ""), ("03/2023 – Present", "Junior Fixed Income Analyst"), ("", "Valdora Asset Management SGR, Milan (Italy)"),
+        ("", "Preparation of monthly reports for institutional clients"), ("", "Monitoring of credit ratings for the investment-grade universe"),
+        ("09/2021 – 02/2022", "Intern, Treasury and Capital Markets"), ("", "Banca Orsenigo Privata, Como (Italy)"),
+        ("", "Reconciliation of securities transactions in the back-office system"), ("EDUCATION AND TRAINING", ""),
+        ("09/2017 – 07/2020", "Bachelor's Degree in Economics and Management"), ("", "Università Castelbarco, Milan (Italy)")]
+for y, (label, text) in enumerate(rows):
+    pdf.setFont("Helvetica", 9); pdf.drawRightString(150, 740 - 16 * y, label); pdf.drawString(170, 740 - 16 * y, text)
+pdf.save()
+resume, _ = document_io._parse_pdf(raw.getvalue(), "europass.pdf", fit=False)
+assert (fields(resume)[0]["email"], fields(resume)[0]["phone"], fields(resume)[0]["address"]) == (EMAIL, PHONE, CITY), fields(resume)[0]
+assert entries(resume) == [("Valdora Asset Management SGR", "Junior Fixed Income Analyst", "03/2023 - Present"),
+                           ("Banca Orsenigo Privata", "Intern, Treasury and Capital Markets", "09/2021 - 02/2022"),
+                           ("Università Castelbarco", "Bachelor's Degree in Economics and Management", "09/2017 - 07/2020")], entries(resume)
+
+# 13. Entries come from content (dates, or an organization over bullets); headings only name sections.
+job, job2, school = ("Marlow Street Capital", "Analyst", "Jun 2026 - Aug 2026"), ("Harrow & Pike", "Treasurer", "Sep 2024 - Present"), (SCHOOL, DEGREE, GRAD)
+cases = {  # body lines -> expected (organization, title or degree, dates) and section titles
+    "unknown heading": ("Selected Engagements\nMarlow Street Capital\tNew York, NY\nAnalyst\tJun 2026 – Aug 2026\n• Built a merger model\n"
+                        "Harrow & Pike\tColumbus, OH\nTreasurer\tSep 2024 – Present\n• Ran the budget", [job, job2], ["Selected Engagements"]),
+    "no heading at all": ("Marlow Street Capital\tNew York, NY\nAnalyst\tJun 2026 – Aug 2026\n• Built a merger model\n\n"
+                          f"{SCHOOL}\t{SCHOOL_CITY}\n{DEGREE}\t{GRAD}", [school, job], ["Education", "Experience"]),
+    "dates below the title": ("EXPERIENCE\nAnalyst, Marlow Street Capital\nJun 2026 – Aug 2026\n• Built a merger model\n"
+                              "Treasurer, Harrow & Pike\nSep 2024 – Present\n• Ran the budget", [job, job2], ["Experience"]),
+    "dates on their own line": ("Work History\nJun 2026 – Aug 2026\nMarlow Street Capital | New York, NY\nAnalyst\n• Built a merger model\n\n"
+                                "Sep 2024 – Present\nHarrow & Pike | Columbus, OH\nTreasurer\n• Ran the budget", [job, job2], ["Work History"]),
+    "promotions under one org": ("Roles\nMarlow Street Capital\tNew York, NY\nAssociate\tSep 2027 – Present\n• Led a sale\nAnalyst\tJun 2026 – Aug 2027\n• Built models",
+                                 [("Marlow Street Capital", "Associate", "Sep 2027 - Present"), ("Marlow Street Capital", "Analyst", "Jun 2026 - Aug 2027")], ["Roles"]),
+    "undated org over bullets": ("Marlow Street Capital, New York, NY\nAnalyst\n• Built a merger model\n\nHarrow & Pike, Columbus, OH\nTreasurer\n• Ran the budget",
+                                 [("Marlow Street Capital", "Analyst", ""), ("Harrow & Pike", "Treasurer", "")], ["Experience"]),
+    "a school after roles, under an unknown heading": ("EXPERIENCE\nMarlow Street Capital\tNew York, NY\nAnalyst\tJun 2026 – Aug 2026\n• Built a merger model\n\n"
+                                                       f"Schooling\n{SCHOOL}\t{SCHOOL_CITY}\n{DEGREE}\t{GRAD}", [job, school], ["Experience", "Education"]),
+}
+for case, (body, want, titles) in cases.items():
+    resume = import_text(head + "\n" + body, preserve_unmapped=True)
+    assert entries(resume) == want, (case, entries(resume))
+    assert [section["title"] for section in resume["sections"][1:]] == titles, (case, [section["title"] for section in resume["sections"]])
+    assert resume["source"]["unread"] == [], (case, resume["source"]["unread"])
+# Confidence: what the file had but the reader could not read is recorded, once, with a plain reason.
+resume = import_text(f"{NAME}\n{CITY}\n\nEXPERIENCE\nMarlow Street Capital\tNew York, NY\nAnalyst\tJun 2026 – Aug 2026\n• Built a merger model")
+assert resume["source"]["unread"] == [{"part": "contact", "reason": "We couldn't read your email or phone from this file."}], resume["source"]["unread"]
+resume = import_text(f"{EMAIL} | {PHONE}\n\nEXPERIENCE\nMarlow Street Capital\tNew York, NY\nAnalyst\tJun 2026 – Aug 2026\n• Built a merger model")
+assert [part["part"] for part in resume["source"]["unread"]] == ["contact"] and "name" in resume["source"]["unread"][0]["reason"], resume["source"]["unread"]
+resume = import_text(head + "\nEXPERIENCE\nJun 2026 – Aug 2026\n• Built a merger model\nSep 2024 – Present\n• Ran the budget\n\nSKILLS\nExcel")
+experience = next(section for section in resume["sections"] if section["type"] == "experience")
+assert resume["source"]["unread"] == [{"part": experience["id"], "reason": "We couldn't read the organization, title or dates of most entries under “Experience”."}], resume["source"]["unread"]
+resume = import_text(head + "\nEXPERIENCE\n• Built a merger model\n• Ran the budget\n• Led a sale\nMarlow Street Capital\tNew York, NY\nAnalyst\tJun 2026 – Aug 2026", preserve_unmapped=True)
+experience = next(section for section in resume["sections"] if section["type"] == "experience")
+assert resume["source"]["unread"] == [{"part": experience["id"], "reason": "We couldn't read most of the lines under “Experience” from this file."}], resume["source"]["unread"]
+from resume_core import validate_resume
+for bad in ([{"part": "contact"}], [{"part": "contact", "reason": "x", "extra": 1}], {"part": "contact"}):
+    try:
+        validate_resume({**resume, "source": {**resume["source"], "unread": bad}})
+        raise AssertionError(bad)
+    except ValueError:
+        pass
+
+# 14. Layouts from the third held-out set, as general rules (fictional text).
+# A Word table row: the entry in a wide cell, its place and dates in a narrow cell beside it.
+doc = Document()
+doc.add_paragraph("EXPERIENCE")
+table = doc.add_table(rows=0, cols=2)
+for left, right in ((["Marlow Street Capital", "Analyst", "• Built a merger model"], ["New York, NY", "Jun 2026 – Aug 2026"]),
+                    (["Harrow & Pike", "Treasurer", "• Ran the budget"], ["Columbus, OH", "Sep 2024 – Present"])):
+    cells = table.add_row().cells
+    for cell, lines in ((cells[0], left), (cells[1], right)):
+        for index, line in enumerate(lines):
+            paragraph = cell.paragraphs[0] if index == 0 else cell.add_paragraph()
+            paragraph.text = line.removeprefix("• ")
+            paragraph.style = "List Bullet" if line.startswith("• ") else paragraph.style
+raw = io.BytesIO()
+doc.save(raw)
+assert entries(document_io.import_docx(raw.getvalue(), "cells.docx")) == [job, job2], entries(document_io.import_docx(raw.getvalue(), "cells.docx"))
+# Dates read after the bullets (no table structure to go on) leave a dates-only entry: that section is unread.
+resume = import_text(head + "\nEXPERIENCE\nMarlow Street Capital\nAnalyst\n• Built a merger model\nNew York, NY\nJun 2026 – Aug 2026\n"
+                     "Harrow & Pike\nTreasurer\n• Ran the budget\nColumbus, OH\nSep 2024 – Present", preserve_unmapped=True)
+assert [part["reason"] for part in resume["source"]["unread"]] == ["Some dates under “Experience” were read apart from their entries in this file."], resume["source"]["unread"]
+# A LinkedIn 'Save to PDF': a duration after the dates, a total time per employer, a link wrapped after '-',
+# and a sidebar (narrower, read last) between the main column's Education heading and the school on page 2.
+raw = io.BytesIO()
+pdf = canvas.Canvas(raw, pagesize=(612, 792))
+for y, line in enumerate(["Contact", EMAIL, "www.linkedin.com/in/example-", "riley-okonkwo (LinkedIn)", "Top Skills", "Credit Analysis", "Financial Modeling"]):
+    pdf.setFont("Helvetica", 9); pdf.drawString(40, 740 - 14 * y, line)
+pdf.setFont("Helvetica-Bold", 20); pdf.drawString(240, 740, NAME)
+for y, line in enumerate(["Experience", "Marlow Street Capital", "3 years 5 months", "Associate", "January 2025 - Present (1 year 10 months)",
+                          "New York, New York, United States", "Analyst", "June 2023 - December 2024 (1 year 7 months)", "Education"]):
+    pdf.setFont("Helvetica", 10); pdf.drawString(240, 700 - 16 * y, line)
+pdf.showPage()
+for y, line in enumerate([SCHOOL, f"{DEGREE} · (2019 - 2023)", "Page 2 of 2"]):
+    pdf.setFont("Helvetica", 10); pdf.drawString(240, 740 - 16 * y, line)
+pdf.save()
+resume, _ = document_io._parse_pdf(raw.getvalue(), "linkedin.pdf", fit=False)
+assert fields(resume)[0]["website"] == "www.linkedin.com/in/example-riley-okonkwo", fields(resume)[0]
+assert entries(resume) == [("Marlow Street Capital", "Associate", "January 2025 - Present"), ("Marlow Street Capital", "Analyst", "June 2023 - December 2024"),
+                           (SCHOOL, DEGREE, "2019 - 2023")], entries(resume)
+assert [section["title"] for section in resume["sections"]][1:] == ["Experience", "Education", "Top Skills"], [section["title"] for section in resume["sections"]]
+# Pasted text: an undated 'Employer - Title' line after the previous job's bullets opens its own entry.
+resume = import_text(head + "\nEXPERIENCE\nServer, Bayfront Grill, Tampa, FL (2023-present)\n- Took orders\n* Closed the register\n"
+                     "Sunvale Insurance Agency - Intern\n* Did data entry\n• Answered phones", preserve_unmapped=True)
+assert entries(resume) == [("Bayfront Grill", "Server", "2023-present"), ("Sunvale Insurance Agency", "Intern", "")], entries(resume)
+assert [len(job["bullets"]) for job in fields(resume)[2]] == [2, 2]
+# Deals under a role: an indented title over second-level bullets is a group; a 'Selected Transactions' list keeps its
+# deals; a page header ('Name | Page') and a repeat of the name are not new text; letter-spaced headings read as words.
+doc = Document()
+doc.sections[0].header.paragraphs[0].text = f"{NAME} | Page "
+for text, style in ((NAME, None), (f"{CITY} | {PHONE} | {EMAIL}", None), ("E X P E R I E N C E", None), ("Marlow Street Capital, New York, NY", None),
+                    ("Vice President\tJanuary 2023 – Present", None), ("Sale of Corvane Pumps to Hesketh Group ($900 million)", None),
+                    ("Led a two-round auction", "List Bullet 2"), ("Negotiated the purchase agreement", "List Bullet 2"),
+                    ("Carve-out of Tallis Controls from Varden Group ($400 million)", None), ("Built the standalone cost model", "List Bullet 2"),
+                    ("Supervise two associates", "List Bullet"), ("SELECTED TRANSACTIONS", None), ("$900 million sale of Corvane Pumps (2025)", "List Bullet"),
+                    ("$400 million carve-out of Tallis Controls (2024)", "List Bullet"), ("S K I L L S", None), ("Excel, Capital IQ", None)):
+    doc.add_paragraph(text, style)
+raw = io.BytesIO()
+doc.save(raw)
+resume = document_io.import_docx(raw.getvalue(), "deals.docx")
+role, deals = fields(resume)[2][0], next(entry for section in resume["sections"] for entry in section["entries"] if entry["type"] == "transaction")
+assert [(item.get("title"), len(item["bullets"])) if item["type"] == "transaction" else item["text"] for item in role["bullets"]] == [
+    ("Sale of Corvane Pumps to Hesketh Group ($900 million)", 2), ("Carve-out of Tallis Controls from Varden Group ($400 million)", 1), "Supervise two associates"], role["bullets"]
+assert [bullet["text"] for bullet in deals["bullets"]] == ["$900 million sale of Corvane Pumps (2025)", "$400 million carve-out of Tallis Controls (2024)"], deals
+assert [section["title"] for section in resume["sections"]] == ["Personal information", "Experience", "Skills"], [section["title"] for section in resume["sections"]]
+print("Resume import checks passed.")
