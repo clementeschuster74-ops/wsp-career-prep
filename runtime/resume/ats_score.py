@@ -11,16 +11,19 @@ from datetime import date
 import re
 import unicodedata
 
-from document_io import ImportUploadError, _parse_pdf, _presentation
+from document_io import INVISIBLE_MARKS, _parse_pdf, _presentation, pdf_glyphs, printable
 from resume_import import heading_kind
 from resume_core import MONTH_PATTERN, display_entry_date, resolve_design, text_fragments, visible_node_ids
 
 CONTACT_FIELDS = (("name", "Name", 4), ("email", "Email", 4), ("phone", "Phone", 3), ("address", "Location", 2), ("website", "Link", 2))
+# Parse points scale with what there is to read: a full resume has these headings, fields and words.
+FULL_HEADINGS, FULL_ENTRY_FIELDS, FULL_WORDS = 3, 6, 100
 SEASONS = {"spring": 3, "summer": 6, "fall": 9, "autumn": 9, "winter": 12}
 SINGLE_DATE = re.compile(
-    rf"(?:expected\s+)?(?:(?P<month>{MONTH_PATTERN})\.?\s+(?P<year>\d{{4}})|(?P<mm>\d{{1,2}})/(?P<mmyear>\d{{4}})"
+    rf"(?:expected\s+)?(?:(?P<month>{MONTH_PATTERN})\.?(?:\s+|/)(?P<year>\d{{4}})|(?P<mm>\d{{1,2}})[/.](?P<mmyear>\d{{4}})"
     rf"|(?P<season>spring|summer|fall|autumn|winter)\s+(?P<seasonyear>\d{{4}})|(?P<only>\d{{4}}))", re.I)
-BAD_GLYPHS = re.compile(r"\(cid:\d+\)|�|[-]")
+BAD_GLYPHS = re.compile(r"\(cid:\d+\)|�|[\ue000-\uf8ff]")
+DATE_HINT = "write Month YYYY, or a range such as Jun 2026 – Aug 2026 or Sep 2024 – Present"
 EXPLANATION = ("We export your resume to PDF, read that file back with this app's resume parser and compare what was "
                "read with what you wrote: contact details (15 points), section headings (15), roles, schools and dates (25) "
                "and readable text (15). Content checks (30) are 30% of the objective checks. Employers use many different "
@@ -34,6 +37,10 @@ def _norm(value: str) -> str:
 
 def _link(value: str) -> str:
     return re.sub(r"^(?:https?://)?(?:www\.)?", "", _norm(value)).rstrip("/")
+
+
+def _plural(count: int, noun: str) -> str:
+    return f"{count} {noun}{'' if count == 1 else 's'}"
 
 
 def _date_point(text: str) -> tuple[int, int | None] | None:
@@ -50,7 +57,7 @@ def _date_point(text: str) -> tuple[int, int | None] | None:
 
 
 def date_problem(text: str, today: date) -> str | None:
-    """None when the date reads as Month YYYY, MM/YYYY, YYYY, Season YYYY, Expected ..., or a forward range."""
+    """None when the date reads as Month YYYY, MM/YYYY, MM.YYYY, YYYY, Season YYYY, Expected ..., or a forward range."""
     text = _norm(text)
     if _date_point(text):
         return None
@@ -81,32 +88,41 @@ def _contact(resume: dict, parsed: dict | None, rows: list) -> dict:
                      for entry in section.get("entries", []) if entry["id"] in visible), None)
     read = next((entry for section in (parsed or {}).get("sections", []) if section["type"] == "personal"
                  for entry in section.get("entries", [])), {})
-    earned = possible = 0
+    earned, missing, unread = 0, [], []
     for field, label, weight in CONTACT_FIELDS:
         expected = (personal or {}).get(field, "").strip()
-        if not expected:
-            continue  # Only what you filled in can be read back.
         got = read.get(field, "").strip()
+        if not expected:  # A detail that isn't on the resume can't be read by any parser.
+            missing.append(label.lower())
+            rows.append(_row("contact", label, None, None, False, f"Your resume has no {label.lower()}, so there is nothing for a parser to read",
+                             personal and personal["id"], personal and field))
+            continue
         if field == "phone":
             ok = bool(got) and re.sub(r"\D", "", got) == re.sub(r"\D", "", expected)
         elif field == "website":
             ok = _link(expected) in {_link(part) for part in got.split("|")}
         else:
             ok = _norm(got) == _norm(expected)
-        possible += weight
         earned += weight * ok
+        if not ok:
+            unread.append(label.lower())
         cause = f"Your {label.lower()} reads back from this PDF as “{got}”" if got else f"We couldn't read your {label.lower()} from this PDF"
         rows.append(_row("contact", label, expected, got or None, ok, cause, personal["id"], field))
-    missed = [row["label"].lower() for row in rows if row["group"] == "contact" and not row["ok"]]
-    summary = ("No contact details to read" if not possible else "All contact details read" if not missed
-               else f"{', '.join(missed).capitalize()} not read from your PDF")
-    return _component("contact", "Contact", 15 * earned / possible if possible else 0, 15, summary)
+    summary = "; ".join(filter(None, (f"{', '.join(missing).capitalize()} missing" if missing else "",
+                                      f"{', '.join(unread).capitalize()} not read from your PDF" if unread else ""))) or "All contact details read"
+    return _component("contact", "Contact", earned, 15, summary)
+
+
+def _has_text(node: dict) -> bool:
+    return any(isinstance(value, str) and value.strip() for key, value in node.items() if key not in {"id", "type", "title", "label"}) or any(
+        _has_text(child) for key in ("entries", "details", "bullets") for child in node.get(key, []) if not child.get("hidden"))
 
 
 def _sections(resume: dict, text: str, rows: list) -> dict:
     lines = {_heading_key(line) for line in text.splitlines()}
+    # References are a content finding (references-line), not charged again as an unknown heading.
     sections = [section for section in resume["sections"] if section["type"] != "personal" and not section.get("hidden")
-                and any(not entry.get("hidden") for entry in section.get("entries", []))]
+                and _has_text(section) and not re.fullmatch(r"references?", section.get("title", "").strip(), re.I)]
     ok_count = 0
     for section in sections:
         title = section.get("title", "").strip()
@@ -118,9 +134,13 @@ def _sections(resume: dict, text: str, rows: list) -> dict:
                  else "This heading wasn't read as its own line in the PDF" if not read
                  else f"Parsers may not recognize “{title}” as a standard section; headings such as Experience, Education or Skills read reliably")
         rows.append(_row("section", f"{title or 'Untitled'} heading", title or None, title if read else None, ok, cause, section["id"], "title"))
-    summary = ("No section headings to read" if not sections else f"All {len(sections)} headings recognized" if ok_count == len(sections)
-               else f"{len(sections) - ok_count} of {len(sections)} headings not recognized")
-    return _component("sections", "Section headings", 15 * ok_count / len(sections) if sections else 0, 15, summary)
+    if not sections:
+        summary = "No sections with content to read"
+    elif ok_count < len(sections):
+        summary = f"{len(sections) - ok_count} of {_plural(len(sections), 'heading')} not recognized"
+    else:
+        summary = f"{_plural(ok_count, 'heading')} recognized" + ("; a full resume has Education, Experience and Skills" if ok_count < FULL_HEADINGS else "")
+    return _component("sections", "Section headings", 15 * ok_count / max(len(sections), FULL_HEADINGS), 15, summary)
 
 
 def _words(*values: str) -> set[str]:
@@ -162,83 +182,98 @@ def _entries(resume: dict, parsed: dict | None, today: date, rows: list) -> dict
         got = matched.get(index, {})
         name = org or ("Untitled school" if kind == "education" else "Untitled role")
         second = "degree" if kind == "education" else "role"
+        written_date = display_entry_date(entry, fmt) if entry.get("date", "").strip() else ""
+        # A date parsers can't read splits apart, and its pieces land in other fields: blame the date.
+        date_cause = None
+        if written_date and date_problem(written_date, today) == "not-a-date":
+            date_cause = (f"Your Design date style prints “{written_date}”, which parsers may not read as a date; choose a style with four-digit years in Design"
+                          if _norm(written_date) != _norm(entry["date"]) else f"“{written_date}” is not a date parsers can read; {DATE_HINT}")
         for field, label in (("organization", "school" if kind == "education" else "organization"), (second, second), ("date", "dates")):
             expected = entry.get(field, "").strip()
             if not expected:
                 continue
             value = (got.get(field) or (got.get("role") or got.get("degree") if field == second else "") or "").strip()
-            shown = display_entry_date(entry, fmt) if field == "date" else expected
+            shown = written_date if field == "date" else expected
             ok = bool(value) and _norm(value) == _norm(shown)
             noun = "date" if field == "date" else label
             cause = f"We couldn't read this {noun} from the PDF" if not value else f"This {noun} reads back from the PDF as “{value}”"
-            if ok and field == "date":
-                problem = date_problem(value, today)
-                ok = problem is None
-                cause = ("This date range ends before it starts, so parsers can't order it" if problem == "reversed"
-                         else f"Parsers may not read “{value}” as a date; Month YYYY, MM/YYYY or a range ending in Present read reliably")
-            checked += 1
-            passed += ok
-            if not ok:
-                dates_missed += field == "date"
-                others_missed += field != "date"
-            rows.append(_row("entry", f"{name} — {label}", expected, value or None, ok, cause, entry["id"], field))
+            blame_date = not ok and field != "date" and date_cause and value and _norm(value) in _norm(written_date)
+            if blame_date:
+                cause = f"Part of your date was read as the {noun} (“{value}”): " + date_cause[0].lower() + date_cause[1:]
+            elif field == "date" and date_cause:
+                ok, cause = False, date_cause
+            elif ok and field == "date" and date_problem(value, today) == "reversed":
+                ok, cause = False, "This date range ends before it starts, so parsers can't order it"
+            if not blame_date:  # the date row already charges this once
+                checked += 1
+                passed += ok
+                dates_missed += not ok and field == "date"
+                others_missed += not ok and field != "date"
+            rows.append(_row("entry", f"{name} — {label}", expected, value or None, ok, cause, entry["id"], "date" if blame_date else field))
     if not checked:
         summary = "No roles or schools to read"
     elif passed == checked:
-        summary = "All roles, schools and dates read"
+        summary = "All roles, schools and dates read" + ("; a full resume has a school and a role" if checked < FULL_ENTRY_FIELDS else "")
     else:
         summary = ", ".join(filter(None, (f"{others_missed} name{'s' if others_missed != 1 else ''} or title{'s' if others_missed != 1 else ''} not read" if others_missed else "",
-                                          f"{dates_missed} date{'s' if dates_missed != 1 else ''} not readable" if dates_missed else "")))
-    return _component("entries", "Roles, schools and dates", 25 * passed / checked if checked else 0, 25, summary)
+                                          f"{_plural(dates_missed, 'date')} not readable" if dates_missed else "")))
+    return _component("entries", "Roles, schools and dates", 25 * passed / max(checked, FULL_ENTRY_FIELDS), 25, summary)
 
 
 def _text(resume: dict, text: str, rows: list) -> dict:
     fmt = resolve_design(_presentation(resume))["format"]
+    glyphs = pdf_glyphs(fmt["font"])
     personal_titles = {section["id"] for section in resume["sections"] if section["type"] == "personal"}
     entries = {entry["id"]: entry for section in resume["sections"] for entry in section.get("entries", [])}
     words: dict[str, dict] = {}
+    unprintable = 0
     for fragment in text_fragments(resume):
+        value = fragment["text"]
+        lost = "".join(dict.fromkeys(char for char, out in zip(value, printable(value, glyphs)) if out != char and not INVISIBLE_MARKS.match(char)))
+        if lost:
+            unprintable += 1
+            rows.append(_row("text", "Characters the font can't print", value, None, False,
+                             f"Your resume font has no “{lost}”: the PDF prints symbols such as ★ as • and leaves other characters out, so parsers never see them",
+                             fragment["nodeId"], fragment["field"]))
         if fragment["nodeId"] in personal_titles:
             continue  # The personal section prints no heading.
-        value = fragment["text"]
         if fragment["field"] == "date" and fragment["nodeId"] in entries:
             value = display_entry_date(entries[fragment["nodeId"]], fmt)
-        for word in re.findall(r"\w+", unicodedata.normalize("NFKC", value).casefold()):
+        # Characters the font can't print are charged once, above, not again as missing words.
+        for word in re.findall(r"\w+", unicodedata.normalize("NFKC", "".join(printable(value, glyphs))).casefold()):
             words.setdefault(word, fragment)
     found = set(re.findall(r"\w+", unicodedata.normalize("NFKC", text).casefold()))
     missing = [word for word in words if word not in found]
     share = 1 - len(missing) / len(words) if words else 0
-    glyphs = BAD_GLYPHS.findall(text)
+    glyph_errors = BAD_GLYPHS.findall(text)
     first = words[missing[0]] if missing else {}
-    rows.append(_row("text", "Text recovered", f"{len(words)} words", f"{len(words) - len(missing)} words", not missing,
+    rows.append(_row("text", "Text recovered", _plural(len(words), "word"), _plural(len(words) - len(missing), "word"), not missing,
                      f"{len(missing)} word{'s' if len(missing) != 1 else ''} didn't come back from the PDF, for example “{'”, “'.join(missing[:3])}”",
                      first.get("nodeId"), first.get("field")))
-    if glyphs:
-        rows.append(_row("text", "Unreadable characters", None, f"{len(glyphs)} found", False,
-                         f"{len(glyphs)} character{'s' if len(glyphs) != 1 else ''} in this PDF can't be turned back into text"))
-    summary = ("No text to read" if not words else "All text read" if not missing and not glyphs
-               else f"{round(100 * share)}% of words read" + (f", {len(glyphs)} unreadable characters" if glyphs else ""))
-    return _component("text", "Readable text", 15 * share - (2 if glyphs else 0), 15, summary)
+    if glyph_errors:
+        rows.append(_row("text", "Unreadable characters", None, f"{len(glyph_errors)} found", False,
+                         f"{_plural(len(glyph_errors), 'character')} in this PDF can't be turned back into text"))
+    flaws = ", ".join(filter(None, (_plural(unprintable, "field") + " with characters the font can't print" if unprintable else "",
+                                    f"{len(glyph_errors)} unreadable characters" if glyph_errors else "")))
+    summary = ("No text to read" if not words else f"Only {_plural(len(words), 'word')} to read" if len(words) < FULL_WORDS and not missing
+               else f"{round(100 * share)}% of words read" + (f", {flaws}" if flaws else "") if missing or flaws else "All text read")
+    return _component("text", "Readable text", 15 * share * min(1, len(words) / FULL_WORDS) - (2 if glyph_errors or unprintable else 0), 15, summary)
 
 
 def ats_block(resume: dict, pdf: bytes | None, objective_score: int, page_fit: dict | None, as_of: str) -> dict:
     """Score how this resume's exported PDF reads back. `pdf` is None when no export exists."""
     today = date.fromisoformat(as_of)
     rows: list[dict] = []
-    parsed, text, problem = None, "", ""
-    if pdf is None:
-        problem = (page_fit or {}).get("message") or "The resume could not be exported."
-    else:
+    parsed, text, failed = None, "", False
+    if pdf is not None:
         try:
             parsed, text = _parse_pdf(pdf, "read-back.pdf", fit=False)
-        except ImportUploadError as exc:
-            problem = str(exc)
-        except Exception as exc:  # A parser defect must not break analysis; it shows as an unread file.
-            problem = "it stopped partway through the file"
+        except Exception:  # A parser defect must not break analysis; it shows as an unread file.
+            failed = True
     content = _component("content", "Content checks", objective_score * 0.30, 30, f"30% of the objective checks score ({objective_score})")
-    if problem:
-        cause = ("Text collides on a line in your resume, so there's no PDF for a parser to read"
-                 if pdf is None else f"This app's parser couldn't read the exported PDF: {problem}")
+    if pdf is None or failed:
+        cause = ("Text collides on a line in your resume, so there's no PDF for a parser to read" if pdf is None
+                 else "This app's parser couldn't read the exported PDF")
         rows.append(_row("text", "Exported PDF", None, None, False, cause, (page_fit or {}).get("nodeId"), (page_fit or {}).get("field")))
         components = [_component(cid, label, 0, maximum, "Not read: no readable PDF") for cid, label, maximum in
                       (("contact", "Contact", 15), ("sections", "Section headings", 15), ("entries", "Roles, schools and dates", 25), ("text", "Readable text", 15))]

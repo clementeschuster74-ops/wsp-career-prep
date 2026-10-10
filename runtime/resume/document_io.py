@@ -938,11 +938,49 @@ def _pdf_bullet_list(renderer, bullets: list[dict]) -> None:
             ordinal += 1
 
 
+INVISIBLE_MARKS = re.compile("[\u00ad\u200b-\u200f\u2060\ufeff]")
+
+
+@lru_cache(maxsize=16)
+def pdf_glyphs(font_id: str) -> frozenset[int]:
+    """Code points every face of this export font can draw."""
+    _register_pdf_fonts(font_id)
+    return frozenset.intersection(*(frozenset(pdfmetrics.getFont(name).face.charToGlyph) for name in _font_names(font_id).values()))
+
+
+def printable(text: str, glyphs: frozenset[int]) -> list[str]:
+    """Each character as the PDF font draws it: invisible marks and glyphs the font lacks are left out (a PDF would
+    otherwise carry a NUL), symbol bullets such as ★ ✓ ◆ print as •."""
+    return ["" if INVISIBLE_MARKS.match(char) else char if ord(char) in glyphs or char in "\n\t"
+            else "•" if 0x25A0 <= ord(char) <= 0x27BF or 0x2B00 <= ord(char) <= 0x2BFF else "" for char in text]
+
+
+def _printable_resume(resume: dict) -> dict:
+    glyphs = pdf_glyphs(resolve_design(_presentation(resume))["format"]["font"])
+    resume = deepcopy(resume)
+    for node, _ in iter_nodes(resume):
+        for key, value in list(node.items()):
+            if isinstance(value, str) and key not in {"id", "type"}:
+                parts = printable(value, glyphs)
+                node[key] = "".join(parts)
+                formatting = node.get("formatting") if key == "text" else None
+                if isinstance(formatting, dict) and formatting.get("text") == value and isinstance(formatting.get("runs"), list):
+                    # Runs use code point offsets: move them with the characters that stay.
+                    offsets = [0]
+                    for part in parts:
+                        offsets.append(offsets[-1] + len(part))
+                    moved = [dict(run, start=offsets[run["start"]], end=offsets[run["end"]]) for run in formatting["runs"]
+                             if isinstance(run, dict) and type(run.get("start")) is int and type(run.get("end")) is int and 0 <= run["start"] < run["end"] <= len(value)]
+                    node["formatting"] = dict(formatting, text=node[key], runs=[run for run in moved if run["start"] < run["end"]])
+    return resume
+
+
 def build_pdf(resume: dict, *, pages: bool = False) -> bytes:
     """The one-page export; pages=True flows past the page end instead of raising (ATS read-back of a draft that overflows)."""
     if resume.get("documentRef"):
         raise ValueError("This resume requires its complete Docs document for export.")
     validate_resume(resume)
+    resume = _printable_resume(resume)
     output = BytesIO()
     renderer = _PdfRenderer(output, _presentation(resume), pages)
     renderer.canvas.setTitle(resume.get("title") or "Resume")
@@ -1513,7 +1551,8 @@ def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, st
                 raise ImportUploadError("EMPTY_FILE", "The PDF contains no pages.", 422)
             if len(pdf.pages) > 50:
                 raise ImportUploadError("FILE_TOO_LARGE", "The PDF has more than the 50-page safe parsing limit.", 413)
-            text = "\n".join(_pdf_page_text(page) for page in pdf.pages)
+            # A glyph a PDF font lacks extracts as a control character: lose that character, not the file.
+            text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", "\n".join(_pdf_page_text(page) for page in pdf.pages))
     except ImportUploadError:
         raise
     except Exception as exc:
