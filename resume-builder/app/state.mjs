@@ -107,13 +107,13 @@ function repairLegacyTransactionOwner(resume) {
 }
 
 // All move surfaces use the same destinations; structured activities stay intact.
-export function moveDestination(resume, nodeId, parentId) {
+export function moveDestination(resume, nodeId, parentId, { toJob = false } = {}) {
   const source = childCollection(resume, nodeId);
   const parent = findNode(resume, parentId)?.node;
   if (!source?.parent || !parent || nodeId === parentId) return null;
   const node = source.list[source.index];
-  // A bullet's claims belong to its item; move the complete item instead.
-  if (node.type === "bullet" && source.parent.id !== parentId) return null;
+  // A bullet's claims belong to its item; only the explicit "Move to another job" action moves one to another job.
+  if (node.type === "bullet" && source.parent.id !== parentId && !(toJob && parent.type === "experience")) return null;
   if (node.type === "transaction" && Array.isArray(source.parent.bullets) && source.parent.id !== parentId) return null;
   if (Array.isArray(parent.entries)) {
     if (parent.type === "experience" && ["experience", "transaction"].includes(node.type)) return { list: parent.entries, type: node.type };
@@ -129,6 +129,9 @@ export function moveDestination(resume, nodeId, parentId) {
   }
   return null;
 }
+
+// The contact header stays first on the page.
+export const contactPinned = (resume, list, from, to) => list === resume.sections && list[0]?.type === "personal" && from !== to && (from === 0 || to === 0);
 
 function snapshot(resume) {
   return deepClone(resume);
@@ -901,6 +904,7 @@ export class ResumeStore {
       targetIndex = position ? target.index + (position === "after" ? 1 : 0) - (source.index < target.index ? 1 : 0) : target.index;
     }
     if (targetIndex < 0 || targetIndex >= source.list.length || targetIndex === source.index) return false;
+    if (contactPinned(this.current(), source.list, source.index, targetIndex)) throw new Error("Contact information stays at the top of the resume.");
     this.mutate(() => {
       const [item] = source.list.splice(source.index, 1);
       source.list.splice(targetIndex, 0, item);
@@ -908,10 +912,10 @@ export class ResumeStore {
     return true;
   }
 
-  transferNode(nodeId, parentId, targetId = "", position = "after") {
+  transferNode(nodeId, parentId, targetId = "", position = "after", { toJob = false } = {}) {
     const resume = this.current();
     const source = childCollection(resume, nodeId);
-    const destination = moveDestination(resume, nodeId, parentId);
+    const destination = moveDestination(resume, nodeId, parentId, { toJob });
     if (!destination) throw new Error(["bullet", "transaction"].includes(source?.list[source.index]?.type)
       ? "Bullets and transaction groups stay with their item. Move the whole item instead."
       : "Choose a compatible section or activity for this item.");
@@ -1076,7 +1080,17 @@ export class ResumeStore {
     if (this.recovery && !reset) throw stateError("recovery-required", this.loadError);
     if (!this.storage || !this.locks?.request) throw stateError("storage-unavailable", "Exclusive browser storage locking is unavailable. Download your draft.");
     const token = replace ? canonicalJson(this.data) : null;
-    return this.locks.request(`${STORAGE_KEY}:write`, {mode: "exclusive"}, () => {
+    return this.locks.request(`${STORAGE_KEY}:write`, {mode: "exclusive"}, () => this.write(next, { replace, reset, token }));
+  }
+
+  // A hiding page cannot wait for the cross-tab lock, so it runs the same synchronous merge and write directly.
+  saveNowSync() {
+    if (this.recovery) throw stateError("recovery-required", this.loadError);
+    if (!this.storage) throw stateError("storage-unavailable", "Browser storage is unavailable. Download your draft.");
+    return this.write();
+  }
+
+  write(next, { replace = false, reset = false, token = null } = {}) {
       const saved = this.storage.getItem(STORAGE_KEY);
       const external = saved !== this.loadedText;
       if (external && replace) {
@@ -1096,7 +1110,6 @@ export class ResumeStore {
       else if (external) this.acceptSync(staged, raw);
       else { this.data.libraryRevision = staged.libraryRevision; this.loadedText = raw; this.dirty = false; this.conflict = false; }
       return true;
-    });
   }
 
   async restoreBackup(backup) {
@@ -1109,18 +1122,25 @@ export class ResumeStore {
   async saveNow() { return this.persist(); }
 }
 
-// ponytail: whole-library validation is bounded by bootstrap size; use incremental validation only if typing latency warrants it.
 // One rollback boundary also covers existing operations whose callbacks capture live nodes.
+// Typing only changes the active resume and the text checkpoint, so a keystroke snapshots and
+// validates that resume alone; persist() still validates the whole library before every write.
+const typing = (method, args) => ["setField", "setResumeField", "setTarget"].includes(method) || (method === "setBulletContent" && args[2]?.textEdit === true);
 for (const method of ["mutate", "setField", "setBulletContent", "setResumeField", "setTarget", "undo", "redo", "activate", "addResume", "deleteCurrent", "saveVersion", "restoreVersion", "setDefaultResume", "addNote", "resolveNote", "acceptDocumentProjection", "commitDocumentRef"]) {
   const operation = ResumeStore.prototype[method];
   ResumeStore.prototype[method] = function (...args) {
-    const before = deepClone({data: this.data, undoStack: this.undoStack, redoStack: this.redoStack, textCheckpoint: this.textCheckpoint, generation: this.generation, dirty: this.dirty});
+    const state = {undoStack: this.undoStack, redoStack: this.redoStack, textCheckpoint: this.textCheckpoint, generation: this.generation, dirty: this.dirty};
+    const index = typing(method, args) ? this.data.resumes.indexOf(this.current()) : -1;
+    const before = index < 0 ? deepClone({data: this.data, ...state}) : {...state, undoStack: [...state.undoStack], redoStack: [...state.redoStack], resume: deepClone(this.data.resumes[index])};
     try {
       const result = operation.apply(this, args);
-      migrateLibrary(this.data);
+      if (index < 0) migrateLibrary(this.data);
+      else if (!safeJson(this.data.resumes[index]) || !validCandidateShape(this.data.resumes[index], {allowMetadata: true})) throw stateError("invalid-library", "Resume content is invalid.");
       return result;
     } catch (error) {
-      Object.assign(this, before);
+      const {resume, ...rest} = before;
+      if (resume) this.data.resumes[index] = resume;
+      Object.assign(this, rest);
       throw error;
     }
   };

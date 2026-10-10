@@ -4,7 +4,7 @@ import { presentationConsistencyFindings } from "./presentation-consistency.mjs"
 import { bindPageEditor } from "./page-editor.mjs";
 import { CoachStorage } from "./coach-storage.mjs";
 import { DESIGN_FIELDS, resolveDesign, validDesignValue, bulletMarker, contactDelimiter, displayEntryDate, experienceGroups } from "./presentation.mjs";
-import { ResumeStore, STORAGE_KEY, childCollection, deepClone, editorItemHidden, findNode, moveDestination, uid } from "./state.mjs";
+import { ResumeStore, STORAGE_KEY, childCollection, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid } from "./state.mjs";
 import { measureBulletLayout, marginFits, renderedTextLines } from "./bullet-layout.mjs";
 import { renderBulletEditor, bindBulletEditors, readBulletEditor } from "./bullet-editor.mjs";
 import { renderInlineFormat, normalizeBulletFormatting, safeInlineHref } from "./inline-format.mjs";
@@ -476,7 +476,7 @@ function itemActions(node, { allowHide = true, allowDelete = true } = {}) {
     <button type="button" class="quiet icon-button" data-action="item-options" data-node-id="${id}" popovertarget="actions-${id}" aria-label="Actions for ${escapedTarget}" title="Actions for ${escapedTarget}"><img class="figma-icon" src="assets/figma/item-more.svg" width="18" height="18" alt="" aria-hidden="true" /></button>
     <div id="actions-${id}" class="item-action-menu" popover role="group" aria-label="Actions for ${escapedTarget}">
       ${node.type === "bullet" ? `<button type="button" class="quiet compact" data-action="duplicate-bullet" data-node-id="${id}" aria-label="Duplicate bullet: ${escapedTarget}"><img class="figma-icon" src="assets/figma/menu-duplicate.svg" width="20" height="20" alt="" aria-hidden="true" />Duplicate bullet</button>` : ""}
-      ${moveTargets(node.id).length ? `<button type="button" class="quiet compact" data-action="move-to" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>${node.type === "transaction" ? "Move group…" : ["experience", "education"].includes(node.type) ? "Move to another section…" : "Move to…"}</button>` : ""}
+      ${moveTargets(node.id).length ? `<button type="button" class="quiet compact" data-action="move-to" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>${node.type === "bullet" ? "Move to another job…" : node.type === "transaction" ? "Move group…" : ["experience", "education"].includes(node.type) ? "Move to another section…" : "Move to…"}</button>` : ""}
       ${node.type === "bullet" && source?.parent?.type === "experience" ? `<button type="button" class="quiet compact" data-action="group-bullet" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10m3 0 3 3-3 3"/></svg>Move into transaction experience</button>` : ""}
       ${allowDelete ? `<button type="button" class="quiet compact danger" data-action="remove" data-node-id="${id}" aria-label="Delete ${escapedTarget}">${node.type === "bullet" ? '<img class="figma-icon" src="assets/figma/menu-delete.svg" width="20" height="20" alt="" aria-hidden="true" />' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg>'}${Array.isArray(node.entries) ? "Delete section" : node.type === "bullet" ? "Delete bullet" : "Delete item"}</button>` : ""}
     </div>
@@ -489,7 +489,7 @@ function editorDisclosure(node, content, { className = "entry-editor", label = e
   // ponytail: 24 characters is a conservative narrow-row hint; measure fit if localized titles need finer handling.
   return `<article class="${className} draggable ${editorItemHidden(node) ? "is-hidden" : ""}"${section && label.length > 24 ? ' data-long-title' : ''} data-draggable-node="${escapeHtml(node.id)}" data-selection-node="${escapeHtml(node.id)}" data-surface="editor">
     <details class="editor-disclosure ${section ? "section-editor" : "entry-disclosure"}" data-draggable-node="${escapeHtml(node.id)}"${openNodes().has(node.id) ? " open" : ""}>
-      <summary class="editor-disclosure-summary ${section ? "section-disclosure-summary" : ""}" aria-description="Drag to move, or hold then drag on touch. Shift plus Up or Down moves this item. The Actions menu offers more destinations.">
+      <summary class="editor-disclosure-summary ${section ? "section-disclosure-summary" : ""}" aria-description="${node.type === "bullet" ? "Drag to reorder within this job, or hold then drag on touch. Shift plus Up or Down moves this bullet. To move it to another job, use its Actions menu." : "Drag to move, or hold then drag on touch. Shift plus Up or Down moves this item. The Actions menu offers more destinations."}">
         <strong${section ? ` title="${escapeHtml(label)}"` : ""}>${node.type === "bullet" ? `<span class="bullet-heading-label">Bullet ${bulletIndex + 1}</span><span class="bullet-heading-preview">${escapeHtml(label)}</span>` : escapeHtml(label)}</strong>
         <span class="disclosure-chevron" aria-hidden="true"></span>
       </summary>
@@ -1613,7 +1613,7 @@ function handleSelectionKeydown(event, surface) {
         event.target.value = event.target.dataset.originalTitle;
         handleFieldInput(event);
       }
-      if (event.target.getAttribute("aria-invalid") === "true") return true;
+      if (event.target.getAttribute("aria-invalid") === "true" && event.target.value.trim()) return true;
       event.target.blur();
       event.target.closest(".section-editor-row").querySelector(".section-rename").focus({ preventScroll: true });
       return true;
@@ -1630,6 +1630,13 @@ function handleSelectionKeydown(event, surface) {
       && selectedPreviewNodeId !== RESUME_ROOT_ID && childCollection(store.current(), selectedPreviewNodeId)) {
     event.preventDefault();
     if (!event.repeat) void removeResumeNode(selectedPreviewNodeId, surface);
+    return true;
+  }
+  const section = surface === "editor" && event.target.matches(".section-disclosure-summary") && event.target.closest("[data-selection-node]").dataset.selectionNode;
+  if (section && event.key === "Enter") return false; // Like Space, Enter toggles the heading; rename stays on the pencil and F2.
+  if (section && event.key === "F2") {
+    event.preventDefault();
+    focusField(section, "title");
     return true;
   }
   if (event.key === "Enter") {
@@ -1789,6 +1796,23 @@ function renderPreview() {
   syncArrangeMode();
   syncPreviewSelection();
   requestAnimationFrame(updatePreviewScale);
+  scheduleFitCheck();
+}
+
+function labelPreviewModule(node) {
+  const module = $(`.preview-module[data-draggable-node="${selectorValue(node.id)}"]:not(.resume-header)`, els.preview);
+  if (!module) return;
+  module.dataset.moduleLabel = editorNodeLabel(node);
+  module.setAttribute("aria-label", `${module.dataset.moduleLabel}. Select to reorder.`);
+}
+
+// Typing changes one bullet: patch its line on the paper instead of rebuilding the page.
+function renderPreviewBullet(node) {
+  const item = $(`.resume-bullet[data-draggable-node="${selectorValue(node.id)}"]`, els.preview);
+  if (!item) return;
+  $(":scope > .bullet-text", item).outerHTML = editableSpan(node, "text", "Resume bullet", "bullet-text");
+  labelPreviewModule(node);
+  positionSelectedLine();
   scheduleFitCheck();
 }
 
@@ -2103,6 +2127,7 @@ function patchPeers(origin, nodeId, field, value) {
     }
   });
   if (node?.type === "bullet" && field === "text") bulletEditors?.syncNode(node);
+  if (node) labelPreviewModule(node);
   const row = $(`[data-selection-node="${selectorValue(nodeId)}"]`, els.editorSections);
   if (node && row) {
     const label = editorNodeLabel(node);
@@ -5458,12 +5483,15 @@ async function removeResumeNode(nodeId, surface = "editor") {
   } finally { nodeDeletionPending = false; }
 }
 
+// The Actions menu is the only path that moves a bullet to another job; drag stays within its job.
+const moveOptions = nodeId => ({ toJob: findNode(store.current(), nodeId)?.node.type === "bullet" });
+
 function moveTargets(nodeId) {
   const targets = [];
-  const source = childCollection(store.current(), nodeId);
+  const owners = new Set(selectionPathIds(nodeId)), options = moveOptions(nodeId);
   const visit = (nodes, path = []) => (nodes || []).forEach(node => {
     const name = [...path, editorNodeLabel(node) + (node.hidden ? " (hidden from resume)" : "")];
-    if (node.id !== source?.parent?.id && moveDestination(store.current(), nodeId, node.id)) targets.push({ id: node.id, label: name.join(" / ") });
+    if (!owners.has(node.id) && moveDestination(store.current(), nodeId, node.id, options)) targets.push({ id: node.id, label: name.join(" / ") });
     visit(node.entries || node.details || node.bullets, name);
   });
   visit(store.current().sections);
@@ -5473,11 +5501,11 @@ function moveTargets(nodeId) {
 function updateMoveDescription() {
   const nodeId = $("#move-dialog").dataset.nodeId;
   const select = $("#move-destination");
-  const type = moveDestination(store.current(), nodeId, select.value)?.type;
+  const type = moveDestination(store.current(), nodeId, select.value, moveOptions(nodeId))?.type;
   const found = findNode(store.current(), nodeId);
   $("#move-form button[type='submit']").disabled = !type;
   const contents = found?.node.bullets?.length;
-  const description = contents ? `the whole group and all ${contents} bullet${contents === 1 ? "" : "s"}` : "the whole item and its contents";
+  const description = found?.node.type === "bullet" ? "this bullet" : contents ? `the whole group and all ${contents} bullet${contents === 1 ? "" : "s"}` : "the whole item and its contents";
   $("#move-description").textContent = !type
     ? `Choose a destination for ${description}. To change its order within ${editorNodeLabel(found.parent)}, drag the row or focus its heading and press Shift+Up or Shift+Down.`
     : `Moves ${type !== found.node.type ? type === "bullet" ? "this item as a bullet, keeping its label and text," : "this item as a labeled row, keeping its text," : description} to the end of ${select.selectedOptions[0].textContent}. You can undo this move.`;
@@ -5489,8 +5517,8 @@ function openMoveDialog(nodeId) {
   const dialog = $("#move-dialog");
   dialog.dataset.nodeId = nodeId;
   const found = findNode(store.current(), nodeId);
-  $("#move-dialog-title").textContent = found.node.type === "transaction" ? "Move transaction group" : ["experience", "education"].includes(found.node.type) ? "Move to another section" : "Move item";
-  $("#move-form button[type='submit']").textContent = found.node.type === "transaction" ? "Move group" : "Move item";
+  $("#move-dialog-title").textContent = found.node.type === "bullet" ? "Move to another job" : found.node.type === "transaction" ? "Move transaction group" : ["experience", "education"].includes(found.node.type) ? "Move to another section" : "Move item";
+  $("#move-form button[type='submit']").textContent = found.node.type === "bullet" ? "Move bullet" : found.node.type === "transaction" ? "Move group" : "Move item";
   $("#move-item-name").textContent = `${editorNodeLabel(found.node)} — currently in ${editorNodeLabel(found.parent)}.`;
   $("#move-destination").innerHTML = '<option value="">Choose a destination…</option>' + targets.map(target => `<option value="${escapeHtml(target.id)}">${escapeHtml(target.label)}</option>`).join("");
   updateMoveDescription();
@@ -5498,9 +5526,9 @@ function openMoveDialog(nodeId) {
   $("#move-destination").focus();
 }
 
-function moveToDestination(nodeId, parentId, targetId = "", position = "after", surface = "editor", isCurrent = () => true) {
+function moveToDestination(nodeId, parentId, targetId = "", position = "after", surface = "editor", isCurrent = () => true, options = {}) {
   return structuralChange(() => {
-    const moved = store.transferNode(nodeId, parentId, targetId, position);
+    const moved = store.transferNode(nodeId, parentId, targetId, position, options);
     if (!moved) return false;
     for (const id of selectionPathIds(parentId)) openNodes().add(id);
     selectedPreviewNodeId = nodeId;
@@ -5646,6 +5674,7 @@ function handleFieldInput(event) {
   const target = event.target.closest("[data-node-id][data-field]");
   if (!target || composing) return;
   const value = target.matches("input, textarea") ? target.value : target.textContent;
+  if (target.matches(".section-title-input") && !value.trim()) { fieldError(target, new Error("Enter a section title.")); return; }
   try {
     if (target.matches("#preview .bullet-text")) {
       store.setBulletContent(target.dataset.nodeId, readBulletEditor(target), { textEdit: true });
@@ -5669,6 +5698,11 @@ function handleFieldInput(event) {
 function handleFieldBlur(event) {
   const target = event.target.closest("[data-node-id][data-field]");
   if (!target) return;
+  if (target.matches(".section-title-input")) {
+    // Section titles are trimmed; an empty title restores the previous one.
+    const title = target.value.trim() || (target.dataset.originalTitle || "").trim();
+    if (title !== target.value) { target.value = title; handleFieldInput({ target }); }
+  }
   if (target.getAttribute("aria-invalid") === "true") { store.endTextEdit(); return; }
   if (target.isContentEditable) {
     const value = cleanInline(target.textContent);
@@ -6133,7 +6167,7 @@ function selectReorderNode(drag, nodeId) {
   $$(".is-dragging").forEach(item => item.classList.remove("is-dragging"));
   selectPreviewNode(nodeId);
   $(drag.focusSelector)?.closest(".preview-module, [data-selection-node]")?.classList.add("is-dragging");
-  toast(`Moving ${nodeName(nodeId)}. Release to place; Escape to cancel.`);
+  toast(`Moving ${nodeName(nodeId)}. ${findNode(store.current(), nodeId)?.node.type === "bullet" ? "Bullets stay with their job. " : ""}Release to place; Escape to cancel.`);
 }
 
 // Hit-test the whole group, including gaps, instead of requiring a precise row hit.
@@ -6146,12 +6180,7 @@ function reorderDestination(drag) {
   const nodes = $$(selector, pane);
   // Sidebar insertion follows the heading, even when its open fields fill the pane.
   const placementRect = node => (preview ? node : $(":scope > details > summary", node) || node).getBoundingClientRect();
-  // Crossing a section boundary carries its contents together. Returning inside
-  // restores the original item's local destinations before anything is saved.
-  const section = nodes.find(node => node.dataset.draggableNode === drag.sectionId);
-  const bounds = section?.getBoundingClientRect();
-  const nodeId = bounds && (drag.y < bounds.top || drag.y > bounds.bottom) ? drag.sectionId : drag.originNodeId;
-  if (nodeId !== drag.nodeId) selectReorderNode(drag, nodeId);
+  // The dragged item never changes: outside its group it may only land in a compatible parent.
   const source = childCollection(store.current(), drag.nodeId);
   if (!source) return null;
   // Each logical gap has one anchor, regardless of which side the pointer enters.
@@ -6159,6 +6188,7 @@ function reorderDestination(drag) {
     const target = childCollection(store.current(), destination.node.dataset.draggableNode);
     const remaining = target.list.filter(node => node.id !== drag.nodeId);
     const index = remaining.findIndex(node => node.id === destination.node.dataset.draggableNode) + (destination.position === "after" ? 1 : 0);
+    if (contactPinned(store.current(), target.list, source.index, index)) return null;
     const anchor = remaining[index - 1] || remaining[0];
     const node = nodes.find(node => node.dataset.draggableNode === anchor.id);
     return {
@@ -6227,7 +6257,7 @@ function paintReorder(drag, scroll = false, elapsed = 16) {
     ? `Move into ${nodeName(drag.destination.parentId)}` : drag.destination
       ? `${drag.destination.position === "before" ? "Before" : "After"} ${nodeName(drag.destination.node.dataset.draggableNode)}`
       : `Moving ${nodeName(drag.nodeId)}`;
-  if (drag.destination && drag.nodeId !== drag.originNodeId) label.textContent = `${nodeName(drag.nodeId)} — ${label.textContent}`;
+  if (!drag.destination && document.elementFromPoint(drag.x, drag.y)?.closest("#editor-panels, .paper-stage")) label.textContent = dragHint(drag.nodeId);
   label.dataset.valid = String(Boolean(drag.destination));
   label.style.left = `${Math.max(8, Math.min(drag.x + 16, innerWidth - label.offsetWidth - 8))}px`;
   label.style.top = `${Math.max(8, Math.min(drag.y + 18, innerHeight - label.offsetHeight - 8))}px`;
@@ -6273,7 +6303,7 @@ function bindReordering() {
     if (!nodeId || ((childCollection(store.current(), nodeId)?.list.length || 0) < 2 && !moveTargets(nodeId).length && store.current().sections.length < 2)) return;
     const surface = capture.closest("#preview") ? "preview" : "editor";
     const drag = reorderDrag = {
-      nodeId, originNodeId: nodeId, sectionId: selectionPathIds(nodeId)[1],
+      nodeId,
       capture, surface, pointerId: event.pointerId, pointerType: event.pointerType,
       startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY,
       active: false, frame: 0, focusSelector: reorderFocusSelector(nodeId, surface),
@@ -6314,9 +6344,7 @@ function bindReordering() {
     clearDragState({ restoreFocus: true });
     if (!drag.active) return;
     if (!unchanged || !destination) {
-      toast(unchanged && selectionNode(drag.nodeId)?.type === "bullet"
-        ? "Bullet points stay with their item. Move the whole item instead."
-        : "Move canceled. Release over a compatible section or activity.");
+      toast(unchanged ? `Move canceled. ${dragHint(drag.nodeId)}` : "Move canceled. The resume changed while dragging.");
       return;
     }
     if (destination.unchanged) return;
@@ -6350,6 +6378,12 @@ function bindReordering() {
     event.stopImmediatePropagation();
   }, true);
   document.addEventListener("dragstart", event => { if (reorderDrag) event.preventDefault(); });
+}
+
+function dragHint(nodeId) {
+  return findNode(store.current(), nodeId)?.node.type === "bullet"
+    ? "Bullets stay with their job. To move one, use Move to another job… in its Actions menu."
+    : "Release over a compatible section or activity.";
 }
 
 function reorderFocusSelector(nodeId, surface) {
@@ -6829,14 +6863,30 @@ function bindStaticEvents() {
     save: (id, content, scope) => {
       if (scope !== store.current().id) throw new Error("Return to this bullet's resume to continue editing.");
       store.setBulletContent(id, content, { textEdit: true });
-      renderHeader();
-      renderPreview();
+      const node = findNode(store.current(), id).node;
+      renderPreviewBullet(node);
       const row = $(`[data-selection-node="${selectorValue(id)}"]`, els.editorSections);
-      if (row) $(":scope > details > summary .bullet-heading-preview", row).textContent = editorNodeLabel(findNode(store.current(), id).node, Infinity);
+      if (row) $(":scope > details > summary .bullet-heading-preview", row).textContent = editorNodeLabel(node, Infinity);
       invalidateDerivedResults();
       scheduleAnalysis();
-      clearTimeout(saveTimer);
-      return persistLibrary();
+      scheduleSave();
+    },
+    split: (id, contents, scope, caret) => {
+      if (scope !== store.current().id) throw new Error("Return to this bullet's resume to continue editing.");
+      if (findNode(store.current(), id)?.node.hidden) { toast("Show this bullet on the resume before splitting it.", "warn"); return; }
+      let focusId = "";
+      // Focus the new bullet before the next keystroke arrives.
+      Promise.resolve(structuralChange(() => {
+        focusId = store.replaceBullets([id], contents).at(-1).id;
+        openNodes().add(focusId);
+      })).then(changed => {
+        const input = changed && $(`.bullet-editor-input[data-bullet-id="${selectorValue(focusId)}"]`, els.editorSections);
+        if (!input) return;
+        revealEditorTarget(input);
+        input.focus({ preventScroll: true });
+        setCaret(input, caret);
+        input.scrollIntoView({ block: "nearest" });
+      });
     },
     improve: openBulletCoach,
     notify: toast,
@@ -6883,7 +6933,10 @@ function bindStaticEvents() {
   $("#move-form").addEventListener("submit", async event => {
     event.preventDefault();
     const nodeId = $("#move-dialog").dataset.nodeId, parentId = $("#move-destination").value;
-    if (await moveToDestination(nodeId, parentId, "", "after", "editor", () => $("#move-dialog").open && $("#move-dialog").dataset.nodeId === nodeId && $("#move-destination").value === parentId)) $("#move-dialog").close();
+    const label = $("#move-destination").selectedOptions[0]?.textContent;
+    if (!await moveToDestination(nodeId, parentId, "", "after", "editor", () => $("#move-dialog").open && $("#move-dialog").dataset.nodeId === nodeId && $("#move-destination").value === parentId, moveOptions(nodeId))) return;
+    $("#move-dialog").close();
+    toast(`Moved to the end of ${label}. Undo restores it.`, "ok");
   });
   els.editorSections.addEventListener("change", (event) => {
     const select = event.target.closest("select[data-action='bullet-level']");
@@ -7812,12 +7865,28 @@ function bindStaticEvents() {
   // The parent sidebar can resize this iframe one frame before its window resize event.
   new ResizeObserver(updatePreviewScale).observe($(".paper-stage"));
   window.addEventListener("resize", () => { workspaceTransition?.skipTransition(); sizeTemplateGallery(); sizeLibraryPreview(); syncResponsiveState(); syncHeaderToolsPosition(); updatePreviewScale(); resizeCoachInput(); scheduleFitCheck(); });
-  window.addEventListener("beforeunload", event => {
+  // A reload or close within the save delay must not lose typing: write synchronously as the page hides.
+  const flushSave = () => {
     const flushed = !bulletEditors || bulletEditors.flush();
-    if (flushed && !store.dirty && !store.recovery && !store.conflict && !rejectedDrafts.size && ![...coachThreads.values()].some(archive => archive.persistence.unsaved)) return;
+    if (!store.dirty || store.recovery || store.conflict || docsWorkspace?.active()) return flushed;
+    clearTimeout(saveTimer);
+    try {
+      const token = store.stateToken();
+      store.saveNowSync();
+      if (token !== store.stateToken()) renderSyncedLibrary();
+      storageError = null;
+      setStatus(els.saveState, "Saved", "ok");
+      renderStorageState();
+    } catch (error) { storageFailure(error); }
+    return flushed;
+  };
+  window.addEventListener("beforeunload", event => {
+    if (flushSave() && !store.dirty && !store.recovery && !store.conflict && !rejectedDrafts.size && ![...coachThreads.values()].some(archive => archive.persistence.unsaved)) return;
     event.preventDefault();
     event.returnValue = "";
   });
+  window.addEventListener("pagehide", flushSave);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); });
   window.addEventListener("storage", (event) => {
     if (event.key === COACH_PERMISSION_KEY || event.key === null) updateCoachPermission(loadCoachPermission());
     for (const archive of coachThreads.values()) archive.persistence.observe(event);
