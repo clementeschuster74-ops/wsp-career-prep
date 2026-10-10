@@ -19,6 +19,7 @@ assert.ok(html.indexOf('Phone &#60;b&#62;') < html.indexOf('Email'), 'misses com
 assert.equal(html.match(/Edit field/g).length, 1, 'only misses get the field jump');
 assert.match(html, /<em>Nothing<\/em>/);
 assert.match(html, /1 of 2 fields were not read/);
+assert.ok(html.indexOf('ats-read-title') < html.indexOf('ats-parts-title'), 'what to fix comes before the scoring method');
 assert.equal(atsMarkup(undefined, { escapeHtml, fieldAction }), '');
 
 const match = {
