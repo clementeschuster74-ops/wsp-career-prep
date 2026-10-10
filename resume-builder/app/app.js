@@ -3511,7 +3511,7 @@ function issueAction(issue) {
     return `<button type="button" class="secondary compact" data-add-issue-bullet="${escapeHtml(issue.nodeId)}">Add bullet</button>`;
   }
   const found = findNode(store.current(), issue.nodeId);
-  const ai = found?.node.type === "bullet" && issue.field === "text"
+  const ai = bootstrap.ai.configured && found?.node.type === "bullet" && issue.field === "text"
     ? `<button type="button" class="secondary compact" data-issue-ai="${escapeHtml(issue.nodeId)}">Ask AI</button>`
     : "";
   return `<button type="button" class="secondary compact" data-issue-node="${escapeHtml(issue.nodeId)}" data-issue-field="${escapeHtml(issue.field)}">${found?.node.type === "bullet" && issue.field === "text" ? "Edit bullet" : "Edit field"}</button>${ai}`;

@@ -265,6 +265,8 @@ select:not([multiple]):not([size]), #clone-dialog select {
 :where(body:not([data-app-section="crm"])) :is(button, input, select, textarea, summary):focus-visible,
 :where(body:not([data-app-section="crm"])) [contenteditable]:focus-visible,
 :where(body:not([data-app-section="crm"])) [tabindex]:focus-visible { outline-width: 2px; outline-offset: 3px; }
+/* A dialog taller than the window is a keyboard-focusable scroller; it gets the same ring, inset. */
+.resume-dialog:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 /* Back to resumes: the icon file paints a white disc; its ring and arrow come from tokens instead. */
 .resume-library-trigger > img.resume-library-back-icon {
   object-position: 100px;
