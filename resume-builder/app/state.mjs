@@ -69,6 +69,25 @@ export function findNode(resume, nodeId) {
   return walk(resume.sections);
 }
 
+// Parts the importer couldn't read (source.unread): "contact" or a section id, each with a reason. Editing a
+// part or saying it's fixed clears it; an entry for a deleted section is dropped (the server prunes alike).
+export function unreadParts(resume) {
+  const parts = new Set(["contact", ...resume.sections.map(section => section.id)]);
+  return (resume.source.unread || []).filter(item => parts.has(item.part));
+}
+
+function clearUnread(resume, part) {
+  if (!resume.source.unread) return;
+  const unread = unreadParts(resume).filter(item => item.part !== part);
+  if (unread.length) resume.source.unread = unread;
+  else delete resume.source.unread;
+}
+
+const unreadPartOf = (resume, nodeId) => {
+  const section = resume.sections.find(item => item.id !== nodeId && findNode({ sections: [item] }, nodeId)); // Renaming isn't fixing.
+  return section?.type === "personal" ? "contact" : section?.id;
+};
+
 export function editorItemHidden(node) {
   return node.hidden || (node.type === "personal" && Array.isArray(node.entries) && node.entries.length > 0 && node.entries.every(entry => entry.hidden));
 }
@@ -190,7 +209,9 @@ function validCandidateShape(resume, { allowImportSourceProvenance = false, allo
     || !isText(resume.createdAt, true)
     || !isText(resume.updatedAt, true)
     || !Number.isInteger(resume.revision) || resume.revision < 0
-    || !hasKeys(resume.source, ["kind", "label", "needsReview"], ["sha256", "sizeBytes"])
+    || !hasKeys(resume.source, ["kind", "label", "needsReview"], ["sha256", "sizeBytes", "unread"])
+    || (Object.hasOwn(resume.source, "unread") && !(Array.isArray(resume.source.unread) && resume.source.unread.length <= 20
+      && resume.source.unread.every(item => hasKeys(item, ["part", "reason"]) && isText(item.part, true) && isText(item.reason, true, 200))))
     || !isText(resume.source.kind, true) || !isText(resume.source.label)
     || typeof resume.source.needsReview !== "boolean"
     || ((allowImportSourceProvenance || Object.hasOwn(resume.source, "sha256") || Object.hasOwn(resume.source, "sizeBytes")) && (!hex64(resume.source.sha256)
@@ -371,6 +392,7 @@ export class ResumeStore {
   }
 
   touch(resume = this.current()) {
+    clearUnread(resume, null);
     resume.revision = Number(resume.revision || 0) + 1;
     resume.updatedAt = now();
     this.generation += 1;
@@ -582,6 +604,7 @@ export class ResumeStore {
     if (found.node[field] === value) return;
     found.node[field] = value;
     if (found.node.type === "bullet" && field === "text") delete found.node.formatting;
+    clearUnread(this.current(), unreadPartOf(this.current(), nodeId));
     this.touch();
   }
 
@@ -598,6 +621,7 @@ export class ResumeStore {
       node.text = text;
       if (normalized) node.formatting = normalized;
       else delete node.formatting;
+      clearUnread(this.current(), unreadPartOf(this.current(), nodeId));
     };
     if (textEdit) {
       this.beginTextEdit();
@@ -941,6 +965,10 @@ export class ResumeStore {
       destination.list.splice(targetIndex + (targetId && position === "after" ? 1 : 0), 0, moved);
     }, { versionLabel: "Moved content" });
     return true;
+  }
+
+  dismissUnread(part) {
+    this.mutate(resume => clearUnread(resume, part));
   }
 
   clearReviewFlag(flagId) {
