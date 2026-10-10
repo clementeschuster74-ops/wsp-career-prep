@@ -349,7 +349,7 @@ def _organize_pasted_resume_ai(text: str, label: str, draft: dict) -> dict:
     used: list[tuple[int, int]] = []
     source_lines, offset = [], 0
     # Where a field may start and end: line ends and delimiters (tab, wide gap, | • ; , ( ), " at ",
-    # "Label:" on either side, " - ", a bullet).
+    # "Label:" on either side, " - ", a bullet, a capitalized date qualifier such as "Expected" or "Class of").
     starts, ends = set(), set()
     for line in text.splitlines():
         clean = normalize(line)
@@ -364,6 +364,9 @@ def _organize_pasted_resume_ai(text: str, label: str, draft: dict) -> dict:
                     starts.add(start + at)
                     ends.add(start + at + len(piece))
                     cursor = at + len(piece)
+            for match in re.finditer(r"(?<!\S)(?:Expected|Anticipated|Graduating|Graduated|Since|Class of) ", clean):
+                starts.update((start + match.start(), start + match.end()))  # "Expected May 2026" or "May 2026"
+                ends.add(start + match.start() - 1)
 
     def find(value, bounds=(0, len(seen)), taken=(), pattern=None, whole=False):
         """Span of an exact source excerpt (searched in the masked text) inside bounds. A whole
