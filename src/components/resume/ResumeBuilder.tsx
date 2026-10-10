@@ -14,8 +14,13 @@ export function ResumeBuilder({
 }) {
   const origin = workspaceOrigin(window.location)
   const hosted = window.location.protocol === 'https:'
-  const resumeUrl = origin ? `${origin}/resume-builder/` : null
   const frame = useRef<HTMLIFrameElement>(null)
+  // The opening theme rides in the URL so the editor paints in it; later changes are posted.
+  const [resumeUrl] = useState(() =>
+    origin
+      ? `${origin}/resume-builder/?theme=${document.documentElement.classList.contains('dark') ? 'dark' : 'light'}`
+      : null,
+  )
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>(() =>
     origin ? 'loading' : 'unavailable',
   )
@@ -69,6 +74,9 @@ export function ResumeBuilder({
         sendTheme()
         sendActive()
         sendView()
+      } else if (event.data?.type === 'wsp-resume-failed') {
+        window.clearTimeout(timer)
+        setStatus('unavailable')
       } else if (
         event.data?.type === 'wsp-resume-view' &&
         activeRef.current &&

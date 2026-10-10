@@ -18,7 +18,9 @@ window.addEventListener('wsp-resume-view', event => {
 function applyTheme(theme) {
   if (theme === 'dark' || theme === 'light') document.documentElement.dataset.wspTheme = theme;
 }
-applyTheme(new URL(location.href).searchParams.get('theme') || 'dark');
+// The shell passes ?theme=; a direct open follows the shell's saved theme (same origin), then the system.
+const savedTheme = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
+applyTheme(new URL(location.href).searchParams.get('theme') || savedTheme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
 // Live voice is removed (embedded.css hides its button); keep its panel hidden with it.
 const voicePanel = document.getElementById('coach-live-session');
@@ -59,8 +61,12 @@ new MutationObserver(() => {
 }).observe(document.body, { attributes: true, attributeFilter: ['data-app-section'] });
 startupReady();
 
-// Preserve the original recovery flow and make the local-service dependency actionable.
+// Preserve the original recovery flow, use the shell's wording, and tell the shell at once.
 const message = document.getElementById('startup-message');
 new MutationObserver(() => {
-  if (message && !message.hidden) message.textContent = 'The local Resume Builder service could not be reached. Start the service, then try again. Your saved resumes are unchanged.';
+  if (!message || message.hidden) return;
+  message.textContent = location.protocol === 'https:'
+    ? 'The editor did not finish opening. Try again. Your saved work is unchanged.'
+    : 'Open “Start WSP Workspace.command” in the interview folder, then try again. Your saved resumes remain on this computer.';
+  if (parent !== window) parent.postMessage({ type: 'wsp-resume-failed' }, targetOrigin);
 }).observe(document.getElementById('startup-recovery'), { attributes: true, attributeFilter: ['hidden'] });
