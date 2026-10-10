@@ -1,24 +1,36 @@
 """Resume-writing content checks that cost points (in-repo source, not an upstream snapshot).
 
-General resume-writing rules, deterministic and explained in plain words: weak bullet openers, generic
-self-descriptions, a keyword-stuffed skills list and a references line. Nothing here asks for numbers.
+General resume-writing rules, deterministic and explained in plain words: weak bullet openers, vague wording, generic
+self-descriptions, a keyword-stuffed list under any heading, a references line and 'Now' as an end date (a 0-point note). Nothing here asks for numbers.
 First person in bullets is the existing `first-person` rule in resume_core.
 """
 from __future__ import annotations
 
 import re
 
-WEAK_OPENER = re.compile(r"(responsible for|duties included|helped|assisted|worked on|tasked with|involved in|in charge of|participated in)\b", re.I)
+WEAK_OPENER = re.compile(r"(?:(?:I|we)\s+(?:(?:was|were|am|are|have been|had been)\s+)?)?(responsible for|duties included|helped|assisted|worked on|tasked with|involved in|in charge of|participated in)\b", re.I)
 FLUFF = re.compile(r"\b(hard[- ]?working|team player|detail[- ](?:oriented|driven)|go-getter|passionate|passion for|results[- ](?:driven|oriented)"
                    r"|self[- ]starter|(?:highly )?motivated|dynamic|ambitious|dependable|(?:fast|quick) learner|people person|strategic thinker"
                    r"|proven (?:track record|expertise)|strong work ethic|(?:good|strong|excellent) communicator|(?:strong|excellent) communication skills)\b", re.I)
 SUMMARY_TITLE = re.compile(r"(?:professional |career )?(?:summary|objective|profile)|about me", re.I)
 SKILLS_TITLE = re.compile(r"skill|competenc|technical|tools|expertise|proficienc|keyword|capabilit", re.I)
 NOT_SKILLS = re.compile(r"interests?|languages?|hobbies|references?", re.I)
+VAGUE = re.compile(r"\b(various|as needed|etc|and more|other duties|a lot of|stuff)\b", re.I)
 REFERENCES = re.compile(r"\breferences?\b.*\bavailable\b|\bavailable (?:up)?on request\b", re.I)
 MAX_SKILLS = 20
 # rule: (points per finding, most points the rule can cost)
-POINTS = {"weak-opener": (3, 12), "summary-fluff": (4, 10), "skills-stuffing": (6, 6), "references-line": (4, 4)}
+POINTS = {"weak-opener": (3, 12), "vague-wording": (2, 6), "summary-fluff": (4, 10), "skills-stuffing": (6, 6), "references-line": (4, 4),
+          "informal-present": (0, 0)}
+
+
+def _terms(text: str) -> list[str]:
+    return [item.strip().lower() for item in re.split(r"[,;|]", re.sub(r"\([^)]*\)", "", text)) if item.strip()]
+
+
+def _keyword_list(text: str) -> bool:
+    """A run of eight or more short comma, semicolon or pipe separated terms, under any heading."""
+    terms = _terms(text)
+    return len(terms) >= 8 and all(len(term.split()) <= 4 for term in terms)
 
 
 def content_issues(issues: list[dict], sections: list[dict], bullets: list[dict], make_issue) -> list[dict]:
@@ -28,8 +40,13 @@ def content_issues(issues: list[dict], sections: list[dict], bullets: list[dict]
         match = WEAK_OPENER.match(bullet["text"].strip())
         if match:
             found.append(make_issue("weak-opener", "major", bullet["id"], "text", "Open with what you did",
-                                    f"“{match[0]}” describes a duty, not your action, so a reader can't see what you contributed.",
+                                    f"“{match[1]}” describes a duty, not your action, so a reader can't see what you contributed.",
                                     "Start with an accurate verb for your own work, such as built, analyzed or prepared, then say what it was for. Keep only facts you can support.", 0))
+        vague = VAGUE.search(bullet["text"])
+        if vague:
+            found.append(make_issue("vague-wording", "major", bullet["id"], "text", "Say what the work was",
+                                    f"“{vague[1]}” leaves the work unnamed, so a reader can't judge what you did.",
+                                    "Name the specific task or output instead. Keep only facts you can support.", 0))
     # Generic self-descriptions in a summary, objective or skills line say nothing a reader can check.
     for section in sections:
         summary, skills = bool(SUMMARY_TITLE.fullmatch(section.get("title", "").strip())), section["type"] == "skills"
@@ -41,16 +58,26 @@ def content_issues(issues: list[dict], sections: list[dict], bullets: list[dict]
                 found.append(make_issue("summary-fluff", "major", entry["id"], "value", "Replace generic self-descriptions",
                                         f"“{'”, “'.join(terms)}” {'is a claim' if len(terms) == 1 else 'are claims'} any candidate can make; employers look for evidence instead.",
                                         "Cut these words, or show the quality through a specific role, project or result you already list.", 0))
-    skill_entries = [entry for section in sections if section["type"] == "skills" and SKILLS_TITLE.search(section.get("title", ""))
-                     for entry in section.get("entries", []) if not entry.get("hidden") and not NOT_SKILLS.fullmatch(entry.get("label", "").strip())]
-    items = [(entry, item.strip().lower()) for entry in skill_entries for item in re.split(r"[,;]", re.sub(r"\([^)]*\)", "", entry.get("value", ""))) if item.strip()]
-    repeated = sorted({item for _, item in items if sum(other == item for _, other in items) > 1})
+    # Keyword lists: rows under a skills heading, and a list-shaped row or bullet under any other heading.
+    lists = [(entry, "value", entry.get("value", "")) for section in sections if not NOT_SKILLS.fullmatch(section.get("title", "").strip())
+             for entry in section.get("entries", []) if entry.get("type") == "labeled" and not entry.get("hidden")
+             and not NOT_SKILLS.fullmatch(entry.get("label", "").strip())
+             and (section["type"] == "skills" and SKILLS_TITLE.search(section.get("title", "")) or _keyword_list(entry.get("value", "")))]
+    lists += [(bullet, "text", bullet["text"]) for bullet in bullets if _keyword_list(bullet["text"])]
+    items = [item for _, _, text in lists for item in _terms(text)]
+    repeated = sorted({item for item in items if items.count(item) > 1})
     if len(items) > MAX_SKILLS or repeated:
-        entry = max(skill_entries, key=lambda item: len(item.get("value", "")))
-        found.append(make_issue("skills-stuffing", "major", entry["id"], "value", "Trim the skills list",
+        entry, field, _ = max(lists, key=lambda item: len(item[2]))
+        found.append(make_issue("skills-stuffing", "major", entry["id"], field, "Trim the skills list",
                                 f"Your skills list {'names ' + str(len(items)) + ' items' if len(items) > MAX_SKILLS else 'repeats “' + '”, “'.join(repeated) + '”'}; "
                                 "a long or repeated keyword list reads as stuffing rather than evidence.",
                                 f"Keep the tools and skills your experience shows, at most about {MAX_SKILLS}, each once.", 0))
+    for section in sections:  # 'Now' or 'Today' for a current role: parsers read 'Present' most reliably
+        for entry in section.get("entries", []):
+            if entry.get("type") == "experience" and not entry.get("hidden") and re.search(r"\b(?:now|today)\W*$", entry.get("date", ""), re.I):
+                found.append(make_issue("informal-present", "minor", entry["id"], "date", "Write “Present” for a current role",
+                                        "“Present” is the end date parsers read most reliably as a current role; other words may not be read that way.",
+                                        "Replace the end of the date with “Present”.", 0))
     for section in sections:
         lines = [(entry["id"], "value") for entry in section.get("entries", []) if not entry.get("hidden") and REFERENCES.search(entry.get("value", "") or entry.get("text", ""))]
         if re.fullmatch(r"references?", section.get("title", "").strip(), re.I) or lines:
