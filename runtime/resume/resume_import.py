@@ -834,7 +834,7 @@ def _unread(source: _Source, personal: dict, top: list[int], spans: list[tuple[s
         lacking = sum(not all(text and not heading_kind(text) and not _DETAIL.match(text) and len(text.split()) <= 12
                               for text in (entry["organization"], entry.get("role") or entry.get("degree"))) for entry in entries)
         dates = [_date_value(match) for index in indexes if not _BULLET.match(source.lines[index]) and (match := line_date(source.lines[index]))]
-        held = " | ".join(entry.get("date") or entry.get("title") or "" for section in made for entry in section["entries"])  # a deal title keeps its date
+        held = " | ".join(entry.get("date") or entry.get("title") or entry.get("value") or "" for section in made for entry in section["entries"])  # a deal title or a row keeps its date
         if 2 * len(missed.intersection(indexes)) > len(indexes):
             unread.append({"part": main["id"], "reason": f"We couldn't read most of the lines under “{main['title']}” from this file."})
         elif dates and (2 * lacking > len(entries) if entries else kind in {"experience", "education"}) or len(dates) >= 2 and 2 * sum(date in held for date in dates) < len(dates):

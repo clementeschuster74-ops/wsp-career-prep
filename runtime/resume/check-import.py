@@ -518,4 +518,7 @@ for line, tagline in (("Finance Student | Investment Banking", "Finance Student 
     resume = import_text(f"{NAME}\n{line}\n{PHONE} | {CITY}\n" + layout(LAYOUTS["pipes"]).split("\n", 2)[2], preserve_unmapped=True)
     profile = [entry["value"] for section in resume["sections"] if section["title"] == "Profile" for entry in section["entries"]]
     assert profile == [tagline] and not any(section["title"] == REVIEW_TITLE for section in resume["sections"]), (profile, resume["sections"][-1])
+# Rows that keep their years ('CFA Level I (2024)') are read, not dates read apart from entries.
+resume = import_text(layout(LAYOUTS["pipes"]) + "\nCERTIFICATIONS\nCFA Level I (2024)\nFINRA SIE (2025)", preserve_unmapped=True)
+assert resume["source"]["unread"] == [], resume["source"]["unread"]
 print("Resume import checks passed.")
