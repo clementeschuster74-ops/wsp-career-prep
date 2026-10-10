@@ -1479,7 +1479,8 @@ def _pdf_page_text(page) -> str:
     return "\n".join(output)
 
 
-def _parse_pdf(raw: bytes, filename: str) -> tuple[dict, str]:
+def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, str]:
+    """(resume, text) read from a PDF; fit=False skips the presentation fitting (an extra PDF build)."""
     if not raw.startswith(b"%PDF"):
         raise ImportUploadError("CORRUPT_FILE", "The PDF file is corrupt or has an invalid PDF signature.", 422)
     try:
@@ -1497,9 +1498,11 @@ def _parse_pdf(raw: bytes, filename: str) -> tuple[dict, str]:
         raise ImportUploadError("EMPTY_FILE", "No selectable resume text was found in the PDF. Scanned image-only PDFs are not supported.", 422)
     try:
         resume = import_text(text, filename, source_kind="pdf-import", preserve_unmapped=True)
-        return _fit_import_presentation(resume), text
     except ValueError as exc:
         raise ImportUploadError("PARSE_ERROR", f"The PDF text could not be classified: {exc}", 422) from exc
+    except Exception as exc:  # never surface a raw parser error
+        raise ImportUploadError("PARSE_ERROR", "The PDF text could not be sorted into resume sections. Paste the text instead.", 422) from exc
+    return (_fit_import_presentation(resume) if fit else resume), text
 
 
 def _parse_docx(raw: bytes, filename: str) -> tuple[dict, str, list[dict]]:
