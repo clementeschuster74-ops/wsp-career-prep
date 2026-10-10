@@ -1947,7 +1947,7 @@ select {
   padding-bottom: 16px;
   overflow-y: auto;
 }
-/* The header's one action on AI Coach pages (search; a new chat in the phone's closed bar). */
+/* The phone's closed bar, on AI Coach pages: New conversation, opposite the menu toggle. */
 .sidebar-brand-action {
   display: flex;
   flex-shrink: 0;
@@ -1981,9 +1981,6 @@ select {
   border-radius: 12px;
   background: var(--color-surface);
   color: var(--color-ink);
-  box-shadow:
-    0 12px 32px -8px color-mix(in srgb, var(--color-ink-strong) 22%, transparent),
-    0 2px 6px -2px color-mix(in srgb, var(--color-ink-strong) 12%, transparent);
   transform-origin: left top;
 }
 .chat-flyout::backdrop {

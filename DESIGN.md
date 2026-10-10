@@ -219,7 +219,8 @@ borders where two surfaces meet. Shadows are reserved for things that float abov
 ### Shadow Vocabulary
 
 - **Floating menu** (`box-shadow: 0 8px 24px #0000001f`, Tailwind `shadow-lg` in components):
-  dropdowns, popovers, menus.
+  dropdowns, popovers, menus. Not the rail's Pinned and History flyouts: those are a 1px Card
+  Border hairline on Surface, with no shadow.
 - **Hairline lift** (Tailwind `shadow-sm`): rare, small raised controls.
 
 ### Named Rules
