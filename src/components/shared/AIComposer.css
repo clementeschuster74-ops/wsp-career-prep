@@ -111,8 +111,8 @@
   color: var(--color-level-hard);
   background: var(--color-row);
 }
-/* The + menu, like the Coach's own: rows of a 40px outlined circle (Bankers' Green icon), a
-   semibold title and a muted line under it, centered together. It rises from the top of the whole
+/* The + menu, like the Coach's own: rows of a plain line icon (no outlined circle), a medium
+   title and a regular muted line under it, centered together. It rises from the top of the whole
    composer (above an attachment, and the field on phones), as wide as the composer allows;
    index.css plays its entrance and exit. */
 .wsp-composer-menu {
@@ -131,11 +131,11 @@
 }
 .wsp-composer-menu [role='menuitem'] {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 8px 10px;
+  gap: 14px;
+  min-height: 52px;
+  padding: 8px 12px;
   border-radius: 10px;
   text-align: left;
   color: var(--color-ink-strong);
@@ -152,16 +152,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--color-card-border-hover);
-  border-radius: 50%;
-  color: var(--color-brand);
+  width: 20px;
+  height: 20px;
+  color: var(--color-icon-muted);
+  transition: color var(--motion-feedback);
+}
+.wsp-composer-menu [role='menuitem']:is(:hover, :focus-visible) .wsp-composer-menu-icon {
+  color: var(--color-ink-strong);
 }
 .wsp-composer-menu-title {
   display: block;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 20px;
 }
 .wsp-composer-menu-detail {
