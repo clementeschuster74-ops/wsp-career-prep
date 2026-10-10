@@ -1213,8 +1213,11 @@ def _docx_source_text(doc: Document, *, for_import: bool = False) -> str:
                     lines.extend(lines_in(box, parent))
                 paragraph = Paragraph(child, parent)
                 if for_import:
-                    listed = child.pPr is not None and child.pPr.numPr is not None or paragraph.style.name.startswith("List")
-                    lines.extend((("• " if listed and paragraph.text.strip() else "") + paragraph.text).split("\n"))
+                    numbering = child.pPr.numPr if child.pPr is not None else None
+                    listed = numbering is not None or paragraph.style.name.startswith("List")
+                    # A second-level list ('List Bullet 2', or numbering level 1+) reads as a sub-bullet.
+                    nested = re.search(r" [2-9]$", paragraph.style.name) or numbering is not None and numbering.ilvl is not None and numbering.ilvl.val > 0
+                    lines.extend(((("◦ " if nested else "• ") if listed and paragraph.text.strip() else "") + paragraph.text).split("\n"))
                 else:
                     lines.append(paragraph.text)
             elif child.tag == qn("w:tbl"):
@@ -1229,8 +1232,21 @@ def _docx_source_text(doc: Document, *, for_import: bool = False) -> str:
                         content = [line for line in lines_in(cell._tc, cell) if line.strip()]
                         size = max((run.font.size.pt for p in cell.paragraphs[:3] for run in p.runs if run.font.size), default=0)
                         cells.append((content, size))
-                    if any(len(content) > 2 or any(line.startswith("• ") for line in content) for content, _ in cells) or (
-                            cells and cells[0][0] and heading_kind(cells[0][0][0])):
+                    layout = any(len(content) > 2 or any(line.startswith(("• ", "◦ ")) for line in content) for content, _ in cells) or (
+                        cells and cells[0][0] and heading_kind(cells[0][0][0]))
+                    filled = [content for content, _ in cells if content]
+                    # An entry beside a narrow cell of its place and dates: each place or date joins its own header
+                    # line (the organization, the title), as the row shows, not after the bullets.
+                    side = next((content for content in filled if layout and len(filled) == 2 and len(content) <= 3
+                                 and any(line_date(line) for line in content) and all(line_date(line) or is_location(line.strip()) for line in content)), None)
+                    main = next((content for content in filled if content is not side), [])
+                    heads = [index for index, line in enumerate(main) if not line.startswith(("• ", "◦ "))]
+                    if side and len(heads) >= len(side):
+                        main = list(main)
+                        for index, extra in zip(heads, side):
+                            main[index] += "\t" + extra
+                        lines.extend(main)
+                    elif layout:
                         # Layout columns (several lines, list paragraphs or a section heading in a cell): start with
                         # the main heading, retaining paragraphs and nested tables.
                         for content, _ in sorted(cells, key=lambda cell: -cell[1]):
@@ -1549,20 +1565,23 @@ def _pdf_columns(lines: list[list[dict]], width: float) -> tuple[list[list[dict]
     return None, None
 
 
-def _pdf_page_text(page) -> str:
+def _pdf_page_text(page) -> tuple[str, str]:
     """Rebuild reading-order lines from positioned words: columns below the header band, tabs for
-    wide gaps, a blank line for a wide vertical gap, and drawn bullet squares."""
+    wide gaps, a blank line for a wide vertical gap, and drawn bullet squares. Returns (text, aside):
+    a narrower column read last (a sidebar) is set aside so the main column runs on into the next page."""
     words = page.extract_words(x_tolerance=2, y_tolerance=2, extra_attrs=["size", "fontname"])
     bullets = [((shape["top"] + shape["bottom"]) / 2, shape["x0"]) for shape in page.rects
                if shape.get("fill") and 1 <= shape.get("width", 0) <= 8 and 1 <= shape.get("height", 0) <= 8]
     lines = _pdf_lines(words)
-    output = []
+    parts = []
     groups, gutter = _pdf_columns(lines, page.width)
     groups = groups or [words]
     opener = lambda group: max(word["size"] for word in _pdf_lines(group)[0])
     if len(groups) == 3 and opener(groups[2]) > 1.2 * opener(groups[1]):
         groups = [groups[0], groups[2], groups[1]]  # the column that opens with the name (the largest text) reads first
     for group in groups:
+        output = []
+        parts.append(output)
         group_lines = _pdf_lines(group)
         steps = sorted(b[0]["top"] - a[0]["top"] for a, b in zip(group_lines, group_lines[1:]))
         pitch = steps[len(steps) // 2] if steps else 0
@@ -1574,7 +1593,10 @@ def _pdf_page_text(page) -> str:
             if any(abs(bullet_center - center) <= 6 and line[0]["x0"] - 20 < bullet_x < line[0]["x0"] for bullet_center, bullet_x in bullets):
                 text = f"• {text}"
             output.append(text)
-    return "\n".join(output)
+    span = lambda group: max(word["x1"] for word in group) - min(word["x0"] for word in group)
+    aside = len(groups) == 3 and span(groups[2]) < span(groups[1])
+    texts = ["\n".join(output) for output in parts]
+    return "\n".join(texts[:-1] if aside else texts), texts[-1] if aside else ""
 
 
 def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, str]:
@@ -1588,7 +1610,8 @@ def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, st
             if len(pdf.pages) > 50:
                 raise ImportUploadError("FILE_TOO_LARGE", "The PDF has more than the 50-page safe parsing limit.", 413)
             # A glyph a PDF font lacks extracts as a control character: lose that character, not the file.
-            text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", "\n".join(_pdf_page_text(page) for page in pdf.pages))
+            pages = [_pdf_page_text(page) for page in pdf.pages]
+            text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", "\n".join([main for main, _ in pages] + [aside for _, aside in pages if aside]))
     except ImportUploadError:
         raise
     except Exception as exc:

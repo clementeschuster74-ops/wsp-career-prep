@@ -403,4 +403,68 @@ for bad in ([{"part": "contact"}], [{"part": "contact", "reason": "x", "extra": 
         raise AssertionError(bad)
     except ValueError:
         pass
+
+# 14. Layouts from the third held-out set, as general rules (fictional text).
+# A Word table row: the entry in a wide cell, its place and dates in a narrow cell beside it.
+doc = Document()
+doc.add_paragraph("EXPERIENCE")
+table = doc.add_table(rows=0, cols=2)
+for left, right in ((["Marlow Street Capital", "Analyst", "• Built a merger model"], ["New York, NY", "Jun 2026 – Aug 2026"]),
+                    (["Harrow & Pike", "Treasurer", "• Ran the budget"], ["Columbus, OH", "Sep 2024 – Present"])):
+    cells = table.add_row().cells
+    for cell, lines in ((cells[0], left), (cells[1], right)):
+        for index, line in enumerate(lines):
+            paragraph = cell.paragraphs[0] if index == 0 else cell.add_paragraph()
+            paragraph.text = line.removeprefix("• ")
+            paragraph.style = "List Bullet" if line.startswith("• ") else paragraph.style
+raw = io.BytesIO()
+doc.save(raw)
+assert entries(document_io.import_docx(raw.getvalue(), "cells.docx")) == [job, job2], entries(document_io.import_docx(raw.getvalue(), "cells.docx"))
+# Dates read after the bullets (no table structure to go on) leave a dates-only entry: that section is unread.
+resume = import_text(head + "\nEXPERIENCE\nMarlow Street Capital\nAnalyst\n• Built a merger model\nNew York, NY\nJun 2026 – Aug 2026\n"
+                     "Harrow & Pike\nTreasurer\n• Ran the budget\nColumbus, OH\nSep 2024 – Present", preserve_unmapped=True)
+assert [part["reason"] for part in resume["source"]["unread"]] == ["Some dates under “Experience” were read apart from their entries in this file."], resume["source"]["unread"]
+# A LinkedIn 'Save to PDF': a duration after the dates, a total time per employer, a link wrapped after '-',
+# and a sidebar (narrower, read last) between the main column's Education heading and the school on page 2.
+raw = io.BytesIO()
+pdf = canvas.Canvas(raw, pagesize=(612, 792))
+for y, line in enumerate(["Contact", EMAIL, "www.linkedin.com/in/example-", "riley-okonkwo (LinkedIn)", "Top Skills", "Credit Analysis", "Financial Modeling"]):
+    pdf.setFont("Helvetica", 9); pdf.drawString(40, 740 - 14 * y, line)
+pdf.setFont("Helvetica-Bold", 20); pdf.drawString(240, 740, NAME)
+for y, line in enumerate(["Experience", "Marlow Street Capital", "3 years 5 months", "Associate", "January 2025 - Present (1 year 10 months)",
+                          "New York, New York, United States", "Analyst", "June 2023 - December 2024 (1 year 7 months)", "Education"]):
+    pdf.setFont("Helvetica", 10); pdf.drawString(240, 700 - 16 * y, line)
+pdf.showPage()
+for y, line in enumerate([SCHOOL, f"{DEGREE} · (2019 - 2023)", "Page 2 of 2"]):
+    pdf.setFont("Helvetica", 10); pdf.drawString(240, 740 - 16 * y, line)
+pdf.save()
+resume, _ = document_io._parse_pdf(raw.getvalue(), "linkedin.pdf", fit=False)
+assert fields(resume)[0]["website"] == "www.linkedin.com/in/example-riley-okonkwo", fields(resume)[0]
+assert entries(resume) == [("Marlow Street Capital", "Associate", "January 2025 - Present"), ("Marlow Street Capital", "Analyst", "June 2023 - December 2024"),
+                           (SCHOOL, DEGREE, "2019 - 2023")], entries(resume)
+assert [section["title"] for section in resume["sections"]][1:] == ["Experience", "Education", "Top Skills"], [section["title"] for section in resume["sections"]]
+# Pasted text: an undated 'Employer - Title' line after the previous job's bullets opens its own entry.
+resume = import_text(head + "\nEXPERIENCE\nServer, Bayfront Grill, Tampa, FL (2023-present)\n- Took orders\n* Closed the register\n"
+                     "Sunvale Insurance Agency - Intern\n* Did data entry\n• Answered phones", preserve_unmapped=True)
+assert entries(resume) == [("Bayfront Grill", "Server", "2023-present"), ("Sunvale Insurance Agency", "Intern", "")], entries(resume)
+assert [len(job["bullets"]) for job in fields(resume)[2]] == [2, 2]
+# Deals under a role: an indented title over second-level bullets is a group; a 'Selected Transactions' list keeps its
+# deals; a page header ('Name | Page') and a repeat of the name are not new text; letter-spaced headings read as words.
+doc = Document()
+doc.sections[0].header.paragraphs[0].text = f"{NAME} | Page "
+for text, style in ((NAME, None), (f"{CITY} | {PHONE} | {EMAIL}", None), ("E X P E R I E N C E", None), ("Marlow Street Capital, New York, NY", None),
+                    ("Vice President\tJanuary 2023 – Present", None), ("Sale of Corvane Pumps to Hesketh Group ($900 million)", None),
+                    ("Led a two-round auction", "List Bullet 2"), ("Negotiated the purchase agreement", "List Bullet 2"),
+                    ("Carve-out of Tallis Controls from Varden Group ($400 million)", None), ("Built the standalone cost model", "List Bullet 2"),
+                    ("Supervise two associates", "List Bullet"), ("SELECTED TRANSACTIONS", None), ("$900 million sale of Corvane Pumps (2025)", "List Bullet"),
+                    ("$400 million carve-out of Tallis Controls (2024)", "List Bullet"), ("S K I L L S", None), ("Excel, Capital IQ", None)):
+    doc.add_paragraph(text, style)
+raw = io.BytesIO()
+doc.save(raw)
+resume = document_io.import_docx(raw.getvalue(), "deals.docx")
+role, deals = fields(resume)[2][0], next(entry for section in resume["sections"] for entry in section["entries"] if entry["type"] == "transaction")
+assert [(item.get("title"), len(item["bullets"])) if item["type"] == "transaction" else item["text"] for item in role["bullets"]] == [
+    ("Sale of Corvane Pumps to Hesketh Group ($900 million)", 2), ("Carve-out of Tallis Controls from Varden Group ($400 million)", 1), "Supervise two associates"], role["bullets"]
+assert [bullet["text"] for bullet in deals["bullets"]] == ["$900 million sale of Corvane Pumps (2025)", "$400 million carve-out of Tallis Controls (2024)"], deals
+assert [section["title"] for section in resume["sections"]] == ["Personal information", "Experience", "Skills"], [section["title"] for section in resume["sections"]]
 print("Resume import checks passed.")
