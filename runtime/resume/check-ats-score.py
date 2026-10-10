@@ -1,11 +1,12 @@
 """ATS read-back score and job match: run from a staged runtime (modules plus assets), e.g.
 `cd <stage>/resume && python check-ats-score.py`. Synthetic data only; no AI calls."""
 from copy import deepcopy
+from datetime import date
 import re
 
 from ats_score import ats_block, date_problem
 from document_io import _parse_pdf, audit_with_page_fit, build_pdf
-from resume_core import DEMO_LIBRARY, analyze_resume, blank_resume, canonical_resume, match_job, parse_job, validate_resume
+from resume_core import DEMO_LIBRARY, analyze_resume, blank_resume, canonical_resume, career_years, match_job, parse_job, validate_resume
 
 TODAY = "2026-10-10"
 
@@ -93,9 +94,29 @@ audit = audit_with_page_fit(riley, keep_pdf=True)
 assert audit["pageFit"]["status"] == "overflow" and audit["pdf"]
 long = ats_block(riley, audit["pdf"], 39, audit["pageFit"], TODAY)
 assert all(c["earned"] > 0 for c in long["components"]) and not any(row["label"] == "Exported PDF" for row in long["fields"]), long["components"]
-assert any(i["rule"] == "page-overflow" for i in analyze_resume(riley, page_fit=audit["pageFit"], as_of=TODAY)["issues"])
+# A second page is a length finding, not a broken layout: early in a career (Riley's dates are durations, so his career
+# length is unknown) it costs 10 without the 39 cap; with five or more years it is a 0-point note. Colliding lines stay critical.
+def page_findings(resume, page_fit):
+    analysis = analyze_resume(resume, page_fit=page_fit, as_of=TODAY)
+    return analysis, {i["rule"]: i for i in analysis["issues"] if i["rule"] in {"two-page-resume", "page-overflow", "readiness-ceiling"}}
 
-# Content checks cost points, explain themselves, and never ask for numbers.
+
+analysis, pages = page_findings(riley, audit["pageFit"])
+assert set(pages) == {"two-page-resume"} and pages["two-page-resume"]["penalty"] == 10 and "should fit one page" in pages["two-page-resume"]["message"], pages
+assert analysis["readiness"] != "needs-repair" and career_years(riley, date(2026, 10, 10)) is None
+senior = deepcopy(riley)
+for entry, written in zip((e for s in senior["sections"] for e in s["entries"] if e.get("type") in {"experience", "education"}), ("Jan 2019 – Present", "2015 – 2018")):
+    entry["date"] = written
+assert career_years(senior, date(2026, 10, 10)) >= 5
+analysis, pages = page_findings(senior, audit["pageFit"])
+assert set(pages) == {"two-page-resume"} and pages["two-page-resume"]["penalty"] == 0 and "Two pages are normal" in pages["two-page-resume"]["message"]
+analysis, pages = page_findings(demo, {"status": "overflow", "blocking": True, "message": "x role and date collide on one line.", "nodeId": "x", "field": "role"})
+assert pages["page-overflow"]["penalty"] == 20 and analysis["readiness"] == "needs-repair"
+student = deepcopy(demo)
+section(student, "education")["entries"][0]["date"] = "May 2027"
+assert career_years(student, date(2026, 10, 10)) == 0
+
+# Content checks cost points and explain themselves; only the no-result rule mentions numbers, and never asks to invent one.
 def content(resume_id):
     resume = next(item for item in DEMO_LIBRARY["resumes"] if item["id"] == resume_id)
     return {issue["rule"]: issue for issue in reversed(analyze_resume(resume, as_of=TODAY)["issues"])}
@@ -337,4 +358,37 @@ terms = {"id": "sec-list", "type": "skills", "title": "Summary", "hidden": False
 listed = match_one("Organized campus events", "DCF", terms)
 assert listed["status"] == "partial" and listed["reason"].startswith("Only in a list of terms"), listed
 assert match_one("Built DCF, LBO, and comps models for three clients", "DCF", terms)["status"] == "matched"
+
+# A labelled Activities row in 'Skills, Activities & Interests' is not a leadership section; 'Leadership & Activities' rows still are.
+def leadership_finding(title):
+    resume = deepcopy(avery)
+    resume["sections"] = [s for s in resume["sections"] if not re.search(r"leadership|activities", s["title"], re.I)] + [{"id": "sec-acts", "type": "skills", "title": title, "hidden": False,
+        "entries": [{"id": "row-acts", "type": "labeled", "hidden": False, "label": "Activities", "value": "Finance Club treasurer; varsity rowing"}]}]
+    return [i["penalty"] for i in analyze_resume(resume, as_of=TODAY)["issues"] if i["rule"] == "leadership-structure"]
+
+
+assert leadership_finding("Skills, Activities & Interests") == [] and leadership_finding("Leadership & Activities") == [6]
+# Experience bullets with no number, scale or result cost up to 15 by their share (one in ten is free); a qualitative outcome counts.
+def no_result(texts):
+    resume = deepcopy(avery)
+    jobs = [e for s in resume["sections"] for e in s["entries"] if e.get("type") == "experience"]
+    for entry in jobs:
+        entry["bullets"] = []
+    jobs[0]["bullets"] = [{"id": f"b-{n}", "type": "bullet", "level": 0, "hidden": False, "text": text} for n, text in enumerate(texts)]
+    return [(i["penalty"], i["message"]) for i in analyze_resume(resume, as_of=TODAY)["issues"] if i["rule"] == "no-result"]
+
+
+task, done = "Prepared meeting materials and portfolio reports", "Built a pricing model the desk used to quote new clients"
+assert no_result([task] * 5) == [(15, "5 of 5 experience bullets name no number, scale or result, so a reader can't tell what the work achieved.")]
+assert no_result([task, task] + [done] * 2)[0][0] == 8 and no_result([task] + [done] * 9) == []
+assert no_result(["Cut month-end close from eight days to five", "Reconciled 40 accounts weekly"]) == []
+# A summary of stock phrases costs more the more of them it strings together.
+def fluff(text):
+    resume = deepcopy(avery)
+    resume["sections"].append({"id": "sec-profile", "type": "skills", "title": "Profile", "hidden": False,
+                               "entries": [{"id": "row-profile", "type": "labeled", "hidden": False, "label": "", "value": text}]})
+    return [i["penalty"] for i in analyze_resume(resume, as_of=TODAY)["issues"] if i["rule"] == "summary-fluff"]
+
+
+assert fluff("Passionate finance graduate") == [4] and fluff("Detail-oriented, passionate graduate eager to grow in a fast-paced environment") == [10]
 print("ats score and job match checks passed")
