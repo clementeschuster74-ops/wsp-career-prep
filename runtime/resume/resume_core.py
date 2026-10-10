@@ -870,7 +870,7 @@ def limited_bullet_detail(text: str) -> bool:
 
 
 CHECKLIST_HEURISTICS = {
-    "short-bullet", "weak-opening", "weak-phrase", "no-measure", "duplicate-bullet",
+    "short-bullet", "weak-opening", "weak-phrase", "duplicate-bullet",
     "limited-bullet-detail", "degree-capitalization", "honors-capitalization",
     "profile-section", "redundant-modeling-section", "transaction-context",
     # Typography is a review item: parse problems cost points through the ATS read-back instead.
@@ -911,11 +911,13 @@ CHECKLIST_RULES = (
     ("placeholder-content", "structure", "No unfinished placeholders", "text"),
     ("unplaced-import-content", "structure", "Imported text is placed", "import"),
     ("page-overflow", "presentation", "Page fit", "page"),
+    ("two-page-resume", "presentation", "Length fits your experience", "page"),
     ("long-bullet", "presentation", "Rendered bullet line limits", "bullet-lines"),
     ("bullet-right-edge", "presentation", "Measured bullet endings meet the WSP fit target", "bullet-layouts"),
     ("first-person", "language", "Bullets omit first-person pronouns", "bullets"),
     ("weak-opener", "language", "Bullets open with your own action", "bullets"),
     ("vague-wording", "language", "Bullets name the work", "bullets"),
+    ("no-result", "language", "Bullets show scale or results", "bullets"),
     ("summary-fluff", "language", "No generic self-descriptions", "text"),
     ("skills-stuffing", "language", "Focused skills list without repeats", "text"),
     ("references-line", "language", "No references line", "text"),
@@ -930,7 +932,6 @@ CHECKLIST_RULES = (
     ("short-bullet", "review", "Brief bullet detail review", "bullets"),
     ("weak-opening", "review", "Opening action review", "bullets"),
     ("weak-phrase", "review", "Responsibility wording review", "bullets"),
-    ("no-measure", "review", "Supported scope or outcome review", "bullets"),
     ("duplicate-bullet", "review", "Possible repeated evidence review", "bullets"),
     ("limited-bullet-detail", "review", "Experience detail review", "experience"),
     ("readiness-ceiling", "structure", "Structural score cap", "cap"),
@@ -1096,7 +1097,8 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
 
     for section in sections:
         entries = [entry for entry in section.get("entries", []) if not entry.get("hidden")]
-        if re.search(r"leadership|extracurricular|activities", section.get("title", ""), re.I):
+        # A combined 'Skills, Activities & Interests' section holds labelled rows by design; only a leadership section needs roles.
+        if re.search(r"leadership|extracurricular|activities", section.get("title", ""), re.I) and not re.search(r"skill|interest", section.get("title", ""), re.I):
             malformed = not entries or any(entry.get("type") != "experience" for entry in entries)
             incomplete = any(not all(entry.get(field, "").strip() for field in ("organization", "role", "date"))
                              or not any(bullet.get("text", "").strip() for bullet in visible_bullets(entry))
@@ -1116,7 +1118,18 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
             issues.append(_issue("unplaced-import-content", "critical" if penalty == 40 else "major", section["id"], "title", "Imported content still needs placement",
                                  f"{len(unplaced)} line{'s' if len(unplaced) != 1 else ''} in Text to review need{'' if len(unplaced) != 1 else 's'} a section; until then parsers can't tell what {'they are' if len(unplaced) != 1 else 'it is'}.",
                                  "Move each line into the section it belongs to, or delete it. Text to review blocks download until it's empty.", penalty))
-    if page_fit and page_fit.get("blocking") is True and page_fit.get("status") in {None, "verified", "overflow"}:
+    # Content that runs onto a second page is a length question, not a broken layout: an experienced hire may use two
+    # pages, an analyst or intern should fit one. A line whose parts collide is a layout defect at any level.
+    if page_fit and page_fit.get("blocking") is True and "export boundary" in page_fit.get("message", ""):
+        years = career_years(resume, today)
+        experienced = years is not None and years >= 5
+        issues.append(_issue("two-page-resume", "minor" if experienced else "major", page_fit.get("nodeId") or resume["id"], page_fit.get("field") or "sections",
+                             "Your resume runs onto a second page",
+                             f"Two pages are normal with about {int(years)} years of experience; keep your strongest work on page one." if experienced
+                             else "Analyst and intern resumes should fit one page; recruiters expect one page early in a career.",
+                             "Keep the most relevant work on page one." if experienced else "Cut older or less relevant roles and bullets until everything fits one page. Don't shrink the font or margins to force it.",
+                             0 if experienced else 10))
+    elif page_fit and page_fit.get("blocking") is True and page_fit.get("status") in {None, "verified", "overflow"}:
         issues.append(_issue("page-overflow", "critical", page_fit.get("nodeId") or resume["id"], page_fit.get("field") or "sections", "The resume does not fit the page", page_fit.get("message", "Content overflows the printable page."), "Fix structure and spacing without hiding or deleting relevant facts.", 20))
 
     visible_experiences: list[dict[str, Any]] = []
@@ -1192,8 +1205,6 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         phrase = next((item for item in WEAK_PHRASES if re.search(rf"\b{re.escape(item)}\b", text, re.I)), "")
         if phrase:
             issues.append(_issue("weak-phrase", "major", bullet["id"], "text", "Review whether your action is specific", f"“{phrase}” can obscure the contribution; review it in context before changing it.", "If the contribution is unclear, name the specific work, its output and purpose. Keep accurate wording when the surrounding detail already explains the action.", 2))
-        if not re.search(r"\d", text):
-            issues.append(_issue("no-measure", "minor", bullet["id"], "text", "Could a verified number add context?", "No digits were found. This check does not assess numbers written as words or qualitative evidence.", "Add a number only if you can verify it; otherwise keep the qualitative result.", 1))
 
     for right in _near_duplicates(evidence_bullets, 61):
         issues.append(_issue("duplicate-bullet", "major", right["id"], "text", "Check this repeated point", "Two bullets have at least 84% text similarity. Review whether they describe different contributions.", "If these bullets describe the same work, trim the overlap or replace one with a distinct supported contribution. Keep separate points when each adds evidence.", 3))
@@ -1302,7 +1313,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         "issues": issues,
         "counts": counts,
         "consistency": consistency,
-        "explanation": f"Objective checks start at 100 and subtract the listed rule deductions once. Critical missing essentials or placeholders cap this score at 59; half or more of the text unplaced, malformed names or verified page overflow cap it at 39. Wording screens, bullet line-ending fit and requests to review detail, numbers or possible repetition do not deduct points. A high objective score does not establish strong content: AI content checks remain unassessed until a current assessment is available. The ceiling deduction reconciles to the total. Checked as of {today.isoformat()}; future roles do not need accomplishments yet. GPA, prestige and seniority do not determine this score. This is not an employer ATS score.",
+        "explanation": f"Objective checks start at 100 and subtract the listed rule deductions once. Critical missing essentials or placeholders cap this score at 59; half or more of the text unplaced, malformed names or lines that collide cap it at 39. A second page costs points only early in a career. Experience bullets with no number, scale or result cost points in proportion to their share; a qualitative result counts. Wording screens, bullet line-ending fit and requests to review detail or possible repetition do not deduct points. A high objective score does not establish strong content: AI content checks remain unassessed until a current assessment is available. The ceiling deduction reconciles to the total. Checked as of {today.isoformat()}; future roles do not need accomplishments yet. GPA, prestige and seniority do not determine this score. This is not an employer ATS score.",
     }
 
 
@@ -1425,6 +1436,19 @@ def _date_index(value: str) -> int | None:
     ), 1) for name in names}
     month = months.get(re.sub(r"[^a-z]", "", match.group(1).lower()), 1) if match else 1
     return int(year.group(1)) * 12 + month
+
+
+def career_years(resume: dict[str, Any], today: date) -> float | None:
+    """Years since the latest finished education (0 while still studying), else since the earliest dated role; None if undated."""
+    now = today.year * 12 + today.month
+    points = {kind: [dates for section in resume["sections"] if not section.get("hidden") for entry in section.get("entries", [])
+                     if entry.get("type") == kind and not entry.get("hidden")
+                     and (dates := [index for part in re.split(r"\s*(?:–|—|\bto\b|-(?!\d{2}\b))\s*", entry.get("date", "")) if (index := _date_index(part))])]
+              for kind in ("education", "experience")}
+    if any(dates[-1] > now for dates in points["education"]):
+        return 0
+    start = max((dates[-1] for dates in points["education"]), default=None) or min((dates[0] for dates in points["experience"]), default=None)
+    return None if start is None else (now - start) / 12
 
 
 def experience_starts_in_future(entry: dict[str, Any], today: date) -> bool:
