@@ -319,7 +319,13 @@ function toast(message, state = "") {
   els.toast.dataset.state = state;
   els.toast.hidden = false;
   clearTimeout(toast.timer);
+  toast.at = performance.now();
   toast.timer = setTimeout(() => { els.toast.hidden = true; }, 5000);
+}
+
+// Leaving a tab or view drops an earlier message; one raised by the same action stays.
+function dismissStaleToast() {
+  if (performance.now() - (toast.at || 0) > 600) els.toast.hidden = true;
 }
 
 function setStatus(element, message, state = "") {
@@ -517,7 +523,7 @@ function bulletEditor(bullet, parentType) {
     ].map(([action, label, path]) => action === "toggle-hidden" ? itemVisibility(bullet) : `<button type="button" class="quiet icon-button${action === "ai-target" ? " bullet-quick-ai" : ""}" data-action="${action}" data-node-id="${id}" aria-label="${label}: ${target}" title="${label}">${action === "copy-bullet" ? '<img class="figma-icon" src="assets/figma/bullet-copy.svg" width="18" height="18" alt="" aria-hidden="true" />' : action === "ai-target" ? '<span class="workspace-coach-icon" aria-hidden="true"></span>' : glyph(path)}${action === "ai-target" ? '<span>Rewrite with AI</span>' : ""}</button>`).join("")}
   </div>`;
   return editorDisclosure(bullet, `
-    ${renderBulletEditor(bullet, { scope: store.current().id, defaultAlign: activeDesign?.format.bulletAlign || "left" })}
+    ${renderBulletEditor(bullet, { scope: store.current().id, defaultAlign: activeDesign?.format.bulletAlign || "left", ai: !!bootstrap?.ai?.configured })}
     ${level}
   `, { className: "bullet-editor", label: editorNodeLabel(bullet, Infinity), quickActions });
 }
@@ -649,13 +655,13 @@ function renderResumeLibrary() {
     const example = isExample(resume);
     const isDefault = !example && resume.id === store.data.defaultResumeId;
     return `<article class="resume-library-card${active ? " is-current" : ""}">
-      <button type="button" class="resume-library-card-open" data-library-open="${id}" title="${title}" aria-label="${escapeHtml(`${active ? "Continue editing" : example ? "Open example resume" : "Open resume"}: ${resume.title || "Untitled resume"}`)}"${active ? ' aria-current="page"' : ""}>
+      <button type="button" class="resume-library-card-open" data-library-open="${id}" title="${title}" aria-label="${escapeHtml(`${example ? "Open example resume" : active ? "Continue editing" : "Open resume"}: ${resume.title || "Untitled resume"}`)}"${active ? ' aria-current="page"' : ""}>
         ${libraryPreview(resume)}
         ${isDefault ? '<span class="library-default"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>Default</span>' : ""}
         <span class="resume-library-card-copy">
           <strong>${title}</strong>
           ${resume.target?.role || resume.target?.company ? `<span class="library-target">${escapeHtml([resume.target.role, resume.target.company].filter(Boolean).join(" · "))}</span>` : ""}
-          <span class="library-card-meta">${example ? '<span class="library-example">Example</span>' : ""}<span class="library-edited">${escapeHtml(libraryDate(resume.updatedAt))}</span></span>
+          <span class="library-card-meta">${example ? '<span class="library-example">Example</span>' : `<span class="library-edited">${escapeHtml(libraryDate(resume.updatedAt))}</span>`}</span>
         </span>
       </button>
       <div class="library-card-actions" role="group" aria-label="Actions for ${title}">
@@ -3527,17 +3533,25 @@ function scoreRingSvg(score) {
   return `<svg viewBox="0 0 40 40" data-tone="${tone}" aria-hidden="true"><circle class="score-track" cx="20" cy="20" r="17"/><circle class="score-progress" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${score === null ? 100 : 100 - score}"/></svg>`;
 }
 
+// Contact details alone are not a resume: no number until another section has words in it.
+const hasText = value => typeof value === "string" ? Boolean(value.trim()) && !isBulletGuide(value)
+  : Array.isArray(value) ? value.some(hasText)
+  : value && typeof value === "object" ? Object.entries(value).some(([key, item]) => !["id", "type", "label"].includes(key) && hasText(item)) : false;
+const scorable = resume => resume.sections.some(section => section.type !== "personal" && !section.hidden && hasText(section.entries));
+const NOT_SCORED = "Add content to score";
+
 function jobMatchScore() {
   return Number.isFinite(jobMatch?.score) ? jobMatch.score : null;
 }
 
 function renderScoreShortcut({ failed = false } = {}) {
   const button = $("#preview-score");
-  const score = failed || store.current().documentRef ? null : analysis?.ats?.score ?? null;
+  const empty = !scorable(store.current());
+  const score = failed || empty || store.current().documentRef ? null : analysis?.ats?.score ?? null;
   const updating = score !== null && analysisStateToken !== store.stateToken();
   const match = jobMatchScore();
-  const scope = updating ? "Updating…" : match === null ? "" : `Skill match ${match}`;
-  const spoken = `Resume score ${score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
+  const scope = updating ? "Updating…" : match === null ? empty ? NOT_SCORED : "" : `Skill match ${match}`;
+  const spoken = `Resume score ${empty ? `not scored. ${NOT_SCORED}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
   button.lastElementChild.innerHTML = `Resume score${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
   button.setAttribute("aria-label", `${spoken}. Open resume checks`);
   button.querySelector(".score-gauge").innerHTML = `${scoreRingSvg(score)}<span>${score ?? "—"}</span>`;
@@ -3654,11 +3668,12 @@ function renderScoreHeader() {
   const documentMode = Boolean(resume.documentRef || docsWorkspace?.active());
   if (documentMode) scoreView = "resume";
   const current = analysis && analysisStateToken === store.stateToken();
-  const score = documentMode || analysisError ? null : analysis?.ats?.score ?? null;
+  const empty = !documentMode && !scorable(resume);
+  const score = documentMode || analysisError || empty ? null : analysis?.ats?.score ?? null;
   const match = jobMatchScore();
   const jobText = resume.target.jobText?.trim();
   const rings = {
-    resume: [score, `Resume score ${score === null ? "unavailable" : `${score} of 100`}`],
+    resume: [score, `Resume score ${empty ? `not scored. ${NOT_SCORED}` : score === null ? "unavailable" : `${score} of 100`}`],
     job: [match, jobText ? `Skill match ${match === null ? "unavailable" : `${match} of 100`}` : "Skill match: add a job description"],
   };
   for (const [view, [value, name]] of Object.entries(rings)) {
@@ -3677,6 +3692,7 @@ function renderScoreHeader() {
       : jobMatchError ? "Couldn’t check the match."
       : !jobMatch ? "Checking the job description…"
       : jobMatchCounts(jobMatch) || `${jobMatch.counts.matched} matched · ${jobMatch.counts.partial} partial · ${jobMatch.counts.missing} missing`
+    : empty ? "Not scored yet. Add a summary, education, experience or skills to see a score."
     : analysisError ? `Couldn’t check your resume. ${analysisError}`
     : !current ? analysis ? "Updating after your edit…" : "Checking your resume…"
     : $("#review-source").value === "ai" ? !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment ${aiScore} of 100`
@@ -3734,7 +3750,7 @@ function renderAnalysis() {
       : `<div class="review-empty"><h4>Review the finished page</h4><p>${bootstrap.ai.configured ? "Use Assess resume with AI above to check the current writing, evidence and layout. A score appears only after every required check is complete." : `${AI_OFF} Format &amp; structure checks still work.`}</p></div>`;
     return;
   }
-  els.issueList.innerHTML = current ? `${atsMarkup(analysis.ats, { escapeHtml, fieldAction: issueAction })}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
+  els.issueList.innerHTML = current ? `${scorable(store.current()) ? atsMarkup(analysis.ats, { escapeHtml, fieldAction: issueAction }) : ""}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
     : '<div class="review-empty" role="status"><h4>Checking your resume…</h4><p>The updated checklist will appear here.</p></div>';
 }
 
@@ -4004,7 +4020,7 @@ function setPreviewEditing(editing, { restoreWorkspace = true } = {}) {
 function selectWorkspaceMode(mode, { focus = false } = {}) {
   if (!["editor", "preview", "inspector"].includes(mode)) return;
   // Contextual actions can reopen a pane before its outgoing animation finishes.
-  if (document.body.dataset.workspaceMode !== mode) workspaceTransition?.skipTransition();
+  if (document.body.dataset.workspaceMode !== mode) { workspaceTransition?.skipTransition(); dismissStaleToast(); }
   if (previewEditing && mode !== "preview") setPreviewEditing(false, { restoreWorkspace: false });
   document.body.dataset.workspaceMode = mode;
   const tool = WRITING_TABS.find(id => !$(`#panel-${id}`).hidden) || "content";
@@ -4410,7 +4426,7 @@ function renderProposals() {
   $("#copilot-facts-hint").textContent = needsFacts ? "Start here" : els.aiEvidence.value.trim() ? "Added" : "Optional";
   $("#copilot-evidence").required = !intake && needsFacts;
   const connectionFailure = ["AI_AUTH_CONFIGURATION", "AI_CREDITS_REQUIRED", "AI_RATE_LIMITED", "AI_NETWORK", "AI_TIMEOUT", "AI_MODEL_UNAVAILABLE", "AI_CONFIGURATION_ERROR", "AI_UNAVAILABLE", "AI_RENDERER_UNAVAILABLE", "AI_VISION_REQUIRED"].includes(bootstrap.ai.code);
-  $("#copilot-connection").hidden = intake || (bootstrap.ai.configured && !connectionFailure);
+  $("#copilot-connection").hidden = intake || !bootstrap.ai.configured || !connectionFailure;
   const connectionStatus = bootstrap.ai.renderer?.available === false ? "Renderer unavailable" : bootstrap.ai.status === "Request succeeded" ? "Request succeeded" : "Configured—not verified";
   $("#copilot-provider").textContent = bootstrap.ai.configured ? `${bootstrap.ai.provider || "AI"} · ${connectionStatus}` : AI_OFF;
   $("#copilot-controls").hidden = intake;
@@ -4505,7 +4521,8 @@ function openBulletCoach(nodeId, { fillMargin = false, generate = true } = {}) {
   $("#copilot-goal").value = goal;
   $("#copilot-instruction").value = "";
   openProposalPanel({ bullet: true });
-  setStatus(els.aiState, "");
+  if (bootstrap.ai.configured) setStatus(els.aiState, "");
+  else setStatus(els.aiState, AI_OFF, "error");
   renderProposals();
   if (generate) void generateProposals({ rewriteInstruction: REWRITE_GOALS[goal] });
 }
@@ -4858,6 +4875,7 @@ function selectTab(tab, { focus = false, activateWorkspace = true } = {}) {
   const writing = WRITING_TABS.includes(tab);
   const ids = writing ? WRITING_TABS : INSPECTOR_TABS.includes(tab) ? INSPECTOR_TABS : [];
   if (!ids.length) return;
+  if ($(`#panel-${tab}`)?.hidden) dismissStaleToast();
   const side = writing ? "editor" : "inspector";
   if (tab === "proposals") els.tabProposals.hidden = false;
   else if (!writing) proposalReturnTab = tab;
