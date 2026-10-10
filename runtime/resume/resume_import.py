@@ -1010,8 +1010,9 @@ def import_text(text: str, label: str = "Pasted resume", *, source_kind: str = "
     lines = [re.sub(r"\s+(?:\.\s*){4,}|\.{4,}\s*", "\t", line).strip() for line in lines]  # a dot leader ('Org . . . . May 2027') is a column gap
     numbered = re.compile(r"(?:\d{1,2}|[IVX]{1,4})[.)]\s+(.+)")  # a numbered heading ('2. Experience', 'IV) Skills') is the heading
     lines = [heading.group(1) if (heading := numbered.fullmatch(line)) and heading_kind(heading.group(1)) else line for line in lines]
-    for index in range(len(lines) - 1, 0, -1):  # a link wrapped after '-' or '/' runs on into the next line ('example-' / 'dana-lee')
-        if re.search(r"(?:https?://|www\.|\.com/)\S*[-/]$", lines[index - 1]) and re.match(r"[a-z0-9][\w-]*/?(?:\s|$)", lines[index]):
+    for index in range(len(lines) - 1, 0, -1):  # a link wrapped after '-' or '/', or a long link line wrapped mid-word, runs on into the next line
+        if (re.search(r"(?:https?://|www\.|\.com/)\S*[-/]$", lines[index - 1]) and re.match(r"[a-z0-9][\w-]*/?(?:\s|$)", lines[index])
+                or re.fullmatch(r"\S*(?:https?://|www\.|\.com/)\S{12,}", lines[index - 1]) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,19}/?", lines[index])):
             lines[index - 1] += lines.pop(index)
     trailing_markers = sum(len(match.group()) for line in lines if not re.fullmatch(r"[_`]+", line) and (match := re.search(r"[_`]+$", line)))
     lines = [line if re.fullmatch(r"[_`]+", line) else re.sub(r"[_`]+$", "", line).rstrip() for line in lines]
