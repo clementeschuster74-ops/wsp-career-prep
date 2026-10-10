@@ -34,8 +34,9 @@ _PHONE = re.compile(r"(?<![\w/.])(?:\+\d{1,3}[\s.-]?)?(?:\(\d{1,4}\)[\s.-]?)?\d{
 _CONTACT_SEPARATORS = re.compile(r"\t+|\s{2,}|\s*[|•·◇◆❖♦⋄✦]\s*|\s+[–—-]\s+")
 _LABELLED = re.compile(r"(?i)^(name|address|location|e-?mail|phone|tel|telephone|mobile|cell|linkedin|website)\s*:\s*(\S.*)$")
 _CONTACT_LABEL = re.compile(r"(?i)(?:e-?mail|phone|tel|mobile|cell|linkedin|website|portfolio|github|address|location)\s*:?")
-_SCHOOL = re.compile(r"\b(?:University|College|Institute|School|Academy|Polytechnic|Conservatory|Universit[éeà]|Universidad)\b", re.I)
-_QUALIFICATION = r"A[- ]?Levels?|AS[- ]Levels?|I?GCSEs?|(?:International )?Baccalaureate|IB Diploma|Abitur|Leaving Certificate|High School Diploma"
+_SCHOOL = re.compile(r"\b(?:University|College|Institute|School|Academy|Polytechnic|Conservatory|Universit[éeàä]t?|Universidad|Gymnasium|Lyc[ée]e|Liceo|Colegio|\w*schule)\b", re.I)
+_QUALIFICATION = (r"A[- ]?Levels?|AS[- ]Levels?|I?GCSEs?|(?:International )?Baccalaureate|IB Diploma|Abitur|Leaving Certificate|High School Diploma"
+                  r"|Matura|Maturit[àéä]t?|Baccalaur[ée]at|Bachillerato|Laurea|Diplom|Staatsexamen")
 _DEGREE = re.compile(rf"\b(?:{_QUALIFICATION}|Bachelor|Master|Doctor|Associate(?:'s)? (?:of|in|degree)|B\.\s?[AS]\.?|BA|BS|BSc|B\.?B\.?A\.?|BSBA|M\.\s?[AS]\.?|MSc|[BM]\.\s?Sc|A\.A\.S|AAS|M\.?B\.?A\.?|Ph\.?D\.?|J\.?D\.?|Minor|Major|Concentration|Diploma|Certificate|Candidate|Exchange|Study Abroad)\b", re.I)
 TRANSACTION_HEADING = re.compile(r"^(?:selected |representative |notable )?(?:transaction|deal)s?(?: experience)?:?$", re.I)
 _PAGE_MARK = re.compile(r"(?i)^(?:page\s+)?\d+\s*(?:of|/)\s*\d+$|^page\s+\d+$")
@@ -66,7 +67,7 @@ _ORG_WORDS = set("""inc llc llp lp ltd plc corp corporation company co group par
     advisory holdings management ventures equity fund funds associates consulting university college institute school
     academy club society association foundation council committee organization network firm labs laboratory
     technologies solutions services financial investments trust hospital center centre agency department government
-    museum church team league chapter fraternity sorority union exchange markets research""".split())
+    museum church team league chapter fraternity sorority union exchange markets research ag gmbh sgr srl sarl kgaa banca banco banque""".split())
 _CITY_PREFIXES = {"New", "San", "Los", "Las", "St.", "Saint", "Fort", "Salt", "Santa", "El", "Palo", "Kansas", "Oklahoma", "Jersey", "Hong", "Tel", "Mexico", "Rio", "Sao", "São"}
 _TABLE_LABELS = {"school", "degree", "dates", "date", "gpa", "company", "employer", "organization", "title", "role", "position", "location", "institution"}
 _COUNTRIES = {"usa", "us", "u.s.", "united states", "canada", "united kingdom", "uk", "england", "scotland", "ireland", "india",
@@ -106,7 +107,8 @@ def heading_kind(text: str) -> str | None:
 
 def _caps_heading(text: str) -> bool:
     return (len(text) <= 40 and 1 <= len(text.split()) <= 5 and bool(re.fullmatch(r"[A-Z][A-Z&/,' -]*", text))
-            and not _keyword_score(text, _TITLE_WORDS) and not _keyword_score(text, _ORG_WORDS))
+            and not _keyword_score(text, _TITLE_WORDS) and not _keyword_score(text, _ORG_WORDS)
+            and not _trailing_location(text)[1])  # 'ALLEGHENY SLICE PIZZA, PITTSBURGH, PA' is an employer
 
 
 def _title_case(text: str) -> bool:
@@ -115,9 +117,11 @@ def _title_case(text: str) -> bool:
 
 
 def _prose(text: str) -> bool:
-    """A short sentence, not a name or title: 'Helped draft the management presentation'."""
+    """A short sentence, not a name or title: 'Helped draft the management presentation',
+    'Preparation of monthly reports for clients'."""
     words = text.split()
-    return len(words) >= 4 and bool(re.fullmatch(r"[A-Z][a-z]+ed", words[0])) and sum(word[0].isupper() for word in words[1:]) <= 1
+    opener = re.fullmatch(r"[A-Z][a-z]+ed", words[0]) or len(words) >= 5 and words[1] in {"of", "in", "to", "for", "with", "on", "at", "from"}
+    return len(words) >= 4 and bool(opener) and sum(word[0].isupper() for word in words[1:]) <= 1 and not re.search(r"[|\t]", text)
 
 
 def _informal_heading(text: str) -> bool:
@@ -132,7 +136,9 @@ def heading_title(text: str) -> str:
     if not text.isupper():
         return text
     small = {"and", "of", "the", "in", "for", "&"}
-    return " ".join(word.lower() if index and word.lower() in small else word.capitalize() for index, word in enumerate(text.split()))
+    acronyms = {"IT", "ECM", "DCM", "CFA", "CPA", "ESG", "MBA", "GPA", "IB", "PE", "VC", "AI", "SQL", "ERP", "SAP", "US", "UK", "EU", "CV"}
+    return " ".join(word if word in acronyms or "&" in word.strip("&") else word.lower() if index and word.lower() in small else word.capitalize()
+                    for index, word in enumerate(text.split()))
 
 
 def line_date(text: str):
@@ -195,6 +201,12 @@ def _trailing_location(text: str) -> tuple[str, str]:
     for size in (2, 1):
         if len(parts) > size and "," in ",".join(parts[-size:]) and is_location(",".join(parts[-size:]), strict=True):
             return ",".join(parts[:-size]).strip(), ",".join(parts[-size:]).strip()
+    named, town = parts[0].strip(), parts[-1].strip()
+    country = re.search(r"\(([^()]+)\)$", town)
+    if (len(parts) == 2 and (_keyword_score(named, _ORG_WORDS) or _SCHOOL.search(named) or country and country[1].lower() in _COUNTRIES) and re.fullmatch(r"[A-Z][\w'’.-]+(?: [A-Z][\w'’.-]+)?(?: \([A-Z][\w .'’-]+\))?", town)
+            and not is_location("City, " + town, strict=True)  # 'Org City, ST' is handled below
+            and not _keyword_score(town, _ORG_WORDS | _TITLE_WORDS) and not _SCHOOL.search(town) and not _DEGREE.search(town)):
+        return named, town  # 'Alpenmatt Bank AG, Zurich': an organization and its town
     if len(parts) == 2 and is_location("City," + parts[1], strict=True):
         words = parts[0].split()
         marks = [position for position, word in enumerate(words[:-1]) if _keyword_score(word, _ORG_WORDS | _TITLE_WORDS) or _SCHOOL.search(word)]
@@ -337,7 +349,7 @@ def _items(source: _Source, indexes: list[int]) -> list[dict]:
         previous = folded[-1] if folded else None
         if previous and item["kind"] in {"head", "desc", "date"} and previous["kind"] in {"bullet", "desc", "detail", "head"} and single(item["text"]):
             ending = previous["text"].rstrip()
-            continued = ending.endswith((",", "&", "/", "-", " and", " of", " to", " the", " with", " for", " in"))
+            continued = ending.endswith((",", "&", "/", "-", " and", " of", " to", " the", " with", " for", " in")) or ending.count("(") > ending.count(")")
             if item["kind"] == "date":  # a sentence wrapped before its date: '... announced in' / 'March 2025'
                 wrapped = previous["kind"] in {"bullet", "desc"} and continued
             elif previous["kind"] == "head":  # a header wrapped onto the next line: 'BBA in Accounting, Minor in' / 'Economics'
@@ -521,9 +533,17 @@ def _bullet(source: _Source, item: dict) -> dict:
 def _entries(source: _Source, indexes: list[int], mode: str) -> tuple[list[dict], list[dict], list[dict]]:
     """Entries of a dated section. Returns (education, experience, list rows); empty when it is not dated."""
     segments = _segments(_items(source, indexes))
+    for segment, following in zip(segments[::-1][1:], segments[::-1]):
+        # 'Employer | City' over a one-line description of the firm, then dated titles: the description belongs to them.
+        if (len(segment["head"]) == 1 and segment["head"][0]["kind"] == "head" and segment["body"]
+                and all(item["kind"] == "desc" for item in segment["body"]) and "tx" not in following
+                and following["head"] and following["head"][0]["kind"] == "date"):
+            following["head"][:0], following["body"][:0] = segment["head"], segment["body"]
+            segment["head"], segment["body"] = [], []
+    segments = [segment for segment in segments if segment["head"] or segment["body"] or "tx" in segment]
     # Entries need dates or bullets; under a section heading, a header line over a paragraph is one too.
     if mode != "education" and not any(segment["head"] and (any(item["kind"] == "date" for item in segment["head"])
-                                                            or any(item["kind"] == "bullet" or mode == "experience" and item["kind"] == "desc" for item in segment["body"]))
+                                                            or any(item["kind"] == "bullet" or mode in {"experience", "generic"} and item["kind"] == "desc" for item in segment["body"]))
                                        for segment in segments):
         return [], [], []
     education, experience, rows, owner, employer = [], [], [], None, None
@@ -548,7 +568,7 @@ def _entries(source: _Source, indexes: list[int], mode: str) -> tuple[list[dict]
             heads = _split_by_dates(segment["head"], mode == "education") if segment["head"] else []
         for head in heads:
             fields = _header_fields(source, head, mode == "education")
-            is_school = mode == "education" or (mode == "auto" and any(_SCHOOL.search(text) or _DEGREE.search(text) for _, text in fields["texts"]))
+            is_school = mode == "education" or (mode in {"auto", "generic"} and any(_SCHOOL.search(text) or _DEGREE.search(text) for _, text in fields["texts"]))
             owner = _education(source, fields) if is_school else _experience(source, fields, employer)
             (education if is_school else experience).append(owner)
             separate = not is_school and len(fields["texts"]) > 1 and owner["organization"]
@@ -653,7 +673,7 @@ def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
     band, blocks, position = [], [], 0
     while position < len(nonblank):
         line = lines[nonblank[position]]
-        if (heading_kind(line) or TRANSACTION_HEADING.match(line) or _BULLET.match(line)
+        if (heading_kind(line) or TRANSACTION_HEADING.match(line) or _BULLET.match(line) and not _is_contact(line)
                 or (not _is_contact(line) and (line_date(line) or (position and next_dated(position))))):
             break
         band.append(nonblank[position])
@@ -696,7 +716,8 @@ def _structure(lines: list[str]) -> tuple[_Source, dict, list[dict], list[str]]:
                 source.whole.add(index)
                 continue
             placed, pieces = take_contact(line, personal)
-            source.use(index, *placed)
+            source.use(index, *placed, *(piece for piece in pieces if heading_kind(piece)))  # 'PERSONAL INFORMATION<tab>Name'
+            pieces = [piece for piece in pieces if not heading_kind(piece)]
             if pieces and not personal["name"] and len(pieces[0].split()) <= 6 and not re.search(r"\d", pieces[0]):
                 personal["name"] = pieces.pop(0)
                 source.use(index, personal["name"])
@@ -725,7 +746,8 @@ def _structure(lines: list[str]) -> tuple[_Source, dict, list[dict], list[str]]:
             rows = _rows(source, indexes, paragraphs=kind == "summary")
             section("skills", title, rows)
             continue
-        mode = "education" if kind == "education" else "auto" if heading is None else "experience"
+        # Under a heading of no known kind ('Where I Learned'), schools still read as schools.
+        mode = "education" if kind == "education" else "auto" if heading is None else "generic" if kind == "generic" else "experience"
         education, experience, rows = _entries(source, indexes, mode)
         if heading is None:
             if education:
@@ -736,7 +758,7 @@ def _structure(lines: list[str]) -> tuple[_Source, dict, list[dict], list[str]]:
                 section("skills", "Skills", rows)
             continue
         if education or experience:
-            section("education" if kind == "education" else "experience", title, education + experience)
+            section("education" if kind == "education" or not experience else "experience", title, education + experience)
             continue
         section("skills", title, _rows(source, indexes))
         if kind == "experience":
@@ -785,6 +807,7 @@ def import_text(text: str, label: str = "Pasted resume", *, source_kind: str = "
     if len(text) > 100_000:
         raise ValueError("Pasted resume text is too long.")
     lines, linkedin = _linkedin([clean_line(line) for line in text.splitlines()])
+    lines = ["" if re.fullmatch(r"[-=~*─━═]{3,}", line) else line for line in lines]  # a rule line ('-----') separates, like a blank
     trailing_markers = sum(len(match.group()) for line in lines if not re.fullmatch(r"[_`]+", line) and (match := re.search(r"[_`]+$", line)))
     lines = [line if re.fullmatch(r"[_`]+", line) else re.sub(r"[_`]+$", "", line).rstrip() for line in lines]
     if not any(line and not re.fullmatch(r"[_`]+", line) for line in lines):
