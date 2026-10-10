@@ -36,7 +36,9 @@ from resume_core import (
     MAX_RESUME_NODES,
     STRONG_VERBS,
     TEMPLATE_SPEC,
+    JOB_TERMS,
     TOOLS,
+    _job_terms,
     blank_resume,
     deterministic_resume_audit,
     evidence_for_target,
@@ -924,7 +926,7 @@ def validate_grade(payload: dict, resume: dict, *, checks: dict | None = None,
             "explanation": "The app applies fixed weights and score caps to validated AI checklist judgments. Each visible resume bullet is checked for a specific action and supported contribution. Ambiguous checks withhold the score; job fit is excluded without a job description. Missing essentials and severe writing weaknesses cap the total. Qualitative evidence counts; seniority, prestige and numbers alone do not earn points. Reopening an unchanged assessment reuses its saved result. A fresh AI review can differ."}
 
 
-def grade_resume(resume: dict, envelope: dict, image: str) -> dict:
+def grade_resume(resume: dict, envelope: dict, image: str, deadline: float | None = None) -> dict:
     if resume.get("documentRef"):
         raise AIError("AI_COVERAGE_INCOMPLETE", "This document has only partially mapped content. A complete-document score is unavailable; review it in the document editor.", 422)
     if not isinstance(image, str) or not image.startswith("data:image/png;base64,") or len(image) <= len("data:image/png;base64,"):
@@ -964,9 +966,13 @@ def grade_resume(resume: dict, envelope: dict, image: str) -> dict:
                "objective_findings": [{key: issue[key] for key in ("ruleId", "nodeId", "field", "message")} for issue in checks["issues"]]}
     for attempt in range(2):
         payload = None
+        # Inside a Coach run the grade shares the run's deadline (time.monotonic), so the app never aborts first.
+        timeout = 85 if deadline is None else min(85, deadline - time.monotonic())
+        if timeout < 5:
+            raise AIError("AI_TIMEOUT", "Coach reached its time limit before the grade finished. Try again.", 504)
         try:
             payload = responses_json(GRADE_SCHEMA, request, name="resume_grade", instructions=GRADE_POLICY,
-                                     max_output_tokens=16384, image=image, request_attempts=1, timeout_seconds=85)
+                                     max_output_tokens=16384, image=image, request_attempts=1, timeout_seconds=timeout)
             # The server binds the context (hashes, versions) instead of trusting a model echo.
             result = validate_grade({**payload, **context} if isinstance(payload, dict) else payload, resume, checks=checks, context=context)
             result["renderedHash"] = hashlib.sha256(image.encode()).hexdigest()
@@ -1820,11 +1826,11 @@ def coach_direct_request(data: dict) -> dict | None:
     return {"reply": coach_web_research(query), "context": context}
 
 
-def coach_response(resume, mode, envelope, context, visual, max_lines):
+def coach_response(resume, mode, envelope, context, visual, max_lines, deadline=None):
     permission = envelope["permission"]
     selected_node_id = (envelope.get("selected_node") or {}).get("id")
     if mode == "grade":
-        grade = grade_resume(resume, envelope, visual["image"])
+        grade = grade_resume(resume, envelope, visual["image"], deadline)
         return {"reply": grade["summary"], "grade": grade, "context": context, "selectedNodeId": selected_node_id or None}
     if permission == "read-only":
         from coach_edits import public_prose, future_report_prose, reply_limit, coach_completion
@@ -1898,6 +1904,12 @@ _QUALITATIVE_OUTCOMES = {"improved": "improve", "accelerated": "accelerate", "in
                          "maximized": "maximize", "influenced": "influence", "strengthened": "strengthen"}
 OUTCOME_TERMS = {"increased", "reduced", "generated", "won", "closed", "drove", "delivered", "grew", *_QUALITATIVE_OUTCOMES}
 SCOPE_TERMS = {"sole", "primary", "all", "full", "end-to-end", "independently", "company-wide"}
+# Recognition, praise, awards, superlatives and schedule or pressure claims need evidence too.
+RECOGNITION_TERMS = {"recognized", "recognised", "recognition", "praise", "praised", "acclaimed", "commended", "lauded",
+                     "honored", "honoured", "award", "awards", "awarded", "award-winning", "best", "best-in", "top",
+                     "outstanding", "exceptional", "renowned", "prestigious", "high-profile", "flagship", "landmark",
+                     "record", "single-handedly", "singlehandedly", "ahead", "schedule", "deadline", "deadlines",
+                     "became", "adopted", "standard"}
 # Verb inflections express the same claim; a different verb can introduce a new
 # responsibility or mechanism. Do not equate nouns such as "management" with
 # personally managing work, or treat a result as evidence of how it was achieved.
@@ -1953,20 +1965,25 @@ def validate_candidate(text: str, evidence: list[dict[str, str]], original: str,
     original_numbers = _number_tokens(original)
     if not original_numbers.issubset(_number_tokens(text)):
         raise AIError("AI_UNSUPPORTED_CLAIM", "AI proposal removed a protected number from the source bullet.", 422)
-    new_acronyms = _acronyms(text) - _acronyms(corpus)
+    # "DCF" restates "discounted cash flow": the reviewed synonyms are the same evidence.
+    synonyms = {alias.lower() for term in _job_terms(corpus)[1] for alias in JOB_TERMS[term]}
+    new_acronyms = {acronym for acronym in _acronyms(text) - _acronyms(corpus) if acronym.lower() not in synonyms}
     if new_acronyms:
         raise AIError("AI_UNSUPPORTED_CLAIM", f"AI proposal introduced an unsupported acronym: {', '.join(sorted(new_acronyms))}.", 422)
     if _entities(text) - _entities(corpus):
         raise AIError("AI_UNSUPPORTED_CLAIM", "AI proposal introduced an unsupported named entity.", 422)
     for tool in TOOLS:
-        if tool.lower() in text.lower() and tool.lower() not in lower_corpus:
+        if tool.lower() in text.lower() and tool.lower() not in lower_corpus and tool.lower() not in synonyms:
             raise AIError("AI_UNSUPPORTED_CLAIM", f"AI proposal introduced unsupported tool or skill: {tool}.", 422)
-    candidate_terms = set(re.findall(r"[a-z]+(?:-[a-z]+)?", text.lower()))
+    # A "managing director" is a title, not a claim that the applicant managed work.
+    candidate_terms = set(re.findall(r"[a-z]+(?:-[a-z]+)?", re.sub(r"\bmanaging (?:director|partner)s?\b", "", text.lower())))
     evidence_terms = set(re.findall(r"[a-z]+(?:-[a-z]+)?", lower_corpus))
     # Explanations can say "leading with a direct action" without claiming
     # the applicant led work. Keep their existing literal claim checks.
     claims = {term: term if rationale else _CLAIM_VERB_LOOKUP.get(term, term) for term in candidate_terms}
-    for family, label in ((AUTHORITY_TERMS, "ownership"), (OUTCOME_TERMS, "outcome"), (SCOPE_TERMS, "scope"), (METHOD_TERMS, "method")):
+    families = ((AUTHORITY_TERMS, "ownership"), (OUTCOME_TERMS, "outcome"), (SCOPE_TERMS, "scope"), (METHOD_TERMS, "method"),
+                *(() if rationale else ((RECOGNITION_TERMS, "recognition"),)))
+    for family, label in families:
         # Normalize the proposed claim, not ambiguous source nouns: "lead
         # analyst" cannot authorize "led", nor "automation" authorize "automated".
         unsupported = {claim for term, claim in claims.items()

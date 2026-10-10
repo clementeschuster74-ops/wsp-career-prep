@@ -17,7 +17,14 @@ for invented in ["Built a discounted cash flow model for a consumer client, impr
                  "Built a discounted cash flow model for a consumer client, accelerating the sale process",
                  "Built a discounted cash flow model that informed the client's acquisition decision",
                  "Built a discounted cash flow model for a consumer client and presented results to the board",
-                 "Built a discounted cash flow model for a consumer client, enabling senior bankers to win the mandate"]:
+                 "Built a discounted cash flow model for a consumer client, enabling senior bankers to win the mandate",
+                 # Recognition, praise, awards, superlatives and schedule claims (V-AI AI-07 follow-up).
+                 source + ", recognized by senior leadership", source + " ahead of schedule", source + " under tight deadlines",
+                 "Built a complex, award-winning discounted cash flow model for a consumer client",
+                 "Built a discounted cash flow model for a high-profile consumer client",
+                 "Single-handedly built a discounted cash flow model for a consumer client",
+                 source + ", praised as best-in-class", "Built a discounted cash flow model that became the team's standard template",
+                 source + ", earning praise from the managing director"]:
     try:
         ai.validate_candidate(invented, evidence, source, cited_ids=["b"])
         raise AssertionError(f"Accepted an invented claim: {invented}")
@@ -26,8 +33,14 @@ for invented in ["Built a discounted cash flow model for a consumer client, impr
 for faithful, cited in [("Built a discounted cash flow model for a consumer client", source),
                         ("Developed a discounted cash flow model for a consumer client", source),
                         ("Built a discounted cash flow model that improved pricing accuracy", "Built a discounted cash flow model that improved pricing accuracy"),
-                        ("Presented a discounted cash flow model to the client", "Built and presented a discounted cash flow model to the client")]:
+                        ("Presented a discounted cash flow model to the client", "Built and presented a discounted cash flow model to the client"),
+                        ("Built a DCF model for a consumer client", source)]:  # a reviewed synonym restates the evidence
     ai.validate_candidate(faithful, [{"id": "b", "text": cited}], cited, cited_ids=["b"])
+try:  # A managing director is a title, not an ownership claim: the invented praise is the reason.
+    ai.validate_candidate(source + ", earning praise from the managing director", evidence, source, cited_ids=["b"])
+    raise AssertionError("Accepted invented praise")
+except ai.AIError as error:
+    assert "recognition" in str(error), str(error)
 
 # Tailor (AI-06): valid items apply, invalid ones are dropped and reported, job match is supplied.
 resume = canonical_resume()
