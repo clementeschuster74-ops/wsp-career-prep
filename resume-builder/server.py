@@ -27,6 +27,18 @@ MAX_BODY = 160 * 1024 * 1024
 RESUME_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
 
 
+# Content-hashed bundles (Vite's /assets/name-<hash>.js, SuperDoc's chunks) never change under a name;
+# images and fonts may be a day old; code and HTML revalidate on every load, so a deploy is never mixed.
+HASHED_ASSET = re.compile(r'/(?:assets|resume-builder/assets/superdoc)/(?:.*/)?[^/]*-[\w-]{8}\.(?:js|css|woff2)')
+STATIC_CACHE = 'private, max-age=86400'
+
+
+def file_cache(path, content_type):
+    if HASHED_ASSET.fullmatch(path):
+        return 'private, max-age=31536000, immutable'
+    return STATIC_CACHE if content_type.startswith(('image/', 'font/')) else 'private, no-cache'
+
+
 def public_origin(value):
     if not value:
         return ''
@@ -99,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
         except (TypeError, ValueError):
             return False
 
-    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None):
+    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None, cache='private, no-cache'):
         # A file revalidates, so an unchanged one (the ~9 MB Coach page) is not sent again.
         tag = modified = None
         if source:
@@ -114,7 +126,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(stat.st_size if source else len(body)))
-        self.send_header('Cache-Control', 'private, no-cache' if tag else 'no-store')
+        self.send_header('Cache-Control', cache if tag else 'no-store')
         if tag:
             self.send_header('ETag', tag)
         if modified:
@@ -196,6 +208,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(response.status)
             for name, value in response.getheaders():
                 if name.lower() not in {'connection', 'transfer-encoding', 'server', 'date'}:
+                    if name.lower() == 'cache-control' and response.status == 200 and self.path.startswith('/fonts/'):
+                        value = STATIC_CACHE  # Resume fonts are fixed for the process; stop refetching them.
                     self.send_header(name, value)
             self.send_header('Connection', 'close')
             self.end_headers()
@@ -263,7 +277,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(404, 'Build the WSP app and Resume Builder assets before opening this page.')
         mime = 'text/javascript' if target.suffix in {'.js', '.mjs'} else mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
         with target.open('rb') as source:
-            self.respond(200, None, mime, embedded=embedded, coach=coach, source=source)
+            self.respond(200, None, mime, embedded=embedded, coach=coach, source=source, cache=file_cache(path, mime))
 
     do_GET = dispatch
     do_POST = dispatch

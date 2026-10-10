@@ -70,3 +70,29 @@ new MutationObserver(() => {
     : 'Open “Start WSP Workspace.command” in the interview folder, then try again. Your saved resumes remain on this computer.';
   if (parent !== window) parent.postMessage({ type: 'wsp-resume-failed' }, targetOrigin);
 }).observe(document.getElementById('startup-recovery'), { attributes: true, attributeFilter: ['hidden'] });
+
+// Fetch the document editor's two large modules before "Edit document" is pressed: on pointer or
+// keyboard intent, or once the browser is idle after a resume opens (unless the user saves data).
+// modulepreload shares the module map with docs-editor.mjs's import, so nothing downloads twice and
+// nothing runs early.
+let superdocPrefetched = false;
+const prefetchSuperdoc = () => {
+  if (superdocPrefetched) return;
+  superdocPrefetched = true;
+  for (const path of ['superdoc.js', 'engine/docx-engine.es.js']) {
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: new URL(`assets/superdoc/${path}`, import.meta.url).href }));
+  }
+};
+const editDocument = document.getElementById('preview-edit');
+editDocument.addEventListener('pointerenter', prefetchSuperdoc, { once: true });
+editDocument.addEventListener('focus', prefetchSuperdoc, { once: true });
+const appShell = document.getElementById('app-shell'), library = document.getElementById('resume-library-dialog');
+const prefetchWhenIdle = () => {
+  if (superdocPrefetched || navigator.connection?.saveData || appShell.inert || library.open) return;
+  idleWatch.disconnect();
+  (window.requestIdleCallback || setTimeout)(prefetchSuperdoc);
+};
+const idleWatch = new MutationObserver(prefetchWhenIdle);
+idleWatch.observe(library, { attributes: true, attributeFilter: ['open'] });
+idleWatch.observe(appShell, { attributes: true, attributeFilter: ['inert'] });
+prefetchWhenIdle();

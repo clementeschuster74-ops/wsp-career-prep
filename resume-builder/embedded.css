@@ -1,48 +1,97 @@
-/* The outer WSP shell owns product navigation; document geometry stays untouched. */
+/* ===== Resume Builder design tokens =====
+   The iframe is a separate document, so the first two blocks mirror src/index.css (@theme and .dark):
+   same names, same values. check-design-tokens.mjs fails when they drift. The third block points the
+   upstream names at them, so the theme switch only redefines the mirror. */
+:root {
+  --color-page: #fafbfa;
+  --color-surface: #ffffff;
+  --color-on-ink: #ffffff;
+  --color-ink-strong: #0f1318;
+  --color-ink: #1f242b;
+  --color-muted: #606e65;
+  --color-placeholder: #657269;
+  --color-icon-faint: #7c8780;
+  --color-control-border: #7f8d84;
+  --color-tab: #e7ece9;
+  --color-row: #edf2ef;
+  --color-card-border: #dfe6e1;
+  --color-card-border-hover: #bdcdc2;
+  --color-card-body: #5e6a63;
+  --color-brand: #236747;
+  --color-brand-soft: #dfede4;
+  --color-focus: #287d56;
+  --color-shaky: #8a5a12;
+  --color-weak: #b42318;
+}
+:root[data-wsp-theme="dark"] {
+  --color-page: #101614;
+  --color-surface: #1b2420;
+  --color-on-ink: #0f1318;
+  --color-ink-strong: #f4f7f5;
+  --color-ink: #e8efe9;
+  --color-muted: #c4d0c7;
+  --color-placeholder: #b9c8be;
+  --color-icon-faint: #a8bbae;
+  --color-control-border: #617669;
+  --color-tab: #28362e;
+  --color-row: #1d2a22;
+  --color-card-border: #2b3730;
+  --color-card-border-hover: #405348;
+  --color-card-body: #c4d0c7;
+  --color-brand: #a0e6bc;
+  --color-brand-soft: #263e30;
+  --color-focus: #92ddb1;
+  --color-shaky: #e0a42c;
+  --color-weak: #f0756d;
+}
 :root {
   --header-height: 0px;
-  --wsp-page: #fafbfa;
-  --wsp-content: #ffffff;
-  --wsp-secondary: #f0f4f1;
-  --wsp-border: #d5dfd8;
-  --wsp-divider: #d5dfd8;
-  --wsp-ink: #26332b;
-  --wsp-navy: #17271d;
-  --wsp-program-blue: #236747;
-  --wsp-corporate-slate: #52675a;
-  --wsp-metadata: #52675a;
-  --color-foreground: #26332b;
-  --color-strong-foreground: #17271d;
-  --color-muted-foreground: #52675a;
-  --color-placeholder: #52675a;
-  --color-preview: #e3e7e5;
-  --color-brand: #236747;
-  --color-brand-strong: #236747;
-  --color-brand-border: #718878;
-  --color-brand-hover: #1b5037;
-  --color-focus: #236747;
+  --wsp-page: var(--color-page);
+  --wsp-content: var(--color-surface);
+  --wsp-secondary: var(--color-row);
+  --wsp-border: var(--color-card-border);
+  --wsp-divider: var(--color-card-border);
+  --wsp-ink: var(--color-ink);
+  --wsp-navy: var(--color-ink-strong);
+  --wsp-program-blue: var(--color-brand);
+  --wsp-corporate-slate: var(--color-muted);
+  --wsp-metadata: var(--color-muted);
+  --wsp-disabled: var(--color-icon-faint);
   --wsp-focus: var(--color-focus);
-  --color-soft-brand: #dceee3;
-  --color-soft-action: #dceee3;
-  --soft-blue-bg: #dceee3;
-  --color-selected-surface: #dceee3;
-  --color-success: #236747;
-  --color-warning: #825719;
-  --color-danger: #a02e37;
-  --button-secondary-bg: #f0f4f1;
-  --button-secondary-fg: #26332b;
-  --color-action: #236747;
-  --button-primary-fg: #fafbfa;
-  --input-bg: #f0f4f1;
-  --input-border: #718878;
+  --focus-ring: var(--color-focus);
+  --color-foreground: var(--color-ink);
+  --color-strong-foreground: var(--color-ink-strong);
+  --color-muted-foreground: var(--color-muted);
+  --color-border: var(--color-card-border-hover);
+  --color-divider: var(--color-card-border);
+  --color-preview: var(--color-card-border); /* the canvas behind white paper: at least 1.2:1 against it */
+  --color-brand-strong: var(--color-brand);
+  --color-brand-border: var(--color-control-border);
+  --color-soft-brand: var(--color-brand-soft);
+  --color-soft-action: var(--color-brand-soft);
+  --soft-blue-bg: var(--color-brand-soft);
+  --color-selected-surface: var(--color-brand-soft);
+  --color-success: var(--color-brand);
+  --color-warning: var(--color-shaky);
+  --color-danger: var(--color-weak);
+  --color-reverse: var(--color-on-ink);
+  /* Green stays the key action in a flow (Coach send); the primary button is Ink Strong (DESIGN.md). */
+  --color-action: var(--color-brand);
+  --button-primary-bg: var(--color-ink-strong);
+  --button-primary-fg: var(--color-on-ink);
+  --button-secondary-bg: var(--color-surface);
+  --button-secondary-fg: var(--color-ink);
+  --input-bg: var(--color-surface);
+  --input-border: var(--color-control-border);
   --color-modal-overlay: rgb(16 28 21 / 30%);
-  --resume-dialog-surface: #ffffff;
-  --resume-control-border: #718878;
+  --resume-dialog-surface: var(--color-surface);
+  --resume-control-border: var(--color-control-border);
 }
+/* The outer WSP shell owns product navigation; document geometry stays untouched. */
 .app-header { display: none; }
 .crm-library-nav, .resume-library-navigation { display: none !important; }
 body[data-app-section="crm"] #docs-workspace { display: none !important; }
-html { scrollbar-color: #53616c transparent; }
+html { scrollbar-color: var(--color-icon-faint) transparent; }
 html, body { min-width: 0; }
 /* One neutral boundary and one keyboard ring for each AI entry surface. */
 :root .coach-composer, :root #docs-coach-form, :root .new-resume-composer {
@@ -57,7 +106,7 @@ html, body { min-width: 0; }
 }
 :root .coach-composer #coach-send { border: 1px solid var(--color-border); background: transparent; color: var(--color-foreground); }
 :root .coach-composer #coach-send:not(:disabled) { border-color: var(--color-action); background: var(--color-action); color: var(--button-primary-fg); }
-:root .coach-composer #coach-send:hover:not(:disabled) { border-color: var(--color-brand-hover); background: var(--color-brand-hover); }
+:root .coach-composer #coach-send:hover:not(:disabled) { filter: brightness(.95); }
 :root .coach-composer #coach-send:not(:disabled) .figma-icon { filter: brightness(0) invert(1); }
 :root[data-wsp-theme="dark"] .coach-composer #coach-send:not(:disabled) .figma-icon { filter: brightness(0) invert(.12); }
 :root .coach-composer #coach-send:disabled { color: var(--color-muted-foreground); }
@@ -158,52 +207,14 @@ html, body { min-width: 0; }
 }
 :root[data-wsp-theme="dark"] {
   color-scheme: dark;
-  --wsp-page: #101614;
-  --wsp-secondary: #151d1a;
-  --wsp-content: #1b2420;
-  --wsp-ink: #f0f4f1;
-  --wsp-metadata: #c4d0c7;
-  --wsp-disabled: #87988d;
-  --wsp-border: #34433b;
-  --wsp-divider: #34433b;
-  --wsp-navy: #f0f4f1;
-  --wsp-program-blue: #98dcb3;
-  --wsp-corporate-slate: #c4d0c7;
-  --wsp-focus: #98dcb3;
-  --button-secondary-bg: #151d1a;
-  --button-secondary-fg: #f0f4f1;
-  --color-action: #98dcb3;
-  --button-primary-fg: #122019;
-  --color-foreground: #f0f4f1;
-  --color-muted-foreground: #c4d0c7;
-  --color-placeholder: #b9c8be;
-  --color-strong-foreground: #f0f4f1;
-  --color-brand: #98dcb3;
-  --color-brand-strong: #98dcb3;
-  --color-brand-border: #687e70;
-  --color-brand-hover: #b4e8c8;
-  --color-focus: #98dcb3;
-  --color-selected-surface: #243e31;
-  --color-soft-brand: #243e31;
-  --color-soft-action: #243e31;
-  --soft-blue-bg: #243e31;
-  --color-success: #98dcb3;
-  --color-warning: #efc684;
-  --color-danger: #ffabb0;
-  --color-reverse: #122019;
-  --color-preview: #303835;
-  --input-bg: #151d1a;
-  --input-border: #687e70;
   --color-modal-overlay: rgb(3 9 6 / 44%);
-  --resume-dialog-surface: #222b28;
-  --resume-control-border: #687e70;
 }
 :root[data-wsp-theme="dark"] .figma-icon { filter: brightness(0) invert(.83); }
 /* The selected Resume and Design tabs keep their own grey icon; upstream swaps in its blue "-active" one. */
 :is(#tab-content, #tab-design)[aria-current="page"] > img { content: normal; }
-.primary .figma-icon { filter: brightness(0) invert(1); }
+.primary:not(:disabled) .figma-icon { filter: brightness(0) invert(1); }
 :root[data-wsp-theme="dark"] .resume-library-back-icon { filter: none; }
-:root[data-wsp-theme="dark"] .primary .figma-icon { filter: brightness(0) invert(.12); }
+:root[data-wsp-theme="dark"] .primary:not(:disabled) .figma-icon { filter: brightness(0) invert(.12); }
 :root[data-wsp-theme="dark"] .primary:not(:disabled) { color: var(--button-primary-fg); }
 :root[data-wsp-theme="dark"] :is(.crm-section-switch, .resume-library-search input) { background: var(--color-surface-subordinate); }
 :root[data-wsp-theme="dark"] .crm-section-indicator { background: #333c44; box-shadow: none; }
@@ -224,17 +235,67 @@ html, body { min-width: 0; }
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary::marker { content: ''; }
-:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .editor-disclosure > .editor-disclosure-summary::before {
-  content: '+'; width: 16px; height: 16px; top: calc(var(--disclosure-icon-y) - 8px); border: 0; transform: none; line-height: 16px; text-align: center; font-size: 18px; font-weight: 400;
-}
-:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .editor-disclosure[open] > .editor-disclosure-summary::before { content: '−'; transform: none; top: calc(var(--disclosure-icon-y) - 8px); }
 :is(#coach-focus-details, .coach-grade-details, #panel-score .issue) > summary::after { content: '+'; background: none; border: 0; width: 16px; height: 16px; transform: none; rotate: none; line-height: 16px; font-size: 18px; font-weight: 400; }
 :is(#coach-focus-details, .coach-grade-details, #panel-score .issue)[open] > summary::after { content: '−'; transform: none; rotate: none; }
-select:not([multiple]):not([size]), #clone-dialog select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237b8d80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.5zM15 5l4 4'/%3E%3C/svg%3E"); background-size: 14px 14px; background-repeat: no-repeat; background-position: right 14px center; }
+/* Selects: one chevron drawn in the muted token, so it follows the theme (no icon file with a fixed hex). */
+select:not([multiple]):not([size]), #clone-dialog select {
+  background-image:
+    linear-gradient(45deg, transparent calc(50% - .75px), var(--color-muted) calc(50% - .75px) calc(50% + .75px), transparent calc(50% + .75px)),
+    linear-gradient(-45deg, transparent calc(50% - .75px), var(--color-muted) calc(50% - .75px) calc(50% + .75px), transparent calc(50% + .75px));
+  background-size: 6px 6px; background-repeat: no-repeat; background-position: right 20px center, right 14px center;
+}
 /* Reuse the editor's existing menu fade and disclosure transitions. */
 :root { --motion-control: 180ms; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (appearance: base-select) { select::picker(select) { animation: action-surface-in 180ms ease-out; } }
+}
+
+/* ===== Resume Builder: buttons, focus and editor cues (DESIGN.md) =====
+   Scoped away from Networking with :where(), so each rule keeps the specificity of the upstream rule it
+   adjusts and every more specific upstream shape still wins. */
+/* Text buttons are full pills (src/components/shared/buttons.ts); the resume picker is a row. */
+:where(body:not([data-app-section="crm"])) button:where(:not(.resume-library-trigger)),
+:where(body:not([data-app-section="crm"])) .tailor-posting-link,
+.library-card-actions > button, .library-card-actions > .library-card-preview { border-radius: 9999px; }
+:where(body:not([data-app-section="crm"])) button.primary:hover:not(:disabled) { border-color: var(--color-ink); background: var(--color-ink); }
+/* The Highlighter Rule: Tailor is an action, not a selection, so it is ink like Duplicate. */
+.library-card-actions > .library-card-tailor { color: var(--color-strong-foreground); }
+#resume-library-dialog[data-drag-active="true"] .resume-library-dropzone { background: var(--color-brand-soft); }
+/* One focus ring: 2px Progress Green, 3px out. Width and offset only, so rings turned off stay off. */
+:where(body:not([data-app-section="crm"])) :is(button, input, select, textarea, summary):focus-visible,
+:where(body:not([data-app-section="crm"])) [contenteditable]:focus-visible,
+:where(body:not([data-app-section="crm"])) [tabindex]:focus-visible { outline-width: 2px; outline-offset: 3px; }
+/* Back to resumes: the icon file paints a white disc; its ring and arrow come from tokens instead. */
+.resume-library-trigger > img.resume-library-back-icon {
+  object-position: 100px;
+  background: radial-gradient(closest-side, transparent calc(100% - 1px), var(--color-border) calc(100% - 1px)) var(--color-ink-strong);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 18H12m4.5 4.5L12 18l4.5-4.5'/%3E%3C/svg%3E") center / 100% no-repeat,
+    radial-gradient(closest-side, transparent calc(100% - 1px), black calc(100% - 1px));
+}
+/* Save state: quiet text beside undo/redo (upstream keeps it visually hidden). */
+.export-controls > #save-state { position: static; width: auto; height: auto; margin: 0 4px; overflow: visible; clip: auto; color: var(--color-muted); font-size: 13px; }
+.export-controls > #save-state[data-state="error"] { color: var(--color-weak); }
+.export-controls > #toggle-download { order: -1; }
+/* Draggable cards show a grip; the whole header (at least 50px tall) stays the drag target. */
+.draggable > .editor-disclosure > .editor-disclosure-summary { padding-inline-start: 32px; }
+.draggable > .editor-disclosure > .editor-disclosure-summary::after {
+  content: ""; position: absolute; inset-inline-start: 12px; top: calc(var(--disclosure-icon-y) - 9px);
+  width: 10px; height: 18px; pointer-events: none;
+  background: radial-gradient(circle, var(--color-icon-faint) 1.5px, transparent 2px) 0 0 / 5px 6px;
+}
+/* Collapsed bullet cards preview two lines. */
+.bullet-editor > details:not([open]) > summary strong { display: -webkit-box; -webkit-line-clamp: 2; }
+/* Hidden items keep the disabled fill (Tab Tint) when selected and in dark, where Row Tint barely shows. */
+:root #editor-sections .draggable.is-hidden[data-selection-node] { background: var(--color-tab); }
+:root #editor-sections .draggable.is-hidden[data-selection-node] > .editor-disclosure > .editor-disclosure-summary { color: var(--color-card-body); }
+/* Paper bullets: a 44px grip in the margin while a bullet is hovered or selected (drag starts there). */
+#preview .resume-bullet { position: relative; }
+@media screen {
+  #preview:not(.is-page-editing) .resume-bullet:is(.is-hovered, .is-selected, :hover)::before {
+    content: ""; position: absolute; z-index: 1; inset-inline-end: 100%; top: 50%; translate: 0 -50%;
+    box-sizing: border-box; width: 44px; height: 44px; padding: 13px 17px; cursor: grab;
+    background: radial-gradient(circle, color-mix(in srgb, currentColor 55%, transparent) 1.25px, transparent 1.75px) content-box 0 0 / 5px 6px;
+  }
 }
 
 /* Color hierarchy: quiet canvas, raised dialogs, inset controls and scarce mint actions. */
