@@ -15,7 +15,8 @@ for (const file of new Set(files)) {
   await mkdir(dirname(resolve(target, file)), { recursive: true });
   await cp(resolve(source, file), resolve(target, file));
 }
-for (const folder of ['figma', 'fonts', 'katex-0.16.47', 'superdoc', 'test-resumes']) {
+// assets/test-resumes (the demo library) is ours: resume-builder/demo-resumes/generate.py writes it.
+for (const folder of ['figma', 'fonts', 'katex-0.16.47', 'superdoc']) {
   await cp(resolve(source, 'assets', folder), resolve(target, 'assets', folder), { recursive: true });
 }
 await cp(resolve(source, 'THIRD_PARTY_LICENSES.txt'), resolve(target, 'THIRD_PARTY_LICENSES.txt'));
