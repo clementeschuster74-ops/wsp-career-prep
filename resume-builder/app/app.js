@@ -512,7 +512,7 @@ function bulletEditor(bullet, parentType) {
       ["edit-bullet", "Edit bullet", '<path d="m16 3 5 5-12 12H4v-5L16 3Zm-2 2 5 5"/>'],
       ["copy-bullet", "Copy bullet"],
       ["toggle-hidden"],
-      ["ai-target", "Rewrite with AI"],
+      ...bootstrap.ai.configured ? [["ai-target", "Rewrite with AI"]] : [],
     ].map(([action, label, path]) => action === "toggle-hidden" ? itemVisibility(bullet) : `<button type="button" class="quiet icon-button${action === "ai-target" ? " bullet-quick-ai" : ""}" data-action="${action}" data-node-id="${id}" aria-label="${label}: ${target}" title="${label}">${action === "copy-bullet" ? '<img class="figma-icon" src="assets/figma/bullet-copy.svg" width="18" height="18" alt="" aria-hidden="true" />' : action === "ai-target" ? '<span class="workspace-coach-icon" aria-hidden="true"></span>' : glyph(path)}${action === "ai-target" ? '<span>Rewrite with AI</span>' : ""}</button>`).join("")}
   </div>`;
   return editorDisclosure(bullet, `
@@ -525,7 +525,7 @@ function addBulletControls(entry) {
   const id = escapeHtml(entry.id);
   return `<div class="add-bullet-controls" role="group" aria-label="Add content to ${escapeHtml(editorNodeLabel(entry))}">
     <button type="button" class="secondary compact" data-action="add-bullet" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add bullet</button>
-    <button type="button" class="quiet compact" data-action="write-bullets" data-node-id="${id}"><span class="workspace-coach-icon" aria-hidden="true"></span>Write with AI</button>
+    ${bootstrap.ai.configured ? `<button type="button" class="quiet compact" data-action="write-bullets" data-node-id="${id}"><span class="workspace-coach-icon" aria-hidden="true"></span>Write with AI</button>` : ""}
     ${entry.type === "experience" ? `<button type="button" class="quiet compact" data-action="add-transaction" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v14h5M4 8h5M12 8h8M12 17h8"/></svg>Add transaction experience</button>` : ""}
   </div>`;
 }
@@ -658,7 +658,7 @@ function renderResumeLibrary() {
         </span>
       </button>
       <div class="library-card-actions" role="group" aria-label="Actions for ${title}">
-        <button type="button" class="quiet library-card-tailor" data-library-action="tailor" data-resume-id="${id}" aria-label="Tailor ${title} for a job"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11 4 4L8 24M15 3v4m-2-2h4M6 5v4M4 7h4m13 10v4m-2-2h4" transform="translate(0 -2)"/></svg><span>Tailor for job</span></button>
+        ${bootstrap.ai.configured || resume.documentRef ? `<button type="button" class="quiet library-card-tailor" data-library-action="tailor" data-resume-id="${id}" aria-label="Tailor ${title} for a job"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11 4 4L8 24M15 3v4m-2-2h4M6 5v4M4 7h4m13 10v4m-2-2h4" transform="translate(0 -2)"/></svg><span>Tailor for job</span></button>` : ""}
         <button type="button" class="quiet" data-library-action="copy" data-resume-id="${id}" aria-label="Duplicate ${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/></svg><span>Duplicate</span></button>
         <button type="button" class="secondary library-card-preview" data-library-action="preview" data-resume-id="${id}" aria-label="Preview ${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
         <button type="button" class="quiet icon-button library-card-more" data-action="item-options" popovertarget="library-actions-${id}" aria-label="More actions for ${title}" title="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
@@ -1825,8 +1825,8 @@ function selectedPreviewModule() {
 function updatePreviewRefineControls() {
   const module = selectedPreviewField ? null : selectedPreviewModule();
   const selectedBullet = module?.matches(".resume-bullet");
-  $("#preview-refine").hidden = !selectedBullet;
-  $("#preview-fit-margin").hidden = !selectedBullet;
+  $("#preview-refine").hidden = !selectedBullet || !bootstrap.ai.configured;
+  $("#preview-fit-margin").hidden = !selectedBullet || !bootstrap.ai.configured;
   if (!$("#preview-refine-tools").hidden) positionRefineTools();
   $(".preview-header")?.classList.toggle("has-preview-selection", Boolean(module));
 }
@@ -1927,6 +1927,7 @@ function positionRefineTools() {
 
 function showRefineTools() {
   if (previewEditing || !selectedPreviewModule()?.matches(".resume-bullet")) return;
+  $("#selection-refine").hidden = !bootstrap.ai.configured;
   $("#preview-refine-tools").hidden = false;
   positionRefineTools();
 }
@@ -2214,7 +2215,7 @@ function syncAiFitControls() {
   $("#ai-source-text").textContent = hasText ? node.text : "Add your notes to the conversation to write this bullet.";
   $("#ai-source-text").hidden = node?.type !== "bullet";
   $("#coach-bullet-length").hidden = node?.type !== "bullet";
-  $("#coach-fit-margin").hidden = node?.type !== "bullet" || !hasText;
+  $("#coach-fit-margin").hidden = node?.type !== "bullet" || !hasText || !bootstrap.ai.configured;
   $(".coach-line-limit").hidden = node?.type === "bullet";
   const settings = aiFitSettings();
   if (els.aiFitMode) els.aiFitMode.value = settings.fitMode;
@@ -5240,7 +5241,9 @@ function setTailoringBusy(busy) {
   $("#clone-save-job").disabled = busy;
   const native = store.data.resumes.find(item => item.id === els.cloneDialog.dataset.resumeId)?.documentRef;
   els.confirmClone.textContent = coach ? "Research this job" : native ? "Edit copy for this job" : "Tailor and open copy";
-  $("#clone-job-help").textContent = native ? "Job details will be saved with the copy for you to edit." : "Include the responsibilities and requirements. AI uses your existing experience to tailor a new copy.";
+  // AI off: Save job stays; the one note replaces the tailoring action.
+  if (!bootstrap.ai.configured && !native && !coach) els.confirmClone.hidden = true;
+  $("#clone-job-help").textContent = native ? "Job details will be saved with the copy for you to edit." : bootstrap.ai.configured ? "Include the responsibilities and requirements. AI uses your existing experience to tailor a new copy." : `${AI_OFF} Save this job now; tailoring a copy needs AI.`;
   $("#clone-job-help").classList.toggle("visually-hidden", coach);
   if (coach) $("#clone-job-help").textContent = "Research uses public job details. Your resume stays unchanged.";
   if (native && form && !coach) $("#clone-dialog-title").textContent = "Edit a copy for this job";
