@@ -389,7 +389,10 @@ export function QuestionDetail({
                   aria-expanded={drilling}
                   aria-controls={panelId}
                   onClick={openDrill}
-                  className={cn(markButton, 'text-icon-muted hover:text-ink-strong')}
+                  className={cn(
+                    markButton,
+                    drilling ? 'bg-row text-ink-strong' : 'text-icon-muted hover:text-ink-strong',
+                  )}
                 >
                   <CoachMark className="size-[22px]" />
                 </button>
