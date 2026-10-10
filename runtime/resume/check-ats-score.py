@@ -5,7 +5,7 @@ import re
 
 from ats_score import ats_block, date_problem
 from document_io import _parse_pdf, audit_with_page_fit, build_pdf
-from resume_core import DEMO_LIBRARY, analyze_resume, blank_resume, canonical_resume, match_job, parse_job
+from resume_core import DEMO_LIBRARY, analyze_resume, blank_resume, canonical_resume, match_job, parse_job, validate_resume
 
 TODAY = "2026-10-10"
 
@@ -215,6 +215,51 @@ for title, recognized in (("Positions of Responsibility", True), ("Things I Have
     result, rows = failed(own)
     assert [r["field"] for r in rows] == ([] if recognized else ["title"]), (title, rows)
     assert earned(result, "entries") == 25, (title, result["components"])
+
+# A part the importer couldn't read is never charged as missing. Unread contact or a core section withholds both
+# scores with the reason; an unread Skills section still scores; clearing source.unread scores normally again.
+def unread_case(resume, part):
+    resume["source"]["unread"] = [{"part": part, "reason": "We couldn't read this from your file."}] if part else []
+    analysis = analyze_resume(resume, as_of=TODAY)
+    return analysis, ats_block(resume, build_pdf(resume), analysis["score"], None, TODAY)
+
+
+UNREAD = "Couldn't read from your file"
+contactless = deepcopy(demo)
+section(contactless, "personal")["entries"][0].update(email="", phone="", address="", website="")
+analysis, result = unread_case(contactless, "contact")
+assert analysis["score"] is None is result["score"] and analysis["notScored"] == result["notScored"] == "We couldn't read this from your file."
+assert not [i for i in analysis["issues"] if i["rule"].startswith("missing-")], analysis["issues"]
+contact_rows = [r for r in result["fields"] if r["group"] == "contact"]
+assert len(contact_rows) == 5 and all(r["cause"] == UNREAD for r in contact_rows) and result["components"][0]["summary"] == UNREAD
+assert not analysis["coverage"]["objectiveComplete"] and next(c for c in analysis["checks"] if c["id"] == "missing-email")["status"] == "not-checked"
+jobless = deepcopy(demo)
+section(jobless, "experience")["entries"] = []
+analysis, result = unread_case(jobless, section(jobless, "experience")["id"])
+assert analysis["score"] is None is result["score"] and not any(i["rule"] == "missing-experience-section" for i in analysis["issues"])
+assert [r["cause"] for r in result["fields"] if r["nodeId"] == section(jobless, "experience")["id"]] == [UNREAD]
+skillless = deepcopy(demo)
+section(skillless, "skills")["entries"] = []
+charged, charged_ats = unread_case(deepcopy(skillless), None)
+analysis, result = unread_case(skillless, section(skillless, "skills")["id"])
+assert any(i["rule"] == "missing-skills" for i in charged["issues"]) and not any(i["rule"] == "missing-skills" for i in analysis["issues"])
+assert analysis["score"] == charged["score"] + 5 and result["score"] > charged_ats["score"] and analysis["notScored"] is None
+assert earned(result, "sections") == 15 and [r["cause"] for r in result["fields"] if r["nodeId"] == section(skillless, "skills")["id"]] == [UNREAD]
+analysis, result = unread_case(contactless, None)  # edited: the user cleared the unread part
+assert analysis["score"] is not None and result["score"] is not None and any(i["rule"] == "missing-email" for i in analysis["issues"])
+# A deleted section's entry, or a repeat, is dropped and never blocks a save; malformed shapes are rejected.
+stale = deepcopy(demo)
+stale["source"]["unread"] = [{"part": "sec-deleted", "reason": "x"}, {"part": "contact", "reason": "x"}, {"part": "contact", "reason": "y"}]
+assert validate_resume(stale)["source"]["unread"] == [{"part": "contact", "reason": "x"}]
+for bad in ([{"part": "contact", "reason": "x" * 201}], [{"part": "contact", "reason": "x", "extra": 1}], [{"part": "contact", "reason": 3}],
+            [{"part": ["contact"], "reason": "x"}], [{"part": "contact", "reason": "x"}] * 21, "contact"):
+    broken = deepcopy(demo)
+    broken["source"]["unread"] = bad
+    try:
+        analyze_resume(broken, as_of=TODAY)
+        raise AssertionError(bad)
+    except ValueError as error:
+        assert "unread" in str(error).lower(), error
 
 # Line-ending typography is reviewed, never deducted.
 bullet = next(b for e in section(demo, "experience")["entries"] for b in e.get("bullets", []) if b.get("type") == "bullet")

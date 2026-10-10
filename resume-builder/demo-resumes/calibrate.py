@@ -3,7 +3,8 @@
 For each of the 20 demo resumes (manifest.json): score the structured library resume with
 /api/analyze, upload its source file to /api/import-audit, score the imported candidate, and
 compare what the importer read with expectedReadBack. Prints a table, the misses, and Spearman
-rank correlations between the graders' quality grades and each score. Read-only; no AI calls.
+rank correlations between the graders' quality grades and each score, over scored files and with
+not-scored files (unread contact or core section, failed import) ranked lowest. Read-only; no AI calls.
 --set <dir> reads manifest.json and the source files from a local folder instead (the held-out
 sets in holdout/ and holdout2/); those resumes have no library copies, so only the file columns are reported.
 
@@ -146,10 +147,15 @@ def main():
         for miss in row["misses"]:
             print(f"  {row['id']}: {miss}")
     grades = [row["grade"] for row in rows]
-    summary = {key: spearman(grades, [row[key] for row in rows]) for key in ("libraryScore", "libraryAts", "fileScore", "fileAts")[2 if SET else 0:]}
+    keys = ("libraryScore", "libraryAts", "fileScore", "fileAts")[2 if SET else 0:]
+    summary = {key: spearman(grades, [row[key] for row in rows]) for key in keys}
+    # Leaving not-scored files out can flatter the rank, so they are counted and also ranked lowest (conservative).
+    summary["notScored"] = {key: sum(row[key] is None for row in rows) for key in keys}
+    summary["conservative"] = {key: spearman(grades, [-1 if row[key] is None else row[key] for row in rows]) for key in keys}
     hits, total = sum(row["readBack"][0] for row in rows), sum(row["readBack"][1] for row in rows)
     summary["readBackFieldAccuracy"] = round(hits / total, 3)
-    print("\nSpearman vs grade:", ", ".join(f"{key} {value}" for key, value in summary.items() if key != "readBackFieldAccuracy"))
+    print("\nSpearman vs grade (scored files; not-scored ranked lowest):",
+          ", ".join(f"{key} {summary[key]} ({summary['conservative'][key]}; {summary['notScored'][key]} not scored)" for key in keys))
     print(f"Read-back field accuracy: {hits}/{total} = {summary['readBackFieldAccuracy']:.1%}")
     if JSON_PATH:
         with open(JSON_PATH, "w") as handle:
