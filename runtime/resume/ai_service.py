@@ -910,7 +910,7 @@ def validate_grade(payload: dict, resume: dict, *, checks: dict | None = None,
     weighted_score = None if unresolved else int(sum(item["weight"] * item["rating"] / 4 for item in applicable) / denominator * 100 + .5)
     lowest = min((item["rating"] for item in applicable if item["rating"] is not None and item["id"] != "role_fit"), default=0)
     writing = [item["rating"] for item in result if item["id"] in {"clarity", "evidence"}]
-    score_ceiling = min(checks.get("scoreCeiling", 100), checks.get("score", 100), 49 if writing == [1, 1] else 59 if lowest <= 1 else 79 if lowest == 2 else 100)
+    score_ceiling = min(checks.get("scoreCeiling", 100), 100 if checks.get("score") is None else checks["score"], 49 if writing == [1, 1] else 59 if lowest <= 1 else 79 if lowest == 2 else 100)
     score = None if unresolved else min(weighted_score, score_ceiling)
     if not unresolved:
         losses = [0 if item["rating"] is None else item["weight"] * (1 - item["rating"] / 4) / denominator * 100 for item in result]
