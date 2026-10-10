@@ -1,15 +1,14 @@
 diff --git a/ai_service.py b/ai_service.py
-index c80754f..d5477c5 100644
+index c80754f..f023bbe 100644
 --- a/ai_service.py
 +++ b/ai_service.py
-@@ -24,9 +24,13 @@ import urllib.error
+@@ -24,16 +24,21 @@ import urllib.error
  import urllib.request
  from uuid import uuid4
  
 -from document_io import SECTION_ALIASES, bullet_line_count, import_text, separate_imported_locations
 +from document_io import bullet_line_count, import_text, separate_imported_locations
 +from resume_import import REVIEW_TITLE, TRANSACTION_HEADING, heading_kind, heading_title
-+from ai_privacy import EMAIL as PRIVATE_EMAIL, PHONE as PRIVATE_PHONE, PROFILE as PRIVATE_PROFILE, mask
  from line_refine import POLICY as MARGIN_POLICY, source_layout, measure_candidate, _in_transaction
 -from resume_vision import capture_resume, renderer_status
 +from resume_vision import renderer_status
@@ -18,7 +17,16 @@ index c80754f..d5477c5 100644
  from resume_core import (
      DATE_RANGE,
      EDITABLE_FIELDS,
-@@ -244,51 +248,61 @@ def strict_object(properties: dict) -> dict:
+     MAX_RESUME_NODES,
+     STRONG_VERBS,
+     TEMPLATE_SPEC,
++    JOB_TERMS,
+     TOOLS,
++    _job_terms,
+     blank_resume,
+     deterministic_resume_audit,
+     evidence_for_target,
+@@ -244,51 +249,47 @@ def strict_object(properties: dict) -> dict:
  
  STRING_LIST = {"type": "array", "items": {"type": "string"}}
  
@@ -94,20 +102,6 @@ index c80754f..d5477c5 100644
 +    section = strict_object({**strings("title"), "kind": {"type": "string", "enum": ["education", "experience", "list", "summary"]},
 +                             "entries": rows(entry), "rows": rows(pair)})
 +    return strict_object({"sections": rows(section, 30)})
-+
-+
-+def _mask_contact(text: str, personal: dict) -> str:
-+    """The text a provider sees: name, email, phone, links and a street address masked
-+    character for character, so every position still matches the original."""
-+    values = [personal.get(field, "") for field in ("name", "email", "phone")] + personal.get("website", "").split(" | ")
-+    values += re.findall(r"[^\W\d_]{2,}", personal.get("name", ""))
-+    if re.search(r"\d", personal.get("address", "")):
-+        values.append(personal["address"])
-+    for value in sorted({value.strip() for value in values if value.strip()}, key=len, reverse=True):
-+        text = re.sub(r"(?<!\w)" + re.escape(value) + r"(?!\w)", lambda match: mask(match[0]), text, flags=re.I)
-+    for pattern in (PRIVATE_EMAIL, PRIVATE_PROFILE, PRIVATE_PHONE):
-+        text = pattern.sub(lambda match: mask(match[0]), text)
-+    return text
  
  
  def organize_pasted_resume(data: dict) -> dict:
@@ -117,7 +111,7 @@ index c80754f..d5477c5 100644
      text = data.get("text")
      if not isinstance(text, str) or not text.strip():
          raise ValueError("Paste your resume text to continue.")
-@@ -297,28 +311,26 @@ def organize_pasted_resume(data: dict) -> dict:
+@@ -297,28 +298,32 @@ def organize_pasted_resume(data: dict) -> dict:
      label = data.get("label", "Pasted resume")
      if not isinstance(label, str) or len(label) > 200:
          raise ValueError("The pasted resume label is invalid.")
@@ -146,13 +140,19 @@ index c80754f..d5477c5 100644
 +        resume, method = draft, "source-preserved"
 +        if error.code not in {"AI_NOT_CONFIGURED", "AI_CONFIGURATION_ERROR"}:
 +            resume["reviewFlags"].append({"id": new_id("review"), "severity": "minor", "message": "AI could not organize this text, so the app's own reader did. Check the sections."})
-+    resume["source"] = {"kind": "pasted-text", "label": label, "needsReview": True, **({"method": method} if method != "ai" else {})}
++    resume["source"] = {"kind": "pasted-text", "label": label, "needsReview": True, **({"method": method, "unread": draft["source"]["unread"]} if method != "ai" else {})}
 +    return _finish_pasted_resume(resume, text, method=method)
 +
 +
 +def _organize_pasted_resume_ai(text: str, label: str, draft: dict) -> dict:
 +    personal = deepcopy(next(entry for section in draft["sections"] if section["type"] == "personal" for entry in section["entries"]))
-+    masked = _mask_contact(text, personal)
++    if not personal["name"]:
++        # A header the reader missed (e.g. under "Personal information"): its first name-like line.
++        personal["name"] = next((line.strip() for line in text.splitlines()[:8] if not heading_kind(line.strip())
++                                 and re.fullmatch(r"[^\W\d_]+(?:[ '.-]+[^\W\d_]+){1,3}\.?", line.strip())), "")
++    # The provider sees a copy masked character for character, so every position still matches.
++    with ai_privacy.scope({"sections": [personal]}):
++        masked = ai_privacy.scrub(text)
      schema = _paste_schema()
 -    payload = responses_json(schema, {"source_text": text}, name="resume_paste_import",
 +    # Extraction is cheap-model work: one short attempt at low reasoning, then the rule-based draft.
@@ -163,7 +163,7 @@ index c80754f..d5477c5 100644
  
      # Provider schemas are not a trust boundary (including compatibility APIs).
      def check(value, contract):
-@@ -333,161 +345,137 @@ def _organize_pasted_resume_ai(text: str, label: str) -> dict:
+@@ -333,161 +338,154 @@ def _organize_pasted_resume_ai(text: str, label: str) -> dict:
                  raise AIError("AI_MALFORMED", "The organized resume has too many entries.")
              for child in value:
                  check(child, contract["items"])
@@ -184,6 +184,9 @@ index c80754f..d5477c5 100644
 +    real, seen = normalize(text), normalize(masked).translate(typography)
 +    used: list[tuple[int, int]] = []
 +    source_lines, offset = [], 0
++    # Where a field may start and end: line ends and delimiters (tab, wide gap, | • ; , ( ), " at ",
++    # "Label:" on either side, " - ", a bullet, a capitalized date qualifier such as "Expected" or "Class of").
++    starts, ends = set(), set()
      for line in text.splitlines():
          clean = normalize(line)
          if clean:
@@ -191,7 +194,7 @@ index c80754f..d5477c5 100644
 +            start = real.find(clean, offset)
              offset = start + len(clean)
              source_lines.append((clean, start, offset))
- 
+-
 -    def grounded(value, corpus=source, *, record=True, bullet=False, copy_markers=False):
 -        clean = normalize(value)
 -        pattern = re.escape(clean.translate(typography))
@@ -217,11 +220,26 @@ index c80754f..d5477c5 100644
 -            used_ranges.append(ranges[0])
 -            return source[ranges[0][0]:ranges[0][1]]
 -        return corpus[matches[0].start():matches[0].end()] if matches else clean
-+    def find(value, bounds=(0, len(seen)), taken=(), pattern=None):
-+        """Span of an exact source excerpt (searched in the masked text) inside bounds."""
-+        pattern = pattern or r"(?<!\w)" + re.escape(normalize(value).translate(typography)) + r"(?!\w)"
-+        for match in re.finditer(pattern, seen[bounds[0]:bounds[1]], re.I):
-+            span = (bounds[0] + match.start(), bounds[0] + match.end())
++            cursor = 0
++            for piece in map(normalize, re.split(r"\t|\s{2,}|[|•·▪;,()]|\s(?:at|@)\s|:(?=\s|$)|\s[–—-]\s|^\s*[-*o]\s|\s(?=[A-Z][\w&/.-]*(?: [\w&/.-]+){0,2}:(?:\s|$))", line)):
++                at = clean.find(piece, cursor) if piece else -1
++                if at >= 0:
++                    starts.add(start + at)
++                    ends.add(start + at + len(piece))
++                    cursor = at + len(piece)
++            for match in re.finditer(r"(?<!\S)(?:Expected|Anticipated|Graduating|Graduated|Since|Class of) ", clean):
++                starts.update((start + match.start(), start + match.end()))  # "Expected May 2026" or "May 2026"
++                ends.add(start + match.start() - 1)
++
++    def find(value, bounds=(0, len(seen)), taken=(), pattern=None, whole=False):
++        """Span of an exact source excerpt (searched in the masked text) inside bounds. A whole
++        value is complete fields ("4.00" of "3.85/4.00" is not) and never a masked contact detail."""
++        pattern = re.compile(pattern or r"(?<!\w)" + re.escape(normalize(value).translate(typography)) + r"(?!\w)", re.I)
++        position = bounds[0]
++        while match := pattern.search(seen, position, bounds[1]):
++            span, position = match.span(), match.start() + 1
++            if whole and (span[0] not in starts or span[1] not in ends or seen[span[0]:span[1]] != real[span[0]:span[1]].translate(typography)):
++                continue
 +            if not any(span[0] < end and span[1] > start for start, end in taken):
 +                return span
 +        raise AIError("AI_UNSUPPORTED_CLAIM", "The organized resume contains text that is not in the pasted source.", 422)
@@ -270,7 +288,7 @@ index c80754f..d5477c5 100644
 +        def take(value, unique=False):
 +            if not normalize(value):
 +                return ""
-+            span = find(value, block, spans if unique else ())
++            span = find(value, block, spans if unique else (), whole=True)
 +            spans.append(span)
 +            return real[span[0]:span[1]]
  
@@ -362,11 +380,11 @@ index c80754f..d5477c5 100644
 +        if not value:
 +            raise AIError("AI_MALFORMED", "An organized row is empty.")
 +        if label:
-+            span = find("", taken=used, pattern=r"(?<!\w)" + re.escape(label.translate(typography)) + r"\s*:?\s*" + re.escape(value.translate(typography)) + r"(?!\w)")
++            span = find("", taken=used, pattern=r"(?<!\w)" + re.escape(label.translate(typography)) + r"\s*:?\s*" + re.escape(value.translate(typography)) + r"(?!\w)", whole=True)
 +            text_span = real[span[0]:span[1]]
 +            split = re.match(re.escape(label.translate(typography)) + r"\s*:?\s*", text_span.translate(typography), re.I).end()
 +            return node("labeled", label=text_span[:len(label)], value=text_span[split:]), [span]
-+        span = find(value, taken=used)
++        span = find(value, taken=used, whole=True)
 +        return node("labeled", label="", value=real[span[0]:span[1]]), [span]
 +
 +    sections, placed = [], []
@@ -433,7 +451,7 @@ index c80754f..d5477c5 100644
  
  
  def _finish_pasted_resume(resume: dict, text: str, *, method: str = "ai") -> dict:
-@@ -504,6 +492,7 @@ def _finish_pasted_resume(resume: dict, text: str, *, method: str = "ai") -> dic
+@@ -504,6 +502,7 @@ def _finish_pasted_resume(resume: dict, text: str, *, method: str = "ai") -> dic
      }, "unplacedText": [], "appliedSafeFixes": fixes, "method": method}
  
  
@@ -441,7 +459,7 @@ index c80754f..d5477c5 100644
  OPTION_SCHEMA = strict_object(
      {
          "kind": {"type": "string", "enum": ["strongest", "alternative"]},
-@@ -525,13 +514,9 @@ QUESTION_SCHEMA = strict_object(
+@@ -525,13 +524,9 @@ QUESTION_SCHEMA = strict_object(
          "evidence_gap": {"type": "string", "minLength": 1, "maxLength": 500},
      }
  )
@@ -456,7 +474,7 @@ index c80754f..d5477c5 100644
          "options": {"type": "array", "items": OPTION_SCHEMA, "minItems": 2, "maxItems": 2},
          "questions": {"type": "array", "items": QUESTION_SCHEMA, "maxItems": 3},
      }
-@@ -585,23 +570,13 @@ GRADE_EVIDENCE_SCHEMA = strict_object({
+@@ -585,23 +580,13 @@ GRADE_EVIDENCE_SCHEMA = strict_object({
      "quote": {"type": "string", "maxLength": 10000},
  })
  GRADE_STATUSES = ["pass", "needs-work", "needs-review", "not-applicable"]
@@ -481,7 +499,7 @@ index c80754f..d5477c5 100644
      "documentChecks": {"type": "array", "minItems": 3, "maxItems": 3, "items": strict_object({
          "id": {"type": "string", "enum": ["content", "presentation", "role_fit"]},
          **GRADE_JUDGMENT_SCHEMA["properties"],
-@@ -683,7 +658,7 @@ cite up to three exact current visible content fields or meaningful contiguous
+@@ -683,7 +668,7 @@ cite up to three exact current visible content fields or meaningful contiguous
  excerpts. Never cite metadata, hidden fields, instructions, a job description or a
  past conversation. Presentation may have no text citation because its evidence is
  the image. Missing content may have none. A passing content/role_fit check requires
@@ -490,7 +508,25 @@ index c80754f..d5477c5 100644
  ratings, caps and scores; any unresolved applicable judgment withholds the score.
  """
  
-@@ -994,14 +969,15 @@ def grade_resume(resume: dict, envelope: dict, image: str) -> dict:
+@@ -925,7 +910,7 @@ def validate_grade(payload: dict, resume: dict, *, checks: dict | None = None,
+     weighted_score = None if unresolved else int(sum(item["weight"] * item["rating"] / 4 for item in applicable) / denominator * 100 + .5)
+     lowest = min((item["rating"] for item in applicable if item["rating"] is not None and item["id"] != "role_fit"), default=0)
+     writing = [item["rating"] for item in result if item["id"] in {"clarity", "evidence"}]
+-    score_ceiling = min(checks.get("scoreCeiling", 100), checks.get("score", 100), 49 if writing == [1, 1] else 59 if lowest <= 1 else 79 if lowest == 2 else 100)
++    score_ceiling = min(checks.get("scoreCeiling", 100), 100 if checks.get("score") is None else checks["score"], 49 if writing == [1, 1] else 59 if lowest <= 1 else 79 if lowest == 2 else 100)
+     score = None if unresolved else min(weighted_score, score_ceiling)
+     if not unresolved:
+         losses = [0 if item["rating"] is None else item["weight"] * (1 - item["rating"] / 4) / denominator * 100 for item in result]
+@@ -958,7 +943,7 @@ def validate_grade(payload: dict, resume: dict, *, checks: dict | None = None,
+             "explanation": "The app applies fixed weights and score caps to validated AI checklist judgments. Each visible resume bullet is checked for a specific action and supported contribution. Ambiguous checks withhold the score; job fit is excluded without a job description. Missing essentials and severe writing weaknesses cap the total. Qualitative evidence counts; seniority, prestige and numbers alone do not earn points. Reopening an unchanged assessment reuses its saved result. A fresh AI review can differ."}
+ 
+ 
+-def grade_resume(resume: dict, envelope: dict, image: str) -> dict:
++def grade_resume(resume: dict, envelope: dict, image: str, deadline: float | None = None) -> dict:
+     if resume.get("documentRef"):
+         raise AIError("AI_COVERAGE_INCOMPLETE", "This document has only partially mapped content. A complete-document score is unavailable; review it in the document editor.", 422)
+     if not isinstance(image, str) or not image.startswith("data:image/png;base64,") or len(image) <= len("data:image/png;base64,"):
+@@ -994,14 +979,19 @@ def grade_resume(resume: dict, envelope: dict, image: str) -> dict:
                  "content": fragments, "contentCoverage": {"complete": True, "includedFragments": len(fragments), "visibleFragments": len(fragments)}},
                 "resume_hierarchy": hierarchy, "allowed_node_ids": sorted(visible),
                 "rubric": GRADE_RUBRIC, "reason_catalog": GRADE_REASONS,
@@ -499,18 +535,22 @@ index c80754f..d5477c5 100644
                 "objective_findings": [{key: issue[key] for key in ("ruleId", "nodeId", "field", "message")} for issue in checks["issues"]]}
      for attempt in range(2):
          payload = None
++        # Inside a Coach run the grade shares the run's deadline (time.monotonic), so the app never aborts first.
++        timeout = 85 if deadline is None else min(85, deadline - time.monotonic())
++        if timeout < 5:
++            raise AIError("AI_TIMEOUT", "Coach reached its time limit before the grade finished. Try again.", 504)
          try:
 -            payload = responses_json(GRADE_SCHEMA, request, name="resume_grade",
 -                                     instructions=GRADE_POLICY, max_output_tokens=16384, image=image)
 -            result = validate_grade(payload, resume, checks=checks, context=context)
 +            payload = responses_json(GRADE_SCHEMA, request, name="resume_grade", instructions=GRADE_POLICY,
-+                                     max_output_tokens=16384, image=image, request_attempts=1, timeout_seconds=85)
++                                     max_output_tokens=16384, image=image, request_attempts=1, timeout_seconds=timeout)
 +            # The server binds the context (hashes, versions) instead of trusting a model echo.
 +            result = validate_grade({**payload, **context} if isinstance(payload, dict) else payload, resume, checks=checks, context=context)
              result["renderedHash"] = hashlib.sha256(image.encode()).hexdigest()
              return result
          except AIError as exc:
-@@ -1053,10 +1029,6 @@ INTAKE_ADD_EXPERIENCE_SCHEMA = strict_object(
+@@ -1053,10 +1043,6 @@ INTAKE_ADD_EXPERIENCE_SCHEMA = strict_object(
  )
  INTAKE_SCHEMA = strict_object(
      {
@@ -521,7 +561,7 @@ index c80754f..d5477c5 100644
          "changes": {
              "type": "array",
              "items": {"anyOf": [INTAKE_REPLACE_SCHEMA, INTAKE_ADD_BULLET_SCHEMA, INTAKE_ADD_EXPERIENCE_SCHEMA]},
-@@ -1318,6 +1290,10 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
+@@ -1318,6 +1304,10 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
              or not float("-inf") < timeout_seconds < float("inf")):
          raise ValueError("AI request timeout must be positive.")
      provider, url, model, api_key = _provider()
@@ -532,7 +572,7 @@ index c80754f..d5477c5 100644
      json_format = {"type": "json_schema", "name": name, "schema": schema}
      if provider == "openai":
          json_format["strict"] = True
-@@ -1340,10 +1316,10 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
+@@ -1340,10 +1330,10 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
      }
      if image:
          body["input"][0]["content"].append({"type": "input_image", "image_url": image, "detail": "high"})
@@ -544,7 +584,7 @@ index c80754f..d5477c5 100644
      else:
          body["store"] = False
  
-@@ -1354,6 +1330,9 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
+@@ -1354,6 +1344,9 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
  
      transient = {429, 500, 503}
      for attempt in range(request_attempts):
@@ -554,15 +594,30 @@ index c80754f..d5477c5 100644
          if callback is not None:
              callback("")
          body["max_output_tokens"] = max_output_tokens if attempt == 0 else max(max_output_tokens, min(16_000, max_output_tokens * 2))
-@@ -1436,6 +1415,7 @@ def check_connection(data: dict) -> dict:
+@@ -1373,7 +1366,7 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
+                         if len(raw) > 2_000_000:
+                             raise AIError("AI_MALFORMED", "AI response exceeded the safe size limit.")
+                         payload = json.loads(raw)
+-                    return _json_no_duplicates(extract_output_text(payload))
++                    return ai_privacy.restore(_json_no_duplicates(extract_output_text(payload)))
+                 except AIError as exc:
+                     if exc.code == "AI_TRUNCATED":
+                         logging.getLogger(__name__).warning(
+@@ -1436,9 +1429,12 @@ def check_connection(data: dict) -> dict:
      return {"connected": True, "ai": {**status, "status": "Connected"}}
  
  
 +@ai_privacy.private
  def coach_title(data: dict) -> dict:
      message = data.get("message")
-     if set(data) != {"message"} or not isinstance(message, str) or not 1 <= len(message.strip()) <= 6000:
-@@ -1629,7 +1609,7 @@ def coach_context(data: dict) -> tuple:
+-    if set(data) != {"message"} or not isinstance(message, str) or not 1 <= len(message.strip()) <= 6000:
++    # The resume is sent only so its contact details can be masked (see ai_privacy.private).
++    if (set(data) - {"resume"} != {"message"} or not isinstance(message, str) or not 1 <= len(message.strip()) <= 6000
++            or not isinstance(data.get("resume", {}), dict)):
+         raise ValueError("Chat naming needs one sent message of 1 to 6,000 characters.")
+     schema = strict_object({"title": {"type": "string", "minLength": 1, "maxLength": 60}})
+     result = responses_json(schema, {"first_message": message.strip()}, "resume_chat_title",
+@@ -1629,7 +1625,7 @@ def coach_context(data: dict) -> tuple:
              selected_node["visible"] = True
              selected_line = prior["focus"].get("selectedLine")
      try:
@@ -571,7 +626,7 @@ index c80754f..d5477c5 100644
      except ValueError as exc:
          raise AIError("AI_RENDERER_UNAVAILABLE", str(exc), 503) from exc
      fragments = text_fragments(resume)
-@@ -1665,6 +1645,7 @@ def coach_context(data: dict) -> tuple:
+@@ -1665,6 +1661,7 @@ def coach_context(data: dict) -> tuple:
      return resume, mode, envelope, context, visual
  
  
@@ -579,7 +634,7 @@ index c80754f..d5477c5 100644
  def coach_reply(data: dict) -> dict:
      direct = coach_direct_request(data)
      if direct is not None:
-@@ -1725,7 +1706,7 @@ def _coach_web_query(data: dict, text: str):
+@@ -1725,7 +1722,7 @@ def _coach_web_query(data: dict, text: str):
          return None
      if re.search(r"\b(?:and|then|also)\b.*\b(?:add|change|edit|rewrite|remove|set|open|show|tailor)\b", query, re.I):
          return "mixed"
@@ -588,7 +643,7 @@ index c80754f..d5477c5 100644
          return "private"
      # A research request is its own topic. Never append resume fields to it.
      resume = validate_resume(data.get("resume"))
-@@ -1832,6 +1813,9 @@ def coach_direct_request(data: dict) -> dict | None:
+@@ -1832,6 +1829,9 @@ def coach_direct_request(data: dict) -> dict | None:
          label = command["target"].replace("-", " ").title() if command["action"] == "open" else command["action"].title()
          return {"reply": f"Open {label}" if command["action"] == "open" else label,
                  "appAction": command, "context": context}
@@ -598,7 +653,20 @@ index c80754f..d5477c5 100644
      query = _coach_web_query(data, text)
      if query is None:
          return None
-@@ -1854,7 +1838,7 @@ def coach_response(resume, mode, envelope, context, visual, max_lines):
+@@ -1843,18 +1843,18 @@ def coach_direct_request(data: dict) -> dict | None:
+     return {"reply": coach_web_research(query), "context": context}
+ 
+ 
+-def coach_response(resume, mode, envelope, context, visual, max_lines):
++def coach_response(resume, mode, envelope, context, visual, max_lines, deadline=None):
+     permission = envelope["permission"]
+     selected_node_id = (envelope.get("selected_node") or {}).get("id")
+     if mode == "grade":
+-        grade = grade_resume(resume, envelope, visual["image"])
++        grade = grade_resume(resume, envelope, visual["image"], deadline)
+         return {"reply": grade["summary"], "grade": grade, "context": context, "selectedNodeId": selected_node_id or None}
+     if permission == "read-only":
+         from coach_edits import public_prose, future_report_prose, reply_limit, coach_completion
          limit = reply_limit(envelope["recent_messages"][-1]["content"])
          payload = coach_completion(COACH_SCHEMA, {**envelope, "latest_user_request": envelope["recent_messages"][-1]["content"], "reply_length_target": limit}, name="resume_coach_read_only",
                                   instructions=COACH_POLICY + "\nUse reply_length_target as a brevity guide, not a hard limit or a quota; preserve every requested item and format. The user selected Read only. For an edit request, give one short sentence stating that Read only is enabled and directing the user to choose Ask first or Full control in Coach permissions. Do not substitute an unsolicited review, list unaffected content, or ask to reconfirm an explicitly supplied replacement value. Ask one focused question only if a material ambiguity would prevent the edit even with permission. For an advice request, answer it normally without promoting a permission change. Never claim to modify the resume.",
@@ -607,7 +675,7 @@ index c80754f..d5477c5 100644
          if not isinstance(payload, dict) or set(payload) != {"reply"} or not isinstance(payload["reply"], str) or not 0 < len(payload["reply"].strip()) <= 6000:
              raise ValueError("Coach returned an invalid read-only response.")
          reply = future_report_prose(public_prose(payload["reply"].strip()), resume)
-@@ -1914,7 +1898,12 @@ def _diff(before: str, after: str) -> list[dict[str, str]]:
+@@ -1914,8 +1914,19 @@ def _diff(before: str, after: str) -> list[dict[str, str]]:
  
  
  AUTHORITY_TERMS = {"led", "owned", "managed", "directed", "originated", "negotiated", "executed", "spearheaded"}
@@ -619,9 +687,16 @@ index c80754f..d5477c5 100644
 +                         "maximized": "maximize", "influenced": "influence", "strengthened": "strengthen"}
 +OUTCOME_TERMS = {"increased", "reduced", "generated", "won", "closed", "drove", "delivered", "grew", *_QUALITATIVE_OUTCOMES}
  SCOPE_TERMS = {"sole", "primary", "all", "full", "end-to-end", "independently", "company-wide"}
++# Recognition, praise, awards, superlatives and schedule or pressure claims need evidence too.
++RECOGNITION_TERMS = {"recognized", "recognised", "recognition", "praise", "praised", "acclaimed", "commended", "lauded",
++                     "honored", "honoured", "award", "awards", "awarded", "award-winning", "best", "best-in", "top",
++                     "outstanding", "exceptional", "renowned", "prestigious", "high-profile", "flagship", "landmark",
++                     "record", "single-handedly", "singlehandedly", "ahead", "schedule", "deadline", "deadlines",
++                     "became", "adopted", "standard"}
  # Verb inflections express the same claim; a different verb can introduce a new
  # responsibility or mechanism. Do not equate nouns such as "management" with
-@@ -1938,7 +1927,13 @@ CLAIM_VERB_FORMS = {
+ # personally managing work, or treat a result as evidence of how it was achieved.
+@@ -1938,7 +1949,13 @@ CLAIM_VERB_FORMS = {
      "automated": {"automate", "automates", "automated", "automating", "automation"},
      "consolidated": {"consolidate", "consolidates", "consolidated", "consolidating", "consolidation"},
      "streamlined": {"streamline", "streamlines", "streamlined", "streamlining"},
@@ -635,7 +710,37 @@ index c80754f..d5477c5 100644
  METHOD_TERMS = {"automated", "consolidated", "streamlined"}
  _CLAIM_VERB_LOOKUP = {form: claim for claim, forms in CLAIM_VERB_FORMS.items() for form in forms}
  
-@@ -1986,6 +1981,14 @@ def validate_candidate(text: str, evidence: list[dict[str, str]], original: str,
+@@ -1965,20 +1982,25 @@ def validate_candidate(text: str, evidence: list[dict[str, str]], original: str,
+     original_numbers = _number_tokens(original)
+     if not original_numbers.issubset(_number_tokens(text)):
+         raise AIError("AI_UNSUPPORTED_CLAIM", "AI proposal removed a protected number from the source bullet.", 422)
+-    new_acronyms = _acronyms(text) - _acronyms(corpus)
++    # "DCF" restates "discounted cash flow": the reviewed synonyms are the same evidence.
++    synonyms = {alias.lower() for term in _job_terms(corpus)[1] for alias in JOB_TERMS[term]}
++    new_acronyms = {acronym for acronym in _acronyms(text) - _acronyms(corpus) if acronym.lower() not in synonyms}
+     if new_acronyms:
+         raise AIError("AI_UNSUPPORTED_CLAIM", f"AI proposal introduced an unsupported acronym: {', '.join(sorted(new_acronyms))}.", 422)
+     if _entities(text) - _entities(corpus):
+         raise AIError("AI_UNSUPPORTED_CLAIM", "AI proposal introduced an unsupported named entity.", 422)
+     for tool in TOOLS:
+-        if tool.lower() in text.lower() and tool.lower() not in lower_corpus:
++        if tool.lower() in text.lower() and tool.lower() not in lower_corpus and tool.lower() not in synonyms:
+             raise AIError("AI_UNSUPPORTED_CLAIM", f"AI proposal introduced unsupported tool or skill: {tool}.", 422)
+-    candidate_terms = set(re.findall(r"[a-z]+(?:-[a-z]+)?", text.lower()))
++    # A "managing director" is a title, not a claim that the applicant managed work.
++    candidate_terms = set(re.findall(r"[a-z]+(?:-[a-z]+)?", re.sub(r"\bmanaging (?:director|partner)s?\b", "", text.lower())))
+     evidence_terms = set(re.findall(r"[a-z]+(?:-[a-z]+)?", lower_corpus))
+     # Explanations can say "leading with a direct action" without claiming
+     # the applicant led work. Keep their existing literal claim checks.
+     claims = {term: term if rationale else _CLAIM_VERB_LOOKUP.get(term, term) for term in candidate_terms}
+-    for family, label in ((AUTHORITY_TERMS, "ownership"), (OUTCOME_TERMS, "outcome"), (SCOPE_TERMS, "scope"), (METHOD_TERMS, "method")):
++    families = ((AUTHORITY_TERMS, "ownership"), (OUTCOME_TERMS, "outcome"), (SCOPE_TERMS, "scope"), (METHOD_TERMS, "method"),
++                *(() if rationale else ((RECOGNITION_TERMS, "recognition"),)))
++    for family, label in families:
+         # Normalize the proposed claim, not ambiguous source nouns: "lead
+         # analyst" cannot authorize "led", nor "automation" authorize "automated".
+         unsupported = {claim for term, claim in claims.items()
+@@ -1986,6 +2008,14 @@ def validate_candidate(text: str, evidence: list[dict[str, str]], original: str,
          if unsupported:
              terms = ", ".join(sorted(unsupported))
              raise AIError("AI_UNSUPPORTED_CLAIM", f"AI proposal introduced an unsupported {label} claim: {terms}. Add supporting facts or ask to keep the original claim.", 422)
@@ -650,7 +755,7 @@ index c80754f..d5477c5 100644
      first_word = re.search(r"[a-z]+(?:-[a-z]+)?", text.lower())
      leading = _CLAIM_VERB_LOOKUP.get(first_word[0], first_word[0]) if first_word else ""
      if not rationale and leading in METHOD_TERMS:
-@@ -2112,15 +2115,9 @@ def _margin_text_variants(option: dict) -> list[str]:
+@@ -2112,15 +2142,9 @@ def _margin_text_variants(option: dict) -> list[str]:
      return texts
  
  
@@ -668,7 +773,7 @@ index c80754f..d5477c5 100644
      margin = fit_mode == "margin"
      options = payload.get("options")
      if not isinstance(options, list) or (margin and not 1 <= len(options) <= 2) or (not margin and len(options) != 2):
-@@ -2227,6 +2224,7 @@ def _rewrite_remaining(deadline: float) -> float:
+@@ -2227,6 +2251,7 @@ def _rewrite_remaining(deadline: float) -> float:
      return remaining
  
  
@@ -676,7 +781,7 @@ index c80754f..d5477c5 100644
  def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> dict:
      deadline = time.monotonic() + 40
      resume = validate_resume(data.get("resume"))
-@@ -2270,18 +2268,18 @@ def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> di
+@@ -2270,18 +2295,18 @@ def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> di
      if not evidence:
          raise ValueError("Add evidence before requesting a rewrite.")
      requirements = parse_job(job_text) if job_text.strip() else []
@@ -699,7 +804,7 @@ index c80754f..d5477c5 100644
          "target": resume.get("target", {}),
          "output_rules": {
              "option_count": 1 if margin else 2,
-@@ -2308,8 +2306,6 @@ def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> di
+@@ -2308,8 +2333,6 @@ def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> di
                  "prior_fit_feedback": fit_feedback[-2:],
              },
          }
@@ -708,7 +813,7 @@ index c80754f..d5477c5 100644
          if margin:
              available = original_layout["availableWidthPt"]
              source_lines = original_layout["lines"]
-@@ -2333,8 +2329,6 @@ def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> di
+@@ -2333,8 +2356,6 @@ def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> di
                  "final_gap_pt": MARGIN_POLICY, "prior_fit_feedback": closest_feedback}
              envelope["preserve_formatted_phrases"] = [node["text"][run["start"]:run["end"]]
                  for run in node.get("formatting", {}).get("runs", [])]
@@ -717,7 +822,7 @@ index c80754f..d5477c5 100644
          try:
              # Coach refinement shares its coordinator's call, time and cancellation budget.
              if model_call is not None:
-@@ -2358,12 +2352,11 @@ def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> di
+@@ -2358,12 +2379,11 @@ def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> di
                  node_id=node_id,
                  field=field,
                  evidence=evidence,
@@ -731,7 +836,7 @@ index c80754f..d5477c5 100644
                  candidate_check=candidate_check,
              )
          except AIError as error:
-@@ -3352,15 +3345,13 @@ def _validate_intake_additions(resume: dict, changes: list[dict]) -> None:
+@@ -3352,15 +3372,13 @@ def _validate_intake_additions(resume: dict, changes: list[dict]) -> None:
              seen_experiences.add(key)
  
  
@@ -748,7 +853,7 @@ index c80754f..d5477c5 100644
          "source_text": source_text,
          "target_ids": target_ids,
          "evidence": evidence_records,
-@@ -3376,15 +3367,9 @@ def generate_intake_proposals(data: dict) -> dict:
+@@ -3376,15 +3394,9 @@ def generate_intake_proposals(data: dict) -> dict:
          ],
          "limits": {"max_changes": INTAKE_MAX_CHANGES, "max_new_bullets_per_experience": 6, "max_text_characters": TEMPLATE_SPEC["limits"]["maxProposalChars"]},
      }
@@ -765,7 +870,7 @@ index c80754f..d5477c5 100644
      raw_changes = payload.get("changes")
      if not isinstance(raw_changes, list) or not 1 <= len(raw_changes) <= INTAKE_MAX_CHANGES:
          raise AIError("AI_MALFORMED", f"AI intake must return between 1 and {INTAKE_MAX_CHANGES} changes.")
-@@ -3466,7 +3451,11 @@ def _apply_intake_changes(resume: dict, changes: list[dict], *, stable_ids=False
+@@ -3466,7 +3478,11 @@ def _apply_intake_changes(resume: dict, changes: list[dict], *, stable_ids=False
      used = {node["id"] for node, _ in iter_nodes(candidate)}
      for change in changes:
          if change["kind"] == "replace-field":
@@ -825,7 +930,7 @@ index 0a93d92..9dcf02d 100644
          try:
              if not isinstance(payload, dict) or set(payload) != {"reply", "changes"} or not isinstance(payload["reply"], str) or not payload["reply"].strip() or not isinstance(payload["changes"], list) or len(payload["changes"]) > 24:
 diff --git a/coach_run.py b/coach_run.py
-index f011ada..e8671c5 100644
+index f011ada..90a13f4 100644
 --- a/coach_run.py
 +++ b/coach_run.py
 @@ -4,6 +4,7 @@ from threading import Lock
@@ -865,6 +970,15 @@ index f011ada..e8671c5 100644
          if result.get("state") in {"ready", "complete"} and ai.public_reply_stream_active():
              result = _final_reply(run, result)
          _remaining(run)
+@@ -233,7 +236,7 @@ def _advance(run):
+                 return {"state": "complete", "reply": reversal["reply"], "context": context}
+             if mode == "grade" or envelope["permission"] == "read-only":
+                 # Keep the existing advice/grade routes outside the edit loop.
+-                response = ai.coach_response(original, mode, envelope, context, visual, data.get("maxLines", 2))
++                response = ai.coach_response(original, mode, envelope, context, visual, data.get("maxLines", 2), run["deadline"])
+                 return {"state": "complete", **response}
+         if run["versions"] >= MAX_VERSIONS:
+             raise _error("Coach could not finish within three drafts. Nothing was applied. Try a more specific request.")
 @@ -265,12 +268,15 @@ def _advance(run):
              run["feedback"] = {"validation": str(error), "instruction": "Return a complete replacement batch against the original resume."}
              return {"state": "editing"}
@@ -973,18 +1087,26 @@ index 53dfd4e..9c4f4d9 100644
          raise ValueError('Coach returned an invalid response. Your message is retained.')
      public_prose(result['reply'])
 diff --git a/document_io.py b/document_io.py
-index 7a26325..1784d32 100644
+index 7a26325..3ed1a8d 100644
 --- a/document_io.py
 +++ b/document_io.py
-@@ -2,6 +2,7 @@ from __future__ import annotations
+@@ -1,12 +1,15 @@
+ from __future__ import annotations
  
  from base64 import b64decode
++from contextlib import suppress
  from copy import deepcopy
 +from functools import lru_cache
  import hashlib
  from io import BytesIO
  from html import escape
-@@ -32,6 +33,7 @@ from reportlab.pdfgen import canvas
+ import json
+ from pathlib import Path
++import itertools
+ import re
+ import threading
+ import unicodedata
+@@ -32,6 +35,7 @@ from reportlab.pdfgen import canvas
  from reportlab.platypus import Paragraph as PdfParagraph
  import pdfplumber
  
@@ -992,7 +1114,7 @@ index 7a26325..1784d32 100644
  from resume_core import (
      TEMPLATE_SPEC,
      US_STATE_ABBREVIATIONS,
-@@ -606,12 +608,21 @@ def bullet_line_count(text: str, level: int = 0, presentation: dict | None = Non
+@@ -606,12 +610,21 @@ def bullet_line_count(text: str, level: int = 0, presentation: dict | None = Non
  def bullet_pdf_layout(resume: dict, node_id: str) -> dict:
      """Measure glyph advances from the actual export draw path, in physical points."""
      node, _ = find_node(resume, node_id)
@@ -1017,7 +1139,139 @@ index 7a26325..1784d32 100644
      left = renderer.left + renderer.spacing["subBulletInsetPt" if node.get("level") == 1 else "bulletInsetPt"]
      width = renderer.right - left
      renderer.bullet(node, first=True)
-@@ -1005,19 +1016,6 @@ def _validate_docx(raw: bytes) -> None:
+@@ -656,8 +669,9 @@ def bullet_pdf_layout(resume: dict, node_id: str) -> dict:
+ 
+ 
+ class _PdfRenderer:
+-    def __init__(self, output: BytesIO, presentation: dict[str, str]):
++    def __init__(self, output: BytesIO, presentation: dict[str, str], pages: bool = False):
+         design = resolve_design(presentation)
++        self.pages = pages
+         self.format = design["format"]
+         page = design["page"]
+         _register_pdf_fonts(self.format["font"])
+@@ -671,10 +685,15 @@ class _PdfRenderer:
+         self.content_width = self.right - self.left
+         self.presentation = presentation
+         self.roles, self.spacing = _template_contract(presentation)
+-        self.y = self.height - page["marginTopIn"] * 72 - 14.5
++        self.top = self.y = self.height - page["marginTopIn"] * 72 - 14.5
+ 
+     def need(self, height: float, node_id: str, field: str) -> None:
+-        if self.y - height < self.bottom:
++        if self.y - height < self.bottom and self.pages:  # a natural multi-page build, for read-back only
++            self.canvas.showPage()
++            self.canvas.setFillColor(INK_COLOR)
++            self.canvas.setStrokeColor(INK_COLOR)
++            self.y = self.top
++        elif self.y - height < self.bottom:
+             raise LayoutOverflow(node_id, field, f"{node_id}.{field} crosses the one-page export boundary.", axis="vertical", overflow_pt=self.bottom - (self.y - height))
+ 
+     def gap(self, points: float) -> None:
+@@ -724,22 +743,32 @@ class _PdfRenderer:
+         font, size = _pdf_font(role), role["sizePt"]
+         parts = [(text, _pdf_contact_symbol_font(self.format["delimiter"]) if family else font, href, padding)
+                  for text, family, href, padding in _contact_parts(personal, self.format)]
+-        width = sum(pdfmetrics.stringWidth(text, face, size) + 2 * padding for text, face, _, padding in parts)
+-        if width > self.content_width:
+-            raise LayoutOverflow(personal["id"], "email", f"{personal['id']}.email must fit on one line.", axis="horizontal", overflow_pt=width - self.content_width)
+-        self.need(role["lineHeightPt"], personal["id"], "email")
+-        x = self.left if self.format["headerAlign"] == "left" else self.right - width if self.format["headerAlign"] == "right" else (self.left + self.right - width) / 2
+-        for text, face, href, padding in parts:
+-            x += padding
+-            self.canvas.setFont(face, size)
+-            self.canvas.setFillColor(HexColor(self.format["linkColor"]) if href else INK_COLOR)
+-            self.canvas.drawString(x, self.y, text)
+-            text_width = pdfmetrics.stringWidth(text, face, size)
+-            if href:
+-                self.canvas.linkURL(href, (x, self.y - size * .25, x + text_width, self.y + size), relative=0)
+-            x += text_width + padding
+-        self.canvas.setFillColor(INK_COLOR)
+-        self.y -= role["lineHeightPt"]
++        width = lambda row: sum(pdfmetrics.stringWidth(text, face, size) + 2 * padding for text, face, _, padding in row)
++        # A long contact line (a full street address) flows onto a second line at a separator, never through one.
++        rows = [[]]
++        for index in range(0, len(parts), 2):  # values sit at even positions, each later one after its separator
++            joined = rows[-1] + parts[index - 1:index + 1] if index else [parts[index]]
++            if rows[-1] and width(joined) > self.content_width:
++                rows.append([parts[index]])
++            else:
++                rows[-1] = joined
++        widest = max(width(row) for row in rows)
++        if widest > self.content_width:
++            raise LayoutOverflow(personal["id"], "email", f"{personal['id']}.email must fit on one line.", axis="horizontal", overflow_pt=widest - self.content_width)
++        self.need(len(rows) * role["lineHeightPt"], personal["id"], "email")
++        for row in rows:
++            x = self.left if self.format["headerAlign"] == "left" else self.right - width(row) if self.format["headerAlign"] == "right" else (self.left + self.right - width(row)) / 2
++            for text, face, href, padding in row:
++                x += padding
++                self.canvas.setFont(face, size)
++                self.canvas.setFillColor(HexColor(self.format["linkColor"]) if href else INK_COLOR)
++                self.canvas.drawString(x, self.y, text)
++                text_width = pdfmetrics.stringWidth(text, face, size)
++                if href:
++                    self.canvas.linkURL(href, (x, self.y - size * .25, x + text_width, self.y + size), relative=0)
++                x += text_width + padding
++            self.canvas.setFillColor(INK_COLOR)
++            self.y -= role["lineHeightPt"]
+         if self.format.get("groupWorkPreferences") == "on" and personal.get("workPreferences"):
+             self.gap(self.spacing["detailGapPt"])
+             self.centered(personal["workPreferences"], role, personal["id"], "workPreferences", one_line=True, left_aligned=self.format["headerAlign"] == "left")
+@@ -920,12 +949,51 @@ def _pdf_bullet_list(renderer, bullets: list[dict]) -> None:
+             ordinal += 1
+ 
+ 
+-def build_pdf(resume: dict) -> bytes:
++INVISIBLE_MARKS = re.compile("[\u00ad\u200b-\u200f\u2060\ufeff]")
++
++
++@lru_cache(maxsize=16)
++def pdf_glyphs(font_id: str) -> frozenset[int]:
++    """Code points every face of this export font can draw."""
++    _register_pdf_fonts(font_id)
++    return frozenset.intersection(*(frozenset(pdfmetrics.getFont(name).face.charToGlyph) for name in _font_names(font_id).values()))
++
++
++def printable(text: str, glyphs: frozenset[int]) -> list[str]:
++    """Each character as the PDF font draws it: invisible marks and glyphs the font lacks are left out (a PDF would
++    otherwise carry a NUL), symbol bullets such as ★ ✓ ◆ print as •."""
++    return ["" if INVISIBLE_MARKS.match(char) else char if ord(char) in glyphs or char in "\n\t"
++            else "•" if 0x25A0 <= ord(char) <= 0x27BF or 0x2B00 <= ord(char) <= 0x2BFF else "" for char in text]
++
++
++def _printable_resume(resume: dict) -> dict:
++    glyphs = pdf_glyphs(resolve_design(_presentation(resume))["format"]["font"])
++    resume = deepcopy(resume)
++    for node, _ in iter_nodes(resume):
++        for key, value in list(node.items()):
++            if isinstance(value, str) and key not in {"id", "type"}:
++                parts = printable(value, glyphs)
++                node[key] = "".join(parts)
++                formatting = node.get("formatting") if key == "text" else None
++                if isinstance(formatting, dict) and formatting.get("text") == value and isinstance(formatting.get("runs"), list):
++                    # Runs use code point offsets: move them with the characters that stay.
++                    offsets = [0]
++                    for part in parts:
++                        offsets.append(offsets[-1] + len(part))
++                    moved = [dict(run, start=offsets[run["start"]], end=offsets[run["end"]]) for run in formatting["runs"]
++                             if isinstance(run, dict) and type(run.get("start")) is int and type(run.get("end")) is int and 0 <= run["start"] < run["end"] <= len(value)]
++                    node["formatting"] = dict(formatting, text=node[key], runs=[run for run in moved if run["start"] < run["end"]])
++    return resume
++
++
++def build_pdf(resume: dict, *, pages: bool = False) -> bytes:
++    """The one-page export; pages=True flows past the page end instead of raising (ATS read-back of a draft that overflows)."""
+     if resume.get("documentRef"):
+         raise ValueError("This resume requires its complete Docs document for export.")
+     validate_resume(resume)
++    resume = _printable_resume(resume)
+     output = BytesIO()
+-    renderer = _PdfRenderer(output, _presentation(resume))
++    renderer = _PdfRenderer(output, _presentation(resume), pages)
+     renderer.canvas.setTitle(resume.get("title") or "Resume")
+     renderer.canvas.setSubject("Resume exported from AI Resume Builder")
+     renderer.canvas.setCreator("AI Resume Builder")
+@@ -1005,19 +1073,6 @@ def _validate_docx(raw: bytes) -> None:
          raise ImportUploadError("CORRUPT_FILE", "The DOCX file is corrupt.", 422) from exc
  
  
@@ -1037,29 +1291,76 @@ index 7a26325..1784d32 100644
  def _split_org(text: str) -> tuple[str, str, str]:
      pieces = text.split("\t")
      left = pieces[0].strip()
-@@ -1139,13 +1137,18 @@ def _docx_typography_review_flags(doc: Document) -> list[dict]:
+@@ -1139,13 +1194,32 @@ def _docx_typography_review_flags(doc: Document) -> list[dict]:
      return flags
  
  
 -def _docx_source_text(doc: Document, *, join_soft_breaks: bool = False) -> str:
 +def _docx_source_text(doc: Document, *, for_import: bool = False) -> str:
 +    """Document text; for_import splits soft line breaks into lines and marks Word list paragraphs as bullets."""
++    def boxes(element):
++        """Text boxes anchored in an element, each once: the DrawingML copy, not its VML fallback."""
++        for box in element.iter(qn("w:txbxContent")):
++            above = box.getparent()
++            while above is not element and above.tag not in {qn("w:txbxContent"), "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"}:
++                above = above.getparent()
++            if above is element:
++                yield box
++
      def lines_in(element, parent):
          lines = []
          for child in element.iterchildren():
              if child.tag == qn("w:p"):
 -                text = Paragraph(child, parent).text
 -                lines.append(text.replace("\n", " ") if join_soft_breaks else text)
++                for box in boxes(child):  # a text-box header (name and contact) reads before its paragraph
++                    lines.extend(lines_in(box, parent))
 +                paragraph = Paragraph(child, parent)
 +                if for_import:
-+                    listed = child.pPr is not None and child.pPr.numPr is not None or paragraph.style.name.startswith("List")
-+                    lines.extend((("• " if listed and paragraph.text.strip() else "") + paragraph.text).split("\n"))
++                    numbering = child.pPr.numPr if child.pPr is not None else None
++                    listed = numbering is not None or paragraph.style.name.startswith("List")
++                    # A second-level list ('List Bullet 2', or numbering level 1+) reads as a sub-bullet.
++                    nested = re.search(r" [2-9]$", paragraph.style.name) or numbering is not None and numbering.ilvl is not None and numbering.ilvl.val > 0
++                    lines.extend(((("◦ " if nested else "• ") if listed and paragraph.text.strip() else "") + paragraph.text).split("\n"))
 +                else:
 +                    lines.append(paragraph.text)
              elif child.tag == qn("w:tbl"):
                  table = Table(child, parent)
                  seen = set()
-@@ -1242,7 +1245,10 @@ def import_docx(raw: bytes, filename: str) -> dict:
+@@ -1158,12 +1232,29 @@ def _docx_source_text(doc: Document, *, join_soft_breaks: bool = False) -> str:
+                         content = [line for line in lines_in(cell._tc, cell) if line.strip()]
+                         size = max((run.font.size.pt for p in cell.paragraphs[:3] for run in p.runs if run.font.size), default=0)
+                         cells.append((content, size))
+-                    if any(len(content) > 2 for content, _ in cells):
+-                        # Layout columns: start with the main heading, retaining paragraphs and nested tables.
++                    layout = any(len(content) > 2 or any(line.startswith(("• ", "◦ ")) for line in content) for content, _ in cells) or (
++                        cells and cells[0][0] and heading_kind(cells[0][0][0]))
++                    filled = [content for content, _ in cells if content]
++                    # An entry beside a narrow cell of its place and dates: each place or date joins its own header
++                    # line (the organization, the title), as the row shows, not after the bullets.
++                    side = next((content for content in filled if layout and len(filled) == 2 and len(content) <= 3
++                                 and any(line_date(line) for line in content) and all(line_date(line) or is_location(line.strip()) for line in content)), None)
++                    main = next((content for content in filled if content is not side), [])
++                    heads = [index for index, line in enumerate(main) if not line.startswith(("• ", "◦ "))]
++                    if side and len(heads) >= len(side):
++                        main = list(main)
++                        for index, extra in zip(heads, side):
++                            main[index] += "\t" + extra
++                        lines.extend(main)
++                    elif layout:
++                        # Layout columns (several lines, list paragraphs or a section heading in a cell): start with
++                        # the main heading, retaining paragraphs and nested tables.
+                         for content, _ in sorted(cells, key=lambda cell: -cell[1]):
+                             lines.extend(content)
+                     else:
+-                        lines.append(" | ".join(" ".join(content) for content, _ in cells if content))
++                        # A header row (name | place, title | date): read it line by line, as it shows.
++                        lines.extend(" | ".join(part for part in row_line if part)
++                                     for row_line in itertools.zip_longest(*(content for content, _ in cells), fillvalue=""))
+         return lines
+     return "\n".join(lines_in(doc.element.body, doc))
+ 
+@@ -1242,7 +1333,10 @@ def import_docx(raw: bytes, filename: str) -> dict:
      doc = Document(BytesIO(raw))
      styled = any(paragraph.style.name.startswith("Resume ") for paragraph in doc.paragraphs)
      if not styled:
@@ -1071,7 +1372,7 @@ index 7a26325..1784d32 100644
  
      typography_flags = _docx_typography_review_flags(doc)
      resume = blank_resume()
-@@ -1360,26 +1366,6 @@ def import_docx(raw: bytes, filename: str) -> dict:
+@@ -1360,26 +1454,6 @@ def import_docx(raw: bytes, filename: str) -> dict:
      return _fit_import_presentation(_finish_import(resume, explicit_sections))
  
  
@@ -1098,7 +1399,7 @@ index 7a26325..1784d32 100644
  def preserve_unmapped_text(resume: dict, text: str, *, heading_lines=()) -> None:
      raw_lines = [re.sub(r"\s+", " ", line).strip() for line in text.splitlines()]
      # Account for complete source spans, not just a bag of words. Any line
-@@ -1392,7 +1378,7 @@ def preserve_unmapped_text(resume: dict, text: str, *, heading_lines=()) -> None
+@@ -1392,7 +1466,7 @@ def preserve_unmapped_text(resume: dict, text: str, *, heading_lines=()) -> None
              continue
          start = source.find(line, offset)
          offset = start + len(line)
@@ -1107,7 +1408,7 @@ index 7a26325..1784d32 100644
              covered[start:offset] = [True] * (offset - start)
      section_ids = {section["id"] for section in resume["sections"]}
      for fragment in sorted(text_fragments(resume), key=lambda item: len(item["text"]), reverse=True):
-@@ -1414,323 +1400,15 @@ def preserve_unmapped_text(resume: dict, text: str, *, heading_lines=()) -> None
+@@ -1414,323 +1488,15 @@ def preserve_unmapped_text(resume: dict, text: str, *, heading_lines=()) -> None
          start = source.find(line, offset)
          offset = start + len(line)
          remainder = "".join(" " if covered[index] else source[index] for index in range(start, offset))
@@ -1438,7 +1739,7 @@ index 7a26325..1784d32 100644
  
  
  def _canonical_hash(value: object) -> str:
-@@ -1738,19 +1416,7 @@ def _canonical_hash(value: object) -> str:
+@@ -1738,19 +1504,7 @@ def _canonical_hash(value: object) -> str:
      return hashlib.sha256(raw).hexdigest()
  
  
@@ -1459,7 +1760,7 @@ index 7a26325..1784d32 100644
      lines: list[list[dict]] = []
      for word in sorted(words, key=lambda item: (item["top"], item["x0"])):
          center = (word["top"] + word["bottom"]) / 2
-@@ -1763,29 +1429,68 @@ def _pdf_page_text(page, *, split_columns: bool = True) -> str:
+@@ -1763,29 +1517,90 @@ def _pdf_page_text(page, *, split_columns: bool = True) -> str:
              line = []
              lines.append(line)
          line.append(word)
@@ -1482,23 +1783,36 @@ index 7a26325..1784d32 100644
 -        if any(abs(bullet_center - center) <= 6 and bullet_x < line[0]["x0"] for bullet_center, bullet_x in bullets):
 -            text = f"• {text}"
 -        output.append(text)
+-    return "\n".join(output)
+-
+-
+-def _parse_pdf(raw: bytes, filename: str) -> tuple[dict, str]:
 +    return lines
 +
 +
-+def _pdf_line_text(line: list[dict]) -> str:
-+    """Words joined by spaces; a gap wider than two em is a column break (tab)."""
-+    parts = [unicodedata.normalize("NFKC", line[0]["text"])]
++_ICON_FONT = re.compile(r"(?i)dingbat|wingding|webding|awesome|icon")
++
++
++def _pdf_line_text(line: list[dict], gutter: float | None = None) -> str:
++    """Words joined by spaces; a gap wider than two em is a column break (tab). An icon-font glyph
++    (phone, envelope, pin) reads as a bullet at the start of a line and as a separator inside it.
++    A gutter (between a label column and its content) is a column break too."""
++    text = lambda word, first: ("•" if first else "|") if _ICON_FONT.search(word.get("fontname", "")) else unicodedata.normalize("NFKC", word["text"])
++    parts = [text(line[0], True)]
 +    for previous, word in zip(line, line[1:]):
 +        gap, size = word["x0"] - previous["x1"], min(previous["size"], word["size"])
-+        parts.append(("\t" if gap > size * 2 else " " if gap > size * 0.18 else "") + unicodedata.normalize("NFKC", word["text"]))
++        across = gutter is not None and previous["x1"] <= gutter <= word["x0"]
++        parts.append(("\t" if gap > size * 2 or across else " " if gap > size * 0.18 else "") + text(word, False))
 +    return "".join(parts).strip()
 +
 +
-+def _pdf_columns(lines: list[list[dict]], width: float) -> list[list[dict]] | None:
-+    """[header band, left, right] word groups when a clear gutter runs below the header band."""
++def _pdf_columns(lines: list[list[dict]], width: float) -> tuple[list[list[dict]] | None, float | None]:
++    """([header band, left, right] word groups, None) when a clear gutter runs below the header band;
++    (None, gutter) when the left side only labels the right (read rows across, split at the gutter)."""
 +    def is_column(words):
 +        texts = [_pdf_line_text(line) for line in _pdf_lines(words)]
-+        filler = sum(bool(line_date(text) or is_location(text)) and len(text.split()) <= 6 for text in texts)
++        # Dates, places and section headings only label the other side (a Europass CV): read rows across instead.
++        filler = sum(bool(line_date(text) or is_location(text) or heading_kind(text)) and len(text.split()) <= 6 for text in texts)
 +        return len(texts) >= 5 and sum(map(len, texts)) >= 100 and filler * 2 < len(texts)
 +
 +    for start in range(min(len(lines), 12)):
@@ -1513,42 +1827,66 @@ index 7a26325..1784d32 100644
 +            left = [word for word in body if word["x1"] <= gutter]
 +            right = [word for word in body if word["x0"] >= gutter]
 +            if is_column(left) and is_column(right):
-+                return [[word for line in lines[:start] for word in line], left, right]
-+    return None
++                return [[word for line in lines[:start] for word in line], left, right], None
++            if start == 0 and is_column(right) and len(_pdf_lines(left)) >= 5:
++                return None, gutter
++    return None, None
 +
 +
-+def _pdf_page_text(page) -> str:
++def _pdf_page_text(page) -> tuple[str, str]:
 +    """Rebuild reading-order lines from positioned words: columns below the header band, tabs for
-+    wide gaps, a blank line for a wide vertical gap, and drawn bullet squares."""
-+    words = page.extract_words(x_tolerance=2, y_tolerance=2, extra_attrs=["size"])
++    wide gaps, a blank line for a wide vertical gap, and drawn bullet squares. Returns (text, aside):
++    a narrower column read last (a sidebar) is set aside so the main column runs on into the next page."""
++    words = page.extract_words(x_tolerance=2, y_tolerance=2, extra_attrs=["size", "fontname"])
 +    bullets = [((shape["top"] + shape["bottom"]) / 2, shape["x0"]) for shape in page.rects
 +               if shape.get("fill") and 1 <= shape.get("width", 0) <= 8 and 1 <= shape.get("height", 0) <= 8]
 +    lines = _pdf_lines(words)
-+    output = []
-+    for group in _pdf_columns(lines, page.width) or [words]:
++    parts = []
++    groups, gutter = _pdf_columns(lines, page.width)
++    groups = groups or [words]
++    opener = lambda group: max(word["size"] for word in _pdf_lines(group)[0])
++    if len(groups) == 3 and opener(groups[2]) > 1.2 * opener(groups[1]):
++        groups = [groups[0], groups[2], groups[1]]  # the column that opens with the name (the largest text) reads first
++    for group in groups:
++        output = []
++        parts.append(output)
 +        group_lines = _pdf_lines(group)
 +        steps = sorted(b[0]["top"] - a[0]["top"] for a, b in zip(group_lines, group_lines[1:]))
 +        pitch = steps[len(steps) // 2] if steps else 0
 +        for index, line in enumerate(group_lines):
 +            if index and pitch and line[0]["top"] - group_lines[index - 1][0]["top"] > pitch * 1.7:
 +                output.append("")
-+            text = _pdf_line_text(line)
++            text = _pdf_line_text(line, gutter)
 +            center = sum((item["top"] + item["bottom"]) / 2 for item in line) / len(line)
 +            if any(abs(bullet_center - center) <= 6 and line[0]["x0"] - 20 < bullet_x < line[0]["x0"] for bullet_center, bullet_x in bullets):
 +                text = f"• {text}"
 +            output.append(text)
-     return "\n".join(output)
- 
- 
--def _parse_pdf(raw: bytes, filename: str) -> tuple[dict, str]:
++    span = lambda group: max(word["x1"] for word in group) - min(word["x0"] for word in group)
++    aside = len(groups) == 3 and span(groups[2]) < span(groups[1])
++    texts = ["\n".join(output) for output in parts]
++    return "\n".join(texts[:-1] if aside else texts), texts[-1] if aside else ""
++
++
 +def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, str]:
 +    """(resume, text) read from a PDF; fit=False skips the presentation fitting (an extra PDF build)."""
      if not raw.startswith(b"%PDF"):
          raise ImportUploadError("CORRUPT_FILE", "The PDF file is corrupt or has an invalid PDF signature.", 422)
      try:
-@@ -1802,10 +1507,12 @@ def _parse_pdf(raw: bytes, filename: str) -> tuple[dict, str]:
+@@ -1794,18 +1609,22 @@ def _parse_pdf(raw: bytes, filename: str) -> tuple[dict, str]:
+                 raise ImportUploadError("EMPTY_FILE", "The PDF contains no pages.", 422)
+             if len(pdf.pages) > 50:
+                 raise ImportUploadError("FILE_TOO_LARGE", "The PDF has more than the 50-page safe parsing limit.", 413)
+-            text = "\n".join(_pdf_page_text(page) for page in pdf.pages)
++            # A glyph a PDF font lacks extracts as a control character: lose that character, not the file.
++            pages = [_pdf_page_text(page) for page in pdf.pages]
++            text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", "\n".join([main for main, _ in pages] + [aside for _, aside in pages if aside]))
+     except ImportUploadError:
+         raise
+     except Exception as exc:
+         raise ImportUploadError("CORRUPT_FILE", "The PDF could not be opened because it is corrupt, encrypted, or incomplete.", 422) from exc
      if not text.strip():
-         raise ImportUploadError("EMPTY_FILE", "No selectable resume text was found in the PDF. Scanned image-only PDFs are not supported.", 422)
+-        raise ImportUploadError("EMPTY_FILE", "No selectable resume text was found in the PDF. Scanned image-only PDFs are not supported.", 422)
++        raise ImportUploadError("EMPTY_FILE", "This PDF has no selectable text (it looks like a scanned image), so it can't be read or scored. Paste the resume text instead.", 422)
      try:
 -        resume = import_text(text, filename, source_kind="pdf-import")
 -        return _fit_import_presentation(resume), text
@@ -1561,7 +1899,7 @@ index 7a26325..1784d32 100644
  
  
  def _parse_docx(raw: bytes, filename: str) -> tuple[dict, str, list[dict]]:
-@@ -1846,6 +1553,7 @@ def audit_with_page_fit(
+@@ -1846,6 +1665,7 @@ def audit_with_page_fit(
      *,
      applied_safe_fixes: list[dict] | None = None,
      source_findings: list[dict] | None = None,
@@ -1569,7 +1907,7 @@ index 7a26325..1784d32 100644
  ) -> dict:
      audit = deterministic_resume_audit(
          resume,
-@@ -1878,8 +1586,10 @@ def audit_with_page_fit(
+@@ -1878,18 +1698,24 @@ def audit_with_page_fit(
                  "question": "Shorten with only supported facts to stay within the rendered-line limit.",
              })
      try:
@@ -1582,7 +1920,29 @@ index 7a26325..1784d32 100644
          audit["pageFit"] = {
              "status": "verified",
              "blocking": False,
-@@ -2022,7 +1732,7 @@ def import_upload(data: dict) -> dict:
+             "message": "The canonical candidate fits one page and both exports use this snapshot.",
+         }
+     except LayoutOverflow as exc:
++        if keep_pdf and exc.axis == "vertical":
++            with suppress(LayoutOverflow):  # a later line collision still leaves no PDF to read
++                audit["pdf"] = build_pdf(resume, pages=True)  # an honest read-back of the overflowing draft
+         audit["pageFit"] = {
+             "status": "overflow",
+             "blocking": True,
+             "message": str(exc),
++            "axis": exc.axis,
+             "nodeId": exc.node_id,
+             "field": exc.field,
+         }
+@@ -1937,6 +1763,7 @@ def import_audit_upload(data: dict) -> dict:
+         "needsReview": True,
+         "sha256": file_hash,
+         "sizeBytes": len(raw),
++        "unread": imported["source"].get("unread", []),
+     }
+     candidate, content_fixes = standardize_resume_candidate(candidate)
+ 
+@@ -2022,7 +1849,7 @@ def import_upload(data: dict) -> dict:
          return import_docx(raw, filename)
      if suffix == ".txt" and mime in {"text/plain", "application/octet-stream", ""}:
          try:
@@ -1618,10 +1978,19 @@ index acfdf5f..6f0b5bd 100644
  POLICY = {"minGapPt": .25, "maxGapPt": 3, "epsilonPt": .01}
  
 diff --git a/resume_core.py b/resume_core.py
-index f261e43..e5033e0 100644
+index f261e43..621d881 100644
 --- a/resume_core.py
 +++ b/resume_core.py
-@@ -124,7 +124,9 @@ def canonical_resume() -> dict[str, Any]:
+@@ -13,6 +13,8 @@ from typing import Any, Iterable
+ from uuid import uuid4
+ from urllib.parse import urlsplit
+ 
++from content_checks import content_issues
++
+ 
+ SCHEMA_VERSION = 1
+ LIMITS = {
+@@ -124,7 +126,9 @@ def canonical_resume() -> dict[str, Any]:
  
  
  def blank_resume() -> dict[str, Any]:
@@ -1631,7 +2000,7 @@ index f261e43..e5033e0 100644
      resume.update(
          id=new_id("resume"),
          title="Untitled Resume",
-@@ -132,29 +134,13 @@ def blank_resume() -> dict[str, Any]:
+@@ -132,29 +136,13 @@ def blank_resume() -> dict[str, Any]:
          updatedAt=utc_now(),
          source={"kind": "blank", "label": "Blank resume", "needsReview": False},
          reviewFlags=[],
@@ -1667,36 +2036,324 @@ index f261e43..e5033e0 100644
      return resume
  
  
-@@ -856,6 +842,8 @@ CHECKLIST_HEURISTICS = {
-     "short-bullet", "weak-opening", "weak-phrase", "no-measure", "duplicate-bullet",
+@@ -470,6 +458,16 @@ def validate_resume(resume: Any) -> dict[str, Any]:
+     if "sha256" in source or "sizeBytes" in source:
+         if not isinstance(source.get("sha256"), str) or not re.fullmatch(r"[0-9a-fA-F]{64}", source["sha256"]) or type(source.get("sizeBytes")) is not int or not 1 <= source["sizeBytes"] <= LIMITS["maxImportSourceBytes"]:
+             raise ValueError("Resume source provenance is malformed.")
++    # Parts the importer couldn't read: contact or a section, with a short plain reason. A malformed list is
++    # rejected; an entry for a deleted section, or a repeat, is dropped so it can never block a save.
++    unread = source.get("unread", [])
++    if not isinstance(unread, list) or len(unread) > 20 or any(not isinstance(item, dict) or set(item) != {"part", "reason"} or not isinstance(item["part"], str) for item in unread):
++        raise ValueError("Resume source unread parts are malformed.")
++    for item in unread:
++        _validate_text(item["reason"], "Unread reason", required=True, limit=200)
++    if unread:
++        parts = {"contact", *(section.get("id") for section in resume["sections"] if isinstance(section, dict) and isinstance(section.get("id"), str))}
++        source["unread"] = [item for index, item in enumerate(unread) if item["part"] in parts and item["part"] not in {seen["part"] for seen in unread[:index]}]
+     flags = resume.get("reviewFlags", [])
+     if not isinstance(flags, list):
+         raise ValueError("Resume review flags must be a list.")
+@@ -651,6 +649,25 @@ STRONG_VERBS = {
+ WEAK_PHRASES = ("responsible for", "helped with", "worked on", "duties included", "tasked with", "involved in")
+ 
+ 
++def _near_duplicates(nodes: list[dict], min_length: int) -> list[dict]:
++    """Bullets that repeat an earlier one at 84%+ text similarity. Each later bullet stops at its first match and
++    cheap upper bounds run before the full ratio, so long drafts stay fast."""
++    texts = [re.sub(r"\W+", " ", node["text"].lower()).strip() for node in nodes]
++    matcher, found = SequenceMatcher(None), []
++    for index, right in enumerate(texts):
++        if len(right) < min_length:
++            continue
++        matcher.set_seq2(right)
++        for left in texts[:index]:
++            if len(left) < min_length:
++                continue
++            matcher.set_seq1(left)
++            if left == right or matcher.real_quick_ratio() >= 0.84 and matcher.quick_ratio() >= 0.84 and matcher.ratio() >= 0.84:
++                found.append(nodes[index])
++                break
++    return found
++
++
+ def _issue(rule: str, severity: str, node_id: str, field: str, title: str, message: str, suggestion: str, penalty: int, *, safe: bool = False) -> dict[str, Any]:
+     return {
+         "id": f"{rule}:{node_id}:{field}",
+@@ -853,9 +870,11 @@ def limited_bullet_detail(text: str) -> bool:
+ 
+ 
+ CHECKLIST_HEURISTICS = {
+-    "short-bullet", "weak-opening", "weak-phrase", "no-measure", "duplicate-bullet",
++    "short-bullet", "weak-opening", "weak-phrase", "duplicate-bullet",
      "limited-bullet-detail", "degree-capitalization", "honors-capitalization",
      "profile-section", "redundant-modeling-section", "transaction-context",
 +    # Typography is a review item: parse problems cost points through the ATS read-back instead.
-+    "bullet-right-edge",
++    "bullet-right-edge", "informal-present",
  }
  # This catalog accounts for the existing rules; it does not introduce a second score.
  CHECKLIST_RULES = (
-@@ -1202,8 +1190,8 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -883,14 +902,26 @@ CHECKLIST_RULES = (
+     ("missing-experience-organization", "structure", "Experience organizations provided", "experience"),
+     ("missing-experience-role", "structure", "Experience roles provided", "experience"),
+     ("missing-experience-date", "structure", "Experience dates provided", "experience"),
++    ("informal-present", "review", "Current roles end in “Present”", "experience"),
++    ("date-order", "structure", "Date ranges run forward", "experience"),
++    ("year-only-date", "structure", "Role dates show months", "experience"),
++    ("two-digit-year", "structure", "Dates show four-digit years", "dates"),
+     ("missing-experience-bullets", "structure", "Started roles include evidence bullets", "started-experience"),
+     ("missing-skills", "structure", "Skills provided", "always"),
+     ("placeholder-content", "structure", "No unfinished placeholders", "text"),
+     ("unplaced-import-content", "structure", "Imported text is placed", "import"),
+     ("page-overflow", "presentation", "Page fit", "page"),
++    ("two-page-resume", "presentation", "Length fits your experience", "page"),
+     ("long-bullet", "presentation", "Rendered bullet line limits", "bullet-lines"),
+     ("bullet-right-edge", "presentation", "Measured bullet endings meet the WSP fit target", "bullet-layouts"),
+     ("first-person", "language", "Bullets omit first-person pronouns", "bullets"),
++    ("weak-opener", "language", "Bullets open with your own action", "bullets"),
++    ("vague-wording", "language", "Bullets name the work", "bullets"),
++    ("no-result", "language", "Bullets show scale or results", "bullets"),
++    ("summary-fluff", "language", "No generic self-descriptions", "text"),
++    ("skills-stuffing", "language", "Focused skills list without repeats", "text"),
++    ("references-line", "language", "No references line", "text"),
++    ("personal-details", "language", "No date of birth, nationality or marital status", "text"),
+     ("space-before-punctuation", "language", "Punctuation spacing", "text"),
+     ("degree-capitalization", "language", "Official degree capitalization review", "education"),
+     ("honors-capitalization", "language", "Official honor capitalization review", "text"),
+@@ -901,7 +932,6 @@ CHECKLIST_RULES = (
+     ("short-bullet", "review", "Brief bullet detail review", "bullets"),
+     ("weak-opening", "review", "Opening action review", "bullets"),
+     ("weak-phrase", "review", "Responsibility wording review", "bullets"),
+-    ("no-measure", "review", "Supported scope or outcome review", "bullets"),
+     ("duplicate-bullet", "review", "Possible repeated evidence review", "bullets"),
+     ("limited-bullet-detail", "review", "Experience detail review", "experience"),
+     ("readiness-ceiling", "structure", "Structural score cap", "cap"),
+@@ -989,6 +1019,19 @@ def _resume_checklist(resume: dict[str, Any], issues: list[dict], page_fit: dict
+     return checks
+ 
+ 
++def unread_parts(resume: dict[str, Any]) -> dict[str, str]:
++    return {item["part"]: item["reason"] for item in resume.get("source", {}).get("unread", [])}
++
++
++def not_scored_reason(resume: dict[str, Any]) -> str | None:
++    """Unread contact or an unread education/experience section withholds the score instead of charging it as absent.
++    A section is core by its type or its heading (an Experience heading whose lines were kept as rows)."""
++    from resume_import import heading_kind  # resume_import imports this module
++    core = {"contact"} | {section["id"] for section in resume["sections"]
++                          if {section["type"], heading_kind(section.get("title", ""))} & {"education", "experience"}}
++    return next((reason for part, reason in unread_parts(resume).items() if part in core), None)
++
++
+ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bullet_lines: dict[str, int] | None = None, bullet_layouts: dict | None = None, as_of: date | str | None = None) -> dict[str, Any]:
+     validate_resume(resume)
+     today = date.fromisoformat(as_of) if isinstance(as_of, str) else as_of or date.today()
+@@ -1054,7 +1097,8 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+ 
+     for section in sections:
+         entries = [entry for entry in section.get("entries", []) if not entry.get("hidden")]
+-        if re.search(r"leadership|extracurricular|activities", section.get("title", ""), re.I):
++        # A combined 'Skills, Activities & Interests' section holds labelled rows by design; only a leadership section needs roles.
++        if re.search(r"leadership|extracurricular|activities", section.get("title", ""), re.I) and not re.search(r"skill|interest", section.get("title", ""), re.I):
+             malformed = not entries or any(entry.get("type") != "experience" for entry in entries)
+             incomplete = any(not all(entry.get(field, "").strip() for field in ("organization", "role", "date"))
+                              or not any(bullet.get("text", "").strip() for bullet in visible_bullets(entry))
+@@ -1065,9 +1109,27 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+             issues.append(_issue("profile-section", "minor", section["id"], "title", "Review this profile or summary", "A generic profile or objective can displace relevant evidence in the WSP finance format. The heading alone cannot establish whether the content is useful.", "Keep a summary only when it adds relevant context not already covered by the experience and skills sections.", 0))
+         if re.search(r"selected modeling|modeling and execution", section.get("title", ""), re.I):
+             issues.append(_issue("redundant-modeling-section", "major", section["id"], "title", "Review the separate modeling list", "This section may repeat tools and modeling already described in skills and experience. A separate list is not evidence of a separate activity.", "Combine repeated tools into Skills; retain distinct, supported contributions under the role where they happened.", 0))
+-        if section.get("title", "").strip().lower() == "text to review" and any(entry.get("value", "").strip() for entry in section.get("entries", []) if not entry.get("hidden")):
+-            issues.append(_issue("unplaced-import-content", "critical", section["id"], "title", "Imported content still needs placement", "Unclassified source text is printed as a catch-all section. Its presence does not establish education, experience, skills or readable bullet structure.", "Reimport or place this text into the correct sections before relying on the score.", 40))
+-    if page_fit and page_fit.get("blocking") is True and page_fit.get("status") in {None, "verified", "overflow"}:
++        unplaced = [line for entry in section.get("entries", []) if not entry.get("hidden") for line in entry.get("value", "").splitlines() if line.strip()]
++        if section.get("title", "").strip().lower() == "text to review" and unplaced:
++            # Charge the share of the resume left unplaced: a stray wrapped line costs a little, half the resume or more costs 40.
++            words = sum(len(fragment["text"].split()) for fragment in text_fragments(resume))
++            share = sum(len(line.split()) for line in unplaced) / max(words, 1)
++            penalty = min(40, max(3, round(80 * share)))
++            issues.append(_issue("unplaced-import-content", "critical" if penalty == 40 else "major", section["id"], "title", "Imported content still needs placement",
++                                 f"{len(unplaced)} line{'s' if len(unplaced) != 1 else ''} in Text to review need{'' if len(unplaced) != 1 else 's'} a section; until then parsers can't tell what {'they are' if len(unplaced) != 1 else 'it is'}.",
++                                 "Move each line into the section it belongs to, or delete it. Text to review blocks download until it's empty.", penalty))
++    # Content that runs onto a second page is a length question, not a broken layout: an experienced hire may use two
++    # pages, an analyst or intern should fit one. A line whose parts collide is a layout defect at any level.
++    if page_fit and page_fit.get("blocking") is True and page_fit.get("axis") == "vertical":
++        years = career_years(resume, today)
++        experienced = years is not None and years >= 5
++        issues.append(_issue("two-page-resume", "minor" if experienced else "major", page_fit.get("nodeId") or resume["id"], page_fit.get("field") or "sections",
++                             "Your resume runs onto a second page",
++                             f"Two pages are normal with about {int(years)} years of experience; keep your strongest work on page one." if experienced
++                             else "Analyst and intern resumes should fit one page; recruiters expect one page early in a career.",
++                             "Keep the most relevant work on page one." if experienced else "Cut older or less relevant roles and bullets until everything fits one page. Don't shrink the font or margins to force it.",
++                             0 if experienced else 10))
++    elif page_fit and page_fit.get("blocking") is True and page_fit.get("status") in {None, "verified", "overflow"}:
+         issues.append(_issue("page-overflow", "critical", page_fit.get("nodeId") or resume["id"], page_fit.get("field") or "sections", "The resume does not fit the page", page_fit.get("message", "Content overflows the printable page."), "Fix structure and spacing without hiding or deleting relevant facts.", 20))
+ 
+     visible_experiences: list[dict[str, Any]] = []
+@@ -1087,13 +1149,32 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+                 for field, label in (("organization", "organization"), ("role", "role"), ("date", "date")):
+                     if not entry.get(field, "").strip():
+                         issues.append(_issue(f"missing-experience-{field}", "major", entry["id"], field, f"Missing {label}", f"This experience does not show its {label}.", f"Add the {label}.", 3))
+-                bullets = [bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip()]
++                written = _normalize_horizontal_whitespace(entry.get("date", ""))
++                interval = DATE_RANGE.fullmatch(written)
++                points = [interval["start"], interval["end"]] if interval else [written] if re.fullmatch(DATE_PART_PATTERN, written, re.I) else []
++                if interval and None not in (start := _date_index(interval["start"]), end := _date_index(interval["end"])) and end < start:
++                    issues.append(_issue("date-order", "major", entry["id"], "date", "Dates run backwards", f"“{written}” ends before it starts.", "Check the dates and put the start first.", 3))
++                elif any(point.lower() != "present" and not MONTH_TOKEN.search(point) for point in points):
++                    # One year-only habit costs once; each such role is still listed.
++                    issues.append(_issue("year-only-date", "minor", entry["id"], "date", "Add months to this date", f"“{written}” doesn't show how long the role lasted.",
++                                         "Write the start and end month, such as Jun 2025 – Aug 2025.", 0 if any(i["rule"] == "year-only-date" for i in issues) else 3))
++                bullets =[bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip()]
+                 main_bullets = [bullet for bullet in entry.get("bullets", []) if not bullet.get("hidden") and bullet.get("type") == "bullet" and bullet.get("text", "").strip()]
+                 if len(main_bullets) > 5:
+                     issues.append(_issue("experience-bullet-count", "major", entry["id"], "role", "Too many main bullets for one role", f"This role has {len(main_bullets)} main bullets; the WSP checklist target is at most five. Nested deal bullets are counted separately.", "Prioritize or combine overlapping contributions without losing supported facts. Do not delete useful evidence merely to meet a count.", 3))
+                 if not bullets and not experience_starts_in_future(entry, today):
+                     issues.append(_issue("missing-experience-bullets", "major", entry["id"], "role", "Experience has no evidence bullets", "The role is listed without responsibilities, output, or impact.", "Add one or two evidence-backed bullets.", 6))
+             evidence_bullets.extend(bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip())
++    # Two-digit years ('Jun ’26', '06/26') read back as dates, but recruiters and some ATSs misread them: once per resume.
++    fmt = resolve_design(resume.get("presentation") or {})["format"]
++    dated = [entry for section in sections for entry in section.get("entries", [])
++             if not entry.get("hidden") and entry.get("type") in {"education", "experience"} and entry.get("date", "").strip()]
++    typed = next((entry for entry in dated if re.search(r"['’]\d{2}\b|\b\d{1,2}/\d{2}(?!\d)", entry["date"])), None)
++    two_digit = typed or (dated[0] if dated and fmt["dateStyle"] == "shortYear" else None)
++    if two_digit:
++        issues.append(_issue("two-digit-year", "minor", two_digit["id"], "date", "Write four-digit years",
++                             f"“{display_entry_date(two_digit, fmt)}” has a two-digit year, which recruiters and some ATSs misread.",
++                             "Write the full year, such as Jun 2026." if typed else "Choose a date style with four-digit years in Design.", 3))
+ 
+     visible_ids = visible_node_ids(resume)
+     for node, parent in iter_nodes(resume):
+@@ -1124,15 +1205,9 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+         phrase = next((item for item in WEAK_PHRASES if re.search(rf"\b{re.escape(item)}\b", text, re.I)), "")
+         if phrase:
+             issues.append(_issue("weak-phrase", "major", bullet["id"], "text", "Review whether your action is specific", f"“{phrase}” can obscure the contribution; review it in context before changing it.", "If the contribution is unclear, name the specific work, its output and purpose. Keep accurate wording when the surrounding detail already explains the action.", 2))
+-        if not re.search(r"\d", text):
+-            issues.append(_issue("no-measure", "minor", bullet["id"], "text", "Could a verified number add context?", "No digits were found. This check does not assess numbers written as words or qualitative evidence.", "Add a number only if you can verify it; otherwise keep the qualitative result.", 1))
+ 
+-    for index, left in enumerate(evidence_bullets):
+-        left_text = re.sub(r"\W+", " ", left["text"].lower()).strip()
+-        for right in evidence_bullets[index + 1 :]:
+-            right_text = re.sub(r"\W+", " ", right["text"].lower()).strip()
+-            if min(len(left_text), len(right_text)) > 60 and SequenceMatcher(None, left_text, right_text).ratio() >= 0.84:
+-                issues.append(_issue("duplicate-bullet", "major", right["id"], "text", "Check this repeated point", "Two bullets have at least 84% text similarity. Review whether they describe different contributions.", "If these bullets describe the same work, trim the overlap or replace one with a distinct supported contribution. Keep separate points when each adds evidence.", 3))
++    for right in _near_duplicates(evidence_bullets, 61):
++        issues.append(_issue("duplicate-bullet", "major", right["id"], "text", "Check this repeated point", "Two bullets have at least 84% text similarity. Review whether they describe different contributions.", "If these bullets describe the same work, trim the overlap or replace one with a distinct supported contribution. Keep separate points when each adds evidence.", 3))
+ 
+     for fragment in text_fragments(resume):
+         text = fragment["text"]
+@@ -1143,17 +1218,32 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+         if re.search(r"\bDean[’']s list\b", text):
+             issues.append(_issue("honors-capitalization", "minor", fragment["nodeId"], fragment["field"], "Verify honors capitalization", "“Dean’s list” may need title capitalization as an official honor.", "Confirm the school’s official wording before changing it.", 1))
+ 
++    issues = content_issues(issues, sections, evidence_bullets, _issue)
+     if not any(section["type"] == "education" and any(entry.get("type") == "education" and not entry.get("hidden") for entry in section.get("entries", [])) for section in sections):
+         issues.append(missing_section_issue("missing-education-section", "critical", "education", "Education", "Early-career finance resumes normally need education.", 8))
+     if not visible_experiences:
+         issues.append(missing_section_issue("missing-experience-section", "critical", "experience", "Professional experience", "No visible professional experience was found.", 12))
+-    if not any(section["type"] == "skills" and re.search(r"skills|tool|technical|languages", section.get("title", ""), re.I) and any(not entry.get("hidden") and entry.get("value", "").strip() for entry in section.get("entries", [])) for section in sections):
++    # Skills count under a skills heading or as a skills-labelled row under any heading ('Additional Information' / 'Technical Skills: ...').
++    skill_word = r"skill|tool|technical|computer|software|programming|languages?|certific"
++    if not any(not row.get("hidden") and row.get("value", "").strip() and (re.search(skill_word, section.get("title", ""), re.I) or re.match(skill_word, row.get("label", "").strip(), re.I))
++               for section in sections for entry in section.get("entries", []) for row in [entry, *entry.get("details", [])]):
+         issues.append(missing_section_issue("missing-skills", "major", "skills", "Skills", "Recruiter-searchable tools and languages are missing.", 5))
++    # A part the importer couldn't read is not charged as absent; its absence checks show as not checked.
++    unread = unread_parts(resume)
++    unread_sections = [section for section in resume["sections"] if section["id"] in unread or "contact" in unread and section["type"] == "personal"]
++    unread_ids = {node["id"] for node, _ in iter_nodes({"sections": unread_sections})}
++    unread_kinds = {section["type"] for section in unread_sections} | {kind for kind, hit in (
++        ("personal", "contact" in unread), ("skills", any(re.search(skill_word, section.get("title", ""), re.I) for section in unread_sections))) if hit}
++    unread_issues = [issue for issue in issues if issue["rule"].startswith("missing-") and (issue["nodeId"] in unread_ids or issue.get("sectionType") in unread_kinds)]
++    withheld = {issue["rule"] for issue in unread_issues}
++    issues = [issue for issue in issues if issue not in unread_issues]
+ 
+     consistency = consistency_analysis(resume)
++    charged: set[str] = set()  # One inconsistency costs once, however many fields it touches.
+     for finding in consistency["findings"]:
+         if finding["rule"] in {"location-format", "date-range-separator", "mixed-month-style", "mixed-bullet-terminal-punctuation"}:
+-            issues.append(_issue(finding["rule"], "minor", finding["nodeId"], finding["field"], "Use a consistent convention", finding["message"], "Review equivalent fields and choose one consistent convention without changing facts.", 2))
++            issues.append(_issue(finding["rule"], "minor", finding["nodeId"], finding["field"], "Use a consistent convention", finding["message"], "Review equivalent fields and choose one consistent convention without changing facts.", 0 if finding["rule"] in charged else 2))
++            charged.add(finding["rule"])
+     for fragment in text_fragments(resume):
+         if fragment["field"] in {"organization", "role", "degree", "date", "text", "value"} and PLACEHOLDER_VALUE.fullmatch(fragment["text"].strip()):
+             issues.append(_issue("placeholder-content", "critical", fragment["nodeId"], fragment["field"], "Replace unfinished placeholder content", "This visible field is a placeholder, not usable resume evidence.", "Supply the supported detail or remove an optional unfinished field.", 5))
+@@ -1171,7 +1261,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+         issue["status"] = "needs-review" if heuristic else "needs-work"
+         if heuristic:
+             issue["penalty"] = 0
+-    malformed = any(issue["rule"] in {"invalid-name-content", "unplaced-import-content", "page-overflow"} for issue in issues)
++    malformed = any(issue["rule"] in {"invalid-name-content", "page-overflow"} or issue["rule"] == "unplaced-import-content" and issue["severity"] == "critical" for issue in issues)
+     score_ceiling = min(writing_ceiling, 39 if malformed else 59 if any(issue["severity"] == "critical" for issue in issues) else 100)
+     remaining_before_ceiling = max(0, 100 - sum(issue["penalty"] for issue in issues))
+     if remaining_before_ceiling > score_ceiling:
+@@ -1195,15 +1285,20 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+     penalty = 100 - remaining
+     counts = {severity: sum(issue["severity"] == severity for issue in issues) for severity in severity_order}
+     checks = _resume_checklist(resume, issues, page_fit, bullet_lines, today, bullet_layouts)
++    for item in checks:
++        if item["id"] in withheld and item["status"] == "pass":
++            item.update(status="not-checked", message="Couldn't read from your file.")
++    not_scored = not_scored_reason(resume)
+     objective_complete = (
+-        not any(item["evaluator"] == "rule" and item["status"] == "not-checked" for item in checks)
++        not not_scored and not any(item["evaluator"] == "rule" and item["status"] == "not-checked" for item in checks)
+         and all(bullet["id"] in (bullet_lines or {}) for bullet in evidence_bullets)
+     )
      return {
-         "score": 100 - penalty,
+-        "score": 100 - penalty,
++        "score": None if not_scored else 100 - penalty,
++        "notScored": not_scored,
          "possible": 100,
 -        "rulesetVersion": "resume-score-8",
 -        "rubricVersion": "resume-score-8",
-+        "rulesetVersion": "resume-score-9",
-+        "rubricVersion": "resume-score-9",
++        "rulesetVersion": "resume-score-10",
++        "rubricVersion": "resume-score-10",
          "checklistVersion": "resume-checklist-2",
          "checks": checks,
          "scoreKind": "objective-checks",
-@@ -1218,7 +1206,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1218,7 +1313,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
          "issues": issues,
          "counts": counts,
          "consistency": consistency,
 -        "explanation": f"Objective checks start at 100 and subtract the listed rule deductions once. Critical missing essentials or placeholders cap this score at 59; unplaced text, malformed names or verified page overflow cap it at 39. Wording screens and requests to review detail, numbers or possible repetition do not deduct points. A high objective score does not establish strong content: AI content checks remain unassessed until a current assessment is available. The ceiling deduction reconciles to the total. Checked as of {today.isoformat()}; future roles do not need accomplishments yet. GPA, prestige and seniority do not determine this score. This is not an employer ATS score.",
-+        "explanation": f"Objective checks start at 100 and subtract the listed rule deductions once. Critical missing essentials or placeholders cap this score at 59; unplaced text, malformed names or verified page overflow cap it at 39. Wording screens, bullet line-ending fit and requests to review detail, numbers or possible repetition do not deduct points. A high objective score does not establish strong content: AI content checks remain unassessed until a current assessment is available. The ceiling deduction reconciles to the total. Checked as of {today.isoformat()}; future roles do not need accomplishments yet. GPA, prestige and seniority do not determine this score. This is not an employer ATS score.",
++        "explanation": f"Objective checks start at 100 and subtract the listed rule deductions once. Critical missing essentials or placeholders cap this score at 59; half or more of the text unplaced, malformed names or lines that collide cap it at 39. A second page costs points only early in a career. Experience bullets with no number, scale or result cost points in proportion to their share; a qualitative result counts. Wording screens, bullet line-ending fit and requests to review detail or possible repetition do not deduct points. A high objective score does not establish strong content: AI content checks remain unassessed until a current assessment is available. The ceiling deduction reconciles to the total. Checked as of {today.isoformat()}; future roles do not need accomplishments yet. GPA, prestige and seniority do not determine this score. This is not an employer ATS score.",
      }
  
  
-@@ -1592,56 +1580,142 @@ STOPWORDS = {
+@@ -1343,6 +1438,19 @@ def _date_index(value: str) -> int | None:
+     return int(year.group(1)) * 12 + month
+ 
+ 
++def career_years(resume: dict[str, Any], today: date) -> float | None:
++    """Years since the latest finished education (0 while still studying), else since the earliest dated role; None if undated."""
++    now = today.year * 12 + today.month
++    points = {kind: [dates for section in resume["sections"] if not section.get("hidden") for entry in section.get("entries", [])
++                     if entry.get("type") == kind and not entry.get("hidden")
++                     and (dates := [index for part in re.split(r"\s*(?:–|—|\bto\b|-(?!\d{2}\b))\s*", entry.get("date", "")) if (index := _date_index(part))])]
++              for kind in ("education", "experience")}
++    if any(dates[-1] > now for dates in points["education"]):
++        return 0
++    start = max((dates[-1] for dates in points["education"]), default=None) or min((dates[0] for dates in points["experience"]), default=None)
++    return None if start is None else (now - start) / 12
++
++
+ def experience_starts_in_future(entry: dict[str, Any], today: date) -> bool:
+     value = _normalize_horizontal_whitespace(entry.get("date", ""))
+     interval = DATE_RANGE.fullmatch(value)
+@@ -1504,12 +1612,8 @@ def deterministic_resume_audit(
+         if opener and len(nodes) > 1:
+             for bullet in nodes[1:]:
+                 add(_audit_item("language", "repeated-opening-verb", bullet["id"], "text", "Repeated opening verb", f"“{opener.title()}” opens {len(nodes)} bullets.", status="Inconsistent", question="Can a different accurate verb describe this action without strengthening ownership?"))
+-    for index, (left, _) in enumerate(bullets):
+-        left_text = re.sub(r"\W+", " ", left["text"].lower()).strip()
+-        for right, _ in bullets[index + 1:]:
+-            right_text = re.sub(r"\W+", " ", right["text"].lower()).strip()
+-            if min(len(left_text), len(right_text)) >= 40 and SequenceMatcher(None, left_text, right_text).ratio() >= 0.84:
+-                add(_audit_item("language", "near-duplicate-bullet", right["id"], "text", "Duplicate or near-duplicate bullet", "This bullet communicates nearly the same evidence as another bullet.", status="Inconsistent", question="Is there distinct evidence for this bullet?"))
++    for right in _near_duplicates([bullet for bullet, _ in bullets], 40):
++        add(_audit_item("language", "near-duplicate-bullet", right["id"], "text", "Duplicate or near-duplicate bullet", "This bullet communicates nearly the same evidence as another bullet.", status="Inconsistent", question="Is there distinct evidence for this bullet?"))
+     if len(sentence_styles) > 1 and bullets:
+         add(_audit_item("language", "mixed-bullet-sentence-style", bullets[0][0]["id"], "text", "Mixed fragment and sentence style", "Some bullets end with terminal punctuation while others do not.", status="Inconsistent", question="Choose one supported bullet style."))
+     for group, tenses in tense_groups.items():
+@@ -1592,56 +1696,149 @@ STOPWORDS = {
      "and", "or", "the", "a", "an", "to", "of", "for", "with", "in", "on", "at", "by", "from",
      "is", "are", "be", "will", "you", "your", "our", "we", "this", "that", "as", "into", "across",
      "role", "candidate", "ability", "strong", "excellent", "skills", "experience",
@@ -1714,11 +2371,14 @@ index f261e43..e5033e0 100644
 +# Reviewed investment-banking vocabulary: each term with wordings that mean the same thing. Both the
 +# job description and the resume are normalised with it, so "DCF" matches "discounted cash flow".
 +JOB_TERMS = {
-+    "M&A": ("M&A", "mergers and acquisitions", "mergers & acquisitions", "merger and acquisition", "buy-side", "sell-side", "buyside", "sellside"),
++    # Buy-side or sell-side alone also describes research and trading; only a deal context means M&A.
++    "M&A": ("M&A", "mergers and acquisitions", "mergers & acquisitions", "merger and acquisition",
++            *(f"{side} {deal}" for side in ("buy-side", "sell-side", "buyside", "sellside", "buy side", "sell side")
++              for deal in ("M&A", "process", "processes", "mandate", "mandates", "transaction", "transactions", "advisory", "deal", "deals"))),
 +    "DCF": ("DCF", "DCFs", "discounted cash flow", "discounted cash flows"),
 +    "LBO": ("LBO", "LBOs", "leveraged buyout", "leveraged buyouts", "leveraged buy-out"),
 +    "comps": ("comps", "comparable companies", "comparable company", "trading comps", "trading comparables"),
-+    "precedent transactions": ("precedent transactions", "precedent transaction", "precedents"),
++    "precedent transactions": ("precedent transactions", "precedent transaction"),
 +    "Capital IQ": ("Capital IQ", "CapIQ", "Cap IQ", "S&P Capital IQ"),
 +    "FactSet": ("FactSet",),
 +    "Bloomberg": ("Bloomberg", "Bloomberg Terminal"),
@@ -1728,13 +2388,14 @@ index f261e43..e5033e0 100644
 +                           "three-statement model", "three-statement models", "3-statement model", "3-statement models", "three statement model"),
 +    "valuation": ("valuation", "valuations"),
 +    "accretion/dilution": ("accretion/dilution", "accretion / dilution", "accretion-dilution", "accretion and dilution"),
-+    "pitch books": ("pitch books", "pitch book", "pitchbooks"),
++    "pitch books": ("pitch books", "pitch book", "pitchbooks", "pitchbook"),
 +    "intern": ("intern", "interns", "internship", "internships"),
 +    "bachelor's degree": ("bachelor's degree", "bachelors degree", "bachelor's", "bachelors", "bachelor", "B.S.", "B.A.", "undergraduate degree"),
 +    "attention to detail": ("attention to detail", "detail-oriented", "detail oriented"),
 +}
 +NON_SKILL_TERMS = {"intern", "bachelor's degree", "attention to detail"}
-+IMPLIED_TERMS = {"valuation": ("DCF", "comps", "precedent transactions")}  # a valuation method evidences valuation work
++# A valuation method evidences valuation work; a modeled DCF or LBO evidences financial modeling.
++IMPLIED_TERMS = {"valuation": (("DCF", "comps", "precedent transactions"), None), "financial modeling": (("DCF", "LBO"), r"\bmodel")}
 +_TERM_LOOKUP = {" ".join(alias.lower().split()): term for term, aliases in JOB_TERMS.items() for alias in aliases}
 +_TERM_PATTERN = re.compile(r"(?<![\w+#&])(?:" + "|".join(re.escape(alias).replace(r"\ ", r"\s+") for alias in sorted(_TERM_LOOKUP, key=len, reverse=True)) + r")(?![\w+#&])", re.I)
 +_PROTECTED_PHRASES = re.compile(r"\b(?:" + "|".join(re.escape(alias) for alias in _TERM_LOOKUP if " and " in alias) + r"|financial planning and analysis)\b", re.I)
@@ -1762,14 +2423,17 @@ index f261e43..e5033e0 100644
 +    found: dict[str, list[str]] = {}
 +
 +    def replace(match):
++        if match[0] == "PitchBook":  # the data provider, not pitch books
++            return match[0]
 +        term = _TERM_LOOKUP[" ".join(match[0].lower().split())]
 +        if match[0] not in found.setdefault(term, []):
 +            found[term].append(match[0])
 +        return f" {_term_token(term)} "
++    original = text
 +    text = _TERM_PATTERN.sub(replace, text.replace("’", "'"))
-+    for implied, sources in IMPLIED_TERMS.items() if evidence else ():
++    for implied, (sources, cue) in IMPLIED_TERMS.items() if evidence else ():
 +        source = next((term for term in sources if term in found), None)
-+        if implied not in found and source:
++        if implied not in found and source and (not cue or re.search(cue, original, re.I)):
 +            found[implied] = found[source]
 +            text += f" {_term_token(implied)}"
 +    return " ".join(text.split()), found
@@ -1854,8 +2518,12 @@ index f261e43..e5033e0 100644
              continue
          leading_scope = re.match(r"^(required|preferred)\s+", text, re.I)
          if leading_scope:
-@@ -1662,12 +1736,11 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1660,14 +1857,15 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+         elif re.search(r"\b(?:seeks?|seeking|hiring|looking for)\b", text, re.I):
+             continue
          text = re.sub(r"^(?:must (?:have|possess|be)|required|preferred)\s*:?\s*", "", text, flags=re.I)
++        # "The ideal candidate will have ..." introduces the requirement; it is not part of it.
++        text = re.sub(r"^(?:the\s+)?(?:ideal\s+|successful\s+)?(?:candidates?|applicants?|you)\s+(?:will\s+|should\s+|must\s+)?(?:have|possess|bring)\s+", "", text, flags=re.I)
          if not text:
              continue
 -        if len(text) > 500:
@@ -1869,7 +2537,7 @@ index f261e43..e5033e0 100644
          if re.search(r"\b(?:benefits|paid (?:holidays|leave|time off)|equal opportunity|salary|compensation)\b", text, re.I):
              unsupported = True
          if unsupported:
-@@ -1676,16 +1749,21 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1676,16 +1874,23 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
              # AND produces separate checks; OR remains one alternative group. Oxford-comma
              # alternatives (Excel, Python, or SQL) belong to one group, not three demands.
              text = re.sub(r"\band/or\b", "or", text, flags=re.I)
@@ -1881,6 +2549,8 @@ index f261e43..e5033e0 100644
 -            if "," in split_text and re.search(r"\bor\b", split_text, re.I) and not re.search(r"\band\b", split_text, re.I):
 +            # Finance disciplines and parenthetical examples ("(DCF, LBO, comps)") stay whole.
 +            split_text = _PROTECTED_PHRASES.sub(lambda match: re.sub(r"\band\b", "\x00", match[0], flags=re.I), text)
++            # "written and verbal communication skills" is one skill wherever it sits in a sentence.
++            split_text = re.sub(r"\b(written|verbal|oral)\s+and\s+(?=(?:written|verbal|oral)\b)", "\\1 \x00 ", split_text, flags=re.I)
 +            split_text = re.sub(r"\([^()]*\)", lambda match: re.sub(r"\band\b", "\x00", re.sub(r"\bor\b", "\x02", match[0].replace(",", "\x01"), flags=re.I), flags=re.I), split_text)
 +            parts = re.split(r",\s*(?:and\s+)?|\s+and\s+", split_text, flags=re.I)
 +            # "Strong written and verbal communication skills" is one skill with two adjectives.
@@ -1899,7 +2569,7 @@ index f261e43..e5033e0 100644
          # Carry shared qualifications across a list: accounting alone cannot satisfy
          # "a degree in finance or accounting", nor SQL alone a duration requirement.
          qualifier = re.match(r"^(.+?\bdegree\s+in\s+|(?:at least\s+)?\d+\+?\s+years?(?:\s+of)?\s+experience\s+(?:in|with)\s+|(?:advanced|expert)\s+)", text, re.I)
-@@ -1703,7 +1781,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1703,7 +1908,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
                  if prefix and not part.lower().startswith(prefix.lower()):
                      part = prefix + part
                  option = part if unsupported else _job_requirement_text(part)
@@ -1909,7 +2579,7 @@ index f261e43..e5033e0 100644
                      options.append(option)
              if not options:
                  continue
-@@ -1718,6 +1797,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1718,6 +1924,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
              else:
                  category = "responsibility"
              item = {"text": " or ".join(options), "category": category, "tools": tool_hits, "scope": group_scope,
@@ -1918,7 +2588,7 @@ index f261e43..e5033e0 100644
                      "alternatives": options, "sourceText": raw.strip(), "excluded": unsupported}
              existing = requirements.get(key)
              if existing is None and len(requirements) >= 80:
-@@ -1727,70 +1808,137 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1727,70 +1935,152 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
      return [{"id": f"req-{index + 1}", **item} for index, item in enumerate(requirements.values())]
  
  
@@ -1980,6 +2650,18 @@ index f261e43..e5033e0 100644
 +    return locations
 +
 +
++def _term_list(text: str) -> bool:
++    """A keyword list rather than prose: no opening action verb, and short separated items or mostly known terms."""
++    words = text.split()
++    opener = words[0].lower().strip(",.") if words else ""
++    if not opener or opener in STRONG_VERBS or opener.endswith("ed"):
++        return False
++    items = [item for item in re.split(r"[,|•·]", text) if item.strip()]
++    tokens = _job_terms(text)[0].split()
++    return (len(items) >= 3 and all(len(item.split()) <= 4 for item in items)
++            or len(tokens) >= 3 and sum(token.startswith("ib_") for token in tokens) * 2 >= len(tokens))
++
++
 +def _resume_gpa(fragment: dict[str, str]) -> float | None:
 +    match = (re.match(r"(\d\.\d{1,2})\b", fragment["text"]) if fragment["field"] == "gpa"
 +             else re.search(r"\bgpa\b\W{0,3}(\d\.\d{1,2})", fragment["text"], re.I))
@@ -2005,8 +2687,9 @@ index f261e43..e5033e0 100644
 +        raw = " ".join(clause for clause in re.split(r"[;!?]|(?<!\b[A-Za-z])\.(?!\d)|\bbut\b", fragment["text"], flags=re.I)
 +                       if not re.search(r"\b(?:no|not|never|without|lack(?:s|ing)?)\b", clause, re.I))
 +        canon, found = _job_terms(raw, evidence=True)
++        location = locations.get(fragment["nodeId"])
 +        fragments.append({**fragment, "raw": raw, "canon": canon, "found": found, "tokens": _requirement_tokens(canon),
-+                          "location": locations.get(fragment["nodeId"])})
++                          "location": location, "listed": location == "skills" or _term_list(raw)})
 +    gpas = [(gpa, fragment) for fragment in all_fragments if (gpa := _resume_gpa(fragment)) is not None]
      weighted_total = weighted_earned = 0.0
 -    category_weight = {"must-have": 3.0, "preferred": 1.5, "tool": 2.0, "seniority": 2.0, "responsibility": 1.0}
@@ -2041,16 +2724,18 @@ index f261e43..e5033e0 100644
 +                score, option = max(((_job_evidence_score(option, fragment), option) for option in options), key=lambda item: item[0])
                  if score:
 -                    ranked.append((score, fragment))
-+                    ranked.append((score, option, fragment))
-             ranked.sort(key=lambda item: item[0], reverse=True)
+-            ranked.sort(key=lambda item: item[0], reverse=True)
 -            best = ranked[0][0] if ranked else 0.0
 -            evidence = [dict(fragment, confidence=round(score, 2)) for score, fragment in ranked[:3] if score >= 0.25]
 -            if best == 1:
 -                status, earned, reason = "matched", 1.0, "Explicit wording supports this requirement or one of its alternatives; this does not verify proficiency."
 -            elif best >= 0.25:
 -                status, earned, reason = "partial", 0.5, "Related wording exists, but the complete requirement is not demonstrated."
++                    ranked.append((score, option, fragment))
++            # Equal scores: wording in use beats a list, and work experience beats coursework.
++            ranked.sort(key=lambda item: (item[0], not item[2]["listed"], item[2]["location"] == "experience"), reverse=True)
 +            best = ranked[0] if ranked else (0.0, None, None)
-+            outside_skills = next((item for item in ranked if item[2]["location"] != "skills"), (0.0, None, None))
++            outside_skills = next((item for item in ranked if not item[2]["listed"]), (0.0, None, None))
 +            software = all(option["tokens"] and option["tokens"] <= SOFTWARE_TOKENS for option in options)
 +            evidence = [{"nodeId": fragment["nodeId"], "field": fragment["field"], "text": fragment["text"], "confidence": round(score, 2)}
 +                        for score, _, fragment in ranked[:3] if score >= 0.25]
@@ -2059,7 +2744,8 @@ index f261e43..e5033e0 100644
 +                decisive = outside_skills if outside_skills[0] == 1 else best
 +                status, reason = "matched", "Explicit wording supports this requirement or one of its alternatives; this does not verify proficiency."
 +            elif best[0] == 1:
-+                status, reason = "partial", "Listed in Skills only. A role, project or degree that shows this in use would count fully."
++                status, reason = "partial", ("Listed in Skills only" if best[2]["location"] == "skills" else "Only in a list of terms") + \
++                    ". A role, project or degree that shows this in use would count fully."
 +            elif best[0] >= 0.25:
 +                status, reason = "partial", "Related wording exists, but the complete requirement is not demonstrated."
              else:
