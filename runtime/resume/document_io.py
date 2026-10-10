@@ -743,22 +743,32 @@ class _PdfRenderer:
         font, size = _pdf_font(role), role["sizePt"]
         parts = [(text, _pdf_contact_symbol_font(self.format["delimiter"]) if family else font, href, padding)
                  for text, family, href, padding in _contact_parts(personal, self.format)]
-        width = sum(pdfmetrics.stringWidth(text, face, size) + 2 * padding for text, face, _, padding in parts)
-        if width > self.content_width:
-            raise LayoutOverflow(personal["id"], "email", f"{personal['id']}.email must fit on one line.", axis="horizontal", overflow_pt=width - self.content_width)
-        self.need(role["lineHeightPt"], personal["id"], "email")
-        x = self.left if self.format["headerAlign"] == "left" else self.right - width if self.format["headerAlign"] == "right" else (self.left + self.right - width) / 2
-        for text, face, href, padding in parts:
-            x += padding
-            self.canvas.setFont(face, size)
-            self.canvas.setFillColor(HexColor(self.format["linkColor"]) if href else INK_COLOR)
-            self.canvas.drawString(x, self.y, text)
-            text_width = pdfmetrics.stringWidth(text, face, size)
-            if href:
-                self.canvas.linkURL(href, (x, self.y - size * .25, x + text_width, self.y + size), relative=0)
-            x += text_width + padding
-        self.canvas.setFillColor(INK_COLOR)
-        self.y -= role["lineHeightPt"]
+        width = lambda row: sum(pdfmetrics.stringWidth(text, face, size) + 2 * padding for text, face, _, padding in row)
+        # A long contact line (a full street address) flows onto a second line at a separator, never through one.
+        rows = [[]]
+        for index in range(0, len(parts), 2):  # values sit at even positions, each later one after its separator
+            joined = rows[-1] + parts[index - 1:index + 1] if index else [parts[index]]
+            if rows[-1] and width(joined) > self.content_width:
+                rows.append([parts[index]])
+            else:
+                rows[-1] = joined
+        widest = max(width(row) for row in rows)
+        if widest > self.content_width:
+            raise LayoutOverflow(personal["id"], "email", f"{personal['id']}.email must fit on one line.", axis="horizontal", overflow_pt=widest - self.content_width)
+        self.need(len(rows) * role["lineHeightPt"], personal["id"], "email")
+        for row in rows:
+            x = self.left if self.format["headerAlign"] == "left" else self.right - width(row) if self.format["headerAlign"] == "right" else (self.left + self.right - width(row)) / 2
+            for text, face, href, padding in row:
+                x += padding
+                self.canvas.setFont(face, size)
+                self.canvas.setFillColor(HexColor(self.format["linkColor"]) if href else INK_COLOR)
+                self.canvas.drawString(x, self.y, text)
+                text_width = pdfmetrics.stringWidth(text, face, size)
+                if href:
+                    self.canvas.linkURL(href, (x, self.y - size * .25, x + text_width, self.y + size), relative=0)
+                x += text_width + padding
+            self.canvas.setFillColor(INK_COLOR)
+            self.y -= role["lineHeightPt"]
         if self.format.get("groupWorkPreferences") == "on" and personal.get("workPreferences"):
             self.gap(self.spacing["detailGapPt"])
             self.centered(personal["workPreferences"], role, personal["id"], "workPreferences", one_line=True, left_aligned=self.format["headerAlign"] == "left")
