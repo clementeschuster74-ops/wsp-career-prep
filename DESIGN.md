@@ -286,7 +286,9 @@ never delays a result: state changes at once and the animation runs on top.
 
 Refined and restrained.
 
-- **Shape:** gently rounded (8px).
+- **Shape:** gently rounded (8px). On Progress (and the placement test it opens) the outlined
+  Secondary buttons are full pills sized to their label (`secondaryButton`): Study it, each topic's
+  next step, the mock interview card.
 - **Primary:** Ink Strong fill with Paper text, 13 to 14px medium, 36 to 40px tall; hover steps to
   Ink.
 - **Brand:** Bankers' Green fill with Paper text for the key action in a flow (for example starting

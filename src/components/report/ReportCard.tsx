@@ -143,7 +143,7 @@ function Dashboard() {
         </p>
         <div
           aria-hidden="true"
-          className="report-topic-head mt-3 grid grid-cols-[minmax(0,1fr)_132px_56px_minmax(110px,160px)_minmax(150px,auto)] gap-4 pb-2 text-[11.5px] text-muted"
+          className={cn('report-topic-head mt-3 pb-2 text-[11.5px] text-muted', TOPIC_COLUMNS)}
         >
           <span>Topic</span>
           <span>Level</span>
@@ -388,19 +388,28 @@ function topicAction(
   return null
 }
 
+// By topic's table columns, shared by its header and rows. A long topic name wraps rather than
+// being cut off.
+const TOPIC_COLUMNS = 'grid grid-cols-[minmax(9rem,1fr)_132px_56px_minmax(104px,0.5fr)_10rem] gap-4'
+
 function TopicRow({ grade: t }: { grade: TopicGrade }) {
   const action = topicAction(t, useProgress().drills)
   const avg = t.graded ? t.strength : null
-  const toGoal = Math.round(t.goalProgress * 100)
+  const started = t.practiced + t.essentialPracticed > 0
   return (
     // The topic name is the row's link (stretched over it); the action sits above it. Cells with
     // nothing yet (data-empty) show a dash in the table and drop out of the stacked phone row.
     <li>
-      <div className="report-topic relative -mx-2 grid grid-cols-[minmax(0,1fr)_132px_56px_minmax(110px,160px)_minmax(150px,auto)] items-center gap-4 rounded-lg px-2 py-3 transition-colors hover:bg-row">
+      <div
+        className={cn(
+          'report-topic relative -mx-2 items-center rounded-lg px-2 py-3 transition-colors hover:bg-row',
+          TOPIC_COLUMNS,
+        )}
+      >
         <button
           type="button"
           onClick={() => navigate(questionsUrl({ ...ALL, yours: true, topic: t.topic }))}
-          className="min-w-0 truncate text-left text-[14px] font-medium text-ink-strong after:absolute after:inset-0"
+          className="min-w-0 text-left text-[14px] font-medium break-words text-ink-strong after:absolute after:inset-0"
         >
           {t.topic}
         </button>
@@ -427,13 +436,22 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
           <span aria-hidden="true" className="hidden text-muted max-[760px]:inline">
             Avg{' '}
           </span>
-          {avg === null ? <span className="text-muted">—</span> : avg.toFixed(1)}
+          {avg === null ? (
+            <>
+              <span aria-hidden="true" className="text-muted">
+                —
+              </span>
+              <span className="sr-only">none yet</span>
+            </>
+          ) : (
+            avg.toFixed(1)
+          )}
         </span>
-        {toGoal > 0 ? (
+        {started ? (
           <span className="min-w-0">
             <Bar value={t.goalProgress} className="h-1.5" />
             <span className="mt-1 block text-[11.5px] text-muted tabular-nums">
-              {toGoal}% to goal
+              {Math.round(t.goalProgress * 100)}% to goal
             </span>
           </span>
         ) : (
@@ -447,7 +465,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
               type="button"
               aria-label={`${action.label}: ${t.topic}`}
               onClick={() => navigate(action.to)}
-              className={cn(secondaryButton, 'rounded-full px-3.5')}
+              className={secondaryButton}
             >
               {action.label}
               <ArrowRight className="size-3.5" strokeWidth={2} />

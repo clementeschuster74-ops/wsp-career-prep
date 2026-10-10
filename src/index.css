@@ -2326,22 +2326,20 @@ select {
   }
 }
 /* Below tablet width each topic row stacks: the name, then level and score, then the bar with the
-   action's pill at its end. A cell with nothing yet drops out, so the pill moves up beside the
-   level. */
+   action's pill at its end. An empty score keeps its place; when nothing is practiced the score and
+   bar both drop out, so the pill moves up beside the level. */
 @media (max-width: 760px) {
   .report-topic-head {
     display: none;
   }
   .report-topic {
     /* A steady action column keeps every bar the same length */
-    grid-template-columns: minmax(0, 1fr) minmax(max-content, 9.5rem);
+    grid-template-columns: minmax(0, 1fr) minmax(max-content, 10rem);
     gap: 8px 12px;
     padding-block: 14px;
   }
   .report-topic > button {
     grid-column: 1 / -1;
-    white-space: normal;
-    overflow: visible;
   }
   /* The name's link stretches over the whole row, so the row is its touch target */
   .app-workspace .report-topic > button:first-child {
@@ -2351,6 +2349,10 @@ select {
     justify-self: end;
   }
   .report-topic > span[data-empty] {
+    visibility: hidden;
+  }
+  .report-topic > span[data-empty]:has(+ span[data-empty]),
+  .report-topic > span[data-empty] + span[data-empty] {
     display: none;
   }
   .report-topic > span:last-child button {
