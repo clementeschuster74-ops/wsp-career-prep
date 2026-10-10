@@ -51,11 +51,11 @@ class SessionTests(unittest.TestCase):
         def opener(request, timeout):
             sent.append(json.loads(request.data)['session']['instructions'])
             return Response(json.dumps({'session': {'id': 'live_1'}, 'transport': {'sdp': 'answer'}}).encode())
-        for mode in ['chat', 'study', 'mock']:
+        for mode in ['chat', 'study', 'mock', 'resume']:
             live_voice.start_session('offer', {'OPENAI_API_KEY': KEY}, opener, live_voice.StartLimiter(), mode)
-        chat, study, mock = sent
+        chat, study, mock, resume = sent
         self.assertIn('Do not delegate to the backend when: the candidate greets you', chat)
-        for relay, role in [(study, 'study-session tutor'), (mock, 'mock interviewer')]:
+        for relay, role in [(study, 'study-session tutor'), (mock, 'mock interviewer'), (resume, 'resume coach')]:
             self.assertIn(role, relay)
             self.assertIn('every candidate turn goes to the backend', relay)
             self.assertIn('exactly as written, word for word', relay)

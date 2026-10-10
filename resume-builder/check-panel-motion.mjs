@@ -41,7 +41,7 @@ try {
               interrupted = true;
             }
             const panel = document.querySelector('#workspace-editor');
-            const nav = document.querySelector('.workspace-navigation button'); // The first tab.
+            const nav = document.querySelector('.workspace-navigation');
             const target = document.querySelector('#preview .is-selected');
             const outline = document.querySelector('#preview-selection-frame');
             const rect = target.getBoundingClientRect(), border = outline.getBoundingClientRect();

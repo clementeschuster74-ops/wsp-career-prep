@@ -1,9 +1,9 @@
 """GPT-Live voice for the AI Coach: session start, and client delegation answered by DeepSeek.
 
 GPT-Live only listens and speaks. In chat, delegated turns are answered here through the Coach's
-DeepSeek path. In a study session or mock interview the browser runs each turn through the same
-/api/session or /api/interview call as a typed message (DeepSeek too), so the session only needs
-that mode's instructions: relay every candidate turn and say the reply as written.
+DeepSeek path. In a study session, mock interview or the Resume Builder's Coach the browser runs each
+turn through the same /api/session, /api/interview or Resume Coach call as a typed message, so the
+session only needs that mode's instructions: relay every candidate turn and say the reply as written.
 
 OPENAI_API_KEY stays in this process. The browser receives only the session ID and the SDP answer
 (https://developers.openai.com/api/docs/guides/voice-webrtc?api=live).
@@ -47,7 +47,7 @@ Wait for the backend result before answering. Never guess or invent questions, a
 VOICE_NOTE = ('\n\n[Live voice: the request above is a speech transcript and may contain recognition mistakes. '
               'Reply in at most three short spoken sentences of plain text, with no markdown, lists, tables or links. '
               'Keep finance acronyms such as DCF, EV, EBITDA, LBO, WACC and M&A in capitals.]')
-# Study sessions and mock interviews: the app's tutor or interviewer decides every word.
+# Study sessions, mock interviews and the Resume Coach: the app's tutor, interviewer or coach decides every word.
 RELAY = """# Role and personality
 You are the voice of the Wall Street Prep AI Coach's {role}. You only listen and speak: the app decides what to say. Speak calmly and clearly, at an even pace. Say finance acronyms such as DCF, EV, EBITDA, LBO, WACC and M&A letter by letter.
 
@@ -68,6 +68,8 @@ MODES = {
                           pause='Candidates explaining a concept pause to think: wait for them to finish.'),
     'mock': RELAY.format(role='mock interviewer', session='mock interview',
                          pause='Candidates pause to think mid-answer: let them finish their answer.'),
+    'resume': RELAY.format(role='resume coach', session='resume coaching conversation',
+                           pause='Candidates pause to recall their experience: let them finish.'),
 }
 
 UNAVAILABLE = "The coach's answer engine, DeepSeek, isn't configured on this server, so I can't answer that by voice right now."

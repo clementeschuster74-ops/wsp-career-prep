@@ -1,18 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { cn } from '@/lib/utils'
+import { paceOrb, type OrbState } from '@/lib/orb'
+import './Orb.css'
 
-// The voice-mode "interviewer": a blue gradient sphere with slow-drifting cloud highlights.
-// speaking = the interviewer is talking (shimmer and pulse); listening = the student is talking
-// (slow breathing; `level` 0–1 swells it while words are arriving); thinking = between turns.
-export type OrbState = 'speaking' | 'listening' | 'thinking'
-
-// How fast each state runs the breathing loop and the clouds, against their base speeds.
-const RATE: Record<OrbState, [orb: number, clouds: number]> = {
-  speaking: [2.9, 3],
-  listening: [1, 1],
-  thinking: [2, 1],
-}
-
+// The voice-mode "interviewer": a blue gradient sphere with slow-drifting cloud highlights (`level`
+// 0–1 swells it while the student's words are arriving).
 export function Orb({
   state,
   level = 0,
@@ -24,13 +15,8 @@ export function Orb({
   size?: number | string
 }) {
   const ref = useRef<HTMLDivElement>(null)
-  // Changing speed from where the loops are, rather than swapping animations, eases the orb from
-  // one state into the next.
   useEffect(() => {
-    const orb = ref.current
-    const [own, clouds] = RATE[state]
-    for (const a of orb?.getAnimations?.({ subtree: true }) ?? [])
-      a.updatePlaybackRate((a.effect as KeyframeEffect).target === orb ? own : clouds)
+    if (ref.current) paceOrb(ref.current, state)
   }, [state])
   return (
     <div
@@ -45,14 +31,7 @@ export function Orb({
       className="transition-transform duration-300 ease-out"
       style={{ width: size, height: size, transform: `scale(${1 + level * 0.07})` }}
     >
-      <div
-        ref={ref}
-        className={cn(
-          'orb size-full overflow-hidden rounded-full',
-          state === 'speaking' && 'orb-speaking',
-          state === 'thinking' && 'orb-thinking',
-        )}
-      >
+      <div ref={ref} className={`orb orb-${state}`}>
         <span className="orb-cloud orb-cloud-a" />
         <span className="orb-cloud orb-cloud-b" />
         <span className="orb-cloud orb-cloud-c" />

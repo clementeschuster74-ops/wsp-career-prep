@@ -1,4 +1,6 @@
-// Isolated browser and synthetic audio only; never accesses a microphone or provider.
+// The Resume Coach's voice is the AI Coach's (wsp-voice.mjs): GPT-Live through the gateway, its orb,
+// and each turn run as a Coach message. Isolated browser with a synthetic microphone, WebRTC peer and
+// Coach reply; never accesses a microphone or provider.
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -15,70 +17,64 @@ const check = (condition, message) => {
 try {
   const context = await browser.newContext({ viewport: { width: 1366, height: 1000 } });
   await context.addInitScript(() => {
-    const state = window.__voiceCheck = { requests: 0, tracks: [], sockets: [], audio: [], worklets: [], timers: new Set(), pending: null, hold: true };
-    const originalTimeout = window.setTimeout.bind(window), originalClear = window.clearTimeout.bind(window);
-    window.setTimeout = (callback, delay, ...args) => {
-      const voiceTimer = new Error().stack.includes('/voice.mjs:');
-      const id = originalTimeout(() => { state.timers.delete(id); callback(...args); }, delay);
-      if (voiceTimer) state.timers.add(id);
-      return id;
-    };
-    window.clearTimeout = id => { state.timers.delete(id); originalClear(id); };
+    const state = window.__voiceCheck = { requests: 0, tracks: [], peers: [], audio: [], sent: [], pending: null, hold: true };
     Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => {
       state.requests++;
-      const track = { enabled: true, stopped: false, stop() { this.stopped = true; }, addEventListener() {} };
+      const track = { enabled: true, stopped: false, stop() { this.stopped = true; } };
       state.tracks.push(track);
       const stream = { getTracks: () => [track], getAudioTracks: () => [track] };
       if (state.hold) return new Promise(resolve => { state.pending = () => { state.pending = null; resolve(stream); }; });
       return stream;
     } }, configurable: true });
-    const node = () => ({ connect() {}, disconnect() { this.disconnected = true; }, gain: { value: 1 }, port: {}, frequencyBinCount: 1024, getByteFrequencyData(a) { a.fill(0); }, getFloatTimeDomainData(a) { a.fill(0); } });
     window.AudioContext = class {
-      constructor() {
-        this.state = 'running'; this.sampleRate = 48000; this.currentTime = 0;
-        this.audioWorklet = { addModule: async url => {
-          // Fetch the real asset without running audio hardware; assert its URL/status below.
-          const response = await fetch(url);
-          state.worklets.push({ url: new URL(url, location.href).href, status: response.status });
-        } };
-        state.audio.push(this);
-      }
-      async resume() {}
+      constructor() { this.state = 'running'; state.audio.push(this); }
+      createAnalyser() { return { getFloatTimeDomainData(samples) { samples.fill(0); } }; }
+      createMediaStreamSource() { return { connect() {} }; }
       async close() { this.state = 'closed'; }
-      createMediaStreamSource() { return node(); }
-      createGain() { return node(); }
-      createAnalyser() { return node(); }
     };
-    window.AudioWorkletNode = class { constructor() { return node(); } };
-    window.WebSocket = class {
-      static OPEN = 1;
-      constructor(url) {
-        this.url = url; this.readyState = 0; this.bufferedAmount = 0; this.sent = [];
-        state.sockets.push(this);
-        queueMicrotask(() => { if (this.readyState === 0) { this.readyState = 1; this.onopen?.(); } });
+    // GPT-Live's side: the session starts once the answer is set and closes on session.close.
+    window.RTCPeerConnection = class extends EventTarget {
+      constructor() { super(); this.iceGatheringState = 'complete'; this.closed = false; state.peers.push(this); }
+      addTrack() {}
+      createDataChannel() {
+        const channel = this.channel = Object.assign(new EventTarget(), { readyState: 'connecting' });
+        channel.send = data => {
+          const event = JSON.parse(data);
+          state.sent.push(event);
+          if (event.type === 'session.close') queueMicrotask(() => this.emit({ type: 'session.closed', usage: { seconds: 1 } }));
+        };
+        channel.close = () => {
+          if (channel.readyState === 'closed') return;
+          channel.readyState = 'closed';
+          queueMicrotask(() => channel.dispatchEvent(new Event('close')));
+        };
+        return channel;
       }
-      send(data) {
-        const message = JSON.parse(data); this.sent.push(message);
-        if (message.setup) queueMicrotask(() => this.onmessage?.({ data: JSON.stringify({ setupComplete: {} }) }));
-      }
-      close() { this.readyState = 3; }
+      async createOffer() { return { type: 'offer', sdp: 'v=0 synthetic' }; }
+      async setLocalDescription(description) { this.localDescription = description; }
+      async setRemoteDescription() { this.channel.readyState = 'open'; queueMicrotask(() => this.emit({ type: 'session.started' })); }
+      emit(event) { if (this.channel.readyState === 'open') this.channel.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(event) })); }
+      close() { this.closed = true; this.channel?.close(); }
     };
   });
-  let tokenCalls = 0;
+  let sessionCalls = 0, modes = [], plasmaRequests = 0;
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
+    if (url.pathname.endsWith('/voice-orb.bundle.js')) plasmaRequests++;
     if (url.pathname === '/api/bootstrap') {
       const response = await route.fetch();
       const body = await response.json();
-      body.voice = { ...body.voice, configured: true };
+      body.ai = { ...body.ai, configured: true, renderer: { ...body.ai?.renderer, available: true } };
       return route.fulfill({ response, json: body });
     }
-    if (url.pathname === '/api/voice/live') {
-      tokenCalls++;
-      return route.fulfill({ json: { token: 'auth_tokens/synthetic-check', setup: { model: 'models/synthetic-check' } } });
+    if (url.pathname === '/coach-api/live/session') {
+      sessionCalls++;
+      modes.push(route.request().postDataJSON().mode);
+      return route.fulfill({ status: 201, json: { session: { id: 'live_synthetic' }, transport: { type: 'webrtc', sdp: 'v=0 answer' } } });
     }
-    if (url.pathname.startsWith('/api/')) return route.fulfill({ status: 503, json: { error: { message: 'Provider requests disabled in voice regression.' } } });
+    if (url.pathname === '/api/coach-run/start') return route.fulfill({ json: { state: 'complete', reply: 'Lead with the **deal size**.' } });
+    if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/coach-api/')) return route.fulfill({ status: 503, json: { error: { message: 'Provider requests disabled in voice regression.' } } });
     return route.continue();
   });
   const page = await context.newPage();
@@ -87,6 +83,7 @@ try {
   await page.goto(`${origin}/WSP%20Interview%20Prep.html#/resume-builder`);
   const frame = page.frameLocator('iframe[title="Resume Builder workspace"]');
   await frame.locator('#startup-status').waitFor({ state: 'hidden', timeout: 30000 });
+  const app = page.frames().find(item => item.url().includes('/resume-builder/'));
   await frame.locator('[data-library-open]').first().click();
   await frame.locator('#tab-ai').click();
   const input = frame.locator('#coach-input');
@@ -111,18 +108,21 @@ try {
       }
     }
     await page.setViewportSize({ width: 1366, height: 1000 });
-    await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
+    const expand = page.getByRole('button', { name: 'Expand sidebar', exact: true });
+    if (await expand.isVisible()) await expand.click();
     await page.locator('.sidebar-frame[data-resizing="false"]').waitFor();
   };
   const state = () => frame.locator('body').evaluate(() => ({
-    requests: __voiceCheck.requests, sockets: __voiceCheck.sockets.length,
+    requests: __voiceCheck.requests, peers: __voiceCheck.peers.map(peer => peer.closed),
     tracks: __voiceCheck.tracks.map(track => ({ enabled: track.enabled, stopped: track.stopped })),
-    audio: __voiceCheck.audio.map(audio => audio.state), socketStates: __voiceCheck.sockets.map(socket => socket.readyState),
-    timers: __voiceCheck.timers.size, worklets: __voiceCheck.worklets,
+    audio: __voiceCheck.audio.map(audio => audio.state), sent: __voiceCheck.sent,
   }));
+  const said = delegation => app.waitForFunction(id => __voiceCheck.sent.find(event => event.type === 'session.commentary.append' && event.delegation_id === id), delegation)
+    .then(handle => handle.jsonValue());
   let snapshot = await state();
-  check(snapshot.requests === 0 && snapshot.sockets === 0 && snapshot.audio.length === 0 && tokenCalls === 0, 'Voice stays off before explicit activation');
+  check(snapshot.requests === 0 && snapshot.peers.length === 0 && snapshot.audio.length === 0 && sessionCalls === 0, 'Voice stays off before explicit activation');
   check(!await frame.locator('#coach-live-session').isVisible(), 'Idle orb is hidden and the text composer is the default');
+  check(await frame.locator('#coach-mic + #coach-live').isVisible(), 'Voice sits after Dictate, as in the AI Coach composer');
   await capture('default-off');
   await frame.locator('#coach-live').click();
   await frame.locator('#coach-live-end').waitFor({ state: 'visible' });
@@ -133,18 +133,26 @@ try {
   snapshot = await state();
   check(snapshot.tracks[0].enabled === false, 'Mute during permission startup applies to the late-acquired track');
   check(await frame.locator('#coach-live-mute').getAttribute('aria-label') === 'Unmute microphone', 'Muted control exposes its correct accessible action');
+  check(sessionCalls === 1 && modes[0] === 'resume', 'Voice starts one GPT-Live session in the Resume Coach relay mode');
   await capture('live-muted');
   await frame.locator('#coach-live-mute').click();
   check((await state()).tracks[0].enabled, 'Unmute enables the existing microphone track');
   check(await frame.locator('#coach-live-mute').getAttribute('aria-label') === 'Mute microphone', 'Unmuted control exposes its correct accessible action');
-  await frame.locator('#coach-live-mute').click();
-  check(!(await state()).tracks[0].enabled, 'Mute disables the existing microphone track');
-  await frame.locator('#coach-live-mute').click();
+  check(await frame.locator('.voice-orb > .orb.orb-listening > .orb-cloud').count() === 3 && plasmaRequests === 0, 'The orb is the AI Coach orb, listening; no WebGL orb loads');
+  await frame.locator('body').evaluate(() => {
+    const peer = __voiceCheck.peers.at(-1);
+    peer.emit({ type: 'session.input_transcript.delta', delta: 'How should I show deal size?' });
+    peer.emit({ type: 'session.delegation.created', delegation: { id: 'd1' } });
+  });
+  check((await said('d1')).content === 'Lead with the deal size.', 'A spoken turn is answered by the Coach and said as written, without markdown');
+  const thread = frame.locator('#coach-messages');
+  check(await thread.getByText('How should I show deal size?').isVisible() && await thread.getByText('deal size', { exact: true }).isVisible(), 'The spoken turn and the Coach reply join the saved chat');
   check(await input.inputValue() === 'Synthetic unsent draft stays here.', 'Voice controls preserve the text draft');
   await frame.locator('#coach-live-end').click();
   await frame.locator('#coach-live').waitFor({ state: 'visible' });
   snapshot = await state();
-  check(snapshot.tracks.every(track => track.stopped) && snapshot.audio.every(value => value === 'closed') && snapshot.socketStates.every(value => value === 3) && snapshot.timers === 0, 'End releases tracks, socket, audio and voice timers');
+  check(snapshot.sent.some(event => event.type === 'session.close'), 'End closes the GPT-Live session gracefully');
+  check(snapshot.tracks.every(track => track.stopped) && snapshot.audio.every(value => value === 'closed') && snapshot.peers.every(Boolean), 'End releases the microphone, audio and peer');
   check(!await frame.locator('#coach-live-session').isVisible(), 'End hides the orb and restores the text composer');
   check(await input.inputValue() === 'Synthetic unsent draft stays here.', 'End preserves the unsent draft');
   await capture('ended');
@@ -152,19 +160,21 @@ try {
   await frame.locator('#coach-live').click();
   await frame.locator('#coach-live-label').filter({ hasText: /^Listening$/ }).waitFor();
   snapshot = await state();
-  check(snapshot.requests === 2 && snapshot.sockets === 2 && snapshot.tracks[1].enabled && !snapshot.tracks[1].stopped, 'Voice after End creates a fresh usable session');
-  await page.getByRole('button', { name: 'Report Card', exact: true }).click();
-  await page.getByRole('heading', { name: 'Report Card', exact: true }).waitFor();
+  check(snapshot.requests === 2 && sessionCalls === 2 && snapshot.tracks[1].enabled && !snapshot.tracks[1].stopped, 'Voice after End creates a fresh usable session');
+  await input.fill('Make it shorter.');
+  await input.press('Enter');
+  check((await said(null)).content === 'Lead with the deal size.' && await input.inputValue() === '', 'Typing while voice is on runs a Coach turn and voice says the reply');
+  await input.fill('Synthetic unsent draft stays here.');
+  await page.getByRole('button', { name: 'Progress', exact: true }).click();
+  await page.getByRole('heading', { name: 'Progress', exact: true }).waitFor();
   snapshot = await state();
-  check(snapshot.tracks.every(track => track.stopped) && snapshot.audio.every(value => value === 'closed') && snapshot.socketStates.every(value => value === 3) && snapshot.timers === 0, 'Sidebar navigation releases all voice resources');
+  check(snapshot.tracks.every(track => track.stopped) && snapshot.audio.every(value => value === 'closed') && snapshot.peers.every(Boolean), 'Sidebar navigation releases all voice resources');
   await page.getByRole('button', { name: 'Resume Builder', exact: true }).click();
   check(await input.isVisible() && await input.inputValue() === 'Synthetic unsent draft stays here.', 'Returning to Resume Builder preserves the text composer and draft');
-  check((await state()).requests === 2 && !await frame.locator('#coach-live-session').isVisible(), 'Returning to Resume Builder never restarts voice automatically');
-  check(snapshot.worklets.length === 2 && snapshot.worklets.every(item => item.url === `${origin}/resume-builder/voice-capture.worklet.js` && item.status === 200), 'Voice loads the real relative worklet successfully through the gateway');
-  check(tokenCalls === 2, 'Only two explicit synthetic voice starts request tokens');
+  check((await state()).requests === 2 && sessionCalls === 2 && !await frame.locator('#coach-live-session').isVisible(), 'Returning to Resume Builder never restarts voice automatically');
   check(errors.length === 0, `No browser exceptions: ${errors.join('; ')}`);
   assert.deepEqual(failures, [], 'Voice lifecycle regression failures');
-  console.log('PASS: default-off, preserved draft, explicit start, pending-permission mute, mute/unmute, End cleanup, fresh restart, navigation cleanup, relative worklet 200. Synthetic audio/providers and isolated storage only.');
+  console.log('PASS: default-off, Voice after Dictate, resume relay mode, pending-permission mute, AI Coach orb, spoken and typed turns through the Coach, graceful End, fresh restart, navigation cleanup. Synthetic audio, peer and provider only.');
 } finally {
   await browser.close();
 }

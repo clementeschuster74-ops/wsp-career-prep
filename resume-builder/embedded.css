@@ -109,9 +109,22 @@ html, body { min-width: 0; }
 @media (forced-colors: none) {
   :root #skip-resume-duplicate:checked { color: var(--button-primary-fg); border-color: var(--color-action); }
 }
-/* Gemini live voice was removed (its issuer is gone); dictation stays. */
-:root .coach-composer #coach-live { display: none; }
-:root #coach-orb-toggle[hidden] { display: none; }
+/* Voice is the AI Coach's (wsp-voice.mjs), so its controls are too: Voice an icon button beside
+   Dictate; while it is on, Mute is an ink-tinted circle (Danger red when muted) and End is the one
+   solid green control, in Send's place. Its orb has no backdrop, colors or hide toggle, and swells to
+   the student's voice. */
+:root #coach-orb-toggle[hidden], :root label[for="coach-voice-palette"], :root .coach-live-start > span { display: none; }
+:root .coach-composer #coach-live { width: 44px; min-width: 44px; height: 44px; padding: 10px; }
+:root .voice-live-controls { gap: 8px; }
+:root .voice-live-controls #coach-live-mute { background: color-mix(in srgb, var(--color-ink) 10%, transparent); }
+:root .voice-live-controls #coach-live-mute:hover { background: color-mix(in srgb, var(--color-ink) 16%, transparent); }
+:root .voice-live-controls #coach-live-mute[aria-pressed="true"] { background: var(--color-danger); color: var(--color-surface); }
+:root .voice-live-controls #coach-live-end { background: var(--color-action); color: var(--button-primary-fg); }
+:root .voice-live-controls #coach-live-end:hover { background: var(--color-brand-hover); color: var(--button-primary-fg); }
+:root #coach-live-session .voice-orb:has(> .orb) { background: none; opacity: 1; scale: calc(1 + var(--voice-level, 0) * .07); }
+@media (prefers-reduced-motion: no-preference) {
+  :root #coach-live-session .voice-orb:has(> .orb) { transition: scale 300ms ease-out; }
+}
 /* Short embedded windows must leave room for the composer's action row. */
 @media screen and (max-height: 600px) {
   .coach-chat:not([hidden]) { grid-template-rows: minmax(0, 1fr) auto; }
@@ -140,7 +153,7 @@ html, body { min-width: 0; }
   .workspace-bar .resume-library-trigger { width: 100%; padding: 0; gap: 8px; text-align: left; }
   .resume-library-trigger > img.figma-icon { position: static; flex: 0 0 36px; width: 36px; height: 36px; padding: 4px; background: none; } /* The dark icon filter would fill a disc. */
   .resume-library-trigger-copy { flex: 1; min-width: 0; }
-  .resume-library-trigger-copy > strong { font-size: 15px; line-height: 1.4; }
+  .resume-library-trigger-copy > strong { font-size: 16px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
   .workspace-bar #preview-edit { min-height: 44px; padding-inline: 10px; }
   #preview-edit span { display: none; }
   #preview-edit::after { content: "Edit"; }
@@ -178,9 +191,7 @@ html, body { min-width: 0; }
 }
 .library-action-menu strong { font-size: 13px; }
 .resume-library-card { border-radius: 12px; }
-/* Default sits inside the thumbnail frame, above the paper: a label, not a sticker on the border. */
-.library-default { top: 12px; left: 14px; min-height: 0; gap: 4px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--color-ink); font-size: 12px; font-weight: 500; line-height: 16px; }
-.library-default svg { width: 14px; height: 14px; flex-basis: 14px; color: var(--color-brand); }
+.library-default { border-radius: 12px 0 8px 0; } /* Upstream's corner sticker, on the card's 12px corner. */
 :is(.resume-library-card-open, .resume-library-thumbnail-frame) { border-radius: 12px 12px 0 0; }
 .resume-library-card-copy > strong { font-size: 16px; font-weight: 600; }
 .resume-library-card-copy > span, .resume-library-card-copy .library-edited { font-size: 12px; }
@@ -189,16 +200,16 @@ html, body { min-width: 0; }
 /* Tailor for job: a crisp wand on the 24px icon grid (upstream's path is shifted and clipped). */
 .library-card-actions > .library-card-tailor > svg { display: none; }
 .library-card-actions > .library-card-tailor::before { content: ''; width: 18px; height: 18px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72M14 7l3 3M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4M11 3H9'/%3E%3C/svg%3E") center / 18px no-repeat; }
-.library-card-actions > button:not(.library-card-preview):not(.library-card-more) { grid-template-columns: 18px minmax(0, 1fr); justify-items: initial; }
-.library-card-actions { grid-template-columns: auto 44px; justify-content: space-between; } /* Tailor for job and "…"; Duplicate is in "…". */
-.library-card-actions > .library-card-preview { border-color: var(--color-card-border); background: var(--color-surface); box-shadow: none; }
+/* Tailor for job and Duplicate as wide as their labels (which truncate before they would crowd it),
+   "…" at the end. */
+.library-card-actions { grid-template-columns: minmax(0, auto) minmax(0, auto) minmax(44px, 1fr); }
+.library-card-actions > .library-card-more { justify-self: end; width: 44px; }
+.library-card-actions > button:not(.library-card-preview):not(.library-card-more) { grid-template-columns: 18px minmax(0, auto); justify-items: initial; }
+.library-card-actions > button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Hover is a Hairline Hover border and a Row Tint body; green stays for selected and current. */
 .resume-library-card:has(.resume-library-card-open:hover) { border-color: var(--color-card-border-hover); }
 .resume-library-card-open:is(:hover, :focus-visible) .resume-library-card-copy { background: var(--color-row); }
 .resume-library-card-open:is(:hover, :focus-visible) .resume-library-card-copy > strong { color: var(--color-ink-strong); }
-@media (hover: hover) and (pointer: fine) {
-  .resume-library-card:not(:hover, :focus-within) .library-card-preview { opacity: 0; } /* The thumbnail opens the resume; Preview shows on hover or focus. */
-}
 .resume-library-search > svg { top: 50%; left: 12px; translate: 0 -50%; width: 16px; height: 16px; }
 .resume-library-search input { height: 40px; min-height: 0; padding-inline-start: 36px; border-color: var(--color-control-border); border-radius: 8px; background: var(--color-surface); font-size: 13px; }
 @media (pointer: coarse) {
@@ -247,8 +258,8 @@ button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { bord
   color: #303030;
 }
 /* Edit document: SuperDoc's Docs-like toolbar on the app's tokens (both themes follow the mirror):
-   one rounded Row Tint bar under the header, 32px controls with a mouse (44px on touch). With a
-   mouse the full toolbar wraps rather than hiding controls past the edge; on touch it scrolls. */
+   one rounded Row Tint bar under the header, 32px controls with a mouse (44px on touch). It is
+   always one row: controls past its edge go into SuperDoc's own More menu (embedded.mjs). */
 :root {
   --sd-ui-font-family: var(--ui-font);
   --sd-ui-text: var(--color-ink);
@@ -279,19 +290,25 @@ button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { bord
 #docs-toolbar .sd-toolbar-item-ctn.narrow { width: 13px; min-width: 13px; }
 #docs-toolbar .superdoc-toolbar > .button-group:not(.superdoc-toolbar-group-side) { justify-content: flex-start !important; } /* Left-aligned like Docs; SuperDoc centers inline. */
 #docs-undo, #docs-redo { display: none; } /* Repeats the toolbar's Undo and Redo. */
+/* SuperDoc's More menu mounts on <body>, outside #docs-toolbar, so each toolbar rule names it too:
+   44px touch targets (docs-workspace.css gives the row its own), 16px icons, which it leaves without
+   a height there, and a font-size box wide enough for its value. */
+body .superdoc-toolbar-overflow :is(.sd-toolbar-button, .sd-toolbar-button__main, .sd-toolbar-button__caret, .sd-font-combobox__caret) { min-width: 44px; min-height: 44px; }
+body .superdoc-toolbar-overflow .sd-toolbar-icon__icon svg { height: 16px; }
+body .superdoc-toolbar-overflow .sd-font-combobox__field { min-width: 44px; }
+/* SuperDoc pins the font-size box at 56px, narrower than its 44px field and its arrow. */
+:is(#docs-toolbar, .superdoc-toolbar-overflow) [data-item="btn-fontSize"] { width: 88px !important; }
 @media (pointer: fine) {
-  #docs-toolbar :is(.sd-toolbar-button, .sd-toolbar-button__main, .sd-toolbar-button__caret, .sd-font-combobox__caret) { min-width: 32px; min-height: 32px; }
-  #docs-toolbar .sd-font-combobox__input { min-height: 32px; }
-  #docs-toolbar [data-item="btn-fontFamily"] { min-width: 132px; }
-  #docs-toolbar .superdoc-toolbar { width: auto; }
-  #docs-toolbar .superdoc-toolbar > .button-group:not(.superdoc-toolbar-group-side) { flex: 1 1 0; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+  :is(#docs-toolbar, .superdoc-toolbar-overflow) :is(.sd-toolbar-button, .sd-toolbar-button__main, .sd-toolbar-button__caret, .sd-font-combobox__caret) { min-width: 32px; min-height: 32px; }
+  :is(#docs-toolbar, .superdoc-toolbar-overflow) .sd-font-combobox__input { min-height: 32px; font-size: 13px; }
+  :is(#docs-toolbar, .superdoc-toolbar-overflow) [data-item="btn-fontFamily"] { min-width: 132px; }
+  :is(#docs-toolbar, .superdoc-toolbar-overflow) [data-item="btn-fontSize"] { width: 76px !important; }
   body :is(.toolbar-dropdown-menu, .sd-font-combobox__listbox) :is(.toolbar-dropdown-option, .sd-font-combobox__option) { min-height: 32px; }
 }
 @media (max-width: 480px) { #docs-toolbar { padding-inline: 8px; } }
-#docs-toolbar :is(.sd-toolbar-button, .sd-button-label) { font-size: 13px; }
-@media (pointer: fine) { #docs-toolbar .sd-font-combobox__input { font-size: 13px; } }
-#docs-toolbar .sd-toolbar-item-ctn.sd-disabled { opacity: 1; } /* SuperDoc dims both the item and its button. */
-#docs-toolbar .sd-toolbar-button.sd-disabled { opacity: .4; }
+:is(#docs-toolbar, .superdoc-toolbar-overflow) :is(.sd-toolbar-button, .sd-button-label) { font-size: 13px; }
+:is(#docs-toolbar, .superdoc-toolbar-overflow) .sd-toolbar-item-ctn.sd-disabled { opacity: 1; } /* SuperDoc dims both the item and its button. */
+:is(#docs-toolbar, .superdoc-toolbar-overflow) .sd-toolbar-button.sd-disabled { opacity: .4; }
 /* The document row (Version history, multipage exports, Open DOCX) as a slim 13px bar. */
 #docs-workspace .docs-actions { min-height: 44px; padding: 0 16px; gap: 0 12px; flex-wrap: wrap; border-bottom: 1px solid var(--color-card-border); }
 #docs-workspace .docs-actions :is(button, label) { min-height: 36px; padding: 0 12px; font-size: 13px; font-weight: 500; }
@@ -300,15 +317,6 @@ button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { bord
 #docs-workspace .docs-actions .docs-multipage { gap: 8px; padding: 0; color: var(--color-ink); font-weight: 400; }
 #docs-multipage { width: 16px; height: 16px; min-height: 16px; flex-basis: 16px; margin: 0; accent-color: var(--color-brand); }
 @media (pointer: coarse) { #docs-workspace .docs-actions :is(button, label) { min-height: 44px; } }
-/* A text session (Edit document from a resume) returns only its text to the resume: Done editing
-   drops fonts, sizes, colors, marks and spacing (upstream's import). So it offers only what
-   survives: undo, redo, zoom and search; the Design tab holds the styling. */
-#docs-workspace.is-text-session .superdoc-toolbar > .button-group:not(.superdoc-toolbar-group-side) > :not(:has([data-item="btn-zoom"])),
-#docs-workspace.is-text-session .superdoc-toolbar .sd-toolbar-item-ctn:has([data-item="btn-measurementUnit"]),
-#docs-workspace.is-text-session .v2-context-menu__section:has([data-sd-context-menu-item^="insert-"]) { display: none; }
-/* With four controls the bar hugs them instead of spanning the window. */
-#docs-workspace.is-text-session .superdoc-toolbar { width: fit-content; min-width: 0; }
-#docs-workspace.is-text-session .superdoc-toolbar > .button-group { flex: none !important; min-width: 0 !important; }
 /* SuperDoc's right-click menu in the item-menu style (its engine hard-codes white and blue), without
    Comment: comments are off upstream. */
 #docs-workspace .v2-context-menu { padding: 6px; border-color: var(--color-card-border); border-radius: var(--radius-group); background: var(--color-surface); color: var(--color-ink); font: inherit; box-shadow: 0 3px 11px rgb(25 59 89 / 7%); }
@@ -330,12 +338,12 @@ button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { bord
 /* The selected Resume and Design tabs keep their own grey icon; upstream swaps in its blue "-active" one. */
 :is(#tab-content, #tab-design)[aria-current="page"] > img { content: normal; }
 .primary:not(:disabled) .figma-icon { filter: brightness(0) invert(1); }
-/* Upstream's back artwork bakes in a ringed white disc; the arrow is drawn alone, tinted like every icon. */
-.resume-library-back-icon { content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Cpath d='M24 18H12M16.5 22.5 12 18l4.5-4.5' stroke='%23000' stroke-width='1.275' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+/* Upstream's back artwork bakes in a white disc; dark draws its arrow alone, tinted like every icon. */
+:root[data-wsp-theme="dark"] .resume-library-back-icon { content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Cpath d='M24 18H12M16.5 22.5 12 18l4.5-4.5' stroke='%23000' stroke-width='1.275' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 :root[data-wsp-theme="dark"] .primary:not(:disabled) .figma-icon { filter: brightness(0) invert(.12); }
 :root[data-wsp-theme="dark"] .primary:not(:disabled) { color: var(--button-primary-fg); }
-:root[data-wsp-theme="dark"] :is(.header-tools-menu, #clone-dialog[data-coach="true"]) { background: var(--color-surface); }
-:root :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher, .coach-starters button, .review-score-copy select) { background: var(--color-surface-subordinate); }
+:root[data-wsp-theme="dark"] :is(.section-editor-row, .detail-editor.draggable, .design-group, .header-tools-menu, #clone-dialog[data-coach="true"]) { background: var(--color-surface); }
+:root :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher, .workspace-edit-actions button, .coach-starters button, #download-menu .header-menu-action, .review-score-copy select) { background: var(--color-surface-subordinate); }
 :root :is(.workspace-navigation, .workspace-view-switcher) button[aria-current="page"] { background: var(--color-selected-surface); color: var(--color-brand-strong); box-shadow: none; }
 :root[data-wsp-theme="dark"] :is(.paper, .resume-library-thumbnail, .library-preview-paper, .superdoc) { color-scheme: light; }
 :root[data-wsp-theme="dark"] :is(.resume-library-card, .editor-pane, .inspector-pane, .workspace-bar) { background: var(--color-surface); }
@@ -343,168 +351,32 @@ button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { bord
 ::selection { background: var(--color-soft-action); color: var(--color-foreground); }
 @media print { .app-header { display: none; } }
 
-/* Editor rows (DESIGN.md Question Row): full-width rows on hairlines, never boxes or gaps. Two
-   controls sit on the first title line in one right-aligned column at every level: "…" (Rename,
-   Show/Hide and Copy move into it, embedded.mjs) and upstream's disclosure chevron, which turns
-   180deg. Children indent their text 16px per level, never their actions. Icon controls are 36px
-   with a mouse, 44px on touch. */
-:root { --row-action: 44px; }
-@media (pointer: fine) { :root { --row-action: 36px; } }
-:root .editor-sections { gap: 0; }
-:root :is(.section-editor-row, .entry-editor.draggable, .detail-editor.draggable, .bullet-editor) {
-  grid-template-columns: minmax(0, 1fr) calc(var(--row-action) * 2);
-  margin: 0; border: 0; border-bottom: 1px solid var(--color-card-border); border-radius: 0; background: transparent;
-}
-:root :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .editor-disclosure > .editor-disclosure-summary {
-  --disclosure-icon-y: 22px; min-height: 44px; align-items: flex-start; padding: 12px calc(var(--row-action) * 2 + 8px) 12px var(--row-indent, 16px);
-  border: 0; border-radius: 0; outline: 0; font-size: 13px; line-height: 20px;
-}
-:root :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .editor-disclosure > .editor-disclosure-summary::before { inset-inline-end: calc(var(--row-action) / 2 - 4.5px); color: var(--color-muted); }
-:root [data-selection-node] > .editor-disclosure > .editor-disclosure-summary > .disclosure-chevron { inset-block-start: calc(22px - var(--row-action) / 2); width: var(--row-action); height: var(--row-action); border-radius: 50%; }
-:root [data-selection-node] > .item-actions { display: flex; margin: calc((44px - var(--row-action)) / 2) var(--row-action) 0 0; }
-:root [data-selection-node] > .item-actions > button { width: var(--row-action); min-width: var(--row-action); height: var(--row-action); min-height: var(--row-action); border-radius: 50%; color: var(--color-muted); }
-:root [data-selection-node] > .item-actions > button:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--color-row); }
-.bullet-quick-actions { display: none; }
-.item-action-menu > .bullet-quick-ai > span:not(.workspace-coach-icon) { display: inline; }
-/* Titles: sections 14/600, entries 13/500, both two lines with an ellipsis; a bullet shows its text. */
-:root .editor-disclosure-summary strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; color: var(--color-ink-strong); font-size: 13px; font-weight: 500; line-height: 20px; }
-:root .section-disclosure-summary > strong { font-size: 14px; font-weight: 600; letter-spacing: -.015em; }
-:root .bullet-editor > details:not([open]) > summary strong { display: block; color: var(--color-ink); font-size: 13px; font-weight: 400; line-height: 1.5; }
-/* Children: the section's content keeps no right padding so every row reaches the same edge. */
-:root .section-editor-row > .editor-disclosure > .editor-disclosure-content { padding: 0 0 8px; }
-:root .section-editor-row > .editor-disclosure > .editor-disclosure-content > :not(.entries) { margin-inline: 16px; }
-:root .entries > .entry-editor.draggable { --row-indent: 32px; margin: 0; }
-:root .entries > .entry-editor:last-child { border-bottom: 0; }
-:root .entry-editor > .editor-disclosure > .editor-disclosure-content { padding: 4px 16px 12px 32px; }
-:root .entry-disclosure > .editor-disclosure-content > :is(.bullet-list, .detail-list) { margin-inline: -16px; border-top: 0; }
-:root :is(.bullet-list, .detail-list) > :is(.bullet-editor, .detail-editor) { --row-indent: 16px; } /* Text lines up with the entry's fields. */
-/* States: hover Row Tint; the current row a 2px Bankers' Green bar (the Highlighter Rule); a hidden
-   row a Muted title after an eye-off glyph. */
-:root :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .editor-disclosure > .editor-disclosure-summary:hover { background: var(--color-row); }
-:root [data-selection-node].is-selected { background: transparent; }
-:root [data-selection-node].is-selected > details > summary { outline: 0; background: transparent; box-shadow: inset 2px 0 var(--color-brand); }
-:root [data-selection-node] > details > summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -3px; }
-:root [data-selection-node].is-hidden { background: transparent; }
-:root .is-hidden > .editor-disclosure > .editor-disclosure-summary { background: transparent; }
-:root .is-hidden > .editor-disclosure > .editor-disclosure-summary strong { color: var(--color-muted); }
-.is-hidden > .editor-disclosure > .editor-disclosure-summary > strong::before {
-  content: ''; display: inline-block; width: 16px; height: 16px; margin-inline-end: 6px; vertical-align: -3px; background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.8 5.2A11 11 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.4 4M6 6a21 21 0 0 0-4 6s4 7 10 7a12 12 0 0 0 5-1'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-/* Rename keeps the title's place. */
-:root .section-editor-row > .section-name-field { grid-area: 1 / 1; margin: 2px 8px 0; }
-:root .section-name-field .section-title-input { height: 40px; min-height: 40px; font-size: 14px; font-weight: 600; }
-/* Adding is a quiet text action at the title indent, never a dashed box. */
-:root :is(.add-section-bottom, .add-row > button[data-action="add-entry"]) {
-  width: auto; min-height: 36px; margin: 8px 0 0 8px; padding: 0 12px; justify-content: flex-start; gap: 6px; border: 0; border-radius: 999px; background: transparent; color: var(--color-ink); font-size: 13px; font-weight: 500;
-}
-:root :is(.add-section-bottom, .add-row > button[data-action="add-entry"]):hover { background: var(--color-row); }
-:root :is(.add-section-bottom, .add-row > button[data-action="add-entry"]) svg { width: 16px; height: 16px; }
-:root .add-row { padding-top: 4px; margin-inline-start: 24px; }
-@media (pointer: coarse) { :root :is(.add-section-bottom, .add-row > button[data-action="add-entry"]) { min-height: 44px; } }
-/* An open entry ends with the same quiet actions (Add bullet, Write with AI, Add transaction
-   experience), in a row under its last bullet. */
-:root .add-bullet-controls { gap: 0 4px; margin: 4px 0 0 -12px; padding: 0; border: 0; }
-:root .add-bullet-controls > button { flex-basis: auto; min-height: 36px; padding: 0 12px; gap: 6px; border: 0; border-radius: 999px; background: transparent; color: var(--color-ink); font-size: 13px; font-weight: 500; }
-:root .add-bullet-controls > button:hover { background: var(--color-row); }
-@media (pointer: coarse) { :root .add-bullet-controls > button { min-height: 44px; } }
-/* Editor fields on the chrome scale: 12px Muted labels over 36px inputs with 13px text (16px on
-   touch, where smaller text makes iOS zoom in). */
-:root #editor-sections .field { gap: 6px; color: var(--color-muted); font-size: 12px; font-weight: 500; }
-:root #editor-sections .field > span { color: var(--color-muted); font-weight: 500; }
-@media (pointer: fine) {
-  :root #editor-sections .field :is(input, select) { height: 36px; min-height: 0; padding-block: 0; border-radius: 8px; font-size: 13px; }
-  :root #editor-sections .field textarea { border-radius: 8px; font-size: 13px; }
-}
-
-/* Top bar: a plain back arrow and a one-line title ("Back to resumes" stays in its accessible name),
-   plain undo and redo icons, and 13px menus without boxed rows. The More menu drops what the Design
-   tab and the library already offer (Page setup, New resume, Upload resume). */
-:root .resume-library-trigger-copy > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-:root .resume-library-trigger-copy > strong { overflow: hidden; font-size: 15px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
-:root .workspace-edit-actions button { border: 0; border-radius: 50%; background: transparent; }
-:root .workspace-edit-actions button:is(:hover, :focus-visible):not(:disabled) { background: var(--color-row); }
-:root .workspace-edit-actions button:disabled { background: transparent; opacity: .4; }
-#open-page-settings, #standardize-resume, #new-resume { display: none; }
-:root :is(.header-tools-menu, .item-action-menu) :is(button, .header-menu-action) { min-height: 40px; font-size: 13px; }
-@media (pointer: coarse) { :root :is(.header-tools-menu, .item-action-menu) :is(button, .header-menu-action) { min-height: 44px; } }
-:root .item-action-menu button:disabled { border-color: transparent; background: transparent; } /* A disabled menu item is Muted text, not a box. */
-:root .header-tools-menu { padding: 6px; border: 1px solid var(--color-card-border); border-radius: var(--radius-group); background: var(--color-surface); box-shadow: 0 3px 11px rgb(25 59 89 / 7%); }
-:root #download-menu { width: min(240px, calc(100vw - 16px)); padding: 6px; }
-#download-menu > .action-group-label, #download-state:empty { display: none; }
-:root #download-menu .header-menu-action { border-color: transparent; background: transparent; font-size: 13px; }
-:root #download-menu .header-menu-action:hover { background: var(--color-row); }
-/* Edit document, Preview, Review and Download at the library header's 13.5px pill scale; Preview and
-   Review are two independent toggles (no track), selected in Brand Soft with a green ring. */
-:root .workspace-bar :is(#preview-edit, .workspace-view-switcher > button, #toggle-download) { min-height: 40px; padding: 0 16px; gap: 8px; font-size: 13.5px; font-weight: 500; }
-:root .workspace-bar :is(#preview-edit, .workspace-view-switcher > button, #toggle-download) > img { width: 18px; height: 18px; }
-:root .workspace-bar > .workspace-view-switcher { gap: 8px; padding: 0; border: 0; background: transparent; }
-:root .workspace-bar > .workspace-view-switcher > button { border: 1px solid var(--color-control-border); border-radius: 999px; background: var(--color-surface); color: var(--color-ink); }
-:root .workspace-bar > .workspace-view-switcher > button:hover:not([aria-current="page"]) { background: var(--color-row); }
-:root .workspace-bar > .workspace-view-switcher > button[aria-current="page"] { border-color: var(--color-brand); background: var(--color-brand-soft); color: var(--color-brand-strong); }
-@media (pointer: coarse) { :root .workspace-bar :is(#preview-edit, .workspace-view-switcher > button, #toggle-download) { min-height: 44px; } }
-/* The seam tab is the way back to a collapsed editor; while the editor shows, the seam is a drag zone
-   whose tab appears on hover or keyboard focus. */
-body:not(.editor-collapsed) #sidebar-toggle:not(:hover, :focus-visible) > svg,
-body:not(.editor-collapsed) #sidebar-toggle:not(:hover, :focus-visible)::before { opacity: 0; }
-:root #download-state { margin: 4px 12px 6px; color: var(--color-muted); font-size: 12px; }
-/* Zoom is a tertiary control: a 12px label and a 32px select (44px on touch). */
-:root .preview-zoom { font-size: 12px; font-weight: 500; color: var(--color-muted); }
-:root .preview-zoom select { min-height: 32px; height: 32px; font-size: 13px; }
-@media (pointer: coarse) { :root .preview-zoom select { min-height: 44px; height: 44px; } }
-/* Resume / Coach / Design are underline tabs like the library's, text only, on a hairline baseline.
-   On phones the bar is the bottom tab bar; its selected tab is green text and icon, unboxed. */
-@media (min-width: 701px) {
-  :root .workspace-navigation { justify-content: flex-start; gap: 24px; min-height: 0; margin: 0; padding: 0 16px; border: 0; border-bottom: 1px solid var(--color-card-border); border-radius: 0; background: transparent; }
-  :root .workspace-navigation > button[data-workspace-view] { flex: 0 0 auto; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--color-muted); font-size: 13px; font-weight: 500; }
-  :root .workspace-navigation > button[data-workspace-view] > :is(img, .workspace-coach-icon) { display: none; }
-  :root .workspace-navigation > button[data-workspace-view] > span:not(.workspace-coach-icon) { display: inline; }
-  :root .workspace-navigation > button[data-workspace-view]:hover { color: var(--color-ink-strong); }
-  :root .workspace-navigation > button[aria-current="page"] { color: var(--color-ink-strong); box-shadow: inset 0 -2px var(--color-brand); }
-}
-@media (max-width: 700px) { :root .workspace-navigation button[aria-current="page"] { border-color: transparent; background: transparent; } }
-
-/* Design tab: no cards. Groups are hairline-topped heading rows; a slider is two rows (label and
-   number field, then the full-width slider); colours are 24px circles with an Ink ring when chosen;
-   option sets share one chip shape. Controls are 13px, 16px on touch so phones don't zoom. */
-:root .design-panel-heading { padding: 8px 16px; }
-:root .design-current-template { font-size: 13px; }
-:root .design-panel-heading button { min-height: 36px; font-size: 13px; }
-:root .design-group { border: 0; border-top: 1px solid var(--color-card-border); border-radius: 0; background: transparent; }
-:root .design-group > summary { position: static; min-height: 44px; padding: 12px 16px; border-radius: 0; background: transparent; color: var(--color-ink-strong); font-size: 13px; font-weight: 600; }
-:root .design-group > summary:hover { background: var(--color-row); }
-:root .design-group > summary svg { width: 16px; height: 16px; flex-basis: 16px; color: var(--color-muted); }
-:root .design-group > div { gap: 16px; padding: 4px 16px 20px; }
-:root :is(.design-group label, .design-choice-field legend) { color: var(--color-muted); font-size: 12px; font-weight: 500; line-height: 1.4; }
-:root .design-field:has(> .design-slider-field) { grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: 4px 12px; }
-:root .design-slider-field { display: contents; }
-:root .design-slider-field > input[type="range"] { grid-column: 1 / -1; grid-row: 2; height: 28px; min-height: 0; }
-:root .design-number { grid-column: 2; grid-row: 1; height: 32px; padding-right: 8px; border-radius: 8px; }
-:root :is(.design-number input, .design-group select) { height: 30px; min-height: 0; padding-block: 0; font-size: 13px; }
-:root .design-group select { height: 36px; }
-:root .design-number > span:not(.visually-hidden) { font-size: 12px; }
-:root .design-colors { display: flex; flex-wrap: wrap; gap: 8px; }
-:root :is(.design-swatch, .design-custom-color, .design-custom-color input) { width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 50%; }
-:root .design-swatch span { width: 24px; height: 24px; border-radius: 50%; outline: 1px solid var(--color-card-border); outline-offset: 0; }
-:root .design-custom-color::before { inset: 4px; border-radius: 50%; outline-offset: 0; }
-:root :is(.design-swatch[aria-pressed="true"] span, .design-custom-color:focus-within::before, .design-colors:not(:has([aria-pressed="true"])) .design-custom-color::before) { outline: 2px solid var(--color-ink-strong); outline-offset: 2px; }
-:root :is(.design-segments, .design-style-options) { display: flex; flex-wrap: wrap; gap: 6px; }
-:root :is(.design-segments, .design-style-options) button { min-width: 40px; min-height: 34px; padding: 0 12px; border: 1px solid transparent; border-radius: 7px; background: var(--color-row); color: var(--color-ink); font-size: 13px; font-weight: 500; }
-:root :is(.design-segments, .design-style-options) button[aria-pressed="true"] { border-color: var(--color-brand); background: var(--color-brand-soft); color: var(--color-brand-strong); }
-@media (pointer: coarse) {
-  :root :is(.design-panel-heading button, .design-group select, :is(.design-segments, .design-style-options) button) { min-height: 44px; height: auto; }
-  :root .design-number { height: 44px; }
-  :root .design-slider-field > input[type="range"] { height: 44px; }
-  :root :is(.design-number input, .design-group select) { height: 42px; font-size: 16px; }
-  :root :is(.design-swatch, .design-custom-color, .design-custom-color input) { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
-  :root .design-custom-color::before { inset: 10px; }
-  :root .design-colors { gap: 0; }
-}
-
 /* Shared disclosure language; document content and native keyboard controls stay intact. */
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary::marker { content: ''; }
+:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .editor-disclosure > .editor-disclosure-summary::before {
+  content: '+'; width: 16px; height: 16px; top: calc(var(--disclosure-icon-y) - 8px); border: 0; transform: none; line-height: 16px; text-align: center; font-size: 18px; font-weight: 400;
+}
+:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .editor-disclosure[open] > .editor-disclosure-summary::before { content: '−'; transform: none; top: calc(var(--disclosure-icon-y) - 8px); }
+/* Row icons stay on the title line at every editor width. Upstream drops them under a long title
+   (over 24 characters) in an editor under 336px; here that title takes two lines and an ellipsis. */
+@container editor-fields (max-width: 335px) {
+  :root .section-editor-row[data-long-title]:has(> .item-actions > .section-rename) > .editor-disclosure > .editor-disclosure-summary { --disclosure-icon-y: 22px; min-height: 56px; align-items: center; padding: 10px 184px 10px 16px; }
+  :root .section-editor-row[data-long-title] > .editor-disclosure > .editor-disclosure-summary > .disclosure-chevron { border-start-end-radius: inherit; }
+  :root .section-editor-row[data-long-title] > .item-actions { margin-top: 6px; }
+  :root .section-editor-row[data-long-title] > .section-name-field { grid-column: 1; margin-inline-end: 8px; }
+}
+/* Selection and drag without dashed lines: a selected card lifts (Hairline Hover border and a soft
+   shadow), a selected row keeps its Row Tint, the dragged item is a faded ghost, the drop point is a
+   solid 2px line with a ring at its start, and the paper's selection frame (also its keyboard focus
+   indicator) is a solid rounded hairline. */
+:root :is(.section-editor-row, .detail-editor).is-selected { border-color: var(--color-card-border-hover); box-shadow: 0 1px 2px rgb(15 19 24 / 4%), 0 4px 14px rgb(15 19 24 / 7%); }
+:root [data-selection-node].is-selected > details > summary { outline: 0; }
+:root :is(.is-dragging, .paper.is-fit-overview .preview-module.is-dragging) { outline: 0; }
+:root #resume-drop-indicator { border: 0; border-radius: 1px; background: var(--color-brand); }
+:root #resume-drop-indicator::before { content: ''; position: absolute; top: -3px; left: -4px; box-sizing: border-box; width: 8px; height: 8px; border: 2px solid var(--color-brand); border-radius: 50%; background: var(--color-surface); }
+:root #preview-selection-frame { border-radius: 4px; outline: 1px solid var(--color-control-border); outline-offset: 2px; }
 :is(#coach-focus-details, .coach-grade-details, #panel-score .issue) > summary::after { content: '+'; background: none; border: 0; width: 16px; height: 16px; transform: none; rotate: none; line-height: 16px; font-size: 18px; font-weight: 400; }
 :is(#coach-focus-details, .coach-grade-details, #panel-score .issue)[open] > summary::after { content: '−'; transform: none; rotate: none; }
 :is(.design-group select, .design-number) { border-color: var(--color-control-border); background-color: var(--color-surface); }

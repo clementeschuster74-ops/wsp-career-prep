@@ -3,13 +3,16 @@ import { resolve, dirname, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
+import { build } from 'vite';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = resolve(process.argv[2] || process.env.WSP_RESUME_SOURCE || resolve(homedir(), 'Desktop/render-deploy-wsp'));
 const target = resolve(root, 'resume-builder/app');
 const server = await readFile(resolve(source, 'server.py'), 'utf8');
-// Copy only the original server's public allowlist, never its data, secrets or output.
-const files = [...server.split('STATIC_FILES = {')[1].split('\n}')[0].matchAll(/^    "\/[^"]*": "([^"]+)",$/gm)].map(match => match[1]);
+// Copy only the original server's public allowlist, never its data, secrets or output. The Coach's
+// orb is the AI Coach's (wsp-voice.mjs, below), not upstream's WebGL one.
+const files = [...server.split('STATIC_FILES = {')[1].split('\n}')[0].matchAll(/^    "\/[^"]*": "([^"]+)",$/gm)].map(match => match[1])
+  .filter(file => file !== 'voice-orb.bundle.js');
 await mkdir(target, { recursive: true });
 for (const file of new Set(files)) {
   await mkdir(dirname(resolve(target, file)), { recursive: true });
@@ -20,6 +23,7 @@ for (const folder of ['figma', 'fonts', 'katex-0.16.47', 'superdoc', 'test-resum
 }
 await cp(resolve(source, 'THIRD_PARTY_LICENSES.txt'), resolve(target, 'THIRD_PARTY_LICENSES.txt'));
 const html = (await readFile(resolve(target, 'index.html'), 'utf8'))
+  .replace('    <link rel="modulepreload" href="voice-orb.bundle.js" />\n', '')
   .replace('</head>', '<link rel="stylesheet" href="embedded.css" />\n<script type="module" src="embedded.mjs"></script>\n</head>');
 await writeFile(resolve(target, 'index.html'), html);
 let application = await readFile(resolve(target, 'app.js'), 'utf8');
@@ -48,8 +52,16 @@ const motionReplacements = [
   ['  window.addEventListener("resize", () => { workspaceTransition?.skipTransition(); sizeTemplateGallery();',
     '  // The parent sidebar can resize this iframe one frame before its window resize event.\n  new ResizeObserver(updatePreviewScale).observe($(".paper-stage"));\n  window.addEventListener("resize", () => { workspaceTransition?.skipTransition(); sizeTemplateGallery();'],
 ];
-for (const [before, after] of motionReplacements) {
-  if (application.split(before).length !== 2) throw new Error(`Resume motion contract changed: ${before}`);
+// The Coach's live voice and orb are the AI Coach's (wsp-voice.mjs); upstream's Gemini voice setting
+// only gates dictation.
+const voiceReplacements = [
+  ['import { VoiceSession, voiceSupported } from "./voice.mjs";', 'import { VoiceSession, voiceSupported } from "./wsp-voice.mjs";'],
+  ['import("./voice-orb.bundle.js")', 'import("./wsp-voice.mjs")'],
+  ['  if (!bootstrap.voice?.configured) {', '  if (mode !== "live" && !bootstrap.voice?.configured) {'],
+  ['!voiceSupported() || !bootstrap.voice?.configured;', '!voiceSupported() || (lastCoachVoiceMode !== "live" && !bootstrap.voice?.configured);'],
+];
+for (const [before, after] of [...motionReplacements, ...voiceReplacements]) {
+  if (application.split(before).length !== 2) throw new Error(`Resume app contract changed: ${before}`);
   application = application.replace(before, after);
 }
 if (!application.includes('editor: { default: 560, min: 300, max: 560')) throw new Error('Resume layout contract changed; review the embedded default.');
@@ -69,6 +81,20 @@ if (voice.split(worklet).length !== 2 || voice.split(acquiredStream).length !== 
 await writeFile(resolve(target, 'voice.mjs'), voice
   .replace(worklet, 'this.audio.audioWorklet.addModule(new URL("./voice-capture.worklet.js", import.meta.url))')
   .replace(acquiredStream, acquiredStream + '\n      stream.getAudioTracks().forEach(track => { track.enabled = !this.muted; });'));
+// resume-builder/voice.mjs with the AI Coach's voice engine and orb, without React, beside upstream's
+// voice.mjs (which it extends for dictation).
+const upstreamVoice = resolve(target, 'voice.mjs');
+await build({
+  configFile: false, publicDir: false, logLevel: 'warn',
+  build: {
+    outDir: target, emptyOutDir: false,
+    lib: { entry: resolve(root, 'resume-builder/voice.mjs'), formats: ['es'], fileName: () => 'wsp-voice.mjs' },
+    rolldownOptions: {
+      external: ['react', upstreamVoice], output: { paths: { [upstreamVoice]: './voice.mjs' } },
+      treeshake: { moduleSideEffects: 'no-external' }, // drops the engine's unused React import
+    },
+  },
+});
 const manifest = [];
 async function inventory(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
