@@ -155,6 +155,17 @@ assert [i["penalty"] for i in details] == [4] and "date of birth" in details[0][
 assert [i["penalty"] for i in personal_rows(("", "Geburtsdatum: 14.03.1999"))] == [4]
 assert not personal_rows(("Work authorization", "Authorized to work in the US; no visa sponsorship required"), ("Interests", "Chess, hiking, jazz"),
                          bullet="Built a funding model for a US national bank and its citizenship and immigration practice clients")
+# Skills count under a skills heading or as a skills-labelled row under any heading; Interests alone are not skills.
+def skills_finding(title, rows):
+    resume = deepcopy(avery)
+    resume["sections"] = [s for s in resume["sections"] if s["type"] != "skills"] + [{"id": "sec-extra", "type": "skills", "title": title, "hidden": False,
+        "entries": [{"id": f"row-{n}", "type": "labeled", "hidden": False, "label": label, "value": value} for n, (label, value) in enumerate(rows)]}]
+    return any(i["rule"] == "missing-skills" for i in analyze_resume(resume, as_of=TODAY)["issues"])
+
+
+assert not skills_finding("Additional Information", [("Technical Skills", "Excel, PowerPoint, Capital IQ"), ("Interests", "Chess")])
+assert not skills_finding("Skills, Activities & Interests", [("Activities", "Finance Club treasurer"), ("Interests", "Chess")])
+assert skills_finding("Interests", [("", "Chess, hiking, jazz")])
 # Common duty openers are weak openers, colon and noun forms ("Preparation of ...") included.
 for opener in ("Responsible for", "Duties included", "Involved in", "Tasks:", "Responsibilities included", "Support of the team in", "Preparation of"):
     duty = deepcopy(avery)
