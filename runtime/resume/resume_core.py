@@ -458,6 +458,14 @@ def validate_resume(resume: Any) -> dict[str, Any]:
     if "sha256" in source or "sizeBytes" in source:
         if not isinstance(source.get("sha256"), str) or not re.fullmatch(r"[0-9a-fA-F]{64}", source["sha256"]) or type(source.get("sizeBytes")) is not int or not 1 <= source["sizeBytes"] <= LIMITS["maxImportSourceBytes"]:
             raise ValueError("Resume source provenance is malformed.")
+    # Parts the importer couldn't read: contact or an existing section, each once, with a short plain reason.
+    unread = source.get("unread", [])
+    parts = ["contact", *(section.get("id") for section in resume["sections"] if isinstance(section, dict))]
+    if not isinstance(unread, list) or len(unread) > 20 or any(
+            not isinstance(item, dict) or set(item) != {"part", "reason"} or item["part"] not in parts for item in unread) or len({item["part"] for item in unread}) < len(unread):
+        raise ValueError("Resume source unread parts are malformed.")
+    for item in unread:
+        _validate_text(item["reason"], "Unread reason", required=True, limit=200)
     flags = resume.get("reviewFlags", [])
     if not isinstance(flags, list):
         raise ValueError("Resume review flags must be a list.")
@@ -1008,6 +1016,16 @@ def _resume_checklist(resume: dict[str, Any], issues: list[dict], page_fit: dict
     return checks
 
 
+def unread_parts(resume: dict[str, Any]) -> dict[str, str]:
+    return {item["part"]: item["reason"] for item in resume.get("source", {}).get("unread", [])}
+
+
+def not_scored_reason(resume: dict[str, Any]) -> str | None:
+    """Unread contact or an unread education/experience section withholds the score instead of charging it as absent."""
+    core = {"contact"} | {section["id"] for section in resume["sections"] if section["type"] in {"education", "experience"}}
+    return next((reason for part, reason in unread_parts(resume).items() if part in core), None)
+
+
 def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bullet_lines: dict[str, int] | None = None, bullet_layouts: dict | None = None, as_of: date | str | None = None) -> dict[str, Any]:
     validate_resume(resume)
     today = date.fromisoformat(as_of) if isinstance(as_of, str) else as_of or date.today()
@@ -1194,6 +1212,15 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
     if not any(not row.get("hidden") and row.get("value", "").strip() and (re.search(skill_word, section.get("title", ""), re.I) or re.match(skill_word, row.get("label", "").strip(), re.I))
                for section in sections for entry in section.get("entries", []) for row in [entry, *entry.get("details", [])]):
         issues.append(missing_section_issue("missing-skills", "major", "skills", "Skills", "Recruiter-searchable tools and languages are missing.", 5))
+    # A part the importer couldn't read is not charged as absent; its absence checks show as not checked.
+    unread = unread_parts(resume)
+    unread_sections = [section for section in resume["sections"] if section["id"] in unread or "contact" in unread and section["type"] == "personal"]
+    unread_ids = {node["id"] for node, _ in iter_nodes({"sections": unread_sections})}
+    unread_kinds = {section["type"] for section in unread_sections} | {kind for kind, hit in (
+        ("personal", "contact" in unread), ("skills", any(re.search(skill_word, section.get("title", ""), re.I) for section in unread_sections))) if hit}
+    unread_issues = [issue for issue in issues if issue["rule"].startswith("missing-") and (issue["nodeId"] in unread_ids or issue.get("sectionType") in unread_kinds)]
+    withheld = {issue["rule"] for issue in unread_issues}
+    issues = [issue for issue in issues if issue not in unread_issues]
 
     consistency = consistency_analysis(resume)
     charged: set[str] = set()  # One inconsistency costs once, however many fields it touches.
@@ -1242,12 +1269,17 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
     penalty = 100 - remaining
     counts = {severity: sum(issue["severity"] == severity for issue in issues) for severity in severity_order}
     checks = _resume_checklist(resume, issues, page_fit, bullet_lines, today, bullet_layouts)
+    for item in checks:
+        if item["id"] in withheld and item["status"] == "pass":
+            item.update(status="not-checked", message="Couldn't read from your file.")
+    not_scored = not_scored_reason(resume)
     objective_complete = (
-        not any(item["evaluator"] == "rule" and item["status"] == "not-checked" for item in checks)
+        not not_scored and not any(item["evaluator"] == "rule" and item["status"] == "not-checked" for item in checks)
         and all(bullet["id"] in (bullet_lines or {}) for bullet in evidence_bullets)
     )
     return {
-        "score": 100 - penalty,
+        "score": None if not_scored else 100 - penalty,
+        "notScored": not_scored,
         "possible": 100,
         "rulesetVersion": "resume-score-10",
         "rubricVersion": "resume-score-10",
