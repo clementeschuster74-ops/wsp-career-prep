@@ -5,7 +5,7 @@ For each of the 20 demo resumes (manifest.json): score the structured library re
 compare what the importer read with expectedReadBack. Prints a table, the misses, and Spearman
 rank correlations between the graders' quality grades and each score. Read-only; no AI calls.
 --set <dir> reads manifest.json and the source files from a local folder instead (the held-out
-set in holdout/); those resumes have no library copies, so only the file columns are reported.
+sets in holdout/ and holdout2/); those resumes have no library copies, so only the file columns are reported.
 
   python3 resume-builder/demo-resumes/calibrate.py [backend_port] [--json results.json] [--set dir]
 """
