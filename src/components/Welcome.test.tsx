@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 import App from '@/App'
 import { setLearner } from '@/lib/learner'
 import { Welcome } from './Welcome'
@@ -18,7 +18,10 @@ const inApp = () => screen.queryByText('In the app')
 const heading = () => screen.getByRole('heading', { level: 1 })
 const stored = (key: string) => JSON.parse(localStorage.getItem(key)!)
 
-test('first open: welcome, name, role, interview date, then Progress', async () => {
+// The shared setup saves a role before each test; a new student has none.
+beforeEach(() => localStorage.removeItem('role'))
+
+test('first open: landing, name, role, interview date, then Progress', async () => {
   const user = userEvent.setup()
   open()
   expect(heading()).toHaveTextContent('Welcome to WSP Interview Prep.')
@@ -27,14 +30,25 @@ test('first open: welcome, name, role, interview date, then Progress', async () 
   expect(inApp()).toBeNull()
   expect(screen.getByRole('button', { name: /Get started/ })).toHaveFocus()
   await user.keyboard('{Enter}')
+  // The first Back returns to the landing
+  await user.click(screen.getByRole('button', { name: 'Back' }))
+  await user.click(screen.getByRole('button', { name: /Get started/ }))
 
   const field = screen.getByRole('textbox', { name: 'What should we call you?' })
   expect(field).toHaveFocus()
-  expect(field).toHaveAccessibleDescription('Saved on this device only.')
+  expect(field).toHaveAccessibleDescription(/^Saved on this device only\. You can change it/)
   expect(screen.getByText('1 of 3')).toBeInTheDocument()
   const go = screen.getByRole('button', { name: 'Continue' })
   await user.type(field, '   ')
   expect(go).toBeDisabled()
+  // Escape keeps the draft and saves nothing
+  await user.type(field, 'Mary{Escape}')
+  expect(field).toHaveValue('   Mary')
+  expect(localStorage.getItem('learner') ?? '').not.toContain('true')
+  // 24 characters at most, counting an emoji as one (here, pasted)
+  fireEvent.change(field, { target: { value: `${'a'.repeat(23)}👋🏽b` } })
+  expect(field).toHaveValue(`${'a'.repeat(23)}👋🏽`)
+  await user.clear(field)
   await user.type(field, 'Mary   Ann {Enter}')
 
   // The role is the app's one role setting, set as it's chosen
@@ -53,7 +67,7 @@ test('first open: welcome, name, role, interview date, then Progress', async () 
 
   expect(heading()).toHaveTextContent('You’re set, Mary Ann.')
   expect(
-    screen.getByText(/Preparing for Private Equity\. Interview on Fri, Nov 20\./),
+    screen.getByText('Preparing for Private Equity. Interview on Fri, Nov 20, 2099.'),
   ).toBeInTheDocument()
   expect(stored('learner')).toEqual({ name: 'Mary Ann', declined: false })
   await user.click(screen.getByRole('button', { name: /Go to Progress/ }))
@@ -72,7 +86,7 @@ test('Back returns a step with the answer kept; Skip and Not sure yet are rememb
   await user.click(screen.getByRole('button', { name: 'Not sure yet' }))
   expect(heading()).toHaveTextContent(/^You’re set\.$/)
   expect(stored('learner')).toEqual({ name: '', declined: true })
-  expect(stored('goals') ?? { interviewDate: null }).toMatchObject({ interviewDate: null })
+  expect(stored('goals').interviewDate).toBeNull()
   await user.click(screen.getByRole('button', { name: /Go to Progress/ }))
   unmount()
   sessionStorage.clear()
@@ -80,23 +94,35 @@ test('Back returns a step with the answer kept; Skip and Not sure yet are rememb
   expect(heading()).toHaveTextContent(/^Welcome back\.$/)
 })
 
-test('setup left midway starts over next time, keeping the role chosen', async () => {
+test('setup left before anything is saved starts over; after the role, it is a return', async () => {
   const user = userEvent.setup()
-  const { unmount } = open()
+  let page = open()
   await user.click(screen.getByRole('button', { name: /Get started/ }))
   await user.type(screen.getByRole('textbox'), 'Sam{Enter}')
-  await user.click(screen.getByRole('radio', { name: 'Sales & Trading' }))
-  unmount()
+  page.unmount()
   sessionStorage.clear()
-  open()
+  page = open()
   expect(heading()).toHaveTextContent('Welcome to WSP Interview Prep.')
   expect(localStorage.getItem('learner') ?? '').not.toContain('Sam')
   await user.click(screen.getByRole('button', { name: /Get started/ }))
   await user.click(screen.getByRole('button', { name: 'Skip' }))
-  expect(screen.getByRole('radio', { name: 'Sales & Trading' })).toBeChecked()
+  await user.click(screen.getByRole('radio', { name: 'Sales & Trading' }))
+  page.unmount()
+  sessionStorage.clear()
+  open()
+  expect(heading()).toHaveTextContent(/^Welcome back\.$/)
+  expect(screen.getByRole('button', { name: 'Add your name' })).toBeInTheDocument()
 })
 
-test('a return welcomes back by name; Escape enters, once per session', async () => {
+test('someone who used the app before gets a welcome back, not setup', () => {
+  localStorage.setItem('question-progress', JSON.stringify({ drills: {} }))
+  open()
+  expect(heading()).toHaveTextContent(/^Welcome back\.$/)
+  expect(screen.getByRole('button', { name: 'Add your name' })).toBeInTheDocument()
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+})
+
+test('a return welcomes back by name; Escape enters, once per tab', async () => {
   const user = userEvent.setup()
   setLearner({ name: 'Clemente', declined: false })
   const { unmount } = open('/progress')
@@ -118,6 +144,12 @@ test('Change name edits it on the welcome back; Cancel goes back', async () => {
   expect(screen.getByRole('textbox', { name: 'What should we call you?' })).toHaveValue('Clemente')
   await user.click(screen.getByRole('button', { name: 'Cancel' }))
   expect(heading()).toHaveTextContent('Welcome back, Clemente.')
+  expect(screen.getByRole('button', { name: 'Change name' })).toHaveFocus()
+  // Escape is Cancel here too
+  await user.click(screen.getByRole('button', { name: 'Change name' }))
+  await user.keyboard('{Escape}')
+  expect(screen.getByRole('button', { name: 'Change name' })).toHaveFocus()
+  expect(inApp()).toBeNull()
   await user.click(screen.getByRole('button', { name: 'Change name' }))
   await user.clear(screen.getByRole('textbox'))
   await user.type(screen.getByRole('textbox'), 'Clem{Enter}')
@@ -125,10 +157,20 @@ test('Change name edits it on the welcome back; Cancel goes back', async () => {
   expect(inApp()).toBeInTheDocument()
 })
 
-test('deep links skip it', () => {
-  open('/questions/ACC-1')
-  expect(inApp()).toBeInTheDocument()
-  expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+test('deep links, and Progress links with a query, skip it', () => {
+  for (const path of ['/questions/ACC-1', '/progress?plan']) {
+    const { unmount } = open(path)
+    expect(inApp()).toBeInTheDocument()
+    unmount()
+  }
+})
+
+test('a long name steps down and keeps its full stop', () => {
+  setLearner({ name: 'Bartholomewwwwwwwwwwwwww', declined: false })
+  open()
+  expect(heading()).toHaveTextContent('Welcome back, Bartholomewwwwwwwwwwwwww.')
+  expect(heading().className).toContain('clamp(40px')
+  expect(screen.getByText('w.')).toHaveClass('whitespace-nowrap')
 })
 
 test('Progress itself has no greeting or name form', async () => {
@@ -136,6 +178,8 @@ test('Progress itself has no greeting or name form', async () => {
   expect(
     await screen.findByRole('heading', { level: 1, name: 'Progress' }, { timeout: 3000 }),
   ).toBeInTheDocument()
+  // Opening on it, focus starts on its title
+  expect(screen.getByRole('heading', { level: 1, name: 'Progress' })).toHaveFocus()
   expect(screen.queryByRole('textbox', { name: /call you/ })).not.toBeInTheDocument()
   expect(screen.queryByText(/^Welcome/)).not.toBeInTheDocument()
 })

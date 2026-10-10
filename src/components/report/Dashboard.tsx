@@ -11,8 +11,8 @@ import {
 } from '@/data/progress'
 import { questionById } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
-import { replan } from '@/data/plan'
-import { daysUntil, setGoals, useGoals, WEEKLY_GOALS, type Goals } from '@/lib/goals'
+import { saveGoals } from '@/data/plan'
+import { daysUntil, useGoals, WEEKLY_GOALS, type Goals } from '@/lib/goals'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
@@ -77,12 +77,8 @@ export function ThisWeek({ progress }: { progress: Progress }) {
     flushSync(() => setEditing(false))
     editButton.current?.focus()
   }
-  // A new date or weekly goal rebuilds the plan from the same test.
   const save = (next: Goals) => {
-    const changed =
-      next.interviewDate !== goals.interviewDate || next.weeklyGoal !== goals.weeklyGoal
-    setGoals(next)
-    if (changed) replan(role, next, progress)
+    saveGoals(goals, next, role, progress)
     close()
   }
   const done = practiceThisWeek(progress)

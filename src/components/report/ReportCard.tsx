@@ -59,11 +59,21 @@ function Dashboard() {
   const goals = useGoals()
   const card = reportCard(role, progress.drills)
   const weak = useWeakLessons(progress)
+  // Opening on Progress (or coming in from the welcome screen) starts focus on its title, as a
+  // question's page does; arriving from the sidebar leaves focus there.
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (document.activeElement === document.body) title.current?.focus({ preventScroll: true })
+  }, [])
 
   return (
     <div className="report-card mx-auto max-w-[1024px] pt-10 pb-16">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <h1 className="flex items-center gap-3 text-[26px] leading-8 font-semibold text-ink-strong">
+        <h1
+          ref={title}
+          tabIndex={-1}
+          className="report-title flex items-center gap-3 text-[26px] leading-8 font-semibold text-ink-strong"
+        >
           <ChartColumnIncreasing className="size-[26px] shrink-0" strokeWidth={1.75} />
           Progress
         </h1>

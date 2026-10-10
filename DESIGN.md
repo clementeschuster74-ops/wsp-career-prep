@@ -450,24 +450,38 @@ attached question when there's one.
 
 ### Welcome screen
 
-A landing moment before the app (`src/components/Welcome.tsx`), once per browser session when it
-opens on Progress; deep links and reloads mid-task go straight in. Its own full screen on Page, no
-sidebar: a top bar (the logo; during setup, a quiet count of three short meter bars and "1 of 3")
-over a 760px column whose content is anchored at the same height on every step, so nothing jumps.
+A landing moment before the app (`src/components/Welcome.tsx`), once per tab, when the app opens
+on Progress (`/` or `/progress`, no query); deep links and reloads mid-task go straight in. Its own
+full screen on Page, no sidebar: a top bar (the logo; during setup, a quiet count of three short
+meter bars and "1 of 3") over a 760px column whose content is anchored at the same height on every
+step, so nothing jumps.
 
-- **First open (setup):** one step at a time. Welcome to WSP Interview Prep (Display, one line on
-  what it does, Get started), then three counted questions: the name (a 48px field, Continue,
-  Skip), the role (the six `ROLES` as 48px choices in two columns, selected in Bankers' Green
-  Soft; choosing sets the app's one role), and the interview date (the same date Progress counts
-  down to, Continue or Not sure yet). Then "You're set, <name>." with the choices made and Go to
-  Progress. Each step has Back; Enter goes on; Escape does nothing, so setup is never skipped by
-  accident. Focus lands on the step's field, chosen role or button. The name is saved when the
-  date step is passed; setup left before that starts over next time, with the role and date kept.
-- **Later opens:** "Welcome back, <name>." with "Ready to get started?", one primary pill (Let's
-  go) and a quiet Change name, which is where the name is changed. Enter or Escape goes in.
+- **New students** (no name or skip saved, and no progress, goals or role from earlier use): a
+  landing (for now a placeholder: "Welcome to WSP Interview Prep." and Get started), then setup,
+  one step at a time. The name (a 48px field of up to 24 characters, counting an emoji as one, with
+  a hint that it can be changed on the welcome screen next time; Continue, Skip); the role (the
+  six `ROLES` as 44 to 48px choices, two columns from 640px, selected in Bankers' Green Soft;
+  choosing sets the app's one role); the interview date (the same date Progress counts down to,
+  saved like This week's, so a study plan is rebuilt for it; Continue, or Not sure yet, which
+  clears it). Then "You're set, <name>." with the role and date chosen (the year shown when it
+  isn't this year) and Go to Progress.
+- **Setup's buttons:** the main action first, always in the same place, then the quiet option,
+  then Back at the row's end (an arrow only below 400px); the first Back returns to the landing.
+  The row pins to the bottom of the screen when a step is taller than it (a phone, 200% zoom).
+  Enter goes on; Escape does nothing, so setup is never skipped by accident. Focus lands on the
+  step's field, chosen role or button (a screen's first button without a ring until the keyboard
+  is used).
+- **Left midway:** the name is saved when the date step is passed. Setup left before anything is
+  saved starts over; once a role or date is saved, the next open is a welcome back with Add your
+  name.
+- **Everyone else:** "Welcome back, <name>." (or "Welcome back.") with "Ready to get started?",
+  one primary pill (Let's go) and a quiet Change name (or Add your name), which is where the name
+  is changed; its Cancel, or Escape, returns focus there. Enter or Escape goes in. A name over 12
+  characters steps the Display down to clamp(40px, 7vw, 80px), and the full stop stays with its
+  last letter. Entering the app puts focus on Progress's title.
 - **Motion:** the screen fades in once at `--motion-disclosure`; each step slides 12px in from the
   side it comes from (forward from the right, Back from the left) while fading, 220ms. Nothing
-  waits on it, and none of it plays under reduced motion.
+  waits on it, and none of it, nor the count's color change, plays under reduced motion.
 - No stats, imagery, shadows or gradients; green only for the logo, the count's done bars and the
   chosen role.
 

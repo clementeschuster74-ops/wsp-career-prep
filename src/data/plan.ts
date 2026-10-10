@@ -8,7 +8,7 @@ import { lastScore, savePlan, type Progress, type StudyPlan } from './progress'
 import { chapterOf, questionByNumber } from './questions'
 import { tierOf, yourList } from './relevance'
 import { findLesson } from './sessions'
-import { daysUntil, type Goals } from '@/lib/goals'
+import { daysUntil, setGoals, type Goals } from '@/lib/goals'
 
 // The study plan (docs/placement-and-plan.md): the weeks from today to the interview, built from
 // the placement test and everything practiced so far. DeepSeek plans it when the server has a
@@ -190,6 +190,14 @@ export async function buildPlan(req: PlanRequest) {
 }
 
 // Rebuilds the plan from the role's finished test, when there's an interview date still ahead.
+// Saves the student's goals; a new date or weekly goal rebuilds the plan from the same test.
+// Progress's This week and the welcome screen's setup both save through here.
+export function saveGoals(goals: Goals, next: Goals, role: Role, progress: Progress) {
+  setGoals(next)
+  if (next.interviewDate !== goals.interviewDate || next.weeklyGoal !== goals.weeklyGoal)
+    replan(role, next, progress)
+}
+
 export function replan(role: Role, goals: Goals, progress: Progress) {
   const test = progress.placement
   if (!goals.interviewDate || daysUntil(goals.interviewDate) < 0) return
