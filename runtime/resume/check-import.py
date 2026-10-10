@@ -541,4 +541,9 @@ resume = import_text(head + "EDUCATION\nLakeview State University, Lakeview, OH 
 assert resume["source"]["unread"] == [] and entries(resume) == [
     ("Lakeview State University", "B.S. in Finance", "May 2027"), ("Marlow Street Capital", "Summer Analyst", "Jun 2026 - Aug 2026")], entries(resume)
 assert fields(resume)[2][0]["bullets"][0]["text"] == "Built a merger model ... and a buyer list", fields(resume)[2][0]["bullets"]
+# Numbered headings ('I. Education', '2) Work Experience') are headings; a numbered bullet stays a bullet.
+resume = import_text(layout(LAYOUTS["pipes"]).replace("EDUCATION", "I. Education").replace("PROFESSIONAL EXPERIENCE", "2) Work Experience")
+                     .replace("SKILLS & INTERESTS", "3. Skills & Interests").replace("• Prepared buyer", "1. Prepared buyer"), preserve_unmapped=True)
+assert [section["title"] for section in resume["sections"]][1:] == ["Education", "Work Experience", "Skills & Interests"], resume["sections"]
+expect_standard(resume, "numbered headings")
 print("Resume import checks passed.")
