@@ -22,13 +22,17 @@ from resume_core import canonical_resume, find_node, iter_nodes
 
 CONTACT = {"name": "Jordan Q. Testcase", "email": "jordan.testcase@example.org", "phone": "(212) 555-0147",
            "address": "41 Elm St, Hoboken, NJ", "website": "https://linkedin.com/in/jqtest"}
-SECRETS = [*CONTACT.values(), "Testcase", "linkedin.com/in/jqtest", "41 Elm St", "555-0147"]
+SECRETS = [*CONTACT.values(), "Testcase", "Jordan", "linkedin.com/in/jqtest", "41 Elm", "555-0147", "7946", "0958", "github.com", "jqtest", "07030"]
+# Contact details written in body text, not the personal fields (D3): a bullet, a Skills row, a pasted address.
+HOSTILE = "Reach Jordan at jordan [at] example.org, +44 20 7946 0958 or github.com/jqtest; home 41 Elm Street, Apt 3B, Hoboken, NJ 07030."
 resume = canonical_resume()
 personal = next(node for node, _ in iter_nodes(resume) if node.get("type") == "personal" and "name" in node)
 personal.update(CONTACT)
 resume["title"] = "Jordan Testcase IB resume"
 bullet = next(node for node, _ in iter_nodes(resume) if node.get("type") == "bullet" and node["id"] in ai.visible_node_ids(resume))
 experience = next(node for node, _ in iter_nodes(resume) if node.get("type") == "experience")
+next(node for node, _ in iter_nodes(resume) if node.get("type") == "bullet" and node is not bullet)["text"] = HOSTILE
+next(node for node, _ in iter_nodes(resume) if node.get("type") == "labeled")["value"] = f"Jordan Testcase, {HOSTILE}"
 JOB = ("Investment Banking Analyst at Example Capital. Build financial models, prepare pitch materials, "
        "support M&A execution and perform valuation analysis. Requirements: Excel, accounting, teamwork.")
 
@@ -121,13 +125,16 @@ with patch.object(ai, "_provider", lambda: ("deepseek", "https://provider.invali
         lambda: ai.propose_rewrites({"resume": resume, "nodeId": bullet["id"], "field": "text", "jobText": JOB}),
         lambda: tailor_service.tailor_resume({"resume": resume, "jobText": JOB, "role": "", "company": ""}),
         lambda: ai.generate_intake_proposals({"resume": resume, "sourceText": f"Built an LBO model; reach me at {CONTACT['phone']}.", "targetIds": [experience["id"]]}),
-        lambda: ai.coach_title({"message": f"Fix my header, my email is {CONTACT['email']} and phone {CONTACT['phone']}"}),
+        lambda: ai.coach_title({"message": f"Fix my header, I'm Jordan, email {CONTACT['email']}, home 41 Elm Street", "resume": resume}),
+        lambda: ai.organize_pasted_resume({"text": "Personal information\nJordan Testcase\nAddress: 41 Elm St, Hoboken, NJ 07030\n"
+                                                   "jqtest.dev | (212) 555 - 0147\n\nSUMMARY\nJordan lives at 41 Elm Street.\n\nEXPERIENCE\n"
+                                                   "Sample Partners\tNew York, NY\nSummer Analyst\tJune 2026 - August 2026\n- Built a DCF model\n"}),
         docs_coach,
     ]:
         attempt(flow)
     names = {body["text"]["format"]["name"] for body in bodies}
     expected = {"resume_coach_route", "resume_coach_edits", "resume_working_copy_review", "resume_grade", "resume_coach_read_only",
-                "resume_rewrite", "resume_tailor", "resume_intake", "resume_chat_title", "complete_document_coach"}
+                "resume_rewrite", "resume_tailor", "resume_intake", "resume_chat_title", "complete_document_coach", "resume_paste_import"}
     assert expected <= names, f"Flows not reached: {expected - names}"
     for body in bodies:
         text = json.dumps(body, ensure_ascii=False).casefold()
@@ -136,7 +143,7 @@ with patch.object(ai, "_provider", lambda: ("deepseek", "https://provider.invali
         for part in body["input"][0]["content"]:
             if part["type"] == "input_image":
                 assert part["image_url"] in images, "A page image must come from the redacted render path"
-    assert any("Chicago, Illinois" in json.dumps(body, ensure_ascii=False) for body in bodies), "Entry locations are evidence, not contact details"
+    assert any("Quincy, MA" in json.dumps(body, ensure_ascii=False) for body in bodies), "Entry locations are evidence, not contact details"
     assert rendered and all(not any(s.casefold() in json.dumps(page).casefold() for s in SECRETS) for page in rendered), "Rendered a page with contact details"
     assert any(part["type"] == "input_image" for body in bodies for part in body["input"][0]["content"]), "Coach still sees the page"
     assert not any(part["type"] == "input_image" for body in bodies if body["text"]["format"]["name"] == "complete_document_coach"
@@ -156,6 +163,14 @@ with patch.object(ai, "_provider", lambda: ("deepseek", "https://provider.invali
             assert error.code == "AI_CONTACT_PROTECTED"
     assert find_node(resume, personal["id"])[0]["email"] == CONTACT["email"]
 
-# Year ranges are not phone numbers (AI-12); real numbers are.
-assert not ai_privacy.PHONE.search("Analyst (2025 - 2026), 2019-2020") and ai_privacy.PHONE.search("+1 212 555 0147")
+# Year ranges, amounts and identifiers are not contact details (AI-12); every written contact form is.
+with ai_privacy.scope({"sections": [{"type": "personal", "name": "Grace Park"}]}):
+    for kept in ["Analyst (2025 - 2026), 2019-2020", "$2,500,000 and $1.2B", "CUSIP 037833100", "ISBN 978-0-306-40615-7",
+                 "10-K filings", "Built 3 DCF models", "the park cleanup in the grace period"]:
+        assert ai_privacy.scrub(kept) == kept, kept
+    for hidden in ["+1 212 555 0147", "+44 20 7946 0958", "(212) 555 - 0148", "github.com/gpark", "LinkedIn: in/gpark",
+                   "grace [at] example [dot] org", "41 Elm Street", "Address: Hoboken, NJ", "NJ 07030", "Grace", "grace-park.dev"]:
+        assert set(ai_privacy.scrub(hidden)) <= set("xX0 .,:/[]()+-"), hidden
+    # A response that keeps a mask gets the hidden value back, so a rewrite never writes "Xxxxx" into the resume.
+    assert ai_privacy.restore(ai_privacy.scrub("Grace led the team")) == "Grace led the team"
 print(f"ok: {len(bodies)} AI requests and {len(rendered)} page renders carried no contact details")

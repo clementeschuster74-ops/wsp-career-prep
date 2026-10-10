@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from base64 import b64decode
+from contextlib import suppress
 from copy import deepcopy
 from functools import lru_cache
 import hashlib
@@ -667,8 +668,9 @@ def _bullet_pdf_layout(text: str, level: int, formatting: str, presentation: str
 
 
 class _PdfRenderer:
-    def __init__(self, output: BytesIO, presentation: dict[str, str]):
+    def __init__(self, output: BytesIO, presentation: dict[str, str], pages: bool = False):
         design = resolve_design(presentation)
+        self.pages = pages
         self.format = design["format"]
         page = design["page"]
         _register_pdf_fonts(self.format["font"])
@@ -682,10 +684,15 @@ class _PdfRenderer:
         self.content_width = self.right - self.left
         self.presentation = presentation
         self.roles, self.spacing = _template_contract(presentation)
-        self.y = self.height - page["marginTopIn"] * 72 - 14.5
+        self.top = self.y = self.height - page["marginTopIn"] * 72 - 14.5
 
     def need(self, height: float, node_id: str, field: str) -> None:
-        if self.y - height < self.bottom:
+        if self.y - height < self.bottom and self.pages:  # a natural multi-page build, for read-back only
+            self.canvas.showPage()
+            self.canvas.setFillColor(INK_COLOR)
+            self.canvas.setStrokeColor(INK_COLOR)
+            self.y = self.top
+        elif self.y - height < self.bottom:
             raise LayoutOverflow(node_id, field, f"{node_id}.{field} crosses the one-page export boundary.", axis="vertical", overflow_pt=self.bottom - (self.y - height))
 
     def gap(self, points: float) -> None:
@@ -931,12 +938,13 @@ def _pdf_bullet_list(renderer, bullets: list[dict]) -> None:
             ordinal += 1
 
 
-def build_pdf(resume: dict) -> bytes:
+def build_pdf(resume: dict, *, pages: bool = False) -> bytes:
+    """The one-page export; pages=True flows past the page end instead of raising (ATS read-back of a draft that overflows)."""
     if resume.get("documentRef"):
         raise ValueError("This resume requires its complete Docs document for export.")
     validate_resume(resume)
     output = BytesIO()
-    renderer = _PdfRenderer(output, _presentation(resume))
+    renderer = _PdfRenderer(output, _presentation(resume), pages)
     renderer.canvas.setTitle(resume.get("title") or "Resume")
     renderer.canvas.setSubject("Resume exported from AI Resume Builder")
     renderer.canvas.setCreator("AI Resume Builder")
@@ -1161,8 +1169,10 @@ def _docx_source_text(doc: Document, *, for_import: bool = False) -> str:
                         content = [line for line in lines_in(cell._tc, cell) if line.strip()]
                         size = max((run.font.size.pt for p in cell.paragraphs[:3] for run in p.runs if run.font.size), default=0)
                         cells.append((content, size))
-                    if any(len(content) > 2 for content, _ in cells):
-                        # Layout columns: start with the main heading, retaining paragraphs and nested tables.
+                    if any(len(content) > 2 or any(line.startswith("• ") for line in content) for content, _ in cells) or (
+                            cells and cells[0][0] and heading_kind(cells[0][0][0])):
+                        # Layout columns (several lines, list paragraphs or a section heading in a cell): start with
+                        # the main heading, retaining paragraphs and nested tables.
                         for content, _ in sorted(cells, key=lambda cell: -cell[1]):
                             lines.extend(content)
                     else:
@@ -1474,7 +1484,11 @@ def _pdf_page_text(page) -> str:
                if shape.get("fill") and 1 <= shape.get("width", 0) <= 8 and 1 <= shape.get("height", 0) <= 8]
     lines = _pdf_lines(words)
     output = []
-    for group in _pdf_columns(lines, page.width) or [words]:
+    groups = _pdf_columns(lines, page.width) or [words]
+    opener = lambda group: max(word["size"] for word in _pdf_lines(group)[0])
+    if len(groups) == 3 and opener(groups[2]) > 1.2 * opener(groups[1]):
+        groups = [groups[0], groups[2], groups[1]]  # the column that opens with the name (the largest text) reads first
+    for group in groups:
         group_lines = _pdf_lines(group)
         steps = sorted(b[0]["top"] - a[0]["top"] for a, b in zip(group_lines, group_lines[1:]))
         pitch = steps[len(steps) // 2] if steps else 0
@@ -1505,7 +1519,7 @@ def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, st
     except Exception as exc:
         raise ImportUploadError("CORRUPT_FILE", "The PDF could not be opened because it is corrupt, encrypted, or incomplete.", 422) from exc
     if not text.strip():
-        raise ImportUploadError("EMPTY_FILE", "No selectable resume text was found in the PDF. Scanned image-only PDFs are not supported.", 422)
+        raise ImportUploadError("EMPTY_FILE", "This PDF has no selectable text (it looks like a scanned image), so it can't be read or scored. Paste the resume text instead.", 422)
     try:
         resume = import_text(text, filename, source_kind="pdf-import", preserve_unmapped=True)
     except ValueError as exc:
@@ -1596,6 +1610,9 @@ def audit_with_page_fit(
             "message": "The canonical candidate fits one page and both exports use this snapshot.",
         }
     except LayoutOverflow as exc:
+        if keep_pdf and exc.axis == "vertical":
+            with suppress(LayoutOverflow):  # a later line collision still leaves no PDF to read
+                audit["pdf"] = build_pdf(resume, pages=True)  # an honest read-back of the overflowing draft
         audit["pageFit"] = {
             "status": "overflow",
             "blocking": True,

@@ -13,6 +13,8 @@ from typing import Any, Iterable
 from uuid import uuid4
 from urllib.parse import urlsplit
 
+from content_checks import content_issues
+
 
 SCHEMA_VERSION = 1
 LIMITS = {
@@ -843,7 +845,7 @@ CHECKLIST_HEURISTICS = {
     "limited-bullet-detail", "degree-capitalization", "honors-capitalization",
     "profile-section", "redundant-modeling-section", "transaction-context",
     # Typography is a review item: parse problems cost points through the ATS read-back instead.
-    "bullet-right-edge",
+    "bullet-right-edge", "informal-present",
 }
 # This catalog accounts for the existing rules; it does not introduce a second score.
 CHECKLIST_RULES = (
@@ -871,6 +873,7 @@ CHECKLIST_RULES = (
     ("missing-experience-organization", "structure", "Experience organizations provided", "experience"),
     ("missing-experience-role", "structure", "Experience roles provided", "experience"),
     ("missing-experience-date", "structure", "Experience dates provided", "experience"),
+    ("informal-present", "review", "Current roles end in “Present”", "experience"),
     ("missing-experience-bullets", "structure", "Started roles include evidence bullets", "started-experience"),
     ("missing-skills", "structure", "Skills provided", "always"),
     ("placeholder-content", "structure", "No unfinished placeholders", "text"),
@@ -879,6 +882,11 @@ CHECKLIST_RULES = (
     ("long-bullet", "presentation", "Rendered bullet line limits", "bullet-lines"),
     ("bullet-right-edge", "presentation", "Measured bullet endings meet the WSP fit target", "bullet-layouts"),
     ("first-person", "language", "Bullets omit first-person pronouns", "bullets"),
+    ("weak-opener", "language", "Bullets open with your own action", "bullets"),
+    ("vague-wording", "language", "Bullets name the work", "bullets"),
+    ("summary-fluff", "language", "No generic self-descriptions", "text"),
+    ("skills-stuffing", "language", "Focused skills list without repeats", "text"),
+    ("references-line", "language", "No references line", "text"),
     ("space-before-punctuation", "language", "Punctuation spacing", "text"),
     ("degree-capitalization", "language", "Official degree capitalization review", "education"),
     ("honors-capitalization", "language", "Official honor capitalization review", "text"),
@@ -1131,6 +1139,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         if re.search(r"\bDean[’']s list\b", text):
             issues.append(_issue("honors-capitalization", "minor", fragment["nodeId"], fragment["field"], "Verify honors capitalization", "“Dean’s list” may need title capitalization as an official honor.", "Confirm the school’s official wording before changing it.", 1))
 
+    issues = content_issues(issues, sections, evidence_bullets, _issue)
     if not any(section["type"] == "education" and any(entry.get("type") == "education" and not entry.get("hidden") for entry in section.get("entries", [])) for section in sections):
         issues.append(missing_section_issue("missing-education-section", "critical", "education", "Education", "Early-career finance resumes normally need education.", 8))
     if not visible_experiences:
@@ -1190,8 +1199,8 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
     return {
         "score": 100 - penalty,
         "possible": 100,
-        "rulesetVersion": "resume-score-9",
-        "rubricVersion": "resume-score-9",
+        "rulesetVersion": "resume-score-10",
+        "rubricVersion": "resume-score-10",
         "checklistVersion": "resume-checklist-2",
         "checks": checks,
         "scoreKind": "objective-checks",
