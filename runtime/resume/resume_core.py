@@ -856,6 +856,8 @@ CHECKLIST_HEURISTICS = {
     "short-bullet", "weak-opening", "weak-phrase", "no-measure", "duplicate-bullet",
     "limited-bullet-detail", "degree-capitalization", "honors-capitalization",
     "profile-section", "redundant-modeling-section", "transaction-context",
+    # Typography is a review item: parse problems cost points through the ATS read-back instead.
+    "bullet-right-edge",
 }
 # This catalog accounts for the existing rules; it does not introduce a second score.
 CHECKLIST_RULES = (
@@ -1202,8 +1204,8 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
     return {
         "score": 100 - penalty,
         "possible": 100,
-        "rulesetVersion": "resume-score-8",
-        "rubricVersion": "resume-score-8",
+        "rulesetVersion": "resume-score-9",
+        "rubricVersion": "resume-score-9",
         "checklistVersion": "resume-checklist-2",
         "checks": checks,
         "scoreKind": "objective-checks",
@@ -1218,7 +1220,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         "issues": issues,
         "counts": counts,
         "consistency": consistency,
-        "explanation": f"Objective checks start at 100 and subtract the listed rule deductions once. Critical missing essentials or placeholders cap this score at 59; unplaced text, malformed names or verified page overflow cap it at 39. Wording screens and requests to review detail, numbers or possible repetition do not deduct points. A high objective score does not establish strong content: AI content checks remain unassessed until a current assessment is available. The ceiling deduction reconciles to the total. Checked as of {today.isoformat()}; future roles do not need accomplishments yet. GPA, prestige and seniority do not determine this score. This is not an employer ATS score.",
+        "explanation": f"Objective checks start at 100 and subtract the listed rule deductions once. Critical missing essentials or placeholders cap this score at 59; unplaced text, malformed names or verified page overflow cap it at 39. Wording screens, bullet line-ending fit and requests to review detail, numbers or possible repetition do not deduct points. A high objective score does not establish strong content: AI content checks remain unassessed until a current assessment is available. The ceiling deduction reconciles to the total. Checked as of {today.isoformat()}; future roles do not need accomplishments yet. GPA, prestige and seniority do not determine this score. This is not an employer ATS score.",
     }
 
 
@@ -1592,32 +1594,114 @@ STOPWORDS = {
     "and", "or", "the", "a", "an", "to", "of", "for", "with", "in", "on", "at", "by", "from",
     "is", "are", "be", "will", "you", "your", "our", "we", "this", "that", "as", "into", "across",
     "role", "candidate", "ability", "strong", "excellent", "skills", "experience",
+    # Qualifiers a resume rarely states verbatim; the skill itself is the evidence.
+    "advanced", "proficiency", "proficient", "familiarity", "familiar", "knowledge", "understanding", "exposure",
+    "solid", "demonstrated", "proven", "prior", "pursuing", "building", "related", "field",
+    "model", "models", "modeling", "modelling", "analysis", "analyses", "including", "such",
+    # Duty verbs: the resume shows the work they act on, usually in another tense.
+    "build", "prepare", "support", "conduct", "perform", "assist", "create", "develop", "maintain",
 }
 TOOLS = (
     "Excel", "PowerPoint", "Bloomberg", "Capital IQ", "FactSet", "Python", "SQL", "Tableau",
     "DCF", "LBO", "comparable company", "precedent transaction", "financial modeling", "M&A",
 )
+# Reviewed investment-banking vocabulary: each term with wordings that mean the same thing. Both the
+# job description and the resume are normalised with it, so "DCF" matches "discounted cash flow".
+JOB_TERMS = {
+    "M&A": ("M&A", "mergers and acquisitions", "mergers & acquisitions", "merger and acquisition", "buy-side", "sell-side", "buyside", "sellside"),
+    "DCF": ("DCF", "DCFs", "discounted cash flow", "discounted cash flows"),
+    "LBO": ("LBO", "LBOs", "leveraged buyout", "leveraged buyouts", "leveraged buy-out"),
+    "comps": ("comps", "comparable companies", "comparable company", "trading comps", "trading comparables"),
+    "precedent transactions": ("precedent transactions", "precedent transaction", "precedents"),
+    "Capital IQ": ("Capital IQ", "CapIQ", "Cap IQ", "S&P Capital IQ"),
+    "FactSet": ("FactSet",),
+    "Bloomberg": ("Bloomberg", "Bloomberg Terminal"),
+    "Excel": ("Excel", "Microsoft Excel", "MS Excel"),
+    "PowerPoint": ("PowerPoint", "Microsoft PowerPoint", "MS PowerPoint"),
+    "financial modeling": ("financial modeling", "financial modelling", "financial model", "financial models",
+                           "three-statement model", "three-statement models", "3-statement model", "3-statement models", "three statement model"),
+    "valuation": ("valuation", "valuations"),
+    "accretion/dilution": ("accretion/dilution", "accretion / dilution", "accretion-dilution", "accretion and dilution"),
+    "pitch books": ("pitch books", "pitch book", "pitchbooks"),
+    "intern": ("intern", "interns", "internship", "internships"),
+    "bachelor's degree": ("bachelor's degree", "bachelors degree", "bachelor's", "bachelors", "bachelor", "B.S.", "B.A.", "undergraduate degree"),
+    "attention to detail": ("attention to detail", "detail-oriented", "detail oriented"),
+}
+NON_SKILL_TERMS = {"intern", "bachelor's degree", "attention to detail"}
+IMPLIED_TERMS = {"valuation": ("DCF", "comps", "precedent transactions")}  # a valuation method evidences valuation work
+_TERM_LOOKUP = {" ".join(alias.lower().split()): term for term, aliases in JOB_TERMS.items() for alias in aliases}
+_TERM_PATTERN = re.compile(r"(?<![\w+#&])(?:" + "|".join(re.escape(alias).replace(r"\ ", r"\s+") for alias in sorted(_TERM_LOOKUP, key=len, reverse=True)) + r")(?![\w+#&])", re.I)
+_PROTECTED_PHRASES = re.compile(r"\b(?:" + "|".join(re.escape(alias) for alias in _TERM_LOOKUP if " and " in alias) + r"|financial planning and analysis)\b", re.I)
+SOFTWARE_TOKENS = {"ib_excel", "ib_powerpoint", "ib_capitaliq", "ib_factset", "ib_bloomberg", "python", "sql", "tableau", "vba"}
+SOFT_SKILLS = re.compile(r"\b(?:communication|teamwork|team player|collaborat\w*|interpersonal|leadership|attention to detail|detail[- ]oriented|work ethic|fast[- ]paced|problem[- ]solving|organi[sz](?:ed|ational)|multi-?task\w*|self[- ]starter|initiative|time management|analytical)\b", re.I)
+CREDENTIALS = re.compile(r"\b(?:degree|bachelor|master|mba|ph\.?d|gpa|cfa|cpa|series \d+|licen[sc]\w*|certif\w*)\b|\bb\.[as]\.", re.I)
+GPA_THRESHOLD = re.compile(r"\bgpa\b[^0-9.]{0,30}(\d\.\d{1,2})|(\d\.\d{1,2})\s*\+?\s*(?:/\s*4(?:\.0+)?\s*)?(?:cumulative\s+|minimum\s+)?gpa\b", re.I)
+IMPORTANCE_WEIGHT = {"required": 3, "preferred": 1, "other": 1}
 UNSUPPORTED_RESUME_REQUIREMENTS = ("work authorization", "authorized to work", "visa sponsorship", "background check", "equal opportunity", "salary range")
+JOB_HEADING = re.compile(
+    r"^(?:(?P<required>required(?: qualifications| skills)?|requirements|(?:minimum|basic) qualifications|qualifications"
+    r"|what you(?:['’]ll| will)? bring|what we(?:['’]re| are) looking for|who you are|must[- ]haves?)"
+    r"|(?P<preferred>preferred(?: qualifications| skills)?|nice[- ]to[- ]haves?|bonus points)"
+    r"|(?P<other>(?:key )?responsibilities|duties|what you(?:['’]ll| will) do|the role|about the role|overview|job description)"
+    r"|(?P<context>about (?:us|the (?:company|team|firm))|benefits|perks|what we offer|compensation))"
+    r"(?:\s*:\s*|\s*$)", re.I)
+
+
+def _term_token(term: str) -> str:
+    return "ib_" + re.sub(r"[^a-z0-9]", "", term.lower())
+
+
+def _job_terms(text: str, *, evidence: bool = False) -> tuple[str, dict[str, list[str]]]:
+    """Replace each known wording with one token per term; return the wordings found for each term."""
+    found: dict[str, list[str]] = {}
+
+    def replace(match):
+        term = _TERM_LOOKUP[" ".join(match[0].lower().split())]
+        if match[0] not in found.setdefault(term, []):
+            found[term].append(match[0])
+        return f" {_term_token(term)} "
+    text = _TERM_PATTERN.sub(replace, text.replace("’", "'"))
+    for implied, sources in IMPLIED_TERMS.items() if evidence else ():
+        source = next((term for term in sources if term in found), None)
+        if implied not in found and source:
+            found[implied] = found[source]
+            text += f" {_term_token(implied)}"
+    return " ".join(text.split()), found
 
 
 def _requirement_tokens(text: str) -> set[str]:
-    return {
-        token for raw in re.findall(r"[a-z0-9+#&.-]+", text.lower())
-        if (token := raw.strip(".")) not in STOPWORDS and re.search(r"[a-z0-9]", token)
-    }
+    tokens = set()
+    for raw in re.findall(r"[a-z0-9+#&._-]+", text.lower().replace("'s", "")):
+        token = raw.strip(".")
+        if token in STOPWORDS or not re.search(r"[a-z0-9]", token):
+            continue
+        # Plural and singular forms are the same evidence.
+        tokens.add(token[:-1] if len(token) > 3 and token.endswith("s") and not token.endswith("ss") and "_" not in token else token)
+    return tokens
 
 
 def _job_phrase_present(phrase: str, text: str) -> bool:
     """Match a literal skill/phrase, never SQL in NoSQL or Excel in excellent."""
-    pattern = r"(?<![\w+#])" + re.escape(phrase).replace(r"\ ", r"\s+") + r"(?![\w+#])"
-    return bool(re.search(pattern, text, re.I))
+    return bool(_job_phrase(phrase, text))
+
+
+def _job_phrase(phrase: str, text: str):
+    return re.search(r"(?<![\w+#])" + re.escape(phrase).replace(r"\ ", r"\s+") + r"(?![\w+#])", text, re.I)
 
 
 def _job_requirement_text(text: str) -> str:
-    text = re.sub(r"^(?:and\s+|either\s+)", "", text.strip(), flags=re.I)
-    text = re.sub(r"^(?:(?:proficiency|proficient|experience|exposure|knowledge|understanding)\s+(?:in|with|of|to)\s+)", "", text, flags=re.I)
+    text = re.sub(r"^(?:and\s+|either\s+|including\s+|such as\s+|e\.g\.,?\s+)", "", text.strip(), flags=re.I)
+    text = re.sub(r"^(?:(?:proficiency|proficient|experience|exposure|familiarity|knowledge|understanding)\s+(?:in|with|of|to)\s+)", "", text, flags=re.I)
     text = re.sub(r"\s+(?:is\s+|are\s+)?(?:required|preferred|a plus|nice to have)$", "", text, flags=re.I)
     return text.strip(" .:")
+
+
+def _requirement_kind(text: str, tool_hits: list[str]) -> str:
+    if CREDENTIALS.search(text):
+        return "credential"
+    if tool_hits or set(_job_terms(text)[1]) - NON_SKILL_TERMS:
+        return "hard"
+    return "soft" if SOFT_SKILLS.search(text) else "other"
 
 
 def parse_job(job_text: str) -> list[dict[str, Any]]:
@@ -1626,22 +1710,26 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
     if len(job_text) > TEMPLATE_SPEC["limits"]["maxJobChars"]:
         raise ValueError("Job description is too long.")
     _validate_text(job_text, "Job description", limit=LIMITS["maxJobTextChars"])
+    # A first line that reads like a job title names the role; it is not a requirement.
+    lines = [line.strip() for line in job_text.splitlines() if line.strip()]
+    if (len(lines) > 1 and not JOB_HEADING.match(lines[0]) and not re.match(r"^(?:[•▪*\-–—]|\d+[.)])", lines[0])
+            and len(lines[0].split()) <= 14 and not re.search(r"[.:;!?]$", lines[0])
+            and not re.search(r"\b(?:required|must|preferred|experience|proficien\w*|knowledge|degree|years?|skills?|ability|abilities)\b", lines[0], re.I)):
+        job_text = job_text[job_text.index(lines[0]) + len(lines[0]):]
     requirements: dict[tuple[str, ...], dict[str, Any]] = {}
     scope = "unspecified"
-    for raw in re.split(r"\n+|;|,?\s+(?i:but)\s+|(?<=[.!?])\s+(?=[A-Z])", job_text):
+    for raw in re.split(r"\n+|;|,?\s+(?i:but)\s+|(?<=[.!?])\s+(?=[A-Z])|\s+[•▪]\s+|\s+[-–—]\s+(?=[A-Z])", job_text):
         text = re.sub(r"^(?:[\s•▪*\-–—]+|\d+[.)]\s*)", "", raw).strip(" .")
         text = re.sub(r"\s+", " ", text)
         if not text:
             continue
         # Headings carry importance to their list, but are not requirements themselves.
-        heading = re.match(r"^(required(?: qualifications| skills)?|requirements|minimum qualifications|qualifications|preferred(?: qualifications| skills)?|nice[- ]to[- ]have)(?:\s*:|$)\s*", text, re.I)
+        heading = JOB_HEADING.match(text)
         if heading:
-            scope = "preferred" if re.match(r"preferred|nice", heading[1], re.I) else "required"
+            scope = "required" if heading["required"] else "preferred" if heading["preferred"] else "context" if heading["context"] else "unspecified"
             text = text[heading.end():]
-        elif re.fullmatch(r"responsibilities|duties|what you(?:'ll| will) do|about (?:us|the (?:company|role))|benefits", text.rstrip(":"), re.I):
-            scope = "unspecified"
-            continue
-        if not text:
+        # Company and benefits paragraphs describe the employer, not the candidate.
+        if not text or scope == "context":
             continue
         leading_scope = re.match(r"^(required|preferred)\s+", text, re.I)
         if leading_scope:
@@ -1662,12 +1750,11 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
         text = re.sub(r"^(?:must (?:have|possess|be)|required|preferred)\s*:?\s*", "", text, flags=re.I)
         if not text:
             continue
-        if len(text) > 500:
-            raise ValueError("A job-description paragraph is too long to assess reliably. Split it into shorter requirement lines.")
         negated = bool(re.search(r"\b(?:no|not|never|without)\b", text, re.I))
         # Keep negated and non-resume conditions intact: splitting would reverse their meaning.
         # Explicit optional conditions are not required and do not enter the denominator.
-        unsupported = negated or bool(re.search(r"\boptional\b", text, re.I)) or any(_job_phrase_present(term, text) for term in UNSUPPORTED_RESUME_REQUIREMENTS)
+        # A paragraph too long to split reliably is shown, but not scored.
+        unsupported = negated or len(text) > 500 or bool(re.search(r"\boptional\b", text, re.I)) or any(_job_phrase_present(term, text) for term in UNSUPPORTED_RESUME_REQUIREMENTS)
         if re.search(r"\b(?:benefits|paid (?:holidays|leave|time off)|equal opportunity|salary|compensation)\b", text, re.I):
             unsupported = True
         if unsupported:
@@ -1676,16 +1763,21 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
             # AND produces separate checks; OR remains one alternative group. Oxford-comma
             # alternatives (Excel, Python, or SQL) belong to one group, not three demands.
             text = re.sub(r"\band/or\b", "or", text, flags=re.I)
-            # These finance disciplines are single phrases, not independent AND checks.
-            split_text = re.sub(r"\b(?:mergers and acquisitions|financial planning and analysis)\b",
-                                lambda match: re.sub(r"\band\b", "\x00", match[0], flags=re.I), text, flags=re.I)
-            if re.search(r"\band\b", split_text, re.I) and re.search(r"\bor\b", split_text, re.I):
-                raise ValueError("A requirement mixes AND and OR ambiguously. Put independent requirements on separate lines and keep each set of alternatives together.")
-            if "," in split_text and re.search(r"\bor\b", split_text, re.I) and not re.search(r"\band\b", split_text, re.I):
+            # Finance disciplines and parenthetical examples ("(DCF, LBO, comps)") stay whole.
+            split_text = _PROTECTED_PHRASES.sub(lambda match: re.sub(r"\band\b", "\x00", match[0], flags=re.I), text)
+            split_text = re.sub(r"\([^()]*\)", lambda match: re.sub(r"\band\b", "\x00", re.sub(r"\bor\b", "\x02", match[0].replace(",", "\x01"), flags=re.I), flags=re.I), split_text)
+            parts = re.split(r",\s*(?:and\s+)?|\s+and\s+", split_text, flags=re.I)
+            # "Strong written and verbal communication skills" is one skill with two adjectives.
+            coordinated = (len(parts) > 1 and re.search(r"\b(?:skills|abilities|communication|skillset)$", parts[-1], re.I)
+                           and all(len(re.sub(r"^(?:strong|excellent|exceptional|solid|superior|outstanding|good|great|effective)\s+", "", part, flags=re.I).split()) == 1 for part in parts[:-1]))
+            if coordinated:
+                groups = [[split_text]]
+            elif "," in split_text and re.search(r"\bor\b", split_text, re.I) and not re.search(r"\band\b", split_text, re.I):
                 groups = [re.split(r",\s*(?:or\s+)?|\s+or\s+", split_text, flags=re.I)]
             else:
-                groups = [re.split(r"\s+or\s+", group, flags=re.I) for group in re.split(r",\s*(?:and\s+)?|\s+and\s+", split_text, flags=re.I)]
-            groups = [[part.replace("\x00", "and") for part in group] for group in groups]
+                # Mixed AND/OR prose: each AND part keeps its own alternatives.
+                groups = [re.split(r"\s+or\s+", group, flags=re.I) for group in parts]
+            groups = [[part.replace("\x00", "and").replace("\x01", ",").replace("\x02", "or") for part in group] for group in groups]
         # Carry shared qualifications across a list: accounting alone cannot satisfy
         # "a degree in finance or accounting", nor SQL alone a duration requirement.
         qualifier = re.match(r"^(.+?\bdegree\s+in\s+|(?:at least\s+)?\d+\+?\s+years?(?:\s+of)?\s+experience\s+(?:in|with)\s+|(?:advanced|expert)\s+)", text, re.I)
@@ -1703,7 +1795,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
                 if prefix and not part.lower().startswith(prefix.lower()):
                     part = prefix + part
                 option = part if unsupported else _job_requirement_text(part)
-                if option and option not in options:
+                # A bare duty verb split from its object ("Build" in "Build and maintain models") asks for nothing.
+                if option and option not in options and (unsupported or _requirement_tokens(_job_terms(option)[0])):
                     options.append(option)
             if not options:
                 continue
@@ -1718,6 +1811,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
             else:
                 category = "responsibility"
             item = {"text": " or ".join(options), "category": category, "tools": tool_hits, "scope": group_scope,
+                    "importance": {"required": "required", "preferred": "preferred"}.get(group_scope, "other"),
+                    "kind": _requirement_kind(" ".join(options), tool_hits),
                     "alternatives": options, "sourceText": raw.strip(), "excluded": unsupported}
             existing = requirements.get(key)
             if existing is None and len(requirements) >= 80:
@@ -1727,70 +1822,137 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
     return [{"id": f"req-{index + 1}", **item} for index, item in enumerate(requirements.values())]
 
 
-def _job_evidence_score(option: str, fragment: dict[str, str]) -> float:
-    text = fragment["text"]
-    # Negative declarations are not affirmative evidence. Separate sentences/clauses can
-    # still support another skill (e.g. "No SQL experience; used Excel for reports").
-    clauses = [clause for clause in re.split(r"[;.!?]|\bbut\b", text, flags=re.I)
-               if not re.search(r"\b(?:no|not|never|without|lack(?:s|ing)?)\b", clause, re.I)]
-    text = " ".join(clauses)
-    if not text:
+def _job_option(text: str) -> dict[str, Any]:
+    # Parenthetical examples illustrate the requirement; the words outside them are what is assessed.
+    core = re.sub(r"\([^()]*\)", " ", text)
+    canon, found = _job_terms(core if _requirement_tokens(_job_terms(core)[0]) else text)
+    return {"text": text, "canon": canon, "found": found, "tokens": _requirement_tokens(canon)}
+
+
+def _job_evidence_score(option: dict[str, Any], fragment: dict[str, Any]) -> float:
+    if not fragment["raw"]:
         return 0.0
-    tokens = _requirement_tokens(option)
     # Single-character languages and short skills must not become an empty token set.
-    if _job_phrase_present(option, text):
+    if option["canon"] and _job_phrase_present(option["canon"], fragment["canon"]):
         return 1.0
-    if not tokens:
+    if not option["tokens"]:
         return 0.0
-    overlap = len(tokens & _requirement_tokens(text)) / len(tokens)
-    duration = re.search(r"\b(\d+)\+?\s+years?\b", option, re.I)
-    if duration and not re.search(rf"\b{duration[1]}\+?\s+years?\b", text, re.I):
+    overlap = len(option["tokens"] & fragment["tokens"]) / len(option["tokens"])
+    duration = re.search(r"\b(\d+)\+?\s+years?\b", option["text"], re.I)
+    if duration and not re.search(rf"\b{duration[1]}\+?\s+years?\b", fragment["raw"], re.I):
         overlap = min(0.5, overlap)
     # Tools alone cannot establish proficiency, duration, methods or other qualifiers.
     return 1.0 if overlap == 1 else min(0.5, overlap)
+
+
+def _matched_as(option: dict[str, Any], fragment: dict[str, Any]) -> str | None:
+    """The resume's own wording for the matched requirement, so a synonym match is visible."""
+    words = [word for term in option["found"] for word in fragment["found"].get(term, [])]
+    if words:
+        return ", ".join(dict.fromkeys(words))
+    phrase = _job_phrase(re.sub(r"\([^()]*\)", " ", option["text"]).strip(), fragment["raw"])
+    return phrase[0] if phrase else None
+
+
+def _evidence_locations(resume: dict[str, Any]) -> dict[str, str | None]:
+    locations: dict[str, str | None] = {}
+    for section in resume["sections"]:
+        title = section.get("title", "")
+        location = (section["type"] if section["type"] in {"education", "experience"}
+                    else "summary" if re.search(r"summary|profile|objective|about", title, re.I)
+                    else "experience" if re.search(r"leadership|activit|extracurricular|volunteer|project", title, re.I)
+                    else "skills" if section["type"] == "skills" else None)
+        locations.update((node["id"], location) for node, _ in iter_nodes({"sections": [section]}))
+    return locations
+
+
+def _resume_gpa(fragment: dict[str, str]) -> float | None:
+    match = (re.match(r"(\d\.\d{1,2})\b", fragment["text"]) if fragment["field"] == "gpa"
+             else re.search(r"\bgpa\b\W{0,3}(\d\.\d{1,2})", fragment["text"], re.I))
+    return float(match[1]) if match else None
 
 
 def match_job(resume: dict[str, Any], job_text: str) -> dict[str, Any]:
     validate_resume(resume)
     requirements = parse_job(job_text)
     nodes = {node["id"]: node for node, _ in iter_nodes(resume)}
+    locations = _evidence_locations(resume)
     evidence_fields = {"bullet": {"text"}, "detail": {"value"}, "labeled": {"value"}, "education": {"degree"}, "experience": {"role"}}
-    fragments = [fragment for fragment in text_fragments(resume)
-                 if fragment["field"] in evidence_fields.get(nodes[fragment["nodeId"]].get("type"), set())]
+    all_fragments = text_fragments(resume)
+    fragments = []
+    for fragment in all_fragments:
+        if fragment["field"] not in evidence_fields.get(nodes[fragment["nodeId"]].get("type"), set()):
+            continue
+        # Negative declarations are not affirmative evidence. Separate sentences/clauses can
+        # still support another skill (e.g. "No SQL experience; used Excel for reports").
+        # Abbreviations (B.A.) and decimals (3.85, $1.2B) are not clause ends.
+        raw = " ".join(clause for clause in re.split(r"[;!?]|(?<!\b[A-Za-z])\.(?!\d)|\bbut\b", fragment["text"], flags=re.I)
+                       if not re.search(r"\b(?:no|not|never|without|lack(?:s|ing)?)\b", clause, re.I))
+        canon, found = _job_terms(raw, evidence=True)
+        fragments.append({**fragment, "raw": raw, "canon": canon, "found": found, "tokens": _requirement_tokens(canon),
+                          "location": locations.get(fragment["nodeId"])})
+    gpas = [(gpa, fragment) for fragment in all_fragments if (gpa := _resume_gpa(fragment)) is not None]
     weighted_total = weighted_earned = 0.0
-    category_weight = {"must-have": 3.0, "preferred": 1.5, "tool": 2.0, "seniority": 2.0, "responsibility": 1.0}
     results = []
     for requirement in requirements:
+        matched_as = location = None
         if requirement["excluded"]:
             status, evidence = "unsupported", []
             reason = "This condition is optional/negated or cannot be established from resume evidence; it is excluded from the score."
+        elif threshold := next((float(match[1] or match[2]) for option in requirement["alternatives"] if (match := GPA_THRESHOLD.search(option))), None):
+            # A GPA requirement is a number to compare, not a phrase to find.
+            best_gpa, fragment = max(gpas, key=lambda item: item[0], default=(None, None))
+            evidence = [{"nodeId": fragment["nodeId"], "field": fragment["field"], "text": fragment["text"], "confidence": 1.0}] if fragment else []
+            if best_gpa is not None and best_gpa >= threshold:
+                status, matched_as, location = "matched", f"GPA {fragment['text'] if fragment['field'] == 'gpa' else best_gpa}", locations.get(fragment["nodeId"])
+                reason = f"The resume shows a GPA of {best_gpa:.2f}, meeting the stated {threshold:.1f} minimum."
+            else:
+                status = "missing"
+                reason = (f"The resume shows a GPA of {best_gpa:.2f}, below the stated {threshold:.1f} minimum." if best_gpa is not None
+                          else "No GPA appears on the resume.")
         else:
-            weight = category_weight[requirement["category"]]
-            weighted_total += weight
+            options = [_job_option(option) for option in requirement["alternatives"]]
+            role_words = re.search(r"\b(?:intern(?:ship)?|analyst|associate|manager|director|engineer)\b", requirement["text"], re.I)
             ranked = []
             for fragment in fragments:
-                if fragment["field"] == "role" and not re.search(r"\b(?:intern|analyst|associate|manager|director|engineer)\b", requirement["text"], re.I):
+                if fragment["field"] == "role" and not role_words:
                     continue
-                score = max(_job_evidence_score(option, fragment) for option in requirement["alternatives"])
+                score, option = max(((_job_evidence_score(option, fragment), option) for option in options), key=lambda item: item[0])
                 if score:
-                    ranked.append((score, fragment))
+                    ranked.append((score, option, fragment))
             ranked.sort(key=lambda item: item[0], reverse=True)
-            best = ranked[0][0] if ranked else 0.0
-            evidence = [dict(fragment, confidence=round(score, 2)) for score, fragment in ranked[:3] if score >= 0.25]
-            if best == 1:
-                status, earned, reason = "matched", 1.0, "Explicit wording supports this requirement or one of its alternatives; this does not verify proficiency."
-            elif best >= 0.25:
-                status, earned, reason = "partial", 0.5, "Related wording exists, but the complete requirement is not demonstrated."
+            best = ranked[0] if ranked else (0.0, None, None)
+            outside_skills = next((item for item in ranked if item[2]["location"] != "skills"), (0.0, None, None))
+            software = all(option["tokens"] and option["tokens"] <= SOFTWARE_TOKENS for option in options)
+            evidence = [{"nodeId": fragment["nodeId"], "field": fragment["field"], "text": fragment["text"], "confidence": round(score, 2)}
+                        for score, _, fragment in ranked[:3] if score >= 0.25]
+            decisive = best
+            if outside_skills[0] == 1 or (best[0] == 1 and software):
+                decisive = outside_skills if outside_skills[0] == 1 else best
+                status, reason = "matched", "Explicit wording supports this requirement or one of its alternatives; this does not verify proficiency."
+            elif best[0] == 1:
+                status, reason = "partial", "Listed in Skills only. A role, project or degree that shows this in use would count fully."
+            elif best[0] >= 0.25:
+                status, reason = "partial", "Related wording exists, but the complete requirement is not demonstrated."
             else:
-                status, earned, reason = "missing", 0.0, "No evidence-backed match was found; do not add this claim unless the user supplies proof."
-            weighted_earned += weight * earned
-        results.append({**requirement, "status": status, "evidence": evidence, "reason": reason})
+                status, reason = "missing", "No evidence-backed match was found; do not add this claim unless the user supplies proof."
+            if status != "missing":
+                matched_as, location = _matched_as(decisive[1], decisive[2]), decisive[2]["location"]
+        if not requirement["excluded"]:
+            weight = IMPORTANCE_WEIGHT[requirement["importance"]]
+            weighted_total += weight
+            weighted_earned += weight * {"matched": 1.0, "partial": 0.5}.get(status, 0.0)
+        results.append({**requirement, "status": status, "evidence": evidence, "reason": reason, "matchedAs": matched_as, "evidenceLocation": location})
     counts = {status: sum(item["status"] == status for item in results) for status in ("matched", "partial", "missing", "unsupported")}
+    summary = {importance: {status: sum(item["importance"] == importance and item["status"] == status and not item["excluded"] for item in results)
+                            for status in ("matched", "partial")} | {"total": sum(item["importance"] == importance and not item["excluded"] for item in results)}
+               for importance in ("required", "preferred")}
     return {
         "score": round(100 * weighted_earned / weighted_total) if weighted_total else None,
         "assessable": bool(weighted_total),
         "requirements": results,
         "counts": counts,
-        "explanation": ("Match checks explicit resume wording against separately extracted requirements, weighted by importance. Alternatives need one supported option; non-resume conditions are excluded. Review the extracted list for accuracy. This is not an ATS or hiring prediction."
+        "summary": summary,
+        "explanation": ("Match checks explicit resume wording against requirements extracted from the job description. Required items count three times, preferred and other items once; partial evidence counts half. Common investment-banking wordings count as the same skill (DCF and discounted cash flow). Alternatives need one supported option; a skill named only in Skills counts as partial unless it is a software tool; non-resume conditions are excluded. Review the extracted list for accuracy. This is not an ATS or hiring prediction."
                         if weighted_total else "No scorable requirements were found. Include specific skills, qualifications or responsibilities; non-resume conditions are not scored."),
     }
