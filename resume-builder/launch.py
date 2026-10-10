@@ -148,10 +148,12 @@ def start_if_missing(port, path, key, command, cwd, environment=None, expected=N
 
 if __name__ == '__main__':
     try:
-        environment = dict(os.environ, RESUME_APP_PORT='18895')
+        # The Keychain DeepSeek key serves Resume AI, the Coach and the study planner (README); keys
+        # come from the environment or Keychain, never client files or logs.
+        keyed = coach_environment(os.environ)
+        environment = dict(keyed, RESUME_APP_PORT='18895')
         environment.pop('PORT', None)
         node = tool('node')
-        # Both engines retain their existing credential sources, never client files or logs.
         if not healthy(18895, '/api/bootstrap', 'canonicalResume'):
             prepare_resume()
         start_if_missing(18895, '/api/bootstrap', 'canonicalResume', [str(PYTHON), 'server.py'], RESUME, environment)
@@ -162,12 +164,10 @@ if __name__ == '__main__':
             start_if_missing(COACH_PORT, '/api/books', 'books',
                              [node, '--max-old-space-size=64', '--max-semi-space-size=4', 'scripts/serve-dist.mjs',
                               '--host', '127.0.0.1', '--port', str(COACH_PORT)],
-                             COACH_SOURCE, coach_environment(os.environ), expected=[])
+                             COACH_SOURCE, keyed, expected=[])
         if (ROOT.parent / 'dist-api/server.mjs').is_file():
-            # The study planner calls DeepSeek too, with the same Keychain key as the Coach.
-            planner_key = coach_environment(os.environ).get('DEEPSEEK_API_KEY', '')
             start_if_missing(18896, '/healthz', 'service', [node, 'dist-api/server.mjs'], ROOT.parent,
-                             dict(os.environ, PORT='18896', DEEPSEEK_API_KEY=planner_key), expected='wsp-interview-api')
+                             dict(os.environ, PORT='18896', DEEPSEEK_API_KEY=keyed.get('DEEPSEEK_API_KEY', '')), expected='wsp-interview-api')
         workspace_port = choose_workspace_port()
         start_if_missing(
             workspace_port,
