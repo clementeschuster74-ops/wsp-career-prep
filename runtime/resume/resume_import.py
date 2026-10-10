@@ -18,7 +18,7 @@ REVIEW_TITLE = "Text to review"
 _SIDE_BY_SIDE = "This text looks like two columns pasted side by side. Paste one column at a time, or upload the PDF."
 _FILE_COLUMNS = "This file has two columns, so some lines may have been read out of order. Check the lines flagged for review."
 _INVISIBLE = re.compile("[\u200b-\u200d\u2060\ufeff\ufe0f\u2600-\u26ff\u2709\U0001f000-\U0001faff]")
-_BULLET = re.compile(r"^(?:[•●◦○▪■□▫➢➤►▸▹✓✔✦❖◆◇⁃∙·*→»§⦿\uf0a7\uf0a8\uf0b7\uf076\uf0d8\uf0fc]|[-–—](?=\s)|[on](?=\s)|\d{1,2}[.)](?=\s))\s*")
+_BULLET = re.compile(r"^(?:[•●◦○▪■□▫➢➤►▸▹✓✔✦❖◆◇⁃∙·*→»›‣§⦿\uf0a7\uf0a8\uf0b7\uf076\uf0d8\uf0fc]|[-–—](?=\s)|[on](?=\s)|\d{1,2}[.)](?=\s))\s*")
 _SUB_BULLETS = "o◦○□▫\uf0a7"
 _COLUMNS = re.compile(r"\t+|\s{2,}|\s*\|\s*|\s+[·•◇◆❖♦⋄]\s+|\s+[–—]\s+")
 _SEASON = "Spring|Summer|Fall|Autumn|Winter"
@@ -60,7 +60,7 @@ _HEADING_KINDS = (
     ("education", r"\beducation|\bacademic (?:background|history|record)\b|^academics$"),
     ("summary", r"\b(?:summary|profile|objective|about|overview|statement)\b"),
     ("leadership", r"\b(?:leadership|positions of responsibility|activit|extracurricular|extra-curricular|involvement|volunteer|community|service|affiliations|memberships|organizations)"),
-    ("experience", r"\b(?:experiences?|employment|work history|internships?|career history|professional history|projects?|research)\b"),
+    ("experience", r"\b(?:experiences?|employment|work history|internships?|(?:career|professional|work|employment) (?:history|background)|projects?|research)\b"),
     ("list", r"."),
 )
 _TITLE_WORDS = set("""analyst analysts associate intern interns internship manager director president vp vice officer treasurer
