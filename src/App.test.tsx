@@ -836,18 +836,11 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   // "Not tested yet" is folded into the table
   expect(screen.queryByRole('region', { name: 'Not tested yet' })).not.toBeInTheDocument()
 
-  // The action opens straight into practice: the first of those questions with its drill started,
-  // browsing Your list filtered to just them
+  // The action opens the Question Bank filtered to just those questions, not the Coach
   await user.click(within(row('Accounting')).getByRole('button', { name: /^Practice 6/ }))
-  expect(window.location.pathname).toBe('/questions/ACC-1')
-  expect(window.location.search).toBe(
-    '?list=yours&topic=accounting&tier=must-know&score=none&drill=1',
-  )
-  expect(await screen.findByRole('region', { name: 'Drill' })).toBeInTheDocument()
-  // Back goes to that short list
-  await user.click(screen.getByRole('button', { name: 'Close Coach' }))
-  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
+  expect(window.location.search).toBe('?list=yours&topic=accounting&tier=must-know&score=none')
+  expect(screen.queryByRole('region', { name: 'Drill' })).not.toBeInTheDocument()
   expect(
     within(screen.getByRole('list', { name: 'Your list' })).getAllByRole('listitem'),
   ).toHaveLength(6)
