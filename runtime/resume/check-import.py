@@ -546,4 +546,8 @@ resume = import_text(layout(LAYOUTS["pipes"]).replace("EDUCATION", "I. Education
                      .replace("SKILLS & INTERESTS", "3. Skills & Interests").replace("• Prepared buyer", "1. Prepared buyer"), preserve_unmapped=True)
 assert [section["title"] for section in resume["sections"]][1:] == ["Education", "Work Experience", "Skills & Interests"], resume["sections"]
 expect_standard(resume, "numbered headings")
+# A title with its group after a comma ('Portfolio Management Intern, Industrials') is the title, not an organization and its town.
+resume = import_text(head + "EXPERIENCE\nHarlow Grant — Chicago, IL\tJun 2025 – Aug 2025\nPortfolio Management Intern, Industrials\n• Wrote two initiation notes",
+                     preserve_unmapped=True)
+assert entries(resume) == [("Harlow Grant", "Portfolio Management Intern, Industrials", "Jun 2025 - Aug 2025")], entries(resume)
 print("Resume import checks passed.")

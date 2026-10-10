@@ -227,10 +227,10 @@ def _trailing_location(text: str) -> tuple[str, str]:
             return ",".join(parts[:-size]).strip(), ",".join(parts[-size:]).strip()
     named, town = parts[0].strip(), parts[-1].strip()
     country = re.search(r"\(([^()]+)\)$", town)
-    if (len(parts) == 2 and (_keyword_score(named, _ORG_WORDS) or _SCHOOL.search(named) or country and country[1].lower() in _COUNTRIES) and re.fullmatch(r"[A-Z][\w'’.-]+(?: [A-Z][\w'’.-]+)?(?: \([A-Z][\w .'’-]+\))?", town)
+    if (len(parts) == 2 and (_keyword_score(named, _ORG_WORDS) > _keyword_score(named, _TITLE_WORDS) or _SCHOOL.search(named) or country and country[1].lower() in _COUNTRIES) and re.fullmatch(r"[A-Z][\w'’.-]+(?: [A-Z][\w'’.-]+)?(?: \([A-Z][\w .'’-]+\))?", town)
             and not is_location("City, " + town, strict=True)  # 'Org City, ST' is handled below
             and not _keyword_score(town, _ORG_WORDS | _TITLE_WORDS) and not _SCHOOL.search(town) and not _DEGREE.search(town)):
-        return named, town  # 'Alpenmatt Bank AG, Zurich': an organization and its town
+        return named, town  # 'Alpenmatt Bank AG, Zurich': an organization and its town; not 'Research Intern, Software', a title and its group
     if len(parts) == 2 and is_location("City," + parts[1], strict=True):
         words = parts[0].split()
         marks = [position for position, word in enumerate(words[:-1]) if _keyword_score(word, _ORG_WORDS | _TITLE_WORDS) or _SCHOOL.search(word)]
