@@ -48,7 +48,8 @@ _HEADING_WORDS = set("""education educational academic academics background hist
     licenses languages language interests hobbies awards honors honours achievements accomplishments publications
     presentations qualifications competencies proficiencies core key summary profile objective about me statement
     overview contact information details projects project research coursework courses training tools technologies
-    personal finance financial investment banking industry military teaching positions responsibility top and of the my""".split())
+    personal finance financial investment banking industry military teaching positions responsibility transaction transactions
+    deal deals top and of the my""".split())
 _HEADING_KINDS = (
     ("contact", r"\bcontact\b|^personal (?:information|details)$"),
     ("education", r"\beducation|\bacademic (?:background|history|record)\b|^academics$"),
@@ -815,7 +816,9 @@ def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
             kind = None  # 'Volunteer' right under 'Habitat for Humanity | Detroit, MI | 2022' is the title
         if index == opener or not kind and line and not bulleted and ((_caps_heading(line) or _informal_heading(line)) and not (later and line_date(lines[later[0]]) and not own_organization(later[0])) or peer(index)):
             kind = "generic"
-        if kind and not TRANSACTION_HEADING.match(line):
+        if TRANSACTION_HEADING.match(line):  # over dated roles ('Transaction Experience'), it names a section; over deals, it opens a deal list
+            kind = "experience" if later and not _BULLET.match(lines[later[0]]) and _org_like(lines[later[0]]) and any(map(line_date, lines[later[0]:later[0] + 3])) else None
+        if kind:
             if current[0] is not None or current[3]:
                 blocks.append(current)
             source.whole.add(index)
