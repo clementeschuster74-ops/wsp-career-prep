@@ -12,15 +12,16 @@ import re
 import unicodedata
 
 from document_io import INVISIBLE_MARKS, _parse_pdf, _presentation, pdf_glyphs, printable
-from resume_import import heading_kind
+from resume_import import _DATE, heading_kind
 from resume_core import MONTH_PATTERN, display_entry_date, resolve_design, text_fragments, visible_node_ids
 
 CONTACT_FIELDS = (("name", "Name", 4), ("email", "Email", 4), ("phone", "Phone", 3), ("address", "Location", 2), ("website", "Link", 2))
 # Parse points scale with what there is to read: a full resume has these headings, fields and words.
 FULL_HEADINGS, FULL_ENTRY_FIELDS, FULL_WORDS = 3, 6, 100
 SEASONS = {"spring": 3, "summer": 6, "fall": 9, "autumn": 9, "winter": 12}
+# Orders the two ends of a range; whether a date is readable at all is the importer's _DATE, the one rule for both.
 SINGLE_DATE = re.compile(
-    rf"(?:expected\s+)?(?:(?P<month>{MONTH_PATTERN})\.?(?:\s+|/)(?P<year>\d{{4}})|(?P<mm>\d{{1,2}})[/.](?P<mmyear>\d{{4}})"
+    rf"(?:expected\s+)?(?:(?P<month>{MONTH_PATTERN})\.?(?:\s+|/)(?P<year>\d{{4}})|(?P<mm>\d{{1,2}})[/.](?P<mmyear>\d{{4}})|(?P<isoyear>\d{{4}})-(?P<iso>\d{{2}})"
     rf"|(?P<season>spring|summer|fall|autumn|winter)\s+(?P<seasonyear>\d{{4}})|(?P<only>\d{{4}}))", re.I)
 BAD_GLYPHS = re.compile(r"\(cid:\d+\)|�|[\ue000-\uf8ff]")
 DATE_HINT = "write Month YYYY, or a range such as Jun 2026 – Aug 2026 or Sep 2024 – Present"
@@ -49,24 +50,25 @@ def _date_point(text: str) -> tuple[int, int | None] | None:
         return None
     if match["year"]:
         return int(match["year"]), ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].index(match["month"][:3].lower()) + 1
-    if match["mm"]:
-        return (int(match["mmyear"]), int(match["mm"])) if 1 <= int(match["mm"]) <= 12 else None
+    if match["mm"] or match["iso"]:
+        year, month = (match["mmyear"], match["mm"]) if match["mm"] else (match["isoyear"], match["iso"])
+        return (int(year), int(month)) if 1 <= int(month) <= 12 else None
     if match["season"]:
         return int(match["seasonyear"]), SEASONS[match["season"].lower()]
     return int(match["only"]), None
 
 
 def date_problem(text: str, today: date) -> str | None:
-    """None when the date reads as Month YYYY, MM/YYYY, MM.YYYY, YYYY, Season YYYY, Expected ..., or a forward range."""
+    """'not-a-date' unless this app's importer reads the whole text as a date; 'reversed' for a range that ends before it starts."""
     text = _norm(text)
-    if _date_point(text):
-        return None
-    parts = re.fullmatch(r"(.+?)\s*(?:-|\bto\b)\s*(.+)", text)
-    start = _date_point(parts[1]) if parts else None
-    end = (today.year, today.month) if parts and re.fullmatch(r"present|current|now", parts[2]) else _date_point(parts[2]) if parts else None
-    if not start or not end:
+    if not _DATE.fullmatch(text):
         return "not-a-date"
-    return "reversed" if (start[0], start[1] or 1) > (end[0], end[1] or 12) else None
+    for cut in re.finditer(r"\s*(?:-|\bto\b|\buntil\b|\bthrough\b)\s*", text):  # '2022-09 - present' has dashes inside its dates too
+        start, rest = _date_point(text[:cut.start()]), text[cut.end():]
+        end = (today.year, today.month) if re.fullmatch(r"present|current|now|today|ongoing", rest) else _date_point(rest)
+        if start and end:
+            return "reversed" if (start[0], start[1] or 1) > (end[0], end[1] or 12) else None
+    return None
 
 
 def _heading_key(text: str) -> str:
@@ -184,10 +186,9 @@ def _entries(resume: dict, parsed: dict | None, today: date, rows: list) -> dict
         second = "degree" if kind == "education" else "role"
         written_date = display_entry_date(entry, fmt) if entry.get("date", "").strip() else ""
         # A date parsers can't read splits apart, and its pieces land in other fields: blame the date.
-        date_cause = None
-        if written_date and date_problem(written_date, today) == "not-a-date":
-            date_cause = (f"Your Design date style prints “{written_date}”, which parsers may not read as a date; choose a style with four-digit years in Design"
-                          if _norm(written_date) != _norm(entry["date"]) else f"“{written_date}” is not a date parsers can read; {DATE_HINT}")
+        # Every Design date style prints a readable date, so an unreadable one is what the user wrote.
+        date_cause = (f"“{written_date}” is not a date parsers can read; {DATE_HINT}"
+                      if written_date and date_problem(written_date, today) == "not-a-date" else None)
         for field, label in (("organization", "school" if kind == "education" else "organization"), (second, second), ("date", "dates")):
             expected = entry.get(field, "").strip()
             if not expected:

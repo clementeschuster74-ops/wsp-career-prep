@@ -743,22 +743,32 @@ class _PdfRenderer:
         font, size = _pdf_font(role), role["sizePt"]
         parts = [(text, _pdf_contact_symbol_font(self.format["delimiter"]) if family else font, href, padding)
                  for text, family, href, padding in _contact_parts(personal, self.format)]
-        width = sum(pdfmetrics.stringWidth(text, face, size) + 2 * padding for text, face, _, padding in parts)
-        if width > self.content_width:
-            raise LayoutOverflow(personal["id"], "email", f"{personal['id']}.email must fit on one line.", axis="horizontal", overflow_pt=width - self.content_width)
-        self.need(role["lineHeightPt"], personal["id"], "email")
-        x = self.left if self.format["headerAlign"] == "left" else self.right - width if self.format["headerAlign"] == "right" else (self.left + self.right - width) / 2
-        for text, face, href, padding in parts:
-            x += padding
-            self.canvas.setFont(face, size)
-            self.canvas.setFillColor(HexColor(self.format["linkColor"]) if href else INK_COLOR)
-            self.canvas.drawString(x, self.y, text)
-            text_width = pdfmetrics.stringWidth(text, face, size)
-            if href:
-                self.canvas.linkURL(href, (x, self.y - size * .25, x + text_width, self.y + size), relative=0)
-            x += text_width + padding
-        self.canvas.setFillColor(INK_COLOR)
-        self.y -= role["lineHeightPt"]
+        width = lambda row: sum(pdfmetrics.stringWidth(text, face, size) + 2 * padding for text, face, _, padding in row)
+        # A long contact line (a full street address) flows onto a second line at a separator, never through one.
+        rows = [[]]
+        for index in range(0, len(parts), 2):  # values sit at even positions, each later one after its separator
+            joined = rows[-1] + parts[index - 1:index + 1] if index else [parts[index]]
+            if rows[-1] and width(joined) > self.content_width:
+                rows.append([parts[index]])
+            else:
+                rows[-1] = joined
+        widest = max(width(row) for row in rows)
+        if widest > self.content_width:
+            raise LayoutOverflow(personal["id"], "email", f"{personal['id']}.email must fit on one line.", axis="horizontal", overflow_pt=widest - self.content_width)
+        self.need(len(rows) * role["lineHeightPt"], personal["id"], "email")
+        for row in rows:
+            x = self.left if self.format["headerAlign"] == "left" else self.right - width(row) if self.format["headerAlign"] == "right" else (self.left + self.right - width(row)) / 2
+            for text, face, href, padding in row:
+                x += padding
+                self.canvas.setFont(face, size)
+                self.canvas.setFillColor(HexColor(self.format["linkColor"]) if href else INK_COLOR)
+                self.canvas.drawString(x, self.y, text)
+                text_width = pdfmetrics.stringWidth(text, face, size)
+                if href:
+                    self.canvas.linkURL(href, (x, self.y - size * .25, x + text_width, self.y + size), relative=0)
+                x += text_width + padding
+            self.canvas.setFillColor(INK_COLOR)
+            self.y -= role["lineHeightPt"]
         if self.format.get("groupWorkPreferences") == "on" and personal.get("workPreferences"):
             self.gap(self.spacing["detailGapPt"])
             self.centered(personal["workPreferences"], role, personal["id"], "workPreferences", one_line=True, left_aligned=self.format["headerAlign"] == "left")
@@ -1186,10 +1196,21 @@ def _docx_typography_review_flags(doc: Document) -> list[dict]:
 
 def _docx_source_text(doc: Document, *, for_import: bool = False) -> str:
     """Document text; for_import splits soft line breaks into lines and marks Word list paragraphs as bullets."""
+    def boxes(element):
+        """Text boxes anchored in an element, each once: the DrawingML copy, not its VML fallback."""
+        for box in element.iter(qn("w:txbxContent")):
+            above = box.getparent()
+            while above is not element and above.tag not in {qn("w:txbxContent"), "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"}:
+                above = above.getparent()
+            if above is element:
+                yield box
+
     def lines_in(element, parent):
         lines = []
         for child in element.iterchildren():
             if child.tag == qn("w:p"):
+                for box in boxes(child):  # a text-box header (name and contact) reads before its paragraph
+                    lines.extend(lines_in(box, parent))
                 paragraph = Paragraph(child, parent)
                 if for_import:
                     listed = child.pPr is not None and child.pPr.numPr is not None or paragraph.style.name.startswith("List")
@@ -1485,20 +1506,29 @@ def _pdf_lines(words: list[dict]) -> list[list[dict]]:
     return lines
 
 
-def _pdf_line_text(line: list[dict]) -> str:
-    """Words joined by spaces; a gap wider than two em is a column break (tab)."""
-    parts = [unicodedata.normalize("NFKC", line[0]["text"])]
+_ICON_FONT = re.compile(r"(?i)dingbat|wingding|webding|awesome|icon")
+
+
+def _pdf_line_text(line: list[dict], gutter: float | None = None) -> str:
+    """Words joined by spaces; a gap wider than two em is a column break (tab). An icon-font glyph
+    (phone, envelope, pin) reads as a bullet at the start of a line and as a separator inside it.
+    A gutter (between a label column and its content) is a column break too."""
+    text = lambda word, first: ("•" if first else "|") if _ICON_FONT.search(word.get("fontname", "")) else unicodedata.normalize("NFKC", word["text"])
+    parts = [text(line[0], True)]
     for previous, word in zip(line, line[1:]):
         gap, size = word["x0"] - previous["x1"], min(previous["size"], word["size"])
-        parts.append(("\t" if gap > size * 2 else " " if gap > size * 0.18 else "") + unicodedata.normalize("NFKC", word["text"]))
+        across = gutter is not None and previous["x1"] <= gutter <= word["x0"]
+        parts.append(("\t" if gap > size * 2 or across else " " if gap > size * 0.18 else "") + text(word, False))
     return "".join(parts).strip()
 
 
-def _pdf_columns(lines: list[list[dict]], width: float) -> list[list[dict]] | None:
-    """[header band, left, right] word groups when a clear gutter runs below the header band."""
+def _pdf_columns(lines: list[list[dict]], width: float) -> tuple[list[list[dict]] | None, float | None]:
+    """([header band, left, right] word groups, None) when a clear gutter runs below the header band;
+    (None, gutter) when the left side only labels the right (read rows across, split at the gutter)."""
     def is_column(words):
         texts = [_pdf_line_text(line) for line in _pdf_lines(words)]
-        filler = sum(bool(line_date(text) or is_location(text)) and len(text.split()) <= 6 for text in texts)
+        # Dates, places and section headings only label the other side (a Europass CV): read rows across instead.
+        filler = sum(bool(line_date(text) or is_location(text) or heading_kind(text)) and len(text.split()) <= 6 for text in texts)
         return len(texts) >= 5 and sum(map(len, texts)) >= 100 and filler * 2 < len(texts)
 
     for start in range(min(len(lines), 12)):
@@ -1513,19 +1543,22 @@ def _pdf_columns(lines: list[list[dict]], width: float) -> list[list[dict]] | No
             left = [word for word in body if word["x1"] <= gutter]
             right = [word for word in body if word["x0"] >= gutter]
             if is_column(left) and is_column(right):
-                return [[word for line in lines[:start] for word in line], left, right]
-    return None
+                return [[word for line in lines[:start] for word in line], left, right], None
+            if start == 0 and is_column(right) and len(_pdf_lines(left)) >= 5:
+                return None, gutter
+    return None, None
 
 
 def _pdf_page_text(page) -> str:
     """Rebuild reading-order lines from positioned words: columns below the header band, tabs for
     wide gaps, a blank line for a wide vertical gap, and drawn bullet squares."""
-    words = page.extract_words(x_tolerance=2, y_tolerance=2, extra_attrs=["size"])
+    words = page.extract_words(x_tolerance=2, y_tolerance=2, extra_attrs=["size", "fontname"])
     bullets = [((shape["top"] + shape["bottom"]) / 2, shape["x0"]) for shape in page.rects
                if shape.get("fill") and 1 <= shape.get("width", 0) <= 8 and 1 <= shape.get("height", 0) <= 8]
     lines = _pdf_lines(words)
     output = []
-    groups = _pdf_columns(lines, page.width) or [words]
+    groups, gutter = _pdf_columns(lines, page.width)
+    groups = groups or [words]
     opener = lambda group: max(word["size"] for word in _pdf_lines(group)[0])
     if len(groups) == 3 and opener(groups[2]) > 1.2 * opener(groups[1]):
         groups = [groups[0], groups[2], groups[1]]  # the column that opens with the name (the largest text) reads first
@@ -1536,7 +1569,7 @@ def _pdf_page_text(page) -> str:
         for index, line in enumerate(group_lines):
             if index and pitch and line[0]["top"] - group_lines[index - 1][0]["top"] > pitch * 1.7:
                 output.append("")
-            text = _pdf_line_text(line)
+            text = _pdf_line_text(line, gutter)
             center = sum((item["top"] + item["bottom"]) / 2 for item in line) / len(line)
             if any(abs(bullet_center - center) <= 6 and line[0]["x0"] - 20 < bullet_x < line[0]["x0"] for bullet_center, bullet_x in bullets):
                 text = f"• {text}"
