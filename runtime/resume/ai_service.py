@@ -306,7 +306,7 @@ def organize_pasted_resume(data: dict) -> dict:
         resume, method = draft, "source-preserved"
         if error.code not in {"AI_NOT_CONFIGURED", "AI_CONFIGURATION_ERROR"}:
             resume["reviewFlags"].append({"id": new_id("review"), "severity": "minor", "message": "AI could not organize this text, so the app's own reader did. Check the sections."})
-    resume["source"] = {"kind": "pasted-text", "label": label, "needsReview": True, **({"method": method} if method != "ai" else {})}
+    resume["source"] = {"kind": "pasted-text", "label": label, "needsReview": True, **({"method": method, "unread": draft["source"]["unread"]} if method != "ai" else {})}
     return _finish_pasted_resume(resume, text, method=method)
 
 
