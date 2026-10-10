@@ -14,7 +14,7 @@ Manual gateway command from the WSP project: `python3 resume-builder/server.py -
 
 ## Saved resumes and original data
 
-Browser storage belongs to an origin. The existing library at **127.0.0.1:18895** stays there unchanged; the merged workspace has its own library at the gateway origin selected by the launcher. A healthy gateway for this checkout is reused to keep that origin stable. A fresh origin displays the original app's 20 clearly fictional demo resumes from its checked-in bootstrap dataset. No user resumes, conversations, browser storage, credentials, outputs or private files were copied into this build.
+Browser storage belongs to an origin. The existing library at **127.0.0.1:18895** stays there unchanged; the merged workspace has its own library at the gateway origin selected by the launcher. A healthy gateway for this checkout is reused to keep that origin stable. A fresh origin displays 20 fictional demo resumes (see Demo library below), none marked as Default. No user resumes, conversations, browser storage, credentials, outputs or private files were copied into this build.
 
 To bring an existing library across, open the original Resume Builder, open any resume, and choose **More resume actions → Library & workspace → Back up library**. In the combined workspace use **Restore backup** from the same menu and follow the existing validation/recovery flow. The original remains untouched. That backup includes structured resumes, versions, review notes, complete Docs documents and their Coach conversations. Legacy Coach chats, saved jobs and Networking records are separate; use Networking's own backup for contacts/follow-ups. Do not clear the old origin before checking all desired records in the combined workspace.
 
@@ -22,11 +22,17 @@ To bring an existing library across, open the original Resume Builder, open any 
 
 This is a full frontend integration, not an offline rewrite of the Python application. The HTML loads the packaged Resume Builder assets from the gateway. Imports, analysis, actual PDF/DOCX exports, job services and AI use the bundled backend at 18895. AI/voice also need the original provider connection and account availability. No capabilities are simulated. If the backend is unavailable, the app shows its recovery state rather than an empty replacement library.
 
-The copied frontend is approximately 50 MiB, including the 32 MiB SuperDoc engine/workers and synthetic resume corpus. Its exact files and hashes are in `manifest.json`. Distributing only the main HTML is insufficient for Resume Builder; share the whole project folder (the launcher installs the backend's dependencies on first run).
+The copied frontend is approximately 35 MiB, mostly the 32 MiB SuperDoc engine/workers; the demo resume corpus is under 1 MiB. Its exact files and hashes are in `manifest.json`. Distributing only the main HTML is insufficient for Resume Builder; share the whole project folder (the launcher installs the backend's dependencies on first run).
 
 The resume page allows framing only by the same origin. Open the compiled HTML through the launcher-selected HTTP origin, not directly as `file://` or from another preview port. Local Host and Origin checks are retained, and the gateway forwards `/api/` and `/fonts/` to the fixed Resume backend, and the separate `/coach-api/` namespace to the fixed Coach backend; it is not a general proxy.
 
 The gateway routes interview `/api/drill`, `/api/session`, `/api/interview` and interview voice endpoints to the packaged API at18896. Build it with `npm run build:api`; provider keys remain server-side and the existing offline fallback remains available. GPT-Live voice is served by the gateway itself at `/coach-api/live/session` and `/coach-api/live/delegate` (`live_voice.py`); Resume's Gemini live voice is removed and its button hidden, while dictation stays. For a self-contained Render runtime, see the parent README and Dockerfile.
+
+## Demo library
+
+`demo-resumes/candidates.json` holds 20 fictional finance candidates graded 1 to 10 (two per grade), each with intentional issues, a source-file layout (WSP banking template, two-column, contact in a table, header or footer, body in a table, dates on the left, dingbat bullets, keyword table, plain text, one image-only scan), the fields a correct parser should read back and the risks it should flag. `.workspace-runtime/python/bin/python -I resume-builder/demo-resumes/generate.py` rebuilds `app/assets/test-resumes/` from it byte for byte: the source PDFs/DOCX, `demo-library.json` (what a fresh origin starts with; the first resume is also the canonical seed whose section skeleton blank and imported resumes copy) and `manifest.json`, and refreshes their hashes in `manifest.json` here. Contact details use 555-01xx numbers and `example.com`.
+
+`python3 resume-builder/demo-resumes/calibrate.py <backend-port>` scores each library resume and each uploaded source file and compares the import read-back with the expected fields, then prints Spearman correlations against the grades. Use it before and after changing the score or the importer.
 
 ## Rebuild and verify
 

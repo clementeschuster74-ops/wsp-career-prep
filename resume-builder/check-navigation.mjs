@@ -24,7 +24,7 @@ try {
   await frame.locator('#preview-edit').click();
   await frame.locator('#docs-host .superdoc-page').first().waitFor({timeout:60000});
   await frame.locator('#docs-loading').waitFor({state:'hidden',timeout:60000});
-  await frame.locator('#docs-host .superdoc-page').getByText('Marcus Lee',{exact:false}).first().click();
+  await frame.locator('#docs-host .superdoc-page').getByText('Avery Lin',{exact:false}).first().click();
   await page.keyboard.press('ControlOrMeta+Home');
   await page.keyboard.type('Navigation QA ');
   await frame.locator('#docs-host').evaluate(el=>window.retainedDocument=el.firstElementChild);
