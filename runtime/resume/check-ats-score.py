@@ -215,7 +215,7 @@ assert date_problem("2022-09 – 2021-03", today) == "reversed" and date_problem
 assert date_problem("11/04/2023 – 02/17/2024", today) is None and date_problem("Nov. 4th, 2023 – Feb 2024", today) is None
 assert date_problem("02/17/2024 – 11/04/2023", today) == "reversed" and date_problem("Feb 17, 2024 – Nov. 2nd, 2023", today) == "reversed"
 # Short ranges the importer reads are dates too: a year to a two-digit year, an open end, DD/MM/YY ('Jun–Aug 2026' is not, above).
-for good in ("2023–25", "Fall 2023 -", "03/09/21 – 30/06/24"):
+for good in ("2023–25", "Fall 2023 -", "03/09/21 – 30/06/24", "03/09/26 – 30/06/27 (expected)"):
     assert date_problem(good, today) is None, good
 # Every Design date style reads back; two-digit years cost 3 once as a content finding that names where the fix is.
 for style in ("long", "short", "numeric", "dotted", "shortYear", "slash", "year"):

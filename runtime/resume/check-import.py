@@ -617,4 +617,8 @@ for wrapped, link, rest in (("linkedin.com/in/example-patricia-quinnel\nlington"
     resume = import_text(f"Pat Quinn\nCONTACT\n{EMAIL}\n{wrapped}\n" + layout(LAYOUTS["pipes"]).split("\n", 2)[2], preserve_unmapped=True)
     review = [entry["value"] for section in resume["sections"] if section["title"] in {REVIEW_TITLE, "Profile"} for entry in section["entries"]]
     assert fields(resume)[0]["website"] == link and review == rest, (fields(resume)[0], review)
+# '(expected)' under the dates in a left date column, or after them, belongs to the dates.
+for dated in ("03/09/26 – 30/06/27\tKellen Business School, Leeds, UK\n(expected)\tMSc Finance", "03/09/26 – 30/06/27 (expected)\tKellen Business School, Leeds, UK\nMSc Finance"):
+    resume = import_text(head + "EDUCATION\n" + dated + "\n– Modules: Valuation, Private Equity", preserve_unmapped=True)
+    assert entries(resume) == [("Kellen Business School", "MSc Finance", "03/09/26 - 30/06/27 (expected)")], entries(resume)
 print("Resume import checks passed.")
