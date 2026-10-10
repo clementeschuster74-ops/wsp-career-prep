@@ -3066,11 +3066,8 @@ function initializeCoachOrb() {
     try { localStorage.setItem(VOICE_PALETTE_KEY, palette.value); } catch { /* Still apply colors for this visit. */ }
     syncCoachOrb();
   });
-  // Preload is non-blocking: a GPU/bundle failure must never stop the editor.
-  import("./voice-orb.bundle.js").then(({ mountVoiceOrb }) => {
-    coachOrb = mountVoiceOrb($(".voice-orb"), coachOrbLevel);
-    syncCoachOrb();
-  }).catch(() => { $(".voice-orb").dataset.renderer = "fallback"; });
+  // Live voice is removed in the embedded build, so its 236 KB orb renderer is never loaded.
+  $(".voice-orb").dataset.renderer = "fallback";
   window.addEventListener("pagehide", event => { if (!event.persisted) coachOrb?.destroy(); });
 }
 

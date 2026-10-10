@@ -112,6 +112,20 @@ class GatewayTests(unittest.TestCase):
                 self.assertEqual(body == b'', expected == 304, validator)
             self.assertEqual(request(port)[1]['Cache-Control'], 'no-store')
 
+    def test_hashed_bundles_are_immutable_media_waits_a_day_and_code_revalidates(self):
+        with gateway() as port:
+            for path, policy in [
+                ('/resume-builder/assets/superdoc/vue.runtime.esm-bundler-DM-_NiL6.js', 'private, max-age=31536000, immutable'),
+                ('/resume-builder/assets/superdoc/engine/docx-engine.es.js', 'private, no-cache'),  # not hashed
+                ('/resume-builder/assets/figma/job-refresh.svg', 'private, max-age=86400'),
+                ('/resume-builder/assets/fonts/InterVariable.woff2', 'private, max-age=86400'),
+                ('/resume-builder/app.js', 'private, no-cache'),
+                ('/resume-builder/', 'private, no-cache'),
+            ]:
+                status, headers, _ = request(port, path)
+                self.assertEqual((status, headers['Cache-Control']), (200, policy), path)
+                self.assertIn('ETag', headers, path)
+
     def revalidate_by_date(self, written, since):
         # One file, last modified at `written`, asked for If-Modified-Since `since`.
         handler = object.__new__(Handler)
