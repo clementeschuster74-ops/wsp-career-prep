@@ -134,7 +134,8 @@ def main():
         row = {"id": item["id"], "grade": item["qualityScore"], "layout": item["layout"], "libraryScore": lib_score, "libraryAts": lib_ats,
                "pageFit": page_fit, "fileScore": file_score, "fileAts": file_ats, "readBack": [hits, total], "misses": misses}
         rows.append(row)
-        print(f"{item['id'][:28]:28} {row['grade']:>5}  {lib_score!s:>5}/{lib_ats!s:<5}  {page_fit!s:10} {file_score!s:>5}/{file_ats!s:<5}  {hits}/{total}")
+        file = "not scored" if file_score is None else f"{file_score:>5}/{file_ats!s:<5}"
+        print(f"{item['id'][:28]:28} {row['grade']:>5}  {lib_score!s:>5}/{lib_ats!s:<5}  {page_fit!s:10} {file:11}  {hits}/{total}")
     print("\nRead-back misses (expected vs what the importer read):")
     for row in rows:
         for miss in row["misses"]:
