@@ -96,6 +96,7 @@ assert brianna["weak-opener"]["penalty"] == 3 and "Responsible for" in brianna["
 assert brianna["summary-fluff"]["penalty"] > 0 and "weak-phrase" not in brianna  # one finding per weak opener
 kayla, ashley = content("demo-16-kayla-simmons"), content("demo-19-ashley-nguyen")  # 30-item skills; "References: Available upon request"
 assert "names 30 items" in kayla["skills-stuffing"]["message"] and ashley["references-line"]["penalty"] == 4
+assert kayla["date-order"]["penalty"] == 3 and content("demo-15-carlos-rivera")["year-only-date"]["penalty"] == 3  # "Aug 2025 – Jan 2025"; "2023"
 riley_openers = [i for i in analyze_resume(riley, as_of=TODAY)["issues"] if i["rule"] == "weak-opener"]
 assert len(riley_openers) > 4 and sum(i["penalty"] for i in riley_openers) == 12  # capped
 assert not any(re.search(r"\b(number|metric|quantif)", i["suggestion"], re.I) for i in brianna.values() if i["rule"] in {"weak-opener", "summary-fluff"})
