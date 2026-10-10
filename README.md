@@ -98,8 +98,9 @@ sizes; `node scripts/check-mobile-workflows.mjs` exercises touch, persistence an
 forms. `node scripts/check-draft-retention.mjs` checks unsent Study, practice and mock setup drafts.
 These checks reject non-local origins and save screenshots under `output/mobile/`.
 
-DeepSeek is the AI Coach's brain; GPT-Live voice (Chat, study sessions, mock interviews) only
-listens and speaks. See the "Voice lifecycle" section of `docs/combined-workspace.md`. Resume Coach's old Gemini live voice is hidden; dictation stays.
+DeepSeek is the AI Coach's brain; GPT-Live voice (Chat, study sessions, mock interviews and the
+Resume Builder's Coach) only listens and speaks. See the "Voice lifecycle" section of
+`docs/combined-workspace.md`. Resume Coach's dictation stays Gemini's.
 
 Editable laptop designs: [WSP combined workspace in Figma](https://www.figma.com/design/fN4MJtZkng1SjjqL1kOhQf).
 

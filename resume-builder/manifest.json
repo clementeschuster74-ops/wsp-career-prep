@@ -9,8 +9,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 464207,
-      "sha256": "87438ed25471ded1d47da841d46215ff934e0459f7d81d198c5c7feb30559a62"
+      "bytes": 464259,
+      "sha256": "12833cfbc20b522108d142cedc8d3668ab87a3be6ad803dfacdddc9236d380e8"
     },
     {
       "path": "assets/brand/wsp-coach.png",
@@ -724,8 +724,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 79095,
-      "sha256": "4fca2fd91a610ed23273a527f0c2ec0251f4628c54446d29e2720176efdcd1f7"
+      "bytes": 79035,
+      "sha256": "f9d72f80de21e39818741db5c9d7f5d0f0184130465fe0c46029f013891602c3"
     },
     {
       "path": "inline-format.mjs",
@@ -778,11 +778,6 @@
       "sha256": "42bb514305dbfeb67febeff7d329b5e7dddaa399e5e70e5d2e514750ed672242"
     },
     {
-      "path": "voice-orb.bundle.js",
-      "bytes": 241271,
-      "sha256": "fc8211f9786a8c3fe44bd2e7197c2da3bf5fcbbcff4348a83b8a66758b5d78d3"
-    },
-    {
       "path": "voice.mjs",
       "bytes": 19807,
       "sha256": "517dd07aa06709965669715410e518c49d0ebc5e2e8100f352b8ed3d097c7d8f"
@@ -791,6 +786,11 @@
       "path": "wsp-navigation.mjs",
       "bytes": 1994,
       "sha256": "1084caae6fd8a92ff4cb3ed7186c5a32e5ed998d163c945d03284ef86fe9985f"
+    },
+    {
+      "path": "wsp-voice.mjs",
+      "bytes": 13544,
+      "sha256": "b8073a9009d595b9f26a410f162d8592e4e0e2d163976f95e7c7d11fab0290a9"
     }
   ]
 }

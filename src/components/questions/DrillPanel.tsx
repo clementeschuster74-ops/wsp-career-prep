@@ -35,7 +35,8 @@ import { useComposerDraft } from '@/lib/composerDraft'
 import { AIComposer, Typing, attachQuestion } from '../shared/AIComposer'
 import { CoachMark } from '../shared/CoachMark'
 import { AnswerText } from './AnswerText'
-import { Orb, type OrbState } from './Orb'
+import type { OrbState } from '@/lib/orb'
+import { Orb } from './Orb'
 import { loadDrillMode, saveDrillMode, type DrillMode } from '@/lib/drillMode'
 
 const QuestionPicker = lazy(() => import('../session/QuestionPicker'))

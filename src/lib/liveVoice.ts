@@ -1,12 +1,13 @@
 // GPT-Live voice over WebRTC (https://developers.openai.com/api/docs/guides/voice-webrtc?api=live).
 // The workspace gateway exchanges the SDP offer (/coach-api/live/session) and answers delegated
 // turns, so no key reaches the browser. GPT-Live only listens and speaks; DeepSeek answers. In
-// chat the gateway answers with the Coach's path (/coach-api/live/delegate); in a study session or
-// mock interview the screen's own `delegate` runs the same turn as a typed message, so spoken and
-// typed turns are one saved conversation.
-// Framework-agnostic; useLiveVoice (below) is the React binding, orbState/level drive the Orb.
+// chat the gateway answers with the Coach's path (/coach-api/live/delegate); in a study session,
+// mock interview or the Resume Builder's Coach the screen's own `delegate` runs the same turn as a
+// typed message, so spoken and typed turns are one saved conversation.
+// Framework-agnostic (the Resume Builder bundles it without React, resume-builder/voice.mjs);
+// useLiveVoice (below) is the React binding, orbState/level drive the Orb.
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
-import type { OrbState } from '@/components/questions/Orb'
+import type { OrbState } from '@/lib/orb'
 
 export type LiveVoiceStatus =
   'idle' | 'connecting' | 'listening' | 'speaking' | 'thinking' | 'closing' | 'ended' | 'error'
@@ -29,7 +30,7 @@ export interface LiveVoiceSnapshot {
   usageSeconds: number | null
   closeReason: string | null
 }
-export type LiveVoiceMode = 'chat' | 'study' | 'mock'
+export type LiveVoiceMode = 'chat' | 'study' | 'mock' | 'resume'
 type Delegate = (said: string) => Promise<string>
 export interface LiveVoiceOptions {
   base?: string
@@ -109,6 +110,7 @@ export class LiveVoice {
   private output: AnalyserNode | null = null
   private buffer = new Float32Array(512)
   private ticker = 0
+  private starts = 0
   private closeTimer = 0
   private startedAt = 0
   private lastActivity = 0
@@ -120,7 +122,7 @@ export class LiveVoice {
   private inputLevel = 0
   private outputLevel = 0
   private readonly options: LiveVoiceOptions
-  // Study and mock: answers what the candidate said (or typed) through the screen's typed path and
+  // Study, mock and resume: answers what the candidate said (or typed) through the screen's typed path and
   // resolves to what the coach says next. Without it (chat) the gateway answers.
   private delegate?: Delegate
   private readonly base: string
@@ -167,6 +169,7 @@ export class LiveVoice {
     current = this
     this.opening = opening.trim()
     this.heardUpTo = 0
+    const start = ++this.starts
     this.set({
       status: 'connecting',
       muted: false,
@@ -178,7 +181,7 @@ export class LiveVoice {
       closeReason: null,
     })
     try {
-      this.mic =
+      const mic =
         this.options.stream ??
         (await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {
           throw new VoiceFailure(
@@ -186,6 +189,12 @@ export class LiveVoice {
             'Microphone access is needed for voice. Allow it in the browser and try again.',
           )
         }))
+      // While the browser asked for the microphone, the session may have ended or been restarted
+      // (never start a session nobody is in), or the mic muted (the new track starts muted).
+      if (start !== this.starts || this.getSnapshot().status !== 'connecting')
+        return mic.getTracks().forEach((track) => track.stop())
+      this.mic = mic
+      mic.getAudioTracks().forEach((track) => (track.enabled = !this.snap.muted))
       this.context = new AudioContext()
       this.input = this.analyse(this.mic)
       const peer = (this.peer = new RTCPeerConnection())

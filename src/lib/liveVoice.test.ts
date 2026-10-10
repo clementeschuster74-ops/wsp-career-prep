@@ -140,3 +140,40 @@ describe('delegate modes', () => {
     voice.end('user', true)
   })
 })
+
+describe('the microphone prompt', () => {
+  const prompted = () => {
+    let grant!: (stream: MediaStream) => void
+    const track = { enabled: true, stopped: false, stop: () => void (track.stopped = true) }
+    const stream = { getTracks: () => [track], getAudioTracks: () => [track] }
+    vi.stubGlobal('navigator', {
+      mediaDevices: { getUserMedia: () => new Promise((resolve) => (grant = resolve)) },
+    })
+    vi.stubGlobal('fetch', vi.fn())
+    return { track, grant: () => grant(stream as unknown as MediaStream) }
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  test('ending while the browser asks releases the mic and never starts a session', async () => {
+    const { track, grant } = prompted()
+    const voice = new LiveVoice()
+    const starting = voice.start()
+    voice.end()
+    grant()
+    await starting
+    expect(track.stopped).toBe(true)
+    expect(fetch).not.toHaveBeenCalled()
+    expect(voice.getSnapshot().status).toBe('ended')
+  })
+
+  test('muting while the browser asks starts the new track muted', async () => {
+    const { track, grant } = prompted()
+    vi.stubGlobal('AudioContext', undefined) // stops the start right after the mic is taken
+    const voice = new LiveVoice()
+    const starting = voice.start()
+    voice.setMuted(true)
+    grant()
+    await starting
+    expect(track.enabled).toBe(false)
+  })
+})

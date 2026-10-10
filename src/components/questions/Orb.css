@@ -1,0 +1,105 @@
+/* Voice-mode orb: a blue sphere, lit from the top, with soft white clouds drifting through it. */
+.orb {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 50% 18%,
+    #2a55e0 0%,
+    #3b6cf2 38%,
+    #7ea2f7 70%,
+    #cfdcfd 100%
+  );
+  box-shadow: inset 0 -18px 40px rgb(255 255 255 / 0.35);
+}
+.orb-cloud {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0));
+  filter: blur(6px);
+}
+.orb-cloud-a {
+  width: 75%;
+  height: 45%;
+  left: -10%;
+  top: 50%;
+  animation: orb-drift-a 9s ease-in-out infinite;
+}
+.orb-cloud-b {
+  width: 60%;
+  height: 55%;
+  right: -12%;
+  top: 35%;
+  animation: orb-drift-b 11s ease-in-out infinite;
+}
+.orb-cloud-c {
+  width: 55%;
+  height: 30%;
+  left: 25%;
+  bottom: -8%;
+  animation: orb-drift-a 13s ease-in-out infinite reverse;
+}
+/* One breathing loop in every state; a state sets how far it swells (eased over 300ms) and Orb.tsx
+   sets how fast (src/lib/orb.ts), so switching state never restarts it. */
+@property --orb-t {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --orb-base {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.98;
+}
+@property --orb-swell {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.03;
+}
+.orb {
+  scale: calc(var(--orb-base) + var(--orb-t) * var(--orb-swell));
+  animation: orb-breathe 3.2s ease-in-out infinite;
+  transition:
+    --orb-base 300ms ease-out,
+    --orb-swell 300ms ease-out,
+    opacity 300ms ease-out;
+}
+.orb-speaking {
+  --orb-base: 1;
+  --orb-swell: 0.05;
+}
+.orb-thinking {
+  opacity: 0.85;
+}
+
+@keyframes orb-drift-a {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(14%, -12%) rotate(12deg);
+  }
+}
+@keyframes orb-drift-b {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(-16%, 10%) rotate(-10deg);
+  }
+}
+@keyframes orb-breathe {
+  50% {
+    --orb-t: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .orb-cloud {
+    animation: none !important;
+  }
+}

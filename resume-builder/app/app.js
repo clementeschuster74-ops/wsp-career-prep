@@ -8,7 +8,7 @@ import { measureBulletLayout, marginFits, renderedTextLines } from "./bullet-lay
 import { renderBulletEditor, bindBulletEditors, readBulletEditor } from "./bullet-editor.mjs";
 import { renderInlineFormat, normalizeBulletFormatting, safeInlineHref } from "./inline-format.mjs";
 import { jobFields, readSavedJobs, saveJob } from "./saved-jobs.mjs";
-import { VoiceSession, voiceSupported } from "./voice.mjs";
+import { VoiceSession, voiceSupported } from "./wsp-voice.mjs";
 import { mountCrm } from "./crm.mjs";
 import { createDocumentWorkspace } from "./docs-workspace.mjs";
 import { loadCoachRichText } from "./coach-renderer.mjs";
@@ -3046,7 +3046,7 @@ function initializeCoachOrb() {
     syncCoachOrb();
   });
   // Preload is non-blocking: a GPU/bundle failure must never stop the editor.
-  import("./voice-orb.bundle.js").then(({ mountVoiceOrb }) => {
+  import("./wsp-voice.mjs").then(({ mountVoiceOrb }) => {
     coachOrb = mountVoiceOrb($(".voice-orb"), coachOrbLevel);
     syncCoachOrb();
   }).catch(() => { $(".voice-orb").dataset.renderer = "fallback"; });
@@ -3063,7 +3063,7 @@ function syncCoachVoiceFeedback() {
     : /credits|billing/i.test(status.textContent) ? "Voice billing needs attention" : "Voice couldn’t connect";
   const retry = $("#coach-voice-retry");
   retry.hidden = limit;
-  retry.disabled = Boolean(coachController || activeDictation) || !voiceSupported() || !bootstrap.voice?.configured;
+  retry.disabled = Boolean(coachController || activeDictation) || !voiceSupported() || (lastCoachVoiceMode !== "live" && !bootstrap.voice?.configured);
 }
 
 function dismissCoachVoiceFeedback() {
@@ -5989,7 +5989,7 @@ function bindVoice() {
 function startVoice(target, button, status, startLabel, stopLabel, mode = "dictation") {
   if (activeDictation || coachController) return;
   if (target === els.coachInput) lastCoachVoiceMode = mode;
-  if (!bootstrap.voice?.configured) {
+  if (mode !== "live" && !bootstrap.voice?.configured) {
     status.hidden = false;
     setStatus(status, "Voice is not connected to the server. Configure the server-side Gemini provider, then try again. You can keep typing with Coach.", "error");
     syncCoachControls();
