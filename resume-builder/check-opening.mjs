@@ -1,0 +1,51 @@
+// Opening and import: examples never default or tailored silently, paste path, Text to review export gate.
+// Runs against a fresh browser profile on a workspace whose Resume backend has no AI key.
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+const source = process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume');
+const workspaceOrigin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18897';
+const { chromium } = await import(pathToFileURL(resolve(source, 'node_modules/playwright/index.mjs')));
+const browser = await chromium.launch({ headless: true });
+const pasted = `Jordan Example
+New York, NY | jordan.example@example.com | (555) 010-0000
+
+EDUCATION
+Example State University, Columbus, Ohio
+Bachelor of Science in Finance, May 2027
+
+EXPERIENCE
+Sample Partners, New York, NY
+Summer Investment Banking Analyst, June 2026 - August 2026
+- Built a discounted cash flow model for a consumer client`;
+try {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 850 } });
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto(`${workspaceOrigin}/resume-builder/`);
+  await page.waitForSelector('#resume-library-dialog[open]');
+  assert.equal(await page.locator('.library-default').count(), 0, 'An example is never the default');
+  assert.ok(await page.locator('.library-example').count() > 0, 'Examples are labelled');
+  await page.click('#resume-library-jobs');
+  assert.equal(await page.evaluate(() => document.querySelector('#clone-dialog').open), false, 'Find jobs does not tailor an example');
+  await page.click('#resume-library-dropzone');
+  assert.equal(await page.evaluate(() => document.activeElement.labels?.[0]?.textContent), 'Paste resume text');
+  await page.fill('#paste-resume', pasted);
+  await page.keyboard.press('Escape');
+  await page.click('#resume-library-dropzone');
+  assert.equal(await page.inputValue('#paste-resume'), pasted, 'Closing keeps the pasted draft');
+  await page.click('#new-blank');
+  await page.waitForFunction(() => !document.querySelector('#new-dialog').open, null, { timeout: 95000 });
+  assert.equal(await page.evaluate(() => document.querySelector('#resume-library-dialog').open), false, 'The import opens in the editor');
+  const review = await page.evaluate(() => [...document.querySelectorAll('#editor-sections .section-title-input')].some(input => input.value === 'Text to review'));
+  await page.click('#toggle-download');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('#download-pdf').isDisabled(), review, 'Text to review blocks export, and only it');
+  assert.equal(await page.locator('#download-review').isVisible(), review);
+  await page.keyboard.press('Escape');
+  await page.click('#resume-picker');
+  assert.match(await page.locator('[data-library-open]').first().getAttribute('aria-label'), /^Continue editing:/, 'Own resumes sort first');
+  assert.deepEqual(errors, []);
+  console.log(`PASS: examples stay examples; paste opens in the editor${review ? '; Text to review blocks export' : ''}.`);
+} finally {
+  await browser.close();
+}
