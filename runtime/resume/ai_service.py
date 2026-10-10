@@ -26,7 +26,8 @@ from uuid import uuid4
 
 from document_io import SECTION_ALIASES, bullet_line_count, import_text, separate_imported_locations
 from line_refine import POLICY as MARGIN_POLICY, source_layout, measure_candidate, _in_transaction
-from resume_vision import capture_resume, renderer_status
+from resume_vision import renderer_status
+import ai_privacy
 from resume_core import (
     DATE_RANGE,
     EDITABLE_FIELDS,
@@ -1318,6 +1319,10 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
             or not float("-inf") < timeout_seconds < float("inf")):
         raise ValueError("AI request timeout must be positive.")
     provider, url, model, api_key = _provider()
+    # Every provider request passes here: contact details leave only as masks.
+    if ai_privacy.active():
+        instructions += ai_privacy.NOTE
+        envelope = ai_privacy.scrub(envelope)
     json_format = {"type": "json_schema", "name": name, "schema": schema}
     if provider == "openai":
         json_format["strict"] = True
@@ -1436,6 +1441,7 @@ def check_connection(data: dict) -> dict:
     return {"connected": True, "ai": {**status, "status": "Connected"}}
 
 
+@ai_privacy.private
 def coach_title(data: dict) -> dict:
     message = data.get("message")
     if set(data) != {"message"} or not isinstance(message, str) or not 1 <= len(message.strip()) <= 6000:
@@ -1629,7 +1635,7 @@ def coach_context(data: dict) -> tuple:
             selected_node["visible"] = True
             selected_line = prior["focus"].get("selectedLine")
     try:
-        visual = capture_resume(resume)
+        visual = ai_privacy.capture_resume(resume)
     except ValueError as exc:
         raise AIError("AI_RENDERER_UNAVAILABLE", str(exc), 503) from exc
     fragments = text_fragments(resume)
@@ -1665,6 +1671,7 @@ def coach_context(data: dict) -> tuple:
     return resume, mode, envelope, context, visual
 
 
+@ai_privacy.private
 def coach_reply(data: dict) -> dict:
     direct = coach_direct_request(data)
     if direct is not None:
@@ -1725,7 +1732,7 @@ def _coach_web_query(data: dict, text: str):
         return None
     if re.search(r"\b(?:and|then|also)\b.*\b(?:add|change|edit|rewrite|remove|set|open|show|tailor)\b", query, re.I):
         return "mixed"
-    if len(query) > 400 or re.search(r"[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\d().\s-]{7,}\d)", query, re.I):
+    if len(query) > 400 or ai_privacy.EMAIL.search(query) or ai_privacy.PHONE.search(query):
         return "private"
     # A research request is its own topic. Never append resume fields to it.
     resume = validate_resume(data.get("resume"))
@@ -1832,6 +1839,9 @@ def coach_direct_request(data: dict) -> dict | None:
         label = command["target"].replace("-", " ").title() if command["action"] == "open" else command["action"].title()
         return {"reply": f"Open {label}" if command["action"] == "open" else label,
                 "appAction": command, "context": context}
+    if re.search(r"\b(?:change|set|update|replace|correct|fix|add|remove|delete|clear|use)\b.*\bmy\s+(?:e-?mail|phone|(?:home\s+|street\s+)?address|linked\s?in|website|name|contact)\b", text, re.I):
+        return {"reply": "Edit contact details in Personal information. Coach never sees or changes your name, email, phone, address or links.",
+                "context": {**assessment_context(resume), "updatedAt": resume["updatedAt"]}}
     query = _coach_web_query(data, text)
     if query is None:
         return None
@@ -2227,6 +2237,7 @@ def _rewrite_remaining(deadline: float) -> float:
     return remaining
 
 
+@ai_privacy.private
 def propose_rewrites(data: dict, *, model_call=None, candidate_check=None) -> dict:
     deadline = time.monotonic() + 40
     resume = validate_resume(data.get("resume"))
@@ -3352,6 +3363,7 @@ def _validate_intake_additions(resume: dict, changes: list[dict]) -> None:
             seen_experiences.add(key)
 
 
+@ai_privacy.private
 def generate_intake_proposals(data: dict) -> dict:
     resume, source_text, target_ids, allowed = _intake_inputs(data)
     source_digest = intake_source_hash(resume, source_text, target_ids)
@@ -3466,7 +3478,11 @@ def _apply_intake_changes(resume: dict, changes: list[dict], *, stable_ids=False
     used = {node["id"] for node, _ in iter_nodes(candidate)}
     for change in changes:
         if change["kind"] == "replace-field":
-            find_node(candidate, change["targetId"])[0][change["field"]] = change["value"]
+            node = find_node(candidate, change["targetId"])[0]
+            if node.get("type") == "personal":
+                # The AI sees only masked contact details; it never writes them.
+                raise AIError("AI_CONTACT_PROTECTED", "Edit contact details in Personal information. AI never changes them.", 422)
+            node[change["field"]] = change["value"]
         elif change["kind"] == "add-bullet":
             parent = find_node(candidate, change["targetId"])[0]
             parent["bullets"].append({
