@@ -2338,6 +2338,21 @@ select {
 .question-card .question-title:focus {
   outline: none;
 }
+/* Like a flash card, the face keeps one height from question to question: four lines (95% of
+   titles on a desktop), the title centred in them, so the buttons below don't jump. The few
+   longer titles grow it. */
+.question-stage:not([data-revealed]) .question-title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 4lh;
+}
+@media (max-width: 640px) {
+  /* Phones wrap sooner: six lines hold about as many titles. */
+  .question-stage:not([data-revealed]) .question-title {
+    min-height: 6lh;
+  }
+}
 .question-stage[data-revealed] .question-title {
   margin-block: clamp(20px, 3cqi, 32px) clamp(28px, 4cqi, 32px);
 }

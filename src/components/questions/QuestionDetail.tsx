@@ -346,8 +346,9 @@ export function QuestionDetail({
             </div>
           </div>
 
-          {/* Reveal (primary), the Coach (secondary, in green), then the student's own marks:
-                Mastered or Weak (one at most), the star, and the rest in a menu */}
+          {/* Reveal (primary, solid green), the Coach (secondary, light green), then the student's
+                own marks, quiet until set: Mastered or Weak (one at most), the star, and the rest
+                in a menu */}
           <div className="flex flex-wrap items-center gap-1">
             <button
               ref={answerToggleRef}
@@ -428,7 +429,8 @@ export function QuestionDetail({
                   onClick={openDrill}
                   className={cn(
                     markButton,
-                    drilling ? 'bg-row text-ink-strong' : 'text-icon-muted hover:text-ink-strong',
+                    'bg-brand-soft text-brand hover:brightness-110',
+                    drilling && 'ring-[1.5px] ring-brand ring-inset',
                   )}
                 >
                   <CoachMark className="size-[26px]" />
