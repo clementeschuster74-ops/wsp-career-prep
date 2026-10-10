@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { matchLessons } from '@/data/matching'
 import { cn } from '@/lib/utils'
+import { primaryButton, secondaryButton } from '@/components/shared/buttons'
 
 export const BUILD_PANEL_ID = 'build-session-panel'
 
@@ -113,7 +114,7 @@ export function BuildSessionPanel({
                 <button
                   type="button"
                   onClick={() => onOpenLesson(top.lesson.id)}
-                  className="flex h-8 items-center gap-1.5 rounded-full bg-ink-strong px-3 text-[12.5px] font-medium text-on-ink hover:bg-ink"
+                  className={cn(primaryButton, 'min-h-8 px-3')}
                 >
                   Start that session
                   <ArrowRight className="size-3.5" strokeWidth={2.25} />
@@ -121,7 +122,7 @@ export function BuildSessionPanel({
                 <button
                   type="button"
                   onClick={() => onStart(trimmed)}
-                  className="flex h-8 items-center rounded-full border border-search-border px-3 text-[12.5px] font-medium text-ink-strong hover:border-ink-strong"
+                  className={cn(secondaryButton, 'min-h-8 px-3 font-medium text-ink-strong')}
                 >
                   Build my own anyway
                 </button>

@@ -18,7 +18,7 @@ import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { useHeightShift } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { primaryButton, secondaryButton } from '@/components/shared/buttons'
+import { primaryButton, quietButton, secondaryButton } from '@/components/shared/buttons'
 import { PlanLine } from './StudyPlan'
 
 // The Progress dashboard's smaller panels: this week against the student's goal, their mock
@@ -64,10 +64,6 @@ export function Bar({ value, className }: { value: number; className?: string })
     </span>
   )
 }
-
-// A text-only button (Edit goals, Cancel): no outline at rest, the same pill on hover.
-const quietButton =
-  'flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong'
 
 export function ThisWeek({ progress }: { progress: Progress }) {
   const goals = useGoals()

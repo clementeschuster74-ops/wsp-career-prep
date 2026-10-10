@@ -291,11 +291,14 @@ Refined and restrained.
 - **Shape:** a full pill (`rounded-full`), app-wide, for every filled and outlined text button,
   sized to its label (or full width, like Start a mock interview). The focus ring follows the pill.
   One source: `primaryButton`, `brandButton` and `secondaryButton` in
-  `src/components/shared/buttons.ts` (36px, 44px on touch); a call site passes only its size.
-  Icon-only square buttons, segmented controls, tabs, chips, filters, option rows and nav rows keep
-  their own shapes.
-- **Primary:** Ink Strong fill with Paper text, 13 to 14px medium, 36 to 40px tall; hover steps to
-  Ink.
+  `src/components/shared/buttons.ts` (12.5px text, 36px tall, 44px on touch), plus `quietButton`
+  for text-only actions (Edit goals, Cancel) whose hover fills the same pill. A call site adds only
+  what its place needs through `cn()`: a size (height, padding, text size), a width or margin, and
+  now and then a weight, text color or state (Send dims while sending; the mock setup's disabled
+  Continue goes grey). Icon-only square buttons, segmented
+  controls, tabs, chips, filters, option rows and nav rows keep their own shapes.
+- **Primary:** Ink Strong fill with Paper text, 12.5px medium and 36px tall by default (13.5 to
+  14px and 40 to 44px where a page's main action needs it); hover steps to Ink.
 - **Brand:** Bankers' Green fill with Paper text for the key action in a flow (for example starting
   a mock interview); hover dims slightly (`brightness(0.95)`).
 - **Secondary:** Surface with a Hairline Hover border and Ink text; hover fills Row Tint.

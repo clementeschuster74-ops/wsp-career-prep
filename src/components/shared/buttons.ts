@@ -10,3 +10,6 @@ export const primaryButton = `${pill} bg-ink-strong font-medium text-on-ink hove
 export const brandButton = `${pill} bg-brand font-medium text-page hover:brightness-95`
 // Hairline outline: the quiet actions beside them.
 export const secondaryButton = `${pill} border border-card-border-hover bg-surface text-ink hover:bg-row`
+// No fill or outline at rest (Edit goals, Cancel, Stop for now): the same pill on hover.
+export const quietButton =
+  'flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] text-card-body transition-colors hover:bg-row hover:text-ink-strong'

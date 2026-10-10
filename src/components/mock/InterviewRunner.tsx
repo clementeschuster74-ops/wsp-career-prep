@@ -421,7 +421,7 @@ function RoundBreak({
       <p className="mt-6 text-[14px] text-ink">
         Next up: {INTERVIEWERS[round + 1]}, round {round + 2} of {rounds}.
       </p>
-      <div className="mt-4 flex gap-2">
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
         <button
           type="button"
           onClick={onNext}
