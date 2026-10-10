@@ -276,6 +276,14 @@ select:not([multiple]):not([size]), #clone-dialog select {
 .export-controls > #save-state { position: static; width: auto; height: auto; margin: 0 4px; overflow: visible; clip: auto; color: var(--color-muted); font-size: 13px; }
 .export-controls > #save-state[data-state="error"] { color: var(--color-weak); }
 .export-controls > #toggle-download { order: -1; }
+/* Short landscape windows: one bar row (the resume title truncates) and an icon-only Download (as on
+   phones), so Coach keeps its composer in view. */
+@media (min-width: 701px) and (max-height: 500px) {
+  .workspace-bar { flex-wrap: nowrap; }
+  .workspace-bar .resume-library-trigger-copy > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .export-controls > #toggle-download { width: 44px; height: 44px; padding: 0; }
+  .export-controls > #toggle-download > span { display: none; }
+}
 /* Draggable cards show a grip; the whole header (at least 50px tall) stays the drag target. */
 .draggable > .editor-disclosure > .editor-disclosure-summary { padding-inline-start: 32px; }
 .draggable > .editor-disclosure > .editor-disclosure-summary::after {
