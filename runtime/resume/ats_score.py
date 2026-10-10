@@ -13,7 +13,7 @@ import unicodedata
 
 from document_io import INVISIBLE_MARKS, _parse_pdf, _presentation, pdf_glyphs, printable
 from resume_import import _DATE, heading_kind
-from resume_core import MONTH_PATTERN, display_entry_date, resolve_design, text_fragments, visible_node_ids
+from resume_core import MONTH_PATTERN, display_entry_date, not_scored_reason, resolve_design, text_fragments, unread_parts, visible_node_ids
 
 CONTACT_FIELDS = (("name", "Name", 4), ("email", "Email", 4), ("phone", "Phone", 3), ("address", "Location", 2), ("website", "Link", 2))
 # Parse points scale with what there is to read: a full resume has these headings, fields and words.
@@ -24,6 +24,8 @@ SINGLE_DATE = re.compile(
     rf"(?:expected\s+)?(?:(?P<month>{MONTH_PATTERN})\.?(?:\s+|/)(?P<year>\d{{4}})|(?P<mm>\d{{1,2}})[/.](?P<mmyear>\d{{4}})|(?P<isoyear>\d{{4}})-(?P<iso>\d{{2}})"
     rf"|(?P<season>spring|summer|fall|autumn|winter)\s+(?P<seasonyear>\d{{4}})|(?P<only>\d{{4}}))", re.I)
 BAD_GLYPHS = re.compile(r"\(cid:\d+\)|�|[\ue000-\uf8ff]")
+# A part the importer couldn't read from the uploaded file is shown as such, never charged as missing.
+UNREAD = "Couldn't read from your file"
 DATE_HINT = "write Month YYYY, or a range such as Jun 2026 – Aug 2026 or Sep 2024 – Present"
 EXPLANATION = ("We export your resume to PDF, read that file back with this app's resume parser and compare what was "
                "read with what you wrote: contact details (15 points), section headings (15), roles, schools and dates (25) "
@@ -88,6 +90,9 @@ def _contact(resume: dict, parsed: dict | None, rows: list) -> dict:
     visible = visible_node_ids(resume)
     personal = next((entry for section in resume["sections"] if section["type"] == "personal" and section["id"] in visible
                      for entry in section.get("entries", []) if entry["id"] in visible), None)
+    if "contact" in unread_parts(resume):
+        rows.extend(_row("contact", label, None, None, False, UNREAD, personal and personal["id"], personal and field) for field, label, _ in CONTACT_FIELDS)
+        return _component("contact", "Contact", 0, 15, UNREAD)
     read = next((entry for section in (parsed or {}).get("sections", []) if section["type"] == "personal"
                  for entry in section.get("entries", [])), {})
     earned, missing, unread = 0, [], []
@@ -123,7 +128,9 @@ def _has_text(node: dict) -> bool:
 def _sections(resume: dict, text: str, rows: list) -> dict:
     lines = {_heading_key(line) for line in text.splitlines()}
     # References are a content finding (references-line), not charged again as an unknown heading.
-    sections = [section for section in resume["sections"] if section["type"] != "personal" and not section.get("hidden")
+    unread = [section for section in resume["sections"] if section["id"] in unread_parts(resume)]
+    rows.extend(_row("section", f"{section.get('title') or 'Untitled'} heading", None, None, False, UNREAD, section["id"], "title") for section in unread)
+    sections = [section for section in resume["sections"] if section["type"] != "personal" and not section.get("hidden") and section not in unread
                 and _has_text(section) and not re.fullmatch(r"references?", section.get("title", "").strip(), re.I)]
     ok_count = 0
     for section in sections:
@@ -142,7 +149,7 @@ def _sections(resume: dict, text: str, rows: list) -> dict:
         summary = f"{len(sections) - ok_count} of {_plural(len(sections), 'heading')} not recognized"
     else:
         summary = f"{_plural(ok_count, 'heading')} recognized" + ("; a full resume has Education, Experience and Skills" if ok_count < FULL_HEADINGS else "")
-    return _component("sections", "Section headings", 15 * ok_count / max(len(sections), FULL_HEADINGS), 15, summary)
+    return _component("sections", "Section headings", 15 * ok_count / max(len(sections), FULL_HEADINGS - len(unread), 1), 15, summary)
 
 
 def _words(*values: str) -> set[str]:
@@ -174,7 +181,8 @@ def _entries(resume: dict, parsed: dict | None, today: date, rows: list) -> dict
     visible = visible_node_ids(resume)
     read_entries = [entry for section in (parsed or {}).get("sections", []) for entry in section.get("entries", [])
                     if entry.get("type") in {"education", "experience"}]
-    written = [entry for section in resume["sections"] for entry in section.get("entries", [])
+    unread = unread_parts(resume)
+    written = [entry for section in resume["sections"] if section["id"] not in unread for entry in section.get("entries", [])
                if entry.get("type") in {"education", "experience"} and entry["id"] in visible]
     matched = _pair_entries(written, read_entries)
     checked = passed = dates_missed = others_missed = 0
@@ -261,8 +269,9 @@ def _text(resume: dict, text: str, rows: list) -> dict:
     return _component("text", "Readable text", 15 * share * min(1, len(words) / FULL_WORDS) - (2 if glyph_errors or unprintable else 0), 15, summary)
 
 
-def ats_block(resume: dict, pdf: bytes | None, objective_score: int, page_fit: dict | None, as_of: str) -> dict:
-    """Score how this resume's exported PDF reads back. `pdf` is None when no export exists."""
+def ats_block(resume: dict, pdf: bytes | None, objective_score: int | None, page_fit: dict | None, as_of: str) -> dict:
+    """Score how this resume's exported PDF reads back. `pdf` is None when no export exists. While contact or a
+    core section couldn't be read from the uploaded file, the score is withheld (None) with that reason."""
     today = date.fromisoformat(as_of)
     rows: list[dict] = []
     parsed, text, failed = None, "", False
@@ -271,7 +280,9 @@ def ats_block(resume: dict, pdf: bytes | None, objective_score: int, page_fit: d
             parsed, text = _parse_pdf(pdf, "read-back.pdf", fit=False)
         except Exception:  # A parser defect must not break analysis; it shows as an unread file.
             failed = True
-    content = _component("content", "Content checks", objective_score * 0.30, 30, f"30% of the objective checks score ({objective_score})")
+    not_scored = not_scored_reason(resume)
+    content = (_component("content", "Content checks", 0, 30, f"Not scored: {not_scored}") if not_scored
+               else _component("content", "Content checks", objective_score * 0.30, 30, f"30% of the objective checks score ({objective_score})"))
     if pdf is None or failed:
         cause = ("Text collides on a line in your resume, so there's no PDF for a parser to read" if pdf is None
                  else "This app's parser couldn't read the exported PDF")
@@ -281,5 +292,5 @@ def ats_block(resume: dict, pdf: bytes | None, objective_score: int, page_fit: d
     else:
         components = [_contact(resume, parsed, rows), _sections(resume, text, rows), _entries(resume, parsed, today, rows), _text(resume, text, rows)]
     components.append(content)
-    return {"score": sum(item["earned"] for item in components), "components": components, "fields": rows,
+    return {"score": None if not_scored else sum(item["earned"] for item in components), "notScored": not_scored, "components": components, "fields": rows,
             "parser": "read-back of the exported PDF by this app's resume parser", "explanation": EXPLANATION}
