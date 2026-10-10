@@ -172,7 +172,7 @@ function ChatPanel({
 // One chat, study session or mock in the expanded sidebar: its title, left-aligned. A chat also
 // has a "…" menu (on hover or focus, always on touch screens) to pin or unpin it, and a pin mark
 // while pinned. The menu is fixed under its button (over it near the screen's foot), so a list
-// that scrolls inside can't clip it; any scroll closes it.
+// that scrolls inside can't clip it; any scroll or resize, which moves the button, closes it.
 function ListRow({ row }: { row: Row }) {
   const [menu, setMenu] = useState<React.CSSProperties | null>(null)
   const root = useRef<HTMLLIElement>(null)
@@ -190,16 +190,18 @@ function ListRow({ row }: { row: Row }) {
     const outside = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) setMenu(null)
     }
-    const scrolled = () => {
+    const moved = () => {
       if (root.current?.contains(document.activeElement))
         more.current?.focus({ preventScroll: true })
       setMenu(null)
     }
     document.addEventListener('pointerdown', outside)
-    document.addEventListener('scroll', scrolled, true)
+    document.addEventListener('scroll', moved, true)
+    window.addEventListener('resize', moved)
     return () => {
       document.removeEventListener('pointerdown', outside)
-      document.removeEventListener('scroll', scrolled, true)
+      document.removeEventListener('scroll', moved, true)
+      window.removeEventListener('resize', moved)
     }
   }, [menu])
   return (
@@ -370,7 +372,9 @@ export function Sidebar({
   )
   const [collapsed, setCollapsed] = useState(mobile)
   const [resizing, setResizing] = useState(false)
+  // Cleared as the view changes (React's state-from-render pattern), so it never comes back.
   const view = `${page} ${collapsed}`
+  if (kept && kept.view !== view) setKept(null)
   const keptId = kept?.view === view ? kept.id : null
   const sidebarRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
