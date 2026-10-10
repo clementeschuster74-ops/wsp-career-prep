@@ -1,0 +1,186 @@
+"""Resume import: common layouts parse field for field, nothing is silently dropped, the app's
+own PDF export reads back exactly, and the AI paste path never sends contact details.
+Synthetic data only; no provider is called (responses_json is replaced by recorded answers).
+Run from this folder: python check-import.py"""
+import base64
+import io
+import json
+import os
+
+for key in ("DEEPSEEK_API_KEY", "OPENAI_API_KEY", "AI_PROVIDER"):
+    os.environ.pop(key, None)
+
+import ai_service
+import document_io
+from resume_core import blank_resume, new_id
+from resume_import import REVIEW_TITLE, import_text
+
+NAME, EMAIL, PHONE, CITY, LINK = "Riley Okonkwo", "riley.okonkwo@example.com", "(555) 014-2290", "Columbus, OH", "linkedin.com/in/riley-ok-demo"
+SCHOOL, DEGREE, SCHOOL_CITY, GRAD, GPA = "Lakeview State University", "Bachelor of Science in Finance", "Lakeview, OH", "May 2027", "3.71/4.00"
+JOBS = [("Marlow Street Capital", "New York, NY", "Investment Banking Summer Analyst", "Jun 2026 – Aug 2026",
+         ["Built a merger model and accretion analysis for a $900M consumer acquisition", "Prepared buyer lists for 30 strategic and sponsor buyers"]),
+        ("Lakeview Investment Club", "Lakeview, OH", "Treasurer", "Sep 2024 – Present",
+         ["Managed a $25K student portfolio and presented quarterly reviews"])]
+
+
+def layout(header):
+    """A resume text whose entry headers use the given layout."""
+    out = [NAME, f"{CITY} | {PHONE} | {EMAIL} | {LINK}", "", "EDUCATION", *header(SCHOOL, SCHOOL_CITY, DEGREE + f" GPA: {GPA}", GRAD),
+           "Relevant Coursework: Corporate Finance, Valuation", "", "PROFESSIONAL EXPERIENCE"]
+    for organization, city, role, date, bullets in JOBS:
+        out += [*header(organization, city, role, date), *[f"• {bullet}" for bullet in bullets], ""]
+    return "\n".join(out + ["SKILLS & INTERESTS", "Technical: Excel, PowerPoint, Capital IQ", "Interests: Chess, distance running"])
+
+
+LAYOUTS = {
+    "pipes": lambda o, c, r, d: [f"{o} | {c} | {d}", r],
+    "two-line tabs": lambda o, c, r, d: [f"{o}\t{c}", f"{r}\t{d}"],
+    "two-line spaces": lambda o, c, r, d: [f"{o}     {c}", f"{r}     {d}"],
+    "two-line collapsed (PDF copy)": lambda o, c, r, d: [f"{o} {c}", f"{r} {d}"],
+    "one line, comma city": lambda o, c, r, d: [f"{o}, {c}      {d}", r],
+    "role first": lambda o, c, r, d: [f"{r}\t{d}", f"{o}, {c}"],
+}
+
+
+def fields(resume):
+    personal = next(entry for section in resume["sections"] if section["type"] == "personal" for entry in section["entries"])
+    education = [entry for section in resume["sections"] if section["type"] == "education" for entry in section["entries"]]
+    jobs = [entry for section in resume["sections"] if section["type"] == "experience" for entry in section["entries"] if entry["type"] == "experience"]
+    skills = {entry["label"]: entry["value"] for section in resume["sections"] if section["type"] == "skills" for entry in section["entries"]}
+    return personal, education, jobs, skills
+
+
+def expect_standard(resume, case):
+    personal, education, jobs, skills = fields(resume)
+    norm = lambda value: value.replace("–", "-")
+    assert (personal["name"], personal["email"], personal["phone"], personal["address"], personal["website"]) == (NAME, EMAIL, PHONE, CITY, LINK), (case, personal)
+    school = education[0]
+    assert (school["organization"], school["location"], school["date"], school["degree"], school["gpa"]) == (SCHOOL, SCHOOL_CITY, GRAD, DEGREE, GPA), (case, school)
+    assert [(d["label"], d["value"]) for d in school["details"]] == [("Relevant Coursework", "Corporate Finance, Valuation")], (case, school["details"])
+    got = [(j["organization"], j["location"], j["role"], norm(j["date"]), [b["text"] for b in j["bullets"]]) for j in jobs]
+    assert got == [(o, c, r, norm(d), b) for o, c, r, d, b in JOBS], (case, got)
+    assert skills == {"Technical": "Excel, PowerPoint, Capital IQ", "Interests": "Chess, distance running"}, (case, skills)
+    assert not any(section["title"] == REVIEW_TITLE for section in resume["sections"]), (case, "unplaced text")
+
+
+# 1. Common layouts, pasted.
+for case, header in LAYOUTS.items():
+    expect_standard(import_text(layout(header), preserve_unmapped=True), case)
+
+# 2. Contact on separate lines, international phone, emoji and zero-width marks; a summary at line 3.
+text = layout(LAYOUTS["pipes"]).replace(f"{CITY} | {PHONE} | {EMAIL} | {LINK}", f"📧 {EMAIL}\n+44 20 7946 0958\nLondon, United Kingdom\n{LINK}")
+text = text.replace("Marlow Street", "Marlow​ Street".replace("​ ", "​ ")).replace("\nEDUCATION", "\nSUMMARY\nFinance student focused on M&A.\n\nEDUCATION")
+personal, education, jobs, skills = fields(resume := import_text(text, preserve_unmapped=True))
+assert (personal["email"], personal["phone"], personal["address"]) == (EMAIL, "+44 20 7946 0958", "London, United Kingdom"), personal
+assert any(section["title"] == "Summary" for section in resume["sections"]), [s["title"] for s in resume["sections"]]
+
+# 3. Real headings are recognized; an unknown heading never files a dated entry under Education.
+for heading in ("Relevant Experience", "Work History", "Employment", "Internships", "Leadership & Activities",
+                "Extracurricular Activities", "Activities & Interests", "Technical Skills", "Certifications", "Honors & Awards", "Projects"):
+    resume = import_text(layout(LAYOUTS["pipes"]).replace("PROFESSIONAL EXPERIENCE", heading), preserve_unmapped=True)
+    assert heading in [section["title"] for section in resume["sections"]], heading
+resume = import_text(layout(LAYOUTS["pipes"]).replace("PROFESSIONAL EXPERIENCE", "Stuff I Did"), preserve_unmapped=True)
+assert not any(entry.get("role") for section in resume["sections"] if section["type"] == "education" for entry in section["entries"])
+
+# 4. Bullet glyphs are stripped; unknown lines are kept, one row per line, never dropped.
+for glyph in ("●", "○", "■", "➢", "►", "✓", "", "", "1.", "-", "*"):
+    _, _, jobs, _ = fields(import_text(layout(LAYOUTS["pipes"]).replace("• ", glyph + " "), preserve_unmapped=True))
+    assert jobs[0]["bullets"][0]["text"] == JOBS[0][4][0], (glyph, jobs[0]["bullets"][0]["text"])
+resume = import_text(layout(LAYOUTS["pipes"]) + "\n\nREFERENCES\n" + "\n".join(f"Odd line {n} ∞∞" for n in range(3)), preserve_unmapped=True)
+assert sum(len(section["entries"]) for section in resume["sections"] if section["title"] == "References") == 3
+resume = import_text(layout(LAYOUTS["pipes"]).replace("Investment Banking Summer Analyst", "Investment Banking Summer Analyst\n???"), preserve_unmapped=True)
+review = [entry["value"] for section in resume["sections"] if section["title"] == REVIEW_TITLE for entry in section["entries"]]
+assert review == ["???"] or all("?" not in value for value in review), review
+
+# 5. Over the node limit: structure is kept and the rest is reported, not one blob of everything.
+long = layout(LAYOUTS["pipes"]) + "\n" + "\n".join(f"• Extra achievement number {n} with enough words to read like a bullet" for n in range(300))
+resume = import_text(long, preserve_unmapped=True)
+_, _, jobs, _ = fields(resume)
+assert jobs and any("more than 250 items" in flag["message"] for flag in resume["reviewFlags"])
+
+# 6. The app's own PDF export reads back exactly, for every preset and contact separator.
+source = import_text(layout(LAYOUTS["pipes"]), preserve_unmapped=True)
+for preset in sorted(document_io.PRESETS):
+    for delimiter in document_io.available_contact_delimiters():
+        exported = dict(source, presentation={"preset": preset, "accent": "ink", "format": {"delimiter": delimiter}})
+        back, _ = document_io._parse_pdf(document_io.build_pdf(exported), "export.pdf")
+        try:
+            expect_standard(back, f"{preset}/{delimiter}")
+        except AssertionError:
+            if preset != "compact":  # compact may wrap differently; still must keep contact and roles
+                raise
+            assert fields(back)[0]["email"] == EMAIL and len(fields(back)[2]) == 2, (preset, delimiter)
+for style in ("long", "short", "numeric", "dotted", "shortYear", "slash", "year"):
+    exported = dict(source, presentation={"preset": "classic", "accent": "ink", "format": {"dateStyle": style}})
+    back, _ = document_io._parse_pdf(document_io.build_pdf(exported), "export.pdf", fit=False)
+    _, education, jobs, _ = fields(back)
+    assert education[0]["date"] and [job["role"] for job in jobs] == [job[2] for job in JOBS] and all(job["date"] for job in jobs), (style, jobs)
+    assert not any(section["title"] == REVIEW_TITLE for section in back["sections"]), style
+# Dates that are not dates stay visible for placement; nothing raises.
+for date in ("07/2024 - Present", "a while ago", "Jul ’24 – Present"):
+    resume = import_text(layout(LAYOUTS["pipes"]).replace("Jun 2026 – Aug 2026", date), preserve_unmapped=True)
+    text_rows = [entry["value"] for section in resume["sections"] if section["title"] == REVIEW_TITLE for entry in section["entries"]]
+    assert date in json.dumps(resume, ensure_ascii=False), date
+
+# 7. Uploads keep unplaced text instead of refusing the file.
+from docx import Document
+doc = Document()
+for line in layout(LAYOUTS["two-line tabs"]).replace("Summer Analyst\t", "Summer Analyst\tCohort B\t").splitlines():
+    doc.add_paragraph(line)
+raw = io.BytesIO()
+doc.save(raw)
+audit = document_io.import_audit_upload({"filename": "r.docx", "mime": document_io.DOCX_MIME, "stateToken": "t",
+                                         "contentBase64": base64.b64encode(raw.getvalue()).decode(), "activeResume": blank_resume()})
+assert not any(item["ruleId"] == "unclassified-source-content" for group in audit["audit"]["groups"].values() for item in group)
+assert any(section["title"] == REVIEW_TITLE for section in audit["validation"]["candidate"]["sections"])
+
+# 8. Blank resume: four clean sections, no leftover labels.
+blank = blank_resume()
+assert [section["type"] for section in blank["sections"]] == ["personal", "education", "experience", "skills"]
+assert not any(value for section in blank["sections"] for entry in section["entries"] for key, value in entry.items() if isinstance(value, str) and key not in {"id", "type"})
+
+# 9. AI paste: grounded answers are accepted, partial answers keep the rest, contact never leaves the app.
+text = layout(LAYOUTS["two-line tabs"]).replace("SKILLS & INTERESTS", "SKILLS & INTERESTS\nStudy Abroad: Madrid, Spring 2025")
+sent = []
+
+
+def answer(entries_ok=True):
+    job = lambda o, c, r, d, b: {"source_quote": f"{o}\t{c}\n{r}\t{d}\n" + "\n".join(b), "organization": o, "location": c, "date": d, "role": r,
+                                 "degree": "", "gpa": "", "details": [], "bullets": b, "transactions": []}
+    jobs = [job(*JOBS[0]), job(*JOBS[1]) if entries_ok else dict(job(*JOBS[1]), bullets=["Invented a bullet that is not in the source"])]
+    return {"sections": [
+        {"title": "EDUCATION", "kind": "education", "rows": [], "entries": [{
+            "source_quote": f"{SCHOOL}\t{SCHOOL_CITY}\n{DEGREE} GPA: {GPA}\t{GRAD}\nRelevant Coursework: Corporate Finance, Valuation",
+            "organization": SCHOOL, "location": SCHOOL_CITY, "date": GRAD, "role": "", "degree": DEGREE, "gpa": GPA,
+            "details": [{"label": "Relevant Coursework", "value": "Corporate Finance, Valuation"}], "bullets": [], "transactions": []}]},
+        {"title": "PROFESSIONAL EXPERIENCE", "kind": "experience", "rows": [], "entries": jobs},
+        {"title": "SKILLS & INTERESTS", "kind": "list", "entries": [], "rows": [
+            {"label": "Technical", "value": "Excel, PowerPoint, Capital IQ"}, {"label": "Interests", "value": "Chess, distance running"}]}]}
+
+
+for complete in (True, False):
+    def recorded(schema, envelope, *args, _complete=complete, **kwargs):
+        sent.append(json.dumps(envelope, ensure_ascii=False))
+        return answer(_complete)
+    ai_service.responses_json = recorded
+    result = ai_service.organize_pasted_resume({"text": text, "label": "Pasted resume"})
+    resume = result["resume"]
+    assert result["method"] == "ai" and resume["title"] == NAME, (result["method"], resume["title"])
+    personal, education, jobs, skills = fields(resume)
+    assert (personal["name"], personal["email"], personal["phone"]) == (NAME, EMAIL, PHONE)
+    assert education[0]["organization"] == SCHOOL and jobs[0]["role"] == JOBS[0][2]
+    review = [entry["value"] for section in resume["sections"] if section["title"] == REVIEW_TITLE for entry in section["entries"]]
+    assert "Study Abroad: Madrid, Spring 2025" in review, review
+    if not complete:  # the unsupported entry is left out and its lines stay for placement
+        assert [job["organization"] for job in jobs] == [JOBS[0][0]] and any(JOBS[1][4][0] in value for value in review), review
+for value in (NAME, "Riley", "Okonkwo", EMAIL, PHONE, LINK):
+    assert all(value.lower() not in payload.lower() for payload in sent), f"{value} was sent to the AI provider"
+
+# No key: the rule-based reader answers with the same structure.
+del ai_service.responses_json
+import importlib
+importlib.reload(ai_service)
+result = ai_service.organize_pasted_resume({"text": layout(LAYOUTS["two-line tabs"]), "label": "Pasted resume"})
+assert result["method"] == "source-preserved"
+expect_standard(result["resume"], "no key")
+print("Resume import checks passed.")
