@@ -624,6 +624,11 @@ button.secondary, .tailor-posting-link, :is(button.secondary, .tailor-posting-li
 .coach-starters:disabled button { color: var(--color-muted-foreground); cursor: not-allowed; }
 #coach-panel-ask #ai-configuration { padding: 0 8px; font-size: 14px; color: var(--color-muted-foreground); }
 #download-review { width: 100%; margin-top: 8px; }
+/* A part the importer couldn't read: one plain line and its actions under the row's title, full width. */
+#editor-sections .unread-notice { grid-column: 1 / -1; display: grid; gap: 8px; padding: 0 16px 12px var(--row-indent, 16px); }
+#editor-sections .unread-notice p { margin: 0; color: var(--color-ink); font-size: 13px; line-height: 1.5; }
+#editor-sections .unread-actions { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+#editor-sections .unread-actions button { min-height: 44px; padding: 0 14px; font-size: 13px; font-weight: 500; }
 /* Drag label: shown only to say why a drop can't land here, as an error chip whose hint wraps. */
 #resume-drag-label { border: 1px solid currentColor; background: var(--color-surface); color: var(--color-danger); white-space: normal; text-overflow: clip; }
 

@@ -4,7 +4,7 @@ import { presentationConsistencyFindings } from "./presentation-consistency.mjs"
 import { bindPageEditor } from "./page-editor.mjs";
 import { CoachStorage } from "./coach-storage.mjs";
 import { DESIGN_FIELDS, resolveDesign, validDesignValue, bulletMarker, contactDelimiter, displayEntryDate, experienceGroups } from "./presentation.mjs";
-import { ResumeStore, STORAGE_KEY, childCollection, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid } from "./state.mjs";
+import { ResumeStore, STORAGE_KEY, childCollection, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid, unreadParts } from "./state.mjs";
 import { measureBulletLayout, marginFits, renderedTextLines } from "./bullet-layout.mjs";
 import { renderBulletEditor, bindBulletEditors, readBulletEditor } from "./bullet-editor.mjs";
 import { renderInlineFormat, normalizeBulletFormatting, safeInlineHref } from "./inline-format.mjs";
@@ -490,7 +490,7 @@ function itemActions(node, { allowHide = true, allowDelete = true } = {}) {
   </div>`;
 }
 
-function editorDisclosure(node, content, { className = "entry-editor", label = editorNodeLabel(node), quickActions = "" } = {}) {
+function editorDisclosure(node, content, { className = "entry-editor", label = editorNodeLabel(node), quickActions = "", notice = "" } = {}) {
   const section = Array.isArray(node.entries);
   const bulletIndex = node.type === "bullet" ? childCollection(store.current(), node.id)?.list.filter(item => item.type === "bullet").findIndex(item => item.id === node.id) : -1;
   // ponytail: 24 characters is a conservative narrow-row hint; measure fit if localized titles need finer handling.
@@ -505,6 +505,7 @@ function editorDisclosure(node, content, { className = "entry-editor", label = e
     ${section ? `<span class="section-name-field" hidden><input class="section-title-input" type="text" aria-label="Section title" data-node-id="${escapeHtml(node.id)}" data-field="title" data-surface="editor" value="${escapeHtml(node.title)}" /></span>` : ""}
     ${itemActions(node, { allowHide: node.type !== "bullet" })}
     ${quickActions}
+    ${notice}
   </article>`;
 }
 
@@ -594,7 +595,29 @@ function sectionEditor(section) {
   return editorDisclosure(section, `
       <div class="entries">${entries || `<p class="empty-state">No entries yet.</p>`}</div>
       ${addControls ? `<div class="add-row">${addControls}</div>` : ""}
-  `, { className: "section-editor-row", label: section.title || "Untitled section" });
+  `, { className: "section-editor-row", label: section.title || "Untitled section", notice: unreadNotice(section) });
+}
+
+// The importer couldn't read this part (source.unread). Paste is the one main way out; AI import
+// re-reads this file's text when AI is on and the text is still here; "I've fixed it" clears the flag.
+function unreadNotice(section) {
+  const part = section.type === "personal" ? "contact" : section.id;
+  if (!unreadParts(store.current()).some(item => item.part === part)) return "";
+  const ai = bootstrap.ai.configured && activeImportLineage()?.parsedText;
+  return `<div class="unread-notice" data-unread-part="${escapeHtml(part)}">
+    <p>Couldn’t read this section from your file.</p>
+    <div class="unread-actions">
+      <button type="button" class="secondary compact" data-unread-action="paste">Paste text instead</button>
+      ${ai ? '<button type="button" class="quiet compact" data-unread-action="ai">Try AI import</button>' : ""}
+      <button type="button" class="quiet compact" data-unread-action="fixed">I’ve fixed it</button>
+    </div>
+  </div>`;
+}
+
+// An edited part is no longer unread (state.mjs clears it); its notice goes without a re-render.
+function syncUnreadNotices() {
+  const parts = new Set(unreadParts(store.current()).map(item => item.part));
+  $$(".unread-notice", els.editorSections).forEach(notice => { if (!parts.has(notice.dataset.unreadPart)) notice.remove(); });
 }
 
 function libraryKind(resume) {
@@ -728,7 +751,7 @@ async function openLibraryResume(resumeId) {
   els.resumeLibraryDialog.close();
 }
 
-async function openNewResumeDialog({ importOnly = false } = {}) {
+async function openNewResumeDialog({ importOnly = false, returnFocus = null } = {}) {
   try { await docsWorkspace?.flush(); } catch (error) { docsWorkspace.reportError(error); return; }
   if (els.newDialog.open) return;
   setHeaderToolsOpen(false);
@@ -753,7 +776,7 @@ async function openNewResumeDialog({ importOnly = false } = {}) {
       return;
     }
     if (store.data.activeResumeId === activeResumeId) {
-      (fromLibrary ? invoker : els.toggleHeaderTools).focus({ preventScroll: true });
+      (fromLibrary ? invoker : returnFocus || els.toggleHeaderTools).focus({ preventScroll: true });
       return;
     }
     resumeLibraryReturnFocus = null;
@@ -3538,7 +3561,15 @@ const hasText = value => typeof value === "string" ? Boolean(value.trim()) && !i
   : Array.isArray(value) ? value.some(hasText)
   : value && typeof value === "object" ? Object.entries(value).some(([key, item]) => !["id", "type", "label"].includes(key) && hasText(item)) : false;
 const scorable = resume => resume.sections.some(section => section.type !== "personal" && !section.hidden && hasText(section.entries));
-const NOT_SCORED = "Add content to score";
+
+// One not-scored treatment ("—" and a plain reason): the importer couldn't read contact or an education or
+// experience section (the server withholds the score by the same rule), or there is nothing to score yet.
+function notScored(resume) {
+  const sections = new Map(resume.sections.map(section => [section.id, section]));
+  const part = unreadParts(resume).find(item => item.part === "contact" || ["education", "experience"].includes(sections.get(item.part)?.type))?.part;
+  if (part) return { scope: "Not scored", caption: `Couldn’t read ${part === "contact" ? "your contact details" : `your ${sections.get(part).title || "untitled"} section`} from this file, so there’s no score yet. Paste the text instead.` };
+  return scorable(resume) ? null : { scope: "Add content to score", caption: "Not scored yet. Add a summary, education, experience or skills to see a score." };
+}
 
 function jobMatchScore() {
   return Number.isFinite(jobMatch?.score) ? jobMatch.score : null;
@@ -3546,14 +3577,14 @@ function jobMatchScore() {
 
 function renderScoreShortcut({ failed = false } = {}) {
   const button = $("#preview-score");
-  const empty = !scorable(store.current());
-  const score = failed || empty || store.current().documentRef ? null : analysis?.ats?.score ?? null;
+  const reason = notScored(store.current());
+  const score = failed || reason || store.current().documentRef ? null : analysis?.ats?.score ?? null;
   const updating = score !== null && analysisStateToken !== store.stateToken();
   const match = jobMatchScore();
-  const scope = updating ? "Updating…" : match === null ? empty ? NOT_SCORED : "" : `Skill match ${match}`;
-  const spoken = `Resume score ${empty ? `not scored. ${NOT_SCORED}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
+  const scope = updating ? "Updating…" : match === null ? reason?.scope || "" : `Skill match ${match}`;
+  const spoken = `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
   button.lastElementChild.innerHTML = `Resume score${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
-  button.setAttribute("aria-label", `${spoken}. Open resume checks`);
+  button.setAttribute("aria-label", `${spoken.replace(/\.$/, "")}. Open resume checks`);
   button.querySelector(".score-gauge").innerHTML = `${scoreRingSvg(score)}<span>${score ?? "—"}</span>`;
   // Phones hide the preview shortcut; the Review tab carries the number instead.
   const review = $("#workspace-tab-inspector");
@@ -3668,12 +3699,12 @@ function renderScoreHeader() {
   const documentMode = Boolean(resume.documentRef || docsWorkspace?.active());
   if (documentMode) scoreView = "resume";
   const current = analysis && analysisStateToken === store.stateToken();
-  const empty = !documentMode && !scorable(resume);
-  const score = documentMode || analysisError || empty ? null : analysis?.ats?.score ?? null;
+  const reason = documentMode ? null : notScored(resume);
+  const score = documentMode || analysisError || reason ? null : analysis?.ats?.score ?? null;
   const match = jobMatchScore();
   const jobText = resume.target.jobText?.trim();
   const rings = {
-    resume: [score, `Resume score ${empty ? `not scored. ${NOT_SCORED}` : score === null ? "unavailable" : `${score} of 100`}`],
+    resume: [score, `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}`],
     job: [match, jobText ? `Skill match ${match === null ? "unavailable" : `${match} of 100`}` : "Skill match: add a job description"],
   };
   for (const [view, [value, name]] of Object.entries(rings)) {
@@ -3692,7 +3723,7 @@ function renderScoreHeader() {
       : jobMatchError ? "Couldn’t check the match."
       : !jobMatch ? "Checking the job description…"
       : jobMatchCounts(jobMatch) || `${jobMatch.counts.matched} matched · ${jobMatch.counts.partial} partial · ${jobMatch.counts.missing} missing`
-    : empty ? "Not scored yet. Add a summary, education, experience or skills to see a score."
+    : reason ? reason.caption
     : analysisError ? `Couldn’t check your resume. ${analysisError}`
     : !current ? analysis ? "Updating after your edit…" : "Checking your resume…"
     : $("#review-source").value === "ai" ? !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment ${aiScore} of 100`
@@ -5403,7 +5434,9 @@ function refreshActiveResume({ save = true } = {}) {
 }
 
 function invalidateDerivedResults() {
+  syncUnreadNotices();
   if (analysis) renderAnalysis();
+  else renderScoreShortcut({ failed: Boolean(analysisError) });
   if (proposalBundle) renderProposals();
   if (standardizationSession && !standardizationSession.opened && els.standardizeDialog?.open) renderStandardizationResult(standardizationSession);
   syncExportControls();
@@ -6925,6 +6958,17 @@ function bindStaticEvents() {
   els.editorSections.addEventListener("input", handleFieldInput);
   els.editorSections.addEventListener("focusout", handleFieldBlur);
   els.editorSections.addEventListener("click", handleEditorAction);
+  els.editorSections.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-unread-action]");
+    if (!button) return;
+    const part = button.closest(".unread-notice").dataset.unreadPart, row = button.closest("[data-selection-node]").dataset.selectionNode;
+    if (button.dataset.unreadAction === "fixed") {
+      structuralChange(() => store.dismissUnread(part), { focusSelector: `[data-selection-node="${selectorValue(row)}"] > details > summary` });
+      return;
+    }
+    if (button.dataset.unreadAction === "ai") els.pasteResume.value = activeImportLineage()?.parsedText || "";
+    void openNewResumeDialog({ importOnly: true, returnFocus: button });
+  });
   els.editorSections.addEventListener("click", (event) => {
     if (event.target.closest('[data-action="write-bullets"], [data-action="ai-target"], [data-bullet-action="improve"]')) return;
     const row = event.target.closest("[data-selection-node]");
