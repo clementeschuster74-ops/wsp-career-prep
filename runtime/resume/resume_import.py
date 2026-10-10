@@ -408,9 +408,10 @@ def _items(source: _Source, indexes: list[int]) -> list[dict]:
             else:  # a wrapped bullet or list ('Coursework: Intermediate' / 'Accounting I and II,'); a short line followed by another header line opens the next entry instead
                 listed = len(names := item["text"].split(",")) >= 3 and all(name.strip()[:1].isupper() and len(name.split()) <= 3 for name in names)
                 # 'Sunvale Insurance Agency - Intern': a title-case name and title (or place) set apart is a new header, not a wrap.
-                # So is a title-case line over sub-bullets: a deal under a role.
-                header = previous["kind"] == "bullet" and _title_case(item["text"]) and (re.search(r"\s[-–—|]\s|\t|,\s", item["text"]) and (_keyword_score(item["text"], _TITLE_WORDS) or _org_like(item["text"]))
-                                                        or any(after["kind"] == "bullet" and after["level"] for after in items[position + 1:position + 2]))
+                # So is a title-case line over sub-bullets (a deal under a role), or over a paragraph ('Ruscoe Landscaping (family business)').
+                header = previous["kind"] == "bullet" and _title_case(re.sub(r"\s*\([^()]*\)$", "", item["text"])) and (
+                    re.search(r"\s[-–—|]\s|\t|,\s", item["text"]) and (_keyword_score(item["text"], _TITLE_WORDS) or _org_like(item["text"]))
+                    or any(after["kind"] == "bullet" and after["level"] or after["kind"] == "desc" for after in items[position + 1:position + 2]))
                 wrapped = (item["text"][:1].islower() or continued or item["text"].endswith(",")
                            or (previous["kind"] != "detail" and item["kind"] == "head" and not listed and not header and not ending.endswith((".", "!", "?", ";", ":"))
                                and not date_ahead(position) and [after["kind"] for after in items[position + 1:position + 2]] != ["head"]))

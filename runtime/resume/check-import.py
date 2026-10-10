@@ -602,4 +602,9 @@ assert (heading_kind("Work Experiance"), heading_kind("EDUCATON"), heading_kind(
 resume = import_text(head + "Work Experiance\nHarlow Grant - Summer Analyst 2025\n- Built a merger model\nEducaton\nLakeview State University - B.S. in Finance, 2027", preserve_unmapped=True)
 assert [section["title"] for section in resume["sections"]][1:] == ["Work Experiance", "Educaton"], resume["sections"]
 assert entries(resume) == [("Harlow Grant", "Summer Analyst", "2025"), ("Lakeview State University", "B.S. in Finance", "2027")], entries(resume)
+# After bullets, a name over a paragraph (no dates, no bullets of its own) opens its own entry, not a wrapped bullet.
+resume = import_text(head + "EXPERIENCE\nHarlow Grant - Summer Analyst 2025\n- built models\n- client calls\nLee Family Bakery (family firm)\n"
+                     "helped with the books and the weekly orders", preserve_unmapped=True)
+assert entries(resume) == [("Harlow Grant", "Summer Analyst", "2025"), ("Lee Family Bakery (family firm)", "", "")], entries(resume)
+assert [bullet["text"] for job in fields(resume)[2] for bullet in job["bullets"]] == ["built models", "client calls", "helped with the books and the weekly orders"]
 print("Resume import checks passed.")
