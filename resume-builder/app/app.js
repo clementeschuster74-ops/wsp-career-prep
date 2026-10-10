@@ -1,4 +1,5 @@
 import { installWorkspaceNavigation } from "./wsp-navigation.mjs";
+import { atsMarkup, jobMatchCounts, jobMatchMarkup } from "./wsp-ats-score.mjs";
 import { presentationConsistencyFindings } from "./presentation-consistency.mjs";
 import { bindPageEditor } from "./page-editor.mjs";
 import { CoachStorage } from "./coach-storage.mjs";
@@ -45,6 +46,8 @@ let analysisError = "";
 let reviewDetail = "analysis";
 let consistencyError = "";
 let jobMatch;
+let jobMatchError = "";
+let scoreView = "resume";
 let proposalBundle;
 let marginRefine = false;
 let saveTimer;
@@ -67,7 +70,6 @@ const VOICE_PALETTE_KEY = "ai-resume-builder:voice-palette:v1";
 const VOICE_ORB_VISIBILITY_KEY = "ai-resume-builder:voice-orb-visible:v1";
 let pendingScoreMessage = false;
 let analysisRequestId = 0;
-let jobRequestId = 0;
 let previewZoom = "fit";
 let previewEditing = false;
 let previewReadZoom = "fit";
@@ -3479,18 +3481,24 @@ function scoreRingSvg(score) {
   return `<svg viewBox="0 0 40 40" data-tone="${tone}" aria-hidden="true"><circle class="score-track" cx="20" cy="20" r="17"/><circle class="score-progress" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${score === null ? 100 : 100 - score}"/></svg>`;
 }
 
+function jobMatchScore() {
+  return Number.isFinite(jobMatch?.score) ? jobMatch.score : null;
+}
+
 function renderScoreShortcut({ failed = false } = {}) {
   const button = $("#preview-score");
-  const current = !failed && !store.current().documentRef && analysis && analysisStateToken === store.stateToken();
-  const grade = latestReviewGrade();
-  const gradeCurrent = current && reviewGradeIsCurrent(grade);
-  const score = gradeCurrent && analysis.coverage?.objectiveComplete && grade.coverage?.complete ? grade.score : null;
-  const label = "Resume assessment";
-  button.lastElementChild.textContent = label;
-  const scope = !current ? "Checks incomplete" : score === null ? "Not fully assessed" : "Current assessment";
-  button.lastElementChild.innerHTML = `${label}${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
-  button.setAttribute("aria-label", `${label}: ${score === null ? "unavailable" : `${score} out of 100`}${scope ? `. ${scope}` : ""}. Open score review`);
+  const score = failed || store.current().documentRef ? null : analysis?.ats?.score ?? null;
+  const updating = score !== null && analysisStateToken !== store.stateToken();
+  const match = jobMatchScore();
+  const scope = updating ? "Updating…" : match === null ? "" : `Skill match ${match}`;
+  const spoken = `Resume score ${score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
+  button.lastElementChild.innerHTML = `Resume score${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
+  button.setAttribute("aria-label", `${spoken}. Open resume checks`);
   button.querySelector(".score-gauge").innerHTML = `${scoreRingSvg(score)}<span>${score ?? "—"}</span>`;
+  // Phones hide the preview shortcut; the Review tab carries the number instead.
+  const review = $("#workspace-tab-inspector");
+  review.dataset.score = score ?? "—";
+  review.setAttribute("aria-label", `Review. ${spoken}`);
 }
 
 function reviewGradeIsCurrent(grade) {
@@ -3527,7 +3535,7 @@ function checklistRowMarkup(check) {
   const found = check.nodeId && findNode(store.current(), check.nodeId);
   const units = Array.isArray(check.units) ? check.units : [];
   const pointEffect = Number.isFinite(check.pointEffect) ? check.pointEffect : 0;
-  const pointCopy = check.scored ? `${Math.abs(Math.min(0, pointEffect))} points deducted` : check.evaluator === "heuristic" ? "Advice · no points deducted" : "Unscored";
+  const pointCopy = check.scored ? `−${Math.abs(Math.min(0, pointEffect))} points in content checks` : check.evaluator === "heuristic" ? "Advice · no points deducted" : "Unscored";
   return `<details class="review-check" data-check-id="${escapeHtml(check.id)}" data-check-status="${escapeHtml(check.status)}">
     <summary><span>${escapeHtml(check.title)}</span><span class="review-check-status">${escapeHtml(REVIEW_CHECK_STATUSES[check.status])}</span></summary>
     <div class="review-check-body"><p class="review-check-points">${escapeHtml(pointCopy)}</p>
@@ -3589,10 +3597,45 @@ function assessCurrentResume() {
   void sendCoachMessage({ retry, mode: "grade", prompt: "Review the current resume’s writing, evidence and finished page. Give a concise assessment and actionable priorities without changing facts." });
 }
 
+function renderScoreHeader() {
+  renderScoreShortcut({ failed: Boolean(analysisError) });
+  const resume = store.current();
+  const documentMode = Boolean(resume.documentRef || docsWorkspace?.active());
+  if (documentMode) scoreView = "resume";
+  const current = analysis && analysisStateToken === store.stateToken();
+  const score = documentMode || analysisError ? null : analysis?.ats?.score ?? null;
+  const match = jobMatchScore();
+  const jobText = resume.target.jobText?.trim();
+  const rings = {
+    resume: [score, `Resume score ${score === null ? "unavailable" : `${score} of 100`}`],
+    job: [match, jobText ? `Skill match ${match === null ? "unavailable" : `${match} of 100`}` : "Skill match: add a job description"],
+  };
+  for (const [view, [value, name]] of Object.entries(rings)) {
+    const button = $(`#score-view-${view}`);
+    button.setAttribute("aria-pressed", String(scoreView === view));
+    button.setAttribute("aria-label", name);
+    button.firstElementChild.innerHTML = `${scoreRingSvg(value)}<strong>${value ?? "—"}</strong>`;
+  }
+  $("#score-view-job").hidden = documentMode;
+  $("#panel-score").dataset.scoreView = scoreView;
+  const grade = latestReviewGrade();
+  const gradeCurrent = current && reviewGradeIsCurrent(grade);
+  const aiScore = gradeCurrent && analysis.coverage?.objectiveComplete && grade.coverage?.complete ? grade.score : null;
+  $("#review-score-caption").textContent = documentMode ? "Document analysis incomplete"
+    : scoreView === "job" ? !jobText ? "Paste a job description below to see your skill match."
+      : jobMatchError ? "Couldn’t check the match."
+      : !jobMatch ? "Checking the job description…"
+      : jobMatchCounts(jobMatch) || `${jobMatch.counts.matched} matched · ${jobMatch.counts.partial} partial · ${jobMatch.counts.missing} missing`
+    : analysisError ? `Couldn’t check your resume. ${analysisError}`
+    : !current ? analysis ? "Updating after your edit…" : "Checking your resume…"
+    : $("#review-source").value === "ai" ? !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment ${aiScore} of 100`
+    : score === null ? "Score unavailable. Check again." : "Read back from your exported PDF by this app’s resume parser";
+}
+
 function renderAnalysis() {
   syncReviewFixControl();
   syncReviewAssessmentControl();
-  renderScoreShortcut({ failed: Boolean(analysisError) });
+  renderScoreHeader();
   const consistency = reviewDetail === "consistency";
   els.issueList.hidden = consistency;
   $("#panel-consistency").hidden = !consistency;
@@ -3601,8 +3644,6 @@ function renderAnalysis() {
     button.setAttribute("aria-selected", String(active)); button.tabIndex = active ? 0 : -1;
   }
   if (store.current().documentRef || docsWorkspace?.active()) {
-    els.scoreSummary.innerHTML = `<div class="review-score-ring" data-available="false" aria-label="Document analysis incomplete">${scoreRingSvg(null)}<strong>—</strong></div>`;
-    $("#review-score-caption").textContent = "Document analysis incomplete";
     els.issueList.innerHTML = '<div class="review-empty"><h4>Full-document checks are unavailable</h4><p>Coach can review mapped text, but some document content cannot be checked reliably. Review the full document in the editor before exporting.</p></div>';
     els.consistencySummary.textContent = "Full-document consistency has not been checked.";
     els.consistencyList.innerHTML = "";
@@ -3612,23 +3653,13 @@ function renderAnalysis() {
   }
   if (consistency) renderConsistency();
   if (analysisError) {
-    els.scoreSummary.innerHTML = `<p class="error-copy" role="alert">Couldn’t check your resume. ${escapeHtml(analysisError)}</p>`;
     els.issueList.innerHTML = "";
-    $("#review-score-caption").textContent = "Check again to update this assessment.";
     return;
   }
   const grade = latestReviewGrade();
   const current = analysis && analysisStateToken === store.stateToken();
   const gradeCurrent = current && reviewGradeIsCurrent(grade);
   const ai = $("#review-source").value === "ai";
-  const score = gradeCurrent && analysis.coverage?.objectiveComplete && grade.coverage?.complete ? grade.score : null;
-  const title = "Resume assessment";
-  $("#review-assessment-title").textContent = title;
-  const caption = !current ? "Checking your resume…" : !analysis.coverage?.objectiveComplete ? "Checks incomplete · review unchecked items"
-    : !gradeCurrent ? "Not fully assessed · run AI content and layout checks"
-    : score === null ? "Review needed · no complete score" : "Writing, structure and finished page assessed";
-  els.scoreSummary.innerHTML = `<div class="review-score-ring" data-available="${score !== null}" aria-label="${escapeHtml(title)}: ${score === null ? "not available" : `${score} out of 100`}">${scoreRingSvg(score)}<strong>${score ?? "—"}</strong></div>`;
-  $("#review-score-caption").textContent = !current && analysis ? `${caption}. Updating after your edit…` : caption;
   if (consistency) return;
   els.issueList.setAttribute("aria-labelledby", `review-${reviewDetail}-tab`);
   if (reviewDetail === "guidance") {
@@ -3652,7 +3683,7 @@ function renderAnalysis() {
       : '<div class="review-empty"><h4>Review the finished page</h4><p>Use Assess resume with AI above to check the current writing, evidence and layout. A score appears only after every required check is complete.</p></div>';
     return;
   }
-  els.issueList.innerHTML = current ? checklistMarkup(analysis.checks)
+  els.issueList.innerHTML = current ? `${atsMarkup(analysis.ats, { escapeHtml, fieldAction: issueAction })}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
     : '<div class="review-empty" role="status"><h4>Checking your resume…</h4><p>The updated checklist will appear here.</p></div>';
 }
 
@@ -3752,9 +3783,33 @@ async function refreshImportedAudit(resume, stateToken, signal, embeddedAudit) {
   }
 }
 
+async function runJobMatch(resume, stateToken, signal) {
+  const jobText = resume.target.jobText.trim();
+  jobMatchError = "";
+  if (!jobText) jobMatch = null;
+  else {
+    try {
+      const result = await api("/api/job-match", { resume, jobText }, { signal });
+      if (!stateIsCurrent(stateToken)) return;
+      jobMatch = result;
+    } catch (error) {
+      if (error.name === "AbortError" || !stateIsCurrent(stateToken)) return;
+      jobMatch = null;
+      jobMatchError = error.message;
+    }
+  }
+  renderJobMatch();
+  renderScoreHeader();
+}
+
 async function runAnalysis({ announce = false } = {}) {
   if (store.current()?.documentRef || docsWorkspace?.active()) return;
   clearTimeout(analysisTimer);
+  // Startup shows the library first: check the resume that is opened, not the one behind it.
+  if (els.resumeLibraryDialog.open) {
+    els.resumeLibraryDialog.addEventListener("close", scheduleAnalysis, { once: true });
+    return;
+  }
   analysisController?.abort();
   const controller = new AbortController();
   analysisController = controller;
@@ -3767,6 +3822,7 @@ async function runAnalysis({ announce = false } = {}) {
   els.reanalyze.textContent = "Checking resume…";
   els.scoreSummary.setAttribute("aria-busy", "true");
   try {
+    void runJobMatch(resume, stateToken, controller.signal);
     const result = await api("/api/analyze", { resume, sourceText: activeImportLineage()?.parsedText || "" }, { signal: controller.signal });
     if (requestId !== analysisRequestId || !stateIsCurrent(stateToken)) return;
     analysis = result;
@@ -3803,7 +3859,7 @@ async function runAnalysis({ announce = false } = {}) {
 
 function scheduleAnalysis() {
   clearTimeout(analysisTimer);
-  analysisTimer = setTimeout(runAnalysis, 500);
+  analysisTimer = setTimeout(runAnalysis, 250);
 }
 
 function responsiveWorkspace() {
@@ -4022,52 +4078,9 @@ function focusField(nodeId, field, surface = "editor") {
 }
 
 function renderJobMatch() {
-  if (!jobMatch) {
-    els.jobSummary.innerHTML = "";
-    els.jobResults.innerHTML = "";
-    return;
-  }
-  els.jobSummary.innerHTML = `<div class="match-line"><strong>${Number.isFinite(jobMatch.score) ? `${jobMatch.score}%` : "—"}</strong><div><h3>${Number.isFinite(jobMatch.score) ? "Evidence match" : "Unassessable evidence match"}</h3><p>${jobMatch.counts.matched} matched · ${jobMatch.counts.partial} partial · ${jobMatch.counts.missing} missing · ${jobMatch.counts.unsupported} unsupported</p></div></div><p>${escapeHtml(jobMatch.explanation)}</p>`;
-  els.jobResults.innerHTML = jobMatch.requirements.map((requirement) => `<details class="requirement ${escapeHtml(requirement.status)}">
-    <summary><span>${escapeHtml(requirement.status)}</span><strong>${escapeHtml(requirement.category)}</strong></summary>
-    <p>${escapeHtml(requirement.text)}</p>
-    <p class="requirement-reason">${escapeHtml(requirement.reason)}</p>
-    ${requirement.evidence.length ? `<ul>${requirement.evidence.map((item) => `<li><button type="button" class="text-button" data-issue-node="${escapeHtml(item.nodeId)}" data-issue-field="${escapeHtml(item.field)}">${escapeHtml(item.text.slice(0, 140))}</button></li>`).join("")}</ul>` : ""}
-  </details>`).join("");
-}
-
-async function analyzeJob() {
-  if (els.jobText.getAttribute("aria-invalid") === "true") { els.jobText.focus(); return; }
-  const resume = store.current();
-  const text = resume.target.jobText.trim();
-  if (!text) {
-    els.jobSummary.innerHTML = `<p role="alert">Paste a job description first.</p>`;
-    els.jobText.focus();
-    return;
-  }
-  const requestId = ++jobRequestId;
-  const stateToken = store.stateToken();
-  els.analyzeJob.disabled = true;
-  els.analyzeJob.textContent = "Checking…";
-  jobMatch = null;
-  renderJobMatch();
-  els.jobSummary.textContent = "Checking this resume against the job description…";
-  try {
-    const result = await api("/api/job-match", { resume, jobText: text });
-    if (requestId !== jobRequestId || !stateIsCurrent(stateToken) || store.current().target.jobText.trim() !== text) {
-      if (requestId === jobRequestId) els.jobSummary.innerHTML = `<p role="alert">The resume or job description changed. Check the match again.</p>`;
-      return;
-    }
-    jobMatch = result;
-    renderJobMatch();
-  } catch (error) {
-    if (requestId === jobRequestId && stateIsCurrent(stateToken)) els.jobSummary.innerHTML = `<p role="alert">Couldn’t check the match. ${escapeHtml(error.message)} Try again.</p>`;
-  } finally {
-    if (requestId === jobRequestId) {
-      els.analyzeJob.disabled = false;
-      els.analyzeJob.textContent = "Check match";
-    }
-  }
+  els.jobSummary.innerHTML = jobMatchError ? `<p role="alert">Couldn’t check the match. ${escapeHtml(jobMatchError)}</p>`
+    : jobMatch ? `<p>${escapeHtml(jobMatch.explanation)}</p>` : "";
+  els.jobResults.innerHTML = jobMatch ? jobMatchMarkup(jobMatch, { escapeHtml }) : "";
 }
 
 function proposalFitStatus(count, target, unit) {
@@ -4855,16 +4868,12 @@ function clearTransientResults() {
   intakeController = null;
   intakeValidationController = null;
   analysisRequestId += 1;
-  jobRequestId += 1;
   pendingScoreMessage = false;
   analysis = null;
   analysisError = "";
   jobMatch = null;
+  jobMatchError = "";
   proposalBundle = null;
-  if (els.analyzeJob) {
-    els.analyzeJob.disabled = false;
-    els.analyzeJob.textContent = "Check match";
-  }
   if (els.generateProposals) {
     els.generateProposals.disabled = !bootstrap.ai.configured || !els.aiTarget.value;
     els.generateProposals.textContent = "Draft two proposals";
@@ -5322,10 +5331,6 @@ function refreshActiveResume({ save = true } = {}) {
 
 function invalidateDerivedResults() {
   if (analysis) renderAnalysis();
-  if (jobMatch) {
-    jobMatch = null;
-    renderJobMatch();
-  }
   if (proposalBundle) renderProposals();
   if (standardizationSession && !standardizationSession.opened && els.standardizeDialog?.open) renderStandardizationResult(standardizationSession);
   syncExportControls();
@@ -7116,13 +7121,10 @@ function bindStaticEvents() {
     if (els.cloneDialog.dataset.resumeId !== store.data.activeResumeId) return;
     tailorReturnFocus = null;
     els.cloneDialog.close();
-    $("#job-match-dialog").showModal();
+    scoreView = "job";
+    selectTab("score");
+    renderAnalysis();
     els.jobText.focus();
-  });
-  $("#job-match-close").addEventListener("click", () => $("#job-match-dialog").close());
-  $("#job-match-dialog").addEventListener("close", () => {
-    if ($("#job-match-dialog").returnValue !== "edit-field") els.toggleHeaderTools.focus({ preventScroll: true });
-    $("#job-match-dialog").returnValue = "";
   });
   $("#resume-library-jobs").addEventListener("click", () => openCloneDialog(store.data.activeResumeId, { browse: true }));
   els.cloneResume.addEventListener("click", () => {
@@ -7257,6 +7259,7 @@ function bindStaticEvents() {
   els.closeProposals.addEventListener("click", () => closeProposalPanel());
   els.reanalyze.addEventListener("click", () => runAnalysis({ announce: true }));
   $("#review-source").addEventListener("change", () => { renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
+  for (const view of ["resume", "job"]) $(`#score-view-${view}`).addEventListener("click", () => { scoreView = view; renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
   const reviewTabs = [...document.querySelectorAll("[data-review-detail]")];
   for (const button of reviewTabs) button.addEventListener("click", () => { reviewDetail = button.dataset.reviewDetail; renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
   $(".review-detail-tabs").addEventListener("keydown", event => {
@@ -7341,12 +7344,8 @@ function bindStaticEvents() {
   });
   els.jobResults.addEventListener("click", (event) => {
     const target = event.target.closest("[data-issue-node]");
-    if (target) {
-      $("#job-match-dialog").close("edit-field");
-      focusField(target.dataset.issueNode, target.dataset.issueField);
-    }
+    if (target) focusField(target.dataset.issueNode, target.dataset.issueField);
   });
-  els.analyzeJob.addEventListener("click", analyzeJob);
   els.aiTarget.addEventListener("change", () => {
     if (coachController) { syncCoachContext(); return; }
     selectPreviewNode(els.aiTarget.value);
@@ -7828,7 +7827,7 @@ function collectElements() {
     "resume-library-dialog", "resume-library-search", "resume-library-results", "resume-library-grid", "resume-library-panel", "resume-library-new",
     "resume-library-tab-base", "resume-library-tab-tailored", "resume-library-count-base", "resume-library-count-tailored", "resume-library-file", "resume-library-dropzone", "resume-library-state",
     "download-state", "download-pdf", "download-docx", "backup-json", "restore-json", "restore-file", "review-flags", "editor-sections", "arrange-selection",
-    "preview", "preview-scale-toggle", "fit-state", "score-summary", "reanalyze", "issue-list", "target-role", "target-company", "job-text", "analyze-job",
+    "preview", "preview-scale-toggle", "fit-state", "score-summary", "reanalyze", "issue-list", "target-role", "target-company", "job-text",
     "job-summary", "job-results", "ai-configuration", "ai-target", "ai-fit-mode", "ai-line-target", "ai-character-target", "ai-evidence", "mic-toggle", "generate-proposals", "voice-state",
     "coach-messages", "coach-input", "coach-send", "coach-retry", "coach-mic", "coach-voice-state", "intake-notes", "intake-mic", "build-draft", "intake-state",
     "consistency-summary", "consistency-list", "fix-all-consistency",

@@ -4201,7 +4201,6 @@ body[data-workspace-view="design"] #preview-refine-tools { display: none !import
 .review-import-details { border-top: 1px solid var(--color-divider); margin-top: 24px; }
 .review-import-details .review-item { display: block; padding-block: 12px; }
 .review-import-details p { font-size: 1rem; line-height: 1.55; }
-#job-match-dialog { width: min(680px, calc(100vw - 28px)); }
 #panel-job { display: grid; gap: 16px; }
 #panel-job label { display: grid; gap: 8px; font-size: 1rem; }
 #panel-job :is(h3, p, li, .requirement summary span) { font-size: 1rem; }
@@ -4400,8 +4399,6 @@ body.document-editing .preview-pane { padding-inline: 16px; }
 .review-empty h4 { margin: 0 0 8px; font-size: 1rem; line-height: 1.5; }
 .review-empty p { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--color-muted-foreground); }
 .review-empty button { margin-top: 16px; }
-.review-score-card:has(.error-copy) { grid-template-columns: minmax(0, 1fr); padding-block: 12px; }
-.review-score-card .error-copy { margin: 0; font-size: 1rem; }
 #review-detail-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 20px; scrollbar-gutter: stable; }
 #panel-score .issue-list { margin: 0; }
 #panel-score .review-result { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; margin: 0; padding: 16px 0; border: 0; border-bottom: 1px solid var(--color-divider); border-radius: 16px; background: transparent; }
