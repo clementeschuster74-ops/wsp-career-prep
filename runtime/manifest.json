@@ -21,13 +21,14 @@
     "Whole-tree render ownership and Linux orphan reaping",
     "Release validated DOCX buffers before rendering",
     "Coach searches the web natively when an answer needs it",
-    "Gemini live-voice issuer removed (GPT-Live runs in the gateway)"
+    "Gemini live-voice issuer removed (GPT-Live runs in the gateway)",
+    "Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)"
   ],
   "files": [
     {
       "path": "resume/ai_service.py",
       "sourceSha256": "7fd3aa3d3d0b37b362a13cd6a00f797feb4225d1300e7d67d8c8c4d59a32e5a5",
-      "packagedSha256": "7fd3aa3d3d0b37b362a13cd6a00f797feb4225d1300e7d67d8c8c4d59a32e5a5"
+      "packagedSha256": "a47c8cfa9c874fd87f6ba82fe841c8af9071503193252b82b46b37c5c3e39ad9"
     },
     {
       "path": "resume/bb_job_feeds.py",
@@ -37,12 +38,12 @@
     {
       "path": "resume/coach_edits.py",
       "sourceSha256": "e8b3047bbc1ddd7dfe9515d5a4086d03941dd855de614c39d2b4b0b59d20a39e",
-      "packagedSha256": "e8b3047bbc1ddd7dfe9515d5a4086d03941dd855de614c39d2b4b0b59d20a39e"
+      "packagedSha256": "2ecbf3944133e5def4c8c0a7b22bd17f086212743ed5e467a2c2052c195a5433"
     },
     {
       "path": "resume/coach_run.py",
       "sourceSha256": "0240155be0cc61b1c56606d61fae60724f0ec4a0fa1a170f86921734a984bbe9",
-      "packagedSha256": "0240155be0cc61b1c56606d61fae60724f0ec4a0fa1a170f86921734a984bbe9"
+      "packagedSha256": "bf13caf14f01f9922185bd554f2d55f6b0584f38fb0e171e65825c1bff46ddc5"
     },
     {
       "path": "resume/deployment.py",
@@ -52,12 +53,12 @@
     {
       "path": "resume/docs_service.py",
       "sourceSha256": "1ab98baa10bfa9f30df287ec29e1e178d66eb0e8e46321b79f0d16b54cb369d5",
-      "packagedSha256": "e5404617a13c08053068adecc49da2f1b9aee6f7ccb47a77272187eb482eebca"
+      "packagedSha256": "a305fa6437830ab40aa939d19af5e66750c7d934de872d6d6da100b1d484e582"
     },
     {
       "path": "resume/document_io.py",
       "sourceSha256": "d7e96189cf577ae8f2476a39da07fc9b2b6e1a93df7a0c3d4f899dca54cc3819",
-      "packagedSha256": "d7e96189cf577ae8f2476a39da07fc9b2b6e1a93df7a0c3d4f899dca54cc3819"
+      "packagedSha256": "5fd7b4dc213913cd442e0bd1c3bdc3c77f05e00e903958c7b0528ae20bd75af7"
     },
     {
       "path": "resume/gmail_service.py",
@@ -72,12 +73,12 @@
     {
       "path": "resume/job_web_search.py",
       "sourceSha256": "ce36e712582e46b5bb4d731ad233defa46ccd0d6e8f9e5060cf0ff0b9e394191",
-      "packagedSha256": "ce36e712582e46b5bb4d731ad233defa46ccd0d6e8f9e5060cf0ff0b9e394191"
+      "packagedSha256": "bfeebfa22e8a651ef58712932b8ba2d168e4089f500652658df271fb0ea6e450"
     },
     {
       "path": "resume/line_refine.py",
       "sourceSha256": "1e1e5f8bb8d6d6f608fb9a729a097d270d3c901e8cc210f1e9706efdf5da860f",
-      "packagedSha256": "1e1e5f8bb8d6d6f608fb9a729a097d270d3c901e8cc210f1e9706efdf5da860f"
+      "packagedSha256": "b1c0ac2e8707081c60b41537e9346efa129cecd1dda0e673c876b689488ca921"
     },
     {
       "path": "resume/public_job_feeds.py",
@@ -87,7 +88,7 @@
     {
       "path": "resume/resume_core.py",
       "sourceSha256": "c94dd5af19c1a7dd7dd00994000973ca1c6e1aa81cb28518c2b56904b755095b",
-      "packagedSha256": "c94dd5af19c1a7dd7dd00994000973ca1c6e1aa81cb28518c2b56904b755095b"
+      "packagedSha256": "cce2c33348e055121e5d9dd07031f206d3417b494e0992292726b03e51a10d66"
     },
     {
       "path": "resume/resume_vision.py",
@@ -97,12 +98,12 @@
     {
       "path": "resume/server.py",
       "sourceSha256": "0f23443ff41162928de30a43cb11f6220bd98fdf8a20bb8001c65d2914a928d6",
-      "packagedSha256": "0f61d5e6e67c86f09cdf72debce862cd8d78c60fb0b90d8dc05b6be4cf15f3ee"
+      "packagedSha256": "fdf719eeb3bb8a41188efbca1d13599e15530dd62d81b60b7c4bbe5c01a8f4c9"
     },
     {
       "path": "resume/tailor_service.py",
       "sourceSha256": "91e4ce3b3ba0624d4529ed86a9ee0d14467420d73a9f860ee8c5af43223a3cf3",
-      "packagedSha256": "91e4ce3b3ba0624d4529ed86a9ee0d14467420d73a9f860ee8c5af43223a3cf3"
+      "packagedSha256": "77b0ae5292a3009113dfb6af384a0bbc71e75964458af4390fcd280766abc733"
     },
     {
       "path": "resume/voice_service.py",
@@ -283,6 +284,21 @@
       "path": "resume/scripts/verify-renderer.mjs",
       "sourceSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2",
       "packagedSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2"
+    },
+    {
+      "path": "resume/ai_privacy.py",
+      "sourceSha256": "f692b3c7beab81d6d77bde3e4d0bbf4a6f58de3af6a282cc916023f5c379475e",
+      "packagedSha256": "f692b3c7beab81d6d77bde3e4d0bbf4a6f58de3af6a282cc916023f5c379475e"
+    },
+    {
+      "path": "resume/ats_score.py",
+      "sourceSha256": "88c0f831beca1983fbf4971a7f63c5440f8182bc128ffd8f713035d2ea122132",
+      "packagedSha256": "88c0f831beca1983fbf4971a7f63c5440f8182bc128ffd8f713035d2ea122132"
+    },
+    {
+      "path": "resume/resume_import.py",
+      "sourceSha256": "8b75f507dd7ecd3ca8949b5d897e474059c9b4090b643f611ea54ae7e482fe07",
+      "packagedSha256": "8b75f507dd7ecd3ca8949b5d897e474059c9b4090b643f611ea54ae7e482fe07"
     }
   ]
 }
