@@ -136,6 +136,8 @@ html, body { min-width: 0; }
   :root .coach-composer #coach-input, :root #docs-coach-input, :root .new-resume-composer textarea,
   :root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea) { font-size: 16px; }
   :root .personal-editor .field input, :root .design-group select { background: var(--input-bg); }
+  /* Stacked fields lose the row divider, so the input carries its own 3:1 boundary. */
+  :root .personal-editor .field input { border-color: var(--input-border); }
   :root .coach-composer :is(#coach-send, #coach-mic, #coach-permission) { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
 }
 @media (max-width: 700px) {
@@ -187,8 +189,9 @@ html, body { min-width: 0; }
 @media screen and (min-width: 901px) {
   .preview-pane { padding-inline-end: 20px; }
   .preview-quick-actions { position: static; width: auto; padding: 0; border: 0; background: transparent; }
-  .preview-score { width: auto; min-height: 44px; flex-direction: row; padding: 6px 12px; gap: 8px; font-size: 13px; }
-  .preview-score .score-gauge { width: 32px; height: 32px; flex-basis: 32px; font-size: 13px; }
+  .preview-score { width: auto; min-height: 44px; flex-direction: row; padding: 4px 12px; gap: 8px; font-size: 13px; }
+  /* 36px leaves room for "100" inside the stroke at any zoom. */
+  .preview-score .score-gauge { width: 36px; height: 36px; flex-basis: 36px; font-size: 12px; }
 }
 /* Printed document tokens are independent of interface theme, including measurement fixtures. */
 .paper, #docs-host .superdoc-page {
@@ -223,7 +226,7 @@ html, body { min-width: 0; }
 :root[data-wsp-theme="dark"] #resume-library-dialog { background: var(--color-background); }
 :root[data-wsp-theme="dark"] :is(.section-editor-row, .detail-editor.draggable, .design-group, .header-tools-menu, #clone-dialog[data-coach="true"]) { background: var(--color-surface); }
 :root[data-wsp-theme="dark"] :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher, .workspace-edit-actions button, .coach-starters button, .design-number, #download-menu .header-menu-action) { background: var(--color-surface-subordinate); }
-:root[data-wsp-theme="dark"] :is(.workspace-navigation, .workspace-view-switcher) button[aria-current="page"] { background: var(--color-selected-surface); color: var(--color-brand-strong); box-shadow: none; }
+:root[data-wsp-theme="dark"] :is(.workspace-navigation, .workspace-view-switcher) button[aria-current="page"] { background: var(--color-selected-surface); color: var(--color-brand-strong); }
 :root[data-wsp-theme="dark"] :is(.paper, .resume-library-thumbnail, .library-preview-paper, .superdoc) { color-scheme: light; }
 :root[data-wsp-theme="dark"] :is(.resume-library-card, .editor-pane, .inspector-pane, .workspace-bar) { background: var(--color-surface); }
 :root[data-wsp-theme="dark"] :is(input, textarea, select) { caret-color: var(--color-focus); }
