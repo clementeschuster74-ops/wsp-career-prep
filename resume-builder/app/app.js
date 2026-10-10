@@ -4423,33 +4423,27 @@ function renderProposals() {
   if (stale) setStatus(els.aiState, "The resume changed. Your alternatives are kept here; draft again to use the current content.", "warn");
 }
 
+// One bullet is one /api/proposals call (~5k tokens), not a full Coach turn (~25k, three calls).
 function openBulletCoach(nodeId, { fillMargin = false, generate = true } = {}) {
   const node = findNode(store.current(), nodeId)?.node;
-  if (node?.type !== "bullet") return;
-  if (fillMargin) {
-    if (proposalController || proposalValidationController) return;
-    const evidenceTarget = `${store.current().id}/${nodeId}`;
-    if (els.aiEvidence.dataset.target !== evidenceTarget) {
-      els.aiEvidence.value = "";
-      els.aiEvidence.dataset.target = evidenceTarget;
-      evidenceInputVersion++;
-    }
-    marginRefine = true;
-    proposalBundle = null;
-    selectPreviewNode(nodeId);
-    proposalReturnFocus = `#preview [data-draggable-node="${selectorValue(nodeId)}"]`;
-    $("#copilot-goal").value = "fit";
-    $("#copilot-instruction").value = "";
-    openProposalPanel({ bullet: true });
-    setStatus(els.aiState, "");
-    renderProposals();
-    if (generate) void generateProposals({ rewriteInstruction: REWRITE_GOALS.fit });
-    return;
+  if (node?.type !== "bullet" || proposalController || proposalValidationController) return;
+  const evidenceTarget = `${store.current().id}/${nodeId}`;
+  if (els.aiEvidence.dataset.target !== evidenceTarget) {
+    els.aiEvidence.value = "";
+    els.aiEvidence.dataset.target = evidenceTarget;
+    evidenceInputVersion++;
   }
-  const request = !node.text.trim() || isBulletGuide(node.text)
-    ? "Help me write this bullet. Ask me what I did and what results I can support."
-    : "Improve this bullet’s wording while preserving its facts.";
-  prepareCoachRequest(request, nodeId);
+  const goal = fillMargin ? "fit" : "improve";
+  marginRefine = fillMargin;
+  proposalBundle = null;
+  selectPreviewNode(nodeId);
+  proposalReturnFocus = `#preview [data-draggable-node="${selectorValue(nodeId)}"]`;
+  $("#copilot-goal").value = goal;
+  $("#copilot-instruction").value = "";
+  openProposalPanel({ bullet: true });
+  setStatus(els.aiState, "");
+  renderProposals();
+  if (generate) void generateProposals({ rewriteInstruction: REWRITE_GOALS[goal] });
 }
 
 function refineProposal(optionId, regenerate = false) {

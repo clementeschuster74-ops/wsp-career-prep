@@ -3,6 +3,7 @@
 Run in the packaged Resume runtime (with its assets). The provider and the renderer are fakes:
 every request body is captured and no key, network or browser is used.
 """
+from copy import deepcopy
 import io
 import json
 import os
@@ -73,22 +74,30 @@ def attempt(function):
         pass
 
 
-def coach_turn():
-    started = coach_run.create({"resume": resume, "messages": [{"role": "user", "content": "How strong is my first bullet?"}], "permission": "ask", "mode": "auto"})
+def coach_turn(edit):
+    """Route, edit and (for a real edit) review calls of one Coach turn; advice skips the review."""
+    started = coach_run.create({"resume": resume, "messages": [{"role": "user", "content": "Tighten my first bullet."}], "permission": "ask", "mode": "auto"})
     real = coach_edits.generate
 
-    def advice(*args, **kwargs):  # Capture the edit call, then continue as advice so review is captured too.
+    def generate(*args, **kwargs):  # Capture the edit call, then continue with a fixed draft.
         try:
             return real(*args, **kwargs)
         except Stop:
-            return {"reply": "The first bullet is clear.", "proposal": None}
-    with patch.object(coach_edits, "generate", advice):
-        sequence = started["sequence"]
-        for _ in range(3):
+            if not edit:
+                return {"reply": "The first bullet is clear.", "proposal": None}
+            candidate = deepcopy(resume)
+            find_node(candidate, bullet["id"])[0]["text"] = bullet["text"].rstrip(".") + "."
+            return {"reply": "Tightened the first bullet.", "candidate": candidate, "visual": ai_privacy.capture_resume(candidate),
+                    "proposal": {"changes": [{"id": "c1", "kind": "replace-field", "targetId": bullet["id"], "field": "text",
+                                              "value": find_node(candidate, bullet["id"])[0]["text"]}], "layout": {"remainingOverflow": False}}}
+    before = len(bodies)
+    with patch.object(coach_edits, "generate", generate):
+        sequence, state = started["sequence"], "editing"
+        while state in {"editing", "reviewing"}:
             result = coach_run.step({"runId": started["runId"], "sequence": sequence})
-            sequence = result["sequence"]
-            if result["state"] not in {"editing", "reviewing"}:
-                break
+            sequence, state = result["sequence"], result["state"]
+    assert edit or [body["text"]["format"]["name"] for body in bodies[before:]] == ["resume_coach_route", "resume_coach_edits"], \
+        "An advice turn must not spend a review call"
 
 
 def docs_coach():
@@ -105,7 +114,8 @@ def docs_coach():
 with patch.object(ai, "_provider", lambda: ("deepseek", "https://provider.invalid/responses", "deepseek-flash", "not-a-key")), \
         patch.object(urllib.request, "urlopen", fake_urlopen), patch.object(resume_vision, "capture_resume", fake_capture):
     for flow in [
-        coach_turn,
+        lambda: coach_turn(edit=False),
+        lambda: coach_turn(edit=True),
         lambda: ai.coach_reply({"resume": resume, "messages": [{"role": "user", "content": "Grade my resume"}], "mode": "grade", "permission": "ask"}),
         lambda: ai.coach_reply({"resume": resume, "messages": [{"role": "user", "content": "Is my header complete?"}], "mode": "chat", "permission": "read-only"}),
         lambda: ai.propose_rewrites({"resume": resume, "nodeId": bullet["id"], "field": "text", "jobText": JOB}),
