@@ -138,7 +138,7 @@ html, body { min-width: 0; }
   .workspace-bar { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
   .workspace-bar .library-controls { flex: 1 1 100%; width: 100%; }
   .workspace-bar .resume-library-trigger { width: 100%; padding: 0; gap: 8px; text-align: left; }
-  .resume-library-trigger > img.figma-icon { position: static; flex: 0 0 36px; width: 36px; height: 36px; padding: 4px; }
+  .resume-library-trigger > img.figma-icon { position: static; flex: 0 0 36px; width: 36px; height: 36px; padding: 4px; background: none; } /* The dark icon filter would fill a disc. */
   .resume-library-trigger-copy { flex: 1; min-width: 0; }
   .resume-library-trigger-copy > strong { font-size: 16px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
   .workspace-bar #preview-edit { min-height: 44px; padding-inline: 10px; }
@@ -148,9 +148,6 @@ html, body { min-width: 0; }
   .workspace-bar .export-controls { margin: 0 0 0 auto; gap: 4px; flex-wrap: nowrap; }
   .workspace-navigation button[data-workspace-view] { min-height: 56px; font-size: 12px; }
   .workspace-navigation { min-height: 64px; }
-  .section-editor-row:has(> .item-actions > .section-rename) > .editor-disclosure > .editor-disclosure-summary { --disclosure-icon-y: calc(40px + 2.8rem); min-height: calc(68px + 2.8rem); align-items: flex-start; padding: 12px 16px 56px; }
-  .section-editor-row > .item-actions { margin-top: calc(18px + 2.8rem); }
-  .section-editor-row > .section-name-field { grid-column: 1 / -1; margin-inline-end: 16px; }
 }
 #download-menu { color: var(--color-foreground); }
 .personal-editor .field > span { color: var(--color-muted-foreground); }
@@ -225,6 +222,63 @@ button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { bord
   background: #fff;
   color: #303030;
 }
+/* Edit document: SuperDoc's Docs-like toolbar on the app's tokens (both themes follow the mirror):
+   one rounded Row Tint bar under the header, 32px controls with a mouse (44px on touch). With a
+   mouse the full toolbar wraps rather than hiding controls past the edge; on touch it scrolls. */
+:root {
+  --sd-ui-font-family: var(--ui-font);
+  --sd-ui-text: var(--color-ink);
+  --sd-ui-text-muted: var(--color-muted);
+  --sd-ui-bg: var(--color-surface);
+  --sd-ui-border: var(--color-card-border);
+  --sd-ui-hover-bg: var(--color-row);
+  --sd-ui-active-bg: var(--color-brand-soft);
+  --sd-ui-action: var(--color-ink-strong);
+  --sd-ui-action-hover: var(--color-ink);
+  --sd-ui-action-text: var(--color-on-ink);
+  --sd-ui-radius: 8px;
+  --sd-ui-toolbar-bg: var(--color-row);
+  --sd-ui-toolbar-button-text: var(--color-ink);
+  --sd-ui-toolbar-button-hover-bg: var(--color-tab);
+  --sd-ui-toolbar-button-active-bg: var(--color-brand-soft);
+  --sd-ui-dropdown-bg: var(--color-surface);
+  --sd-ui-dropdown-border: var(--color-card-border-hover);
+  --sd-ui-dropdown-hover-bg: var(--color-row);
+  --sd-ui-dropdown-active-bg: var(--color-brand-soft);
+  --sd-ui-menu-bg: var(--color-surface);
+  --sd-ui-menu-border: var(--color-card-border-hover);
+  --sd-ui-menu-item-hover-bg: var(--color-row);
+  --sd-ui-menu-item-active-bg: var(--color-brand-soft);
+}
+#docs-toolbar { padding: 6px 16px; background: var(--color-surface); border-bottom-color: var(--color-card-border); }
+#docs-toolbar .superdoc-toolbar { padding: 2px 12px; gap: 4px 12px; border-radius: 24px; background: var(--sd-ui-toolbar-bg); }
+#docs-toolbar .sd-toolbar-item-ctn.narrow { width: 13px; min-width: 13px; }
+#docs-toolbar .superdoc-toolbar > .button-group:not(.superdoc-toolbar-group-side) { justify-content: flex-start !important; } /* Left-aligned like Docs; SuperDoc centers inline. */
+#docs-undo, #docs-redo { display: none; } /* Repeats the toolbar's Undo and Redo. */
+@media (pointer: fine) {
+  #docs-toolbar :is(.sd-toolbar-button, .sd-toolbar-button__main, .sd-toolbar-button__caret, .sd-font-combobox__caret) { min-width: 32px; min-height: 32px; }
+  #docs-toolbar .sd-font-combobox__input { min-height: 32px; }
+  #docs-toolbar [data-item="btn-fontFamily"] { min-width: 132px; }
+  #docs-toolbar .superdoc-toolbar { width: auto; }
+  #docs-toolbar .superdoc-toolbar > .button-group:not(.superdoc-toolbar-group-side) { flex: 1 1 0; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+  body :is(.toolbar-dropdown-menu, .sd-font-combobox__listbox) :is(.toolbar-dropdown-option, .sd-font-combobox__option) { min-height: 32px; }
+}
+@media (max-width: 480px) { #docs-toolbar { padding-inline: 8px; } }
+/* A text session (Edit document from a resume) returns only its text to the resume: Done editing
+   drops fonts, sizes, colors, marks and spacing (upstream's import). So it offers only what
+   survives: undo, redo, zoom and search; the Design tab holds the styling. */
+#docs-workspace.is-text-session .superdoc-toolbar > .button-group:not(.superdoc-toolbar-group-side) > :not(:has([data-item="btn-zoom"])),
+#docs-workspace.is-text-session .superdoc-toolbar .sd-toolbar-item-ctn:has([data-item="btn-measurementUnit"]),
+#docs-workspace.is-text-session .v2-context-menu__section:has([data-sd-context-menu-item^="insert-"]) { display: none; }
+/* SuperDoc's right-click menu in the item-menu style (its engine hard-codes white and blue), without
+   Comment: comments are off upstream. */
+#docs-workspace .v2-context-menu { padding: 6px; border-color: var(--color-card-border); border-radius: var(--radius-group); background: var(--color-surface); color: var(--color-ink); font: inherit; box-shadow: 0 3px 11px rgb(25 59 89 / 7%); }
+#docs-workspace .v2-context-menu__item--highlighted:not(.v2-context-menu__item--disabled) { background: var(--color-row); color: var(--color-ink); }
+#docs-workspace .v2-context-menu__item--disabled { color: var(--color-disabled); }
+#docs-workspace .v2-context-menu__shortcut { color: var(--color-muted); font-size: 13px; }
+#docs-workspace .v2-context-menu__section + .v2-context-menu__section { border-top-color: var(--color-card-border); }
+#docs-workspace .v2-context-menu__section:has([data-sd-context-menu-item="comment"]) { display: none; }
+#docs-workspace .v2-context-menu__section:has([data-sd-context-menu-item="comment"]) + * { margin-top: 0; padding-top: 0; border-top: 0; }
 :root[data-wsp-theme="dark"] {
   color-scheme: dark;
   --wsp-disabled: #87988d;
@@ -249,6 +303,23 @@ button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { bord
 :root[data-wsp-theme="dark"] :is(input, textarea, select) { caret-color: var(--color-focus); }
 ::selection { background: var(--color-soft-action); color: var(--color-foreground); }
 @media print { .app-header { display: none; } }
+
+/* Editor rows keep their actions on the title line at every width; the title wraps beside them.
+   Upstream drops a long section title's actions below it in a narrow editor (its editor-fields
+   query), undone here. Icon actions are 36px on a fine pointer (44px on touch), left of the +. */
+[data-selection-node] { --row-action: 44px; --row-actions: 1; }
+@media (pointer: fine) { [data-selection-node] { --row-action: 36px; } }
+[data-selection-node]:has(> .item-actions > .item-visibility) { --row-actions: 2; }
+.section-editor-row:has(> .item-actions > .section-rename) { --row-actions: 3; }
+:root [data-selection-node]:has(> .item-actions) { grid-template-columns: minmax(0, 1fr) calc(var(--row-actions) * var(--row-action) + 44px); }
+:root [data-selection-node]:has(> .item-actions) > .editor-disclosure > .editor-disclosure-summary { padding-inline-end: calc(var(--row-actions) * var(--row-action) + 48px); }
+:root [data-selection-node] > .item-actions { margin-block-start: calc((44px - var(--row-action)) / 2); margin-inline-end: 40px; }
+:root [data-selection-node] > .item-actions > button { width: var(--row-action); min-width: var(--row-action); height: var(--row-action); min-height: var(--row-action); }
+:root .section-editor-row[data-long-title]:has(> .item-actions) > .editor-disclosure > .editor-disclosure-summary { --disclosure-icon-y: 22px; min-height: 56px; align-items: center; padding: 10px calc(var(--row-actions) * var(--row-action) + 48px) 10px 16px; }
+:root .section-editor-row[data-long-title] > .editor-disclosure > .editor-disclosure-summary > .disclosure-chevron { border-start-end-radius: inherit; }
+:root .section-editor-row[data-long-title] > .section-name-field { grid-column: 1; margin-inline-end: 8px; }
+/* Section names are DESIGN.md Titles, up to three lines beside the actions. */
+.section-disclosure-summary > strong { font-size: 15px; font-weight: 600; letter-spacing: -.015em; -webkit-line-clamp: 3; }
 
 /* Shared disclosure language; document content and native keyboard controls stay intact. */
 summary { list-style: none; }
@@ -460,8 +531,9 @@ button.secondary, .tailor-posting-link, :is(button.secondary, .tailor-posting-li
 /* Follow-ups with no contacts: "Add a contact first" is the one action, not a mislabelled header add. */
 #crm-workspace:has(#crm-results .crm-empty [data-crm-action="new-contact"]) #crm-add { display: none !important; }
 
-/* Buttons: Ink Strong primary, Surface secondary, transparent quiet; 8px corners, a 44px hit area. */
-#crm-workspace :is(button.primary, button.secondary, button.quiet) { position: relative; min-height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--color-ink); font-size: 13px; font-weight: 500; line-height: 1.3; }
+/* Buttons: Ink Strong primary, Surface secondary, transparent quiet; full pills (DESIGN.md), a 44px
+   hit area. The dialog's icon-only close keeps its 8px square. */
+#crm-workspace :is(button.primary, button.secondary, button.quiet) { position: relative; min-height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--color-ink); font-size: 13px; font-weight: 500; line-height: 1.3; }
 #crm-workspace :is(button.primary, button.secondary, button.quiet)::after { content: ''; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
 #crm-workspace button.quiet:hover:not(:disabled) { border-color: transparent; background: var(--color-row); color: var(--color-ink-strong); }
 #crm-workspace :is(button.secondary, .crm-detail-header > div > button) { border-color: var(--color-card-border-hover); background: var(--color-surface); color: var(--color-ink); }
