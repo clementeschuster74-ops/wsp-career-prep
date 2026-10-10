@@ -8,7 +8,7 @@ it('keeps the editor mounted between sections, trusts only its own ready message
   vi.useFakeTimers()
   const view = render(<ResumeBuilder active />)
   const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
-  expect(frame).toHaveAttribute('src', `${window.location.origin}/resume-builder/`)
+  expect(frame).toHaveAttribute('src', `${window.location.origin}/resume-builder/?theme=light`)
   fireEvent(
     window,
     new MessageEvent('message', {
@@ -42,6 +42,20 @@ it('keeps the editor mounted between sections, trusts only its own ready message
   view.rerender(<ResumeBuilder active />)
   expect(screen.getByTitle('Resume Builder workspace')).toBe(reconnected)
   expect(reconnected.closest('section')).not.toHaveAttribute('hidden')
+})
+
+it('shows recovery as soon as the editor reports a startup failure', () => {
+  render(<ResumeBuilder active />)
+  const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
+  fireEvent(
+    window,
+    new MessageEvent('message', {
+      origin: window.location.origin,
+      source: frame.contentWindow,
+      data: { type: 'wsp-resume-failed' },
+    }),
+  )
+  expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
 })
 
 it('explains direct-file mode immediately instead of mounting an unreachable frame', () => {
