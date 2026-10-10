@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-WEAK_OPENER = re.compile(r"(?:(?:I|we)\s+(?:(?:was|were|am|are|have been|had been)\s+)?)?(responsible for|duties included|helped|assisted|worked on|tasked with|involved in|in charge of|participated in)\b", re.I)
+WEAK_OPENER = re.compile(r"(?:(?:I|we)\s+(?:(?:was|were|am|are|have been|had been)\s+)?)?(responsible for|duties included|helped|assisted|worked on|worked (?:closely )?with|tasked with|involved in|in charge of|participated in)\b", re.I)
 FLUFF = re.compile(r"\b(hard[- ]?working|team player|detail[- ](?:oriented|driven)|go-getter|passionate|passion for|results[- ](?:driven|oriented)"
                    r"|self[- ]starter|(?:highly )?motivated|dynamic|ambitious|dependable|(?:fast|quick) learner|people person|strategic thinker"
                    r"|proven (?:track record|expertise)|strong work ethic|(?:good|strong|excellent) communicator|(?:strong|excellent) communication skills)\b", re.I)

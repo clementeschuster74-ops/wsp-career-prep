@@ -893,6 +893,8 @@ CHECKLIST_RULES = (
     ("missing-experience-role", "structure", "Experience roles provided", "experience"),
     ("missing-experience-date", "structure", "Experience dates provided", "experience"),
     ("informal-present", "review", "Current roles end in “Present”", "experience"),
+    ("date-order", "structure", "Date ranges run forward", "experience"),
+    ("year-only-date", "structure", "Role dates show months", "experience"),
     ("missing-experience-bullets", "structure", "Started roles include evidence bullets", "started-experience"),
     ("missing-skills", "structure", "Skills provided", "always"),
     ("placeholder-content", "structure", "No unfinished placeholders", "text"),
@@ -1102,7 +1104,16 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
                 for field, label in (("organization", "organization"), ("role", "role"), ("date", "date")):
                     if not entry.get(field, "").strip():
                         issues.append(_issue(f"missing-experience-{field}", "major", entry["id"], field, f"Missing {label}", f"This experience does not show its {label}.", f"Add the {label}.", 3))
-                bullets = [bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip()]
+                written = _normalize_horizontal_whitespace(entry.get("date", ""))
+                interval = DATE_RANGE.fullmatch(written)
+                points = [interval["start"], interval["end"]] if interval else [written] if re.fullmatch(DATE_PART_PATTERN, written, re.I) else []
+                if interval and None not in (start := _date_index(interval["start"]), end := _date_index(interval["end"])) and end < start:
+                    issues.append(_issue("date-order", "major", entry["id"], "date", "Dates run backwards", f"“{written}” ends before it starts.", "Check the dates and put the start first.", 3))
+                elif any(point.lower() != "present" and not MONTH_TOKEN.search(point) for point in points):
+                    # One year-only habit costs once; each such role is still listed.
+                    issues.append(_issue("year-only-date", "minor", entry["id"], "date", "Add months to this date", f"“{written}” doesn't show how long the role lasted.",
+                                         "Write the start and end month, such as Jun 2025 – Aug 2025.", 0 if any(i["rule"] == "year-only-date" for i in issues) else 3))
+                bullets =[bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip()]
                 main_bullets = [bullet for bullet in entry.get("bullets", []) if not bullet.get("hidden") and bullet.get("type") == "bullet" and bullet.get("text", "").strip()]
                 if len(main_bullets) > 5:
                     issues.append(_issue("experience-bullet-count", "major", entry["id"], "role", "Too many main bullets for one role", f"This role has {len(main_bullets)} main bullets; the WSP checklist target is at most five. Nested deal bullets are counted separately.", "Prioritize or combine overlapping contributions without losing supported facts. Do not delete useful evidence merely to meet a count.", 3))
