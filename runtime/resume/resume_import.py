@@ -568,7 +568,8 @@ def _entries(source: _Source, indexes: list[int], mode: str) -> tuple[list[dict]
             heads = _split_by_dates(segment["head"], mode == "education") if segment["head"] else []
         for head in heads:
             fields = _header_fields(source, head, mode == "education")
-            is_school = mode == "education" or (mode in {"auto", "generic"} and any(_SCHOOL.search(text) or _DEGREE.search(text) for _, text in fields["texts"]))
+            is_school = mode == "education" or (mode == "auto" and any(_SCHOOL.search(text) or _DEGREE.search(text) for _, text in fields["texts"])
+                                                or mode == "generic" and any(_SCHOOL.search(text) for _, text in fields["texts"]))
             owner = _education(source, fields) if is_school else _experience(source, fields, employer)
             (education if is_school else experience).append(owner)
             separate = not is_school and len(fields["texts"]) > 1 and owner["organization"]
@@ -608,7 +609,7 @@ def _entries(source: _Source, indexes: list[int], mode: str) -> tuple[list[dict]
                 continue
             bulleted = bulleted or item["kind"] == "bullet"
             following = segment["body"][segment["body"].index(item) + 1:][:1]
-            if (item["kind"] != "bullet" and owner["bullets"] and [after["kind"] for after in following] == ["bullet"]
+            if (item["kind"] != "bullet" and owner["type"] == "experience" and owner["bullets"] and [after["kind"] for after in following] == ["bullet"]
                     and glyph(following[0]) != main_glyph):
                 # A line inside the body over bullets with their own marker is a group, such as a deal under a role.
                 group = (_node("transaction", title=_collapse(text), bullets=[]), glyph(following[0]))
@@ -749,6 +750,8 @@ def _structure(lines: list[str]) -> tuple[_Source, dict, list[dict], list[str]]:
         # Under a heading of no known kind ('Where I Learned'), schools still read as schools.
         mode = "education" if kind == "education" else "auto" if heading is None else "generic" if kind == "generic" else "experience"
         education, experience, rows = _entries(source, indexes, mode)
+        if mode == "generic" and education and experience:  # one kind per section: roles, unless every entry is a school
+            education, experience, rows = _entries(source, indexes, "experience")
         if heading is None:
             if education:
                 section("education", "Education", education)
