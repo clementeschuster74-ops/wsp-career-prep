@@ -3,6 +3,7 @@ own PDF export reads back exactly, and the AI paste path never sends contact det
 Synthetic data only; no provider is called (responses_json is replaced by recorded answers).
 Run from this folder: python check-import.py"""
 import base64
+import copy
 import io
 import json
 import os
@@ -81,6 +82,9 @@ for heading in ("Relevant Experience", "Work History", "Employment", "Internship
     assert heading in [section["title"] for section in resume["sections"]], heading
 resume = import_text(layout(LAYOUTS["pipes"]).replace("PROFESSIONAL EXPERIENCE", "Stuff I Did"), preserve_unmapped=True)
 assert not any(entry.get("role") for section in resume["sections"] if section["type"] == "education" for entry in section["entries"])
+# A date range that ends before it starts keeps its entry and both dates as written (the ATS score flags it).
+_, _, jobs, _ = fields(import_text(layout(LAYOUTS["pipes"]).replace("Jun 2026 – Aug 2026", "Aug 2026 – Jun 2026"), preserve_unmapped=True))
+assert (jobs[0]["organization"], jobs[0]["date"].replace("–", "-")) == ("Marlow Street Capital", "Aug 2026 - Jun 2026"), jobs
 
 # 4. Bullet glyphs are stripped; unknown lines are kept, one row per line, never dropped.
 for glyph in ("●", "○", "■", "➢", "►", "✓", "", "", "1.", "-", "*"):
@@ -183,4 +187,76 @@ importlib.reload(ai_service)
 result = ai_service.organize_pasted_resume({"text": layout(LAYOUTS["two-line tabs"]), "label": "Pasted resume"})
 assert result["method"] == "source-preserved"
 expect_standard(result["resume"], "no key")
+
+# 10. Real-world layouts: every role, school and contact detail is read, nothing is left for placement.
+def entries(resume):
+    rows = [(e["organization"], e.get("role", e.get("degree")), e["date"].replace("–", "-")) for s in resume["sections"] for e in s["entries"] if e["type"] in ("education", "experience")]
+    assert not any(section["title"] == REVIEW_TITLE for section in resume["sections"]), resume["sections"][-1]
+    return rows
+
+head = f"{NAME}\n{CITY} | {PHONE} | {EMAIL}\n"
+# Promotion or summer-then-full-time at one firm: the second title and dates keep the firm (dates last or first).
+for second in ("Investment Banking Summer Analyst\tJun 2025 – Aug 2025", "Jun 2025 – Aug 2025 Investment Banking Summer Analyst"):
+    rows = entries(import_text(head + "EXPERIENCE\nMarlow Street Capital\tNew York, NY\nAnalyst, Industrials Group\tJul 2026 – Present\n"
+                               f"• Built merger models for two sell-side processes\n{second}\n• Prepared buyer lists for a sale process", preserve_unmapped=True))
+    assert rows == [("Marlow Street Capital", "Analyst, Industrials Group", "Jul 2026 - Present"),
+                    ("Marlow Street Capital", "Investment Banking Summer Analyst", "Jun 2025 - Aug 2025")], rows
+# No clear title word: the line carrying the location names the organization.
+assert entries(import_text(head + "LEADERSHIP\nLakeview Campus Recruiting\tChicago, IL\nRecruiting Lead, Lakeview University\tJan 2023 – Present\n"
+                           "• Interview about 40 candidates a year", preserve_unmapped=True)) == [("Lakeview Campus Recruiting", "Recruiting Lead, Lakeview University", "Jan 2023 - Present")]
+# Contact details in a page footer; a header wrapped onto two lines.
+resume = import_text(f"{NAME}\nEDUCATION\n{SCHOOL}\nBBA in Accounting, Minor in\nEconomics\n{SCHOOL_CITY} · May 2027\nSKILLS\nTechnical: Excel\n\n"
+                     f"{CITY} · {PHONE} · {EMAIL} · {LINK}", preserve_unmapped=True)
+personal = fields(resume)[0]
+assert (personal["email"], personal["phone"], personal["address"], personal["website"]) == (EMAIL, PHONE, CITY, LINK), personal
+assert entries(resume) == [(SCHOOL, "BBA in Accounting, Minor in Economics", "May 2027")], entries(resume)
+# Undated layouts: 'Org, City, ST' over 'Title (3 years)', '- ' bullets, an informal first-person heading,
+# 'Title - Org' over a paragraph, and two undated schools.
+rows = entries(import_text(head + "Work History\nRiverside Outdoor Supply, Portland, OR\nAssistant Store Manager (3 years)\n- Opened and closed the store\n"
+                           "Rose Market, Portland, OR\nCashier (2 summers)\n- Ran the register\nStuff I've Done\nWarehouse Associate - Brennan Freight\n"
+                           "Loaded and unloaded trucks and kept the warehouse clean during the holiday season.\nEducation\n"
+                           "Business Administration (currently attending) - Coldwater Community\nCollege\nDiploma - Pinecrest High School", preserve_unmapped=True))
+assert rows == [("Riverside Outdoor Supply", "Assistant Store Manager", "3 years"), ("Rose Market", "Cashier", "2 summers"),
+                ("Brennan Freight", "Warehouse Associate", ""), ("Coldwater Community College", "Business Administration (currently attending)", ""),
+                ("Pinecrest High School", "Diploma", "")], rows
+# A Word file laid out in a table: heading cells, a date cell beside a title and its list paragraph.
+doc = Document()
+table = doc.add_table(rows=0, cols=2)
+for left, right in (("EXPERIENCE", ""), ("2021 – Present", ["Summit Ridge Systems", "Senior Account Executive", "• Managed 85 accounts"]),
+                    ("2019 – 2021", ["Account Executive", "• Generated new business"]), ("SKILLS", "Salesforce, Excel")):
+    cells = table.add_row().cells
+    cells[0].text = left
+    for index, line in enumerate([right] if isinstance(right, str) else right):
+        paragraph = cells[1].paragraphs[0] if index == 0 else cells[1].add_paragraph()
+        paragraph.text = line.removeprefix("• ")
+        paragraph.style = "List Bullet" if line.startswith("• ") else paragraph.style
+raw = io.BytesIO()
+doc.save(raw)
+assert entries(document_io.import_docx(raw.getvalue(), "table.docx")) == [("Summit Ridge Systems", "Senior Account Executive", "2021 - Present"),
+                                                                          ("Summit Ridge Systems", "Account Executive", "2019 - 2021")]
+# A sidebar PDF whose name heads the main (right) column.
+from reportlab.pdfgen import canvas
+raw = io.BytesIO()
+pdf = canvas.Canvas(raw, pagesize=(612, 792))
+for y, line in enumerate(["CONTACT", CITY, PHONE, EMAIL, "SKILLS", "Excel (advanced)", "QuickBooks", "Tableau", "Languages: Japanese (fluent)", "Interests: Pottery, cycling"]):
+    pdf.setFont("Helvetica", 10); pdf.drawString(40, 740 - 16 * y, line)
+pdf.setFont("Helvetica-Bold", 20); pdf.drawString(240, 740, NAME)
+for y, line in enumerate(["EXPERIENCE", "Kessler & Wray CPAs", "Audit Intern     May 2026 – Aug 2026",
+                          "• Tested accounts receivable and revenue samples for three clients", "• Prepared workpapers for the year-end inventory count"]):
+    pdf.setFont("Helvetica", 10); pdf.drawString(240, 700 - 16 * y, line)
+pdf.save()
+resume, _ = document_io._parse_pdf(raw.getvalue(), "sidebar.pdf", fit=False)
+assert (fields(resume)[0]["name"], fields(resume)[0]["email"]) == (NAME, EMAIL), fields(resume)[0]
+assert entries(resume) == [("Kessler & Wray CPAs", "Audit Intern", "May 2026 - Aug 2026")]
+# Our own export with real-style firm names (no org keyword) and titles that hold one (Group, University), by position and by organization.
+for firm in ("Goldman Sachs", "J.P. Morgan", "Société Générale"):
+    for grouping in ("position", "organization"):
+        exported = copy.deepcopy(source)
+        jobs = fields(exported)[2]
+        jobs[0].update(organization=firm, role="Investment Banking Summer Analyst, Industrials Group")
+        jobs[1].update(organization=firm, role="Recruiting Lead, Lakeview University", location="Boston, MA")
+        exported["presentation"] = {"preset": "classic", "accent": "ink", "format": {"experienceGrouping": grouping}}
+        back, _ = document_io._parse_pdf(document_io.build_pdf(exported), "export.pdf", fit=False)
+        got = [(job["organization"], job["role"], job["date"]) for job in fields(back)[2]]
+        assert got == [(job["organization"], job["role"], job["date"]) for job in jobs], (firm, grouping, got)
 print("Resume import checks passed.")

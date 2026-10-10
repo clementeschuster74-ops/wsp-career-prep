@@ -123,51 +123,65 @@ def _sections(resume: dict, text: str, rows: list) -> dict:
     return _component("sections", "Section headings", 15 * ok_count / len(sections) if sections else 0, 15, summary)
 
 
+def _words(*values: str) -> set[str]:
+    return set(re.findall(r"\w+", _norm(" ".join(values)))) - {"of", "and", "the", "at", "in", "for"}
+
+
+def _pair_entries(expected: list[dict], read: list[dict]) -> dict[int, dict]:
+    """Pair each written entry with the read-back entry most similar in organization and title words (at least
+    half of either must be read), best pairs first, each read entry used once, regardless of order or of the
+    section a parser put it in."""
+    pairs = []
+    for i, entry in enumerate(expected):
+        org, title = _words(entry.get("organization", "")), _words(entry.get("role", "") or entry.get("degree", ""))
+        for j, got in enumerate(read):
+            text = _words(got.get("organization", ""), got.get("role", ""), got.get("degree", ""))
+            if max(len(org & text) / len(org) if org else 0, len(title & text) / len(title) if title else 0) >= 0.5:
+                pairs.append((len((org | title) & text) / len(org | title | text), -j, -i, i, j))
+    matched: dict[int, dict] = {}
+    used: set[int] = set()
+    for *_, i, j in sorted(pairs, reverse=True):
+        if i not in matched and j not in used:
+            matched[i] = read[j]
+            used.add(j)
+    return matched
+
+
 def _entries(resume: dict, parsed: dict | None, today: date, rows: list) -> dict:
     fmt = resolve_design(_presentation(resume))["format"]
     visible = visible_node_ids(resume)
     read_entries = [entry for section in (parsed or {}).get("sections", []) for entry in section.get("entries", [])
                     if entry.get("type") in {"education", "experience"}]
-    used: set[int] = set()
+    written = [entry for section in resume["sections"] for entry in section.get("entries", [])
+               if entry.get("type") in {"education", "experience"} and entry["id"] in visible]
+    matched = _pair_entries(written, read_entries)
     checked = passed = dates_missed = others_missed = 0
-    ordinal = {"education": 0, "experience": 0}
-    for section in resume["sections"]:
-        for entry in section.get("entries", []):
-            kind = entry.get("type")
-            if kind not in ordinal or entry["id"] not in visible:
+    for index, entry in enumerate(written):
+        kind = entry["type"]
+        org = entry.get("organization", "").strip()
+        got = matched.get(index, {})
+        name = org or ("Untitled school" if kind == "education" else "Untitled role")
+        second = "degree" if kind == "education" else "role"
+        for field, label in (("organization", "school" if kind == "education" else "organization"), (second, second), ("date", "dates")):
+            expected = entry.get(field, "").strip()
+            if not expected:
                 continue
-            same = [index for index, item in enumerate(read_entries) if item["type"] == kind and index not in used]
-            org = entry.get("organization", "").strip()
-            match = next((index for index in same if _norm(read_entries[index].get("organization", "")) == _norm(org)), None)
-            if match is None:
-                positional = [index for index, item in enumerate(read_entries) if item["type"] == kind]
-                match = positional[ordinal[kind]] if ordinal[kind] < len(positional) and positional[ordinal[kind]] not in used else None
-            ordinal[kind] += 1
-            if match is not None:
-                used.add(match)
-            got = read_entries[match] if match is not None else {}
-            name = org or ("Untitled school" if kind == "education" else "Untitled role")
-            second = "degree" if kind == "education" else "role"
-            for field, label in (("organization", "school" if kind == "education" else "organization"), (second, second), ("date", "dates")):
-                expected = entry.get(field, "").strip()
-                if not expected:
-                    continue
-                value = got.get(field, "").strip()
-                shown = display_entry_date(entry, fmt) if field == "date" else expected
-                ok = bool(value) and _norm(value) == _norm(shown)
-                noun = "date" if field == "date" else label
-                cause = f"We couldn't read this {noun} from the PDF" if not value else f"This {noun} reads back from the PDF as “{value}”"
-                if ok and field == "date":
-                    problem = date_problem(value, today)
-                    ok = problem is None
-                    cause = ("This date range ends before it starts, so parsers can't order it" if problem == "reversed"
-                             else f"Parsers may not read “{value}” as a date; Month YYYY, MM/YYYY or a range ending in Present read reliably")
-                checked += 1
-                passed += ok
-                if not ok:
-                    dates_missed += field == "date"
-                    others_missed += field != "date"
-                rows.append(_row("entry", f"{name} — {label}", expected, value or None, ok, cause, entry["id"], field))
+            value = (got.get(field) or (got.get("role") or got.get("degree") if field == second else "") or "").strip()
+            shown = display_entry_date(entry, fmt) if field == "date" else expected
+            ok = bool(value) and _norm(value) == _norm(shown)
+            noun = "date" if field == "date" else label
+            cause = f"We couldn't read this {noun} from the PDF" if not value else f"This {noun} reads back from the PDF as “{value}”"
+            if ok and field == "date":
+                problem = date_problem(value, today)
+                ok = problem is None
+                cause = ("This date range ends before it starts, so parsers can't order it" if problem == "reversed"
+                         else f"Parsers may not read “{value}” as a date; Month YYYY, MM/YYYY or a range ending in Present read reliably")
+            checked += 1
+            passed += ok
+            if not ok:
+                dates_missed += field == "date"
+                others_missed += field != "date"
+            rows.append(_row("entry", f"{name} — {label}", expected, value or None, ok, cause, entry["id"], field))
     if not checked:
         summary = "No roles or schools to read"
     elif passed == checked:
@@ -223,7 +237,7 @@ def ats_block(resume: dict, pdf: bytes | None, objective_score: int, page_fit: d
             problem = "it stopped partway through the file"
     content = _component("content", "Content checks", objective_score * 0.30, 30, f"30% of the objective checks score ({objective_score})")
     if problem:
-        cause = ("Your resume runs past one page or text collides on a line, so there's no PDF for a parser to read"
+        cause = ("Text collides on a line in your resume, so there's no PDF for a parser to read"
                  if pdf is None else f"This app's parser couldn't read the exported PDF: {problem}")
         rows.append(_row("text", "Exported PDF", None, None, False, cause, (page_fit or {}).get("nodeId"), (page_fit or {}).get("field")))
         components = [_component(cid, label, 0, maximum, "Not read: no readable PDF") for cid, label, maximum in
