@@ -75,6 +75,16 @@ def coach_environment(environment):
     return result
 
 
+def resume_environment(environment):
+    """The Resume engine gets the Coach's DeepSeek key (environment, else Keychain); never logged."""
+    result = dict(environment, RESUME_APP_PORT='18895')
+    result.pop('PORT', None)
+    key = coach_environment(environment).get('DEEPSEEK_API_KEY')
+    if key:
+        result['DEEPSEEK_API_KEY'] = key
+    return result
+
+
 def gateway_environment(environment):
     """GPT-Live voice needs OPENAI_API_KEY in the gateway only: the environment, else the local .env."""
     result = dict(environment)
@@ -148,13 +158,12 @@ def start_if_missing(port, path, key, command, cwd, environment=None, expected=N
 
 if __name__ == '__main__':
     try:
-        environment = dict(os.environ, RESUME_APP_PORT='18895')
-        environment.pop('PORT', None)
         node = tool('node')
-        # Both engines retain their existing credential sources, never client files or logs.
+        # Engines read keys from the environment or Keychain only, never client files or logs.
         if not healthy(18895, '/api/bootstrap', 'canonicalResume'):
             prepare_resume()
-        start_if_missing(18895, '/api/bootstrap', 'canonicalResume', [str(PYTHON), 'server.py'], RESUME, environment)
+        start_if_missing(18895, '/api/bootstrap', 'canonicalResume', [str(PYTHON), 'server.py'], RESUME,
+                         resume_environment(os.environ))
         if (ROOT.parent / 'coach/index.html').is_file():
             if not (COACH_SOURCE / 'dist/index.html').is_file():
                 (COACH_SOURCE / 'dist').mkdir(exist_ok=True)
