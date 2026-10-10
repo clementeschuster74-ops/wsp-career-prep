@@ -1235,16 +1235,17 @@ def _docx_source_text(doc: Document, *, for_import: bool = False) -> str:
                     layout = any(len(content) > 2 or any(line.startswith(("• ", "◦ ")) for line in content) for content, _ in cells) or (
                         cells and cells[0][0] and heading_kind(cells[0][0][0]))
                     filled = [content for content, _ in cells if content]
-                    # An entry beside a narrow cell of its place and dates: each place or date joins its own header
-                    # line (the organization, the title), as the row shows, not after the bullets.
-                    side = next((content for content in filled if layout and len(filled) == 2 and len(content) <= 3
-                                 and any(line_date(line) for line in content) and all(line_date(line) or is_location(line.strip()) for line in content)), None)
-                    main = next((content for content in filled if content is not side), [])
+                    # An entry beside narrow cells of its place and dates (one each side, or both on one): each place or
+                    # date joins its own header line (the organization, the title), as the row shows, not after the bullets.
+                    sides = [content for content in filled if layout and len(content) <= 3 and all(line_date(line) or is_location(line.strip()) for line in content)]
+                    rest = [content for content in filled if all(content is not side for side in sides)]
+                    main = rest[0] if len(rest) == 1 else []
                     heads = [index for index, line in enumerate(main) if not line.startswith(("• ", "◦ "))]
-                    if side and len(heads) >= len(side):
+                    if main and any(line_date(line) for side in sides for line in side) and len(heads) >= max(map(len, sides)):
                         main = list(main)
-                        for index, extra in zip(heads, side):
-                            main[index] += "\t" + extra
+                        for side in sorted(sides, key=lambda side: any(map(line_date, side))):  # the place before the dates
+                            for index, extra in zip(heads, side):
+                                main[index] += "\t" + extra
                         lines.extend(main)
                     elif layout:
                         # Layout columns (several lines, list paragraphs or a section heading in a cell): start with
