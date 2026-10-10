@@ -345,13 +345,15 @@ export function Sidebar({
   // remounted, and keyboard focus follows it there. It stays listed (`kept`) even when older than
   // the rows a list shows, until the menu closes or the page changes.
   const refocus = useRef<string | null>(null)
-  const [kept, setKept] = useState<string | null>(null)
+  const [kept, setKept] = useState<{ id: string; view: string } | null>(null)
   const searchRef = useRef<HTMLButtonElement>(null)
   const [mobile, setMobile] = useState(
     () => window.matchMedia?.('(max-width: 900px)').matches ?? false,
   )
   const [collapsed, setCollapsed] = useState(mobile)
   const [resizing, setResizing] = useState(false)
+  const view = `${page} ${collapsed}`
+  const keptId = kept?.view === view ? kept.id : null
   const sidebarRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -368,7 +370,6 @@ export function Sidebar({
     media?.addEventListener?.('change', changed)
     return () => media?.removeEventListener?.('change', changed)
   }, [])
-  useEffect(() => setKept(null), [collapsed, page])
   useEffect(() => {
     if (!mobile || collapsed) return
     const main = document.querySelector<HTMLElement>('main.app-workspace')
@@ -421,7 +422,7 @@ export function Sidebar({
         open: () => openFromSidebar(() => openCoach({ kind: 'thread', id: c.id })),
         pin: () => {
           refocus.current = `chat ${c.id}`
-          setKept(`chat ${c.id}`)
+          setKept({ id: `chat ${c.id}`, view })
           pinCoachChat(c.id, !c.pinned)
         },
       }))
@@ -446,7 +447,7 @@ export function Sidebar({
         ]
   // The expanded sidebar's Recents: everything unpinned, newest first; Search finds the rest. The
   // phone menu keeps a short history (three of each) so its links keep their room.
-  const short = (rows: Row[], n: number) => rows.filter((r, i) => i < n || r.id === kept)
+  const short = (rows: Row[], n: number) => rows.filter((r, i) => i < n || r.id === keptId)
   const recents = short(
     [...recent, ...study, ...mocks].sort((a, b) => b.at - a.at),
     mobile ? 3 : 8,
