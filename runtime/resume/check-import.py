@@ -626,4 +626,8 @@ resume = import_text(head + "EXPERIENCE\n06/2025 – 08/2025\tHarlow Grant LLC, 
                      "06/2024 – 08/2024\tPine Hollow Outfitters Inc., Columbus\nStore Supervisor\n– Ran the register", preserve_unmapped=True)
 assert [bullet["text"] for job in fields(resume)[2] for bullet in job["bullets"]] == ["Refinanced a term loan, which cut the margin by 40bp", "Ran the register"], fields(resume)[2]
 assert entries(resume) == [("Harlow Grant LLC", "Summer Analyst", "06/2025 - 08/2025"), ("Pine Hollow Outfitters Inc.", "Store Supervisor", "06/2024 - 08/2024")], entries(resume)
+# 'GPA: 3.65; Investment Club treasurer': the number is the GPA and the rest a detail of its own.
+resume = import_text(head + "EDUCATION\nLakeview State University\tMay 2027\nB.S. in Finance\n• GPA: 3.65; Investment Club treasurer\n• Dean's List", preserve_unmapped=True)
+school = fields(resume)[1][0]
+assert (school["gpa"], [detail["value"] for detail in school["details"]]) == ("3.65", ["Investment Club treasurer", "Dean's List"]), school
 print("Resume import checks passed.")
