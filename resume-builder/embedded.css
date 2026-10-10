@@ -168,6 +168,8 @@ html, body { min-width: 0; }
 .resume-library-card-copy > span, .resume-library-card-copy .library-edited { font-size: 12px; }
 .library-card-actions > button { font-size: 13px; }
 .library-card-actions > button:not(.library-card-preview):not(.library-card-more) { grid-template-columns: 18px minmax(0, 1fr); justify-items: initial; }
+/* AI off: no Tailor, so Duplicate takes both text columns. */
+.library-card-actions:not(:has(.library-card-tailor)) > button[data-library-action="copy"] { grid-column: span 2; grid-template-columns: 18px auto; justify-content: start; padding-inline: 12px; }
 .resume-library-search input { background: var(--color-surface-subordinate); font-size: 14px; }
 .crm-section-switch { background: var(--color-surface-subordinate); }
 .crm-library-nav button[aria-current="page"] { color: var(--color-brand-strong); }
@@ -220,7 +222,7 @@ html, body { min-width: 0; }
 :root[data-wsp-theme="dark"] .crm-section-indicator { background: #333c44; box-shadow: none; }
 :root[data-wsp-theme="dark"] #resume-library-dialog { background: var(--color-background); }
 :root[data-wsp-theme="dark"] :is(.section-editor-row, .detail-editor.draggable, .design-group, .header-tools-menu, #clone-dialog[data-coach="true"]) { background: var(--color-surface); }
-:root[data-wsp-theme="dark"] :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher, .workspace-edit-actions button, .coach-starters button, .design-number, #download-menu .header-menu-action, .review-score-copy select) { background: var(--color-surface-subordinate); }
+:root[data-wsp-theme="dark"] :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher, .workspace-edit-actions button, .coach-starters button, .design-number, #download-menu .header-menu-action) { background: var(--color-surface-subordinate); }
 :root[data-wsp-theme="dark"] :is(.workspace-navigation, .workspace-view-switcher) button[aria-current="page"] { background: var(--color-selected-surface); color: var(--color-brand-strong); box-shadow: none; }
 :root[data-wsp-theme="dark"] :is(.paper, .resume-library-thumbnail, .library-preview-paper, .superdoc) { color-scheme: light; }
 :root[data-wsp-theme="dark"] :is(.resume-library-card, .editor-pane, .inspector-pane, .workspace-bar) { background: var(--color-surface); }
@@ -265,6 +267,10 @@ select:not([multiple]):not([size]), #clone-dialog select {
 :where(body:not([data-app-section="crm"])) :is(button, input, select, textarea, summary):focus-visible,
 :where(body:not([data-app-section="crm"])) [contenteditable]:focus-visible,
 :where(body:not([data-app-section="crm"])) [tabindex]:focus-visible { outline-width: 2px; outline-offset: 3px; }
+/* A selected rail row (where focus lands after a keyboard move or Undo) keeps the standard ring. */
+[data-selection-node].is-selected > details > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+/* A dialog taller than the window is a keyboard-focusable scroller; it gets the same ring, inset. */
+.resume-dialog:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 /* Back to resumes: the icon file paints a white disc; its ring and arrow come from tokens instead. */
 .resume-library-trigger > img.resume-library-back-icon {
   object-position: 100px;
@@ -276,6 +282,14 @@ select:not([multiple]):not([size]), #clone-dialog select {
 .export-controls > #save-state { position: static; width: auto; height: auto; margin: 0 4px; overflow: visible; clip: auto; color: var(--color-muted); font-size: 13px; }
 .export-controls > #save-state[data-state="error"] { color: var(--color-weak); }
 .export-controls > #toggle-download { order: -1; }
+/* Short landscape windows: one bar row (the resume title truncates) and an icon-only Download (as on
+   phones), so Coach keeps its composer in view. */
+@media (min-width: 701px) and (max-height: 500px) {
+  .workspace-bar { flex-wrap: nowrap; }
+  .workspace-bar .resume-library-trigger-copy > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .export-controls > #toggle-download { width: 44px; height: 44px; padding: 0; }
+  .export-controls > #toggle-download > span { display: none; }
+}
 /* Draggable cards show a grip; the whole header (at least 50px tall) stays the drag target. */
 .draggable > .editor-disclosure > .editor-disclosure-summary { padding-inline-start: 32px; }
 .draggable > .editor-disclosure > .editor-disclosure-summary::after {
@@ -283,6 +297,8 @@ select:not([multiple]):not([size]), #clone-dialog select {
   width: 10px; height: 18px; pointer-events: none;
   background: radial-gradient(circle, var(--color-icon-faint) 1.5px, transparent 2px) 0 0 / 5px 6px;
 }
+/* The narrow rail reads left-aligned; a bullet's justify/center setting shows on the paper and its Align button. */
+#editor-sections .bullet-editor-input { text-align: start !important; }
 /* Collapsed bullet cards preview two lines. */
 .bullet-editor > details:not([open]) > summary strong { display: -webkit-box; -webkit-line-clamp: 2; }
 /* Hidden items keep the disabled fill (Tab Tint) when selected and in dark, where Row Tint barely shows. */
@@ -374,12 +390,19 @@ button.secondary, .tailor-posting-link {
 .coach-starters:disabled button { color: var(--color-muted-foreground); cursor: not-allowed; }
 #coach-panel-ask #ai-configuration { padding: 0 8px; font-size: 14px; color: var(--color-muted-foreground); }
 #download-review { width: 100%; margin-top: 8px; }
+/* Drag label: shown only to say why a drop can't land here, as an error chip whose hint wraps. */
+#resume-drag-label { border: 1px solid currentColor; background: var(--color-surface); color: var(--color-danger); white-space: normal; text-overflow: clip; }
 
 /* Resume Builder score card: resume score + skill match rings, breakdown, PDF read-back, job match.
    Scoped to #panel-score, #preview-score and the Review tab; nothing here reaches Networking. */
 .score-progress { stroke: var(--color-danger); }
 [data-tone="okay"] .score-progress { stroke: var(--color-warning); }
 #panel-score .review-score-card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+/* Caption and action notes share one left edge and one text rhythm. */
+#panel-score .review-fix-action { display: grid; gap: 8px; }
+#panel-score #review-with-ai { margin-top: 8px; }
+#panel-score :is(#review-score-caption, #review-assess-help, #review-fix-help) { margin: 0; font-size: .875rem; line-height: 1.5; text-align: start; }
+#panel-score .review-score-copy select { background-color: var(--color-surface-subordinate); }
 #panel-score .score-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #panel-score .score-view {
   display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 8px 12px 8px 8px;

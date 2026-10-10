@@ -1256,8 +1256,6 @@ body.is-reordering * { cursor: grabbing !important; user-select: none !important
   pointer-events: none;
 }
 
-#resume-drag-label[data-valid="false"] { opacity: .65; }
-
 .editor-disclosure-summary {
   cursor: grab;
   user-select: none;
