@@ -446,7 +446,7 @@ select {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   font-size: 14px;
   color: var(--color-muted);
 }

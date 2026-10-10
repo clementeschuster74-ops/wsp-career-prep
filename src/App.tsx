@@ -59,6 +59,8 @@ if (typeof window !== 'undefined')
 // if it comes back. The role picker and topic priority line (RolePriority, ROLES and priorityFor in
 // data/curriculum.ts) and the How coaching works popover (HowCoachingWorks) are switched off the
 // same way.
+const leaveLbo = () => goToPage('question-bank', 'paper-lbo')
+
 export default function App() {
   // The URL decides the page, the Study Sessions topic tab, and any open session (see lib/routes).
   const { path, params } = useLocation()
@@ -81,11 +83,21 @@ export default function App() {
   if (page === 'mock-interviews' && !mockVisited) setMockVisited(true)
   const [coachVisited, setCoachVisited] = useState(askActive)
   if (askActive && !coachVisited) setCoachVisited(true)
-  // A request for the Coach from another page (a pin, lib/coachBridge) loads it in the background.
+  // The Paper LBO stays loaded once opened, so it reopens at once on the case as it was left.
+  const lboActive = page === 'paper-lbo'
+  const [lboVisited, setLboVisited] = useState(lboActive)
+  if (lboActive && !lboVisited) setLboVisited(true)
+  // A request for the Coach from another page (a pin, lib/coachBridge) loads it in the background,
+  // as pointing at the Question Bank's Paper LBO button loads that.
   useEffect(() => {
     const load = () => setCoachVisited(true)
+    const loadLbo = () => setLboVisited(true)
     window.addEventListener('wsp-coach-request', load)
-    return () => window.removeEventListener('wsp-coach-request', load)
+    window.addEventListener('wsp-paper-lbo-preload', loadLbo)
+    return () => {
+      window.removeEventListener('wsp-coach-request', load)
+      window.removeEventListener('wsp-paper-lbo-preload', loadLbo)
+    }
   }, [])
   const topic = topicFromSlug(params.get('topic'))
   const chapter: Chapter = topic && topic !== 'all' ? topic : 'Accounting'
@@ -156,6 +168,22 @@ export default function App() {
       play(main.current, [{ opacity: 0 }, { opacity: 1 }])
     shown.current = view
   }, [view])
+  // Escape leaves the Paper LBO (inside its frame, coach/embedded.js sends the same back message).
+  // Back on the Question Bank, focus returns to the Paper LBO button unless it moved elsewhere.
+  useEffect(() => {
+    const workspace = main.current
+    if (!lboActive || !workspace) return
+    const ours = (node: unknown) => node === document.body || workspace.contains(node as Node)
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && ours(e.target)) leaveLbo()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      if (ours(document.activeElement))
+        requestAnimationFrame(() => document.getElementById('paper-lbo-trigger')?.focus())
+    }
+  }, [lboActive])
 
   return (
     <div className="app-shell flex min-h-screen">
@@ -196,7 +224,7 @@ export default function App() {
       >
         {page === 'paper-lbo' && (
           <div className="tool-modebar">
-            <button type="button" onClick={() => goToPage('question-bank', page)}>
+            <button type="button" onClick={leaveLbo}>
               <ArrowLeft size={17} />
               Question Bank
             </button>
@@ -236,11 +264,10 @@ export default function App() {
           </div>
         )}
         {coachVisited && <CoachWorkspace view="coach" active={askActive} />}
+        {lboVisited && <CoachWorkspace view="paper-lbo" active={lboActive} />}
         {resumeActive || page === 'practice-tools' || askActive ? null : page === 'coach' ? (
           <CoachStart key={startKey} onOpenLesson={openLesson} />
-        ) : page === 'paper-lbo' ? (
-          <CoachWorkspace view="paper-lbo" />
-        ) : session ? (
+        ) : lboActive ? null : session ? (
           <SessionView
             key={`${lessonId}:${sessionKey}`}
             session={session}

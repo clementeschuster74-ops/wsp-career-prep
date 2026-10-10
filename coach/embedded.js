@@ -123,6 +123,8 @@
   window.addEventListener('message', event => {
     if (event.source !== parent || event.origin !== location.origin) return;
     if (event.data?.type === 'wsp-coach-visibility' && typeof event.data.active === 'boolean') {
+      // A kept Paper LBO shown again takes focus on its case, as its first opening does.
+      if (!hostActive && event.data.active && hostView === 'paper-lbo') document.querySelector('.paper-lbo-practice h2')?.focus();
       hostActive = event.data.active;
       if (!hostActive) stopActivity();
       return;
@@ -176,6 +178,10 @@
   document.addEventListener('pointermove', event => {
     if (hostView === 'coach' && historyPreference === false && event.target.closest('.coach-control-rail > button[aria-controls="coach-chat-list"]')) event.stopImmediatePropagation();
   }, true);
+  // Escape leaves the Paper LBO for the Question Bank, unless something in it used the key.
+  document.addEventListener('keydown', event => {
+    if (parent !== window && hostView === 'paper-lbo' && event.key === 'Escape' && !event.defaultPrevented) parent.postMessage({ type: 'wsp-paper-lbo-back' }, location.origin);
+  });
   document.addEventListener('DOMContentLoaded', () => {
     const observer = new MutationObserver(() => {
       if (!ready || desiredView === 'paper-lbo') synchronize();
