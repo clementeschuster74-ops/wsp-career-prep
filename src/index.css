@@ -2325,34 +2325,46 @@ select {
     overflow-y: auto;
   }
 }
-/* Below tablet width each topic row stacks: name, level and score, the bar, then its action. */
+/* Below tablet width each topic row stacks: the name, then level and score, then the bar with the
+   action's pill at its end. A cell with nothing yet drops out, so the pill moves up beside the
+   level. */
 @media (max-width: 760px) {
   .report-topic-head {
     display: none;
   }
   .report-topic {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px 12px;
-    padding-block: 16px;
+    /* A steady action column keeps every bar the same length */
+    grid-template-columns: minmax(0, 1fr) minmax(max-content, 9.5rem);
+    gap: 8px 12px;
+    padding-block: 14px;
   }
   .report-topic > button {
     grid-column: 1 / -1;
     white-space: normal;
     overflow: visible;
   }
-  .report-topic > span:nth-of-type(3),
-  .report-topic > span:last-child {
-    grid-column: 1 / -1;
+  /* The name's link stretches over the whole row, so the row is its touch target */
+  .app-workspace .report-topic > button:first-child {
+    min-height: 0;
   }
-  .report-topic > span:last-child {
-    justify-self: stretch;
+  .report-topic > span:nth-of-type(2) {
+    justify-self: end;
+  }
+  .report-topic > span[data-empty] {
+    display: none;
   }
   .report-topic > span:last-child button {
     min-height: 44px;
-    width: 100%;
-    justify-content: space-between;
-    white-space: normal;
-    text-align: left;
+  }
+}
+/* The smallest phones give the level its full width: the bar and the pill take their own lines. */
+@media (max-width: 359px) {
+  .report-topic {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .report-topic > span:nth-of-type(3),
+  .report-topic > span:last-child {
+    grid-column: 1 / -1;
   }
 }
 @media (prefers-reduced-motion: reduce) {

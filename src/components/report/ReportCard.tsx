@@ -137,14 +137,13 @@ function Dashboard() {
         <WeakSpots weak={weak} />
       </div>
 
-      <section aria-labelledby="topics-title" className="mt-8">
-        <Title id="topics-title">By topic</Title>
-        <p className="mt-1 text-[12.5px] text-card-body">
+      <Panel id="topics-title" title="By topic" className="mt-8">
+        <p className="text-[12px] text-card-body">
           Each topic on your list and its next step toward {LEVELS[LEVELS.length - 1]}.
         </p>
         <div
           aria-hidden="true"
-          className="report-topic-head mt-3 grid grid-cols-[minmax(0,1fr)_132px_56px_minmax(110px,160px)_minmax(150px,auto)] gap-4 px-1 pb-2 text-[11.5px] text-muted"
+          className="report-topic-head mt-3 grid grid-cols-[minmax(0,1fr)_132px_56px_minmax(110px,160px)_minmax(150px,auto)] gap-4 pb-2 text-[11.5px] text-muted"
         >
           <span>Topic</span>
           <span>Level</span>
@@ -152,12 +151,12 @@ function Dashboard() {
           <span>To goal</span>
           <span className="text-right">Next step</span>
         </div>
-        <ul className="divide-y divide-card-border border-y border-card-border">
+        <ul className="-mb-2 divide-y divide-card-border">
           {card.topics.map((t) => (
             <TopicRow key={t.topic} grade={t} />
           ))}
         </ul>
-      </section>
+      </Panel>
     </div>
   )
 }
@@ -391,66 +390,76 @@ function topicAction(
 
 function TopicRow({ grade: t }: { grade: TopicGrade }) {
   const action = topicAction(t, useProgress().drills)
+  const avg = t.graded ? t.strength : null
+  const toGoal = Math.round(t.goalProgress * 100)
   return (
-    // The topic name is the row's link (stretched over it); the action sits above it.
-    <li className="report-topic relative grid grid-cols-[minmax(0,1fr)_132px_56px_minmax(110px,160px)_minmax(150px,auto)] items-center gap-4 px-1 py-3 transition-colors hover:bg-row">
-      <button
-        type="button"
-        onClick={() => navigate(questionsUrl({ ...ALL, yours: true, topic: t.topic }))}
-        className="min-w-0 truncate text-left text-[14px] font-medium text-ink-strong after:absolute after:inset-0"
-      >
-        {t.topic}
-      </button>
-      {/* The milestone reached, with how many of the topic's questions are practiced under it */}
-      <span className="min-w-0 text-[13px] font-medium text-ink-strong">
-        {!t.graded ? (
-          <span className="font-normal text-muted">Not graded</span>
-        ) : t.practiced ? (
-          t.level
-        ) : (
-          <span className="font-normal text-muted">Not tested</span>
-        )}
-        <span className="mt-0.5 block text-[11.5px] font-normal text-muted tabular-nums">
-          {t.graded
-            ? `${t.practiced} of ${t.total} ${TIER_LABEL['must-know'].label.toLowerCase()}`
-            : `${t.essentialPracticed} of ${t.essential} ${TIER_LABEL.essential.label.toLowerCase()}`}
+    // The topic name is the row's link (stretched over it); the action sits above it. Cells with
+    // nothing yet (data-empty) show a dash in the table and drop out of the stacked phone row.
+    <li>
+      <div className="report-topic relative -mx-2 grid grid-cols-[minmax(0,1fr)_132px_56px_minmax(110px,160px)_minmax(150px,auto)] items-center gap-4 rounded-lg px-2 py-3 transition-colors hover:bg-row">
+        <button
+          type="button"
+          onClick={() => navigate(questionsUrl({ ...ALL, yours: true, topic: t.topic }))}
+          className="min-w-0 truncate text-left text-[14px] font-medium text-ink-strong after:absolute after:inset-0"
+        >
+          {t.topic}
+        </button>
+        {/* The milestone reached, with how many of the topic's questions are practiced under it */}
+        <span className="min-w-0 text-[13px] font-medium text-ink-strong">
+          {!t.graded ? (
+            <span className="font-normal text-muted">Not graded</span>
+          ) : t.practiced ? (
+            t.level
+          ) : (
+            <span className="font-normal text-muted">Not tested</span>
+          )}
+          <span className="mt-0.5 block text-[11.5px] font-normal text-muted tabular-nums">
+            {t.graded
+              ? `${t.practiced} of ${t.total} ${TIER_LABEL['must-know'].label.toLowerCase()}`
+              : `${t.essentialPracticed} of ${t.essential} ${TIER_LABEL.essential.label.toLowerCase()}`}
+          </span>
         </span>
-      </span>
-      <span className="text-[13px] text-ink tabular-nums">
-        <span className="sr-only">Average score </span>
-        <span aria-hidden="true" className="hidden text-muted max-[760px]:inline">
-          Avg{' '}
+        <span
+          data-empty={avg === null ? '' : undefined}
+          className="text-[13px] text-ink tabular-nums"
+        >
+          <span className="sr-only">Average score </span>
+          <span aria-hidden="true" className="hidden text-muted max-[760px]:inline">
+            Avg{' '}
+          </span>
+          {avg === null ? <span className="text-muted">—</span> : avg.toFixed(1)}
         </span>
-        {t.graded && t.strength !== null ? (
-          t.strength.toFixed(1)
+        {toGoal > 0 ? (
+          <span className="min-w-0">
+            <Bar value={t.goalProgress} className="h-1.5" />
+            <span className="mt-1 block text-[11.5px] text-muted tabular-nums">
+              {toGoal}% to goal
+            </span>
+          </span>
         ) : (
-          <span className="text-muted">—</span>
-        )}
-      </span>
-      <span className="min-w-0">
-        <Bar value={t.goalProgress} className="h-1.5" />
-        <span className="mt-1 block text-[11.5px] text-muted tabular-nums">
-          {Math.round(t.goalProgress * 100)}% to goal
-        </span>
-      </span>
-      <span className="relative z-10 justify-self-end">
-        {action ? (
-          <button
-            type="button"
-            aria-label={`${action.label}: ${t.topic}`}
-            onClick={() => navigate(action.to)}
-            className={secondaryButton}
-          >
-            {action.label}
-            <ArrowRight className="size-3.5" strokeWidth={2} />
-          </button>
-        ) : (
-          <span className="flex items-center gap-1 text-[12px] font-medium text-ink-strong">
-            <Check className="size-3.5 text-level-easy" strokeWidth={2} />
-            Done
+          <span data-empty="" aria-hidden="true" className="text-[13px] text-muted">
+            —
           </span>
         )}
-      </span>
+        <span className="relative z-10 justify-self-end">
+          {action ? (
+            <button
+              type="button"
+              aria-label={`${action.label}: ${t.topic}`}
+              onClick={() => navigate(action.to)}
+              className={cn(secondaryButton, 'rounded-full px-3.5')}
+            >
+              {action.label}
+              <ArrowRight className="size-3.5" strokeWidth={2} />
+            </button>
+          ) : (
+            <span className="flex items-center gap-1 text-[12px] font-medium text-ink-strong">
+              <Check className="size-3.5 text-level-easy" strokeWidth={2} />
+              Done
+            </span>
+          )}
+        </span>
+      </div>
     </li>
   )
 }
@@ -618,9 +627,3 @@ function goalText(m: Measure) {
   const text = `Left: ${parts.join(' · ')}.`
   return text
 }
-
-const Title = ({ children, id }: { children: React.ReactNode; id?: string }) => (
-  <h2 id={id} className="text-[15px] font-semibold text-ink-strong">
-    {children}
-  </h2>
-)
