@@ -777,15 +777,15 @@ def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
         return (not lines[index - 1] and len(line.split()) <= 4 and _title_case(line) and bool(re.fullmatch(r"[A-Z][\w'’&/ -]*", line))
                 and not _org_like(line) and not _keyword_score(line, _TITLE_WORDS | _ORG_WORDS) and not _DEGREE.search(line))
 
-    titled = any(heading_kind(line) and not line.isupper() for line in lines if line)
+    cases = {line.isupper() for line in lines if line and heading_kind(line)}
 
     def peer(index):
         """A short title-case line holding a section word ('Sales Leadership', 'Customer & Operations Experience') right
-        over an entry that opens with its organization and place, in a file whose known headings are title case too:
+        over an entry that opens with its organization and place, in a file whose known headings share its case:
         a heading of no known kind, not part of that entry."""
         line, after = lines[index], lines[index + 1] if index + 1 < len(lines) else ""
         words = set(re.findall(r"[a-z]+", line.lower()))
-        return bool(titled and after and len(line.split()) <= 4 and _title_case(line) and re.fullmatch(r"[A-Z][\w'’&/ -]*", line)
+        return bool(line.isupper() in cases and after and len(line.split()) <= 4 and _title_case(line) and re.fullmatch(r"[A-Z][\w'’&/ -]*", line)
                     and words & _HEADING_WORDS - {"and", "of", "the", "my"} and _keyword_score(line, _TITLE_WORDS | _ORG_WORDS) < 2
                     and not _DEGREE.search(line) and _org_like(after) and not _keyword_score(_COLUMNS.split(after)[0].split(",")[0], _TITLE_WORDS)
                     and any(line_date(later) for later in lines[index + 1:index + 4]))
