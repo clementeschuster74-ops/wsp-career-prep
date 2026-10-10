@@ -49,6 +49,12 @@ class EmbeddedTokenParityTest(unittest.TestCase):
             for name, value in self.mirror[selector].items():
                 self.assertEqual(source.get(name), value, f"{selector} {name}")
 
+    def test_later_blocks_do_not_override_the_tokens(self):
+        css = (ROOT / "resume-builder/embedded.css").read_text()
+        for selector, mirror in self.mirror.items():
+            for block in blocks(css, selector)[1:]:
+                self.assertFalse(set(block) & set(mirror), f"{selector} redeclares {set(block) & set(mirror)}")
+
 
 if __name__ == "__main__":
     unittest.main()

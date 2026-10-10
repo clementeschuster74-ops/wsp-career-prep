@@ -83,8 +83,6 @@
   --input-bg: var(--color-surface);
   --input-border: var(--color-control-border);
   --color-modal-overlay: rgb(16 28 21 / 30%);
-  --resume-dialog-surface: var(--color-surface);
-  --resume-control-border: var(--color-control-border);
 }
 .app-header { display: none; }
 .crm-library-nav, .resume-library-navigation { display: none !important; }
@@ -171,8 +169,9 @@ html, body { min-width: 0; }
 .resume-library-tabs button:is(:hover, [aria-selected="true"]):not(:disabled) { color: var(--color-ink-strong); }
 .resume-library-tabs button::after { height: 2px; border-radius: 0; background: var(--color-brand); }
 .resume-library-tabs span { min-width: 22px; height: 22px; font-size: 12px; color: var(--color-muted); }
-.resume-library-tabs [aria-selected="true"] span { background: var(--color-tab); }
+.resume-library-tabs [aria-selected="true"] span { background: var(--color-tab); color: var(--color-ink-strong); }
 .resume-library-card { border-radius: 12px; }
+.library-default { border-radius: 12px 0 8px 0; }
 :is(.resume-library-card-open, .resume-library-thumbnail-frame) { border-radius: 12px 12px 0 0; }
 .resume-library-card-copy > strong { font-size: 16px; font-weight: 600; }
 .resume-library-card-copy > span, .resume-library-card-copy .library-edited { font-size: 12px; }
@@ -185,12 +184,16 @@ html, body { min-width: 0; }
   .resume-library-create button, .resume-library-search input { min-height: 44px; }
   .resume-library-search input { height: 44px; font-size: 16px; }
 }
+#resume-library-dialog[data-drag-active="true"] .resume-library-dropzone { border-color: var(--color-brand); background: var(--color-brand-soft); }
 .resume-library-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .workspace-bar { padding-inline: 20px; box-shadow: none; }
-button.primary:is(:hover, :active):not(:disabled) { border-color: var(--color-ink); background: var(--color-ink); }
+button.primary:is(:hover, :active, [aria-expanded="true"]):not(:disabled) { border-color: var(--color-ink); background: var(--color-ink); color: var(--button-primary-fg); }
+/* Delete reads red, its trash icon too, like the library card menu's (upstream's artwork can't be tinted). */
 #delete-resume:not(:disabled) { color: var(--color-danger); }
-/* The DESIGN.md ring is 2px; upstream draws 3px. */
-:root :focus-visible { outline-width: 2px; }
+#delete-resume:not(:disabled) > img { display: none; }
+#delete-resume:not(:disabled)::before { content: ''; flex: none; width: 20px; height: 20px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6'/%3E%3C/svg%3E") center / 20px no-repeat; }
+/* The DESIGN.md ring: 2px with a 3px offset (upstream draws 3px with 2px, the same outer reach). */
+:root :focus-visible, :is(.section-preset-grid, .section-layout-options) > label:has(:focus-visible) { outline-width: 2px; outline-offset: 3px; }
 .paper-stage { background: var(--color-preview); }
 /* Pointer/keyboard selection follows the target immediately; pane motion moves both together. */
 #preview-selection-frame { transition: none; }
@@ -233,11 +236,11 @@ button.primary:is(:hover, :active):not(:disabled) { border-color: var(--color-in
 :root[data-wsp-theme="dark"] .figma-icon { filter: brightness(0) invert(.83); }
 /* The selected Resume and Design tabs keep their own grey icon; upstream swaps in its blue "-active" one. */
 :is(#tab-content, #tab-design)[aria-current="page"] > img { content: normal; }
-.primary .figma-icon { filter: brightness(0) invert(1); }
+.primary:not(:disabled) .figma-icon { filter: brightness(0) invert(1); }
 /* Upstream's back artwork bakes in a white disc; dark draws its arrow alone, tinted like every icon. */
 :root[data-wsp-theme="dark"] .resume-library-back-icon { content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Cpath d='M24 18H12M16.5 22.5 12 18l4.5-4.5' stroke='%23000' stroke-width='1.275' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-:root[data-wsp-theme="dark"] .primary .figma-icon { filter: brightness(0) invert(.12); }
-:root[data-wsp-theme="dark"] .primary { color: var(--button-primary-fg); }
+:root[data-wsp-theme="dark"] .primary:not(:disabled) .figma-icon { filter: brightness(0) invert(.12); }
+:root[data-wsp-theme="dark"] .primary:not(:disabled) { color: var(--button-primary-fg); }
 :root[data-wsp-theme="dark"] :is(.section-editor-row, .detail-editor.draggable, .design-group, .header-tools-menu, #clone-dialog[data-coach="true"]) { background: var(--color-surface); }
 :root :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher, .workspace-edit-actions button, .coach-starters button, #download-menu .header-menu-action, .review-score-copy select) { background: var(--color-surface-subordinate); }
 :root :is(.workspace-navigation, .workspace-view-switcher) button[aria-current="page"] { background: var(--color-selected-surface); color: var(--color-brand-strong); box-shadow: none; }
@@ -265,20 +268,14 @@ select:not([multiple]):not([size]), #clone-dialog select { background-image: url
   @supports (appearance: base-select) { select::picker(select) { animation: action-surface-in 180ms ease-out; } }
 }
 
-/* Color hierarchy: quiet canvas, raised dialogs, inset controls and scarce mint actions. */
-.resume-dialog:not(#resume-library-dialog):not(.library-preview-dialog),
-:root[data-wsp-theme="dark"] #clone-dialog[data-coach="true"] {
-  background-color: var(--resume-dialog-surface);
-}
-.resume-dialog:not(#resume-library-dialog):not(.library-preview-dialog) {
-  --color-surface: var(--resume-dialog-surface);
-}
+/* Dialogs are opaque Surface (upstream's Coach dialog is translucent white). */
+.resume-dialog:not(#resume-library-dialog):not(.library-preview-dialog) { background-color: var(--color-surface); }
 .tailor-job-search {
-  border-color: var(--resume-control-border);
+  border-color: var(--color-control-border);
   background-color: var(--input-bg);
 }
 #clone-dialog select {
-  border-color: var(--resume-control-border);
+  border-color: var(--color-control-border);
   background-color: var(--input-bg);
 }
 .tailor-job-scopes {
@@ -292,7 +289,7 @@ select:not([multiple]):not([size]), #clone-dialog select { background-image: url
   color: var(--color-brand-strong);
   box-shadow: none;
 }
-button.secondary, .tailor-posting-link {
+button.secondary, .tailor-posting-link, :is(button.secondary, .tailor-posting-link):hover:not(:disabled) {
   border-color: var(--color-card-border-hover);
 }
 :is(.tailor-job-filters, .tailor-target-fields) label {
