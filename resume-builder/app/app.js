@@ -125,6 +125,9 @@ const TEMPLATE_CHOICES = [["classic", "Finance", "Traditional serif · centered 
 const RESUME_ACCENTS = new Set(["ink", "primary-blue", "program-blue", "corporate-slate", "orange"]);
 const COACH_MESSAGE_LIMIT = 8;
 const COACH_INPUT_LIMIT = 8000;
+const PASTE_LIMIT = 30000; // ai_service.organize_pasted_resume rejects longer pasted text.
+const AI_OFF = "AI is off on this workspace.";
+const isExample = resume => resume.id.startsWith("demo-");
 const COACH_ARCHIVE_LIMIT = 1500000; // Keep all chats; report the limit instead of dropping older messages.
 const COMPACT_WORKSPACE = "(max-width: 1100px)";
 const ONE_PANE_WORKSPACE = "(max-width: 700px)";
@@ -299,7 +302,7 @@ async function api(path, body, { signal } = {}) {
   });
   const payload = await response.json().catch(() => ({ error: { code: "UNREADABLE_RESPONSE", message: "The local server returned an unreadable response." } }));
   if (!response.ok) {
-    const error = new Error(payload.error?.message || "Request failed.");
+    const error = new Error(payload.error?.code === "AI_NOT_CONFIGURED" ? `${AI_OFF} Editing, review checks and downloads still work.` : payload.error?.message || "Request failed.");
     error.code = payload.error?.code || "REQUEST_FAILED";
     error.status = response.status;
     error.details = payload.error || {};
@@ -631,7 +634,7 @@ function renderResumeLibrary() {
   }
   els.resumeLibraryPanel.setAttribute("aria-labelledby", `resume-library-tab-${resumeLibraryTab}`);
   const query = cleanInline(els.resumeLibrarySearch.value).toLocaleLowerCase();
-  const resumes = [...groups[resumeLibraryTab]].sort((a, b) => Number(b.id === store.data.defaultResumeId) - Number(a.id === store.data.defaultResumeId)).filter((resume) => !query || [resume.title, resume.target?.role, resume.target?.company].some((value) => cleanInline(value).toLocaleLowerCase().includes(query)));
+  const resumes = [...groups[resumeLibraryTab]].sort((a, b) => Number(isExample(a)) - Number(isExample(b)) || Number(b.id === store.data.defaultResumeId) - Number(a.id === store.data.defaultResumeId) || String(b.updatedAt).localeCompare(String(a.updatedAt))).filter((resume) => !query || [resume.title, resume.target?.role, resume.target?.company].some((value) => cleanInline(value).toLocaleLowerCase().includes(query)));
   const label = resumeLibraryTab === "tailored" ? "tailored" : "base";
   els.resumeLibraryResults.textContent = query
     ? `${resumes.length} ${label} resume${resumes.length === 1 ? " matches" : "s match"} “${els.resumeLibrarySearch.value.trim()}”.`
@@ -640,15 +643,16 @@ function renderResumeLibrary() {
     const active = resume.id === store.data.activeResumeId;
     const id = escapeHtml(resume.id);
     const title = escapeHtml(resume.title || "Untitled resume");
-    const isDefault = resume.id === store.data.defaultResumeId;
+    const example = isExample(resume);
+    const isDefault = !example && resume.id === store.data.defaultResumeId;
     return `<article class="resume-library-card${active ? " is-current" : ""}">
-      <button type="button" class="resume-library-card-open" data-library-open="${id}" title="${title}" aria-label="${escapeHtml(`${active ? "Continue editing" : "Open resume"}: ${resume.title || "Untitled resume"}`)}"${active ? ' aria-current="page"' : ""}>
+      <button type="button" class="resume-library-card-open" data-library-open="${id}" title="${title}" aria-label="${escapeHtml(`${active ? "Continue editing" : example ? "Open example resume" : "Open resume"}: ${resume.title || "Untitled resume"}`)}"${active ? ' aria-current="page"' : ""}>
         ${libraryPreview(resume)}
         ${isDefault ? '<span class="library-default"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>Default</span>' : ""}
         <span class="resume-library-card-copy">
           <strong>${title}</strong>
           ${resume.target?.role || resume.target?.company ? `<span class="library-target">${escapeHtml([resume.target.role, resume.target.company].filter(Boolean).join(" · "))}</span>` : ""}
-          <span class="library-card-meta"><span class="library-edited">${escapeHtml(libraryDate(resume.updatedAt))}</span></span>
+          <span class="library-card-meta">${example ? '<span class="library-example">Example</span>' : ""}<span class="library-edited">${escapeHtml(libraryDate(resume.updatedAt))}</span></span>
         </span>
       </button>
       <div class="library-card-actions" role="group" aria-label="Actions for ${title}">
@@ -657,12 +661,12 @@ function renderResumeLibrary() {
         <button type="button" class="secondary library-card-preview" data-library-action="preview" data-resume-id="${id}" aria-label="Preview ${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
         <button type="button" class="quiet icon-button library-card-more" data-action="item-options" popovertarget="library-actions-${id}" aria-label="More actions for ${title}" title="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
         <div id="library-actions-${id}" class="item-action-menu library-action-menu" popover role="group" aria-label="More actions for ${title}">
-          <button type="button" class="quiet" data-library-action="default" data-resume-id="${id}"${isDefault ? " disabled" : ""}><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>${isDefault ? "Default resume" : "Set as default"}</strong></button>
+          ${example ? "" : `<button type="button" class="quiet" data-library-action="default" data-resume-id="${id}"${isDefault ? " disabled" : ""}><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>${isDefault ? "Default resume" : "Set as default"}</strong></button>`}
           <div class="library-action-delete"><button type="button" class="quiet" data-library-action="delete" data-resume-id="${id}"${store.data.resumes.length === 1 ? " disabled" : ""}><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>Delete resume</strong>${store.data.resumes.length === 1 ? '<span>Keep at least one resume in your library.</span>' : ""}</button></div>
         </div>
       </div>
     </article>`;
-  }).join("") : `<div class="resume-library-empty"><strong>${query ? "No matching resumes" : `No ${label} resumes yet`}</strong><p>${query ? "Try a different title, role, or company, or clear your search." : resumeLibraryTab === "tailored" ? "Open a base resume, then choose Tailor a copy from resume actions." : "Upload a PDF or DOCX above, or start a new resume."}</p><div class="resume-library-empty-actions">${query ? '<button type="button" class="secondary" data-library-clear>Clear search</button>' : resumeLibraryTab === "tailored" ? '<button type="button" class="secondary" data-library-kind="base">View base resumes</button>' : '<button type="button" class="secondary" data-library-new>New resume</button>'}</div></div>`;
+  }).join("") : `<div class="resume-library-empty"><strong>${query ? "No matching resumes" : `No ${label} resumes yet`}</strong><p>${query ? "Try a different title, role, or company, or clear your search." : resumeLibraryTab === "tailored" ? "Open a base resume, then choose Tailor for job from resume actions." : "Paste or upload your resume above, or start a new one."}</p><div class="resume-library-empty-actions">${query ? '<button type="button" class="secondary" data-library-clear>Clear search</button>' : resumeLibraryTab === "tailored" ? '<button type="button" class="secondary" data-library-kind="base">View base resumes</button>' : '<button type="button" class="secondary" data-library-new>New resume</button>'}</div></div>`;
   libraryThumbnailObserver?.disconnect();
   libraryThumbnailObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -715,15 +719,17 @@ async function openLibraryResume(resumeId) {
   els.resumeLibraryDialog.close();
 }
 
-async function openNewResumeDialog() {
+async function openNewResumeDialog({ importOnly = false } = {}) {
   try { await docsWorkspace?.flush(); } catch (error) { docsWorkspace.reportError(error); return; }
   if (els.newDialog.open) return;
   setHeaderToolsOpen(false);
   const activeResumeId = store.data.activeResumeId;
   const fromLibrary = els.resumeLibraryDialog.open;
-  $("#new-resume-name").value = "";
+  const invoker = fromLibrary && importOnly ? els.resumeLibraryDropzone : els.resumeLibraryNew;
+  // Import opens the same dialog without the blank option; pasted text survives closing until a resume is created.
+  els.newDialog.dataset.mode = importOnly ? "import" : "new";
+  $("#new-dialog-title").textContent = importOnly ? "Paste or upload a resume" : "New resume";
   $("#new-resume-name").maxLength = bootstrap.limits.maxFieldChars;
-  els.pasteResume.value = "";
   newResumeFile = null;
   delete $("#new-resume-composer").dataset.dragActive;
   syncNewResumeSource();
@@ -733,12 +739,12 @@ async function openNewResumeDialog() {
     pasteImportController?.abort();
     if (els.standardizeDialog.open) {
       if (fromLibrary) els.standardizeDialog.addEventListener("close", () => {
-        if (els.resumeLibraryDialog.open) els.resumeLibraryNew.focus({ preventScroll: true });
+        if (els.resumeLibraryDialog.open) invoker.focus({ preventScroll: true });
       }, { once: true });
       return;
     }
     if (store.data.activeResumeId === activeResumeId) {
-      (fromLibrary ? els.resumeLibraryNew : els.toggleHeaderTools).focus({ preventScroll: true });
+      (fromLibrary ? invoker : els.toggleHeaderTools).focus({ preventScroll: true });
       return;
     }
     resumeLibraryReturnFocus = null;
@@ -749,14 +755,21 @@ async function openNewResumeDialog() {
   }, { once: true });
 }
 
+function newResumeLabel() {
+  return newResumeFile || els.pasteResume.value.trim() || els.newDialog.dataset.mode === "import" ? "Create resume" : "Create blank resume";
+}
+
 function syncNewResumeSource() {
-  els.pasteResume.hidden = Boolean(newResumeFile);
+  for (const element of [els.pasteResume, $(".new-resume-paste-label"), $("#paste-resume-help")]) element.hidden = Boolean(newResumeFile);
   $("#new-resume-attachment").hidden = !newResumeFile;
   $("#new-resume-filename").textContent = newResumeFile?.name || "";
-  const attachLabel = newResumeFile ? "Replace file, PDF or DOCX" : "Upload file, PDF or DOCX";
-  els.importUpload.setAttribute("aria-label", attachLabel);
-  els.importUpload.title = attachLabel;
-  if (!pasteImportController) els.newBlank.textContent = newResumeFile || els.pasteResume.value.trim() ? "Create resume" : "Create blank resume";
+  $("span", els.importUpload).textContent = newResumeFile ? "Replace file" : "Upload PDF or DOCX";
+  const length = els.pasteResume.value.length, over = length > PASTE_LIMIT;
+  const count = $("#paste-resume-count");
+  count.textContent = over ? `${length.toLocaleString()} / ${PASTE_LIMIT.toLocaleString()} characters. Shorten it to continue.` : `${length.toLocaleString()} / ${PASTE_LIMIT.toLocaleString()} characters`;
+  count.dataset.state = over ? "error" : "idle";
+  els.pasteResume.setAttribute("aria-invalid", String(over));
+  if (!pasteImportController) els.newBlank.textContent = newResumeLabel();
   setStatus(els.importState, "", "idle");
 }
 
@@ -957,7 +970,6 @@ async function standardizeFromResumeLibrary(files, { title = "" } = {}) {
   if (files.length !== 1) {
     resetStandardizationDialog();
     setStatus(els.resumeLibraryState, "Choose one PDF or DOCX at a time. No files were imported.", "error");
-    els.resumeLibraryFile.value = "";
     els.resumeLibraryDropzone.focus({ preventScroll: true });
     return;
   }
@@ -967,7 +979,6 @@ async function standardizeFromResumeLibrary(files, { title = "" } = {}) {
   openStandardizationDialog();
   els.standardizeDialog.addEventListener("close", returnToResumeLibrary, { once: true });
   await standardizeResumeFile(file, { title });
-  els.resumeLibraryFile.value = "";
 }
 
 function renderHeader() {
@@ -1990,12 +2001,19 @@ function scheduleFitCheck() {
   fitFrame = requestAnimationFrame(measureFit);
 }
 
+// Import keeps unplaced lines in a "Text to review" section; they must be placed before export.
+function textToReview(resume = store.current()) {
+  return resume?.sections.find(section => !section.hidden && cleanInline(section.title).toLowerCase() === "text to review"
+    && section.entries.some(entry => !entry.hidden && cleanInline(`${entry.label || ""}${entry.value || ""}`)));
+}
+
 function exportGateReason() {
   if (store.current()?.documentRef || docsWorkspace?.active()) return docsWorkspace?.error ? "Resolve the document save error before exporting." : "";
   if (store.recovery || store.conflict || storageError || rejectedDrafts.size) return "Resolve unsaved changes before exporting.";
   if (!bootstrap.fonts.includes(activeDesign?.format.font || "garamond")) return "Choose an available font in Design before exporting.";
   if (fitMeasurementPending) return "Checking resume layout before exporting.";
   if (overflowNodes.length) return `Fix page overflow first: ${overflowNodes.slice(0, 3).map(nodeName).join(", ")}.`;
+  if (textToReview()) return "Move each line in Text to review to the right section, or delete it, before downloading.";
   const lineageKey = importLineageKey();
   if (!lineageKey) return "";
   const lineage = activeImportLineage();
@@ -2018,6 +2036,7 @@ function syncExportControls() {
     if (reason) button.title = reason;
     else button.removeAttribute("title");
   }
+  $("#download-review").hidden = !reason || !textToReview();
   const message = !fitMeasurementPending && overflowNodes.length ? "Fix page overflow before downloading." : reason;
   setStatus(els.downloadState, message || (exporting.size ? `Preparing ${[...exporting].map(format => format.toUpperCase()).join(" and ")}…` : ""), "idle");
   if (!fitMeasurementPending && !overflowNodes.length && reason) setStatus(els.fitState, reason, "warn");
@@ -2576,7 +2595,7 @@ function coachJobMarkup(message, index) {
   if (!message.jobContext) return "";
   try { jobFields(message.jobContext); } catch { return ""; }
   const evidence = message.jobEvidence && message.researchRevision === store.current().revision && findNode(store.current(), message.jobEvidence);
-  return `<div class="issue-actions"><button type="button" class="primary" data-coach-job-tailor="${index}" ${coachController ? "disabled" : ""}>Tailor a copy</button>${evidence ? `<button type="button" class="secondary" data-coach-job-evidence="${escapeHtml(message.jobEvidence)}">Show in resume</button>` : ""}</div>`;
+  return `<div class="issue-actions"><button type="button" class="primary" data-coach-job-tailor="${index}" ${coachController ? "disabled" : ""}>Tailor for job</button>${evidence ? `<button type="button" class="secondary" data-coach-job-evidence="${escapeHtml(message.jobEvidence)}">Show in resume</button>` : ""}</div>`;
 }
 
 function coachAppliedChanges(message) {
@@ -2896,12 +2915,12 @@ function renderCoach({ scrollToLatest = false } = {}) {
   const { messages, status } = session;
   let markup = messages.length
     ? messages.map((message, index) => `<article class="coach-message ${escapeHtml(message.role)}" aria-label="${message.role === "user" ? "Your message" : "AI response"}">${message.role === "assistant" ? `<div class="coach-rich-text">${coachReplyMarkup(message)}</div>` : `<p>${escapeHtml(message.content)}</p>`}${coachGradeMarkup(message)}${coachDraftMarkup(message, index)}${coachJobMarkup(message, index)}</article>`).join("")
-    : `<div class="coach-empty-state"><h2>Make your experience stand out.</h2><div class="coach-starters" role="group" aria-label="Conversation starters">
+    : `<div class="coach-empty-state"><h2>Make your experience stand out.</h2><fieldset class="coach-starters" aria-label="Conversation starters"${bootstrap.ai.configured ? "" : ' disabled aria-describedby="ai-configuration"'}>
       <button type="button" class="secondary" data-coach-prompt="Improve the selected line or bullet using only its existing facts. If nothing is selected, ask which activity to work on."><strong>Rewrite a bullet</strong></button>
       <button type="button" class="secondary" data-coach-prompt="Help me turn my notes into resume content. Ask me about my role, work, and results, then draft using only the facts I provide."><strong>Draft from notes</strong></button>
       <button type="button" class="secondary" data-coach-tailor><strong>Tailor for a job</strong></button>
       <button type="button" class="secondary" data-coach-prompt="Help me adjust my resume’s formatting. Ask which colors, fonts, or spacing I want to change, then propose the changes for me to review."><strong>Adjust formatting</strong></button>
-    </div></div>`;
+    </fieldset></div>`;
   const streamingText = coachStreams.get(session);
   if (streamingText) markup += `<article class="coach-message assistant" data-coach-stream aria-label="AI response" aria-busy="true"><div class="coach-rich-text" inert>${coachReplyMarkup({ content: streamingText })}</div></article>`;
   if (status.state === "loading" && !streamingText) {
@@ -2929,7 +2948,7 @@ function renderCoach({ scrollToLatest = false } = {}) {
 function syncCoachControls() {
   const loading = Boolean(coachController);
   els.aiConfiguration.hidden = bootstrap.ai.configured && bootstrap.ai.renderer?.available !== false;
-  els.aiConfiguration.textContent = !bootstrap.ai.configured ? "Connect your AI provider in settings to send messages." : bootstrap.ai.renderer?.available === false ? "Restart the local server to restore resume previews." : "";
+  els.aiConfiguration.textContent = !bootstrap.ai.configured ? `${AI_OFF} Coach can’t reply, but editing, review checks and downloads still work.` : bootstrap.ai.renderer?.available === false ? "Restart the local server to restore resume previews." : "";
   const starters = $(".coach-empty-state", els.coachMessages);
   if (starters) {
     const wasHidden = starters.hidden;
@@ -2953,7 +2972,7 @@ function syncCoachControls() {
     $(".coach-send-icon", els.coachSend).toggleAttribute("hidden", loading);
     $(".coach-stop-icon", els.coachSend).toggleAttribute("hidden", !loading);
     els.coachSend.setAttribute("aria-label", loading ? "Stop Coach response" : "Send message to Coach");
-    els.coachSend.title = loading ? "Stop response" : !bootstrap.ai.configured ? "Connect Coach to send messages" : "Send message";
+    els.coachSend.title = loading ? "Stop response" : !bootstrap.ai.configured ? AI_OFF : "Send message";
   }
   if (els.coachRetry) {
     els.coachRetry.hidden = loading || (!coachSession().retryContent && !coachSession().retryJob);
@@ -3553,7 +3572,7 @@ function syncReviewFixControl() {
   if (!button) return;
   const reason = store?.current()?.documentRef ? "Use Coach in the document editor for this resume."
     : coachPermission === "read-only" ? "Enable edits in Coach permissions to use AI fixes."
-    : !bootstrap?.ai?.configured ? "Connect Coach to use AI fixes."
+    : !bootstrap?.ai?.configured ? `${AI_OFF} Fix flagged items in the editor.`
     : bootstrap.ai.renderer?.available === false ? "Page rendering is unavailable. Restart the local server."
     : coachController || activeDictation ? "Finish the current Coach request or recording first." : "";
   button.disabled = Boolean(reason);
@@ -3568,7 +3587,7 @@ function syncReviewAssessmentControl() {
   const session = coachSession();
   const retry = !coachController && session.retryMode === "grade" && Boolean(session.retryContent);
   const reason = store.current().documentRef ? "Full-document assessment is not available. Review mapped text with Coach."
-    : !bootstrap.ai.configured ? "Connect your AI provider in server settings to assess your resume."
+    : !bootstrap.ai.configured ? `${AI_OFF} The checks below still work.`
     : bootstrap.ai.renderer?.available === false ? "Page rendering is unavailable. Restart the local server."
     : coachController || activeDictation ? pending ? "Checking every visible section and bullet. You can keep reviewing the page."
       : "Finish the current Coach request or recording first." : "";
@@ -4348,7 +4367,7 @@ function renderProposals() {
   const connectionFailure = ["AI_AUTH_CONFIGURATION", "AI_CREDITS_REQUIRED", "AI_RATE_LIMITED", "AI_NETWORK", "AI_TIMEOUT", "AI_MODEL_UNAVAILABLE", "AI_CONFIGURATION_ERROR", "AI_UNAVAILABLE", "AI_RENDERER_UNAVAILABLE", "AI_VISION_REQUIRED"].includes(bootstrap.ai.code);
   $("#copilot-connection").hidden = intake || (bootstrap.ai.configured && !connectionFailure);
   const connectionStatus = bootstrap.ai.renderer?.available === false ? "Renderer unavailable" : bootstrap.ai.status === "Request succeeded" ? "Request succeeded" : "Configured—not verified";
-  $("#copilot-provider").textContent = bootstrap.ai.configured ? `${bootstrap.ai.provider || "AI"} · ${connectionStatus}` : "AI is not configured for this server.";
+  $("#copilot-provider").textContent = bootstrap.ai.configured ? `${bootstrap.ai.provider || "AI"} · ${connectionStatus}` : AI_OFF;
   $("#copilot-controls").hidden = intake;
   $("#copilot-settings-summary").textContent = $("#copilot-goal").value !== "improve" || $("#copilot-instruction").value.trim() || els.aiEvidence.value.trim() ? "Custom settings" : "";
   $("#copilot-generate").disabled = Boolean(proposalController || proposalValidationController) || !bootstrap.ai.configured;
@@ -4557,7 +4576,7 @@ async function generateProposals({ rewriteInstruction = "", sourceDraft = "", fe
     toast("Select a bullet first.", "warn");
     return;
   }
-  if (!bootstrap.ai.configured) { setStatus(els.aiState, "Connect AI to rewrite. Your draft is kept here.", "error"); return; }
+  if (!bootstrap.ai.configured) { setStatus(els.aiState, `${AI_OFF} Your draft is kept here.`, "error"); return; }
   const sourceText = findNode(store.current(), nodeId)?.node.text || "";
   if ((!sourceText.trim() || isBulletGuide(sourceText)) && !els.aiEvidence.value.trim()) {
     openProposalPanel({ bullet: true });
@@ -5248,6 +5267,10 @@ async function tailorResume(event) {
     return;
   }
   const saveBeforeTailoring = Boolean(role && company);
+  if (!bootstrap.ai.configured) {
+    setStatus($("#clone-state"), `${AI_OFF} Tailoring needs AI, so your resume is unchanged. Your job details are kept here.`, "error");
+    return;
+  }
   if (rejectedDrafts.size) {
     setStatus($("#clone-state"), "Resolve the highlighted fields in the editor before tailoring. Your job details are kept here.", "error");
     return;
@@ -5311,6 +5334,7 @@ async function tailorResume(event) {
 }
 
 function refreshActiveResume({ save = true } = {}) {
+  els.toast.hidden = true; // A message about the previous resume must not linger on the next one.
   clearTransientResults();
   closeProposalPanel({ restoreFocus: false });
   renderAll({ preserveFocus: false });
@@ -5694,7 +5718,7 @@ function downloadBlob(blob, filename) {
 
 function importConversionProblem(response) {
   if (auditFindings(response.audit).some(item => item.ruleId === "unclassified-source-content")) {
-    return "Some text could not be placed reliably, so no resume was created. Your selected file is still available to retry. You can also copy its text into New resume and review the imported result.";
+    return "Some text could not be placed reliably, so no resume was created. Try again, or choose Paste text instead and paste the text from your file.";
   }
   const sections = response.validation?.candidate?.sections || [];
   if (!sections.some(section => section.type !== "personal" && section.entries?.length)) {
@@ -5721,7 +5745,7 @@ function setImportBusy(busy, filename = "") {
   $("#standardize-progress").hidden = !busy;
   $("#standardize-filename").textContent = filename;
   els.standardizeFile.disabled = busy;
-  $("#standardize-retry").hidden = true;
+  $("#standardize-retry").hidden = $("#standardize-paste").hidden = true;
 }
 
 function resetStandardizationDialog() {
@@ -5836,7 +5860,7 @@ async function standardizeResumeFile(file, { title = standardizationTitle } = {}
       standardizationController = null;
       els.standardizeFile.value = "";
       setImportBusy(false);
-      $("#standardize-retry").hidden = !els.standardizeDialog.open || !els.standardizeState.textContent;
+      $("#standardize-retry").hidden = $("#standardize-paste").hidden = !els.standardizeDialog.open || !els.standardizeState.textContent;
     }
   }
 }
@@ -5905,12 +5929,18 @@ function fileToBase64(file) {
 async function importResume(payload) {
   if (pasteImportController) return;
   if (!payload.text.trim()) {
-    setStatus(els.importState, "Upload a file or paste your resume text to continue.", "warn");
+    setStatus(els.importState, "Paste your resume text or upload a PDF or DOCX to continue.", "warn");
+    els.pasteResume.focus();
+    return;
+  }
+  if (payload.text.length > PASTE_LIMIT) {
+    setStatus(els.importState, `Your text is ${payload.text.length.toLocaleString()} characters; the limit is ${PASTE_LIMIT.toLocaleString()}. Remove extra content, such as references or a cover letter, then try again.`, "error");
     els.pasteResume.focus();
     return;
   }
   const controller = new AbortController();
   pasteImportController = controller;
+  els.newDialog.setAttribute("aria-busy", "true");
   const stateToken = store.stateToken();
   const title = $("#new-resume-name").value.trim();
   const controls = [$("#new-resume-name"), els.pasteResume, els.importUpload, els.newBlank];
@@ -5925,6 +5955,7 @@ async function importResume(payload) {
     if (result.unplacedText?.length) throw new Error("Some text could not be placed in your resume. Keep each school, role, and its details together, then try again. Your original text is still here.");
     if (title) result.resume.title = title;
     store.addResume(result.resume);
+    els.pasteResume.value = $("#new-resume-name").value = "";
     store.saveVersion("Imported resume");
     if (result.source?.parsedText && result.audit?.groups) {
       const file = new File([result.source.parsedText], result.source.filename, { type: "text/plain" });
@@ -5936,7 +5967,7 @@ async function importResume(payload) {
     }
     refreshActiveResume();
     els.newDialog.close();
-    toast(result.method === "source-preserved" ? "Draft created from your text. Review its sections and import notes." : "Resume imported. Review the flagged fields.", "ok");
+    toast(textToReview() ? "Draft created. Move each line in Text to review to the right section before downloading." : result.method === "source-preserved" ? "Draft created from your text. Review its sections and import notes." : "Resume imported. Review the flagged fields.", "ok");
   } catch (error) {
     const reason = controller.signal.aborted ? controller.signal.reason : error;
     if (els.newDialog.open && reason?.name !== "AbortError") {
@@ -5957,8 +5988,9 @@ async function importResume(payload) {
     clearTimeout(timeout);
     if (pasteImportController === controller) {
       pasteImportController = null;
+      els.newDialog.removeAttribute("aria-busy");
       controls.forEach(button => { button.disabled = false; });
-      els.newBlank.textContent = els.importState.dataset.state === "error" ? "Try again" : newResumeFile || els.pasteResume.value.trim() ? "Create resume" : "Create blank resume";
+      els.newBlank.textContent = els.importState.dataset.state === "error" ? "Try again" : newResumeLabel();
     }
   }
 }
@@ -5991,7 +6023,7 @@ function startVoice(target, button, status, startLabel, stopLabel, mode = "dicta
   if (target === els.coachInput) lastCoachVoiceMode = mode;
   if (!bootstrap.voice?.configured) {
     status.hidden = false;
-    setStatus(status, "Voice is not connected to the server. Configure the server-side Gemini provider, then try again. You can keep typing with Coach.", "error");
+    setStatus(status, "Voice is off on this workspace. You can keep typing with Coach.", "error");
     syncCoachControls();
     return;
   }
@@ -6617,7 +6649,7 @@ function bindStaticEvents() {
     openLibraryResume(button.dataset.libraryOpen);
   });
   els.resumeLibraryNew.addEventListener("click", openNewResumeDialog);
-  els.resumeLibraryDropzone.addEventListener("click", () => els.resumeLibraryFile.click());
+  els.resumeLibraryDropzone.addEventListener("click", () => openNewResumeDialog({ importOnly: true }));
   for (const type of ["dragenter", "dragover"]) {
     els.resumeLibraryDialog.addEventListener(type, (event) => {
       if (!Array.from(event.dataTransfer?.types || []).includes("Files")) return;
@@ -6635,14 +6667,17 @@ function bindStaticEvents() {
     event.stopPropagation();
     standardizeFromResumeLibrary(event.dataTransfer.files);
   });
-  els.resumeLibraryFile.addEventListener("change", () => standardizeFromResumeLibrary(els.resumeLibraryFile.files));
   els.standardizeDropzone.setAttribute("role", "button");
   els.standardizeDropzone.setAttribute("aria-controls", "standardize-file");
   els.importFile.accept = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
   els.standardizeReadiness.tabIndex = -1;
   els.standardizeResume.addEventListener("click", () => {
     setHeaderToolsOpen(false, { restoreFocus: true });
-    openStandardizationDialog();
+    openNewResumeDialog({ importOnly: true });
+  });
+  $("#standardize-paste").addEventListener("click", () => {
+    els.standardizeDialog.close();
+    openNewResumeDialog({ importOnly: true });
   });
   $("#edit-resume-fields").addEventListener("click", () => {
     setHeaderToolsOpen(false);
@@ -7066,8 +7101,9 @@ function bindStaticEvents() {
   $("#new-resume-form").addEventListener("submit", event => {
     event.preventDefault();
     if (pasteImportController) return;
-    if (newResumeFile || els.pasteResume.value.trim()) {
-      if (!newResumeFile) { importResume({ text: els.pasteResume.value, label: "Pasted resume" }); return; }
+    if (newResumeFile || els.pasteResume.value.trim() || els.newDialog.dataset.mode === "import") {
+      // No label: the server names the draft from the parsed name; a typed name still wins below.
+      if (!newResumeFile) { importResume({ text: els.pasteResume.value }); return; }
       const title = $("#new-resume-name").value.trim();
       openStandardizationDialog();
       els.newDialog.close();
@@ -7076,6 +7112,7 @@ function bindStaticEvents() {
     }
     try {
       store.createFromTemplate("blank", { title: $("#new-resume-name").value });
+      $("#new-resume-name").value = "";
       refreshActiveResume();
       els.newDialog.close();
     }
@@ -7124,7 +7161,14 @@ function bindStaticEvents() {
     if ($("#job-match-dialog").returnValue !== "edit-field") els.toggleHeaderTools.focus({ preventScroll: true });
     $("#job-match-dialog").returnValue = "";
   });
-  $("#resume-library-jobs").addEventListener("click", () => openCloneDialog(store.data.activeResumeId, { browse: true }));
+  $("#resume-library-jobs").addEventListener("click", () => {
+    // Find jobs tailors the user's own resume (current, default, then latest), never an example.
+    const latest = [...store.data.resumes].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+    const own = [store.current(), store.data.resumes.find(item => item.id === store.data.defaultResumeId), ...latest].find(item => item && !isExample(item));
+    if (own) { openCloneDialog(own.id, { browse: true }); return; }
+    setStatus(els.resumeLibraryState, "Add your own resume first. Paste or upload it, then find jobs to tailor it for.", "warn");
+    els.resumeLibraryDropzone.focus({ preventScroll: true });
+  });
   els.cloneResume.addEventListener("click", () => {
     setHeaderToolsOpen(false, { restoreFocus: true });
     openCloneDialog();
@@ -7219,6 +7263,11 @@ function bindStaticEvents() {
   });
 
   els.downloadPdf.addEventListener("click", () => downloadResume("pdf"));
+  $("#download-review").addEventListener("click", () => {
+    const entry = textToReview()?.entries.find(item => !item.hidden);
+    setDownloadOpen(false);
+    if (entry) focusField(entry.id, "value");
+  });
   els.downloadDocx.addEventListener("click", () => downloadResume("docx"));
   els.backupJson.addEventListener("click", async () => {
     try {
@@ -7826,7 +7875,7 @@ function collectElements() {
   const ids = [
     "resume-picker", "new-resume", "clone-resume", "delete-resume", "resume-title", "undo", "redo", "save-version", "save-state", "toggle-header-tools", "header-tools-menu", "toggle-download", "download-menu",
     "resume-library-dialog", "resume-library-search", "resume-library-results", "resume-library-grid", "resume-library-panel", "resume-library-new",
-    "resume-library-tab-base", "resume-library-tab-tailored", "resume-library-count-base", "resume-library-count-tailored", "resume-library-file", "resume-library-dropzone", "resume-library-state",
+    "resume-library-tab-base", "resume-library-tab-tailored", "resume-library-count-base", "resume-library-count-tailored", "resume-library-dropzone", "resume-library-state",
     "download-state", "download-pdf", "download-docx", "backup-json", "restore-json", "restore-file", "review-flags", "editor-sections", "arrange-selection",
     "preview", "preview-scale-toggle", "fit-state", "score-summary", "reanalyze", "issue-list", "target-role", "target-company", "job-text", "analyze-job",
     "job-summary", "job-results", "ai-configuration", "ai-target", "ai-fit-mode", "ai-line-target", "ai-character-target", "ai-evidence", "mic-toggle", "generate-proposals", "voice-state",
@@ -7865,7 +7914,13 @@ export async function init() {
     document.documentElement.style.setProperty("--paper-pad-right", `${page.marginRightIn}in`);
     document.documentElement.style.setProperty("--paper-pad-bottom", `${page.marginBottomIn}in`);
     document.documentElement.style.setProperty("--paper-pad-left", `${page.marginLeftIn}in`);
-    store = new ResumeStore(bootstrap.canonicalResume, bootstrap.blankResume, localStorage, { limits: bootstrap.limits, locks: navigator.locks, seedLibrary: bootstrap.initialLibrary });
+    // The example library may name no selection, and an example is never the default.
+    const seedLibrary = bootstrap.initialLibrary?.resumes?.length ? { ...bootstrap.initialLibrary } : bootstrap.initialLibrary;
+    if (seedLibrary?.resumes?.length) {
+      seedLibrary.activeResumeId ||= seedLibrary.resumes[0].id;
+      if (!seedLibrary.resumes.some(resume => resume.id === seedLibrary.defaultResumeId && !isExample(resume))) delete seedLibrary.defaultResumeId;
+    }
+    store = new ResumeStore(bootstrap.canonicalResume, bootstrap.blankResume, localStorage, { limits: bootstrap.limits, locks: navigator.locks, seedLibrary });
     docsWorkspace = createDocumentWorkspace({ store, api, download: downloadBlob, notify: toast,
       onProjection: () => { renderHeader(); invalidateDerivedResults(); },
       onFinish: () => { renderAll(); selectTab(lastEditorTool); $("#preview-edit").focus({ preventScroll: true }); },
