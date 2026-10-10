@@ -1092,6 +1092,9 @@ function applyResumePresentation() {
     if (input.type === "checkbox") input.checked = activeDesign.format[field] === "on";
     else input.value = designDisplayValue(field, resumePresentation().format[field] ?? (field === "headerAlign" ? "auto" : activeDesign.format[field]));
   }
+  // The score charges two-digit years; say so where the style is chosen.
+  const dateHelp = $("#help-dateStyle");
+  if (dateHelp) dateHelp.hidden = $("#design-dateStyle")?.value !== "shortYear";
   for (const range of $$("[data-design-range]")) updateDesignRange(range, activeDesign.format[range.dataset.designRange]);
   for (const button of $$("[data-design-value]")) button.setAttribute("aria-pressed", String(activeDesign.format[button.dataset.designKey] === button.dataset.designValue));
   for (const button of $$("[data-design-toggle]")) button.setAttribute("aria-pressed", String(Boolean(activeDesign.format[button.dataset.designToggle])));
@@ -1135,7 +1138,7 @@ function renderDesignControls() {
       return `<fieldset class="design-choice-field"><legend>${label}</legend><div class="design-segments design-segments-${key}">${options.map(([value, text]) => `<button type="button" data-design-key="${key}" data-design-value="${value}" aria-label="${escapeHtml(key === "delimiter" ? ({ bar: "Vertical bar", dot: "Dot", dash: "Dash", diamond: "Diamond", floral: "Floral diamond", none: "None" })[value] : text)}" title="${escapeHtml(text)}" aria-pressed="false">${symbols[value] || text}</button>`).join("")}</div></fieldset>`;
     }
     if (field.color) return `<fieldset class="design-choice-field"><legend>${label}</legend><div class="design-colors">${colors.map(([color, name]) => `<button type="button" class="design-swatch" data-design-key="${key}" data-design-color="${color}" style="--swatch:${color}" aria-label="${label}: ${name}" title="${name}" aria-pressed="false"><span aria-hidden="true"></span></button>`).join("")}<label class="design-custom-color" title="Custom ${label.toLowerCase()}"><span class="visually-hidden">Custom ${label.toLowerCase()}</span><input type="color" id="design-${key}" data-design-field="${key}" aria-label="Custom ${label.toLowerCase()}"></label></div></fieldset>`;
-    if (options) return `<label class="design-field" for="design-${key}">${label}<select id="design-${key}" data-design-field="${key}">${options.map(([value, text]) => `<option value="${value}">${escapeHtml(key === "paper" ? value === "letter" ? "Letter (8.5 × 11 in)" : "A4 (210 × 297 mm)" : text)}</option>`).join("")}</select></label>`;
+    if (options) return `<label class="design-field" for="design-${key}">${label}<select id="design-${key}" data-design-field="${key}"${key === "dateStyle" ? ' aria-describedby="help-dateStyle"' : ""}>${options.map(([value, text]) => `<option value="${value}">${escapeHtml(key === "paper" ? value === "letter" ? "Letter (8.5 × 11 in)" : "A4 (210 × 297 mm)" : text)}</option>`).join("")}</select></label>${key === "dateStyle" ? '<p class="design-help" id="help-dateStyle" hidden>Two-digit years may not read in ATS parsers.</p>' : ""}`;
     const unit = designDisplayValue(key, 72) === 1 ? "in" : field.unit;
     const unitDescription = { in: "inches", pt: "points", "×": "Line height multiplier" }[unit];
     return `<div class="design-field"><label for="design-${key}">${label}</label>${descriptions[key] ? `<p class="design-help visually-hidden" id="help-${key}">${descriptions[key]}</p>` : ""}<div class="design-slider-field"><input type="range" data-design-range="${key}" min="${field.min}" max="${field.max}" step="any" aria-label="${label} slider"><span class="design-number"><input id="design-${key}" data-design-field="${key}" type="number" min="${designDisplayValue(key, field.min)}" max="${designDisplayValue(key, field.max)}" step="any" inputmode="decimal" aria-describedby="unit-${key}${descriptions[key] ? ` help-${key}` : ""}"><span aria-hidden="true">${unit}</span><span id="unit-${key}" class="visually-hidden">${unitDescription}</span></span></div></div>`;
@@ -6176,7 +6179,8 @@ function selectReorderNode(drag, nodeId) {
   $$(".is-dragging").forEach(item => item.classList.remove("is-dragging"));
   selectPreviewNode(nodeId);
   $(drag.focusSelector)?.closest(".preview-module, [data-selection-node]")?.classList.add("is-dragging");
-  toast(`Moving ${nodeName(nodeId)}. ${findNode(store.current(), nodeId)?.node.type === "bullet" ? "Bullets stay with their job. " : ""}Release to place; Escape to cancel.`);
+  // A drag shows no box: the instruction goes to the hidden live region; the line is the visual cue.
+  els.arrangeSelection.textContent = `Moving ${nodeName(nodeId)}. ${findNode(store.current(), nodeId)?.node.type === "bullet" ? "Bullets stay with their job. " : ""}Release to place; Escape to cancel.`;
 }
 
 // Hit-test the whole group, including gaps, instead of requiring a precise row hit.
