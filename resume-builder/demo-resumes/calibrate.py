@@ -62,10 +62,10 @@ def compare(expected, resume):
     pool = list(entries)
     for want in expected["entries"]:
         # Pair with the read entry sharing most of the expected employer's words, so a slightly
-        # wrong employer still lets its title and dates be checked.
+        # wrong employer still lets its title and dates be checked; on a tie, the one with fewest other words.
         words = set(norm("org", want["org"]).split())
         overlap = {id(got): len(words & set(norm("org", got["org"]).split())) / len(words) for got in pool}
-        match = max(pool, key=lambda got: overlap[id(got)], default=None)
+        match = max(pool, key=lambda got: (overlap[id(got)], -len(norm("org", got["org"]).split())), default=None)
         if match is None or overlap[id(match)] < 0.5:
             match = None
         else:
