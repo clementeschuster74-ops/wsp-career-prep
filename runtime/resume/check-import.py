@@ -585,4 +585,11 @@ resume = import_text(head + "EDUCATION\nHarlow State University — Dayton, OH\n
 assert entries(resume) == [("Harlow State University", "B.S. in Accounting", "2019-23"), ("Kellen Business School", "MSc Finance", "03/09/23 - 30/06/24"),
                            ("Thistle Point Capital", "Private Equity Intern", "Mar-Jun ’24"), ("Pine Hollow Outfitters", "Store Supervisor", "2021-23"),
                            ("Harlow Finance Club", "President (2022–23); Treasurer (2021–22)", "Sep 2021 - Present"), ("Harlow Tutoring Center", "Tutor", "Fall 2024 -")], entries(resume)
+# 'Career Background' is an experience heading; '›' marks bullets; three dated titles under one employer line keep it.
+resume = import_text(head + "CAREER BACKGROUND\nHarlow Grant — Chicago, IL\nMBA Summer Associate, Leveraged Finance (Summer 2025)\n› Built the financing model\n"
+                     "Pine Hollow Outfitters, Inc. — Columbus, OH\nStore Manager (2021–24)\n› Ran a team of 30\nAssistant Manager (2019–21)\n› Opened the store", preserve_unmapped=True)
+assert [section["title"] for section in resume["sections"]][1:] == ["Career Background"], resume["sections"]
+assert entries(resume) == [("Harlow Grant", "MBA Summer Associate, Leveraged Finance", "Summer 2025"), ("Pine Hollow Outfitters, Inc.", "Store Manager", "2021-24"),
+                           ("Pine Hollow Outfitters, Inc.", "Assistant Manager", "2019-21")], entries(resume)
+assert [bullet["text"] for job in fields(resume)[2] for bullet in job["bullets"]] == ["Built the financing model", "Ran a team of 30", "Opened the store"]
 print("Resume import checks passed.")
