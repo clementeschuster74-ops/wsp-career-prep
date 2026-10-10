@@ -117,7 +117,21 @@ html, body { min-width: 0; }
 :root .coach-composer #coach-send:disabled { color: var(--color-muted-foreground); }
 /* The composer's tools (permissions, dictate, voice) read in Ink Strong, brighter than dark's shared icon grey. */
 :root .coach-composer #coach-permission { color: var(--color-ink-strong); }
-:root[data-wsp-theme="dark"] .coach-composer :is(#coach-mic, #coach-live):not(:disabled) .figma-icon { filter: brightness(0) invert(.96); }
+/* The Coach header tools and the Resume and Design tabs draw their icons in their labels' ink (Ink Strong, Foreground),
+   not dark's shared icon grey, which read dimmer than the words beside them. */
+:root[data-wsp-theme="dark"] :is(.coach-composer :is(#coach-mic, #coach-live), .coach-header .coach-toolbar-action) .figma-icon { filter: brightness(0) invert(.96); }
+:root[data-wsp-theme="dark"] .workspace-navigation > button:not([aria-current="page"]) > .figma-icon { filter: brightness(0) invert(.91); }
+/* Chat lists fade out over their own padding instead of slicing a line of text at an invisible edge. */
+:root :is(#coach-messages, #docs-messages) {
+  --fade-top: 20px; --fade-bottom: 20px;
+  mask-image: linear-gradient(transparent, currentColor var(--fade-top), currentColor calc(100% - var(--fade-bottom)), transparent);
+}
+:root #docs-messages { --fade-top: 8px; }
+:root #coach-messages:has(> .coach-empty-state:not([hidden])) { mask-image: none; }
+@media (max-width: 700px) { :root #coach-messages { --fade-top: 16px; --fade-bottom: 16px; } }
+@media screen and (max-height: 600px) { :root #coach-messages { --fade-bottom: 12px; } }
+/* While Coach replies they stay readable, only faded, instead of dropping to a dim grey. */
+:root[data-wsp-theme="dark"] .coach-composer :is(#coach-mic, #coach-live):disabled .figma-icon { opacity: .6; }
 @media (forced-colors: none) {
   :root #skip-resume-duplicate:checked { color: var(--button-primary-fg); border-color: var(--color-action); }
 }
