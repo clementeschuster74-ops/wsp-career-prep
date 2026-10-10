@@ -1,6 +1,6 @@
 # Resume Builder integration
 
-The WSP sidebar embeds the complete existing Resume Builder frontend, including structured resumes, complete DOCX documents, Coach, Design, Review, Networking, job tools, import and export. It preserves the original application logic and public assets. `embedded.css` only adapts chrome to the shared shell; document paper geometry remains owned by the original renderer.
+The WSP sidebar embeds the complete existing Resume Builder frontend, including structured resumes, complete DOCX documents, Coach, Design, Review, Networking, job tools, import and export. It preserves the original application logic and public assets. `embedded.css` only adapts chrome to the shared shell; document paper geometry remains owned by the original renderer. Its colors come from a mirror of `src/index.css` tokens (same names and values); `node resume-builder/check-design-tokens.mjs` fails when they drift or a rule hard-codes a color.
 
 ## Open the combined workspace
 
@@ -22,7 +22,7 @@ This is a full frontend integration, not an offline rewrite of the Python applic
 
 The copied frontend is approximately 50 MiB, including the 32 MiB SuperDoc engine/workers and synthetic resume corpus. Its exact files and hashes are in `manifest.json`. Distributing only the main HTML is insufficient for Resume Builder; share the whole project folder (the launcher installs the backend's dependencies on first run).
 
-The resume page allows framing only by the same origin. Open the compiled HTML through the launcher-selected HTTP origin, not directly as `file://` or from another preview port. Local Host and Origin checks are retained, and the gateway forwards `/api/` and `/fonts/` to the fixed Resume backend, and the separate `/coach-api/` namespace to the fixed Coach backend; it is not a general proxy.
+The resume page allows framing only by the same origin. Open the compiled HTML through the launcher-selected HTTP origin, not directly as `file://` or from another preview port. Local Host and Origin checks are retained, and the gateway forwards `/api/` and `/fonts/` to the fixed Resume backend, and the separate `/coach-api/` namespace to the fixed Coach backend; it is not a general proxy. Content-hashed bundles are cached as immutable, images and fonts for a day, and code and HTML revalidate on every load (API responses are never cached).
 
 The gateway routes interview `/api/drill`, `/api/session`, `/api/interview` and interview voice endpoints to the packaged API at18896. Build it with `npm run build:api`; provider keys remain server-side and the existing offline fallback remains available. GPT-Live voice is served by the gateway itself at `/coach-api/live/session` and `/coach-api/live/delegate` (`live_voice.py`); Resume's Gemini live voice is removed and its button hidden, while dictation stays. For a self-contained Render runtime, see the parent README and Dockerfile.
 
