@@ -1207,8 +1207,10 @@ def _docx_source_text(doc: Document, *, for_import: bool = False) -> str:
                         content = [line for line in lines_in(cell._tc, cell) if line.strip()]
                         size = max((run.font.size.pt for p in cell.paragraphs[:3] for run in p.runs if run.font.size), default=0)
                         cells.append((content, size))
-                    if any(len(content) > 2 for content, _ in cells):
-                        # Layout columns: start with the main heading, retaining paragraphs and nested tables.
+                    if any(len(content) > 2 or any(line.startswith("• ") for line in content) for content, _ in cells) or (
+                            cells and cells[0][0] and heading_kind(cells[0][0][0])):
+                        # Layout columns (several lines, list paragraphs or a section heading in a cell): start with
+                        # the main heading, retaining paragraphs and nested tables.
                         for content, _ in sorted(cells, key=lambda cell: -cell[1]):
                             lines.extend(content)
                     else:
@@ -1520,7 +1522,11 @@ def _pdf_page_text(page) -> str:
                if shape.get("fill") and 1 <= shape.get("width", 0) <= 8 and 1 <= shape.get("height", 0) <= 8]
     lines = _pdf_lines(words)
     output = []
-    for group in _pdf_columns(lines, page.width) or [words]:
+    groups = _pdf_columns(lines, page.width) or [words]
+    opener = lambda group: max(word["size"] for word in _pdf_lines(group)[0])
+    if len(groups) == 3 and opener(groups[2]) > 1.2 * opener(groups[1]):
+        groups = [groups[0], groups[2], groups[1]]  # the column that opens with the name (the largest text) reads first
+    for group in groups:
         group_lines = _pdf_lines(group)
         steps = sorted(b[0]["top"] - a[0]["top"] for a, b in zip(group_lines, group_lines[1:]))
         pitch = steps[len(steps) // 2] if steps else 0
