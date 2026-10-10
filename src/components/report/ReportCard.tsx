@@ -248,7 +248,7 @@ function nextStep(
       action: { label: 'Start', to: TEST_PATH },
     }
   for (const t of card.topics) {
-    const action = topicAction(t, progress.drills)
+    const action = topicAction(t, progress.drills, true)
     if (action)
       return {
         title: `Practice ${t.topic}`,
@@ -312,7 +312,13 @@ function WeakSpots({ weak }: { weak: Record<string, string[]> }) {
     </Panel>
   )
 }
-function topicAction(t: TopicGrade, drills: Record<string, DrillRecord>): Action | null {
+// A topic's next step. By topic opens the Question Bank filtered to those questions; Next step
+// (coach) opens the first of them with the Coach drilling it.
+function topicAction(
+  t: TopicGrade,
+  drills: Record<string, DrillRecord>,
+  coach = false,
+): Action | null {
   const g = t.toGoal
   if (t.done) return null
   const drill = (
@@ -321,9 +327,11 @@ function topicAction(t: TopicGrade, drills: Record<string, DrillRecord>): Action
     questions: Question[],
     patch: Partial<QuestionView>,
   ) => {
-    const first = [...questions].sort((a, b) =>
-      a.number.localeCompare(b.number, undefined, { numeric: true }),
-    )[0]
+    const first =
+      coach &&
+      [...questions].sort((a, b) =>
+        a.number.localeCompare(b.number, undefined, { numeric: true }),
+      )[0]
     const view = { ...ALL, yours: true, topic: t.topic, ...patch }
     return {
       label,
@@ -365,7 +373,7 @@ function topicAction(t: TopicGrade, drills: Record<string, DrillRecord>): Action
       reason: `Your average is under ${g.strength}. Start with your lowest score.`,
       to: questionsUrl(
         { ...ALL, yours: true, topic: t.topic, tiers: ['must-know'] },
-        lowest[0]?.number,
+        coach ? lowest[0]?.number : undefined,
         true,
       ),
     }
