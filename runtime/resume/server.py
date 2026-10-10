@@ -18,6 +18,7 @@ from coach_edits import validate as validate_coach_edits
 import coach_run
 import docs_service
 from render_process import CANCELLED, disconnected
+from ats_score import ats_block
 from document_io import (
     available_fonts,
     available_contact_delimiters,
@@ -490,10 +491,12 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(source_text, str):
                     raise ValueError("Audit source text must be text.")
                 assessment = ai_service.assessment_context(resume)
-                audit = audit_with_page_fit(resume, source_text)
-                self._send_json({**analyze_resume(resume, page_fit=audit["pageFit"], bullet_lines=audit["bulletLines"], bullet_layouts=audit["bulletLayouts"],
-                                                 as_of=assessment["asOfDate"]),
-                                 "assessmentContext": assessment, "audit": audit})
+                audit = audit_with_page_fit(resume, source_text, keep_pdf=True)
+                pdf = audit.pop("pdf", None)
+                analysis = analyze_resume(resume, page_fit=audit["pageFit"], bullet_lines=audit["bulletLines"], bullet_layouts=audit["bulletLayouts"],
+                                          as_of=assessment["asOfDate"])
+                ats = ats_block(resume, pdf, analysis["score"], audit["pageFit"], analysis["asOfDate"])
+                self._send_json({**analysis, "ats": ats, "assessmentContext": assessment, "audit": audit})
             elif path == "/api/job-match":
                 self._send_json(match_job(data.get("resume"), data.get("jobText", "")))
             elif path == "/api/tailor":

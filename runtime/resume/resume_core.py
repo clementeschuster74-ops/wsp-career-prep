@@ -856,6 +856,8 @@ CHECKLIST_HEURISTICS = {
     "short-bullet", "weak-opening", "weak-phrase", "no-measure", "duplicate-bullet",
     "limited-bullet-detail", "degree-capitalization", "honors-capitalization",
     "profile-section", "redundant-modeling-section", "transaction-context",
+    # Typography is a review item: parse problems cost points through the ATS read-back instead.
+    "bullet-right-edge",
 }
 # This catalog accounts for the existing rules; it does not introduce a second score.
 CHECKLIST_RULES = (
@@ -1202,8 +1204,8 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
     return {
         "score": 100 - penalty,
         "possible": 100,
-        "rulesetVersion": "resume-score-8",
-        "rubricVersion": "resume-score-8",
+        "rulesetVersion": "resume-score-9",
+        "rubricVersion": "resume-score-9",
         "checklistVersion": "resume-checklist-2",
         "checks": checks,
         "scoreKind": "objective-checks",
@@ -1218,7 +1220,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         "issues": issues,
         "counts": counts,
         "consistency": consistency,
-        "explanation": f"Objective checks start at 100 and subtract the listed rule deductions once. Critical missing essentials or placeholders cap this score at 59; unplaced text, malformed names or verified page overflow cap it at 39. Wording screens and requests to review detail, numbers or possible repetition do not deduct points. A high objective score does not establish strong content: AI content checks remain unassessed until a current assessment is available. The ceiling deduction reconciles to the total. Checked as of {today.isoformat()}; future roles do not need accomplishments yet. GPA, prestige and seniority do not determine this score. This is not an employer ATS score.",
+        "explanation": f"Objective checks start at 100 and subtract the listed rule deductions once. Critical missing essentials or placeholders cap this score at 59; unplaced text, malformed names or verified page overflow cap it at 39. Wording screens, bullet line-ending fit and requests to review detail, numbers or possible repetition do not deduct points. A high objective score does not establish strong content: AI content checks remain unassessed until a current assessment is available. The ceiling deduction reconciles to the total. Checked as of {today.isoformat()}; future roles do not need accomplishments yet. GPA, prestige and seniority do not determine this score. This is not an employer ATS score.",
     }
 
 
