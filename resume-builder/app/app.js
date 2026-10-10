@@ -6176,7 +6176,8 @@ function selectReorderNode(drag, nodeId) {
   $$(".is-dragging").forEach(item => item.classList.remove("is-dragging"));
   selectPreviewNode(nodeId);
   $(drag.focusSelector)?.closest(".preview-module, [data-selection-node]")?.classList.add("is-dragging");
-  toast(`Moving ${nodeName(nodeId)}. ${findNode(store.current(), nodeId)?.node.type === "bullet" ? "Bullets stay with their job. " : ""}Release to place; Escape to cancel.`);
+  // A drag shows no box: the instruction goes to the hidden live region; the line is the visual cue.
+  els.arrangeSelection.textContent = `Moving ${nodeName(nodeId)}. ${findNode(store.current(), nodeId)?.node.type === "bullet" ? "Bullets stay with their job. " : ""}Release to place; Escape to cancel.`;
 }
 
 // Hit-test the whole group, including gaps, instead of requiring a precise row hit.
