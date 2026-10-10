@@ -2325,10 +2325,12 @@ select {
     overflow-y: auto;
   }
 }
-/* Below tablet width each topic row stacks: the name, then level and score, then the bar with the
-   action's pill at its end. An empty score keeps its place; when nothing is practiced the score and
-   bar both drop out, so the pill moves up beside the level. */
-@media (max-width: 760px) {
+/* By topic follows its own card's width (a container): its section is 42px wider than the rows (the
+   card's border and padding), and the table needs 660px. Narrower, each topic row stacks: the name,
+   then level and score, then the bar with the action's pill at its end. An empty score keeps its
+   place; when nothing is practiced the score and bar both drop out, so the pill moves up beside the
+   level. */
+@container (max-width: 701px) {
   .report-topic-head {
     display: none;
   }
@@ -2348,6 +2350,10 @@ select {
   .report-topic > span:nth-of-type(2) {
     justify-self: end;
   }
+  /* "Avg" labels the score once the header is gone */
+  .report-topic > span:nth-of-type(2) > :nth-child(2) {
+    display: inline;
+  }
   .report-topic > span[data-empty] {
     visibility: hidden;
   }
@@ -2359,14 +2365,23 @@ select {
     min-height: 44px;
   }
 }
+/* Phones up to about 400px: a narrower action column leaves the level room. */
+@container (max-width: 381px) {
+  .report-topic {
+    grid-template-columns: minmax(0, 1fr) minmax(max-content, 8.5rem);
+  }
+}
 /* The smallest phones give the level its full width: the bar and the pill take their own lines. */
-@media (max-width: 359px) {
+@container (max-width: 335px) {
   .report-topic {
     grid-template-columns: minmax(0, 1fr) auto;
   }
   .report-topic > span:nth-of-type(3),
   .report-topic > span:last-child {
     grid-column: 1 / -1;
+  }
+  .report-topic > span[data-empty] {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

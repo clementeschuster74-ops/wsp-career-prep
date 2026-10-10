@@ -137,7 +137,7 @@ function Dashboard() {
         <WeakSpots weak={weak} />
       </div>
 
-      <Panel id="topics-title" title="By topic" className="mt-8">
+      <Panel id="topics-title" title="By topic" className="@container mt-8">
         <p className="text-[12px] text-card-body">
           Each topic on your list and its next step toward {LEVELS[LEVELS.length - 1]}.
         </p>
@@ -433,7 +433,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
           className="text-[13px] text-ink tabular-nums"
         >
           <span className="sr-only">Average score </span>
-          <span aria-hidden="true" className="hidden text-muted max-[760px]:inline">
+          <span aria-hidden="true" className="hidden text-muted">
             Avg{' '}
           </span>
           {avg === null ? (
