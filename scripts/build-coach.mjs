@@ -192,6 +192,8 @@ assert.equal(sha256(adaptedApp), '379f6af9d2a55c59d2891d6001e424b1b3ae9fb12f27b8
 for (const [before, after] of [
   ['const [view, setView] = useState<ViewName>("practice");', 'const [view, setView] = useState<ViewName>(() => new URLSearchParams(window.location.search).get("view") === "coach" ? "coach" : "practice");'],
   ['const [coachFeatureRequested, setCoachFeatureRequested] = useState(false);', 'const [coachFeatureRequested, setCoachFeatureRequested] = useState(view === "coach");'],
+  // The workspace serves the same logo under the Resume Builder; /assets/ is not served.
+  ['src="/assets/brand/wsp-logo-reverse.svg"', 'src="/resume-builder/assets/brand/wsp-logo-reverse.svg"'],
 ]) {
   assert.equal(adaptedApp.split(before).length, 2, 'Coach direct-entry boundary changed.');
   adaptedApp = adaptedApp.replace(before, after);
