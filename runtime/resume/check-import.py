@@ -467,4 +467,23 @@ assert [(item.get("title"), len(item["bullets"])) if item["type"] == "transactio
     ("Sale of Corvane Pumps to Hesketh Group ($900 million)", 2), ("Carve-out of Tallis Controls from Varden Group ($400 million)", 1), "Supervise two associates"], role["bullets"]
 assert [bullet["text"] for bullet in deals["bullets"]] == ["$900 million sale of Corvane Pumps (2025)", "$400 million carve-out of Tallis Controls (2024)"], deals
 assert [section["title"] for section in resume["sections"]] == ["Personal information", "Experience", "Skills"], [section["title"] for section in resume["sections"]]
+# A one-line PDF ('Employer, City — Title, Group' and dates) with bullets drawn as dots, a dot icon before the city,
+# deal titles dated '(closed ...)', a later 'Title, Group' line at the same firm, and a bullet wrapped inside its date.
+raw = io.BytesIO()
+pdf = canvas.Canvas(raw, pagesize=(612, 792))
+rows = [("", NAME, ""), ("dot", CITY, ""), ("", f"{PHONE} | {EMAIL}", ""), ("", "PROFESSIONAL EXPERIENCE", ""),
+        ("", "Marlow Street Capital, New York, NY — Investment Banking Senior Analyst, Industrials", "July 2025 – Present"),
+        ("", "$900 million sale of Corvane Pumps to a strategic buyer (closed March 2026)", ""), ("", "– Built the operating model and ran diligence", ""),
+        ("dot", "Run the modeling bootcamp for incoming analysts", ""), ("", "Investment Banking Analyst, Industrials", "July 2023 – June 2025"),
+        ("dot", "Built trading comps for a $300 million acquisition that signed in October", ""), ("", "2022", "")]
+for y, (mark, text, date) in enumerate(rows):
+    pdf.setFont("Helvetica", 10); pdf.drawString(60, 740 - 16 * y, text); pdf.drawRightString(560, 740 - 16 * y, date)
+    if mark:
+        pdf.circle(52, 743 - 16 * y, 1.5, stroke=0, fill=1)
+pdf.save()
+resume, _ = document_io._parse_pdf(raw.getvalue(), "one-line.pdf", fit=False)
+assert fields(resume)[0]["address"] == CITY and resume["source"]["unread"] == [], (fields(resume)[0], resume["source"]["unread"])
+assert entries(resume) == [("Marlow Street Capital", "Investment Banking Senior Analyst, Industrials", "July 2025 - Present"),
+                           ("Marlow Street Capital", "Investment Banking Analyst, Industrials", "July 2023 - June 2025")], entries(resume)
+assert fields(resume)[2][1]["bullets"][0]["text"].endswith("in October 2022"), fields(resume)[2][1]["bullets"]
 print("Resume import checks passed.")

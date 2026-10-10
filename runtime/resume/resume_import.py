@@ -168,6 +168,8 @@ def line_date(text: str):
             continue  # inside a remark: 'Senior Associate (Associate 2021 – 2023)' is a title, not the dates
         opens = not before.strip() or re.search(r"(?:\t|\s{2}|[|·•])\s*$", before)
         closes = not after.strip(" .;,)") or re.match(r"\s*(?:\t|\s{2}|[|·•])", after)
+        if re.match(r"\(?(?:closed|signed)\b", match.group(), re.I) and not (opens and closes):
+            continue  # a deal's date in its title ('$850 million take-private (signed August 2026)'), not an entry's
         if opens or closes or re.search(r"(?:[,(–—-])\s*$", before):
             found.append((not (opens and closes), match))
     return min(found, key=lambda pair: pair[0])[1] if found else None
@@ -375,8 +377,9 @@ def _items(source: _Source, indexes: list[int]) -> list[dict]:
         if previous and item["kind"] in {"head", "desc", "date"} and previous["kind"] in {"bullet", "desc", "detail", "head"} and single(item["text"]):
             ending = previous["text"].rstrip()
             continued = ending.endswith((",", "&", "/", "-", " and", " of", " to", " the", " with", " for", " in")) or ending.count("(") > ending.count(")")
-            if item["kind"] == "date":  # a sentence wrapped before its date: '... announced in' / 'March 2025'
-                wrapped = previous["kind"] in {"bullet", "desc"} and continued
+            if item["kind"] == "date":  # a sentence wrapped before or inside its date: '... announced in' / 'March 2025', '... in October' / '2022'
+                wrapped = previous["kind"] in {"bullet", "desc"} and (continued or bool(re.search(rf"\b{MONTH_PATTERN}\.?$", ending)
+                                                                                    and re.fullmatch(r"(?:19|20)\d{2}", item["text"])))
             elif previous["kind"] == "head":  # a header wrapped onto the next line: 'BBA in Accounting, Minor in' / 'Economics'
                 wrapped = item["kind"] == "head" and single(ending) and (continued or item["text"][:1].islower() or (  # or a name's last word: '... Coldwater Community' / 'College'
                     len(item["text"].split()) == 1 and (_SCHOOL.search(item["text"]) or _keyword_score(item["text"], _ORG_WORDS))))
@@ -767,7 +770,7 @@ def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
     band, blocks, position, opener = [], [], 0, None
     while position < len(nonblank):
         line = lines[nonblank[position]]
-        if heading_kind(line) or TRANSACTION_HEADING.match(line) or _BULLET.match(line) and not _is_contact(line):
+        if heading_kind(line) or TRANSACTION_HEADING.match(line) or _BULLET.match(line) and not _is_contact(line) and not is_location(_BULLET.sub("", line)):
             break
         if opens_entry(position):
             first = nonblank[position]
