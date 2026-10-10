@@ -4,6 +4,7 @@ from threading import Lock
 from time import monotonic
 import secrets
 
+import ai_privacy
 import ai_service as ai
 import coach_edits as edits
 from resume_core import validate_resume, text_fragments
@@ -169,7 +170,8 @@ def step(data):
         run["busy"] = True
     try:
         _remaining(run)
-        result = _advance(run)
+        with ai_privacy.scope(run["data"]["resume"]):
+            result = _advance(run)
         if result.get("state") in {"ready", "complete"} and ai.public_reply_stream_active():
             result = _final_reply(run, result)
         _remaining(run)

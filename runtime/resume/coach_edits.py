@@ -7,7 +7,7 @@ from time import monotonic
 import ai_service as ai
 from document_io import LayoutOverflow, build_pdf, bullet_line_count, bullet_pdf_layout
 from resume_core import DESIGN_FIELDS, MAX_FIELD_CHARS, activity_owner, find_node, iter_nodes, resolve_design, validate_formatting, validate_resume
-from resume_vision import capture_resume
+from ai_privacy import capture_resume
 from line_refine import rewrite_node, fits_margin
 
 RENAME_SCHEMA = ai.strict_object({
@@ -218,9 +218,9 @@ wording or the selected item; ask if ambiguous. Never remove personal details
 or a whole section with this operation.
 set_visibility shows or hides an existing section or item only when explicitly
 requested. Keep hidden content intact. Never hide a fact to solve page fit.
-For personal contact fields and skills rows, replace_field may set an exact
-value supplied in the latest request. Cite source-notes; never infer a new
-name, contact detail, credential or skill. For a partial addition to a skills
+For skills rows, replace_field may set an exact value supplied in the latest
+request. Cite source-notes; never infer a new credential or skill. Contact
+details are masked and protected: never target personal fields. For a partial addition to a skills
 row, preserve the existing items and use only the exact new term supplied.
 set_formatting changes an existing Design control in presentation.format. Use it
 when the user requests a formatting change, including a general request to fix
@@ -525,7 +525,9 @@ def exact_user_field(resume: dict, raw: dict, request: str, selected_id: str | N
     field, value = raw["field"], raw["value"]
     requested = lambda part: bool(re.search(r"(?<!\w)" + re.escape(part) + r"(?!\w)", request, re.I))
     clearing = value == "" and bool(re.search(r"\b(?:clear|remove|delete)\b", request, re.I))
-    if (node.get("type") not in {"personal", "labeled"} or field not in ai.EDITABLE_FIELDS[node["type"]]
+    if node.get("type") == "personal":
+        raise ai.AIError("AI_CONTACT_PROTECTED", "Edit contact details in Personal information. Coach never sees or changes them.", 422)
+    if (node.get("type") != "labeled" or field not in ai.EDITABLE_FIELDS[node["type"]]
             or parent is None or node["id"] not in ai.visible_node_ids(resume)
             or raw["evidence_ids"] != ["source-notes"] or not isinstance(value, str)
             or (not value and not clearing) or value != value.strip() or len(value) > 500

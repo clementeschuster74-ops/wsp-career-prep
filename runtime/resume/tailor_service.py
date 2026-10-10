@@ -4,6 +4,7 @@ from itertools import groupby
 import json
 import re
 
+import ai_privacy
 import ai_service as ai
 from document_io import LayoutOverflow, build_pdf, bullet_line_count
 from resume_core import LIMITS, PLACEHOLDER_VALUE, find_node, iter_nodes, validate_resume, visible_node_ids
@@ -106,6 +107,7 @@ def _fact_sequence(text: str) -> list[str]:
             if word not in {"a", "an", "the"}]
 
 
+@ai_privacy.private
 def tailor_resume(data: dict) -> dict:
     resume = validate_resume(data.get("resume"))
     job_text = data.get("jobText")
