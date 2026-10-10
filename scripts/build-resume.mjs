@@ -58,6 +58,7 @@ if (!application.includes(voiceCleanup)) throw new Error('Resume voice cleanup c
 const navigationAnchor = '    selectTab("content", { activateWorkspace: false });';
 if (application.split(navigationAnchor).length !== 2) throw new Error('Resume init contract changed; review workspace navigation.');
 await cp(resolve(root, 'resume-builder/navigation.mjs'), resolve(target, 'wsp-navigation.mjs'));
+await cp(resolve(root, 'resume-builder/ats-score.mjs'), resolve(target, 'wsp-ats-score.mjs'));
 await writeFile(resolve(target, 'app.js'), 'import { installWorkspaceNavigation } from "./wsp-navigation.mjs";\n' + application
   .replace('editor: { default: 560, min: 300, max: 560', 'editor: { default: 380, min: 300, max: 560')
   .replace(navigationAnchor, '    installWorkspaceNavigation({ docsWorkspace, crmWorkspace, store, flushFields: () => bulletEditors?.flush({ wait: true }), openResumeLibrary, cancelVoice: () => voiceSession?.cancel(), reportError: error => { docsWorkspace.reportError(error); toast(error.message, "error"); } });\n' + navigationAnchor)
