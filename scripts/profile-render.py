@@ -61,12 +61,12 @@ def render():
             os.environ['PORT'] = '18895'
             from resume_vision import capture_resume
             library = json.loads((ROOT / "resume-builder/app/assets/test-resumes/demo-library.json").read_text())
-            resume = next(item for item in library["resumes"] if item["id"] == library["defaultResumeId"])
+            resume = next(item for item in library["resumes"] if item["id"] == library["activeResumeId"])
             result = capture_resume(resume)
             emit("result", imageBytes=len(base64.b64decode(result["image"].split(",", 1)[1])),
                  width=result["width"], height=result["height"], bullets=len(result["bullets"]))
         else:
-            raw = (ROOT / "resume-builder/app/assets/test-resumes/06-score-10-marcus-lee-investment-banking-analyst.docx").read_bytes()
+            raw = (ROOT / "resume-builder/app/assets/test-resumes/01-avery-lin.docx").read_bytes()
             data = {"document": {"data": base64.b64encode(raw).decode(), "sha256": hashlib.sha256(raw).hexdigest(), "revision": "1"},
                     "allowMultipage": True, "image": True}
             origin = "http://127.0.0.1:18895"
