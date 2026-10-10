@@ -197,8 +197,8 @@ for your role, with every question one tab away under **All questions**.
 
 ### The question page
 
-- A study card: the breadcrumb (topic / section / number), difficulty and the **last score**
-  ("Last score 7/10" or "Not yet scored"), then the question, large and centered.
+- A study card: the breadcrumb (topic / section / number) and difficulty, then the question, large
+  and centered.
 - **Reveal answer** (or **Space**) shows the ideal answer, the other ways it's asked ("Also asked
   as") and the key points. The answer starts hidden on every question so you test yourself first.
 - **Mastered**, **Weak** and **Star** beside it, and a **…** menu with **Report a problem** (sent
