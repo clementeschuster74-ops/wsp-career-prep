@@ -458,14 +458,16 @@ def validate_resume(resume: Any) -> dict[str, Any]:
     if "sha256" in source or "sizeBytes" in source:
         if not isinstance(source.get("sha256"), str) or not re.fullmatch(r"[0-9a-fA-F]{64}", source["sha256"]) or type(source.get("sizeBytes")) is not int or not 1 <= source["sizeBytes"] <= LIMITS["maxImportSourceBytes"]:
             raise ValueError("Resume source provenance is malformed.")
-    # Parts the importer couldn't read: contact or an existing section, each once, with a short plain reason.
+    # Parts the importer couldn't read: contact or a section, with a short plain reason. A malformed list is
+    # rejected; an entry for a deleted section, or a repeat, is dropped so it can never block a save.
     unread = source.get("unread", [])
-    parts = ["contact", *(section.get("id") for section in resume["sections"] if isinstance(section, dict))]
-    if not isinstance(unread, list) or len(unread) > 20 or any(
-            not isinstance(item, dict) or set(item) != {"part", "reason"} or item["part"] not in parts for item in unread) or len({item["part"] for item in unread}) < len(unread):
+    if not isinstance(unread, list) or len(unread) > 20 or any(not isinstance(item, dict) or set(item) != {"part", "reason"} or not isinstance(item["part"], str) for item in unread):
         raise ValueError("Resume source unread parts are malformed.")
     for item in unread:
         _validate_text(item["reason"], "Unread reason", required=True, limit=200)
+    if unread:
+        parts = {"contact", *(section.get("id") for section in resume["sections"] if isinstance(section, dict) and isinstance(section.get("id"), str))}
+        source["unread"] = [item for index, item in enumerate(unread) if item["part"] in parts and item["part"] not in {seen["part"] for seen in unread[:index]}]
     flags = resume.get("reviewFlags", [])
     if not isinstance(flags, list):
         raise ValueError("Resume review flags must be a list.")
