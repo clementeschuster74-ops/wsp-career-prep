@@ -119,7 +119,7 @@ execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-runt
 execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-native-search.patch'], { cwd: root });
 // These are authoritative release sources, not upstream snapshots. The Coach's question data
 // is generated from the main Question Bank by build-coach.mjs.
-for (const file of ['render_process.py', 'ai_privacy.py', 'ats_score.py', 'resume_import.py', 'chromium-renderer.mjs', 'snapshot_document.mjs', 'snapshot_resume.mjs', 'scripts/verify-renderer.mjs']
+for (const file of ['render_process.py', 'ai_privacy.py', 'ats_score.py', 'content_checks.py', 'resume_import.py', 'chromium-renderer.mjs', 'snapshot_document.mjs', 'snapshot_resume.mjs', 'scripts/verify-renderer.mjs']
   .map(file => `resume/${file}`).concat(SERVER_FILES.map(file => `coach/src/data/${file}`))) {
   const bytes = await readFile(resolve(root, 'runtime', file));
   inventory.push({ path: file, sourceSha256: createHash('sha256').update(bytes).digest('hex') });
