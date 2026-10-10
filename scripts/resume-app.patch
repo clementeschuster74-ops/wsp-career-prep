@@ -1,5 +1,5 @@
 diff --git a/app.js b/app.js
-index 715acb7..d51c322 100644
+index 715acb7..e086de1 100644
 --- a/app.js
 +++ b/app.js
 @@ -1,9 +1,10 @@
@@ -10,7 +10,7 @@ index 715acb7..d51c322 100644
  import { CoachStorage } from "./coach-storage.mjs";
  import { DESIGN_FIELDS, resolveDesign, validDesignValue, bulletMarker, contactDelimiter, displayEntryDate, experienceGroups } from "./presentation.mjs";
 -import { ResumeStore, STORAGE_KEY, childCollection, deepClone, editorItemHidden, findNode, moveDestination, uid } from "./state.mjs";
-+import { ResumeStore, STORAGE_KEY, childCollection, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid } from "./state.mjs";
++import { ResumeStore, STORAGE_KEY, childCollection, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid, unreadParts } from "./state.mjs";
  import { measureBulletLayout, marginFits, renderedTextLines } from "./bullet-layout.mjs";
  import { renderBulletEditor, bindBulletEditors, readBulletEditor } from "./bullet-editor.mjs";
  import { renderInlineFormat, normalizeBulletFormatting, safeInlineHref } from "./inline-format.mjs";
@@ -50,7 +50,33 @@ index 715acb7..d51c322 100644
      error.code = payload.error?.code || "REQUEST_FAILED";
      error.status = response.status;
      error.details = payload.error || {};
-@@ -471,7 +476,7 @@ function itemActions(node, { allowHide = true, allowDelete = true } = {}) {
+@@ -314,9 +319,15 @@ function toast(message, state = "") {
+   els.toast.dataset.state = state;
+   els.toast.hidden = false;
+   clearTimeout(toast.timer);
++  toast.at = performance.now();
+   toast.timer = setTimeout(() => { els.toast.hidden = true; }, 5000);
+ }
+ 
++// Leaving a tab or view drops an earlier message; one raised by the same action stays.
++function dismissStaleToast() {
++  if (performance.now() - (toast.at || 0) > 600) els.toast.hidden = true;
++}
++
+ function setStatus(element, message, state = "") {
+   const changed = element.textContent !== message;
+   if (element.id === "import-state") {
+@@ -447,7 +458,8 @@ function fieldControl(node, field, label, { multiline = false, placeholder = "",
+ function editorNodeLabel(node, maxLength = Array.isArray(node.entries) ? Infinity : 80) {
+   if (node.type === "bullet" && (!node.text?.trim() || isBulletGuide(node.text))) return "New bullet";
+   if (node.type === "labeled" && !node.label && !node.value) return "New label";
+-  return cleanInline(node.organization || node.title || node.label || node.name || node.role || node.text || node.value || (node.type === "bullet" ? "Empty bullet" : node.type) || "item").slice(0, maxLength);
++  const label = cleanInline(node.organization || node.title || node.label || node.name || node.role || node.text || node.value || (node.type === "bullet" ? "Empty bullet" : node.type) || "item");
++  return label.length > maxLength ? `${label.slice(0, maxLength - 1).trimEnd()}…` : label;
+ }
+ 
+ function itemVisibility(node, label = editorNodeLabel(node)) {
+@@ -471,20 +483,20 @@ function itemActions(node, { allowHide = true, allowDelete = true } = {}) {
      <button type="button" class="quiet icon-button" data-action="item-options" data-node-id="${id}" popovertarget="actions-${id}" aria-label="Actions for ${escapedTarget}" title="Actions for ${escapedTarget}"><img class="figma-icon" src="assets/figma/item-more.svg" width="18" height="18" alt="" aria-hidden="true" /></button>
      <div id="actions-${id}" class="item-action-menu" popover role="group" aria-label="Actions for ${escapedTarget}">
        ${node.type === "bullet" ? `<button type="button" class="quiet compact" data-action="duplicate-bullet" data-node-id="${id}" aria-label="Duplicate bullet: ${escapedTarget}"><img class="figma-icon" src="assets/figma/menu-duplicate.svg" width="20" height="20" alt="" aria-hidden="true" />Duplicate bullet</button>` : ""}
@@ -59,7 +85,13 @@ index 715acb7..d51c322 100644
        ${node.type === "bullet" && source?.parent?.type === "experience" ? `<button type="button" class="quiet compact" data-action="group-bullet" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10m3 0 3 3-3 3"/></svg>Move into transaction experience</button>` : ""}
        ${allowDelete ? `<button type="button" class="quiet compact danger" data-action="remove" data-node-id="${id}" aria-label="Delete ${escapedTarget}">${node.type === "bullet" ? '<img class="figma-icon" src="assets/figma/menu-delete.svg" width="20" height="20" alt="" aria-hidden="true" />' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg>'}${Array.isArray(node.entries) ? "Delete section" : node.type === "bullet" ? "Delete bullet" : "Delete item"}</button>` : ""}
      </div>
-@@ -484,7 +489,7 @@ function editorDisclosure(node, content, { className = "entry-editor", label = e
+   </div>`;
+ }
+ 
+-function editorDisclosure(node, content, { className = "entry-editor", label = editorNodeLabel(node), quickActions = "" } = {}) {
++function editorDisclosure(node, content, { className = "entry-editor", label = editorNodeLabel(node), quickActions = "", notice = "" } = {}) {
+   const section = Array.isArray(node.entries);
+   const bulletIndex = node.type === "bullet" ? childCollection(store.current(), node.id)?.list.filter(item => item.type === "bullet").findIndex(item => item.id === node.id) : -1;
    // ponytail: 24 characters is a conservative narrow-row hint; measure fit if localized titles need finer handling.
    return `<article class="${className} draggable ${editorItemHidden(node) ? "is-hidden" : ""}"${section && label.length > 24 ? ' data-long-title' : ''} data-draggable-node="${escapeHtml(node.id)}" data-selection-node="${escapeHtml(node.id)}" data-surface="editor">
      <details class="editor-disclosure ${section ? "section-editor" : "entry-disclosure"}" data-draggable-node="${escapeHtml(node.id)}"${openNodes().has(node.id) ? " open" : ""}>
@@ -68,7 +100,69 @@ index 715acb7..d51c322 100644
          <strong${section ? ` title="${escapeHtml(label)}"` : ""}>${node.type === "bullet" ? `<span class="bullet-heading-label">Bullet ${bulletIndex + 1}</span><span class="bullet-heading-preview">${escapeHtml(label)}</span>` : escapeHtml(label)}</strong>
          <span class="disclosure-chevron" aria-hidden="true"></span>
        </summary>
-@@ -631,7 +636,7 @@ function renderResumeLibrary() {
+@@ -493,6 +505,7 @@ function editorDisclosure(node, content, { className = "entry-editor", label = e
+     ${section ? `<span class="section-name-field" hidden><input class="section-title-input" type="text" aria-label="Section title" data-node-id="${escapeHtml(node.id)}" data-field="title" data-surface="editor" value="${escapeHtml(node.title)}" /></span>` : ""}
+     ${itemActions(node, { allowHide: node.type !== "bullet" })}
+     ${quickActions}
++    ${notice}
+   </article>`;
+ }
+ 
+@@ -507,11 +520,11 @@ function bulletEditor(bullet, parentType) {
+       ["edit-bullet", "Edit bullet", '<path d="m16 3 5 5-12 12H4v-5L16 3Zm-2 2 5 5"/>'],
+       ["copy-bullet", "Copy bullet"],
+       ["toggle-hidden"],
+-      ["ai-target", "Rewrite with AI"],
++      ...bootstrap.ai.configured ? [["ai-target", "Rewrite with AI"]] : [],
+     ].map(([action, label, path]) => action === "toggle-hidden" ? itemVisibility(bullet) : `<button type="button" class="quiet icon-button${action === "ai-target" ? " bullet-quick-ai" : ""}" data-action="${action}" data-node-id="${id}" aria-label="${label}: ${target}" title="${label}">${action === "copy-bullet" ? '<img class="figma-icon" src="assets/figma/bullet-copy.svg" width="18" height="18" alt="" aria-hidden="true" />' : action === "ai-target" ? '<span class="workspace-coach-icon" aria-hidden="true"></span>' : glyph(path)}${action === "ai-target" ? '<span>Rewrite with AI</span>' : ""}</button>`).join("")}
+   </div>`;
+   return editorDisclosure(bullet, `
+-    ${renderBulletEditor(bullet, { scope: store.current().id, defaultAlign: activeDesign?.format.bulletAlign || "left" })}
++    ${renderBulletEditor(bullet, { scope: store.current().id, defaultAlign: activeDesign?.format.bulletAlign || "left", ai: !!bootstrap?.ai?.configured })}
+     ${level}
+   `, { className: "bullet-editor", label: editorNodeLabel(bullet, Infinity), quickActions });
+ }
+@@ -520,7 +533,7 @@ function addBulletControls(entry) {
+   const id = escapeHtml(entry.id);
+   return `<div class="add-bullet-controls" role="group" aria-label="Add content to ${escapeHtml(editorNodeLabel(entry))}">
+     <button type="button" class="secondary compact" data-action="add-bullet" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add bullet</button>
+-    <button type="button" class="quiet compact" data-action="write-bullets" data-node-id="${id}"><span class="workspace-coach-icon" aria-hidden="true"></span>Write with AI</button>
++    ${bootstrap.ai.configured ? `<button type="button" class="quiet compact" data-action="write-bullets" data-node-id="${id}"><span class="workspace-coach-icon" aria-hidden="true"></span>Write with AI</button>` : ""}
+     ${entry.type === "experience" ? `<button type="button" class="quiet compact" data-action="add-transaction" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v14h5M4 8h5M12 8h8M12 17h8"/></svg>Add transaction experience</button>` : ""}
+   </div>`;
+ }
+@@ -582,7 +595,29 @@ function sectionEditor(section) {
+   return editorDisclosure(section, `
+       <div class="entries">${entries || `<p class="empty-state">No entries yet.</p>`}</div>
+       ${addControls ? `<div class="add-row">${addControls}</div>` : ""}
+-  `, { className: "section-editor-row", label: section.title || "Untitled section" });
++  `, { className: "section-editor-row", label: section.title || "Untitled section", notice: unreadNotice(section) });
++}
++
++// The importer couldn't read this part (source.unread). Paste is the one main way out; AI import
++// re-reads this file's text when AI is on and the text is still here; "I've fixed it" clears the flag.
++function unreadNotice(section) {
++  const part = section.type === "personal" ? "contact" : section.id;
++  if (!unreadParts(store.current()).some(item => item.part === part)) return "";
++  const ai = bootstrap.ai.configured && activeImportLineage()?.parsedText;
++  return `<div class="unread-notice" data-unread-part="${escapeHtml(part)}">
++    <p>Couldn’t read this section from your file.</p>
++    <div class="unread-actions">
++      <button type="button" class="secondary compact" data-unread-action="paste">Paste text instead</button>
++      ${ai ? '<button type="button" class="quiet compact" data-unread-action="ai">Try AI import</button>' : ""}
++      <button type="button" class="quiet compact" data-unread-action="fixed">I’ve fixed it</button>
++    </div>
++  </div>`;
++}
++
++// An edited part is no longer unread (state.mjs clears it); its notice goes without a re-render.
++function syncUnreadNotices() {
++  const parts = new Set(unreadParts(store.current()).map(item => item.part));
++  $$(".unread-notice", els.editorSections).forEach(notice => { if (!parts.has(notice.dataset.unreadPart)) notice.remove(); });
+ }
+ 
+ function libraryKind(resume) {
+@@ -631,7 +666,7 @@ function renderResumeLibrary() {
    }
    els.resumeLibraryPanel.setAttribute("aria-labelledby", `resume-library-tab-${resumeLibraryTab}`);
    const query = cleanInline(els.resumeLibrarySearch.value).toLocaleLowerCase();
@@ -77,7 +171,7 @@ index 715acb7..d51c322 100644
    const label = resumeLibraryTab === "tailored" ? "tailored" : "base";
    els.resumeLibraryResults.textContent = query
      ? `${resumes.length} ${label} resume${resumes.length === 1 ? " matches" : "s match"} “${els.resumeLibrarySearch.value.trim()}”.`
-@@ -640,15 +645,16 @@ function renderResumeLibrary() {
+@@ -640,29 +675,30 @@ function renderResumeLibrary() {
      const active = resume.id === store.data.activeResumeId;
      const id = escapeHtml(resume.id);
      const title = escapeHtml(resume.title || "Untitled resume");
@@ -86,18 +180,20 @@ index 715acb7..d51c322 100644
 +    const isDefault = !example && resume.id === store.data.defaultResumeId;
      return `<article class="resume-library-card${active ? " is-current" : ""}">
 -      <button type="button" class="resume-library-card-open" data-library-open="${id}" title="${title}" aria-label="${escapeHtml(`${active ? "Continue editing" : "Open resume"}: ${resume.title || "Untitled resume"}`)}"${active ? ' aria-current="page"' : ""}>
-+      <button type="button" class="resume-library-card-open" data-library-open="${id}" title="${title}" aria-label="${escapeHtml(`${active ? "Continue editing" : example ? "Open example resume" : "Open resume"}: ${resume.title || "Untitled resume"}`)}"${active ? ' aria-current="page"' : ""}>
++      <button type="button" class="resume-library-card-open" data-library-open="${id}" title="${title}" aria-label="${escapeHtml(`${example ? "Open example resume" : active ? "Continue editing" : "Open resume"}: ${resume.title || "Untitled resume"}`)}"${active ? ' aria-current="page"' : ""}>
          ${libraryPreview(resume)}
          ${isDefault ? '<span class="library-default"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>Default</span>' : ""}
          <span class="resume-library-card-copy">
            <strong>${title}</strong>
            ${resume.target?.role || resume.target?.company ? `<span class="library-target">${escapeHtml([resume.target.role, resume.target.company].filter(Boolean).join(" · "))}</span>` : ""}
 -          <span class="library-card-meta"><span class="library-edited">${escapeHtml(libraryDate(resume.updatedAt))}</span></span>
-+          <span class="library-card-meta">${example ? '<span class="library-example">Example</span>' : ""}<span class="library-edited">${escapeHtml(libraryDate(resume.updatedAt))}</span></span>
++          <span class="library-card-meta">${example ? '<span class="library-example">Example</span>' : `<span class="library-edited">${escapeHtml(libraryDate(resume.updatedAt))}</span>`}</span>
          </span>
        </button>
        <div class="library-card-actions" role="group" aria-label="Actions for ${title}">
-@@ -657,12 +663,12 @@ function renderResumeLibrary() {
+-        <button type="button" class="quiet library-card-tailor" data-library-action="tailor" data-resume-id="${id}" aria-label="Tailor ${title} for a job"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11 4 4L8 24M15 3v4m-2-2h4M6 5v4M4 7h4m13 10v4m-2-2h4" transform="translate(0 -2)"/></svg><span>Tailor for job</span></button>
++        ${bootstrap.ai.configured || resume.documentRef ? `<button type="button" class="quiet library-card-tailor" data-library-action="tailor" data-resume-id="${id}" aria-label="Tailor ${title} for a job"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11 4 4L8 24M15 3v4m-2-2h4M6 5v4M4 7h4m13 10v4m-2-2h4" transform="translate(0 -2)"/></svg><span>Tailor for job</span></button>` : ""}
+         <button type="button" class="quiet" data-library-action="copy" data-resume-id="${id}" aria-label="Duplicate ${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/></svg><span>Duplicate</span></button>
          <button type="button" class="secondary library-card-preview" data-library-action="preview" data-resume-id="${id}" aria-label="Preview ${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
          <button type="button" class="quiet icon-button library-card-more" data-action="item-options" popovertarget="library-actions-${id}" aria-label="More actions for ${title}" title="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
          <div id="library-actions-${id}" class="item-action-menu library-action-menu" popover role="group" aria-label="More actions for ${title}">
@@ -112,12 +208,12 @@ index 715acb7..d51c322 100644
    libraryThumbnailObserver?.disconnect();
    libraryThumbnailObserver = new IntersectionObserver(entries => {
      for (const entry of entries) {
-@@ -715,15 +721,17 @@ async function openLibraryResume(resumeId) {
+@@ -715,15 +751,17 @@ async function openLibraryResume(resumeId) {
    els.resumeLibraryDialog.close();
  }
  
 -async function openNewResumeDialog() {
-+async function openNewResumeDialog({ importOnly = false } = {}) {
++async function openNewResumeDialog({ importOnly = false, returnFocus = null } = {}) {
    try { await docsWorkspace?.flush(); } catch (error) { docsWorkspace.reportError(error); return; }
    if (els.newDialog.open) return;
    setHeaderToolsOpen(false);
@@ -133,7 +229,7 @@ index 715acb7..d51c322 100644
    newResumeFile = null;
    delete $("#new-resume-composer").dataset.dragActive;
    syncNewResumeSource();
-@@ -733,12 +741,12 @@ async function openNewResumeDialog() {
+@@ -733,12 +771,12 @@ async function openNewResumeDialog() {
      pasteImportController?.abort();
      if (els.standardizeDialog.open) {
        if (fromLibrary) els.standardizeDialog.addEventListener("close", () => {
@@ -144,11 +240,11 @@ index 715acb7..d51c322 100644
      }
      if (store.data.activeResumeId === activeResumeId) {
 -      (fromLibrary ? els.resumeLibraryNew : els.toggleHeaderTools).focus({ preventScroll: true });
-+      (fromLibrary ? invoker : els.toggleHeaderTools).focus({ preventScroll: true });
++      (fromLibrary ? invoker : returnFocus || els.toggleHeaderTools).focus({ preventScroll: true });
        return;
      }
      resumeLibraryReturnFocus = null;
-@@ -749,14 +757,21 @@ async function openNewResumeDialog() {
+@@ -749,14 +787,21 @@ async function openNewResumeDialog() {
    }, { once: true });
  }
  
@@ -175,7 +271,7 @@ index 715acb7..d51c322 100644
    setStatus(els.importState, "", "idle");
  }
  
-@@ -957,7 +972,6 @@ async function standardizeFromResumeLibrary(files, { title = "" } = {}) {
+@@ -957,7 +1002,6 @@ async function standardizeFromResumeLibrary(files, { title = "" } = {}) {
    if (files.length !== 1) {
      resetStandardizationDialog();
      setStatus(els.resumeLibraryState, "Choose one PDF or DOCX at a time. No files were imported.", "error");
@@ -183,7 +279,7 @@ index 715acb7..d51c322 100644
      els.resumeLibraryDropzone.focus({ preventScroll: true });
      return;
    }
-@@ -967,7 +981,6 @@ async function standardizeFromResumeLibrary(files, { title = "" } = {}) {
+@@ -967,7 +1011,6 @@ async function standardizeFromResumeLibrary(files, { title = "" } = {}) {
    openStandardizationDialog();
    els.standardizeDialog.addEventListener("close", returnToResumeLibrary, { once: true });
    await standardizeResumeFile(file, { title });
@@ -191,7 +287,26 @@ index 715acb7..d51c322 100644
  }
  
  function renderHeader() {
-@@ -1600,7 +1613,7 @@ function handleSelectionKeydown(event, surface) {
+@@ -1078,6 +1121,9 @@ function applyResumePresentation() {
+     if (input.type === "checkbox") input.checked = activeDesign.format[field] === "on";
+     else input.value = designDisplayValue(field, resumePresentation().format[field] ?? (field === "headerAlign" ? "auto" : activeDesign.format[field]));
+   }
++  // The score charges two-digit years; say so where the style is chosen.
++  const dateHelp = $("#help-dateStyle");
++  if (dateHelp) dateHelp.hidden = $("#design-dateStyle")?.value !== "shortYear";
+   for (const range of $$("[data-design-range]")) updateDesignRange(range, activeDesign.format[range.dataset.designRange]);
+   for (const button of $$("[data-design-value]")) button.setAttribute("aria-pressed", String(activeDesign.format[button.dataset.designKey] === button.dataset.designValue));
+   for (const button of $$("[data-design-toggle]")) button.setAttribute("aria-pressed", String(Boolean(activeDesign.format[button.dataset.designToggle])));
+@@ -1121,7 +1167,7 @@ function renderDesignControls() {
+       return `<fieldset class="design-choice-field"><legend>${label}</legend><div class="design-segments design-segments-${key}">${options.map(([value, text]) => `<button type="button" data-design-key="${key}" data-design-value="${value}" aria-label="${escapeHtml(key === "delimiter" ? ({ bar: "Vertical bar", dot: "Dot", dash: "Dash", diamond: "Diamond", floral: "Floral diamond", none: "None" })[value] : text)}" title="${escapeHtml(text)}" aria-pressed="false">${symbols[value] || text}</button>`).join("")}</div></fieldset>`;
+     }
+     if (field.color) return `<fieldset class="design-choice-field"><legend>${label}</legend><div class="design-colors">${colors.map(([color, name]) => `<button type="button" class="design-swatch" data-design-key="${key}" data-design-color="${color}" style="--swatch:${color}" aria-label="${label}: ${name}" title="${name}" aria-pressed="false"><span aria-hidden="true"></span></button>`).join("")}<label class="design-custom-color" title="Custom ${label.toLowerCase()}"><span class="visually-hidden">Custom ${label.toLowerCase()}</span><input type="color" id="design-${key}" data-design-field="${key}" aria-label="Custom ${label.toLowerCase()}"></label></div></fieldset>`;
+-    if (options) return `<label class="design-field" for="design-${key}">${label}<select id="design-${key}" data-design-field="${key}">${options.map(([value, text]) => `<option value="${value}">${escapeHtml(key === "paper" ? value === "letter" ? "Letter (8.5 × 11 in)" : "A4 (210 × 297 mm)" : text)}</option>`).join("")}</select></label>`;
++    if (options) return `<label class="design-field" for="design-${key}">${label}<select id="design-${key}" data-design-field="${key}"${key === "dateStyle" ? ' aria-describedby="help-dateStyle"' : ""}>${options.map(([value, text]) => `<option value="${value}">${escapeHtml(key === "paper" ? value === "letter" ? "Letter (8.5 × 11 in)" : "A4 (210 × 297 mm)" : text)}</option>`).join("")}</select></label>${key === "dateStyle" ? '<p class="design-help" id="help-dateStyle" hidden>Two-digit years may not read in ATS parsers.</p>' : ""}`;
+     const unit = designDisplayValue(key, 72) === 1 ? "in" : field.unit;
+     const unitDescription = { in: "inches", pt: "points", "×": "Line height multiplier" }[unit];
+     return `<div class="design-field"><label for="design-${key}">${label}</label>${descriptions[key] ? `<p class="design-help visually-hidden" id="help-${key}">${descriptions[key]}</p>` : ""}<div class="design-slider-field"><input type="range" data-design-range="${key}" min="${field.min}" max="${field.max}" step="any" aria-label="${label} slider"><span class="design-number"><input id="design-${key}" data-design-field="${key}" type="number" min="${designDisplayValue(key, field.min)}" max="${designDisplayValue(key, field.max)}" step="any" inputmode="decimal" aria-describedby="unit-${key}${descriptions[key] ? ` help-${key}` : ""}"><span aria-hidden="true">${unit}</span><span id="unit-${key}" class="visually-hidden">${unitDescription}</span></span></div></div>`;
+@@ -1600,7 +1646,7 @@ function handleSelectionKeydown(event, surface) {
          event.target.value = event.target.dataset.originalTitle;
          handleFieldInput(event);
        }
@@ -200,7 +315,7 @@ index 715acb7..d51c322 100644
        event.target.blur();
        event.target.closest(".section-editor-row").querySelector(".section-rename").focus({ preventScroll: true });
        return true;
-@@ -1619,6 +1632,13 @@ function handleSelectionKeydown(event, surface) {
+@@ -1619,6 +1665,13 @@ function handleSelectionKeydown(event, surface) {
      if (!event.repeat) void removeResumeNode(selectedPreviewNodeId, surface);
      return true;
    }
@@ -214,7 +329,7 @@ index 715acb7..d51c322 100644
    if (event.key === "Enter") {
      if (!editSelection(surface)) return false;
      event.preventDefault();
-@@ -1779,6 +1799,23 @@ function renderPreview() {
+@@ -1779,6 +1832,23 @@ function renderPreview() {
    scheduleFitCheck();
  }
  
@@ -238,7 +353,26 @@ index 715acb7..d51c322 100644
  function selectedPreviewModule() {
    return selectedPreviewNodeId
      ? $(`.preview-module[data-draggable-node="${selectorValue(selectedPreviewNodeId)}"]`, els.preview)
-@@ -1990,12 +2027,19 @@ function scheduleFitCheck() {
+@@ -1788,8 +1858,8 @@ function selectedPreviewModule() {
+ function updatePreviewRefineControls() {
+   const module = selectedPreviewField ? null : selectedPreviewModule();
+   const selectedBullet = module?.matches(".resume-bullet");
+-  $("#preview-refine").hidden = !selectedBullet;
+-  $("#preview-fit-margin").hidden = !selectedBullet;
++  $("#preview-refine").hidden = !selectedBullet || !bootstrap.ai.configured;
++  $("#preview-fit-margin").hidden = !selectedBullet || !bootstrap.ai.configured;
+   if (!$("#preview-refine-tools").hidden) positionRefineTools();
+   $(".preview-header")?.classList.toggle("has-preview-selection", Boolean(module));
+ }
+@@ -1890,6 +1960,7 @@ function positionRefineTools() {
+ 
+ function showRefineTools() {
+   if (previewEditing || !selectedPreviewModule()?.matches(".resume-bullet")) return;
++  $("#selection-refine").hidden = !bootstrap.ai.configured;
+   $("#preview-refine-tools").hidden = false;
+   positionRefineTools();
+ }
+@@ -1990,12 +2061,19 @@ function scheduleFitCheck() {
    fitFrame = requestAnimationFrame(measureFit);
  }
  
@@ -258,7 +392,7 @@ index 715acb7..d51c322 100644
    const lineageKey = importLineageKey();
    if (!lineageKey) return "";
    const lineage = activeImportLineage();
-@@ -2018,6 +2062,7 @@ function syncExportControls() {
+@@ -2018,6 +2096,7 @@ function syncExportControls() {
      if (reason) button.title = reason;
      else button.removeAttribute("title");
    }
@@ -266,7 +400,7 @@ index 715acb7..d51c322 100644
    const message = !fitMeasurementPending && overflowNodes.length ? "Fix page overflow before downloading." : reason;
    setStatus(els.downloadState, message || (exporting.size ? `Preparing ${[...exporting].map(format => format.toUpperCase()).join(" and ")}…` : ""), "idle");
    if (!fitMeasurementPending && !overflowNodes.length && reason) setStatus(els.fitState, reason, "warn");
-@@ -2082,6 +2127,7 @@ function patchPeers(origin, nodeId, field, value) {
+@@ -2082,6 +2161,7 @@ function patchPeers(origin, nodeId, field, value) {
      }
    });
    if (node?.type === "bullet" && field === "text") bulletEditors?.syncNode(node);
@@ -274,7 +408,25 @@ index 715acb7..d51c322 100644
    const row = $(`[data-selection-node="${selectorValue(nodeId)}"]`, els.editorSections);
    if (node && row) {
      const label = editorNodeLabel(node);
-@@ -2576,7 +2622,7 @@ function coachJobMarkup(message, index) {
+@@ -2168,7 +2248,7 @@ function syncAiFitControls() {
+   $("#ai-source-text").textContent = hasText ? node.text : "Add your notes to the conversation to write this bullet.";
+   $("#ai-source-text").hidden = node?.type !== "bullet";
+   $("#coach-bullet-length").hidden = node?.type !== "bullet";
+-  $("#coach-fit-margin").hidden = node?.type !== "bullet" || !hasText;
++  $("#coach-fit-margin").hidden = node?.type !== "bullet" || !hasText || !bootstrap.ai.configured;
+   $(".coach-line-limit").hidden = node?.type === "bullet";
+   const settings = aiFitSettings();
+   if (els.aiFitMode) els.aiFitMode.value = settings.fitMode;
+@@ -2355,7 +2435,7 @@ async function nameCoachConversation(chat, resumeId) {
+       || !message?.trim() || message.length > 6000 || !chat.messages.some(item => item.role === "assistant")) return;
+   coachTitleAttempts.add(chat);
+   try {
+-    const result = await api("/api/chat-title", { message }, { signal: AbortSignal.timeout(12000) });
++    const result = await api("/api/chat-title", { message, resume: store.current() }, { signal: AbortSignal.timeout(12000) });
+     if (typeof result.title !== "string" || !result.title.trim() || result.title.length > 60
+         || chat.title || !coachThreads.get(resumeId)?.chats.includes(chat) || coachThreads.get(resumeId)?.persistence.retired) return;
+     chat.title = result.title.trim();
+@@ -2576,7 +2656,7 @@ function coachJobMarkup(message, index) {
    if (!message.jobContext) return "";
    try { jobFields(message.jobContext); } catch { return ""; }
    const evidence = message.jobEvidence && message.researchRevision === store.current().revision && findNode(store.current(), message.jobEvidence);
@@ -283,7 +435,7 @@ index 715acb7..d51c322 100644
  }
  
  function coachAppliedChanges(message) {
-@@ -2896,12 +2942,12 @@ function renderCoach({ scrollToLatest = false } = {}) {
+@@ -2896,12 +2976,12 @@ function renderCoach({ scrollToLatest = false } = {}) {
    const { messages, status } = session;
    let markup = messages.length
      ? messages.map((message, index) => `<article class="coach-message ${escapeHtml(message.role)}" aria-label="${message.role === "user" ? "Your message" : "AI response"}">${message.role === "assistant" ? `<div class="coach-rich-text">${coachReplyMarkup(message)}</div>` : `<p>${escapeHtml(message.content)}</p>`}${coachGradeMarkup(message)}${coachDraftMarkup(message, index)}${coachJobMarkup(message, index)}</article>`).join("")
@@ -298,7 +450,7 @@ index 715acb7..d51c322 100644
    const streamingText = coachStreams.get(session);
    if (streamingText) markup += `<article class="coach-message assistant" data-coach-stream aria-label="AI response" aria-busy="true"><div class="coach-rich-text" inert>${coachReplyMarkup({ content: streamingText })}</div></article>`;
    if (status.state === "loading" && !streamingText) {
-@@ -2929,7 +2975,7 @@ function renderCoach({ scrollToLatest = false } = {}) {
+@@ -2929,7 +3009,7 @@ function renderCoach({ scrollToLatest = false } = {}) {
  function syncCoachControls() {
    const loading = Boolean(coachController);
    els.aiConfiguration.hidden = bootstrap.ai.configured && bootstrap.ai.renderer?.available !== false;
@@ -307,7 +459,7 @@ index 715acb7..d51c322 100644
    const starters = $(".coach-empty-state", els.coachMessages);
    if (starters) {
      const wasHidden = starters.hidden;
-@@ -2953,7 +2999,7 @@ function syncCoachControls() {
+@@ -2953,7 +3033,7 @@ function syncCoachControls() {
      $(".coach-send-icon", els.coachSend).toggleAttribute("hidden", loading);
      $(".coach-stop-icon", els.coachSend).toggleAttribute("hidden", !loading);
      els.coachSend.setAttribute("aria-label", loading ? "Stop Coach response" : "Send message to Coach");
@@ -316,7 +468,7 @@ index 715acb7..d51c322 100644
    }
    if (els.coachRetry) {
      els.coachRetry.hidden = loading || (!coachSession().retryContent && !coachSession().retryJob);
-@@ -3045,11 +3091,8 @@ function initializeCoachOrb() {
+@@ -3045,11 +3125,8 @@ function initializeCoachOrb() {
      try { localStorage.setItem(VOICE_PALETTE_KEY, palette.value); } catch { /* Still apply colors for this visit. */ }
      syncCoachOrb();
    });
@@ -330,10 +482,34 @@ index 715acb7..d51c322 100644
    window.addEventListener("pagehide", event => { if (!event.persisted) coachOrb?.destroy(); });
  }
  
-@@ -3479,18 +3522,24 @@ function scoreRingSvg(score) {
+@@ -3468,7 +3545,7 @@ function issueAction(issue) {
+     return `<button type="button" class="secondary compact" data-add-issue-bullet="${escapeHtml(issue.nodeId)}">Add bullet</button>`;
+   }
+   const found = findNode(store.current(), issue.nodeId);
+-  const ai = found?.node.type === "bullet" && issue.field === "text"
++  const ai = bootstrap.ai.configured && found?.node.type === "bullet" && issue.field === "text"
+     ? `<button type="button" class="secondary compact" data-issue-ai="${escapeHtml(issue.nodeId)}">Ask AI</button>`
+     : "";
+   return `<button type="button" class="secondary compact" data-issue-node="${escapeHtml(issue.nodeId)}" data-issue-field="${escapeHtml(issue.field)}">${found?.node.type === "bullet" && issue.field === "text" ? "Edit bullet" : "Edit field"}</button>${ai}`;
+@@ -3479,18 +3556,40 @@ function scoreRingSvg(score) {
    return `<svg viewBox="0 0 40 40" data-tone="${tone}" aria-hidden="true"><circle class="score-track" cx="20" cy="20" r="17"/><circle class="score-progress" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${score === null ? 100 : 100 - score}"/></svg>`;
  }
  
++// Contact details alone are not a resume: no number until another section has words in it.
++const hasText = value => typeof value === "string" ? Boolean(value.trim()) && !isBulletGuide(value)
++  : Array.isArray(value) ? value.some(hasText)
++  : value && typeof value === "object" ? Object.entries(value).some(([key, item]) => !["id", "type", "label"].includes(key) && hasText(item)) : false;
++const scorable = resume => resume.sections.some(section => section.type !== "personal" && !section.hidden && hasText(section.entries));
++
++// One not-scored treatment ("—" and a plain reason): the importer couldn't read contact or an education or
++// experience section (the server withholds the score by the same rule), or there is nothing to score yet.
++function notScored(resume) {
++  const sections = new Map(resume.sections.map(section => [section.id, section]));
++  const part = unreadParts(resume).find(item => item.part === "contact" || ["education", "experience"].includes(sections.get(item.part)?.type))?.part;
++  if (part) return { scope: "Not scored", caption: `Couldn’t read ${part === "contact" ? "your contact details" : `your ${sections.get(part).title || "untitled"} section`} from this file, so there’s no score yet. Paste the text instead.` };
++  return scorable(resume) ? null : { scope: "Add content to score", caption: "Not scored yet. Add a summary, education, experience or skills to see a score." };
++}
++
 +function jobMatchScore() {
 +  return Number.isFinite(jobMatch?.score) ? jobMatch.score : null;
 +}
@@ -349,13 +525,14 @@ index 715acb7..d51c322 100644
 -  const scope = !current ? "Checks incomplete" : score === null ? "Not fully assessed" : "Current assessment";
 -  button.lastElementChild.innerHTML = `${label}${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
 -  button.setAttribute("aria-label", `${label}: ${score === null ? "unavailable" : `${score} out of 100`}${scope ? `. ${scope}` : ""}. Open score review`);
-+  const score = failed || store.current().documentRef ? null : analysis?.ats?.score ?? null;
++  const reason = notScored(store.current());
++  const score = failed || reason || store.current().documentRef ? null : analysis?.ats?.score ?? null;
 +  const updating = score !== null && analysisStateToken !== store.stateToken();
 +  const match = jobMatchScore();
-+  const scope = updating ? "Updating…" : match === null ? "" : `Skill match ${match}`;
-+  const spoken = `Resume score ${score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
++  const scope = updating ? "Updating…" : match === null ? reason?.scope || "" : `Skill match ${match}`;
++  const spoken = `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
 +  button.lastElementChild.innerHTML = `Resume score${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
-+  button.setAttribute("aria-label", `${spoken}. Open resume checks`);
++  button.setAttribute("aria-label", `${spoken.replace(/\.$/, "")}. Open resume checks`);
    button.querySelector(".score-gauge").innerHTML = `${scoreRingSvg(score)}<span>${score ?? "—"}</span>`;
 +  // Phones hide the preview shortcut; the Review tab carries the number instead.
 +  const review = $("#workspace-tab-inspector");
@@ -364,7 +541,7 @@ index 715acb7..d51c322 100644
  }
  
  function reviewGradeIsCurrent(grade) {
-@@ -3527,7 +3576,7 @@ function checklistRowMarkup(check) {
+@@ -3527,7 +3626,7 @@ function checklistRowMarkup(check) {
    const found = check.nodeId && findNode(store.current(), check.nodeId);
    const units = Array.isArray(check.units) ? check.units : [];
    const pointEffect = Number.isFinite(check.pointEffect) ? check.pointEffect : 0;
@@ -373,7 +550,7 @@ index 715acb7..d51c322 100644
    return `<details class="review-check" data-check-id="${escapeHtml(check.id)}" data-check-status="${escapeHtml(check.status)}">
      <summary><span>${escapeHtml(check.title)}</span><span class="review-check-status">${escapeHtml(REVIEW_CHECK_STATUSES[check.status])}</span></summary>
      <div class="review-check-body"><p class="review-check-points">${escapeHtml(pointCopy)}</p>
-@@ -3553,7 +3602,7 @@ function syncReviewFixControl() {
+@@ -3553,10 +3652,14 @@ function syncReviewFixControl() {
    if (!button) return;
    const reason = store?.current()?.documentRef ? "Use Coach in the document editor for this resume."
      : coachPermission === "read-only" ? "Enable edits in Coach permissions to use AI fixes."
@@ -381,17 +558,28 @@ index 715acb7..d51c322 100644
 +    : !bootstrap?.ai?.configured ? `${AI_OFF} Fix flagged items in the editor.`
      : bootstrap.ai.renderer?.available === false ? "Page rendering is unavailable. Restart the local server."
      : coachController || activeDictation ? "Finish the current Coach request or recording first." : "";
++  // AI off: one note (under Assess) replaces both AI actions; no disabled buttons.
++  const aiOff = !bootstrap?.ai?.configured;
++  button.hidden = aiOff;
    button.disabled = Boolean(reason);
-@@ -3568,7 +3617,7 @@ function syncReviewAssessmentControl() {
++  $("#review-fix-help").hidden = aiOff;
+   $("#review-fix-help").textContent = reason || "Undo anytime.";
+   $("#review-fix-help").classList.toggle("visually-hidden", !reason);
+ }
+@@ -3568,10 +3671,11 @@ function syncReviewAssessmentControl() {
    const session = coachSession();
    const retry = !coachController && session.retryMode === "grade" && Boolean(session.retryContent);
    const reason = store.current().documentRef ? "Full-document assessment is not available. Review mapped text with Coach."
 -    : !bootstrap.ai.configured ? "Connect your AI provider in server settings to assess your resume."
-+    : !bootstrap.ai.configured ? `${AI_OFF} The checks below still work.`
++    : !bootstrap.ai.configured ? `${AI_OFF} The checks below still work; fix flagged items in the editor.`
      : bootstrap.ai.renderer?.available === false ? "Page rendering is unavailable. Restart the local server."
      : coachController || activeDictation ? pending ? "Checking every visible section and bullet. You can keep reviewing the page."
        : "Finish the current Coach request or recording first." : "";
-@@ -3589,10 +3638,45 @@ function assessCurrentResume() {
++  button.hidden = !bootstrap.ai.configured;
+   button.disabled = Boolean(reason);
+   button.textContent = pending ? "Assessing…" : retry ? "Retry assessment" : reviewGradeIsCurrent(latestReviewGrade()) ? "Assess again" : "Assess resume with AI";
+   button.setAttribute("aria-busy", String(pending));
+@@ -3589,10 +3693,47 @@ function assessCurrentResume() {
    void sendCoachMessage({ retry, mode: "grade", prompt: "Review the current resume’s writing, evidence and finished page. Give a concise assessment and actionable priorities without changing facts." });
  }
  
@@ -401,11 +589,12 @@ index 715acb7..d51c322 100644
 +  const documentMode = Boolean(resume.documentRef || docsWorkspace?.active());
 +  if (documentMode) scoreView = "resume";
 +  const current = analysis && analysisStateToken === store.stateToken();
-+  const score = documentMode || analysisError ? null : analysis?.ats?.score ?? null;
++  const reason = documentMode ? null : notScored(resume);
++  const score = documentMode || analysisError || reason ? null : analysis?.ats?.score ?? null;
 +  const match = jobMatchScore();
 +  const jobText = resume.target.jobText?.trim();
 +  const rings = {
-+    resume: [score, `Resume score ${score === null ? "unavailable" : `${score} of 100`}`],
++    resume: [score, `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}`],
 +    job: [match, jobText ? `Skill match ${match === null ? "unavailable" : `${match} of 100`}` : "Skill match: add a job description"],
 +  };
 +  for (const [view, [value, name]] of Object.entries(rings)) {
@@ -424,6 +613,7 @@ index 715acb7..d51c322 100644
 +      : jobMatchError ? "Couldn’t check the match."
 +      : !jobMatch ? "Checking the job description…"
 +      : jobMatchCounts(jobMatch) || `${jobMatch.counts.matched} matched · ${jobMatch.counts.partial} partial · ${jobMatch.counts.missing} missing`
++    : reason ? reason.caption
 +    : analysisError ? `Couldn’t check your resume. ${analysisError}`
 +    : !current ? analysis ? "Updating after your edit…" : "Checking your resume…"
 +    : $("#review-source").value === "ai" ? !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment ${aiScore} of 100`
@@ -438,7 +628,7 @@ index 715acb7..d51c322 100644
    const consistency = reviewDetail === "consistency";
    els.issueList.hidden = consistency;
    $("#panel-consistency").hidden = !consistency;
-@@ -3601,8 +3685,6 @@ function renderAnalysis() {
+@@ -3601,8 +3742,6 @@ function renderAnalysis() {
      button.setAttribute("aria-selected", String(active)); button.tabIndex = active ? 0 : -1;
    }
    if (store.current().documentRef || docsWorkspace?.active()) {
@@ -447,7 +637,7 @@ index 715acb7..d51c322 100644
      els.issueList.innerHTML = '<div class="review-empty"><h4>Full-document checks are unavailable</h4><p>Coach can review mapped text, but some document content cannot be checked reliably. Review the full document in the editor before exporting.</p></div>';
      els.consistencySummary.textContent = "Full-document consistency has not been checked.";
      els.consistencyList.innerHTML = "";
-@@ -3612,23 +3694,13 @@ function renderAnalysis() {
+@@ -3612,23 +3751,13 @@ function renderAnalysis() {
    }
    if (consistency) renderConsistency();
    if (analysisError) {
@@ -471,16 +661,20 @@ index 715acb7..d51c322 100644
    if (consistency) return;
    els.issueList.setAttribute("aria-labelledby", `review-${reviewDetail}-tab`);
    if (reviewDetail === "guidance") {
-@@ -3652,7 +3724,7 @@ function renderAnalysis() {
-       : '<div class="review-empty"><h4>Review the finished page</h4><p>Use Assess resume with AI above to check the current writing, evidence and layout. A score appears only after every required check is complete.</p></div>';
+@@ -3649,10 +3778,10 @@ function renderAnalysis() {
+   }
+   if (ai) {
+     els.issueList.innerHTML = gradeCurrent ? checklistMarkup(grade.checks)
+-      : '<div class="review-empty"><h4>Review the finished page</h4><p>Use Assess resume with AI above to check the current writing, evidence and layout. A score appears only after every required check is complete.</p></div>';
++      : `<div class="review-empty"><h4>Review the finished page</h4><p>${bootstrap.ai.configured ? "Use Assess resume with AI above to check the current writing, evidence and layout. A score appears only after every required check is complete." : `${AI_OFF} Format &amp; structure checks still work.`}</p></div>`;
      return;
    }
 -  els.issueList.innerHTML = current ? checklistMarkup(analysis.checks)
-+  els.issueList.innerHTML = current ? `${atsMarkup(analysis.ats, { escapeHtml, fieldAction: issueAction })}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
++  els.issueList.innerHTML = current ? `${scorable(store.current()) ? atsMarkup(analysis.ats, { escapeHtml, fieldAction: issueAction }) : ""}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
      : '<div class="review-empty" role="status"><h4>Checking your resume…</h4><p>The updated checklist will appear here.</p></div>';
  }
  
-@@ -3752,9 +3824,33 @@ async function refreshImportedAudit(resume, stateToken, signal, embeddedAudit) {
+@@ -3752,9 +3881,33 @@ async function refreshImportedAudit(resume, stateToken, signal, embeddedAudit) {
    }
  }
  
@@ -514,7 +708,7 @@ index 715acb7..d51c322 100644
    analysisController?.abort();
    const controller = new AbortController();
    analysisController = controller;
-@@ -3767,6 +3863,7 @@ async function runAnalysis({ announce = false } = {}) {
+@@ -3767,6 +3920,7 @@ async function runAnalysis({ announce = false } = {}) {
    els.reanalyze.textContent = "Checking resume…";
    els.scoreSummary.setAttribute("aria-busy", "true");
    try {
@@ -522,7 +716,7 @@ index 715acb7..d51c322 100644
      const result = await api("/api/analyze", { resume, sourceText: activeImportLineage()?.parsedText || "" }, { signal: controller.signal });
      if (requestId !== analysisRequestId || !stateIsCurrent(stateToken)) return;
      analysis = result;
-@@ -3803,7 +3900,7 @@ async function runAnalysis({ announce = false } = {}) {
+@@ -3803,7 +3957,7 @@ async function runAnalysis({ announce = false } = {}) {
  
  function scheduleAnalysis() {
    clearTimeout(analysisTimer);
@@ -531,7 +725,16 @@ index 715acb7..d51c322 100644
  }
  
  function responsiveWorkspace() {
-@@ -4022,52 +4119,9 @@ function focusField(nodeId, field, surface = "editor") {
+@@ -3897,7 +4051,7 @@ function setPreviewEditing(editing, { restoreWorkspace = true } = {}) {
+ function selectWorkspaceMode(mode, { focus = false } = {}) {
+   if (!["editor", "preview", "inspector"].includes(mode)) return;
+   // Contextual actions can reopen a pane before its outgoing animation finishes.
+-  if (document.body.dataset.workspaceMode !== mode) workspaceTransition?.skipTransition();
++  if (document.body.dataset.workspaceMode !== mode) { workspaceTransition?.skipTransition(); dismissStaleToast(); }
+   if (previewEditing && mode !== "preview") setPreviewEditing(false, { restoreWorkspace: false });
+   document.body.dataset.workspaceMode = mode;
+   const tool = WRITING_TABS.find(id => !$(`#panel-${id}`).hidden) || "content";
+@@ -4022,52 +4176,9 @@ function focusField(nodeId, field, surface = "editor") {
  }
  
  function renderJobMatch() {
@@ -587,16 +790,19 @@ index 715acb7..d51c322 100644
  }
  
  function proposalFitStatus(count, target, unit) {
-@@ -4348,7 +4402,7 @@ function renderProposals() {
+@@ -4346,9 +4457,9 @@ function renderProposals() {
+   $("#copilot-facts-hint").textContent = needsFacts ? "Start here" : els.aiEvidence.value.trim() ? "Added" : "Optional";
+   $("#copilot-evidence").required = !intake && needsFacts;
    const connectionFailure = ["AI_AUTH_CONFIGURATION", "AI_CREDITS_REQUIRED", "AI_RATE_LIMITED", "AI_NETWORK", "AI_TIMEOUT", "AI_MODEL_UNAVAILABLE", "AI_CONFIGURATION_ERROR", "AI_UNAVAILABLE", "AI_RENDERER_UNAVAILABLE", "AI_VISION_REQUIRED"].includes(bootstrap.ai.code);
-   $("#copilot-connection").hidden = intake || (bootstrap.ai.configured && !connectionFailure);
+-  $("#copilot-connection").hidden = intake || (bootstrap.ai.configured && !connectionFailure);
++  $("#copilot-connection").hidden = intake || !bootstrap.ai.configured || !connectionFailure;
    const connectionStatus = bootstrap.ai.renderer?.available === false ? "Renderer unavailable" : bootstrap.ai.status === "Request succeeded" ? "Request succeeded" : "Configured—not verified";
 -  $("#copilot-provider").textContent = bootstrap.ai.configured ? `${bootstrap.ai.provider || "AI"} · ${connectionStatus}` : "AI is not configured for this server.";
 +  $("#copilot-provider").textContent = bootstrap.ai.configured ? `${bootstrap.ai.provider || "AI"} · ${connectionStatus}` : AI_OFF;
    $("#copilot-controls").hidden = intake;
    $("#copilot-settings-summary").textContent = $("#copilot-goal").value !== "improve" || $("#copilot-instruction").value.trim() || els.aiEvidence.value.trim() ? "Custom settings" : "";
    $("#copilot-generate").disabled = Boolean(proposalController || proposalValidationController) || !bootstrap.ai.configured;
-@@ -4423,33 +4477,27 @@ function renderProposals() {
+@@ -4423,33 +4534,28 @@ function renderProposals() {
    if (stale) setStatus(els.aiState, "The resume changed. Your alternatives are kept here; draft again to use the current content.", "warn");
  }
  
@@ -643,13 +849,14 @@ index 715acb7..d51c322 100644
 +  $("#copilot-goal").value = goal;
 +  $("#copilot-instruction").value = "";
 +  openProposalPanel({ bullet: true });
-+  setStatus(els.aiState, "");
++  if (bootstrap.ai.configured) setStatus(els.aiState, "");
++  else setStatus(els.aiState, AI_OFF, "error");
 +  renderProposals();
 +  if (generate) void generateProposals({ rewriteInstruction: REWRITE_GOALS[goal] });
  }
  
  function refineProposal(optionId, regenerate = false) {
-@@ -4557,7 +4605,7 @@ async function generateProposals({ rewriteInstruction = "", sourceDraft = "", fe
+@@ -4557,7 +4663,7 @@ async function generateProposals({ rewriteInstruction = "", sourceDraft = "", fe
      toast("Select a bullet first.", "warn");
      return;
    }
@@ -658,7 +865,15 @@ index 715acb7..d51c322 100644
    const sourceText = findNode(store.current(), nodeId)?.node.text || "";
    if ((!sourceText.trim() || isBulletGuide(sourceText)) && !els.aiEvidence.value.trim()) {
      openProposalPanel({ bullet: true });
-@@ -4855,16 +4903,12 @@ function clearTransientResults() {
+@@ -4800,6 +4906,7 @@ function selectTab(tab, { focus = false, activateWorkspace = true } = {}) {
+   const writing = WRITING_TABS.includes(tab);
+   const ids = writing ? WRITING_TABS : INSPECTOR_TABS.includes(tab) ? INSPECTOR_TABS : [];
+   if (!ids.length) return;
++  if ($(`#panel-${tab}`)?.hidden) dismissStaleToast();
+   const side = writing ? "editor" : "inspector";
+   if (tab === "proposals") els.tabProposals.hidden = false;
+   else if (!writing) proposalReturnTab = tab;
+@@ -4855,16 +4962,12 @@ function clearTransientResults() {
    intakeController = null;
    intakeValidationController = null;
    analysisRequestId += 1;
@@ -676,7 +891,18 @@ index 715acb7..d51c322 100644
    if (els.generateProposals) {
      els.generateProposals.disabled = !bootstrap.ai.configured || !els.aiTarget.value;
      els.generateProposals.textContent = "Draft two proposals";
-@@ -5248,6 +5292,10 @@ async function tailorResume(event) {
+@@ -5191,7 +5294,9 @@ function setTailoringBusy(busy) {
+   $("#clone-save-job").disabled = busy;
+   const native = store.data.resumes.find(item => item.id === els.cloneDialog.dataset.resumeId)?.documentRef;
+   els.confirmClone.textContent = coach ? "Research this job" : native ? "Edit copy for this job" : "Tailor and open copy";
+-  $("#clone-job-help").textContent = native ? "Job details will be saved with the copy for you to edit." : "Include the responsibilities and requirements. AI uses your existing experience to tailor a new copy.";
++  // AI off: Save job stays; the one note replaces the tailoring action.
++  if (!bootstrap.ai.configured && !native && !coach) els.confirmClone.hidden = true;
++  $("#clone-job-help").textContent = native ? "Job details will be saved with the copy for you to edit." : bootstrap.ai.configured ? "Include the responsibilities and requirements. AI uses your existing experience to tailor a new copy." : `${AI_OFF} Save this job now; tailoring a copy needs AI.`;
+   $("#clone-job-help").classList.toggle("visually-hidden", coach);
+   if (coach) $("#clone-job-help").textContent = "Research uses public job details. Your resume stays unchanged.";
+   if (native && form && !coach) $("#clone-dialog-title").textContent = "Edit a copy for this job";
+@@ -5248,6 +5353,10 @@ async function tailorResume(event) {
      return;
    }
    const saveBeforeTailoring = Boolean(role && company);
@@ -687,7 +913,7 @@ index 715acb7..d51c322 100644
    if (rejectedDrafts.size) {
      setStatus($("#clone-state"), "Resolve the highlighted fields in the editor before tailoring. Your job details are kept here.", "error");
      return;
-@@ -5291,8 +5339,11 @@ async function tailorResume(event) {
+@@ -5291,8 +5400,11 @@ async function tailorResume(event) {
      setTailoringBusy(false);
      els.cloneDialog.close();
      els.editorSections.focus({ preventScroll: true });
@@ -701,7 +927,7 @@ index 715acb7..d51c322 100644
      if (!saveBeforeTailoring && result.target.company.trim()) {
        try { await saveJob(localStorage, { role: result.target.role, company: result.target.company, jobText }); }
        catch { toast("Your tailored copy is ready. The job could not be saved in this browser.", "warn"); }
-@@ -5311,6 +5362,7 @@ async function tailorResume(event) {
+@@ -5311,6 +5423,7 @@ async function tailorResume(event) {
  }
  
  function refreshActiveResume({ save = true } = {}) {
@@ -709,18 +935,21 @@ index 715acb7..d51c322 100644
    clearTransientResults();
    closeProposalPanel({ restoreFocus: false });
    renderAll({ preserveFocus: false });
-@@ -5322,10 +5374,6 @@ function refreshActiveResume({ save = true } = {}) {
+@@ -5321,11 +5434,9 @@ function refreshActiveResume({ save = true } = {}) {
+ }
  
  function invalidateDerivedResults() {
++  syncUnreadNotices();
    if (analysis) renderAnalysis();
 -  if (jobMatch) {
 -    jobMatch = null;
 -    renderJobMatch();
 -  }
++  else renderScoreShortcut({ failed: Boolean(analysisError) });
    if (proposalBundle) renderProposals();
    if (standardizationSession && !standardizationSession.opened && els.standardizeDialog?.open) renderStandardizationResult(standardizationSession);
    syncExportControls();
-@@ -5435,12 +5483,15 @@ async function removeResumeNode(nodeId, surface = "editor") {
+@@ -5435,12 +5546,15 @@ async function removeResumeNode(nodeId, surface = "editor") {
    } finally { nodeDeletionPending = false; }
  }
  
@@ -738,7 +967,7 @@ index 715acb7..d51c322 100644
      visit(node.entries || node.details || node.bullets, name);
    });
    visit(store.current().sections);
-@@ -5450,11 +5501,11 @@ function moveTargets(nodeId) {
+@@ -5450,11 +5564,11 @@ function moveTargets(nodeId) {
  function updateMoveDescription() {
    const nodeId = $("#move-dialog").dataset.nodeId;
    const select = $("#move-destination");
@@ -752,7 +981,7 @@ index 715acb7..d51c322 100644
    $("#move-description").textContent = !type
      ? `Choose a destination for ${description}. To change its order within ${editorNodeLabel(found.parent)}, drag the row or focus its heading and press Shift+Up or Shift+Down.`
      : `Moves ${type !== found.node.type ? type === "bullet" ? "this item as a bullet, keeping its label and text," : "this item as a labeled row, keeping its text," : description} to the end of ${select.selectedOptions[0].textContent}. You can undo this move.`;
-@@ -5466,8 +5517,8 @@ function openMoveDialog(nodeId) {
+@@ -5466,8 +5580,8 @@ function openMoveDialog(nodeId) {
    const dialog = $("#move-dialog");
    dialog.dataset.nodeId = nodeId;
    const found = findNode(store.current(), nodeId);
@@ -763,7 +992,7 @@ index 715acb7..d51c322 100644
    $("#move-item-name").textContent = `${editorNodeLabel(found.node)} — currently in ${editorNodeLabel(found.parent)}.`;
    $("#move-destination").innerHTML = '<option value="">Choose a destination…</option>' + targets.map(target => `<option value="${escapeHtml(target.id)}">${escapeHtml(target.label)}</option>`).join("");
    updateMoveDescription();
-@@ -5475,9 +5526,9 @@ function openMoveDialog(nodeId) {
+@@ -5475,9 +5589,9 @@ function openMoveDialog(nodeId) {
    $("#move-destination").focus();
  }
  
@@ -775,7 +1004,7 @@ index 715acb7..d51c322 100644
      if (!moved) return false;
      for (const id of selectionPathIds(parentId)) openNodes().add(id);
      selectedPreviewNodeId = nodeId;
-@@ -5623,6 +5674,7 @@ function handleFieldInput(event) {
+@@ -5623,6 +5737,7 @@ function handleFieldInput(event) {
    const target = event.target.closest("[data-node-id][data-field]");
    if (!target || composing) return;
    const value = target.matches("input, textarea") ? target.value : target.textContent;
@@ -783,7 +1012,7 @@ index 715acb7..d51c322 100644
    try {
      if (target.matches("#preview .bullet-text")) {
        store.setBulletContent(target.dataset.nodeId, readBulletEditor(target), { textEdit: true });
-@@ -5646,6 +5698,11 @@ function handleFieldInput(event) {
+@@ -5646,6 +5761,11 @@ function handleFieldInput(event) {
  function handleFieldBlur(event) {
    const target = event.target.closest("[data-node-id][data-field]");
    if (!target) return;
@@ -795,7 +1024,7 @@ index 715acb7..d51c322 100644
    if (target.getAttribute("aria-invalid") === "true") { store.endTextEdit(); return; }
    if (target.isContentEditable) {
      const value = cleanInline(target.textContent);
-@@ -5694,7 +5751,7 @@ function downloadBlob(blob, filename) {
+@@ -5694,7 +5814,7 @@ function downloadBlob(blob, filename) {
  
  function importConversionProblem(response) {
    if (auditFindings(response.audit).some(item => item.ruleId === "unclassified-source-content")) {
@@ -804,7 +1033,7 @@ index 715acb7..d51c322 100644
    }
    const sections = response.validation?.candidate?.sections || [];
    if (!sections.some(section => section.type !== "personal" && section.entries?.length)) {
-@@ -5721,7 +5778,7 @@ function setImportBusy(busy, filename = "") {
+@@ -5721,7 +5841,7 @@ function setImportBusy(busy, filename = "") {
    $("#standardize-progress").hidden = !busy;
    $("#standardize-filename").textContent = filename;
    els.standardizeFile.disabled = busy;
@@ -813,7 +1042,7 @@ index 715acb7..d51c322 100644
  }
  
  function resetStandardizationDialog() {
-@@ -5836,7 +5893,7 @@ async function standardizeResumeFile(file, { title = standardizationTitle } = {}
+@@ -5836,7 +5956,7 @@ async function standardizeResumeFile(file, { title = standardizationTitle } = {}
        standardizationController = null;
        els.standardizeFile.value = "";
        setImportBusy(false);
@@ -822,7 +1051,7 @@ index 715acb7..d51c322 100644
      }
    }
  }
-@@ -5905,12 +5962,18 @@ function fileToBase64(file) {
+@@ -5905,12 +6025,18 @@ function fileToBase64(file) {
  async function importResume(payload) {
    if (pasteImportController) return;
    if (!payload.text.trim()) {
@@ -842,7 +1071,7 @@ index 715acb7..d51c322 100644
    const stateToken = store.stateToken();
    const title = $("#new-resume-name").value.trim();
    const controls = [$("#new-resume-name"), els.pasteResume, els.importUpload, els.newBlank];
-@@ -5925,6 +5988,7 @@ async function importResume(payload) {
+@@ -5925,6 +6051,7 @@ async function importResume(payload) {
      if (result.unplacedText?.length) throw new Error("Some text could not be placed in your resume. Keep each school, role, and its details together, then try again. Your original text is still here.");
      if (title) result.resume.title = title;
      store.addResume(result.resume);
@@ -850,7 +1079,7 @@ index 715acb7..d51c322 100644
      store.saveVersion("Imported resume");
      if (result.source?.parsedText && result.audit?.groups) {
        const file = new File([result.source.parsedText], result.source.filename, { type: "text/plain" });
-@@ -5936,7 +6000,7 @@ async function importResume(payload) {
+@@ -5936,7 +6063,7 @@ async function importResume(payload) {
      }
      refreshActiveResume();
      els.newDialog.close();
@@ -859,7 +1088,7 @@ index 715acb7..d51c322 100644
    } catch (error) {
      const reason = controller.signal.aborted ? controller.signal.reason : error;
      if (els.newDialog.open && reason?.name !== "AbortError") {
-@@ -5957,8 +6021,9 @@ async function importResume(payload) {
+@@ -5957,8 +6084,9 @@ async function importResume(payload) {
      clearTimeout(timeout);
      if (pasteImportController === controller) {
        pasteImportController = null;
@@ -870,7 +1099,7 @@ index 715acb7..d51c322 100644
      }
    }
  }
-@@ -5991,7 +6056,7 @@ function startVoice(target, button, status, startLabel, stopLabel, mode = "dicta
+@@ -5991,7 +6119,7 @@ function startVoice(target, button, status, startLabel, stopLabel, mode = "dicta
    if (target === els.coachInput) lastCoachVoiceMode = mode;
    if (!bootstrap.voice?.configured) {
      status.hidden = false;
@@ -879,16 +1108,17 @@ index 715acb7..d51c322 100644
      syncCoachControls();
      return;
    }
-@@ -6102,7 +6167,7 @@ function selectReorderNode(drag, nodeId) {
+@@ -6102,7 +6230,8 @@ function selectReorderNode(drag, nodeId) {
    $$(".is-dragging").forEach(item => item.classList.remove("is-dragging"));
    selectPreviewNode(nodeId);
    $(drag.focusSelector)?.closest(".preview-module, [data-selection-node]")?.classList.add("is-dragging");
 -  toast(`Moving ${nodeName(nodeId)}. Release to place; Escape to cancel.`);
-+  toast(`Moving ${nodeName(nodeId)}. ${findNode(store.current(), nodeId)?.node.type === "bullet" ? "Bullets stay with their job. " : ""}Release to place; Escape to cancel.`);
++  // A drag shows no box: the instruction goes to the hidden live region; the line is the visual cue.
++  els.arrangeSelection.textContent = `Moving ${nodeName(nodeId)}. ${findNode(store.current(), nodeId)?.node.type === "bullet" ? "Bullets stay with their job. " : ""}Release to place; Escape to cancel.`;
  }
  
  // Hit-test the whole group, including gaps, instead of requiring a precise row hit.
-@@ -6115,12 +6180,7 @@ function reorderDestination(drag) {
+@@ -6115,12 +6244,7 @@ function reorderDestination(drag) {
    const nodes = $$(selector, pane);
    // Sidebar insertion follows the heading, even when its open fields fill the pane.
    const placementRect = node => (preview ? node : $(":scope > details > summary", node) || node).getBoundingClientRect();
@@ -902,7 +1132,7 @@ index 715acb7..d51c322 100644
    const source = childCollection(store.current(), drag.nodeId);
    if (!source) return null;
    // Each logical gap has one anchor, regardless of which side the pointer enters.
-@@ -6128,6 +6188,7 @@ function reorderDestination(drag) {
+@@ -6128,6 +6252,7 @@ function reorderDestination(drag) {
      const target = childCollection(store.current(), destination.node.dataset.draggableNode);
      const remaining = target.list.filter(node => node.id !== drag.nodeId);
      const index = remaining.findIndex(node => node.id === destination.node.dataset.draggableNode) + (destination.position === "after" ? 1 : 0);
@@ -910,16 +1140,34 @@ index 715acb7..d51c322 100644
      const anchor = remaining[index - 1] || remaining[0];
      const node = nodes.find(node => node.dataset.draggableNode === anchor.id);
      return {
-@@ -6196,7 +6257,7 @@ function paintReorder(drag, scroll = false, elapsed = 16) {
-     ? `Move into ${nodeName(drag.destination.parentId)}` : drag.destination
-       ? `${drag.destination.position === "before" ? "Before" : "After"} ${nodeName(drag.destination.node.dataset.draggableNode)}`
-       : `Moving ${nodeName(drag.nodeId)}`;
+@@ -6191,13 +6316,10 @@ function paintReorder(drag, scroll = false, elapsed = 16) {
+     marker.dataset.position = position;
+     marker.dataset.targetId = drag.destination.node.dataset.draggableNode;
+   }
++  // The insertion line is the drag cue; the label only explains why the item can't land here.
+   const label = $("#resume-drag-label");
+-  label.textContent = drag.destination?.unchanged ? "Current position" : drag.destination?.position === "inside"
+-    ? `Move into ${nodeName(drag.destination.parentId)}` : drag.destination
+-      ? `${drag.destination.position === "before" ? "Before" : "After"} ${nodeName(drag.destination.node.dataset.draggableNode)}`
+-      : `Moving ${nodeName(drag.nodeId)}`;
 -  if (drag.destination && drag.nodeId !== drag.originNodeId) label.textContent = `${nodeName(drag.nodeId)} — ${label.textContent}`;
-+  if (!drag.destination && document.elementFromPoint(drag.x, drag.y)?.closest("#editor-panels, .paper-stage")) label.textContent = dragHint(drag.nodeId);
-   label.dataset.valid = String(Boolean(drag.destination));
+-  label.dataset.valid = String(Boolean(drag.destination));
++  label.textContent = !drag.destination && document.elementFromPoint(drag.x, drag.y)?.closest("#editor-panels, .paper-stage") ? dragHint(drag.nodeId) : "";
++  label.hidden = !label.textContent;
    label.style.left = `${Math.max(8, Math.min(drag.x + 16, innerWidth - label.offsetWidth - 8))}px`;
    label.style.top = `${Math.max(8, Math.min(drag.y + 18, innerHeight - label.offsetHeight - 8))}px`;
-@@ -6242,7 +6303,7 @@ function bindReordering() {
+ }
+@@ -6212,9 +6334,6 @@ function activateReorder(drag) {
+   drag.capture.setPointerCapture(drag.pointerId);
+   selectReorderNode(drag, drag.nodeId);
+   document.body.classList.add("is-reordering");
+-  const label = $("#resume-drag-label");
+-  label.textContent = nodeName(drag.nodeId);
+-  label.hidden = false;
+   const tick = time => {
+     if (reorderDrag !== drag) return;
+     paintReorder(drag, true, Math.min(32, time - (drag.lastFrame || time - 16)));
+@@ -6242,7 +6361,7 @@ function bindReordering() {
      if (!nodeId || ((childCollection(store.current(), nodeId)?.list.length || 0) < 2 && !moveTargets(nodeId).length && store.current().sections.length < 2)) return;
      const surface = capture.closest("#preview") ? "preview" : "editor";
      const drag = reorderDrag = {
@@ -928,7 +1176,7 @@ index 715acb7..d51c322 100644
        capture, surface, pointerId: event.pointerId, pointerType: event.pointerType,
        startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY,
        active: false, frame: 0, focusSelector: reorderFocusSelector(nodeId, surface),
-@@ -6283,9 +6344,7 @@ function bindReordering() {
+@@ -6283,9 +6402,7 @@ function bindReordering() {
      clearDragState({ restoreFocus: true });
      if (!drag.active) return;
      if (!unchanged || !destination) {
@@ -939,7 +1187,7 @@ index 715acb7..d51c322 100644
        return;
      }
      if (destination.unchanged) return;
-@@ -6321,6 +6380,12 @@ function bindReordering() {
+@@ -6321,6 +6438,12 @@ function bindReordering() {
    document.addEventListener("dragstart", event => { if (reorderDrag) event.preventDefault(); });
  }
  
@@ -952,7 +1200,7 @@ index 715acb7..d51c322 100644
  function reorderFocusSelector(nodeId, surface) {
    const id = selectorValue(nodeId);
    return surface === "preview" ? `#preview .preview-module[data-draggable-node="${id}"]`
-@@ -6617,7 +6682,7 @@ function bindStaticEvents() {
+@@ -6617,7 +6740,7 @@ function bindStaticEvents() {
      openLibraryResume(button.dataset.libraryOpen);
    });
    els.resumeLibraryNew.addEventListener("click", openNewResumeDialog);
@@ -961,7 +1209,7 @@ index 715acb7..d51c322 100644
    for (const type of ["dragenter", "dragover"]) {
      els.resumeLibraryDialog.addEventListener(type, (event) => {
        if (!Array.from(event.dataTransfer?.types || []).includes("Files")) return;
-@@ -6635,14 +6700,17 @@ function bindStaticEvents() {
+@@ -6635,14 +6758,17 @@ function bindStaticEvents() {
      event.stopPropagation();
      standardizeFromResumeLibrary(event.dataTransfer.files);
    });
@@ -981,7 +1229,7 @@ index 715acb7..d51c322 100644
    });
    $("#edit-resume-fields").addEventListener("click", () => {
      setHeaderToolsOpen(false);
-@@ -6795,14 +6863,30 @@ function bindStaticEvents() {
+@@ -6795,14 +6921,30 @@ function bindStaticEvents() {
      save: (id, content, scope) => {
        if (scope !== store.current().id) throw new Error("Return to this bullet's resume to continue editing.");
        store.setBulletContent(id, content, { textEdit: true });
@@ -1017,7 +1265,25 @@ index 715acb7..d51c322 100644
      },
      improve: openBulletCoach,
      notify: toast,
-@@ -6849,7 +6933,10 @@ function bindStaticEvents() {
+@@ -6816,6 +6958,17 @@ function bindStaticEvents() {
+   els.editorSections.addEventListener("input", handleFieldInput);
+   els.editorSections.addEventListener("focusout", handleFieldBlur);
+   els.editorSections.addEventListener("click", handleEditorAction);
++  els.editorSections.addEventListener("click", (event) => {
++    const button = event.target.closest("[data-unread-action]");
++    if (!button) return;
++    const part = button.closest(".unread-notice").dataset.unreadPart, row = button.closest("[data-selection-node]").dataset.selectionNode;
++    if (button.dataset.unreadAction === "fixed") {
++      structuralChange(() => store.dismissUnread(part), { focusSelector: `[data-selection-node="${selectorValue(row)}"] > details > summary` });
++      return;
++    }
++    if (button.dataset.unreadAction === "ai") els.pasteResume.value = activeImportLineage()?.parsedText || "";
++    void openNewResumeDialog({ importOnly: true, returnFocus: button });
++  });
+   els.editorSections.addEventListener("click", (event) => {
+     if (event.target.closest('[data-action="write-bullets"], [data-action="ai-target"], [data-bullet-action="improve"]')) return;
+     const row = event.target.closest("[data-selection-node]");
+@@ -6849,7 +7002,10 @@ function bindStaticEvents() {
    $("#move-form").addEventListener("submit", async event => {
      event.preventDefault();
      const nodeId = $("#move-dialog").dataset.nodeId, parentId = $("#move-destination").value;
@@ -1029,7 +1295,7 @@ index 715acb7..d51c322 100644
    });
    els.editorSections.addEventListener("change", (event) => {
      const select = event.target.closest("select[data-action='bullet-level']");
-@@ -7066,8 +7153,9 @@ function bindStaticEvents() {
+@@ -7066,8 +7222,9 @@ function bindStaticEvents() {
    $("#new-resume-form").addEventListener("submit", event => {
      event.preventDefault();
      if (pasteImportController) return;
@@ -1041,7 +1307,7 @@ index 715acb7..d51c322 100644
        const title = $("#new-resume-name").value.trim();
        openStandardizationDialog();
        els.newDialog.close();
-@@ -7076,6 +7164,7 @@ function bindStaticEvents() {
+@@ -7076,6 +7233,7 @@ function bindStaticEvents() {
      }
      try {
        store.createFromTemplate("blank", { title: $("#new-resume-name").value });
@@ -1049,7 +1315,7 @@ index 715acb7..d51c322 100644
        refreshActiveResume();
        els.newDialog.close();
      }
-@@ -7116,15 +7205,19 @@ function bindStaticEvents() {
+@@ -7116,15 +7274,19 @@ function bindStaticEvents() {
      if (els.cloneDialog.dataset.resumeId !== store.data.activeResumeId) return;
      tailorReturnFocus = null;
      els.cloneDialog.close();
@@ -1075,7 +1341,7 @@ index 715acb7..d51c322 100644
    els.cloneResume.addEventListener("click", () => {
      setHeaderToolsOpen(false, { restoreFocus: true });
      openCloneDialog();
-@@ -7219,6 +7312,11 @@ function bindStaticEvents() {
+@@ -7219,6 +7381,11 @@ function bindStaticEvents() {
    });
  
    els.downloadPdf.addEventListener("click", () => downloadResume("pdf"));
@@ -1087,7 +1353,7 @@ index 715acb7..d51c322 100644
    els.downloadDocx.addEventListener("click", () => downloadResume("docx"));
    els.backupJson.addEventListener("click", async () => {
      try {
-@@ -7257,6 +7355,7 @@ function bindStaticEvents() {
+@@ -7257,6 +7424,7 @@ function bindStaticEvents() {
    els.closeProposals.addEventListener("click", () => closeProposalPanel());
    els.reanalyze.addEventListener("click", () => runAnalysis({ announce: true }));
    $("#review-source").addEventListener("change", () => { renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
@@ -1095,7 +1361,7 @@ index 715acb7..d51c322 100644
    const reviewTabs = [...document.querySelectorAll("[data-review-detail]")];
    for (const button of reviewTabs) button.addEventListener("click", () => { reviewDetail = button.dataset.reviewDetail; renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
    $(".review-detail-tabs").addEventListener("keydown", event => {
-@@ -7341,12 +7440,8 @@ function bindStaticEvents() {
+@@ -7341,12 +7509,8 @@ function bindStaticEvents() {
    });
    els.jobResults.addEventListener("click", (event) => {
      const target = event.target.closest("[data-issue-node]");
@@ -1109,7 +1375,7 @@ index 715acb7..d51c322 100644
    els.aiTarget.addEventListener("change", () => {
      if (coachController) { syncCoachContext(); return; }
      selectPreviewNode(els.aiTarget.value);
-@@ -7770,12 +7865,28 @@ function bindStaticEvents() {
+@@ -7770,12 +7934,28 @@ function bindStaticEvents() {
    // The parent sidebar can resize this iframe one frame before its window resize event.
    new ResizeObserver(updatePreviewScale).observe($(".paper-stage"));
    window.addEventListener("resize", () => { workspaceTransition?.skipTransition(); sizeTemplateGallery(); sizeLibraryPreview(); syncResponsiveState(); syncHeaderToolsPosition(); updatePreviewScale(); resizeCoachInput(); scheduleFitCheck(); });
@@ -1140,7 +1406,7 @@ index 715acb7..d51c322 100644
    window.addEventListener("storage", (event) => {
      if (event.key === COACH_PERMISSION_KEY || event.key === null) updateCoachPermission(loadCoachPermission());
      for (const archive of coachThreads.values()) archive.persistence.observe(event);
-@@ -7826,9 +7937,9 @@ function collectElements() {
+@@ -7826,9 +8006,9 @@ function collectElements() {
    const ids = [
      "resume-picker", "new-resume", "clone-resume", "delete-resume", "resume-title", "undo", "redo", "save-version", "save-state", "toggle-header-tools", "header-tools-menu", "toggle-download", "download-menu",
      "resume-library-dialog", "resume-library-search", "resume-library-results", "resume-library-grid", "resume-library-panel", "resume-library-new",
@@ -1152,7 +1418,7 @@ index 715acb7..d51c322 100644
      "job-summary", "job-results", "ai-configuration", "ai-target", "ai-fit-mode", "ai-line-target", "ai-character-target", "ai-evidence", "mic-toggle", "generate-proposals", "voice-state",
      "coach-messages", "coach-input", "coach-send", "coach-retry", "coach-mic", "coach-voice-state", "intake-notes", "intake-mic", "build-draft", "intake-state",
      "consistency-summary", "consistency-list", "fix-all-consistency",
-@@ -7865,7 +7976,13 @@ export async function init() {
+@@ -7865,7 +8045,13 @@ export async function init() {
      document.documentElement.style.setProperty("--paper-pad-right", `${page.marginRightIn}in`);
      document.documentElement.style.setProperty("--paper-pad-bottom", `${page.marginBottomIn}in`);
      document.documentElement.style.setProperty("--paper-pad-left", `${page.marginLeftIn}in`);
@@ -1168,10 +1434,40 @@ index 715acb7..d51c322 100644
        onProjection: () => { renderHeader(); invalidateDerivedResults(); },
        onFinish: () => { renderAll(); selectTab(lastEditorTool); $("#preview-edit").focus({ preventScroll: true }); },
 diff --git a/bullet-editor.mjs b/bullet-editor.mjs
-index c3d7cec..1826fb8 100644
+index c3d7cec..7ed0d7f 100644
 --- a/bullet-editor.mjs
 +++ b/bullet-editor.mjs
-@@ -104,7 +104,7 @@ export function readBulletEditor(input) {
+@@ -12,6 +12,11 @@ function content(node) {
+ 
+ const isGuide = text => /^[_`]{3,}$/.test(String(text || "").replace(/\s/g, ""));
+ const rewriteLabel = text => !text.trim() || isGuide(text) ? "Draft a bullet with AI" : "Rewrite with AI";
++// The Rewrite button exists only with AI on.
++const labelRewrite = (editor, text) => {
++  const rewrite = editor.querySelector('[data-bullet-action="improve"]');
++  if (rewrite) rewrite.title = rewrite.ariaLabel = rewriteLabel(text);
++};
+ const icon = paths => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+ const alignmentPaths = { left: "M4 5h16M4 10h10M4 15h16M4 20h10", center: "M4 5h16M7 10h10M4 15h16M7 20h10", right: "M4 5h16M10 10h10M4 15h16M10 20h10", justify: "M4 5h16M4 10h16M4 15h16M4 20h16" };
+ 
+@@ -20,7 +25,7 @@ const alignmentName = value => value === "default" ? "Follow document" : value[0
+ const alignmentLabel = value => `Alignment: ${alignmentName(value)}. Next: ${alignmentName(alignmentCycle[(alignmentCycle.indexOf(value) + 1) % alignmentCycle.length])}`;
+ const alignmentIcon = value => icon(`<path d="${value === "default" ? "M6 3h9l3 3v15H6V3Zm9 0v4h3M9 11h6M9 15h6" : alignmentPaths[value]}"/>`);
+ 
+-export function renderBulletEditor(node, { scope = "", defaultAlign = "left" } = {}) {
++export function renderBulletEditor(node, { scope = "", defaultAlign = "left", ai = true } = {}) {
+   if (!alignments.includes(defaultAlign)) defaultAlign = "left";
+   const key = JSON.stringify([scope, node.id]);
+   const canonical = content(node), source = JSON.stringify(canonical);
+@@ -35,7 +40,7 @@ export function renderBulletEditor(node, { scope = "", defaultAlign = "left" } =
+       <button type="button" class="quiet icon-button" data-bullet-action="align" aria-label="${alignmentLabel(align)}" title="${alignmentLabel(align)}">${align === "default" ? '<img class="figma-icon" src="assets/figma/bullet-alignment.svg" width="18" height="18" alt="" aria-hidden="true" />' : alignmentIcon(align)}</button>
+       <button type="button" class="quiet icon-button" data-bullet-action="clear" aria-label="Clear formatting" title="Clear formatting"><img class="figma-icon" src="assets/figma/bullet-clear.svg" width="18" height="18" alt="" aria-hidden="true" /></button>
+       </div>
+-      <button type="button" class="quiet icon-button bullet-rewrite" data-bullet-action="improve" aria-label="${rewriteLabel(draft.value.text)}" title="${rewriteLabel(draft.value.text)}"><span class="workspace-coach-icon" aria-hidden="true"></span></button>
++      ${ai ? `<button type="button" class="quiet icon-button bullet-rewrite" data-bullet-action="improve" aria-label="${rewriteLabel(draft.value.text)}" title="${rewriteLabel(draft.value.text)}"><span class="workspace-coach-icon" aria-hidden="true"></span></button>` : ""}
+     </div>
+     <div class="bullet-editor-link" role="group" aria-label="Edit link" hidden>
+       <label><span>Link address</span><input type="url" data-bullet-link placeholder="https://example.com" autocomplete="off" aria-label="Link address" /></label>
+@@ -104,7 +109,7 @@ export function readBulletEditor(input) {
    return { text, formatting };
  }
  
@@ -1180,7 +1476,18 @@ index c3d7cec..1826fb8 100644
    const doc = root.ownerDocument || root, ranges = new WeakMap(), composing = new WeakSet(), controller = new AbortController();
    let applyingCommand = false;
    const on = (target, type, listener, options = {}) => target.addEventListener(type, listener, { ...options, signal: controller.signal });
-@@ -216,7 +216,9 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
+@@ -144,9 +149,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
+     }
+     draft.value = value; draft.dirty = draft.persistFailed || JSON.stringify(value) !== draft.source;
+     drafts.set(key, draft);
+-    const rewrite = editor.querySelector('[data-bullet-action="improve"]');
+-    rewrite.title = rewriteLabel(value.text);
+-    rewrite.setAttribute("aria-label", rewrite.title);
++    labelRewrite(editor, value.text);
+     if (!node) throw new Error("This bullet is no longer active. Return to its resume to continue editing.");
+     return draft;
+   };
+@@ -216,7 +219,9 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
      } catch (error) { return report(editor, error); }
    };
    const command = (editor, action, value = null) => {
@@ -1191,7 +1498,7 @@ index c3d7cec..1826fb8 100644
      applyingCommand = true;
      try {
        doc.execCommand("styleWithCSS", false, false);
-@@ -226,6 +228,28 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
+@@ -226,6 +231,28 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
      inputFor(editor).dataset.bulletTouched = "true";
      commit(editor); capture(editor); pressed(editor);
    };
@@ -1220,7 +1527,17 @@ index c3d7cec..1826fb8 100644
    const syncAlignment = editor => {
      const button = editor.querySelector('[data-bullet-action="align"]');
      const value = inputFor(editor).dataset.bulletAlign;
-@@ -328,7 +352,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
+@@ -284,8 +311,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
+         input.style.textAlign = value.formatting?.align || editor.dataset.bulletDefaultAlign;
+         syncAlignment(editor);
+         link.hidden = true; button.hidden = true; ranges.delete(editor); status(editor, "Current text restored");
+-        const rewrite = editor.querySelector('[data-bullet-action="improve"]');
+-        rewrite.title = rewriteLabel(value.text); rewrite.setAttribute("aria-label", rewrite.title);
++        labelRewrite(editor, value.text);
+         restore(editor); pressed(editor); return;
+       }
+       if (action === "improve") { if (await finish(editor, true)) await improve(input.dataset.bulletId); return; }
+@@ -328,7 +354,7 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
        } else if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
          event.preventDefault(); event.stopPropagation(); finish(editor);
        } else if (event.key === "Enter" && event.target.matches(".bullet-editor-input")) {
@@ -1229,20 +1546,28 @@ index c3d7cec..1826fb8 100644
        } else if (event.key === "Enter" && event.target.matches("[data-bullet-link]")) {
          event.preventDefault(); editor.querySelector('[data-bullet-action="apply-link"]').click();
        }
-@@ -339,8 +363,11 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
+@@ -339,14 +365,18 @@ export function bindBulletEditors(root, { getNode, getScope, save, beginEdit = (
      if (!input) return;
      event.preventDefault(); event.stopPropagation();
      const text = (event.clipboardData || event.dataTransfer)?.getData("text/plain") || "";
 -    const editor = input.closest(".bullet-rich-editor"); capture(editor);
 -    try { command(editor, "insertText", text.replace(/[\r\n]+/g, " ")); } catch (error) { report(editor, error); }
-+    const editor = input.closest(".bullet-rich-editor"), lines = text.replace(/\r\n?/g, "\n").split("\n");
++    // Blank lines (and the trailing newline Word and Docs add) never become empty bullets.
++    const editor = input.closest(".bullet-rich-editor"), lines = text.replace(/\r\n?/g, "\n").split("\n").filter(line => line.trim());
 +    try {
 +      if (type === "paste" && lines.length > 1) splitBullet(editor, lines, lines.at(-1).length);
-+      else { capture(editor); command(editor, "insertText", text.replace(/[\r\n]+/g, " ")); }
++      else { capture(editor); command(editor, "insertText", lines.join(" ")); }
 +    } catch (error) { report(editor, error); }
    });
    const cleanup = () => controller.abort();
    cleanup.syncNode = node => {
+     for (const editor of root.querySelectorAll(".bullet-rich-editor")) {
+       if (inputFor(editor).dataset.bulletId !== node.id || editor.contains(doc.activeElement) || drafts.get(editor.dataset.bulletDraft)?.dirty) continue;
+-      editor.outerHTML = renderBulletEditor(node, { scope: editor.dataset.bulletScope, defaultAlign: editor.dataset.bulletDefaultAlign });
++      editor.outerHTML = renderBulletEditor(node, { scope: editor.dataset.bulletScope, defaultAlign: editor.dataset.bulletDefaultAlign, ai: !!editor.querySelector(".bullet-rewrite") });
+     }
+   };
+   cleanup.recoveryDrafts = () => Object.fromEntries([...drafts].filter(([, draft]) => draft.dirty || draft.persistFailed || draft.error).map(([key, draft]) => [key, { value: draft.value, error: draft.error }]));
 diff --git a/docs-render.css b/docs-render.css
 index 0c8fd7c..65e5ee1 100644
 --- a/docs-render.css
@@ -1438,10 +1763,36 @@ index f37cf1d..707bbd1 100644
            <div class="tailor-job-filters tailor-job-detail-filters">
              <label for="clone-job-location">Location<select id="clone-job-location" aria-label="Location"><option value="">All cities</option></select></label>
 diff --git a/state.mjs b/state.mjs
-index 0f46f74..7525d72 100644
+index 0f46f74..58a9318 100644
 --- a/state.mjs
 +++ b/state.mjs
-@@ -107,13 +107,13 @@ function repairLegacyTransactionOwner(resume) {
+@@ -69,6 +69,25 @@ export function findNode(resume, nodeId) {
+   return walk(resume.sections);
+ }
+ 
++// Parts the importer couldn't read (source.unread): "contact" or a section id, each with a reason. Editing a
++// part or saying it's fixed clears it; an entry for a deleted section is dropped (the server prunes alike).
++export function unreadParts(resume) {
++  const parts = new Set(["contact", ...resume.sections.map(section => section.id)]);
++  return (resume.source.unread || []).filter(item => parts.has(item.part));
++}
++
++function clearUnread(resume, part) {
++  if (!resume.source.unread) return;
++  const unread = unreadParts(resume).filter(item => item.part !== part);
++  if (unread.length) resume.source.unread = unread;
++  else delete resume.source.unread;
++}
++
++const unreadPartOf = (resume, nodeId) => {
++  const section = resume.sections.find(item => item.id !== nodeId && findNode({ sections: [item] }, nodeId)); // Renaming isn't fixing.
++  return section?.type === "personal" ? "contact" : section?.id;
++};
++
+ export function editorItemHidden(node) {
+   return node.hidden || (node.type === "personal" && Array.isArray(node.entries) && node.entries.length > 0 && node.entries.every(entry => entry.hidden));
+ }
+@@ -107,13 +126,13 @@ function repairLegacyTransactionOwner(resume) {
  }
  
  // All move surfaces use the same destinations; structured activities stay intact.
@@ -1458,7 +1809,7 @@ index 0f46f74..7525d72 100644
    if (node.type === "transaction" && Array.isArray(source.parent.bullets) && source.parent.id !== parentId) return null;
    if (Array.isArray(parent.entries)) {
      if (parent.type === "experience" && ["experience", "transaction"].includes(node.type)) return { list: parent.entries, type: node.type };
-@@ -130,6 +130,9 @@ export function moveDestination(resume, nodeId, parentId) {
+@@ -130,6 +149,9 @@ export function moveDestination(resume, nodeId, parentId) {
    return null;
  }
  
@@ -1468,7 +1819,54 @@ index 0f46f74..7525d72 100644
  function snapshot(resume) {
    return deepClone(resume);
  }
-@@ -901,6 +904,7 @@ export class ResumeStore {
+@@ -187,7 +209,9 @@ function validCandidateShape(resume, { allowImportSourceProvenance = false, allo
+     || !isText(resume.createdAt, true)
+     || !isText(resume.updatedAt, true)
+     || !Number.isInteger(resume.revision) || resume.revision < 0
+-    || !hasKeys(resume.source, ["kind", "label", "needsReview"], ["sha256", "sizeBytes"])
++    || !hasKeys(resume.source, ["kind", "label", "needsReview"], ["sha256", "sizeBytes", "unread"])
++    || (Object.hasOwn(resume.source, "unread") && !(Array.isArray(resume.source.unread) && resume.source.unread.length <= 20
++      && resume.source.unread.every(item => hasKeys(item, ["part", "reason"]) && isText(item.part, true) && isText(item.reason, true, 200))))
+     || !isText(resume.source.kind, true) || !isText(resume.source.label)
+     || typeof resume.source.needsReview !== "boolean"
+     || ((allowImportSourceProvenance || Object.hasOwn(resume.source, "sha256") || Object.hasOwn(resume.source, "sizeBytes")) && (!hex64(resume.source.sha256)
+@@ -368,6 +392,7 @@ export class ResumeStore {
+   }
+ 
+   touch(resume = this.current()) {
++    clearUnread(resume, null);
+     resume.revision = Number(resume.revision || 0) + 1;
+     resume.updatedAt = now();
+     this.generation += 1;
+@@ -529,7 +554,10 @@ export class ResumeStore {
+     if (asNewResume) {
+       next.id = uid("resume");
+       next.kind = "base";
+-      next.title = title.trim() || (next.source.label || "Imported resume").replace(/\.(pdf|docx)$/i, "") || "Imported resume";
++      // Like a paste: the person's name when one was read (all-caps headers in title case), else the file name.
++      const name = String(next.sections?.find(section => section.type === "personal")?.entries?.[0]?.name || "").trim();
++      const personName = name === name.toUpperCase() ? name.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, letter => letter.toUpperCase()) : name;
++      next.title = title.trim() || personName || (next.source.label || "Imported resume").replace(/\.(pdf|docx)$/i, "") || "Imported resume";
+       next.target = { role: "", company: "", jobText: "" };
+       next.baseResumeId = null;
+       next.createdAt = now();
+@@ -576,6 +604,7 @@ export class ResumeStore {
+     if (found.node[field] === value) return;
+     found.node[field] = value;
+     if (found.node.type === "bullet" && field === "text") delete found.node.formatting;
++    clearUnread(this.current(), unreadPartOf(this.current(), nodeId));
+     this.touch();
+   }
+ 
+@@ -592,6 +621,7 @@ export class ResumeStore {
+       node.text = text;
+       if (normalized) node.formatting = normalized;
+       else delete node.formatting;
++      clearUnread(this.current(), unreadPartOf(this.current(), nodeId));
+     };
+     if (textEdit) {
+       this.beginTextEdit();
+@@ -901,6 +931,7 @@ export class ResumeStore {
        targetIndex = position ? target.index + (position === "after" ? 1 : 0) - (source.index < target.index ? 1 : 0) : target.index;
      }
      if (targetIndex < 0 || targetIndex >= source.list.length || targetIndex === source.index) return false;
@@ -1476,7 +1874,7 @@ index 0f46f74..7525d72 100644
      this.mutate(() => {
        const [item] = source.list.splice(source.index, 1);
        source.list.splice(targetIndex, 0, item);
-@@ -908,10 +912,10 @@ export class ResumeStore {
+@@ -908,10 +939,10 @@ export class ResumeStore {
      return true;
    }
  
@@ -1489,7 +1887,18 @@ index 0f46f74..7525d72 100644
      if (!destination) throw new Error(["bullet", "transaction"].includes(source?.list[source.index]?.type)
        ? "Bullets and transaction groups stay with their item. Move the whole item instead."
        : "Choose a compatible section or activity for this item.");
-@@ -1076,7 +1080,17 @@ export class ResumeStore {
+@@ -936,6 +967,10 @@ export class ResumeStore {
+     return true;
+   }
+ 
++  dismissUnread(part) {
++    this.mutate(resume => clearUnread(resume, part));
++  }
++
+   clearReviewFlag(flagId) {
+     this.mutate((resume) => {
+       resume.reviewFlags = (resume.reviewFlags || []).filter((flag) => flag.id !== flagId);
+@@ -1076,7 +1111,17 @@ export class ResumeStore {
      if (this.recovery && !reset) throw stateError("recovery-required", this.loadError);
      if (!this.storage || !this.locks?.request) throw stateError("storage-unavailable", "Exclusive browser storage locking is unavailable. Download your draft.");
      const token = replace ? canonicalJson(this.data) : null;
@@ -1508,7 +1917,7 @@ index 0f46f74..7525d72 100644
        const saved = this.storage.getItem(STORAGE_KEY);
        const external = saved !== this.loadedText;
        if (external && replace) {
-@@ -1096,7 +1110,6 @@ export class ResumeStore {
+@@ -1096,7 +1141,6 @@ export class ResumeStore {
        else if (external) this.acceptSync(staged, raw);
        else { this.data.libraryRevision = staged.libraryRevision; this.loadedText = raw; this.dirty = false; this.conflict = false; }
        return true;
@@ -1516,7 +1925,7 @@ index 0f46f74..7525d72 100644
    }
  
    async restoreBackup(backup) {
-@@ -1109,18 +1122,25 @@ export class ResumeStore {
+@@ -1109,18 +1153,25 @@ export class ResumeStore {
    async saveNow() { return this.persist(); }
  }
  
@@ -1547,10 +1956,19 @@ index 0f46f74..7525d72 100644
      }
    };
 diff --git a/styles.css b/styles.css
-index d208ee7..5e6b378 100644
+index d208ee7..b6b18a7 100644
 --- a/styles.css
 +++ b/styles.css
-@@ -4201,7 +4201,6 @@ body[data-workspace-view="design"] #preview-refine-tools { display: none !import
+@@ -1256,8 +1256,6 @@ body.is-reordering * { cursor: grabbing !important; user-select: none !important
+   pointer-events: none;
+ }
+ 
+-#resume-drag-label[data-valid="false"] { opacity: .65; }
+-
+ .editor-disclosure-summary {
+   cursor: grab;
+   user-select: none;
+@@ -4201,7 +4199,6 @@ body[data-workspace-view="design"] #preview-refine-tools { display: none !import
  .review-import-details { border-top: 1px solid var(--color-divider); margin-top: 24px; }
  .review-import-details .review-item { display: block; padding-block: 12px; }
  .review-import-details p { font-size: 1rem; line-height: 1.55; }
@@ -1558,7 +1976,7 @@ index d208ee7..5e6b378 100644
  #panel-job { display: grid; gap: 16px; }
  #panel-job label { display: grid; gap: 8px; font-size: 1rem; }
  #panel-job :is(h3, p, li, .requirement summary span) { font-size: 1rem; }
-@@ -4400,8 +4399,6 @@ body.document-editing .preview-pane { padding-inline: 16px; }
+@@ -4400,8 +4397,6 @@ body.document-editing .preview-pane { padding-inline: 16px; }
  .review-empty h4 { margin: 0 0 8px; font-size: 1rem; line-height: 1.5; }
  .review-empty p { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--color-muted-foreground); }
  .review-empty button { margin-top: 16px; }
