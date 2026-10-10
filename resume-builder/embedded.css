@@ -109,7 +109,6 @@ html, body { min-width: 0; }
 }
 #download-menu { color: var(--color-foreground); }
 .personal-editor .field > span { color: var(--color-muted-foreground); }
-#crm-workspace .skip-link { color: var(--color-reverse); }
 .resume-library-shell { max-width: 1480px; margin-inline: auto; }
 .resume-library-shell > header { gap: 24px; }
 .resume-library-shell h2 { font-weight: 650; letter-spacing: -.025em; }
@@ -217,9 +216,6 @@ html, body { min-width: 0; }
 ::selection { background: var(--color-soft-action); color: var(--color-foreground); }
 @media print { .app-header { display: none; } }
 
-/* A programmatically focused section heading is not an editable field. */
-#crm-heading { font-size: 28px; line-height: 36px; letter-spacing: -.025em; }
-#crm-heading:focus { outline: none; }
 /* Shared disclosure language; document content and native keyboard controls stay intact. */
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -273,12 +269,9 @@ button.secondary, .tailor-posting-link {
 #clone-dialog :is(.tailor-footer, .tailor-job-row) {
   border-color: var(--color-divider);
 }
-#clone-state[data-state="error"], #crm-dialog-error, .crm-notice.is-error {
+#clone-state[data-state="error"] {
   color: var(--color-danger);
 }
-.crm-dialog { background-color: var(--resume-dialog-surface); }
-.crm-search { background-color: var(--input-bg); border-color: var(--resume-control-border); }
-:is(.crm-filter, .crm-sort) select { background-color: var(--input-bg); }
 
 /* Short laptop windows: filters/footer stay fixed; only the openings list scrolls. */
 @media (min-width: 901px) and (min-height: 601px) and (max-height: 800px) {
@@ -297,4 +290,338 @@ button.secondary, .tailor-posting-link {
     background: var(--color-brand-strong);
     border: 2px solid var(--color-surface);
   }
+}
+
+/* ===== Networking (#crm-workspace) =====
+   Matches the WSP pages (DESIGN.md): one 1120px column, a page title, underline tabs, hairline rows,
+   flat at rest. Every rule is scoped to #crm-workspace (its dialog included), so Resume Builder keeps
+   its look. The iframe is a separate document, so the first two blocks mirror src/index.css (@theme
+   and .dark): same names, same values; test_embedded_tokens.py keeps them in step. */
+#crm-workspace {
+  --color-page: #fafbfa;
+  --color-surface: #ffffff;
+  --color-on-ink: #ffffff;
+  --color-ink-strong: #0f1318;
+  --color-ink: #1f242b;
+  --color-muted: #606e65;
+  --color-placeholder: #657269;
+  --color-icon-muted: #66756c;
+  --color-control-border: #7f8d84;
+  --color-tab: #e7ece9;
+  --color-search-icon: #747474;
+  --color-search-placeholder: #69756d;
+  --color-row: #edf2ef;
+  --color-card-border: #dfe6e1;
+  --color-card-border-hover: #bdcdc2;
+  --color-card-body: #5e6a63;
+  --color-brand: #236747;
+  --color-brand-soft: #dfede4;
+  --color-focus: #287d56;
+  --color-weak: #b42318;
+}
+:root[data-wsp-theme="dark"] #crm-workspace {
+  --color-page: #101614;
+  --color-surface: #1b2420;
+  --color-on-ink: #0f1318;
+  --color-ink-strong: #f4f7f5;
+  --color-ink: #e8efe9;
+  --color-muted: #c4d0c7;
+  --color-placeholder: #b9c8be;
+  --color-icon-muted: #b9c8be;
+  --color-control-border: #617669;
+  --color-tab: #28362e;
+  --color-search-icon: #b9c8be;
+  --color-search-placeholder: #b9c8be;
+  --color-row: #1d2a22;
+  --color-card-border: #2b3730;
+  --color-card-border-hover: #405348;
+  --color-card-body: #c4d0c7;
+  --color-brand: #a0e6bc;
+  --color-brand-soft: #263e30;
+  --color-focus: #92ddb1;
+  --color-weak: #f0756d;
+}
+/* The motion tokens (src/index.css :root), then the upstream CRM variables pointed at the tokens. */
+#crm-workspace {
+  --motion-feedback: 120ms;
+  --motion-reveal: 180ms;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-control: var(--motion-feedback) var(--motion-ease-out);
+  --motion-view: var(--motion-reveal) var(--motion-ease-out);
+  --wsp-page: var(--color-page);
+  --wsp-content: var(--color-surface);
+  --wsp-secondary: var(--color-row);
+  --wsp-border: var(--color-card-border);
+  --wsp-divider: var(--color-card-border);
+  --wsp-navy: var(--color-ink-strong);
+  --wsp-ink: var(--color-ink);
+  --wsp-program-blue: var(--color-brand);
+  --wsp-corporate-slate: var(--color-muted);
+  --wsp-metadata: var(--color-muted);
+  --wsp-focus: var(--color-focus);
+  --focus-ring: var(--color-focus);
+  --color-strong-foreground: var(--color-ink-strong);
+  --color-foreground: var(--color-ink);
+  --color-muted-foreground: var(--color-muted);
+  --color-surface-subordinate: var(--color-row);
+  --color-border: var(--color-card-border-hover);
+  --color-divider: var(--color-card-border);
+  --color-brand-border: var(--color-control-border);
+  --color-brand-strong: var(--color-brand);
+  --color-soft-brand: var(--color-brand-soft);
+  --soft-blue-bg: var(--color-brand-soft);
+  --selection-bg: var(--color-brand-soft);
+  --color-selected-surface: var(--color-tab);
+  --color-danger: var(--color-weak);
+  --color-reverse: var(--color-on-ink);
+  --input-bg: var(--color-surface);
+  --input-fg: var(--color-ink);
+  --input-border: var(--color-control-border);
+  --button-primary-bg: var(--color-ink-strong);
+  --button-primary-fg: var(--color-on-ink);
+  --button-secondary-bg: var(--color-surface);
+  --button-secondary-fg: var(--color-ink);
+  --resume-dialog-surface: var(--color-surface);
+  --resume-control-border: var(--color-control-border);
+  --crm-text-body: 14px;
+  --crm-text-label: 13px;
+  --crm-text-meta: 13px;
+  --radius-control: 8px;
+  --radius-group: 8px;
+  --crm-radius-surface: 12px;
+  /* Lucide outlines as masks, so icons take token colors. */
+  --icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --icon-chevron-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+  --icon-chevron-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E");
+  --icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+  /* The page itself scrolls, like the other pages; the gutter follows the window width that
+     embedded.mjs reports, as the outer .app-workspace gutter does. */
+  display: block;
+  overflow: auto;
+  padding: 47px clamp(28px, calc(var(--networking-window, 100vw) * .035), 64px) 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-size: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-card-border-hover) transparent;
+}
+#crm-workspace[data-phone] { padding: 24px 12px 0; }
+#crm-workspace > :is(.networking-header, .crm-topbar, .crm-scroll) { width: 100%; max-width: 1120px; margin-inline: auto; }
+#crm-workspace .crm-scroll { overflow: visible; padding: 0 0 max(64px, env(safe-area-inset-bottom)); }
+#crm-workspace .crm-collection { min-height: 0; padding: 20px 0 0; border-radius: 0; background: none; }
+#crm-workspace a { color: var(--color-ink-strong); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+#crm-workspace a.skip-link { color: var(--color-on-ink); text-decoration: none; }
+#crm-workspace :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+#crm-workspace #crm-heading:focus { outline: none; }
+
+/* Header: the page title and the view's one add action. The CRM's own heading stays as the
+   screen-reader name and focus target of the current view. */
+#crm-workspace .networking-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 44px; }
+#crm-workspace .networking-header h1 { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--color-ink-strong); font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -.035em; }
+#crm-workspace .networking-header h1 > svg { width: 25px; height: 25px; color: var(--color-brand); stroke-width: 1.75; }
+#crm-workspace #crm-add[hidden] { display: inline-flex !important; }
+#crm-workspace #crm-heading { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#crm-workspace #crm-heading-icon { display: none; }
+
+/* Views: underline tabs with one sliding indicator (positioned by embedded.mjs), Manage data at the end. */
+#crm-workspace .crm-topbar { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 32px; padding: 0; overflow: visible; border-bottom: 1px solid var(--color-card-border); background: none; }
+#crm-workspace .crm-nav { position: relative; display: flex; flex-direction: row; flex: 0 1 auto; order: 0; gap: 24px; min-width: 0; }
+#crm-workspace .crm-nav::before { content: ''; position: absolute; left: 0; bottom: -1px; width: var(--w, 0); height: 2px; translate: var(--x, 0) 0; background: var(--color-brand); pointer-events: none; }
+#crm-workspace .crm-nav > button, #crm-workspace .crm-utilities > button.quiet { flex: none; height: 43px; min-height: 43px; margin-bottom: -1px; padding: 0 0 14px; gap: 6px; border: 0; border-radius: 0; background: none; font-weight: 500; line-height: 21px; white-space: nowrap; }
+#crm-workspace .crm-nav > button { position: relative; align-items: baseline; min-width: 0; padding-top: 4px; color: var(--color-muted); font-size: 14px; }
+#crm-workspace .crm-nav > button::after { content: ''; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: 44px; translate: -50% -50%; }
+#crm-workspace .crm-nav > button:is(:hover, [aria-current="page"]), #crm-workspace .crm-nav > button[aria-current="page"]:hover { background: none; color: var(--color-ink-strong); font-weight: 500; }
+#crm-workspace .crm-nav > button > svg { display: none; }
+#crm-workspace #crm-due-count { min-width: 0; padding: 0; border-radius: 0; background: none; color: var(--color-muted); font-size: 13px; font-weight: 400; line-height: 21px; font-variant-numeric: tabular-nums; }
+#crm-workspace #crm-due-count:not(:empty)::after { content: " due"; }
+#crm-workspace .crm-utilities { flex-direction: row; order: 0; margin: 0; padding: 0; gap: 0; }
+#crm-workspace .crm-utilities > [data-crm-action="gmail"] { display: none; }
+#crm-workspace .crm-utilities > button.quiet { justify-content: center; color: var(--color-ink); font-size: 13px; }
+#crm-workspace .crm-utilities > button.quiet:hover:not(:disabled) { background: none; color: var(--color-ink-strong); }
+#crm-workspace .crm-utilities svg { display: block; width: 16px; height: 16px; color: var(--color-icon-muted); stroke-width: 1.75; }
+#crm-workspace .crm-utilities > button:hover svg { color: var(--color-brand); }
+
+/* Toolbar: search, filter and sort in one wrapping row, then the count; the list follows. */
+#crm-workspace :is(.crm-heading-row, .crm-heading-title) { display: contents; }
+#crm-workspace .crm-notice { order: 1; color: var(--color-ink); font-size: 13px; }
+#crm-workspace .crm-notice.is-error, #crm-workspace #crm-dialog-error:not(:empty) { padding: 12px 16px; border-radius: 8px; background: var(--color-row); color: var(--color-weak); font-size: 13px; }
+#crm-workspace .crm-filters { order: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 0; border-radius: 0; background: none; }
+#crm-workspace #crm-result-count { order: 3; margin: 0 0 12px; color: var(--color-muted); font-size: 13px; }
+#crm-workspace .crm-columns { order: 4; }
+#crm-workspace .crm-search { position: relative; flex: 1 1 200px; max-width: 340px; min-width: 0; height: 38px; gap: 6px; padding-inline-start: 10px; border: 1px solid var(--color-control-border); border-radius: 8px; background: var(--color-surface); }
+#crm-workspace .crm-search::after { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 44px; translate: 0 -50%; }
+#crm-workspace .crm-search:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+#crm-workspace .crm-search > svg { position: static; width: 14px; height: 14px; color: var(--color-search-icon); stroke-width: 2; }
+#crm-workspace #crm-search { position: relative; z-index: 1; flex: 1; align-self: stretch; width: auto; min-width: 0; min-height: 0; padding: 0 4px 0 0; border: 0; border-radius: 0; background: none; color: var(--color-ink); font-size: 13px; outline: none; }
+#crm-workspace #crm-search::placeholder { color: var(--color-search-placeholder); }
+#crm-workspace #crm-search::-webkit-search-cancel-button { appearance: none; width: 28px; height: 28px; background: var(--color-search-icon); mask: var(--icon-x) center / 14px no-repeat; cursor: pointer; }
+/* Filter and sort: a 38px box (the label's ::before) around a 44px-tall transparent select. */
+#crm-workspace :is(.crm-filter, .crm-sort) { position: relative; display: flex; flex: 0 1 auto; min-width: 0; }
+#crm-workspace :is(.crm-filter, .crm-sort)::before { content: ''; position: absolute; inset: 3px 0; border: 1px solid var(--color-control-border); border-radius: 8px; background: var(--color-surface); pointer-events: none; }
+#crm-workspace :is(.crm-filter, .crm-sort):has(select:focus-visible)::before { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+#crm-workspace :is(.crm-filter, .crm-sort) select { position: relative; width: auto; max-width: 100%; display: inline-flex; align-items: center; height: 44px; padding: 0 12px; border: 0; background-color: transparent; color: var(--color-ink); font-size: 13px; }
+#crm-workspace :is(.crm-filter, .crm-sort) select:focus-visible { outline: none; }
+/* Every select: a chevron instead of the shared pencil; in the icon token where base-select draws it,
+   otherwise the same data-URI chevron as src/index.css. */
+@supports (appearance: base-select) {
+  #crm-workspace select:not([multiple]):not([size]) { background-image: none; padding-inline-end: 12px; }
+  #crm-workspace select::picker-icon { display: block; content: ''; width: 16px; height: 16px; margin-inline-start: auto; padding-inline-start: 8px; background: var(--color-icon-muted); mask: var(--icon-chevron-down) right center / 16px no-repeat; }
+}
+@supports not (appearance: base-select) {
+  #crm-workspace select:not([multiple]):not([size]) { padding-inline-end: 2rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237b8d80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .5rem center; background-size: 14px; }
+}
+#crm-workspace select::picker(select) { border: 1px solid var(--color-card-border-hover); border-radius: 12px; background: var(--color-surface); color: var(--color-ink); font-size: 13px; box-shadow: none; padding: 6px; }
+#crm-workspace select option { min-height: 36px; padding: 8px 12px; border-radius: 6px; font-size: 13px; }
+#crm-workspace select option:hover:not(:focus-visible) { background: var(--color-row); outline: none; }
+#crm-workspace select option:checked { background: var(--color-brand-soft); color: var(--color-brand); }
+
+/* Rows: the Question Row signature. Title, one metadata line, the due value and a chevron. */
+#crm-workspace .crm-results { overflow: visible; border-radius: 0; }
+#crm-workspace :is(.crm-list-head, .crm-avatar, .crm-empty-icon) { display: none; }
+#crm-workspace .crm-record-list { border-top: 1px solid var(--color-card-border); }
+#crm-workspace .crm-record-list > li { border-bottom: 1px solid var(--color-card-border); background: none; }
+#crm-workspace .crm-record { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 4px 12px; min-height: 0; padding: 20px calc(9rem + 12px) 20px 12px; border: 0; border-radius: 0; background: none; color: var(--color-ink-strong); font-size: 13px; font-weight: 400; line-height: 1.5; text-align: start; white-space: normal; }
+#crm-workspace .crm-record:hover:not(:disabled) { border: 0; background: var(--color-row); color: var(--color-ink-strong); }
+#crm-workspace .crm-record.is-selected { background: var(--color-tab); }
+#crm-workspace .crm-record :is(.crm-record-identity, .crm-record-identity > span:last-child) { display: contents; }
+#crm-workspace .crm-record strong { flex: 1 0 100%; order: -2; color: var(--color-ink-strong); font-size: 15px; font-weight: 500; line-height: 1.55; }
+#crm-workspace .crm-record small:empty { display: none; }
+#crm-workspace .crm-record :is(small, .crm-record-meta) { min-width: 0; margin: 0; color: var(--color-muted); font-size: 13px; }
+#crm-workspace .crm-record-meta:not(:has(.crm-relationship)) { order: -1; }
+#crm-workspace .crm-record .crm-relationship { display: inline; padding: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
+#crm-workspace .crm-record-due { position: absolute; top: 50%; right: 12px; translate: 0 -50%; display: flex; align-items: center; gap: 12px; max-width: 9rem; color: var(--color-muted); font-size: 13px; text-align: end; font-variant-numeric: tabular-nums; }
+#crm-workspace .crm-record-due::after { content: ''; flex: none; width: 16px; height: 16px; background: var(--color-icon-muted); mask: var(--icon-chevron-right) center / 16px no-repeat; }
+/* Due markers carry a word, never color alone: Overdue in Weak, Today in Ink Strong. */
+#crm-workspace .is-overdue { color: var(--color-weak) !important; font-weight: 500; }
+#crm-workspace .is-overdue::before { width: 6px; height: 6px; background: var(--color-weak); }
+#crm-workspace .is-today { color: var(--color-ink-strong); font-weight: 500; }
+#crm-workspace .crm-pagination { justify-content: space-between; padding: 16px 0 0; color: var(--color-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* Empty states: one title and one line, left in the column; the header holds the add action. */
+#crm-workspace .crm-columns:not(.has-detail):has(.crm-results.is-empty), #crm-workspace .crm-results.is-empty { display: block; }
+#crm-workspace .crm-empty { max-width: none; margin: 0; padding: 12px 0 0; text-align: start; }
+#crm-workspace .crm-empty h3 { color: var(--color-ink-strong); font-size: 15px; line-height: 1.55; font-weight: 600; letter-spacing: -.015em; }
+#crm-workspace .crm-empty p { max-width: 60ch; margin: 4px 0 0; color: var(--color-muted); font-size: 13px; line-height: 1.5; }
+#crm-workspace .crm-empty-actions { justify-content: flex-start; margin-top: 16px; }
+#crm-workspace .crm-empty-actions > :is([data-crm-action="add"], [data-crm-action="import-contacts"]),
+#crm-workspace .crm-empty-actions:not(:has([data-crm-action="clear"], [data-crm-action="new-contact"])) { display: none; }
+#crm-workspace .crm-empty-actions > button { flex: none; }
+/* Follow-ups with no contacts: "Add a contact first" is the one action, not a mislabelled header add. */
+#crm-workspace:has(#crm-results .crm-empty [data-crm-action="new-contact"]) #crm-add { display: none !important; }
+
+/* Buttons: Ink Strong primary, Surface secondary, transparent quiet; 8px corners, a 44px hit area. */
+#crm-workspace :is(button.primary, button.secondary, button.quiet) { position: relative; min-height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--color-ink); font-size: 13px; font-weight: 500; line-height: 1.3; }
+#crm-workspace :is(button.primary, button.secondary, button.quiet)::after { content: ''; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
+#crm-workspace button.quiet:hover:not(:disabled) { border-color: transparent; background: var(--color-row); color: var(--color-ink-strong); }
+#crm-workspace :is(button.secondary, .crm-detail-header > div > button) { border-color: var(--color-card-border-hover); background: var(--color-surface); color: var(--color-ink); }
+#crm-workspace :is(button.secondary, .crm-detail-header > div > button):hover:not(:disabled) { border-color: var(--color-card-border-hover); background: var(--color-row); color: var(--color-ink-strong); }
+#crm-workspace button.primary { min-height: 40px; padding: 0 16px; border-color: var(--color-ink-strong); background: var(--color-ink-strong); color: var(--color-on-ink); font-size: 14px; }
+#crm-workspace button.primary:hover:not(:disabled) { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-on-ink); }
+#crm-workspace :is(button.primary, button.secondary, button.quiet):disabled { border-color: var(--color-card-border); background: var(--color-row); color: var(--color-muted); }
+#crm-workspace button.quiet:disabled { border-color: transparent; background: transparent; }
+#crm-workspace :is(button.primary, button.secondary, button.quiet) > svg { width: 16px; height: 16px; stroke-width: 1.75; }
+#crm-workspace button.crm-text-action { min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-ink-strong); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+#crm-workspace button.crm-text-action:hover:not(:disabled) { background: none; text-decoration-thickness: 2px; }
+
+/* Detail: a quiet back link, the record, then hairline sections. */
+#crm-workspace .crm-detail-header { align-items: center; padding: 0 0 16px; }
+#crm-workspace .crm-detail-header > div { gap: 8px; }
+#crm-workspace button[data-crm-action="close-detail"] { padding: 0 8px 0 0; gap: 4px; border-color: transparent; }
+#crm-workspace [data-crm-action="close-detail"] > svg { display: none; }
+#crm-workspace [data-crm-action="close-detail"]::before { content: ''; width: 16px; height: 16px; background: var(--color-icon-muted); mask: var(--icon-chevron-left) center / 16px no-repeat; }
+#crm-workspace button[data-crm-action="close-detail"]:hover:not(:disabled) { background: none; }
+#crm-workspace .crm-detail-section > header > [data-crm-action="edit"] { display: none; }
+#crm-workspace #crm-detail-title { margin: 0; color: var(--color-ink-strong); font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.02em; }
+#crm-workspace .crm-detail-subtitle { margin: 4px 0 12px; color: var(--color-muted); font-size: 14px; }
+#crm-workspace .crm-detail .crm-relationship { padding: 3px 8px; border-radius: 6px; background: var(--color-row); color: var(--color-card-body); font-size: 12px; font-weight: 500; }
+#crm-workspace .crm-contact-info { align-items: baseline; gap: 8px 16px; margin-top: 16px; font-size: 13px; }
+#crm-workspace .crm-contact-info dt { color: var(--color-muted); font-size: 12.5px; font-weight: 500; }
+#crm-workspace .crm-detail-section { margin-top: 20px; }
+#crm-workspace .crm-detail-section > :is(header, h4) { display: flex; align-items: center; min-height: 36px; margin: 0; padding-bottom: 4px; border-bottom: 1px solid var(--color-card-border); }
+#crm-workspace .crm-detail-section h4 { color: var(--color-muted); font-size: 13px; font-weight: 600; }
+#crm-workspace .crm-detail-body p { margin: 12px 0 0; }
+#crm-workspace :is(.crm-note, .crm-timeline p) { color: var(--color-ink); font-size: 14px; line-height: 1.55; }
+#crm-workspace :is(.crm-secondary, .crm-form-hint, .crm-data-section p) { color: var(--color-muted); font-size: 13px; line-height: 1.5; }
+#crm-workspace :is(.crm-task, .crm-timeline li) { padding: 12px 0; border-bottom: 1px solid var(--color-card-border); border-radius: 0; background: none; }
+#crm-workspace .crm-timeline li + li { margin-top: 0; }
+#crm-workspace .crm-task strong { color: var(--color-ink-strong); font-size: 14px; font-weight: 500; }
+#crm-workspace :is(.crm-task small, .crm-timeline time, .crm-firm-contact > span) { color: var(--color-muted); font-size: 13px; }
+#crm-workspace .crm-timeline li > div { font-size: 13px; }
+#crm-workspace .crm-timeline strong { color: var(--color-ink-strong); font-weight: 600; }
+#crm-workspace .crm-timeline p { margin: 4px 0 0; }
+#crm-workspace .crm-task-date { font-size: 13px; }
+/* The single-column detail hides the toolbar; the two-column one keeps it. */
+#crm-workspace .crm-scroll:has(.crm-columns.has-detail) .crm-filters,
+#crm-workspace .crm-scroll:has(.crm-columns.has-detail) #crm-result-count { display: none; }
+@container (min-width: 62rem) {
+  #crm-workspace .crm-scroll:has(.crm-columns.has-detail) .crm-filters { display: flex; }
+  #crm-workspace .crm-scroll:has(.crm-columns.has-detail) #crm-result-count { display: block; }
+  #crm-workspace .crm-detail { top: 16px; padding: 0 0 0 32px; border-left: 1px solid var(--color-card-border); border-radius: 0; background: none; }
+}
+
+/* Dialogs: a 12px Surface panel with a hairline, no shadow, over a 25% black backdrop. */
+#crm-workspace .crm-dialog { border: 1px solid var(--color-card-border); border-radius: 12px; background: var(--color-surface); color: var(--color-ink); box-shadow: none; }
+#crm-workspace .crm-dialog::backdrop { background: rgb(0 0 0 / 25%); }
+#crm-workspace .crm-dialog-shell > header { align-items: flex-start; padding: 20px 12px 12px 20px; }
+#crm-workspace #crm-dialog-title { padding-top: 10px; color: var(--color-ink-strong); font-size: 16px; line-height: 1.5; font-weight: 600; letter-spacing: 0; }
+#crm-workspace .crm-dialog-shell > header > .icon-button { width: 44px; height: 44px; margin-top: -4px; padding: 0; border-radius: 8px; color: var(--color-icon-muted); }
+#crm-workspace #crm-dialog-body { padding: 0 20px 20px; }
+#crm-workspace .crm-dialog footer { bottom: -20px; gap: 8px; margin-top: 20px; padding: 16px 0 20px; border-top: 1px solid var(--color-card-border); background: var(--color-surface); }
+#crm-workspace .crm-dialog :is(label, .crm-file-label) { color: var(--color-ink-strong); font-size: 13px; font-weight: 600; }
+#crm-workspace .crm-form-grid label { gap: 6px; }
+#crm-workspace .crm-dialog :is(input:not([type="checkbox"], [type="file"]), select, textarea) { border: 1px solid var(--color-control-border); border-radius: 8px; background-color: var(--color-surface); color: var(--color-ink); font-size: 14px; font-weight: 400; }
+#crm-workspace .crm-dialog .crm-field-hint { color: var(--color-muted); font-size: 12.5px; font-weight: 400; }
+#crm-workspace .crm-dialog summary { display: flex; align-items: center; min-height: 44px; padding-block: 0; color: var(--color-ink-strong); font-size: 13px; font-weight: 500; }
+#crm-workspace .crm-dialog summary::before { content: '+'; display: inline-block; width: 1em; margin-right: .5em; text-align: center; }
+#crm-workspace .crm-dialog details[open] > summary::before { content: '−'; }
+#crm-workspace .crm-data-section h3 { color: var(--color-ink-strong); font-size: 14px; font-weight: 600; letter-spacing: 0; }
+#crm-workspace .crm-file-label input { font-size: 13px; }
+#crm-workspace .crm-data-section > .crm-file-label { margin-top: 8px; }
+/* Checkboxes stay native at 20px; their row label is the 44px hit area. */
+#crm-workspace .crm-dialog input[type="checkbox"] { flex: 0 0 20px; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--color-ink-strong); }
+#crm-workspace #crm-detail-content > .primary { margin-top: 16px; }
+@media (max-height: 500px) {
+  #crm-workspace .crm-dialog-shell > header { padding-block: 8px 4px; }
+  #crm-workspace #crm-dialog-body { padding-bottom: 12px; }
+  #crm-workspace .crm-dialog footer { bottom: -12px; margin-top: 12px; padding-block: 8px 12px; }
+}
+
+/* Touch and phone sizing: 44px controls and 16px field text. Phone layout follows the window
+   (data-phone, set by embedded.mjs), so a narrow iframe beside the sidebar stays desktop. */
+@media (pointer: coarse) {
+  #crm-workspace :is(button.primary, button.secondary, button.quiet):not(.icon-button, .crm-utilities > *) { min-height: 44px; }
+  #crm-workspace .crm-search { height: 44px; }
+  #crm-workspace :is(.crm-filter, .crm-sort)::before { inset: 0; }
+  #crm-workspace :is(#crm-search, .crm-dialog :is(input, select, textarea)) { font-size: 16px; }
+  #crm-workspace select option { min-height: 44px; }
+  #crm-workspace .crm-detail a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+#crm-workspace[data-phone] :is(button.primary, button.secondary, button.quiet):not(.icon-button, .crm-utilities > *) { min-height: 44px; }
+#crm-workspace[data-phone] .crm-search { flex-basis: 100%; max-width: none; height: 44px; }
+#crm-workspace[data-phone] :is(.crm-filter, .crm-sort)::before { inset: 0; }
+#crm-workspace[data-phone] :is(#crm-search, .crm-dialog :is(input, select, textarea)) { font-size: 16px; }
+#crm-workspace[data-phone] select option { min-height: 44px; }
+#crm-workspace[data-phone] .crm-detail a { display: inline-flex; align-items: center; min-height: 44px; }
+#crm-workspace[data-phone] :is(.crm-filter, .crm-sort) { flex: 1 1 0; }
+#crm-workspace[data-phone] :is(.crm-filter, .crm-sort) select { width: 100%; }
+/* The title sits at the top like the Question Bank's phone header; the 44px add button centers on it. */
+#crm-workspace[data-phone] .networking-header { min-height: 0; }
+#crm-workspace[data-phone] #crm-add { margin-block: -4px; }
+#crm-workspace[data-phone] .crm-topbar { margin-top: 16px; }
+#crm-workspace[data-phone] .crm-record { padding-right: 40px; }
+#crm-workspace[data-phone] .crm-record-due { position: static; translate: none; order: 1; flex-basis: 100%; max-width: none; text-align: start; }
+#crm-workspace[data-phone] .crm-record-due::after { position: absolute; top: 50%; right: 12px; translate: 0 -50%; }
+/* Manage data keeps its label wherever it fits beside the tabs (measured with a two-digit due count);
+   narrower, the icon keeps its accessible name. */
+@media (max-width: 419px) {
+  #crm-workspace .crm-utilities > button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #crm-workspace .crm-utilities > button.quiet { min-width: 44px; }
+}
+@media (max-width: 360px) { #crm-workspace .crm-nav { gap: 12px; } }
+/* Motion: only the DESIGN.md tokens, and none under reduced motion. */
+#crm-workspace, #crm-workspace *, #crm-workspace *::before, #crm-workspace *::after { transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #crm-workspace :is(button, a) { transition: color var(--motion-feedback) var(--motion-ease-out), background-color var(--motion-feedback) var(--motion-ease-out), border-color var(--motion-feedback) var(--motion-ease-out); }
+  #crm-workspace .crm-utilities svg { transition: color var(--motion-feedback) var(--motion-ease-out); }
+  #crm-workspace .crm-nav[data-indicator="slide"]::before { transition: translate var(--motion-reveal) var(--motion-ease-out), width var(--motion-reveal) var(--motion-ease-out); }
 }
