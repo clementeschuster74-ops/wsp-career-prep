@@ -196,7 +196,10 @@ def is_location(text: str, *, strict: bool = False) -> bool:
 
 
 def _trailing_location(text: str) -> tuple[str, str]:
-    """Split 'Organization, City, ST' or 'Organization City, ST' (a collapsed column gap)."""
+    """Split 'Organization, City, ST', 'Organization City, ST' (a collapsed column gap) or 'Organization (City, ST)'."""
+    enclosed = re.fullmatch(r"(.+?)\s*\(([^()]+)\)", text)
+    if enclosed and is_location(enclosed[2], strict=True):
+        return enclosed[1].strip(), enclosed[2].strip()
     parts = text.split(",")
     for size in (2, 1):
         if len(parts) > size and "," in ",".join(parts[-size:]) and is_location(",".join(parts[-size:]), strict=True):
@@ -530,9 +533,46 @@ def _bullet(source: _Source, item: dict) -> dict:
     return _node("bullet", text=item["text"], level=item.get("level", 0))
 
 
+def _org_like(text: str) -> bool:
+    """A line that can open an entry without dates: a name beside a place, or a short name ending in an
+    organization word ('Quarry Hill Advisors') or holding a school word."""
+    return bool(_trailing_location(text)[1] or any(is_location(part.strip()) for part in _COLUMNS.split(text))
+                or len(text.split()) <= 6 and (_keyword_score(text, _ORG_WORDS) >= 2 or _SCHOOL.search(text)))
+
+
+def _schooling(texts: list[str]) -> bool:
+    """A school and a degree, neither beside a job title: an education entry under any heading."""
+    plain = [text for text in texts if not _keyword_score(text, _TITLE_WORDS)]
+    return any(_SCHOOL.search(text) for text in plain) and any(_DEGREE.search(text) for text in plain)
+
+
+def _anchored(segment: dict) -> bool:
+    """An entry found from content alone: a header with dates or an organization line over bullets,
+    or a school and a degree with one date."""
+    head = segment["head"]
+    dated = sum(item["kind"] == "date" for item in head)
+    return bool(head) and (any(item["kind"] == "bullet" for item in segment["body"]) and (dated or any(_org_like(item["text"]) for item in head))
+                           or len(head) > 1 and dated == 1 and _schooling([item["text"] for item in head]))
+
+
 def _entries(source: _Source, indexes: list[int], mode: str) -> tuple[list[dict], list[dict], list[dict]]:
-    """Entries of a dated section. Returns (education, experience, list rows); empty when it is not dated."""
+    """Entries of a section. Returns (education, experience, list rows). Under a list or summary heading only
+    anchored entries count and the other lines are rows; elsewhere a section with any dates or bullets is all entries."""
     segments = _segments(_items(source, indexes))
+    if mode in {"list", "summary"}:
+        loose = [segment for segment in segments if "tx" in segment or not _anchored(segment)]
+        for segment in loose:
+            for item in segment["head"]:
+                source.wraps.pop(item["idx"][0], None)
+        segments = [segment for segment in segments if segment not in loose]
+        taken = {index for segment in segments for item in segment["head"] + segment["body"] for index in item["idx"]}
+        rows = _rows(source, [index for index in indexes if index not in taken], paragraphs=mode == "summary")
+        education, experience, _ = _entries_of(source, segments, "auto")
+        return education, experience, rows
+    return _entries_of(source, segments, mode)
+
+
+def _entries_of(source: _Source, segments: list[dict], mode: str) -> tuple[list[dict], list[dict], list[dict]]:
     for segment, following in zip(segments[::-1][1:], segments[::-1]):
         # 'Employer | City' over a one-line description of the firm, then dated titles: the description belongs to them.
         if (len(segment["head"]) == 1 and segment["head"][0]["kind"] == "head" and segment["body"]
@@ -569,7 +609,8 @@ def _entries(source: _Source, indexes: list[int], mode: str) -> tuple[list[dict]
         for head in heads:
             fields = _header_fields(source, head, mode == "education")
             is_school = mode == "education" or (mode == "auto" and any(_SCHOOL.search(text) or _DEGREE.search(text) for _, text in fields["texts"])
-                                                or mode == "generic" and any(_SCHOOL.search(text) for _, text in fields["texts"]))
+                                                or mode == "generic" and any(_SCHOOL.search(text) for _, text in fields["texts"])
+                                                or mode == "experience" and _schooling([text for _, text in fields["texts"]]))
             owner = _education(source, fields) if is_school else _experience(source, fields, employer)
             (education if is_school else experience).append(owner)
             separate = not is_school and len(fields["texts"]) > 1 and owner["organization"]
@@ -667,15 +708,40 @@ def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
         first = _COLUMNS.split(lines[index])[0]
         return bool(_keyword_score(first, _ORG_WORDS)) and not _keyword_score(first, _TITLE_WORDS)
 
-    def next_dated(position):
-        following = nonblank[position + 1:position + 2]
-        return bool(following) and not _is_contact(lines[following[0]]) and bool(line_date(lines[following[0]]))
+    def opens_entry(position):
+        """A line below the name that starts an entry: dated, or the top of a header run (no blank, heading or
+        contact between) that reaches a date within two lines or, from an organization line, bullets."""
+        index, line = nonblank[position], lines[nonblank[position]]
+        if _is_contact(line) or line_date(line) or not position:
+            return not _is_contact(line) and bool(line_date(line))
+        for later in lines[index + 1:index + 3]:
+            if not later or _is_contact(later) or heading_kind(later) or _caps_heading(later):
+                return False
+            if _BULLET.match(later):
+                return _org_like(line) and not is_location(line)
+            if line_date(later):
+                return True
+        return False
 
-    band, blocks, position = [], [], 0
+    def bare(index):
+        """A short line after a blank that names nothing ('Selected Engagements'): over an entry, a heading of no known kind."""
+        line = lines[index]
+        return (not lines[index - 1] and len(line.split()) <= 4 and _title_case(line) and bool(re.fullmatch(r"[A-Z][\w'’&/ -]*", line))
+                and not _org_like(line) and not _keyword_score(line, _TITLE_WORDS | _ORG_WORDS) and not _DEGREE.search(line))
+
+    band, blocks, position, opener = [], [], 0, None
     while position < len(nonblank):
         line = lines[nonblank[position]]
-        if (heading_kind(line) or TRANSACTION_HEADING.match(line) or _BULLET.match(line) and not _is_contact(line)
-                or (not _is_contact(line) and (line_date(line) or (position and next_dated(position))))):
+        if heading_kind(line) or TRANSACTION_HEADING.match(line) or _BULLET.match(line) and not _is_contact(line):
+            break
+        if opens_entry(position):
+            first = nonblank[position]
+            if (bare(first) and nonblank[position + 1:position + 2] == [first + 1] and opens_entry(position + 1)
+                    and (_org_like(lines[first + 1]) or _keyword_score(lines[first + 1], _ORG_WORDS))):
+                opener = first  # 'Roles' over 'Analyst, Quarry Hill Advisors' and its dates
+            elif position > 1 and nonblank[position - 1] == first - 1 and bare(first - 1):
+                position, opener = position - 1, first - 1
+                band.pop()
             break
         band.append(nonblank[position])
         position += 1
@@ -687,7 +753,7 @@ def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
         kind = None if bulleted or not line else heading_kind(line)
         if kind and len(line.split()) == 1 and not line.isupper() and index and _date_column(lines[index - 1]):
             kind = None  # 'Volunteer' right under 'Habitat for Humanity | Detroit, MI | 2022' is the title
-        if not kind and line and not bulleted and (_caps_heading(line) or _informal_heading(line)) and not (later and line_date(lines[later[0]]) and not own_organization(later[0])):
+        if index == opener or not kind and line and not bulleted and (_caps_heading(line) or _informal_heading(line)) and not (later and line_date(lines[later[0]]) and not own_organization(later[0])):
             kind = "generic"
         if kind and not TRANSACTION_HEADING.match(line):
             if current[0] is not None or current[3]:
@@ -701,14 +767,49 @@ def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
     return band, blocks
 
 
-def _structure(lines: list[str]) -> tuple[_Source, dict, list[dict], list[str]]:
+def _unread(source: _Source, personal: dict, top: list[int], spans: list[tuple[str, list[dict], list[int]]]) -> list[dict]:
+    """What the file had but the parser could not read: the contact block (no name, or no email or phone, though
+    the top of the file has text or contact details sit elsewhere), and each section whose lines mostly landed in Text to review, or whose header
+    lines carry dates while most of its entries lack a readable organization and title or degree, fewer than half of
+    those dates reached an entry, or (under an experience or education heading) no entry was found."""
+    unread = []
+    missing = [part for part, absent in (("name", not personal["name"]), ("email or phone", not (personal["email"] or personal["phone"]))) if absent]
+    if missing and (top or any(_is_contact(line) for line in source.lines)):  # contact text at the top, or anywhere
+        unread.append({"part": "contact", "reason": f"We couldn't read your {' and '.join(missing)} from this file."})
+    missed = set(source.unplaced())
+    for kind, made, indexes in spans:
+        if not made or not indexes:
+            continue
+        entries = [entry for section in made for entry in section["entries"] if entry["type"] in {"experience", "education"}]
+        main = next((section for section in made if section["type"] in {"experience", "education"}), made[0])
+        # A missing name or title, or one that reads as a heading, a 'Label: value' row or a sentence, was not read.
+        lacking = sum(not all(text and not heading_kind(text) and not _DETAIL.match(text) and len(text.split()) <= 12
+                              for text in (entry["organization"], entry.get("role") or entry.get("degree"))) for entry in entries)
+        dates = [_date_value(match) for index in indexes if not _BULLET.match(source.lines[index]) and (match := line_date(source.lines[index]))]
+        held = " | ".join(entry.get("date") or entry.get("title") or "" for section in made for entry in section["entries"])  # a deal title keeps its date
+        if 2 * len(missed.intersection(indexes)) > len(indexes):
+            unread.append({"part": main["id"], "reason": f"We couldn't read most of the lines under “{main['title']}” from this file."})
+        elif dates and (2 * lacking > len(entries) if entries else kind in {"experience", "education"}) or len(dates) >= 2 and 2 * sum(date in held for date in dates) < len(dates):
+            unread.append({"part": main["id"], "reason": f"We couldn't read the organization, title or dates of most entries under “{main['title']}”."})
+    return unread
+
+
+def _structure(lines: list[str]) -> tuple[_Source, dict, list[dict], list[str], list[dict]]:
     source = _Source(lines)
     personal = _node("personal", name="", address="", phone="", email="", website="")
-    sections, notes, profile = [], [], []
+    sections, notes, profile, spans = [], [], [], []
     band, blocks = _blocks(source)
+    top = list(band)
 
     def section(kind, title, entries):
         sections.append({"id": new_id("section"), "type": kind, "title": title, "hidden": False, "entries": entries})
+
+    def entry_sections(title, education, experience):
+        """Roles under the heading's title; schools found among them get an Education section of their own (first, with no heading)."""
+        pairs = [("experience", title or "Experience", experience), ("education", title if title and not experience else "Education", education)]
+        for kind, name, entries in pairs if title else pairs[::-1]:
+            if entries:
+                section(kind, name, entries)
 
     def contact_lines(indexes):
         for index in indexes:
@@ -729,6 +830,7 @@ def _structure(lines: list[str]) -> tuple[_Source, dict, list[dict], list[str]]:
     for heading, kind, title, indexes in blocks:
         if kind == "contact":
             contact_lines(indexes)
+            top += indexes
             continue
         # A repeated page header (the name again, page numbers) is not content; a line of only
         # contact details (often a page footer) belongs to the contact block wherever it sits.
@@ -743,29 +845,28 @@ def _structure(lines: list[str]) -> tuple[_Source, dict, list[dict], list[str]]:
                 placed, pieces = take_contact(line, personal)
                 source.use(index, *placed, *(piece for piece in pieces if piece in personal.values()))  # a repeat is not new text
         indexes = [index for index in indexes if index not in source.whole and index not in footer]
-        if kind in {"summary", "list"}:
-            rows = _rows(source, indexes, paragraphs=kind == "summary")
-            section("skills", title, rows)
+        spans.append((kind, len(sections), [index for index in indexes if source.lines[index]]))
+        if kind in {"summary", "list"}:  # rows, unless content anchors an entry ('Org | City  2023' over bullets)
+            education, experience, rows = _entries(source, indexes, kind)
+            if rows or not (education or experience):
+                section("skills", title, rows)
+            entry_sections("" if rows else title, education, experience)  # the heading names the rows, or else the entries
             continue
         # Under a heading of no known kind ('Where I Learned'), schools still read as schools.
         mode = "education" if kind == "education" else "auto" if heading is None else "generic" if kind == "generic" else "experience"
         education, experience, rows = _entries(source, indexes, mode)
         if mode == "generic" and education and experience:  # one kind per section: roles, unless every entry is a school
             education, experience, rows = _entries(source, indexes, "experience")
-        if heading is None:
-            if education:
-                section("education", "Education", education)
-            if experience:
-                section("experience", "Experience", experience)
+        if heading is None or education or experience:  # no heading: title is '' and closing lines are rows
+            entry_sections(title, education, experience)
             if rows:
                 section("skills", "Skills", rows)
-            continue
-        if education or experience:
-            section("education" if kind == "education" or not experience else "experience", title, education + experience)
             continue
         section("skills", title, _rows(source, indexes))
         if kind == "experience":
             notes.append(f"No dated roles were recognized under “{title}”. Its lines are kept as text rows; check them.")
+    ends = [start for _, start, _ in spans[1:]] + [len(sections)]
+    spans = [(kind, sections[start:end], indexes) for (kind, start, indexes), end in zip(spans, ends)]  # each block's sections and lines
     if profile:
         rows = _rows(source, profile)
         for row in rows:
@@ -776,7 +877,7 @@ def _structure(lines: list[str]) -> tuple[_Source, dict, list[dict], list[str]]:
                       for line in lines if line)
     if interleaved >= 2:
         notes.append(_SIDE_BY_SIDE)
-    return source, personal, sections, notes
+    return source, personal, sections, notes, _unread(source, personal, top, spans)
 
 
 _LI_SPAN = re.compile(r"\s*·\s*(?:\d+\s+yrs?(?:\s+\d+\s+mos?)?|\d+\s+mos?|less than a year)$")
@@ -819,7 +920,7 @@ def import_text(text: str, label: str = "Pasted resume", *, source_kind: str = "
     # Keep the whole structure within the node limit: parse the longest prefix that fits
     # and carry the rest, unparsed, into Text to review.
     budget = MAX_RESUME_NODES - 12
-    source, personal, sections, notes = _structure(lines)
+    source, personal, sections, notes, unread = _structure(lines)
     cut = len(lines)
     if _node_count(sections) + len(source.unplaced()) > budget:
         low, high = 0, len(lines)
@@ -829,7 +930,7 @@ def import_text(text: str, label: str = "Pasted resume", *, source_kind: str = "
             fits = _node_count(trial[2]) + len(trial[0].unplaced()) <= budget
             low, high = (middle, high) if fits else (low, middle - 1)
         cut = low
-        source, personal, sections, notes = _structure(lines[:cut])
+        source, personal, sections, notes, unread = _structure(lines[:cut])
         notes.append(f"This resume has more than {MAX_RESUME_NODES} items, the most one resume can hold. "
                      f"Everything after line {cut} is kept unsorted in {REVIEW_TITLE}.")
 
@@ -839,7 +940,7 @@ def import_text(text: str, label: str = "Pasted resume", *, source_kind: str = "
         id=new_id("resume"),
         title=heading_title(name) if name and label in {"", "Pasted resume"} else f"Imported — {Path(label).stem}" if label else "Imported resume",
         createdAt=utc_now(), updatedAt=utc_now(),
-        source={"kind": source_kind, "label": label, "needsReview": True},
+        source={"kind": source_kind, "label": label, "needsReview": True, "unread": unread[:20]},
         reviewFlags=[{"id": new_id("review"), "severity": "major", "message": "Check that the imported names, dates and details match your original file."}],
     )
     personal_section = next(section for section in resume["sections"] if section["type"] == "personal")
