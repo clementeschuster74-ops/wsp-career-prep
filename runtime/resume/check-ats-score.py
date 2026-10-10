@@ -225,6 +225,9 @@ typed = deepcopy(demo)
 for entry in section(typed, "experience")["entries"][:2]:
     entry["date"] = "Jun ’25 – Aug ’25"
 assert [(i["penalty"], i["suggestion"]) for i in analyze_resume(typed, as_of=TODAY)["issues"] if i["rule"] == "two-digit-year"] == [(3, "Write the full year, such as Jun 2026.")]
+for entry in section(typed, "experience")["entries"][:2]:
+    entry["date"] = "06/09/2025 – 08/15/2025"  # a full US date has a four-digit year
+assert not [i for i in analyze_resume(typed, as_of=TODAY)["issues"] if i["rule"] == "two-digit-year"]
 # Our own export reads back what the import read: a date remark inside a title, a school-leaving qualification as the degree,
 # and a heading over an entry that names its own organization (recognized or not).
 own = deepcopy(demo)
