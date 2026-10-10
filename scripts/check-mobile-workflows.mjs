@@ -18,7 +18,8 @@ try {
     const page = await context.newPage();
     const errors=[]; page.on('pageerror',e=>errors.push(e.message));
     const open = async route => {await page.goto(`${origin}/WSP%20Interview%20Prep.html#/${route}`);await page.locator('.app-sidebar').waitFor();};
-    const frame=()=>page.frameLocator('iframe');
+    // Visited workspaces stay mounted, inert while another route is open.
+    const frame=()=>page.frameLocator('iframe:not([inert])');
     const shot=async name=>page.screenshot({path:`output/mobile/flow-${name}-${theme}.png`});
     const fits=async()=>{for(const surface of page.frames()) assert.equal(await surface.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);};
     const menu=async name=>{
@@ -30,9 +31,17 @@ try {
     await page.getByRole('combobox',{name:'Topic',exact:true}).selectOption('Valuation');
     await page.getByRole('combobox',{name:'Topic',exact:true}).selectOption('Accounting');
     await page.getByRole('button',{name:'Star question',exact:true}).first().click();
-    await page.getByRole('button',{name:'Quick view',exact:true}).first().click();
+    // Tapping the row reveals its answer inline; Escape closes it; the chevron opens the question.
+    const row=page.getByRole('button',{name:/^ACC-1\b/});
+    await row.click();
     assert.equal(await page.getByRole('region',{name:'Answer for ACC-1',exact:true}).getAttribute('aria-hidden'),'false');
     await page.keyboard.press('Escape');
+    assert.equal(await row.getAttribute('aria-expanded'),'false');
+    await page.getByRole('button',{name:'Open question ACC-1',exact:true}).click();
+    const back=page.getByRole('button',{name:'Back to Question Bank',exact:true});
+    await back.waitFor(); await shot('question'); await fits();
+    await back.click();
+    await row.waitFor();
     await page.reload();
     await page.getByRole('button',{name:'Unstar question',exact:true}).first().waitFor();
     await shot('question-bank'); await fits();
@@ -48,13 +57,14 @@ try {
     const setupCard=page.getByRole('dialog');
     await setupCard.waitFor();
     await shot('mock-setup-keyboard');
-    assert.ok((await page.locator('.mock-transcript').boundingBox()).height>=112,'Short-screen conversation retains a readable scroll area');
+    // Below desktop the conversation and card scroll together in the stage, with no inner scroller.
+    assert.ok((await page.locator('.mock-stage').boundingBox()).height>=112,'Short-screen setup retains a readable scroll area');
     assert.ok((await setupCard.boundingBox()).height>=112,'Short-screen choices retain a usable reading viewport');
-    const firstChoice=setupCard.getByRole('button',{name:/^Full Interview/});
+    const firstChoice=setupCard.getByRole('button',{name:/^Full interview/});
     await firstChoice.scrollIntoViewIfNeeded();
     const choiceBox=await firstChoice.boundingBox(), cardBox=await setupCard.boundingBox();
     assert.ok(Math.min(choiceBox.y+choiceBox.height,cardBox.y+cardBox.height)-Math.max(choiceBox.y,cardBox.y)>=44,'An actual choice remains visible and tappable');
-    await page.getByRole('dialog').getByRole('button',{name:/^Full Interview/}).click();
+    await page.getByRole('dialog').getByRole('button',{name:/^Full interview/}).click();
     await page.getByRole('dialog').getByRole('button',{name:'Skip',exact:true}).click();
     await page.getByRole('dialog').getByRole('button',{name:/^Start interview/}).click();
     const answer=page.getByRole('textbox',{name:'Your answer',exact:true});
@@ -125,5 +135,5 @@ try {
     assert.deepEqual(errors,[]);
     await context.close();
   }
-  console.log('PASS: mobile topic selection, answer reveal, star persistence, mock setup/send/end, study save/reload, Progress, Paper LBO answer/back, Networking save/reload and short viewport forms, resume editor, enlarged text, Books and full-screen navigation. AI uses explicit offline responses; isolated local storage.');
+  console.log('PASS: mobile topic selection, inline answer reveal, question page, star persistence, mock setup/send/end, study save/reload, Progress, Paper LBO answer/back, Networking save/reload and short viewport forms, resume editor, enlarged text, Books and full-screen navigation. AI uses explicit offline responses; isolated local storage.');
 } finally {await browser.close();}
