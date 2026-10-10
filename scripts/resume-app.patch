@@ -1,5 +1,5 @@
 diff --git a/app.js b/app.js
-index 715acb7..03f6986 100644
+index 715acb7..7d8d1ac 100644
 --- a/app.js
 +++ b/app.js
 @@ -1,14 +1,15 @@
@@ -58,6 +58,15 @@ index 715acb7..03f6986 100644
  const COACH_ARCHIVE_LIMIT = 1500000; // Keep all chats; report the limit instead of dropping older messages.
  const COMPACT_WORKSPACE = "(max-width: 1100px)";
  const ONE_PANE_WORKSPACE = "(max-width: 700px)";
+@@ -181,7 +192,7 @@ const IMPORT_MIME_TYPES = new Set([
+   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+ ]);
+ const LAYOUT = {
+-  editor: { default: 380, min: 300, max: 560, offset: 0, variable: "--editor-width" },
++  editor: { default: 380, min: 300, max: 960, offset: 0, variable: "--editor-width" },
+   inspector: { default: 360, min: 320, max: 520, offset: 0, variable: "--inspector-width" },
+ };
+ const openNodesByResume = new Map();
 @@ -299,7 +310,7 @@ async function api(path, body, { signal } = {}) {
    });
    const payload = await response.json().catch(() => ({ error: { code: "UNREADABLE_RESPONSE", message: "The local server returned an unreadable response." } }));
@@ -1660,7 +1669,7 @@ index 0c8fd7c..65e5ee1 100644
 +/* SuperDoc prints each link URL after its text; a resume shows the link text only. */
 +@media print { .superdoc-link::after { content: none !important; } }
 diff --git a/index.html b/index.html
-index f37cf1d..ab6eff9 100644
+index f37cf1d..480a753 100644
 --- a/index.html
 +++ b/index.html
 @@ -7,7 +7,6 @@
@@ -1705,6 +1714,15 @@ index f37cf1d..ab6eff9 100644
                  <p id="coach-input-help" class="visually-hidden">Enter to send. Shift+Enter for a new line. Coach receives the current resume, its rendered page image, and your selected block when you send. Coach can draft bullets, delete sections, and change organization or formatting according to your permission setting. Ask before changes requires Apply; Full control opens app views and applies new validated drafts; Read only prevents edits. Undo restores applied changes.</p>
                </div>
              </section>
+@@ -247,7 +246,7 @@
+       </section>
+ 
+       <button id="sidebar-toggle" type="button" aria-label="Collapse editor panel" title="Click to collapse. Drag to resize." aria-description="Drag left or right to resize the editor. Arrow keys adjust width; Enter or Space collapses or expands. Escape cancels a drag." aria-expanded="true" aria-controls="workspace-editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 7-5 5 5 5"/></svg></button>
+-      <div id="editor-resizer" class="pane-resizer pane-resizer-editor" role="separator" aria-orientation="vertical" aria-label="Resize Resume workspace" aria-controls="workspace-editor" aria-valuemin="300" aria-valuemax="560" aria-valuenow="360" aria-valuetext="Resume workspace 360 pixels wide" tabindex="0" title="Drag to resize. Use arrow keys for precise control; double-click to reset.">
++      <div id="editor-resizer" class="pane-resizer pane-resizer-editor" role="separator" aria-orientation="vertical" aria-label="Resize Resume workspace" aria-controls="workspace-editor" aria-valuemin="300" aria-valuemax="960" aria-valuenow="360" aria-valuetext="Resume workspace 360 pixels wide" tabindex="0" title="Drag to resize. Use arrow keys for precise control; double-click to reset.">
+         <span class="resize-grip" aria-hidden="true"></span>
+       </div>
+ 
 @@ -259,7 +258,7 @@
              <label class="preview-zoom" for="preview-zoom"><span>Zoom</span><select id="preview-zoom" aria-label="Resume zoom"><option value="fit">Fit page</option><option value="width">Fit width</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
            </div>
