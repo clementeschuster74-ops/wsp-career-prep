@@ -1,7 +1,7 @@
 import {
   FileText,
   BookOpen,
-  Users,
+  UsersRound,
   ChartColumnIncreasing,
   LibraryBig,
   MessageCircleQuestion,
@@ -55,7 +55,7 @@ export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }
   {
     id: 'networking',
     label: 'Networking',
-    icon: Users,
+    icon: UsersRound,
     blurb: 'Manage contacts, firms, and follow-ups.',
   },
   {

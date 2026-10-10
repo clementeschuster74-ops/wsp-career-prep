@@ -55,6 +55,11 @@ class EmbeddedTokenParityTest(unittest.TestCase):
             for block in blocks(css, selector)[1:]:
                 self.assertFalse(set(block) & set(mirror), f"{selector} redeclares {set(block) & set(mirror)}")
 
+    def test_every_block_closes(self):
+        # One missing "}" silently nests every later rule (all of Networking) in the block before it.
+        css = re.sub(r"/\*.*?\*/", "", (ROOT / "resume-builder/embedded.css").read_text(), flags=re.S)
+        self.assertEqual(css.count("{"), css.count("}"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -595,6 +595,7 @@ button.secondary, .tailor-posting-link, :is(button.secondary, .tailor-posting-li
     content: attr(data-score); display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid currentColor; border-radius: 50%;
     font-size: .8125rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1;
   }
+}
 
 /* ===== Networking (#crm-workspace) =====
    Matches the WSP pages (DESIGN.md): one 1120px column, a page title, underline tabs, hairline rows,
