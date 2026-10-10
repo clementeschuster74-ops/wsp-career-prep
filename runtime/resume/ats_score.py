@@ -64,7 +64,8 @@ def _date_point(text: str) -> tuple[int, int | None] | None:
 def date_problem(text: str, today: date) -> str | None:
     """'not-a-date' unless this app's importer reads the whole text as a date; 'reversed' for a range that ends before it starts."""
     text = _norm(text)
-    if not _DATE.fullmatch(text):
+    # The importer reads a range whose start has no year ('Jun–Aug 2026') from the user's file, but many parsers split it apart.
+    if not _DATE.fullmatch(text) or re.match(rf"(?:{MONTH_PATTERN}\.?|spring|summer|fall|autumn|winter)\s*(?:-|to\b)", text, re.I):
         return "not-a-date"
     for cut in re.finditer(r"\s*(?:-|\bto\b|\buntil\b|\bthrough\b)\s*", text):  # '2022-09 - present' has dashes inside its dates too
         start, rest = _date_point(text[:cut.start()]), text[cut.end():]

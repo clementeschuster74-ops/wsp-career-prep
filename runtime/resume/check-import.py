@@ -576,4 +576,13 @@ doc.save(raw)
 resume = document_io.import_docx(raw.getvalue(), "three-cells.docx")
 assert entries(resume) == [("Harlow Grant", "Summer Analyst", "Jun 2025 - Aug 2025"), ("Pine Hollow Outfitters", "Store Supervisor", "Sep 2023 - May 2025")], entries(resume)
 assert [job["location"] for job in fields(resume)[2]] == ["Chicago, IL", "Columbus, OH"], fields(resume)[2]
+# Short date ranges read whole: a year to a two-digit year, a month to a dated month, DD/MM/YY in a left column, an open end,
+# and a range in parentheses after the degree or title; several dated titles on one line stay the title.
+resume = import_text(head + "EDUCATION\nHarlow State University — Dayton, OH\nB.S. in Accounting (2019–23)\n03/09/23 – 30/06/24\tKellen Business School, Leeds, UK\nMSc Finance\n"
+                     "EXPERIENCE\nThistle Point Capital\tMar–Jun ’24\nPrivate Equity Intern\n• Built the returns model\nPine Hollow Outfitters\t2021–23\nStore Supervisor\n"
+                     "• Scheduled a team of nine\nLEADERSHIP\nHarlow Finance Club\tSep 2021 – Present\nPresident (2022–23); Treasurer (2021–22)\n• Ran 12 events\n"
+                     "Harlow Tutoring Center\tFall 2024 -\nTutor\n• Taught accounting", preserve_unmapped=True)
+assert entries(resume) == [("Harlow State University", "B.S. in Accounting", "2019-23"), ("Kellen Business School", "MSc Finance", "03/09/23 - 30/06/24"),
+                           ("Thistle Point Capital", "Private Equity Intern", "Mar-Jun ’24"), ("Pine Hollow Outfitters", "Store Supervisor", "2021-23"),
+                           ("Harlow Finance Club", "President (2022–23); Treasurer (2021–22)", "Sep 2021 - Present"), ("Harlow Tutoring Center", "Tutor", "Fall 2024 -")], entries(resume)
 print("Resume import checks passed.")

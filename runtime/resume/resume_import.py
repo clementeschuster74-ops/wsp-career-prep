@@ -21,10 +21,15 @@ _INVISIBLE = re.compile("[\u200b-\u200d\u2060\ufeff\ufe0f\u2600-\u26ff\u2709\U00
 _BULLET = re.compile(r"^(?:[•●◦○▪■□▫➢➤►▸▹✓✔✦❖◆◇⁃∙·*→»§⦿\uf0a7\uf0a8\uf0b7\uf076\uf0d8\uf0fc]|[-–—](?=\s)|[on](?=\s)|\d{1,2}[.)](?=\s))\s*")
 _SUB_BULLETS = "o◦○□▫\uf0a7"
 _COLUMNS = re.compile(r"\t+|\s{2,}|\s*\|\s*|\s+[·•◇◆❖♦⋄]\s+|\s+[–—]\s+")
-_POINT = (rf"(?:(?:{MONTH_PATTERN}\.?(?:\s+\d{{1,2}}(?:st|nd|rd|th)?\b)?|Spring|Summer|Fall|Autumn|Winter)\s*[,/]?\s*(?:19|20)\d{{2}}|{MONTH_PATTERN}\.?\s*['’]\d{{2}}"
-          r"|\d{1,2}/\d{1,2}/(?:19|20)\d{2}|\d{1,2}/(?:19|20)?\d{2}|(?:\d{1,2}\.)?\d{1,2}\.(?:19|20)\d{2}|(?:19|20)\d{2}-(?:0[1-9]|1[0-2])(?!\d)|(?:19|20)\d{2})")
-_DATE = re.compile(rf"\(?(?<![\w/$.-])(?:(?:Expected|Anticipated|Graduat\w*|Since|Closed|Signed)\s*:?\s+)?{_POINT}"
-                   rf"(?:\s*(?:-|–|—|to|until|through)\s*(?:{_POINT}|Present|Current|Now|Today|Ongoing))?(?:\s*\([^()]*\d[^()]*\))?\)?(?![\w/%])", re.I)
+_SEASON = "Spring|Summer|Fall|Autumn|Winter"
+_POINT = (rf"(?:(?:{MONTH_PATTERN}\.?(?:\s+\d{{1,2}}(?:st|nd|rd|th)?\b)?|{_SEASON})\s*[,/]?\s*(?:19|20)\d{{2}}|{MONTH_PATTERN}\.?\s*['’]\d{{2}}"
+          r"|\d{1,2}/\d{1,2}/(?:19|20)?\d{2}|\d{1,2}/(?:19|20)?\d{2}|(?:\d{1,2}\.)?\d{1,2}\.(?:19|20)\d{2}|(?:19|20)\d{2}-(?:0[1-9]|1[0-2])(?!\d)|(?:19|20)\d{2})")
+_RANGE = r"\s*(?:-|–|—|to|until|through)\s*"
+# A range from a month or season to a dated end ('Jan–Apr ’26'); a year to a two-digit year ('2024–26', not '2024 - 15 deals');
+# an open end ('2024 -' at the end of its column).
+_DATE = re.compile(rf"\(?(?<![\w/$.-])(?:(?:Expected|Anticipated|Graduat\w*|Since|Closed|Signed)\s*:?\s+)?"
+                   rf"(?:(?:{MONTH_PATTERN}\.?|{_SEASON}){_RANGE}{_POINT}|{_POINT}(?:{_RANGE}(?:{_POINT}|Present|Current|Now|Today|Ongoing|['’]?\d{{2}}(?![\d/.,:]|\s+[a-z]))"
+                   r"|\s*[-–—](?=\s*(?:$|\t|\s\s|\|)))?)(?:\s*\([^()]*\d[^()]*\))?\)?(?![\w/%])", re.I)
 _DURATION = re.compile(r"\(([^()]*\b(?:years?|months?|summers?|semesters?|weekends?)\b[^()]*)\)\s*$", re.I)  # '(3 years)' in place of dates
 _DETAIL = re.compile(r"^([A-Z][\w&/'’().+ -]{0,38}?)\s*:\s*(\S.*)$")
 _GPA = re.compile(r"(?:(?:Cumulative|Overall|Major|Cum\.?)\s+)?GPA\s*(?:of\s*)?:?\s*(\d\.\d{1,2}(?:\s*/\s*\d(?:\.\d{1,2})?)?)|(\d\.\d{1,2}(?:\s*/\s*\d(?:\.\d{1,2})?)?)\s+GPA", re.I)
@@ -162,11 +167,13 @@ def heading_title(text: str) -> str:
 def line_date(text: str):
     """The date span of a header line: at either end, or set off as its own column; a whole column first,
     so 'Senior Associate (Associate 2021 – 2023)<tab>Jul 2021 – Present' reads the second."""
-    found = []
-    for match in _DATE.finditer(text):
+    found, matches = [], list(_DATE.finditer(text))
+    for match in matches:
         before, after = text[:match.start()], text[match.end():]
-        if before.rfind("(") > before.rfind(")"):
-            continue  # inside a remark: 'Senior Associate (Associate 2021 – 2023)' is a title, not the dates
+        if before.rfind("(") > before.rfind(")") or match.group().startswith("(") and len(matches) > 1:
+            # inside a remark: 'Senior Associate (Associate 2021 – 2023)' is a title, not the dates;
+            # so is each of several: 'President (2025–26); Analyst (2024–25)'
+            continue
         opens = not before.strip() or re.search(r"(?:\t|\s{2}|[|·•])\s*$", before)
         closes = not after.strip(" .;,)") or re.match(r"\s*(?:\t|\s{2}|[|·•])", after)
         if re.match(r"\(?(?:closed|signed)\b", match.group(), re.I) and not (opens and closes):
