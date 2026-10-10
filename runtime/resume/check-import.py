@@ -512,4 +512,10 @@ resume = import_text(head + "PROFILE\nFinance professional focused on corporate 
                      "Financial Analyst, FP&A\tJul 2020 – Feb 2023\n• Prepared variance reports", preserve_unmapped=True)
 assert entries(resume) == [("KESTREL LOGISTICS INC.", "Senior Analyst, Corporate Development", "Mar 2023 - Present"),
                            ("KESTREL LOGISTICS INC.", "Financial Analyst, FP&A", "Jul 2020 - Feb 2023")], entries(resume)
+# A tagline beside contact details or a heading word ('Analyst | Investment Banking') stays whole in Profile.
+for line, tagline in (("Finance Student | Investment Banking", "Finance Student | Investment Banking"),
+                      (f"Investment Banking Associate, Industrials M&A\t{EMAIL}", "Investment Banking Associate, Industrials M&A")):
+    resume = import_text(f"{NAME}\n{line}\n{PHONE} | {CITY}\n" + layout(LAYOUTS["pipes"]).split("\n", 2)[2], preserve_unmapped=True)
+    profile = [entry["value"] for section in resume["sections"] if section["title"] == "Profile" for entry in section["entries"]]
+    assert profile == [tagline] and not any(section["title"] == REVIEW_TITLE for section in resume["sections"]), (profile, resume["sections"][-1])
 print("Resume import checks passed.")

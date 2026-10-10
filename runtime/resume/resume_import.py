@@ -314,7 +314,7 @@ class _Source:
             # A wrapped header is checked as one text: its values were read from the joined lines.
             rest = " ".join(_collapse(self.lines[part]) for part in self.wraps.get(first.get(index), [index]))
             rest = _BULLET.sub("", rest)
-            for value in self.used.get(first.get(index, index), []):
+            for value in sorted(self.used.get(first.get(index, index), []), key=len, reverse=True):  # a whole line before its parts
                 rest = rest.replace(_collapse(value), " ", 1)
             rest = re.sub(r"(?i)\b(?:(?:cumulative|overall|major|cum\.?)\s+)?gpa\b", " ", rest)
             if re.search(r"[^\W_]", rest):
@@ -922,8 +922,9 @@ def _structure(lines: list[str]) -> tuple[_Source, dict, list[dict], list[str], 
     spans = [(kind, sections[start:end], indexes) for (kind, start, indexes), end in zip(spans, ends)]  # each block's sections and lines
     if profile:
         rows = _rows(source, profile)
-        for row in rows:
-            row["value"] = _collapse(" | ".join(part for part in _CONTACT_SEPARATORS.split(row["value"]) if not _is_contact(part)))
+        for row in rows:  # without its contact details: 'Associate, Industrials M&A<tab>pat@example.com' keeps the title
+            value = _PHONE.sub(lambda match: "|" if _is_phone(match.group()) else match.group(), _URL.sub("|", _EMAIL.sub("|", row["value"])))
+            row["value"] = " | ".join(filter(None, (part.strip(" ,;:-–—/()") for part in _CONTACT_SEPARATORS.split(value) if not _CONTACT_LABEL.fullmatch(part.strip()))))
         sections.insert(0, {"id": new_id("section"), "type": "skills", "title": "Profile", "hidden": False, "entries": rows})
     interleaved = sum(len([part for part in re.split(r"\t+|\s{3,}", line) if part.strip()]) > 1
                       and any(heading_kind(part) or _BULLET.match(part.strip()) for part in re.split(r"\t+|\s{3,}", line)[1:])
