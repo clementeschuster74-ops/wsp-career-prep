@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
 // What the student asked to be called, remembered in this browser only: their name, or that they
-// skipped the question (so Progress asks just once). Progress greets them with it.
+// skipped the question (so the welcome screen asks just once). The welcome screen greets them
+// with it.
 export type Learner = { name: string; declined: boolean }
 
 const KEY = 'learner'
@@ -9,6 +10,12 @@ const listeners = new Set<() => void>()
 
 // The whole name as typed, trimmed, with repeated spaces collapsed.
 export const cleanName = (name: string) => name.trim().replace(/\s+/g, ' ')
+
+// Its characters as people see them (an emoji or an accented letter is one), so the 24-character
+// limit never splits one.
+export const NAME_MAX = 24
+export const graphemes = (text: string) =>
+  Array.from(new Intl.Segmenter().segment(text), (g) => g.segment)
 
 function load(): Learner {
   try {
