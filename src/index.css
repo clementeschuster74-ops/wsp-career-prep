@@ -1951,7 +1951,7 @@ select {
     height: calc(100dvh - var(--app-nav-height));
   }
   /* The menu fits the screen: the six links (44px each at least), then Search and the short
-     history (Pinned and Recents, three rows each). The history shrinks first, each list down to
+     history (Pinned and History, three rows each). The history shrinks first, each list down to
      its label and one row, scrolling inside; the links grow into any height left, up to 64px
      each, and anything beyond stays empty at the bottom. Only when even that can't fit (a
      landscape phone, 200% zoom) does the whole body scroll. The theme row stays pinned. */
@@ -2303,9 +2303,9 @@ select {
 }
 
 /* A question's study card (QuestionDetail): the question large and centered, the answer at a
-   reading measure under it, the actions, then Back / Next. The question keeps its place when the
-   answer opens: only the space under it closes up, easing with the answer. One centered column
-   at a reading width; the docked Coach takes the room beside it. */
+   reading measure under it, the actions, then Back / Next. When the answer opens, the space around
+   the question closes up, easing with the answer, so the revealed card fits on one laptop screen.
+   One centered column at a reading width; the docked Coach takes the room beside it. */
 .question-main {
   max-width: 780px;
   padding-bottom: 48px;
@@ -2332,14 +2332,14 @@ select {
   line-height: 1.25;
   letter-spacing: -0.025em;
   text-wrap: balance;
-  transition: margin-block-end var(--motion-disclosure) var(--motion-ease-out);
+  transition: margin-block var(--motion-disclosure) var(--motion-ease-out);
 }
 /* Focus starts on the title so reading starts there; it isn't a control, so no ring. */
 .question-card .question-title:focus {
   outline: none;
 }
 .question-stage[data-revealed] .question-title {
-  margin-block-end: clamp(32px, 5cqi, 40px);
+  margin-block: clamp(20px, 3cqi, 32px) clamp(28px, 4cqi, 32px);
 }
 .question-card-label {
   font-size: 13px;

@@ -144,8 +144,8 @@ test('the phone menu keeps a short history: three pinned, three recent, Search f
       .filter((b) => !b.hasAttribute('aria-haspopup'))
       .map((b) => b.textContent)
   expect(titles('Pinned')).toEqual(['Chat 0', 'Chat 1', 'Chat 2'])
-  expect(titles('Recents')).toEqual(['Chat 4', 'Chat 5', 'Chat 6'])
-  expect(screen.queryByRole('button', { name: 'See all' })).toBeNull()
+  expect(titles('History')).toEqual(['Chat 4', 'Chat 5', 'Chat 6'])
+  expect(screen.queryByRole('button', { name: 'History' })).toBeNull()
   vi.unstubAllGlobals()
 })
 
@@ -202,13 +202,11 @@ test('a wide screen collapses to an icon rail that keeps the chat controls', asy
   const toggle = screen.getByRole('button', { name: 'Collapse sidebar' })
   expect(toggle.textContent).toBe('')
   const footer = screen.getByRole('switch', { name: 'Dark theme' }).closest('.sidebar-footer')!
-  // Open, Search sits under New conversation with its shortcut hint, and is the only way in:
-  // the header beside the logo has no search of its own on a wide screen.
+  // Open, the rail's four chat controls; Search sits under New conversation with its shortcut
+  // hint, and is the only way in: the header beside the logo has no search of its own on a wide
+  // screen.
   const open = within(screen.getByRole('group', { name: 'Chats' })).getAllByRole('button')
-  expect(open.map((b) => b.querySelector('.sidebar-label')?.textContent)).toEqual([
-    'New conversation',
-    'Search',
-  ])
+  expect(open.map((b) => b.querySelector('.sidebar-label')?.textContent)).toEqual(CONTROLS)
   expect(screen.getAllByRole('button', { name: 'Search' })).toEqual([open[1]])
   expect(open[1]).toHaveAttribute('aria-keyshortcuts', 'Meta+K')
   expect(open[1].querySelector('kbd')).toHaveTextContent(/^(⌘K|Ctrl K)$/)
@@ -248,8 +246,8 @@ test('the chat controls show on every page, wide and in the rail', async () => {
       .getAllByRole('button')
       .map((b) => b.querySelector('.sidebar-label')?.textContent)
   const { rerender } = render(<Sidebar page="report-card" onNavigate={() => {}} {...props} />)
-  expect(chatButtons()).toEqual(['New conversation', 'Search'])
-  // In the rail: Pinned and History become flyouts
+  // The same four expanded and in the rail
+  expect(chatButtons()).toEqual(CONTROLS)
   await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
   expect(chatButtons()).toEqual(CONTROLS)
   rerender(<Sidebar page="coaching" onNavigate={() => {}} {...props} />)
@@ -359,7 +357,7 @@ test('Pinned lists the pinned chats and opens one in Ask', async () => {
   vi.unstubAllGlobals()
 })
 
-test('expanded, Pinned and Recents list chats and sessions; a chat’s menu pins it', async () => {
+test('expanded, Pinned and History list chats and sessions; a chat’s menu pins it', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   vi.useFakeTimers({ toFake: ['Date'] })
   resetProgress()
@@ -389,13 +387,15 @@ test('expanded, Pinned and Recents list chats and sessions; a chat’s menu pins
       .map((b) => b.textContent)
   expect(titles('Pinned')).toEqual(['LBO returns'])
   // Unpinned chats and study sessions together, newest first, eight at most
-  expect(titles('Recents')).toEqual([
+  expect(titles('History')).toEqual([
     'DCF basics',
     findLesson('acc-fs-4')!.lesson.title,
     ...Array.from({ length: 6 }, (_, i) => `Old chat ${i}`),
   ])
-  await user.click(screen.getByRole('button', { name: 'See all' }))
-  expect(search).toHaveBeenCalledOnce()
+  // Each list sits under its control, which opens the whole list
+  expect(within(screen.getByRole('region', { name: 'History' })).getAllByRole('button')[0]).toBe(
+    screen.getByRole('button', { name: 'History' }),
+  )
   // The "…" menu pins a chat through the Coach; Escape closes the menu alone
   const more = screen.getByRole('button', { name: 'More for DCF basics' })
   await user.click(more)

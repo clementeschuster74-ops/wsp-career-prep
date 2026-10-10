@@ -147,19 +147,19 @@ test('clicking a card opens its coaching session, and back returns to the page',
   ).toBeInTheDocument()
 })
 
-test('sidebar Recents: a session started now joins the top, opens, and New conversation starts fresh', async () => {
+test('sidebar History: a session started now joins the top, opens, and New conversation starts fresh', async () => {
   const user = userEvent.setup()
   resetProgress()
   window.history.replaceState(null, '', '/coach')
   render(<App />)
   const sidebar = within(screen.getByRole('complementary'))
-  expect(sidebar.queryByRole('region', { name: 'Recents' })).toBeNull()
+  const history = within(sidebar.getByRole('region', { name: 'History' }))
+  const title = findLesson('acc-fs-4')!.lesson.title
+  expect(history.queryByRole('button', { name: title })).toBeNull()
 
   // Started elsewhere, it shows up without a reload
-  const title = findLesson('acc-fs-4')!.lesson.title
   act(() => recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'shaky'))
-  const recents = within(sidebar.getByRole('region', { name: 'Recents' }))
-  const row = recents.getByRole('button', { name: title })
+  const row = history.getByRole('button', { name: title })
   await user.click(row)
   expect(window.location.pathname).toBe('/sessions/acc-fs-4')
   expect(row).toHaveAttribute('aria-current', 'true')
@@ -605,7 +605,7 @@ test('the URL records where you are, so links and reloads land in the same place
   expect(window.location.pathname).toBe('/coach')
 })
 
-test('revealing shows the ideal answer, its other wordings and key points; the next question starts hidden', async () => {
+test('revealing shows the key points, then the full answer and other wordings on request; the next question starts hidden', async () => {
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/questions/ACC-1')
   render(<App />)
@@ -615,13 +615,16 @@ test('revealing shows the ideal answer, its other wordings and key points; the n
     'aria-expanded',
     'true',
   )
-  // The answer, then "Also asked as", then the key points
-  const answer = screen.getByRole('region', { name: 'Ideal answer' })
-  const wordings = screen.getByRole('region', { name: 'Also asked as' })
+  // The key points, so the card fits on screen; the full answer and "Also asked as" open on request
   const points = screen.getByRole('region', { name: 'Key points to remember' })
-  expect(answer.compareDocumentPosition(wordings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(wordings.compareDocumentPosition(points) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(within(points).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
+  expect(screen.queryByRole('region', { name: 'Ideal answer' })).toBeNull()
+  expect(screen.queryByRole('region', { name: 'Also asked as' })).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Full answer' }))
+  const answer = screen.getByRole('region', { name: 'Ideal answer' })
+  expect(points.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  await user.click(screen.getByRole('button', { name: /^\d+ wordings$/ }))
+  expect(screen.getByRole('region', { name: 'Also asked as' })).toBeInTheDocument()
   // Next is the main action now; the next question opens with its answer hidden
   await user.click(screen.getByRole('button', { name: /^Next question:/ }))
   expect(screen.getByRole('button', { name: 'Reveal answer' })).toHaveAttribute(
