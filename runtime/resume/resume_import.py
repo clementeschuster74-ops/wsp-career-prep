@@ -35,7 +35,8 @@ _CONTACT_SEPARATORS = re.compile(r"\t+|\s{2,}|\s*[|•·◇◆❖♦⋄✦]\s*|\
 _LABELLED = re.compile(r"(?i)^(name|address|location|e-?mail|phone|tel|telephone|mobile|cell|linkedin|website)\s*:\s*(\S.*)$")
 _CONTACT_LABEL = re.compile(r"(?i)(?:e-?mail|phone|tel|mobile|cell|linkedin|website|portfolio|github|address|location)\s*:?")
 _SCHOOL = re.compile(r"\b(?:University|College|Institute|School|Academy|Polytechnic|Conservatory|Universit[éeà]|Universidad)\b", re.I)
-_DEGREE = re.compile(r"\b(?:Bachelor|Master|Doctor|Associate(?:'s)? (?:of|in|degree)|B\.\s?[AS]\.?|BA|BS|BSc|B\.?B\.?A\.?|BSBA|M\.\s?[AS]\.?|MSc|[BM]\.\s?Sc|A\.A\.S|AAS|M\.?B\.?A\.?|Ph\.?D\.?|J\.?D\.?|Minor|Major|Concentration|Diploma|Certificate|Candidate|Exchange|Study Abroad)\b", re.I)
+_QUALIFICATION = r"A[- ]?Levels?|AS[- ]Levels?|I?GCSEs?|(?:International )?Baccalaureate|IB Diploma|Abitur|Leaving Certificate|High School Diploma"
+_DEGREE = re.compile(rf"\b(?:{_QUALIFICATION}|Bachelor|Master|Doctor|Associate(?:'s)? (?:of|in|degree)|B\.\s?[AS]\.?|BA|BS|BSc|B\.?B\.?A\.?|BSBA|M\.\s?[AS]\.?|MSc|[BM]\.\s?Sc|A\.A\.S|AAS|M\.?B\.?A\.?|Ph\.?D\.?|J\.?D\.?|Minor|Major|Concentration|Diploma|Certificate|Candidate|Exchange|Study Abroad)\b", re.I)
 TRANSACTION_HEADING = re.compile(r"^(?:selected |representative |notable )?(?:transaction|deal)s?(?: experience)?:?$", re.I)
 _PAGE_MARK = re.compile(r"(?i)^(?:page\s+)?\d+\s*(?:of|/)\s*\d+$|^page\s+\d+$")
 # Our own word lists (no third-party code): what a section heading, a job title and an organization usually contain.
@@ -46,12 +47,12 @@ _HEADING_WORDS = set("""education educational academic academics background hist
     licenses languages language interests hobbies awards honors honours achievements accomplishments publications
     presentations qualifications competencies proficiencies core key summary profile objective about me statement
     overview contact information details projects project research coursework courses training tools technologies
-    personal finance financial investment banking industry military teaching and of the my""".split())
+    personal finance financial investment banking industry military teaching positions responsibility and of the my""".split())
 _HEADING_KINDS = (
     ("contact", r"\bcontact\b|^personal (?:information|details)$"),
     ("education", r"\beducation|\bacademic (?:background|history|record)\b|^academics$"),
     ("summary", r"\b(?:summary|profile|objective|about|overview|statement)\b"),
-    ("leadership", r"\b(?:leadership|activit|extracurricular|extra-curricular|involvement|volunteer|community|service|affiliations|memberships|organizations)"),
+    ("leadership", r"\b(?:leadership|positions of responsibility|activit|extracurricular|extra-curricular|involvement|volunteer|community|service|affiliations|memberships|organizations)"),
     ("experience", r"\b(?:experiences?|employment|work history|internships?|career history|professional history|projects?|research)\b"),
     ("list", r"."),
 )
@@ -140,6 +141,8 @@ def line_date(text: str):
     found = []
     for match in _DATE.finditer(text):
         before, after = text[:match.start()], text[match.end():]
+        if before.rfind("(") > before.rfind(")"):
+            continue  # inside a remark: 'Senior Associate (Associate 2021 – 2023)' is a title, not the dates
         opens = not before.strip() or re.search(r"(?:\t|\s{2}|[|·•])\s*$", before)
         closes = not after.strip(" .;,)") or re.match(r"\s*(?:\t|\s{2}|[|·•])", after)
         if opens or closes or re.search(r"(?:[,(–—-])\s*$", before):
@@ -307,7 +310,7 @@ def _items(source: _Source, indexes: list[int]) -> list[dict]:
             source.whole.add(index)  # a table's column titles
             continue
         detail = _DETAIL.match(line)
-        detail = detail if detail and len(detail.group(1).split()) <= 5 else None
+        detail = detail if detail and len(detail.group(1).split()) <= 5 and not re.fullmatch(_QUALIFICATION, detail.group(1), re.I) else None
         dated = line_date(line)
         # 'Dissertation: Covenants in buyouts, 2010 – 2019' is a detail; a date in its own column makes a header.
         dated = dated and (not detail or _date_column(line))
@@ -638,6 +641,11 @@ def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
     lines = source.lines
     nonblank = [index for index, line in enumerate(lines) if line]
 
+    def own_organization(index):
+        """A dated line that names its own organization: 'Hartsmere University Investment Society | Bristol, UK  2019'."""
+        first = _COLUMNS.split(lines[index])[0]
+        return bool(_keyword_score(first, _ORG_WORDS)) and not _keyword_score(first, _TITLE_WORDS)
+
     def next_dated(position):
         following = nonblank[position + 1:position + 2]
         return bool(following) and not _is_contact(lines[following[0]]) and bool(line_date(lines[following[0]]))
@@ -658,7 +666,7 @@ def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
         kind = None if bulleted or not line else heading_kind(line)
         if kind and len(line.split()) == 1 and not line.isupper() and index and _date_column(lines[index - 1]):
             kind = None  # 'Volunteer' right under 'Habitat for Humanity | Detroit, MI | 2022' is the title
-        if not kind and line and not bulleted and (_caps_heading(line) or _informal_heading(line)) and not (later and line_date(lines[later[0]])):
+        if not kind and line and not bulleted and (_caps_heading(line) or _informal_heading(line)) and not (later and line_date(lines[later[0]]) and not own_organization(later[0])):
             kind = "generic"
         if kind and not TRANSACTION_HEADING.match(line):
             if current[0] is not None or current[3]:
