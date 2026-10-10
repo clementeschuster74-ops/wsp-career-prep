@@ -21,7 +21,7 @@ FULL_HEADINGS, FULL_ENTRY_FIELDS, FULL_WORDS = 3, 6, 100
 SEASONS = {"spring": 3, "summer": 6, "fall": 9, "autumn": 9, "winter": 12}
 # Orders the two ends of a range; whether a date is readable at all is the importer's _DATE, the one rule for both.
 SINGLE_DATE = re.compile(
-    rf"(?:expected\s+)?(?:(?P<month>{MONTH_PATTERN})\.?(?:\s+|/)(?P<year>\d{{4}})|(?:\d{{1,2}}\.)?(?P<mm>\d{{1,2}})[/.](?P<mmyear>\d{{4}})|(?P<isoyear>\d{{4}})-(?P<iso>\d{{2}})"
+    rf"(?:expected\s+)?(?:(?P<month>{MONTH_PATTERN})\.?(?:\s+\d{{1,2}}(?:st|nd|rd|th)?,?)?(?:\s+|/)(?P<year>\d{{4}})|(?:\d{{1,2}}\.)?(?P<mm>\d{{1,2}})(?:/\d{{1,2}})?[/.](?P<mmyear>\d{{4}})|(?P<isoyear>\d{{4}})-(?P<iso>\d{{2}})"
     rf"|(?P<season>spring|summer|fall|autumn|winter)\s+(?P<seasonyear>\d{{4}})|(?P<only>\d{{4}}))", re.I)
 BAD_GLYPHS = re.compile(r"\(cid:\d+\)|�|[\ue000-\uf8ff]")
 # A part the importer couldn't read from the uploaded file is shown as such, never charged as missing: its rows keep

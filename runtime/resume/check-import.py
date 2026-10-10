@@ -521,4 +521,8 @@ for line, tagline in (("Finance Student | Investment Banking", "Finance Student 
 # Rows that keep their years ('CFA Level I (2024)') are read, not dates read apart from entries.
 resume = import_text(layout(LAYOUTS["pipes"]) + "\nCERTIFICATIONS\nCFA Level I (2024)\nFINRA SIE (2025)", preserve_unmapped=True)
 assert resume["source"]["unread"] == [], resume["source"]["unread"]
+# Full US dates (MM/DD/YYYY) and a month with a day ('Nov. 4th, 2023', 'Feb 17, 2024') are read whole, not as a year.
+for start, end in (("11/04/2023", "02/17/2024"), ("Nov. 4th, 2023", "Feb 17, 2024"), ("Sept. 2nd, 2023", "Present")):
+    resume = import_text(head + f"EXPERIENCE\nThistle Point Capital, Boston, MA\nPrivate Equity Intern\n{start} – {end}\n• Built the returns model", preserve_unmapped=True)
+    assert entries(resume) == [("Thistle Point Capital", "Private Equity Intern", f"{start} - {end}")], entries(resume)
 print("Resume import checks passed.")

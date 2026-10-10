@@ -211,6 +211,9 @@ for good in ("May 2024", "Sept. 2023", "07/2024", "2024", "Summer 2025", "Expect
 assert date_problem("a while ago", today) == "not-a-date" and date_problem("Q3 2026", today) == "not-a-date"
 assert date_problem("August 2024 – July 2024", today) == "reversed" and date_problem("July 2030 – Present", today) == "reversed"
 assert date_problem("2022-09 – 2021-03", today) == "reversed" and date_problem("01.03.2025 – 28.02.2025", today) == "reversed"
+# Full US dates and a day with an ordinal are dates too, and are ordered.
+assert date_problem("11/04/2023 – 02/17/2024", today) is None and date_problem("Nov. 4th, 2023 – Feb 2024", today) is None
+assert date_problem("02/17/2024 – 11/04/2023", today) == "reversed" and date_problem("Feb 17, 2024 – Nov. 2nd, 2023", today) == "reversed"
 # Every Design date style reads back; two-digit years cost 3 once as a content finding that names where the fix is.
 for style in ("long", "short", "numeric", "dotted", "shortYear", "slash", "year"):
     styled = deepcopy(demo)
