@@ -39,7 +39,7 @@ _QUALIFICATION = (r"A[- ]?Levels?|AS[- ]Levels?|I?GCSEs?|(?:International )?Bacc
                   r"|Matura|Maturit[àéä]t?|Baccalaur[ée]at|Bachillerato|Laurea|Diplom|Staatsexamen")
 _DEGREE = re.compile(rf"\b(?:{_QUALIFICATION}|Bachelor|Master|Doctor|Associate(?:'s)? (?:of|in|degree)|B\.\s?[AS]\.?|BA|BS|BSc|B\.?B\.?A\.?|BSBA|M\.\s?[AS]\.?|MSc|[BM]\.\s?Sc|A\.A\.S|AAS|M\.?B\.?A\.?|Ph\.?D\.?|J\.?D\.?|Minor|Major|Concentration|Diploma|Certificate|Candidate|Exchange|Study Abroad)\b", re.I)
 TRANSACTION_HEADING = re.compile(r"^(?:selected |representative |notable )?(?:transaction|deal)s?(?: experience)?:?$", re.I)
-_PAGE_MARK = re.compile(r"(?i)^(?:page\s+)?\d+\s*(?:of|/)\s*\d+$|^page\s+\d+$")
+_PAGE_MARK = re.compile(r"(?i)^(?:page\s+)?\d+\s*(?:of|/)\s*\d+$|^page(?:\s+\d+)?$")
 # Our own word lists (no third-party code): what a section heading, a job title and an organization usually contain.
 _HEADING_WORDS = set("""education educational academic academics background history record experience experiences
     professional work employment career internship internships relevant related additional other selected leadership
@@ -48,7 +48,7 @@ _HEADING_WORDS = set("""education educational academic academics background hist
     licenses languages language interests hobbies awards honors honours achievements accomplishments publications
     presentations qualifications competencies proficiencies core key summary profile objective about me statement
     overview contact information details projects project research coursework courses training tools technologies
-    personal finance financial investment banking industry military teaching positions responsibility and of the my""".split())
+    personal finance financial investment banking industry military teaching positions responsibility top and of the my""".split())
 _HEADING_KINDS = (
     ("contact", r"\bcontact\b|^personal (?:information|details)$"),
     ("education", r"\beducation|\bacademic (?:background|history|record)\b|^academics$"),
@@ -94,6 +94,23 @@ def clean_line(line: str) -> str:
     """Compatibility form of a source line: NFKC, no emoji or zero-width marks, unmapped PDF
     glyphs (cid:N) read as bullets; tabs kept."""
     return re.sub(r"\(cid:\d+\)", "•", _INVISIBLE.sub("", unicodedata.normalize("NFKC", line))).strip()
+
+
+def _unspaced(line: str) -> str:
+    """A letter-spaced line ('W O R K  E X P E R I E N C E') as words; with no wider gap between words, they are
+    found from the heading and title vocabulary ('WORKEXPERIENCE' -> 'WORK EXPERIENCE')."""
+    if len(line.split()) < 4 or any(len(token) > 1 for token in line.split()):
+        return line
+    words = [part.replace(" ", "") for part in re.split(r"\s{2,}", line)]
+    if len(words) > 1:
+        return " ".join(words)
+    word, vocabulary = words[0], _HEADING_WORDS | _TITLE_WORDS
+    splits = {0: []}  # end position -> the words before it
+    for end in range(1, len(word) + 1):
+        start = next((start for start in splits if word[start:end].lower() in vocabulary), None)
+        if start is not None:
+            splits[end] = splits[start] + [word[start:end]]
+    return " ".join(splits.get(len(word), [word]))
 
 
 def heading_kind(text: str) -> str | None:
@@ -162,7 +179,9 @@ def _date_column(line: str) -> bool:
 
 
 def _date_value(match) -> str:
+    """The dates as written, without enclosing parentheses or a trailing duration ('Jan 2025 - Present (1 year 10 months)')."""
     value = _collapse(match.group())
+    value = _DURATION.sub("", value).strip() or value
     return value[1:-1] if value.startswith("(") and value.endswith(")") and value.count("(") == 1 else value
 
 
@@ -249,7 +268,7 @@ def take_contact(text: str, personal: dict) -> tuple[list[str], list[str]]:
             text = text.replace(value, "\t", 1)
     pieces = []
     for piece in _CONTACT_SEPARATORS.split(text):
-        piece = piece.strip(" ,;:|·•-–—/")
+        piece = piece.strip(" ,;:|·•-–—/()")  # '(LinkedIn)' after a link is its label
         if not piece:
             continue
         labelled = _LABELLED.match(piece)  # 'Address: London, UK', 'Name: Pat Lee'
@@ -316,6 +335,9 @@ def _items(source: _Source, indexes: list[int]) -> list[dict]:
         if re.fullmatch(r"[_`]+", line):
             items.append({"kind": "guide", "idx": [index]})
             continue
+        if re.fullmatch(r"(?i)(?:\d+\s+(?:years?|yrs?|months?|mos?)\s*){1,2}", line):
+            source.whole.add(index)  # a total time at one employer ('3 years 5 months'), shown by the dates below
+            continue
         bullet = _BULLET.match(line)
         if bullet and line[bullet.end():].strip():
             items.append({"kind": "bullet", "idx": [index], "text": _collapse(line[bullet.end():]), "level": int(line[0] in _SUB_BULLETS)})
@@ -360,8 +382,12 @@ def _items(source: _Source, indexes: list[int]) -> list[dict]:
                     len(item["text"].split()) == 1 and (_SCHOOL.search(item["text"]) or _keyword_score(item["text"], _ORG_WORDS))))
             else:  # a wrapped bullet or list ('Coursework: Intermediate' / 'Accounting I and II,'); a short line followed by another header line opens the next entry instead
                 listed = len(names := item["text"].split(",")) >= 3 and all(name.strip()[:1].isupper() and len(name.split()) <= 3 for name in names)
+                # 'Sunvale Insurance Agency - Intern': a title-case name and title (or place) set apart is a new header, not a wrap.
+                # So is a title-case line over sub-bullets: a deal under a role.
+                header = previous["kind"] == "bullet" and _title_case(item["text"]) and (re.search(r"\s[-–—|]\s|\t|,\s", item["text"]) and (_keyword_score(item["text"], _TITLE_WORDS) or _org_like(item["text"]))
+                                                        or any(after["kind"] == "bullet" and after["level"] for after in items[position + 1:position + 2]))
                 wrapped = (item["text"][:1].islower() or continued or item["text"].endswith(",")
-                           or (previous["kind"] != "detail" and item["kind"] == "head" and not listed and not ending.endswith((".", "!", "?", ";", ":"))
+                           or (previous["kind"] != "detail" and item["kind"] == "head" and not listed and not header and not ending.endswith((".", "!", "?", ";", ":"))
                                and not date_ahead(position) and [after["kind"] for after in items[position + 1:position + 2]] != ["head"]))
             if wrapped:
                 previous["text"] = f"{ending} {_collapse(item['text'])}"
@@ -372,6 +398,15 @@ def _items(source: _Source, indexes: list[int]) -> list[dict]:
                     source.wraps[previous["idx"][0]] = previous["idx"]
                 continue
         folded.append(item)
+
+    def main_bullet(run):  # the first main-level bullet before a blank or a dated header line
+        return next((after["kind"] == "bullet" for after in run if after["kind"] in {"blank", "date"} or after["kind"] == "bullet" and not after["level"]), False)
+
+    for position, item in enumerate(folded):
+        # A line over sub-bullets, among main bullets of the same entry, titles a group (a deal under a role).
+        if (item["kind"] in {"head", "desc"} and folded[position + 1:position + 2] and folded[position + 1]["kind"] == "bullet" and folded[position + 1]["level"]
+                and (main_bullet(folded[position + 1:]) or main_bullet(folded[position - 1::-1] if position else []))):
+            item["kind"] = "group"
     return folded
 
 
@@ -428,7 +463,7 @@ def _header_fields(source: _Source, head: list[dict], education: bool) -> dict:
         match = line_date(text) or (None if education else _DURATION.search(text))
         if match and not fields["date"]:
             fields["date"], fields["when"] = _date_value(match), index
-            source.use(index, fields["date"])
+            source.use(index, match.group())
             text = text[:match.start()] + "\t" + text[match.end():]
         gpa = _GPA.search(text)
         if gpa and not fields["gpa"]:
@@ -590,10 +625,10 @@ def _entries_of(source: _Source, segments: list[dict], mode: str) -> tuple[list[
     for segment in segments:
         if "tx" in segment:
             source.whole.update(segment["tx"]["idx"])
-            owner = _node("transaction", title=segment["tx"]["text"], bullets=[])
+            owner = _node("transaction", title=segment["tx"]["text"], bullets=[])  # its own bullets are the deals
             experience.append(owner)
-            continue
-        if segment["transactions"]:
+            heads = []
+        elif segment["transactions"]:
             for item in segment["head"]:
                 source.use(item["idx"][0], item["text"])
                 owner = _node("transaction", title=_collapse(item["text"]), bullets=[])
@@ -650,8 +685,8 @@ def _entries_of(source: _Source, segments: list[dict], mode: str) -> tuple[list[
                 continue
             bulleted = bulleted or item["kind"] == "bullet"
             following = segment["body"][segment["body"].index(item) + 1:][:1]
-            if (item["kind"] != "bullet" and owner["type"] == "experience" and owner["bullets"] and [after["kind"] for after in following] == ["bullet"]
-                    and glyph(following[0]) != main_glyph):
+            if owner["type"] == "experience" and (item["kind"] == "group" or item["kind"] != "bullet" and owner["bullets"] and [after["kind"] for after in following] == ["bullet"]
+                                                  and glyph(following[0]) != main_glyph):
                 # A line inside the body over bullets with their own marker is a group, such as a deal under a role.
                 group = (_node("transaction", title=_collapse(text), bullets=[]), glyph(following[0]))
                 _place(source, item)
@@ -771,7 +806,8 @@ def _unread(source: _Source, personal: dict, top: list[int], spans: list[tuple[s
     """What the file had but the parser could not read: the contact block (no name, or no email or phone, though
     the top of the file has text or contact details sit elsewhere), and each section whose lines mostly landed in Text to review, or whose header
     lines carry dates while most of its entries lack a readable organization and title or degree, fewer than half of
-    those dates reached an entry, or (under an experience or education heading) no entry was found."""
+    those dates reached an entry, (under an experience or education heading) no entry was found, or an entry is
+    only dates."""
     unread = []
     missing = [part for part, absent in (("name", not personal["name"]), ("email or phone", not (personal["email"] or personal["phone"]))) if absent]
     if missing and (top or any(_is_contact(line) for line in source.lines)):  # contact text at the top, or anywhere
@@ -791,6 +827,9 @@ def _unread(source: _Source, personal: dict, top: list[int], spans: list[tuple[s
             unread.append({"part": main["id"], "reason": f"We couldn't read most of the lines under “{main['title']}” from this file."})
         elif dates and (2 * lacking > len(entries) if entries else kind in {"experience", "education"}) or len(dates) >= 2 and 2 * sum(date in held for date in dates) < len(dates):
             unread.append({"part": main["id"], "reason": f"We couldn't read the organization, title or dates of most entries under “{main['title']}”."})
+        elif any(entry["date"] and not entry["organization"] and not (entry.get("role") or entry.get("degree")) for entry in entries):
+            # Dates with no name or title of their own came apart from their entries (read after the bullets).
+            unread.append({"part": main["id"], "reason": f"Some dates under “{main['title']}” were read apart from their entries in this file."})
     return unread
 
 
@@ -818,8 +857,10 @@ def _structure(lines: list[str]) -> tuple[_Source, dict, list[dict], list[str], 
                 source.whole.add(index)
                 continue
             placed, pieces = take_contact(line, personal)
-            source.use(index, *placed, *(piece for piece in pieces if heading_kind(piece)))  # 'PERSONAL INFORMATION<tab>Name'
-            pieces = [piece for piece in pieces if not heading_kind(piece)]
+            # 'PERSONAL INFORMATION<tab>Name', a page header ('Name | Page 2') and a repeat of the name are not new text.
+            known = [piece for piece in pieces if heading_kind(piece) or _PAGE_MARK.match(piece) or piece in personal.values()]
+            source.use(index, *placed, *known)
+            pieces = [piece for piece in pieces if piece not in known]
             if pieces and not personal["name"] and len(pieces[0].split()) <= 6 and not re.search(r"\d", pieces[0]):
                 personal["name"] = pieces.pop(0)
                 source.use(index, personal["name"])
@@ -910,8 +951,11 @@ def import_text(text: str, label: str = "Pasted resume", *, source_kind: str = "
         raise ValueError("Pasted resume text is empty.")
     if len(text) > 100_000:
         raise ValueError("Pasted resume text is too long.")
-    lines, linkedin = _linkedin([clean_line(line) for line in text.splitlines()])
+    lines, linkedin = _linkedin([_unspaced(clean_line(line)) for line in text.splitlines()])
     lines = ["" if re.fullmatch(r"[-=~*─━═]{3,}", line) else line for line in lines]  # a rule line ('-----') separates, like a blank
+    for index in range(len(lines) - 1, 0, -1):  # a link wrapped after '-' or '/' runs on into the next line ('example-' / 'dana-lee')
+        if re.search(r"(?:https?://|www\.|\.com/)\S*[-/]$", lines[index - 1]) and re.match(r"[a-z0-9][\w-]*/?(?:\s|$)", lines[index]):
+            lines[index - 1] += lines.pop(index)
     trailing_markers = sum(len(match.group()) for line in lines if not re.fullmatch(r"[_`]+", line) and (match := re.search(r"[_`]+$", line)))
     lines = [line if re.fullmatch(r"[_`]+", line) else re.sub(r"[_`]+$", "", line).rstrip() for line in lines]
     if not any(line and not re.fullmatch(r"[_`]+", line) for line in lines):
