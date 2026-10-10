@@ -21,7 +21,7 @@ const browser = await chromium.launch({ headless: true });
 try {
   for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
     const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, reducedMotion: 'reduce' });
-    await context.addInitScript(theme => localStorage.setItem('theme', theme), theme);
+    await context.addInitScript(theme => { localStorage.setItem('theme', theme); sessionStorage.setItem('welcomed', '1'); }, theme);
     await context.addInitScript(() => {
       const fetchOriginal = window.fetch.bind(window);
       window.fetch = async (input, options) => {

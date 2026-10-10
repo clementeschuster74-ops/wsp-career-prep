@@ -32,6 +32,12 @@ colors:
   muted-dark: '#c4d0c7'
   card-border-dark: '#2b3730'
 typography:
+  display:
+    fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif'
+    fontSize: 'clamp(52px, 10vw, 104px)'
+    fontWeight: 600
+    lineHeight: 1.02
+    letterSpacing: '-0.045em'
   headline:
     fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif'
     fontSize: '28px'
@@ -186,6 +192,8 @@ document: hierarchy comes from weight, size and tracking rather than from a seco
 
 ### Hierarchy
 
+- **Display** (600, clamp(52px, 10vw, 104px) / 1.02, -0.045em): only the welcome screen's
+  greeting, over a 19 to 24px Card Body line. Nowhere inside the app.
 - **Headline** (600, 28px / 36px, -0.035em): page titles in the workspace (`.app-workspace h1`),
   paired with a 25px Bankers' Green icon. Some views use 26px.
 - **Title** (600, 15 to 18px, -0.015em): section headings and question prompts in lists.
@@ -439,6 +447,17 @@ session has Add files and Attach question; Mock on the start screen has Browse a
 Added text files show as removable Row Tint chips in a wrapping row above the field, under an
 attached question when there's one.
 
+### Welcome screen
+
+A landing moment before the app (`src/components/Welcome.tsx`), once per browser session when it
+opens on Progress; deep links and reloads mid-task go straight in. Its own full screen on Page,
+no sidebar: the logo at the top of a 760px column, then the greeting in Display type, centred
+in the free space and left-aligned. The first open says "Welcome." and asks "What should we
+call you?" (a 48px field, a primary pill Continue, a quiet Skip). Later opens say "Welcome
+back, <name>." with "Ready to get started?", one primary pill (Let's go) and a quiet Change
+name, which is where the name is changed. No stats, imagery or green beyond the logo; one
+fade in at `--motion-disclosure`, none under reduced motion.
+
 ### AI Coach start
 
 Laid out like a chat app's start, short and calm: the header (title left, the switch centred, the
@@ -509,7 +528,8 @@ recolored generic chatbot.
 ### Don't:
 
 - **Don't** use the blue #0B8ECC from older WSP design notes; the brand color is Bankers' Green.
-- **Don't** add a second typeface or decorative display type.
+- **Don't** add a second typeface or decorative display type (the welcome screen's Display size
+  is Inter, like everything else).
 - **Don't** add resting shadows, gradients or large green fills to panels and cards.
 - **Don't** restyle the difficulty colors or the Weak / Starred / Mastered / Flag states; their
   meanings are locked.

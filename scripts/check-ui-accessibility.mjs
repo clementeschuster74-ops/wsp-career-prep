@@ -34,7 +34,10 @@ try {
         viewport: { width, height },
         reducedMotion: 'reduce',
       })
-      await context.addInitScript((theme) => localStorage.setItem('theme', theme), theme)
+      await context.addInitScript((theme) => {
+        localStorage.setItem('theme', theme)
+        sessionStorage.setItem('welcomed', '1')
+      }, theme)
       await context.route('**/*', (route) => {
         const request = route.request()
         if (new URL(request.url()).origin !== origin) return route.abort()

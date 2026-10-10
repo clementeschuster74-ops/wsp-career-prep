@@ -12,7 +12,7 @@ await mkdir('output/mobile', { recursive: true });
 try {
   for (const theme of ['light', 'dark']) for (const width of [430, 320, 390, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 932 }, reducedMotion: 'reduce' });
-    await page.addInitScript(theme => localStorage.setItem('theme', theme), theme);
+    await page.addInitScript(theme => { localStorage.setItem('theme', theme); sessionStorage.setItem('welcomed', '1'); }, theme);
     await page.goto(`${origin}/WSP%20Interview%20Prep.html#/progress`);
     await page.getByRole('heading', { name: 'Progress', exact: true }).waitFor();
     if (width < 1000) await page.getByRole('button', { name: 'Menu', exact: true }).click();
