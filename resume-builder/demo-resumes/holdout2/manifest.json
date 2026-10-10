@@ -1,0 +1,433 @@
+{
+  "note": "Second held-out calibration set: fictional candidates in layouts neither the 20 demo resumes nor holdout/ use, never used to tune the parser or score. Grades follow the demo manifest's rubric and, with expectedReadBack, were committed before the first scoring run.",
+  "resumes": [
+    {
+      "id": "holdout2-01-adaeze-morrow",
+      "filename": "01-adaeze-morrow.docx",
+      "person": "Adaeze Morrow",
+      "financeRole": "Post-MBA Private Equity Associate (current MBA candidate)",
+      "template": "MBA resume in Word: education first with GMAT, employer in capitals with a one-line firm description, three titles at one bank",
+      "layout": "mba-docx",
+      "format": "docx",
+      "qualityScore": 9,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "The Senior Analyst year has a single bullet",
+        "Firm description lines add length"
+      ],
+      "expectedReadBack": {
+        "name": "Adaeze Morrow",
+        "email": "adaeze.morrow@example.com",
+        "phone": "(215) 555-0177",
+        "location": "Philadelphia, PA",
+        "link": "linkedin.com/in/example-adaeze-morrow",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Whitlock School of Business",
+            "role": "Master of Business Administration, Finance and Management",
+            "date": "May 2027"
+          },
+          {
+            "section": "Education",
+            "org": "Carrow University",
+            "role": "B.A. in Economics, magna cum laude",
+            "date": "May 2018"
+          },
+          {
+            "section": "Experience",
+            "org": "Pellham Ridge Partners",
+            "role": "Senior Associate",
+            "date": "Jul 2023 – Jul 2025"
+          },
+          {
+            "section": "Experience",
+            "org": "Garland Tate & Co.",
+            "role": "Associate, Mergers & Acquisitions",
+            "date": "Jul 2021 – Jun 2023"
+          },
+          {
+            "section": "Experience",
+            "org": "Garland Tate & Co.",
+            "role": "Senior Analyst",
+            "date": "Jul 2020 – Jun 2021"
+          },
+          {
+            "section": "Experience",
+            "org": "Garland Tate & Co.",
+            "role": "Analyst",
+            "date": "Jul 2018 – Jun 2020"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Education first, with GMAT as a labelled line under the MBA",
+        "Employer in capitals, then an italic one-line firm description before the first title",
+        "Three titles under one employer: the employer line appears once"
+      ]
+    },
+    {
+      "id": "holdout2-02-theo-lindqvist",
+      "filename": "02-theo-lindqvist.pdf",
+      "person": "Theo Lindqvist",
+      "financeRole": "Investment Banking Analyst, Technology (lateral)",
+      "template": "Single-column PDF with each entry's dates on their own small grey line above the title, then 'Employer | City'",
+      "layout": "dates-above-pdf",
+      "format": "pdf",
+      "qualityScore": 8,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "No GPA"
+      ],
+      "expectedReadBack": {
+        "name": "Theo Lindqvist",
+        "email": "theo.lindqvist@example.com",
+        "phone": "(206) 555-0145",
+        "location": "Seattle, WA",
+        "link": "linkedin.com/in/example-theo-lindqvist",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Cascadia Tidewater Partners",
+            "role": "Investment Banking Analyst, Technology",
+            "date": "Jul 2024 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Rainier Hollow Capital",
+            "role": "Summer Analyst, Corporate Finance",
+            "date": "Jun 2023 – Aug 2023"
+          },
+          {
+            "section": "Education",
+            "org": "Olympia Crest University",
+            "role": "B.S. in Finance and Computer Science",
+            "date": "Sep 2020 – Jun 2024"
+          },
+          {
+            "section": "Leadership",
+            "org": "Olympia Crest Undergraduate Investment Fund",
+            "role": "Portfolio Manager, Technology",
+            "date": "Oct 2021 – Jun 2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Dates sit on their own line above each entry, so a top-down reader meets the dates before the title and employer",
+        "Title first, then 'Employer | City' on the next line"
+      ]
+    },
+    {
+      "id": "holdout2-03-rohan-vadlamani",
+      "filename": "03-rohan-vadlamani.pdf",
+      "person": "Rohan Vadlamani",
+      "financeRole": "Quantitative Strategist, Sales & Trading (MFE graduate)",
+      "template": "Quant / finance-tech resume: technical skills and projects with GitHub-style links before experience and education",
+      "layout": "skills-first-pdf",
+      "format": "pdf",
+      "qualityScore": 7,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Skills and projects ahead of experience and education",
+        "Two internship bullets describe work without results"
+      ],
+      "expectedReadBack": {
+        "name": "Rohan Vadlamani",
+        "email": "rohan.vadlamani@example.com",
+        "phone": "(646) 555-0118",
+        "location": "New York, NY",
+        "link": "github.com/example-rvadlamani",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Corbel Point Trading",
+            "role": "Quantitative Trading Intern, Index Options",
+            "date": "Jun 2025 – Aug 2025"
+          },
+          {
+            "section": "Experience",
+            "org": "Meridale Analytics",
+            "role": "Data Science Intern (part-time)",
+            "date": "Jan 2024 – May 2024"
+          },
+          {
+            "section": "Education",
+            "org": "Ellery University",
+            "role": "M.S. in Financial Engineering",
+            "date": "Dec 2025"
+          },
+          {
+            "section": "Education",
+            "org": "Kestrel Bay University",
+            "role": "B.S. in Computer Science and Mathematics",
+            "date": "May 2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Skills and projects come first; education is last",
+        "The contact link is a GitHub profile, and three GitHub repository links follow in the Projects section",
+        "Projects are run-in bold labels, not dated entries"
+      ]
+    },
+    {
+      "id": "holdout2-04-owen-callister",
+      "filename": "04-owen-callister.docx",
+      "person": "Owen Callister",
+      "financeRole": "Sales & Trading Summer Analyst (rates)",
+      "template": "Word template whose name and contact line sit in a shaded text box anchored at the top of the page",
+      "layout": "textbox-header-docx",
+      "format": "docx",
+      "qualityScore": 6,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Two 'Responsible for' bullets",
+        "Process bullets without results in the summer role",
+        "Second internship is unrelated to markets"
+      ],
+      "expectedReadBack": {
+        "name": "Owen Callister",
+        "email": "owen.callister@example.com",
+        "phone": "(614) 555-0162",
+        "location": "Columbus, OH",
+        "link": "linkedin.com/in/example-owen-callister",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Scioto Valley University, Halden College of Business",
+            "role": "B.S. in Business Administration, Finance",
+            "date": "Expected May 2027"
+          },
+          {
+            "section": "Experience",
+            "org": "Lakemont Securities",
+            "role": "Sales & Trading Intern, Rates Desk",
+            "date": "Jun 2025 – Aug 2025"
+          },
+          {
+            "section": "Experience",
+            "org": "Hollins Ridge Credit Union",
+            "role": "Member Services Intern",
+            "date": "May 2024 – Aug 2024"
+          },
+          {
+            "section": "Leadership",
+            "org": "Scioto Valley Investment Club",
+            "role": "Macro Analyst",
+            "date": "Sep 2023 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Name and contact details sit inside a Word text box (a DrawingML shape with a VML fallback), outside the body paragraphs",
+        "The text box contents appear twice in the file (Word's Choice and Fallback copies)"
+      ]
+    },
+    {
+      "id": "holdout2-05-giulia-ferrante",
+      "filename": "05-giulia-ferrante.pdf",
+      "person": "Giulia Ferrante",
+      "financeRole": "Junior Fixed Income Analyst, asset management (Milan)",
+      "template": "Europass-style CV on A4: section labels and dates right-aligned in a narrow left column, content in the right column",
+      "layout": "europass-pdf",
+      "format": "pdf",
+      "qualityScore": 5,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Duty-style bullets with few numbers ('Support to', 'Preparation of')",
+        "Personal statement and driving licence are filler for a finance CV",
+        "No portfolio sizes, trades or results"
+      ],
+      "expectedReadBack": {
+        "name": "Giulia Ferrante",
+        "email": "giulia.ferrante@example.com",
+        "phone": "+39 02 555 0148",
+        "location": "Milan, Italy",
+        "link": "linkedin.com/in/example-giulia-ferrante",
+        "entries": [
+          {
+            "section": "Work experience",
+            "org": "Valdora Asset Management SGR",
+            "role": "Junior Fixed Income Analyst",
+            "date": "03/2023 – Present"
+          },
+          {
+            "section": "Work experience",
+            "org": "Banca Orsenigo Privata",
+            "role": "Intern, Treasury and Capital Markets",
+            "date": "09/2021 – 02/2022"
+          },
+          {
+            "section": "Education and training",
+            "org": "Università Castelbarco",
+            "role": "Master's Degree in Finance (110/110 cum laude)",
+            "date": "09/2020 – 12/2022"
+          },
+          {
+            "section": "Education and training",
+            "org": "Università Castelbarco",
+            "role": "Bachelor's Degree in Economics and Management",
+            "date": "09/2017 – 07/2020"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Section labels and dates sit in a narrow right-aligned left column beside the content",
+        "Role first, then 'Employer, City (Country)' on the next line",
+        "Numeric MM/YYYY dates",
+        "Two degrees from the same university"
+      ]
+    },
+    {
+      "id": "holdout2-06-lukas-brenner",
+      "filename": "06-lukas-brenner.docx",
+      "person": "Lukas Brenner",
+      "financeRole": "Junior Analyst, Corporate Finance (Zurich)",
+      "template": "International CV in Word on A4: a Personal Details block with date of birth, nationality and marital status, then MM.YYYY dates at a tab beside each entry",
+      "layout": "intl-cv-docx",
+      "format": "docx",
+      "qualityScore": 4,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Date of birth, nationality and marital status included",
+        "Vague duty bullets with no numbers",
+        "Hobbies section"
+      ],
+      "expectedReadBack": {
+        "name": "Lukas Brenner",
+        "email": "lukas.brenner@example.com",
+        "phone": "+41 44 555 01 87",
+        "location": "Musterstrasse 12, 8001 Zurich, Switzerland",
+        "link": "linkedin.com/in/example-lukas-brenner",
+        "entries": [
+          {
+            "section": "Professional Experience",
+            "org": "Alpenmatt Bank AG",
+            "role": "Junior Analyst, Corporate Finance",
+            "date": "09.2023 – present"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Seetal Treuhand AG",
+            "role": "Intern, Accounting and Controlling",
+            "date": "02.2022 – 07.2022"
+          },
+          {
+            "section": "Education",
+            "org": "Reussbühl University of Applied Sciences",
+            "role": "BSc in Business Administration, Major in Banking and Finance",
+            "date": "09.2019 – 08.2023"
+          },
+          {
+            "section": "Education",
+            "org": "Kantonsschule Seeblick",
+            "role": "Matura (bilingual German/English)",
+            "date": "08.2013 – 06.2019"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Contact data mixed with date of birth, nationality and marital status in tab-aligned 'Label:<tab>value' lines",
+        "A full street address as the location",
+        "MM.YYYY dates at the left, then a tab and the bold title; employer and town on the next line"
+      ]
+    },
+    {
+      "id": "holdout2-07-kiara-dunmore",
+      "filename": "07-kiara-dunmore.pdf",
+      "person": "Kiara Dunmore",
+      "financeRole": "Wealth Management Associate (entry level)",
+      "template": "Design-template PDF: name in a colored banner, icon glyphs before each contact item, section headings in white on colored bars",
+      "layout": "design-template-pdf",
+      "format": "pdf",
+      "qualityScore": 3,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Casual headings ('About Me', 'My Experience', 'What I Know')",
+        "Paragraph-style first-person bullets",
+        "Retail job has no dates"
+      ],
+      "expectedReadBack": {
+        "name": "Kiara Dunmore",
+        "email": "kiara.dunmore@example.com",
+        "phone": "(404) 555-0136",
+        "location": "Atlanta, GA",
+        "link": "linkedin.com/in/example-kiara-dunmore",
+        "entries": [
+          {
+            "section": "My Experience",
+            "org": "Magnolia Row Wealth Partners",
+            "role": "Client Service Assistant",
+            "date": "Jan 2025 – Present"
+          },
+          {
+            "section": "My Experience",
+            "org": "Juniper & Vine Boutique",
+            "role": "Sales Associate",
+            "date": null
+          },
+          {
+            "section": "Education",
+            "org": "Chattahoochee State University",
+            "role": "B.B.A. in Finance",
+            "date": "May 2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Contact items are white text on a colored banner, each preceded by a dingbat icon glyph",
+        "Section headings are white text on filled color bars"
+      ]
+    },
+    {
+      "id": "holdout2-08-brett-kowalczyk",
+      "filename": "08-brett-kowalczyk.docx",
+      "person": "Brett Kowalczyk",
+      "financeRole": "Financial Analyst (entry level)",
+      "template": "Plain-text style Word file in Courier New: ALL-CAPS headings between dashed rules, employers and titles in capitals, columns lined up with spaces",
+      "layout": "allcaps-docx",
+      "format": "docx",
+      "qualityScore": 2,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Buzzword objective",
+        "Duty bullets with no numbers",
+        "Shift Lead job has no dates",
+        "Keyword-stuffed skills line",
+        "No LinkedIn or other link"
+      ],
+      "expectedReadBack": {
+        "name": "Brett Kowalczyk",
+        "email": "brett.kowalczyk@example.com",
+        "phone": "412-555-0109",
+        "location": "Pittsburgh, PA",
+        "link": null,
+        "entries": [
+          {
+            "section": "Work Experience",
+            "org": "Three Rivers Freight Logistics",
+            "role": "Billing Coordinator",
+            "date": "03/2024 - Present"
+          },
+          {
+            "section": "Work Experience",
+            "org": "Allegheny Slice Pizza",
+            "role": "Shift Lead",
+            "date": null
+          },
+          {
+            "section": "Education",
+            "org": "Monongahela Valley Community College",
+            "role": "Associate of Science, Business",
+            "date": "2022"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Every heading, employer and title in capitals",
+        "Dashed rules typed as hyphens above and below each heading",
+        "'EMPLOYER, CITY' on one line, then title and dates aligned with runs of spaces in a monospace font"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,753 @@
+[
+  {
+    "slug": "adaeze-morrow",
+    "grade": 9,
+    "financeRole": "Post-MBA Private Equity Associate (current MBA candidate)",
+    "template": "MBA resume in Word: education first with GMAT, employer in capitals with a one-line firm description, three titles at one bank",
+    "layout": "mba-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "The Senior Analyst year has a single bullet",
+      "Firm description lines add length"
+    ],
+    "expectedAtsRisks": [
+      "Education first, with GMAT as a labelled line under the MBA",
+      "Employer in capitals, then an italic one-line firm description before the first title",
+      "Three titles under one employer: the employer line appears once"
+    ],
+    "contact": {
+      "name": "Adaeze Morrow",
+      "location": "Philadelphia, PA",
+      "phone": "(215) 555-0177",
+      "email": "adaeze.morrow@example.com",
+      "link": "linkedin.com/in/example-adaeze-morrow"
+    },
+    "sections": [
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Whitlock School of Business",
+            "location": "Philadelphia, PA",
+            "date": "May 2027",
+            "degree": "Master of Business Administration, Finance and Management",
+            "gpa": "",
+            "details": [
+              ["GMAT", "740 (97th percentile)"],
+              ["Activities", "Co-President, Private Equity Club; Fellow, Venture Initiation Program"]
+            ]
+          },
+          {
+            "org": "Carrow University",
+            "location": "Providence, RI",
+            "date": "May 2018",
+            "degree": "B.A. in Economics, magna cum laude",
+            "gpa": "3.78/4.00",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Pellham Ridge Partners",
+            "location": "New York, NY",
+            "descriptor": "Middle-market private equity firm investing in business services; $2.1 billion under management",
+            "date": "Jul 2023 – Jul 2025",
+            "role": "Senior Associate",
+            "bullets": [
+              "Led diligence and the operating model for the $340 million acquisition of a facilities services platform; managed lenders, QoE and legal advisors through signing",
+              "Sourced and executed two add-on acquisitions adding $95 million of revenue at a blended 6.8x EBITDA multiple",
+              "Rebuilt the portfolio KPI dashboard used in quarterly board meetings across six companies"
+            ]
+          },
+          {
+            "org": "Garland Tate & Co.",
+            "location": "New York, NY",
+            "descriptor": "Independent investment bank advising middle-market business services and industrial companies",
+            "date": "Jul 2021 – Jun 2023",
+            "role": "Associate, Mergers & Acquisitions",
+            "bullets": [
+              "Ran day-to-day execution of a $410 million sale of an industrial distributor to a strategic buyer at 11.5x EBITDA",
+              "Managed two analysts across four live mandates; built the group's buyer-universe database, cutting outreach preparation by a week"
+            ]
+          },
+          {
+            "org": "Garland Tate & Co.",
+            "location": "New York, NY",
+            "date": "Jul 2020 – Jun 2021",
+            "role": "Senior Analyst",
+            "bullets": [
+              "Built the operating model and LBO for a $185 million dividend recapitalization priced at 5.0x leverage"
+            ]
+          },
+          {
+            "org": "Garland Tate & Co.",
+            "location": "New York, NY",
+            "date": "Jul 2018 – Jun 2020",
+            "role": "Analyst",
+            "bullets": [
+              "Prepared valuation materials for 12 pitches; two became sell-side mandates that closed in 2020 for a combined $260 million",
+              "Modeled a $75 million unitranche refinancing for a testing and inspection company"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Additional Information",
+        "rows": [
+          ["Skills", "Excel, PowerPoint, Capital IQ, PitchBook, Alteryx"],
+          ["Community", "Board treasurer, Harbor Lane Youth Rowing (2022 – present)"],
+          ["Interests", "Open-water swimming, West African cooking, correspondence chess"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "theo-lindqvist",
+    "grade": 8,
+    "financeRole": "Investment Banking Analyst, Technology (lateral)",
+    "template": "Single-column PDF with each entry's dates on their own small grey line above the title, then 'Employer | City'",
+    "layout": "dates-above-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "No GPA"
+    ],
+    "expectedAtsRisks": [
+      "Dates sit on their own line above each entry, so a top-down reader meets the dates before the title and employer",
+      "Title first, then 'Employer | City' on the next line"
+    ],
+    "contact": {
+      "name": "Theo Lindqvist",
+      "location": "Seattle, WA",
+      "phone": "(206) 555-0145",
+      "email": "theo.lindqvist@example.com",
+      "link": "linkedin.com/in/example-theo-lindqvist"
+    },
+    "sections": [
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Cascadia Tidewater Partners",
+            "location": "Seattle, WA",
+            "date": "Jul 2024 – Present",
+            "role": "Investment Banking Analyst, Technology",
+            "bullets": [
+              "Built the operating model and DCF for the $620 million sale of a vertical SaaS company to a strategic acquirer; closed at 7.4x NTM revenue",
+              "Prepared outreach to 55 investors for a $150 million minority growth round; the process produced nine term sheets",
+              "Drafted management presentation and CIM sections for a cybersecurity carve-out with $48 million of ARR",
+              "Automated the group's trading comps refresh in Excel, saving about four analyst hours a week"
+            ]
+          },
+          {
+            "org": "Rainier Hollow Capital",
+            "location": "Portland, OR",
+            "date": "Jun 2023 – Aug 2023",
+            "role": "Summer Analyst, Corporate Finance",
+            "bullets": [
+              "Analyzed 14 precedent transactions for a $90 million software acquisition the client's board approved",
+              "Built a cohort retention analysis of 3,200 customers that reset the client's churn assumptions"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Olympia Crest University",
+            "location": "Seattle, WA",
+            "date": "Sep 2020 – Jun 2024",
+            "degree": "B.S. in Finance and Computer Science",
+            "gpa": "",
+            "details": [
+              ["Honors", "Dean's List (six of eight quarters)"]
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership",
+        "entries": [
+          {
+            "org": "Olympia Crest Undergraduate Investment Fund",
+            "location": "Seattle, WA",
+            "date": "Oct 2021 – Jun 2024",
+            "role": "Portfolio Manager, Technology",
+            "bullets": [
+              "Managed a $220,000 technology sleeve that beat its sector benchmark by 4.2% over two years"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills",
+        "rows": [
+          ["Technical", "Excel, PowerPoint, Capital IQ, PitchBook, SQL, Python"],
+          ["Interests", "Alpine climbing, Nordic crime novels, sourdough baking"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "rohan-vadlamani",
+    "grade": 7,
+    "financeRole": "Quantitative Strategist, Sales & Trading (MFE graduate)",
+    "template": "Quant / finance-tech resume: technical skills and projects with GitHub-style links before experience and education",
+    "layout": "skills-first-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Skills and projects ahead of experience and education",
+      "Two internship bullets describe work without results"
+    ],
+    "expectedAtsRisks": [
+      "Skills and projects come first; education is last",
+      "The contact link is a GitHub profile, and three GitHub repository links follow in the Projects section",
+      "Projects are run-in bold labels, not dated entries"
+    ],
+    "contact": {
+      "name": "Rohan Vadlamani",
+      "location": "New York, NY",
+      "phone": "(646) 555-0118",
+      "email": "rohan.vadlamani@example.com",
+      "link": "github.com/example-rvadlamani"
+    },
+    "sections": [
+      {
+        "key": "skills",
+        "title": "Technical Skills",
+        "rows": [
+          ["Languages", "Python, C++17, SQL, R"],
+          ["Libraries", "NumPy, pandas, PyTorch, QuantLib, scikit-learn"],
+          ["Quant", "Stochastic calculus, Monte Carlo methods, volatility surface fitting, time-series econometrics"],
+          ["Tools", "Git, Docker, Linux, kdb+/q (basic)"]
+        ]
+      },
+      {
+        "key": "projects",
+        "title": "Projects",
+        "rows": [
+          ["Volatility surface fitter", "SVI calibration of SPX option chains with no-arbitrage constraints; fits a full surface in under two seconds (github.com/example-rvadlamani/svi-surface)"],
+          ["Pairs-trading backtester", "Event-driven C++ backtester with a transaction-cost model and walk-forward tests (github.com/example-rvadlamani/pairs-bt)"],
+          ["Order-book simulator", "Agent-based limit order book simulator for market-making research (github.com/example-rvadlamani/lob-sim)"]
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Corbel Point Trading",
+            "location": "Chicago, IL",
+            "date": "Jun 2025 – Aug 2025",
+            "role": "Quantitative Trading Intern, Index Options",
+            "bullets": [
+              "Built a Python skew signal for SPX weekly options; paper-traded P&L of $1.3 million over six weeks at a 1.8 Sharpe ratio",
+              "Rewrote the desk's Greeks aggregation job in C++, cutting end-of-day runtime from 14 minutes to 90 seconds",
+              "Worked on data cleaning for the options tick database"
+            ]
+          },
+          {
+            "org": "Meridale Analytics",
+            "location": "New York, NY",
+            "date": "Jan 2024 – May 2024",
+            "role": "Data Science Intern (part-time)",
+            "bullets": [
+              "Developed credit-default classifiers on 2 million loan records; worked on feature engineering and model validation"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Ellery University",
+            "location": "New York, NY",
+            "date": "Dec 2025",
+            "degree": "M.S. in Financial Engineering",
+            "gpa": "3.92/4.00",
+            "details": [
+              ["Coursework", "Stochastic Calculus, Derivatives Pricing, Machine Learning in Finance"]
+            ]
+          },
+          {
+            "org": "Kestrel Bay University",
+            "location": "Austin, TX",
+            "date": "May 2024",
+            "degree": "B.S. in Computer Science and Mathematics",
+            "gpa": "3.81/4.00",
+            "details": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "owen-callister",
+    "grade": 6,
+    "financeRole": "Sales & Trading Summer Analyst (rates)",
+    "template": "Word template whose name and contact line sit in a shaded text box anchored at the top of the page",
+    "layout": "textbox-header-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Two 'Responsible for' bullets",
+      "Process bullets without results in the summer role",
+      "Second internship is unrelated to markets"
+    ],
+    "expectedAtsRisks": [
+      "Name and contact details sit inside a Word text box (a DrawingML shape with a VML fallback), outside the body paragraphs",
+      "The text box contents appear twice in the file (Word's Choice and Fallback copies)"
+    ],
+    "contact": {
+      "name": "Owen Callister",
+      "location": "Columbus, OH",
+      "phone": "(614) 555-0162",
+      "email": "owen.callister@example.com",
+      "link": "linkedin.com/in/example-owen-callister"
+    },
+    "sections": [
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Scioto Valley University, Halden College of Business",
+            "location": "Columbus, OH",
+            "date": "Expected May 2027",
+            "degree": "B.S. in Business Administration, Finance",
+            "gpa": "3.52/4.00",
+            "details": [
+              ["Coursework", "Fixed Income Securities, Derivatives, Econometrics"]
+            ]
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Lakemont Securities",
+            "location": "Chicago, IL",
+            "date": "Jun 2025 – Aug 2025",
+            "role": "Sales & Trading Intern, Rates Desk",
+            "bullets": [
+              "Responsible for the morning rates recap sent to 40 institutional clients",
+              "Built an Excel tracker of Treasury auction tails over five years; the desk used it on two quarterly client calls",
+              "Assisted traders with trade booking and P&L checks",
+              "Shadowed the swaps desk during the March FOMC week"
+            ]
+          },
+          {
+            "org": "Hollins Ridge Credit Union",
+            "location": "Columbus, OH",
+            "date": "May 2024 – Aug 2024",
+            "role": "Member Services Intern",
+            "bullets": [
+              "Responsible for answering member questions about loan products",
+              "Helped reorganize the branch's loan document filing system"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership",
+        "entries": [
+          {
+            "org": "Scioto Valley Investment Club",
+            "location": "Columbus, OH",
+            "date": "Sep 2023 – Present",
+            "role": "Macro Analyst",
+            "bullets": [
+              "Pitched a 2s10s steepener to the club's $85,000 fund; the position returned 6% over four months"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills",
+        "rows": [
+          ["Technical", "Excel, Bloomberg, Python (basic)"],
+          ["Interests", "Golf, macro podcasts, Ohio State football"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "giulia-ferrante",
+    "grade": 5,
+    "financeRole": "Junior Fixed Income Analyst, asset management (Milan)",
+    "template": "Europass-style CV on A4: section labels and dates right-aligned in a narrow left column, content in the right column",
+    "layout": "europass-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Duty-style bullets with few numbers ('Support to', 'Preparation of')",
+      "Personal statement and driving licence are filler for a finance CV",
+      "No portfolio sizes, trades or results"
+    ],
+    "expectedAtsRisks": [
+      "Section labels and dates sit in a narrow right-aligned left column beside the content",
+      "Role first, then 'Employer, City (Country)' on the next line",
+      "Numeric MM/YYYY dates",
+      "Two degrees from the same university"
+    ],
+    "contact": {
+      "name": "Giulia Ferrante",
+      "location": "Milan, Italy",
+      "phone": "+39 02 555 0148",
+      "email": "giulia.ferrante@example.com",
+      "link": "linkedin.com/in/example-giulia-ferrante"
+    },
+    "sections": [
+      {
+        "key": "summary",
+        "title": "Personal statement",
+        "rows": [
+          ["", "Motivated and dynamic graduate in finance with a strong interest in bond markets, looking for new challenges in an international environment."]
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Work experience",
+        "entries": [
+          {
+            "org": "Valdora Asset Management SGR",
+            "location": "Milan (Italy)",
+            "date": "03/2023 – Present",
+            "role": "Junior Fixed Income Analyst",
+            "bullets": [
+              "Support to the portfolio managers in the daily management of euro government and corporate bond portfolios",
+              "Preparation of monthly reports for institutional clients",
+              "Monitoring of credit ratings and issuer news for the investment-grade universe (about 120 issuers)",
+              "Participation in the weekly investment committee"
+            ]
+          },
+          {
+            "org": "Banca Orsenigo Privata",
+            "location": "Como (Italy)",
+            "date": "09/2021 – 02/2022",
+            "role": "Intern, Treasury and Capital Markets",
+            "bullets": [
+              "Assistance with the daily liquidity report and cash positioning",
+              "Reconciliation of securities transactions in the back-office system"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education and training",
+        "entries": [
+          {
+            "org": "Università Castelbarco",
+            "location": "Milan (Italy)",
+            "date": "09/2020 – 12/2022",
+            "degree": "Master's Degree in Finance (110/110 cum laude)",
+            "gpa": "",
+            "details": []
+          },
+          {
+            "org": "Università Castelbarco",
+            "location": "Milan (Italy)",
+            "date": "09/2017 – 07/2020",
+            "degree": "Bachelor's Degree in Economics and Management",
+            "gpa": "",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Personal skills",
+        "rows": [
+          ["Mother tongue(s)", "Italian"],
+          ["Other language(s)", "English (C1), German (B1)"],
+          ["Digital skills", "Bloomberg, Excel (advanced), VBA, MATLAB, Microsoft Office"],
+          ["Driving licence", "B"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "lukas-brenner",
+    "grade": 4,
+    "financeRole": "Junior Analyst, Corporate Finance (Zurich)",
+    "template": "International CV in Word on A4: a Personal Details block with date of birth, nationality and marital status, then MM.YYYY dates at a tab beside each entry",
+    "layout": "intl-cv-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Date of birth, nationality and marital status included",
+      "Vague duty bullets with no numbers",
+      "Hobbies section"
+    ],
+    "expectedAtsRisks": [
+      "Contact data mixed with date of birth, nationality and marital status in tab-aligned 'Label:<tab>value' lines",
+      "A full street address as the location",
+      "MM.YYYY dates at the left, then a tab and the bold title; employer and town on the next line"
+    ],
+    "contact": {
+      "name": "Lukas Brenner",
+      "location": "Musterstrasse 12, 8001 Zurich, Switzerland",
+      "phone": "+41 44 555 01 87",
+      "email": "lukas.brenner@example.com",
+      "link": "linkedin.com/in/example-lukas-brenner",
+      "personal": [
+        ["Date of birth", "14 March 1999"],
+        ["Nationality", "Swiss"],
+        ["Marital status", "Single"]
+      ]
+    },
+    "sections": [
+      {
+        "key": "professional",
+        "title": "Professional Experience",
+        "entries": [
+          {
+            "org": "Alpenmatt Bank AG",
+            "location": "Zurich",
+            "date": "09.2023 – present",
+            "role": "Junior Analyst, Corporate Finance",
+            "bullets": [
+              "Support of the team in M&A mandates for SME clients",
+              "Preparation of company valuations and pitch books",
+              "Market research and data collection"
+            ]
+          },
+          {
+            "org": "Seetal Treuhand AG",
+            "location": "Lucerne",
+            "date": "02.2022 – 07.2022",
+            "role": "Intern, Accounting and Controlling",
+            "bullets": [
+              "Booking of accounts payable and receivable",
+              "Support with the year-end closing"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Reussbühl University of Applied Sciences",
+            "location": "Lucerne",
+            "date": "09.2019 – 08.2023",
+            "degree": "BSc in Business Administration, Major in Banking and Finance",
+            "gpa": "",
+            "details": [
+              ["Bachelor thesis", "Valuation of Swiss mid-cap industrial companies (grade 5.3 of 6)"]
+            ]
+          },
+          {
+            "org": "Kantonsschule Seeblick",
+            "location": "Zug",
+            "date": "08.2013 – 06.2019",
+            "degree": "Matura (bilingual German/English)",
+            "gpa": "",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "languages",
+        "title": "Languages",
+        "rows": [
+          ["German", "native"],
+          ["English", "fluent (C1)"],
+          ["French", "good (B1)"]
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "IT Skills",
+        "rows": [
+          ["", "MS Office (Excel, PowerPoint, Word), SAP FI, Bloomberg basics"]
+        ]
+      },
+      {
+        "key": "hobbies",
+        "title": "Hobbies",
+        "rows": [
+          ["", "Skiing, hiking, trumpet in the village brass band"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "kiara-dunmore",
+    "grade": 3,
+    "financeRole": "Wealth Management Associate (entry level)",
+    "template": "Design-template PDF: name in a colored banner, icon glyphs before each contact item, section headings in white on colored bars",
+    "layout": "design-template-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Casual headings ('About Me', 'My Experience', 'What I Know')",
+      "Paragraph-style first-person bullets",
+      "Retail job has no dates"
+    ],
+    "expectedAtsRisks": [
+      "Contact items are white text on a colored banner, each preceded by a dingbat icon glyph",
+      "Section headings are white text on filled color bars"
+    ],
+    "contact": {
+      "name": "Kiara Dunmore",
+      "location": "Atlanta, GA",
+      "phone": "(404) 555-0136",
+      "email": "kiara.dunmore@example.com",
+      "link": "linkedin.com/in/example-kiara-dunmore"
+    },
+    "sections": [
+      {
+        "key": "summary",
+        "title": "About Me",
+        "rows": [
+          ["", "Passionate, people-first finance graduate who loves helping families plan for the future. I bring energy, positivity and a growth mindset to everything I do!"]
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "My Experience",
+        "entries": [
+          {
+            "org": "Magnolia Row Wealth Partners",
+            "location": "Atlanta, GA",
+            "date": "Jan 2025 – Present",
+            "role": "Client Service Assistant",
+            "bullets": [
+              "I help our advisors with scheduling, paperwork and client calls and make sure everything runs smoothly for our clients every day, which I really enjoy because I get to learn so much about investing and financial planning."
+            ]
+          },
+          {
+            "org": "Juniper & Vine Boutique",
+            "location": "Decatur, GA",
+            "date": "",
+            "role": "Sales Associate",
+            "bullets": [
+              "Helped customers find the perfect outfits and was named top seller a few times."
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Chattahoochee State University",
+            "location": "Atlanta, GA",
+            "date": "May 2024",
+            "degree": "B.B.A. in Finance",
+            "gpa": "3.1/4.0",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "What I Know",
+        "rows": [
+          ["", "Microsoft Office, Customer Service, Communication, Social Media, Teamwork"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "brett-kowalczyk",
+    "grade": 2,
+    "financeRole": "Financial Analyst (entry level)",
+    "template": "Plain-text style Word file in Courier New: ALL-CAPS headings between dashed rules, employers and titles in capitals, columns lined up with spaces",
+    "layout": "allcaps-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Buzzword objective",
+      "Duty bullets with no numbers",
+      "Shift Lead job has no dates",
+      "Keyword-stuffed skills line",
+      "No LinkedIn or other link"
+    ],
+    "expectedAtsRisks": [
+      "Every heading, employer and title in capitals",
+      "Dashed rules typed as hyphens above and below each heading",
+      "'EMPLOYER, CITY' on one line, then title and dates aligned with runs of spaces in a monospace font"
+    ],
+    "contact": {
+      "name": "Brett Kowalczyk",
+      "location": "Pittsburgh, PA",
+      "phone": "412-555-0109",
+      "email": "brett.kowalczyk@example.com",
+      "link": ""
+    },
+    "sections": [
+      {
+        "key": "objective",
+        "title": "Objective",
+        "rows": [
+          ["", "Results-driven, detail-oriented team player seeking a challenging financial analyst position where I can leverage my synergistic skill set to add value and grow with a dynamic organization."]
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Work Experience",
+        "entries": [
+          {
+            "org": "Three Rivers Freight Logistics",
+            "location": "Pittsburgh, PA",
+            "date": "03/2024 - Present",
+            "role": "Billing Coordinator",
+            "bullets": [
+              "Responsible for invoices",
+              "Handled various financial tasks as needed",
+              "Worked with team members on month end",
+              "Utilized Excel daily"
+            ]
+          },
+          {
+            "org": "Allegheny Slice Pizza",
+            "location": "Pittsburgh, PA",
+            "date": "",
+            "role": "Shift Lead",
+            "bullets": [
+              "Managed cash drawer and opened/closed store",
+              "Excellent customer service skills"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Monongahela Valley Community College",
+            "location": "Pittsburgh, PA",
+            "date": "2022",
+            "degree": "Associate of Science, Business",
+            "gpa": "",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills",
+        "rows": [
+          ["", "Excel, Word, PowerPoint, QuickBooks, financial analysis, financial modeling, financial reporting, budgeting, forecasting, accounting, finance, analysis, teamwork, leadership, communication, problem solving, time management, detail oriented, hard working, synergy"]
+        ]
+      }
+    ]
+  }
+]
