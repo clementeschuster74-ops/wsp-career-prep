@@ -16,7 +16,7 @@ const routes = ['questions','questions/ACC-1?drill=1','paper-lbo','coach','mock-
 try {
   for (const viewport of viewports) for (const theme of ['dark','light']) {
     const context = await browser.newContext({viewport, reducedMotion:'reduce'});
-    await context.addInitScript(theme => {localStorage.setItem('theme',theme);localStorage.setItem('drill-mode','chat');}, theme);
+    await context.addInitScript(theme => {localStorage.setItem('theme',theme);localStorage.setItem('drill-mode','chat');sessionStorage.setItem('welcomed','1');}, theme);
     await context.route('**/*', route => route.request().method() === 'POST' ? route.fulfill({status:503,json:{error:{message:'Provider disabled during layout verification'}}}) : route.continue());
     const page = await context.newPage();
     page.on('pageerror', error => failures.push(`${viewport.width}/${theme}: ${error.message}`));
