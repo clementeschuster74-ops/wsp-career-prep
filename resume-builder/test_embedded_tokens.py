@@ -1,4 +1,4 @@
-"""Networking's color tokens in embedded.css must mirror src/index.css (The Twin Token Rule)."""
+"""The Resume Builder iframe's color tokens in embedded.css must mirror src/index.css (The Twin Token Rule)."""
 import re
 import unittest
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 COLOR = re.compile(r"(--color-[\w-]+)\s*:\s*([^;]+?)\s*;")
 HEX = re.compile(r"#[0-9a-fA-F]{3,8}")
-LIGHT, DARK = "#crm-workspace", ':root[data-wsp-theme="dark"] #crm-workspace'
+LIGHT, DARK = ":root", ':root[data-wsp-theme="dark"]'
 
 
 def blocks(css, selector):

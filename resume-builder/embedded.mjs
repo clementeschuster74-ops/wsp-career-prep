@@ -69,14 +69,14 @@ new MutationObserver(() => {
 // module runs, so wait for its markup, then add the page title once and move the persistent add
 // button into it. Generated content is only marked (Today), never moved or rewritten.
 const crm = document.getElementById('crm-workspace');
-const sizeNetworking = () => {
+const sizeToWindow = () => {
   let width = innerWidth;
   try { width = parent.innerWidth; } catch {} // The outer gutter follows the window, not the iframe.
-  crm.style.setProperty('--networking-window', `${width}px`);
+  document.documentElement.style.setProperty('--wsp-window', `${width}px`); // Library and Networking gutters.
   crm.toggleAttribute('data-phone', width <= 700);
 };
-addEventListener('resize', sizeNetworking);
-sizeNetworking();
+addEventListener('resize', sizeToWindow);
+sizeToWindow();
 function mountNetworking() {
   const topbar = crm.querySelector(':scope > .crm-topbar');
   if (!topbar) return;
