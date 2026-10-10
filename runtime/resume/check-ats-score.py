@@ -5,7 +5,7 @@ import re
 
 from ats_score import ats_block, date_problem
 from document_io import _parse_pdf, audit_with_page_fit, build_pdf
-from resume_core import DEMO_LIBRARY, analyze_resume, blank_resume, canonical_resume, match_job, parse_job
+from resume_core import DEMO_LIBRARY, analyze_resume, blank_resume, canonical_resume, match_job, parse_job, validate_resume
 
 TODAY = "2026-10-10"
 
@@ -247,8 +247,12 @@ assert analysis["score"] == charged["score"] + 5 and result["score"] > charged_a
 assert earned(result, "sections") == 15 and [r["cause"] for r in result["fields"] if r["nodeId"] == section(skillless, "skills")["id"]] == [UNREAD]
 analysis, result = unread_case(contactless, None)  # edited: the user cleared the unread part
 assert analysis["score"] is not None and result["score"] is not None and any(i["rule"] == "missing-email" for i in analysis["issues"])
-for bad in ([{"part": "sec-none", "reason": "x"}], [{"part": "contact", "reason": "x" * 201}], [{"part": "contact", "reason": "x", "extra": 1}],
-            [{"part": "contact", "reason": "x"}] * 2, "contact"):
+# A deleted section's entry, or a repeat, is dropped and never blocks a save; malformed shapes are rejected.
+stale = deepcopy(demo)
+stale["source"]["unread"] = [{"part": "sec-deleted", "reason": "x"}, {"part": "contact", "reason": "x"}, {"part": "contact", "reason": "y"}]
+assert validate_resume(stale)["source"]["unread"] == [{"part": "contact", "reason": "x"}]
+for bad in ([{"part": "contact", "reason": "x" * 201}], [{"part": "contact", "reason": "x", "extra": 1}], [{"part": "contact", "reason": 3}],
+            [{"part": ["contact"], "reason": "x"}], [{"part": "contact", "reason": "x"}] * 21, "contact"):
     broken = deepcopy(demo)
     broken["source"]["unread"] = bad
     try:
