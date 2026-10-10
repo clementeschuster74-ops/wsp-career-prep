@@ -168,6 +168,8 @@ html, body { min-width: 0; }
 .resume-library-card-copy > span, .resume-library-card-copy .library-edited { font-size: 12px; }
 .library-card-actions > button { font-size: 13px; }
 .library-card-actions > button:not(.library-card-preview):not(.library-card-more) { grid-template-columns: 18px minmax(0, 1fr); justify-items: initial; }
+/* AI off: no Tailor, so Duplicate takes both text columns. */
+.library-card-actions:not(:has(.library-card-tailor)) > button[data-library-action="copy"] { grid-column: span 2; grid-template-columns: 18px auto; justify-content: start; padding-inline: 12px; }
 .resume-library-search input { background: var(--color-surface-subordinate); font-size: 14px; }
 .crm-section-switch { background: var(--color-surface-subordinate); }
 .crm-library-nav button[aria-current="page"] { color: var(--color-brand-strong); }
