@@ -1082,8 +1082,15 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
             issues.append(_issue("profile-section", "minor", section["id"], "title", "Review this profile or summary", "A generic profile or objective can displace relevant evidence in the WSP finance format. The heading alone cannot establish whether the content is useful.", "Keep a summary only when it adds relevant context not already covered by the experience and skills sections.", 0))
         if re.search(r"selected modeling|modeling and execution", section.get("title", ""), re.I):
             issues.append(_issue("redundant-modeling-section", "major", section["id"], "title", "Review the separate modeling list", "This section may repeat tools and modeling already described in skills and experience. A separate list is not evidence of a separate activity.", "Combine repeated tools into Skills; retain distinct, supported contributions under the role where they happened.", 0))
-        if section.get("title", "").strip().lower() == "text to review" and any(entry.get("value", "").strip() for entry in section.get("entries", []) if not entry.get("hidden")):
-            issues.append(_issue("unplaced-import-content", "critical", section["id"], "title", "Imported content still needs placement", "Unclassified source text is printed as a catch-all section. Its presence does not establish education, experience, skills or readable bullet structure.", "Reimport or place this text into the correct sections before relying on the score.", 40))
+        unplaced = [line for entry in section.get("entries", []) if not entry.get("hidden") for line in entry.get("value", "").splitlines() if line.strip()]
+        if section.get("title", "").strip().lower() == "text to review" and unplaced:
+            # Charge the share of the resume left unplaced: a stray wrapped line costs a little, half the resume or more costs 40.
+            words = sum(len(fragment["text"].split()) for fragment in text_fragments(resume))
+            share = sum(len(line.split()) for line in unplaced) / max(words, 1)
+            penalty = min(40, max(3, round(80 * share)))
+            issues.append(_issue("unplaced-import-content", "critical" if penalty == 40 else "major", section["id"], "title", "Imported content still needs placement",
+                                 f"{len(unplaced)} line{'s' if len(unplaced) != 1 else ''} in Text to review need{'' if len(unplaced) != 1 else 's'} a section; until then parsers can't tell what {'they are' if len(unplaced) != 1 else 'it is'}.",
+                                 "Move each line into the section it belongs to, or delete it. Text to review blocks download until it's empty.", penalty))
     if page_fit and page_fit.get("blocking") is True and page_fit.get("status") in {None, "verified", "overflow"}:
         issues.append(_issue("page-overflow", "critical", page_fit.get("nodeId") or resume["id"], page_fit.get("field") or "sections", "The resume does not fit the page", page_fit.get("message", "Content overflows the printable page."), "Fix structure and spacing without hiding or deleting relevant facts.", 20))
 
@@ -1196,7 +1203,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         issue["status"] = "needs-review" if heuristic else "needs-work"
         if heuristic:
             issue["penalty"] = 0
-    malformed = any(issue["rule"] in {"invalid-name-content", "unplaced-import-content", "page-overflow"} for issue in issues)
+    malformed = any(issue["rule"] in {"invalid-name-content", "page-overflow"} or issue["rule"] == "unplaced-import-content" and issue["severity"] == "critical" for issue in issues)
     score_ceiling = min(writing_ceiling, 39 if malformed else 59 if any(issue["severity"] == "critical" for issue in issues) else 100)
     remaining_before_ceiling = max(0, 100 - sum(issue["penalty"] for issue in issues))
     if remaining_before_ceiling > score_ceiling:
@@ -1243,7 +1250,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         "issues": issues,
         "counts": counts,
         "consistency": consistency,
-        "explanation": f"Objective checks start at 100 and subtract the listed rule deductions once. Critical missing essentials or placeholders cap this score at 59; unplaced text, malformed names or verified page overflow cap it at 39. Wording screens, bullet line-ending fit and requests to review detail, numbers or possible repetition do not deduct points. A high objective score does not establish strong content: AI content checks remain unassessed until a current assessment is available. The ceiling deduction reconciles to the total. Checked as of {today.isoformat()}; future roles do not need accomplishments yet. GPA, prestige and seniority do not determine this score. This is not an employer ATS score.",
+        "explanation": f"Objective checks start at 100 and subtract the listed rule deductions once. Critical missing essentials or placeholders cap this score at 59; half or more of the text unplaced, malformed names or verified page overflow cap it at 39. Wording screens, bullet line-ending fit and requests to review detail, numbers or possible repetition do not deduct points. A high objective score does not establish strong content: AI content checks remain unassessed until a current assessment is available. The ceiling deduction reconciles to the total. Checked as of {today.isoformat()}; future roles do not need accomplishments yet. GPA, prestige and seniority do not determine this score. This is not an employer ATS score.",
     }
 
 
