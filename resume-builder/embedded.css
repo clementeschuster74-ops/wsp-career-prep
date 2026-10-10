@@ -554,6 +554,9 @@ button.secondary, .tailor-posting-link, :is(button.secondary, .tailor-posting-li
 #panel-score :is(.review-field[hidden], [data-score-view="job"] .review-field) { display: none; }
 #panel-score .review-field select { width: auto; min-height: 44px; padding-inline: 6px 28px; border-color: transparent; background-color: transparent; color: var(--color-strong-foreground); font-size: .875rem; font-weight: 600; }
 #panel-score .review-field select:hover { background-color: var(--color-surface-subordinate); }
+/* Its list is as wide as its longest option ("Software engineering"), not the short select, so no option wraps. */
+#panel-score .review-field select::picker(select) { width: max-content; min-width: anchor-size(width); }
+#panel-score .review-field option { white-space: nowrap; }
 #panel-score .score-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #panel-score .score-view {
   display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 8px 12px 8px 8px;
