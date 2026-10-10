@@ -73,4 +73,27 @@ assert.deepEqual(findNode(store.current(), "j1").node.bullets.map(node => node.i
 assert.throws(() => store.moveNode("s-lead", "s-contact", "before"), /Contact information stays at the top/);
 assert.throws(() => store.moveNode("s-contact", 1), /Contact information stays at the top/);
 assert.ok(store.moveNode("s-lead", "s-work", "before"));
+
+// Parts an import couldn't read: editing the part, "I've fixed it" or deleting the section clears it,
+// renaming the section does not, undo brings it back, and the cleared library saves.
+const flagged = structuredClone(resume);
+flagged.source.unread = ["contact", "s-work", "s-lead"].map(part => ({ part, reason: "Two columns ran together." }));
+store = new ResumeStore(flagged, flagged, memory(), { limits, locks });
+const unread = () => (store.current().source.unread || []).map(item => item.part).join();
+store.beginTextEdit();
+store.setField("p1", "name", "B. Candidate");
+store.endTextEdit();
+assert.equal(unread(), "s-work,s-lead", "editing contact clears contact");
+assert.ok(store.undo());
+assert.equal(unread(), "contact,s-work,s-lead", "undo restores the flag");
+store.setField("s-work", "title", "Work");
+assert.equal(unread(), "contact,s-work,s-lead", "renaming a section is not fixing it");
+store.setBulletContent("b1", { text: "alpha fixed" });
+assert.equal(unread(), "contact,s-lead", "editing an entry clears its section");
+store.dismissUnread("contact");
+assert.equal(unread(), "s-lead");
+store.removeNode("s-lead");
+assert.equal(store.current().source.unread, undefined, "deleting the section drops its entry");
+await store.saveNow();
+assert.equal(JSON.parse(store.storage.getItem(STORAGE_KEY)).resumes[0].source.unread, undefined);
 console.log("check-state: ok");

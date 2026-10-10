@@ -44,6 +44,31 @@ try {
   await page.keyboard.press('Escape');
   await page.click('#resume-picker');
   assert.match(await page.locator('[data-library-open]').first().getAttribute('aria-label'), /^Continue editing:/, 'Own resumes sort first');
+
+  // An import whose contact and Experience weren't read (source.unread): no number, a plain reason and a
+  // notice on each part. Editing contact clears it; "I've fixed it" clears Experience; the score returns.
+  await page.goto(`${workspaceOrigin}/resume-builder/embedded.css`); // Same origin, app closed, so nothing overwrites the flag.
+  await page.evaluate(() => {
+    const key = 'ai-resume-builder:team-demo:v1', library = JSON.parse(localStorage.getItem(key));
+    const resume = library.resumes.find(item => item.id === library.activeResumeId);
+    resume.source.unread = ['contact', resume.sections.find(section => section.type === 'experience').id]
+      .map(part => ({ part, reason: 'The columns ran together.' }));
+    localStorage.setItem(key, JSON.stringify(library));
+  });
+  await page.goto(`${workspaceOrigin}/resume-builder/`);
+  await page.waitForSelector('#resume-library-dialog[open]');
+  await page.locator('[data-library-open]').first().click();
+  const score = () => page.locator('#preview-score').getAttribute('aria-label');
+  await page.waitForFunction(() => document.querySelectorAll('.unread-notice').length === 2);
+  assert.equal(await page.locator('#preview-score .score-gauge').textContent(), '—');
+  assert.match(await score(), /not scored\. Couldn’t read your contact details from this file/);
+  await page.locator('.section-editor-row:has(.personal-editor) > details > summary').click();
+  await page.locator('.personal-editor input[data-field="name"]').fill('Jordan Example II');
+  assert.equal(await page.locator('.unread-notice').count(), 1, 'Editing contact clears its notice');
+  assert.match(await score(), /Couldn’t read your Experience section/);
+  await page.locator('.unread-notice button[data-unread-action="fixed"]').click();
+  assert.equal(await page.locator('.unread-notice').count(), 0, "I've fixed it clears the notice");
+  await page.waitForFunction(() => /^\d+$/.test(document.querySelector('#preview-score .score-gauge').textContent), null, { timeout: 30000 });
   assert.deepEqual(errors, []);
   console.log(`PASS: examples stay examples; paste opens in the editor${review ? '; Text to review blocks export' : ''}.`);
 } finally {
