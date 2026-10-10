@@ -19,7 +19,8 @@ _INVISIBLE = re.compile("[\u200b-\u200d\u2060\ufeff\ufe0f\u2600-\u26ff\u2709\U00
 _BULLET = re.compile(r"^(?:[•●◦○▪■□▫➢➤►▸▹✓✔✦❖◆◇⁃∙·*\uf0a7\uf0a8\uf0b7\uf076\uf0d8\uf0fc]|[-–—](?=\s)|[on](?=\s)|\d{1,2}[.)](?=\s))\s*")
 _SUB_BULLETS = "o◦○□▫\uf0a7"
 _COLUMNS = re.compile(r"\t+|\s{2,}|\s*\|\s*|\s+[·•◇◆❖♦⋄]\s+|\s+[–—]\s+")
-_POINT = rf"(?:(?:{MONTH_PATTERN}\.?|Spring|Summer|Fall|Autumn|Winter)\s*,?\s*(?:19|20)\d{{2}}|\d{{1,2}}/(?:19|20)?\d{{2}}|(?:19|20)\d{{2}})"
+_POINT = (rf"(?:(?:{MONTH_PATTERN}\.?|Spring|Summer|Fall|Autumn|Winter)\s*[,/]?\s*(?:19|20)\d{{2}}|{MONTH_PATTERN}\.?\s*['’]\d{{2}}"
+          r"|\d{1,2}/(?:19|20)?\d{2}|\d{1,2}\.(?:19|20)\d{2}|(?:19|20)\d{2})")
 _DATE = re.compile(rf"\(?(?<![\w/$.-])(?:(?:Expected|Anticipated|Graduat\w*|Since|Closed|Signed)\s*:?\s+)?{_POINT}"
                    rf"(?:\s*(?:-|–|—|to|until|through)\s*(?:{_POINT}|Present|Current|Now|Today|Ongoing))?(?:\s*\([^()]*\d[^()]*\))?\)?(?![\w/%])", re.I)
 _DETAIL = re.compile(r"^([A-Z][\w&/'’().+ -]{0,38}?)\s*:\s*(\S.*)$")
@@ -31,7 +32,7 @@ _CONTACT_SEPARATORS = re.compile(r"\t+|\s{2,}|\s*[|•·◇◆❖♦⋄✦]\s*|\
 _CONTACT_LABEL = re.compile(r"(?i)(?:e-?mail|phone|tel|mobile|cell|linkedin|website|portfolio|github|address|location)\s*:?")
 _SCHOOL = re.compile(r"\b(?:University|College|Institute|School|Academy|Polytechnic|Conservatory|Universit[éeà]|Universidad)\b", re.I)
 _DEGREE = re.compile(r"\b(?:Bachelor|Master|Doctor|Associate(?:'s)? (?:of|in|degree)|B\.\s?[AS]\.?|BA|BS|BSc|B\.?B\.?A\.?|BSBA|M\.\s?[AS]\.?|MSc|M\.?B\.?A\.?|Ph\.?D\.?|J\.?D\.?|Minor|Major|Concentration|Diploma|Certificate|Candidate|Exchange|Study Abroad)\b", re.I)
-_TRANSACTIONS = re.compile(r"^(?:selected |representative |notable )?(?:transaction|deal)s?(?: experience)?:?$", re.I)
+TRANSACTION_HEADING = re.compile(r"^(?:selected |representative |notable )?(?:transaction|deal)s?(?: experience)?:?$", re.I)
 _PAGE_MARK = re.compile(r"(?i)^(?:page\s+)?\d+\s*(?:of|/)\s*\d+$|^page\s+\d+$")
 # Our own word lists (no third-party code): what a section heading, a job title and an organization usually contain.
 _HEADING_WORDS = set("""education educational academic academics background history record experience experiences
@@ -93,7 +94,7 @@ def _caps_heading(text: str) -> bool:
             and not _keyword_score(text, _TITLE_WORDS) and not _keyword_score(text, _ORG_WORDS))
 
 
-def _title(text: str) -> str:
+def heading_title(text: str) -> str:
     text = _collapse(text.rstrip(":"))
     if not text.isupper():
         return text
@@ -248,7 +249,7 @@ def _items(source: _Source, indexes: list[int]) -> list[dict]:
             source.whole.add(index)  # a table's column titles
             continue
         detail = _DETAIL.match(line)
-        kind = ("tx" if _TRANSACTIONS.match(line) else "date" if line_date(line)
+        kind = ("tx" if TRANSACTION_HEADING.match(line) else "date" if line_date(line)
                 else "detail" if detail and len(detail.group(1).split()) <= 5
                 else "desc" if len(line.split()) >= 8 and len(columns) == 1 else "head")
         items.append({"kind": kind, "idx": [index], "text": line, "level": 0})
@@ -377,7 +378,9 @@ def _experience(source: _Source, fields: dict) -> dict:
     organization = organization if organization and lean(organization) < 0 else (rest[0] if rest else None)
     rest = [text for text in rest if text is not organization]
     role = role or (rest.pop(0) if rest else None)
-    place = rest.pop(0) if rest and not fields["location"] else None  # the right-hand column of the organization line
+    # A second column on the organization's own line is its location.
+    place = next((text for text in rest if organization and text[0] == organization[0]), None) if not fields["location"] else None
+    rest = [text for text in rest if text is not place]
     location = place[1] if place else fields["location"]
     for index, text in filter(None, [organization, role, place]):
         source.use(index, text)
@@ -498,7 +501,7 @@ def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
     band, blocks, position = [], [], 0
     while position < len(nonblank):
         line = lines[nonblank[position]]
-        if (heading_kind(line) or _TRANSACTIONS.match(line) or _BULLET.match(line)
+        if (heading_kind(line) or TRANSACTION_HEADING.match(line) or _BULLET.match(line)
                 or (not _is_contact(line) and (line_date(line) or (position and next_dated(position))))):
             break
         band.append(nonblank[position])
@@ -511,11 +514,11 @@ def _blocks(source: _Source) -> tuple[list[int], list[tuple]]:
         kind = None if bulleted or not line else heading_kind(line)
         if not kind and line and not bulleted and _caps_heading(line) and not (later and line_date(lines[later[0]])):
             kind = "generic"
-        if kind and not _TRANSACTIONS.match(line):
+        if kind and not TRANSACTION_HEADING.match(line):
             if current[0] is not None or current[3]:
                 blocks.append(current)
             source.whole.add(index)
-            current = (index, kind, _title(line), [])
+            current = (index, kind, heading_title(line), [])
         else:
             current[3].append(index)
     if current[0] is not None or current[3]:
@@ -627,7 +630,7 @@ def import_text(text: str, label: str = "Pasted resume", *, source_kind: str = "
     name = personal["name"]
     resume.update(
         id=new_id("resume"),
-        title=_title(name) if name and label in {"", "Pasted resume"} else f"Imported — {Path(label).stem}" if label else "Imported resume",
+        title=heading_title(name) if name and label in {"", "Pasted resume"} else f"Imported — {Path(label).stem}" if label else "Imported resume",
         createdAt=utc_now(), updatedAt=utc_now(),
         source={"kind": source_kind, "label": label, "needsReview": True},
         reviewFlags=[{"id": new_id("review"), "severity": "major", "message": "Check that the imported names, dates and details match your original file."}],
