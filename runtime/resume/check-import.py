@@ -534,4 +534,11 @@ resume = import_text(head + "Experience\nMarlow Street Capital, New York, NY\nSu
 assert [section["title"] for section in resume["sections"]][1:] == ["Experience", "Retail Leadership", "Analytical Training", "Education"], resume["sections"]
 assert entries(resume) == [("Marlow Street Capital", "Summer Analyst", "Jun 2026 - Aug 2026"), *[("Pine Hollow Outfitters", "Store Supervisor", "May 2023 - Present")] * 2,
                            ("Lakeview State University", "B.S. in Finance", "May 2027")], entries(resume)
+# A dot leader between a name and its dates ('Org, City, ST . . . . May 2027', 'Org ........ 2024') is a column gap, not part of the name.
+resume = import_text(head + "EDUCATION\nLakeview State University, Lakeview, OH . . . . . . . . . . . . . . May 2027\nB.S. in Finance\n\n"
+                     "EXPERIENCE\nMarlow Street Capital, New York, NY ...................... Jun 2026 – Aug 2026\nSummer Analyst\n"
+                     "• Built a merger model ... and a buyer list", preserve_unmapped=True)
+assert resume["source"]["unread"] == [] and entries(resume) == [
+    ("Lakeview State University", "B.S. in Finance", "May 2027"), ("Marlow Street Capital", "Summer Analyst", "Jun 2026 - Aug 2026")], entries(resume)
+assert fields(resume)[2][0]["bullets"][0]["text"] == "Built a merger model ... and a buyer list", fields(resume)[2][0]["bullets"]
 print("Resume import checks passed.")

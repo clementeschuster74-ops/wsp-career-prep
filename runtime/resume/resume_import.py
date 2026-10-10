@@ -979,6 +979,7 @@ def import_text(text: str, label: str = "Pasted resume", *, source_kind: str = "
         raise ValueError("Pasted resume text is too long.")
     lines, linkedin = _linkedin([_unspaced(clean_line(line)) for line in text.splitlines()])
     lines = ["" if re.fullmatch(r"[-=~*─━═]{3,}", line) else line for line in lines]  # a rule line ('-----') separates, like a blank
+    lines = [re.sub(r"\s+(?:\.\s*){4,}|\.{4,}\s*", "\t", line).strip() for line in lines]  # a dot leader ('Org . . . . May 2027') is a column gap
     for index in range(len(lines) - 1, 0, -1):  # a link wrapped after '-' or '/' runs on into the next line ('example-' / 'dana-lee')
         if re.search(r"(?:https?://|www\.|\.com/)\S*[-/]$", lines[index - 1]) and re.match(r"[a-z0-9][\w-]*/?(?:\s|$)", lines[index]):
             lines[index - 1] += lines.pop(index)
