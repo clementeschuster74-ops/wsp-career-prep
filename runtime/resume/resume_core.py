@@ -124,7 +124,9 @@ def canonical_resume() -> dict[str, Any]:
 
 
 def blank_resume() -> dict[str, Any]:
+    """An empty resume: personal information, one empty education entry, experience and skills."""
     resume = canonical_resume()
+    section = lambda section_id, kind, title, entries: {"id": section_id, "type": kind, "title": title, "hidden": False, "entries": entries}
     resume.update(
         id=new_id("resume"),
         title="Untitled Resume",
@@ -132,29 +134,13 @@ def blank_resume() -> dict[str, Any]:
         updatedAt=utc_now(),
         source={"kind": "blank", "label": "Blank resume", "needsReview": False},
         reviewFlags=[],
+        sections=[
+            section("sec-personal", "personal", "Personal information", [{"id": new_id("personal"), "type": "personal", "name": "", "address": "", "phone": "", "email": "", "website": "", "hidden": False}]),
+            section("sec-education", "education", "Education", [{"id": new_id("edu"), "type": "education", "organization": "", "location": "", "date": "", "degree": "", "gpa": "", "hidden": False, "details": []}]),
+            section("sec-professional", "experience", "Experience", []),
+            section("sec-skills", "skills", "Skills", []),
+        ],
     )
-    for node, parent in iter_nodes(resume):
-        if parent is None:
-            continue
-        if node.get("type") == "personal":
-            for field in ("name", "address", "phone", "email", "website", "workPreferences"):
-                node[field] = ""
-        elif node.get("type") == "education":
-            for field in ("organization", "location", "date", "degree", "gpa"):
-                node[field] = ""
-        elif node.get("type") == "experience":
-            for field in ("organization", "location", "date", "role"):
-                node[field] = ""
-            node["bullets"] = []
-        elif node.get("type") in {"detail", "labeled", "bullet"}:
-            node["value" if "value" in node else "text"] = ""
-        elif node.get("type") == "transaction":
-            node["title"] = ""
-    professional = find_node(resume, "sec-professional")[0]
-    professional["entries"] = []
-    leadership = find_node(resume, "sec-leadership")[0]
-    leadership["type"] = "experience"
-    leadership["entries"] = []
     return resume
 
 
