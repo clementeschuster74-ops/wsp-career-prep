@@ -1,0 +1,607 @@
+{
+  "note": "Fifth held-out calibration set, written blind (the parser and scorer were neither read nor run while it was made) and never used to tune them. Four layouts no earlier set uses: groups A (right-sidebar Canva-style PDF), B (Word CV of gridded tables with a column-label header row) and C (cover-style PDF with a profile box and a Selected Transactions table) each hold a strong, a mid and a weak resume; group D (fully centered PDF) holds one strong resume. The rubric and grades were fixed in candidates.json before the files were rendered.",
+  "rubric": {
+    "basis": "Holistic 1-10 grade from an investment banking / private equity recruiter's first screen for the role in financeRole, judged against candidates at the same career stage. Layout is held constant inside each layoutGroup (A, B, C), so it plays no part in the grade: each group has a strong, a mid and a weak resume for different candidates; group D holds one more strong resume in a fourth layout. Grades and expectedReadBack were fixed before any scoring run.",
+    "criteria": {
+      "relevance": "How directly the experience prepares the candidate for the target role: IB/PE deal work, then adjacent finance (credit, audit, valuation, FP&A, research), then unrelated jobs.",
+      "impact": "Results the candidate owned: deal sizes, outcomes, what changed because of their work. Duties and attendance count for little.",
+      "clarity": "Specific, concrete bullets a banker could probe in an interview; no vague claims, buzzwords or self-praise.",
+      "progression": "Increasing responsibility and a coherent path toward the target role.",
+      "polish": "Consistent dates and formatting, concise wording, no typos or grammar errors, a professional email address.",
+      "structure": "A sensible finance order (education first for students, experience first for experienced hires), no padded objective, keyword filler, references line or high-school items."
+    },
+    "weighting": "Relevance and impact weigh most, then clarity and polish, then progression and structure. Numbers only help when they show the candidate's impact on relevant work: an irrelevant or vanity metric is not evidence.",
+    "anchors": {
+      "10": "Exceptional for stage: directly relevant deal experience with sizes and outcomes, clear ownership and promotion, flawless.",
+      "9": "Excellent: directly relevant, quantified outcomes throughout; at most a minor gap.",
+      "8": "Strong: relevant experience and real outcomes, with one or two vague or weaker items.",
+      "7": "Good: relevant experience but several bullets describe work rather than results.",
+      "6": "Above average: adjacent finance experience, mostly process bullets with one or two real results; clean.",
+      "5": "Average: adjacent or light finance experience, duty-heavy bullets, passive involvement, little ownership; clean.",
+      "4": "Below average: polished but off-target, or relevant but poorly evidenced.",
+      "3": "Weak: a relevant title described only by vague duties, filler sections, errors and inconsistent formatting.",
+      "2": "Very weak: little relevant experience, duty lists, vague claims, typos, padded objective, poor structure.",
+      "1": "Unusable: almost no content, missing contact details and dates."
+    }
+  },
+  "resumes": [
+    {
+      "id": "holdout5-01-mateo-villarreal",
+      "filename": "01-mateo-villarreal.pdf",
+      "person": "Mateo Villarreal",
+      "financeRole": "Investment Banking Analyst, full-time (rising senior at a non-target school, class of 2027)",
+      "template": "Canva-style PDF with a shaded sidebar on the RIGHT: name, headline and experience in the wide left column; drawn contact icons, education, skill bars and languages in the right column; dates in drawn badges at the right of each title",
+      "layout": "sidebar-right-pdf",
+      "layoutGroup": "A",
+      "qualityLevel": "strong",
+      "format": "pdf",
+      "qualityScore": 9,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Commercial banking internship is one bullet and lighter than the rest (minor)"
+      ],
+      "expectedReadBack": {
+        "name": "Mateo Villarreal",
+        "email": "mateo.villarreal@example.com",
+        "phone": "(512) 555-0172",
+        "location": "Austin, TX",
+        "link": "linkedin.com/in/example-mateo-villarreal",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Harlow Creek Partners",
+            "role": "Investment Banking Summer Analyst",
+            "date": "Jun 2026 – Aug 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Pecan Valley Capital",
+            "role": "Private Equity Intern (part-time)",
+            "date": "Jan 2026 – Apr 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Lone Mesa Bank",
+            "role": "Commercial Banking Intern",
+            "date": "Jun 2025 – Aug 2025"
+          },
+          {
+            "section": "Leadership",
+            "org": "Tolland Student Investment Fund",
+            "role": "Portfolio Manager, Industrials",
+            "date": "Aug 2024 – Present"
+          },
+          {
+            "section": "Education",
+            "org": "Tolland State University",
+            "role": "B.B.A. in Finance, Minor in Accounting",
+            "date": "May 2027"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Two columns side by side: main column at the left, sidebar at the right, read top to bottom they interleave",
+        "Education sits in the sidebar after the experience in the text layer",
+        "Contact items carry drawn icons and no labels",
+        "Skill bars are drawn shapes with no text level"
+      ]
+    },
+    {
+      "id": "holdout5-02-hannah-lindgren",
+      "filename": "02-hannah-lindgren.pdf",
+      "person": "Hannah Lindgren",
+      "financeRole": "Investment Banking Analyst, lateral (third-year audit senior and CPA; career changer)",
+      "template": "Canva-style PDF with a shaded sidebar on the RIGHT: name, headline and experience in the wide left column; drawn contact icons, education, skill bars and certifications in the right column; dates in drawn badges at the right of each title",
+      "layout": "sidebar-right-pdf",
+      "layoutGroup": "A",
+      "qualityLevel": "mid",
+      "format": "pdf",
+      "qualityScore": 6,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Mostly audit process bullets ('Responsible for testing', 'Supported the audit team'); only the inventory finding shows impact",
+        "Client revenue range describes the clients, not her work",
+        "No deal work; LBO modeling only self-taught",
+        "No GPA listed"
+      ],
+      "expectedReadBack": {
+        "name": "Hannah Lindgren",
+        "email": "hannah.lindgren@example.com",
+        "phone": "(612) 555-0154",
+        "location": "Minneapolis, MN",
+        "link": "linkedin.com/in/example-hannah-lindgren",
+        "entries": [
+          {
+            "section": "Professional Experience",
+            "org": "Brightwater & Holt LLP",
+            "role": "Audit Senior, Assurance Services",
+            "date": "Sep 2023 – Present"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Brightwater & Holt LLP",
+            "role": "Audit Intern",
+            "date": "Jan 2023 – Mar 2023"
+          },
+          {
+            "section": "Leadership",
+            "org": "Northfield Accounting Society",
+            "role": "Treasurer",
+            "date": "Aug 2021 – May 2023"
+          },
+          {
+            "section": "Education",
+            "org": "University of Northfield",
+            "role": "B.S. in Accounting",
+            "date": "May 2023"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Two columns side by side: main column at the left, sidebar at the right",
+        "Education sits in the sidebar after the experience in the text layer",
+        "Two titles at the same firm, each with its own employer line",
+        "Contact items carry drawn icons and no labels"
+      ]
+    },
+    {
+      "id": "holdout5-03-jaylen-brooks",
+      "filename": "03-jaylen-brooks.pdf",
+      "person": "Jaylen Brooks",
+      "financeRole": "Investment Banking Summer Analyst (sophomore at a non-target school, class of 2028)",
+      "template": "Canva-style PDF with a shaded sidebar on the RIGHT: name, headline, an About Me paragraph and experience in the wide left column; drawn contact icons, education, skill bars and hobbies in the right column; dates in drawn badges at the right of each title",
+      "layout": "sidebar-right-pdf",
+      "layoutGroup": "A",
+      "qualityLevel": "weak",
+      "format": "pdf",
+      "qualityScore": 3,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "A finance-sounding title at a car dealership described only by vague duties ('Helped with finance stuff and paperwork')",
+        "No numbers, outcomes or ownership anywhere",
+        "Padded About Me paragraph and self-rated soft-skill bars",
+        "Club membership described as attending meetings",
+        "No GPA listed",
+        "Typos ('excell', 'recieved', 'managment') and inconsistent date styles (season, year range, abbreviated month with a period)"
+      ],
+      "expectedReadBack": {
+        "name": "Jaylen Brooks",
+        "email": "jaylenbrooks2006@example.com",
+        "phone": "(251) 555-0193",
+        "location": "Mobile, AL",
+        "link": null,
+        "entries": [
+          {
+            "section": "Work Experience",
+            "org": "Redline Auto Group",
+            "role": "Finance Intern",
+            "date": "Summer 2025"
+          },
+          {
+            "section": "Work Experience",
+            "org": "Sunny Days Grocery",
+            "role": "Cashier",
+            "date": "2023 - present"
+          },
+          {
+            "section": "Activities",
+            "org": "Gulfmont Finance Club",
+            "role": "Member",
+            "date": "Sept. 2024-Present"
+          },
+          {
+            "section": "Education",
+            "org": "Gulfmont University",
+            "role": "Bachelor of Business Administration",
+            "date": "Expected Spring 2028"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Two columns side by side: main column at the left, sidebar at the right",
+        "Education sits in the sidebar after the experience in the text layer",
+        "Mixed date formats ('Summer 2025', '2023 - present', 'Sept. 2024-Present', 'Expected Spring 2028')",
+        "Skill bars are drawn shapes with no text level"
+      ]
+    },
+    {
+      "id": "holdout5-04-ines-carvalho",
+      "filename": "04-ines-carvalho.docx",
+      "person": "Inês Carvalho",
+      "financeRole": "Investment Banking Analyst, London, full-time (final-year undergraduate, class of 2027)",
+      "template": "International Word CV on A4: name and contact line at the top left, shaded section headings, each section a gridded table with a header row (Period | Organisation | Position | Location), one row per role and its bullets in a merged row below; MM/YYYY dates",
+      "layout": "role-table-docx",
+      "layoutGroup": "B",
+      "qualityLevel": "strong",
+      "format": "docx",
+      "qualityScore": 9,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "The Lisbon internship is less specific than the two London roles (minor)"
+      ],
+      "expectedReadBack": {
+        "name": "Inês Carvalho",
+        "email": "ines.carvalho@example.com",
+        "phone": "+44 7700 555214",
+        "location": "London, United Kingdom",
+        "link": "linkedin.com/in/example-ines-carvalho",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Kingsbridge University",
+            "role": "BSc Economics and Finance",
+            "date": "09/2024 – 06/2027"
+          },
+          {
+            "section": "Experience",
+            "org": "Ashcombe Lane Partners",
+            "role": "Summer Analyst, M&A",
+            "date": "06/2026 – 08/2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Fenwick Rowe Capital",
+            "role": "Investment Intern (part-time)",
+            "date": "01/2026 – 03/2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Banco Meridional do Tejo",
+            "role": "Corporate Finance Intern",
+            "date": "07/2025 – 08/2025"
+          },
+          {
+            "section": "Leadership",
+            "org": "Kingsbridge Investment Society",
+            "role": "Head of M&A Research",
+            "date": "10/2025 – present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Every entry is a table row; a header row of column labels sits above the entries",
+        "Dates, employer, title and city each in their own cell",
+        "MM/YYYY dates",
+        "UK phone number and degree classification instead of a GPA"
+      ]
+    },
+    {
+      "id": "holdout5-05-jonas-albrecht",
+      "filename": "05-jonas-albrecht.docx",
+      "person": "Jonas Albrecht",
+      "financeRole": "Investment Banking Analyst, Frankfurt (master's student at a non-target university)",
+      "template": "International Word CV on A4: name and contact line at the top left, shaded section headings, each section a gridded table with a header row (Period | Organisation | Position | Location), one row per role and its bullets in a merged row below; DD.MM.YYYY dates",
+      "layout": "role-table-docx",
+      "layoutGroup": "B",
+      "qualityLevel": "mid",
+      "format": "docx",
+      "qualityScore": 5,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Due diligence internship described by duties ('Supported', 'Participated in client meetings'), no deal sizes or outcomes",
+        "Working-student role lists tasks; the only number is a loan size limit",
+        "No leadership or deal-related activities"
+      ],
+      "expectedReadBack": {
+        "name": "Jonas Albrecht",
+        "email": "jonas.albrecht@example.com",
+        "phone": "+49 151 555 30127",
+        "location": "Frankfurt am Main, Germany",
+        "link": "linkedin.com/in/example-jonas-albrecht",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Hochschule Mainfeld",
+            "role": "M.Sc. Finance (expected)",
+            "date": "01.10.2025 – 30.09.2027"
+          },
+          {
+            "section": "Education",
+            "org": "Universität Lahnstein",
+            "role": "B.Sc. Business Administration",
+            "date": "01.10.2021 – 30.09.2024"
+          },
+          {
+            "section": "Work Experience",
+            "org": "Kessler & Brandt Wirtschaftsprüfung",
+            "role": "Intern, Transaction Services",
+            "date": "01.03.2025 – 31.08.2025"
+          },
+          {
+            "section": "Work Experience",
+            "org": "Sparkasse Taunusblick",
+            "role": "Working Student, Corporate Banking",
+            "date": "01.10.2022 – 28.02.2025"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Every entry is a table row; a header row of column labels sits above the entries",
+        "DD.MM.YYYY dates",
+        "German grades (1.9, 2.3) instead of a GPA",
+        "German phone number"
+      ]
+    },
+    {
+      "id": "holdout5-06-derek-pruitt",
+      "filename": "06-derek-pruitt.docx",
+      "person": "Derek Pruitt",
+      "financeRole": "Investment Banking Summer Analyst (sophomore at a non-target school, class of 2028)",
+      "template": "Word CV from a downloaded table template on Letter paper: name and contact line at the top left, shaded section headings, each section a gridded table with a header row (Dates | Organization | Position | Location), one row per role and its bullets in a merged row below",
+      "layout": "role-table-docx",
+      "layoutGroup": "B",
+      "qualityLevel": "weak",
+      "format": "docx",
+      "qualityScore": 2,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "No finance experience: shift lead, office assistant at a family insurance agency, caddie",
+        "Duty lists with no numbers ('Responsible for opening and closing store')",
+        "Padded objective, soft-skill keyword list and a References line",
+        "Typos ('alot', 'buisness', 'Powerpoint') and inconsistent date styles",
+        "Intramural sports listed as an activity"
+      ],
+      "expectedReadBack": {
+        "name": "Derek Pruitt",
+        "email": "dpruitt.hoops22@example.com",
+        "phone": "(209) 555-0166",
+        "location": "Modesto, CA",
+        "link": null,
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Mid-Valley State College",
+            "role": "B.S. Business",
+            "date": "2024 - 2028"
+          },
+          {
+            "section": "Experience",
+            "org": "Valley Fresh Market",
+            "role": "Shift Lead",
+            "date": "2022-Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Pruitt Family Insurance Agency",
+            "role": "Office Assistant",
+            "date": "05/2024 - 08/2024"
+          },
+          {
+            "section": "Experience",
+            "org": "Mid-Valley Golf Club",
+            "role": "Caddie",
+            "date": "Fall 2023"
+          },
+          {
+            "section": "Activities",
+            "org": "Mid-Valley Intramural Basketball",
+            "role": "Team Captain",
+            "date": "2024-Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Every entry is a table row; a header row of column labels sits above the entries",
+        "Mixed date formats ('05/2024 - 08/2024', '2022-Present', 'Fall 2023')",
+        "Objective and References sections"
+      ]
+    },
+    {
+      "id": "holdout5-07-rebecca-thornbury",
+      "filename": "07-rebecca-thornbury.pdf",
+      "person": "Rebecca Thornbury",
+      "financeRole": "Private Equity Associate (fifth-year investment banking associate, industrials M&A)",
+      "template": "Cover-style two-page PDF: name and headline at the left with the contact block stacked at the right, a shaded Profile summary, then a Selected Transactions table (Year | Transaction | Value | Role) before the experience; firm names in capitals; running header on page 2",
+      "layout": "cover-summary-pdf",
+      "layoutGroup": "C",
+      "qualityLevel": "strong",
+      "format": "pdf",
+      "qualityScore": 9,
+      "pageCount": 2,
+      "intentionalIssues": [
+        "Profile summary at the top (fine for an experienced hire, but it repeats the deal table)",
+        "Two pages is long for a PE associate application (minor)"
+      ],
+      "expectedReadBack": {
+        "name": "Rebecca Thornbury",
+        "email": "rebecca.thornbury@example.com",
+        "phone": "(646) 555-0119",
+        "location": "New York, NY",
+        "link": "linkedin.com/in/example-rebecca-thornbury",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Marlowe Kent & Co.",
+            "role": "Associate, Industrials M&A",
+            "date": "July 2024 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Marlowe Kent & Co.",
+            "role": "Analyst, Industrials M&A (promoted early to Associate)",
+            "date": "July 2021 – June 2024"
+          },
+          {
+            "section": "Experience",
+            "org": "Ellery Ford Valuation Advisors",
+            "role": "Summer Analyst, Valuation Services",
+            "date": "June 2020 – August 2020"
+          },
+          {
+            "section": "Education",
+            "org": "Carrow University",
+            "role": "Bachelor of Science in Economics, Minor in Mathematics",
+            "date": "May 2021"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Contact block stacked at the right of the name",
+        "Summary box and a transactions table before the experience entries",
+        "Two titles at one firm under a single employer line",
+        "Experience continues onto page 2 under a running header"
+      ]
+    },
+    {
+      "id": "holdout5-08-nathaniel-brisco",
+      "filename": "08-nathaniel-brisco.pdf",
+      "person": "Nathaniel Brisco",
+      "financeRole": "Investment Banking Associate (corporate development senior analyst at a mid-size company; career changer from industry, non-target school)",
+      "template": "Cover-style one-page PDF: name and headline at the left with the contact block stacked at the right, a shaded Profile summary and a Selected Transactions table; the experience entries follow the table with no heading above them; firm names in capitals",
+      "layout": "cover-summary-pdf",
+      "layoutGroup": "C",
+      "qualityLevel": "mid",
+      "format": "pdf",
+      "qualityScore": 6,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Generic profile summary ('Results-driven finance professional')",
+        "Mostly process bullets; the $48 million acquisition model is the one real result",
+        "FP&A role describes reporting duties only",
+        "Deal table has only two small corporate deals"
+      ],
+      "expectedReadBack": {
+        "name": "Nathaniel Brisco",
+        "email": "nate.brisco@example.com",
+        "phone": "(312) 555-0147",
+        "location": "Chicago, IL",
+        "link": "linkedin.com/in/example-nathaniel-brisco",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Kestrel Logistics Inc.",
+            "role": "Senior Analyst, Corporate Development",
+            "date": "Mar 2023 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Kestrel Logistics Inc.",
+            "role": "Financial Analyst, FP&A",
+            "date": "Jul 2020 – Feb 2023"
+          },
+          {
+            "section": "Education",
+            "org": "Prairie Ridge University",
+            "role": "Bachelor of Business Administration, Finance",
+            "date": "May 2020"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "No section heading above the experience entries: they follow the Selected Transactions table directly",
+        "Contact block stacked at the right of the name",
+        "Two titles at one firm under a single employer line"
+      ]
+    },
+    {
+      "id": "holdout5-09-courtney-vail",
+      "filename": "09-courtney-vail.pdf",
+      "person": "Courtney Vail",
+      "financeRole": "Private Equity or Investment Banking Analyst (real estate agent and former personal banker; career changer)",
+      "template": "Cover-style one-page PDF: name and headline at the left with the contact block stacked at the right, a shaded Profile summary and a Selected Transactions table padded with vague items, then the experience; firm names in capitals",
+      "layout": "cover-summary-pdf",
+      "layoutGroup": "C",
+      "qualityLevel": "weak",
+      "format": "pdf",
+      "qualityScore": 3,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Buzzword profile ('dynamic', 'proven track record', 'synergy') with no evidence",
+        "Selected Transactions padded with home sales and mortgage approvals valued 'Various'",
+        "Personal banker title described only by vague duties ('Exceeded goals')",
+        "No numbers tied to any analysis; no modeling or valuation work",
+        "No GPA; psychology degree",
+        "Typos ('negociated', 'recieved', 'clients needs')"
+      ],
+      "expectedReadBack": {
+        "name": "Courtney Vail",
+        "email": "courtneysellsphx@example.com",
+        "phone": "(602) 555-0181",
+        "location": "Phoenix, AZ",
+        "link": null,
+        "entries": [
+          {
+            "section": "Work History",
+            "org": "Desert Bloom Realty",
+            "role": "Real Estate Agent",
+            "date": "2022 – Present"
+          },
+          {
+            "section": "Work History",
+            "org": "Saguaro Community Bank",
+            "role": "Personal Banker",
+            "date": "06/2019 - 12/2021"
+          },
+          {
+            "section": "Education",
+            "org": "Cactus Valley University",
+            "role": "B.A. Psychology",
+            "date": "2019"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Contact block stacked at the right of the name",
+        "Summary box and a transactions table before the experience entries",
+        "Mixed date formats ('2022 – Present', '06/2019 - 12/2021')"
+      ]
+    },
+    {
+      "id": "holdout5-10-aisha-rahimi",
+      "filename": "10-aisha-rahimi.pdf",
+      "person": "Aisha Rahimi",
+      "financeRole": "Investment Banking Analyst, full-time (rising senior, class of 2027; return offer accepted, recruiting for a healthcare group)",
+      "template": "Centered 'elegant' PDF in Georgia: centered name and contact line, section titles centered between two rules, each entry centered as employer, then title and city, then dates on their own line; bullets full width",
+      "layout": "centered-pdf",
+      "layoutGroup": "D",
+      "qualityLevel": "strong",
+      "format": "pdf",
+      "qualityScore": 10,
+      "pageCount": 1,
+      "intentionalIssues": [],
+      "expectedReadBack": {
+        "name": "Aisha Rahimi",
+        "email": "aisha.rahimi@example.com",
+        "phone": "(617) 555-0128",
+        "location": "Boston, MA",
+        "link": "linkedin.com/in/example-aisha-rahimi",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Easton College",
+            "role": "B.A. in Economics and Mathematics",
+            "date": "May 2027"
+          },
+          {
+            "section": "Experience",
+            "org": "Corrigan Sloane & Co.",
+            "role": "Investment Banking Summer Analyst, Healthcare",
+            "date": "Jun 2026 – Aug 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Thistle Point Capital",
+            "role": "Private Equity Intern (part-time)",
+            "date": "Jan 2026 – May 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Marbury Lane Securities",
+            "role": "Equity Research Summer Intern, Healthcare Services",
+            "date": "Jun 2025 – Aug 2025"
+          },
+          {
+            "section": "Leadership",
+            "org": "Easton Healthcare Investment Club",
+            "role": "President",
+            "date": "Sep 2024 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Every entry line is centered; dates sit alone on a third centered line",
+        "Section titles drawn between two rules"
+      ]
+    }
+  ]
+}

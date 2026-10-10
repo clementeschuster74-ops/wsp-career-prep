@@ -1,0 +1,1364 @@
+{
+  "rubric": {
+    "basis": "Holistic 1-10 grade from an investment banking / private equity recruiter's first screen for the role in financeRole, judged against candidates at the same career stage. Layout is held constant inside each layoutGroup (A, B, C), so it plays no part in the grade: each group has a strong, a mid and a weak resume for different candidates; group D holds one more strong resume in a fourth layout. Grades and expectedReadBack were fixed before any scoring run.",
+    "criteria": {
+      "relevance": "How directly the experience prepares the candidate for the target role: IB/PE deal work, then adjacent finance (credit, audit, valuation, FP&A, research), then unrelated jobs.",
+      "impact": "Results the candidate owned: deal sizes, outcomes, what changed because of their work. Duties and attendance count for little.",
+      "clarity": "Specific, concrete bullets a banker could probe in an interview; no vague claims, buzzwords or self-praise.",
+      "progression": "Increasing responsibility and a coherent path toward the target role.",
+      "polish": "Consistent dates and formatting, concise wording, no typos or grammar errors, a professional email address.",
+      "structure": "A sensible finance order (education first for students, experience first for experienced hires), no padded objective, keyword filler, references line or high-school items."
+    },
+    "weighting": "Relevance and impact weigh most, then clarity and polish, then progression and structure. Numbers only help when they show the candidate's impact on relevant work: an irrelevant or vanity metric is not evidence.",
+    "anchors": {
+      "10": "Exceptional for stage: directly relevant deal experience with sizes and outcomes, clear ownership and promotion, flawless.",
+      "9": "Excellent: directly relevant, quantified outcomes throughout; at most a minor gap.",
+      "8": "Strong: relevant experience and real outcomes, with one or two vague or weaker items.",
+      "7": "Good: relevant experience but several bullets describe work rather than results.",
+      "6": "Above average: adjacent finance experience, mostly process bullets with one or two real results; clean.",
+      "5": "Average: adjacent or light finance experience, duty-heavy bullets, passive involvement, little ownership; clean.",
+      "4": "Below average: polished but off-target, or relevant but poorly evidenced.",
+      "3": "Weak: a relevant title described only by vague duties, filler sections, errors and inconsistent formatting.",
+      "2": "Very weak: little relevant experience, duty lists, vague claims, typos, padded objective, poor structure.",
+      "1": "Unusable: almost no content, missing contact details and dates."
+    }
+  },
+  "candidates": [
+    {
+      "slug": "mateo-villarreal",
+      "grade": 9,
+      "layoutGroup": "A",
+      "qualityLevel": "strong",
+      "financeRole": "Investment Banking Analyst, full-time (rising senior at a non-target school, class of 2027)",
+      "template": "Canva-style PDF with a shaded sidebar on the RIGHT: name, headline and experience in the wide left column; drawn contact icons, education, skill bars and languages in the right column; dates in drawn badges at the right of each title",
+      "layout": "sidebar-right-pdf",
+      "pageCount": 1,
+      "headline": "Finance Student | Investment Banking",
+      "intentionalIssues": [
+        "Commercial banking internship is one bullet and lighter than the rest (minor)"
+      ],
+      "expectedAtsRisks": [
+        "Two columns side by side: main column at the left, sidebar at the right, read top to bottom they interleave",
+        "Education sits in the sidebar after the experience in the text layer",
+        "Contact items carry drawn icons and no labels",
+        "Skill bars are drawn shapes with no text level"
+      ],
+      "contact": {
+        "name": "Mateo Villarreal",
+        "location": "Austin, TX",
+        "phone": "(512) 555-0172",
+        "email": "mateo.villarreal@example.com",
+        "link": "linkedin.com/in/example-mateo-villarreal"
+      },
+      "sections": [
+        {
+          "key": "professional",
+          "title": "Experience",
+          "entries": [
+            {
+              "org": "Harlow Creek Partners",
+              "location": "Dallas, TX",
+              "date": "Jun 2026 – Aug 2026",
+              "role": "Investment Banking Summer Analyst",
+              "bullets": [
+                "Built the three-statement model and DCF for the $340 million sale of an industrial distribution business; the company signed with a strategic buyer at 9.1x LTM EBITDA",
+                "Prepared trading comparables for 18 public distributors and a set of 22 precedent transactions for the board valuation update",
+                "Drafted 40 buyer profiles for the marketing materials and tracked outreach that produced 7 indications of interest"
+              ]
+            },
+            {
+              "org": "Pecan Valley Capital",
+              "location": "Austin, TX",
+              "date": "Jan 2026 – Apr 2026",
+              "role": "Private Equity Intern (part-time)",
+              "bullets": [
+                "Built a paper LBO for a $75 million HVAC services platform at 4.5x leverage; the deal team used my downside case in the investment committee memo",
+                "Screened 90 inbound teasers against the fund's criteria and wrote one-page memos on the 5 that advanced"
+              ]
+            },
+            {
+              "org": "Lone Mesa Bank",
+              "location": "Austin, TX",
+              "date": "Jun 2025 – Aug 2025",
+              "role": "Commercial Banking Intern",
+              "bullets": [
+                "Spread financials for 12 middle-market borrowers and drafted the credit memo for a $14 million revolver renewal approved by the loan committee"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leadership",
+          "title": "Leadership",
+          "entries": [
+            {
+              "org": "Tolland Student Investment Fund",
+              "location": "San Marcos, TX",
+              "date": "Aug 2024 – Present",
+              "role": "Portfolio Manager, Industrials",
+              "bullets": [
+                "Run the $180,000 industrials sleeve with 4 analysts; it returned 14.2% in 2025 against 11.6% for its benchmark",
+                "Pitched 3 positions to the student board, including a long on a regional rail operator held at a 31% gain"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education",
+          "title": "Education",
+          "sidebar": true,
+          "entries": [
+            {
+              "org": "Tolland State University",
+              "location": "San Marcos, TX",
+              "date": "May 2027",
+              "degree": "B.B.A. in Finance, Minor in Accounting",
+              "gpa": "3.82/4.00",
+              "details": [
+                [
+                  "Honors",
+                  "President's List (5 of 6 terms); McAllen Business Scholar"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills",
+          "sidebar": true,
+          "bars": [
+            [
+              "Financial modeling",
+              5
+            ],
+            [
+              "Excel and VBA",
+              5
+            ],
+            [
+              "Capital IQ / FactSet",
+              4
+            ],
+            [
+              "PowerPoint",
+              4
+            ]
+          ],
+          "rows": [
+            [
+              "Languages",
+              "Spanish (native), English (native)"
+            ],
+            [
+              "Interests",
+              "Mountain biking, smoking brisket, Texas history"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "hannah-lindgren",
+      "grade": 6,
+      "layoutGroup": "A",
+      "qualityLevel": "mid",
+      "financeRole": "Investment Banking Analyst, lateral (third-year audit senior and CPA; career changer)",
+      "template": "Canva-style PDF with a shaded sidebar on the RIGHT: name, headline and experience in the wide left column; drawn contact icons, education, skill bars and certifications in the right column; dates in drawn badges at the right of each title",
+      "layout": "sidebar-right-pdf",
+      "pageCount": 1,
+      "headline": "Audit Senior | CPA | Moving into Investment Banking",
+      "intentionalIssues": [
+        "Mostly audit process bullets ('Responsible for testing', 'Supported the audit team'); only the inventory finding shows impact",
+        "Client revenue range describes the clients, not her work",
+        "No deal work; LBO modeling only self-taught",
+        "No GPA listed"
+      ],
+      "expectedAtsRisks": [
+        "Two columns side by side: main column at the left, sidebar at the right",
+        "Education sits in the sidebar after the experience in the text layer",
+        "Two titles at the same firm, each with its own employer line",
+        "Contact items carry drawn icons and no labels"
+      ],
+      "contact": {
+        "name": "Hannah Lindgren",
+        "location": "Minneapolis, MN",
+        "phone": "(612) 555-0154",
+        "email": "hannah.lindgren@example.com",
+        "link": "linkedin.com/in/example-hannah-lindgren"
+      },
+      "sections": [
+        {
+          "key": "professional",
+          "title": "Professional Experience",
+          "entries": [
+            {
+              "org": "Brightwater & Holt LLP",
+              "location": "Minneapolis, MN",
+              "date": "Sep 2023 – Present",
+              "role": "Audit Senior, Assurance Services",
+              "bullets": [
+                "Lead fieldwork for four private manufacturing clients with annual revenue of $80 million to $450 million",
+                "Responsible for testing revenue recognition, inventory valuation and debt covenant compliance",
+                "Identified a $2.1 million inventory overstatement at a packaging client, corrected before the statements were issued",
+                "Supported the audit team during a client's refinancing by providing lenders with requested financial information",
+                "Coach three first-year associates on workpaper documentation standards"
+              ]
+            },
+            {
+              "org": "Brightwater & Holt LLP",
+              "location": "Minneapolis, MN",
+              "date": "Jan 2023 – Mar 2023",
+              "role": "Audit Intern",
+              "bullets": [
+                "Performed cash and accounts payable testing for two nonprofit clients",
+                "Prepared confirmations and tracked responses for the engagement team"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leadership",
+          "title": "Leadership",
+          "entries": [
+            {
+              "org": "Northfield Accounting Society",
+              "location": "Northfield, MN",
+              "date": "Aug 2021 – May 2023",
+              "role": "Treasurer",
+              "bullets": [
+                "Managed the society's annual budget and organized recruiting nights with 8 accounting firms"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education",
+          "title": "Education",
+          "sidebar": true,
+          "entries": [
+            {
+              "org": "University of Northfield",
+              "location": "Northfield, MN",
+              "date": "May 2023",
+              "degree": "B.S. in Accounting",
+              "gpa": "",
+              "details": []
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills",
+          "sidebar": true,
+          "bars": [
+            [
+              "Excel",
+              5
+            ],
+            [
+              "Alteryx",
+              4
+            ],
+            [
+              "Tableau",
+              3
+            ],
+            [
+              "Financial modeling",
+              3
+            ]
+          ],
+          "rows": [
+            [
+              "Certifications",
+              "Certified Public Accountant (Minnesota, 2024)"
+            ],
+            [
+              "Training",
+              "Self-study course in LBO and DCF modeling (2026)"
+            ],
+            [
+              "Interests",
+              "Cross-country skiing, choir"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "jaylen-brooks",
+      "grade": 3,
+      "layoutGroup": "A",
+      "qualityLevel": "weak",
+      "financeRole": "Investment Banking Summer Analyst (sophomore at a non-target school, class of 2028)",
+      "template": "Canva-style PDF with a shaded sidebar on the RIGHT: name, headline, an About Me paragraph and experience in the wide left column; drawn contact icons, education, skill bars and hobbies in the right column; dates in drawn badges at the right of each title",
+      "layout": "sidebar-right-pdf",
+      "pageCount": 1,
+      "headline": "Motivated Hard Working Student",
+      "intentionalIssues": [
+        "A finance-sounding title at a car dealership described only by vague duties ('Helped with finance stuff and paperwork')",
+        "No numbers, outcomes or ownership anywhere",
+        "Padded About Me paragraph and self-rated soft-skill bars",
+        "Club membership described as attending meetings",
+        "No GPA listed",
+        "Typos ('excell', 'recieved', 'managment') and inconsistent date styles (season, year range, abbreviated month with a period)"
+      ],
+      "expectedAtsRisks": [
+        "Two columns side by side: main column at the left, sidebar at the right",
+        "Education sits in the sidebar after the experience in the text layer",
+        "Mixed date formats ('Summer 2025', '2023 - present', 'Sept. 2024-Present', 'Expected Spring 2028')",
+        "Skill bars are drawn shapes with no text level"
+      ],
+      "contact": {
+        "name": "Jaylen Brooks",
+        "location": "Mobile, AL",
+        "phone": "(251) 555-0193",
+        "email": "jaylenbrooks2006@example.com",
+        "link": ""
+      },
+      "sections": [
+        {
+          "key": "summary",
+          "title": "About Me",
+          "rows": [
+            [
+              "",
+              "I am a motivated and hard working student who is passionate about finance and investment banking. I am a fast learner, a team player and I always give 110%. I am looking for a opportunity to grow my skills at a top bank."
+            ]
+          ]
+        },
+        {
+          "key": "professional",
+          "title": "Work Experience",
+          "entries": [
+            {
+              "org": "Redline Auto Group",
+              "location": "Mobile, AL",
+              "date": "Summer 2025",
+              "role": "Finance Intern",
+              "bullets": [
+                "Helped with finance stuff and paperwork for car deals",
+                "Talked to customers about there loan options",
+                "Did data entry in excell and recieved calls"
+              ]
+            },
+            {
+              "org": "Sunny Days Grocery",
+              "location": "Mobile, AL",
+              "date": "2023 - present",
+              "role": "Cashier",
+              "bullets": [
+                "Handled the cash register and helped customers",
+                "Great customer service skills and time managment"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leadership",
+          "title": "Activities",
+          "entries": [
+            {
+              "org": "Gulfmont Finance Club",
+              "location": "",
+              "date": "Sept. 2024-Present",
+              "role": "Member",
+              "bullets": [
+                "Attended meetings and learned about the stock market"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education",
+          "title": "Education",
+          "sidebar": true,
+          "entries": [
+            {
+              "org": "Gulfmont University",
+              "location": "Mobile, AL",
+              "date": "Expected Spring 2028",
+              "degree": "Bachelor of Business Administration",
+              "gpa": "",
+              "details": []
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills",
+          "sidebar": true,
+          "bars": [
+            [
+              "Leadership",
+              5
+            ],
+            [
+              "Communication",
+              5
+            ],
+            [
+              "Teamwork",
+              5
+            ],
+            [
+              "Microsoft Office",
+              4
+            ]
+          ],
+          "rows": [
+            [
+              "Hobbies",
+              "Basketball, video games, hanging out with friends, music"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ines-carvalho",
+      "grade": 9,
+      "layoutGroup": "B",
+      "qualityLevel": "strong",
+      "financeRole": "Investment Banking Analyst, London, full-time (final-year undergraduate, class of 2027)",
+      "template": "International Word CV on A4: name and contact line at the top left, shaded section headings, each section a gridded table with a header row (Period | Organisation | Position | Location), one row per role and its bullets in a merged row below; MM/YYYY dates",
+      "layout": "role-table-docx",
+      "options": {
+        "a4": true
+      },
+      "pageCount": 1,
+      "intentionalIssues": [
+        "The Lisbon internship is less specific than the two London roles (minor)"
+      ],
+      "expectedAtsRisks": [
+        "Every entry is a table row; a header row of column labels sits above the entries",
+        "Dates, employer, title and city each in their own cell",
+        "MM/YYYY dates",
+        "UK phone number and degree classification instead of a GPA"
+      ],
+      "contact": {
+        "name": "Inês Carvalho",
+        "location": "London, United Kingdom",
+        "phone": "+44 7700 555214",
+        "email": "ines.carvalho@example.com",
+        "link": "linkedin.com/in/example-ines-carvalho"
+      },
+      "sections": [
+        {
+          "key": "education",
+          "title": "Education",
+          "columns": [
+            "Period",
+            "Institution",
+            "Qualification",
+            "Location"
+          ],
+          "entries": [
+            {
+              "org": "Kingsbridge University",
+              "location": "London, UK",
+              "date": "09/2024 – 06/2027",
+              "degree": "BSc Economics and Finance",
+              "gpa": "First-Class Honours (predicted); 74% average",
+              "details": [
+                [
+                  "Modules",
+                  "Corporate Finance, Financial Statement Analysis, Econometrics, Mergers and Acquisitions"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "key": "professional",
+          "title": "Experience",
+          "columns": [
+            "Period",
+            "Organisation",
+            "Position",
+            "Location"
+          ],
+          "entries": [
+            {
+              "org": "Ashcombe Lane Partners",
+              "location": "London, UK",
+              "date": "06/2026 – 08/2026",
+              "role": "Summer Analyst, M&A",
+              "bullets": [
+                "Built the operating model and DCF for the £210m sale of a specialty chemicals business to a US strategic buyer; heads of terms signed in August at 8.7x EBITDA",
+                "Compiled trading comparables for 14 European chemicals peers and 19 precedent deals for the board valuation pack",
+                "Drafted 30 buyer profiles and ran the process tracker across 55 counterparties, 6 of which submitted first-round bids"
+              ]
+            },
+            {
+              "org": "Fenwick Rowe Capital",
+              "location": "London, UK",
+              "date": "01/2026 – 03/2026",
+              "role": "Investment Intern (part-time)",
+              "bullets": [
+                "Built a cohort-based revenue model for a £40m Series C in a B2B payments company; the investment committee approved the investment",
+                "Screened 70 fintech companies and wrote investment memos on the 4 that were shortlisted"
+              ]
+            },
+            {
+              "org": "Banco Meridional do Tejo",
+              "location": "Lisbon, Portugal",
+              "date": "07/2025 – 08/2025",
+              "role": "Corporate Finance Intern",
+              "bullets": [
+                "Prepared a valuation of a €65m logistics company for a minority stake sale and three pitch books for mid-cap clients"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leadership",
+          "title": "Leadership",
+          "columns": [
+            "Period",
+            "Organisation",
+            "Position",
+            "Location"
+          ],
+          "entries": [
+            {
+              "org": "Kingsbridge Investment Society",
+              "location": "London, UK",
+              "date": "10/2025 – present",
+              "role": "Head of M&A Research",
+              "bullets": [
+                "Lead 8 analysts writing weekly deal reviews; our team placed 1st of 24 at the 2026 Inter-University Valuation Challenge"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills & Interests",
+          "rows": [
+            [
+              "Technical",
+              "Excel (DCF, LBO and merger models), PowerPoint, Capital IQ, PitchBook, Python"
+            ],
+            [
+              "Languages",
+              "Portuguese (native), English (fluent), Spanish (professional)"
+            ],
+            [
+              "Interests",
+              "Fado guitar, open-water swimming, Lisbon tram history"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "jonas-albrecht",
+      "grade": 5,
+      "layoutGroup": "B",
+      "qualityLevel": "mid",
+      "financeRole": "Investment Banking Analyst, Frankfurt (master's student at a non-target university)",
+      "template": "International Word CV on A4: name and contact line at the top left, shaded section headings, each section a gridded table with a header row (Period | Organisation | Position | Location), one row per role and its bullets in a merged row below; DD.MM.YYYY dates",
+      "layout": "role-table-docx",
+      "options": {
+        "a4": true
+      },
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Due diligence internship described by duties ('Supported', 'Participated in client meetings'), no deal sizes or outcomes",
+        "Working-student role lists tasks; the only number is a loan size limit",
+        "No leadership or deal-related activities"
+      ],
+      "expectedAtsRisks": [
+        "Every entry is a table row; a header row of column labels sits above the entries",
+        "DD.MM.YYYY dates",
+        "German grades (1.9, 2.3) instead of a GPA",
+        "German phone number"
+      ],
+      "contact": {
+        "name": "Jonas Albrecht",
+        "location": "Frankfurt am Main, Germany",
+        "phone": "+49 151 555 30127",
+        "email": "jonas.albrecht@example.com",
+        "link": "linkedin.com/in/example-jonas-albrecht"
+      },
+      "sections": [
+        {
+          "key": "education",
+          "title": "Education",
+          "columns": [
+            "Period",
+            "Institution",
+            "Degree",
+            "Location"
+          ],
+          "entries": [
+            {
+              "org": "Hochschule Mainfeld",
+              "location": "Frankfurt am Main",
+              "date": "01.10.2025 – 30.09.2027",
+              "degree": "M.Sc. Finance (expected)",
+              "gpa": "1.9 (current average)",
+              "details": [
+                [
+                  "Focus",
+                  "Corporate Finance, Valuation, Banking Regulation"
+                ]
+              ]
+            },
+            {
+              "org": "Universität Lahnstein",
+              "location": "Lahnstein",
+              "date": "01.10.2021 – 30.09.2024",
+              "degree": "B.Sc. Business Administration",
+              "gpa": "2.3",
+              "details": [
+                [
+                  "Thesis",
+                  "The effect of interest rates on SME financing in Germany"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "key": "professional",
+          "title": "Work Experience",
+          "columns": [
+            "Period",
+            "Organisation",
+            "Position",
+            "Location"
+          ],
+          "entries": [
+            {
+              "org": "Kessler & Brandt Wirtschaftsprüfung",
+              "location": "Frankfurt am Main",
+              "date": "01.03.2025 – 31.08.2025",
+              "role": "Intern, Transaction Services",
+              "bullets": [
+                "Supported financial due diligence projects for private equity clients",
+                "Analysed historical financial statements and prepared quality of earnings schedules",
+                "Prepared parts of due diligence reports in English and German",
+                "Participated in client meetings and calls"
+              ]
+            },
+            {
+              "org": "Sparkasse Taunusblick",
+              "location": "Bad Homburg",
+              "date": "01.10.2022 – 28.02.2025",
+              "role": "Working Student, Corporate Banking",
+              "bullets": [
+                "Prepared credit analyses for SME clients with loan volumes up to €5m",
+                "Maintained client data in the core banking system",
+                "Assisted relationship managers with preparing client meetings"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills",
+          "rows": [
+            [
+              "IT",
+              "Excel, PowerPoint, SAP, Bloomberg (basic)"
+            ],
+            [
+              "Languages",
+              "German (native), English (C1), French (A2)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "derek-pruitt",
+      "grade": 2,
+      "layoutGroup": "B",
+      "qualityLevel": "weak",
+      "financeRole": "Investment Banking Summer Analyst (sophomore at a non-target school, class of 2028)",
+      "template": "Word CV from a downloaded table template on Letter paper: name and contact line at the top left, shaded section headings, each section a gridded table with a header row (Dates | Organization | Position | Location), one row per role and its bullets in a merged row below",
+      "layout": "role-table-docx",
+      "options": {
+        "columns": [
+          "Dates",
+          "Organization",
+          "Position",
+          "Location"
+        ]
+      },
+      "pageCount": 1,
+      "intentionalIssues": [
+        "No finance experience: shift lead, office assistant at a family insurance agency, caddie",
+        "Duty lists with no numbers ('Responsible for opening and closing store')",
+        "Padded objective, soft-skill keyword list and a References line",
+        "Typos ('alot', 'buisness', 'Powerpoint') and inconsistent date styles",
+        "Intramural sports listed as an activity"
+      ],
+      "expectedAtsRisks": [
+        "Every entry is a table row; a header row of column labels sits above the entries",
+        "Mixed date formats ('05/2024 - 08/2024', '2022-Present', 'Fall 2023')",
+        "Objective and References sections"
+      ],
+      "contact": {
+        "name": "Derek Pruitt",
+        "location": "Modesto, CA",
+        "phone": "(209) 555-0166",
+        "email": "dpruitt.hoops22@example.com",
+        "link": ""
+      },
+      "sections": [
+        {
+          "key": "objective",
+          "title": "Objective",
+          "rows": [
+            [
+              "",
+              "Hard working and dedicated student seeking a summer analyst position in investment banking where I can utilize my skills in leadership, communication and finance to make a positive impact on the team and grow as a professional."
+            ]
+          ]
+        },
+        {
+          "key": "education",
+          "title": "Education",
+          "columns": [
+            "Dates",
+            "School",
+            "Degree",
+            "Location"
+          ],
+          "entries": [
+            {
+              "org": "Mid-Valley State College",
+              "location": "Turlock, CA",
+              "date": "2024 - 2028",
+              "degree": "B.S. Business",
+              "gpa": "2.9",
+              "details": []
+            }
+          ]
+        },
+        {
+          "key": "professional",
+          "title": "Experience",
+          "entries": [
+            {
+              "org": "Valley Fresh Market",
+              "location": "Modesto, CA",
+              "date": "2022-Present",
+              "role": "Shift Lead",
+              "bullets": [
+                "Responsible for opening and closing store",
+                "Managed employees and handled customer complaints",
+                "Counted the register at end of day"
+              ]
+            },
+            {
+              "org": "Pruitt Family Insurance Agency",
+              "location": "Modesto, CA",
+              "date": "05/2024 - 08/2024",
+              "role": "Office Assistant",
+              "bullets": [
+                "Answered phones and filed paperwork",
+                "Helped with various finance related tasks",
+                "Learned alot about the insurance buisness"
+              ]
+            },
+            {
+              "org": "Mid-Valley Golf Club",
+              "location": "Modesto, CA",
+              "date": "Fall 2023",
+              "role": "Caddie",
+              "bullets": [
+                "Carried bags for members"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leadership",
+          "title": "Activities",
+          "entries": [
+            {
+              "org": "Mid-Valley Intramural Basketball",
+              "location": "Turlock, CA",
+              "date": "2024-Present",
+              "role": "Team Captain",
+              "bullets": []
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills",
+          "rows": [
+            [
+              "",
+              "Microsoft Word, Excel, Powerpoint, Leadership, Hard Worker, Detail Oriented, Team Player, Fast Learner, Communication"
+            ]
+          ]
+        },
+        {
+          "key": "references",
+          "title": "References",
+          "rows": [
+            [
+              "",
+              "Available upon request"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "rebecca-thornbury",
+      "grade": 9,
+      "layoutGroup": "C",
+      "qualityLevel": "strong",
+      "financeRole": "Private Equity Associate (fifth-year investment banking associate, industrials M&A)",
+      "template": "Cover-style two-page PDF: name and headline at the left with the contact block stacked at the right, a shaded Profile summary, then a Selected Transactions table (Year | Transaction | Value | Role) before the experience; firm names in capitals; running header on page 2",
+      "layout": "cover-summary-pdf",
+      "pageCount": 2,
+      "headline": "Investment Banking Associate, Industrials M&A",
+      "intentionalIssues": [
+        "Profile summary at the top (fine for an experienced hire, but it repeats the deal table)",
+        "Two pages is long for a PE associate application (minor)"
+      ],
+      "expectedAtsRisks": [
+        "Contact block stacked at the right of the name",
+        "Summary box and a transactions table before the experience entries",
+        "Two titles at one firm under a single employer line",
+        "Experience continues onto page 2 under a running header"
+      ],
+      "contact": {
+        "name": "Rebecca Thornbury",
+        "location": "New York, NY",
+        "phone": "(646) 555-0119",
+        "email": "rebecca.thornbury@example.com",
+        "link": "linkedin.com/in/example-rebecca-thornbury"
+      },
+      "sections": [
+        {
+          "key": "summary",
+          "title": "Profile",
+          "rows": [
+            [
+              "",
+              "Investment banking associate with five years in industrials M&A and leveraged finance, across 11 closed transactions totaling $8.9 billion. Ran models and buyer processes on sell-side, take-private and financing mandates; seeking a private equity associate role in industrial and business services."
+            ]
+          ]
+        },
+        {
+          "key": "transactions",
+          "title": "Selected Transactions",
+          "table": {
+            "columns": [
+              "Year",
+              "Transaction",
+              "Value",
+              "Role"
+            ],
+            "rows": [
+              [
+                "2026",
+                "Sale of Calloway Fluid Systems to Arden Industrial Group",
+                "$1.8bn",
+                "Lead associate: model, buyer process, diligence"
+              ],
+              [
+                "2025",
+                "Take-private of Norvik Packaging by Tamsin Hill Capital",
+                "$2.4bn",
+                "LBO and financing model, lender presentation"
+              ],
+              [
+                "2025",
+                "Acquisition of Brightline Rail Services by Selden Corp.",
+                "$640m",
+                "Buy-side valuation and board materials"
+              ],
+              [
+                "2024",
+                "Term loan and notes refinancing for Varden Building Products",
+                "$900m",
+                "Credit model and rating agency materials"
+              ],
+              [
+                "2024",
+                "Sale of Dunmore Pump Holdings to Krell Engineering",
+                "$730m",
+                "Comparables, precedents and buyer list"
+              ],
+              [
+                "2023",
+                "Sale of Westmark Aerospace Components to a PE sponsor",
+                "$420m",
+                "Analyst: CIM, model and data room"
+              ],
+              [
+                "2023",
+                "Dividend recapitalization for Ostrander Metals",
+                "$350m",
+                "Analyst: debt capacity and lender model"
+              ],
+              [
+                "2022",
+                "Acquisition of Pell Coatings by Harrowgate Chemicals",
+                "$610m",
+                "Analyst: merger model and fairness backup"
+              ]
+            ]
+          }
+        },
+        {
+          "key": "professional",
+          "title": "Experience",
+          "entries": [
+            {
+              "org": "Marlowe Kent & Co.",
+              "location": "New York, NY",
+              "date": "July 2024 – Present",
+              "role": "Associate, Industrials M&A",
+              "bullets": [
+                "Led day-to-day execution of the $1.8 billion sale of Calloway Fluid Systems: ran the operating model, managed 3 analysts and coordinated diligence with 11 bidders; closed at 12.4x EBITDA, 1.5 turns above the initial range",
+                "Built the LBO and financing model for the $2.4 billion take-private of Norvik Packaging, sizing $1.5 billion of debt across term loan and notes; the sponsor won a 4-party auction",
+                "Prepared the valuation and board presentation for Selden Corp.'s $640 million acquisition of Brightline Rail Services, including a synergy case of $28 million that the board adopted",
+                "Pitched 6 sponsor-owned industrial companies with sector coverage; two engagements followed in 2026",
+                "Recruit and train incoming analysts; run the group's modeling boot camp for 14 summer analysts"
+              ]
+            },
+            {
+              "org": "Marlowe Kent & Co.",
+              "location": "New York, NY",
+              "date": "July 2021 – June 2024",
+              "role": "Analyst, Industrials M&A (promoted early to Associate)",
+              "bullets": [
+                "Drafted the CIM, model and management presentation for the $420 million sale of Westmark Aerospace Components; received 9 first-round bids and closed with a PE sponsor",
+                "Built the credit model and rating agency materials for Varden Building Products' $900 million refinancing, which cut annual interest cost by $11 million",
+                "Ran comparables and precedent analyses for 20+ pitches and 4 fairness opinions",
+                "Ranked in the top bucket of the analyst class in 2022 and 2023 reviews"
+              ]
+            },
+            {
+              "org": "Ellery Ford Valuation Advisors",
+              "location": "Boston, MA",
+              "date": "June 2020 – August 2020",
+              "role": "Summer Analyst, Valuation Services",
+              "bullets": [
+                "Built purchase price allocations for 3 acquisitions with enterprise values of $60 million to $310 million, valuing customer relationships and trade names",
+                "Wrote the industry section of a goodwill impairment report for a specialty retailer"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Carrow University",
+              "location": "Providence, RI",
+              "date": "May 2021",
+              "degree": "Bachelor of Science in Economics, Minor in Mathematics",
+              "gpa": "3.78/4.00",
+              "details": [
+                [
+                  "Honors",
+                  "Magna cum laude; Carrow Investment Club Vice President"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Additional",
+          "rows": [
+            [
+              "Licenses",
+              "FINRA Series 79 and 63"
+            ],
+            [
+              "Technical",
+              "Excel (LBO, merger, three-statement and credit models), Capital IQ, FactSet, PitchBook, Bloomberg"
+            ],
+            [
+              "Interests",
+              "Half-marathons, woodworking, volunteer tax preparation (VITA, 4 seasons)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "nathaniel-brisco",
+      "grade": 6,
+      "layoutGroup": "C",
+      "qualityLevel": "mid",
+      "financeRole": "Investment Banking Associate (corporate development senior analyst at a mid-size company; career changer from industry, non-target school)",
+      "template": "Cover-style one-page PDF: name and headline at the left with the contact block stacked at the right, a shaded Profile summary and a Selected Transactions table; the experience entries follow the table with no heading above them; firm names in capitals",
+      "layout": "cover-summary-pdf",
+      "pageCount": 1,
+      "headline": "Corporate Development & FP&A",
+      "intentionalIssues": [
+        "Generic profile summary ('Results-driven finance professional')",
+        "Mostly process bullets; the $48 million acquisition model is the one real result",
+        "FP&A role describes reporting duties only",
+        "Deal table has only two small corporate deals"
+      ],
+      "expectedAtsRisks": [
+        "No section heading above the experience entries: they follow the Selected Transactions table directly",
+        "Contact block stacked at the right of the name",
+        "Two titles at one firm under a single employer line"
+      ],
+      "contact": {
+        "name": "Nathaniel Brisco",
+        "location": "Chicago, IL",
+        "phone": "(312) 555-0147",
+        "email": "nate.brisco@example.com",
+        "link": "linkedin.com/in/example-nathaniel-brisco"
+      },
+      "sections": [
+        {
+          "key": "summary",
+          "title": "Profile",
+          "rows": [
+            [
+              "",
+              "Results-driven finance professional with six years of FP&A and corporate development experience at a logistics company. Strong analytical and communication skills, with a passion for M&A and a proven ability to work cross-functionally in a fast-paced environment."
+            ]
+          ]
+        },
+        {
+          "key": "transactions",
+          "title": "Selected Transactions",
+          "table": {
+            "columns": [
+              "Year",
+              "Transaction",
+              "Value",
+              "Role"
+            ],
+            "rows": [
+              [
+                "2025",
+                "Acquisition of a regional fleet maintenance provider",
+                "$48m",
+                "Built acquisition model; supported diligence"
+              ],
+              [
+                "2024",
+                "Divestiture of a non-core freight brokerage unit",
+                "$15m",
+                "Prepared data room and buyer Q&A"
+              ]
+            ]
+          }
+        },
+        {
+          "key": "professional",
+          "title": "Experience",
+          "heading": false,
+          "entries": [
+            {
+              "org": "Kestrel Logistics Inc.",
+              "location": "Chicago, IL",
+              "date": "Mar 2023 – Present",
+              "role": "Senior Analyst, Corporate Development",
+              "bullets": [
+                "Built the acquisition model for the $48 million purchase of a fleet maintenance provider, which closed in 2025",
+                "Supported the integration team with synergy tracking after the acquisition",
+                "Responsible for the monthly M&A pipeline report to the CFO",
+                "Assisted with buyer outreach and the data room for the sale of a freight brokerage unit",
+                "Worked with investment bankers and lawyers on transaction documents"
+              ]
+            },
+            {
+              "org": "Kestrel Logistics Inc.",
+              "location": "Chicago, IL",
+              "date": "Jul 2020 – Feb 2023",
+              "role": "Financial Analyst, FP&A",
+              "bullets": [
+                "Prepared monthly budget-to-actual variance reports for the operations division",
+                "Helped build the annual operating plan and quarterly forecasts",
+                "Created dashboards in Power BI for senior management"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Prairie Ridge University",
+              "location": "Normal, IL",
+              "date": "May 2020",
+              "degree": "Bachelor of Business Administration, Finance",
+              "gpa": "3.41/4.00",
+              "details": []
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills",
+          "rows": [
+            [
+              "Technical",
+              "Excel, PowerPoint, Power BI, Hyperion, Capital IQ"
+            ],
+            [
+              "Training",
+              "Online M&A modeling certificate (2025)"
+            ],
+            [
+              "Interests",
+              "Chicago Bears, home brewing, travel"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "courtney-vail",
+      "grade": 3,
+      "layoutGroup": "C",
+      "qualityLevel": "weak",
+      "financeRole": "Private Equity or Investment Banking Analyst (real estate agent and former personal banker; career changer)",
+      "template": "Cover-style one-page PDF: name and headline at the left with the contact block stacked at the right, a shaded Profile summary and a Selected Transactions table padded with vague items, then the experience; firm names in capitals",
+      "layout": "cover-summary-pdf",
+      "pageCount": 1,
+      "headline": "Finance & Real Estate Professional",
+      "intentionalIssues": [
+        "Buzzword profile ('dynamic', 'proven track record', 'synergy') with no evidence",
+        "Selected Transactions padded with home sales and mortgage approvals valued 'Various'",
+        "Personal banker title described only by vague duties ('Exceeded goals')",
+        "No numbers tied to any analysis; no modeling or valuation work",
+        "No GPA; psychology degree",
+        "Typos ('negociated', 'recieved', 'clients needs')"
+      ],
+      "expectedAtsRisks": [
+        "Contact block stacked at the right of the name",
+        "Summary box and a transactions table before the experience entries",
+        "Mixed date formats ('2022 – Present', '06/2019 - 12/2021')"
+      ],
+      "contact": {
+        "name": "Courtney Vail",
+        "location": "Phoenix, AZ",
+        "phone": "(602) 555-0181",
+        "email": "courtneysellsphx@example.com",
+        "link": ""
+      },
+      "sections": [
+        {
+          "key": "summary",
+          "title": "Profile",
+          "rows": [
+            [
+              "",
+              "Dynamic and results-oriented professional with a proven track record of closing deals and building relationships. Passionate about finance, investing and creating synergy. Looking to leverage my negotiation and sales expertise in a private equity or investment banking role."
+            ]
+          ]
+        },
+        {
+          "key": "transactions",
+          "title": "Selected Transactions",
+          "table": {
+            "columns": [
+              "Year",
+              "Transaction",
+              "Value",
+              "Role"
+            ],
+            "rows": [
+              [
+                "2022-2026",
+                "Multiple residential home sales",
+                "Various",
+                "Listing and buyer agent"
+              ],
+              [
+                "2020",
+                "Helped clients get approved for mortgages",
+                "Various",
+                "Personal banker"
+              ]
+            ]
+          }
+        },
+        {
+          "key": "professional",
+          "title": "Work History",
+          "entries": [
+            {
+              "org": "Desert Bloom Realty",
+              "location": "Phoenix, AZ",
+              "date": "2022 – Present",
+              "role": "Real Estate Agent",
+              "bullets": [
+                "Closed many residential deals for buyers and sellers",
+                "Expert negociator who always puts the clients needs first",
+                "Marketed listings on social media and hosted open houses"
+              ]
+            },
+            {
+              "org": "Saguaro Community Bank",
+              "location": "Tempe, AZ",
+              "date": "06/2019 - 12/2021",
+              "role": "Personal Banker",
+              "bullets": [
+                "Opened accounts and sold credit cards to customers",
+                "Exceeded goals and recieved recognition from management",
+                "Helped customers with loans and other banking needs"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Cactus Valley University",
+              "location": "Tempe, AZ",
+              "date": "2019",
+              "degree": "B.A. Psychology",
+              "gpa": "",
+              "details": []
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills",
+          "rows": [
+            [
+              "",
+              "Negotiation, Sales, Customer Relationship Management, Social Media, Microsoft Office, Arizona Real Estate License"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "aisha-rahimi",
+      "grade": 10,
+      "layoutGroup": "D",
+      "qualityLevel": "strong",
+      "financeRole": "Investment Banking Analyst, full-time (rising senior, class of 2027; return offer accepted, recruiting for a healthcare group)",
+      "template": "Centered 'elegant' PDF in Georgia: centered name and contact line, section titles centered between two rules, each entry centered as employer, then title and city, then dates on their own line; bullets full width",
+      "layout": "centered-pdf",
+      "pageCount": 1,
+      "intentionalIssues": [],
+      "expectedAtsRisks": [
+        "Every entry line is centered; dates sit alone on a third centered line",
+        "Section titles drawn between two rules"
+      ],
+      "contact": {
+        "name": "Aisha Rahimi",
+        "location": "Boston, MA",
+        "phone": "(617) 555-0128",
+        "email": "aisha.rahimi@example.com",
+        "link": "linkedin.com/in/example-aisha-rahimi"
+      },
+      "sections": [
+        {
+          "key": "education",
+          "title": "Education",
+          "entries": [
+            {
+              "org": "Easton College",
+              "location": "Boston, MA",
+              "date": "May 2027",
+              "degree": "B.A. in Economics and Mathematics",
+              "gpa": "3.94/4.00",
+              "details": [
+                [
+                  "Honors",
+                  "Phi Beta Kappa (junior year); Easton Scholar (top 1% of class)"
+                ],
+                [
+                  "Coursework",
+                  "Corporate Finance, Health Economics, Real Analysis, Accounting for Decision Making"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "key": "professional",
+          "title": "Experience",
+          "entries": [
+            {
+              "org": "Corrigan Sloane & Co.",
+              "location": "New York, NY",
+              "date": "Jun 2026 – Aug 2026",
+              "role": "Investment Banking Summer Analyst, Healthcare",
+              "bullets": [
+                "Built the merger model for a public healthcare services company's $3.1 billion acquisition of a specialty pharmacy operator, showing 6% EPS accretion in year two; the deal was announced in September",
+                "Ran the DCF and LBO analyses for a $750 million sell-side process for a physician practice platform that drew 5 second-round bids",
+                "Wrote the industry and financial sections of a 60-page CIM; accepted a full-time return offer"
+              ]
+            },
+            {
+              "org": "Thistle Point Capital",
+              "location": "Boston, MA",
+              "date": "Jan 2026 – May 2026",
+              "role": "Private Equity Intern (part-time)",
+              "bullets": [
+                "Built the returns model for a $120 million add-on to a dental services platform at 5.25x leverage and a 24% base-case IRR; the deal closed in May",
+                "Interviewed 12 practice owners and summarized reimbursement risk in the investment committee memo"
+              ]
+            },
+            {
+              "org": "Marbury Lane Securities",
+              "location": "Boston, MA",
+              "date": "Jun 2025 – Aug 2025",
+              "role": "Equity Research Summer Intern, Healthcare Services",
+              "bullets": [
+                "Built earnings models for 6 covered managed-care companies and co-wrote an initiation report on a home health operator",
+                "Created a Medicare Advantage enrollment tracker the team cited in 3 published notes"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leadership",
+          "title": "Leadership",
+          "entries": [
+            {
+              "org": "Easton Healthcare Investment Club",
+              "location": "Boston, MA",
+              "date": "Sep 2024 – Present",
+              "role": "President",
+              "bullets": [
+                "Lead 38 members; rebuilt the analyst training program and placed 1st of 40 teams at the 2026 Northeast Healthcare Stock Pitch"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "skills",
+          "title": "Skills & Interests",
+          "rows": [
+            [
+              "Technical",
+              "Excel (merger, LBO and DCF models), PowerPoint, Capital IQ, FactSet, R"
+            ],
+            [
+              "Languages",
+              "Farsi (native), French (proficient)"
+            ],
+            [
+              "Interests",
+              "Persian calligraphy, trail running, volunteer EMT (120 hours)"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
