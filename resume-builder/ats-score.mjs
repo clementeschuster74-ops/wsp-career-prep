@@ -18,19 +18,20 @@ export function atsMarkup(ats, { escapeHtml, fieldAction }) {
   const fields = Array.isArray(ats.fields) ? ats.fields : [];
   const misses = fields.filter(field => !field.ok);
   const read = fields.filter(field => field.ok);
-  return `<section class="ats-section" aria-labelledby="ats-parts-title">
-    <h4 id="ats-parts-title">How your score adds up</h4>
-    ${ats.explanation ? `<p class="ats-note">${escapeHtml(ats.explanation)}</p>` : ''}
-    <dl class="ats-parts">${(ats.components || []).map(part => `<div>
-      <dt>${escapeHtml(part.label)}</dt><dd class="ats-points">${Number(part.earned)} / ${Number(part.max)}</dd>
-      ${part.summary ? `<dd class="ats-part-summary">${escapeHtml(part.summary)}</dd>` : ''}</div>`).join('')}</dl>
-  </section>
-  ${fields.length ? `<section class="ats-section" aria-labelledby="ats-read-title">
+  // What to fix comes first; the scoring method stays one tap away.
+  return `${fields.length ? `<section class="ats-section" aria-labelledby="ats-read-title">
     <h4 id="ats-read-title">What an ATS reads from your PDF</h4>
     <p class="ats-note">${misses.length ? `${misses.length} of ${fields.length} fields were not read as you wrote them.` : `All ${fields.length} fields were read as you wrote them.`}</p>
     ${misses.length ? `<ul class="ats-fields">${misses.map(row).join('')}</ul>` : ''}
-    ${read.length ? `<details class="ats-read"${misses.length ? '' : ' open'}><summary>Read as written (${read.length})</summary><ul class="ats-fields">${read.map(row).join('')}</ul></details>` : ''}
-  </section>` : ''}`;
+    ${read.length ? `<details class="ats-read"><summary>Read as written (${read.length})</summary><ul class="ats-fields">${read.map(row).join('')}</ul></details>` : ''}
+  </section>` : ''}
+  <section class="ats-section" aria-labelledby="ats-parts-title">
+    <h4 id="ats-parts-title">How your score adds up</h4>
+    <dl class="ats-parts">${(ats.components || []).map(part => `<div>
+      <dt>${escapeHtml(part.label)}</dt><dd class="ats-points">${Number(part.earned)} / ${Number(part.max)}</dd>
+      ${part.summary ? `<dd class="ats-part-summary">${escapeHtml(part.summary)}</dd>` : ''}</div>`).join('')}</dl>
+    ${ats.explanation ? `<details class="ats-read"><summary>How it’s scored</summary><p class="ats-note">${escapeHtml(ats.explanation)}</p></details>` : ''}
+  </section>`;
 }
 
 // "Required 4/6 · Preferred 2/3"; groups without requirements are left out.

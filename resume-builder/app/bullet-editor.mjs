@@ -363,10 +363,11 @@ export function bindBulletEditors(root, { getNode, getScope, save, split, beginE
     if (!input) return;
     event.preventDefault(); event.stopPropagation();
     const text = (event.clipboardData || event.dataTransfer)?.getData("text/plain") || "";
-    const editor = input.closest(".bullet-rich-editor"), lines = text.replace(/\r\n?/g, "\n").split("\n");
+    // Blank lines (and the trailing newline Word and Docs add) never become empty bullets.
+    const editor = input.closest(".bullet-rich-editor"), lines = text.replace(/\r\n?/g, "\n").split("\n").filter(line => line.trim());
     try {
       if (type === "paste" && lines.length > 1) splitBullet(editor, lines, lines.at(-1).length);
-      else { capture(editor); command(editor, "insertText", text.replace(/[\r\n]+/g, " ")); }
+      else { capture(editor); command(editor, "insertText", lines.join(" ")); }
     } catch (error) { report(editor, error); }
   });
   const cleanup = () => controller.abort();
