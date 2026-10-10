@@ -384,8 +384,8 @@ button.secondary, .tailor-posting-link {
 .coach-starters:disabled button { color: var(--color-muted-foreground); cursor: not-allowed; }
 #coach-panel-ask #ai-configuration { padding: 0 8px; font-size: 14px; color: var(--color-muted-foreground); }
 #download-review { width: 100%; margin-top: 8px; }
-/* Drag label: an invalid drop reads as an error chip and its hint wraps instead of truncating. */
-#resume-drag-label[data-valid="false"] { opacity: 1; border: 1px solid currentColor; background: var(--color-surface); color: var(--color-danger); white-space: normal; text-overflow: clip; }
+/* Drag label: shown only to say why a drop can't land here, as an error chip whose hint wraps. */
+#resume-drag-label { border: 1px solid currentColor; background: var(--color-surface); color: var(--color-danger); white-space: normal; text-overflow: clip; }
 
 /* Resume Builder score card: resume score + skill match rings, breakdown, PDF read-back, job match.
    Scoped to #panel-score, #preview-score and the Review tab; nothing here reaches Networking. */

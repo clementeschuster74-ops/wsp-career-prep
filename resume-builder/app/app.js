@@ -6257,13 +6257,10 @@ function paintReorder(drag, scroll = false, elapsed = 16) {
     marker.dataset.position = position;
     marker.dataset.targetId = drag.destination.node.dataset.draggableNode;
   }
+  // The insertion line is the drag cue; the label only explains why the item can't land here.
   const label = $("#resume-drag-label");
-  label.textContent = drag.destination?.unchanged ? "Current position" : drag.destination?.position === "inside"
-    ? `Move into ${nodeName(drag.destination.parentId)}` : drag.destination
-      ? `${drag.destination.position === "before" ? "Before" : "After"} ${nodeName(drag.destination.node.dataset.draggableNode)}`
-      : `Moving ${nodeName(drag.nodeId)}`;
-  if (!drag.destination && document.elementFromPoint(drag.x, drag.y)?.closest("#editor-panels, .paper-stage")) label.textContent = dragHint(drag.nodeId);
-  label.dataset.valid = String(Boolean(drag.destination));
+  label.textContent = !drag.destination && document.elementFromPoint(drag.x, drag.y)?.closest("#editor-panels, .paper-stage") ? dragHint(drag.nodeId) : "";
+  label.hidden = !label.textContent;
   label.style.left = `${Math.max(8, Math.min(drag.x + 16, innerWidth - label.offsetWidth - 8))}px`;
   label.style.top = `${Math.max(8, Math.min(drag.y + 18, innerHeight - label.offsetHeight - 8))}px`;
 }
@@ -6278,9 +6275,6 @@ function activateReorder(drag) {
   drag.capture.setPointerCapture(drag.pointerId);
   selectReorderNode(drag, drag.nodeId);
   document.body.classList.add("is-reordering");
-  const label = $("#resume-drag-label");
-  label.textContent = nodeName(drag.nodeId);
-  label.hidden = false;
   const tick = time => {
     if (reorderDrag !== drag) return;
     paintReorder(drag, true, Math.min(32, time - (drag.lastFrame || time - 16)));
