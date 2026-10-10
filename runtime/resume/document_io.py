@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from base64 import b64decode
 from copy import deepcopy
+from functools import lru_cache
 import hashlib
 from io import BytesIO
 from html import escape
@@ -606,12 +607,21 @@ def bullet_line_count(text: str, level: int = 0, presentation: dict | None = Non
 def bullet_pdf_layout(resume: dict, node_id: str) -> dict:
     """Measure glyph advances from the actual export draw path, in physical points."""
     node, _ = find_node(resume, node_id)
+    if node.get("type") != "bullet":
+        return {"measurable": False, "lines": 0, "horizontalOverflow": False, "forcedWordBreak": False}
+    # Each measurement renders and re-parses a PDF; unchanged bullets reuse it between analyses.
+    return dict(_bullet_pdf_layout(node.get("text", ""), node.get("level", 0), json.dumps(node.get("formatting"), sort_keys=True),
+                                   json.dumps(_presentation(resume), sort_keys=True)))
+
+
+@lru_cache(maxsize=512)
+def _bullet_pdf_layout(text: str, level: int, formatting: str, presentation: str) -> dict:
+    node = {"id": "bullet", "type": "bullet", "text": text, "level": level, "formatting": json.loads(formatting)}
     result = {"measurable": False, "lines": 0, "horizontalOverflow": False, "forcedWordBreak": False}
-    text = node.get("text", "")
-    if node.get("type") != "bullet" or not text.strip() or _is_bullet_guide(text) or text != text.strip() or re.search(r"[\r\n\t]", text):
+    if not text.strip() or _is_bullet_guide(text) or text != text.strip() or re.search(r"[\r\n\t]", text):
         return result
     output = BytesIO()
-    renderer = _PdfRenderer(output, _presentation(resume))
+    renderer = _PdfRenderer(output, json.loads(presentation))
     left = renderer.left + renderer.spacing["subBulletInsetPt" if node.get("level") == 1 else "bulletInsetPt"]
     width = renderer.right - left
     renderer.bullet(node, first=True)
@@ -1846,6 +1856,7 @@ def audit_with_page_fit(
     *,
     applied_safe_fixes: list[dict] | None = None,
     source_findings: list[dict] | None = None,
+    keep_pdf: bool = False,
 ) -> dict:
     audit = deterministic_resume_audit(
         resume,
@@ -1878,8 +1889,10 @@ def audit_with_page_fit(
                 "question": "Shorten with only supported facts to stay within the rendered-line limit.",
             })
     try:
-        build_pdf(resume)
-        build_docx(resume)
+        # The PDF renderer is the only fit check; DOCX export runs the same check itself.
+        pdf = build_pdf(resume)
+        if keep_pdf:
+            audit["pdf"] = pdf  # for the ATS read-back; the caller removes it before sending JSON
         audit["pageFit"] = {
             "status": "verified",
             "blocking": False,
