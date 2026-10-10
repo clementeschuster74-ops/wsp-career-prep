@@ -21,6 +21,12 @@ assert.match(html, /<em>Nothing<\/em>/);
 assert.match(html, /1 of 2 fields were not read/);
 assert.ok(html.indexOf('ats-read-title') < html.indexOf('ats-parts-title'), 'what to fix comes before the scoring method');
 assert.equal(atsMarkup(undefined, { escapeHtml, fieldAction }), '');
+// Parts the importer couldn't read (ok null) are not checked: neutral, editable, and left out of the read-back count.
+const unread = atsMarkup({ ...ats, fields: [...ats.fields, { group: 'contact', label: 'Name', expected: 'Jordan Example', read: null, ok: null, cause: "Couldn't read from your file", nodeId: 'p1', field: 'name' }] }, { escapeHtml, fieldAction });
+assert.match(unread, /data-ok="null">\s*<p class="ats-field-label"><strong>Name<\/strong><span>Not checked<\/span>/);
+assert.match(unread, /<dd>Jordan Example<\/dd><\/div><\/dl>/, 'shows what the resume holds, no read-back line');
+assert.match(unread, /We couldn’t read your contact details from the file, so it wasn’t checked\. 1 of 2 checked fields were read as you wrote them\./);
+assert.equal(unread.match(/Edit field/g).length, 2);
 
 const match = {
   score: 60,

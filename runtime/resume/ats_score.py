@@ -24,7 +24,8 @@ SINGLE_DATE = re.compile(
     rf"(?:expected\s+)?(?:(?P<month>{MONTH_PATTERN})\.?(?:\s+|/)(?P<year>\d{{4}})|(?P<mm>\d{{1,2}})[/.](?P<mmyear>\d{{4}})|(?P<isoyear>\d{{4}})-(?P<iso>\d{{2}})"
     rf"|(?P<season>spring|summer|fall|autumn|winter)\s+(?P<seasonyear>\d{{4}})|(?P<only>\d{{4}}))", re.I)
 BAD_GLYPHS = re.compile(r"\(cid:\d+\)|�|[\ue000-\uf8ff]")
-# A part the importer couldn't read from the uploaded file is shown as such, never charged as missing.
+# A part the importer couldn't read from the uploaded file is shown as such, never charged as missing: its rows keep
+# what the resume holds now and are not checked (ok None).
 UNREAD = "Couldn't read from your file"
 DATE_HINT = "write Month YYYY, or a range such as Jun 2026 – Aug 2026 or Sep 2024 – Present"
 EXPLANATION = ("We export your resume to PDF, read that file back with this app's resume parser and compare what was "
@@ -91,7 +92,8 @@ def _contact(resume: dict, parsed: dict | None, rows: list) -> dict:
     personal = next((entry for section in resume["sections"] if section["type"] == "personal" and section["id"] in visible
                      for entry in section.get("entries", []) if entry["id"] in visible), None)
     if "contact" in unread_parts(resume):
-        rows.extend(_row("contact", label, None, None, False, UNREAD, personal and personal["id"], personal and field) for field, label, _ in CONTACT_FIELDS)
+        rows.extend(_row("contact", label, (personal or {}).get(field, "").strip() or None, None, None, UNREAD, personal and personal["id"], personal and field)
+                    for field, label, _ in CONTACT_FIELDS)
         return _component("contact", "Contact", 0, 15, UNREAD)
     read = next((entry for section in (parsed or {}).get("sections", []) if section["type"] == "personal"
                  for entry in section.get("entries", [])), {})
@@ -129,7 +131,7 @@ def _sections(resume: dict, text: str, rows: list) -> dict:
     lines = {_heading_key(line) for line in text.splitlines()}
     # References are a content finding (references-line), not charged again as an unknown heading.
     unread = [section for section in resume["sections"] if section["id"] in unread_parts(resume)]
-    rows.extend(_row("section", f"{section.get('title') or 'Untitled'} heading", None, None, False, UNREAD, section["id"], "title") for section in unread)
+    rows.extend(_row("section", f"{section.get('title') or 'Untitled'} heading", section.get("title") or None, None, None, UNREAD, section["id"], "title") for section in unread)
     sections = [section for section in resume["sections"] if section["type"] != "personal" and not section.get("hidden") and section not in unread
                 and _has_text(section) and not re.fullmatch(r"references?", section.get("title", "").strip(), re.I)]
     ok_count = 0
