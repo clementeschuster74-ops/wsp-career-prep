@@ -305,4 +305,58 @@ doc.add_paragraph("Built the returns model for a $540 million sale", style="List
 raw = io.BytesIO()
 doc.save(raw)
 assert entries(document_io.import_docx(raw.getvalue(), "rows.docx")) == [("Halvard Brothers", "Analyst, Energy Group", "Jul 2023 - Present")]
+
+# 12. A firm description between the employer and its titles, promotions under one employer, 'Employer, Town',
+# school-leaving qualifications, all-caps undated employers, rule lines, a generic heading over schools, acronyms.
+resume = import_text(head + "EXPERIENCE\nHALVARD PARTNERS\tNew York, NY\nIndependent investment bank advising industrial companies on sales and financings\n"
+                     "Associate, Mergers & Acquisitions\tJul 2021 – Jun 2023\n• Ran execution of a sale\nAnalyst\tJul 2019 – Jun 2021\n• Built models\n"
+                     "Kessler Bank AG, Basel\nIntern, Treasury\t02.2018 – 07.2018\n• Booked payments\n"
+                     "----------\nWORK HISTORY\n----------\nRIDGE MOTORS, DAYTON, OH\nSALES ASSOCIATE\n  * Sold cars\n"
+                     "Where I Studied\nHartsmere University, Bristol\nBSc Economics\t2018 – 2021\nIT SKILLS\nExcel, SAP\n"
+                     "EDUCATION\n2012 – 2018\tMatura (bilingual German/English)\n\tKantonsschule Lindenhof, Zug", preserve_unmapped=True)
+assert entries(resume) == [("HALVARD PARTNERS", "Associate, Mergers & Acquisitions", "Jul 2021 - Jun 2023"), ("HALVARD PARTNERS", "Analyst", "Jul 2019 - Jun 2021"),
+                           ("Kessler Bank AG", "Intern, Treasury", "02.2018 - 07.2018"), ("RIDGE MOTORS", "SALES ASSOCIATE", ""),
+                           ("Hartsmere University", "BSc Economics", "2018 - 2021"), ("Kantonsschule Lindenhof", "Matura (bilingual German/English)", "2012 - 2018")], entries(resume)
+assert [section["title"] for section in resume["sections"]][-3:] == ["Where I Studied", "IT Skills", "Education"] and "-----" not in json.dumps(resume)
+assert fields(resume)[2][0]["bullets"][0]["text"].startswith("Independent investment bank")
+mixed = import_text(head + "Things I Built\nHartsmere University, Bristol\t2018 – 2021\n• Ran the trading club\nRisk dashboard - Northgate Capital\t2021 – 2022\n• Built alerts",
+                    preserve_unmapped=True)  # a school and a role under one unknown heading: one kind of section
+assert [section["type"] for section in mixed["sections"]] == ["personal", "experience"], [section["type"] for section in mixed["sections"]]
+# A Word text-box header (DrawingML with its VML fallback) is read once.
+doc = Document()
+box = doc.add_paragraph()._p
+W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+content = "".join(f'<w:p><w:r><w:t>{line}</w:t></w:r></w:p>' for line in (NAME, f"{CITY} | {PHONE} | {EMAIL}"))
+from lxml import etree
+box.append(etree.fromstring(f'<w:r xmlns:w="{W}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:AlternateContent>'
+                            f'<mc:Choice Requires="wps"><w:drawing><w:txbxContent>{content}</w:txbxContent></w:drawing></mc:Choice>'
+                            f'<mc:Fallback><w:pict><w:txbxContent>{content}</w:txbxContent></w:pict></mc:Fallback></mc:AlternateContent></w:r>'))
+doc.add_paragraph("EXPERIENCE")
+doc.add_paragraph("Kessler & Wray CPAs\tDayton, OH")
+doc.add_paragraph("Audit Intern\tMay 2026 – Aug 2026")
+raw = io.BytesIO()
+doc.save(raw)
+resume = document_io.import_docx(raw.getvalue(), "box.docx")
+assert (fields(resume)[0]["name"], fields(resume)[0]["email"]) == (NAME, EMAIL) and json.dumps(resume).count(EMAIL) == 1, fields(resume)[0]
+# A design-template PDF with icon-font glyphs before contact items; a Europass-style label column beside the content.
+raw = io.BytesIO()
+pdf = canvas.Canvas(raw, pagesize=(595, 842))
+pdf.setFont("Helvetica-Bold", 18); pdf.drawString(40, 800, NAME)
+x = 40
+for icon, item in (("%", CITY), (")", PHONE), ("*", EMAIL)):
+    pdf.setFont("ZapfDingbats", 9); pdf.drawString(x, 780, icon)
+    pdf.setFont("Helvetica", 9); pdf.drawString(x + 12, 780, item); x += 12 + pdf.stringWidth(item, "Helvetica", 9) + 14
+rows = [("WORK EXPERIENCE", ""), ("03/2023 – Present", "Junior Fixed Income Analyst"), ("", "Valdora Asset Management SGR, Milan (Italy)"),
+        ("", "Preparation of monthly reports for institutional clients"), ("", "Monitoring of credit ratings for the investment-grade universe"),
+        ("09/2021 – 02/2022", "Intern, Treasury and Capital Markets"), ("", "Banca Orsenigo Privata, Como (Italy)"),
+        ("", "Reconciliation of securities transactions in the back-office system"), ("EDUCATION AND TRAINING", ""),
+        ("09/2017 – 07/2020", "Bachelor's Degree in Economics and Management"), ("", "Università Castelbarco, Milan (Italy)")]
+for y, (label, text) in enumerate(rows):
+    pdf.setFont("Helvetica", 9); pdf.drawRightString(150, 740 - 16 * y, label); pdf.drawString(170, 740 - 16 * y, text)
+pdf.save()
+resume, _ = document_io._parse_pdf(raw.getvalue(), "europass.pdf", fit=False)
+assert (fields(resume)[0]["email"], fields(resume)[0]["phone"], fields(resume)[0]["address"]) == (EMAIL, PHONE, CITY), fields(resume)[0]
+assert entries(resume) == [("Valdora Asset Management SGR", "Junior Fixed Income Analyst", "03/2023 - Present"),
+                           ("Banca Orsenigo Privata", "Intern, Treasury and Capital Markets", "09/2021 - 02/2022"),
+                           ("Università Castelbarco", "Bachelor's Degree in Economics and Management", "09/2017 - 07/2020")], entries(resume)
 print("Resume import checks passed.")

@@ -895,6 +895,7 @@ CHECKLIST_RULES = (
     ("informal-present", "review", "Current roles end in “Present”", "experience"),
     ("date-order", "structure", "Date ranges run forward", "experience"),
     ("year-only-date", "structure", "Role dates show months", "experience"),
+    ("two-digit-year", "structure", "Dates show four-digit years", "dates"),
     ("missing-experience-bullets", "structure", "Started roles include evidence bullets", "started-experience"),
     ("missing-skills", "structure", "Skills provided", "always"),
     ("placeholder-content", "structure", "No unfinished placeholders", "text"),
@@ -908,6 +909,7 @@ CHECKLIST_RULES = (
     ("summary-fluff", "language", "No generic self-descriptions", "text"),
     ("skills-stuffing", "language", "Focused skills list without repeats", "text"),
     ("references-line", "language", "No references line", "text"),
+    ("personal-details", "language", "No date of birth, nationality or marital status", "text"),
     ("space-before-punctuation", "language", "Punctuation spacing", "text"),
     ("degree-capitalization", "language", "Official degree capitalization review", "education"),
     ("honors-capitalization", "language", "Official honor capitalization review", "text"),
@@ -1127,6 +1129,16 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
                 if not bullets and not experience_starts_in_future(entry, today):
                     issues.append(_issue("missing-experience-bullets", "major", entry["id"], "role", "Experience has no evidence bullets", "The role is listed without responsibilities, output, or impact.", "Add one or two evidence-backed bullets.", 6))
             evidence_bullets.extend(bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip())
+    # Two-digit years ('Jun ’26', '06/26') read back as dates, but recruiters and some ATSs misread them: once per resume.
+    fmt = resolve_design(resume.get("presentation") or {})["format"]
+    dated = [entry for section in sections for entry in section.get("entries", [])
+             if not entry.get("hidden") and entry.get("type") in {"education", "experience"} and entry.get("date", "").strip()]
+    typed = next((entry for entry in dated if re.search(r"['’]\d{2}\b|\b\d{1,2}/\d{2}(?!\d)", entry["date"])), None)
+    two_digit = typed or (dated[0] if dated and fmt["dateStyle"] == "shortYear" else None)
+    if two_digit:
+        issues.append(_issue("two-digit-year", "minor", two_digit["id"], "date", "Write four-digit years",
+                             f"“{display_entry_date(two_digit, fmt)}” has a two-digit year, which recruiters and some ATSs misread.",
+                             "Write the full year, such as Jun 2026." if typed else "Choose a date style with four-digit years in Design.", 3))
 
     visible_ids = visible_node_ids(resume)
     for node, parent in iter_nodes(resume):
@@ -1177,7 +1189,10 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         issues.append(missing_section_issue("missing-education-section", "critical", "education", "Education", "Early-career finance resumes normally need education.", 8))
     if not visible_experiences:
         issues.append(missing_section_issue("missing-experience-section", "critical", "experience", "Professional experience", "No visible professional experience was found.", 12))
-    if not any(section["type"] == "skills" and re.search(r"skills|tool|technical|languages", section.get("title", ""), re.I) and any(not entry.get("hidden") and entry.get("value", "").strip() for entry in section.get("entries", [])) for section in sections):
+    # Skills count under a skills heading or as a skills-labelled row under any heading ('Additional Information' / 'Technical Skills: ...').
+    skill_word = r"skill|tool|technical|computer|software|programming|languages?|certific"
+    if not any(not row.get("hidden") and row.get("value", "").strip() and (re.search(skill_word, section.get("title", ""), re.I) or re.match(skill_word, row.get("label", "").strip(), re.I))
+               for section in sections for entry in section.get("entries", []) for row in [entry, *entry.get("details", [])]):
         issues.append(missing_section_issue("missing-skills", "major", "skills", "Skills", "Recruiter-searchable tools and languages are missing.", 5))
 
     consistency = consistency_analysis(resume)

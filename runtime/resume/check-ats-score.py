@@ -4,7 +4,7 @@ from copy import deepcopy
 import re
 
 from ats_score import ats_block, date_problem
-from document_io import audit_with_page_fit, build_pdf
+from document_io import _parse_pdf, audit_with_page_fit, build_pdf
 from resume_core import DEMO_LIBRARY, analyze_resume, blank_resume, canonical_resume, match_job, parse_job
 
 TODAY = "2026-10-10"
@@ -58,6 +58,15 @@ bare_contact = deepcopy(demo)
 section(bare_contact, "personal")["entries"][0].update(email="", phone="")
 result, rows = failed(bare_contact)
 assert earned(result, "contact") == 8 and {r["field"] for r in rows} == {"email", "phone"}, rows
+# A full street address flows the contact line onto a second line; the export exists and every detail reads back.
+addressed = deepcopy(demo)
+section(addressed, "personal")["entries"][0].update(address="Hohenzollernstrasse 117, 80796 Munich, Germany",
+                                                     email="lukas.maximilian.brenner@example.com", phone="+49 89 5550 1734", website="linkedin.com/in/example-lukas-maximilian-brenner")
+fit = audit_with_page_fit(addressed, keep_pdf=True)
+assert fit["pageFit"]["status"] == "verified" and fit["pdf"], fit["pageFit"]
+assert not any("Munich" in line and "lukas-maximilian" in line for line in _parse_pdf(fit["pdf"], "x.pdf", fit=False)[1].splitlines())  # it wrapped
+result = ats_block(addressed, fit["pdf"], 80, fit["pageFit"], TODAY)
+assert earned(result, "contact") == 15 and not [r for r in result["fields"] if r["group"] == "contact" and not r["ok"]], result["fields"][:6]
 nameless = deepcopy(demo)
 section(nameless, "personal")["entries"][0]["name"] = ""
 assert [(c["earned"], c["summary"]) for c in read_back(nameless)["components"]][0] == (11, "Name missing")
@@ -131,6 +140,37 @@ stray_score, stray = unplaced(avery, ["and presented the findings to the deal te
 half_score, half = unplaced(avery, [t["text"] for t in __import__("resume_core").text_fragments(avery)])
 assert stray["penalty"] == 3 and stray_score == clean - 3 and stray["message"].startswith("1 line in Text to review needs a section"), (stray_score, stray)
 assert half["penalty"] == 40 and half_score <= 39, (half_score, half)
+# Labelled personal details cost 4 once, wherever they sit; work authorization, prose and an Interests line don't.
+def personal_rows(*values, bullet=None):
+    resume = deepcopy(avery)
+    resume["sections"].append({"id": "sec-details", "type": "skills", "title": "Additional Information", "hidden": False, "entries": [
+        {"id": f"detail-{n}", "type": "labeled", "hidden": False, "label": label, "value": value} for n, (label, value) in enumerate(values)]})
+    if bullet:
+        next(e for s in resume["sections"] for e in s["entries"] if e.get("type") == "experience")["bullets"][0]["text"] = bullet
+    return [i for i in analyze_resume(resume, as_of=TODAY)["issues"] if i["rule"] == "personal-details"]
+
+
+details = personal_rows(("", "Date of birth: 14 March 1999 | Nationality: Swiss"), ("Marital status", "Single"))
+assert [i["penalty"] for i in details] == [4] and "date of birth" in details[0]["message"] and "marital status" in details[0]["message"], details
+assert [i["penalty"] for i in personal_rows(("", "Geburtsdatum: 14.03.1999"))] == [4]
+assert not personal_rows(("Work authorization", "Authorized to work in the US; no visa sponsorship required"), ("Interests", "Chess, hiking, jazz"),
+                         bullet="Built a funding model for a US national bank and its citizenship and immigration practice clients")
+# Skills count under a skills heading or as a skills-labelled row under any heading; Interests alone are not skills.
+def skills_finding(title, rows):
+    resume = deepcopy(avery)
+    resume["sections"] = [s for s in resume["sections"] if s["type"] != "skills"] + [{"id": "sec-extra", "type": "skills", "title": title, "hidden": False,
+        "entries": [{"id": f"row-{n}", "type": "labeled", "hidden": False, "label": label, "value": value} for n, (label, value) in enumerate(rows)]}]
+    return any(i["rule"] == "missing-skills" for i in analyze_resume(resume, as_of=TODAY)["issues"])
+
+
+assert not skills_finding("Additional Information", [("Technical Skills", "Excel, PowerPoint, Capital IQ"), ("Interests", "Chess")])
+assert not skills_finding("Skills, Activities & Interests", [("Activities", "Finance Club treasurer"), ("Interests", "Chess")])
+assert skills_finding("Interests", [("", "Chess, hiking, jazz")])
+# Common duty openers are weak openers, colon and noun forms ("Preparation of ...") included.
+for opener in ("Responsible for", "Duties included", "Involved in", "Tasks:", "Responsibilities included", "Support of the team in", "Preparation of"):
+    duty = deepcopy(avery)
+    next(e for s in duty["sections"] for e in s["entries"] if e.get("type") == "experience")["bullets"][0]["text"] = f"{opener} preparing client pitch materials"
+    assert any(i["rule"] == "weak-opener" and i["penalty"] == 3 for i in analyze_resume(duty, as_of=TODAY)["issues"]), opener
 # One inconsistency costs once, however many entries it touches.
 mixed = deepcopy(avery)
 for entry, written in zip((e for s in mixed["sections"] for e in s["entries"] if e.get("type") == "experience"), ("June 2024 – August 2024", "Jan 2023 – Mar 2023", "Sept 2022 – Dec 2022")):
@@ -145,10 +185,36 @@ analyze_resume(long_job, as_of=TODAY)
 assert __import__("time").perf_counter() - started < 10
 
 today = __import__("datetime").date(2026, 10, 10)
-for good in ("May 2024", "Sept. 2023", "07/2024", "2024", "Summer 2025", "Expected May 2027", "07/2024 - Present", "June 2023 – August 2023", "2022 to 2024"):
+for good in ("May 2024", "Sept. 2023", "07/2024", "2024", "Summer 2025", "Expected May 2027", "07/2024 - Present", "June 2023 – August 2023", "2022 to 2024", "2022-09 – present", "Jul ’24"):  # what the importer reads, and only that
     assert date_problem(good, today) is None, good
-assert date_problem("a while ago", today) == "not-a-date" and date_problem("Jul ’24", today) == "not-a-date"
+assert date_problem("a while ago", today) == "not-a-date" and date_problem("Q3 2026", today) == "not-a-date"
 assert date_problem("August 2024 – July 2024", today) == "reversed" and date_problem("July 2030 – Present", today) == "reversed"
+assert date_problem("2022-09 – 2021-03", today) == "reversed"
+# Every Design date style reads back; two-digit years cost 3 once as a content finding that names where the fix is.
+for style in ("long", "short", "numeric", "dotted", "shortYear", "slash", "year"):
+    styled = deepcopy(demo)
+    styled.setdefault("presentation", {}).setdefault("format", {})["dateStyle"] = style
+    assert not [r for r in failed(styled)[1] if r["field"] == "date"], style
+    two_digit = [i for i in analyze_resume(styled, as_of=TODAY)["issues"] if i["rule"] == "two-digit-year"]
+    assert [(i["penalty"], i["suggestion"]) for i in two_digit] == ([(3, "Choose a date style with four-digit years in Design.")] if style == "shortYear" else []), (style, two_digit)
+typed = deepcopy(demo)
+for entry in section(typed, "experience")["entries"][:2]:
+    entry["date"] = "Jun ’25 – Aug ’25"
+assert [(i["penalty"], i["suggestion"]) for i in analyze_resume(typed, as_of=TODAY)["issues"] if i["rule"] == "two-digit-year"] == [(3, "Write the full year, such as Jun 2026.")]
+# Our own export reads back what the import read: a date remark inside a title, a school-leaving qualification as the degree,
+# and a heading over an entry that names its own organization (recognized or not).
+own = deepcopy(demo)
+first_job = section(own, "experience")["entries"][0]
+first_job["role"] = "Senior Associate, Coverage (Associate 2021 – 2023)"
+first_job["date"] = "2022-09 – Present"
+school = section(own, "education")["entries"][0]
+school["degree"] = "A Levels: Mathematics (A*), Economics (A*), Physics (A)"
+leadership = next(s for s in own["sections"] if s["title"].lower().startswith("leadership"))
+for title, recognized in (("Positions of Responsibility", True), ("Things I Have Led", False)):
+    leadership["title"] = title
+    result, rows = failed(own)
+    assert [r["field"] for r in rows] == ([] if recognized else ["title"]), (title, rows)
+    assert earned(result, "entries") == 25, (title, result["components"])
 
 # Line-ending typography is reviewed, never deducted.
 bullet = next(b for e in section(demo, "experience")["entries"] for b in e.get("bullets", []) if b.get("type") == "bullet")
