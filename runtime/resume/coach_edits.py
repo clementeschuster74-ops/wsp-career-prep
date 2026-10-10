@@ -1008,7 +1008,7 @@ def generate(resume: dict, envelope: dict, visual: dict, limit: int, *, attempts
             payload = coach_completion(
                 SCHEMA, request, model_call=model_call, name="resume_coach_edits", instructions=POLICY,
                 max_output_tokens=8192, image=visual["image"], request_attempts=1,
-                reasoning_effort="none", timeout_seconds=min(20, remaining))
+                reasoning_effort="none", timeout_seconds=remaining)
         response_too_long = False
         try:
             if not isinstance(payload, dict) or set(payload) != {"reply", "changes"} or not isinstance(payload["reply"], str) or not payload["reply"].strip() or not isinstance(payload["changes"], list) or len(payload["changes"]) > 24:

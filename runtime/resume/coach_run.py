@@ -16,7 +16,8 @@ MAX_RUNS = 12
 MAX_CALLS = 6
 MAX_REVIEW_CALLS = 2
 MAX_VERSIONS = 3
-RUN_SECONDS = 180
+RUN_SECONDS = 180  # The app aborts at 185 s (95 s for a check), so the run ends first.
+CALL_SECONDS = 45  # One edit call (~17k tokens with the page image) must fit; 20 s timed out.
 REVIEW_SECONDS = 90
 TTL_SECONDS = 900
 
@@ -139,7 +140,7 @@ def _model_call(run):
         if run["calls"] >= (MAX_REVIEW_CALLS if run["data"].get("proposal") else MAX_CALLS):
             raise _error("Coach reached its checking limit. Nothing was applied. Try a smaller change.")
         run["calls"] += 1
-    return min(20, remaining)
+    return min(CALL_SECONDS, remaining)
 
 
 def cancel(data):
