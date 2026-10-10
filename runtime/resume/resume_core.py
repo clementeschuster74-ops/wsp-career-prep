@@ -1189,7 +1189,10 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         issues.append(missing_section_issue("missing-education-section", "critical", "education", "Education", "Early-career finance resumes normally need education.", 8))
     if not visible_experiences:
         issues.append(missing_section_issue("missing-experience-section", "critical", "experience", "Professional experience", "No visible professional experience was found.", 12))
-    if not any(section["type"] == "skills" and re.search(r"skills|tool|technical|languages", section.get("title", ""), re.I) and any(not entry.get("hidden") and entry.get("value", "").strip() for entry in section.get("entries", [])) for section in sections):
+    # Skills count under a skills heading or as a skills-labelled row under any heading ('Additional Information' / 'Technical Skills: ...').
+    skill_word = r"skill|tool|technical|computer|software|programming|languages?|certific"
+    if not any(not row.get("hidden") and row.get("value", "").strip() and (re.search(skill_word, section.get("title", ""), re.I) or re.match(skill_word, row.get("label", "").strip(), re.I))
+               for section in sections for entry in section.get("entries", []) for row in [entry, *entry.get("details", [])]):
         issues.append(missing_section_issue("missing-skills", "major", "skills", "Skills", "Recruiter-searchable tools and languages are missing.", 5))
 
     consistency = consistency_analysis(resume)
