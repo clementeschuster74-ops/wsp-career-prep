@@ -267,12 +267,15 @@ def _advance(run):
             run["feedback"] = {"validation": str(error), "instruction": "Return a complete replacement batch against the original resume."}
             return {"state": "editing"}
         if not result.get("proposal"):
-            # Advice can contain a mistaken capability refusal. Review it against
-            # the current request before treating an empty edit batch as complete.
-            run.update(candidate=data["resume"], visual=run["before"], proposal=None,
-                       reply=result["reply"], reviewRetried=False, reviewValidation=False, selected=[],
-                       layout={"remainingOverflow": False})
-            return {"state": "reviewing"}
+            # Advice changes nothing: answer after the local prose checks, without a review call.
+            try:
+                reply = edits.future_report_prose(edits.public_prose(result["reply"]), data["resume"])
+            except ai.AIError as error:
+                if run["versions"] >= MAX_VERSIONS:
+                    raise
+                run["feedback"] = {"validation": str(error), "instruction": "Return corrected advice using the current dates. Do not invent accomplishments."}
+                return {"state": "editing"}
+            return {"state": "complete", "reply": reply, "context": run["context"]}
         # Review judges the explanation too; a copy correction can keep the same page.
         draft_hash = edits.digest({"candidate": result["candidate"], "reply": result["reply"],
                                    "changes": [{k: v for k, v in change.items() if k != "id"}
