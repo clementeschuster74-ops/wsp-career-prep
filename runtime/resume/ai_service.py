@@ -26,7 +26,6 @@ from uuid import uuid4
 
 from document_io import bullet_line_count, import_text, separate_imported_locations
 from resume_import import REVIEW_TITLE, TRANSACTION_HEADING, heading_kind, heading_title
-from ai_privacy import EMAIL as PRIVATE_EMAIL, PHONE as PRIVATE_PHONE, PROFILE as PRIVATE_PROFILE, mask
 from line_refine import POLICY as MARGIN_POLICY, source_layout, measure_candidate, _in_transaction
 from resume_vision import renderer_status
 import ai_privacy
@@ -37,7 +36,9 @@ from resume_core import (
     MAX_RESUME_NODES,
     STRONG_VERBS,
     TEMPLATE_SPEC,
+    JOB_TERMS,
     TOOLS,
+    _job_terms,
     blank_resume,
     deterministic_resume_audit,
     evidence_for_target,
@@ -286,20 +287,6 @@ def _paste_schema() -> dict:
     return strict_object({"sections": rows(section, 30)})
 
 
-def _mask_contact(text: str, personal: dict) -> str:
-    """The text a provider sees: name, email, phone, links and a street address masked
-    character for character, so every position still matches the original."""
-    values = [personal.get(field, "") for field in ("name", "email", "phone")] + personal.get("website", "").split(" | ")
-    values += re.findall(r"[^\W\d_]{2,}", personal.get("name", ""))
-    if re.search(r"\d", personal.get("address", "")):
-        values.append(personal["address"])
-    for value in sorted({value.strip() for value in values if value.strip()}, key=len, reverse=True):
-        text = re.sub(r"(?<!\w)" + re.escape(value) + r"(?!\w)", lambda match: mask(match[0]), text, flags=re.I)
-    for pattern in (PRIVATE_EMAIL, PRIVATE_PROFILE, PRIVATE_PHONE):
-        text = pattern.sub(lambda match: mask(match[0]), text)
-    return text
-
-
 def organize_pasted_resume(data: dict) -> dict:
     """The rule-based reader drafts and supplies contact details; when AI is available it
     classifies the rest from a contact-masked copy, and only the server builds nodes."""
@@ -325,7 +312,13 @@ def organize_pasted_resume(data: dict) -> dict:
 
 def _organize_pasted_resume_ai(text: str, label: str, draft: dict) -> dict:
     personal = deepcopy(next(entry for section in draft["sections"] if section["type"] == "personal" for entry in section["entries"]))
-    masked = _mask_contact(text, personal)
+    if not personal["name"]:
+        # A header the reader missed (e.g. under "Personal information"): its first name-like line.
+        personal["name"] = next((line.strip() for line in text.splitlines()[:8] if not heading_kind(line.strip())
+                                 and re.fullmatch(r"[^\W\d_]+(?:[ '.-]+[^\W\d_]+){1,3}\.?", line.strip())), "")
+    # The provider sees a copy masked character for character, so every position still matches.
+    with ai_privacy.scope({"sections": [personal]}):
+        masked = ai_privacy.scrub(text)
     schema = _paste_schema()
     # Extraction is cheap-model work: one short attempt at low reasoning, then the rule-based draft.
     payload = responses_json(schema, {"source_text": masked}, name="resume_paste_import",
@@ -933,7 +926,7 @@ def validate_grade(payload: dict, resume: dict, *, checks: dict | None = None,
             "explanation": "The app applies fixed weights and score caps to validated AI checklist judgments. Each visible resume bullet is checked for a specific action and supported contribution. Ambiguous checks withhold the score; job fit is excluded without a job description. Missing essentials and severe writing weaknesses cap the total. Qualitative evidence counts; seniority, prestige and numbers alone do not earn points. Reopening an unchanged assessment reuses its saved result. A fresh AI review can differ."}
 
 
-def grade_resume(resume: dict, envelope: dict, image: str) -> dict:
+def grade_resume(resume: dict, envelope: dict, image: str, deadline: float | None = None) -> dict:
     if resume.get("documentRef"):
         raise AIError("AI_COVERAGE_INCOMPLETE", "This document has only partially mapped content. A complete-document score is unavailable; review it in the document editor.", 422)
     if not isinstance(image, str) or not image.startswith("data:image/png;base64,") or len(image) <= len("data:image/png;base64,"):
@@ -973,9 +966,13 @@ def grade_resume(resume: dict, envelope: dict, image: str) -> dict:
                "objective_findings": [{key: issue[key] for key in ("ruleId", "nodeId", "field", "message")} for issue in checks["issues"]]}
     for attempt in range(2):
         payload = None
+        # Inside a Coach run the grade shares the run's deadline (time.monotonic), so the app never aborts first.
+        timeout = 85 if deadline is None else min(85, deadline - time.monotonic())
+        if timeout < 5:
+            raise AIError("AI_TIMEOUT", "Coach reached its time limit before the grade finished. Try again.", 504)
         try:
             payload = responses_json(GRADE_SCHEMA, request, name="resume_grade", instructions=GRADE_POLICY,
-                                     max_output_tokens=16384, image=image, request_attempts=1, timeout_seconds=85)
+                                     max_output_tokens=16384, image=image, request_attempts=1, timeout_seconds=timeout)
             # The server binds the context (hashes, versions) instead of trusting a model echo.
             result = validate_grade({**payload, **context} if isinstance(payload, dict) else payload, resume, checks=checks, context=context)
             result["renderedHash"] = hashlib.sha256(image.encode()).hexdigest()
@@ -1352,7 +1349,7 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
                         if len(raw) > 2_000_000:
                             raise AIError("AI_MALFORMED", "AI response exceeded the safe size limit.")
                         payload = json.loads(raw)
-                    return _json_no_duplicates(extract_output_text(payload))
+                    return ai_privacy.restore(_json_no_duplicates(extract_output_text(payload)))
                 except AIError as exc:
                     if exc.code == "AI_TRUNCATED":
                         logging.getLogger(__name__).warning(
@@ -1418,7 +1415,9 @@ def check_connection(data: dict) -> dict:
 @ai_privacy.private
 def coach_title(data: dict) -> dict:
     message = data.get("message")
-    if set(data) != {"message"} or not isinstance(message, str) or not 1 <= len(message.strip()) <= 6000:
+    # The resume is sent only so its contact details can be masked (see ai_privacy.private).
+    if (set(data) - {"resume"} != {"message"} or not isinstance(message, str) or not 1 <= len(message.strip()) <= 6000
+            or not isinstance(data.get("resume", {}), dict)):
         raise ValueError("Chat naming needs one sent message of 1 to 6,000 characters.")
     schema = strict_object({"title": {"type": "string", "minLength": 1, "maxLength": 60}})
     result = responses_json(schema, {"first_message": message.strip()}, "resume_chat_title",
@@ -1827,11 +1826,11 @@ def coach_direct_request(data: dict) -> dict | None:
     return {"reply": coach_web_research(query), "context": context}
 
 
-def coach_response(resume, mode, envelope, context, visual, max_lines):
+def coach_response(resume, mode, envelope, context, visual, max_lines, deadline=None):
     permission = envelope["permission"]
     selected_node_id = (envelope.get("selected_node") or {}).get("id")
     if mode == "grade":
-        grade = grade_resume(resume, envelope, visual["image"])
+        grade = grade_resume(resume, envelope, visual["image"], deadline)
         return {"reply": grade["summary"], "grade": grade, "context": context, "selectedNodeId": selected_node_id or None}
     if permission == "read-only":
         from coach_edits import public_prose, future_report_prose, reply_limit, coach_completion
@@ -1905,6 +1904,12 @@ _QUALITATIVE_OUTCOMES = {"improved": "improve", "accelerated": "accelerate", "in
                          "maximized": "maximize", "influenced": "influence", "strengthened": "strengthen"}
 OUTCOME_TERMS = {"increased", "reduced", "generated", "won", "closed", "drove", "delivered", "grew", *_QUALITATIVE_OUTCOMES}
 SCOPE_TERMS = {"sole", "primary", "all", "full", "end-to-end", "independently", "company-wide"}
+# Recognition, praise, awards, superlatives and schedule or pressure claims need evidence too.
+RECOGNITION_TERMS = {"recognized", "recognised", "recognition", "praise", "praised", "acclaimed", "commended", "lauded",
+                     "honored", "honoured", "award", "awards", "awarded", "award-winning", "best", "best-in", "top",
+                     "outstanding", "exceptional", "renowned", "prestigious", "high-profile", "flagship", "landmark",
+                     "record", "single-handedly", "singlehandedly", "ahead", "schedule", "deadline", "deadlines",
+                     "became", "adopted", "standard"}
 # Verb inflections express the same claim; a different verb can introduce a new
 # responsibility or mechanism. Do not equate nouns such as "management" with
 # personally managing work, or treat a result as evidence of how it was achieved.
@@ -1960,20 +1965,25 @@ def validate_candidate(text: str, evidence: list[dict[str, str]], original: str,
     original_numbers = _number_tokens(original)
     if not original_numbers.issubset(_number_tokens(text)):
         raise AIError("AI_UNSUPPORTED_CLAIM", "AI proposal removed a protected number from the source bullet.", 422)
-    new_acronyms = _acronyms(text) - _acronyms(corpus)
+    # "DCF" restates "discounted cash flow": the reviewed synonyms are the same evidence.
+    synonyms = {alias.lower() for term in _job_terms(corpus)[1] for alias in JOB_TERMS[term]}
+    new_acronyms = {acronym for acronym in _acronyms(text) - _acronyms(corpus) if acronym.lower() not in synonyms}
     if new_acronyms:
         raise AIError("AI_UNSUPPORTED_CLAIM", f"AI proposal introduced an unsupported acronym: {', '.join(sorted(new_acronyms))}.", 422)
     if _entities(text) - _entities(corpus):
         raise AIError("AI_UNSUPPORTED_CLAIM", "AI proposal introduced an unsupported named entity.", 422)
     for tool in TOOLS:
-        if tool.lower() in text.lower() and tool.lower() not in lower_corpus:
+        if tool.lower() in text.lower() and tool.lower() not in lower_corpus and tool.lower() not in synonyms:
             raise AIError("AI_UNSUPPORTED_CLAIM", f"AI proposal introduced unsupported tool or skill: {tool}.", 422)
-    candidate_terms = set(re.findall(r"[a-z]+(?:-[a-z]+)?", text.lower()))
+    # A "managing director" is a title, not a claim that the applicant managed work.
+    candidate_terms = set(re.findall(r"[a-z]+(?:-[a-z]+)?", re.sub(r"\bmanaging (?:director|partner)s?\b", "", text.lower())))
     evidence_terms = set(re.findall(r"[a-z]+(?:-[a-z]+)?", lower_corpus))
     # Explanations can say "leading with a direct action" without claiming
     # the applicant led work. Keep their existing literal claim checks.
     claims = {term: term if rationale else _CLAIM_VERB_LOOKUP.get(term, term) for term in candidate_terms}
-    for family, label in ((AUTHORITY_TERMS, "ownership"), (OUTCOME_TERMS, "outcome"), (SCOPE_TERMS, "scope"), (METHOD_TERMS, "method")):
+    families = ((AUTHORITY_TERMS, "ownership"), (OUTCOME_TERMS, "outcome"), (SCOPE_TERMS, "scope"), (METHOD_TERMS, "method"),
+                *(() if rationale else ((RECOGNITION_TERMS, "recognition"),)))
+    for family, label in families:
         # Normalize the proposed claim, not ambiguous source nouns: "lead
         # analyst" cannot authorize "led", nor "automation" authorize "automated".
         unsupported = {claim for term, claim in claims.items()
