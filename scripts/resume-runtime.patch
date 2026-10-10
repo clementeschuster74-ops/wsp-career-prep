@@ -1835,10 +1835,10 @@ index 7a26325..3ed1a8d 100644
 +
 +def _pdf_page_text(page) -> tuple[str, str]:
 +    """Rebuild reading-order lines from positioned words: columns below the header band, tabs for
-+    wide gaps, a blank line for a wide vertical gap, and drawn bullet squares. Returns (text, aside):
++    wide gaps, a blank line for a wide vertical gap, and drawn bullet squares or dots. Returns (text, aside):
 +    a narrower column read last (a sidebar) is set aside so the main column runs on into the next page."""
 +    words = page.extract_words(x_tolerance=2, y_tolerance=2, extra_attrs=["size", "fontname"])
-+    bullets = [((shape["top"] + shape["bottom"]) / 2, shape["x0"]) for shape in page.rects
++    bullets = [((shape["top"] + shape["bottom"]) / 2, shape["x0"]) for shape in page.rects + page.curves
 +               if shape.get("fill") and 1 <= shape.get("width", 0) <= 8 and 1 <= shape.get("height", 0) <= 8]
 +    lines = _pdf_lines(words)
 +    parts = []
