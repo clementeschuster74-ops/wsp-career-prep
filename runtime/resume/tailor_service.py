@@ -1,12 +1,14 @@
 """One evidence-bound AI plan, applied atomically to a copy of the source resume."""
+from collections import Counter
 from copy import deepcopy
 from itertools import groupby
 import json
 import re
 
+import ai_privacy
 import ai_service as ai
 from document_io import LayoutOverflow, build_pdf, bullet_line_count
-from resume_core import LIMITS, PLACEHOLDER_VALUE, find_node, iter_nodes, validate_resume, visible_node_ids
+from resume_core import LIMITS, PLACEHOLDER_VALUE, find_node, iter_nodes, match_job, validate_resume, visible_node_ids
 
 
 SCHEMA = ai.strict_object({
@@ -30,7 +32,10 @@ Set is_job_description false if it does not describe a job and its requirements.
 Extract the exact role and employer text from the job description unless provided
 in requested_target. Return an empty company when it is not stated, never infer it.
 Return an empty role when no job title is stated; do not invent a target title.
-Prioritize the most relevant existing bullets within each supplied group. orders
+Prioritize the most relevant existing bullets within each supplied group: job_match
+lists the requirements this resume supports, most important first, with the IDs of
+the content that evidences them; put that content first. job_gaps are requirements
+the resume does not show: never claim or imply them. orders
 may contain only the supplied group IDs and an EXACT permutation of that group's
 visible child IDs. Keep an already useful order; omit groups that need no change.
 Never move content across groups, change job chronology, add/delete content, or
@@ -106,6 +111,26 @@ def _fact_sequence(text: str) -> list[str]:
             if word not in {"a", "an", "the"}]
 
 
+def _job_focus(job_text: str, resume: dict) -> tuple[list, list]:
+    """Requirements the resume supports, most important first, with their evidence IDs; and the gaps."""
+    try:
+        match = match_job(resume, job_text)
+    except ValueError:
+        return [], []
+    requirements = sorted((r for r in match["requirements"] if not r["excluded"]), key=lambda r: ai.REQUIREMENT_PRIORITY.index(r["category"]))
+    supported = [{"requirement": r["text"][:160], "status": r["status"], "evidence_ids": sorted({e["nodeId"] for e in r["evidence"]})}
+                 for r in requirements if r["status"] != "missing"]
+    return supported[:12], [r["text"][:160] for r in requirements if r["status"] == "missing"][:8]
+
+
+def _checked_rewrite(raw: str, original: str, node_id: str) -> str:
+    text = ai._intake_claim(raw, [node_id], {node_id: original}, original=original)
+    if _fact_sequence(text) != _fact_sequence(original) or text.split()[0].lower() != original.split()[0].lower():
+        raise ai.AIError("AI_UNSUPPORTED_CLAIM", "AI changed the bullet's action, factual detail, or factual order.", 422)
+    return text
+
+
+@ai_privacy.private
 def tailor_resume(data: dict) -> dict:
     resume = validate_resume(data.get("resume"))
     job_text = data.get("jobText")
@@ -128,7 +153,8 @@ def tailor_resume(data: dict) -> dict:
     groups = _groups(resume, visible)
     rewriteable = {node["id"]: node for node in content if node["type"] == "bullet" and "formatting" not in node
                    and len(node["text"]) <= 500 and ai._intake_leading_action(node["text"])}
-    envelope = {"job_description": job_text, "requested_target": requested,
+    supported, gaps = _job_focus(job_text, resume)
+    envelope = {"job_description": job_text, "requested_target": requested, "job_match": supported, "job_gaps": gaps,
                 "groups": [{"id": group["id"], "items": group["items"]} for group in groups],
                 "rewriteable_bullets": [{"id": node_id, "text": node["text"]} for node_id, node in rewriteable.items()]}
     if len(json.dumps(envelope, ensure_ascii=False)) > ai.INTAKE_EVIDENCE_CHARS:
@@ -145,55 +171,70 @@ def tailor_resume(data: dict) -> dict:
     target = _target(plan["target"], requested, job_text)
     candidate = deepcopy(resume)
     group_lookup = {group["id"]: group for group in groups}
+    # One invalid item is dropped and reported; it never discards the rest of the plan.
+    skipped = Counter()
+    items = []
     seen = set()
-    reordered = 0
     for order in plan["orders"]:
-        if (not isinstance(order, dict) or set(order) != {"group_id", "ordered_ids"}
-                or not isinstance(order["group_id"], str) or order["group_id"] not in group_lookup or order["group_id"] in seen):
-            raise ai.AIError("AI_MALFORMED", "AI tried to reorder an unknown or repeated group. No copy was created.")
-        seen.add(order["group_id"])
-        group = group_lookup[order["group_id"]]
-        ids = [item["id"] for item in group["items"]]
-        arranged = order["ordered_ids"]
-        if not isinstance(arranged, list) or not all(isinstance(item, str) for item in arranged) or len(arranged) != len(ids) or set(arranged) != set(ids):
-            raise ai.AIError("AI_MALFORMED", "AI must preserve each existing group item exactly once. No copy was created.")
+        group = group_lookup.get(order.get("group_id")) if isinstance(order, dict) and isinstance(order.get("group_id"), str) else None
+        ids = [item["id"] for item in group["items"]] if group else []
+        arranged = order.get("ordered_ids") if group else None
+        if (not group or set(order) != {"group_id", "ordered_ids"} or group["id"] in seen or not isinstance(arranged, list)
+                or not all(isinstance(item, str) for item in arranged) or len(arranged) != len(ids) or set(arranged) != set(ids)):
+            skipped["order"] += 1
+            continue
+        seen.add(group["id"])
+        if arranged == ids:
+            continue
         children = find_node(candidate, group["parent_id"])[0][group["key"]]
         by_id = {child["id"]: child for child in children}
         ordered = iter(arranged)
         children[:] = [by_id[next(ordered)] if child["id"] in ids else child for child in children]
-        reordered += arranged != ids
+        items.append({"kind": "reorder", "nodeId": group["parent_id"], "order": arranged})
 
     seen = set()
-    rewritten = 0
     for rewrite in plan["rewrites"]:
-        if (not isinstance(rewrite, dict) or set(rewrite) != {"bullet_id", "text"}
-                or not isinstance(rewrite["bullet_id"], str) or rewrite["bullet_id"] not in rewriteable or rewrite["bullet_id"] in seen):
-            raise ai.AIError("AI_MALFORMED", "AI tried to rewrite an unknown, protected, or repeated bullet. No copy was created.")
-        node_id = rewrite["bullet_id"]
+        node_id = rewrite.get("bullet_id") if isinstance(rewrite, dict) and isinstance(rewrite.get("bullet_id"), str) else None
+        if (not isinstance(rewrite, dict) or set(rewrite) != {"bullet_id", "text"} or node_id not in rewriteable or node_id in seen
+                or not isinstance(rewrite["text"], str) or re.search(r"[*_`<>\x00-\x1f\x7f]", rewrite["text"])):
+            skipped["rewrite"] += 1
+            continue
         seen.add(node_id)
         original = rewriteable[node_id]
-        if not isinstance(rewrite["text"], str) or re.search(r"[*_`<>\x00-\x1f\x7f]", rewrite["text"]):
-            raise ai.AIError("AI_MALFORMED", "AI returned unsupported bullet formatting. No copy was created.")
-        text = ai._intake_claim(rewrite["text"], [node_id], {node_id: original["text"]}, original=original["text"])
-        if (_fact_sequence(text) != _fact_sequence(original["text"])
-                or text.split()[0].lower() != original["text"].split()[0].lower()):
-            raise ai.AIError("AI_UNSUPPORTED_CLAIM", "AI changed the bullet's action, factual detail, or factual order. No copy was created; try again.", 422)
+        try:
+            text = _checked_rewrite(rewrite["text"], original["text"], node_id)
+        except ai.AIError:
+            skipped["rewrite"] += 1
+            continue
         if text == original["text"]:
             continue
         maximum_chars = original.get("targetCharacters", 500) if original.get("fitMode") == "characters" else 500
-        maximum_lines = original.get("targetLines", 6)
-        if len(text) > maximum_chars or bullet_line_count(text, original.get("level", 0), resume.get("presentation")) > maximum_lines:
-            raise ai.AIError("TAILOR_FIT_FAILED", "A tailored bullet exceeds its saved length limit. No copy was created; try again.", 422)
+        if len(text) > maximum_chars or bullet_line_count(text, original.get("level", 0), resume.get("presentation")) > original.get("targetLines", 6):
+            skipped["fit"] += 1
+            continue
         find_node(candidate, node_id)[0]["text"] = text
-        rewritten += 1
+        items.append({"kind": "rewrite", "nodeId": node_id, "before": original["text"], "after": text})
     validate_resume(candidate)
+    warnings = []
     try:
         build_pdf(candidate)
-    except LayoutOverflow as error:
-        raise ai.AIError("TAILOR_FIT_FAILED", "The tailored resume does not fit its PDF page. No copy was created; try again or shorten the source resume.", 422) from error
-    warnings = []
-    if not reordered and not rewritten:
+    except LayoutOverflow:
+        # Reordering never changes page length, so only the rewording can push it over.
+        for item in items:
+            if item["kind"] == "rewrite":
+                find_node(candidate, item["nodeId"])[0]["text"] = item["before"]
+        items = [item for item in items if item["kind"] != "rewrite"]
+        warnings.append("Reworded bullets did not fit the page, so the copy keeps your original wording.")
+    if skipped["rewrite"]:
+        warnings.append(f"Skipped {skipped['rewrite']} AI rewrite{'s' if skipped['rewrite'] > 1 else ''} that changed a fact or added unsupported wording.")
+    if skipped["fit"]:
+        warnings.append(f"Skipped {skipped['fit']} AI rewrite{'s' if skipped['fit'] > 1 else ''} that exceeded the bullet's length limit.")
+    if skipped["order"]:
+        warnings.append(f"Skipped {skipped['order']} invalid AI reordering{'s' if skipped['order'] > 1 else ''}.")
+    if not items:
         warnings.append("AI found no safe wording or ordering changes for this job; the copy retains your original content.")
     if not target["company"]:
         warnings.append("No employer was identified in the job description; the company is left blank.")
-    return {"resume": candidate, "target": target, "changes": {"reorderedGroups": reordered, "rewrittenBullets": rewritten}, "warnings": warnings}
+    reordered = sum(item["kind"] == "reorder" for item in items)
+    return {"resume": candidate, "target": target, "warnings": warnings,
+            "changes": {"reorderedGroups": reordered, "rewrittenBullets": len(items) - reordered, "items": items}}

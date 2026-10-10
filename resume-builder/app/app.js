@@ -4455,33 +4455,27 @@ function renderProposals() {
   if (stale) setStatus(els.aiState, "The resume changed. Your alternatives are kept here; draft again to use the current content.", "warn");
 }
 
+// One bullet is one /api/proposals call (~5k tokens), not a full Coach turn (~25k, three calls).
 function openBulletCoach(nodeId, { fillMargin = false, generate = true } = {}) {
   const node = findNode(store.current(), nodeId)?.node;
-  if (node?.type !== "bullet") return;
-  if (fillMargin) {
-    if (proposalController || proposalValidationController) return;
-    const evidenceTarget = `${store.current().id}/${nodeId}`;
-    if (els.aiEvidence.dataset.target !== evidenceTarget) {
-      els.aiEvidence.value = "";
-      els.aiEvidence.dataset.target = evidenceTarget;
-      evidenceInputVersion++;
-    }
-    marginRefine = true;
-    proposalBundle = null;
-    selectPreviewNode(nodeId);
-    proposalReturnFocus = `#preview [data-draggable-node="${selectorValue(nodeId)}"]`;
-    $("#copilot-goal").value = "fit";
-    $("#copilot-instruction").value = "";
-    openProposalPanel({ bullet: true });
-    setStatus(els.aiState, "");
-    renderProposals();
-    if (generate) void generateProposals({ rewriteInstruction: REWRITE_GOALS.fit });
-    return;
+  if (node?.type !== "bullet" || proposalController || proposalValidationController) return;
+  const evidenceTarget = `${store.current().id}/${nodeId}`;
+  if (els.aiEvidence.dataset.target !== evidenceTarget) {
+    els.aiEvidence.value = "";
+    els.aiEvidence.dataset.target = evidenceTarget;
+    evidenceInputVersion++;
   }
-  const request = !node.text.trim() || isBulletGuide(node.text)
-    ? "Help me write this bullet. Ask me what I did and what results I can support."
-    : "Improve this bullet’s wording while preserving its facts.";
-  prepareCoachRequest(request, nodeId);
+  const goal = fillMargin ? "fit" : "improve";
+  marginRefine = fillMargin;
+  proposalBundle = null;
+  selectPreviewNode(nodeId);
+  proposalReturnFocus = `#preview [data-draggable-node="${selectorValue(nodeId)}"]`;
+  $("#copilot-goal").value = goal;
+  $("#copilot-instruction").value = "";
+  openProposalPanel({ bullet: true });
+  setStatus(els.aiState, "");
+  renderProposals();
+  if (generate) void generateProposals({ rewriteInstruction: REWRITE_GOALS[goal] });
 }
 
 function refineProposal(optionId, regenerate = false) {
@@ -5323,8 +5317,11 @@ async function tailorResume(event) {
     setTailoringBusy(false);
     els.cloneDialog.close();
     els.editorSections.focus({ preventScroll: true });
-    const count = (result.changes?.reorderedGroups || 0) + (result.changes?.rewrittenBullets || 0);
-    toast(count ? "Your tailored copy is ready." : "Copy created. AI found no supported content changes for this job.", "ok");
+    const { reorderedGroups = 0, rewrittenBullets = 0 } = result.changes || {};
+    const done = [rewrittenBullets && `${rewrittenBullets} bullet${rewrittenBullets > 1 ? "s" : ""} reworded`,
+      reorderedGroups && `${reorderedGroups} list${reorderedGroups > 1 ? "s" : ""} reordered`].filter(Boolean).join(", ");
+    const notes = (Array.isArray(result.warnings) ? result.warnings : []).filter(note => typeof note === "string" && !note.startsWith("AI found no safe"));
+    toast([done ? `Your tailored copy is ready: ${done}.` : "Copy created. AI found no supported content changes for this job.", ...notes].join(" "), notes.length ? "warn" : "ok");
     if (!saveBeforeTailoring && result.target.company.trim()) {
       try { await saveJob(localStorage, { role: result.target.role, company: result.target.company, jobText }); }
       catch { toast("Your tailored copy is ready. The job could not be saved in this browser.", "warn"); }
