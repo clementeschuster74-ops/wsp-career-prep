@@ -634,4 +634,8 @@ assert (school["gpa"], [detail["value"] for detail in school["details"]]) == ("3
 resume = import_text(head + "EDUCATION\nLakeview State University\tMay 2027\nB.S. in Finance\tGPA: 3.65\nInvestment Club treasurer (2024–2025)", preserve_unmapped=True)
 assert entries(resume) == [("Lakeview State University", "B.S. in Finance", "May 2027")], entries(resume)
 assert [detail["value"] for detail in fields(resume)[1][0]["details"]] == ["Investment Club treasurer (2024–2025)"], fields(resume)[1]
+# The same on two lines, as this app's PDF prints it ('Org  dates' over 'Title'): the unclear entry follows the file's clear ones.
+resume = import_text(head + "EXPERIENCE\nHarlow Grant\tJun 2025 – Aug 2025\nSummer Analyst\n• Built a merger model\nPROJECTS\n"
+                     "Advanced Valuation (FIN 610)\tSpring 2025\nMerger Case, team of 3\n• Presented a merger case", preserve_unmapped=True)
+assert entries(resume) == [("Harlow Grant", "Summer Analyst", "Jun 2025 - Aug 2025"), ("Advanced Valuation (FIN 610)", "Merger Case, team of 3", "Spring 2025")], entries(resume)
 print("Resume import checks passed.")

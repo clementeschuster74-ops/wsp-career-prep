@@ -589,8 +589,9 @@ def _experience(source: _Source, fields: dict, employer: dict | None = None) -> 
         source.use(index, text)
     node = _node("experience", organization=organization[1] if organization else "", location=location,
                  date=fields["date"], role=role[1] if role else "", bullets=[])
-    if role and organization and role[0] == organization[0]:  # both on one line: which comes first, and how sure
-        node["_order"] = (texts.index(role) < texts.index(organization), lean(role) > 0 or lean(organization) < -1)  # sure: a title word, or a name ending in an organization word
+    if role and organization:  # on one line or two: which comes first, and how sure (a title word, a name ending in an organization word, or the place)
+        node["_order"] = (role[0] == organization[0], (texts.index(role), role[0]) < (texts.index(organization), organization[0]) if role[0] == organization[0] else role[0] < organization[0],
+                          lean(role) > 0 or lean(organization) < -1 or bool(at_place))
     return node
 
 
@@ -743,14 +744,15 @@ def _entries_of(source: _Source, segments: list[dict], mode: str) -> tuple[list[
 
 
 def _keep_order(sections: list[dict]) -> None:
-    """'Title | Employer' or 'Employer | Title': a section keeps one order, read from its clear entries, or else the
-    file's ('Corporate Finance II | LBO Case Study, team of 4' under Projects, in a file of 'Employer | Title' roles)."""
+    """'Title | Employer' or 'Employer | Title' (on one line, or on two): a section keeps one order for each layout, read from
+    its clear entries, or else the file's ('Corporate Finance II | LBO Case Study, team of 4' under Projects, in a file of
+    'Employer | Title' roles)."""
     groups = [[(entry, entry.pop("_order")) for entry in section["entries"] if "_order" in entry] for section in sections if section["type"] == "experience"]
-    everywhere = [title_first for orders in groups for _, (title_first, clear) in orders if clear]
+    sure = lambda orders, one_line: [first for _, (line, first, clear) in orders if clear and line == one_line]
     for orders in groups:
-        sure = [title_first for _, (title_first, clear) in orders if clear] or everywhere
-        for entry, (title_first, clear) in orders:
-            if not clear and sure and 2 * sure.count(not title_first) > len(sure):
+        for entry, (one_line, title_first, clear) in orders:
+            votes = sure(orders, one_line) or sure([pair for every in groups for pair in every], one_line)
+            if not clear and votes and 2 * votes.count(not title_first) > len(votes):
                 entry["organization"], entry["role"] = entry["role"], entry["organization"]
 
 
