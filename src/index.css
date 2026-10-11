@@ -57,10 +57,12 @@
   /* Study states: Weak's red and Starred's gold; each label passes 4.5:1 on its 10% tint. */
   --color-weak: #b42318;
   --color-star: #94600a;
-  /* The study marks' icons, brighter than the text colors above (graphics: 3:1 or more on white). */
+  /* The study marks' icons, brighter than the text colors above (graphics: 3:1 or more on white).
+     A pressed star fills with a vivid gold inside its darker gold outline, which keeps the 3:1 edge. */
   --color-mark-mastered: #1f9d5c;
-  --color-mark-weak: #e5484d;
+  --color-mark-weak: #ff3b30;
   --color-mark-star: #c48600;
+  --color-mark-star-fill: #ffbe0b;
 
   /* Question difficulty dots retain the established semantic colors. */
   --color-level-easy: #3fb27f;
@@ -118,8 +120,9 @@
   --color-weak: #f0756d;
   --color-star: #f5c451;
   --color-mark-mastered: #5fd394;
-  --color-mark-weak: #f87171;
-  --color-mark-star: #fbbf24;
+  --color-mark-weak: #ff5c57;
+  --color-mark-star: #ffc21a;
+  --color-mark-star-fill: #ffd23f;
 }
 
 body {
@@ -1428,6 +1431,9 @@ select {
 }
 [aria-pressed='true'] > svg .mark-fill {
   fill: currentColor;
+}
+[aria-pressed='true'] > .star-fill .mark-fill {
+  fill: var(--color-mark-star-fill);
 }
 .mark-icon {
   transition: scale var(--motion-feedback) var(--motion-ease-out);
