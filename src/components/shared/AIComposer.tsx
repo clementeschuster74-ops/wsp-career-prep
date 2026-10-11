@@ -108,7 +108,8 @@ export const PAUSE_TO_SEND = 3500
 // field still takes typing (Enter sends it), and mute and end take the place of dictate, voice and
 // send. `mode` sits in the free space before them: the AI Coach's removable mode chip, or the fixed
 // mode inside a conversation. `attachment` sits in a row above the field (a question attached in
-// study). Without `onVoice` there is no voice button; without `actions`, no + menu.
+// study). `popover` is a panel that rises from it (the AI Coach's question picker). Without
+// `onVoice` there is no voice button; without `actions`, no + menu.
 export function AIComposer({
   value,
   onChange,
@@ -130,6 +131,7 @@ export function AIComposer({
   onEndVoice,
   mode,
   attachment,
+  popover,
 }: {
   value: string
   onChange: (value: string) => void
@@ -154,6 +156,7 @@ export function AIComposer({
   onEndVoice?: () => void
   mode?: ReactNode
   attachment?: ReactNode
+  popover?: ReactNode
 }) {
   const [notice, setNotice] = useState('')
   const statusId = useId()
@@ -288,6 +291,7 @@ export function AIComposer({
           )}
         </div>
       </form>
+      {popover}
     </div>
   )
 }
