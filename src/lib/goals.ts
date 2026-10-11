@@ -41,14 +41,12 @@ export function setGoals(next: Goals) {
   listeners.forEach((l) => l())
 }
 
+export const currentGoals = () => goals
 export const useGoals = () =>
-  useSyncExternalStore(
-    (l) => {
-      listeners.add(l)
-      return () => listeners.delete(l)
-    },
-    () => goals,
-  )
+  useSyncExternalStore((l) => {
+    listeners.add(l)
+    return () => listeners.delete(l)
+  }, currentGoals)
 
 // Whole days from today until the interview: 0 on the day, negative once it's passed.
 export function daysUntil(date: string, now = Date.now()) {

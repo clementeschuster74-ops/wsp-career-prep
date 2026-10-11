@@ -20,7 +20,6 @@
     "start:workspace": "python3 resume-builder/launch.py"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.130.0",
     "@phosphor-icons/react": "^2.1.10",
     "@tailwindcss/vite": "^4.3.3",
     "clsx": "^2.1.1",

@@ -82,6 +82,8 @@ describe('delegate modes', () => {
     expect(fetch.mock.calls[0][0]).toBe('/coach-api/live/delegate')
     expect(JSON.parse(fetch.mock.calls[0][1].body as string)).toEqual({
       transcript: [{ role: 'user', text: 'What is WACC?' }],
+      // The student's progress goes along, as with typed Coach turns.
+      studentContext: expect.stringContaining('"weakSpots"'),
     })
     expect(said()).toEqual([
       expect.objectContaining({ delegation_id: 'del_1', content: 'WACC is the blend.' }),

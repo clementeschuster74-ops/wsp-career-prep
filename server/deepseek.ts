@@ -1,22 +1,25 @@
-// One DeepSeek JSON call, shared by the AI Coach's study sessions, mock interviews and study plan.
+// One DeepSeek JSON call, shared by every server AI turn: drills, study sessions, mock interviews,
+// the study plan, the next step and the QA agents.
 // The reply must be one JSON object that passes `check`; a reply that doesn't is retried once with
 // a reminder, then the call throws and the caller falls back to its scripted or rule-based path.
 // The key stays on the server.
 
 const DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions'
-// The Coach's "expert" model (DEEPSEEK_MODELS.expert in runtime/coach/scripts/deepseek-coach.mjs).
-const DEEPSEEK_MODEL = 'deepseek-v4-pro'
+// The Coach's two models (DEEPSEEK_MODELS in runtime/coach/scripts/deepseek-coach.mjs): flash for
+// quick structured judging someone is waiting on (drill scoring), expert for teaching and mocks.
+export const DEEPSEEK_MODELS = { flash: 'deepseek-v4-flash', expert: 'deepseek-v4-pro' } as const
 const MAX_REPLY_BYTES = 256 * 1024
 
 export const deepseekConfigured = () => !!process.env.DEEPSEEK_API_KEY
 
-type Options = { maxTokens?: number; retry?: string; timeoutMs?: number }
+type Options = { maxTokens?: number; model?: string; retry?: string; timeoutMs?: number }
 
 async function call(
   system: string,
   input: string,
   retry: string | null,
   maxTokens: number,
+  model: string,
   signal: AbortSignal,
 ) {
   const response = await fetch(DEEPSEEK_API_URL, {
@@ -27,7 +30,7 @@ async function call(
       Accept: 'application/json',
     },
     body: JSON.stringify({
-      model: DEEPSEEK_MODEL,
+      model,
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: input },
@@ -58,13 +61,14 @@ export async function askDeepSeek<T>(
   check: (value: unknown) => T | null,
   {
     maxTokens = 2000,
+    model = DEEPSEEK_MODELS.expert,
     retry = 'Your previous reply broke the required JSON format. Reply again with one JSON object that follows every rule.',
     timeoutMs = 75_000,
   }: Options = {},
 ): Promise<T> {
   const signal = AbortSignal.timeout(timeoutMs)
   for (let attempt = 0; attempt < 2; attempt++) {
-    const value = await call(system, input, attempt ? retry : null, maxTokens, signal).catch(
+    const value = await call(system, input, attempt ? retry : null, maxTokens, model, signal).catch(
       (error: unknown) => {
         if (signal.aborted) throw error
         return null
@@ -105,10 +109,23 @@ export function matches(schema: Schema, value: unknown): boolean {
 }
 
 // askDeepSeek with a JSON Schema: the schema goes in the instructions, and the reply must match it.
-export const askDeepSeekJson = <T>(system: string, input: string, schema: Schema) =>
+export const askDeepSeekJson = <T>(
+  system: string,
+  input: string,
+  schema: Schema,
+  model: string = DEEPSEEK_MODELS.expert,
+) =>
   askDeepSeek<T>(
     `${system}\n\nReply with one JSON object only, matching this JSON Schema exactly (every required key, no others):\n${JSON.stringify(schema)}`,
     input,
     (value) => (matches(schema, value) ? (value as T) : null),
-    { timeoutMs: 28_000 },
+    { model, timeoutMs: 28_000 },
   )
+
+export type Turn = { from: 'coach' | 'student'; text: string }
+
+export const transcript = (history: Turn[], last = 12) =>
+  history
+    .slice(-last)
+    .map((t) => `${t.from === 'coach' ? 'Coach' : 'Student'}: ${t.text}`)
+    .join('\n')

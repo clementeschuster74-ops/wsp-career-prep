@@ -1,5 +1,4 @@
-import { transcript, type Turn } from './claude.js'
-import { askDeepSeekJson } from './deepseek.js'
+import { askDeepSeekJson, transcript, type Turn } from './deepseek.js'
 
 // A study session: a Socratic tutor that works through the session's concepts one at a time. Each
 // turn it replies, says which concept it's on, and marks a concept understood or shaky once its
@@ -100,8 +99,8 @@ export async function sessionTurn(req: SessionRequest) {
       : 'One short line naming the session and, in plain words, what it covers (a quick summary of the ideas, not a list of titles).'
   }
 2. What you know from their drills, briefly and specifically. If they came from a drill or the Report Card, start with that: what it missed. Otherwise: if nothing is drilled yet, say they haven't drilled any of the questions this session covers yet; if some concepts need work, name them (at most 3); if everything drilled is solid, say they look strong here. If they've already worked through some of these concepts in an earlier session (marked understood or shaky in the list above), say so and offer to pick up where they left off.
-3. Ask how they want to go: suggest a starting point (the weak spot first when there is one, otherwise the beginning), offer to cover everything, and invite anything specific they'd like to focus on.
-Under 90 words. Set current to the concept you suggest starting with.`
+3. Ask how they want to go: suggest starting where the session opens: the concept they came from a drill for, otherwise the first concept not yet understood, say you'll give the weak spots extra time when you reach them, and invite anything specific they'd like to focus on.
+Under 90 words. Set current to that starting concept.`
 
   return askDeepSeekJson<{
     reply: string

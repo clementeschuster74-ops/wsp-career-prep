@@ -97,10 +97,11 @@ export type Attached = { question: Question; open: boolean; shown: boolean }
 
 // A study session as a new conversation that starts with the student's message, files and attached
 // question (sent in place of the tutor's opening). They ride on the history entry, like the mock's
-// first message.
+// first message. `voice`: it opens talking.
 export const openStudy = (
   lessonId: string,
   message: string,
   files: CoachFile[],
   attached: Attached | null = null,
-) => navigate(`/sessions/${lessonId}?c=new`, { state: { message, files, attached } })
+  voice = false,
+) => navigate(`/sessions/${lessonId}?c=new`, { state: { message, files, attached, voice } })

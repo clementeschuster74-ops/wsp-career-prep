@@ -861,6 +861,12 @@ select {
   height: 44px;
   translate: 0 -50%;
 }
+.coach-picker-name {
+  display: inline-grid;
+}
+.coach-picker-name > * {
+  grid-area: 1 / 1;
+}
 .coach-picker-chevron {
   color: var(--color-icon-muted);
   transition: rotate var(--motion-feedback);

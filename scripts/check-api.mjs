@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 
 const environment = { ...process.env, PORT: '0' };
-for (const key of ['ANTHROPIC_API_KEY', 'ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID']) delete environment[key];
+for (const key of ['DEEPSEEK_API_KEY', 'ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID']) delete environment[key];
 const child = spawn(process.execPath, ['dist-api/server.mjs'], { env: environment, stdio: ['ignore', 'pipe', 'inherit'] });
 try {
   const timer = setTimeout(() => child.kill(), 15000);

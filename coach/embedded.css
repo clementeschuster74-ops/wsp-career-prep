@@ -334,3 +334,22 @@ html[data-embedded-host] .coach-history-menu > button.danger {
 /* Gemini live voice was removed; GPT-Live voice arrives with the rebuilt Coach. No dead button meanwhile. */
 [data-coach-voice-trigger] { display: none !important; }
 
+/* A plain table's Copy sits above it at the right, never over its columns at any width or scroll. */
+.coach-data-view[data-eligible="false"] > .coach-copy-table { position: static; display: grid; margin: 0 0 4px auto; }
+.coach-data-view[data-eligible="false"] .coach-table-scroll th:last-child { padding-inline-end: 12px; }
+/* A wide table fades at a side only while more of it lies that way, never cutting text at a hard edge.
+   The fade follows the table's own scroll position; a table that fits gets no fade. */
+@property --wsp-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --wsp-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes wsp-table-edges {
+  0% { --wsp-fade-start: 0px; --wsp-fade-end: 32px; }
+  8%, 92% { --wsp-fade-start: 32px; --wsp-fade-end: 32px; }
+  100% { --wsp-fade-start: 32px; --wsp-fade-end: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  .coach-table-scroll {
+    mask-image: linear-gradient(to right, transparent, #000 var(--wsp-fade-start), #000 calc(100% - var(--wsp-fade-end)), transparent);
+    animation: wsp-table-edges linear both;
+    animation-timeline: scroll(self inline);
+  }
+}

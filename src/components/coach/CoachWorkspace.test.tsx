@@ -47,7 +47,7 @@ it('rejects foreign and stale readiness, recovers, suspends while hidden, and de
     }),
   )
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
-  expect(frame).toHaveAttribute('allow', 'microphone')
+  expect(frame).toHaveAttribute('allow', 'microphone; clipboard-write; web-share')
   expect(frame).not.toHaveAttribute('inert')
   expect(frame).toHaveAttribute('aria-hidden', 'false')
   const post = vi.spyOn(frame.contentWindow!, 'postMessage')

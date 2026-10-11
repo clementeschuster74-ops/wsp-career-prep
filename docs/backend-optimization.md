@@ -15,8 +15,8 @@ separate gate; these measurements do not establish hosted memory headroom.
   `runtime/resume/docs_service.py` was regenerated, not hand-edited.
 - The Dockerfile separates frontend compilation from the final runtime. The final
   root npm installation uses the existing lock with `--omit=dev`; the Coach-only npm
-  install is removed after tracing all its backend imports. The production Anthropic
-  SDK and its closure remain. Resume dependencies, Chromium, fonts, SuperDoc, Python
+  install is removed after tracing all its backend imports. The app's AI calls DeepSeek
+  over plain `fetch`, so no provider SDK ships. Resume dependencies, Chromium, fonts, SuperDoc, Python
   PDF/DOCX libraries and every public asset remain unchanged.
 - Repaired the stale runtime-packager frontend guard. `build-resume.mjs` records the
   exact source-app hash used to build the artifact; `package-runtime.mjs` verifies both

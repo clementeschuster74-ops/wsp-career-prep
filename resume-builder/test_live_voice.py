@@ -100,6 +100,15 @@ class DelegationTests(unittest.TestCase):
         self.assertEqual(sent['headers']['Origin'], 'http://127.0.0.1:4195')
         self.assertTrue(sent['body']['userMessage'].startswith('What is WACC?'))
         self.assertEqual(sent['body']['history'], [{'role': 'user', 'content': 'Hi'}, {'role': 'assistant', 'content': 'Hello!'}])
+        self.assertNotIn('studentContext', sent['body'])
+
+    def test_passes_the_student_progress_summary_and_drops_an_oversized_one(self):
+        sent = {}
+        question = [{'role': 'user', 'text': 'Quiz a weak area'}]
+        live_voice.answer(question, 4195, self.coach(200, [], sent), context='{"weak":["EV-1"]}')
+        self.assertEqual(sent['body']['studentContext'], '{"weak":["EV-1"]}')
+        live_voice.answer(question, 4195, self.coach(200, [], sent), context='x' * 3001)
+        self.assertNotIn('studentContext', sent['body'])
 
     def test_unconfigured_deepseek_and_failures_are_said_honestly(self):
         question = [{'role': 'user', 'text': 'What is an LBO?'}]

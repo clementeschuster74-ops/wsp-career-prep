@@ -125,7 +125,15 @@ export function SessionView({
   // Saved once the student says something (just opening a session isn't a conversation yet).
   const started = useRef(!!resumed)
   const [covered, setCovered] = useState<string[]>(resumed?.covered ?? [])
-  const [current, setCurrent] = useState<string | null>(resumed?.current ?? null)
+  // A new conversation starts on the focus, else the first concept not yet understood; the
+  // tutor's opening only suggests where to go, so the student's answer is what moves it.
+  const [current, setCurrent] = useState<string | null>(
+    () =>
+      resumed?.current ??
+      focusItem?.id ??
+      checklist.find((i) => status[i.id] !== 'understood')?.id ??
+      null,
+  )
   const initial = focusTitle
     ? [
         message(
@@ -140,8 +148,11 @@ export function SessionView({
     session.kind === 'custom' && session.fresh ? 0 : BUILD_STEPS.length,
   )
   const building = buildStep < BUILD_STEPS.length
+  // A tutor writes the opening, so until it lands there's only the typing mark (the scripted
+  // opener is its fallback, never shown above it).
+  const opensWithTutor = !resumed && (!!handoff || tutored)
   const [messages, setMessages] = useState<Message[]>(() =>
-    resumed ? resumed.messages.map((m) => message(m.from, m.text)) : handoff ? [] : initial,
+    resumed ? resumed.messages.map((m) => message(m.from, m.text)) : opensWithTutor ? [] : initial,
   )
   const [draft, setDraft] = useComposerDraft(
     `study:${lessonId ?? (session.kind === 'custom' ? session.session.id : '')}:${conversation ?? resumed?.id ?? 'new'}:${focus ?? ''}:${from ?? ''}`,
@@ -149,7 +160,7 @@ export function SessionView({
   // Messages fade in as they arrive (as in a drill); a resumed conversation opens as it stands.
   const [opened] = useState(() => new Set(messages.map((m) => m.id)))
   const arrived = (id: string) => !opened.has(id) && 'enter-message'
-  const [typing, setTyping] = useState(false)
+  const [typing, setTyping] = useState(opensWithTutor)
   const [picking, setPicking] = useState(false)
   const [attached, setAttached] = useState<Attached | null>(null)
   const [notice, setNotice] = useState('')
@@ -161,6 +172,20 @@ export function SessionView({
   const shown = speech.listening ? speech.transcript : draft
   const staged = useComposerFiles(shown, setNotice, inputRef)
   const canSend = shown.trim().length > 0 && !typing && !building
+  const lastCoach = () => messages.findLast((m) => m.from === 'coach')?.text
+
+  // Voice asked for on the AI Coach start screen comes on once the opening (or the reply to the
+  // first message) is in, and leaves the history entry, so a reload or Back doesn't open the mic.
+  const [voiceAsked] = useState(() => historyState()?.voice === true)
+  const voiceStarted = useRef(false)
+  const startVoice = useEffectEvent(() => {
+    voiceStarted.current = true
+    window.history.replaceState({ ...historyState(), voice: undefined }, '')
+    if (live.voiceReady) live.start(lastCoach())
+  })
+  useEffect(() => {
+    if (voiceAsked && !voiceStarted.current && !typing && !building) startVoice()
+  }, [voiceAsked, typing, building])
 
   useEffect(() => {
     if (!building) return
@@ -243,7 +268,7 @@ export function SessionView({
       files: files?.length ? files.map(({ name, content }) => ({ name, content })) : undefined,
     })
     if (!reply) return null
-    setCurrent(reply.current)
+    if (text || history.length > 0) setCurrent(reply.current)
     for (const u of reply.updates) recordSessionConcept(lessonId!, u.concept, u.status)
     const marked = reply.updates.map((u) => u.concept)
     if (marked.length) setCovered((c) => [...c, ...marked.filter((id) => !c.includes(id))])
@@ -284,9 +309,8 @@ export function SessionView({
   const begin = useEffectEvent(async () => {
     if (handoff) return void respond(handoff.message, handoff.attached, handoff.files)
     if (!tutored || resumed) return
-    setTyping(true)
-    const reply = await tutor([], '')
-    if (reply) setMessages([message('coach', reply)])
+    const reply = await tutor([], '').catch(() => null)
+    setMessages(reply ? [message('coach', reply)] : initial)
     setTyping(false)
   })
   useEffect(() => {
@@ -307,7 +331,8 @@ export function SessionView({
     ].filter(Boolean)
     setMessages((m) => [...m, message('student', [...lead, text].join('\n\n'))])
     setTyping(true)
-    const reply = (await tutor(history, text, sent, files)) ?? coachReply(turn.current++)
+    const reply =
+      (await tutor(history, text, sent, files).catch(() => null)) ?? coachReply(turn.current++)
     setMessages((m) => [...m, message('coach', reply)])
     setTyping(false)
     return reply
@@ -444,7 +469,7 @@ export function SessionView({
               onEndVoice={live.onEndVoice}
               onVoice={() => {
                 speech.stop()
-                live.start([...messages].reverse().find((m) => m.from === 'coach')?.text)
+                live.start(lastCoach())
               }}
               // Only a tutor can take an attached question or files.
               actions={

@@ -167,7 +167,8 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(data, dict):
                 raise ValueError
             result = (live_voice.start_session(data.get('sdp'), mode=data.get('mode', 'chat')) if action == 'session'
-                      else live_voice.answer(data.get('transcript'), self.server.coach_port))
+                      else live_voice.answer(data.get('transcript'), self.server.coach_port,
+                                                context=data.get('studentContext')))
             self.respond(201 if action == 'session' else 200, json.dumps(result).encode())
         except ValueError:
             self.error(400, 'Voice request is invalid.')

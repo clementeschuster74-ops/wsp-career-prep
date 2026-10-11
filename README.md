@@ -72,10 +72,10 @@ before a new release can start.
 `render.yaml` is the optional configuration for a separate new free service, not a command to
 replace the existing service. Do not apply that Blueprint for the requested replacement.
 
-Provider keys are server-only Render settings: `DEEPSEEK_API_KEY` for the whole AI Coach (Chat,
-study sessions, mock interviews, typed and spoken), Resume AI and the study plan, `OPENAI_API_KEY` for
-GPT-Live voice (read by the gateway only), `GEMINI_API_KEY` for Resume document vision, job search and
-dictation, `ANTHROPIC_API_KEY` for Question Bank drill scoring, and optional
+Provider keys are server-only Render settings: `DEEPSEEK_API_KEY` for all of the app's AI (drill
+scoring, the AI Coach's Chat, study sessions and mock interviews, typed and spoken, Resume AI, the
+study plan and next step), `OPENAI_API_KEY` for GPT-Live voice only (read by the gateway only),
+`GEMINI_API_KEY` for Resume document vision, job search and dictation, and optional
 `ELEVENLABS_API_KEY` plus `ELEVENLABS_VOICE_ID` for spoken interview audio. Without keys, exports,
 editing, practice and browser persistence still work, but provider-backed features remain unavailable
 or use the existing explicit offline fallbacks. The hosted supervisor requires either an optional
@@ -114,34 +114,31 @@ npm run dev
 
 `.env` (read by the server only, never sent to the browser):
 
-| Variable                 | What it's for                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------------ |
-| `DEEPSEEK_API_KEY`       | DeepSeek, for study sessions, mock interviews and the study plan                     |
-| `ANTHROPIC_API_KEY`      | Claude, for Question Bank drill scoring                                              |
-| `ANTHROPIC_WORKSPACE_ID` | Only if the key isn't scoped to a workspace                                          |
-| `DRILL_MODEL`            | Optional. The Claude model (default `claude-opus-5-5`)                               |
-| `DRILL_EFFORT`           | Optional. Its effort: `low` (default), `medium`, `high`, `xhigh` or `max`            |
-| `ELEVENLABS_API_KEY`     | The spoken voice. Without it (and the voice ID) the browser's built-in voice is used |
-| `ELEVENLABS_VOICE_ID`    | The ElevenLabs voice                                                                 |
-| `ELEVENLABS_MODEL`       | Optional (default `eleven_v4_turbo`)                                                 |
-| `PORT`                   | Optional. The dev server's port                                                      |
-| `VITE_HIDE_DEMO`         | Set to `true` to hide the reviewers' demo progress menu (flask icon in the sidebar)  |
+| Variable              | What it's for                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `DEEPSEEK_API_KEY`    | DeepSeek, for all the app's AI: drills, study sessions, mocks, plan and next step    |
+| `DRILL_MODEL`         | Optional. The DeepSeek model drills use (default `deepseek-v4-flash`)                |
+| `ELEVENLABS_API_KEY`  | The spoken voice. Without it (and the voice ID) the browser's built-in voice is used |
+| `ELEVENLABS_VOICE_ID` | The ElevenLabs voice                                                                 |
+| `ELEVENLABS_MODEL`    | Optional (default `eleven_v4_turbo`)                                                 |
+| `PORT`                | Optional. The dev server's port                                                      |
+| `VITE_HIDE_DEMO`      | Set to `true` to hide the reviewers' demo progress menu (flask icon in the sidebar)  |
 
-Without keys the app still runs: drills fall back to rule-based scoring (no Anthropic key), and
-study sessions and mock interviews to scripted replies and rule-based scoring (no DeepSeek key).
+Without a DeepSeek key the app still runs: drills fall back to rule-based scoring, and study
+sessions and mock interviews to scripted replies and rule-based scoring.
 
 ## Scripts
 
-| Command             | What it does                                                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run dev`       | Start the dev server (it also serves the API routes)                                                                           |
-| `npm run build`     | Type-check and build to `dist/`                                                                                                |
-| `npm run preview`   | Serve the production build                                                                                                     |
-| `npm test`          | Run Vitest (watch mode)                                                                                                        |
-| `npm run qa`        | AI QA agents: a simulated student drills and studies, a judge reviews it. Makes live Claude calls; reports go to `qa/reports/` |
-| `npm run lint`      | Lint with oxlint                                                                                                               |
-| `npm run format`    | Format with Prettier (`format:check` to check only)                                                                            |
-| `npm run typecheck` | Type-check only                                                                                                                |
+| Command             | What it does                                                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`       | Start the dev server (it also serves the API routes)                                                                             |
+| `npm run build`     | Type-check and build to `dist/`                                                                                                  |
+| `npm run preview`   | Serve the production build                                                                                                       |
+| `npm test`          | Run Vitest (watch mode)                                                                                                          |
+| `npm run qa`        | AI QA agents: a simulated student drills and studies, a judge reviews it. Makes live DeepSeek calls; reports go to `qa/reports/` |
+| `npm run lint`      | Lint with oxlint                                                                                                                 |
+| `npm run format`    | Format with Prettier (`format:check` to check only)                                                                              |
+| `npm run typecheck` | Type-check only                                                                                                                  |
 
 ## Layout
 
@@ -167,7 +164,7 @@ study sessions and mock interviews to scripted replies and rule-based scoring (n
     (the reviewers' demo progress)
   - `curriculum.ts`: topics, roles, and each topic's priority by role (from the Red Book)
 - `src/lib/`: routing and URLs, the role setting, and the browser side of the AI calls
-- `server/`: the AI: prompts and Claude / ElevenLabs calls. `api/` wraps them as HTTP handlers,
+- `server/`: the AI: prompts and DeepSeek / ElevenLabs calls. `api/` wraps them as HTTP handlers,
   bundled by `npm run build:api` into `dist-api/` for the workspace and Docker; in dev,
   `vite.config.ts` serves them.
 - `qa/`: the AI QA agents (`npm run qa`)

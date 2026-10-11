@@ -88,8 +88,17 @@ export function SessionPicker({
           strokeWidth={2}
           aria-hidden="true"
         />
-        <span key={value} className="coach-picker-name enter-fade">
-          {value === 'mock' ? 'Mock' : current.name}
+        {/* Both names share one cell, so the pill keeps the longer one's width and the controls
+            after it never shift when the type changes. */}
+        <span className="coach-picker-name">
+          {TYPES.map((type) => (
+            <span
+              key={`${type} ${type === value}`}
+              className={type === value ? 'enter-fade' : 'invisible'}
+            >
+              {type === 'mock' ? 'Mock' : COACH_MODES[type].name}
+            </span>
+          ))}
         </span>
         <ChevronDown
           className={cn('coach-picker-chevron size-4 shrink-0', open && 'rotate-180')}

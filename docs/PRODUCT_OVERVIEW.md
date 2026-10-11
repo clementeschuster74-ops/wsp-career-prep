@@ -520,7 +520,8 @@ prototype they're kept in your browser (see below).
 
 ## How the AI is used
 
-- **Claude** (Anthropic) plays every role, each with its own instructions:
+- **DeepSeek** plays every role, each with its own instructions (`server/deepseek.ts`: the fast
+  flash model scores drills; the expert model tutors, interviews and plans):
   - **The drill interviewer:** scores against the key points, coaches one pointer at a time, writes
     the debrief, what was missed and a short summary for your progress.
   - **The study tutor:** teaches concept by concept, runs the quick checks, opens sessions from your

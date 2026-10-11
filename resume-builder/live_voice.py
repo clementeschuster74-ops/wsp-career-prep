@@ -170,8 +170,10 @@ def spoken(text):
     return cut[:end + 1] if end > 0 else cut.rsplit(' ', 1)[0] + '…'
 
 
-def coach_request(question, history):
-    return {
+def coach_request(question, history, context=None):
+    # The student's progress summary (the app's coachContext), as typed Coach turns send it.
+    extra = {'studentContext': context} if isinstance(context, str) and 0 < len(context) <= 3000 else {}
+    return {**extra,
         'protocolVersion': 2, 'requestId': f'voice:{uuid4()}', 'threadId': 'voice', 'clientMessageId': f'voice:{uuid4()}',
         'attemptId': f'voice:{uuid4()}', 'mode': 'general', 'modelTier': 'flash', 'thinkingEnabled': False,
         'userMessage': question[:4000 - len(VOICE_NOTE)] + VOICE_NOTE,
@@ -182,13 +184,13 @@ def coach_request(question, history):
     }
 
 
-def answer(transcript, coach_port, connection=HTTPConnection):
+def answer(transcript, coach_port, connection=HTTPConnection, context=None):
     """Answer one delegated turn with the Coach's DeepSeek text path (question-bank grounded)."""
     turns = _turns(transcript)
     last = max((index for index, turn in enumerate(turns) if turn['role'] == 'user'), default=None)
     if last is None:
         return {'status': 'unheard', 'content': UNHEARD}
-    body = json.dumps(coach_request(turns[last]['content'], turns[:last])).encode()
+    body = json.dumps(coach_request(turns[last]['content'], turns[:last], context)).encode()
     origin = f'http://127.0.0.1:{coach_port}'
     text, outcome = [], None
     try:

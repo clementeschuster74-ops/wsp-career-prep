@@ -18,9 +18,18 @@
     document.querySelector('.coach-stop:not(:disabled)')?.click();
   }
   const originalFetch = window.fetch.bind(window);
-  window.fetch = (input, options) => {
+  window.fetch = async (input, options) => {
     const url = new URL(input instanceof Request ? input.url : input, location.href);
     if (url.origin === location.origin && /^\/api\/(?:coach(?:\/|$)|books(?:\/|$)|study-playlists(?:\/|$)|question-reports$)/.test(url.pathname)) {
+      // A chat turn carries the student's progress summary from the host app (src/lib/coachContext.ts),
+      // read through the same-origin parent; standalone, or if it fails, the turn goes without it.
+      if (url.pathname === '/api/coach' && typeof options?.body === 'string') {
+        try {
+          const body = JSON.parse(options.body);
+          const context = body?.protocolVersion === 2 && parent !== window ? await parent.wspCoachContext?.() : null;
+          if (typeof context === 'string' && context.length <= 3000) options = { ...options, body: JSON.stringify({ ...body, studentContext: context }) };
+        } catch { /* Send the Coach's own request unchanged. */ }
+      }
       url.pathname = url.pathname.replace('/api/', '/coach-api/');
       input = input instanceof Request ? new Request(url, input) : url;
     }

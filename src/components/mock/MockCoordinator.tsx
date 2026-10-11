@@ -660,7 +660,7 @@ export function SetupThread({ turns }: { turns: SetupTurn[] }) {
       {turns.map((t, i) =>
         t.from === 'student' ? (
           <div key={i} className="flex justify-end">
-            <p className="max-w-[80%] rounded-lg bg-student px-4 py-2.5 text-[15px] leading-[1.45] whitespace-pre-line text-student-ink">
+            <p className="wsp-conversation-message" data-speaker="student">
               {t.text}
             </p>
           </div>
@@ -672,9 +672,12 @@ export function SetupThread({ turns }: { turns: SetupTurn[] }) {
             </p>
           </div>
         ) : t.text || t.after ? (
-          <div key={i} className="space-y-2 text-[16px] leading-[1.55] text-ink-strong">
-            {t.text && <p>{t.text}</p>}
-            {t.after && <p>{t.after}</p>}
+          <div key={i} className="space-y-2">
+            {[t.text, t.after].filter(Boolean).map((line, j) => (
+              <p key={j} className="wsp-conversation-message" data-speaker="coach">
+                {line}
+              </p>
+            ))}
           </div>
         ) : null,
       )}

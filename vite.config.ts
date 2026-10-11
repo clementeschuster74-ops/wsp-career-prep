@@ -59,11 +59,11 @@ function drillApi(): Plugin {
         res.end(await reply.text())
       })
       server.middlewares.use('/api/interview', async (req, res) => {
-        const { aiConfigured } = await import('./server/claude.ts')
+        const { deepseekConfigured } = await import('./server/deepseek.ts')
         const { interviewTurn } = await import('./server/interview.ts')
         res.setHeader('Content-Type', 'application/json')
-        if (req.method !== 'POST' || !aiConfigured()) {
-          res.statusCode = aiConfigured() ? 405 : 503
+        if (req.method !== 'POST' || !deepseekConfigured()) {
+          res.statusCode = deepseekConfigured() ? 405 : 503
           return res.end('{}')
         }
         let raw = ''
@@ -77,11 +77,11 @@ function drillApi(): Plugin {
         }
       })
       server.middlewares.use('/api/session', async (req, res) => {
-        const { aiConfigured } = await import('./server/claude.ts')
+        const { deepseekConfigured } = await import('./server/deepseek.ts')
         const { sessionTurn } = await import('./server/session.ts')
         res.setHeader('Content-Type', 'application/json')
-        if (req.method !== 'POST' || !aiConfigured()) {
-          res.statusCode = aiConfigured() ? 405 : 503
+        if (req.method !== 'POST' || !deepseekConfigured()) {
+          res.statusCode = deepseekConfigured() ? 405 : 503
           return res.end('{}')
         }
         let raw = ''
@@ -95,18 +95,18 @@ function drillApi(): Plugin {
         }
       })
       server.middlewares.use('/api/drill', async (req, res) => {
-        // Loaded on first use, so the SDK stays out of test and build runs.
-        const { aiConfigured, drillTurn } = await import('./server/drill.ts')
+        const { deepseekConfigured } = await import('./server/deepseek.ts')
+        const { drillTurn } = await import('./server/drill.ts')
         const reply = (status: number, body: unknown) => {
           res.statusCode = status
           res.setHeader('Content-Type', 'application/json')
           res.end(JSON.stringify(body))
         }
         if (req.method === 'GET' && req.url?.startsWith('/status')) {
-          return reply(200, { ai: aiConfigured() })
+          return reply(200, { ai: deepseekConfigured() })
         }
         if (req.method !== 'POST') return reply(405, { error: 'Use POST.' })
-        if (!aiConfigured()) return reply(503, { error: 'No ANTHROPIC_API_KEY in .env.' })
+        if (!deepseekConfigured()) return reply(503, {})
         let raw = ''
         for await (const chunk of req) raw += chunk
         try {
@@ -158,10 +158,8 @@ export default defineConfig(({ mode }) => {
   // Server-only secrets from .env (not exposed to the browser, which only sees VITE_ vars).
   const env = loadEnv(mode, process.cwd(), '')
   for (const key of [
-    'ANTHROPIC_API_KEY',
-    'ANTHROPIC_WORKSPACE_ID',
+    'DEEPSEEK_API_KEY',
     'DRILL_MODEL',
-    'DRILL_EFFORT',
     'ELEVENLABS_API_KEY',
     'ELEVENLABS_VOICE_ID',
     'ELEVENLABS_MODEL',

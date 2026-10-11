@@ -41,11 +41,27 @@ export interface LiveVoiceOptions {
   stream?: MediaStream
 }
 
-const SERVER_ERRORS: Record<string, LiveVoiceErrorCode> = {
+// The gateway's codes. A missing, rejected or used-up key all mean voice can't run on this server.
+type ServerError = Exclude<LiveVoiceErrorCode, 'microphone'>
+const SERVER_ERRORS: Record<string, ServerError> = {
   VOICE_NOT_CONFIGURED: 'not-configured',
+  VOICE_ACCESS: 'not-configured',
+  VOICE_QUOTA: 'not-configured',
   VOICE_BUSY: 'busy',
   VOICE_NETWORK: 'network',
 }
+// What students read; the server's own messages are for the operator (they name env vars).
+export const VOICE_UNAVAILABLE = "Voice isn't available right now. You can keep typing."
+const SERVER_MESSAGES: Record<ServerError, string> = {
+  'not-configured': VOICE_UNAVAILABLE,
+  busy: 'Voice is busy right now. Try again in a few minutes.',
+  network: "Couldn't reach voice. Check your connection and try again.",
+  provider: "Voice couldn't start. Try again, or keep typing.",
+}
+// Set once the server says voice can't run here: every Voice button in the tab then shows that,
+// without asking for the mic again.
+let unavailable = false
+export const voiceUnavailable = () => unavailable
 // Sized for a full mock interview: a 60-minute interview that runs long is never cut off, but a
 // forgotten session still ends. Candidates pause to think, and muting keeps the session alive.
 export const MAX_SESSION_SECONDS = 75 * 60
@@ -227,20 +243,16 @@ export class LiveVoice {
           mode: this.options.mode ?? 'chat',
         }),
       }).catch(() => {
-        throw new VoiceFailure(
-          'network',
-          'Could not reach the voice service. Check the connection.',
-        )
+        throw new VoiceFailure('network', SERVER_MESSAGES.network)
       })
       const result = await response.json().catch(() => ({}))
       if (!response.ok) {
-        const error = result?.error ?? {}
-        throw response.status === 404
-          ? new VoiceFailure('not-configured', 'Voice needs the WSP workspace server.')
-          : new VoiceFailure(
-              SERVER_ERRORS[error.code] ?? 'provider',
-              error.message ?? 'Voice could not start.',
-            )
+        // 404: no workspace gateway behind this page.
+        const code: ServerError =
+          response.status === 404
+            ? 'not-configured'
+            : (SERVER_ERRORS[result?.error?.code] ?? 'provider')
+        throw new VoiceFailure(code, SERVER_MESSAGES[code])
       }
       if (this.peer !== peer) return // ended while connecting
       // This HTTP request started the session: never send session.start.
@@ -249,7 +261,7 @@ export class LiveVoice {
       this.fail(
         error instanceof VoiceFailure
           ? error
-          : new VoiceFailure('provider', 'Voice could not start. Try again.'),
+          : new VoiceFailure('provider', SERVER_MESSAGES.provider),
       )
     }
   }
@@ -362,7 +374,10 @@ export class LiveVoice {
     const response = await fetch(`${this.base}/delegate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ transcript: this.snap.transcript.slice(-40) }),
+      body: JSON.stringify({
+        transcript: this.snap.transcript.slice(-40),
+        studentContext: await window.wspCoachContext?.().catch(() => undefined),
+      }),
     })
     const result = await response.json()
     return typeof result.content === 'string' ? result.content : ''
@@ -405,6 +420,7 @@ export class LiveVoice {
 
   private fail(error: VoiceFailure) {
     if (this.snap.status === 'ended') return
+    if (error.code === 'not-configured') unavailable = true
     this.release()
     this.set({ status: 'error', error: { code: error.code, message: error.message } })
   }
@@ -486,7 +502,11 @@ export function useLiveComposer(mode: LiveVoiceMode, delegate?: (said: string) =
     voice,
     snapshot,
     voiceActive,
-    voiceReady: typeof RTCPeerConnection !== 'undefined',
+    // Off without WebRTC, or once the server has said voice can't run here (AIComposer says so).
+    voiceReady:
+      typeof RTCPeerConnection !== 'undefined' &&
+      !voiceUnavailable() &&
+      error?.code !== 'not-configured',
     voiceMicOff: voiceActive && muted,
     // `opening`: the line on the table, said first.
     start: (opening = '') => void voice.start(opening),

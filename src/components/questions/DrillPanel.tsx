@@ -563,18 +563,20 @@ export function DrillPanel({
           <div className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-6 pt-6 pb-4">
             {messages.map((m) =>
               m.from === 'coach' ? (
-                <p key={m.id} className={cn('text-[15px] leading-[1.6] text-ink', arrived(m.id))}>
+                <p
+                  key={m.id}
+                  data-speaker="coach"
+                  className={cn('wsp-conversation-message', arrived(m.id))}
+                >
                   {m.text}
                 </p>
               ) : m.from === 'student' ? (
-                <div key={m.id} className="flex justify-end">
-                  <p
-                    data-speaker="student"
-                    className={cn(
-                      'max-w-[85%] rounded-lg bg-student px-3.5 py-2 text-[14.5px] leading-[1.45] whitespace-pre-line text-student-ink',
-                      arrived(m.id),
-                    )}
-                  >
+                <div
+                  key={m.id}
+                  className={cn('flex justify-end', arrived(m.id))}
+                  data-speaker="student"
+                >
+                  <p className="wsp-conversation-message" data-speaker="student">
                     {m.text}
                   </p>
                 </div>

@@ -311,9 +311,9 @@ test('voice in Sessions is Mock’s: it starts setup in voice, with the typed me
   const user = userEvent.setup()
   coachTab.set('sessions')
   render(<App />)
-  // Study has dictation only
+  // Study and Mock show the same controls, so nothing moves when the type changes
   expect(screen.getByRole('button', { name: 'Start dictation' })).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Start voice conversation' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Start voice conversation' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Session type: Study' }))
   await user.click(screen.getByRole('menuitemradio', { name: /^Mock interview/ }))
   await user.type(field(), 'A quick LBO round')
@@ -407,10 +407,10 @@ test('Chat voice: the orb and the live transcript above the composer; typing goe
     ),
   )
   expect(window.location.pathname).toBe('/coach')
-  // Study has no voice button, and switching ends the session
+  // Switching ends the session; Study starts its own
   await user.click(tab('Study'))
   expect(sent.map((e) => e.type)).toContain('session.close')
-  expect(screen.queryByRole('button', { name: 'Start voice conversation' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Start voice conversation' })).toBeInTheDocument()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })

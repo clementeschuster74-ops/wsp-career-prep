@@ -21,6 +21,7 @@
     "Whole-tree render ownership and Linux orphan reaping",
     "Release validated DOCX buffers before rendering",
     "Coach searches the web natively when an answer needs it",
+    "Coach answers from the student progress summary",
     "Gemini live-voice issuer removed (GPT-Live runs in the gateway)",
     "Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)",
     "Check job match lists keyword gaps (after Resume-Matcher)",
@@ -160,7 +161,7 @@
     {
       "path": "coach/scripts/deepseek-coach.mjs",
       "sourceSha256": "f4405fca968e880dd6f8405ae99f57eb2c64fa6f7a788c77c3f98afd409f10e9",
-      "packagedSha256": "4d8c7d61269605ce1c3aacc774d3627e312a4b2d7ab451dca5f223b73307f7c5"
+      "packagedSha256": "5bf1a5b963d0b188c481155ee35496016323b1b745288f706bddfdb140b56cb0"
     },
     {
       "path": "coach/scripts/deepseek-usage.mjs",

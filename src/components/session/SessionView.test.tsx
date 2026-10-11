@@ -87,6 +87,39 @@ test('In this session: each concept’s state, the current goal, the conversatio
   expect(opened).toEqual(['new'])
 })
 
+test('a new session starts on its first concept, with only the typing mark until the tutor opens', async () => {
+  // The tutor's opening suggests a later concept (a weak spot); the student hasn't chosen yet
+  let open!: () => void
+  vi.stubGlobal('fetch', async () => {
+    await new Promise<void>((resolve) => (open = resolve))
+    return {
+      ok: true,
+      json: async () => ({
+        reply: 'Shall we start with the tax shield?',
+        current: syllabus[2].id,
+        updates: [],
+      }),
+    }
+  })
+  render(
+    <SessionView
+      session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
+      onOpenLesson={() => {}}
+      onOpenConversation={() => {}}
+    />,
+  )
+  const rail = within(screen.getByRole('complementary', { name: 'In this session' }))
+  const first = () => rail.getAllByRole('listitem')[0]
+  expect(first()).toHaveAttribute('aria-current', 'step')
+  // No scripted opener above the typing mark
+  expect(screen.getByLabelText('Coach is typing')).toBeInTheDocument()
+  expect(document.querySelector('[data-speaker="coach"]')).toBeNull()
+  await vi.waitFor(() => open())
+  await screen.findByText('Shall we start with the tax shield?')
+  expect(screen.queryByLabelText('Coach is typing')).not.toBeInTheDocument()
+  expect(first()).toHaveAttribute('aria-current', 'step')
+})
+
 test('opened from Focus Areas, the tutor is told which concept to start with', async () => {
   render(
     <SessionView

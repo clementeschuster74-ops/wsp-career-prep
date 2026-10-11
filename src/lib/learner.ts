@@ -40,11 +40,9 @@ export function setLearner(next: Learner) {
   listeners.forEach((l) => l())
 }
 
+export const currentLearner = () => learner
 export const useLearner = () =>
-  useSyncExternalStore(
-    (l) => {
-      listeners.add(l)
-      return () => listeners.delete(l)
-    },
-    () => learner,
-  )
+  useSyncExternalStore((l) => {
+    listeners.add(l)
+    return () => listeners.delete(l)
+  }, currentLearner)

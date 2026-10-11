@@ -28,8 +28,8 @@ interview date into a week-by-week plan; Progress shows the plan in the panels i
   (WCAG 2.2.1). The student can stop at any time; every answer is saved as it's given.
 - **Adaptive, lightly:** if a topic's first two answers are both wrong, its other questions are
   dropped: that topic needs studying, not more testing. Most sittings are 40 to 50 questions.
-- **Scoring:** the drill's scorer, unchanged: `/api/drill` (Claude, the key points as the rubric)
-  when `ANTHROPIC_API_KEY` is set, otherwise the rule-based key-term match. It runs in the
+- **Scoring:** the drill's scorer, unchanged: `/api/drill` (DeepSeek flash, the key points as the
+  rubric) when `DEEPSEEK_API_KEY` is set, otherwise the rule-based key-term match. It runs in the
   background so the next question appears at once. Right = verdict `ready` (85%+ of key-point
   credit), partly right = `almost` (50 to 84%), wrong = `needs-work` (under 50%) or "I don't know".
   The results say which scorer was used.
@@ -80,7 +80,7 @@ interview date into a week-by-week plan; Progress shows the plan in the panels i
 ## 4. Where it shows (no new page or sidebar item)
 
 - **Recommended next step:** by the rules, the first unfinished item of this week's plan (a study
-  session, or a drill opened straight into the question). With an Anthropic key, Claude Haiku picks
+  session, or a drill opened straight into the question). With a DeepSeek key, the expert model picks
   one of the steps the app can open (`POST /api/plan/next`, `src/data/nextStep.ts`) and says why.
 - **This week:** the count against the weekly goal stays; under it, "Week 2 of 6 · Valuation,
   M&A". "View plan" opens a dialog with this week's items (done ones ticked), the weeks ahead,

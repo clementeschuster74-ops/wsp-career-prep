@@ -20,6 +20,7 @@ import {
   type SessionType,
 } from '@/lib/coachMode'
 import { useRole } from '@/lib/role'
+import { navigate } from '@/lib/router'
 import { useSpeech } from '@/lib/speech'
 import { CoachSwitch } from './CoachSwitch'
 import { SessionPicker } from './ModePicker'
@@ -45,7 +46,8 @@ const AttachedQuestion = lazy(() =>
 //   Sessions: structured practice; the composer's picker chooses Study (sending opens the best
 //   matching session, or the attached question's; with files or a question added, as a new
 //   conversation that starts with the message and them) or Mock interview (sending starts setup with it as the first message; its voice
-//   button starts setup in voice, with the message if one is typed). Study has dictation only.
+//   button starts setup in voice, with the message if one is typed). Study's voice button opens
+//   the same session in voice (with the message as its first turn, if one is typed).
 export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => void }) {
   const [tab, setTab] = useState<CoachTab>(coachTab.get)
   const [type, setType] = useState<SessionType>(sessionType.get)
@@ -105,14 +107,24 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
       return staged.clear()
     }
     if (mode === 'mock') return openMockSetup(undefined, text)
+    study()
+  }
+  // Study: the best matching session, or the attached question's. In voice it opens talking, with
+  // anything typed (or added) as its first turn.
+  function study(voice = false) {
     const lesson = attached?.question.lesson ?? matchingLessons(text)[0]?.id
     if (!lesson)
       return setNotice(
-        `No study session matches “${text}”. Try another topic, or see all sessions.`,
+        text
+          ? `No study session matches “${text}”. Try another topic, or see all sessions.`
+          : 'Type a topic to study, or pick a session above.',
       )
-    if (files.length === 0 && !attached) return onOpenLesson(lesson)
+    if (files.length === 0 && !attached && !(voice && text)) {
+      if (!voice) return onOpenLesson(lesson)
+      return navigate(`/sessions/${lesson}`, { state: { voice } })
+    }
     if (tooLarge(text, files)) return setNotice(TOO_LARGE)
-    openStudy(lesson, text, files, attached)
+    openStudy(lesson, text, files, attached, voice)
     setAttached(null)
     staged.clear()
   }
@@ -209,18 +221,15 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             voiceActive={talking}
             voiceMicOff={live.voiceMicOff}
             // Mock's voice is the setup's (browser speech in and out): the composer's default.
-            voiceReady={tab === 'chat' ? live.voiceReady : undefined}
+            voiceReady={mode === 'mock' ? undefined : live.voiceReady}
             onMuteVoice={live.onMuteVoice}
             onEndVoice={live.onEndVoice}
-            onVoice={
-              mode === 'study'
-                ? undefined
-                : () => {
-                    speech.stop()
-                    if (mode === 'ask') live.start()
-                    else openMockSetup(undefined, text || undefined, true)
-                  }
-            }
+            onVoice={() => {
+              speech.stop()
+              if (mode === 'ask') live.start()
+              else if (mode === 'study') study(true)
+              else openMockSetup(undefined, text || undefined, true)
+            }}
             onDictate={() => {
               if (speech.listening) {
                 speech.stop()
