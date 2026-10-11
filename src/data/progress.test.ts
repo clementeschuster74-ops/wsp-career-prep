@@ -2,7 +2,9 @@ import { renderHook } from '@testing-library/react'
 import {
   backupText,
   deleteMine,
+  deleteSet,
   readBackup,
+  recordReveal,
   resetProgress,
   restoreBackup,
   saveMine,
@@ -10,6 +12,7 @@ import {
   setNote,
   toggleInSet,
   toggleStar,
+  toggleTag,
   useProgress,
 } from './progress'
 
@@ -66,4 +69,56 @@ test('a restored backup with broken parts keeps only what is well formed', () =>
   expect(p.starred).toEqual({})
   expect(Object.keys(p.mine)).toEqual(['my-3'])
   expect(p.sets).toEqual({})
+})
+
+test('the activity log: undated actions are logged with their time, capped, backed up and reset', () => {
+  const id = 'acc-statements-001'
+  const set = saveSet({ name: 'Tonight' })
+  toggleStar(id)
+  toggleTag(id, 'weak')
+  toggleTag(id, 'weak')
+  recordReveal(id)
+  recordReveal(id) // the same answer again within a minute isn't another read
+  setNote(id, 'n')
+  toggleInSet(set.id, id)
+  deleteSet(set.id)
+  const log = current().log
+  expect(log.map((e) => e.type)).toEqual([
+    'star',
+    'weak',
+    'untag',
+    'reveal',
+    'note',
+    'set-add',
+    'set-delete',
+  ])
+  expect(log.every((e) => e.at > 0)).toBe(true)
+  expect(log[5]).toMatchObject({ id, set: set.id })
+
+  // Restored as saved; a broken entry is dropped
+  const backup = JSON.parse(backupText())
+  backup.progress.log.push({ at: 'soon', type: 'star', id }, { at: 1, type: 'hack', id })
+  resetProgress()
+  expect(current().log).toEqual([])
+  restoreBackup(JSON.stringify(backup))
+  expect(current().log).toEqual(log)
+
+  // Only the last 500 are kept
+  for (let i = 0; i < 260; i++) toggleStar(id)
+  expect(current().log).toHaveLength(267)
+  for (let i = 0; i < 260; i++) toggleStar(id)
+  expect(current().log).toHaveLength(500)
+  expect(current().log.at(-1)?.type).toBe('star')
+  expect(current().log.some((e) => e.type === 'note')).toBe(false) // the oldest went first
+})
+
+test('deleting an own question drops its logged actions and logs the deletion', () => {
+  const mine = saveMine({ q: 'Why?', a: '', keyPoints: [], difficulty: 'easy' })
+  toggleStar(mine.id)
+  toggleStar('acc-statements-001')
+  deleteMine(mine.id)
+  expect(current().log.map((e) => [e.type, e.id])).toEqual([
+    ['star', 'acc-statements-001'],
+    ['mine-delete', mine.id],
+  ])
 })

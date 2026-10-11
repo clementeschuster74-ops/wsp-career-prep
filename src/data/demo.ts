@@ -179,5 +179,6 @@ export function loadDemoProgress(role: Role) {
     notes: {},
     mine: {},
     sets: {},
+    log: [],
   })
 }
