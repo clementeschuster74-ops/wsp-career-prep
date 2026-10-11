@@ -6,14 +6,16 @@ import { tierOf } from '@/data/relevance'
 
 // The Question Bank's default view: the questions that matter most for the role, as one list in
 // the chosen sort (by topic, then number, by default), as the filters leave them. Each row says how
-// often it's asked.
+// often it's asked. A study set shows its questions the same way, labeled with its name.
 export function YourList({
+  label = 'Your list',
   role,
   questions,
   quickId,
   onQuickToggle,
   onOpen,
 }: {
+  label?: string
   role: Role
   questions: Question[]
   quickId: string | null
@@ -22,10 +24,7 @@ export function YourList({
 }) {
   const progress = useProgress()
   return (
-    <ul
-      aria-label="Your list"
-      className="mt-5 divide-y divide-card-border border-y border-card-border"
-    >
+    <ul aria-label={label} className="mt-5 divide-y divide-card-border border-y border-card-border">
       {questions.map((x) => (
         <QuestionRow
           key={x.id}
