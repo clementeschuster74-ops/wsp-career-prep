@@ -75,7 +75,7 @@ other Gemini features are unchanged.
 - **Delegation in a study session, mock interview or the Resume Coach**: the engine takes what the
   candidate said since the last turn and runs the screen's own typed turn with it (`/api/session`,
   `/api/interview` or the Resume Coach's message, which can propose resume edits), so spoken and
-  typed turns are one saved conversation and scoring, progress and Recent activity see them; the
+  typed turns are one saved conversation and scoring, progress and the score trend see them; the
   reply goes back with `session.commentary.append`. The question on the table is said when voice
   starts.
 - **Delegation in Chat**: on `session.delegation.created` the engine posts the recent transcript to

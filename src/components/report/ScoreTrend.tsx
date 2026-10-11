@@ -38,12 +38,11 @@ export function ScoreTrend({ progress, className }: { progress: Progress; classN
       id="trend-title"
       title="Score trend"
       className={className}
-      action={<span className="text-[12px] text-card-body">Last 12 weeks</span>}
+      action={<span className="text-[12px] text-card-body">Average drill score by week</span>}
     >
       {weeks.some((w) => w.average !== null) ? (
         <>
-          <p className="text-[12px] text-card-body">Average drill score out of 10, by week</p>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-2 flex gap-2">
             {/* The scale: 0, 5 and 10, with hairlines across the plot */}
             <div
               aria-hidden="true"

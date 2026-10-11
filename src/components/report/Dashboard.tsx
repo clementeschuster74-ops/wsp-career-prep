@@ -1,16 +1,8 @@
-import { ArrowRight, BookOpen, CalendarDays, MessageSquareText, UsersRound } from 'lucide-react'
+import { ArrowRight, CalendarDays } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { dayKey, practiceThisWeek } from '@/data/activity'
-import {
-  lastScore,
-  mockTitle,
-  mocksByDate,
-  type MockInterview,
-  type Progress,
-} from '@/data/progress'
-import { questionById } from '@/data/questions'
-import { findLesson } from '@/data/sessions'
+import { mockTitle, mocksByDate, type MockInterview, type Progress } from '@/data/progress'
 import { replan } from '@/data/plan'
 import { daysUntil, setGoals, useGoals, WEEKLY_GOALS, type Goals } from '@/lib/goals'
 import { useRole } from '@/lib/role'
@@ -21,9 +13,8 @@ import { cn } from '@/lib/utils'
 import { primaryButton, quietButton, secondaryButton } from '@/components/shared/buttons'
 import { PlanLine } from './StudyPlan'
 
-// The Progress dashboard's smaller panels: this week against the student's goal, their mock
-// interviews, and what they did most recently. Each is a heading over one card, like every
-// section on the page.
+// The Progress dashboard's smaller panels: this week against the student's goal and their mock
+// interviews. Each is a heading over one card, like every section on the page.
 
 export function Panel({
   id,
@@ -272,95 +263,6 @@ export function MockSummary({ progress }: { progress: Progress }) {
           </button>
         </div>
       </div>
-    </Panel>
-  )
-}
-
-type Item = {
-  at: number
-  kind: 'Drill' | 'Study' | 'Mock'
-  title: string
-  detail: string
-  to: string
-}
-const ICONS = { Drill: MessageSquareText, Study: BookOpen, Mock: UsersRound }
-
-// The latest things the student did, newest first, each opening where they left it.
-function recentItems(progress: Progress, n = 6): Item[] {
-  const items: Item[] = []
-  for (const [id, record] of Object.entries(progress.drills)) {
-    const x = questionById(id)
-    if (!x) continue
-    const score = lastScore(record)
-    items.push({
-      at: record.at,
-      kind: 'Drill',
-      title: `${x.number} · ${x.q}`,
-      detail: score === undefined ? 'Answered' : `Scored ${score}/10`,
-      to: `${PAGE_PATH['question-bank']}/${x.number}`,
-    })
-  }
-  for (const c of Object.values(progress.conversations)) {
-    const found = findLesson(c.lessonId)
-    if (!found) continue
-    items.push({
-      at: c.updatedAt,
-      kind: 'Study',
-      title: found.lesson.title,
-      detail: 'Study session',
-      to: `${PAGE_PATH.coaching}/${found.lesson.id}?c=${encodeURIComponent(c.id)}`,
-    })
-  }
-  for (const m of Object.values(progress.mocks)) {
-    const score = mockScore(m)
-    items.push({
-      at: m.updatedAt,
-      kind: 'Mock',
-      title: mockTitle(m),
-      detail: !m.done
-        ? 'Mock interview in progress'
-        : score === null
-          ? 'Mock interview'
-          : `Mock interview · averaged ${score.toFixed(1)}/10`,
-      to: `${PAGE_PATH['mock-interviews']}/${m.id}`,
-    })
-  }
-  return items.sort((a, b) => b.at - a.at).slice(0, n)
-}
-
-export function RecentActivity({ progress }: { progress: Progress }) {
-  const items = recentItems(progress)
-  return (
-    <Panel id="recent-title" title="Recent activity">
-      {items.length ? (
-        <ul className="-my-1 divide-y divide-card-border">
-          {items.map((item) => {
-            const Icon = ICONS[item.kind]
-            return (
-              <li key={`${item.kind}-${item.to}`}>
-                <button
-                  type="button"
-                  onClick={() => navigate(item.to)}
-                  className="-mx-2 flex w-[calc(100%+16px)] items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-row"
-                >
-                  <Icon className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[13.5px] text-ink-strong">{item.title}</span>
-                    <span className="block text-[12px] text-card-body">
-                      {item.detail} · {relative(item.at)}
-                    </span>
-                  </span>
-                  <ArrowRight className="size-3.5 shrink-0 text-icon-muted" strokeWidth={2} />
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        <p className="text-[13px] text-card-body">
-          Drills, study sessions and mock interviews you do show up here, newest first.
-        </p>
-      )}
     </Panel>
   )
 }
