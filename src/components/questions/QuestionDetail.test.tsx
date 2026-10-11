@@ -194,20 +194,34 @@ test('docked, the panel’s left edge resizes it from the keyboard and remembers
   vi.unstubAllGlobals()
 })
 
-test('the … menu is a keyboard menu whose one item opens Report a problem', async () => {
+test('the … menu is a keyboard menu: Leave a note, then Report a problem', async () => {
   const user = userEvent.setup()
   renderList()
   const more = screen.getByRole('button', { name: 'More actions' })
   more.focus()
   await user.keyboard('{Enter}')
-  const item = within(screen.getByRole('menu', { name: 'More actions' })).getByRole('menuitem', {
-    name: 'Report a problem',
-  })
-  expect(item).toHaveFocus()
+  const menu = within(screen.getByRole('menu', { name: 'More actions' }))
+  expect(menu.getByRole('menuitem', { name: 'Leave a note' })).toHaveFocus()
   await user.keyboard('{Escape}')
   await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
   expect(more).toHaveFocus()
   await user.keyboard('{ArrowDown}')
+  await user.keyboard('{ArrowDown}')
   await user.keyboard('{Enter}')
   expect(screen.getByRole('dialog', { name: 'Report a problem with ACC-5' })).toBeInTheDocument()
+})
+
+test('a note is written in its own dialog, then shows with the answer', async () => {
+  const user = userEvent.setup()
+  renderList()
+  await user.click(screen.getByRole('button', { name: 'More actions' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Leave a note' }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Your note on ACC-5' }))
+  await user.type(dialog.getByRole('textbox', { name: 'Note' }), 'Use EBITDA margin')
+  await user.click(dialog.getByRole('button', { name: 'Save' }))
+  expect(screen.queryByRole('dialog', { name: 'Your note on ACC-5' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
+  expect(screen.getByRole('region', { name: 'Your note' })).toHaveTextContent('Use EBITDA margin')
+  await user.click(screen.getByRole('button', { name: 'More actions' }))
+  expect(screen.getByRole('menuitem', { name: 'Edit your note' })).toBeInTheDocument()
 })

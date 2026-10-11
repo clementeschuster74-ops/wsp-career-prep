@@ -11,7 +11,7 @@ export { aiConfigured } from './claude.js'
 // rule-based scoring whenever this isn't available.
 
 type Result = 'hit' | 'partial' | 'missed'
-type QuestionIn = { q: string; a: string; keyPoints: string[] }
+type QuestionIn = { q: string; a: string; keyPoints: string[]; note?: string }
 
 export type DrillRequest =
   | {
@@ -64,6 +64,9 @@ function questionBlock(q: QuestionIn) {
     `Key points to score, in order:`,
     ...must.map((p, i) => `${i}. ${p}`),
     trap ? `Common trap: ${trap.replace(/^Watch out:\s*/i, '')}` : '',
+    typeof q.note === 'string' && q.note.trim()
+      ? `The student's own note on this question (context for coaching; never score it): ${q.note.slice(0, 2000)}`
+      : '',
   ]
     .filter(Boolean)
     .join('\n')
