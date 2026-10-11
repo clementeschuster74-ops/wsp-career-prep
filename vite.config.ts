@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { configDefaults } from 'vitest/config'
 
 // The drill's AI endpoints, served by the dev server so API keys stay on this machine:
 //   GET  /api/drill/status  whether AI is set up (a key in .env)
@@ -177,6 +178,8 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       globals: true,
       setupFiles: './src/test/setup.ts',
+      // Agent worktrees hold stale copies of the test files.
+      exclude: [...configDefaults.exclude, '.claude/**'],
     },
   }
 })
