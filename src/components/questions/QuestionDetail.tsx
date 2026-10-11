@@ -50,7 +50,7 @@ import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
 import { exit, play } from '@/lib/motion'
 import { cn, normalize } from '@/lib/utils'
 import { ActionMenu, useDismiss } from '@/components/shared/ActionMenu'
-import { Modal } from '@/components/shared/Modal'
+import { DialogCard, Modal } from '@/components/shared/Modal'
 import { brandButton, quietButton } from '@/components/shared/buttons'
 import { AnswerText } from './AnswerText'
 import { CoachMark } from '@/components/shared/CoachMark'
@@ -810,71 +810,49 @@ function NoteDialog({
     onClose()
   }
   return (
-    <Modal label={`Your note on ${id}`} onClose={onClose}>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          save(draft)
-        }}
-        className="m-auto max-h-[calc(100dvh-32px)] w-[min(480px,calc(100vw-32px))] overflow-y-auto rounded-xl border border-card-border bg-surface p-5 shadow-lg"
-      >
-        <div className="flex items-start gap-3">
-          <h2 className="min-w-0 flex-1 pt-2.5 text-[16px] font-semibold text-ink-strong">
-            Your note on {id}
-          </h2>
+    <DialogCard title={`Your note on ${id}`} onSubmit={() => save(draft)} onClose={onClose}>
+      <label htmlFor={fieldId} className="sr-only">
+        Note
+      </label>
+      <textarea
+        id={fieldId}
+        value={draft}
+        maxLength={LIMITS.note}
+        rows={5}
+        autoFocus
+        aria-describedby={hintId}
+        placeholder="What to remember, a mistake you made, how you'd say it…"
+        onChange={(e) => setDraft(e.target.value)}
+        className="question-note mt-3 block w-full rounded-lg border border-control-border bg-surface px-3 py-2.5 text-[14px] leading-normal text-ink placeholder:text-placeholder"
+      />
+      <p id={hintId} className="mt-1.5 text-[12px] text-muted">
+        Private to you and saved on this device. The Coach sees it when you practice this question.
+      </p>
+      <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+        {note && (
           <button
             type="button"
-            aria-label="Close"
-            data-close
-            className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
+            onClick={() => save('')}
+            className={cn(quietButton, 'mr-auto min-h-11 px-4 text-[14px] font-medium text-weak')}
           >
-            <X className="size-4" strokeWidth={2} />
+            Delete note
           </button>
-        </div>
-        <label htmlFor={fieldId} className="sr-only">
-          Note
-        </label>
-        <textarea
-          id={fieldId}
-          value={draft}
-          maxLength={LIMITS.note}
-          rows={5}
-          autoFocus
-          aria-describedby={hintId}
-          placeholder="What to remember, a mistake you made, how you'd say it…"
-          onChange={(e) => setDraft(e.target.value)}
-          className="question-note mt-3 block w-full rounded-lg border border-control-border bg-surface px-3 py-2.5 text-[14px] leading-normal text-ink placeholder:text-placeholder"
-        />
-        <p id={hintId} className="mt-1.5 text-[12px] text-muted">
-          Private to you and saved on this device. The Coach sees it when you practice this
-          question.
-        </p>
-        <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
-          {note && (
-            <button
-              type="button"
-              onClick={() => save('')}
-              className={cn(quietButton, 'mr-auto min-h-11 px-4 text-[14px] font-medium text-weak')}
-            >
-              Delete note
-            </button>
-          )}
-          <button
-            type="button"
-            data-close
-            className={cn(quietButton, 'min-h-11 px-4 text-[14px] font-medium text-ink')}
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className={cn(brandButton, 'min-h-11 px-5 text-[14px] font-semibold')}
-          >
-            Save
-          </button>
-        </div>
-      </form>
-    </Modal>
+        )}
+        <button
+          type="button"
+          data-close
+          className={cn(quietButton, 'min-h-11 px-4 text-[14px] font-medium text-ink')}
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className={cn(brandButton, 'min-h-11 px-5 text-[14px] font-semibold')}
+        >
+          Save
+        </button>
+      </div>
+    </DialogCard>
   )
 }
 

@@ -33,11 +33,20 @@ test('own questions: add, list in My questions and their topic, open, edit, dele
   expect(dialog.getByLabelText('Question')).toHaveFocus()
   await user.type(dialog.getByLabelText('Question'), 'Walk me through a DCF for a bank')
   await user.type(dialog.getByLabelText('Answer'), 'Use a DDM: equity value from dividends.')
-  await user.type(dialog.getByLabelText(/^Key points/), 'Dividends{Enter}Cost of equity')
+  // Key points are bullets: Enter starts one, Backspace on an empty one takes it away
+  await user.type(
+    dialog.getByLabelText(/^Key points/),
+    'Dividends{Enter}{Backspace}{Enter}Cost of equity',
+  )
+  expect(dialog.getByLabelText(/^Key points/)).toHaveValue('• Dividends\n• Cost of equity')
   await user.selectOptions(dialog.getByLabelText('Difficulty'), 'hard')
   await user.selectOptions(dialog.getByLabelText(/^Topic/), 'Valuation')
   await user.click(dialog.getByRole('button', { name: 'Add question' }))
   expect(screen.queryByRole('dialog', { name: 'Add a question' })).not.toBeInTheDocument()
+  expect(JSON.parse(localStorage.getItem('question-progress')!).mine['my-1'].keyPoints).toEqual([
+    'Dividends',
+    'Cost of equity',
+  ])
 
   const row = main().getByRole('button', { name: /Walk me through a DCF for a bank/ })
   expect(row).toHaveTextContent('MY-1')
@@ -64,7 +73,12 @@ test('own questions: add, list in My questions and their topic, open, edit, dele
   expect(menu.queryByRole('menuitem', { name: 'Report a problem' })).not.toBeInTheDocument()
   await user.click(menu.getByRole('menuitem', { name: 'Edit question' }))
   dialog = within(screen.getByRole('dialog', { name: 'Edit MY-1' }))
-  expect(dialog.getByLabelText(/^Key points/)).toHaveValue('Dividends\nCost of equity')
+  // Saved without their bullets, they come back as bullets; pasted lines become bullets too
+  const points = dialog.getByLabelText(/^Key points/)
+  expect(points).toHaveValue('• Dividends\n• Cost of equity')
+  await user.type(points, '{Enter}')
+  await user.paste('- Payout ratio\n* ROE')
+  expect(points).toHaveValue('• Dividends\n• Cost of equity\n• Payout ratio\n• ROE')
   await user.clear(dialog.getByLabelText('Question'))
   await user.type(dialog.getByLabelText('Question'), 'Value a bank')
   await user.click(dialog.getByRole('button', { name: 'Save' }))

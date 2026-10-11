@@ -1,6 +1,5 @@
-import { X } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
-import { Modal } from '@/components/shared/Modal'
+import { DialogCard } from '@/components/shared/Modal'
 import { numberOf, type Question } from '@/data/questions'
 import { cn } from '@/lib/utils'
 import { brandButton, primaryButton, quietButton } from '@/components/shared/buttons'
@@ -106,119 +105,100 @@ export function ReportDialog({ question, onClose }: { question: Question; onClos
   const id = numberOf(question)
 
   return (
-    <Modal label={`Report a problem with ${id}`} onClose={onClose}>
-      <div className="m-auto max-h-[calc(100dvh-32px)] w-[min(440px,calc(100vw-32px))] overflow-y-auto rounded-xl border border-card-border bg-surface p-5 shadow-lg">
-        <div className="flex items-start gap-3">
-          <h2 className="min-w-0 flex-1 pt-2.5 text-[16px] font-semibold text-ink-strong">
-            Report a problem with {id}
-          </h2>
-          <button
-            type="button"
-            aria-label="Close"
-            data-close
-            className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
-          >
-            <X className="size-4" strokeWidth={2} />
-          </button>
-        </div>
-
-        {state === 'sent' ? (
-          <>
-            <p role="status" className="mt-2 text-[14px] leading-relaxed text-ink">
-              Report sent. Thanks for flagging {id}.
-            </p>
-            <div className="mt-5 flex justify-end">
-              <button
-                type="button"
-                data-close
-                className={cn(primaryButton, 'min-h-11 px-5 text-[14px]')}
-              >
-                Done
-              </button>
-            </div>
-          </>
-        ) : (
-          <form
-            className="mt-3"
-            onSubmit={async (e) => {
-              e.preventDefault()
-              if (!reason || state === 'sending') return
-              const key = `${reason}\n${note}`
-              if (submission.current?.key !== key)
-                submission.current = { key, id: crypto.randomUUID() }
-              setState('sending')
-              setState(await sendReport(question, reason, note.trim(), submission.current.id))
-            }}
-          >
-            <fieldset>
-              <legend className="text-[13px] font-semibold text-ink-strong">What’s wrong?</legend>
-              <div className="mt-1.5">
-                {REASONS.map(([value, label]) => (
-                  <label
-                    key={value}
-                    className="-mx-2 flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-[14px] text-ink hover:bg-row"
-                  >
-                    <input
-                      type="radio"
-                      name="reason"
-                      value={value}
-                      required
-                      checked={reason === value}
-                      onChange={() => setReason(value)}
-                      className="size-4 accent-(--color-brand)"
-                    />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <label
-              htmlFor={noteId}
-              className="mt-4 block text-[13px] font-semibold text-ink-strong"
+    <DialogCard title={`Report a problem with ${id}`} width={440} onClose={onClose}>
+      {state === 'sent' ? (
+        <>
+          <p role="status" className="mt-2 text-[14px] leading-relaxed text-ink">
+            Report sent. Thanks for flagging {id}.
+          </p>
+          <div className="mt-5 flex justify-end">
+            <button
+              type="button"
+              data-close
+              className={cn(primaryButton, 'min-h-11 px-5 text-[14px]')}
             >
-              Note <span className="font-normal text-muted">(optional)</span>
-            </label>
-            <textarea
-              id={noteId}
-              value={note}
-              maxLength={MAX_NOTE}
-              rows={3}
-              aria-describedby={hintId}
-              onChange={(e) => setNote(e.target.value)}
-              className="mt-1.5 block w-full resize-y rounded-lg border border-control-border bg-surface px-3 py-2 text-[14px] leading-normal text-ink placeholder:text-placeholder"
-            />
-            <p id={hintId} className="mt-1.5 text-[12px] text-muted">
-              Up to {MAX_NOTE} characters. Leave out names and anything confidential.
-            </p>
-
-            {state !== 'idle' && state !== 'sending' && (
-              <p role="alert" className="mt-4 text-[13px] leading-snug text-weak">
-                Couldn’t send the report. {FAILED[state]}
-              </p>
-            )}
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                data-close
-                className={cn(quietButton, 'min-h-11 px-4 text-[14px] font-medium text-ink')}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                aria-disabled={state === 'sending' || undefined}
-                className={cn(
-                  brandButton,
-                  'min-h-11 px-5 text-[14px] font-semibold',
-                  state === 'sending' && 'opacity-70',
-                )}
-              >
-                {state === 'sending' ? 'Sending…' : 'Send'}
-              </button>
+              Done
+            </button>
+          </div>
+        </>
+      ) : (
+        <form
+          className="mt-3"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            if (!reason || state === 'sending') return
+            const key = `${reason}\n${note}`
+            if (submission.current?.key !== key)
+              submission.current = { key, id: crypto.randomUUID() }
+            setState('sending')
+            setState(await sendReport(question, reason, note.trim(), submission.current.id))
+          }}
+        >
+          <fieldset>
+            <legend className="text-[13px] font-semibold text-ink-strong">What’s wrong?</legend>
+            <div className="mt-1.5">
+              {REASONS.map(([value, label]) => (
+                <label
+                  key={value}
+                  className="-mx-2 flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-[14px] text-ink hover:bg-row"
+                >
+                  <input
+                    type="radio"
+                    name="reason"
+                    value={value}
+                    required
+                    checked={reason === value}
+                    onChange={() => setReason(value)}
+                    className="size-4 accent-(--color-brand)"
+                  />
+                  {label}
+                </label>
+              ))}
             </div>
-          </form>
-        )}
-      </div>
-    </Modal>
+          </fieldset>
+          <label htmlFor={noteId} className="mt-4 block text-[13px] font-semibold text-ink-strong">
+            Note <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <textarea
+            id={noteId}
+            value={note}
+            maxLength={MAX_NOTE}
+            rows={3}
+            aria-describedby={hintId}
+            onChange={(e) => setNote(e.target.value)}
+            className="mt-1.5 block w-full resize-y rounded-lg border border-control-border bg-surface px-3 py-2 text-[14px] leading-normal text-ink placeholder:text-placeholder"
+          />
+          <p id={hintId} className="mt-1.5 text-[12px] text-muted">
+            Up to {MAX_NOTE} characters. Leave out names and anything confidential.
+          </p>
+
+          {state !== 'idle' && state !== 'sending' && (
+            <p role="alert" className="mt-4 text-[13px] leading-snug text-weak">
+              Couldn’t send the report. {FAILED[state]}
+            </p>
+          )}
+          <div className="mt-5 flex justify-end gap-2">
+            <button
+              type="button"
+              data-close
+              className={cn(quietButton, 'min-h-11 px-4 text-[14px] font-medium text-ink')}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              aria-disabled={state === 'sending' || undefined}
+              className={cn(
+                brandButton,
+                'min-h-11 px-5 text-[14px] font-semibold',
+                state === 'sending' && 'opacity-70',
+              )}
+            >
+              {state === 'sending' ? 'Sending…' : 'Send'}
+            </button>
+          </div>
+        </form>
+      )}
+    </DialogCard>
   )
 }

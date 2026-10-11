@@ -25,7 +25,9 @@ export function rememberPlace(path: string, search: string) {
   const params = new URLSearchParams(search)
   params.delete('drill')
   const query = params.toString()
-  const page = pageOf(path)
+  // The Paper LBO is one of Questions' tabs, so it's where Questions was left.
+  const at = pageOf(path)
+  const page = at === 'paper-lbo' ? 'question-bank' : at
   const place = { to: path + (query ? `?${query}` : '') }
   places = { ...places, [page]: place }
   try {
@@ -40,21 +42,6 @@ export function goToPage(page: Page, from: Page, defaultTo = PAGE_PATH[page]) {
   // A remembered library is not unfinished work; an explicit start action may open setup.
   navigate(last?.to === PAGE_PATH[page] ? defaultTo : (last?.to ?? defaultTo))
   window.scrollTo(0, 0)
-}
-
-// Leaving the Paper LBO, focus waits on the workspace (never in its hidden frame) until the
-// Question Bank's Paper LBO button, which may still be loading, mounts and takes it back.
-let parked: HTMLElement | null = null
-export function parkFocus(el: HTMLElement) {
-  el.tabIndex = -1
-  el.focus({ preventScroll: true })
-  el.addEventListener('blur', () => el.removeAttribute('tabindex'), { once: true })
-  parked = el
-}
-export function returnFocus(el: HTMLElement | null) {
-  if (!el) return
-  if (parked && document.activeElement === parked) el.focus({ preventScroll: true })
-  parked = null
 }
 
 // For tests: start with nothing remembered.

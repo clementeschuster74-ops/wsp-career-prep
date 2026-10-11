@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { QuestionRow } from '@/components/questions/QuestionRow'
 import type { Role } from '@/data/curriculum'
 import { useProgress } from '@/data/progress'
@@ -40,5 +41,27 @@ export function YourList({
         />
       ))}
     </ul>
+  )
+}
+
+// An empty list (no sets, no questions of your own, a set with nothing in it): what's missing, one
+// line on how to fill it, and its one action.
+export function EmptyList({
+  title,
+  children,
+  action,
+}: {
+  title: string
+  children?: ReactNode
+  action?: ReactNode
+}) {
+  return (
+    <div className="mx-auto mt-12 max-w-md text-center">
+      <h2 className="text-[15px] font-semibold text-ink-strong">{title}</h2>
+      {children && (
+        <p className="mt-1.5 text-[13.5px] leading-normal text-pretty text-card-body">{children}</p>
+      )}
+      {action && <div className="mt-5 flex justify-center">{action}</div>}
+    </div>
   )
 }

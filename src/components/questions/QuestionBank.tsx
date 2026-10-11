@@ -1,6 +1,5 @@
 import {
   ArrowDownUp,
-  Calculator,
   ChartNoAxesColumnIncreasing,
   ChevronLeft,
   Flame,
@@ -26,7 +25,7 @@ import {
 import { QuestionDetail, type Browsing } from '@/components/questions/QuestionDetail'
 import { QuestionRow } from '@/components/questions/QuestionRow'
 import { StudySets } from '@/components/questions/StudySets'
-import { YourList } from '@/components/questions/YourList'
+import { EmptyList, YourList } from '@/components/questions/YourList'
 import { MyQuestionDialog } from '@/components/questions/MyQuestionDialog'
 import { primaryButton } from '@/components/shared/buttons'
 import {
@@ -50,8 +49,7 @@ import {
   type Question,
 } from '@/data/questions'
 import { historyState, navigate, useLocation } from '@/lib/router'
-import { questionsUrl, readQuestionView, subpath, type QuestionView } from '@/lib/routes'
-import { returnFocus } from '@/lib/lastPlace'
+import { PAGE_PATH, questionsUrl, readQuestionView, subpath, type QuestionView } from '@/lib/routes'
 import { useIndicator } from '@/lib/motion'
 import { cn, normalize, rovingTabs, viewTab } from '@/lib/utils'
 
@@ -76,10 +74,13 @@ export function QuestionBank({
   const mineView = open ? isOwn(open) && (!!view.mine || !topicOf(open)) : !!view.mine
   const mineUrl = questionsUrl({ ...EMPTY_VIEW, mine: true })
   const [adding, setAdding] = useState(false)
+  // The Paper LBO tab (/paper-lbo): App shows the tool under the title and tabs.
+  const lbo = path === PAGE_PATH['paper-lbo']
   // A bare /questions opens on your list (the questions that matter most for the role), and so
   // does list=yours, with its filters; a question opened from it keeps stepping through it.
   // Otherwise it's All questions.
-  const yours = !mineView && (open ? view.yours : view.yours || [...params.keys()].length === 0)
+  const yours =
+    !lbo && !mineView && (open ? view.yours : view.yours || [...params.keys()].length === 0)
   const yoursUrl = questionsUrl({ ...EMPTY_VIEW, yours: true })
   // All questions shows one topic at a time (an old link's topic=all falls back to the default);
   // on your list a topic is a filter, null for every topic.
@@ -102,7 +103,9 @@ export function QuestionBank({
   const starredOnly = view.starred
   const sort: SortId = view.sort ?? 'number'
   // The view tabs' underline slides to what's selected.
-  const viewTabs = useIndicator<HTMLDivElement>(view.set ?? (mineView ? 'mine' : yours))
+  const viewTabs = useIndicator<HTMLDivElement>(
+    lbo ? 'lbo' : (view.set ?? (mineView ? 'mine' : yours)),
+  )
   // Filter changes replace the history entry and go back to page 1.
   const update = (patch: Partial<QuestionView>) =>
     navigate(
@@ -589,21 +592,23 @@ export function QuestionBank({
         </h1>
         <RolePicker />
       </div>
-      {/* Your list first; everything, with topics and filters, behind it. The rail ends with the
-          practice tool, a separate workspace, so it's a link at the far end, not a third tab. */}
-      <div className="mt-8 flex items-start justify-between gap-4 border-b border-card-border max-[700px]:mt-4 max-[360px]:gap-1">
+      {/* Your list first; everything, with topics and filters, behind it; then their own
+          questions, their sets, and the Paper LBO practice tool. On phones All questions and My
+          questions go by short names so the five fit on one line. */}
+      <div className="mt-8 border-b border-card-border max-[700px]:mt-4">
         <div
           ref={viewTabs}
           role="tablist"
           aria-label="Questions"
           {...rovingTabs}
-          className="slide-indicator slide-underline flex gap-6 max-[360px]:gap-2 max-[360px]:[&>button]:text-[13px]"
+          className="slide-indicator slide-underline flex flex-wrap gap-x-6 max-[360px]:gap-x-2 max-[360px]:[&>button]:text-[13px]"
         >
           {[
             { label: 'Your list', on: yours, url: yoursUrl },
             {
               label: 'All questions',
-              on: !yours && !mineView && view.set == null,
+              short: 'All',
+              on: !lbo && !yours && !mineView && view.set == null,
               url: questionsUrl({
                 ...view,
                 yours: false,
@@ -616,6 +621,7 @@ export function QuestionBank({
             },
             { label: MINE, short: 'Mine', on: mineView, url: mineUrl },
             { label: 'Sets', on: view.set != null, url: questionsUrl({ ...EMPTY_VIEW, set: '' }) },
+            { label: 'Paper LBO', on: lbo, url: PAGE_PATH['paper-lbo'] },
           ].map((t) => (
             <button
               key={t.label}
@@ -625,9 +631,15 @@ export function QuestionBank({
               tabIndex={t.on ? 0 : -1}
               // On a set, Sets goes back to the list of sets
               onClick={() => (!t.on || view.set) && navigate(t.url)}
+              // A mouse resting on Paper LBO starts loading it (App keeps it), so it is ready on
+              // the click; not a touch scrolling past, keyboard focus, or a connection saving data.
+              onPointerEnter={
+                t.url === PAGE_PATH['paper-lbo']
+                  ? (e) => e.pointerType === 'mouse' && !saveData() && preloadLbo()
+                  : undefined
+              }
               className={viewTab(t.on)}
             >
-              {/* Four tabs and Paper LBO fit a phone with My questions as Mine */}
               {t.short ? (
                 <>
                   <span className="max-[480px]:sr-only">{t.label}</span>
@@ -641,22 +653,11 @@ export function QuestionBank({
             </button>
           ))}
         </div>
-        <button
-          ref={returnFocus}
-          type="button"
-          onClick={() => navigate('/paper-lbo')}
-          // A mouse resting on it starts loading the Paper LBO (App keeps it), so it is ready on the
-          // click; not a touch scrolling past, keyboard focus, or a connection saving data.
-          onPointerEnter={(e) => e.pointerType === 'mouse' && !saveData() && preloadLbo()}
-          className="-mb-px flex h-[43px] items-center gap-1.5 self-start pb-[14px] text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:text-ink-strong max-[480px]:min-w-11 max-[480px]:justify-end [&>svg]:text-icon-muted hover:[&>svg]:text-brand"
-        >
-          <Calculator className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          {/* Beside four tabs on phones, just its icon */}
-          <span className="max-[480px]:sr-only">Paper LBO</span>
-        </button>
       </div>
     </>
   )
+
+  if (lbo) return <div className="question-bank mx-auto w-full max-w-[1120px] pt-[47px]">{top}</div>
 
   if (view.set != null)
     return (
@@ -682,16 +683,10 @@ export function QuestionBank({
       <div className="question-bank mx-auto max-w-[1120px] pt-[47px] pb-16">
         {top}
         {own.length === 0 ? (
-          <div className="mx-auto mt-12 max-w-md text-center">
-            <p className="text-[15px] font-semibold text-ink-strong">
-              No questions of your own yet
-            </p>
-            <p className="mt-1.5 text-[13.5px] leading-normal text-card-body">
-              Add ones from your interviews or notes. They work like the bank’s: reveal the answer,
-              drill it with the Coach, mark it and leave notes.
-            </p>
-            {addButton('mx-auto mt-5 px-5 text-[14px]')}
-          </div>
+          <EmptyList title="No questions of your own yet" action={addButton('px-5 text-[14px]')}>
+            Add ones from your interviews or notes. They work like the bank’s: reveal the answer,
+            drill it with the Coach, mark it and leave notes.
+          </EmptyList>
         ) : (
           <>
             <div className="mt-5 flex items-center justify-between gap-4">
