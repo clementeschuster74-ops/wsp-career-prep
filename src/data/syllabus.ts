@@ -16,8 +16,9 @@ const files = import.meta.glob<ConceptFile>('./concepts/*.json', {
 
 const TITLES: Record<string, string> = {}
 const SYLLABI: Record<string, SyllabusItem[]> = {}
+// Titles first: a syllabus can borrow a concept from another topic's file.
+for (const file of Object.values(files)) for (const c of file.concepts) TITLES[c.id] = c.title
 for (const file of Object.values(files)) {
-  for (const c of file.concepts) TITLES[c.id] = c.title
   for (const [lesson, items] of Object.entries(file.syllabus ?? {}))
     SYLLABI[lesson] = items.map((i) => ({ id: i.concept, title: TITLES[i.concept], goal: i.goal }))
 }
