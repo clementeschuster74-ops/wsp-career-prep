@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { X } from 'lucide-react'
+import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from 'react'
 import { exit } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
@@ -75,5 +76,53 @@ export function Modal({
     >
       {children}
     </dialog>
+  )
+}
+
+// The app's small dialogs (a note, a confirmation, a set, your own question): a Surface card with
+// the title and Close, then its content. With `onSubmit` the card is the form, so Enter submits.
+export function DialogCard({
+  title,
+  width = 480,
+  noValidate,
+  onSubmit,
+  onClose,
+  children,
+}: {
+  title: string
+  width?: number
+  noValidate?: boolean
+  onSubmit?: () => void
+  onClose: () => void
+  children: ReactNode
+}) {
+  const Card = onSubmit ? 'form' : 'div'
+  return (
+    <Modal label={title} onClose={onClose}>
+      <Card
+        noValidate={noValidate}
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault()
+          onSubmit?.()
+        }}
+        style={{ width: `min(${width}px, calc(100vw - 32px))` }}
+        className="m-auto max-h-[calc(100dvh-32px)] overflow-y-auto rounded-xl border border-card-border bg-surface p-5 shadow-lg"
+      >
+        <div className="flex items-start gap-3">
+          <h2 className="min-w-0 flex-1 pt-2.5 text-[16px] font-semibold break-words text-ink-strong">
+            {title}
+          </h2>
+          <button
+            type="button"
+            aria-label="Close"
+            data-close
+            className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
+          >
+            <X className="size-4" strokeWidth={2} />
+          </button>
+        </div>
+        {children}
+      </Card>
+    </Modal>
   )
 }

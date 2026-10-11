@@ -173,10 +173,6 @@ select {
   --workspace-gutter: clamp(28px, 3.5vw, 64px);
   padding-inline: var(--workspace-gutter);
 }
-/* Focus waits on the workspace only while the Paper LBO button loads (lib/lastPlace parkFocus). */
-.app-workspace:focus {
-  outline: none;
-}
 /* Pages share one 1120px column; a question's page sets its own (question-main). */
 .app-workspace > .mx-auto:where(:not(.question-detail)) {
   max-width: 1120px;
@@ -337,32 +333,19 @@ select {
   border-radius: 22px;
 }
 
-.tool-modebar {
-  height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  border-bottom: 1px solid var(--color-card-border);
+.app-workspace[data-ask] > .module-workspace {
+  height: calc(100dvh - var(--app-nav-height, 0px) - var(--interview-header-height));
 }
-.app-workspace[data-ask] > .module-workspace,
+/* The Paper LBO fills what Questions' title and tabs leave of the screen; on a short one (a
+   landscape phone, 200% zoom) it keeps a usable height and the page scrolls. */
+.app-workspace[data-tool] {
+  display: flex;
+  flex-direction: column;
+}
 .app-workspace[data-tool] > .module-workspace {
-  height: calc(100dvh - var(--app-nav-height, 0px) - var(--interview-header-height, 72px));
-}
-.tool-modebar {
-  justify-content: flex-start;
-}
-.tool-modebar button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-size: 14px;
-  color: var(--color-muted);
-}
-.tool-modebar span {
-  font-size: 15px;
-  font-weight: 600;
+  flex: 1 0 auto;
+  height: auto;
+  min-height: 420px;
 }
 
 /* The interview owns its scroll area beneath the workspace's persistent mode bar. */

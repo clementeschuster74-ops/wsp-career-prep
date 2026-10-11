@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Calculator, RefreshCw } from 'lucide-react'
 import { navigate } from '@/lib/router'
-import { goToPage } from '@/lib/lastPlace'
 import { workspaceOrigin } from '@/lib/workspace'
 import { cn } from '@/lib/utils'
 import { primaryButton } from '@/components/shared/buttons'
@@ -95,17 +94,11 @@ export function CoachWorkspace({ view, active = true }: { view: CoachView; activ
       if (
         event.origin !== origin ||
         event.source !== frame.current?.contentWindow ||
-        !['wsp-coach-ready', 'wsp-paper-lbo-back', 'wsp-coach-start-mock'].includes(
-          event.data?.type,
-        )
+        !['wsp-coach-ready', 'wsp-coach-start-mock'].includes(event.data?.type)
       )
         return
       if (event.data.type === 'wsp-coach-start-mock') {
         if (active && view === 'coach') navigate('/mock-interviews/new')
-        return
-      }
-      if (event.data.type === 'wsp-paper-lbo-back') {
-        if (active && view === 'paper-lbo') goToPage('question-bank', 'paper-lbo')
         return
       }
       window.clearTimeout(timer)

@@ -1,9 +1,9 @@
-import { ChevronLeft, ChevronRight, Pencil, Play, Trash2, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { YourList } from '@/components/questions/YourList'
+import { ChevronLeft, ChevronRight, Pencil, Play, Trash2 } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { EmptyList, YourList } from '@/components/questions/YourList'
 import { ActionMenu } from '@/components/shared/ActionMenu'
 import { CoachMark } from '@/components/shared/CoachMark'
-import { Modal } from '@/components/shared/Modal'
+import { DialogCard } from '@/components/shared/Modal'
 import {
   brandButton,
   primaryButton,
@@ -66,7 +66,13 @@ export function StudySets({ setId }: { setId: string }) {
       )}
     </>
   )
-  const empty = 'mx-auto mt-12 max-w-md text-center text-[13.5px] leading-normal text-card-body'
+  const action = cn(primaryButton, 'min-h-11 px-5 text-[14px]')
+  const aiButton = (className: string) => (
+    <button type="button" onClick={() => setDialog('ai')} className={className}>
+      <CoachMark className="size-4" />
+      Make a set with AI
+    </button>
+  )
 
   if (setId) {
     const questions = set ? questionsByIds(set.items) : []
@@ -81,7 +87,7 @@ export function StudySets({ setId }: { setId: string }) {
           All sets
         </button>
         {!set ? (
-          <p className={empty}>This set no longer exists.</p>
+          <EmptyList title="This set no longer exists" />
         ) : (
           <>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-3">
@@ -114,16 +120,16 @@ export function StudySets({ setId }: { setId: string }) {
               />
             </div>
             {questions.length === 0 ? (
-              <p className={empty}>
-                No questions in this set yet. On any question, choose … then Add to set.{' '}
-                <button
-                  type="button"
-                  onClick={() => navigate('/questions')}
-                  className="font-medium text-ink-strong underline underline-offset-2"
-                >
-                  Browse questions
-                </button>
-              </p>
+              <EmptyList
+                title="No questions in this set yet"
+                action={
+                  <button type="button" onClick={() => navigate('/questions')} className={action}>
+                    Browse questions
+                  </button>
+                }
+              >
+                Open any question and choose Add to set from its ⋯ menu.
+              </EmptyList>
             ) : (
               <YourList
                 label={set.name}
@@ -142,25 +148,15 @@ export function StudySets({ setId }: { setId: string }) {
   }
 
   return (
-    <div className="mt-4">
+    <>
       {sets.length === 0 ? (
-        <div className={empty}>
-          <p>No study sets yet. A set is your own list of questions to work through in order.</p>
-          <button
-            type="button"
-            onClick={() => setDialog('ai')}
-            className={cn(primaryButton, 'mx-auto mt-4 min-h-11 px-4 text-[13.5px]')}
-          >
-            <CoachMark className="size-4" />
-            Make a set with AI
-          </button>
-          <p className="mt-3 text-[12.5px] text-muted">
-            Or add questions yourself: on any question, choose … then Add to set.
-          </p>
-        </div>
+        <EmptyList title="No study sets yet" action={aiButton(action)}>
+          A set is your own list of questions to practice in order. Make one with AI, or open any
+          question and choose Add to set from its ⋯ menu.
+        </EmptyList>
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setDialog('new')}
@@ -168,28 +164,22 @@ export function StudySets({ setId }: { setId: string }) {
             >
               New set
             </button>
-            <button
-              type="button"
-              onClick={() => setDialog('ai')}
-              className={cn(primaryButton, 'min-h-11 px-4 text-[13.5px]')}
-            >
-              <CoachMark className="size-4" />
-              Make a set with AI
-            </button>
+            {aiButton(cn(primaryButton, 'min-h-11 px-4 text-[13.5px]'))}
           </div>
           <ul
             aria-label="Your sets"
-            className="mt-4 divide-y divide-card-border border-y border-card-border"
+            className="mt-5 divide-y divide-card-border border-y border-card-border"
           >
             {sets.map((s) => (
               <li
                 key={s.id}
-                className="relative flex items-center gap-2 px-3 transition-colors hover:bg-row"
+                className="relative flex items-center gap-1 px-3 transition-colors hover:bg-row"
               >
+                {/* Laid out like a question's row: the title, its meta line, the chevron */}
                 <button
                   type="button"
                   onClick={() => navigate(setsUrl(s.id))}
-                  className="min-w-0 flex-1 py-4 text-left after:absolute after:inset-0"
+                  className="mr-2 min-w-0 flex-1 py-5 text-left after:absolute after:inset-0"
                 >
                   <span className="block text-[15px] leading-[1.55] font-medium break-words text-ink-strong">
                     {s.name}
@@ -199,58 +189,16 @@ export function StudySets({ setId }: { setId: string }) {
                     {s.by === 'ai' && ' · Made by the Coach'} · {relativeDay(s.at)}
                   </span>
                 </button>
-                <ChevronRight
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-icon-muted"
-                  strokeWidth={2}
-                />
+                <span className="flex size-11 shrink-0 items-center justify-center text-icon-muted">
+                  <ChevronRight aria-hidden="true" className="size-5" strokeWidth={1.75} />
+                </span>
               </li>
             ))}
           </ul>
         </>
       )}
       {dialogs}
-    </div>
-  )
-}
-
-// The card shared by this file's dialogs: a title, Close, then the form.
-function DialogCard({
-  title,
-  onClose,
-  onSubmit,
-  children,
-}: {
-  title: string
-  onClose: () => void
-  onSubmit: (e: FormEvent) => void
-  children: ReactNode
-}) {
-  return (
-    <Modal label={title} onClose={onClose}>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          onSubmit(e)
-        }}
-        className="m-auto max-h-[calc(100dvh-32px)] w-[min(480px,calc(100vw-32px))] overflow-y-auto rounded-xl border border-card-border bg-surface p-5 shadow-lg"
-      >
-        <div className="flex items-start gap-3">
-          <h2 className="min-w-0 flex-1 pt-2.5 text-[16px] font-semibold break-words text-ink-strong">
-            {title}
-          </h2>
-          <button
-            type="button"
-            aria-label="Close"
-            data-close
-            className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
-          >
-            <X className="size-4" strokeWidth={2} />
-          </button>
-        </div>
-        {children}
-      </form>
-    </Modal>
+    </>
   )
 }
 
