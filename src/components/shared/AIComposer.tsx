@@ -108,7 +108,7 @@ export const PAUSE_TO_SEND = 3500
 // field still takes typing (Enter sends it), and mute and end take the place of dictate, voice and
 // send. `mode` sits in the free space before them: the AI Coach's removable mode chip, or the fixed
 // mode inside a conversation. `attachment` sits in a row above the field (a question attached in
-// study). `popover` is a panel that rises from it (the AI Coach's question picker). Without
+// study). `sendEmpty`: the attachment can be sent without words. `popover` is a panel that rises from it (the AI Coach's question picker). Without
 // `onVoice` there is no voice button; without `actions`, no + menu.
 export function AIComposer({
   value,
@@ -131,6 +131,7 @@ export function AIComposer({
   onEndVoice,
   mode,
   attachment,
+  sendEmpty = false,
   popover,
 }: {
   value: string
@@ -156,13 +157,15 @@ export function AIComposer({
   onEndVoice?: () => void
   mode?: ReactNode
   attachment?: ReactNode
+  sendEmpty?: boolean
   popover?: ReactNode
 }) {
   const [notice, setNotice] = useState('')
   const statusId = useId()
   const status = error || notice || (dictating && !voiceActive ? 'Dictating · Stop to edit' : '')
+  const ready = !disabled && !busy && (sendEmpty || !!value.trim())
   const send = () => {
-    if (!disabled && !busy && value.trim()) onSend()
+    if (ready) onSend()
   }
   // Voice on with the words arriving in the field (study, setup): a pause sends them, as in
   // conversation. Drills and mock interviews hear the answer themselves and keep the field for typing.
@@ -283,7 +286,7 @@ export function AIComposer({
                 type="submit"
                 className="wsp-composer-send"
                 aria-label="Send"
-                disabled={disabled || busy || !value.trim()}
+                disabled={!ready}
               >
                 <ArrowUp size={20} aria-hidden="true" />
               </button>

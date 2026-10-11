@@ -1,5 +1,6 @@
 import { BookOpen, MessageSquareText, UsersRound, type LucideIcon } from 'lucide-react'
 import type { CoachFile } from './coachBridge'
+import type { Question } from '@/data/questions'
 import { navigate } from './router'
 
 // The AI Coach has two places, like a chat app's Chat / Work split: Chat (the general Coach, Ask)
@@ -90,7 +91,16 @@ export const openMockSetup = (start?: string, message?: string, voice?: boolean)
     state: message || voice ? { message, voice } : undefined,
   })
 
-// A study session as a new conversation that starts with the student's message and files (sent in
-// place of the tutor's opening). Both ride on the history entry, like the mock's first message.
-export const openStudy = (lessonId: string, message: string, files: CoachFile[]) =>
-  navigate(`/sessions/${lessonId}?c=new`, { state: { message, files } })
+// A question attached to a study turn, and whether the student has shown its answer (`open`: it
+// shows now; `shown`: it has been shown, which the tutor is told).
+export type Attached = { question: Question; open: boolean; shown: boolean }
+
+// A study session as a new conversation that starts with the student's message, files and attached
+// question (sent in place of the tutor's opening). They ride on the history entry, like the mock's
+// first message.
+export const openStudy = (
+  lessonId: string,
+  message: string,
+  files: CoachFile[],
+  attached: Attached | null = null,
+) => navigate(`/sessions/${lessonId}?c=new`, { state: { message, files, attached } })

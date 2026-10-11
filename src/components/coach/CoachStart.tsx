@@ -15,6 +15,7 @@ import {
   openMockSetup,
   openStudy,
   sessionType,
+  type Attached,
   type CoachTab,
   type SessionType,
 } from '@/lib/coachMode'
@@ -28,17 +29,22 @@ const JumpBackIn = lazy(() => import('./SessionLists').then((m) => ({ default: m
 const QuestionPopover = lazy(() =>
   import('../session/QuestionPicker').then((m) => ({ default: m.QuestionPopover })),
 )
+const AttachedQuestion = lazy(() =>
+  import('../session/QuestionPicker').then((m) => ({ default: m.AttachedQuestion })),
+)
 
 // The AI Coach start screen (/coach), laid out like a chat app's: the title, a small Chat |
 // Sessions switch and the role on top; then the greeting with a short list of actions under it,
 // and the composer (at the bottom on phones, where it stays in a conversation).
-//   Chat: the general Coach. Sending, or a starter, opens the embedded Coach with that message;
-//   the + menu's Attach question picks a bank question and opens a Coach chat about it.
+//   Chat: the general Coach. Sending, or a starter, opens the embedded Coach with that message.
+//   The + menu's Attach question (here and in Study) puts a bank question on the composer, as the
+//   Coach's own composer shows one; sent alone it opens the Coach's chat about that question, and
+//   with words it goes as their first line.
 //   Its voice button opens a GPT-Live voice view in place (the orb, then the live transcript, above
 //   the same composer); DeepSeek answers through the Coach, as in a typed chat.
 //   Sessions: structured practice; the composer's picker chooses Study (sending opens the best
-//   matching session; with files added, as a new conversation that starts with the message and
-//   the files) or Mock interview (sending starts setup with it as the first message; its voice
+//   matching session, or the attached question's; with files or a question added, as a new
+//   conversation that starts with the message and them) or Mock interview (sending starts setup with it as the first message; its voice
 //   button starts setup in voice, with the message if one is typed). Study has dictation only.
 export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => void }) {
   const [tab, setTab] = useState<CoachTab>(coachTab.get)
@@ -46,6 +52,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   const [draft, setDraft] = useState('')
   const [notice, setNotice] = useState('')
   const [picking, setPicking] = useState(false)
+  const [attached, setAttached] = useState<Attached | null>(null)
   // The action rows rise in once, on the first view; after that a switch only crossfades the list.
   const [rise, setRise] = useState(true)
   const speech = useSpeech()
@@ -85,19 +92,28 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
       return setDraft('')
     }
     if (mode === 'ask') {
-      if (tooLarge(text, files)) return setNotice(TOO_LARGE)
-      openCoach({ kind: 'ask', text, ...(files.length > 0 && { files }) })
+      if (attached && !text && files.length === 0) {
+        openCoach({ kind: 'question', id: attached.question.id, answerShown: attached.shown })
+        return setAttached(null)
+      }
+      const message = [attached && `${attached.question.number} · ${attached.question.q}`, text]
+        .filter(Boolean)
+        .join('\n\n')
+      if (tooLarge(message, files)) return setNotice(TOO_LARGE)
+      openCoach({ kind: 'ask', text: message, ...(files.length > 0 && { files }) })
+      setAttached(null)
       return staged.clear()
     }
     if (mode === 'mock') return openMockSetup(undefined, text)
-    const best = matchingLessons(text)[0]
-    if (!best)
+    const lesson = attached?.question.lesson ?? matchingLessons(text)[0]?.id
+    if (!lesson)
       return setNotice(
         `No study session matches “${text}”. Try another topic, or see all sessions.`,
       )
-    if (files.length === 0) return onOpenLesson(best.id)
+    if (files.length === 0 && !attached) return onOpenLesson(lesson)
     if (tooLarge(text, files)) return setNotice(TOO_LARGE)
-    openStudy(best.id, text, files)
+    openStudy(lesson, text, files, attached)
+    setAttached(null)
     staged.clear()
   }
   // The embedded Coach's own starters; its mock drill is the structured Mock interview here, so
@@ -182,7 +198,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
           <AIComposer
             inputRef={field}
             label={`${m.name} message`}
-            placeholder={m.placeholder}
+            placeholder={attached && mode !== 'mock' ? 'Ask about this question' : m.placeholder}
             value={speech.listening ? speech.transcript : draft}
             onChange={(value) => {
               setDraft(value)
@@ -214,27 +230,50 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             error={(tab === 'chat' && live.status) || notice || speech.error}
             // Study's sessions are all one "See all" away above the list; Mock's library isn't.
             actions={
-              mode === 'ask'
+              mode !== 'mock'
                 ? [staged.action, attachQuestion(() => setPicking(true))]
-                : mode === 'study'
-                  ? [staged.action]
-                  : [
-                      {
-                        icon: UsersRound,
-                        label: 'Browse all interviews',
-                        onClick: () => goTo('/mock-interviews'),
-                      },
-                    ]
+                : [
+                    {
+                      icon: UsersRound,
+                      label: 'Browse all interviews',
+                      onClick: () => goTo('/mock-interviews'),
+                    },
+                  ]
             }
-            attachment={mode !== 'mock' && staged.chips}
+            attachment={
+              mode !== 'mock' &&
+              (attached || staged.chips) && (
+                <>
+                  {attached && (
+                    <Suspense fallback={null}>
+                      <AttachedQuestion
+                        question={attached.question}
+                        open={attached.open}
+                        onToggle={() =>
+                          setAttached({ ...attached, open: !attached.open, shown: true })
+                        }
+                        onRemove={() => {
+                          setAttached(null)
+                          field.current?.focus()
+                        }}
+                      />
+                    </Suspense>
+                  )}
+                  {staged.chips}
+                </>
+              )
+            }
+            sendEmpty={mode === 'ask' && !!attached}
             popover={
               picking && (
                 <Suspense fallback={null}>
                   <QuestionPopover
-                    note="The Coach opens a chat about it. Its answer stays hidden."
+                    note="It goes with your next message. Its answer stays hidden."
                     onClose={(picked) => {
                       setPicking(false)
-                      if (picked) openCoach({ kind: 'question', id: picked.id, answerShown: false })
+                      if (!picked) return
+                      setAttached({ question: picked, open: false, shown: false })
+                      field.current?.focus()
                     }}
                   />
                 </Suspense>

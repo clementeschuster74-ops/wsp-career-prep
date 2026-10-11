@@ -1,5 +1,5 @@
 import { ChevronDown, X } from 'lucide-react'
-import { useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffectEvent, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { CHAPTER_SHORT, CHAPTERS, type Chapter } from '@/data/curriculum'
 import {
   chapterOf,
@@ -9,8 +9,9 @@ import {
   type Difficulty,
   type Question,
 } from '@/data/questions'
-import { exit } from '@/lib/motion'
-import { normalize } from '@/lib/utils'
+import { exit, useIndicator } from '@/lib/motion'
+import { normalize, rovingTabs } from '@/lib/utils'
+import { KeyPointList } from '../questions/KeyPoints'
 import { QuestionMeta } from '../questions/MetaIcons'
 import { ListSearch } from '../shared/ListSearch'
 import { Modal } from '../shared/Modal'
@@ -200,6 +201,105 @@ function Chooser({
         )}
       </ul>
     </>
+  )
+}
+
+// A picked question in the composer, as the Coach's own composer shows one: its number and topic,
+// its wording, a chevron that opens the answer under it (Full answer | Key points), and remove.
+// It pops in when attached. Here with the picker, so the bank loads only once a question is.
+export function AttachedQuestion({
+  question,
+  open,
+  onToggle,
+  onRemove,
+}: {
+  question: Question
+  open: boolean
+  onToggle: () => void
+  onRemove: () => void
+}) {
+  const id = useId()
+  const points = question.keyPoints ?? []
+  const [view, setView] = useState<'full' | 'points'>('full')
+  const pill = useIndicator<HTMLDivElement>(`${open}:${view}`)
+  const tabs: { id: typeof view; label: string }[] = [
+    { id: 'full', label: 'Full answer' },
+    ...(points.length > 0 ? [{ id: 'points' as const, label: 'Key points' }] : []),
+  ]
+  return (
+    <div
+      className="wsp-attached enter-pop"
+      role="group"
+      aria-label={`Attached ${question.number}`}
+      data-open={open || undefined}
+    >
+      <div className="wsp-attached-head">
+        <div className="min-w-0 flex-1">
+          <p className="wsp-attached-meta">
+            {question.number} · {CHAPTER_SHORT[chapterOf(question)]}
+          </p>
+          <p className="wsp-attached-prompt">{question.q}</p>
+        </div>
+        <button
+          type="button"
+          aria-label={open ? 'Hide answer' : 'Show answer'}
+          title={open ? 'Hide answer' : 'Show answer'}
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={onToggle}
+        >
+          <ChevronDown className="wsp-attached-chevron size-4" strokeWidth={2} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label={`Remove ${question.number}`}
+          title={`Remove ${question.number}`}
+          onClick={onRemove}
+        >
+          <X className="size-4" strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
+      <div id={id} className="wsp-attached-answer" hidden={!open}>
+        {tabs.length > 1 && (
+          <div
+            ref={pill}
+            role="tablist"
+            aria-label="Answer view"
+            className="coach-switch slide-indicator"
+            onBlur={rovingTabs.onBlur}
+            onKeyDown={rovingTabs.onKeyDown}
+          >
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                id={`${id}-${tab.id}`}
+                aria-selected={tab.id === view}
+                aria-controls={`${id}-panel`}
+                tabIndex={tab.id === view ? 0 : -1}
+                onClick={() => setView(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        )}
+        {/* The answer fades out at the bottom edge rather than being cut off there */}
+        <div
+          id={`${id}-panel`}
+          role={tabs.length > 1 ? 'tabpanel' : undefined}
+          aria-labelledby={tabs.length > 1 ? `${id}-${view}` : undefined}
+          className="wsp-attached-body mask-b-from-[calc(100%-20px)]"
+        >
+          {view === 'points' ? (
+            <KeyPointList points={points} />
+          ) : (
+            <p className="whitespace-pre-line">{question.a}</p>
+          )}
+        </div>
+      </div>
+    </div>
   )
 }
 
