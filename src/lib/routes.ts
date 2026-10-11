@@ -18,6 +18,7 @@ import {
 //   /questions                  Question Bank list (filters in the query, below)
 //   /questions/ACC-12           one question (same query: the list it's stepping through)
 //   /questions?list=sets        the student's study sets; list=set&set=<id> one set, in its order
+//   /questions?list=mine        the student's own questions (MY-1…), opened as /questions/MY-1?list=mine
 //   /sessions?topic=valuation   Study Sessions, on a topic tab
 //   /sessions/acc-fs-1          one study session
 //   /coach                      the AI Coach start screen; /ask is Ask's chat (the embedded Coach)
@@ -83,6 +84,8 @@ export const topicFromSlug = (slug: string | null): Chapter | 'all' | null =>
 // a topic filter, null for every topic.
 export type QuestionView = {
   yours: boolean
+  // My questions (list=mine): the student's own, with no topic or filters.
+  mine?: boolean
   topic: Chapter | 'all' | null
   // Your list only: must-know, essential, or both when empty.
   tiers: ListTier[]
@@ -113,6 +116,7 @@ const pick = <T extends string>(raw: string | null, allowed: readonly { id: T }[
 export function readQuestionView(params: URLSearchParams): QuestionView {
   return {
     yours: params.get('list') === 'yours',
+    mine: params.get('list') === 'mine',
     topic: topicFromSlug(params.get('topic')),
     tiers: pick(params.get('tier'), LIST_TIERS),
     q: params.get('q') ?? '',
@@ -140,6 +144,7 @@ export const setsUrl = (set: string, number?: string) =>
 // `drill` opens the question with its drill already started (from the Report Card).
 export function questionsUrl(view: QuestionView, number?: string, drill = false) {
   if (view.set != null) return setsUrl(view.set, number)
+  if (view.mine) return `${PAGE_PATH['question-bank']}${number ? `/${number}` : ''}?list=mine`
   const params = new URLSearchParams()
   // Your list unfiltered is just /questions; filtered, or a question opened from it, says so.
   const filtered =
