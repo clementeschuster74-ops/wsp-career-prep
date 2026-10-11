@@ -23,6 +23,31 @@ def post(port, path, payload):
 
 
 class SessionTests(unittest.TestCase):
+    def test_disabled_voice_never_opens_a_provider_connection(self):
+        def forbidden(*_args, **_kwargs):
+            self.fail('Disabled voice reached the provider')
+        with self.assertRaises(live_voice.VoiceError) as caught:
+            live_voice.start_session('offer', {'OPENAI_API_KEY': KEY, 'AI_DISABLED': '1'}, forbidden)
+        self.assertEqual(caught.exception.status, 503)
+
+    def test_gateway_admission_does_not_apply_a_second_start_quota(self):
+        limiter = live_voice.StartLimiter(limit=0)
+        def opener(*_args, **_kwargs):
+            return BytesIO(b'{"session":{"id":"live_1"},"transport":{"sdp":"answer"}}')
+        result = live_voice.start_session('offer', {'OPENAI_API_KEY': KEY}, opener, limiter, quota_checked=True)
+        self.assertEqual(result['session']['id'], 'live_1')
+
+    def test_malformed_nested_or_oversized_sessions_are_provider_errors(self):
+        bodies = [b'{"session":[],"transport":1}', b'{"session":"x","transport":{}}',
+                  b'{"session":{"id":"live_1"},"transport":{"sdp":"answer"}}' + b' ' * (2 * live_voice.MAX_SDP)]
+        for body in bodies:
+            with self.subTest(size=len(body)):
+                def opener(*_args, **_kwargs):
+                    return BytesIO(body)
+                with self.assertRaises(live_voice.VoiceError) as caught:
+                    live_voice.start_session('offer', {'OPENAI_API_KEY': KEY}, opener, live_voice.StartLimiter())
+                self.assertEqual(caught.exception.status, 502)
+
     def test_missing_key_is_an_honest_error(self):
         with gateway() as port, patch.dict('os.environ', {}, clear=True):
             status, body = post(port, '/coach-api/live/session', {'sdp': 'v=0'})

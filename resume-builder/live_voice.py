@@ -101,16 +101,18 @@ class StartLimiter:
 LIMITER = StartLimiter()
 
 
-def start_session(sdp, environ=os.environ, urlopen=urllib.request.urlopen, limiter=LIMITER, mode='chat'):
+def start_session(sdp, environ=os.environ, urlopen=urllib.request.urlopen, limiter=LIMITER, mode='chat', *, quota_checked=False):
     """Exchange the browser's SDP offer for a GPT-Live session with client delegation."""
     if not isinstance(sdp, str) or not sdp.strip() or len(sdp) > MAX_SDP:
         raise VoiceError(400, 'VOICE_REQUEST', 'An SDP offer is required.')
     if not isinstance(mode, str) or mode not in MODES:
         raise VoiceError(400, 'VOICE_REQUEST', 'Unknown voice mode.')
+    if environ.get('AI_DISABLED') == '1':
+        raise VoiceError(503, 'VOICE_NOT_CONFIGURED', FAILED)
     key = environ.get('OPENAI_API_KEY', '').strip()
     if not key:
         raise VoiceError(503, 'VOICE_NOT_CONFIGURED', "Voice isn't set up on this server: OPENAI_API_KEY is missing.")
-    if not limiter.take():
+    if not quota_checked and not limiter.take():
         raise VoiceError(429, 'VOICE_BUSY', 'Too many voice sessions were started recently. Try again in a few minutes.')
     body = json.dumps({'session': {'model': 'gpt-live-1', 'instructions': MODES[mode], 'delegation': {'type': 'client'}},
                        'transport': {'type': 'webrtc', 'sdp': sdp}}).encode()
@@ -118,7 +120,10 @@ def start_session(sdp, environ=os.environ, urlopen=urllib.request.urlopen, limit
         'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'})
     try:
         with urlopen(request, timeout=20) as response:
-            result = json.loads(response.read(MAX_SDP * 2))
+            raw = response.read(MAX_SDP * 2 + 1)
+            if len(raw) > MAX_SDP * 2:
+                raise ValueError('Oversized voice response')
+            result = json.loads(raw)
     except urllib.error.HTTPError as error:
         code = ''
         try:
@@ -136,8 +141,10 @@ def start_session(sdp, environ=os.environ, urlopen=urllib.request.urlopen, limit
         raise VoiceError(503, 'VOICE_NETWORK', 'Could not reach OpenAI. Check the connection and try again.') from None
     except ValueError:
         raise VoiceError(502, 'VOICE_PROVIDER', 'OpenAI returned an unreadable voice session.') from None
-    session_id = (result.get('session') or {}).get('id') if isinstance(result, dict) else None
-    answer = (result.get('transport') or {}).get('sdp') if isinstance(result, dict) else None
+    session = result.get('session') if isinstance(result, dict) else None
+    transport = result.get('transport') if isinstance(result, dict) else None
+    session_id = session.get('id') if isinstance(session, dict) else None
+    answer = transport.get('sdp') if isinstance(transport, dict) else None
     if not isinstance(session_id, str) or not isinstance(answer, str) or not answer.strip():
         raise VoiceError(502, 'VOICE_PROVIDER', 'OpenAI returned an incomplete voice session.')
     return {'session': {'id': session_id}, 'transport': {'type': 'webrtc', 'sdp': answer}}
