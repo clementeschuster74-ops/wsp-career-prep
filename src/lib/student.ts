@@ -1,10 +1,17 @@
-// The student: placeholders for the name and school until sign-in carries their own (Progress's
-// greeting, the sidebar's profile), and when they joined: their first visit in this browser.
-export const STUDENT_NAME = 'John Doe'
+import { useLearner } from './learner'
+
+// The student: the name they gave on the welcome screen (a placeholder when they skipped it),
+// a placeholder school until sign-in carries their own, and when they joined: their first visit
+// in this browser. Progress's greeting and the sidebar's profile show them.
+const PLACEHOLDER_NAME = 'John Doe'
 export const STUDENT_SCHOOL = 'Wall Street Prep University'
-export const STUDENT_INITIALS = STUDENT_NAME.split(' ')
-  .map((w) => w[0])
-  .join('')
+
+export const useStudentName = () => useLearner().name || PLACEHOLDER_NAME
+export const initials = (name: string) =>
+  Array.from(name.split(' ').filter(Boolean), (w) => Array.from(w)[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
 
 function joinedAt() {
   const now = new Date().toISOString().slice(0, 10)

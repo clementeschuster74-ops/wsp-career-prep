@@ -1,4 +1,3 @@
-import { STUDENT_NAME } from '@/lib/student'
 import { ArrowRight, Check, Info } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Role } from '@/data/curriculum'
@@ -26,6 +25,7 @@ import { navigate, useLocation } from '@/lib/router'
 import { TIER_LABEL } from '@/data/questionMeta'
 import { exit } from '@/lib/motion'
 import { useGoals } from '@/lib/goals'
+import { useStudentName } from '@/lib/student'
 import { cn } from '@/lib/utils'
 
 // Progress, the landing page: the next thing to do, practice over time (see data/activity), and
@@ -47,6 +47,13 @@ function Dashboard() {
   const returning = (['drills', 'sessions', 'conversations', 'mocks'] as const).some(
     (k) => Object.keys(progress[k]).length > 0,
   )
+  const first = useStudentName().split(' ')[0]
+  // Opening on Progress (or coming in from the welcome screen) starts focus on its greeting, as a
+  // question's page does on its title; arriving from the sidebar leaves focus there.
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (document.activeElement === document.body) title.current?.focus({ preventScroll: true })
+  }, [])
 
   return (
     <div className="report-card mx-auto max-w-[1024px] pt-10 pb-16">
@@ -57,8 +64,12 @@ function Dashboard() {
         </div>
         <ProgressMenu />
       </div>
-      <h1 className="page-greeting mt-4 text-[clamp(36px,8vw,60px)] leading-[1.1] font-semibold tracking-tight text-ink-strong">
-        {returning ? 'Welcome back' : 'Welcome'}, {STUDENT_NAME.split(' ')[0]}
+      <h1
+        ref={title}
+        tabIndex={-1}
+        className="page-greeting report-title mt-4 text-[clamp(36px,8vw,60px)] leading-[1.1] font-semibold tracking-tight text-ink-strong"
+      >
+        {returning ? 'Welcome back' : 'Welcome'}, {first}
       </h1>
       <p className="mt-2 text-[clamp(20px,3.4vw,26px)] leading-snug text-muted">
         {returning ? 'Pick up where you left off.' : 'Start with the next step below.'}

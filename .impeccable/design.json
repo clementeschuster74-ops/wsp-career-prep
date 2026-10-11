@@ -108,6 +108,10 @@
       }
     },
     "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The welcome screen's greetings only."
+      },
       "headline": {
         "displayName": "Headline",
         "purpose": "Workspace page titles with a green icon."

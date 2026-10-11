@@ -2430,6 +2430,7 @@ select {
   transition: margin-block var(--motion-disclosure) var(--motion-ease-out);
 }
 /* Focus starts on the title so reading starts there; it isn't a control, so no ring. */
+.report-card .report-title:focus,
 .question-card .question-title:focus {
   outline: none;
 }

@@ -187,7 +187,7 @@ if __name__ == '__main__':
             gateway_environment(os.environ),
             expected=COACH_PORT,
         )
-        subprocess.run(['open', f'http://127.0.0.1:{workspace_port}/questions?topic=accounting'], check=True)
+        subprocess.run(['open', f'http://127.0.0.1:{workspace_port}/progress'], check=True)
     except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         sys.exit(1)

@@ -32,6 +32,12 @@ colors:
   muted-dark: '#c4d0c7'
   card-border-dark: '#2b3730'
 typography:
+  display:
+    fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif'
+    fontSize: 'clamp(52px, 9vw, 96px)'
+    fontWeight: 600
+    lineHeight: 1.02
+    letterSpacing: '-0.04em'
   headline:
     fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif'
     fontSize: '28px'
@@ -186,6 +192,9 @@ document: hierarchy comes from weight, size and tracking rather than from a seco
 
 ### Hierarchy
 
+- **Display** (600, clamp(52px, 9vw, 96px) / 1.02, -0.04em): only the welcome screen's
+  greetings, over an 18 to 22px Card Body line. Its setup questions use a smaller headline
+  (600, clamp(34px, 5vw, 56px), -0.035em). Nowhere inside the app.
 - **Headline** (600, 28px / 36px, -0.035em): page titles in the workspace (`.app-workspace h1`),
   paired with a 25px Bankers' Green icon. Some views use 26px.
 - **Title** (600, 15 to 18px, -0.015em): section headings and question prompts in lists.
@@ -449,6 +458,43 @@ session has Add files and Attach question; Mock on the start screen has Browse a
 Added text files show as removable Row Tint chips in a wrapping row above the field, under an
 attached question when there's one.
 
+### Welcome screen
+
+A landing moment before the app (`src/components/Welcome.tsx`), once per tab, when the app opens
+on Progress (`/` or `/progress`, no query); deep links and reloads mid-task go straight in. Its own
+full screen on Page, no sidebar: a top bar (the logo; during setup, a quiet count of three short
+meter bars and "1 of 3") over a 760px column whose content is anchored at the same height on every
+step, so nothing jumps.
+
+- **New students** (no name or skip saved, and no progress, goals or role from earlier use): a
+  landing (for now a placeholder: "Welcome to WSP Interview Prep." and Get started), then setup,
+  one step at a time. The name (a 48px field of up to 24 characters, counting an emoji as one, with
+  a hint that it can be changed on the welcome screen next time; Continue, Skip); the role (the
+  six `ROLES` as 44 to 48px choices, two columns from 640px, selected in Bankers' Green Soft;
+  choosing sets the app's one role); the interview date (the same date Progress counts down to,
+  saved like This week's, so a study plan is rebuilt for it; Continue, or Not sure yet, which
+  clears it). Then "You're set, <name>." with the role and date chosen (the year shown when it
+  isn't this year) and Go to Progress.
+- **Setup's buttons:** the main action first, always in the same place, then the quiet option,
+  then Back at the row's end (an arrow only below 400px); the first Back returns to the landing.
+  The row pins to the bottom of the screen when a step is taller than it (a phone, 200% zoom).
+  Enter goes on; Escape does nothing, so setup is never skipped by accident. Focus lands on the
+  step's field, chosen role or button (a screen's first button without a ring until the keyboard
+  is used).
+- **Left midway:** the name is saved when the date step is passed. Setup left before anything is
+  saved starts over; once a role or date is saved, the next open is a welcome back with Add your
+  name.
+- **Everyone else:** "Welcome back, <name>." (or "Welcome back.") with "Ready to get started?",
+  one primary pill (Let's go) and a quiet Change name (or Add your name), which is where the name
+  is changed; its Cancel, or Escape, returns focus there. Enter or Escape goes in. A name over 12
+  characters steps the Display down to clamp(40px, 7vw, 80px), and the full stop stays with its
+  last letter. Entering the app puts focus on Progress's title.
+- **Motion:** the screen fades in once at `--motion-disclosure`; each step slides 12px in from the
+  side it comes from (forward from the right, Back from the left) while fading, 220ms. Nothing
+  waits on it, and none of it, nor the count's color change, plays under reduced motion.
+- No stats, imagery, shadows or gradients; green only for the logo, the count's done bars and the
+  chosen role.
+
 ### AI Coach start
 
 Laid out like a chat app's start, short and calm: the header (title left, the switch centred, the
@@ -519,7 +565,8 @@ recolored generic chatbot.
 ### Don't:
 
 - **Don't** use the blue #0B8ECC from older WSP design notes; the brand color is Bankers' Green.
-- **Don't** add a second typeface or decorative display type.
+- **Don't** add a second typeface or decorative display type (the welcome screen's Display size
+  is Inter, like everything else).
 - **Don't** add resting shadows, gradients or large green fills to panels and cards.
 - **Don't** restyle the difficulty colors or the Weak / Starred / Mastered / Flag states; their
   meanings are locked.
