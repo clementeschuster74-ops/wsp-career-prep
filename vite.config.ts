@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
@@ -104,6 +105,39 @@ function drillApi(): Plugin {
 }
 
 // https://vite.dev/config/
+// Resume Builder, the Coach and their APIs live behind the workspace gateway (`npm run
+// start:workspace`, which reads the Keychain key). The dev server forwards them there, so they work
+// on this port too: WSP_WORKSPACE_ORIGIN, else this folder's .workspace-port, else 18898. Only this
+// page's own requests pass the gateway's origin check; a request from another site keeps its Origin
+// and is refused there.
+function workspaceProxy() {
+  let port = '18898'
+  try {
+    port = readFileSync('.workspace-port', 'utf8').trim() || port
+  } catch {
+    // No saved port yet: the launcher's first choice.
+  }
+  const target = process.env.WSP_WORKSPACE_ORIGIN || `http://127.0.0.1:${port}`
+  const route = {
+    target,
+    changeOrigin: true,
+    configure: (proxy: { on: (event: 'proxyReq', fn: ProxyReqHandler) => void }) =>
+      proxy.on('proxyReq', (upstream, req) => {
+        if (req.headers.origin === `http://${req.headers.host}`)
+          upstream.setHeader('origin', target)
+      }),
+  }
+  // /api/drill, /api/session, /api/interview and /api/voice stay with drillApi() above, which runs
+  // before the proxy.
+  return Object.fromEntries(
+    ['/api', '/coach-api', '/fonts', '/resume-builder/', '/coach/'].map((path) => [path, route]),
+  )
+}
+type ProxyReqHandler = (
+  upstream: { setHeader: (name: string, value: string) => void },
+  req: { headers: Record<string, string | string[] | undefined> },
+) => void
+
 export default defineConfig(({ mode }) => {
   // Server-only secrets from .env (not exposed to the browser, which only sees VITE_ vars).
   const env = loadEnv(mode, process.cwd(), '')
@@ -123,7 +157,7 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
-    server: { port: Number(process.env.PORT) || 5173 },
+    server: { port: Number(process.env.PORT) || 5173, proxy: workspaceProxy() },
     test: {
       environment: 'jsdom',
       globals: true,
