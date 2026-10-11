@@ -486,12 +486,34 @@ export function Sidebar({
         ]
   // The expanded sidebar's History: everything unpinned, newest first; its flyout and Search find
   // the rest. The phone menu keeps a short history (three of each) so its links keep their room.
+  // On a wide screen the sidebar stays put: Pinned, then History, list only as many rows as fit
+  // (`room`), so it scrolls only when even its links don't fit (a short window, 200% zoom).
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const [room, setRoom] = useState(Infinity)
   const short = (rows: Row[], n: number) => rows.filter((r, i) => i < n || r.id === keptId)
+  const pinnedShown = short(pinned, mobile ? 3 : room)
   const recents = short(
     [...recent, ...study, ...mocks].sort((a, b) => b.at - a.at),
-    mobile ? 3 : 8,
+    mobile ? 3 : Math.min(8, Math.max(0, room - pinnedShown.length)),
   )
-  const pinnedShown = short(pinned, mobile ? 3 : Infinity)
+  const shown = pinnedShown.length + recents.length
+  useLayoutEffect(() => {
+    const body = bodyRef.current
+    if (!body || mobile || !body.clientHeight) return
+    const fit = () => {
+      const row = body.querySelector<HTMLElement>('[data-row]')
+      const height = row?.offsetHeight || 36
+      const last = body.lastElementChild as HTMLElement | null
+      const used = last ? last.offsetTop - body.offsetTop + last.offsetHeight + 16 : 0
+      const spare = body.clientHeight - used
+      if (spare < 0 && shown > 0) setRoom(Math.max(0, shown - Math.ceil(-spare / height)))
+      else if (spare >= height) setRoom((n) => (n > shown ? n : shown + Math.floor(spare / height)))
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(body)
+    return () => observer.disconnect()
+  })
   useLayoutEffect(() => {
     const id = refocus.current
     refocus.current = null
@@ -626,6 +648,7 @@ export function Sidebar({
 
       {/* Collapsed on a wide screen, the nav stays as an icon rail; on a phone it closes. */}
       <div
+        ref={bodyRef}
         id={navigationId}
         className="sidebar-body"
         style={{ '--menu-links': PAGES.length } as React.CSSProperties}
