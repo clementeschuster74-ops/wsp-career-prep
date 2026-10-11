@@ -25,11 +25,15 @@ import { SessionPicker } from './ModePicker'
 
 // Sessions' short list reads the mock interviews' data, so it loads when Sessions opens.
 const JumpBackIn = lazy(() => import('./SessionLists').then((m) => ({ default: m.JumpBackIn })))
+const QuestionPopover = lazy(() =>
+  import('../session/QuestionPicker').then((m) => ({ default: m.QuestionPopover })),
+)
 
 // The AI Coach start screen (/coach), laid out like a chat app's: the title, a small Chat |
 // Sessions switch and the role on top; the greeting in the middle; a short list of actions just
 // above the composer, which sits at the bottom where it stays in a conversation.
-//   Chat: the general Coach. Sending, or a starter, opens the embedded Coach with that message.
+//   Chat: the general Coach. Sending, or a starter, opens the embedded Coach with that message;
+//   the + menu's Attach question picks a bank question and opens a Coach chat about it.
 //   Its voice button opens a GPT-Live voice view in place (the orb, then the live transcript, above
 //   the same composer); DeepSeek answers through the Coach, as in a typed chat.
 //   Sessions: structured practice; the composer's picker chooses Study (sending opens the best
@@ -41,6 +45,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   const [type, setType] = useState<SessionType>(sessionType.get)
   const [draft, setDraft] = useState('')
   const [notice, setNotice] = useState('')
+  const [picking, setPicking] = useState(false)
   // The action rows rise in once, on the first view; after that a switch only crossfades the list.
   const [rise, setRise] = useState(true)
   const speech = useSpeech()
@@ -207,7 +212,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             // Study's sessions are all one "See all" away above the list; Mock's library isn't.
             actions={
               mode === 'ask'
-                ? [staged.action, attachQuestion(() => openCoach({ kind: 'attach' }))]
+                ? [staged.action, attachQuestion(() => setPicking(true))]
                 : mode === 'study'
                   ? [staged.action]
                   : [
@@ -219,6 +224,19 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
                     ]
             }
             attachment={mode !== 'mock' && staged.chips}
+            popover={
+              picking && (
+                <Suspense fallback={null}>
+                  <QuestionPopover
+                    note="The Coach opens a chat about it. Its answer stays hidden."
+                    onClose={(picked) => {
+                      setPicking(false)
+                      if (picked) openCoach({ kind: 'question', id: picked.id, answerShown: false })
+                    }}
+                  />
+                </Suspense>
+              )
+            }
             mode={tab === 'sessions' ? <SessionPicker value={type} onChange={pick} /> : undefined}
           />
           {staged.input}
