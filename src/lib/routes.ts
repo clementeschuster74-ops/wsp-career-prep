@@ -17,6 +17,7 @@ import {
 // Every screen's address. Pages:
 //   /questions                  Question Bank list (filters in the query, below)
 //   /questions/ACC-12           one question (same query: the list it's stepping through)
+//   /questions?list=sets        the student's study sets; list=set&set=<id> one set, in its order
 //   /sessions?topic=valuation   Study Sessions, on a topic tab
 //   /sessions/acc-fs-1          one study session
 //   /coach                      the AI Coach start screen; /ask is Ask's chat (the embedded Coach)
@@ -97,6 +98,8 @@ export type QuestionView = {
   // How the list is ordered (see SORTS); left out, by number, low to high.
   sort?: SortId
   page: number
+  // The Sets tab: '' for the list of sets, else the set shown (or stepped through, in its order).
+  set?: string | null
 }
 
 // One value per filter (an older link with several keeps the first), unless `max` allows more:
@@ -120,12 +123,23 @@ export function readQuestionView(params: URLSearchParams): QuestionView {
     concept: params.get('concept'),
     sort: SORTS.find((s) => s.id === params.get('sort'))?.id ?? 'number',
     page: Math.max(1, Number(params.get('page')) || 1),
+    set:
+      params.get('list') === 'sets'
+        ? ''
+        : params.get('list') === 'set'
+          ? (params.get('set') ?? '')
+          : null,
   }
 }
+
+// The Sets tab, a set, or one of its questions (stepping through the set). A set has no filters.
+export const setsUrl = (set: string, number?: string) =>
+  `${PAGE_PATH['question-bank']}${number ? `/${number}` : ''}?${new URLSearchParams(set ? { list: 'set', set } : { list: 'sets' })}`
 
 // Only what's set goes in the URL, so an unfiltered list is just /questions?topic=accounting.
 // `drill` opens the question with its drill already started (from the Report Card).
 export function questionsUrl(view: QuestionView, number?: string, drill = false) {
+  if (view.set != null) return setsUrl(view.set, number)
   const params = new URLSearchParams()
   // Your list unfiltered is just /questions; filtered, or a question opened from it, says so.
   const filtered =

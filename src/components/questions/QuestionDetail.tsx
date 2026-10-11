@@ -9,6 +9,7 @@ import {
   Flag,
   Keyboard,
   ListOrdered,
+  ListPlus,
   MessagesSquare,
   NotebookPen,
   SlidersHorizontal,
@@ -46,6 +47,7 @@ import { CoachMark } from '@/components/shared/CoachMark'
 import { DrillPanel } from './DrillPanel'
 import { DifficultyIcon, StarIcon, TAG_UI, ToggleChip, Tooltip, Wordings } from './MetaIcons'
 import { ReportDialog } from './ReportProblem'
+import { AddToSetDialog } from './StudySets'
 
 // One question on its own page, as a study card. `list` is the filtered list the student opened it
 // from, so Back, Next, and Contents walk that same list. The answer stays hidden until they reveal
@@ -714,11 +716,12 @@ function CoachPanel({
   )
 }
 
-// "…" after the Coach: the question's tertiary actions, Leave a note and Report a problem, each
-// opening its dialog over the page.
+// "…" after the Coach: the question's tertiary actions, Leave a note, Add to set and Report a
+// problem, each opening its dialog over the page.
 function MoreMenu({ question, note }: { question: Question; note: string }) {
   const [reporting, setReporting] = useState(false)
   const [noting, setNoting] = useState(false)
+  const [adding, setAdding] = useState(false)
   return (
     <>
       <ActionMenu
@@ -730,11 +733,13 @@ function MoreMenu({ question, note }: { question: Question; note: string }) {
             label: note ? 'Edit your note' : 'Leave a note',
             onSelect: () => setNoting(true),
           },
+          { icon: ListPlus, label: 'Add to set…', onSelect: () => setAdding(true) },
           { icon: Flag, label: 'Report a problem', onSelect: () => setReporting(true) },
         ]}
       />
       {reporting && <ReportDialog question={question} onClose={() => setReporting(false)} />}
       {noting && <NoteDialog question={question} note={note} onClose={() => setNoting(false)} />}
+      {adding && <AddToSetDialog question={question} onClose={() => setAdding(false)} />}
     </>
   )
 }
@@ -952,7 +957,7 @@ function Contents({
         </select>
         <BrowsingLine
           browsing={{
-            scope: shownTopic,
+            scope: otherTopic ? shownTopic : browsing.scope,
             filters: browsing.filters.map((f) => ({ key: f.key, label: f.label, icon: f.icon })),
           }}
           position={`${shownList.length.toLocaleString()} ${shownList.length === 1 ? 'question' : 'questions'}`}

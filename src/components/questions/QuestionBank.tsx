@@ -24,6 +24,7 @@ import {
 } from '@/components/questions/MetaIcons'
 import { QuestionDetail, type Browsing } from '@/components/questions/QuestionDetail'
 import { QuestionRow } from '@/components/questions/QuestionRow'
+import { StudySets } from '@/components/questions/StudySets'
 import { YourList } from '@/components/questions/YourList'
 import {
   FilterButtons,
@@ -42,6 +43,7 @@ import {
   chapterOf,
   matchesSearch,
   questionByNumber,
+  questionsByIds,
   type Question,
 } from '@/data/questions'
 import { historyState, navigate, useLocation } from '@/lib/router'
@@ -88,7 +90,7 @@ export function QuestionBank({
   const starredOnly = view.starred
   const sort: SortId = view.sort ?? 'number'
   // The view tabs' underline slides to what's selected.
-  const viewTabs = useIndicator<HTMLDivElement>(yours)
+  const viewTabs = useIndicator<HTMLDivElement>(view.set ?? yours)
   // Filter changes replace the history entry and go back to page 1.
   const update = (patch: Partial<QuestionView>) =>
     navigate(
@@ -417,14 +419,24 @@ export function QuestionBank({
     // it, say after a role change). Either way the open question stays in its own list, even if it
     // no longer matches (say it was unstarred while browsing starred ones), so they keep their
     // place.
+    // From a study set, they walk the set in its order (unless the question has left it).
+    const set = view.set ? progress.sets[view.set] : undefined
+    const inSet = set ? questionsByIds(set.items) : []
+    const fromSet = inSet.some((x) => x.id === open.id)
     const keep = (x: Question) => x.id === open.id || matches(x)
     const mine = sorted(scopeQuestions(keep))
     const fromYours = yours && mine.some((x) => x.id === open.id)
-    const list = fromYours ? mine : chapters.flatMap((c) => order(topicQuestions(c).filter(keep)))
+    const list = fromSet
+      ? inSet
+      : fromYours
+        ? mine
+        : chapters.flatMap((c) => order(topicQuestions(c).filter(keep)))
     const go = (x: Question, patch: Partial<QuestionView> = {}, keepState = true) => {
-      const where = fromYours
-        ? { yours: true, topic: listTopicParam }
-        : { yours: false, topic: chapter }
+      const where = fromSet
+        ? { set: view.set }
+        : fromYours
+          ? { yours: true, topic: listTopicParam, set: null }
+          : { yours: false, topic: chapter, set: null }
       navigate(questionsUrl({ ...view, ...where, ...patch }, x.number), {
         replace: true,
         state: keepState ? historyState() : null,
@@ -436,12 +448,16 @@ export function QuestionBank({
         autoDrill={params.get('drill') === '1'}
         list={list}
         index={list.indexOf(open)}
-        browsing={browsingFor((patch) => go(open, patch, false))}
+        browsing={
+          set && fromSet
+            ? { scope: `Set: ${set.name}`, filters: [] }
+            : browsingFor((patch) => go(open, patch, false))
+        }
         topic={chapter}
         listFor={listFor}
         // Switching topic or showing all changes the list, so Back goes to that list, not the old one.
-        onSwitch={(t, x) => go(x, { topic: t, yours: false }, false)}
-        onShowAll={narrowed ? () => go(open, cleared, false) : undefined}
+        onSwitch={(t, x) => go(x, { topic: t, yours: false, set: null }, false)}
+        onShowAll={narrowed && !fromSet ? () => go(open, cleared, false) : undefined}
         chapterOf={chapterOf}
         onGo={(index) => go(list[index])}
         onBack={() =>
@@ -450,7 +466,8 @@ export function QuestionBank({
             : navigate(
                 questionsUrl({
                   ...view,
-                  ...(fromYours ? { topic: listTopicParam } : { topic: chapter }),
+                  ...(fromSet ? {} : fromYours ? { topic: listTopicParam } : { topic: chapter }),
+                  set: fromSet ? view.set : null,
                 }),
               )
         }
@@ -525,8 +542,9 @@ export function QuestionBank({
   const stateGroup =
     'flex items-stretch gap-0.5 rounded-lg border border-control-border bg-surface p-[3px] max-[700px]:p-0'
 
-  return (
-    <div className="question-bank mx-auto max-w-[1120px] pt-[47px] pb-16">
+  // The title, the role, and the view tabs, over every view (the Sets tab's too).
+  const top = (
+    <>
       {/* The title and the role everything here is tailored to */}
       <div className="question-bank-header flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <h1 className="flex items-center gap-3 text-[28px] leading-9 font-semibold tracking-[-0.035em] text-ink-strong">
@@ -549,9 +567,17 @@ export function QuestionBank({
             { label: 'Your list', on: yours, url: yoursUrl },
             {
               label: 'All questions',
-              on: !yours,
-              url: questionsUrl({ ...view, yours: false, topic: chapter, tiers: [], page: 1 }),
+              on: !yours && view.set == null,
+              url: questionsUrl({
+                ...view,
+                yours: false,
+                topic: chapter,
+                tiers: [],
+                page: 1,
+                set: null,
+              }),
             },
+            { label: 'Sets', on: view.set != null, url: questionsUrl({ ...EMPTY_VIEW, set: '' }) },
           ].map((t) => (
             <button
               key={t.label}
@@ -559,7 +585,8 @@ export function QuestionBank({
               role="tab"
               aria-selected={t.on}
               tabIndex={t.on ? 0 : -1}
-              onClick={() => !t.on && navigate(t.url)}
+              // On a set, Sets goes back to the list of sets
+              onClick={() => (!t.on || view.set) && navigate(t.url)}
               className={viewTab(t.on)}
             >
               {t.label}
@@ -573,13 +600,27 @@ export function QuestionBank({
           // A mouse resting on it starts loading the Paper LBO (App keeps it), so it is ready on the
           // click; not a touch scrolling past, keyboard focus, or a connection saving data.
           onPointerEnter={(e) => e.pointerType === 'mouse' && !saveData() && preloadLbo()}
-          className="-mb-px flex h-[43px] items-center gap-1.5 self-start pb-[14px] text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:text-ink-strong [&>svg]:text-icon-muted hover:[&>svg]:text-brand"
+          className="-mb-px flex h-[43px] items-center gap-1.5 self-start pb-[14px] text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:text-ink-strong max-[400px]:min-w-11 max-[400px]:justify-end [&>svg]:text-icon-muted hover:[&>svg]:text-brand"
         >
           <Calculator className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          Paper LBO
+          {/* Beside three tabs on the narrowest phones, just its icon */}
+          <span className="max-[400px]:sr-only">Paper LBO</span>
         </button>
       </div>
+    </>
+  )
 
+  if (view.set != null)
+    return (
+      <div className="question-bank mx-auto max-w-[1120px] pt-[47px] pb-16">
+        {top}
+        <StudySets setId={view.set} />
+      </div>
+    )
+
+  return (
+    <div className="question-bank mx-auto max-w-[1120px] pt-[47px] pb-16">
+      {top}
       <div className="question-topics mt-5 max-[700px]:mt-4">
         {yours ? (
           // Your list's topics, with how many questions each has on it; the first topic by default

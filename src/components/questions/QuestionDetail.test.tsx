@@ -194,7 +194,7 @@ test('docked, the panel’s left edge resizes it from the keyboard and remembers
   vi.unstubAllGlobals()
 })
 
-test('the … menu is a keyboard menu: Leave a note, then Report a problem', async () => {
+test('the … menu is a keyboard menu: Leave a note, Add to set, then Report a problem', async () => {
   const user = userEvent.setup()
   renderList()
   const more = screen.getByRole('button', { name: 'More actions' })
@@ -206,6 +206,8 @@ test('the … menu is a keyboard menu: Leave a note, then Report a problem', asy
   await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
   expect(more).toHaveFocus()
   await user.keyboard('{ArrowDown}')
+  await user.keyboard('{ArrowDown}')
+  expect(screen.getByRole('menuitem', { name: 'Add to set…' })).toHaveFocus()
   await user.keyboard('{ArrowDown}')
   await user.keyboard('{Enter}')
   expect(screen.getByRole('dialog', { name: 'Report a problem with ACC-5' })).toBeInTheDocument()

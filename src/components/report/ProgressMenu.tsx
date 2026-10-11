@@ -94,8 +94,8 @@ const dateOf = (iso: string) => {
 }
 
 // A small dialog over the page, like the question card's: a title, a line, and the action (or
-// just OK when there's nothing to confirm).
-function Confirm({
+// just OK when there's nothing to confirm). Deleting a study set asks with it too.
+export function Confirm({
   title,
   action,
   children,
