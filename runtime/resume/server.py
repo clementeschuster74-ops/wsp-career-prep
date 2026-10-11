@@ -60,6 +60,7 @@ MAX_BODY_BYTES = LIMITS["maxRequestBytes"]
 STATIC_FILES = {
     "/wsp-navigation.mjs": "wsp-navigation.mjs",
     "/wsp-ats-score.mjs": "wsp-ats-score.mjs",
+    "/wsp-voice.mjs": "wsp-voice.mjs",
     "/embedded.mjs": "embedded.mjs",
     "/embedded.css": "embedded.css",
     "/": "index.html",
