@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { COACH_MODES, goTo, openStart, type CoachMode } from '@/lib/coachMode'
 
 // The one breadcrumb for AI Coach pages: a back chevron, then AI Coach / Chat, or AI Coach /
-// Sessions / the type (Study or Mock) / where you are (a study session, a mock's setup, run or
+// Study / Mock (on mock interviews only) / where you are (a study session, a mock's setup, run or
 // results, a library), always on one line (the current page truncates). Back opens the start
 // screen on the same place and type. On phones "AI Coach" drops out (the chevron goes there) and
 // the type shows as its icon. Anything else in the bar goes after.
@@ -18,7 +18,7 @@ export function Breadcrumb({
   children?: ReactNode
 }) {
   const m = COACH_MODES[mode]
-  const place = mode === 'ask' ? 'Chat' : 'Sessions'
+  const place = mode === 'ask' ? 'Chat' : 'Study'
   const back = () => openStart(mode)
   return (
     <nav
@@ -61,12 +61,12 @@ export function Breadcrumb({
             {place}
           </li>
         )}
-        {mode !== 'ask' && (
+        {mode === 'mock' && (
           <li aria-hidden="true" className="text-icon-faint">
             /
           </li>
         )}
-        {mode !== 'ask' && (
+        {mode === 'mock' && (
           <li className="wsp-crumb-mode shrink-0">
             <m.icon className="size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
             <span className="max-[430px]:sr-only">{m.name.split(' ')[0]}</span>

@@ -23,7 +23,7 @@ test('the study library: an overview, then Accounting with its Red Book sections
   render(<App />)
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Study sessions')
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
-    /^AI Coach\/Sessions\/Study\s*All sessions/,
+    /^AI Coach\/Study\s*All sessions/,
   )
   await screen.findByRole('region', { name: 'Finished' })
   // Status isn't a tab; it's a filter
@@ -124,7 +124,7 @@ test('clicking a card opens its coaching session, and back returns to the page',
   )
   // AI Coach / the fixed mode / the session, and the composer shows the mode, not a chip
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
-    /^AI Coach\/Sessions\/Study\s*Margins, EBITDA & Non-Recurring Items/,
+    /^AI Coach\/Study\s*Margins, EBITDA & Non-Recurring Items/,
   )
   expect(screen.getByTitle('The mode is set for this conversation')).toHaveTextContent('Study')
   expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
@@ -140,7 +140,7 @@ test('clicking a card opens its coaching session, and back returns to the page',
   ).toBeInTheDocument()
 
   // Back goes to the AI Coach start screen, on Sessions with Study picked
-  await user.click(screen.getByRole('button', { name: 'Back to Sessions' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Study' }))
   expect(window.location.pathname).toBe('/coach')
   expect(
     screen.getByRole('heading', { level: 2, name: 'What do you want to learn?' }),

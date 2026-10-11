@@ -147,14 +147,14 @@ test('Chat sends added files with its message, within the Coach limits', async (
   })
 })
 
-test('the Chat | Sessions switch: arrows move and select, and the choice is remembered', async () => {
+test('the Chat | Study switch: arrows move and select, and the choice is remembered', async () => {
   const user = userEvent.setup()
   const { unmount } = render(<App />)
   tab('Chat').focus()
   await user.keyboard('{ArrowRight}')
-  expect(tab('Sessions')).toHaveFocus()
-  expect(tab('Sessions')).toHaveAttribute('aria-selected', 'true')
-  expect(tab('Sessions')).toHaveAttribute('aria-controls', screen.getByRole('tabpanel').id)
+  expect(tab('Study')).toHaveFocus()
+  expect(tab('Study')).toHaveAttribute('aria-selected', 'true')
+  expect(tab('Study')).toHaveAttribute('aria-controls', screen.getByRole('tabpanel').id)
   expect(
     screen.getByRole('heading', { level: 2, name: 'What do you want to learn?' }),
   ).toBeVisible()
@@ -163,7 +163,7 @@ test('the Chat | Sessions switch: arrows move and select, and the choice is reme
   await user.keyboard('{End}')
   unmount()
   render(<App />)
-  expect(tab('Sessions')).toHaveAttribute('aria-selected', 'true')
+  expect(tab('Study')).toHaveAttribute('aria-selected', 'true')
   expect(localStorage.getItem('coach-tab')).toBe('sessions')
 })
 
@@ -204,14 +204,14 @@ test('Study: typing lists matching sessions; Enter opens the best one or says no
   expect((await screen.findAllByRole('button', { name: /^Terminal Value/ }))[0]).toBeVisible()
   await user.keyboard('{Enter}')
   expect(window.location.pathname).toMatch(/^\/sessions\/./)
-  // Inside: AI Coach / Sessions / Study / the session, and the fixed mode in the composer
+  // Inside: AI Coach / Study / the session, and the fixed mode in the composer
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
-    /^AI Coach\/Sessions\/Study\s*Terminal Value/,
+    /^AI Coach\/Study\s*Terminal Value/,
   )
   expect(screen.getByTitle('The mode is set for this conversation')).toHaveTextContent('Study')
-  await user.click(screen.getByRole('button', { name: 'Back to Sessions' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Study' }))
   expect(window.location.pathname).toBe('/coach')
-  expect(tab('Sessions')).toHaveAttribute('aria-selected', 'true')
+  expect(tab('Study')).toHaveAttribute('aria-selected', 'true')
 
   await user.type(field(), 'qqqq{Enter}')
   expect(screen.getByRole('status')).toHaveTextContent('No study session matches “qqqq”.')
@@ -301,7 +301,7 @@ test('Mock interview starts setup with the message as the student’s first turn
   const thread = within(await screen.findByRole('region', { name: 'Set up a mock interview' }))
   expect(await thread.findByText('A quick LBO round')).toBeInTheDocument()
   expect(screen.getByTitle('The mode is set for this conversation')).toHaveTextContent('Mode: Mock')
-  await user.click(screen.getByRole('button', { name: 'Back to Sessions' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Study' }))
   expect(screen.getByRole('button', { name: 'Session type: Mock interview' })).toBeInTheDocument()
   // The first visit loads the question bank for setup, which is slow when the suite runs in parallel
 }, 15000)
@@ -357,7 +357,7 @@ test('the study library: in progress, For you and finished, then every session',
   window.history.replaceState(null, '', '/sessions')
   render(<App />)
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
-    /^AI Coach\/Sessions\/Study\s*All sessions/,
+    /^AI Coach\/Study\s*All sessions/,
   )
   const pick = within(await screen.findByRole('region', { name: 'Pick up where you left off' }))
   expect(pick.getByRole('button', { name: /^Study/ })).toHaveTextContent(
@@ -408,7 +408,7 @@ test('Chat voice: the orb and the live transcript above the composer; typing goe
   )
   expect(window.location.pathname).toBe('/coach')
   // Study has no voice button, and switching ends the session
-  await user.click(tab('Sessions'))
+  await user.click(tab('Study'))
   expect(sent.map((e) => e.type)).toContain('session.close')
   expect(screen.queryByRole('button', { name: 'Start voice conversation' })).not.toBeInTheDocument()
   vi.restoreAllMocks()

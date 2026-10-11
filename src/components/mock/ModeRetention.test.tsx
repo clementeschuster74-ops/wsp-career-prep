@@ -29,15 +29,15 @@ test('an unfinished mock setup is kept while elsewhere, and comes back when setu
   expect(screen.getByRole('dialog', { name: 'How challenging should I make it?' })).toBeVisible()
 })
 
-test('back from setup opens Sessions with Mock picked; the old address lists all interviews', async () => {
+test('back from setup opens Study with Mock picked; the old address lists all interviews', async () => {
   window.history.replaceState(null, '', '/mock-interviews/new')
   const user = userEvent.setup()
   render(<App />)
   const crumb = await screen.findByRole('navigation', { name: 'Breadcrumb' })
-  expect(crumb).toHaveTextContent(/^AI Coach\/Sessions\/Mock\s*Setup/)
-  await user.click(within(crumb).getByRole('button', { name: 'Back to Sessions' }))
+  expect(crumb).toHaveTextContent(/^AI Coach\/Study\/Mock\s*Setup/)
+  await user.click(within(crumb).getByRole('button', { name: 'Back to Study' }))
   expect(window.location.pathname).toBe('/coach')
-  expect(screen.getByRole('tab', { name: 'Sessions' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('tab', { name: 'Study' })).toHaveAttribute('aria-selected', 'true')
   expect(screen.getByRole('button', { name: 'Session type: Mock interview' })).toBeInTheDocument()
   act(() => navigate('/mock-interviews'))
   expect(
