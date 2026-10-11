@@ -145,7 +145,7 @@ export function QuestionRow({
                   >
                     <Icon
                       aria-hidden="true"
-                      className={cn('mark-icon size-[23px]', on && filled && 'fill-current')}
+                      className={cn('mark-icon size-[26px]', on && filled && 'fill-current')}
                       strokeWidth={1.75}
                     />
                   </button>
@@ -162,7 +162,7 @@ export function QuestionRow({
                         starred ? 'text-ink-strong' : 'text-ink hover:text-ink-strong',
                       )}
                     >
-                      <StarIcon className="star-fill mark-icon size-[23px]" />
+                      <StarIcon className="star-fill mark-icon size-[26px]" />
                     </button>
                   </Tooltip>
                 )}
@@ -177,7 +177,7 @@ export function QuestionRow({
               onClick={onOpen}
               className={cn(icon, 'text-icon-muted hover:text-ink-strong')}
             >
-              <ChevronRight aria-hidden="true" className="mark-icon size-5" strokeWidth={1.75} />
+              <ChevronRight aria-hidden="true" className="mark-icon size-6" strokeWidth={1.75} />
             </button>
           </Tooltip>
         </div>
