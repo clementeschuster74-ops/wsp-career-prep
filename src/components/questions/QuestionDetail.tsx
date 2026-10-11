@@ -345,7 +345,7 @@ export function QuestionDetail({
             </div>
           </div>
 
-          {/* Reveal (primary, solid green), the Coach (secondary, light green), then the student's
+          {/* Reveal (primary, solid green), the Coach (secondary, a green icon), then the student's
                 own marks, quiet until set: Mastered or Weak (one at most), the star, and the rest
                 in a menu */}
           <div className="flex flex-wrap items-center gap-1">
@@ -426,13 +426,9 @@ export function QuestionDetail({
                   aria-expanded={drilling}
                   aria-controls={panelId}
                   onClick={openDrill}
-                  className={cn(
-                    markButton,
-                    'bg-brand-soft text-brand hover:brightness-110',
-                    drilling && 'ring-[1.5px] ring-brand ring-inset',
-                  )}
+                  className={cn(markButton, 'text-brand')}
                 >
-                  <CoachMark className="mark-icon size-[28px]" />
+                  <CoachMark className="mark-icon size-[30px]" />
                 </button>
               </Tooltip>
               <MoreMenu question={x} />
@@ -746,10 +742,7 @@ function MoreMenu({ question }: { question: Question }) {
             e.preventDefault()
             setOpen(true)
           }}
-          className={cn(
-            'flex size-11 items-center justify-center rounded-full text-brand',
-            open && 'mark-open',
-          )}
+          className="flex size-11 items-center justify-center rounded-full text-brand"
         >
           <Ellipsis aria-hidden="true" className="mark-icon size-7" strokeWidth={1.75} />
         </button>
