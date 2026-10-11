@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronLeft,
+  ChevronRight,
   Ellipsis,
   Eye,
   EyeOff,
@@ -276,6 +277,7 @@ export function QuestionDetail({
               <DifficultyIcon level={x.difficulty} />
               {difficulty}
             </span>
+            <Shortcuts />
           </div>
 
           <div className="question-stage" data-revealed={revealed || undefined}>
@@ -345,10 +347,10 @@ export function QuestionDetail({
             </div>
           </div>
 
-          {/* Reveal (primary, solid green), the Coach (secondary, a green icon), then the student's
-                own marks, quiet until set: Mastered or Weak (one at most), the star, and the rest
-                in a menu */}
-          <div className="flex flex-wrap items-center gap-1">
+          {/* Left, what to do with the question: Reveal (primary, solid green) and the Coach
+                (secondary, a green icon). Right, the student's own marks, quiet until set:
+                Mastered or Weak (one at most), the star, then the rest in a menu. */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
             <button
               ref={answerToggleRef}
               type="button"
@@ -356,10 +358,10 @@ export function QuestionDetail({
               aria-controls={answerId}
               onClick={() => setRevealed(!revealed)}
               className={cn(
-                'mr-2 flex h-11 items-center gap-2 rounded-full text-[14.5px] transition-colors',
+                'flex h-11 items-center gap-2 rounded-full text-[14.5px] transition-colors',
                 revealed
-                  ? 'bg-row pr-4 pl-3 font-medium text-ink hover:bg-tab max-sm:mr-auto'
-                  : 'bg-brand pr-5 pl-4 font-semibold text-page hover:brightness-95 max-sm:mr-0 max-sm:h-12 max-sm:w-full max-sm:justify-center',
+                  ? 'bg-row pr-4 pl-3 font-medium text-ink hover:bg-tab'
+                  : 'bg-brand pr-5 pl-4 font-semibold text-page hover:brightness-95 max-sm:h-12 max-sm:w-full max-sm:justify-center',
               )}
             >
               {revealed ? (
@@ -369,14 +371,21 @@ export function QuestionDetail({
               )}
               {revealed ? 'Hide answer' : 'Reveal answer'}
             </button>
-            <div
-              className={cn(
-                'flex items-center',
-                revealed
-                  ? 'max-sm:-mr-2'
-                  : 'max-sm:mt-1.5 max-sm:w-full max-sm:justify-center max-sm:gap-1',
-              )}
-            >
+            <Tooltip label="Ask Coach">
+              <button
+                ref={coachRef}
+                type="button"
+                aria-label="Ask Coach about this question"
+                aria-haspopup="dialog"
+                aria-expanded={drilling}
+                aria-controls={panelId}
+                onClick={openDrill}
+                className={cn(markButton, 'text-brand')}
+              >
+                <CoachMark className="mark-icon size-[30px]" />
+              </button>
+            </Tooltip>
+            <div className="-mr-2.5 ml-auto flex items-center">
               {/* Crown, star, triangle: the student's original platform's order. */}
               {TAGS.map(({ id, label }) => {
                 const on = tag === id
@@ -417,25 +426,12 @@ export function QuestionDetail({
                   </Fragment>
                 )
               })}
-              <Tooltip label="Ask Coach">
-                <button
-                  ref={coachRef}
-                  type="button"
-                  aria-label="Ask Coach about this question"
-                  aria-haspopup="dialog"
-                  aria-expanded={drilling}
-                  aria-controls={panelId}
-                  onClick={openDrill}
-                  className={cn(markButton, 'text-brand')}
-                >
-                  <CoachMark className="mark-icon size-[30px]" />
-                </button>
-              </Tooltip>
               <MoreMenu question={x} />
             </div>
           </div>
 
-          {/* Back, where this is, Next. Once the answer is showing, Next is the main action. On
+          {/* Back at the left, where this is in the middle, Next at the right, like the card's
+                edges. Once the answer is showing, Next is the main action. On
                 phones it's a bar fixed at the bottom of the screen, in the thumb's reach. */}
           <nav aria-label="Previous and next question" className="question-steps">
             <button
@@ -461,8 +457,33 @@ export function QuestionDetail({
               Next
               <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
             </button>
-            <Shortcuts />
           </nav>
+          {/* The card's side edges are Back and Next too, for the pointer (the keyboard has the
+              buttons above and the arrow keys) */}
+          {prev && (
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              data-side="back"
+              className="question-edge"
+              onClick={() => onGo(index - 1)}
+            >
+              <ChevronLeft className="size-5" strokeWidth={2} />
+            </button>
+          )}
+          {next && (
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              data-side="next"
+              className="question-edge"
+              onClick={() => onGo(index + 1)}
+            >
+              <ChevronRight className="size-5" strokeWidth={2} />
+            </button>
+          )}
         </article>
 
         {SHOW_SESSIONS && sessions.length > 0 && (
@@ -826,7 +847,7 @@ function Shortcuts() {
           id={panelId}
           role="dialog"
           aria-label="Keyboard shortcuts"
-          className="wsp-popover question-keys absolute right-0 bottom-full z-30 mb-2 w-max rounded-xl border border-card-border bg-surface p-4 shadow-lg"
+          className="wsp-popover question-keys absolute top-full right-0 z-30 mt-2 w-max rounded-xl border border-card-border bg-surface p-4 shadow-lg"
         >
           <dl className="grid grid-cols-[auto_auto] items-center gap-x-5 gap-y-2.5 text-[13px]">
             <dt className="flex gap-1">
