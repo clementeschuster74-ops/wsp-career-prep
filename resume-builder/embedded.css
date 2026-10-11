@@ -523,9 +523,9 @@ button.secondary, .tailor-posting-link, :is(button.secondary, .tailor-posting-li
 .new-resume-shell #paste-resume-label { display: inline; font-weight: 600; color: var(--color-strong-foreground); }
 #paste-resume-count { font-size: 13px; line-height: 1.5; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
 #paste-resume-count[data-state="error"] { color: var(--color-danger); }
-#paste-resume-help { margin: 4px 0 12px; font-size: 14px; line-height: 1.5; color: var(--color-muted-foreground); }
+#paste-resume-help { margin: 4px 0 16px; font-size: 14px; line-height: 1.5; color: var(--color-muted-foreground); }
 .new-resume-composer textarea, .new-resume-attachment { padding-bottom: 16px; }
-#import-upload { position: static; display: inline-flex; align-items: center; gap: 8px; width: auto; height: auto; margin-top: 12px; padding: 9px 16px; background: var(--button-secondary-bg); color: var(--button-secondary-fg); }
+#import-upload { position: static; display: flex; align-items: center; gap: 8px; width: auto; height: auto; min-height: 44px; margin: 16px auto 0; padding: 9px 20px; background: var(--button-secondary-bg); color: var(--button-secondary-fg); }
 .library-example { padding: 2px 8px; border: 1px solid var(--color-border); border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--color-muted-foreground); }
 .coach-starters { min-width: 0; margin: 0; padding: 0; border: 0; }
 .coach-starters:disabled button { color: var(--color-muted-foreground); cursor: not-allowed; }
