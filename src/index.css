@@ -664,13 +664,19 @@ select {
   flex: 1;
   flex-direction: column;
 }
-/* The greeting and its actions fill the space above the composer. */
+/* The greeting and its actions fill the space above the composer: the greeting under the header,
+   the actions (Suggestions, Jump back in) just above the composer, like a chat app's starters. */
 .coach-start-intro {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   width: 100%;
   max-width: 760px;
   margin-inline: auto;
   padding-top: 32px;
+}
+.coach-start-intro > :last-child:not(.coach-start-greeting) {
+  margin-top: auto;
 }
 /* Left-aligned with the action rows' icons (their 14px inset), so the block keeps one edge. */
 .coach-start-greeting {
