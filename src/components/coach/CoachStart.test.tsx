@@ -63,11 +63,50 @@ test('Chat is the general Coach: its starters, the attach action and send go to 
     'Add filesUpload from computer',
     'Attach questionChoose from Questions',
   ])
-  await user.click(screen.getByRole('menuitem', { name: 'Attach question' }))
-  expect(takeCoachRequest()).toEqual({ kind: 'attach' })
+  await user.keyboard('{Escape}')
   // The Coach's chats are in the sidebar's history, not behind a link here
-  await user.click(screen.getByRole('button', { name: 'Back to Chat' }))
   expect(screen.queryByRole('button', { name: 'Your chats' })).not.toBeInTheDocument()
+})
+
+test('Attach question picks from the whole bank, by search, topic and difficulty, and opens a Coach chat about it', async () => {
+  const user = userEvent.setup()
+  const { TOPIC_QUESTIONS } = await import('@/data/questions')
+  render(<App />)
+  const plus = screen.getByRole('button', { name: 'Coach actions' })
+  const open = async () => {
+    await user.click(plus)
+    await user.click(screen.getByRole('menuitem', { name: 'Attach question' }))
+    return screen.findByRole('dialog', { name: 'Attach question' })
+  }
+  // A panel over the composer, the start screen left in view; Escape and a click outside close it
+  expect(await open()).toHaveAttribute('aria-modal', 'false')
+  expect(screen.getByRole('heading', { name: 'What can I help you with?' })).toBeVisible()
+  await user.keyboard('{Escape}')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(plus).toHaveFocus()
+  await open()
+  await user.click(screen.getByRole('heading', { name: 'What can I help you with?' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(plus).toHaveFocus()
+
+  const picker = within(await open())
+  expect(picker.getByRole('searchbox', { name: 'Search questions' })).toHaveFocus()
+  expect(picker.getByRole('status')).toHaveTextContent('2020 questions, the first 50 shown')
+  expect(picker.getAllByRole('button', { name: /^[A-Z]+-\d+/ })).toHaveLength(50)
+
+  // Topic and difficulty narrow it; every row says its number, topic and difficulty, never its answer
+  await user.selectOptions(picker.getByRole('combobox', { name: 'Topic' }), 'Valuation')
+  await user.selectOptions(picker.getByRole('combobox', { name: 'Difficulty' }), 'hard')
+  const hard = TOPIC_QUESTIONS.Valuation.filter((x) => x.difficulty === 'hard')
+  expect(picker.getByRole('status')).toHaveTextContent(`${hard.length} matches`)
+  const rows = picker.getAllByRole('button', { name: /^VAL-\d+ Valuation Hard / })
+  expect(rows).toHaveLength(Math.min(hard.length, 50))
+  expect(picker.queryByText(hard[0].a)).not.toBeInTheDocument()
+  await user.type(picker.getByRole('searchbox'), hard[0].number)
+  await user.click(picker.getByRole('button', { name: new RegExp(`^${hard[0].number}\\b`) }))
+
+  await waitFor(() => expect(window.location.pathname).toBe('/ask'))
+  expect(takeCoachRequest()).toEqual({ kind: 'question', id: hard[0].id, answerShown: false })
 })
 
 test('Chat sends added files with its message, within the Coach limits', async () => {

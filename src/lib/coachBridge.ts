@@ -7,7 +7,6 @@ export const ASK_PATH = '/ask'
 
 export type CoachRequest =
   | { kind: 'ask'; text: string; files?: CoachFile[] } // start a new chat with this message
-  | { kind: 'attach' } // open the Coach's question chooser
   | { kind: 'question'; id: string; answerShown: boolean } // a chat about one bank question
   | { kind: 'thread'; id: string } // one of the Coach's own chats (the sidebar's)
   | { kind: 'pin'; id: string; pinned: boolean } // pin or unpin one, from wherever you are
