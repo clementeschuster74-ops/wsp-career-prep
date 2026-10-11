@@ -206,11 +206,17 @@ analyze_resume(long_job, as_of=TODAY)
 assert __import__("time").perf_counter() - started < 10
 
 today = __import__("datetime").date(2026, 10, 10)
-for good in ("May 2024", "Sept. 2023", "07/2024", "2024", "Summer 2025", "Expected May 2027", "07/2024 - Present", "June 2023 – August 2023", "2022 to 2024", "2022-09 – present", "Jul ’24"):  # what the importer reads, and only that
+for good in ("May 2024", "Sept. 2023", "07/2024", "2024", "Summer 2025", "Expected May 2027", "07/2024 - Present", "June 2023 – August 2023", "2022 to 2024", "2022-09 – present", "Jul ’24", "01.10.2021 – 30.09.2024"):  # what the importer reads, and only that
     assert date_problem(good, today) is None, good
 assert date_problem("a while ago", today) == "not-a-date" and date_problem("Q3 2026", today) == "not-a-date"
 assert date_problem("August 2024 – July 2024", today) == "reversed" and date_problem("July 2030 – Present", today) == "reversed"
-assert date_problem("2022-09 – 2021-03", today) == "reversed"
+assert date_problem("2022-09 – 2021-03", today) == "reversed" and date_problem("01.03.2025 – 28.02.2025", today) == "reversed"
+# Full US dates and a day with an ordinal are dates too, and are ordered.
+assert date_problem("11/04/2023 – 02/17/2024", today) is None and date_problem("Nov. 4th, 2023 – Feb 2024", today) is None
+assert date_problem("02/17/2024 – 11/04/2023", today) == "reversed" and date_problem("Feb 17, 2024 – Nov. 2nd, 2023", today) == "reversed"
+# Short ranges the importer reads are dates too: a year to a two-digit year, an open end, DD/MM/YY ('Jun–Aug 2026' is not, above).
+for good in ("2023–25", "Fall 2023 -", "03/09/21 – 30/06/24", "03/09/26 – 30/06/27 (expected)"):
+    assert date_problem(good, today) is None, good
 # Every Design date style reads back; two-digit years cost 3 once as a content finding that names where the fix is.
 for style in ("long", "short", "numeric", "dotted", "shortYear", "slash", "year"):
     styled = deepcopy(demo)
@@ -222,6 +228,9 @@ typed = deepcopy(demo)
 for entry in section(typed, "experience")["entries"][:2]:
     entry["date"] = "Jun ’25 – Aug ’25"
 assert [(i["penalty"], i["suggestion"]) for i in analyze_resume(typed, as_of=TODAY)["issues"] if i["rule"] == "two-digit-year"] == [(3, "Write the full year, such as Jun 2026.")]
+for entry in section(typed, "experience")["entries"][:2]:
+    entry["date"] = "06/09/2025 – 08/15/2025"  # a full US date has a four-digit year
+assert not [i for i in analyze_resume(typed, as_of=TODAY)["issues"] if i["rule"] == "two-digit-year"]
 # Our own export reads back what the import read: a date remark inside a title, a school-leaving qualification as the degree,
 # and a heading over an entry that names its own organization (recognized or not).
 own = deepcopy(demo)
@@ -380,9 +389,21 @@ def no_result(texts):
 
 
 task, done = "Prepared meeting materials and portfolio reports", "Built a pricing model the desk used to quote new clients"
-assert no_result([task] * 5) == [(15, "5 of 5 experience bullets name no number, scale or result, so a reader can't tell what the work achieved.")]
+assert no_result([task] * 5) == [(15, "5 of 5 experience bullets name no number, scale or result of finance work, so a reader can't tell what the work achieved.")]
 assert no_result([task, task] + [done] * 2)[0][0] == 8 and no_result([task] + [done] * 9) == []
 assert no_result(["Cut month-end close from eight days to five", "Reconciled 40 accounts weekly"]) == []
+# Roles that name no finance work cost up to 15 by their share, and their numbers are not evidence of relevant results.
+def off_target(texts):
+    resume = deepcopy(avery)
+    jobs = [e for s in resume["sections"] for e in s["entries"] if e.get("type") == "experience"]
+    jobs[0].update(role="Social Media Intern", organization="Pollen Studio", bullets=[{"id": f"m-{n}", "type": "bullet", "level": 0, "hidden": False, "text": text} for n, text in enumerate(texts)])
+    return {i["rule"]: (i["penalty"], i["message"]) for i in analyze_resume(resume, as_of=TODAY)["issues"] if i["rule"] in {"no-finance-work", "no-result"}}, len(jobs)
+
+
+found, roles = off_target(["Grew the account's followers from 800 to 2,100 in one term", "Ran 9 A/B tests on email flows"])
+assert found["no-finance-work"] == (round(15 / roles), f"1 of {roles} roles name no finance work, such as deals, valuation, investing, credit or accounting, so a finance recruiter can't see experience relevant to the role."), found
+assert found["no-result"][1].startswith("2 of "), found
+assert off_target(["Built a DCF for a $40 million acquisition of a regional brand"])[0] == {}  # one finance bullet makes the role relevant
 # A summary of stock phrases costs more the more of them it strings together.
 def fluff(text):
     resume = deepcopy(avery)

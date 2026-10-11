@@ -920,6 +920,7 @@ CHECKLIST_RULES = (
     ("weak-opener", "language", "Bullets open with your own action", "bullets"),
     ("vague-wording", "language", "Bullets name the work", "bullets"),
     ("no-result", "language", "Bullets show scale or results", "bullets"),
+    ("no-finance-work", "language", "Roles show finance work", "experience"),
     ("summary-fluff", "language", "No generic self-descriptions", "text"),
     ("skills-stuffing", "language", "Focused skills list without repeats", "text"),
     ("references-line", "language", "No references line", "text"),
@@ -1167,11 +1168,11 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
                 if not bullets and not experience_starts_in_future(entry, today):
                     issues.append(_issue("missing-experience-bullets", "major", entry["id"], "role", "Experience has no evidence bullets", "The role is listed without responsibilities, output, or impact.", "Add one or two evidence-backed bullets.", 6))
             evidence_bullets.extend(bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip())
-    # Two-digit years ('Jun ’26', '06/26') read back as dates, but recruiters and some ATSs misread them: once per resume.
+    # Two-digit years ('Jun ’26', '06/26'; not '06/26/2025') read back as dates, but recruiters and some ATSs misread them: once per resume.
     fmt = resolve_design(resume.get("presentation") or {})["format"]
     dated = [entry for section in sections for entry in section.get("entries", [])
              if not entry.get("hidden") and entry.get("type") in {"education", "experience"} and entry.get("date", "").strip()]
-    typed = next((entry for entry in dated if re.search(r"['’]\d{2}\b|\b\d{1,2}/\d{2}(?!\d)", entry["date"])), None)
+    typed = next((entry for entry in dated if re.search(r"['’]\d{2}\b|\b\d{1,2}/\d{2}(?![\d/])", entry["date"])), None)
     two_digit = typed or (dated[0] if dated and fmt["dateStyle"] == "shortYear" else None)
     if two_digit:
         issues.append(_issue("two-digit-year", "minor", two_digit["id"], "date", "Write four-digit years",
