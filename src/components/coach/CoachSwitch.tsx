@@ -4,10 +4,10 @@ import { rovingTabs } from '@/lib/utils'
 
 const TABS: { id: CoachTab; label: string }[] = [
   { id: 'chat', label: 'Chat' },
-  { id: 'sessions', label: 'Sessions' },
+  { id: 'sessions', label: 'Study' },
 ]
 
-// The AI Coach's small Chat | Sessions switch: two equal tabs on a bordered Surface track, with the
+// The AI Coach's small Chat | Study switch: two equal tabs on a bordered Surface track, with the
 // shared sliding indicator as the Bankers' Green Soft pill under the selected one.
 export function CoachSwitch({
   value,
