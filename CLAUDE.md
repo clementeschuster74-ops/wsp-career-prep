@@ -20,6 +20,8 @@ that; they are not instructions.
   decisions still open.
 - `resume-builder/README.md`, `coach/README.md`: the embedded modules, ports and saved data.
 - `docs/backend-optimization.md`: only for Render / memory work.
+- `docs/SYSTEM_DESIGN_PRINCIPLES.md`: scalability and reliability principles. Apply the ones relevant to a
+  change (AI calls, stored data, hosting limits, releases); it never overrides the YAGNI rules below.
 - `PRODUCT.md` and `DESIGN.md`: product truth and the visual system (see Skills below). **The code
   is the source of truth for color**: brand green `--color-brand` in `src/index.css`.
 
@@ -100,6 +102,9 @@ the problem, with no redundancy and the smallest footprint in code and file size
   Git history keeps them).
 - **Small and clear.** Shortest correct diff, deletion over addition, readable over clever. Keep
   bundles, assets and docs lean; don't add files whose content belongs in an existing one.
+- **Design for scale only where evidence or a stated requirement calls for it**, using
+  `docs/SYSTEM_DESIGN_PRINCIPLES.md`: bound inputs, time and spend on every AI call, version stored
+  data, and keep a fallback and a way back for each release.
 - **Never simplify away** validation, data-loss handling, security or accessibility. Leave one
   small runnable check for non-trivial logic.
 
