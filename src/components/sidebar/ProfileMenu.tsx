@@ -1,16 +1,26 @@
-import { CalendarDays, ChevronUp, Moon, Sun, Target } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import {
+  CalendarClock,
+  CalendarDays,
+  ChevronUp,
+  GraduationCap,
+  Moon,
+  Sun,
+  Target,
+  type LucideIcon,
+} from 'lucide-react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { ROLES, type Role } from '@/data/curriculum'
 import { useDismiss } from '@/components/shared/ActionMenu'
 import { interviewLine, useGoals } from '@/lib/goals'
 import { exit } from '@/lib/motion'
 import { setRole, useRole } from '@/lib/role'
-import { STUDENT_INITIALS, STUDENT_NAME } from '@/lib/student'
+import { STUDENT_INITIALS, STUDENT_JOINED, STUDENT_NAME, STUDENT_SCHOOL } from '@/lib/student'
 import { useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
-// The student at the foot of the sidebar: their initials, name and role. It opens a card above it
-// with what they're preparing for (the role, and the interview once it's set on Progress), the role
+// The student at the foot of the sidebar: their initials, name and role. It opens a card above it,
+// as wide as the sidebar, with what they're preparing for (the role, and the interview once it's set
+// on Progress), when they joined and their school, the role
 // to switch to (the app's one role setting, as on Progress), and the theme.
 export function ProfileMenu() {
   const role = useRole()
@@ -30,7 +40,7 @@ export function ProfileMenu() {
     if (open) panelRef.current?.querySelector<HTMLElement>('input:checked')?.focus()
   }, [open])
   return (
-    <div ref={rootRef} className="relative min-w-0 flex-1">
+    <div ref={rootRef} className="min-w-0 flex-1">
       <button
         ref={buttonRef}
         type="button"
@@ -71,24 +81,12 @@ export function ProfileMenu() {
             </p>
           </div>
           <ul className="mt-3 space-y-1.5 text-[13px] text-card-body">
-            <li className="flex items-center gap-2">
-              <Target
-                aria-hidden="true"
-                className="size-4 shrink-0 text-icon-muted"
-                strokeWidth={1.75}
-              />
-              <span className="min-w-0 truncate">Preparing for {role}</span>
-            </li>
+            <Detail icon={Target}>Preparing for {role}</Detail>
             {goals.interviewDate && (
-              <li className="flex items-center gap-2">
-                <CalendarDays
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-icon-muted"
-                  strokeWidth={1.75}
-                />
-                <span className="min-w-0">{interviewLine(goals.interviewDate, goals.bank)}</span>
-              </li>
+              <Detail icon={CalendarClock}>{interviewLine(goals.interviewDate, goals.bank)}</Detail>
             )}
+            <Detail icon={CalendarDays}>Joined {STUDENT_JOINED}</Detail>
+            <Detail icon={GraduationCap}>{STUDENT_SCHOOL}</Detail>
           </ul>
           <div
             role="radiogroup"
@@ -124,6 +122,16 @@ export function ProfileMenu() {
         </div>
       )}
     </div>
+  )
+}
+
+// One line about the student, with a muted icon.
+function Detail({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <li className="flex items-center gap-2">
+      <Icon aria-hidden="true" className="size-4 shrink-0 text-icon-muted" strokeWidth={1.75} />
+      <span className="min-w-0">{children}</span>
+    </li>
   )
 }
 
