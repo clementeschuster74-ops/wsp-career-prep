@@ -757,7 +757,8 @@ select {
 .coach-switch button:hover {
   color: var(--color-ink-strong);
 }
-.coach-switch button[aria-selected='true'] {
+.coach-switch button[aria-selected='true'],
+.coach-switch button[aria-pressed='true'] {
   color: var(--color-brand);
 }
 .coach-switch::before {
@@ -944,6 +945,15 @@ select {
   }
   .coach-switch button {
     font-size: 16px;
+  }
+  /* The Paper LBO's three difficulty levels fill the row, so "Foundation" fits from 320px. */
+  .lbo-levels {
+    width: 100%;
+  }
+  .lbo-levels button {
+    min-width: 0;
+    padding-inline: 4px;
+    font-size: 13px;
   }
   .app-workspace .coach-start-greeting h2 {
     font-size: 24px;

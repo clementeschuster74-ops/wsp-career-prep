@@ -2,18 +2,25 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, typ
 import {
   LBO_CASES,
   LBO_KEY,
+  LBO_LEVELS,
   calculateLbo,
+  caseFor,
   gradeLbo,
   lboSensitivity,
+  levelOf,
   newDraft,
+  nextCaseId,
   parseDraft,
   parseEstimate,
   readDraft,
   saveDraft,
+  type LboCase,
   type LboDraft,
+  type LboLevel,
   type LboResult,
 } from '@/lib/paperLbo'
 import { brandButton, secondaryButton } from '@/components/shared/buttons'
+import { useIndicator } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 const fixed = (n: number, digits: number) =>
@@ -36,7 +43,7 @@ const card = 'rounded-2xl border border-card-border bg-surface'
 const action = 'min-h-11 px-5 text-[14px]'
 
 // The Paper LBO, Questions' last tab: a fictional buyout to work in your head. One wide card: the
-// title with New case and an optional timer, the case as a tinted brief, the two estimates as
+// title with New case and an optional timer, the difficulty, the case as a tinted brief, the two estimates as
 // figure-sized fields, then the solution (returns first, the grade, the workings, a sensitivity
 // grid). The case is saved on this device as it changes, and follows saves from other tabs.
 export function PaperLbo() {
@@ -44,13 +51,14 @@ export function PaperLbo() {
   const [draft, setDraft] = useState(readDraft)
   const [saveFailed, setSaveFailed] = useState(false)
   const [errors, setErrors] = useState({ moic: false, irr: false })
-  const [confirming, setConfirming] = useState(false)
+  // The level a new case is waiting to replace the typed estimates with, while that is confirmed.
+  const [confirming, setConfirming] = useState<LboLevel | null>(null)
   const [timer, setTimer] = useState<Timer>(IDLE)
   const [now, setNow] = useState(0)
   const moicRef = useRef<HTMLInputElement>(null)
   const irrRef = useRef<HTMLInputElement>(null)
   const resultRef = useRef<HTMLDivElement>(null)
-  const newCaseRef = useRef<HTMLButtonElement>(null)
+  const askedFrom = useRef<HTMLElement | null>(null)
   const keepRef = useRef<HTMLButtonElement>(null)
 
   const update = (next: LboDraft) => {
@@ -86,7 +94,9 @@ export function PaperLbo() {
     if (confirming) keepRef.current?.focus()
   }, [confirming])
 
-  const c = LBO_CASES.find((x) => x.id === draft.caseId) ?? LBO_CASES[0]
+  const c = caseFor(draft.caseId) ?? LBO_CASES[0]
+  const level = levelOf(c.id)
+  const pill = useIndicator<HTMLDivElement>(level)
   const result = calculateLbo(c)!
   const solved = draft.status !== 'draft'
   const moic = parseEstimate(draft.moicInput, 'moic')
@@ -99,18 +109,23 @@ export function PaperLbo() {
     update({ ...draft, [kind === 'moic' ? 'moicInput' : 'irrInput']: value.slice(0, 80) })
     setErrors((e) => ({ ...e, [kind]: false }))
   }
-  const nextCase = () => {
-    const i = LBO_CASES.findIndex((x) => x.id === draft.caseId)
-    update(newDraft(LBO_CASES[(i + 1) % LBO_CASES.length].id))
+  const nextCase = (to = level) => {
+    update(newDraft(nextCaseId(to, to === level ? c.id : undefined)))
     setErrors({ moic: false, irr: false })
-    setConfirming(false)
+    setConfirming(null)
     setTimer(IDLE)
     setNow(0)
     requestAnimationFrame(() => moicRef.current?.focus())
   }
+  // Typed estimates are only replaced once confirmed.
+  const askNextCase = (to: LboLevel, from: HTMLElement) => {
+    if (solved || !(draft.moicInput.trim() || draft.irrInput.trim())) return nextCase(to)
+    askedFrom.current = from
+    setConfirming(to)
+  }
   const finish = (status: 'checked' | 'revealed') => {
     setTimer((t) => halt(t, 'stopped'))
-    setConfirming(false)
+    setConfirming(null)
     update({ ...draft, status })
     requestAnimationFrame(() => resultRef.current?.focus({ preventScroll: true }))
   }
@@ -158,11 +173,8 @@ export function PaperLbo() {
         {!solved && (
           <>
             <button
-              ref={newCaseRef}
               type="button"
-              onClick={() =>
-                draft.moicInput.trim() || draft.irrInput.trim() ? setConfirming(true) : nextCase()
-              }
+              onClick={(e) => askNextCase(level, e.currentTarget)}
               className={cn(secondaryButton, action)}
             >
               New case
@@ -194,6 +206,33 @@ export function PaperLbo() {
         )}
       </header>
 
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5">
+        <span id={`${id}-level`} className="text-[13.5px] font-medium text-ink-strong">
+          Difficulty
+        </span>
+        <div
+          ref={pill}
+          role="group"
+          aria-labelledby={`${id}-level`}
+          aria-describedby={`${id}-level-about`}
+          className="coach-switch lbo-levels slide-indicator"
+        >
+          {LBO_LEVELS.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              aria-pressed={l.id === level}
+              onClick={(e) => l.id !== level && askNextCase(l.id, e.currentTarget)}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+        <p id={`${id}-level-about`} className="text-[13.5px] text-muted max-sm:w-full">
+          {LBO_LEVELS.find((l) => l.id === level)!.blurb}
+        </p>
+      </div>
+
       {saveFailed && (
         <p
           role="alert"
@@ -209,17 +248,23 @@ export function PaperLbo() {
           className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-card-border px-4 py-3"
         >
           <p id={`${id}-confirm`} className="mr-auto text-[14px] text-card-body">
-            Replace your estimates with a new case?
+            Replace your estimates with a new{' '}
+            {confirming === level ? '' : `${LBO_LEVELS.find((l) => l.id === confirming)!.label} `}
+            case?
           </p>
           <button
             ref={keepRef}
             type="button"
-            onClick={() => (setConfirming(false), newCaseRef.current?.focus())}
+            onClick={() => (setConfirming(null), askedFrom.current?.focus())}
             className={cn(secondaryButton, action)}
           >
             Keep working
           </button>
-          <button type="button" onClick={nextCase} className={cn(secondaryButton, action)}>
+          <button
+            type="button"
+            onClick={() => nextCase(confirming)}
+            className={cn(secondaryButton, action)}
+          >
             Replace
           </button>
         </div>
@@ -228,9 +273,24 @@ export function PaperLbo() {
       <p className="mt-6 rounded-xl bg-page px-6 py-5 text-[18px] leading-[1.65] text-pretty text-card-body max-sm:mt-4 max-sm:p-4 max-sm:text-[16px] [&_strong]:font-semibold [&_strong]:text-ink-strong [&_strong]:tabular-nums">
         Buy a business with <strong>{money(c.ebitda)} EBITDA</strong> at{' '}
         <strong>{multiple(c.entryMultiple)} EBITDA</strong>. Debt funds{' '}
-        <strong>{pct(c.debtPercent)} of entry EV</strong>. Exit after{' '}
-        <strong>{c.years} years</strong> at <strong>{multiple(c.exitMultiple)} EBITDA</strong>,
-        having repaid <strong>{pct(c.repaymentPercent)} of initial debt</strong>. EBITDA stays flat.
+        <strong>{pct(c.debtPercent)} of entry EV</strong>.
+        {!!c.feePercent && (
+          <>
+            {' '}
+            Fees of <strong>{pct(c.feePercent, c.feePercent % 1 ? 1 : 0)} of entry EV</strong> are
+            paid with equity.
+          </>
+        )}{' '}
+        Exit after <strong>{c.years} years</strong> at{' '}
+        <strong>{multiple(c.exitMultiple)} EBITDA</strong>, having repaid{' '}
+        <strong>{pct(c.repaymentPercent)} of initial debt</strong>.{' '}
+        {c.growthPercent ? (
+          <>
+            EBITDA grows <strong>{pct(c.growthPercent)} a year</strong>.
+          </>
+        ) : (
+          'EBITDA stays flat.'
+        )}
       </p>
 
       {!solved && (
@@ -265,9 +325,11 @@ export function PaperLbo() {
               Assumptions &amp; scoring
             </summary>
             <div className="space-y-3 pb-4 text-[13.5px] text-muted">
+              <p>{assumptions(c)}</p>
               <p>
-                Repayment is cumulative. No extra cash at exit, transaction fees, or interim
-                distributions.
+                Shortcuts: 2× in 3 years ≈ 26% a year, 2× in 5 ≈ 15%, 2.5× in 5 ≈ 20%, 3× in 5 ≈
+                25%.
+                {!!c.growthPercent && ' Growth over 5 years: 5% ≈ 1.28×, 8% ≈ 1.47×, 10% ≈ 1.61×.'}
               </p>
               <p>Within range means ±0.10× MOIC and ±1 percentage point IRR.</p>
             </div>
@@ -343,9 +405,20 @@ export function PaperLbo() {
                     `${money(result.entryEV)} × ${pct(c.debtPercent)}`,
                     result.initialDebt,
                   ],
+                  ...(c.feePercent
+                    ? [
+                        [
+                          'Transaction fees',
+                          `${money(result.entryEV)} × ${pct(c.feePercent, c.feePercent % 1 ? 1 : 0)}`,
+                          result.fees,
+                        ] as Row,
+                      ]
+                    : []),
                   [
                     'Sponsor equity invested',
-                    `${money(result.entryEV)} − ${money(result.initialDebt)}`,
+                    c.feePercent
+                      ? `${money(result.entryEV)} + ${money(result.fees)} − ${money(result.initialDebt)}`
+                      : `${money(result.entryEV)} − ${money(result.initialDebt)}`,
                     result.entryEquity,
                   ],
                 ]}
@@ -363,9 +436,18 @@ export function PaperLbo() {
                     `${money(result.initialDebt)} − ${money(result.debtRepaid)}`,
                     result.exitDebt,
                   ],
+                  ...(c.growthPercent
+                    ? [
+                        [
+                          'Exit EBITDA',
+                          `${money(c.ebitda)} × ${fixed(1 + c.growthPercent / 100, 2)}^${c.years}`,
+                          result.exitEbitda,
+                        ] as Row,
+                      ]
+                    : []),
                   [
                     'Exit enterprise value',
-                    `${money(c.ebitda)} × ${multiple(c.exitMultiple)}`,
+                    `${money(result.exitEbitda)} × ${multiple(c.exitMultiple)}`,
                     result.exitEV,
                   ],
                   [
@@ -395,17 +477,14 @@ export function PaperLbo() {
                   <sup>1/{c.years}</sup> − 1] × 100%
                 </span>
               </p>
-              <p className="text-muted">
-                Repayment is cumulative. No extra cash at exit, transaction fees, or interim
-                distributions.
-              </p>
+              <p className="text-muted">{assumptions(c)}</p>
             </div>
           </Disclosure>
           <Sensitivity key={c.id} c={c} />
           <div className="mt-7 flex">
             <button
               type="button"
-              onClick={nextCase}
+              onClick={() => nextCase()}
               className={cn(brandButton, action, 'max-sm:flex-1')}
             >
               Next case
@@ -416,6 +495,12 @@ export function PaperLbo() {
     </section>
   )
 }
+
+// What the case leaves out, so a student knows not to look for it.
+const assumptions = (c: LboCase) =>
+  c.growthPercent
+    ? 'Repayment is cumulative and EBITDA compounds once a year. Fees add to the equity invested and earn nothing. No extra cash at exit or interim distributions.'
+    : 'Repayment is cumulative. No extra cash at exit, transaction fees, or interim distributions.'
 
 function Estimate({
   ref,
@@ -502,15 +587,9 @@ function Disclosure({ title, children }: { title: string; children: ReactNode })
   )
 }
 
-function Workings({
-  title,
-  rows,
-  note,
-}: {
-  title: string
-  rows: [string, string, number][]
-  note?: string
-}) {
+type Row = [name: string, how: string, value: number]
+
+function Workings({ title, rows, note }: { title: string; rows: Row[]; note?: string }) {
   return (
     <section>
       <h4 className="mb-2 text-[13.5px] font-semibold text-ink-strong">{title}</h4>
@@ -541,7 +620,7 @@ function Workings({
 }
 
 // MOIC and IRR as the exit multiple and the debt repaid move around the case; pick a cell to read it.
-function Sensitivity({ c }: { c: (typeof LBO_CASES)[number] }) {
+function Sensitivity({ c }: { c: LboCase }) {
   const { exits, rows } = lboSensitivity(c)
   const [picked, setPicked] = useState<{ exitMultiple: number; repaymentPercent: number } | null>(
     null,
@@ -557,8 +636,10 @@ function Sensitivity({ c }: { c: (typeof LBO_CASES)[number] }) {
   return (
     <Disclosure title="See returns sensitivity">
       <p className="text-[13.5px] text-muted">
-        EBITDA stays at {money(c.ebitda)} over the {c.years}-year hold. Only the exit multiple and
-        debt repayment vary.
+        {c.growthPercent
+          ? `EBITDA grows ${pct(c.growthPercent)} a year over the ${c.years}-year hold.`
+          : `EBITDA stays at ${money(c.ebitda)} over the ${c.years}-year hold.`}{' '}
+        Only the exit multiple and debt repayment vary.
       </p>
       <div
         role="region"

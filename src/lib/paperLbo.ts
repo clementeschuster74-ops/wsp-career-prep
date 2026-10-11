@@ -1,7 +1,8 @@
 // The Paper LBO: a fictional buyout worked in your head (entry, debt repayment, exit), its returns,
-// the grading of the student's estimates, a practice timer and the saved case. Ported from the
-// Coach release (WSP - HTML e99e7d7); the cases, math, tolerances and storage key are unchanged, so
-// a case saved there opens here as it was left.
+// the grading of the student's estimates and the saved case, at three levels. Standard is the Coach
+// release's nine cases (WSP - HTML e99e7d7; the cases, math, tolerances and storage key are
+// unchanged, so a case saved there opens here as it was left). Foundation and Advanced are generated
+// from a seed kept in the case ID ("advanced-4821"), so they never run out and reopen exactly.
 
 export type LboCase = {
   readonly id: string
@@ -11,6 +12,9 @@ export type LboCase = {
   readonly years: number
   readonly repaymentPercent: number
   readonly exitMultiple: number
+  // Advanced only: EBITDA compounding each year, and fees on entry EV paid with equity.
+  readonly growthPercent?: number
+  readonly feePercent?: number
 }
 
 export const LBO_CASES: readonly LboCase[] = [
@@ -99,10 +103,12 @@ export const LBO_CASES: readonly LboCase[] = [
 
 export type LboResult = {
   entryEV: number
+  fees: number
   initialDebt: number
   entryEquity: number
   debtRepaid: number
   exitDebt: number
+  exitEbitda: number
   exitEV: number
   exitEquity: number
   moic: number
@@ -112,20 +118,24 @@ export type LboResult = {
 // Null when the assumptions leave the sponsor no positive equity (some sensitivity corners).
 export function calculateLbo(c: LboCase): LboResult | null {
   const entryEV = c.ebitda * c.entryMultiple
+  const fees = (entryEV * (c.feePercent ?? 0)) / 100
   const initialDebt = (entryEV * c.debtPercent) / 100
-  const entryEquity = entryEV - initialDebt
+  const entryEquity = entryEV + fees - initialDebt
   const debtRepaid = (initialDebt * c.repaymentPercent) / 100
   const exitDebt = initialDebt - debtRepaid
-  const exitEV = c.ebitda * c.exitMultiple
+  const exitEbitda = c.ebitda * Math.pow(1 + (c.growthPercent ?? 0) / 100, c.years)
+  const exitEV = exitEbitda * c.exitMultiple
   const exitEquity = exitEV - exitDebt
   const moic = exitEquity / entryEquity
   const irrPercent = (Math.pow(moic, 1 / c.years) - 1) * 100
   const r = {
     entryEV,
+    fees,
     initialDebt,
     entryEquity,
     debtRepaid,
     exitDebt,
+    exitEbitda,
     exitEV,
     exitEquity,
     moic,
@@ -139,6 +149,104 @@ export function calculateLbo(c: LboCase): LboResult | null {
     exitEquity > 0 &&
     Object.values(r).every(Number.isFinite)
   return valid ? r : null
+}
+
+export type LboLevel = 'foundation' | 'standard' | 'advanced'
+export const LBO_LEVELS: { id: LboLevel; label: string; blurb: string }[] = [
+  {
+    id: 'foundation',
+    label: 'Foundation',
+    blurb: 'Round numbers. EBITDA stays flat and the business exits at its entry multiple.',
+  },
+  {
+    id: 'standard',
+    label: 'Standard',
+    blurb: 'Partial debt repayment, and an exit multiple that expands or contracts.',
+  },
+  {
+    id: 'advanced',
+    label: 'Advanced',
+    blurb: 'EBITDA growth, transaction fees and less friendly numbers.',
+  },
+]
+
+const GENERATED = /^(foundation|advanced)-(\d{1,9})$/
+export const levelOf = (caseId: string): LboLevel =>
+  (GENERATED.exec(caseId)?.[1] as LboLevel | undefined) ?? 'standard'
+
+// A small seeded generator (mulberry32), so a seed always makes the same case.
+function random(seed: number) {
+  let a = seed >>> 0
+  return <T>(list: readonly T[]): T => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return list[Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * list.length)]
+  }
+}
+
+// Foundation keeps the answer on a quarter turn (1.5×, 2.25×) so it can be done cleanly in your
+// head; Advanced keeps returns plausible (1.3× to 4.5×). Each draw is retried until it fits.
+function generate(level: 'foundation' | 'advanced', seed: number): LboCase | null {
+  const pick = random(seed)
+  for (let i = 0; i < 200; i++) {
+    const c: LboCase =
+      level === 'foundation'
+        ? (() => {
+            const entryMultiple = pick([6, 8, 10])
+            return {
+              id: `${level}-${seed}`,
+              ebitda: pick([50, 100, 150, 200]),
+              entryMultiple,
+              debtPercent: pick([50, 60]),
+              years: pick([3, 5]),
+              repaymentPercent: pick([0, 50, 100]),
+              exitMultiple: entryMultiple,
+            }
+          })()
+        : (() => {
+            const entryMultiple = pick([7, 7.5, 8, 8.5, 9, 9.5, 10, 11])
+            return {
+              id: `${level}-${seed}`,
+              ebitda: pick([40, 60, 75, 90, 120, 150, 180]),
+              entryMultiple,
+              debtPercent: pick([50, 55, 60, 65, 70]),
+              years: pick([4, 5, 6]),
+              repaymentPercent: pick([20, 30, 40, 50, 60, 70, 80]),
+              exitMultiple: entryMultiple + pick([-1, -0.5, 0, 0.5, 1, 1.5]),
+              growthPercent: pick([4, 5, 6, 8, 10, 12, 15]),
+              feePercent: pick([2, 2.5, 3]),
+            }
+          })()
+    const r = calculateLbo(c)
+    if (!r) continue
+    if (
+      level === 'foundation'
+        ? r.moic >= 1.25 && Number.isInteger(r.moic * 4)
+        : r.moic >= 1.3 && r.moic <= 4.5
+    )
+      return c
+  }
+  return null
+}
+
+export function caseFor(caseId: string): LboCase | null {
+  const m = GENERATED.exec(caseId)
+  return m
+    ? generate(m[1] as 'foundation' | 'advanced', Number(m[2]))
+    : (LBO_CASES.find((c) => c.id === caseId) ?? null)
+}
+
+// The case after this one at a level: Standard steps through its nine; the others draw a new seed.
+export function nextCaseId(level: LboLevel, after?: string): string {
+  if (level === 'standard') {
+    const i = LBO_CASES.findIndex((c) => c.id === after)
+    return LBO_CASES[(i + 1) % LBO_CASES.length].id
+  }
+  for (;;) {
+    const id = `${level}-${1 + Math.floor(Math.random() * 999_999_999)}`
+    if (id !== after && caseFor(id)) return id
+  }
 }
 
 // Exit multiple ±1× across the columns; repayment ±10 points down the rows, kept within 0–100%.
@@ -202,14 +310,15 @@ export const newDraft = (caseId = LBO_CASES[0].id): LboDraft => ({
   status: 'draft',
 })
 
-// A saved case read back: null when missing, unreadable or not one of the cases.
+// A saved case read back: null when missing, unreadable or not a case this app can make.
 export function parseDraft(raw: string | null): LboDraft | null {
   try {
     const d = JSON.parse(raw ?? 'null') as Partial<LboDraft> | null
     const ok =
       !!d &&
       d.schemaVersion === 1 &&
-      LBO_CASES.some((c) => c.id === d.caseId) &&
+      typeof d.caseId === 'string' &&
+      !!caseFor(d.caseId) &&
       typeof d.moicInput === 'string' &&
       d.moicInput.length <= 80 &&
       typeof d.irrInput === 'string' &&
