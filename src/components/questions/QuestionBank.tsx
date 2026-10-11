@@ -8,8 +8,9 @@ import {
   ChevronRight,
   Goal,
   LibraryBig,
+  Plus,
 } from 'lucide-react'
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { useRole } from '@/lib/role'
@@ -25,6 +26,8 @@ import {
 import { QuestionDetail, type Browsing } from '@/components/questions/QuestionDetail'
 import { QuestionRow } from '@/components/questions/QuestionRow'
 import { YourList } from '@/components/questions/YourList'
+import { MyQuestionDialog } from '@/components/questions/MyQuestionDialog'
+import { primaryButton } from '@/components/shared/buttons'
 import {
   FilterButtons,
   FilterMenu,
@@ -34,7 +37,7 @@ import {
 import { ListSearch } from '@/components/shared/ListSearch'
 import { chaptersFor, type Chapter } from '@/data/curriculum'
 import { CONCEPTS, conceptsOf } from '@/data/focus'
-import { lastScore, scoreBandOf, useProgress } from '@/data/progress'
+import { isOwn, lastScore, ownQuestions, scoreBandOf, useProgress } from '@/data/progress'
 import { LIST_TIERS, SCORE_BANDS, SORTS, TAGS, type SortId, type Tag } from '@/data/questionMeta'
 import { tierOf, topicQuestionsFor, yourList, type ListTopic, type Tier } from '@/data/relevance'
 import {
@@ -61,16 +64,25 @@ export function QuestionBank({
   const role = useRole()
   const { path, params } = useLocation()
   const view = readQuestionView(params)
-  const open = questionByNumber(subpath(path, 'question-bank') ?? '')
+  // The student's own questions (MY-1…): in My questions, and in their topic's list if they gave one.
+  const own = useMemo(() => ownQuestions(progress.mine), [progress.mine])
+  const topicOf = (x: Question): Chapter | undefined =>
+    isOwn(x) ? progress.mine[x.id]?.topic : chapterOf(x)
+  const number = subpath(path, 'question-bank')?.toLowerCase()
+  const open = questionByNumber(number ?? '') ?? own.find((x) => x.number.toLowerCase() === number)
+  // My questions (list=mine) steps through them all; one without a topic is only there.
+  const mineView = open ? isOwn(open) && (!!view.mine || !topicOf(open)) : !!view.mine
+  const mineUrl = questionsUrl({ ...EMPTY_VIEW, mine: true })
+  const [adding, setAdding] = useState(false)
   // A bare /questions opens on your list (the questions that matter most for the role), and so
   // does list=yours, with its filters; a question opened from it keeps stepping through it.
   // Otherwise it's All questions.
-  const yours = open ? view.yours : view.yours || [...params.keys()].length === 0
+  const yours = !mineView && (open ? view.yours : view.yours || [...params.keys()].length === 0)
   const yoursUrl = questionsUrl({ ...EMPTY_VIEW, yours: true })
   // All questions shows one topic at a time (an old link's topic=all falls back to the default);
   // on your list a topic is a filter, null for every topic.
   const urlTopic = view.topic === 'all' ? null : view.topic
-  const chapter: Chapter = urlTopic ?? (open ? chapterOf(open) : 'Accounting')
+  const chapter: Chapter = urlTopic ?? (open && topicOf(open)) ?? 'Accounting'
   // Your list opens on the role's first topic; topic=all shows every topic.
   const fullList = yourList(role)
   const listTopic: Chapter | null = !yours
@@ -88,7 +100,7 @@ export function QuestionBank({
   const starredOnly = view.starred
   const sort: SortId = view.sort ?? 'number'
   // The view tabs' underline slides to what's selected.
-  const viewTabs = useIndicator<HTMLDivElement>(yours)
+  const viewTabs = useIndicator<HTMLDivElement>(yours ? 'yours' : mineView ? 'mine' : 'all')
   // Filter changes replace the history entry and go back to page 1.
   const update = (patch: Partial<QuestionView>) =>
     navigate(
@@ -121,8 +133,11 @@ export function QuestionBank({
     listScroll.current = null
   })
 
-  // Each topic's questions for the role: must-know, then essential, then the rest.
-  const topicQuestions = (c: Chapter) => topicQuestionsFor(role, c)
+  // Each topic's questions for the role: must-know, then essential, then the rest, then their own.
+  const topicQuestions = (c: Chapter) => [
+    ...topicQuestionsFor(role, c),
+    ...own.filter((x) => topicOf(x) === c),
+  ]
   const q = normalize(query.trim())
   // Whether a question passes a set of filters (the current ones, or them with a change).
   type Filters = Pick<QuestionView, 'tiers' | 'difficulties' | 'scores' | 'tags' | 'starred'>
@@ -150,9 +165,10 @@ export function QuestionBank({
             : 0
     // Asked counts up from most often; number, difficulty, and score count up from low.
     const up = by === 'asked' ? dir !== 'asc' : by === 'number' ? dir !== 'desc' : dir === 'asc'
-    // By number: topics in the role's order, then number within each.
+    // By number: topics in the role's order, then number within each (their own after the bank's).
     const byNumber = (a: Question, b: Question) =>
-      (byRole.indexOf(chapterOf(a)) - byRole.indexOf(chapterOf(b)) ||
+      (byRole.indexOf(topicOf(a)!) - byRole.indexOf(topicOf(b)!) ||
+        Number(isOwn(a)) - Number(isOwn(b)) ||
         a.number.localeCompare(b.number, undefined, { numeric: true })) *
       (by === 'number' && !up ? -1 : 1)
     return [...xs].sort((a, b) => {
@@ -257,10 +273,14 @@ export function QuestionBank({
     // Keep the expanded answer so Back restores the same list height and scroll position.
     // Opened from another topic's search results, it browses that topic (same search and filters).
     navigate(
-      questionsUrl(
-        yours ? { ...view, yours: true, topic: listTopicParam } : { ...view, topic: chapterOf(x) },
-        x.number,
-      ),
+      mineView
+        ? questionsUrl({ ...EMPTY_VIEW, mine: true }, x.number)
+        : questionsUrl(
+            yours
+              ? { ...view, yours: true, topic: listTopicParam }
+              : { ...view, topic: topicOf(x) ?? null },
+            x.number,
+          ),
       { state: { fromList: true } },
     )
     window.scrollTo(0, 0)
@@ -420,11 +440,17 @@ export function QuestionBank({
     const keep = (x: Question) => x.id === open.id || matches(x)
     const mine = sorted(scopeQuestions(keep))
     const fromYours = yours && mine.some((x) => x.id === open.id)
-    const list = fromYours ? mine : chapters.flatMap((c) => order(topicQuestions(c).filter(keep)))
+    const list = mineView
+      ? own
+      : fromYours
+        ? mine
+        : chapters.flatMap((c) => order(topicQuestions(c).filter(keep)))
     const go = (x: Question, patch: Partial<QuestionView> = {}, keepState = true) => {
-      const where = fromYours
-        ? { yours: true, topic: listTopicParam }
-        : { yours: false, topic: chapter }
+      const where = mineView
+        ? { mine: true }
+        : fromYours
+          ? { yours: true, topic: listTopicParam }
+          : { yours: false, topic: chapter }
       navigate(questionsUrl({ ...view, ...where, ...patch }, x.number), {
         replace: true,
         state: keepState ? historyState() : null,
@@ -436,25 +462,31 @@ export function QuestionBank({
         autoDrill={params.get('drill') === '1'}
         list={list}
         index={list.indexOf(open)}
-        browsing={browsingFor((patch) => go(open, patch, false))}
-        topic={chapter}
+        browsing={
+          mineView ? { scope: MINE, filters: [] } : browsingFor((patch) => go(open, patch, false))
+        }
+        topic={mineView ? MINE : chapter}
         listFor={listFor}
         // Switching topic or showing all changes the list, so Back goes to that list, not the old one.
-        onSwitch={(t, x) => go(x, { topic: t, yours: false }, false)}
-        onShowAll={narrowed ? () => go(open, cleared, false) : undefined}
-        chapterOf={chapterOf}
+        onSwitch={(t, x) => go(x, { topic: t, yours: false, mine: false }, false)}
+        onShowAll={narrowed && !mineView ? () => go(open, cleared, false) : undefined}
+        chapterOf={(x) => (mineView ? MINE : (topicOf(x) ?? MINE))}
         onGo={(index) => go(list[index])}
         onBack={() =>
           historyState()?.fromList
             ? window.history.back()
             : navigate(
-                questionsUrl({
-                  ...view,
-                  ...(fromYours ? { topic: listTopicParam } : { topic: chapter }),
-                }),
+                mineView
+                  ? mineUrl
+                  : questionsUrl({
+                      ...view,
+                      ...(fromYours ? { topic: listTopicParam } : { topic: chapter }),
+                    }),
               )
         }
-        onTopic={() => navigate(questionsUrl({ ...EMPTY_VIEW, topic: chapterOf(open) }))}
+        onTopic={() =>
+          navigate(mineView ? mineUrl : questionsUrl({ ...EMPTY_VIEW, topic: topicOf(open)! }))
+        }
         onOpenLesson={onOpenLesson}
       />
     )
@@ -537,21 +569,29 @@ export function QuestionBank({
       </div>
       {/* Your list first; everything, with topics and filters, behind it. The rail ends with the
           practice tool, a separate workspace, so it's a link at the far end, not a third tab. */}
-      <div className="mt-8 flex items-start justify-between gap-4 border-b border-card-border max-[700px]:mt-4">
+      <div className="mt-8 flex items-start justify-between gap-4 border-b border-card-border max-[700px]:mt-4 max-[360px]:gap-2">
         <div
           ref={viewTabs}
           role="tablist"
           aria-label="Questions"
           {...rovingTabs}
-          className="slide-indicator slide-underline flex gap-6 max-[360px]:gap-4"
+          className="slide-indicator slide-underline flex gap-6 max-[360px]:gap-3 max-[360px]:[&>button]:text-[13px]"
         >
           {[
             { label: 'Your list', on: yours, url: yoursUrl },
             {
               label: 'All questions',
-              on: !yours,
-              url: questionsUrl({ ...view, yours: false, topic: chapter, tiers: [], page: 1 }),
+              on: !yours && !mineView,
+              url: questionsUrl({
+                ...view,
+                yours: false,
+                mine: false,
+                topic: chapter,
+                tiers: [],
+                page: 1,
+              }),
             },
+            { label: MINE, on: mineView, url: mineUrl },
           ].map((t) => (
             <button
               key={t.label}
@@ -573,115 +613,178 @@ export function QuestionBank({
           // A mouse resting on it starts loading the Paper LBO (App keeps it), so it is ready on the
           // click; not a touch scrolling past, keyboard focus, or a connection saving data.
           onPointerEnter={(e) => e.pointerType === 'mouse' && !saveData() && preloadLbo()}
-          className="-mb-px flex h-[43px] items-center gap-1.5 self-start pb-[14px] text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:text-ink-strong [&>svg]:text-icon-muted hover:[&>svg]:text-brand"
+          // On phones it's its icon alone, so the three tabs fit beside it.
+          className="-mb-px flex h-[43px] items-center justify-end gap-1.5 self-start pb-[14px] text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:text-ink-strong max-[480px]:min-w-11 [&>svg]:text-icon-muted hover:[&>svg]:text-brand"
         >
           <Calculator className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          Paper LBO
+          <span className="max-[480px]:sr-only">Paper LBO</span>
         </button>
       </div>
 
-      <div className="question-topics mt-5 max-[700px]:mt-4">
-        {yours ? (
-          // Your list's topics, with how many questions each has on it; the first topic by default
-          <ChapterTabs
-            value={listTopic}
-            onChange={setChapter}
-            order={fullList.map((t) => t.topic)}
-            all={{
-              label: 'All topics',
-              count: listSize(fullList),
-              onSelect: () => update({ topic: 'all' }),
-            }}
-            count={(c) => listSize(fullList.filter((t) => t.topic === c))}
-          />
-        ) : (
-          // Every topic, with how many questions it has
-          <ChapterTabs
-            value={chapter}
-            onChange={setChapter}
-            order={byRole}
-            count={(c) => topicQuestions(c).length}
-          />
-        )}
-      </div>
+      {!mineView && (
+        <>
+          <div className="question-topics mt-5 max-[700px]:mt-4">
+            {yours ? (
+              // Your list's topics, with how many questions each has on it; the first topic by default
+              <ChapterTabs
+                value={listTopic}
+                onChange={setChapter}
+                order={fullList.map((t) => t.topic)}
+                all={{
+                  label: 'All topics',
+                  count: listSize(fullList),
+                  onSelect: () => update({ topic: 'all' }),
+                }}
+                count={(c) => listSize(fullList.filter((t) => t.topic === c))}
+              />
+            ) : (
+              // Every topic, with how many questions it has
+              <ChapterTabs
+                value={chapter}
+                onChange={setChapter}
+                order={byRole}
+                count={(c) => topicQuestions(c).length}
+              />
+            )}
+          </div>
 
-      {/* Search, the study states, then one Filters menu; what's on shows after it as removable
+          {/* Search, the study states, then one Filters menu; what's on shows after it as removable
           chips, so nothing before them moves when a filter is turned on. The menu's chips flow as
           the toolbar's own items, so Filters keeps its place on the study states' line. Search
           gives up width (to 200px) before anything wraps. On phones the menu opens from the
           toolbar's left edge, wherever Filters lands, so it stays on screen. */}
-      <div className="question-toolbar mt-4 flex flex-wrap items-center gap-2 pb-4 max-[700px]:relative max-[700px]:mt-3 max-[700px]:gap-1.5 max-[700px]:pb-3 max-[700px]:[&_.relative:has(>[data-level=root])]:static [&>:last-child]:contents min-[701px]:[&>label]:max-w-[340px] min-[701px]:[&>label]:flex-[1_1_200px]">
-        <ListSearch
-          value={query}
-          onChange={setQuery}
-          label={yours ? 'Search your list' : 'Search all questions'}
-        />
-        <div role="group" aria-label="Your tags" className="flex gap-2 max-[700px]:gap-1.5">
-          {TAGS.map(({ id, label }) => {
-            const on = tags.includes(id)
-            const { icon: Icon, color, filled, tint, hint } = TAG_UI[id]
-            return (
-              <div key={id} className={stateGroup}>
-                <Tooltip label={hint} id={`${hintId}-${id}`} side="bottom-start">
+          <div className="question-toolbar mt-4 flex flex-wrap items-center gap-2 pb-4 max-[700px]:relative max-[700px]:mt-3 max-[700px]:gap-1.5 max-[700px]:pb-3 max-[700px]:[&_.relative:has(>[data-level=root])]:static [&>:last-child]:contents min-[701px]:[&>label]:max-w-[340px] min-[701px]:[&>label]:flex-[1_1_200px]">
+            <ListSearch
+              value={query}
+              onChange={setQuery}
+              label={yours ? 'Search your list' : 'Search all questions'}
+            />
+            <div role="group" aria-label="Your tags" className="flex gap-2 max-[700px]:gap-1.5">
+              {TAGS.map(({ id, label }) => {
+                const on = tags.includes(id)
+                const { icon: Icon, color, filled, tint, hint } = TAG_UI[id]
+                return (
+                  <div key={id} className={stateGroup}>
+                    <Tooltip label={hint} id={`${hintId}-${id}`} side="bottom-start">
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        aria-describedby={`${hintId}-${id}`}
+                        onClick={() => update({ tags: toggleTags(tags, id) })}
+                        className={stateButton(
+                          on,
+                          cn(color, tint, filled && '[&>svg]:fill-current'),
+                        )}
+                      >
+                        <Icon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+                        {label}
+                      </button>
+                    </Tooltip>
+                  </div>
+                )
+              })}
+              <div className={stateGroup}>
+                <Tooltip label="Your saved questions" id={`${hintId}-starred`} side="bottom-end">
                   <button
                     type="button"
-                    aria-pressed={on}
-                    aria-describedby={`${hintId}-${id}`}
-                    onClick={() => update({ tags: toggleTags(tags, id) })}
-                    className={stateButton(on, cn(color, tint, filled && '[&>svg]:fill-current'))}
+                    aria-pressed={starredOnly}
+                    aria-describedby={`${hintId}-starred`}
+                    onClick={() => update({ starred: !starredOnly })}
+                    className={stateButton(starredOnly, 'bg-star/10 text-star')}
                   >
-                    <Icon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-                    {label}
+                    <StarIcon className="star-fill size-3.5" />
+                    Starred
                   </button>
                 </Tooltip>
               </div>
-            )
-          })}
-          <div className={stateGroup}>
-            <Tooltip label="Your saved questions" id={`${hintId}-starred`} side="bottom-end">
-              <button
-                type="button"
-                aria-pressed={starredOnly}
-                aria-describedby={`${hintId}-starred`}
-                onClick={() => update({ starred: !starredOnly })}
-                className={stateButton(starredOnly, 'bg-star/10 text-star')}
-              >
-                <StarIcon className="star-fill size-3.5" />
-                Starred
-              </button>
-            </Tooltip>
+            </div>
+            <FilterMenu
+              facets={facets}
+              sort={{
+                options: SORTS,
+                value: sort,
+                onChange: (id) => update({ sort: id as SortId }),
+              }}
+              chips={[
+                // The search box shows its own query, and the pressed study-state buttons their own.
+                ...browsingFor(update).filters.filter(
+                  (f) => f.key !== 'q' && f.key !== 'starred' && !f.key.startsWith('tag-'),
+                ),
+                ...(sort !== 'number'
+                  ? [
+                      {
+                        key: 'sort',
+                        label: SORTS.find((o) => o.id === sort)!.label,
+                        icon: <ArrowDownUp className="size-3.5" strokeWidth={2} />,
+                        remove: () => update({ sort: 'number' }),
+                      },
+                    ]
+                  : []),
+              ]}
+              onToggle={(key, id) => toggleIn(update, key, id)}
+              onClear={() => update({ ...cleared, q: query, sort: 'number' })}
+            />
           </div>
-        </div>
-        <FilterMenu
-          facets={facets}
-          sort={{
-            options: SORTS,
-            value: sort,
-            onChange: (id) => update({ sort: id as SortId }),
-          }}
-          chips={[
-            // The search box shows its own query, and the pressed study-state buttons their own.
-            ...browsingFor(update).filters.filter(
-              (f) => f.key !== 'q' && f.key !== 'starred' && !f.key.startsWith('tag-'),
-            ),
-            ...(sort !== 'number'
-              ? [
-                  {
-                    key: 'sort',
-                    label: SORTS.find((o) => o.id === sort)!.label,
-                    icon: <ArrowDownUp className="size-3.5" strokeWidth={2} />,
-                    remove: () => update({ sort: 'number' }),
-                  },
-                ]
-              : []),
-          ]}
-          onToggle={(key, id) => toggleIn(update, key, id)}
-          onClear={() => update({ ...cleared, q: query, sort: 'number' })}
-        />
-      </div>
+        </>
+      )}
 
       <div ref={topRef} className="scroll-mt-4" />
-      {yours ? (
+      {mineView ? (
+        own.length === 0 ? (
+          // Their own questions: what they're for, and the one way to start.
+          <div className="mx-auto mt-12 max-w-md text-center">
+            <p className="text-[15px] font-semibold text-ink-strong">
+              No questions of your own yet
+            </p>
+            <p className="mt-1.5 text-[13.5px] leading-normal text-card-body">
+              Add ones from your interviews or notes. They work like the bank’s: reveal the answer,
+              drill it with the Coach, mark it and leave notes.
+            </p>
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className={cn(primaryButton, 'mx-auto mt-5 min-h-11 px-5 text-[14px]')}
+            >
+              <Plus aria-hidden="true" className="size-4" strokeWidth={2} />
+              Add question
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="mt-5 flex items-center justify-between gap-4">
+              <p className="text-[13px] text-card-body">
+                {own.length} {own.length === 1 ? 'question' : 'questions'}, private to you
+              </p>
+              <button
+                type="button"
+                onClick={() => setAdding(true)}
+                className={cn(primaryButton, 'min-h-11 shrink-0 px-4 text-[13.5px]')}
+              >
+                <Plus aria-hidden="true" className="size-4" strokeWidth={2} />
+                Add question
+              </button>
+            </div>
+            <ul
+              aria-label={MINE}
+              className="mt-3 divide-y divide-card-border border-y border-card-border"
+            >
+              {own.map((x) => (
+                <QuestionRow
+                  key={x.id}
+                  question={x}
+                  starred={!!progress.starred[x.id]}
+                  tag={progress.tags[x.id]}
+                  drill={progress.drills[x.id]}
+                  note={progress.notes[x.id]}
+                  quickOpen={quickId === x.id}
+                  onQuickToggle={(on) => setQuickId(on ? x.id : null)}
+                  onOpen={() => openQuestion(x)}
+                />
+              ))}
+            </ul>
+          </>
+        )
+      ) : yours ? (
         shownList.length === 0 ? (
           empty
         ) : (
@@ -743,7 +846,8 @@ export function QuestionBank({
         </>
       )}
 
-      {total > 0 && (
+      {adding && <MyQuestionDialog onClose={() => setAdding(false)} />}
+      {!mineView && total > 0 && (
         <Pager
           page={page}
           pageCount={pageCount}
@@ -883,6 +987,8 @@ const saveData = () =>
   (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true
 const listSize = (list: ListTopic[]) =>
   list.reduce((n, t) => n + t.mustKnow.length + t.essential.length, 0)
+
+const MINE = 'My questions'
 
 // A list with nothing narrowed, for links that start fresh.
 const EMPTY_VIEW: QuestionView = {

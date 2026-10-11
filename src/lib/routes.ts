@@ -82,6 +82,8 @@ export const topicFromSlug = (slug: string | null): Chapter | 'all' | null =>
 // a topic filter, null for every topic.
 export type QuestionView = {
   yours: boolean
+  // My questions (list=mine): the student's own, with no topic or filters.
+  mine?: boolean
   topic: Chapter | 'all' | null
   // Your list only: must-know, essential, or both when empty.
   tiers: ListTier[]
@@ -110,6 +112,7 @@ const pick = <T extends string>(raw: string | null, allowed: readonly { id: T }[
 export function readQuestionView(params: URLSearchParams): QuestionView {
   return {
     yours: params.get('list') === 'yours',
+    mine: params.get('list') === 'mine',
     topic: topicFromSlug(params.get('topic')),
     tiers: pick(params.get('tier'), LIST_TIERS),
     q: params.get('q') ?? '',
@@ -126,6 +129,7 @@ export function readQuestionView(params: URLSearchParams): QuestionView {
 // Only what's set goes in the URL, so an unfiltered list is just /questions?topic=accounting.
 // `drill` opens the question with its drill already started (from the Report Card).
 export function questionsUrl(view: QuestionView, number?: string, drill = false) {
+  if (view.mine) return `${PAGE_PATH['question-bank']}${number ? `/${number}` : ''}?list=mine`
   const params = new URLSearchParams()
   // Your list unfiltered is just /questions; filtered, or a question opened from it, says so.
   const filtered =
