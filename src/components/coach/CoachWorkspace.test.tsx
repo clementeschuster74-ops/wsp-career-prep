@@ -10,7 +10,7 @@ afterEach(() => {
 
 it('rejects foreign and stale readiness, recovers, suspends while hidden, and destroys on unmount', () => {
   vi.useFakeTimers()
-  const root = render(<CoachWorkspace view="coach" />)
+  const root = render(<CoachWorkspace />)
   const old = screen.getByTitle('Coach workspace') as HTMLIFrameElement
   expect(old).toHaveAttribute('src', `${window.location.origin}/coach/?view=coach`)
   expect(screen.getByRole('status', { name: 'Loading Coach' })).toBeInTheDocument()
@@ -51,14 +51,14 @@ it('rejects foreign and stale readiness, recovers, suspends while hidden, and de
   expect(frame).not.toHaveAttribute('inert')
   expect(frame).toHaveAttribute('aria-hidden', 'false')
   const post = vi.spyOn(frame.contentWindow!, 'postMessage')
-  root.rerender(<CoachWorkspace view="coach" active={false} />)
+  root.rerender(<CoachWorkspace active={false} />)
   expect(frame).not.toBeVisible()
   expect(frame).toHaveAttribute('inert')
   expect(post).toHaveBeenCalledWith(
     { type: 'wsp-coach-visibility', active: false },
     window.location.origin,
   )
-  root.rerender(<CoachWorkspace view="coach" />)
+  root.rerender(<CoachWorkspace />)
   expect(screen.getByTitle('Coach workspace')).toBe(frame)
   expect(frame).toBeVisible()
   expect(post).toHaveBeenCalledWith(
@@ -71,7 +71,7 @@ it('rejects foreign and stale readiness, recovers, suspends while hidden, and de
 
 it('posts a pending request once the Coach is ready, exactly once, and keeps unsent text visible', () => {
   vi.useFakeTimers()
-  const root = render(<CoachWorkspace view="coach" />)
+  const root = render(<CoachWorkspace />)
   const frame = screen.getByTitle('Coach workspace') as HTMLIFrameElement
   const post = vi.spyOn(frame.contentWindow!, 'postMessage')
   const ready = () =>
@@ -102,7 +102,7 @@ it('posts a pending request once the Coach is ready, exactly once, and keeps uns
   root.unmount()
 
   // Never ready: the student sees their message instead of losing it, and it goes once reconnected.
-  render(<CoachWorkspace view="coach" />)
+  render(<CoachWorkspace />)
   act(() => openCoach({ kind: 'ask', text: 'What is WACC?' }))
   act(() => vi.advanceTimersByTime(15000))
   expect(screen.getByText('What is WACC?')).toBeInTheDocument()
@@ -123,55 +123,6 @@ it('posts a pending request once the Coach is ready, exactly once, and keeps uns
   )
 })
 
-it('reloads a kept Paper LBO once after other tabs save, never in view, so no save is refused', () => {
-  vi.useFakeTimers()
-  const root = render(<CoachWorkspace view="paper-lbo" active={false} />)
-  const frame = () => screen.getByTitle('Paper LBO workspace') as HTMLIFrameElement
-  const ready = () =>
-    fireEvent(
-      window,
-      new MessageEvent('message', {
-        origin: window.location.origin,
-        source: frame().contentWindow,
-        data: { type: 'wsp-coach-ready' },
-      }),
-    )
-  // Another tab's save reaches the frame's own window; its own saves reach only this one.
-  const save = (key: string | null, where: Window = frame().contentWindow!) =>
-    act(() => where.dispatchEvent(new StorageEvent('storage', { key })))
-  ready()
-  const kept = frame()
-  save('wspPaperLbo.v1', window)
-  save('theme')
-  act(() => vi.advanceTimersByTime(2000))
-  expect(frame()).toBe(kept)
-
-  // Hidden: a burst of keystrokes in another tab reloads it once, a second after the last.
-  for (let i = 0; i < 8; i++) {
-    save('wspPaperLbo.v1')
-    act(() => vi.advanceTimersByTime(300))
-  }
-  expect(frame()).toBe(kept)
-  act(() => vi.advanceTimersByTime(1000))
-  const fresh = frame()
-  expect(fresh).not.toBe(kept)
-  expect(
-    screen.getByRole('status', { name: 'Loading Paper LBO', hidden: true }),
-  ).toBeInTheDocument()
-  ready()
-  act(() => vi.advanceTimersByTime(2000))
-  expect(frame()).toBe(fresh)
-
-  // In view, it stays stale rather than reload under the student, until they leave it.
-  root.rerender(<CoachWorkspace view="paper-lbo" />)
-  save('wspPaperLbo.v1')
-  act(() => vi.advanceTimersByTime(2000))
-  expect(frame()).toBe(fresh)
-  root.rerender(<CoachWorkspace view="paper-lbo" active={false} />)
-  expect(frame()).not.toBe(fresh)
-  root.unmount()
-})
-
 it('explains direct-file mode instead of mounting a cross-origin Coach frame', () => {
   const realWindow = window
   vi.stubGlobal(
@@ -184,7 +135,7 @@ it('explains direct-file mode instead of mounting a cross-origin Coach frame', (
       },
     }),
   )
-  const root = render(<CoachWorkspace view="coach" />)
+  const root = render(<CoachWorkspace />)
   expect(screen.getByText(/Start WSP Workspace\.command/)).toBeInTheDocument()
   expect(screen.queryByTitle('Coach workspace')).not.toBeInTheDocument()
   root.unmount()

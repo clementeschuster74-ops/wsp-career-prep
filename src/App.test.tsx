@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 import {
@@ -1170,31 +1170,35 @@ test('topic tabs are one Tab stop, moved through with the arrow keys', async () 
   expect(fresh().filter((t) => t.tabIndex === 0)).toEqual([fresh().at(-1)])
 })
 
-test('the Paper LBO is the last Questions tab: it loads on pointing and stays loaded', async () => {
+test('the Paper LBO is the last Questions tab: estimates are checked, kept across visits, then the next case', async () => {
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/questions')
   render(<App />)
   const tabs = await screen.findByRole('tablist', { name: 'Questions' })
   expect(within(tabs).getAllByRole('tab').at(-1)).toHaveAccessibleName('Paper LBO')
-  const trigger = within(tabs).getByRole('tab', { name: 'Paper LBO' })
-  // Not on keyboard focus or a touch passing over it: only a mouse resting on it
-  trigger.focus()
-  fireEvent.pointerEnter(trigger, { pointerType: 'touch' })
-  expect(screen.queryByTitle('Paper LBO workspace')).not.toBeInTheDocument()
-  await user.hover(trigger)
-  const frame = screen.getByTitle('Paper LBO workspace')
-  await user.click(trigger)
-  // Under the same title and tabs, with its tab selected
+  await user.click(within(tabs).getByRole('tab', { name: 'Paper LBO' }))
+  // Under the same title and tabs, with its tab selected, and no frame: it is part of the app
   expect(window.location.pathname).toBe('/paper-lbo')
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Questions')
   expect(screen.getByRole('tab', { name: 'Paper LBO' })).toHaveAttribute('aria-selected', 'true')
-  expect(frame).toBeVisible()
+  expect(document.querySelector('iframe')).toBeNull()
+  // The baseline case: $1,000m in, $400m equity; out at $1,100m less $300m debt: 2.00×, 14.87%
+  expect(screen.getByText('$100m EBITDA')).toBeInTheDocument()
+  await user.type(screen.getByLabelText('Estimated MOIC'), '2')
+  await user.type(screen.getByLabelText('Estimated IRR'), '20')
+  // Kept on this device: leaving and coming back finds the estimates
   await user.click(screen.getByRole('tab', { name: 'Sets' }))
-  expect(window.location.search).toBe('?list=sets')
-  // Kept, hidden, for the next opening; Back returns to it
-  expect(screen.getByTitle('Paper LBO workspace')).toBe(frame)
-  expect(frame).not.toBeVisible()
   act(() => window.history.back())
-  await waitFor(() => expect(window.location.pathname).toBe('/paper-lbo'))
-  expect(screen.getByTitle('Paper LBO workspace')).toBe(frame)
+  expect(await screen.findByLabelText('Estimated MOIC')).toHaveValue('2')
+  await user.click(screen.getByRole('button', { name: 'Check answer' }))
+  const solution = screen.getByRole('region', { name: 'Solution' })
+  await waitFor(() => expect(solution).toHaveFocus())
+  // The returns lead
+  expect(solution.querySelector('dl')).toHaveTextContent(/^MOIC2\.00×Annual IRR14\.87%$/)
+  const grades = within(solution).getByRole('status', { name: 'Your estimates' })
+  expect(grades).toHaveTextContent('Your MOIC: 2.00×Within range')
+  expect(grades).toHaveTextContent('Your IRR: 20.00%Review the annual return.')
+  await user.click(within(solution).getByRole('button', { name: 'Next case' }))
+  expect(screen.getByText('$80m EBITDA')).toBeInTheDocument()
+  expect(screen.getByLabelText('Estimated MOIC')).toHaveValue('')
 })

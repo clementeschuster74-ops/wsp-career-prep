@@ -27,6 +27,7 @@ import { QuestionRow } from '@/components/questions/QuestionRow'
 import { StudySets } from '@/components/questions/StudySets'
 import { EmptyList, YourList } from '@/components/questions/YourList'
 import { MyQuestionDialog } from '@/components/questions/MyQuestionDialog'
+import { PaperLbo } from '@/components/questions/PaperLbo'
 import { primaryButton } from '@/components/shared/buttons'
 import {
   FilterButtons,
@@ -74,7 +75,7 @@ export function QuestionBank({
   const mineView = open ? isOwn(open) && (!!view.mine || !topicOf(open)) : !!view.mine
   const mineUrl = questionsUrl({ ...EMPTY_VIEW, mine: true })
   const [adding, setAdding] = useState(false)
-  // The Paper LBO tab (/paper-lbo): App shows the tool under the title and tabs.
+  // The Paper LBO tab (/paper-lbo): the tool under the title and tabs.
   const lbo = path === PAGE_PATH['paper-lbo']
   // A bare /questions opens on your list (the questions that matter most for the role), and so
   // does list=yours, with its filters; a question opened from it keeps stepping through it.
@@ -631,13 +632,6 @@ export function QuestionBank({
               tabIndex={t.on ? 0 : -1}
               // On a set, Sets goes back to the list of sets
               onClick={() => (!t.on || view.set) && navigate(t.url)}
-              // A mouse resting on Paper LBO starts loading it (App keeps it), so it is ready on
-              // the click; not a touch scrolling past, keyboard focus, or a connection saving data.
-              onPointerEnter={
-                t.url === PAGE_PATH['paper-lbo']
-                  ? (e) => e.pointerType === 'mouse' && !saveData() && preloadLbo()
-                  : undefined
-              }
               className={viewTab(t.on)}
             >
               {t.short ? (
@@ -657,7 +651,15 @@ export function QuestionBank({
     </>
   )
 
-  if (lbo) return <div className="question-bank mx-auto w-full max-w-[1120px] pt-[47px]">{top}</div>
+  if (lbo)
+    return (
+      <div className="question-bank mx-auto w-full max-w-[1120px] pt-[47px] pb-16">
+        {top}
+        <div className="mt-6">
+          <PaperLbo />
+        </div>
+      </div>
+    )
 
   if (view.set != null)
     return (
@@ -1010,9 +1012,6 @@ function Pager({
   )
 }
 
-const preloadLbo = () => window.dispatchEvent(new Event('wsp-paper-lbo-preload'))
-const saveData = () =>
-  (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true
 const listSize = (list: ListTopic[]) =>
   list.reduce((n, t) => n + t.mustKnow.length + t.essential.length, 0)
 

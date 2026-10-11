@@ -81,22 +81,11 @@ export default function App() {
   if (page === 'mock-interviews' && !mockVisited) setMockVisited(true)
   const [coachVisited, setCoachVisited] = useState(askActive)
   if (askActive && !coachVisited) setCoachVisited(true)
-  // The Paper LBO, Questions' last tab, stays loaded once opened, so it reopens at once on the case
-  // as it was left.
-  const lboActive = page === 'paper-lbo'
-  const [lboVisited, setLboVisited] = useState(lboActive)
-  if (lboActive && !lboVisited) setLboVisited(true)
-  // A request for the Coach from another page (a pin, lib/coachBridge) loads it in the background,
-  // as pointing at the Paper LBO tab loads that.
+  // A request for the Coach from another page (a pin, lib/coachBridge) loads it in the background.
   useEffect(() => {
     const load = () => setCoachVisited(true)
-    const loadLbo = () => setLboVisited(true)
     window.addEventListener('wsp-coach-request', load)
-    window.addEventListener('wsp-paper-lbo-preload', loadLbo)
-    return () => {
-      window.removeEventListener('wsp-coach-request', load)
-      window.removeEventListener('wsp-paper-lbo-preload', loadLbo)
-    }
+    return () => window.removeEventListener('wsp-coach-request', load)
   }, [])
   const topic = topicFromSlug(params.get('topic'))
   const chapter: Chapter = topic && topic !== 'all' ? topic : 'Accounting'
@@ -161,7 +150,7 @@ export default function App() {
   // within a page (Questions' Paper LBO tab too) keeps it as it is.
   const main = useRef<HTMLElement>(null)
   const shown = useRef('')
-  const view = `${lboActive ? 'question-bank' : page} ${lessonId ?? ''}`
+  const view = `${page === 'paper-lbo' ? 'question-bank' : page} ${lessonId ?? ''}`
   useLayoutEffect(() => {
     if (shown.current && shown.current !== view)
       play(main.current, [{ opacity: 0 }, { opacity: 1 }])
@@ -203,7 +192,6 @@ export default function App() {
         ref={main}
         className="app-workspace relative min-w-0 flex-1 px-6"
         data-ask={askActive || undefined}
-        data-tool={lboActive || undefined}
       >
         {mockVisited && (
           <div
@@ -237,7 +225,7 @@ export default function App() {
             <Breadcrumb mode="ask" />
           </div>
         )}
-        {coachVisited && <CoachWorkspace view="coach" active={askActive} />}
+        {coachVisited && <CoachWorkspace active={askActive} />}
         {resumeActive || page === 'practice-tools' || askActive ? null : page === 'coach' ? (
           <CoachStart key={startKey} onOpenLesson={openLesson} />
         ) : session ? (
@@ -252,7 +240,7 @@ export default function App() {
             onOpenConversation={(id) => openConversation(lessonId!, id)}
             onOpenLesson={openLesson}
           />
-        ) : page === 'question-bank' || lboActive ? (
+        ) : page === 'question-bank' || page === 'paper-lbo' ? (
           <Suspense
             fallback={
               <Skeleton
@@ -396,8 +384,6 @@ export default function App() {
             </div>
           </div>
         )}
-        {/* Under Questions' title and tabs when its tab is on */}
-        {lboVisited && <CoachWorkspace view="paper-lbo" active={lboActive} />}
       </main>
     </div>
   )
