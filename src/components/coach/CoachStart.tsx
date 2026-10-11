@@ -30,8 +30,8 @@ const QuestionPopover = lazy(() =>
 )
 
 // The AI Coach start screen (/coach), laid out like a chat app's: the title, a small Chat |
-// Sessions switch and the role on top; the greeting in the middle; a short list of actions just
-// above the composer, which sits at the bottom where it stays in a conversation.
+// Sessions switch and the role on top; then the greeting with a short list of actions under it,
+// and the composer (at the bottom on phones, where it stays in a conversation).
 //   Chat: the general Coach. Sending, or a starter, opens the embedded Coach with that message;
 //   the + menu's Attach question picks a bank question and opens a Coach chat about it.
 //   Its voice button opens a GPT-Live voice view in place (the orb, then the live transcript, above
@@ -122,20 +122,51 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
         {talking ? (
           <LiveVoiceView voice={live.voice} snapshot={live.snapshot} caption={false} />
         ) : (
-          // Keyed on the mode, so the copy fades in again when it changes (as does the list).
-          <div key={mode} className="coach-start-intro enter-fade">
-            <h2>{m.heading}</h2>
-            <p>{m.sub(role)}</p>
+          <div
+            className="coach-start-intro"
+            data-rise={rise || undefined}
+            onAnimationEnd={(e) =>
+              !e.currentTarget.getAnimations?.({ subtree: true }).length && setRise(false)
+            }
+          >
+            {/* Keyed on the mode, so the copy fades in again when it changes (as does the list). */}
+            <div key={mode} className="coach-start-greeting enter-fade">
+              <h2>{m.heading}</h2>
+              <p>{m.sub(role)}</p>
+            </div>
+            {tab === 'chat' ? (
+              <ActionList title="Suggestions" hideTitle>
+                <ActionRow
+                  icon={ClipboardList}
+                  title="Build a prep plan"
+                  onClick={() => ask(`Build a ${role} interview preparation plan.`)}
+                />
+                <ActionRow
+                  icon={Target}
+                  title="Quiz a weak area"
+                  onClick={() => ask('Quiz a weak area')}
+                />
+                <ActionRow icon={UsersRound} title="Run a mock drill" onClick={mockDrill} />
+              </ActionList>
+            ) : (
+              <div>
+                <Suspense
+                  fallback={
+                    <Skeleton
+                      label="Loading sessions"
+                      bars={['ml-3.5 h-4 w-28', 'mt-2 h-12', 'mt-1 h-12', 'mt-1 h-12']}
+                      className="mb-2.5"
+                    />
+                  }
+                >
+                  <JumpBackIn key={type} type={type} query={text} onOpenLesson={onOpenLesson} />
+                </Suspense>
+              </div>
+            )}
           </div>
         )}
-        <div
-          className="coach-start-dock"
-          data-rise={rise || undefined}
-          onAnimationEnd={(e) =>
-            !e.currentTarget.getAnimations?.({ subtree: true }).length && setRise(false)
-          }
-        >
-          {talking ? (
+        <div className="coach-start-dock">
+          {talking && (
             <ol ref={said} aria-label="Voice transcript" className="coach-voice-transcript">
               {live.snapshot.transcript.map((t, i) => (
                 <li
@@ -147,34 +178,6 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
                 </li>
               ))}
             </ol>
-          ) : tab === 'chat' ? (
-            <ActionList title="Suggestions" hideTitle>
-              <ActionRow
-                icon={ClipboardList}
-                title="Build a prep plan"
-                onClick={() => ask(`Build a ${role} interview preparation plan.`)}
-              />
-              <ActionRow
-                icon={Target}
-                title="Quiz a weak area"
-                onClick={() => ask('Quiz a weak area')}
-              />
-              <ActionRow icon={UsersRound} title="Run a mock drill" onClick={mockDrill} />
-            </ActionList>
-          ) : (
-            <div>
-              <Suspense
-                fallback={
-                  <Skeleton
-                    label="Loading sessions"
-                    bars={['ml-3.5 h-4 w-28', 'mt-2 h-12', 'mt-1 h-12', 'mt-1 h-12']}
-                    className="mb-2.5"
-                  />
-                }
-              >
-                <JumpBackIn key={type} type={type} query={text} onOpenLesson={onOpenLesson} />
-              </Suspense>
-            </div>
           )}
           <AIComposer
             inputRef={field}
@@ -276,8 +279,8 @@ export function ActionList({
   )
 }
 
-// One action: a small icon in a Bankers' Green Soft square, the title, and a meta line under it
-// (green for a suggestion, muted for work in progress).
+// One action: a small muted icon, the title, and a meta line under it (green for a suggestion,
+// muted for work in progress).
 export function ActionRow({
   icon: Icon,
   title,
@@ -295,7 +298,7 @@ export function ActionRow({
     <li>
       <button type="button" className="coach-action" onClick={onClick}>
         <span className="coach-action-icon">
-          <Icon className="size-4" strokeWidth={2} aria-hidden="true" />
+          <Icon className="size-[18px]" strokeWidth={2} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2">{title}</span>
