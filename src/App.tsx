@@ -1,4 +1,3 @@
-import { ArrowLeft } from 'lucide-react'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { CurriculumSections, SessionSearchResults } from '@/components/home/CurriculumSections'
@@ -20,7 +19,7 @@ import { Sidebar } from '@/components/sidebar/Sidebar'
 import { CURRICULA, type Chapter } from '@/data/curriculum'
 import { isAIPage, PAGES } from '@/data/nav'
 import { findLesson, type SessionRef } from '@/data/sessions'
-import { goToPage, parkFocus, rememberPlace } from '@/lib/lastPlace'
+import { goToPage, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
 import { play } from '@/lib/motion'
@@ -59,7 +58,6 @@ if (typeof window !== 'undefined')
 // if it comes back. The role picker and topic priority line (RolePriority, ROLES and priorityFor in
 // data/curriculum.ts) and the How coaching works popover (HowCoachingWorks) are switched off the
 // same way.
-const leaveLbo = () => goToPage('question-bank', 'paper-lbo')
 
 export default function App() {
   // The URL decides the page, the Study Sessions topic tab, and any open session (see lib/routes).
@@ -83,12 +81,13 @@ export default function App() {
   if (page === 'mock-interviews' && !mockVisited) setMockVisited(true)
   const [coachVisited, setCoachVisited] = useState(askActive)
   if (askActive && !coachVisited) setCoachVisited(true)
-  // The Paper LBO stays loaded once opened, so it reopens at once on the case as it was left.
+  // The Paper LBO, Questions' last tab, stays loaded once opened, so it reopens at once on the case
+  // as it was left.
   const lboActive = page === 'paper-lbo'
   const [lboVisited, setLboVisited] = useState(lboActive)
   if (lboActive && !lboVisited) setLboVisited(true)
   // A request for the Coach from another page (a pin, lib/coachBridge) loads it in the background,
-  // as pointing at the Question Bank's Paper LBO button loads that.
+  // as pointing at the Paper LBO tab loads that.
   useEffect(() => {
     const load = () => setCoachVisited(true)
     const loadLbo = () => setLboVisited(true)
@@ -158,41 +157,23 @@ export default function App() {
   // Remember where the student is in each section, for coming back to it from the sidebar.
   const search = params.toString()
   useEffect(() => rememberPlace(path, search), [path, search])
-  // A new page (or study session) fades the workspace in once; a filter, search or step within a
-  // page keeps it as it is.
+  // A new page (or study session) fades the workspace in once; a filter, search, tab or step
+  // within a page (Questions' Paper LBO tab too) keeps it as it is.
   const main = useRef<HTMLElement>(null)
   const shown = useRef('')
-  const view = `${page} ${lessonId ?? ''}`
+  const view = `${lboActive ? 'question-bank' : page} ${lessonId ?? ''}`
   useLayoutEffect(() => {
     if (shown.current && shown.current !== view)
       play(main.current, [{ opacity: 0 }, { opacity: 1 }])
     shown.current = view
   }, [view])
-  // Escape leaves the Paper LBO (inside its frame, coach/embedded.js sends the same back message),
-  // but not from a field or mid-composition. Leaving, focus goes back to the Paper LBO button
-  // (lib/lastPlace) unless it moved elsewhere. A layout effect, so it parks before the button mounts.
-  useLayoutEffect(() => {
-    const workspace = main.current
-    if (!lboActive || !workspace) return
-    const ours = (node: unknown) => node === document.body || workspace.contains(node as Node)
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as Element
-      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || !ours(target)) return
-      if (!target.closest?.('input, textarea')) leaveLbo()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      if (ours(document.activeElement)) parkFocus(workspace)
-    }
-  }, [lboActive])
 
   return (
     <div className="app-shell flex min-h-screen">
       <Sidebar
         page={sidebarPage}
         // AI Coach always opens on its start screen; the other pages pick up where you were.
-        onNavigate={(p) => (p === 'coaching' ? goTo(PAGE_PATH.coach) : goToPage(p, page))}
+        onNavigate={(p) => (p === 'coaching' ? goTo(PAGE_PATH.coach) : goToPage(p, sidebarPage))}
         onOpen={openLesson}
         onSearch={() => setSearching(true)}
         onNewConversation={newConversation}
@@ -222,17 +203,8 @@ export default function App() {
         ref={main}
         className="app-workspace relative min-w-0 flex-1 px-6"
         data-ask={askActive || undefined}
-        data-tool={page === 'paper-lbo' || undefined}
+        data-tool={lboActive || undefined}
       >
-        {page === 'paper-lbo' && (
-          <div className="tool-modebar">
-            <button type="button" onClick={leaveLbo}>
-              <ArrowLeft size={17} />
-              Questions
-            </button>
-            <span>Paper LBO</span>
-          </div>
-        )}
         {mockVisited && (
           <div
             className="mock-mode"
@@ -266,10 +238,9 @@ export default function App() {
           </div>
         )}
         {coachVisited && <CoachWorkspace view="coach" active={askActive} />}
-        {lboVisited && <CoachWorkspace view="paper-lbo" active={lboActive} />}
         {resumeActive || page === 'practice-tools' || askActive ? null : page === 'coach' ? (
           <CoachStart key={startKey} onOpenLesson={openLesson} />
-        ) : lboActive ? null : session ? (
+        ) : session ? (
           <SessionView
             key={`${lessonId}:${sessionKey}`}
             session={session}
@@ -281,7 +252,7 @@ export default function App() {
             onOpenConversation={(id) => openConversation(lessonId!, id)}
             onOpenLesson={openLesson}
           />
-        ) : page === 'question-bank' ? (
+        ) : page === 'question-bank' || lboActive ? (
           <Suspense
             fallback={
               <Skeleton
@@ -425,6 +396,8 @@ export default function App() {
             </div>
           </div>
         )}
+        {/* Under Questions' title and tabs when its tab is on */}
+        {lboVisited && <CoachWorkspace view="paper-lbo" active={lboActive} />}
       </main>
     </div>
   )
