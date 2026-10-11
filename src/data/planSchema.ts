@@ -12,6 +12,8 @@ export type PlanRequest = {
   // The student's local date, and their interview's, as YYYY-MM-DD.
   today: string
   interviewDate: string
+  // The bank the interview is with, or '' when not given.
+  bank: string
   weeklyGoal: number
   // How each topic went on the placement test, in the role's order (most important first).
   topics: { topic: string; right: number; partly: number; wrong: number; stopped: boolean }[]
@@ -62,6 +64,7 @@ const requestShape = exact({
   role: text(60),
   today: validDate,
   interviewDate: validDate,
+  bank: (v) => typeof v === 'string' && v.trim() === v && v.length <= 60,
   weeklyGoal: (v) => (WEEKLY_GOALS as readonly unknown[]).includes(v),
   topics: listOf(
     12,

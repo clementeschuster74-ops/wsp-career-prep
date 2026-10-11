@@ -19,7 +19,7 @@ import { daysUntil, type Goals } from '@/lib/goals'
 // study sessions for the student's weak concepts, most-missed first.
 export function planRequest(
   role: Role,
-  goals: { interviewDate: string; weeklyGoal: number },
+  goals: { interviewDate: string; bank: string; weeklyGoal: number },
   progress: Progress,
   today = dayKey(Date.now()),
 ): PlanRequest {
@@ -44,6 +44,7 @@ export function planRequest(
     role,
     today,
     interviewDate: goals.interviewDate,
+    bank: goals.bank,
     weeklyGoal: goals.weeklyGoal,
     topics: testTopics(items),
     questions: yourList(role)
