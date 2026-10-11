@@ -69,6 +69,9 @@ const BY_ID: Record<string, Question> = Object.fromEntries(
   CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c].map((x) => [x.id, x])),
 )
 export const questionById = (id: string) => BY_ID[id]
+// Questions by id, in that order (a study set's), skipping any no longer found.
+export const questionsByIds = (ids: string[]) =>
+  ids.map(questionById).filter((x): x is Question => !!x)
 
 // Every way this question is asked: the main wording first, then its variants.
 export const wordingsOf = (x: Question) => [x.q, ...(x.variants ?? [])]
