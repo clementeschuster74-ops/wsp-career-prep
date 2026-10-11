@@ -221,13 +221,13 @@ test('the + menu attaches a question from the bank: a removable chip, its answer
   await user.click(screen.getByRole('button', { name: 'Coach actions' }))
   expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
     'Add filesUpload from computer',
-    'Attach questionChoose from Question Bank',
+    'Attach questionChoose from Questions',
   ])
   await user.click(screen.getByRole('button', { name: 'Coach actions' }))
 
   // The picker opens on this session's questions, focus in its search, answers not shown
   let picker = await openPicker(user)
-  expect(picker.getByRole('searchbox', { name: 'Search the Question Bank' })).toHaveFocus()
+  expect(picker.getByRole('searchbox', { name: 'Search questions' })).toHaveFocus()
   expect(picker.getByRole('button', { name: new RegExp(`^${ours.number}\\b`) })).toBeVisible()
   expect(picker.queryByText(ours.a)).not.toBeInTheDocument()
   // Search covers the whole bank

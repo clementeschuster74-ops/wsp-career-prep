@@ -531,7 +531,7 @@ export function QuestionBank({
       <div className="question-bank-header flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <h1 className="flex items-center gap-3 text-[28px] leading-9 font-semibold tracking-[-0.035em] text-ink-strong">
           <LibraryBig className="size-[25px] shrink-0 text-brand" strokeWidth={1.75} />
-          Question Bank
+          Questions
         </h1>
         <RolePicker />
       </div>

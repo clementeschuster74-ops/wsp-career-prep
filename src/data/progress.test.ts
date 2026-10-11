@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react'
 import {
   backupText,
   deleteMine,
+  readBackup,
   resetProgress,
   restoreBackup,
   saveMine,
@@ -39,6 +40,7 @@ test('a backup restores exactly; a file that is not one changes nothing', () => 
   saveMine({ q: 'Why?', a: 'Because.', keyPoints: [], difficulty: 'medium' })
   setNote('acc-statements-001', 'note')
   const backup = backupText()
+  expect(readBackup(backup).savedAt).toMatch(/^\d{4}-/)
   resetProgress()
   restoreBackup(backup)
   expect(current().notes).toEqual({ 'acc-statements-001': 'note' })

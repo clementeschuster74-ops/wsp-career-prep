@@ -97,7 +97,7 @@ export const SOURCES: Record<Source, { label: string; detail: string; empty: str
   starred: {
     label: 'Starred',
     detail: 'Questions you’ve starred',
-    empty: 'Star questions in the Question Bank to use them here.',
+    empty: 'Star questions in Questions to use them here.',
   },
   'not-tried': {
     label: 'Not tried yet',

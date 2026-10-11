@@ -188,13 +188,13 @@ test('a question reopened from the sidebar goes back to its list, not the page y
   // Away to Mock Interviews, then back: the sidebar reopens the question
   await user.click(nav.getByRole('button', { name: 'AI Coach' }))
   await screen.findByRole('heading', { level: 1, name: 'AI Coach' })
-  await user.click(nav.getByRole('button', { name: 'Question Bank' }))
+  await user.click(nav.getByRole('button', { name: 'Questions' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions/ACC-1'))
 
   // The back link goes to the Question Bank list
-  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
-  expect(screen.getByRole('heading', { level: 1, name: 'Question Bank' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 1, name: 'Questions' })).toBeInTheDocument()
 })
 
 test('opens on Progress; main nav switches between Question Bank, AI Coach and Progress', async () => {
@@ -202,19 +202,17 @@ test('opens on Progress; main nav switches between Question Bank, AI Coach and P
   window.history.replaceState(null, '', '/')
   render(<App />)
   const nav = within(screen.getByRole('navigation', { name: 'Main' }))
-  expect(await screen.findByRole('heading', { level: 1, name: 'Progress' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { level: 1, name: /^Welcome/ })).toBeInTheDocument()
   expect(nav.getByRole('button', { name: 'Progress' })).toHaveAttribute('aria-current', 'page')
 
-  await user.click(nav.getByRole('button', { name: 'Question Bank' }))
-  expect(
-    await screen.findByRole('heading', { level: 1, name: 'Question Bank' }),
-  ).toBeInTheDocument()
+  await user.click(nav.getByRole('button', { name: 'Questions' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Questions' })).toBeInTheDocument()
 
   await user.click(nav.getByRole('button', { name: 'AI Coach' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'AI Coach' })).toBeInTheDocument()
 
   await user.click(nav.getByRole('button', { name: 'Progress' }))
-  expect(await screen.findByRole('heading', { level: 1, name: 'Progress' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { level: 1, name: /^Welcome/ })).toBeInTheDocument()
 
   await user.click(nav.getByRole('button', { name: 'AI Coach' }))
   expect(window.location.pathname).toBe('/coach')
@@ -227,13 +225,10 @@ test('sidebar collapses to an icon rail that still navigates, and expands again'
   await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
   const rail = within(screen.getByRole('navigation', { name: 'Main' }))
   // Its label stays in the item (shown as a tooltip on hover and focus)
-  expect(rail.getByRole('button', { name: 'Question Bank' })).toHaveTextContent('Question Bank')
+  expect(rail.getByRole('button', { name: 'Questions' })).toHaveTextContent('Questions')
   expect(screen.queryByRole('switch', { name: 'Dark theme' })).not.toBeInTheDocument()
-  await user.click(rail.getByRole('button', { name: 'Question Bank' }))
-  expect(rail.getByRole('button', { name: 'Question Bank' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  )
+  await user.click(rail.getByRole('button', { name: 'Questions' }))
+  expect(rail.getByRole('button', { name: 'Questions' })).toHaveAttribute('aria-current', 'page')
   await user.click(screen.getByRole('button', { name: 'Expand sidebar' }))
   expect(screen.getByRole('switch', { name: 'Dark theme' })).toBeInTheDocument()
 })
@@ -256,7 +251,7 @@ test('the theme switch toggles dark mode on the page', async () => {
 
 // Opens All questions (the Question Bank opens on your list), on Accounting.
 const openQuestionBank = async (user: ReturnType<typeof userEvent.setup>) => {
-  await user.click(screen.getByRole('button', { name: 'Question Bank' }))
+  await user.click(screen.getByRole('button', { name: 'Questions' }))
   await user.click(await screen.findByRole('tab', { name: 'All questions' }))
   return screen.findByRole('button', {
     name: /^ACC-1\s*Walk me through the three financial statements/,
@@ -443,7 +438,7 @@ test('a row shows its answer inline, while the star and the arrow stay independe
   // The arrow opens the question; Back keeps the open answer
   await user.click(listItem.getByRole('button', { name: 'Open question ACC-1' }))
   expect(window.location.pathname).toBe('/questions/ACC-1')
-  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
   const restoredRow = await screen.findByRole('button', { name: /^ACC-1\D/ })
   expect(restoredRow).toHaveAttribute('aria-expanded', 'true')
   await user.click(restoredRow)
@@ -519,10 +514,8 @@ test('the question reveals an inline answer; the arrow opens the question page',
   expect(crumbs.getByText('VAL-1')).toBeInTheDocument()
   expect(crumbs.getByText('Valuation')).toBeInTheDocument()
 
-  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
-  expect(
-    await screen.findByRole('heading', { level: 1, name: 'Question Bank' }),
-  ).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Questions' })).toBeInTheDocument()
 })
 
 test('a question opened from a filtered list says so, and can widen to the whole topic', async () => {
@@ -553,7 +546,7 @@ test('a question opened from a filtered list says so, and can widen to the whole
   expect(browsing.queryByRole('button', { name: /^Show all/ })).not.toBeInTheDocument()
 
   // Back on the list, the filters are cleared too
-  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
   await screen.findByRole('tab', { name: 'All questions' })
   expect(shownCount()).toBe(all)
 })
@@ -577,7 +570,7 @@ test('the URL records where you are, so links and reloads land in the same place
   // Opening a question adds a history entry; its back arrow is a real Back
   await user.click(main().getAllByRole('button', { name: /^Open question VAL-\d+/ })[0])
   expect(window.location.pathname).toMatch(/^\/questions\/VAL-\d+$/)
-  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
   expect(window.location.search).toBe('?topic=valuation&difficulty=hard&score=none')
   unmount()
@@ -883,12 +876,12 @@ test('leaving a section from the sidebar and coming back returns to where you we
 
   await user.click(sidebar.getByRole('button', { name: 'AI Coach' }))
   expect(window.location.pathname).toBe('/coach')
-  await user.click(sidebar.getByRole('button', { name: 'Question Bank' }))
+  await user.click(sidebar.getByRole('button', { name: 'Questions' }))
   expect(window.location.pathname).toBe('/questions/ACC-2')
   expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(question!)
 
   // Clicking the section you're in goes to its top level
-  await user.click(sidebar.getByRole('button', { name: 'Question Bank' }))
+  await user.click(sidebar.getByRole('button', { name: 'Questions' }))
   expect(window.location.pathname).toBe('/questions')
 })
 
@@ -1099,7 +1092,7 @@ test('the Question Bank opens on your list for the role, with everything under A
   expect(window.location.search).toBe('?list=yours&topic=accounting')
   await user.click(screen.getByRole('button', { name: /^Next question:/ }))
   expect(window.location.pathname).toBe('/questions/ACC-2')
-  await user.click(screen.getByRole('button', { name: 'Back to Question Bank' }))
+  await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
 
   // All topics, then the same filters as All questions plus Tier

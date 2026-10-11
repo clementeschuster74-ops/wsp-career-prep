@@ -3,7 +3,6 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Ellipsis,
   Eye,
   EyeOff,
   FileText,
@@ -39,6 +38,7 @@ import { openCoach } from '@/lib/coachBridge'
 import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
 import { exit, play } from '@/lib/motion'
 import { cn, normalize } from '@/lib/utils'
+import { ActionMenu, useDismiss } from '@/components/shared/ActionMenu'
 import { Modal } from '@/components/shared/Modal'
 import { brandButton, quietButton } from '@/components/shared/buttons'
 import { AnswerText } from './AnswerText'
@@ -169,8 +169,8 @@ export function QuestionDetail({
   const next = index < list.length - 1 ? list[index + 1] : undefined
 
   // Moving to another question: its answer starts closed at once (rather than collapsing around the
-  // new text), and the card's text fades in.
-  const cardRef = useRef<HTMLElement>(null)
+  // new text), and only the question's text fades in: the card and its buttons stay solid, so
+  // nothing blinks and Next stays under the pointer.
   const shownId = useRef(x.id)
   useLayoutEffect(() => {
     if (shownId.current === x.id) return
@@ -182,7 +182,7 @@ export function QuestionDetail({
       void el.offsetHeight
       el.style.transition = ''
     }
-    play(cardRef.current, [{ opacity: 0 }, { opacity: 1 }])
+    play(titleRef.current, [{ opacity: 0 }, { opacity: 1 }], 'feedback')
   }, [x.id])
 
   // Arrow keys step through the list; Space or Enter (off any control) reveals or hides the answer;
@@ -220,11 +220,11 @@ export function QuestionDetail({
           <button
             type="button"
             onClick={onBack}
-            aria-label="Back to Question Bank"
+            aria-label="Back to Questions"
             className="-ml-1.5 flex h-11 shrink-0 items-center gap-1.5 rounded-[10px] pr-3 pl-1.5 text-[13.5px] font-medium text-muted transition-colors hover:bg-row hover:text-ink-strong"
           >
             <ChevronLeft aria-hidden="true" className="size-4" strokeWidth={2} />
-            Question Bank
+            Questions
           </button>
           <span className="flex-1" />
           {/* Which list this is, and its filters, folded into one button */}
@@ -243,7 +243,6 @@ export function QuestionDetail({
               the student's actions, then the way through the list. Revealing closes up the space around
               the question, so the card fits on screen. */}
         <article
-          ref={cardRef}
           aria-labelledby={titleId}
           className="question-card min-w-0 rounded-2xl border border-card-border bg-surface"
         >
@@ -715,132 +714,28 @@ function CoachPanel({
   )
 }
 
-// Closes a menu or popover on a press outside `root` or on Escape (`escape` says which, so Escape
-// can hand focus back to its button while a click elsewhere leaves focus where it went).
-function useDismiss(
-  open: boolean,
-  root: RefObject<HTMLElement | null>,
-  close: (escape: boolean) => void,
-) {
-  const onPointerDown = useEffectEvent((e: PointerEvent) => {
-    if (!root.current?.contains(e.target as Node)) close(false)
-  })
-  const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
-    if (e.key === 'Escape') close(true)
-  })
-  useEffect(() => {
-    if (!open) return
-    document.addEventListener('pointerdown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [open])
-}
-
-// "…" after the star: a menu with the question's other action, Report a problem, which opens its
-// form. A menu in the ARIA sense: arrows move, Escape closes back to the button, Tab leaves.
+// "…" after the Coach: the question's tertiary actions, Leave a note and Report a problem, each
+// opening its dialog over the page.
 function MoreMenu({ question, note }: { question: Question; note: string }) {
-  const [open, setOpen] = useState(false)
   const [reporting, setReporting] = useState(false)
   const [noting, setNoting] = useState(false)
-  const rootRef = useRef<HTMLDivElement>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
-  const menuRef = useRef<HTMLDivElement>(null)
-  const menuId = useId()
-  const close = (refocus: boolean) => {
-    exit(menuRef.current, () => setOpen(false))
-    if (refocus) buttonRef.current?.focus()
-  }
-  useDismiss(open, rootRef, close)
-  useEffect(() => {
-    if (open) menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
-  }, [open])
-  const items = () => [
-    ...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),
-  ]
   return (
-    <div ref={rootRef} className="relative">
-      <Tooltip label="More">
-        <button
-          ref={buttonRef}
-          type="button"
-          aria-label="More actions"
-          aria-haspopup="menu"
-          aria-expanded={open}
-          aria-controls={open ? menuId : undefined}
-          onClick={() => (open ? close(false) : setOpen(true))}
-          onKeyDown={(e) => {
-            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-            e.preventDefault()
-            setOpen(true)
-          }}
-          className="flex size-11 items-center justify-center rounded-full text-brand"
-        >
-          <Ellipsis aria-hidden="true" className="mark-icon size-7" strokeWidth={1.75} />
-        </button>
-      </Tooltip>
-      {open && (
-        <div
-          ref={menuRef}
-          id={menuId}
-          role="menu"
-          aria-label="More actions"
-          onKeyDown={(e) => {
-            const all = items()
-            const at = all.indexOf(document.activeElement as HTMLElement)
-            const to =
-              e.key === 'ArrowDown'
-                ? (at + 1) % all.length
-                : e.key === 'ArrowUp'
-                  ? (at - 1 + all.length) % all.length
-                  : e.key === 'Home'
-                    ? 0
-                    : e.key === 'End'
-                      ? all.length - 1
-                      : null
-            if (e.key === 'Tab') close(false)
-            if (to === null) return
-            e.preventDefault()
-            all[to]?.focus()
-          }}
-          className="absolute top-full right-0 z-30 mt-1 w-max rounded-xl border border-card-border bg-surface p-1.5 shadow-lg"
-        >
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            onClick={() => {
-              buttonRef.current?.focus()
-              setOpen(false)
-              setNoting(true)
-            }}
-            className="flex min-h-11 w-full items-center gap-2.5 rounded-lg pr-4 pl-3 text-left text-[14px] text-ink hover:bg-row hover:text-ink-strong focus-visible:bg-row"
-          >
-            <NotebookPen aria-hidden="true" className="size-4 text-icon-muted" strokeWidth={2} />
-            {note ? 'Edit your note' : 'Leave a note'}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            onClick={() => {
-              // Focus waits on the button, so it returns there when the form closes
-              buttonRef.current?.focus()
-              setOpen(false)
-              setReporting(true)
-            }}
-            className="flex min-h-11 w-full items-center gap-2.5 rounded-lg pr-4 pl-3 text-left text-[14px] text-ink hover:bg-row hover:text-ink-strong focus-visible:bg-row"
-          >
-            <Flag aria-hidden="true" className="size-4 text-icon-muted" strokeWidth={2} />
-            Report a problem
-          </button>
-        </div>
-      )}
+    <>
+      <ActionMenu
+        label="More actions"
+        className="text-brand"
+        actions={[
+          {
+            icon: NotebookPen,
+            label: note ? 'Edit your note' : 'Leave a note',
+            onSelect: () => setNoting(true),
+          },
+          { icon: Flag, label: 'Report a problem', onSelect: () => setReporting(true) },
+        ]}
+      />
       {reporting && <ReportDialog question={question} onClose={() => setReporting(false)} />}
       {noting && <NoteDialog question={question} note={note} onClose={() => setNoting(false)} />}
-    </div>
+    </>
   )
 }
 

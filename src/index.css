@@ -181,8 +181,8 @@ select {
 .app-workspace > .mx-auto:where(:not(.question-detail)) {
   max-width: 1120px;
 }
-/* Page titles; a question's own title sets its size. */
-.app-workspace h1:where(:not(.question-title)) {
+/* Page titles; a question's own title and the Progress greeting set their size. */
+.app-workspace h1:where(:not(.question-title, .page-greeting)) {
   font-size: 28px;
   line-height: 36px;
   letter-spacing: -0.035em;

@@ -228,7 +228,7 @@ export default function App() {
           <div className="tool-modebar">
             <button type="button" onClick={leaveLbo}>
               <ArrowLeft size={17} />
-              Question Bank
+              Questions
             </button>
             <span>Paper LBO</span>
           </div>

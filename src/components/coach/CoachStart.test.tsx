@@ -61,7 +61,7 @@ test('Chat is the general Coach: its starters, the attach action and send go to 
   await user.click(screen.getByRole('button', { name: 'Coach actions' }))
   expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
     'Add filesUpload from computer',
-    'Attach questionChoose from Question Bank',
+    'Attach questionChoose from Questions',
   ])
   await user.click(screen.getByRole('menuitem', { name: 'Attach question' }))
   expect(takeCoachRequest()).toEqual({ kind: 'attach' })

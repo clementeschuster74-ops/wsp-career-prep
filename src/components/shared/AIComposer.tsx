@@ -33,7 +33,7 @@ export type Action = { icon: LucideIcon; label: string; detail?: string; onClick
 export const attachQuestion = (onClick: () => void): Action => ({
   icon: BookOpen,
   label: 'Attach question',
-  detail: 'Choose from Question Bank',
+  detail: 'Choose from Questions',
   onClick,
 })
 
