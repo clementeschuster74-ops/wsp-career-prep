@@ -315,8 +315,8 @@
     },
     {
       "path": "resume/quality_review.py",
-      "sourceSha256": "01fc81d0597fb25a39edd53369bb0845aa60cb4ad71ea852379109a8fbe2c97c",
-      "packagedSha256": "01fc81d0597fb25a39edd53369bb0845aa60cb4ad71ea852379109a8fbe2c97c"
+      "sourceSha256": "22398b7bf6307f6228ee35db710b1aba15d7d1ccc1eb535c7e5988ac4173deb6",
+      "packagedSha256": "22398b7bf6307f6228ee35db710b1aba15d7d1ccc1eb535c7e5988ac4173deb6"
     }
   ]
 }
