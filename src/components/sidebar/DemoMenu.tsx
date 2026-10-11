@@ -47,11 +47,11 @@ export function DemoMenu() {
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'flex size-6 items-center justify-center rounded-md text-ink opacity-50 hover:opacity-100',
+          'flex size-11 items-center justify-center text-ink opacity-50 hover:opacity-100',
           open && 'opacity-100',
         )}
       >
-        <FlaskConical className="size-4" strokeWidth={1.75} />
+        <FlaskConical className="size-[22px]" strokeWidth={1.75} />
       </button>
       {open && (
         <div
