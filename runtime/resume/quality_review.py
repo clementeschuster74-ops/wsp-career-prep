@@ -14,6 +14,7 @@ import hashlib
 import json
 import re
 
+import ai_privacy
 import ai_service
 from resume_core import text_fragments
 
@@ -76,9 +77,10 @@ def review(resume: dict) -> dict:
         return _cache[key]
     for attempt in range(2):  # One more try when the model's JSON doesn't fit the schema.
         try:
-            payload = ai_service.responses_json(SCHEMA, {"field": FIELDS[field], "resume": fragments}, name="resume_quality",
-                                                instructions=INSTRUCTIONS.format(field=FIELDS[field]), max_output_tokens=4096,
-                                                reasoning_effort="low", timeout_seconds=60)
+            with ai_privacy.scope(resume):
+                payload = ai_service.responses_json(SCHEMA, {"field": FIELDS[field], "resume": fragments}, name="resume_quality",
+                                                    instructions=INSTRUCTIONS.format(field=FIELDS[field]), max_output_tokens=4096,
+                                                    reasoning_effort="low", timeout_seconds=60)
             result = {**validate(payload, fragments), "field": field}
             break
         except (ai_service.AIError, KeyError, TypeError, AttributeError, ValueError) as error:
