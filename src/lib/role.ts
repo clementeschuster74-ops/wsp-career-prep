@@ -26,11 +26,9 @@ export function setRole(next: Role) {
   listeners.forEach((l) => l())
 }
 
+export const currentRole = () => role
 export const useRole = () =>
-  useSyncExternalStore(
-    (l) => {
-      listeners.add(l)
-      return () => listeners.delete(l)
-    },
-    () => role,
-  )
+  useSyncExternalStore((l) => {
+    listeners.add(l)
+    return () => listeners.delete(l)
+  }, currentRole)

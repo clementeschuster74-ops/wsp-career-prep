@@ -99,8 +99,12 @@ test('unsupported voice reports capability while preserving the text path', asyn
       actions={[]}
     />,
   )
-  await userEvent.setup().click(screen.getByRole('button', { name: 'Start voice conversation' }))
-  expect(screen.getByRole('status')).toHaveTextContent('Voice is unavailable in this browser')
+  const voice = screen.getByRole('button', { name: 'Start voice conversation' })
+  // Kept in place, dimmed, with the reason as its description
+  expect(voice).toHaveAttribute('aria-disabled', 'true')
+  expect(voice).toHaveAccessibleDescription("Voice isn't available right now. You can keep typing.")
+  await userEvent.setup().click(voice)
+  expect(screen.getByRole('status')).toHaveTextContent("Voice isn't available right now")
   expect(talk).not.toHaveBeenCalled()
   expect(screen.getByRole('textbox')).toHaveValue('Draft stays')
   expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()

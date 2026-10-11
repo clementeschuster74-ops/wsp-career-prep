@@ -103,7 +103,7 @@
 .wsp-composer-controls .wsp-composer-mute[aria-pressed='true']:hover {
   filter: brightness(0.92);
 }
-.wsp-composer-controls button:disabled {
+.wsp-composer-controls button:is(:disabled, [aria-disabled='true']) {
   color: var(--color-muted);
   background: transparent;
   cursor: default;
@@ -204,10 +204,11 @@
   line-height: 20px;
   color: var(--color-muted);
 }
-/* No + menu: the field takes its column. */
+/* No + menu: its slot stays empty, so the field starts where it does in every other composer
+   (8px padding + the 44px + + the 8px gap). */
 .ai-composer.wsp-ai-composer:has(> .wsp-composer-more[hidden]) {
   grid-template-columns: minmax(0, 1fr) auto;
-  padding-left: 20px;
+  padding-left: 60px;
 }
 /* An attachment (a question attached in study): a row above the field, a Row Tint pill with the
    same 44px controls, and its answer under it once shown. */
@@ -333,8 +334,10 @@
   .ai-composer.wsp-ai-composer {
     grid-template-columns: 44px minmax(0, 1fr);
   }
+  /* The field has its own row here, so it starts at the padding either way. */
   .ai-composer.wsp-ai-composer:has(> .wsp-composer-more[hidden]) {
     grid-template-columns: minmax(0, 1fr);
+    padding-left: 8px;
   }
   .ai-composer.wsp-ai-composer textarea {
     grid-column: 1 / -1;

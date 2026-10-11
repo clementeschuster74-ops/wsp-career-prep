@@ -41,12 +41,17 @@ try {
     await assert.rejects(lstat(resolve(stage, 'node_modules', absent, 'package.json')), { code: 'ENOENT' }, absent);
   }
   await cp(resolve(root, 'dist-api'), resolve(stage, 'dist-api'), { recursive: true });
-  // Intercept all outbound calls in the child, including the real SDK transport.
-  const fakeProviders = `globalThis.fetch = async input => {
+  // Intercept all outbound calls in the child. DeepSeek answers with the smallest reply that fits the
+  // JSON Schema at the end of the system prompt (server/deepseek.ts askDeepSeekJson).
+  const fakeProviders = `const fill = s => s.type === 'object' ? Object.fromEntries((s.required ?? []).map(k => [k, fill(s.properties[k])]))
+    : s.type === 'array' ? [] : s.type === 'boolean' ? false : s.enum ? s.enum.at(-1) : 'Synthetic dependency check.';
+  globalThis.fetch = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : input);
-    if (url.hostname === 'api.anthropic.com') return Response.json({ id:'synthetic', type:'message', role:'assistant',
-      model:'synthetic', stop_reason:'end_turn', content:[{type:'text',text:JSON.stringify({reply:'Synthetic dependency check.'})}],
-      usage:{input_tokens:1,output_tokens:1} });
+    if (url.hostname === 'api.deepseek.com') {
+      const system = JSON.parse(init.body).messages[0].content;
+      const content = JSON.stringify(fill(JSON.parse(system.slice(system.lastIndexOf('\\n') + 1))));
+      return Response.json({ choices: [{ message: { content } }] });
+    }
     if (url.hostname === 'api.elevenlabs.io') return new Response(new ReadableStream({start(controller){
       controller.enqueue(new TextEncoder().encode('ID3')); controller.enqueue(new TextEncoder().encode('synthetic audio')); controller.close();
     }}), {headers:{'Content-Type':'audio/mpeg'}});
@@ -58,7 +63,7 @@ try {
   await new Promise(resolve => probe.close(resolve));
   const origin = `http://127.0.0.1:${port}`;
   api = spawn(process.execPath, ['--import', `data:text/javascript;base64,${Buffer.from(fakeProviders).toString('base64')}`, 'dist-api/server.mjs'], {
-    cwd: stage, env: { ...env, PORT: String(port), ANTHROPIC_API_KEY: 'synthetic-only', ELEVENLABS_API_KEY: 'synthetic-only', ELEVENLABS_VOICE_ID: 'synthetic' }, stdio: ['ignore', 'pipe', 'pipe'],
+    cwd: stage, env: { ...env, PORT: String(port), DEEPSEEK_API_KEY: 'synthetic-only', ELEVENLABS_API_KEY: 'synthetic-only', ELEVENLABS_VOICE_ID: 'synthetic' }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   let output = '', errors = '';
   api.stdout.on('data', value => { output += value; });
@@ -71,13 +76,13 @@ try {
   for (const route of ['/healthz', '/api/drill/status', '/api/voice/status']) assert.equal((await fetch(origin + route)).status, 200, route);
   const question = { q: 'Synthetic question?', a: 'Synthetic answer.', keyPoints: ['Synthetic point.'] };
   for (const [route, payload] of [
-    ['/api/drill', { kind: 'explain', question, history: [] }],
+    ['/api/drill', { kind: 'chat', question, points: [], history: [], text: 'Synthetic.' }],
     ['/api/session', { lesson: { title: 'Synthetic lesson', intro: '' }, syllabus: [], status: {}, current: null, focus: null, history: [], text: '' }],
     ['/api/interview', { kind: 'summary', role: 'Investment Banking', answers: [] }],
   ]) {
     const response = await fetch(origin + route, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify(payload) });
     assert.equal(response.status, 200, route + ': ' + errors);
-    assert.equal((await response.json()).reply, 'Synthetic dependency check.');
+    assert.match(await response.text(), /Synthetic dependency check\./);
   }
   const voice = await fetch(origin + '/api/voice', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify({ text: 'Synthetic voice.' }) });
   assert.equal(voice.status, 200);
@@ -85,7 +90,7 @@ try {
   assert.equal(await voice.text(), 'ID3synthetic audio');
   assert.equal((await fetch(origin + '/healthz', { headers: { Origin: 'https://foreign.example' } })).status, 403);
   assert.equal((await fetch(origin + '/missing')).status, 404);
-  console.log('Production-only API health, SDK-backed Study/drill/mock, streamed voice and origin guard passed with synthetic providers.');
+  console.log('Production-only API health, DeepSeek-backed Study/drill/mock, streamed voice and origin guard passed with synthetic providers.');
   console.log(JSON.stringify({ rootDependencyBytesBefore: await bytes(resolve(root, 'node_modules')), rootDependencyBytesAfter: await bytes(resolve(stage, 'node_modules')) }));
 } finally {
   if (api && api.exitCode === null) { api.kill('SIGTERM'); await once(api, 'exit'); }

@@ -545,7 +545,8 @@ export const newConversation = () => ({
   startedAt: Date.now(),
 })
 
-export const useProgress = () => useSyncExternalStore(subscribe, () => progress)
+export const currentProgress = () => progress
+export const useProgress = () => useSyncExternalStore(subscribe, currentProgress)
 
 // How a question's latest drill scored, out of 10 ("7/10"). Drills saved before scores were kept per
 // key point have no score to show; drilling again gives one. Undefined when it hasn't been drilled.

@@ -88,6 +88,20 @@ try {
     await page.locator('.coach-message[data-role="assistant"][data-status="complete"]').waitFor();
     await answer.getByRole('button', { name: 'Copy response', exact: true }).waitFor();
     assert.ok((await answer.innerText()).includes('Start with the cash flows. Then discount them.'));
+    // Regenerate replaces the answer in place; earlier versions stay behind the version arrows.
+    const assistants = page.locator('.coach-message[data-role="assistant"]');
+    for (const version of [2, 3]) {
+      await page.evaluate(() => { window.__streamTest.ready = false; });
+      await answer.getByRole('button', { name: 'Regenerate response', exact: true }).click();
+      await page.waitForFunction(() => window.__streamTest.ready);
+      await page.evaluate(version => window.__streamTest.push({ type: 'delta', text: `Regenerated answer ${version}.` }), version);
+      await page.getByText(`Regenerated answer ${version}.`, { exact: true }).waitFor();
+      assert.equal(await assistants.count(), 1, 'Regenerating shows one answer, never the old one beside it');
+      await page.evaluate(() => window.__streamTest.finish());
+      await answer.locator('.coach-response-versions').getByText(`${version} of ${version}`).waitFor();
+    }
+    await answer.getByRole('button', { name: 'Previous response version', exact: true }).click();
+    await answer.getByText('Regenerated answer 2.', { exact: true }).waitFor();
     await input.fill('Keep this unsent draft.');
     await page.locator('.coach-send').click();
     await page.locator('.coach-stop').waitFor();
@@ -98,7 +112,7 @@ try {
     assert.ok(await page.getByText('This partial response is retained.', { exact: true }).isVisible());
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    console.log(`PASS ${width}px ${theme}: readable incremental text, headings/list, stable reading position, reduced motion, completion actions, Stop/partial retention; synthetic stream only`);
+    console.log(`PASS ${width}px ${theme}: readable incremental text, headings/list, stable reading position, reduced motion, completion actions, in-place Regenerate with versions, Stop/partial retention; synthetic stream only`);
     await context.close();
   }
 } finally { await browser.close(); }

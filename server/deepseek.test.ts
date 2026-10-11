@@ -1,9 +1,12 @@
 // The shared DeepSeek call: strict JSON, schema-checked, retried once; no key means 503 and the
 // browser falls back to its scripted / rule-based turn. No provider requests are made.
 import { afterEach, expect, test, vi } from 'vitest'
+import { POST as drill } from '../api/drill/index.ts'
+import { GET as drillStatus } from '../api/drill/status.ts'
 import { POST as interview } from '../api/interview.ts'
 import { POST as session } from '../api/session.ts'
 import { askDeepSeekJson, matches } from './deepseek.ts'
+import { drillTurn, type DrillRequest } from './drill.ts'
 import { interviewTurn } from './interview.ts'
 import { sessionTurn, type SessionRequest } from './session.ts'
 
@@ -77,6 +80,51 @@ test('two bad replies throw, so the app falls back', async () => {
   await expect(askDeepSeekJson('Tutor.', 'x', SCHEMA)).rejects.toThrow('valid reply')
 })
 
+const DRILL: DrillRequest = {
+  kind: 'attempt',
+  question: { q: 'Walk me through a DCF.', a: 'Project FCF...', keyPoints: ['FCF', 'WACC'] },
+  attempt: 1,
+  final: false,
+  helped: false,
+  history: [],
+  answer: 'You project free cash flow.',
+}
+const SCORED = {
+  quality: 'partial',
+  results: ['hit', 'missed'],
+  notes: ['You explained FCF.', "You didn't mention WACC."],
+  fell_into_trap: false,
+  takeaway: 'You skipped the discount rate.',
+  missed: ['Discount at WACC.'],
+  reply: 'Good start. Give me the whole answer again, start to finish.',
+}
+
+test('drill scoring runs on the flash model and returns the parsed verdict', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  const fetch = vi.fn().mockResolvedValue(reply(SCORED))
+  vi.stubGlobal('fetch', fetch)
+  await expect(drillTurn(DRILL)).resolves.toEqual(SCORED)
+  const body = JSON.parse(fetch.mock.calls[0][1].body)
+  expect(body.model).toBe('deepseek-v4-flash')
+  expect(body.messages[1].content).toContain('Key points to score, in order:\n0. FCF\n1. WACC')
+})
+
+test('malformed drill JSON is retried, then the drill falls back (502)', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  const broken = { ...reply({}), text: async () => '{"choices":[{"message":{"content":"{oops"}}]}' }
+  const fetch = vi.fn().mockResolvedValue(broken)
+  vi.stubGlobal('fetch', fetch)
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const request = new Request('http://local/api/drill', {
+    method: 'POST',
+    body: JSON.stringify(DRILL),
+  })
+  const response = await drill(request)
+  expect(response.status).toBe(502)
+  expect(await response.text()).not.toMatch(/KEY|DEEPSEEK/)
+  expect(fetch).toHaveBeenCalledTimes(2)
+})
+
 test('mock scoring keeps its prompt rules; only the model call changed', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
   const fetch = vi.fn().mockResolvedValue(
@@ -142,7 +190,7 @@ test('study files reach the tutor fenced as the student’s material, capped, wi
   expect(input.match(/<file name=/g)).toHaveLength(3)
 })
 
-test('without a DeepSeek key, study and mock turns answer 503 and make no request', async () => {
+test('without a DeepSeek key, drill, study and mock turns answer 503 and make no request', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', '')
   const fetch = vi.fn()
   vi.stubGlobal('fetch', fetch)
@@ -152,7 +200,11 @@ test('without a DeepSeek key, study and mock turns answer 503 and make no reques
       body: '{}',
       headers: { 'Content-Type': 'application/json' },
     })
-  expect((await session(request())).status).toBe(503)
-  expect((await interview(request())).status).toBe(503)
+  for (const post of [drill, session, interview]) {
+    const response = await post(request())
+    expect(response.status).toBe(503)
+    expect(await response.text()).toBe('{}')
+  }
+  expect(await drillStatus().json()).toEqual({ ai: false })
   expect(fetch).not.toHaveBeenCalled()
 })

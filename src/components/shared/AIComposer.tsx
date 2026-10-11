@@ -22,6 +22,7 @@ import {
   type RefObject,
 } from 'react'
 import { addCoachFiles, COACH_FILE_ACCEPT, type CoachFile } from '@/lib/coachBridge'
+import { VOICE_UNAVAILABLE } from '@/lib/liveVoice'
 import { exit } from '@/lib/motion'
 import { speechSupported, useSpeech, useVoice, voiceSupported } from '@/lib/speech'
 import './AIComposer.css'
@@ -262,19 +263,18 @@ export function AIComposer({
               >
                 <Mic size={20} aria-hidden="true" />
               </button>
+              {/* Unavailable (this browser, or the server has no voice) it stays in place, dimmed,
+                  and says why on hover, focus and press. */}
               {onVoice && (
                 <button
                   key="voice"
                   type="button"
                   aria-label="Start voice conversation"
-                  title="Start voice conversation"
+                  title={voiceReady ? 'Start voice conversation' : VOICE_UNAVAILABLE}
+                  aria-disabled={!voiceReady || undefined}
                   disabled={disabled || busy}
                   onClick={() => {
-                    setNotice(
-                      voiceReady
-                        ? ''
-                        : 'Voice is unavailable in this browser. You can keep typing.',
-                    )
+                    setNotice(voiceReady ? '' : VOICE_UNAVAILABLE)
                     if (voiceReady) onVoice()
                   }}
                 >

@@ -51,6 +51,15 @@ export async function addCoachFiles(
   }
 }
 
+// The student's progress summary (./coachContext), which the Coach frame (same origin,
+// coach/embedded.js) reads for each chat request. Loaded on demand: it needs the question data.
+declare global {
+  interface Window {
+    wspCoachContext?: () => Promise<string>
+  }
+}
+window.wspCoachContext = () => import('./coachContext').then((m) => m.coachContext())
+
 let pending: CoachRequest | null = null
 const announce = () => window.dispatchEvent(new Event('wsp-coach-request'))
 

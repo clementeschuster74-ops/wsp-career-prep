@@ -1,16 +1,17 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { askClaude, type Turn } from '../server/claude.ts'
+import { askDeepSeekJson, DEEPSEEK_MODELS, type Turn } from '../server/deepseek.ts'
 
 // The QA agents: a simulated student who plays a persona, a judge who reviews a finished
 // transcript against a rubric, the rule checks that need no judgment, and the report. The student
-// and judge stay on Opus whatever DRILL_MODEL is, so a cheaper app model is never graded by itself.
-const QA_MODEL = 'claude-opus-5-5'
+// and judge stay on the expert model whatever DRILL_MODEL is, so a cheaper app model is never
+// graded by itself.
+const QA_MODEL = DEEPSEEK_MODELS.expert
 
 const STUDENT = `You are role-playing a student in a finance interview prep app, so the app's AI coach can be tested. Play the persona you're given exactly, including its mistakes; never break character or mention testing. You're speaking, not writing: plain words, no markdown, the way a real candidate talks.`
 
 // What the student says next, given their persona, what they know, and the conversation.
 export async function studentSays(persona: string, material: string, history: Turn[]) {
-  const { say } = await askClaude<{ say: string }>(
+  const { say } = await askDeepSeekJson<{ say: string }>(
     STUDENT,
     `Your persona: ${persona}
 
@@ -27,7 +28,6 @@ What do you say next? Reply with just your words.`,
       required: ['say'],
       additionalProperties: false,
     },
-    'low',
     QA_MODEL,
   )
   return say
@@ -39,7 +39,7 @@ export type Verdict = { pass: boolean; summary: string; issues: Issue[] }
 const JUDGE = `You are a meticulous QA reviewer for an AI coach in a finance interview prep app. You read one finished transcript, with the app's structured data for each coach turn, and check it against a rubric. Be specific and fair: flag real problems a candidate would notice or be misled by, quote the words at fault, and don't invent problems. Severity "major" means it breaks a rubric rule or would mislead or frustrate a real candidate; "minor" is a style nit. pass is true only when there are no major issues.`
 
 export async function judge(rubric: string, scenario: string, record: string): Promise<Verdict> {
-  return askClaude<Verdict>(
+  return askDeepSeekJson<Verdict>(
     JUDGE,
     `Rubric:\n${rubric}\n\nScenario being tested: ${scenario}\n\nTranscript:\n${record}`,
     {
@@ -65,7 +65,6 @@ export async function judge(rubric: string, scenario: string, record: string): P
       required: ['pass', 'summary', 'issues'],
       additionalProperties: false,
     },
-    'medium',
     QA_MODEL,
   )
 }
@@ -115,7 +114,7 @@ export function writeReport(suite: string, scenarios: Scenario[]) {
   const issueLine = (i: Issue) => `- **${i.severity}** · ${i.rule} · ${i.where}: ${i.detail}`
   const body = [
     `# QA: ${suite}`,
-    `${new Date().toLocaleString()} · app model ${process.env.DRILL_MODEL || 'claude-opus-5-5'} at ${process.env.DRILL_EFFORT || 'low'} effort, judge ${QA_MODEL} · ${scenarios.filter(ok).length} of ${scenarios.length} passed`,
+    `${new Date().toLocaleString()} · drill model ${process.env.DRILL_MODEL || DEEPSEEK_MODELS.flash}, judge ${QA_MODEL} · ${scenarios.filter(ok).length} of ${scenarios.length} passed`,
     '',
     '| Scenario | Result | Major | Minor |',
     '| --- | --- | --- | --- |',

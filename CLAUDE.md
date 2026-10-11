@@ -40,7 +40,7 @@ Bank). Ignore them.
     `curriculum.ts` hold role tiers, concept maps, study sessions and topic priorities (from the
     WSP Red Book).
   - `src/data/progress.ts` is everything the learner has done, kept in `localStorage`.
-- `server/` holds the AI prompts and Claude / ElevenLabs calls; `api/` wraps them as HTTP handlers
+- `server/` holds the AI prompts and DeepSeek / ElevenLabs calls; `api/` wraps them as HTTP handlers
   (bundled into `dist-api/` by `npm run build:api`). API keys stay server-side only.
 - `qa/` holds the AI QA agents (`npm run qa`, makes live Claude calls).
 - `resume-builder/` (Resume Builder frontend + local gateway), `coach/` (Coach release), and
@@ -73,8 +73,10 @@ Bank). Ignore them.
 - Browser checks (`scripts/check-*.mjs`, `resume-builder/check-*.mjs`, `coach/check-*.mjs`) use the
   Playwright in `.workspace-runtime/resume`, so start the workspace once first. Point them at the
   running workspace with `WSP_WORKSPACE_ORIGIN=http://127.0.0.1:<port from .workspace-port>`.
-- Keys go in `.env` (copy `.env.example`): `ANTHROPIC_API_KEY` for drills, study and mocks;
-  `ELEVENLABS_*` for voice. Without keys the app falls back to rule-based scoring and scripted replies.
+- Keys go in `.env` (copy `.env.example`): `DEEPSEEK_API_KEY` for all the app's AI (drills, study,
+  mocks, plan); `OPENAI_API_KEY` for GPT-Live voice only; `ELEVENLABS_*` for spoken audio. The
+  app never uses Anthropic API keys. Without keys it falls back to rule-based scoring and scripted
+  replies.
 - `npm run build:resume` / `npm run build:coach` refresh the packaged modules from their upstream
   checkouts outside this folder (`~/Desktop/render-deploy-wsp`, the "WSP - HTML" Coach release).
   Only run them when deliberately pulling upstream changes; nothing else needs those folders.
@@ -132,9 +134,10 @@ Analysis cost-vs-intelligence chart (2026). It shows the general direction, not 
   long context, tricky code, or a quality check against the cheaper model that it failed.
 - Avoid low effort on Opus or Sonnet: those settings fall below the Pareto line. Reserve
   xhigh/max on Opus/Sonnet for the hardest, rarest tasks.
-- This applies to the app's AI calls (`server/claude.ts`, `DRILL_MODEL`, `qa/`) and to Claude
-  Code subagents. Before changing a model in the app, compare `npm run qa` with
-  `DRILL_MODEL=<candidate>` against the current model (the QA student and judge stay on Opus).
+- This applies to Claude Code subagents. The app's own AI runs on DeepSeek only
+  (`DEEPSEEK_MODELS` in `server/deepseek.ts`: flash for drill scoring, expert for tutoring, mocks,
+  plan and the `qa/` agents). Before changing a model in the app, compare `npm run qa` with
+  `DRILL_MODEL=<candidate>` against the current model (the QA student and judge stay on expert).
   QA covers drills and study sessions only; check mock interviews by hand. Measured quality wins
   over this chart.
 

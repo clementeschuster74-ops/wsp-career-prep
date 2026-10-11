@@ -1,5 +1,4 @@
-import { transcript, type Turn } from './claude.js'
-import { askDeepSeekJson } from './deepseek.js'
+import { askDeepSeekJson, transcript, type Turn } from './deepseek.js'
 
 // Mock interviews: one interviewer working through a set of questions like a real interview. Unlike
 // a drill there's no coaching: each answer is scored quietly, the interviewer acknowledges it in a

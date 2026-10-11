@@ -329,12 +329,16 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               )}
               {turns.map((t, i) =>
                 t.from === 'coach' ? (
-                  <p key={i} className={`${arrived(i)} text-[16px] leading-[1.55] text-ink-strong`}>
+                  <p
+                    key={i}
+                    className={`${arrived(i)} wsp-conversation-message`}
+                    data-speaker="coach"
+                  >
                     {t.text}
                   </p>
                 ) : (
                   <div key={i} className={`${arrived(i)} flex justify-end`} data-speaker="student">
-                    <p className="max-w-[80%] rounded-lg bg-student px-4 py-2.5 text-[15px] leading-[1.45] whitespace-pre-line text-student-ink">
+                    <p className="wsp-conversation-message" data-speaker="student">
                       {t.text}
                     </p>
                   </div>

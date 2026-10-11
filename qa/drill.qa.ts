@@ -1,5 +1,5 @@
 import { drillTurn } from '../server/drill.ts'
-import type { Turn } from '../server/claude.ts'
+import type { Turn } from '../server/deepseek.ts'
 import { pickWording } from '@/data/drill'
 import { questionByNumber, type Question } from '@/data/questions'
 import {

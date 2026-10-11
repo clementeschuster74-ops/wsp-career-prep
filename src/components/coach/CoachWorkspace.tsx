@@ -165,7 +165,7 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
           ref={frame}
           src={`${origin}/coach/?view=${view}`}
           title={`${title} workspace`}
-          allow="microphone"
+          allow="microphone; clipboard-write; web-share"
           inert={!active || status !== 'ready'}
           aria-hidden={!active || status !== 'ready'}
           onLoad={synchronize}

@@ -305,7 +305,36 @@ assert.equal(mount.split(oldFirstQuestion).length, 2, 'Coach recovery question b
 const retrieverPath = resolve(source, 'src/services/bankQuestionRetriever.js');
 const retriever = await readFile(retrieverPath, 'utf8');
 assert.equal(retriever.split(RETRIEVER_ID_SEARCH[0]).length, 2, 'Coach question ID search boundary changed.');
-const replacements = new Map([[hostPath, adaptedHost], [voicePath, adaptedVoice], [sessionPath, adaptedSession],
+// Regenerate replaces the answer in place: the new answer streams as the next version of the one
+// it replaces (the old one stays behind the version arrows) instead of below it.
+const transcriptPath = resolve(source, 'src/features/coach/CoachTranscript.tsx');
+const transcript = await readFile(transcriptPath, 'utf8');
+assert.equal(sha256(transcript), '3f3e26433aa1957cbbe69e9c8e54c0290c29ce68af61a9acca36512fe8d078a4', 'Coach transcript source changed; review regenerate adaptation.');
+// Each version is its own message, so copy/share feedback never carries over to the next one.
+let adaptedTranscript = transcript;
+for (const [before, after] of [
+  ['        && message.status === "complete"\n', '        && ["complete", "sending", "streaming"].includes(message.status)\n'],
+  ['                  <CoachMessage\n', '                  <CoachMessage\n                    key={message.id}\n'],
+]) {
+  assert.equal(adaptedTranscript.split(before).length, 2, 'Coach regenerate boundary changed.');
+  adaptedTranscript = adaptedTranscript.replace(before, after);
+}
+// Copy (table, response, Share's fallback) falls back to the selection copy when the browser or its
+// embedder denies clipboard permission, and gives focus back to the button that copied.
+const clipboardPath = resolve(source, 'src/features/coach/coachClipboard.ts');
+let adaptedClipboard = await readFile(clipboardPath, 'utf8');
+assert.equal(sha256(adaptedClipboard), '0395d70ee37d09720eac182a36f27bbfe1b5a0defc966082453442df4ef3265a', 'Coach clipboard source changed; review copy fallback.');
+for (const [before, after] of [
+  ['    await navigator.clipboard.writeText(text);\n    return;\n',
+    '    if (await navigator.clipboard.writeText(text).then(() => true, () => false)) return;\n'],
+  ['  const field = document.createElement("textarea");\n',
+    '  const focused = document.activeElement as HTMLElement | null;\n  const field = document.createElement("textarea");\n'],
+  ['  field.remove();\n', '  field.remove();\n  focused?.focus({ preventScroll: true });\n'],
+]) {
+  assert.equal(adaptedClipboard.split(before).length, 2, 'Coach clipboard boundary changed.');
+  adaptedClipboard = adaptedClipboard.replace(before, after);
+}
+const replacements = new Map([[hostPath, adaptedHost], [voicePath, adaptedVoice], [sessionPath, adaptedSession], [transcriptPath, adaptedTranscript], [clipboardPath, adaptedClipboard],
   [composerPath, adaptedComposer], [appPath, adaptedApp], [packsPath, packs],
   [mountPath, mount.replace(oldFirstQuestion, () => `{${JSON.stringify(first.question)}}`)],
   [retrieverPath, retriever.replace(...RETRIEVER_ID_SEARCH)],

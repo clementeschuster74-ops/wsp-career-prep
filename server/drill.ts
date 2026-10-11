@@ -1,6 +1,4 @@
-import { askClaude, transcript, type Turn } from './claude.js'
-
-export { aiConfigured } from './claude.js'
+import { askDeepSeekJson, DEEPSEEK_MODELS, transcript, type Turn } from './deepseek.js'
 
 // The drill's "brain": one interviewer who asks a single question, judges each answer against its
 // key points, coaches one retry when the answer falls short, and closes with a spoken debrief. It
@@ -72,8 +70,15 @@ function questionBlock(q: QuestionIn) {
     .join('\n')
 }
 
+// Flash: quick structured judging the candidate is waiting on. DRILL_MODEL tries another model
+// (compare with `npm run qa` first).
 const ask = <T>(task: string, input: string, schema: Record<string, unknown>) =>
-  askClaude<T>(`${COACH}\n\n${task}`, input, schema)
+  askDeepSeekJson<T>(
+    `${COACH}\n\n${task}`,
+    input,
+    schema,
+    process.env.DRILL_MODEL || DEEPSEEK_MODELS.flash,
+  )
 
 export async function drillTurn(req: DrillRequest) {
   const q = questionBlock(req.question)
