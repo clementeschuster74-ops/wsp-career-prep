@@ -1,3 +1,4 @@
+import { STUDENT_NAME } from '@/lib/student'
 import { ArrowRight, Check, Info } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Role } from '@/data/curriculum'
@@ -31,9 +32,6 @@ import { cn } from '@/lib/utils'
 // how ready the student is for the role they're preparing for, from how they've drilled (see
 // data/readiness). Low scores themselves are found with the Question Bank's Score filter; this
 // page stays high level.
-
-// A placeholder until sign-in carries the student's own name.
-const STUDENT_NAME = 'John Doe'
 
 export function ReportCard() {
   const { path } = useLocation()

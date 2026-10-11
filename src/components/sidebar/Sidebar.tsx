@@ -5,18 +5,15 @@ import {
   Ellipsis,
   MessageSquareText,
   MessagesSquare,
-  Moon,
   Pin,
   PinOff,
   Search,
   SquarePen,
-  Sun,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import wspLogo from '@/assets/wsp-logo.svg'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
-import { useTheme } from '@/lib/theme'
 import { PAGES, type Page } from '@/data/nav'
 import { cn, relativeDay } from '@/lib/utils'
 import { useCoachChats } from '@/data/coachChats'
@@ -27,6 +24,7 @@ import { openCoach, pinCoachChat } from '@/lib/coachBridge'
 import { goTo } from '@/lib/coachMode'
 import { useLocation } from '@/lib/router'
 import { DemoMenu, showDemo } from './DemoMenu'
+import { ProfileMenu } from './ProfileMenu'
 import { PAGE_PATH } from '@/lib/routes'
 
 // The search shortcut (App.tsx takes ⌘K or Ctrl+K), labelled for this platform.
@@ -320,39 +318,12 @@ function RowSection({
   )
 }
 
-// The theme switch (and, for reviewers, demo progress), pinned below the sidebar.
+// The student's profile (with the theme inside it) and, for reviewers, demo progress, pinned below
+// the sidebar.
 function FooterRow({ collapsed }: { collapsed: boolean }) {
-  const [theme, setTheme] = useTheme()
-  const dark = theme === 'dark'
   return (
     <div className="sidebar-footer" aria-hidden={collapsed} inert={collapsed}>
-      <span aria-hidden="true" className="min-w-0 flex-1 truncate text-[13px] text-ink">
-        Dark theme
-      </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={dark}
-        aria-label="Dark theme"
-        onClick={() => setTheme(dark ? 'light' : 'dark')}
-        className="relative flex h-6 w-9 shrink-0 items-center rounded-full"
-      >
-        {/* The 20px track sits in a 24px-tall target */}
-        <span className="relative h-5 w-9 rounded-full bg-tab transition-colors">
-          <span
-            className={cn(
-              'absolute top-0.5 left-0.5 flex size-4 items-center justify-center rounded-full bg-surface text-icon-muted shadow-sm transition-transform',
-              dark && 'translate-x-4',
-            )}
-          >
-            {dark ? (
-              <Moon className="size-2.5" strokeWidth={2.5} />
-            ) : (
-              <Sun className="size-2.5" strokeWidth={2.5} />
-            )}
-          </span>
-        </span>
-      </button>
+      <ProfileMenu />
       {showDemo && <DemoMenu />}
     </div>
   )
