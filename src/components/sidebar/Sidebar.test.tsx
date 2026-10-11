@@ -201,7 +201,7 @@ test('a wide screen collapses to an icon rail that keeps the chat controls', asy
   )
   const toggle = screen.getByRole('button', { name: 'Collapse sidebar' })
   expect(toggle.textContent).toBe('')
-  const footer = screen.getByRole('switch', { name: 'Dark theme' }).closest('.sidebar-footer')!
+  const footer = document.querySelector('.sidebar-footer')!
   // Open, the rail's four chat controls; Search sits under New conversation with its shortcut
   // hint, and is the only way in: the header beside the logo has no search of its own on a wide
   // screen.
@@ -224,7 +224,7 @@ test('a wide screen collapses to an icon rail that keeps the chat controls', asy
   expect(rail).toContainElement(current)
   expect(current).toHaveAttribute('aria-current', 'page')
   expect(current.querySelector('.sidebar-label')).toHaveTextContent('AI Coach')
-  expect(screen.queryByRole('switch', { name: 'Dark theme' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /profile and settings$/ })).toBeNull()
   const chats = within(screen.getByRole('group', { name: 'Chats' })).getAllByRole('button')
   expect(chats.map((b) => b.querySelector('.sidebar-label')?.textContent)).toEqual(CONTROLS)
   await user.click(chats[0])

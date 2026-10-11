@@ -5,7 +5,15 @@ import { dayKey, practiceThisWeek } from '@/data/activity'
 import { mockTitle, mocksByDate, type MockInterview, type Progress } from '@/data/progress'
 import { replan } from '@/data/plan'
 import { ROLES, type Role } from '@/data/curriculum'
-import { daysUntil, MAX_BANK, setGoals, useGoals, WEEKLY_GOALS, type Goals } from '@/lib/goals'
+import {
+  daysUntil,
+  interviewLine,
+  MAX_BANK,
+  setGoals,
+  useGoals,
+  WEEKLY_GOALS,
+  type Goals,
+} from '@/lib/goals'
 import { setRole, useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
@@ -117,7 +125,7 @@ export function ThisWeek({ progress }: { progress: Progress }) {
               <div className="flex items-center gap-2">
                 <CalendarDays className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
                 {goals.interviewDate ? (
-                  <span>{countdown(goals.interviewDate, goals.bank)}</span>
+                  <span>{interviewLine(goals.interviewDate, goals.bank)}</span>
                 ) : (
                   <button
                     type="button"
@@ -135,21 +143,6 @@ export function ThisWeek({ progress }: { progress: Progress }) {
       </div>
     </Panel>
   )
-}
-
-function countdown(date: string, bank: string) {
-  const days = daysUntil(date)
-  const [y, m, d] = date.split('-').map(Number)
-  const when = new Date(y, m - 1, d).toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  })
-  const at = bank ? ` at ${bank}` : ''
-  if (days > 1) return `Interview${at} in ${days} days · ${when}`
-  if (days === 1) return `Interview${at} tomorrow · ${when}`
-  if (days === 0) return 'Interview today. Good luck.'
-  return `Your interview on ${when} has passed. Update the date.`
 }
 
 // What the plan is tailored to (the role, which is the app's one role setting, and the bank), then

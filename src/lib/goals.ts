@@ -57,3 +57,19 @@ export function daysUntil(date: string, now = Date.now()) {
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate())
   return Math.round((new Date(y, m - 1, d).getTime() - start.getTime()) / 86_400_000)
 }
+
+// The interview as one line: where, how soon and when (or that it has passed).
+export function interviewLine(date: string, bank: string) {
+  const days = daysUntil(date)
+  const [y, m, d] = date.split('-').map(Number)
+  const when = new Date(y, m - 1, d).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  })
+  const at = bank ? ` at ${bank}` : ''
+  if (days > 1) return `Interview${at} in ${days} days · ${when}`
+  if (days === 1) return `Interview${at} tomorrow · ${when}`
+  if (days === 0) return 'Interview today. Good luck.'
+  return `Your interview on ${when} has passed. Update the date.`
+}

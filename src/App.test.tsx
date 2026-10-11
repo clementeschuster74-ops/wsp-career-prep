@@ -226,21 +226,30 @@ test('sidebar collapses to an icon rail that still navigates, and expands again'
   const rail = within(screen.getByRole('navigation', { name: 'Main' }))
   // Its label stays in the item (shown as a tooltip on hover and focus)
   expect(rail.getByRole('button', { name: 'Questions' })).toHaveTextContent('Questions')
-  expect(screen.queryByRole('switch', { name: 'Dark theme' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /profile and settings$/ })).toBeNull()
   await user.click(rail.getByRole('button', { name: 'Questions' }))
   expect(rail.getByRole('button', { name: 'Questions' })).toHaveAttribute('aria-current', 'page')
   await user.click(screen.getByRole('button', { name: 'Expand sidebar' }))
-  expect(screen.getByRole('switch', { name: 'Dark theme' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /profile and settings$/ })).toBeInTheDocument()
 })
 
-test('the theme switch toggles dark mode on the page', async () => {
+test('the profile shows the role, switches it, and holds the theme switch', async () => {
   const user = userEvent.setup()
   render(<App />)
   const sidebar = within(screen.getByRole('complementary'))
   // No accounts in the prototype, so nothing implies one.
   expect(sidebar.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
-  expect(sidebar.queryByText('Scott')).not.toBeInTheDocument()
-  const toggle = sidebar.getByRole('switch', { name: 'Dark theme' })
+  const profile = sidebar.getByRole('button', {
+    name: 'John Doe, Investment Banking: profile and settings',
+  })
+  await user.click(profile)
+  const card = within(screen.getByRole('dialog', { name: 'Profile and settings' }))
+  expect(card.getByRole('radio', { name: 'Investment Banking' })).toHaveFocus()
+  await user.click(card.getByRole('radio', { name: 'Private Equity' }))
+  expect(profile).toHaveAccessibleName('John Doe, Private Equity: profile and settings')
+  expect(card.getByText('Preparing for Private Equity')).toBeInTheDocument()
+  await user.click(card.getByRole('radio', { name: 'Investment Banking' }))
+  const toggle = card.getByRole('switch', { name: 'Dark theme' })
   expect(toggle).toHaveAttribute('aria-checked', 'false')
   await user.click(toggle)
   expect(toggle).toHaveAttribute('aria-checked', 'true')
