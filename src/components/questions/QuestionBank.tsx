@@ -8,8 +8,9 @@ import {
   ChevronRight,
   Goal,
   LibraryBig,
+  Plus,
 } from 'lucide-react'
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { useRole } from '@/lib/role'
@@ -26,6 +27,8 @@ import { QuestionDetail, type Browsing } from '@/components/questions/QuestionDe
 import { QuestionRow } from '@/components/questions/QuestionRow'
 import { StudySets } from '@/components/questions/StudySets'
 import { YourList } from '@/components/questions/YourList'
+import { MyQuestionDialog } from '@/components/questions/MyQuestionDialog'
+import { primaryButton } from '@/components/shared/buttons'
 import {
   FilterButtons,
   FilterMenu,
@@ -35,7 +38,7 @@ import {
 import { ListSearch } from '@/components/shared/ListSearch'
 import { chaptersFor, type Chapter } from '@/data/curriculum'
 import { CONCEPTS, conceptsOf } from '@/data/focus'
-import { lastScore, scoreBandOf, useProgress } from '@/data/progress'
+import { isOwn, lastScore, ownQuestions, scoreBandOf, useProgress } from '@/data/progress'
 import { LIST_TIERS, SCORE_BANDS, SORTS, TAGS, type SortId, type Tag } from '@/data/questionMeta'
 import { tierOf, topicQuestionsFor, yourList, type ListTopic, type Tier } from '@/data/relevance'
 import {
@@ -63,16 +66,25 @@ export function QuestionBank({
   const role = useRole()
   const { path, params } = useLocation()
   const view = readQuestionView(params)
-  const open = questionByNumber(subpath(path, 'question-bank') ?? '')
+  // The student's own questions (MY-1…): in My questions, and in their topic's list if they gave one.
+  const own = useMemo(() => ownQuestions(progress.mine), [progress.mine])
+  const topicOf = (x: Question): Chapter | undefined =>
+    isOwn(x) ? progress.mine[x.id]?.topic : chapterOf(x)
+  const number = subpath(path, 'question-bank')?.toLowerCase()
+  const open = questionByNumber(number ?? '') ?? own.find((x) => x.number.toLowerCase() === number)
+  // My questions (list=mine) steps through them all; one without a topic is only there.
+  const mineView = open ? isOwn(open) && (!!view.mine || !topicOf(open)) : !!view.mine
+  const mineUrl = questionsUrl({ ...EMPTY_VIEW, mine: true })
+  const [adding, setAdding] = useState(false)
   // A bare /questions opens on your list (the questions that matter most for the role), and so
   // does list=yours, with its filters; a question opened from it keeps stepping through it.
   // Otherwise it's All questions.
-  const yours = open ? view.yours : view.yours || [...params.keys()].length === 0
+  const yours = !mineView && (open ? view.yours : view.yours || [...params.keys()].length === 0)
   const yoursUrl = questionsUrl({ ...EMPTY_VIEW, yours: true })
   // All questions shows one topic at a time (an old link's topic=all falls back to the default);
   // on your list a topic is a filter, null for every topic.
   const urlTopic = view.topic === 'all' ? null : view.topic
-  const chapter: Chapter = urlTopic ?? (open ? chapterOf(open) : 'Accounting')
+  const chapter: Chapter = urlTopic ?? (open && topicOf(open)) ?? 'Accounting'
   // Your list opens on the role's first topic; topic=all shows every topic.
   const fullList = yourList(role)
   const listTopic: Chapter | null = !yours
@@ -90,7 +102,7 @@ export function QuestionBank({
   const starredOnly = view.starred
   const sort: SortId = view.sort ?? 'number'
   // The view tabs' underline slides to what's selected.
-  const viewTabs = useIndicator<HTMLDivElement>(view.set ?? yours)
+  const viewTabs = useIndicator<HTMLDivElement>(view.set ?? (mineView ? 'mine' : yours))
   // Filter changes replace the history entry and go back to page 1.
   const update = (patch: Partial<QuestionView>) =>
     navigate(
@@ -123,8 +135,11 @@ export function QuestionBank({
     listScroll.current = null
   })
 
-  // Each topic's questions for the role: must-know, then essential, then the rest.
-  const topicQuestions = (c: Chapter) => topicQuestionsFor(role, c)
+  // Each topic's questions for the role: must-know, then essential, then the rest, then their own.
+  const topicQuestions = (c: Chapter) => [
+    ...topicQuestionsFor(role, c),
+    ...own.filter((x) => topicOf(x) === c),
+  ]
   const q = normalize(query.trim())
   // Whether a question passes a set of filters (the current ones, or them with a change).
   type Filters = Pick<QuestionView, 'tiers' | 'difficulties' | 'scores' | 'tags' | 'starred'>
@@ -152,9 +167,10 @@ export function QuestionBank({
             : 0
     // Asked counts up from most often; number, difficulty, and score count up from low.
     const up = by === 'asked' ? dir !== 'asc' : by === 'number' ? dir !== 'desc' : dir === 'asc'
-    // By number: topics in the role's order, then number within each.
+    // By number: topics in the role's order, then number within each (their own after the bank's).
     const byNumber = (a: Question, b: Question) =>
-      (byRole.indexOf(chapterOf(a)) - byRole.indexOf(chapterOf(b)) ||
+      (byRole.indexOf(topicOf(a)!) - byRole.indexOf(topicOf(b)!) ||
+        Number(isOwn(a)) - Number(isOwn(b)) ||
         a.number.localeCompare(b.number, undefined, { numeric: true })) *
       (by === 'number' && !up ? -1 : 1)
     return [...xs].sort((a, b) => {
@@ -260,7 +276,11 @@ export function QuestionBank({
     // Opened from another topic's search results, it browses that topic (same search and filters).
     navigate(
       questionsUrl(
-        yours ? { ...view, yours: true, topic: listTopicParam } : { ...view, topic: chapterOf(x) },
+        mineView
+          ? { ...EMPTY_VIEW, mine: true }
+          : yours
+            ? { ...view, yours: true, topic: listTopicParam }
+            : { ...view, topic: topicOf(x) ?? null },
         x.number,
       ),
       { state: { fromList: true } },
@@ -426,17 +446,22 @@ export function QuestionBank({
     const keep = (x: Question) => x.id === open.id || matches(x)
     const mine = sorted(scopeQuestions(keep))
     const fromYours = yours && mine.some((x) => x.id === open.id)
+    const fromMine = !fromSet && mineView
     const list = fromSet
       ? inSet
-      : fromYours
-        ? mine
-        : chapters.flatMap((c) => order(topicQuestions(c).filter(keep)))
+      : fromMine
+        ? own
+        : fromYours
+          ? mine
+          : chapters.flatMap((c) => order(topicQuestions(c).filter(keep)))
     const go = (x: Question, patch: Partial<QuestionView> = {}, keepState = true) => {
       const where = fromSet
         ? { set: view.set }
-        : fromYours
-          ? { yours: true, topic: listTopicParam, set: null }
-          : { yours: false, topic: chapter, set: null }
+        : fromMine
+          ? { mine: true, set: null }
+          : fromYours
+            ? { yours: true, topic: listTopicParam, set: null }
+            : { yours: false, topic: chapter, set: null }
       navigate(questionsUrl({ ...view, ...where, ...patch }, x.number), {
         replace: true,
         state: keepState ? historyState() : null,
@@ -451,27 +476,38 @@ export function QuestionBank({
         browsing={
           set && fromSet
             ? { scope: `Set: ${set.name}`, filters: [] }
-            : browsingFor((patch) => go(open, patch, false))
+            : fromMine
+              ? { scope: MINE, filters: [] }
+              : browsingFor((patch) => go(open, patch, false))
         }
-        topic={chapter}
+        topic={fromMine ? MINE : chapter}
         listFor={listFor}
         // Switching topic or showing all changes the list, so Back goes to that list, not the old one.
-        onSwitch={(t, x) => go(x, { topic: t, yours: false, set: null }, false)}
-        onShowAll={narrowed && !fromSet ? () => go(open, cleared, false) : undefined}
-        chapterOf={chapterOf}
+        onSwitch={(t, x) => go(x, { topic: t, yours: false, mine: false, set: null }, false)}
+        onShowAll={narrowed && !fromSet && !fromMine ? () => go(open, cleared, false) : undefined}
+        chapterOf={(x) => (fromMine ? MINE : (topicOf(x) ?? MINE))}
         onGo={(index) => go(list[index])}
         onBack={() =>
           historyState()?.fromList
             ? window.history.back()
             : navigate(
-                questionsUrl({
-                  ...view,
-                  ...(fromSet ? {} : fromYours ? { topic: listTopicParam } : { topic: chapter }),
-                  set: fromSet ? view.set : null,
-                }),
+                fromMine
+                  ? mineUrl
+                  : questionsUrl({
+                      ...view,
+                      ...(fromSet
+                        ? {}
+                        : fromYours
+                          ? { topic: listTopicParam }
+                          : { topic: chapter }),
+                      set: fromSet ? view.set : null,
+                    }),
               )
         }
-        onTopic={() => navigate(questionsUrl({ ...EMPTY_VIEW, topic: chapterOf(open) }))}
+        onTopic={() => {
+          const topic = topicOf(open)
+          navigate(topic ? questionsUrl({ ...EMPTY_VIEW, topic }) : mineUrl)
+        }}
         onOpenLesson={onOpenLesson}
       />
     )
@@ -555,28 +591,30 @@ export function QuestionBank({
       </div>
       {/* Your list first; everything, with topics and filters, behind it. The rail ends with the
           practice tool, a separate workspace, so it's a link at the far end, not a third tab. */}
-      <div className="mt-8 flex items-start justify-between gap-4 border-b border-card-border max-[700px]:mt-4">
+      <div className="mt-8 flex items-start justify-between gap-4 border-b border-card-border max-[700px]:mt-4 max-[360px]:gap-1">
         <div
           ref={viewTabs}
           role="tablist"
           aria-label="Questions"
           {...rovingTabs}
-          className="slide-indicator slide-underline flex gap-6 max-[360px]:gap-4"
+          className="slide-indicator slide-underline flex gap-6 max-[360px]:gap-2 max-[360px]:[&>button]:text-[13px]"
         >
           {[
             { label: 'Your list', on: yours, url: yoursUrl },
             {
               label: 'All questions',
-              on: !yours && view.set == null,
+              on: !yours && !mineView && view.set == null,
               url: questionsUrl({
                 ...view,
                 yours: false,
+                mine: false,
                 topic: chapter,
                 tiers: [],
                 page: 1,
                 set: null,
               }),
             },
+            { label: MINE, short: 'Mine', on: mineView, url: mineUrl },
             { label: 'Sets', on: view.set != null, url: questionsUrl({ ...EMPTY_VIEW, set: '' }) },
           ].map((t) => (
             <button
@@ -589,7 +627,17 @@ export function QuestionBank({
               onClick={() => (!t.on || view.set) && navigate(t.url)}
               className={viewTab(t.on)}
             >
-              {t.label}
+              {/* Four tabs and Paper LBO fit a phone with My questions as Mine */}
+              {t.short ? (
+                <>
+                  <span className="max-[480px]:sr-only">{t.label}</span>
+                  <span aria-hidden="true" className="min-[481px]:hidden">
+                    {t.short}
+                  </span>
+                </>
+              ) : (
+                t.label
+              )}
             </button>
           ))}
         </div>
@@ -600,11 +648,11 @@ export function QuestionBank({
           // A mouse resting on it starts loading the Paper LBO (App keeps it), so it is ready on the
           // click; not a touch scrolling past, keyboard focus, or a connection saving data.
           onPointerEnter={(e) => e.pointerType === 'mouse' && !saveData() && preloadLbo()}
-          className="-mb-px flex h-[43px] items-center gap-1.5 self-start pb-[14px] text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:text-ink-strong max-[400px]:min-w-11 max-[400px]:justify-end [&>svg]:text-icon-muted hover:[&>svg]:text-brand"
+          className="-mb-px flex h-[43px] items-center gap-1.5 self-start pb-[14px] text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:text-ink-strong max-[480px]:min-w-11 max-[480px]:justify-end [&>svg]:text-icon-muted hover:[&>svg]:text-brand"
         >
           <Calculator className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          {/* Beside three tabs on the narrowest phones, just its icon */}
-          <span className="max-[400px]:sr-only">Paper LBO</span>
+          {/* Beside four tabs on phones, just its icon */}
+          <span className="max-[480px]:sr-only">Paper LBO</span>
         </button>
       </div>
     </>
@@ -615,6 +663,54 @@ export function QuestionBank({
       <div className="question-bank mx-auto max-w-[1120px] pt-[47px] pb-16">
         {top}
         <StudySets setId={view.set} />
+      </div>
+    )
+
+  // My questions: their own, with the one way to add more (and what they're for, before any).
+  const addButton = (className: string) => (
+    <button
+      type="button"
+      onClick={() => setAdding(true)}
+      className={cn(primaryButton, 'min-h-11 shrink-0', className)}
+    >
+      <Plus aria-hidden="true" className="size-4 shrink-0" strokeWidth={2} />
+      Add question
+    </button>
+  )
+  if (mineView)
+    return (
+      <div className="question-bank mx-auto max-w-[1120px] pt-[47px] pb-16">
+        {top}
+        {own.length === 0 ? (
+          <div className="mx-auto mt-12 max-w-md text-center">
+            <p className="text-[15px] font-semibold text-ink-strong">
+              No questions of your own yet
+            </p>
+            <p className="mt-1.5 text-[13.5px] leading-normal text-card-body">
+              Add ones from your interviews or notes. They work like the bank’s: reveal the answer,
+              drill it with the Coach, mark it and leave notes.
+            </p>
+            {addButton('mx-auto mt-5 px-5 text-[14px]')}
+          </div>
+        ) : (
+          <>
+            <div className="mt-5 flex items-center justify-between gap-4">
+              <p className="text-[13px] text-card-body">
+                {own.length} {own.length === 1 ? 'question' : 'questions'}, private to you
+              </p>
+              {addButton('px-4 text-[13.5px]')}
+            </div>
+            <YourList
+              label={MINE}
+              role={role}
+              questions={own}
+              quickId={quickId}
+              onQuickToggle={setQuickId}
+              onOpen={openQuestion}
+            />
+          </>
+        )}
+        {adding && <MyQuestionDialog onClose={() => setAdding(false)} />}
       </div>
     )
 
@@ -924,6 +1020,8 @@ const saveData = () =>
   (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true
 const listSize = (list: ListTopic[]) =>
   list.reduce((n, t) => n + t.mustKnow.length + t.essential.length, 0)
+
+const MINE = 'My questions'
 
 // A list with nothing narrowed, for links that start fresh.
 const EMPTY_VIEW: QuestionView = {

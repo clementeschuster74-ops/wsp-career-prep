@@ -12,8 +12,10 @@ import {
   ListPlus,
   MessagesSquare,
   NotebookPen,
+  PenLine,
   SlidersHorizontal,
   Search,
+  Trash2,
   TriangleAlert,
   X,
 } from 'lucide-react'
@@ -31,7 +33,15 @@ import {
   type RefObject,
 } from 'react'
 import { CHAPTERS, type Chapter } from '@/data/curriculum'
-import { LIMITS, setNote, toggleStar, toggleTag, useProgress } from '@/data/progress'
+import {
+  LIMITS,
+  deleteMine,
+  setNote,
+  toggleStar,
+  toggleTag,
+  useProgress,
+  type MyQuestion,
+} from '@/data/progress'
 import { TAGS } from '@/data/questionMeta'
 import { DIFFICULTIES, numberOf, type Question } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
@@ -47,6 +57,8 @@ import { CoachMark } from '@/components/shared/CoachMark'
 import { DrillPanel } from './DrillPanel'
 import { DifficultyIcon, StarIcon, TAG_UI, ToggleChip, Tooltip, Wordings } from './MetaIcons'
 import { ReportDialog } from './ReportProblem'
+import { MyQuestionDialog } from './MyQuestionDialog'
+import { Confirm } from '@/components/report/ProgressMenu'
 import { AddToSetDialog } from './StudySets'
 
 // One question on its own page, as a study card. `list` is the filtered list the student opened it
@@ -86,14 +98,14 @@ export function QuestionDetail({
   list: Question[]
   index: number
   browsing: Browsing
-  // The topic being browsed, the same filters applied to any topic, and a way to open a question
-  // from another topic (which then becomes the list being browsed).
-  topic: Chapter
+  // The topic being browsed (or "My questions"), the same filters applied to any topic, and a way
+  // to open a question from another topic (which then becomes the list being browsed).
+  topic: string
   listFor: (topic: Chapter) => Question[]
   onSwitch: (topic: Chapter, question: Question) => void
   // Drops the filters but stays on this question; absent when nothing is filtered.
   onShowAll?: () => void
-  chapterOf: (q: Question) => Chapter
+  chapterOf: (q: Question) => string
   onGo: (index: number) => void
   onBack: () => void
   // All questions in the open question's topic, from the breadcrumb.
@@ -128,6 +140,7 @@ export function QuestionDetail({
   const fullId = useId()
   // The student's private note, written from the … menu; shown with the answer.
   const note = progress.notes[x.id] ?? ''
+  const own = !!progress.mine[x.id]
   const answerRef = useRef<HTMLDivElement>(null)
   const answerToggleRef = useRef<HTMLButtonElement>(null)
   const setRevealed = useCallback(
@@ -439,7 +452,7 @@ export function QuestionDetail({
                   <CoachMark className="mark-icon size-[30px]" />
                 </button>
               </Tooltip>
-              <MoreMenu question={x} note={note} />
+              <MoreMenu question={x} note={note} own={progress.mine[x.id]} onDeleted={onBack} />
             </div>
           </div>
 
@@ -546,8 +559,11 @@ export function QuestionDetail({
             question={x}
             startMode={drillMode}
             onClose={endDrill}
-            onOpenInCoach={() =>
-              openCoach({ kind: 'question', id: x.number, answerShown: revealed })
+            // The AI Coach knows only the bank's questions.
+            onOpenInCoach={
+              own
+                ? undefined
+                : () => openCoach({ kind: 'question', id: x.number, answerShown: revealed })
             }
             // The next question's drill starts the way they were answering (e.g. still talking).
             onNext={
@@ -563,7 +579,8 @@ export function QuestionDetail({
             onSwitchQuestion={(q) => {
               const at = list.findIndex((y) => y.id === q.id)
               if (at >= 0) onGo(at)
-              else onSwitch(chapterOf(q), q)
+              // The picker offers only the bank's questions, which each have a topic.
+              else onSwitch(chapterOf(q) as Chapter, q)
             }}
           />
         </CoachPanel>
@@ -717,11 +734,21 @@ function CoachPanel({
 }
 
 // "…" after the Coach: the question's tertiary actions, Leave a note, Add to set and Report a
-// problem, each opening its dialog over the page.
-function MoreMenu({ question, note }: { question: Question; note: string }) {
-  const [reporting, setReporting] = useState(false)
-  const [noting, setNoting] = useState(false)
-  const [adding, setAdding] = useState(false)
+// problem (on the student's own question, Edit and Delete instead), each opening its dialog over
+// the page.
+function MoreMenu({
+  question,
+  note,
+  own,
+  onDeleted,
+}: {
+  question: Question
+  note: string
+  own?: MyQuestion
+  onDeleted: () => void
+}) {
+  const [open, setOpen] = useState<'report' | 'note' | 'set' | 'edit' | 'delete' | null>(null)
+  const close = () => setOpen(null)
   return (
     <>
       <ActionMenu
@@ -731,15 +758,34 @@ function MoreMenu({ question, note }: { question: Question; note: string }) {
           {
             icon: NotebookPen,
             label: note ? 'Edit your note' : 'Leave a note',
-            onSelect: () => setNoting(true),
+            onSelect: () => setOpen('note'),
           },
-          { icon: ListPlus, label: 'Add to set…', onSelect: () => setAdding(true) },
-          { icon: Flag, label: 'Report a problem', onSelect: () => setReporting(true) },
+          { icon: ListPlus, label: 'Add to set…', onSelect: () => setOpen('set') },
+          ...(own
+            ? [
+                { icon: PenLine, label: 'Edit question', onSelect: () => setOpen('edit') },
+                { icon: Trash2, label: 'Delete question', onSelect: () => setOpen('delete') },
+              ]
+            : [{ icon: Flag, label: 'Report a problem', onSelect: () => setOpen('report') }]),
         ]}
       />
-      {reporting && <ReportDialog question={question} onClose={() => setReporting(false)} />}
-      {noting && <NoteDialog question={question} note={note} onClose={() => setNoting(false)} />}
-      {adding && <AddToSetDialog question={question} onClose={() => setAdding(false)} />}
+      {open === 'report' && <ReportDialog question={question} onClose={close} />}
+      {open === 'note' && <NoteDialog question={question} note={note} onClose={close} />}
+      {open === 'set' && <AddToSetDialog question={question} onClose={close} />}
+      {open === 'edit' && own && <MyQuestionDialog question={own} onClose={close} />}
+      {open === 'delete' && own && (
+        <Confirm
+          title={`Delete ${own.number}?`}
+          action="Delete"
+          onConfirm={() => {
+            deleteMine(own.id)
+            onDeleted()
+          }}
+          onClose={close}
+        >
+          It goes from this browser with your note, marks, sets and drill history on it.
+        </Confirm>
+      )}
     </>
   )
 }
@@ -901,10 +947,10 @@ function Contents({
   list: Question[]
   index: number
   browsing: Browsing
-  topic: Chapter
+  topic: string
   listFor: (topic: Chapter) => Question[]
   onSwitch: (topic: Chapter, question: Question) => void
-  chapterOf: (q: Question) => Chapter
+  chapterOf: (q: Question) => string
   onPick: (index: number) => void
   onClose: () => void
 }) {
@@ -917,7 +963,8 @@ function Contents({
   // Another topic can be looked at here without leaving this question until one is picked.
   const [shownTopic, setShownTopic] = useState(topic)
   const otherTopic = shownTopic !== topic
-  const shownList = otherTopic ? listFor(shownTopic) : list
+  // Only topics can be picked, so another one shown is always a topic.
+  const shownList = otherTopic ? listFor(shownTopic as Chapter) : list
   const items = shownList
     .map((x, i) => ({ x, i }))
     .filter(({ x }) => !starredOnly || progress.starred[x.id])
@@ -946,9 +993,10 @@ function Contents({
         <select
           aria-label="Topic"
           value={shownTopic}
-          onChange={(e) => setShownTopic(e.target.value as Chapter)}
+          onChange={(e) => setShownTopic(e.target.value)}
           className="mx-5 mb-2.5 h-9 rounded-lg border border-control-border bg-surface px-2.5 text-[13px] font-medium text-ink-strong"
         >
+          {!CHAPTERS.includes(topic as Chapter) && <option value={topic}>{topic}</option>}
           {CHAPTERS.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -1003,7 +1051,7 @@ function Contents({
                   ref={!otherTopic && i === index ? currentRef : undefined}
                   type="button"
                   aria-current={!otherTopic && i === index ? 'true' : undefined}
-                  onClick={() => (otherTopic ? onSwitch(shownTopic, x) : onPick(i))}
+                  onClick={() => (otherTopic ? onSwitch(shownTopic as Chapter, x) : onPick(i))}
                   className={cn(
                     'flex w-full gap-3 rounded-md px-2 py-2 text-left text-[13px] leading-snug transition-colors',
                     !otherTopic && i === index

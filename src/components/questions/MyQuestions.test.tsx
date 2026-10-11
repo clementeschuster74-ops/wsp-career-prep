@@ -1,0 +1,80 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import App from '@/App'
+import { resetProgress, saveMine } from '@/data/progress'
+import { questionByNumber, questionsByIds } from '@/data/questions'
+
+const main = () => within(screen.getByRole('main'))
+
+test('own questions can sit in a study set beside bank questions', () => {
+  resetProgress()
+  const mine = saveMine({ q: 'Why banks?', a: 'Because.', keyPoints: [], difficulty: 'easy' })
+  const bank = questionByNumber('ACC-1')!
+  expect(questionsByIds([bank.id, mine.id, 'my-99']).map((x) => x.number)).toEqual([
+    'ACC-1',
+    'MY-1',
+  ])
+})
+
+test('own questions: add, list in My questions and their topic, open, edit, delete', async () => {
+  resetProgress()
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions')
+  render(<App />)
+  await user.click(await screen.findByRole('tab', { name: 'My questions' }, { timeout: 10_000 }))
+  expect(window.location.search).toBe('?list=mine')
+  expect(main().getByText('No questions of your own yet')).toBeInTheDocument()
+
+  // Adding needs a wording and an answer, and says so
+  await user.click(main().getByRole('button', { name: 'Add question' }))
+  let dialog = within(screen.getByRole('dialog', { name: 'Add a question' }))
+  await user.click(dialog.getByRole('button', { name: 'Add question' }))
+  expect(dialog.getByLabelText('Question')).toHaveAccessibleDescription('Write the question.')
+  expect(dialog.getByLabelText('Question')).toHaveFocus()
+  await user.type(dialog.getByLabelText('Question'), 'Walk me through a DCF for a bank')
+  await user.type(dialog.getByLabelText('Answer'), 'Use a DDM: equity value from dividends.')
+  await user.type(dialog.getByLabelText(/^Key points/), 'Dividends{Enter}Cost of equity')
+  await user.selectOptions(dialog.getByLabelText('Difficulty'), 'hard')
+  await user.selectOptions(dialog.getByLabelText(/^Topic/), 'Valuation')
+  await user.click(dialog.getByRole('button', { name: 'Add question' }))
+  expect(screen.queryByRole('dialog', { name: 'Add a question' })).not.toBeInTheDocument()
+
+  const row = main().getByRole('button', { name: /Walk me through a DCF for a bank/ })
+  expect(row).toHaveTextContent('MY-1')
+  expect(main().getByText('1 question, private to you')).toBeInTheDocument()
+
+  // It's also in Valuation's list, labeled as theirs
+  window.history.replaceState(null, '', '/questions?topic=valuation')
+  window.dispatchEvent(new PopStateEvent('popstate'))
+  const inTopic = await main().findByRole('button', { name: /Walk me through a DCF for a bank/ })
+  expect(inTopic.closest('li')).toHaveTextContent('Yours')
+
+  // Opened from My questions, it's a normal question card at /questions/MY-1
+  window.history.replaceState(null, '', '/questions?list=mine')
+  window.dispatchEvent(new PopStateEvent('popstate'))
+  await user.click(await main().findByRole('button', { name: 'Open question MY-1' }))
+  expect(window.location.pathname).toBe('/questions/MY-1')
+  expect(main().getByRole('heading', { level: 1 })).toHaveTextContent(
+    'Walk me through a DCF for a bank',
+  )
+
+  // Edit and Delete in its … menu, instead of Report a problem
+  await user.click(main().getByRole('button', { name: 'More actions' }))
+  const menu = within(main().getByRole('menu', { name: 'More actions' }))
+  expect(menu.queryByRole('menuitem', { name: 'Report a problem' })).not.toBeInTheDocument()
+  await user.click(menu.getByRole('menuitem', { name: 'Edit question' }))
+  dialog = within(screen.getByRole('dialog', { name: 'Edit MY-1' }))
+  expect(dialog.getByLabelText(/^Key points/)).toHaveValue('Dividends\nCost of equity')
+  await user.clear(dialog.getByLabelText('Question'))
+  await user.type(dialog.getByLabelText('Question'), 'Value a bank')
+  await user.click(dialog.getByRole('button', { name: 'Save' }))
+  expect(main().getByRole('heading', { level: 1 })).toHaveTextContent('Value a bank')
+
+  // Deleting asks first, then goes back to My questions
+  await user.click(main().getByRole('button', { name: 'More actions' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Delete question' }))
+  const confirm = within(screen.getByRole('dialog', { name: 'Delete MY-1?' }))
+  await user.click(confirm.getByRole('button', { name: 'Delete' }))
+  await waitFor(() => expect(window.location.pathname).toBe('/questions'))
+  expect(await main().findByText('No questions of your own yet')).toBeInTheDocument()
+}, 30_000)
