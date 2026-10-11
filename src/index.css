@@ -619,8 +619,9 @@ select {
   margin-top: 28px;
 }
 /* AI Coach start (/coach), laid out like a chat app's: the header (title, a small Chat | Sessions
-   switch centred, the role), the greeting centred in the free space, then a short action list just
-   above the composer, which stays at the bottom where it sits in a conversation. */
+   switch centred, the role), then the greeting, its short action list and the composer, all on the
+   composer's column. Phones put the greeting under the header and the composer at the bottom, where
+   it stays in a conversation; wider screens centre the three as one block. */
 .coach-start {
   display: flex;
   flex-direction: column;
@@ -663,15 +664,27 @@ select {
   flex: 1;
   flex-direction: column;
 }
+/* The greeting and its actions; on phones they fill the space above the composer. */
 .coach-start-intro {
-  display: flex;
   flex: 1;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: 24px;
-  text-align: center;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding-top: 32px;
 }
-.app-workspace .coach-start-intro h2 {
+@media (min-width: 701px) and (min-height: 701px) {
+  .coach-start-body {
+    justify-content: center;
+  }
+  .coach-start-intro {
+    flex: none;
+  }
+}
+/* Left-aligned with the action rows' icons (their 14px inset), so the block keeps one edge. */
+.coach-start-greeting {
+  padding: 0 14px 20px;
+}
+.app-workspace .coach-start-greeting h2 {
   font-size: 28px;
   line-height: 36px;
   font-weight: 600;
@@ -679,9 +692,9 @@ select {
   text-wrap: balance;
   color: var(--color-ink-strong);
 }
-.coach-start-intro p {
+.coach-start-greeting p {
   max-width: 56ch;
-  margin: 10px auto 0;
+  margin-top: 8px;
   font-size: 14px;
   line-height: 1.5;
   text-wrap: pretty;
@@ -700,7 +713,7 @@ select {
    320px wide); pinned, the dock would cover the greeting, so there it scrolls with the page. */
 @media (max-height: 700px) {
   .coach-start-dock {
-    position: static;
+    position: relative;
   }
 }
 /* The empty composer stays one line: a placeholder too long for the field ends in an ellipsis. */
@@ -788,6 +801,10 @@ select {
   min-height: 24px;
   padding: 0 14px 4px;
 }
+.coach-actions-head:has(> .sr-only:only-child) {
+  min-height: 0;
+  padding: 0;
+}
 .coach-actions-head > :last-child:not(h2) {
   margin-left: auto;
 }
@@ -813,15 +830,8 @@ select {
   background: var(--color-row);
 }
 .coach-action-icon {
-  display: flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: var(--color-brand-soft);
-  color: var(--color-brand);
+  color: var(--color-icon-muted);
 }
 .coach-action-meta {
   display: block;
@@ -940,14 +950,16 @@ select {
   }
 }
 @media (max-width: 700px) {
+  /* The title and the role share the top row; the switch spans the row under them. Focus follows
+     that order where the browser supports it. */
   .coach-start-head {
     grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: 4px;
+    row-gap: 12px;
+    reading-flow: grid-rows;
   }
   .coach-start-head .coach-switch {
-    grid-row: 1;
+    grid-row: 2;
     grid-column: 1 / -1;
-    justify-self: center;
   }
   /* Wide enough for "Investment Banking" on one line from 390px; the select sizes to its longest role. */
   .coach-start-head .role-picker {
@@ -956,7 +968,7 @@ select {
   .coach-switch button {
     font-size: 16px;
   }
-  .app-workspace .coach-start-intro h2 {
+  .app-workspace .coach-start-greeting h2 {
     font-size: 24px;
     line-height: 32px;
   }
@@ -970,9 +982,13 @@ select {
 }
 @media (max-width: 359px) {
   .coach-start-head .role-picker {
+    grid-row: 2;
     grid-column: 1 / -1;
     justify-self: start;
     max-width: none;
+  }
+  .coach-start-head .coach-switch {
+    grid-row: 3;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1297,7 +1313,7 @@ select {
 .study-composer-dock {
   position: relative;
 }
-:is(.study-composer-dock, .mock-dock)::before {
+:is(.study-composer-dock, .mock-dock, .coach-start-dock)::before {
   content: '';
   position: absolute;
   inset: -24px 0 100%;
@@ -1549,7 +1565,7 @@ select {
   }
   /* The start screen's action rows rise in on its first view, 30ms apart where the browser can
      count them (CoachStart). */
-  .coach-start-dock[data-rise] .coach-actions li {
+  .coach-start-intro[data-rise] .coach-actions li {
     --enter-y: 8px;
     animation: wsp-enter var(--motion-disclosure) var(--motion-ease-out) backwards;
     animation-delay: calc((sibling-index() - 1) * 30ms);
