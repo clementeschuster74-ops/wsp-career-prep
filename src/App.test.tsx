@@ -807,7 +807,7 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   ).toBeInTheDocument()
   // Practice over time comes first, then one next step (unfinished work first, else the first
   // practice on the list)
-  const nextStep = screen.getByRole('region', { name: 'Next step' })
+  const nextStep = screen.getByRole('region', { name: 'Recommended next step' })
   expect(
     screen.getByRole('region', { name: 'Practice' }).compareDocumentPosition(nextStep) &
       Node.DOCUMENT_POSITION_FOLLOWING,

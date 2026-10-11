@@ -36,6 +36,7 @@ import { CHAPTERS, type Chapter } from '@/data/curriculum'
 import {
   LIMITS,
   deleteMine,
+  recordReveal,
   setNote,
   toggleStar,
   toggleTag,
@@ -147,6 +148,7 @@ export function QuestionDetail({
     (show: boolean) => {
       if (!show && answerRef.current?.contains(document.activeElement))
         answerToggleRef.current?.focus()
+      if (show) recordReveal(x.id)
       setShownFor(show ? x.id : null)
     },
     [x.id],

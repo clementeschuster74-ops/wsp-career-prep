@@ -10,6 +10,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 //   POST /api/drill         one drill turn (see server/drill.ts)
 //   POST /api/session       one study-session turn (see server/session.ts)
 //   POST /api/interview     one mock-interview turn (see server/interview.ts)
+//   POST /api/plan/next     Progress's recommended next step (see server/nextStep.ts)
 //   GET  /api/voice/status  whether the ElevenLabs voice is set up
 //   POST /api/voice         the interviewer's line as streamed MP3 (see server/voice.ts)
 // A hosted build would serve the same handler from a serverless function.
@@ -41,6 +42,20 @@ function drillApi(): Plugin {
           res.statusCode = 502
           res.end()
         }
+      })
+      // The hosted handler itself (the rest of /api/plan goes to the workspace gateway).
+      server.middlewares.use('/api/plan/next', async (req, res) => {
+        res.setHeader('Content-Type', 'application/json')
+        if (req.method !== 'POST') {
+          res.statusCode = 405
+          return res.end('{}')
+        }
+        const { POST } = await import('./api/plan/next.ts')
+        let raw = ''
+        for await (const chunk of req) raw += chunk
+        const reply = await POST(new Request('http://localhost/', { method: 'POST', body: raw }))
+        res.statusCode = reply.status
+        res.end(await reply.text())
       })
       server.middlewares.use('/api/interview', async (req, res) => {
         const { aiConfigured } = await import('./server/claude.ts')
@@ -127,7 +142,7 @@ function workspaceProxy() {
           upstream.setHeader('origin', target)
       }),
   }
-  // /api/drill, /api/session, /api/interview and /api/voice stay with drillApi() above, which runs
+  // /api/drill, /api/session, /api/interview, /api/plan/next and /api/voice stay with drillApi(), which runs
   // before the proxy.
   return Object.fromEntries(
     ['/api', '/coach-api', '/fonts', '/resume-builder/', '/coach/'].map((path) => [path, route]),
