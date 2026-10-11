@@ -3,17 +3,9 @@ import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { dayKey, practiceThisWeek } from '@/data/activity'
 import { mockTitle, mocksByDate, type MockInterview, type Progress } from '@/data/progress'
-import { replan } from '@/data/plan'
+import { saveGoals } from '@/data/plan'
 import { ROLES, type Role } from '@/data/curriculum'
-import {
-  daysUntil,
-  interviewLine,
-  MAX_BANK,
-  setGoals,
-  useGoals,
-  WEEKLY_GOALS,
-  type Goals,
-} from '@/lib/goals'
+import { daysUntil, interviewLine, MAX_BANK, useGoals, WEEKLY_GOALS, type Goals } from '@/lib/goals'
 import { setRole, useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
@@ -79,14 +71,8 @@ export function ThisWeek({ progress }: { progress: Progress }) {
   }
   // A new role, bank, date or weekly goal rebuilds the plan from that role's test.
   const save = (next: Goals, nextRole: Role) => {
-    const changed =
-      nextRole !== role ||
-      next.interviewDate !== goals.interviewDate ||
-      next.bank !== goals.bank ||
-      next.weeklyGoal !== goals.weeklyGoal
     setRole(nextRole)
-    setGoals(next)
-    if (changed) replan(nextRole, next, progress)
+    saveGoals(goals, next, nextRole, progress, nextRole !== role)
     close()
   }
   const done = practiceThisWeek(progress)

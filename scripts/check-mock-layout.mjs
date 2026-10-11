@@ -34,6 +34,7 @@ try {
       const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
       await context.addInitScript(theme => {
         if (!localStorage.getItem('theme')) localStorage.setItem('theme', theme);
+        sessionStorage.setItem('welcomed', '1');
       }, theme);
       const blocked = [];
       await context.route('**/*', route => {

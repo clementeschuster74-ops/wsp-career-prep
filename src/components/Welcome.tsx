@@ -1,0 +1,523 @@
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import wspLogo from '@/assets/wsp-logo.svg'
+import wspLogoDark from '@/assets/wsp-logo-dark.svg'
+import { primaryButton, quietButton } from '@/components/shared/buttons'
+import { ROLES } from '@/data/curriculum'
+import { saveGoals } from '@/data/plan'
+import { useProgress } from '@/data/progress'
+import { useGoals } from '@/lib/goals'
+import { cleanName, graphemes, NAME_MAX, setLearner, useLearner } from '@/lib/learner'
+import { play } from '@/lib/motion'
+import { setRole, useRole } from '@/lib/role'
+import { currentUrl } from '@/lib/router'
+import { PAGE_PATH } from '@/lib/routes'
+import { cn } from '@/lib/utils'
+
+// A landing moment before the app, once per tab, when it opens on Progress (a deep link, a
+// Progress link with a query, or a reload mid-task goes straight in). A new student gets the
+// landing, then a short setup: name, role and interview date, one at a time. Anyone who has used
+// the app before gets a welcome back, by name if they gave one.
+const SEEN = 'welcomed'
+
+function welcomeDue() {
+  try {
+    if (sessionStorage.getItem(SEEN)) return false
+  } catch {
+    // Storage can be blocked; then it shows on each landing.
+  }
+  const url = currentUrl()
+  return ['/', PAGE_PATH['report-card']].includes(url.pathname) && !url.search
+}
+
+// New means nothing saved yet: no name or skip, and no progress, goals or role from earlier use.
+function isNew(name: string, declined: boolean) {
+  if (name || declined) return false
+  try {
+    return !['question-progress', 'goals', 'role'].some((key) => localStorage.getItem(key))
+  } catch {
+    return true
+  }
+}
+
+export function Welcome({ children }: { children: ReactNode }) {
+  const [due, setDue] = useState(welcomeDue)
+  const { name, declined } = useLearner()
+  const [firstRun] = useState(() => isNew(name, declined))
+  const [started, setStarted] = useState(false)
+  const enter = () => {
+    try {
+      sessionStorage.setItem(SEEN, '1')
+    } catch {
+      // The app still opens; it may welcome again on the next landing.
+    }
+    setDue(false)
+  }
+  if (!due) return children
+  if (!firstRun) return <Return onEnter={enter} />
+  // The landing's Get started leads into setup; setup's first Back returns to it.
+  return started ? (
+    <Setup onEnter={enter} onLeave={() => setStarted(false)} />
+  ) : (
+    <Landing onStart={() => setStarted(true)} />
+  )
+}
+
+// The type: Display for the welcome itself, a smaller headline for each setup question, and the
+// line under them.
+const display =
+  'leading-[1.02] font-semibold tracking-[-0.04em] text-balance break-words hyphens-auto text-ink-strong'
+// The size goes first in cn(): after the line height, tailwind-merge would drop it.
+const displaySize = 'text-[clamp(52px,9vw,96px)]'
+const question =
+  'text-[clamp(34px,5vw,56px)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance text-ink-strong'
+const subline = 'max-w-[34ch] text-[clamp(18px,2vw,22px)] leading-snug text-card-body'
+const big = 'min-h-12 px-5 text-[15px] sm:px-6'
+// The quiet ones beside them (Skip, Not sure yet, Back) sit a little tighter.
+const small = cn(quietButton, 'min-h-12 px-4 text-[15px]')
+
+// The welcome's own full screen: the logo (and setup's step count) at the top, and the content
+// anchored a little below, so it stays put as the steps change.
+function Screen({ aside, children }: { aside?: ReactNode; children: ReactNode }) {
+  const screen = useRef<HTMLElement>(null)
+  // One calm fade in (none under reduced motion).
+  useLayoutEffect(() => play(screen.current, [{ opacity: 0 }, { opacity: 1 }], 'disclosure'), [])
+  return (
+    <main ref={screen} className="min-h-dvh bg-page px-4 pt-7 sm:px-8">
+      <div className="mx-auto w-full max-w-[760px]">
+        <div className="flex min-h-11 items-center justify-between gap-4">
+          <img src={wspLogo} alt="Wall Street Prep" className="h-5 w-fit dark:hidden" />
+          <img src={wspLogoDark} alt="Wall Street Prep" className="hidden h-5 w-fit dark:block" />
+          {aside}
+        </div>
+        <div className="mt-[clamp(32px,12vh,152px)] pb-8">{children}</div>
+      </div>
+    </main>
+  )
+}
+
+// The buttons under each step, pinned to the bottom of the screen when the step is taller than it
+// (a phone, or 200% zoom), so Continue is always in reach. The main action comes first and stays
+// in the same place on every step; Back sits at the end (its label hidden on narrow screens).
+function Actions({ back, children }: { back?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-2 bg-page py-4 sm:gap-3">
+      {children}
+      {back && <span className="ml-auto">{back}</span>}
+    </div>
+  )
+}
+
+// Focus on a screen's main button as it opens, without the ring a mouse user didn't ask for (the
+// ring still shows once they use the keyboard).
+function useQuietFocus<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  useEffect(() => ref.current?.focus({ focusVisible: false } as FocusOptions), [])
+  return ref
+}
+
+// "Welcome back, Clemente.": a long name steps the size down, and the full stop stays with the
+// name's last letter, so it never sits alone on a line.
+function Greeting({ lead, name }: { lead: string; name: string }) {
+  const letters = graphemes(name)
+  return (
+    <h1 className={cn(letters.length > 12 ? 'text-[clamp(40px,7vw,80px)]' : displaySize, display)}>
+      {lead}
+      {name && `, ${letters.slice(0, -1).join('')}`}
+      <span className="whitespace-nowrap">{letters.at(-1)}.</span>
+    </h1>
+  )
+}
+
+// Each step slides in from the side it comes from (a calm 12px), fading; none under reduced motion.
+function useStepIn(key: unknown, from: number) {
+  const ref = useRef<HTMLDivElement>(null)
+  const first = useRef(true)
+  useLayoutEffect(() => {
+    if (first.current) return void (first.current = false)
+    play(
+      ref.current,
+      [
+        { opacity: 0, transform: `translateX(${from * 12}px)` },
+        { opacity: 1, transform: 'none' },
+      ],
+      'disclosure',
+    )
+  }, [key])
+  return ref
+}
+
+// A placeholder until the full landing page lands: its Get started leads into setup.
+function Landing({ onStart }: { onStart: () => void }) {
+  const start = useQuietFocus<HTMLButtonElement>()
+  return (
+    <Screen>
+      <h1 className={cn(displaySize, display)}>Welcome to WSP Interview Prep.</h1>
+      <Actions>
+        <button
+          ref={start}
+          type="button"
+          onClick={onStart}
+          className={cn(primaryButton, big, 'gap-2')}
+        >
+          Get started
+          <ArrowRight className="size-4" strokeWidth={2} />
+        </button>
+      </Actions>
+    </Screen>
+  )
+}
+
+const STEPS = ['name', 'role', 'date', 'done'] as const
+// The three questions are counted; the finish isn't.
+const ASKED = 3
+
+function Setup({ onEnter, onLeave }: { onEnter: () => void; onLeave: () => void }) {
+  const [at, setAt] = useState(0)
+  const [from, setFrom] = useState(1)
+  const [name, setName] = useState('')
+  const step = STEPS[at]
+  const ref = useStepIn(at, from)
+  const go = (by: number) => {
+    if (at + by < 0) return onLeave()
+    setFrom(by)
+    setAt(at + by)
+  }
+  const back = (
+    <button
+      type="button"
+      onClick={() => go(-1)}
+      className={cn(small, 'gap-1.5 max-[400px]:px-3.5')}
+    >
+      <ArrowLeft className="size-4" strokeWidth={2} />
+      <span className="max-[400px]:sr-only">Back</span>
+    </button>
+  )
+  const counted = at < ASKED
+  return (
+    <Screen
+      aside={
+        // A quiet count, in the top bar so nothing moves when it goes
+        <div
+          className={cn('flex items-center gap-3', !counted && 'invisible')}
+          aria-hidden={!counted}
+        >
+          <span className="flex gap-1.5" aria-hidden="true">
+            {Array.from({ length: ASKED }, (_, i) => (
+              <span
+                key={i}
+                className={cn(
+                  'h-1.5 w-4 rounded-full transition-colors motion-reduce:transition-none sm:w-6',
+                  i <= at ? 'bg-meter' : 'bg-ink/10',
+                )}
+              />
+            ))}
+          </span>
+          <span className="text-[13px] whitespace-nowrap text-muted tabular-nums">
+            {Math.min(at + 1, ASKED)} of {ASKED}
+          </span>
+        </div>
+      }
+    >
+      <div ref={ref} key={step}>
+        {step === 'name' && (
+          <NameForm
+            initial={name}
+            onSave={(n) => {
+              setName(n)
+              go(1)
+            }}
+            other={
+              <button
+                type="button"
+                onClick={() => {
+                  setName('')
+                  go(1)
+                }}
+                className={small}
+              >
+                Skip
+              </button>
+            }
+            back={back}
+          />
+        )}
+        {step === 'role' && <RoleStep back={back} onNext={() => go(1)} />}
+        {step === 'date' && (
+          <DateStep
+            back={back}
+            onNext={() => {
+              // Setup is done: the name (or that it was skipped) is kept from here.
+              setLearner({ name, declined: !name })
+              go(1)
+            }}
+          />
+        )}
+        {step === 'done' && <Done name={name} back={back} onEnter={onEnter} />}
+      </div>
+    </Screen>
+  )
+}
+
+// The name, asked by setup and by Change name on the welcome back: the full name as typed,
+// trimmed and with repeated spaces collapsed, up to 24 characters as people count them.
+function NameForm({
+  initial,
+  onSave,
+  other,
+  back,
+}: {
+  initial: string
+  onSave: (name: string) => void
+  other: ReactNode
+  back?: ReactNode
+}) {
+  const [draft, setDraft] = useState(initial)
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (cleanName(draft)) onSave(cleanName(draft))
+      }}
+    >
+      <h1 className={question}>
+        <label htmlFor="learner-name">What should we call you?</label>
+      </h1>
+      <input
+        id="learner-name"
+        type="text"
+        autoComplete="given-name"
+        aria-describedby="learner-name-hint"
+        autoFocus
+        value={draft}
+        onChange={(e) => setDraft(graphemes(e.target.value).slice(0, NAME_MAX).join(''))}
+        className="mt-8 block h-12 w-80 max-w-full rounded-lg border border-control-border bg-surface px-4 text-[18px] text-ink-strong"
+      />
+      <p id="learner-name-hint" className="mt-3 text-[13px] text-muted">
+        Saved on this device only. You can change it here on the welcome screen next time.
+      </p>
+      <Actions back={back}>
+        <button type="submit" disabled={!cleanName(draft)} className={cn(primaryButton, big)}>
+          Continue
+        </button>
+        {other}
+      </Actions>
+    </form>
+  )
+}
+
+// The role, the same setting as the "Preparing for" picker: choosing one sets it.
+function RoleStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
+  const role = useRole()
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        onNext()
+      }}
+      // Enter on a choice goes on, as in a text field
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' || (e.target as HTMLInputElement).type !== 'radio') return
+        e.preventDefault()
+        onNext()
+      }}
+    >
+      <h1 id="role-question" className={question}>
+        What are you preparing for?
+      </h1>
+      <p className={cn(subline, 'mt-4')}>
+        It shapes your question list and your level. You can change it any time.
+      </p>
+      <div
+        role="radiogroup"
+        aria-labelledby="role-question"
+        className="mt-6 grid max-w-[560px] gap-1.5 sm:mt-8 sm:grid-cols-2 sm:gap-2"
+      >
+        {ROLES.map((r) => (
+          <label
+            key={r}
+            className={cn(
+              'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 text-[15px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus motion-reduce:transition-none sm:min-h-12',
+              r === role
+                ? 'border-brand bg-brand-soft font-medium text-brand'
+                : 'border-card-border bg-surface text-ink hover:bg-row',
+            )}
+          >
+            <input
+              type="radio"
+              name="role"
+              value={r}
+              aria-label={r}
+              checked={r === role}
+              autoFocus={r === role}
+              onChange={() => setRole(r)}
+              className="sr-only"
+            />
+            {/* The radio carries the name; this is what the eye reads */}
+            <span aria-hidden="true">{r}</span>
+            {r === role && <Check className="size-4 shrink-0" strokeWidth={2.25} />}
+          </label>
+        ))}
+      </div>
+      <Actions back={back}>
+        <button type="submit" className={cn(primaryButton, big)}>
+          Continue
+        </button>
+      </Actions>
+    </form>
+  )
+}
+
+// The interview date, the same one Progress counts down to (lib/goals), saved the same way (so a
+// study plan is rebuilt for it); optional, and Not sure yet clears it.
+function DateStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
+  const goals = useGoals()
+  const role = useRole()
+  const progress = useProgress()
+  const [date, setDate] = useState(goals.interviewDate ?? '')
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 10)
+  const save = (interviewDate: string | null) => {
+    saveGoals(goals, { ...goals, interviewDate }, role, progress)
+    onNext()
+  }
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (date) save(date)
+      }}
+    >
+      <h1 className={question}>
+        <label htmlFor="interview-date">When is your interview?</label>
+      </h1>
+      <p id="interview-date-hint" className={cn(subline, 'mt-4')}>
+        Progress counts down to it, and the placement test plans your weeks around it.
+      </p>
+      <input
+        id="interview-date"
+        type="date"
+        min={today}
+        aria-describedby="interview-date-hint"
+        autoFocus
+        value={date}
+        onChange={(e) => setDate(e.target.value)}
+        className="mt-8 block h-12 w-60 max-w-full rounded-lg border border-control-border bg-surface px-4 text-[18px] text-ink-strong"
+      />
+      <Actions back={back}>
+        <button type="submit" disabled={!date} className={cn(primaryButton, big)}>
+          Continue
+        </button>
+        <button type="button" onClick={() => save(null)} className={small}>
+          Not sure yet
+        </button>
+      </Actions>
+    </form>
+  )
+}
+
+function Done({ name, back, onEnter }: { name: string; back: ReactNode; onEnter: () => void }) {
+  const role = useRole()
+  const { interviewDate } = useGoals()
+  const day = interviewDate ? new Date(`${interviewDate}T00:00`) : null
+  // The year shows when it isn't this year's
+  const when = day?.toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: day.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
+  })
+  return (
+    <>
+      <Greeting lead="You’re set" name={name} />
+      <p className={cn(subline, 'mt-6')}>
+        Preparing for {role}.{when ? ` Interview on ${when}.` : ''}
+      </p>
+      <Actions back={back}>
+        <button
+          type="button"
+          autoFocus
+          onClick={onEnter}
+          className={cn(primaryButton, big, 'gap-2')}
+        >
+          Go to Progress
+          <ArrowRight className="size-4" strokeWidth={2} />
+        </button>
+      </Actions>
+    </>
+  )
+}
+
+// Every later landing: a welcome back, by name if there is one. Enter or Escape goes in; the
+// name can be added or changed here.
+function Return({ onEnter }: { onEnter: () => void }) {
+  const { name } = useLearner()
+  const [editing, setEditing] = useState(false)
+  // Back from Change name, focus returns to it; otherwise it starts on Let's go.
+  const [cameBack, setCameBack] = useState(false)
+  const ref = useStepIn(editing, editing ? 1 : -1)
+  const go = useQuietFocus<HTMLButtonElement>()
+  const cancel = () => {
+    setEditing(false)
+    setCameBack(true)
+  }
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing) return
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        if (editing) cancel()
+        else onEnter()
+      } else if (e.key === 'Enter' && !editing && !(e.target as Element).closest?.('button')) {
+        onEnter()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  })
+  return (
+    <Screen>
+      <div ref={ref} key={String(editing)}>
+        {editing ? (
+          <NameForm
+            initial={name}
+            onSave={(n) => {
+              setLearner({ name: n, declined: false })
+              onEnter()
+            }}
+            other={
+              <button type="button" onClick={cancel} className={small}>
+                Cancel
+              </button>
+            }
+          />
+        ) : (
+          <>
+            <Greeting lead="Welcome back" name={name} />
+            <p className={cn(subline, 'mt-6')}>Ready to get started?</p>
+            <Actions>
+              <button
+                ref={cameBack ? undefined : go}
+                type="button"
+                onClick={onEnter}
+                className={cn(primaryButton, big, 'gap-2')}
+              >
+                Let’s go
+                <ArrowRight className="size-4" strokeWidth={2} />
+              </button>
+              <button
+                type="button"
+                autoFocus={cameBack}
+                onClick={() => setEditing(true)}
+                className={small}
+              >
+                {name ? 'Change name' : 'Add your name'}
+              </button>
+            </Actions>
+          </>
+        )}
+      </div>
+    </Screen>
+  )
+}

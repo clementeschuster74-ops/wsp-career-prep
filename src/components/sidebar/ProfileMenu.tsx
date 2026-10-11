@@ -14,7 +14,7 @@ import { useDismiss } from '@/components/shared/ActionMenu'
 import { interviewLine, useGoals } from '@/lib/goals'
 import { exit } from '@/lib/motion'
 import { setRole, useRole } from '@/lib/role'
-import { STUDENT_INITIALS, STUDENT_JOINED, STUDENT_NAME, STUDENT_SCHOOL } from '@/lib/student'
+import { initials, STUDENT_JOINED, STUDENT_SCHOOL, useStudentName } from '@/lib/student'
 import { useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils'
 export function ProfileMenu() {
   const role = useRole()
   const goals = useGoals()
+  const name = useStudentName()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -46,15 +47,13 @@ export function ProfileMenu() {
         type="button"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-label={`${STUDENT_NAME}, ${role}: profile and settings`}
+        aria-label={`${name}, ${role}: profile and settings`}
         onClick={() => (open ? close(false) : setOpen(true))}
         className="profile-button"
       >
-        <Avatar />
+        <Avatar name={name} />
         <span className="min-w-0 flex-1 text-left">
-          <span className="block truncate text-[13px] font-medium text-ink-strong">
-            {STUDENT_NAME}
-          </span>
+          <span className="block truncate text-[13px] font-medium text-ink-strong">{name}</span>
           <span className="block truncate text-[12px] text-muted">{role}</span>
         </span>
         <ChevronUp
@@ -75,10 +74,8 @@ export function ProfileMenu() {
           className="profile-card"
         >
           <div className="flex items-center gap-3">
-            <Avatar large />
-            <p className="min-w-0 truncate text-[16px] font-semibold text-ink-strong">
-              {STUDENT_NAME}
-            </p>
+            <Avatar name={name} large />
+            <p className="min-w-0 truncate text-[16px] font-semibold text-ink-strong">{name}</p>
           </div>
           <ul className="mt-3.5 space-y-2 text-[14px] text-card-body">
             <Detail icon={Target}>Preparing for {role}</Detail>
@@ -135,7 +132,7 @@ function Detail({ icon: Icon, children }: { icon: LucideIcon; children: ReactNod
   )
 }
 
-function Avatar({ large = false }: { large?: boolean }) {
+function Avatar({ name, large = false }: { name: string; large?: boolean }) {
   return (
     <span
       aria-hidden="true"
@@ -144,7 +141,7 @@ function Avatar({ large = false }: { large?: boolean }) {
         large ? 'size-10 text-[14px]' : 'size-8 text-[12px]',
       )}
     >
-      {STUDENT_INITIALS}
+      {initials(name)}
     </span>
   )
 }
