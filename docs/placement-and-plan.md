@@ -6,7 +6,7 @@ interview date into a week-by-week plan; Progress shows the plan in the panels i
 ## 1. Entry point: the interview date
 
 - Once an interview date is set (Progress → This week → Edit goals) and there's no test for the
-  current role, Next step becomes "Take the placement test" (an unfinished mock interview or study
+  current role, the rule-based Recommended next step becomes "Take the placement test" (an unfinished mock interview or study
   session still comes first), and the date line in This week offers it too.
 - The plan runs from today to the interview date. Changing the date or the weekly goal rebuilds the
   plan from the same test results (no retake). Once the date has passed, the plan is hidden and the
@@ -79,8 +79,9 @@ interview date into a week-by-week plan; Progress shows the plan in the panels i
 
 ## 4. Where it shows (no new page or sidebar item)
 
-- **Next step:** the first unfinished item of this week's plan (a study session, or a drill opened
-  straight into the question).
+- **Recommended next step:** by the rules, the first unfinished item of this week's plan (a study
+  session, or a drill opened straight into the question). With an Anthropic key, Claude Haiku picks
+  one of the steps the app can open (`POST /api/plan/next`, `src/data/nextStep.ts`) and says why.
 - **This week:** the count against the weekly goal stays; under it, "Week 2 of 6 · Valuation,
   M&A". "View plan" opens a dialog with this week's items (done ones ticked), the weeks ahead,
   Update plan and Retake test.

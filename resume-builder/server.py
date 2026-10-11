@@ -243,7 +243,7 @@ class Handler(BaseHTTPRequestHandler):
             if not re.fullmatch(r'/coach-api/(?:coach(?:/[a-z-]+)?|books(?:/[A-Za-z0-9:._/-]+)?|study-playlists/(?:status|generate)|question-reports)', path):
                 return self.error(404, 'Unknown Coach endpoint.')
             return self.proxy(self.server.coach_port, self.path.replace('/coach-api/', '/api/', 1))
-        if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan|voice(?:/status)?)', path):
+        if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?|voice(?:/status)?)', path):
             return self.proxy(self.server.interview_port)
         if path.startswith(('/api/', '/fonts/')):
             return self.proxy()

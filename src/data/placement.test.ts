@@ -51,6 +51,7 @@ describe('study plan', () => {
     notes: {},
     mine: {},
     sets: {},
+    log: [],
     sessions: {},
     conversations: {},
     mocks: {},
