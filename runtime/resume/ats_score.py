@@ -21,7 +21,7 @@ FULL_HEADINGS, FULL_ENTRY_FIELDS, FULL_WORDS = 3, 6, 100
 SEASONS = {"spring": 3, "summer": 6, "fall": 9, "autumn": 9, "winter": 12}
 # Orders the two ends of a range; whether a date is readable at all is the importer's _DATE, the one rule for both.
 SINGLE_DATE = re.compile(
-    rf"(?:expected\s+)?(?:(?P<month>{MONTH_PATTERN})\.?(?:\s+|/)(?P<year>\d{{4}})|(?P<mm>\d{{1,2}})[/.](?P<mmyear>\d{{4}})|(?P<isoyear>\d{{4}})-(?P<iso>\d{{2}})"
+    rf"(?:expected\s+)?(?:(?P<month>{MONTH_PATTERN})\.?(?:\s+\d{{1,2}}(?:st|nd|rd|th)?,?)?(?:\s+|/)(?P<year>\d{{4}})|(?:\d{{1,2}}\.)?(?P<mm>\d{{1,2}})(?:/\d{{1,2}})?[/.](?P<mmyear>\d{{4}})|(?P<isoyear>\d{{4}})-(?P<iso>\d{{2}})"
     rf"|(?P<season>spring|summer|fall|autumn|winter)\s+(?P<seasonyear>\d{{4}})|(?P<only>\d{{4}}))", re.I)
 BAD_GLYPHS = re.compile(r"\(cid:\d+\)|�|[\ue000-\uf8ff]")
 # A part the importer couldn't read from the uploaded file is shown as such, never charged as missing: its rows keep
@@ -64,7 +64,8 @@ def _date_point(text: str) -> tuple[int, int | None] | None:
 def date_problem(text: str, today: date) -> str | None:
     """'not-a-date' unless this app's importer reads the whole text as a date; 'reversed' for a range that ends before it starts."""
     text = _norm(text)
-    if not _DATE.fullmatch(text):
+    # The importer reads a range whose start has no year ('Jun–Aug 2026') from the user's file, but many parsers split it apart.
+    if not _DATE.fullmatch(text) or re.match(rf"(?:{MONTH_PATTERN}\.?|spring|summer|fall|autumn|winter)\s*(?:-|to\b)", text, re.I):
         return "not-a-date"
     for cut in re.finditer(r"\s*(?:-|\bto\b|\buntil\b|\bthrough\b)\s*", text):  # '2022-09 - present' has dashes inside its dates too
         start, rest = _date_point(text[:cut.start()]), text[cut.end():]
@@ -138,7 +139,7 @@ def _sections(resume: dict, text: str, rows: list) -> dict:
     for section in sections:
         title = section.get("title", "").strip()
         key = _heading_key(title)
-        read, standard = bool(key) and key in lines, heading_kind(title) is not None
+        read, standard = bool(key) and key in lines, heading_kind(title, typos=False) is not None  # a misspelled heading is not standard
         ok = read and standard
         ok_count += ok
         cause = ("This section has no heading, so a parser can't tell what it holds" if not key
