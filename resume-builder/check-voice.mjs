@@ -95,8 +95,12 @@ try {
       const expand = page.getByRole('button', { name: 'Expand sidebar', exact: true });
       if (await expand.isVisible()) await expand.click();
       await page.locator('.sidebar-frame[data-resizing="false"]').waitFor();
+      // The theme switch lives in the sidebar's profile card.
+      await page.getByRole('button', { name: /profile and settings$/ }).click();
       const themeSwitch = page.getByRole('switch', { name: 'Dark theme' });
       if ((await themeSwitch.getAttribute('aria-checked') === 'true') !== (theme === 'dark')) await themeSwitch.click();
+      await page.keyboard.press('Escape');
+      await themeSwitch.waitFor({ state: 'detached' });
       await frame.locator(`html[data-wsp-theme="${theme}"]`).waitFor();
       for (const width of [1200, 390]) {
         if (width === 390) await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click();
@@ -166,7 +170,7 @@ try {
   check((await said(null)).content === 'Lead with the deal size.' && await input.inputValue() === '', 'Typing while voice is on runs a Coach turn and voice says the reply');
   await input.fill('Synthetic unsent draft stays here.');
   await page.getByRole('button', { name: 'Progress', exact: true }).click();
-  await page.getByRole('heading', { name: 'Progress', exact: true }).waitFor();
+  await page.locator('.report-title').waitFor();
   snapshot = await state();
   check(snapshot.tracks.every(track => track.stopped) && snapshot.audio.every(value => value === 'closed') && snapshot.peers.every(Boolean), 'Sidebar navigation releases all voice resources');
   await page.getByRole('button', { name: 'Resume Builder', exact: true }).click();

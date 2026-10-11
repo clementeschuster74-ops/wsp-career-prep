@@ -93,7 +93,7 @@ print("PASS: live native UI PDF/DOCX retain every paragraph, including the saved
   assert.ok(documentBefore.includes('Synthetic Integration Check'));
   if (await shell.getByRole('button', {name:/^(Menu|Expand sidebar)$/}).isVisible()) await shell.getByRole('button', {name:/^(Menu|Expand sidebar)$/}).click();
   await shell.getByRole('button', { name: 'Progress', exact: true }).click();
-  await shell.getByRole('heading', { name: 'Progress', exact: true }).waitFor();
+  await shell.locator('.report-title').waitFor();
   if (await shell.getByRole('button', {name:/^(Menu|Expand sidebar)$/}).isVisible()) await shell.getByRole('button', {name:/^(Menu|Expand sidebar)$/}).click();
   await shell.getByRole('button', { name: 'Resume Builder', exact: true }).click();
   await embedded.locator('#docs-host .superdoc-page').first().waitFor({ state: 'visible' });
