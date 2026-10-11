@@ -207,8 +207,7 @@ export function QuestionDetail({
     'flex h-11 items-center gap-2 rounded-full border text-[14px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40'
   const quiet = 'border-card-border-hover bg-surface text-ink-strong hover:bg-row'
   const brand = 'border-brand bg-brand font-semibold text-page hover:brightness-95'
-  const markButton =
-    'flex size-11 items-center justify-center rounded-full transition-colors hover:bg-row'
+  const markButton = 'flex size-11 items-center justify-center rounded-full transition-colors'
   return (
     <div className="question-detail mx-auto" data-coach={drilling || undefined}>
       <div className="question-main mx-auto flex min-h-screen w-full min-w-0 flex-col">
@@ -396,7 +395,7 @@ export function QuestionDetail({
                           on ? mark : 'text-icon-muted hover:text-ink-strong',
                         )}
                       >
-                        <Icon className="mark-icon size-[26px]" />
+                        <Icon className="mark-icon size-[30px]" />
                       </button>
                     </Tooltip>
                     {id === 'mastered' && (
@@ -411,7 +410,7 @@ export function QuestionDetail({
                             starred ? 'text-mark-star' : 'text-icon-muted hover:text-ink-strong',
                           )}
                         >
-                          <StarIcon className="mark-icon size-[26px]" />
+                          <StarIcon className="mark-icon size-[30px]" />
                         </button>
                       </Tooltip>
                     )}
@@ -433,7 +432,7 @@ export function QuestionDetail({
                     drilling && 'ring-[1.5px] ring-brand ring-inset',
                   )}
                 >
-                  <CoachMark className="size-[26px]" />
+                  <CoachMark className="mark-icon size-[28px]" />
                 </button>
               </Tooltip>
               <MoreMenu question={x} />
@@ -748,11 +747,11 @@ function MoreMenu({ question }: { question: Question }) {
             setOpen(true)
           }}
           className={cn(
-            'flex size-11 items-center justify-center rounded-full transition-colors hover:bg-row hover:text-ink-strong',
-            open ? 'bg-row text-ink-strong' : 'text-icon-muted',
+            'flex size-11 items-center justify-center rounded-full text-brand',
+            open && 'mark-open',
           )}
         >
-          <Ellipsis aria-hidden="true" className="size-6" strokeWidth={1.75} />
+          <Ellipsis aria-hidden="true" className="mark-icon size-7" strokeWidth={1.75} />
         </button>
       </Tooltip>
       {open && (
