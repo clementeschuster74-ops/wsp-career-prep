@@ -6,8 +6,8 @@ html[data-embedded-host], html[data-embedded-host] body { min-width: 0; }
 .workspace-tab { color: var(--muted); font-size: 13px; min-height: 44px; }
 .workspace-tab.is-active { color: var(--text); }
 .app-shell { --workspace-header-height: 48px; }
-html:is([data-embedded-host="coach"], [data-embedded-host="books"], [data-embedded-host="paper-lbo"]) .app-shell > .brand-strip { display: none; }
-html:is([data-embedded-host="coach"], [data-embedded-host="books"], [data-embedded-host="paper-lbo"]) .app-shell { --workspace-header-height: 0px; }
+html:is([data-embedded-host="coach"], [data-embedded-host="books"]) .app-shell > .brand-strip { display: none; }
+html:is([data-embedded-host="coach"], [data-embedded-host="books"]) .app-shell { --workspace-header-height: 0px; }
 .workspace-tab-indicator { background: var(--accent); }
 :root, [data-theme="light"] {
   --embedded-composer-ink: #1f242b;
@@ -120,7 +120,6 @@ html[data-embedded-host] .book-passage-composer :is(.book-passage-composer-contr
 #wsp-coach-voice-recovery p { margin: 0 0 12px; line-height: 1.5; }
 #wsp-coach-voice-recovery button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-3); color: var(--text); }
 /* The outer Question Bank breadcrumb owns the Paper LBO return action. */
-html[data-embedded-host="paper-lbo"] .paper-lbo-return { display: none; }
 
 /* Match the surrounding Interview Coach: one reading axis, restrained controls. */
 html[data-embedded-host="coach"] .coach-view.coach-history-enabled {
@@ -334,97 +333,4 @@ html[data-embedded-host] .coach-history-menu > button.danger {
 }
 /* Gemini live voice was removed; GPT-Live voice arrives with the rebuilt Coach. No dead button meanwhile. */
 [data-coach-voice-trigger] { display: none !important; }
-/* Paper LBO in the interview workspace's look: one wide hairline card. The title, New case and the
-   timer share the top row; the case reads as a tinted brief; the two estimates are figure-sized
-   fields with their unit beside the number; the solution leads with the returns. 44px targets. */
-html[data-embedded-host="paper-lbo"] .paper-lbo-practice { max-width: 960px; margin-inline: auto; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-work-surface {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: start;
-  border: 1px solid var(--line); border-radius: 14px; padding: 36px 44px 40px; background: var(--surface);
-}
-html[data-embedded-host="paper-lbo"] .paper-lbo-work-surface > * { grid-column: 1 / -1; min-width: 0; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-header { grid-column: 1; grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-timer { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; color: var(--muted); font-size: 13px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-heading-group h2 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.025em; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-timer-reading { display: flex; align-items: baseline; gap: 8px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-timer time { color: var(--text); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-narrative {
-  max-width: none; margin: 24px 0 0; padding: 20px 24px; border-radius: 10px; background: var(--surface-2);
-  font-size: 18px; line-height: 1.65; text-wrap: pretty;
-}
-html[data-embedded-host="paper-lbo"] .paper-lbo-narrative strong { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-practice :is(.paper-lbo-actions, .paper-lbo-result-actions, .paper-lbo-prompt-actions) { display: flex; flex-wrap: wrap; gap: 10px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-practice :is(.paper-lbo-actions, .paper-lbo-result-actions, .paper-lbo-prompt-actions, .paper-lbo-toolbar, .paper-lbo-timer) button {
-  min-width: 0; min-height: 44px; border-radius: 8px; padding: 0 20px; font-size: 14.5px; font-weight: 500;
-}
-html[data-embedded-host="paper-lbo"] .paper-lbo-practice :is(.paper-lbo-actions, .paper-lbo-result-actions, .paper-lbo-prompt-actions) button:not(.ghost) {
-  border: 0; background: var(--action); color: var(--action-ink);
-}
-html[data-embedded-host="paper-lbo"] .paper-lbo-practice :is(.paper-lbo-actions, .paper-lbo-result-actions, .paper-lbo-prompt-actions) button:not(.ghost):hover { background: var(--action-hover); }
-html[data-embedded-host="paper-lbo"] .paper-lbo-practice :is(.paper-lbo-actions, .paper-lbo-prompt-actions, .paper-lbo-toolbar, .paper-lbo-timer) button.ghost {
-  border: 1px solid var(--line-strong); background: var(--surface); color: var(--text);
-}
-html[data-embedded-host="paper-lbo"] .paper-lbo-practice :is(.paper-lbo-actions, .paper-lbo-prompt-actions, .paper-lbo-toolbar, .paper-lbo-timer) button.ghost:hover { background: var(--surface-3); }
-html[data-embedded-host="paper-lbo"] :is(.paper-lbo-toolbar, .paper-lbo-timer) button.ghost { padding: 0 16px; font-size: 13.5px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-estimates { margin-top: 32px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-fields { gap: 20px 24px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-field label { margin-bottom: 8px; font-size: 13.5px; font-weight: 500; color: var(--text); }
-html[data-embedded-host="paper-lbo"] .paper-lbo-field input {
-  min-height: 60px; border: 1px solid var(--border-control); border-radius: 10px; background: var(--surface);
-  padding: 0 64px 0 18px; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
-  transition: border-color 120ms, box-shadow 120ms;
-}
-html[data-embedded-host="paper-lbo"] .paper-lbo-field input:focus { border-color: var(--focus-ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 22%, transparent); outline: none; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-input-unit {
-  /* A divided suffix slot, so × reads as the multiple's unit and not as a clear button. */
-  display: flex; align-items: center; top: 14px; bottom: 14px; transform: none; translate: none; line-height: 1; inset-inline-end: 0; width: 52px; justify-content: center;
-  border-inline-start: 1px solid var(--line); color: var(--muted); font-size: 18px; font-weight: 500; pointer-events: none;
-}
-html[data-embedded-host="paper-lbo"] :is(.paper-lbo-input-hint, .paper-lbo-field-error) { margin-top: 8px; font-size: 12.5px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-input-hint { color: var(--muted); }
-html[data-embedded-host="paper-lbo"] .paper-lbo-model-notes { margin-top: 24px; border-block: 1px solid var(--line); }
-html[data-embedded-host="paper-lbo"] .paper-lbo-practice summary { min-height: 48px; padding: 14px 28px 14px 0; font-size: 14px; font-weight: 600; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-practice summary::before,
-html[data-embedded-host="paper-lbo"] .paper-lbo-practice summary::after { width: 12px; height: 1.5px; color: var(--muted); }
-html[data-embedded-host="paper-lbo"] .paper-lbo-practice summary:hover { text-decoration: none; color: var(--text); }
-html[data-embedded-host="paper-lbo"] .paper-lbo-model-notes p { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
-html[data-embedded-host="paper-lbo"] .paper-lbo-actions { margin-top: 24px; }
-html[data-embedded-host="paper-lbo"] :is(.paper-lbo-storage-message, .paper-lbo-replace-prompt) { border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-result:focus { outline: none; } /* focus lands here to announce the solution; it is not a control */
-html[data-embedded-host="paper-lbo"] .paper-lbo-result { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
-html[data-embedded-host="paper-lbo"] .paper-lbo-result h3 { font-size: 13px; font-weight: 600; color: var(--muted); }
-html[data-embedded-host="paper-lbo"] .paper-lbo-result-summary { font-size: 13.5px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-returns { gap: 16px 24px; margin-block: 12px 20px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-returns p { font-size: 13px; color: var(--muted); }
-html[data-embedded-host="paper-lbo"] .paper-lbo-returns strong { color: var(--text); font-size: 44px; line-height: 52px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-grade { gap: 12px 24px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-grade p { padding: 10px 14px; border-radius: 0 8px 8px 0; background: var(--surface-2); font-size: 13.5px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-grade strong { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-grade span { font-weight: 600; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-solution-part h4 { margin-bottom: 8px; font-size: 13.5px; font-weight: 600; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-calculations > div { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-calculations dd { font-weight: 600; font-variant-numeric: tabular-nums; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-calculations .paper-lbo-subtotal { margin-top: 0; border-bottom: 0; }
-html[data-embedded-host="paper-lbo"] :is(.paper-lbo-cash-note, .paper-lbo-return-equations p, .paper-lbo-return-formula) { font-size: 13.5px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-sensitivity > p { font-size: 13.5px; color: var(--muted); }
-html[data-embedded-host="paper-lbo"] .paper-lbo-sensitivity-table { border-color: var(--line); border-radius: 10px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-sensitivity table { min-width: 34rem; font-size: 13px; font-variant-numeric: tabular-nums; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-sensitivity th { padding: 12px; font-weight: 600; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-sensitivity td button { min-height: 76px; padding: 12px 8px; font-size: 12.5px; color: var(--muted); }
-html[data-embedded-host="paper-lbo"] .paper-lbo-sensitivity td button strong { color: var(--text); font-size: 16px; font-weight: 600; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-sensitivity td button:is(.is-base, [aria-pressed="true"]) { outline: 2px solid var(--accent); outline-offset: -2px; }
-html[data-embedded-host="paper-lbo"] .paper-lbo-base-label { font-size: 12px; font-weight: 600; }
-@media (width <= 760px) {
-  html[data-embedded-host="paper-lbo"] .paper-lbo-work-surface { padding: 20px; }
-  html[data-embedded-host="paper-lbo"] .paper-lbo-header { grid-column: 1 / -1; }
-  html[data-embedded-host="paper-lbo"] .paper-lbo-timer { grid-column: 1 / -1; grid-row: auto; order: 9; margin-top: 16px; flex-wrap: wrap; }
-  html[data-embedded-host="paper-lbo"] .paper-lbo-heading-group h2 { font-size: 24px; line-height: 30px; }
-  html[data-embedded-host="paper-lbo"] .paper-lbo-narrative { margin-top: 16px; padding: 16px; font-size: 16px; }
-  html[data-embedded-host="paper-lbo"] .paper-lbo-returns strong { font-size: 34px; line-height: 40px; }
-  html[data-embedded-host="paper-lbo"] .paper-lbo-practice :is(.paper-lbo-actions, .paper-lbo-result-actions) button { flex: 1 1 140px; }
-}
-@media (width <= 380px) {
-  html[data-embedded-host="paper-lbo"] .paper-lbo-work-surface { padding: 16px; }
-  html[data-embedded-host="paper-lbo"] .paper-lbo-field input { font-size: 20px; }
-}
-@media (prefers-reduced-motion: reduce) { html[data-embedded-host="paper-lbo"] .paper-lbo-field input { transition: none; } }
+

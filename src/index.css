@@ -344,18 +344,6 @@ select {
 .app-workspace[data-ask] > .module-workspace {
   height: calc(100dvh - var(--app-nav-height, 0px) - var(--interview-header-height));
 }
-/* The Paper LBO fills what Questions' title and tabs leave of the screen; on a short one (a
-   landscape phone, 200% zoom) it keeps a usable height and the page scrolls. */
-.app-workspace[data-tool] {
-  display: flex;
-  flex-direction: column;
-}
-.app-workspace[data-tool] > .module-workspace {
-  flex: 1 0 auto;
-  height: auto;
-  min-height: 420px;
-}
-
 /* The interview owns its scroll area beneath the workspace's persistent mode bar. */
 .app-workspace > .mock-stage {
   max-width: 820px;

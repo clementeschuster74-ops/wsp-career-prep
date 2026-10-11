@@ -1,5 +1,5 @@
 (() => {
-  const views = new Set(['coach', 'practice', 'paper-lbo', 'library', 'progress', 'settings']);
+  const views = new Set(['coach', 'practice', 'library', 'progress', 'settings']);
   let desiredView = new URL(location.href).searchParams.get('view') || 'coach';
   if (!views.has(desiredView)) desiredView = 'coach';
   let hostView = desiredView;
@@ -9,7 +9,6 @@
   let checkedInitialHistory = false;
   let historyPreference = null;
   let restoreHostFocus = null;
-  let paperLaunchRequested = false;
   let responseMenu = null;
   document.documentElement.dataset.embeddedHost = hostView;
   let revealPending = false;
@@ -89,23 +88,9 @@
     if (!shell) return;
     document.documentElement.dataset.embeddedView = desiredView;
     document.documentElement.dataset.embeddedHost = hostView;
-    const button = document.querySelector(`.workspace-tab[data-view="${desiredView === 'paper-lbo' ? 'practice' : desiredView}"]`);
+    const button = document.querySelector(`.workspace-tab[data-view="${desiredView}"]`);
     if (button && !button.disabled && button.getAttribute('aria-current') !== 'page') button.click();
     if (desiredTheme && shell.dataset.theme !== desiredTheme) document.querySelector('.brand-row .theme-switch')?.click();
-    if (desiredView === 'paper-lbo') {
-      const paper = document.querySelector('.paper-lbo-practice');
-      if (!paper) {
-        const launcher = document.querySelector('.paper-lbo-launcher');
-        if (launcher && !paperLaunchRequested) { paperLaunchRequested = true; launcher.click(); }
-        return;
-      }
-      const back = paper.querySelector('.paper-lbo-return button');
-      if (back) {
-        back.setAttribute('aria-label', 'Back to questions');
-        const label = [...back.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
-        if (label && label.textContent !== 'Back to questions') label.textContent = 'Back to questions';
-      }
-    }
     tailorCoach();
     if (!ready && !revealPending) {
       // The generic shell can finish before Coach exists. Reveal only the usable
@@ -123,14 +108,11 @@
   window.addEventListener('message', event => {
     if (event.source !== parent || event.origin !== location.origin) return;
     if (event.data?.type === 'wsp-coach-visibility' && typeof event.data.active === 'boolean') {
-      // A kept Paper LBO shown again takes focus on its case, as its first opening does.
-      if (!hostActive && event.data.active && hostView === 'paper-lbo') document.querySelector('.paper-lbo-practice h2')?.focus();
       hostActive = event.data.active;
       if (!hostActive) stopActivity();
       return;
     }
     if (event.data?.type === 'wsp-coach-navigate' && views.has(event.data.view)) {
-      if (event.data.view !== desiredView) paperLaunchRequested = false;
       desiredView = hostView = event.data.view;
       if (typeof event.data.role === 'string' && event.data.role.length <= 100) interviewRole = event.data.role;
     }
@@ -180,16 +162,11 @@
   }, true);
   document.addEventListener('DOMContentLoaded', () => {
     const observer = new MutationObserver(() => {
-      if (!ready || desiredView === 'paper-lbo') synchronize();
+      if (!ready) synchronize();
       tailorCoach();
     });
     observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-app-ready', 'data-chats-open'] });
     document.addEventListener('click', event => {
-      if (hostView === 'paper-lbo' && event.target.closest('.paper-lbo-return button')) {
-        desiredView = 'practice';
-        parent.postMessage({ type: 'wsp-paper-lbo-back' }, location.origin);
-        return;
-      }
       const tab = event.target.closest('.workspace-tab[data-view]');
       if (tab && views.has(tab.dataset.view)) {
         desiredView = tab.dataset.view;

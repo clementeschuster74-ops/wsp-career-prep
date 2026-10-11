@@ -34,7 +34,7 @@ it('groups the AI Coach start screen, Ask, Study and mocks under one sidebar ite
   expect(screen.getByTitle('Coach workspace')).not.toBeVisible()
   await user.click(nav.getByRole('button', { name: 'Questions' }))
   await user.click(await screen.findByRole('tab', { name: 'Paper LBO' }))
-  expect(screen.getByTitle('Paper LBO workspace')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Paper LBO' })).toBeInTheDocument()
   expect(nav.getByRole('button', { name: 'Questions' })).toHaveAttribute('aria-current', 'page')
 })
 
