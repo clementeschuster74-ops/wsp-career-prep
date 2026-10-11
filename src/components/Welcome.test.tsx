@@ -173,13 +173,16 @@ test('a long name steps down and keeps its full stop', () => {
   expect(screen.getByText('w.')).toHaveClass('whitespace-nowrap')
 })
 
-test('Progress itself has no greeting or name form', async () => {
+test('Progress greets the student by the name they gave, with no name form of its own', async () => {
+  setLearner({ name: 'Ana Ruiz', declined: false })
   render(<App />)
-  expect(
-    await screen.findByRole('heading', { level: 1, name: 'Progress' }, { timeout: 3000 }),
-  ).toBeInTheDocument()
-  // Opening on it, focus starts on its title
-  expect(screen.getByRole('heading', { level: 1, name: 'Progress' })).toHaveFocus()
+  const greeting = await screen.findByRole(
+    'heading',
+    { level: 1, name: /^Welcome/ },
+    { timeout: 3000 },
+  )
+  expect(greeting).toHaveTextContent(/^Welcome, Ana$/)
+  // Opening on it, focus starts on its greeting
+  expect(greeting).toHaveFocus()
   expect(screen.queryByRole('textbox', { name: /call you/ })).not.toBeInTheDocument()
-  expect(screen.queryByText(/^Welcome/)).not.toBeInTheDocument()
 })
