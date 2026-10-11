@@ -2571,3 +2571,16 @@ select {
     display: none;
   }
 }
+
+/* The question card's private note: grows with what's written (from three lines), a quiet field
+   with the app's focus ring. */
+.question-note {
+  field-sizing: content;
+  min-height: calc(3lh + 26px);
+  max-height: 50vh;
+  resize: vertical;
+}
+.question-note:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}

@@ -168,5 +168,16 @@ export function loadDemoProgress(role: Role) {
     }
   }
 
-  replaceProgress({ starred, tags: {}, drills, focus: {}, sessions, conversations, mocks })
+  replaceProgress({
+    starred,
+    tags: {},
+    drills,
+    focus: {},
+    sessions,
+    conversations,
+    mocks,
+    notes: {},
+    mine: {},
+    sets: {},
+  })
 }

@@ -1,4 +1,5 @@
 import type { PointResult } from '@/data/drill'
+import { noteOf } from '@/data/progress'
 import type { Question } from '@/data/questions'
 
 // Calls the drill's AI endpoint (server/drill.ts, via the dev server). Every call returns null
@@ -18,7 +19,11 @@ export type AIAttempt = {
   reply: string
 }
 
-const payload = (x: Question) => ({ q: x.q, a: x.a, keyPoints: x.keyPoints ?? [] })
+// The question, and the student's own note on it so the Coach can build on it.
+const payload = (x: Question) => {
+  const note = noteOf(x.id)
+  return { q: x.q, a: x.a, keyPoints: x.keyPoints ?? [], ...(note ? { note } : {}) }
+}
 
 async function post<T>(body: unknown): Promise<T | null> {
   const abort = new AbortController()

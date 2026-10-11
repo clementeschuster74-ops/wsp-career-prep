@@ -1,4 +1,4 @@
-import { ChevronRight, MessagesSquare } from 'lucide-react'
+import { ChevronRight, MessagesSquare, NotebookPen } from 'lucide-react'
 import { Fragment, useId, useRef, useState } from 'react'
 import { lastScore, scoreBandOf, toggleStar, toggleTag, type DrillRecord } from '@/data/progress'
 import { numberOf, type Question } from '@/data/questions'
@@ -24,6 +24,7 @@ export function QuestionRow({
   starred,
   tag,
   drill,
+  note,
   quickOpen,
   onQuickToggle,
   onOpen,
@@ -34,6 +35,8 @@ export function QuestionRow({
   starred: boolean
   tag?: Tag
   drill?: DrillRecord
+  // The student's private note on it, shown with its answer.
+  note?: string
   quickOpen: boolean
   onQuickToggle: (open: boolean) => void
   onOpen: () => void
@@ -96,6 +99,12 @@ export function QuestionRow({
               <span className="flex items-center gap-1.5 text-[13px] text-muted tabular-nums">
                 <ScoreDot band={scoreBandOf(drill)} />
                 Last score {score}/10
+              </span>
+            )}
+            {note && (
+              <span className="flex items-center gap-1.5 text-[13px] text-muted">
+                <NotebookPen aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+                Your note
               </span>
             )}
             {x.variants && x.variants.length > 0 && (
@@ -193,6 +202,12 @@ export function QuestionRow({
           <div className="question-row-answer mr-3 mb-6 ml-[87px] max-w-[60ch] pt-3">
             <p className="mb-2 text-[12px] font-medium text-muted">Ideal answer</p>
             <AnswerText text={x.a} className="text-[15px] leading-relaxed text-ink" />
+            {note && (
+              <>
+                <p className="mt-5 mb-2 text-[12px] font-medium text-muted">Your note</p>
+                <p className="text-[15px] leading-relaxed whitespace-pre-line text-ink">{note}</p>
+              </>
+            )}
           </div>
         </div>
       </div>

@@ -1,8 +1,15 @@
 import { useSyncExternalStore } from 'react'
 
+import { CHAPTERS, type Chapter } from './curriculum'
 import { outOf10, type PointResult, type Verdict } from './drill'
 import type { PlanReply } from './planSchema'
-import { SCORE_BANDS, type ScoreBand, type Tag } from './questionMeta'
+import {
+  DIFFICULTIES,
+  SCORE_BANDS,
+  type Difficulty,
+  type ScoreBand,
+  type Tag,
+} from './questionMeta'
 import type { SessionStatus } from './syllabus'
 
 // The student's own Question Bank data: stars and tags, questions they added to Focus Areas
@@ -40,7 +47,30 @@ export type Progress = {
   // The latest placement test and the study plan built from it (data/placement, data/plan).
   placement?: Placement
   plan?: StudyPlan
+  // The student's private note on a question, by question id.
+  notes: Record<string, string>
+  // Questions the student wrote themselves (MY-1, MY-2…), by id; never part of the bank.
+  mine: Record<string, MyQuestion>
+  // Study sets: named lists of questions (bank or their own) to work through in order, by id.
+  sets: Record<string, StudySet>
 }
+
+// A question the student added: shown and practiced like a bank question, kept out of readiness.
+export type MyQuestion = {
+  id: string
+  number: string
+  q: string
+  a: string
+  keyPoints: string[]
+  difficulty: Difficulty
+  // Also listed in this topic, when they chose one.
+  topic?: Chapter
+  at: number
+}
+export type StudySet = { id: string; name: string; items: string[]; at: number; by?: 'ai' }
+
+// What a note, a question and a set may hold.
+export const LIMITS = { note: 2000, prompt: 500, answer: 8000, keyPoints: 5, point: 200, name: 60 }
 
 // A placement test: the role it's for, its questions (ids) in the order asked, when it started
 // and finished, and how many answers the local rules scored (AI wasn't available). The answers
@@ -116,24 +146,79 @@ const EMPTY: Progress = {
   sessions: {},
   conversations: {},
   mocks: {},
+  notes: {},
+  mine: {},
+  sets: {},
 }
 
 const KEY = 'question-progress'
 
+const record = (x: unknown): Record<string, unknown> =>
+  x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {}
+const text = (x: unknown, max: number) => (typeof x === 'string' ? x.slice(0, max) : '')
+// Saved or restored own questions, notes and sets, keeping only well-formed entries.
+function readMine(x: unknown): Record<string, MyQuestion> {
+  const out: Record<string, MyQuestion> = {}
+  for (const [id, raw] of Object.entries(record(x))) {
+    const m = record(raw)
+    const q = text(m.q, LIMITS.prompt).trim()
+    const difficulty = DIFFICULTIES.find((d) => d.id === m.difficulty)?.id
+    if (!/^my-\d+$/.test(id) || m.id !== id || !q || !difficulty) continue
+    out[id] = {
+      id,
+      number: `MY-${id.slice(3)}`,
+      q,
+      a: text(m.a, LIMITS.answer),
+      keyPoints: (Array.isArray(m.keyPoints) ? m.keyPoints : [])
+        .map((p) => text(p, LIMITS.point).trim())
+        .filter(Boolean)
+        .slice(0, LIMITS.keyPoints),
+      difficulty,
+      ...(CHAPTERS.includes(m.topic as Chapter) ? { topic: m.topic as Chapter } : {}),
+      at: Number(m.at) || 0,
+    }
+  }
+  return out
+}
+const readNotes = (x: unknown) =>
+  Object.fromEntries(
+    Object.entries(record(x))
+      .map(([id, n]) => [id, text(n, LIMITS.note)])
+      .filter(([, n]) => n.trim()),
+  )
+function readSets(x: unknown): Record<string, StudySet> {
+  const out: Record<string, StudySet> = {}
+  for (const [id, raw] of Object.entries(record(x))) {
+    const s = record(raw)
+    const name = text(s.name, LIMITS.name).trim()
+    if (s.id !== id || !name || !Array.isArray(s.items)) continue
+    const items = [...new Set(s.items.filter((i): i is string => typeof i === 'string'))]
+    out[id] = { id, name, items, at: Number(s.at) || 0, ...(s.by === 'ai' ? { by: 'ai' } : {}) }
+  }
+  return out
+}
+
+// Saved progress (or a restored backup) as Progress, every part checked.
+function read(saved: Record<string, unknown> & Partial<Progress>): Progress {
+  return {
+    starred: record(saved.starred) as Progress['starred'],
+    tags: record(saved.tags) as Progress['tags'],
+    drills: record(saved.drills) as Progress['drills'],
+    focus: record(saved.focus) as Progress['focus'],
+    sessions: record(saved.sessions) as Progress['sessions'],
+    conversations: record(saved.conversations) as Progress['conversations'],
+    mocks: record(saved.mocks) as Progress['mocks'],
+    placement: Array.isArray(saved.placement?.items) ? saved.placement : undefined,
+    plan: Array.isArray(saved.plan?.weeks) ? saved.plan : undefined,
+    notes: readNotes(saved.notes),
+    mine: readMine(saved.mine),
+    sets: readSets(saved.sets),
+  }
+}
+
 function load(): Progress {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? '')
-    return {
-      starred: saved.starred ?? {},
-      tags: saved.tags ?? {},
-      drills: saved.drills ?? {},
-      focus: saved.focus ?? {},
-      sessions: saved.sessions ?? {},
-      conversations: saved.conversations ?? {},
-      mocks: saved.mocks ?? {},
-      placement: Array.isArray(saved.placement?.items) ? saved.placement : undefined,
-      plan: Array.isArray(saved.plan?.weeks) ? saved.plan : undefined,
-    }
+    return read(record(JSON.parse(localStorage.getItem(KEY) ?? '')))
   } catch {
     return EMPTY
   }
@@ -218,8 +303,93 @@ export const savePlacement = (next: (current: Placement | undefined) => Placemen
   update({ ...progress, placement: next(progress.placement) })
 export const savePlan = (plan: StudyPlan) => update({ ...progress, plan })
 
-// Clears everything (tests, and the reviewers' demo menu).
+// Clears everything (tests, the reviewers' demo menu, and Reset on Progress).
 export const resetProgress = () => update(EMPTY)
+
+// A backup of everything here as a JSON file's text, and restoring one: a file that isn't a
+// backup from this app throws, and changes nothing.
+const BACKUP = 'wsp-interview-prep-progress'
+export const backupText = () =>
+  JSON.stringify({ kind: BACKUP, version: 1, savedAt: new Date().toISOString(), progress }, null, 2)
+export function restoreBackup(json: string) {
+  let file: Record<string, unknown>
+  try {
+    file = record(JSON.parse(json))
+  } catch {
+    throw new Error('This file isn’t a backup from WSP Interview Prep.')
+  }
+  if (file.kind !== BACKUP || file.version !== 1)
+    throw new Error('This file isn’t a backup from WSP Interview Prep.')
+  update(read(record(file.progress)))
+}
+
+export const noteOf = (id: string): string | undefined => progress.notes[id]
+
+// A private note on a question; an empty one is removed.
+export function setNote(id: string, note: string) {
+  const { [id]: _was, ...rest } = progress.notes
+  const kept = note.slice(0, LIMITS.note)
+  update({ ...progress, notes: kept.trim() ? { ...rest, [id]: kept } : rest })
+}
+
+// Adds or edits one of the student's own questions; a new one takes the next number.
+export function saveMine(draft: Omit<MyQuestion, 'id' | 'number' | 'at'> & { id?: string }) {
+  const next = Math.max(0, ...Object.keys(progress.mine).map((id) => Number(id.slice(3)))) + 1
+  const id = draft.id ?? `my-${next}`
+  const saved = readMine({ [id]: { ...draft, id, at: progress.mine[id]?.at ?? Date.now() } })[id]
+  if (!saved) throw new Error('A question needs its wording and a difficulty.')
+  update({ ...progress, mine: { ...progress.mine, [id]: saved } })
+  return saved
+}
+
+// Deletes one of the student's own questions, and everything kept about it.
+export function deleteMine(id: string) {
+  const drop = <T>(xs: Record<string, T>) => {
+    const { [id]: _gone, ...rest } = xs
+    return rest
+  }
+  update({
+    ...progress,
+    mine: drop(progress.mine),
+    notes: drop(progress.notes),
+    starred: drop(progress.starred),
+    tags: drop(progress.tags),
+    drills: drop(progress.drills),
+    sets: Object.fromEntries(
+      Object.entries(progress.sets).map(([k, s]) => [
+        k,
+        { ...s, items: s.items.filter((i) => i !== id) },
+      ]),
+    ),
+  })
+}
+
+// Study sets: make one (optionally with its questions, as the AI's are), rename it, delete it, and
+// add or remove a question (added at the end).
+export function saveSet(set: { id?: string; name: string; items?: string[]; by?: 'ai' }) {
+  const id = set.id ?? newConversation().id
+  const was = progress.sets[id]
+  const saved = readSets({
+    [id]: { ...was, ...set, id, items: set.items ?? was?.items ?? [], at: was?.at ?? Date.now() },
+  })[id]
+  if (!saved) throw new Error('A set needs a name.')
+  update({ ...progress, sets: { ...progress.sets, [id]: saved } })
+  return saved
+}
+export function deleteSet(id: string) {
+  const { [id]: _gone, ...rest } = progress.sets
+  update({ ...progress, sets: rest })
+}
+export function toggleInSet(setId: string, questionId: string) {
+  const set = progress.sets[setId]
+  if (!set) return
+  const items = set.items.includes(questionId)
+    ? set.items.filter((i) => i !== questionId)
+    : [...set.items, questionId]
+  update({ ...progress, sets: { ...progress.sets, [setId]: { ...set, items } } })
+}
+// Sets, newest first.
+export const setsByDate = (p: Progress) => Object.values(p.sets).sort((a, b) => b.at - a.at)
 
 // Replaces everything at once (demo progress for reviewers; see data/demo).
 export const replaceProgress = (next: Progress) => update(next)

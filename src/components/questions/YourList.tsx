@@ -34,6 +34,7 @@ export function YourList({
           starred={!!progress.starred[x.id]}
           tag={progress.tags[x.id]}
           drill={progress.drills[x.id]}
+          note={progress.notes[x.id]}
           quickOpen={quickId === x.id}
           onQuickToggle={(on) => onQuickToggle(on ? x.id : null)}
           onOpen={() => onOpen(x)}

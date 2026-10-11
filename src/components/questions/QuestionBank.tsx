@@ -731,6 +731,7 @@ export function QuestionBank({
                         starred={!!progress.starred[x.id]}
                         tag={progress.tags[x.id]}
                         drill={progress.drills[x.id]}
+                        note={progress.notes[x.id]}
                         quickOpen={quickId === x.id}
                         onQuickToggle={(on) => setQuickId(on ? x.id : null)}
                         onOpen={() => openQuestion(x)}

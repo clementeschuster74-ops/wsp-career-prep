@@ -11,6 +11,7 @@ import {
   Keyboard,
   ListOrdered,
   MessagesSquare,
+  NotebookPen,
   SlidersHorizontal,
   Search,
   TriangleAlert,
@@ -30,7 +31,7 @@ import {
   type RefObject,
 } from 'react'
 import { CHAPTERS, type Chapter } from '@/data/curriculum'
-import { toggleStar, toggleTag, useProgress } from '@/data/progress'
+import { LIMITS, setNote, toggleStar, toggleTag, useProgress } from '@/data/progress'
 import { TAGS } from '@/data/questionMeta'
 import { DIFFICULTIES, numberOf, type Question } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
@@ -39,6 +40,7 @@ import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
 import { exit, play } from '@/lib/motion'
 import { cn, normalize } from '@/lib/utils'
 import { Modal } from '@/components/shared/Modal'
+import { brandButton, quietButton } from '@/components/shared/buttons'
 import { AnswerText } from './AnswerText'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { DrillPanel } from './DrillPanel'
@@ -122,6 +124,8 @@ export function QuestionDetail({
   const full = fullFor === x.id
   const ways = waysFor === x.id
   const fullId = useId()
+  // The student's private note, written from the … menu; shown with the answer.
+  const note = progress.notes[x.id] ?? ''
   const answerRef = useRef<HTMLDivElement>(null)
   const answerToggleRef = useRef<HTMLButtonElement>(null)
   const setRevealed = useCallback(
@@ -302,6 +306,14 @@ export function QuestionDetail({
             <div className="answer-reveal-body">
               <div className="border-t border-card-border py-6">
                 {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
+                {note && (
+                  <section aria-label="Your note" className="mt-5 max-w-[66ch]">
+                    <h2 className="question-card-label">Your note</h2>
+                    <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line text-ink">
+                      {note}
+                    </p>
+                  </section>
+                )}
                 <div className="mt-5 flex flex-wrap gap-2">
                   <ToggleChip
                     icon={FileText}
@@ -426,7 +438,7 @@ export function QuestionDetail({
                   <CoachMark className="mark-icon size-[30px]" />
                 </button>
               </Tooltip>
-              <MoreMenu question={x} />
+              <MoreMenu question={x} note={note} />
             </div>
           </div>
 
@@ -729,9 +741,10 @@ function useDismiss(
 
 // "…" after the star: a menu with the question's other action, Report a problem, which opens its
 // form. A menu in the ARIA sense: arrows move, Escape closes back to the button, Tab leaves.
-function MoreMenu({ question }: { question: Question }) {
+function MoreMenu({ question, note }: { question: Question; note: string }) {
   const [open, setOpen] = useState(false)
   const [reporting, setReporting] = useState(false)
+  const [noting, setNoting] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -799,6 +812,20 @@ function MoreMenu({ question }: { question: Question }) {
             role="menuitem"
             tabIndex={-1}
             onClick={() => {
+              buttonRef.current?.focus()
+              setOpen(false)
+              setNoting(true)
+            }}
+            className="flex min-h-11 w-full items-center gap-2.5 rounded-lg pr-4 pl-3 text-left text-[14px] text-ink hover:bg-row hover:text-ink-strong focus-visible:bg-row"
+          >
+            <NotebookPen aria-hidden="true" className="size-4 text-icon-muted" strokeWidth={2} />
+            {note ? 'Edit your note' : 'Leave a note'}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            onClick={() => {
               // Focus waits on the button, so it returns there when the form closes
               buttonRef.current?.focus()
               setOpen(false)
@@ -812,7 +839,96 @@ function MoreMenu({ question }: { question: Question }) {
         </div>
       )}
       {reporting && <ReportDialog question={question} onClose={() => setReporting(false)} />}
+      {noting && <NoteDialog question={question} note={note} onClose={() => setNoting(false)} />}
     </div>
+  )
+}
+
+// "Leave a note" (or edit it): a private note on the question, over the page like Report a
+// problem. Saved on Save; Delete note clears one already saved.
+function NoteDialog({
+  question,
+  note,
+  onClose,
+}: {
+  question: Question
+  note: string
+  onClose: () => void
+}) {
+  const [draft, setDraft] = useState(note)
+  const fieldId = useId()
+  const hintId = useId()
+  const id = numberOf(question)
+  const save = (text: string) => {
+    setNote(question.id, text)
+    onClose()
+  }
+  return (
+    <Modal label={`Your note on ${id}`} onClose={onClose}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          save(draft)
+        }}
+        className="m-auto max-h-[calc(100dvh-32px)] w-[min(480px,calc(100vw-32px))] overflow-y-auto rounded-xl border border-card-border bg-surface p-5 shadow-lg"
+      >
+        <div className="flex items-start gap-3">
+          <h2 className="min-w-0 flex-1 pt-2.5 text-[16px] font-semibold text-ink-strong">
+            Your note on {id}
+          </h2>
+          <button
+            type="button"
+            aria-label="Close"
+            data-close
+            className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
+          >
+            <X className="size-4" strokeWidth={2} />
+          </button>
+        </div>
+        <label htmlFor={fieldId} className="sr-only">
+          Note
+        </label>
+        <textarea
+          id={fieldId}
+          value={draft}
+          maxLength={LIMITS.note}
+          rows={5}
+          autoFocus
+          aria-describedby={hintId}
+          placeholder="What to remember, a mistake you made, how you'd say it…"
+          onChange={(e) => setDraft(e.target.value)}
+          className="question-note mt-3 block w-full rounded-lg border border-control-border bg-surface px-3 py-2.5 text-[14px] leading-normal text-ink placeholder:text-placeholder"
+        />
+        <p id={hintId} className="mt-1.5 text-[12px] text-muted">
+          Private to you and saved on this device. The Coach sees it when you practice this
+          question.
+        </p>
+        <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+          {note && (
+            <button
+              type="button"
+              onClick={() => save('')}
+              className={cn(quietButton, 'mr-auto min-h-11 px-4 text-[14px] font-medium text-weak')}
+            >
+              Delete note
+            </button>
+          )}
+          <button
+            type="button"
+            data-close
+            className={cn(quietButton, 'min-h-11 px-4 text-[14px] font-medium text-ink')}
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className={cn(brandButton, 'min-h-11 px-5 text-[14px] font-semibold')}
+          >
+            Save
+          </button>
+        </div>
+      </form>
+    </Modal>
   )
 }
 
