@@ -76,11 +76,11 @@ export function ProfileMenu() {
         >
           <div className="flex items-center gap-3">
             <Avatar large />
-            <p className="min-w-0 truncate text-[15px] font-semibold text-ink-strong">
+            <p className="min-w-0 truncate text-[16px] font-semibold text-ink-strong">
               {STUDENT_NAME}
             </p>
           </div>
-          <ul className="mt-3 space-y-1.5 text-[13px] text-card-body">
+          <ul className="mt-3.5 space-y-2 text-[14px] text-card-body">
             <Detail icon={Target}>Preparing for {role}</Detail>
             {goals.interviewDate && (
               <Detail icon={CalendarClock}>{interviewLine(goals.interviewDate, goals.bank)}</Detail>
@@ -93,10 +93,10 @@ export function ProfileMenu() {
             aria-labelledby={`${panelId}-roles`}
             className="profile-card-section"
           >
-            <p id={`${panelId}-roles`} className="text-[13px] font-semibold text-ink-strong">
+            <p id={`${panelId}-roles`} className="text-[14px] font-semibold text-ink-strong">
               Preparing for
             </p>
-            <p className="mt-0.5 text-[12.5px] leading-snug text-muted">
+            <p className="mt-0.5 text-[13px] leading-snug text-muted">
               Questions, your plan and Progress follow this role.
             </p>
             <div className="mt-2">
@@ -114,7 +114,7 @@ export function ProfileMenu() {
             </div>
           </div>
           <div className="profile-card-section flex items-center justify-between gap-3">
-            <span aria-hidden="true" className="text-[13px] font-semibold text-ink-strong">
+            <span aria-hidden="true" className="text-[14px] font-semibold text-ink-strong">
               Dark theme
             </span>
             <ThemeSwitch />
