@@ -2799,15 +2799,16 @@ index 4dd0552..79ad473 100644
  from document_io import (
      available_fonts,
      available_contact_delimiters,
-@@ -56,6 +59,7 @@ ROOT = Path(__file__).resolve().parent
+@@ -56,6 +60,8 @@ ROOT = Path(__file__).resolve().parent
  MAX_BODY_BYTES = LIMITS["maxRequestBytes"]
  STATIC_FILES = {
      "/wsp-navigation.mjs": "wsp-navigation.mjs",
 +    "/wsp-ats-score.mjs": "wsp-ats-score.mjs",
++    "/wsp-voice.mjs": "wsp-voice.mjs",
      "/embedded.mjs": "embedded.mjs",
      "/embedded.css": "embedded.css",
      "/": "index.html",
-@@ -490,12 +494,16 @@ class Handler(BaseHTTPRequestHandler):
+@@ -490,12 +495,16 @@ class Handler(BaseHTTPRequestHandler):
                  if not isinstance(source_text, str):
                      raise ValueError("Audit source text must be text.")
                  assessment = ai_service.assessment_context(resume)
