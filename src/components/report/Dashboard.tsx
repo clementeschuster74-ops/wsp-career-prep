@@ -1,5 +1,5 @@
-import { ArrowRight, CalendarDays } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { ArrowRight, CalendarDays, ChevronDown } from 'lucide-react'
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { dayKey, practiceThisWeek } from '@/data/activity'
 import { mockTitle, mocksByDate, type MockInterview, type Progress } from '@/data/progress'
@@ -152,9 +152,9 @@ function countdown(date: string, bank: string) {
   return `Your interview on ${when} has passed. Update the date.`
 }
 
-// What the plan is tailored to (the role, which is the app's one role setting, and the bank) over
-// the date and the weekly goal, side by side where they fit (each at a sensible width, so the
-// pickers stay small), with Cancel and Save on the right.
+// What the plan is tailored to (the role, which is the app's one role setting, and the bank), then
+// the date and the weekly goal: a two-column grid of equal fields (one column when the card is narrow), with
+// Cancel and Save under it on the right. Selects look like the role picker's.
 function GoalsForm({
   onSave,
   onCancel,
@@ -167,8 +167,6 @@ function GoalsForm({
   const [bank, setBank] = useState(goals.bank)
   const [date, setDate] = useState(goals.interviewDate ?? '')
   const [weekly, setWeekly] = useState(goals.weeklyGoal)
-  const field =
-    'mt-1 block h-11 w-full min-w-0 rounded-md border border-field-border bg-surface px-2.5 text-[13px] text-ink'
   return (
     <form
       onSubmit={(e) => {
@@ -180,67 +178,89 @@ function GoalsForm({
         e.preventDefault()
         onCancel()
       }}
-      className="flex flex-wrap items-end gap-3"
+      className="@container"
     >
-      <label className="max-w-[240px] min-w-0 flex-[1_1_180px] text-[12px] text-card-body">
-        Interviewing for
-        <select
-          // Opening the form starts on its first field
-          autoFocus
-          value={role}
-          onChange={(e) => setRoleChoice(e.target.value as Role)}
-          className={field}
-        >
-          {ROLES.map((r) => (
-            <option key={r}>{r}</option>
-          ))}
-        </select>
-      </label>
-      <label className="max-w-[240px] min-w-0 flex-[1_1_180px] text-[12px] text-card-body">
-        Bank <span className="text-muted">(optional)</span>
-        <input
-          type="text"
-          value={bank}
-          maxLength={MAX_BANK}
-          autoComplete="organization"
-          placeholder="e.g. Goldman Sachs"
-          onChange={(e) => setBank(e.target.value)}
-          className={field}
-        />
-      </label>
-      <div className="basis-full" aria-hidden="true" />
-      <label className="max-w-[200px] min-w-0 flex-[1_1_150px] text-[12px] text-card-body">
-        Interview date
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          className={field}
-        />
-      </label>
-      <label className="max-w-[170px] min-w-0 flex-[1_1_120px] text-[12px] text-card-body">
-        Weekly goal
-        <select
-          value={weekly}
-          onChange={(e) => setWeekly(Number(e.target.value))}
-          className={field}
-        >
-          {WEEKLY_GOALS.map((n) => (
-            <option key={n} value={n}>
-              {n} a week
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="ml-auto flex gap-2">
-        <button type="button" onClick={onCancel} className={cn(quietButton, 'min-h-9 px-3.5')}>
+      <div className="grid max-w-[560px] gap-x-4 gap-y-4 @[440px]:grid-cols-2">
+        <Field label="Interviewing for">
+          <Select
+            // Opening the form starts on its first field
+            autoFocus
+            value={role}
+            onChange={(e) => setRoleChoice(e.target.value as Role)}
+          >
+            {ROLES.map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Bank" hint="Optional">
+          <input
+            type="text"
+            value={bank}
+            maxLength={MAX_BANK}
+            autoComplete="organization"
+            placeholder="e.g. Goldman Sachs"
+            onChange={(e) => setBank(e.target.value)}
+            className={FIELD}
+          />
+        </Field>
+        <Field label="Interview date">
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className={FIELD}
+          />
+        </Field>
+        <Field label="Weekly goal">
+          <Select value={weekly} onChange={(e) => setWeekly(Number(e.target.value))}>
+            {WEEKLY_GOALS.map((n) => (
+              <option key={n} value={n}>
+                {n} a week
+              </option>
+            ))}
+          </Select>
+        </Field>
+      </div>
+      <div className="mt-5 flex justify-end gap-2">
+        <button type="button" onClick={onCancel} className={cn(quietButton, 'min-h-11 px-4')}>
           Cancel
         </button>
-        <button type="submit" className={primaryButton}>
+        <button type="submit" className={cn(primaryButton, 'min-h-11 px-5')}>
           Save
         </button>
       </div>
     </form>
+  )
+}
+
+const FIELD =
+  'block min-h-11 w-full min-w-0 rounded-lg border border-control-border bg-surface px-3 text-[14px] text-ink-strong placeholder:text-muted-faint hover:border-card-border-hover'
+
+// A labeled field: the label (and a quiet hint beside it) over the control.
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <label className="block min-w-0">
+      <span className="mb-1.5 flex items-baseline gap-1.5 text-[12.5px] font-medium text-ink">
+        {label}
+        {hint && <span className="font-normal text-muted">{hint}</span>}
+      </span>
+      {children}
+    </label>
+  )
+}
+
+// A select drawn like the role picker's: no native arrow, a muted chevron in its place.
+function Select(props: ComponentProps<'select'>) {
+  return (
+    <span className="relative block">
+      <select {...props} className={cn(FIELD, 'cursor-pointer appearance-none truncate pr-9')} />
+      <ChevronDown
+        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-icon-muted"
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
+    </span>
   )
 }
 
