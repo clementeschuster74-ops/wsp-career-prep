@@ -141,11 +141,7 @@ export function QuestionRow({
                     aria-pressed={on}
                     aria-label={`Mark as ${name}`}
                     onClick={() => toggleTag(x.id, id)}
-                    className={cn(
-                      icon,
-                      'hover:bg-tab',
-                      on ? mark : 'text-icon-muted hover:text-ink-strong',
-                    )}
+                    className={cn(icon, on ? mark : 'text-icon-muted hover:text-ink-strong')}
                   >
                     <Icon
                       aria-hidden="true"
@@ -163,9 +159,7 @@ export function QuestionRow({
                       onClick={() => toggleStar(x.id)}
                       className={cn(
                         icon,
-                        starred
-                          ? 'text-ink-strong hover:bg-tab'
-                          : 'text-icon-muted hover:bg-tab hover:text-ink-strong',
+                        starred ? 'text-ink-strong' : 'text-icon-muted hover:text-ink-strong',
                       )}
                     >
                       <StarIcon className="star-fill mark-icon size-5" />
@@ -181,9 +175,9 @@ export function QuestionRow({
               type="button"
               aria-label={`Open question ${numberOf(x)}`}
               onClick={onOpen}
-              className={cn(icon, 'text-icon-muted hover:bg-tab hover:text-ink-strong')}
+              className={cn(icon, 'text-icon-muted hover:text-ink-strong')}
             >
-              <ChevronRight aria-hidden="true" className="size-5" strokeWidth={1.75} />
+              <ChevronRight aria-hidden="true" className="mark-icon size-5" strokeWidth={1.75} />
             </button>
           </Tooltip>
         </div>

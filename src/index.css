@@ -1289,10 +1289,20 @@ select {
 .mock-dock > .wsp-composer-wrap {
   flex-shrink: 0;
 }
+/* No rule above the composer: the conversation fades out as it scrolls under it. */
 .study-composer-dock,
 .mock-dock {
-  border-top: 1px solid var(--color-card-border);
   padding-top: 12px;
+}
+.study-composer-dock {
+  position: relative;
+}
+:is(.study-composer-dock, .mock-dock)::before {
+  content: '';
+  position: absolute;
+  inset: -24px 0 100%;
+  background: linear-gradient(transparent, var(--color-page));
+  pointer-events: none;
 }
 @media (max-width: 700px) {
   .study-session {
@@ -1414,8 +1424,8 @@ select {
 }
 
 /* A pressed study mark takes its color, the crown and the star fill in (.mark-fill; the triangle
-   stays an outline), and a pressed mark (.mark-icon) grows a little. On the card the icons have no
-   hover circle: a pointed-at (or open) icon grows instead. */
+   stays an outline), and a pressed mark (.mark-icon) grows a little. On the card and the list rows
+   the icons have no hover circle: a pointed-at (or open) icon grows instead. */
 [aria-pressed='true'] > .star-fill {
   color: var(--color-mark-star);
 }
@@ -1425,7 +1435,8 @@ select {
 .mark-icon {
   transition: scale var(--motion-feedback) var(--motion-ease-out);
 }
-.question-card button:is(:hover, [aria-expanded='true']) > .mark-icon {
+.question-card button:is(:hover, [aria-expanded='true']) > .mark-icon,
+.question-row-actions button:hover > .mark-icon {
   scale: 1.12;
 }
 [aria-pressed='true'] > .mark-icon {
