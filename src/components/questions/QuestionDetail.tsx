@@ -347,9 +347,9 @@ export function QuestionDetail({
             </div>
           </div>
 
-          {/* Left, what to do with the question: Reveal (primary, solid green) and the Coach
-                (secondary, a green icon). Right, the student's own marks, quiet until set:
-                Mastered or Weak (one at most), the star, then the rest in a menu. */}
+          {/* Reveal (primary, solid green) at the left; every icon together at the right: the
+                Coach (secondary, a green icon), the student's own marks, quiet until set
+                (Mastered or Weak, one at most, and the star), then the rest in a menu. */}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
             <button
               ref={answerToggleRef}
@@ -371,21 +371,21 @@ export function QuestionDetail({
               )}
               {revealed ? 'Hide answer' : 'Reveal answer'}
             </button>
-            <Tooltip label="Ask Coach">
-              <button
-                ref={coachRef}
-                type="button"
-                aria-label="Ask Coach about this question"
-                aria-haspopup="dialog"
-                aria-expanded={drilling}
-                aria-controls={panelId}
-                onClick={openDrill}
-                className={cn(markButton, 'text-brand')}
-              >
-                <CoachMark className="mark-icon size-[30px]" />
-              </button>
-            </Tooltip>
             <div className="-mr-2.5 ml-auto flex items-center">
+              <Tooltip label="Ask Coach">
+                <button
+                  ref={coachRef}
+                  type="button"
+                  aria-label="Ask Coach about this question"
+                  aria-haspopup="dialog"
+                  aria-expanded={drilling}
+                  aria-controls={panelId}
+                  onClick={openDrill}
+                  className={cn(markButton, 'text-brand')}
+                >
+                  <CoachMark className="mark-icon size-[30px]" />
+                </button>
+              </Tooltip>
               {/* Crown, star, triangle: the student's original platform's order. */}
               {TAGS.map(({ id, label }) => {
                 const on = tag === id
