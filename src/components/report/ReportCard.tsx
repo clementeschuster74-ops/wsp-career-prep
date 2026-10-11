@@ -2,52 +2,35 @@ import { ArrowRight, Check, Info } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Role } from '@/data/curriculum'
 import {
-  conversationsFor,
-  lastScore,
-  mockTitle,
-  mocksByDate,
-  useProgress,
-  type DrillRecord,
-} from '@/data/progress'
-import { findLesson } from '@/data/sessions'
-import { sessionStatus } from '@/data/sessionStatus'
+  ALL,
+  learnerSummary,
+  nextSteps,
+  topicAction,
+  useRecommendedStep,
+  type Step,
+} from '@/data/nextStep'
+import { useProgress } from '@/data/progress'
 import { useWeakLessons } from '@/lib/weakLessons'
-import { PAGE_PATH, questionsUrl, subpath, TEST_PATH, type QuestionView } from '@/lib/routes'
+import { PAGE_PATH, questionsUrl, subpath } from '@/lib/routes'
 import { Bar, MockSummary, Panel, ThisWeek } from './Dashboard'
 import { primaryButton, secondaryButton } from '@/components/shared/buttons'
 import { PlacementTest } from './PlacementTest'
 import { ProgressMenu } from './ProgressMenu'
 import { Practice } from './Practice'
 import { ScoreTrend } from './ScoreTrend'
-import { questionByNumber, type Question } from '@/data/questions'
 import { LEVELS, reportCard, type Measure, type TopicGrade } from '@/data/readiness'
 import { useRole } from '@/lib/role'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { navigate, useLocation } from '@/lib/router'
 import { TIER_LABEL } from '@/data/questionMeta'
 import { exit } from '@/lib/motion'
-import { testItems, TEST_SIZE } from '@/data/placement'
-import { nextPlanItem, planApplies } from '@/data/plan'
-import { daysUntil, useGoals, type Goals } from '@/lib/goals'
+import { useGoals } from '@/lib/goals'
 import { cn } from '@/lib/utils'
 
 // Progress, the landing page: the next thing to do, practice over time (see data/activity), and
 // how ready the student is for the role they're preparing for, from how they've drilled (see
 // data/readiness). Low scores themselves are found with the Question Bank's Score filter; this
 // page stays high level.
-
-const ALL: QuestionView = {
-  topic: null,
-  q: '',
-  yours: false,
-  tiers: [],
-  difficulties: [],
-  scores: [],
-  tags: [],
-  starred: false,
-  concept: null,
-  page: 1,
-}
 
 // A placeholder until sign-in carries the student's own name.
 const STUDENT_NAME = 'John Doe'
@@ -87,7 +70,10 @@ function Dashboard() {
           stand (level, score trend, mocks), and what to work on (weak spots, each topic). */}
       <Practice progress={progress} />
       <div className="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-3">
-        <NextStep step={nextStep(card, progress, role, goals)} />
+        <NextStep
+          steps={nextSteps(card, progress, role, goals, weak)}
+          learner={learnerSummary(card, progress, role, goals, weak)}
+        />
         <ThisWeek progress={progress} />
       </div>
 
@@ -165,114 +151,20 @@ function Dashboard() {
   )
 }
 
-// A topic on the list, opening it on Your list. The level, your average on its always-asked
-// questions and how many you've practiced, then one thing to do: whichever of practicing more or
-// scoring higher is holding the topic back, opening Your list on just those questions. A topic with
-// only frequently-asked questions for the role isn't graded; its action is practicing those.
-// Each step opens straight into practice: the first of its questions (in Your list's order, by
-// number) with the drill started, browsing Your list filtered to just those, so Next goes to the
-// next one and Back to that short list.
-type Action = { label: string; to: string; reason?: string }
-
-// The one thing to do next: unfinished work first (the latest mock interview or study session,
-// then the placement test), then the study plan's next item, or the placement test once there's an
-// interview date to plan for; otherwise the first step on the list toward the goal, otherwise a
-// mock interview.
-function nextStep(
-  card: ReturnType<typeof reportCard>,
-  progress: ReturnType<typeof useProgress>,
-  role: Role,
-  goals: Goals,
-): { title: string; detail: string; action: Action } {
-  const mock = mocksByDate(progress).find((m) => !m.done)
-  const study = Object.values(progress.conversations)
-    .sort((a, b) => b.updatedAt - a.updatedAt)
-    .map((c) => ({ c, found: findLesson(c.lessonId) }))
-    .find(({ found }) => found && sessionStatus(found.lesson, progress) === 'in-progress')
-  if (mock && (!study || mock.updatedAt >= study.c.updatedAt))
-    return {
-      title: `Finish your mock interview: ${mockTitle(mock)}`,
-      detail: 'Pick up at the question you were on.',
-      action: { label: 'Resume', to: `${PAGE_PATH['mock-interviews']}/${mock.id}` },
-    }
-  if (study) {
-    const { lesson } = study.found!
-    const latest = conversationsFor(progress, lesson.id)[0]
-    return {
-      title: `Finish your study session: ${lesson.title}`,
-      detail: 'Continue the conversation where you left it.',
-      action: {
-        label: 'Continue',
-        to: `${PAGE_PATH.coaching}/${lesson.id}?c=${encodeURIComponent(latest?.id ?? study.c.id)}`,
-      },
-    }
-  }
-  const test = progress.placement?.role === role ? progress.placement : undefined
-  if (test && !test.finishedAt) {
-    const items = testItems(test, progress.drills)
-    const answered = items.filter((i) => i.result).length
-    const asked = items.filter((i) => !i.dropped).length
-    return answered
-      ? {
-          title: 'Finish your placement test',
-          detail: `${answered} of ${asked} answered. Pick up where you stopped.`,
-          action: { label: 'Resume', to: TEST_PATH },
-        }
-      : {
-          title: 'Take the placement test',
-          detail: `${asked} questions from your ${role} list, about an hour.`,
-          action: { label: 'Start', to: TEST_PATH },
-        }
-  }
-  const plan = planApplies(progress.plan, role, goals.interviewDate) ? progress.plan! : null
-  const item = plan && nextPlanItem(plan, progress)
-  if (plan && item) {
-    const detail = `From your plan, week ${item.week + 1} of ${plan.weeks.length}.`
-    const x = item.kind === 'question' ? questionByNumber(item.id) : null
-    if (x)
-      return {
-        title: x.q,
-        detail: `${x.number} · ${detail}`,
-        action: { label: 'Start drill', to: `${PAGE_PATH['question-bank']}/${x.number}?drill=1` },
-      }
-    const lesson = findLesson(item.id)?.lesson
-    if (lesson)
-      return {
-        title: `Study: ${lesson.title}`,
-        detail,
-        action: { label: 'Study it', to: `${PAGE_PATH.coaching}/${lesson.id}` },
-      }
-  }
-  const days = goals.interviewDate ? daysUntil(goals.interviewDate) : -1
-  if (!test && days >= 0)
-    return {
-      title: 'Take the placement test',
-      detail: `${TEST_SIZE} questions from your ${role} list, about an hour. Your plan for the ${days === 1 ? 'day' : `${days} days`} to your interview is built from it.`,
-      action: { label: 'Start', to: TEST_PATH },
-    }
-  for (const t of card.topics) {
-    const action = topicAction(t, progress.drills, true)
-    if (action)
-      return {
-        title: `Practice ${t.topic}`,
-        detail: action.reason ?? action.label,
-        action: { ...action, label: 'Start drill' },
-      }
-  }
-  return {
-    title: 'Run a mock interview',
-    detail: 'Every topic on your list is at the goal. Test it under interview conditions.',
-    action: { label: 'Start', to: `${PAGE_PATH['mock-interviews']}/new` },
-  }
-}
-
-function NextStep({ step }: { step: ReturnType<typeof nextStep> }) {
+// The one thing to do next (data/nextStep): the AI's pick with why, or the rules' first step.
+function NextStep({ steps, learner }: { steps: Step[]; learner: object }) {
+  const step = useRecommendedStep(steps, learner)
   return (
-    <Panel id="next-title" title="Next step" className="lg:col-span-2">
+    <Panel id="next-title" title="Recommended next step" className="lg:col-span-2">
       <div className="flex h-full flex-wrap items-center justify-between gap-4">
         <div className="min-w-0 flex-[1_1_320px]">
           <p className="text-[18px] leading-6 font-semibold text-ink-strong">{step.title}</p>
           <p className="mt-1 text-[13px] text-card-body">{step.detail}</p>
+          {step.reason && (
+            <p className="mt-2 text-[13px] text-card-body">
+              {step.reason} <span className="text-muted">· Picked by AI</span>
+            </p>
+          )}
         </div>
         <button
           type="button"
@@ -318,87 +210,14 @@ function WeakSpots({ weak }: { weak: Record<string, string[]> }) {
   )
 }
 
-// A topic's next step. By topic opens the Question Bank filtered to those questions; Next step
-// (coach) opens the first of them with the Coach drilling it.
-function topicAction(
-  t: TopicGrade,
-  drills: Record<string, DrillRecord>,
-  coach = false,
-): Action | null {
-  const g = t.toGoal
-  if (t.done) return null
-  const drill = (
-    label: string,
-    reason: string,
-    questions: Question[],
-    patch: Partial<QuestionView>,
-  ) => {
-    const first =
-      coach &&
-      [...questions].sort((a, b) =>
-        a.number.localeCompare(b.number, undefined, { numeric: true }),
-      )[0]
-    const view = { ...ALL, yours: true, topic: t.topic, ...patch }
-    return {
-      label,
-      reason,
-      to: first ? questionsUrl(view, first.number, true) : questionsUrl(view),
-    }
-  }
-  const questions = (n: number) => (n === 1 ? 'question' : 'questions')
-  // 1. Practice the always-asked questions not done yet.
-  if (g.more > 0)
-    return drill(
-      `Practice ${g.more}`,
-      `${g.more} always-asked ${questions(g.more)} left to practice.`,
-      t.untested,
-      { tiers: ['must-know'], scores: ['none'] },
-    )
-  // 2. Raise the average, worst first.
-  if (g.needsStrength) {
-    if (t.low.length)
-      return drill(
-        `Redo ${t.low.length} under 5`,
-        `${t.low.length} always-asked ${questions(t.low.length)} scored under 5. Redo them to raise your average.`,
-        t.low,
-        { tiers: ['must-know'], scores: ['0-4'] },
-      )
-    if (t.mid.length)
-      return drill(
-        `Redo ${t.mid.length} scored 5–7`,
-        `${t.mid.length} always-asked ${questions(t.mid.length)} scored 5–7. Redo them to raise your average.`,
-        t.mid,
-        { tiers: ['must-know'], scores: ['5-7'] },
-      )
-    // Everything's 8+ but the average is short: the lowest-scoring one first.
-    const lowest = [...t.practicedQuestions].sort(
-      (a, b) => (lastScore(drills[a.id]) ?? 0) - (lastScore(drills[b.id]) ?? 0),
-    )
-    return {
-      label: `Raise to ${g.strength}+`,
-      reason: `Your average is under ${g.strength}. Start with your lowest score.`,
-      to: questionsUrl(
-        { ...ALL, yours: true, topic: t.topic, tiers: ['must-know'] },
-        coach ? lowest[0]?.number : undefined,
-        true,
-      ),
-    }
-  }
-  // 3. Practice half the frequently-asked ones.
-  if (g.extraMore > 0)
-    return drill(
-      `Practice ${g.extraMore}`,
-      `${g.extraMore} frequently-asked ${questions(g.extraMore)} left to practice.`,
-      t.essentialUntested,
-      { tiers: ['essential'], scores: ['none'] },
-    )
-  return null
-}
-
 // By topic's table columns, shared by its header and rows. A long topic name wraps rather than
 // being cut off.
 const TOPIC_COLUMNS = 'grid grid-cols-[minmax(9rem,1fr)_132px_56px_minmax(104px,0.5fr)_10rem] gap-4'
 
+// A topic on the list, opening it on Your list. The level, your average on its always-asked
+// questions and how many you've practiced, then one thing to do: whichever of practicing more or
+// scoring higher is holding the topic back, opening Your list on just those questions. A topic with
+// only frequently-asked questions for the role isn't graded; its action is practicing those.
 function TopicRow({ grade: t }: { grade: TopicGrade }) {
   const action = topicAction(t, useProgress().drills)
   const avg = t.graded ? t.strength : null

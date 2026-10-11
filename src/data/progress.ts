@@ -54,7 +54,27 @@ export type Progress = {
   mine: Record<string, MyQuestion>
   // Study sets: named lists of questions (bank or their own) to work through in order, by id.
   sets: Record<string, StudySet>
+  // The actions not dated anywhere above, oldest first, the last KEEP_LOG of them.
+  log: Activity[]
 }
+
+// One logged action on a question (or a set, for set-delete): stars, tags, notes, answers read,
+// set changes and deleted own questions. Drills, study, mocks, the test, the plan, own questions
+// and sets already carry their own times, so they aren't logged again.
+export const ACTIVITY = [
+  'star',
+  'unstar',
+  'mastered',
+  'weak',
+  'untag',
+  'note',
+  'reveal',
+  'set-add',
+  'set-remove',
+  'set-delete',
+  'mine-delete',
+] as const
+export type Activity = { at: number; type: (typeof ACTIVITY)[number]; id: string; set?: string }
 
 // A question the student added: shown and practiced like a bank question, kept out of readiness.
 export type MyQuestion = {
@@ -150,6 +170,7 @@ const EMPTY: Progress = {
   notes: {},
   mine: {},
   sets: {},
+  log: [],
 }
 
 const KEY = 'question-progress'
@@ -198,6 +219,19 @@ function readSets(x: unknown): Record<string, StudySet> {
   }
   return out
 }
+const KEEP_LOG = 500
+function readLog(x: unknown): Activity[] {
+  return (Array.isArray(x) ? x : [])
+    .flatMap((raw) => {
+      const e = record(raw)
+      const at = Number(e.at)
+      const type = ACTIVITY.find((t) => t === e.type)
+      const id = text(e.id, 80)
+      const set = text(e.set, 80)
+      return at > 0 && type && id ? [{ at, type, id, ...(set ? { set } : {}) }] : []
+    })
+    .slice(-KEEP_LOG)
+}
 
 // Saved progress (or a restored backup) as Progress, every part checked.
 function read(saved: Record<string, unknown> & Partial<Progress>): Progress {
@@ -214,6 +248,7 @@ function read(saved: Record<string, unknown> & Partial<Progress>): Progress {
     notes: readNotes(saved.notes),
     mine: readMine(saved.mine),
     sets: readSets(saved.sets),
+    log: readLog(saved.log),
   }
 }
 
@@ -243,15 +278,36 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener)
 }
 
+// The log with one more action.
+const logged = (type: Activity['type'], id: string, set?: string) => ({
+  log: [...progress.log, { at: Date.now(), type, id, ...(set ? { set } : {}) }].slice(-KEEP_LOG),
+})
+
 export function toggleStar(id: string) {
   const { [id]: was, ...rest } = progress.starred
-  update({ ...progress, starred: was ? rest : { ...rest, [id]: true } })
+  update({
+    ...progress,
+    starred: was ? rest : { ...rest, [id]: true },
+    ...logged(was ? 'unstar' : 'star', id),
+  })
 }
 
 // Tags a question Mastered or Weak (replacing the other), or clears the tag it already has.
 export function toggleTag(id: string, tag: Tag) {
   const { [id]: was, ...rest } = progress.tags
-  update({ ...progress, tags: was === tag ? rest : { ...rest, [id]: tag } })
+  const cleared = was === tag
+  update({
+    ...progress,
+    tags: cleared ? rest : { ...rest, [id]: tag },
+    ...logged(cleared ? 'untag' : tag, id),
+  })
+}
+
+// An answer revealed; showing the same one again within a minute isn't another read.
+export function recordReveal(id: string) {
+  const last = progress.log.at(-1)
+  if (last?.type === 'reveal' && last.id === id && Date.now() - last.at < 60_000) return
+  update({ ...progress, ...logged('reveal', id) })
 }
 
 export function toggleFocus(id: string) {
@@ -331,7 +387,11 @@ export const noteOf = (id: string): string | undefined => progress.notes[id]
 export function setNote(id: string, note: string) {
   const { [id]: _was, ...rest } = progress.notes
   const kept = note.slice(0, LIMITS.note)
-  update({ ...progress, notes: kept.trim() ? { ...rest, [id]: kept } : rest })
+  update({
+    ...progress,
+    notes: kept.trim() ? { ...rest, [id]: kept } : rest,
+    ...logged('note', id),
+  })
 }
 
 // Adds or edits one of the student's own questions; a new one takes the next number.
@@ -379,6 +439,7 @@ export function deleteMine(id: string) {
         { ...s, items: s.items.filter((i) => i !== id) },
       ]),
     ),
+    log: logged('mine-delete', id).log.filter((e) => e.id !== id || e.type === 'mine-delete'),
   })
 }
 
@@ -396,15 +457,18 @@ export function saveSet(set: { id?: string; name: string; items?: string[]; by?:
 }
 export function deleteSet(id: string) {
   const { [id]: _gone, ...rest } = progress.sets
-  update({ ...progress, sets: rest })
+  update({ ...progress, sets: rest, ...logged('set-delete', id) })
 }
 export function toggleInSet(setId: string, questionId: string) {
   const set = progress.sets[setId]
   if (!set) return
-  const items = set.items.includes(questionId)
-    ? set.items.filter((i) => i !== questionId)
-    : [...set.items, questionId]
-  update({ ...progress, sets: { ...progress.sets, [setId]: { ...set, items } } })
+  const had = set.items.includes(questionId)
+  const items = had ? set.items.filter((i) => i !== questionId) : [...set.items, questionId]
+  update({
+    ...progress,
+    sets: { ...progress.sets, [setId]: { ...set, items } },
+    ...logged(had ? 'set-remove' : 'set-add', questionId, setId),
+  })
 }
 // Sets, newest first.
 export const setsByDate = (p: Progress) => Object.values(p.sets).sort((a, b) => b.at - a.at)
