@@ -35,7 +35,7 @@ export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }
   },
   {
     id: 'question-bank',
-    label: 'Question Bank',
+    label: 'Questions',
     icon: LibraryBig,
     blurb: 'Browse and study technical interview questions and answers by topic.',
   },

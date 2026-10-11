@@ -306,22 +306,23 @@ export const savePlan = (plan: StudyPlan) => update({ ...progress, plan })
 // Clears everything (tests, the reviewers' demo menu, and Reset on Progress).
 export const resetProgress = () => update(EMPTY)
 
-// A backup of everything here as a JSON file's text, and restoring one: a file that isn't a
-// backup from this app throws, and changes nothing.
+// A backup of everything here as a JSON file's text, and reading one back: a file that isn't a
+// backup from this app throws, so nothing changes until a good one is restored.
 const BACKUP = 'wsp-interview-prep-progress'
 export const backupText = () =>
   JSON.stringify({ kind: BACKUP, version: 1, savedAt: new Date().toISOString(), progress }, null, 2)
-export function restoreBackup(json: string) {
+export function readBackup(json: string): { progress: Progress; savedAt?: string } {
   let file: Record<string, unknown>
   try {
     file = record(JSON.parse(json))
   } catch {
-    throw new Error('This file isn’t a backup from WSP Interview Prep.')
+    file = {}
   }
   if (file.kind !== BACKUP || file.version !== 1)
     throw new Error('This file isn’t a backup from WSP Interview Prep.')
-  update(read(record(file.progress)))
+  return { progress: read(record(file.progress)), savedAt: text(file.savedAt, 40) || undefined }
 }
+export const restoreBackup = (json: string) => update(readBackup(json).progress)
 
 export const noteOf = (id: string): string | undefined => progress.notes[id]
 

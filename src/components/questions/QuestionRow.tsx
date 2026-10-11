@@ -141,11 +141,11 @@ export function QuestionRow({
                     aria-pressed={on}
                     aria-label={`Mark as ${name}`}
                     onClick={() => toggleTag(x.id, id)}
-                    className={cn(icon, on ? mark : 'text-icon-muted hover:text-ink-strong')}
+                    className={cn(icon, on ? mark : 'text-ink hover:text-ink-strong')}
                   >
                     <Icon
                       aria-hidden="true"
-                      className={cn('mark-icon size-5', on && filled && 'fill-current')}
+                      className={cn('mark-icon size-[23px]', on && filled && 'fill-current')}
                       strokeWidth={1.75}
                     />
                   </button>
@@ -159,10 +159,10 @@ export function QuestionRow({
                       onClick={() => toggleStar(x.id)}
                       className={cn(
                         icon,
-                        starred ? 'text-ink-strong' : 'text-icon-muted hover:text-ink-strong',
+                        starred ? 'text-ink-strong' : 'text-ink hover:text-ink-strong',
                       )}
                     >
-                      <StarIcon className="star-fill mark-icon size-5" />
+                      <StarIcon className="star-fill mark-icon size-[23px]" />
                     </button>
                   </Tooltip>
                 )}

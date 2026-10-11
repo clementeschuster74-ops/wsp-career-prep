@@ -1,4 +1,4 @@
-import { ArrowRight, ChartColumnIncreasing, Check, Info } from 'lucide-react'
+import { ArrowRight, Check, Info } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Role } from '@/data/curriculum'
 import {
@@ -16,6 +16,7 @@ import { PAGE_PATH, questionsUrl, subpath, TEST_PATH, type QuestionView } from '
 import { Bar, MockSummary, Panel, RecentActivity, ThisWeek } from './Dashboard'
 import { primaryButton, secondaryButton } from '@/components/shared/buttons'
 import { PlacementTest } from './PlacementTest'
+import { ProgressMenu } from './ProgressMenu'
 import { Practice } from './Practice'
 import { ScoreTrend } from './ScoreTrend'
 import { questionByNumber, type Question } from '@/data/questions'
@@ -48,6 +49,9 @@ const ALL: QuestionView = {
   page: 1,
 }
 
+// A placeholder until sign-in carries the student's own name.
+const STUDENT_NAME = 'John Doe'
+
 export function ReportCard() {
   const { path } = useLocation()
   return subpath(path, 'report-card') === 'test' ? <PlacementTest /> : <Dashboard />
@@ -59,16 +63,25 @@ function Dashboard() {
   const goals = useGoals()
   const card = reportCard(role, progress.drills)
   const weak = useWeakLessons(progress)
+  const returning = (['drills', 'sessions', 'conversations', 'mocks'] as const).some(
+    (k) => Object.keys(progress[k]).length > 0,
+  )
 
   return (
     <div className="report-card mx-auto max-w-[1024px] pt-10 pb-16">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <h1 className="flex items-center gap-3 text-[26px] leading-8 font-semibold text-ink-strong">
-          <ChartColumnIncreasing className="size-[26px] shrink-0" strokeWidth={1.75} />
-          Progress
-        </h1>
-        <RolePicker />
+      {/* The role it's tailored to sits top right; the greeting opens the page */}
+      <div className="flex items-end justify-end gap-1">
+        <div className="min-w-0 max-[700px]:flex-1">
+          <RolePicker />
+        </div>
+        <ProgressMenu />
       </div>
+      <h1 className="page-greeting mt-4 text-[clamp(36px,8vw,60px)] leading-[1.1] font-semibold tracking-tight text-ink-strong">
+        {returning ? 'Welcome back' : 'Welcome'}, {STUDENT_NAME.split(' ')[0]}
+      </h1>
+      <p className="mt-2 text-[clamp(20px,3.4vw,26px)] leading-snug text-muted">
+        {returning ? 'Pick up where you left off.' : 'Start with the next step below.'}
+      </p>
 
       {/* Practice over time leads, like a usage page; the next step follows */}
       <Practice progress={progress} />
@@ -532,8 +545,7 @@ function HowItWorks({ role }: { role: Role }) {
         >
           <p>
             <span className="font-medium text-ink-strong">Always-asked questions</span> are the ones
-            on your {role} list you’ll almost certainly be asked, the same list the Question Bank
-            opens on.
+            on your {role} list you’ll almost certainly be asked, the same list Questions opens on.
           </p>
           <p>
             <span className="font-medium text-ink-strong">Coverage</span> is how many of them you’ve
