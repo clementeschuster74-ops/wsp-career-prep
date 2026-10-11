@@ -44,11 +44,11 @@ study session that teaches it.
 
 Six-item sidebar (`src/data/nav.ts`):
 
-- **Progress** (the landing page, at `/progress`): one next step, this week against the
-  student's weekly goal and their interview date (both set by them, saved in the browser), their
-  level for the role, practice (a year-long grid with 7-day / 30-day / all-time figures, and a
-  Topics view), a weekly score trend, mock interview results, recent activity, weak spots and
-  each topic's next step.
+- **Progress** (the landing page, at `/progress`), in three groups: today (practice: a year-long
+  grid with 7-day / 30-day / all-time figures, and a Topics view; one next step; this week
+  against the student's weekly goal and their interview date, both set by them, saved in the
+  browser), where they stand (their level for the role, a weekly score trend, mock interview
+  results), and what to work on (weak spots, each topic's next step).
 - **Question Bank**: browse questions by topic, "Your list" (role-tailored) vs "All questions",
   filters, Weak / Starred / Mastered, drill any question.
 - **AI Coach**: one AI workspace with three modes: Study (tutored concept sessions), Ask Coach

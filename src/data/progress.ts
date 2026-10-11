@@ -344,11 +344,20 @@ export function saveMine(draft: Omit<MyQuestion, 'id' | 'number' | 'at'> & { id?
   return saved
 }
 
-// The student's own questions as bank questions (no study session covers them), by number.
-export const ownQuestions = (mine: Progress['mine']): Question[] =>
-  Object.values(mine)
-    .map((m) => ({ ...m, lesson: '' }))
-    .sort((x, y) => Number(x.id.slice(3)) - Number(y.id.slice(3)))
+// The student's own questions as bank questions (no study session covers them), by number. The
+// same objects until they change, so lists and the open question compare equal.
+let own: [Progress['mine'], Question[]] = [{}, []]
+export function ownQuestions(mine: Progress['mine']): Question[] {
+  if (own[0] !== mine)
+    own = [
+      mine,
+      Object.values(mine)
+        .map((m) => ({ ...m, lesson: '' }))
+        .sort((x, y) => Number(x.id.slice(3)) - Number(y.id.slice(3))),
+    ]
+  return own[1]
+}
+export const ownQuestion = (id: string) => ownQuestions(progress.mine).find((x) => x.id === id)
 export const isOwn = (x: Pick<Question, 'id'>) => x.id.startsWith('my-')
 
 // Deletes one of the student's own questions, and everything kept about it.

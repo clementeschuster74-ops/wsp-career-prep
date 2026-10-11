@@ -71,16 +71,16 @@ export function Practice({ progress }: { progress: Progress }) {
         },
   ]
   return (
-    <section aria-labelledby="practice-title" className="mt-8">
+    <section aria-labelledby="practice-title" className="mt-10">
       <h2
         id="practice-title"
         className="flex min-h-8 items-center text-[15px] font-semibold text-ink-strong"
       >
         Practice
       </h2>
-      <div className="mt-3 rounded-xl border border-card-border bg-surface px-5 pt-1 pb-4">
+      <div className="mt-3 rounded-xl border border-card-border bg-surface px-5 pt-1 pb-5">
         {empty ? (
-          <p className="pt-3 pb-4 text-[13px] text-card-body">
+          <p className="pt-3 pb-3 text-[13px] text-card-body">
             Every question you answer and concept you study shows up here, one square per day.
           </p>
         ) : (
@@ -369,15 +369,6 @@ function ActivityGrid({ days }: { days: Map<string, Day> }) {
             {total(days.get(dayKey(cells[tip].getTime())))}
           </div>
         )}
-        <div className="mt-3 flex justify-end text-[12px]">
-          <p aria-hidden="true" className="flex items-center gap-1 text-muted">
-            Less
-            {SHADES.map((s) => (
-              <span key={s} className="size-3 rounded-[3px]" style={{ background: s }} />
-            ))}
-            More
-          </p>
-        </div>
       </div>
     </div>
   )

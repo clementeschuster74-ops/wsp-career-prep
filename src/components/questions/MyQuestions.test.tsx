@@ -1,9 +1,20 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '@/App'
-import { resetProgress } from '@/data/progress'
+import { resetProgress, saveMine } from '@/data/progress'
+import { questionByNumber, questionsByIds } from '@/data/questions'
 
 const main = () => within(screen.getByRole('main'))
+
+test('own questions can sit in a study set beside bank questions', () => {
+  resetProgress()
+  const mine = saveMine({ q: 'Why banks?', a: 'Because.', keyPoints: [], difficulty: 'easy' })
+  const bank = questionByNumber('ACC-1')!
+  expect(questionsByIds([bank.id, mine.id, 'my-99']).map((x) => x.number)).toEqual([
+    'ACC-1',
+    'MY-1',
+  ])
+})
 
 test('own questions: add, list in My questions and their topic, open, edit, delete', async () => {
   resetProgress()
