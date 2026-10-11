@@ -1,8 +1,8 @@
-import { Download, RotateCcw, Upload, X } from 'lucide-react'
+import { Download, RotateCcw, Upload } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { backupText, readBackup, resetProgress, restoreBackup } from '@/data/progress'
 import { ActionMenu } from '@/components/shared/ActionMenu'
-import { Modal } from '@/components/shared/Modal'
+import { DialogCard } from '@/components/shared/Modal'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
 import { cn } from '@/lib/utils'
 
@@ -109,45 +109,30 @@ export function Confirm({
   onClose: () => void
 }) {
   return (
-    <Modal label={title} onClose={onClose}>
-      <div className="m-auto max-h-[calc(100dvh-32px)] w-[min(440px,calc(100vw-32px))] overflow-y-auto rounded-xl border border-card-border bg-surface p-5 shadow-lg">
-        <div className="flex items-start gap-3">
-          <h2 className="min-w-0 flex-1 pt-2.5 text-[16px] font-semibold text-ink-strong">
-            {title}
-          </h2>
+    <DialogCard title={title} width={440} onClose={onClose}>
+      <p className="mt-2 text-[14px] leading-normal text-card-body">{children}</p>
+      <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+        {action && (
           <button
             type="button"
-            aria-label="Close"
             data-close
-            className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
+            className={cn(quietButton, 'min-h-11 px-4 text-[14px] font-medium text-ink')}
           >
-            <X className="size-4" strokeWidth={2} />
+            Cancel
           </button>
-        </div>
-        <p className="mt-2 text-[14px] leading-normal text-card-body">{children}</p>
-        <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
-          {action && (
-            <button
-              type="button"
-              data-close
-              className={cn(quietButton, 'min-h-11 px-4 text-[14px] font-medium text-ink')}
-            >
-              Cancel
-            </button>
-          )}
-          <button
-            type="button"
-            autoFocus={!action}
-            onClick={() => {
-              onConfirm?.()
-              onClose()
-            }}
-            className={cn(primaryButton, 'min-h-11 px-5 text-[14px]')}
-          >
-            {action ?? 'OK'}
-          </button>
-        </div>
+        )}
+        <button
+          type="button"
+          autoFocus={!action}
+          onClick={() => {
+            onConfirm?.()
+            onClose()
+          }}
+          className={cn(primaryButton, 'min-h-11 px-5 text-[14px]')}
+        >
+          {action ?? 'OK'}
+        </button>
       </div>
-    </Modal>
+    </DialogCard>
   )
 }

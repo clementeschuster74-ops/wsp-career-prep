@@ -363,9 +363,16 @@ Refined and restrained.
   "AI Coach / Chat", or "AI Coach / Sessions /" the type as a small Bankers' Green Soft chip
   (Study or Mock) and the page (truncating). Back returns to the start screen on the same place
   and type. On phones "AI Coach" drops out and the chip shows only its icon.
-- **Tabs** ("Your list" / "All questions"): medium-weight text tabs on a hairline baseline;
-  selected is Ink Strong over a 2px Bankers' Green underline that slides between tabs, unselected
-  is Muted.
+- **Tabs** (Questions: Your list / All questions / My questions / Sets / Paper LBO): medium-weight
+  text tabs on a hairline baseline; selected is Ink Strong over a 2px Bankers' Green underline that
+  slides between tabs, unselected is Muted. Paper LBO is a tab like the rest: the tool fills the
+  page under the same title and tabs. Below 481px All questions and My questions read "All" and
+  "Mine" so the five fit one line from 320px.
+- **Empty lists** (no sets, no questions of your own, an empty set): `EmptyList`, a centred 15px
+  semibold heading, one Card Body line on how to fill it, and its one primary action.
+- **Dialogs** (a note, Confirm, Report a problem, a set, your own question): `DialogCard` in
+  `Modal.tsx`, a 12px-radius Surface card (440 to 560px) with the title and a 44px Close, then
+  13px semibold labels, Cancel quiet and the action Brand (Primary in Confirm).
 
 ### Question Row (signature)
 
