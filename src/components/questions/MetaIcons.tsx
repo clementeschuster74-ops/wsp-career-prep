@@ -80,8 +80,7 @@ export function DifficultyIcon({ level, className }: { level: Difficulty; classN
   )
 }
 
-// How often a question is asked for the role: a flame for always, a loop for frequently. Ink, not a
-// difficulty or progress color, so it never reads as either.
+// How often a question is asked for the role: a red flame for always, a blue loop for frequently.
 export function TierIcon({ tier, className }: { tier: ListTier; className?: string }) {
   const Icon = tier === 'must-know' ? Flame : Repeat
   return (
@@ -89,7 +88,7 @@ export function TierIcon({ tier, className }: { tier: ListTier; className?: stri
       aria-hidden="true"
       className={cn(
         'size-3.5',
-        tier === 'must-know' ? 'text-ink-strong' : 'text-icon-muted',
+        tier === 'must-know' ? 'text-tier-always' : 'text-tier-frequent',
         className,
       )}
       strokeWidth={2}

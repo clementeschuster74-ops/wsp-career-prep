@@ -63,6 +63,9 @@
   --color-mark-weak: #ff3b30;
   --color-mark-star: #c48600;
   --color-mark-star-fill: #ffbe0b;
+  /* How often a question is asked: a warm flame for always, a blue loop for frequently. */
+  --color-tier-always: #e0605a;
+  --color-tier-frequent: #4362d4;
 
   /* Question difficulty dots retain the established semantic colors. */
   --color-level-easy: #3fb27f;
@@ -123,6 +126,8 @@
   --color-mark-weak: #ff5c57;
   --color-mark-star: #ffc21a;
   --color-mark-star-fill: #ffd23f;
+  --color-tier-always: #f0857f;
+  --color-tier-frequent: #8ea2f0;
 }
 
 body {
