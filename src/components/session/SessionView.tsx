@@ -1,6 +1,7 @@
-import { ArrowRight, Check, LoaderCircle, X } from 'lucide-react'
-import { lazy, Suspense, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
+import { ArrowRight, Check, LoaderCircle } from 'lucide-react'
+import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Question } from '@/data/questions'
+import type { Attached } from '@/lib/coachMode'
 import {
   conversationById,
   conversationsFor,
@@ -34,10 +35,9 @@ import { SessionRail, SessionSheetButton } from './SessionRail'
 
 // The picker reads the whole Question Bank, so it loads when first opened.
 const QuestionPicker = lazy(() => import('./QuestionPicker'))
-
-// A question attached to the next turn, and whether the student has shown its answer (`open`: it
-// shows now; `shown`: it has been shown, which the tutor is told).
-type Attached = { question: Question; open: boolean; shown: boolean }
+const AttachedQuestion = lazy(() =>
+  import('./QuestionPicker').then((m) => ({ default: m.AttachedQuestion })),
+)
 
 const BUILD_STEPS = [
   'Understanding your question',
@@ -58,7 +58,7 @@ const BUILD_STEP_MS = 650
 // session") begins a new one, keeping how each concept stands; earlier ones stay saved and reopen
 // from the rail, the sidebar's history and its search, and Progress's Recent activity. The
 // composer's + attaches a question from the bank, or text files, to the next turn. A first message
-// (and files) from the AI Coach start screen opens a new conversation in place of the tutor's
+// (files, and an attached question) from the AI Coach start screen opens a new conversation in place of the tutor's
 // opening (coachMode's openStudy).
 //
 // The tutor opens by saying what the session covers and what the student's drills show about its
@@ -115,7 +115,11 @@ export function SessionView({
   const [handoff] = useState(() => {
     const state = historyState()
     return !resumed && typeof state?.message === 'string'
-      ? { message: state.message, files: (state.files as CoachFile[] | undefined) ?? [] }
+      ? {
+          message: state.message,
+          files: (state.files as CoachFile[] | undefined) ?? [],
+          attached: (state.attached as Attached | undefined) ?? null,
+        }
       : null
   })
   // Saved once the student says something (just opening a session isn't a conversation yet).
@@ -269,7 +273,7 @@ export function SessionView({
       url.searchParams.set('c', convoId)
       navigate(url.pathname + url.search, {
         replace: true,
-        state: { ...historyState(), message: undefined, files: undefined },
+        state: { ...historyState(), message: undefined, files: undefined, attached: undefined },
       })
     }
   }, [messages, current, covered, lessonId, focus, from, convoId, startedAt])
@@ -278,7 +282,7 @@ export function SessionView({
   // opener, which stays as the fallback.
   // A resumed conversation just carries on.
   const begin = useEffectEvent(async () => {
-    if (handoff) return void respond(handoff.message, null, handoff.files)
+    if (handoff) return void respond(handoff.message, handoff.attached, handoff.files)
     if (!tutored || resumed) return
     setTyping(true)
     const reply = await tutor([], '')
@@ -450,16 +454,19 @@ export function SessionView({
                 (attached || staged.chips) && (
                   <>
                     {attached && (
-                      <AttachedQuestion
-                        attached={attached}
-                        onToggle={() =>
-                          setAttached({ ...attached, open: !attached.open, shown: true })
-                        }
-                        onRemove={() => {
-                          setAttached(null)
-                          inputRef.current?.focus()
-                        }}
-                      />
+                      <Suspense fallback={null}>
+                        <AttachedQuestion
+                          question={attached.question}
+                          open={attached.open}
+                          onToggle={() =>
+                            setAttached({ ...attached, open: !attached.open, shown: true })
+                          }
+                          onRemove={() => {
+                            setAttached(null)
+                            inputRef.current?.focus()
+                          }}
+                        />
+                      </Suspense>
                     )}
                     {staged.chips}
                   </>
@@ -477,42 +484,6 @@ export function SessionView({
         </div>
         {rail && <SessionRail {...rail} />}
       </div>
-    </div>
-  )
-}
-
-// The attached question in the composer: its number and wording, Show answer (the answer opens
-// under it), and remove. It pops in when attached.
-function AttachedQuestion({
-  attached: { question, open },
-  onToggle,
-  onRemove,
-}: {
-  attached: Attached
-  onToggle: () => void
-  onRemove: () => void
-}) {
-  const answerId = useId()
-  return (
-    <div className="enter-pop">
-      <div className="wsp-composer-chip" role="group" aria-label={`Attached ${question.number}`}>
-        <span title={question.q}>
-          <b>{question.number}</b>
-          {question.q}
-        </span>
-        <button type="button" aria-expanded={open} aria-controls={answerId} onClick={onToggle}>
-          {/* One inline run, so the space survives the button's flex layout */}
-          <span>
-            {open ? 'Hide' : 'Show'} <span className="@max-[400px]:sr-only">answer</span>
-          </span>
-        </button>
-        <button type="button" aria-label={`Remove ${question.number}`} onClick={onRemove}>
-          <X className="size-4" strokeWidth={2} aria-hidden="true" />
-        </button>
-      </div>
-      <p id={answerId} className="wsp-composer-chip-answer" hidden={!open}>
-        {question.a}
-      </p>
     </div>
   )
 }

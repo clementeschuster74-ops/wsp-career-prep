@@ -16,7 +16,6 @@ import {
   SlidersHorizontal,
   Search,
   Trash2,
-  TriangleAlert,
   X,
 } from 'lucide-react'
 import {
@@ -57,6 +56,7 @@ import { AnswerText } from './AnswerText'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { DrillPanel } from './DrillPanel'
 import { DifficultyIcon, StarIcon, TAG_UI, ToggleChip, Tooltip, Wordings } from './MetaIcons'
+import { KeyPointList } from './KeyPoints'
 import { ReportDialog } from './ReportProblem'
 import { MyQuestionDialog } from './MyQuestionDialog'
 import { Confirm } from '@/components/report/ProgressMenu'
@@ -1132,38 +1132,12 @@ function BrowsingLine({
   )
 }
 
-const WATCH_OUT = /^Watch out:\s*/i
-
-// The must-say points, with a trailing "Watch out:" trap called out in amber.
+// The must-say points.
 function KeyPoints({ points }: { points: string[] }) {
   return (
     <section aria-label="Key points to remember" className="max-w-[66ch]">
-      <h2 className="question-card-label">Key points to remember</h2>
-      <ul className="mt-2.5 space-y-2">
-        {points.map((point) => {
-          const warn = WATCH_OUT.test(point)
-          return (
-            <li key={point} className="flex gap-3 text-[14.5px] leading-normal text-ink">
-              {warn ? (
-                <TriangleAlert
-                  aria-hidden="true"
-                  className="mt-[3px] size-3.5 shrink-0 text-level-medium"
-                  strokeWidth={2.25}
-                />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className="mt-[8px] size-1.5 shrink-0 rounded-full bg-brand"
-                />
-              )}
-              <span>
-                {warn && <span className="font-medium text-ink-strong">Watch out: </span>}
-                {point.replace(WATCH_OUT, '')}
-              </span>
-            </li>
-          )
-        })}
-      </ul>
+      <h2 className="question-card-label mb-2.5">Key points to remember</h2>
+      <KeyPointList points={points} />
     </section>
   )
 }

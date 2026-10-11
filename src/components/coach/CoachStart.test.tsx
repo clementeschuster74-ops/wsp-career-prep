@@ -68,7 +68,7 @@ test('Chat is the general Coach: its starters, the attach action and send go to 
   expect(screen.queryByRole('button', { name: 'Your chats' })).not.toBeInTheDocument()
 })
 
-test('Attach question picks from the whole bank, by search, topic and difficulty, and opens a Coach chat about it', async () => {
+test('Attach question picks from the whole bank, by search, topic and difficulty, attaches it, and opens a Coach chat about it', async () => {
   const user = userEvent.setup()
   const { TOPIC_QUESTIONS } = await import('@/data/questions')
   render(<App />)
@@ -105,8 +105,22 @@ test('Attach question picks from the whole bank, by search, topic and difficulty
   await user.type(picker.getByRole('searchbox'), hard[0].number)
   await user.click(picker.getByRole('button', { name: new RegExp(`^${hard[0].number}\\b`) }))
 
+  // Attached on the composer, as the Coach shows one: the answer opens under it, Full answer or
+  // Key points; showing it tells the Coach
+  const card = within(await screen.findByRole('group', { name: `Attached ${hard[0].number}` }))
+  expect(field()).toHaveFocus()
+  expect(card.getByText(hard[0].q)).toBeVisible()
+  expect(card.queryByText(hard[0].a)).not.toBeVisible()
+  await user.click(card.getByRole('button', { name: 'Show answer' }))
+  expect(card.getByText(hard[0].a)).toBeVisible()
+  if (hard[0].keyPoints?.length) {
+    await user.click(card.getByRole('tab', { name: 'Key points' }))
+    expect(card.getByText(hard[0].keyPoints[0])).toBeVisible()
+  }
+  // Sent alone, it opens the Coach's chat about it
+  await user.click(screen.getByRole('button', { name: 'Send' }))
   await waitFor(() => expect(window.location.pathname).toBe('/ask'))
-  expect(takeCoachRequest()).toEqual({ kind: 'question', id: hard[0].id, answerShown: false })
+  expect(takeCoachRequest()).toEqual({ kind: 'question', id: hard[0].id, answerShown: true })
 })
 
 test('Chat sends added files with its message, within the Coach limits', async () => {
@@ -222,7 +236,10 @@ test('Study takes files: Add files in its + (not Mock’s), and the session open
   expect(await menu()).toEqual(['Browse all interviews'])
   await user.click(screen.getByRole('button', { name: 'Session type: Mock interview' }))
   await user.click(screen.getByRole('menuitemradio', { name: /^Study/ }))
-  expect(await menu()).toEqual(['Add filesUpload from computer'])
+  expect(await menu()).toEqual([
+    'Add filesUpload from computer',
+    'Attach questionChoose from Questions',
+  ])
 
   await user.click(screen.getByRole('button', { name: 'Coach actions' }))
   await user.click(screen.getByRole('menuitem', { name: 'Add files' }))
@@ -244,6 +261,33 @@ test('Study takes files: Add files in its + (not Mock’s), and the session open
   // hand-off is gone from the history entry
   await waitFor(() => expect(new URL(window.location.href).searchParams.get('c')).not.toBe('new'))
   expect(window.history.state?.files).toBeUndefined()
+  vi.unstubAllGlobals()
+})
+
+test('Study takes an attached question: the session that covers it opens on the message and the question', async () => {
+  const sent: { text: string; attached?: { number: string } }[] = []
+  vi.stubGlobal('fetch', async (url: string, init: { body: string }) => {
+    if (url === '/api/session') sent.push(JSON.parse(init.body))
+    return { ok: false, json: async () => ({}) }
+  })
+  const user = userEvent.setup()
+  const { TOPIC_QUESTIONS } = await import('@/data/questions')
+  const question = TOPIC_QUESTIONS.Valuation[0]
+  coachTab.set('sessions')
+  sessionType.set('study')
+  render(<App />)
+  await user.click(screen.getByRole('button', { name: 'Coach actions' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Attach question' }))
+  const picker = within(await screen.findByRole('dialog', { name: 'Attach question' }))
+  await user.type(picker.getByRole('searchbox'), question.number)
+  await user.click(picker.getByRole('button', { name: new RegExp(`^${question.number}\\b`) }))
+  expect(await screen.findByRole('group', { name: `Attached ${question.number}` })).toBeVisible()
+  await user.type(field(), 'Explain this{Enter}')
+  expect(window.location.pathname).toBe(`/sessions/${question.lesson}`)
+  const first = await screen.findByText(new RegExp(`^${question.number} · `))
+  expect(first.textContent).toBe(`${question.number} · ${question.q}\n\nExplain this`)
+  await vi.waitFor(() => expect(sent).toHaveLength(1))
+  expect(sent[0]).toMatchObject({ text: 'Explain this', attached: { number: question.number } })
   vi.unstubAllGlobals()
 })
 
