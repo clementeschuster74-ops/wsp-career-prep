@@ -467,4 +467,175 @@ assert [(item.get("title"), len(item["bullets"])) if item["type"] == "transactio
     ("Sale of Corvane Pumps to Hesketh Group ($900 million)", 2), ("Carve-out of Tallis Controls from Varden Group ($400 million)", 1), "Supervise two associates"], role["bullets"]
 assert [bullet["text"] for bullet in deals["bullets"]] == ["$900 million sale of Corvane Pumps (2025)", "$400 million carve-out of Tallis Controls (2024)"], deals
 assert [section["title"] for section in resume["sections"]] == ["Personal information", "Experience", "Skills"], [section["title"] for section in resume["sections"]]
+# A one-line PDF ('Employer, City — Title, Group' and dates) with bullets drawn as dots, a dot icon before the city,
+# deal titles dated '(closed ...)', a later 'Title, Group' line at the same firm, and a bullet wrapped inside its date.
+raw = io.BytesIO()
+pdf = canvas.Canvas(raw, pagesize=(612, 792))
+rows = [("", NAME, ""), ("dot", CITY, ""), ("", f"{PHONE} | {EMAIL}", ""), ("", "PROFESSIONAL EXPERIENCE", ""),
+        ("", "Marlow Street Capital, New York, NY — Investment Banking Senior Analyst, Industrials", "July 2025 – Present"),
+        ("", "$900 million sale of Corvane Pumps to a strategic buyer (closed March 2026)", ""), ("", "– Built the operating model and ran diligence", ""),
+        ("dot", "Run the modeling bootcamp for incoming analysts", ""), ("", "Investment Banking Analyst, Industrials", "July 2023 – June 2025"),
+        ("dot", "Built trading comps for a $300 million acquisition that signed in October", ""), ("", "2022", "")]
+for y, (mark, text, date) in enumerate(rows):
+    pdf.setFont("Helvetica", 10); pdf.drawString(60, 740 - 16 * y, text); pdf.drawRightString(560, 740 - 16 * y, date)
+    if mark:
+        pdf.circle(52, 743 - 16 * y, 1.5, stroke=0, fill=1)
+pdf.save()
+resume, _ = document_io._parse_pdf(raw.getvalue(), "one-line.pdf", fit=False)
+assert fields(resume)[0]["address"] == CITY and resume["source"]["unread"] == [], (fields(resume)[0], resume["source"]["unread"])
+assert entries(resume) == [("Marlow Street Capital", "Investment Banking Senior Analyst, Industrials", "July 2025 - Present"),
+                           ("Marlow Street Capital", "Investment Banking Analyst, Industrials", "July 2023 - June 2025")], entries(resume)
+assert fields(resume)[2][1]["bullets"][0]["text"].endswith("in October 2022"), fields(resume)[2][1]["bullets"]
+# Word role tables: a row of column titles ('Period | Organisation | Position') is not an entry, DD.MM.YYYY ranges are
+# dates, and a 'Title, Group' column before the place is the title, not a place; a one-row section reads whole.
+resume = import_text(head + "EDUCATION\nPeriod | Institution | Qualification | Location\n"
+                     f"01.10.2021 – 30.09.2024 | {SCHOOL} | {DEGREE} | {SCHOOL_CITY}\nWORK EXPERIENCE\nPeriod | Organisation | Position | Location\n"
+                     "01.10.2022 – 28.02.2025 | Kessler Brandt | Working Student, Corporate Banking | Bad Homburg\n• Prepared credit analyses\n"
+                     "LEADERSHIP\nPeriod | Organisation | Position | Location\n10/2025 – present | Lakeview Investment Society | Head of Research | Lakeview, OH\n"
+                     "• Lead 8 analysts writing weekly deal reviews", preserve_unmapped=True)
+assert resume["source"]["unread"] == [] and entries(resume) == [
+    (SCHOOL, DEGREE, "01.10.2021 - 30.09.2024"), ("Kessler Brandt", "Working Student, Corporate Banking", "01.10.2022 - 28.02.2025"),
+    ("Lakeview Investment Society", "Head of Research", "10/2025 - present")], (resume["source"]["unread"], entries(resume))
+# The same role as this app's PDF prints it ('Org | Place  dates' over the title): with no title word, the title is the line apart.
+resume = import_text(head + "EXPERIENCE\nKessler Brandt | Bad Homburg\t01.10.2022 – 28.02.2025\nWorking Student, Corporate Banking\n• Prepared credit analyses",
+                     preserve_unmapped=True)
+assert entries(resume) == [("Kessler Brandt", "Working Student, Corporate Banking", "01.10.2022 - 28.02.2025")], entries(resume)
+assert fields(resume)[2][0]["location"] == "Bad Homburg", fields(resume)[2][0]
+# A remark after the title ('Intern (part-time)') leaves it the title, with the organization on the line above.
+resume = import_text(head + "EXPERIENCE\nThistle Point Capital\nPrivate Equity Intern (part-time) | Boston, MA\nJan 2026 – May 2026\n• Built the returns model",
+                     preserve_unmapped=True)
+assert entries(resume) == [("Thistle Point Capital", "Private Equity Intern (part-time)", "Jan 2026 - May 2026")], entries(resume)
+# A deal list with no heading after it: an organization line over a dated title opens roles again, not more deals.
+resume = import_text(head + "PROFILE\nFinance professional focused on corporate development.\n\nSELECTED TRANSACTIONS\n"
+                     "• $48 million acquisition of a fleet maintenance provider (2025)\n\nKESTREL LOGISTICS INC. | Chicago, IL\n"
+                     "Senior Analyst, Corporate Development\tMar 2023 – Present\n• Built the acquisition model\n"
+                     "Financial Analyst, FP&A\tJul 2020 – Feb 2023\n• Prepared variance reports", preserve_unmapped=True)
+assert entries(resume) == [("KESTREL LOGISTICS INC.", "Senior Analyst, Corporate Development", "Mar 2023 - Present"),
+                           ("KESTREL LOGISTICS INC.", "Financial Analyst, FP&A", "Jul 2020 - Feb 2023")], entries(resume)
+# A tagline beside contact details or a heading word ('Analyst | Investment Banking') stays whole in Profile.
+for line, tagline in (("Finance Student | Investment Banking", "Finance Student | Investment Banking"),
+                      (f"Investment Banking Associate, Industrials M&A\t{EMAIL}", "Investment Banking Associate, Industrials M&A")):
+    resume = import_text(f"{NAME}\n{line}\n{PHONE} | {CITY}\n" + layout(LAYOUTS["pipes"]).split("\n", 2)[2], preserve_unmapped=True)
+    profile = [entry["value"] for section in resume["sections"] if section["title"] == "Profile" for entry in section["entries"]]
+    assert profile == [tagline] and not any(section["title"] == REVIEW_TITLE for section in resume["sections"]), (profile, resume["sections"][-1])
+# Rows that keep their years ('CFA Level I (2024)') are read, not dates read apart from entries.
+resume = import_text(layout(LAYOUTS["pipes"]) + "\nCERTIFICATIONS\nCFA Level I (2024)\nFINRA SIE (2025)", preserve_unmapped=True)
+assert resume["source"]["unread"] == [], resume["source"]["unread"]
+# Full US dates (MM/DD/YYYY) and a month with a day ('Nov. 4th, 2023', 'Feb 17, 2024') are read whole, not as a year.
+for start, end in (("11/04/2023", "02/17/2024"), ("Nov. 4th, 2023", "Feb 17, 2024"), ("Sept. 2nd, 2023", "Present")):
+    resume = import_text(head + f"EXPERIENCE\nThistle Point Capital, Boston, MA\nPrivate Equity Intern\n{start} – {end}\n• Built the returns model", preserve_unmapped=True)
+    assert entries(resume) == [("Thistle Point Capital", "Private Equity Intern", f"{start} - {end}")], entries(resume)
+# A title-case heading of no known vocabulary ('Retail Leadership', 'Analytical Training') right over an 'Org, City, ST'
+# entry is a heading, not part of the entry, also when the same employer comes again under it.
+resume = import_text(head + "Experience\nMarlow Street Capital, New York, NY\nSummer Analyst (Jun 2026 – Aug 2026)\n• Built a merger model\n"
+                     "Retail Leadership\nPine Hollow Outfitters, Columbus, OH\nStore Supervisor (May 2023 – Present)\n• Scheduled a team of nine\n"
+                     "Analytical Training\nPine Hollow Outfitters, Columbus, OH\nStore Supervisor (May 2023 – Present)\n• Built the weekly sales report\n"
+                     "Education\nLakeview State University, Lakeview, OH\nB.S. in Finance (May 2027)", preserve_unmapped=True)
+assert [section["title"] for section in resume["sections"]][1:] == ["Experience", "Retail Leadership", "Analytical Training", "Education"], resume["sections"]
+assert entries(resume) == [("Marlow Street Capital", "Summer Analyst", "Jun 2026 - Aug 2026"), *[("Pine Hollow Outfitters", "Store Supervisor", "May 2023 - Present")] * 2,
+                           ("Lakeview State University", "B.S. in Finance", "May 2027")], entries(resume)
+# The same in capitals, as this app's PDF prints it ('Org | Place  dates' over the title), when the file's headings are capitals.
+resume = import_text(head + "EXPERIENCE\nMarlow Street Capital | New York, NY\tJun 2026 – Aug 2026\nSummer Analyst\n• Built a merger model\n"
+                     "RETAIL LEADERSHIP\nPine Hollow Outfitters | Columbus, OH\tMay 2023 – Present\nStore Supervisor\n• Scheduled a team of nine", preserve_unmapped=True)
+assert [section["title"] for section in resume["sections"]][1:] == ["Experience", "Retail Leadership"], resume["sections"]
+assert entries(resume) == [("Marlow Street Capital", "Summer Analyst", "Jun 2026 - Aug 2026"), ("Pine Hollow Outfitters", "Store Supervisor", "May 2023 - Present")], entries(resume)
+# A dot leader between a name and its dates ('Org, City, ST . . . . May 2027', 'Org ........ 2024') is a column gap, not part of the name.
+resume = import_text(head + "EDUCATION\nLakeview State University, Lakeview, OH . . . . . . . . . . . . . . May 2027\nB.S. in Finance\n\n"
+                     "EXPERIENCE\nMarlow Street Capital, New York, NY ...................... Jun 2026 – Aug 2026\nSummer Analyst\n"
+                     "• Built a merger model ... and a buyer list", preserve_unmapped=True)
+assert resume["source"]["unread"] == [] and entries(resume) == [
+    ("Lakeview State University", "B.S. in Finance", "May 2027"), ("Marlow Street Capital", "Summer Analyst", "Jun 2026 - Aug 2026")], entries(resume)
+assert fields(resume)[2][0]["bullets"][0]["text"] == "Built a merger model ... and a buyer list", fields(resume)[2][0]["bullets"]
+# Numbered headings ('I. Education', '2) Work Experience') are headings; a numbered bullet stays a bullet.
+resume = import_text(layout(LAYOUTS["pipes"]).replace("EDUCATION", "I. Education").replace("PROFESSIONAL EXPERIENCE", "2) Work Experience")
+                     .replace("SKILLS & INTERESTS", "3. Skills & Interests").replace("• Prepared buyer", "1. Prepared buyer"), preserve_unmapped=True)
+assert [section["title"] for section in resume["sections"]][1:] == ["Education", "Work Experience", "Skills & Interests"], resume["sections"]
+expect_standard(resume, "numbered headings")
+# A title with its group after a comma ('Portfolio Management Intern, Industrials') is the title, not an organization and its town.
+resume = import_text(head + "EXPERIENCE\nHarlow Grant — Chicago, IL\tJun 2025 – Aug 2025\nPortfolio Management Intern, Industrials\n• Wrote two initiation notes",
+                     preserve_unmapped=True)
+assert entries(resume) == [("Harlow Grant", "Portfolio Management Intern, Industrials", "Jun 2025 - Aug 2025")], entries(resume)
+# 'Deal Experience' over dated roles is an experience heading, not an empty deal list.
+resume = import_text(head + "Deal Experience\nHarlow Grant, Chicago, IL\nAssociate, Leveraged Finance (Jul 2023 – Present)\n• Led the financing model for a $300 million buyout\n"
+                     "Education\nLakeview State University, Lakeview, OH\nB.S. in Finance (May 2023)", preserve_unmapped=True)
+assert [(section["title"], [entry["type"] for entry in section["entries"]]) for section in resume["sections"][1:]] == [
+    ("Deal Experience", ["experience"]), ("Education", ["education"])], resume["sections"]
+# A Word table row of three cells (dates | entry | place): the place and dates join the entry's header, not a new entry after its bullets.
+doc = Document()
+doc.add_paragraph("EXPERIENCE")
+table = doc.add_table(rows=0, cols=3)
+for when, lines, place in (("Jun 2025 – Aug 2025", ["Harlow Grant", "Summer Analyst", "- Built a merger model"], "Chicago, IL"),
+                           ("Sep 2023 – May 2025", ["Pine Hollow Outfitters", "Store Supervisor", "- Scheduled a team of nine"], "Columbus, OH")):
+    cells = table.add_row().cells
+    cells[0].text, cells[2].text = when, place
+    cells[1].text = lines[0]
+    for line in lines[1:]:
+        cells[1].add_paragraph(line)
+raw = io.BytesIO()
+doc.save(raw)
+resume = document_io.import_docx(raw.getvalue(), "three-cells.docx")
+assert entries(resume) == [("Harlow Grant", "Summer Analyst", "Jun 2025 - Aug 2025"), ("Pine Hollow Outfitters", "Store Supervisor", "Sep 2023 - May 2025")], entries(resume)
+assert [job["location"] for job in fields(resume)[2]] == ["Chicago, IL", "Columbus, OH"], fields(resume)[2]
+# Short date ranges read whole: a year to a two-digit year, a month to a dated month, DD/MM/YY in a left column, an open end,
+# and a range in parentheses after the degree or title; several dated titles on one line stay the title.
+resume = import_text(head + "EDUCATION\nHarlow State University — Dayton, OH\nB.S. in Accounting (2019–23)\n03/09/23 – 30/06/24\tKellen Business School, Leeds, UK\nMSc Finance\n"
+                     "EXPERIENCE\nThistle Point Capital\tMar–Jun ’24\nPrivate Equity Intern\n• Built the returns model\nPine Hollow Outfitters\t2021–23\nStore Supervisor\n"
+                     "• Scheduled a team of nine\nLEADERSHIP\nHarlow Finance Club\tSep 2021 – Present\nPresident (2022–23); Treasurer (2021–22)\n• Ran 12 events\n"
+                     "Harlow Tutoring Center\tFall 2024 -\nTutor\n• Taught accounting", preserve_unmapped=True)
+assert entries(resume) == [("Harlow State University", "B.S. in Accounting", "2019-23"), ("Kellen Business School", "MSc Finance", "03/09/23 - 30/06/24"),
+                           ("Thistle Point Capital", "Private Equity Intern", "Mar-Jun ’24"), ("Pine Hollow Outfitters", "Store Supervisor", "2021-23"),
+                           ("Harlow Finance Club", "President (2022–23); Treasurer (2021–22)", "Sep 2021 - Present"), ("Harlow Tutoring Center", "Tutor", "Fall 2024 -")], entries(resume)
+# 'Career Background' is an experience heading; '›' marks bullets; three dated titles under one employer line keep it.
+resume = import_text(head + "CAREER BACKGROUND\nHarlow Grant — Chicago, IL\nMBA Summer Associate, Leveraged Finance (Summer 2025)\n› Built the financing model\n"
+                     "Pine Hollow Outfitters, Inc. — Columbus, OH\nStore Manager (2021–24)\n› Ran a team of 30\nAssistant Manager (2019–21)\n› Opened the store", preserve_unmapped=True)
+assert [section["title"] for section in resume["sections"]][1:] == ["Career Background"], resume["sections"]
+assert entries(resume) == [("Harlow Grant", "MBA Summer Associate, Leveraged Finance", "Summer 2025"), ("Pine Hollow Outfitters, Inc.", "Store Manager", "2021-24"),
+                           ("Pine Hollow Outfitters, Inc.", "Assistant Manager", "2019-21")], entries(resume)
+assert [bullet["text"] for job in fields(resume)[2] for bullet in job["bullets"]] == ["Built the financing model", "Ran a team of 30", "Opened the store"]
+# A section with no clear 'Employer | Title' entry takes the file's order: a course and its project, in a file of employer-first roles.
+resume = import_text(head + "EXPERIENCE\nHarlow Grant | Summer Analyst | Jun 2025 – Aug 2025\n– Built a merger model\nPROJECTS\n"
+                     "Advanced Valuation (FIN 610) | Merger Case, team of 3 | Spring 2025\n– Presented a merger case", preserve_unmapped=True)
+assert entries(resume) == [("Harlow Grant", "Summer Analyst", "Jun 2025 - Aug 2025"), ("Advanced Valuation (FIN 610)", "Merger Case, team of 3", "Spring 2025")], entries(resume)
+# A heading misspelled by a letter or two is still the heading ('Work Experiance', 'Educaton'); the ATS score reads only right spellings.
+from resume_import import heading_kind
+assert (heading_kind("Work Experiance"), heading_kind("EDUCATON"), heading_kind("Researcher"), heading_kind("Experiance", typos=False)) == ("experience", "education", None, None)
+resume = import_text(head + "Work Experiance\nHarlow Grant - Summer Analyst 2025\n- Built a merger model\nEducaton\nLakeview State University - B.S. in Finance, 2027", preserve_unmapped=True)
+assert [section["title"] for section in resume["sections"]][1:] == ["Work Experiance", "Educaton"], resume["sections"]
+assert entries(resume) == [("Harlow Grant", "Summer Analyst", "2025"), ("Lakeview State University", "B.S. in Finance", "2027")], entries(resume)
+# After bullets, a name over a paragraph (no dates, no bullets of its own) opens its own entry, not a wrapped bullet.
+resume = import_text(head + "EXPERIENCE\nHarlow Grant - Summer Analyst 2025\n- built models\n- client calls\nLee Family Bakery (family firm)\n"
+                     "helped with the books and the weekly orders", preserve_unmapped=True)
+assert entries(resume) == [("Harlow Grant", "Summer Analyst", "2025"), ("Lee Family Bakery (family firm)", "", "")], entries(resume)
+assert [bullet["text"] for job in fields(resume)[2] for bullet in job["bullets"]] == ["built models", "client calls", "helped with the books and the weekly orders"]
+# A town with a lowercase particle after an organization ('Kessler Brandt GmbH, Offenbach am Main') is the place, not part of the name.
+resume = import_text(head + "EXPERIENCE\n03/2025 – 08/2025\tKessler Brandt GmbH, Offenbach am Main\nWorking Student, Corporate Banking\n– Prepared credit analyses\n"
+                     "01/2024 – 06/2024\tVarela Capital Ltda., Rio de Janeiro\nAnalyst Intern\n– Built comps", preserve_unmapped=True)
+assert [(job["organization"], job["location"]) for job in fields(resume)[2]] == [("Kessler Brandt GmbH", "Offenbach am Main"), ("Varela Capital Ltda.", "Rio de Janeiro")], fields(resume)[2]
+# A long link wrapped mid-word in a narrow column ('.../example-patricia-quinnel' / 'lington') is read whole; a short one keeps the next line.
+for wrapped, link, rest in (("linkedin.com/in/example-patricia-quinnel\nlington", "linkedin.com/in/example-patricia-quinnellington", []),
+                            ("linkedin.com/in/pq\nexcel", "linkedin.com/in/pq", ["excel"])):
+    resume = import_text(f"Pat Quinn\nCONTACT\n{EMAIL}\n{wrapped}\n" + layout(LAYOUTS["pipes"]).split("\n", 2)[2], preserve_unmapped=True)
+    review = [entry["value"] for section in resume["sections"] if section["title"] in {REVIEW_TITLE, "Profile"} for entry in section["entries"]]
+    assert fields(resume)[0]["website"] == link and review == rest, (fields(resume)[0], review)
+# '(expected)' under the dates in a left date column, or after them, belongs to the dates.
+for dated in ("03/09/26 – 30/06/27\tKellen Business School, Leeds, UK\n(expected)\tMSc Finance", "03/09/26 – 30/06/27 (expected)\tKellen Business School, Leeds, UK\nMSc Finance"):
+    resume = import_text(head + "EDUCATION\n" + dated + "\n– Modules: Valuation, Private Equity", preserve_unmapped=True)
+    assert entries(resume) == [("Kellen Business School", "MSc Finance", "03/09/26 - 30/06/27 (expected)")], entries(resume)
+# A bullet's last line with no capital letter ('40bp', '12% a year') ends the bullet, also right before the next dated entry.
+resume = import_text(head + "EXPERIENCE\n06/2025 – 08/2025\tHarlow Grant LLC, Chicago\nSummer Analyst\n– Refinanced a term loan, which cut the margin by\n40bp\n"
+                     "06/2024 – 08/2024\tPine Hollow Outfitters Inc., Columbus\nStore Supervisor\n– Ran the register", preserve_unmapped=True)
+assert [bullet["text"] for job in fields(resume)[2] for bullet in job["bullets"]] == ["Refinanced a term loan, which cut the margin by 40bp", "Ran the register"], fields(resume)[2]
+assert entries(resume) == [("Harlow Grant LLC", "Summer Analyst", "06/2025 - 08/2025"), ("Pine Hollow Outfitters Inc.", "Store Supervisor", "06/2024 - 08/2024")], entries(resume)
+# 'GPA: 3.65; Investment Club treasurer': the number is the GPA and the rest a detail of its own.
+resume = import_text(head + "EDUCATION\nLakeview State University\tMay 2027\nB.S. in Finance\n• GPA: 3.65; Investment Club treasurer\n• Dean's List", preserve_unmapped=True)
+school = fields(resume)[1][0]
+assert (school["gpa"], [detail["value"] for detail in school["details"]]) == ("3.65", ["Investment Club treasurer", "Dean's List"]), school
+# A remark dated in parentheses under a header dated in its own column stays in that entry, also as this app's PDF prints it.
+resume = import_text(head + "EDUCATION\nLakeview State University\tMay 2027\nB.S. in Finance\tGPA: 3.65\nInvestment Club treasurer (2024–2025)", preserve_unmapped=True)
+assert entries(resume) == [("Lakeview State University", "B.S. in Finance", "May 2027")], entries(resume)
+assert [detail["value"] for detail in fields(resume)[1][0]["details"]] == ["Investment Club treasurer (2024–2025)"], fields(resume)[1]
+# The same on two lines, as this app's PDF prints it ('Org  dates' over 'Title'): the unclear entry follows the file's clear ones.
+resume = import_text(head + "EXPERIENCE\nHarlow Grant\tJun 2025 – Aug 2025\nSummer Analyst\n• Built a merger model\nPROJECTS\n"
+                     "Advanced Valuation (FIN 610)\tSpring 2025\nMerger Case, team of 3\n• Presented a merger case", preserve_unmapped=True)
+assert entries(resume) == [("Harlow Grant", "Summer Analyst", "Jun 2025 - Aug 2025"), ("Advanced Valuation (FIN 610)", "Merger Case, team of 3", "Spring 2025")], entries(resume)
 print("Resume import checks passed.")

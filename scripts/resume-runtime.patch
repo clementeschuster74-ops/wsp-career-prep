@@ -1087,7 +1087,7 @@ index 53dfd4e..9c4f4d9 100644
          raise ValueError('Coach returned an invalid response. Your message is retained.')
      public_prose(result['reply'])
 diff --git a/document_io.py b/document_io.py
-index 7a26325..3ed1a8d 100644
+index 7a26325..9e3d353 100644
 --- a/document_io.py
 +++ b/document_io.py
 @@ -1,12 +1,15 @@
@@ -1327,7 +1327,7 @@ index 7a26325..3ed1a8d 100644
              elif child.tag == qn("w:tbl"):
                  table = Table(child, parent)
                  seen = set()
-@@ -1158,12 +1232,29 @@ def _docx_source_text(doc: Document, *, join_soft_breaks: bool = False) -> str:
+@@ -1158,12 +1232,30 @@ def _docx_source_text(doc: Document, *, join_soft_breaks: bool = False) -> str:
                          content = [line for line in lines_in(cell._tc, cell) if line.strip()]
                          size = max((run.font.size.pt for p in cell.paragraphs[:3] for run in p.runs if run.font.size), default=0)
                          cells.append((content, size))
@@ -1336,16 +1336,17 @@ index 7a26325..3ed1a8d 100644
 +                    layout = any(len(content) > 2 or any(line.startswith(("• ", "◦ ")) for line in content) for content, _ in cells) or (
 +                        cells and cells[0][0] and heading_kind(cells[0][0][0]))
 +                    filled = [content for content, _ in cells if content]
-+                    # An entry beside a narrow cell of its place and dates: each place or date joins its own header
-+                    # line (the organization, the title), as the row shows, not after the bullets.
-+                    side = next((content for content in filled if layout and len(filled) == 2 and len(content) <= 3
-+                                 and any(line_date(line) for line in content) and all(line_date(line) or is_location(line.strip()) for line in content)), None)
-+                    main = next((content for content in filled if content is not side), [])
++                    # An entry beside narrow cells of its place and dates (one each side, or both on one): each place or
++                    # date joins its own header line (the organization, the title), as the row shows, not after the bullets.
++                    sides = [content for content in filled if layout and len(content) <= 3 and all(line_date(line) or is_location(line.strip()) for line in content)]
++                    rest = [content for content in filled if all(content is not side for side in sides)]
++                    main = rest[0] if len(rest) == 1 else []
 +                    heads = [index for index, line in enumerate(main) if not line.startswith(("• ", "◦ "))]
-+                    if side and len(heads) >= len(side):
++                    if main and any(line_date(line) for side in sides for line in side) and len(heads) >= max(map(len, sides)):
 +                        main = list(main)
-+                        for index, extra in zip(heads, side):
-+                            main[index] += "\t" + extra
++                        for side in sorted(sides, key=lambda side: any(map(line_date, side))):  # the place before the dates
++                            for index, extra in zip(heads, side):
++                                main[index] += "\t" + extra
 +                        lines.extend(main)
 +                    elif layout:
 +                        # Layout columns (several lines, list paragraphs or a section heading in a cell): start with
@@ -1360,7 +1361,7 @@ index 7a26325..3ed1a8d 100644
          return lines
      return "\n".join(lines_in(doc.element.body, doc))
  
-@@ -1242,7 +1333,10 @@ def import_docx(raw: bytes, filename: str) -> dict:
+@@ -1242,7 +1334,10 @@ def import_docx(raw: bytes, filename: str) -> dict:
      doc = Document(BytesIO(raw))
      styled = any(paragraph.style.name.startswith("Resume ") for paragraph in doc.paragraphs)
      if not styled:
@@ -1372,7 +1373,7 @@ index 7a26325..3ed1a8d 100644
  
      typography_flags = _docx_typography_review_flags(doc)
      resume = blank_resume()
-@@ -1360,26 +1454,6 @@ def import_docx(raw: bytes, filename: str) -> dict:
+@@ -1360,26 +1455,6 @@ def import_docx(raw: bytes, filename: str) -> dict:
      return _fit_import_presentation(_finish_import(resume, explicit_sections))
  
  
@@ -1399,7 +1400,7 @@ index 7a26325..3ed1a8d 100644
  def preserve_unmapped_text(resume: dict, text: str, *, heading_lines=()) -> None:
      raw_lines = [re.sub(r"\s+", " ", line).strip() for line in text.splitlines()]
      # Account for complete source spans, not just a bag of words. Any line
-@@ -1392,7 +1466,7 @@ def preserve_unmapped_text(resume: dict, text: str, *, heading_lines=()) -> None
+@@ -1392,7 +1467,7 @@ def preserve_unmapped_text(resume: dict, text: str, *, heading_lines=()) -> None
              continue
          start = source.find(line, offset)
          offset = start + len(line)
@@ -1408,7 +1409,7 @@ index 7a26325..3ed1a8d 100644
              covered[start:offset] = [True] * (offset - start)
      section_ids = {section["id"] for section in resume["sections"]}
      for fragment in sorted(text_fragments(resume), key=lambda item: len(item["text"]), reverse=True):
-@@ -1414,323 +1488,15 @@ def preserve_unmapped_text(resume: dict, text: str, *, heading_lines=()) -> None
+@@ -1414,323 +1489,15 @@ def preserve_unmapped_text(resume: dict, text: str, *, heading_lines=()) -> None
          start = source.find(line, offset)
          offset = start + len(line)
          remainder = "".join(" " if covered[index] else source[index] for index in range(start, offset))
@@ -1739,7 +1740,7 @@ index 7a26325..3ed1a8d 100644
  
  
  def _canonical_hash(value: object) -> str:
-@@ -1738,19 +1504,7 @@ def _canonical_hash(value: object) -> str:
+@@ -1738,19 +1505,7 @@ def _canonical_hash(value: object) -> str:
      return hashlib.sha256(raw).hexdigest()
  
  
@@ -1760,7 +1761,7 @@ index 7a26325..3ed1a8d 100644
      lines: list[list[dict]] = []
      for word in sorted(words, key=lambda item: (item["top"], item["x0"])):
          center = (word["top"] + word["bottom"]) / 2
-@@ -1763,29 +1517,90 @@ def _pdf_page_text(page, *, split_columns: bool = True) -> str:
+@@ -1763,29 +1518,90 @@ def _pdf_page_text(page, *, split_columns: bool = True) -> str:
              line = []
              lines.append(line)
          line.append(word)
@@ -1835,10 +1836,10 @@ index 7a26325..3ed1a8d 100644
 +
 +def _pdf_page_text(page) -> tuple[str, str]:
 +    """Rebuild reading-order lines from positioned words: columns below the header band, tabs for
-+    wide gaps, a blank line for a wide vertical gap, and drawn bullet squares. Returns (text, aside):
++    wide gaps, a blank line for a wide vertical gap, and drawn bullet squares or dots. Returns (text, aside):
 +    a narrower column read last (a sidebar) is set aside so the main column runs on into the next page."""
 +    words = page.extract_words(x_tolerance=2, y_tolerance=2, extra_attrs=["size", "fontname"])
-+    bullets = [((shape["top"] + shape["bottom"]) / 2, shape["x0"]) for shape in page.rects
++    bullets = [((shape["top"] + shape["bottom"]) / 2, shape["x0"]) for shape in page.rects + page.curves
 +               if shape.get("fill") and 1 <= shape.get("width", 0) <= 8 and 1 <= shape.get("height", 0) <= 8]
 +    lines = _pdf_lines(words)
 +    parts = []
@@ -1872,7 +1873,7 @@ index 7a26325..3ed1a8d 100644
      if not raw.startswith(b"%PDF"):
          raise ImportUploadError("CORRUPT_FILE", "The PDF file is corrupt or has an invalid PDF signature.", 422)
      try:
-@@ -1794,18 +1609,22 @@ def _parse_pdf(raw: bytes, filename: str) -> tuple[dict, str]:
+@@ -1794,18 +1610,22 @@ def _parse_pdf(raw: bytes, filename: str) -> tuple[dict, str]:
                  raise ImportUploadError("EMPTY_FILE", "The PDF contains no pages.", 422)
              if len(pdf.pages) > 50:
                  raise ImportUploadError("FILE_TOO_LARGE", "The PDF has more than the 50-page safe parsing limit.", 413)
@@ -1899,7 +1900,7 @@ index 7a26325..3ed1a8d 100644
  
  
  def _parse_docx(raw: bytes, filename: str) -> tuple[dict, str, list[dict]]:
-@@ -1846,6 +1665,7 @@ def audit_with_page_fit(
+@@ -1846,6 +1666,7 @@ def audit_with_page_fit(
      *,
      applied_safe_fixes: list[dict] | None = None,
      source_findings: list[dict] | None = None,
@@ -1907,7 +1908,7 @@ index 7a26325..3ed1a8d 100644
  ) -> dict:
      audit = deterministic_resume_audit(
          resume,
-@@ -1878,18 +1698,24 @@ def audit_with_page_fit(
+@@ -1878,18 +1699,24 @@ def audit_with_page_fit(
                  "question": "Shorten with only supported facts to stay within the rendered-line limit.",
              })
      try:
@@ -1934,7 +1935,7 @@ index 7a26325..3ed1a8d 100644
              "nodeId": exc.node_id,
              "field": exc.field,
          }
-@@ -1937,6 +1763,7 @@ def import_audit_upload(data: dict) -> dict:
+@@ -1937,6 +1764,7 @@ def import_audit_upload(data: dict) -> dict:
          "needsReview": True,
          "sha256": file_hash,
          "sizeBytes": len(raw),
@@ -1942,7 +1943,7 @@ index 7a26325..3ed1a8d 100644
      }
      candidate, content_fixes = standardize_resume_candidate(candidate)
  
-@@ -2022,7 +1849,7 @@ def import_upload(data: dict) -> dict:
+@@ -2022,7 +1850,7 @@ def import_upload(data: dict) -> dict:
          return import_docx(raw, filename)
      if suffix == ".txt" and mime in {"text/plain", "application/octet-stream", ""}:
          try:
@@ -1978,7 +1979,7 @@ index acfdf5f..6f0b5bd 100644
  POLICY = {"minGapPt": .25, "maxGapPt": 3, "epsilonPt": .01}
  
 diff --git a/resume_core.py b/resume_core.py
-index f261e43..d10eb45 100644
+index f261e43..51dc702 100644
 --- a/resume_core.py
 +++ b/resume_core.py
 @@ -13,6 +13,8 @@ from typing import Any, Iterable
@@ -2101,7 +2102,7 @@ index f261e43..d10eb45 100644
  }
  # This catalog accounts for the existing rules; it does not introduce a second score.
  CHECKLIST_RULES = (
-@@ -883,14 +904,26 @@ CHECKLIST_RULES = (
+@@ -883,14 +904,27 @@ CHECKLIST_RULES = (
      ("missing-experience-organization", "structure", "Experience organizations provided", "experience"),
      ("missing-experience-role", "structure", "Experience roles provided", "experience"),
      ("missing-experience-date", "structure", "Experience dates provided", "experience"),
@@ -2121,6 +2122,7 @@ index f261e43..d10eb45 100644
 +    ("weak-opener", "language", "Bullets open with your own action", "bullets"),
 +    ("vague-wording", "language", "Bullets name the work", "bullets"),
 +    ("no-result", "language", "Bullets show scale or results", "bullets"),
++    ("no-finance-work", "language", "Roles show finance work", "experience"),
 +    ("summary-fluff", "language", "No generic self-descriptions", "text"),
 +    ("skills-stuffing", "language", "Focused skills list without repeats", "text"),
 +    ("references-line", "language", "No references line", "text"),
@@ -2128,7 +2130,7 @@ index f261e43..d10eb45 100644
      ("space-before-punctuation", "language", "Punctuation spacing", "text"),
      ("degree-capitalization", "language", "Official degree capitalization review", "education"),
      ("honors-capitalization", "language", "Official honor capitalization review", "text"),
-@@ -901,7 +934,6 @@ CHECKLIST_RULES = (
+@@ -901,7 +935,6 @@ CHECKLIST_RULES = (
      ("short-bullet", "review", "Brief bullet detail review", "bullets"),
      ("weak-opening", "review", "Opening action review", "bullets"),
      ("weak-phrase", "review", "Responsibility wording review", "bullets"),
@@ -2136,7 +2138,7 @@ index f261e43..d10eb45 100644
      ("duplicate-bullet", "review", "Possible repeated evidence review", "bullets"),
      ("limited-bullet-detail", "review", "Experience detail review", "experience"),
      ("readiness-ceiling", "structure", "Structural score cap", "cap"),
-@@ -989,6 +1021,19 @@ def _resume_checklist(resume: dict[str, Any], issues: list[dict], page_fit: dict
+@@ -989,6 +1022,19 @@ def _resume_checklist(resume: dict[str, Any], issues: list[dict], page_fit: dict
      return checks
  
  
@@ -2156,7 +2158,7 @@ index f261e43..d10eb45 100644
  def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bullet_lines: dict[str, int] | None = None, bullet_layouts: dict | None = None, as_of: date | str | None = None) -> dict[str, Any]:
      validate_resume(resume)
      today = date.fromisoformat(as_of) if isinstance(as_of, str) else as_of or date.today()
-@@ -1054,7 +1099,8 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1054,7 +1100,8 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
  
      for section in sections:
          entries = [entry for entry in section.get("entries", []) if not entry.get("hidden")]
@@ -2166,7 +2168,7 @@ index f261e43..d10eb45 100644
              malformed = not entries or any(entry.get("type") != "experience" for entry in entries)
              incomplete = any(not all(entry.get(field, "").strip() for field in ("organization", "role", "date"))
                               or not any(bullet.get("text", "").strip() for bullet in visible_bullets(entry))
-@@ -1065,9 +1111,27 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1065,9 +1112,27 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
              issues.append(_issue("profile-section", "minor", section["id"], "title", "Review this profile or summary", "A generic profile or objective can displace relevant evidence in the WSP finance format. The heading alone cannot establish whether the content is useful.", "Keep a summary only when it adds relevant context not already covered by the experience and skills sections.", 0))
          if re.search(r"selected modeling|modeling and execution", section.get("title", ""), re.I):
              issues.append(_issue("redundant-modeling-section", "major", section["id"], "title", "Review the separate modeling list", "This section may repeat tools and modeling already described in skills and experience. A separate list is not evidence of a separate activity.", "Combine repeated tools into Skills; retain distinct, supported contributions under the role where they happened.", 0))
@@ -2197,7 +2199,7 @@ index f261e43..d10eb45 100644
          issues.append(_issue("page-overflow", "critical", page_fit.get("nodeId") or resume["id"], page_fit.get("field") or "sections", "The resume does not fit the page", page_fit.get("message", "Content overflows the printable page."), "Fix structure and spacing without hiding or deleting relevant facts.", 20))
  
      visible_experiences: list[dict[str, Any]] = []
-@@ -1087,13 +1151,32 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1087,13 +1152,32 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
                  for field, label in (("organization", "organization"), ("role", "role"), ("date", "date")):
                      if not entry.get(field, "").strip():
                          issues.append(_issue(f"missing-experience-{field}", "major", entry["id"], field, f"Missing {label}", f"This experience does not show its {label}.", f"Add the {label}.", 3))
@@ -2218,11 +2220,11 @@ index f261e43..d10eb45 100644
                  if not bullets and not experience_starts_in_future(entry, today):
                      issues.append(_issue("missing-experience-bullets", "major", entry["id"], "role", "Experience has no evidence bullets", "The role is listed without responsibilities, output, or impact.", "Add one or two evidence-backed bullets.", 6))
              evidence_bullets.extend(bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip())
-+    # Two-digit years ('Jun ’26', '06/26') read back as dates, but recruiters and some ATSs misread them: once per resume.
++    # Two-digit years ('Jun ’26', '06/26'; not '06/26/2025') read back as dates, but recruiters and some ATSs misread them: once per resume.
 +    fmt = resolve_design(resume.get("presentation") or {})["format"]
 +    dated = [entry for section in sections for entry in section.get("entries", [])
 +             if not entry.get("hidden") and entry.get("type") in {"education", "experience"} and entry.get("date", "").strip()]
-+    typed = next((entry for entry in dated if re.search(r"['’]\d{2}\b|\b\d{1,2}/\d{2}(?!\d)", entry["date"])), None)
++    typed = next((entry for entry in dated if re.search(r"['’]\d{2}\b|\b\d{1,2}/\d{2}(?![\d/])", entry["date"])), None)
 +    two_digit = typed or (dated[0] if dated and fmt["dateStyle"] == "shortYear" else None)
 +    if two_digit:
 +        issues.append(_issue("two-digit-year", "minor", two_digit["id"], "date", "Write four-digit years",
@@ -2231,7 +2233,7 @@ index f261e43..d10eb45 100644
  
      visible_ids = visible_node_ids(resume)
      for node, parent in iter_nodes(resume):
-@@ -1124,15 +1207,9 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1124,15 +1208,9 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
          phrase = next((item for item in WEAK_PHRASES if re.search(rf"\b{re.escape(item)}\b", text, re.I)), "")
          if phrase:
              issues.append(_issue("weak-phrase", "major", bullet["id"], "text", "Review whether your action is specific", f"“{phrase}” can obscure the contribution; review it in context before changing it.", "If the contribution is unclear, name the specific work, its output and purpose. Keep accurate wording when the surrounding detail already explains the action.", 2))
@@ -2249,7 +2251,7 @@ index f261e43..d10eb45 100644
  
      for fragment in text_fragments(resume):
          text = fragment["text"]
-@@ -1143,17 +1220,32 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1143,17 +1221,32 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
          if re.search(r"\bDean[’']s list\b", text):
              issues.append(_issue("honors-capitalization", "minor", fragment["nodeId"], fragment["field"], "Verify honors capitalization", "“Dean’s list” may need title capitalization as an official honor.", "Confirm the school’s official wording before changing it.", 1))
  
@@ -2284,7 +2286,7 @@ index f261e43..d10eb45 100644
      for fragment in text_fragments(resume):
          if fragment["field"] in {"organization", "role", "degree", "date", "text", "value"} and PLACEHOLDER_VALUE.fullmatch(fragment["text"].strip()):
              issues.append(_issue("placeholder-content", "critical", fragment["nodeId"], fragment["field"], "Replace unfinished placeholder content", "This visible field is a placeholder, not usable resume evidence.", "Supply the supported detail or remove an optional unfinished field.", 5))
-@@ -1171,7 +1263,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1171,7 +1264,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
          issue["status"] = "needs-review" if heuristic else "needs-work"
          if heuristic:
              issue["penalty"] = 0
@@ -2293,7 +2295,7 @@ index f261e43..d10eb45 100644
      score_ceiling = min(writing_ceiling, 39 if malformed else 59 if any(issue["severity"] == "critical" for issue in issues) else 100)
      remaining_before_ceiling = max(0, 100 - sum(issue["penalty"] for issue in issues))
      if remaining_before_ceiling > score_ceiling:
-@@ -1195,15 +1287,20 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1195,15 +1288,20 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
      penalty = 100 - remaining
      counts = {severity: sum(issue["severity"] == severity for issue in issues) for severity in severity_order}
      checks = _resume_checklist(resume, issues, page_fit, bullet_lines, today, bullet_layouts)
@@ -2318,7 +2320,7 @@ index f261e43..d10eb45 100644
          "checklistVersion": "resume-checklist-2",
          "checks": checks,
          "scoreKind": "objective-checks",
-@@ -1218,7 +1315,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1218,7 +1316,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
          "issues": issues,
          "counts": counts,
          "consistency": consistency,
@@ -2327,7 +2329,7 @@ index f261e43..d10eb45 100644
      }
  
  
-@@ -1343,6 +1440,19 @@ def _date_index(value: str) -> int | None:
+@@ -1343,6 +1441,19 @@ def _date_index(value: str) -> int | None:
      return int(year.group(1)) * 12 + month
  
  
@@ -2347,7 +2349,7 @@ index f261e43..d10eb45 100644
  def experience_starts_in_future(entry: dict[str, Any], today: date) -> bool:
      value = _normalize_horizontal_whitespace(entry.get("date", ""))
      interval = DATE_RANGE.fullmatch(value)
-@@ -1504,12 +1614,8 @@ def deterministic_resume_audit(
+@@ -1504,12 +1615,8 @@ def deterministic_resume_audit(
          if opener and len(nodes) > 1:
              for bullet in nodes[1:]:
                  add(_audit_item("language", "repeated-opening-verb", bullet["id"], "text", "Repeated opening verb", f"“{opener.title()}” opens {len(nodes)} bullets.", status="Inconsistent", question="Can a different accurate verb describe this action without strengthening ownership?"))
@@ -2362,7 +2364,7 @@ index f261e43..d10eb45 100644
      if len(sentence_styles) > 1 and bullets:
          add(_audit_item("language", "mixed-bullet-sentence-style", bullets[0][0]["id"], "text", "Mixed fragment and sentence style", "Some bullets end with terminal punctuation while others do not.", status="Inconsistent", question="Choose one supported bullet style."))
      for group, tenses in tense_groups.items():
-@@ -1592,56 +1698,149 @@ STOPWORDS = {
+@@ -1592,56 +1699,149 @@ STOPWORDS = {
      "and", "or", "the", "a", "an", "to", "of", "for", "with", "in", "on", "at", "by", "from",
      "is", "are", "be", "will", "you", "your", "our", "we", "this", "that", "as", "into", "across",
      "role", "candidate", "ability", "strong", "excellent", "skills", "experience",
@@ -2527,7 +2529,7 @@ index f261e43..d10eb45 100644
              continue
          leading_scope = re.match(r"^(required|preferred)\s+", text, re.I)
          if leading_scope:
-@@ -1660,14 +1859,15 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1660,14 +1860,15 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
          elif re.search(r"\b(?:seeks?|seeking|hiring|looking for)\b", text, re.I):
              continue
          text = re.sub(r"^(?:must (?:have|possess|be)|required|preferred)\s*:?\s*", "", text, flags=re.I)
@@ -2546,7 +2548,7 @@ index f261e43..d10eb45 100644
          if re.search(r"\b(?:benefits|paid (?:holidays|leave|time off)|equal opportunity|salary|compensation)\b", text, re.I):
              unsupported = True
          if unsupported:
-@@ -1676,16 +1876,23 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1676,16 +1877,23 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
              # AND produces separate checks; OR remains one alternative group. Oxford-comma
              # alternatives (Excel, Python, or SQL) belong to one group, not three demands.
              text = re.sub(r"\band/or\b", "or", text, flags=re.I)
@@ -2578,7 +2580,7 @@ index f261e43..d10eb45 100644
          # Carry shared qualifications across a list: accounting alone cannot satisfy
          # "a degree in finance or accounting", nor SQL alone a duration requirement.
          qualifier = re.match(r"^(.+?\bdegree\s+in\s+|(?:at least\s+)?\d+\+?\s+years?(?:\s+of)?\s+experience\s+(?:in|with)\s+|(?:advanced|expert)\s+)", text, re.I)
-@@ -1703,7 +1910,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1703,7 +1911,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
                  if prefix and not part.lower().startswith(prefix.lower()):
                      part = prefix + part
                  option = part if unsupported else _job_requirement_text(part)
@@ -2588,7 +2590,7 @@ index f261e43..d10eb45 100644
                      options.append(option)
              if not options:
                  continue
-@@ -1718,6 +1926,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1718,6 +1927,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
              else:
                  category = "responsibility"
              item = {"text": " or ".join(options), "category": category, "tools": tool_hits, "scope": group_scope,
@@ -2597,7 +2599,7 @@ index f261e43..d10eb45 100644
                      "alternatives": options, "sourceText": raw.strip(), "excluded": unsupported}
              existing = requirements.get(key)
              if existing is None and len(requirements) >= 80:
-@@ -1727,70 +1937,152 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1727,70 +1938,152 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
      return [{"id": f"req-{index + 1}", **item} for index, item in enumerate(requirements.values())]
  
  
@@ -2784,7 +2786,7 @@ index f261e43..d10eb45 100644
                          if weighted_total else "No scorable requirements were found. Include specific skills, qualifications or responsibilities; non-resume conditions are not scored."),
      }
 diff --git a/server.py b/server.py
-index 4dd0552..79ad473 100644
+index 4dd0552..c12ae4c 100644
 --- a/server.py
 +++ b/server.py
 @@ -16,8 +16,11 @@ import ai_service
@@ -2799,7 +2801,7 @@ index 4dd0552..79ad473 100644
  from document_io import (
      available_fonts,
      available_contact_delimiters,
-@@ -56,6 +60,8 @@ ROOT = Path(__file__).resolve().parent
+@@ -56,6 +59,8 @@ ROOT = Path(__file__).resolve().parent
  MAX_BODY_BYTES = LIMITS["maxRequestBytes"]
  STATIC_FILES = {
      "/wsp-navigation.mjs": "wsp-navigation.mjs",
