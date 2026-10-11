@@ -9,6 +9,7 @@ import {
   Flag,
   Keyboard,
   ListOrdered,
+  ListPlus,
   MessagesSquare,
   NotebookPen,
   PenLine,
@@ -58,6 +59,7 @@ import { DifficultyIcon, StarIcon, TAG_UI, ToggleChip, Tooltip, Wordings } from 
 import { ReportDialog } from './ReportProblem'
 import { MyQuestionDialog } from './MyQuestionDialog'
 import { Confirm } from '@/components/report/ProgressMenu'
+import { AddToSetDialog } from './StudySets'
 
 // One question on its own page, as a study card. `list` is the filtered list the student opened it
 // from, so Back, Next, and Contents walk that same list. The answer stays hidden until they reveal
@@ -731,8 +733,9 @@ function CoachPanel({
   )
 }
 
-// "…" after the Coach: the question's tertiary actions, Leave a note and Report a problem (on the
-// student's own question, Edit and Delete instead), each opening its dialog over the page.
+// "…" after the Coach: the question's tertiary actions, Leave a note, Add to set and Report a
+// problem (on the student's own question, Edit and Delete instead), each opening its dialog over
+// the page.
 function MoreMenu({
   question,
   note,
@@ -744,7 +747,7 @@ function MoreMenu({
   own?: MyQuestion
   onDeleted: () => void
 }) {
-  const [open, setOpen] = useState<'report' | 'note' | 'edit' | 'delete' | null>(null)
+  const [open, setOpen] = useState<'report' | 'note' | 'set' | 'edit' | 'delete' | null>(null)
   const close = () => setOpen(null)
   return (
     <>
@@ -757,6 +760,7 @@ function MoreMenu({
             label: note ? 'Edit your note' : 'Leave a note',
             onSelect: () => setOpen('note'),
           },
+          { icon: ListPlus, label: 'Add to set…', onSelect: () => setOpen('set') },
           ...(own
             ? [
                 { icon: PenLine, label: 'Edit question', onSelect: () => setOpen('edit') },
@@ -767,6 +771,7 @@ function MoreMenu({
       />
       {open === 'report' && <ReportDialog question={question} onClose={close} />}
       {open === 'note' && <NoteDialog question={question} note={note} onClose={close} />}
+      {open === 'set' && <AddToSetDialog question={question} onClose={close} />}
       {open === 'edit' && own && <MyQuestionDialog question={own} onClose={close} />}
       {open === 'delete' && own && (
         <Confirm
@@ -778,7 +783,7 @@ function MoreMenu({
           }}
           onClose={close}
         >
-          It goes from this browser with your note, marks and drill history on it.
+          It goes from this browser with your note, marks, sets and drill history on it.
         </Confirm>
       )}
     </>
@@ -1000,7 +1005,7 @@ function Contents({
         </select>
         <BrowsingLine
           browsing={{
-            scope: shownTopic,
+            scope: otherTopic ? shownTopic : browsing.scope,
             filters: browsing.filters.map((f) => ({ key: f.key, label: f.label, icon: f.icon })),
           }}
           position={`${shownList.length.toLocaleString()} ${shownList.length === 1 ? 'question' : 'questions'}`}

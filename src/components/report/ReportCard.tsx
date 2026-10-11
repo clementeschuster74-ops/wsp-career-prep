@@ -13,7 +13,7 @@ import { findLesson } from '@/data/sessions'
 import { sessionStatus } from '@/data/sessionStatus'
 import { useWeakLessons } from '@/lib/weakLessons'
 import { PAGE_PATH, questionsUrl, subpath, TEST_PATH, type QuestionView } from '@/lib/routes'
-import { Bar, MockSummary, Panel, RecentActivity, ThisWeek } from './Dashboard'
+import { Bar, MockSummary, Panel, ThisWeek } from './Dashboard'
 import { primaryButton, secondaryButton } from '@/components/shared/buttons'
 import { PlacementTest } from './PlacementTest'
 import { ProgressMenu } from './ProgressMenu'
@@ -83,9 +83,9 @@ function Dashboard() {
         {returning ? 'Pick up where you left off.' : 'Start with the next step below.'}
       </p>
 
-      {/* Practice over time leads, like a usage page; the next step follows */}
+      {/* Three groups, set apart by space: today (practice, the next step, this week), where you
+          stand (level, score trend, mocks), and what to work on (weak spots, each topic). */}
       <Practice progress={progress} />
-
       <div className="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-3">
         <NextStep step={nextStep(card, progress, role, goals)} />
         <ThisWeek progress={progress} />
@@ -96,7 +96,7 @@ function Dashboard() {
         id="level-title"
         title="Your level"
         action={<HowItWorks role={role} />}
-        className="mt-8"
+        className="mt-12"
       >
         <div className="grid gap-x-10 gap-y-5 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)] md:items-center">
           <div className="min-w-0">
@@ -138,18 +138,8 @@ function Dashboard() {
         <ScoreTrend progress={progress} className="lg:col-span-2" />
         <MockSummary progress={progress} />
       </div>
-      {/* Each card as tall as what's in it; on a first visit both empty cards line up */}
-      <div
-        className={cn(
-          'mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-2',
-          [progress.drills, progress.conversations, progress.mocks].some(
-            (x) => Object.keys(x).length,
-          ) && 'items-start',
-        )}
-      >
-        <RecentActivity progress={progress} />
-        <WeakSpots weak={weak} />
-      </div>
+
+      <WeakSpots weak={weak} />
 
       <Panel id="topics-title" title="By topic" className="@container mt-8">
         <p className="text-[12px] text-card-body">
@@ -301,30 +291,33 @@ function NextStep({ step }: { step: ReturnType<typeof nextStep> }) {
 function WeakSpots({ weak }: { weak: Record<string, string[]> }) {
   const lessons = Object.entries(weak)
   return (
-    <Panel id="weak-title" title="Weak spots">
+    <Panel id="weak-title" title="Weak spots" className="mt-12">
       <p className="text-[12px] text-card-body">
         {lessons.length
           ? "Ideas you've missed on more than one question. Study them with the tutor."
           : 'Ideas you miss on more than one question show up here, each with the study session that teaches it.'}
       </p>
-      <ul className="mt-2 divide-y divide-card-border">
-        {lessons.map(([lessonId, concepts]) => (
-          <li key={lessonId} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
-            <span className="min-w-0 text-[13.5px] text-ink">{concepts.join(' · ')}</span>
-            <button
-              type="button"
-              onClick={() => navigate(`${PAGE_PATH.coaching}/${lessonId}`)}
-              className={secondaryButton}
-            >
-              Study it
-              <ArrowRight className="size-3.5" strokeWidth={2} />
-            </button>
-          </li>
-        ))}
-      </ul>
+      {lessons.length > 0 && (
+        <ul className="mt-2 divide-y divide-card-border">
+          {lessons.map(([lessonId, concepts]) => (
+            <li key={lessonId} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+              <span className="min-w-0 text-[13.5px] text-ink">{concepts.join(' · ')}</span>
+              <button
+                type="button"
+                onClick={() => navigate(`${PAGE_PATH.coaching}/${lessonId}`)}
+                className={secondaryButton}
+              >
+                Study it
+                <ArrowRight className="size-3.5" strokeWidth={2} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </Panel>
   )
 }
+
 // A topic's next step. By topic opens the Question Bank filtered to those questions; Next step
 // (coach) opens the first of them with the Coach drilling it.
 function topicAction(

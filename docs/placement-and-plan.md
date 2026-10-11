@@ -34,7 +34,7 @@ interview date into a week-by-week plan; Progress shows the plan in the panels i
   credit), partly right = `almost` (50 to 84%), wrong = `needs-work` (under 50%) or "I don't know".
   The results say which scorer was used.
 - **Saved:** each answer goes through `recordDrill`, so Your level, practice, the score trend,
-  Recent activity, Weak spots and the Question Bank's score filter all reflect it (and test
+  Weak spots and the Question Bank's score filter all reflect it (and test
   answers count toward this week). The test itself (role, questions, position, dates) is one new
   `placement` field on the same progress object. No second store.
 - **Results:** at the end, right, partly right and wrong overall and by topic, each question

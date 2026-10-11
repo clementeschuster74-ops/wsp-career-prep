@@ -1,5 +1,6 @@
 import { CHAPTERS, CURRICULA, type Chapter } from './curriculum'
 import type { Question } from './questionMeta'
+import { ownQuestion } from './progress'
 import { normalize } from '@/lib/utils'
 
 // The Question Bank: our own interview questions with ideal answers. One JSON file per curriculum
@@ -69,6 +70,10 @@ const BY_ID: Record<string, Question> = Object.fromEntries(
   CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c].map((x) => [x.id, x])),
 )
 export const questionById = (id: string) => BY_ID[id]
+// Questions by id, in that order (a study set's, which can hold the student's own), skipping any
+// no longer found.
+export const questionsByIds = (ids: string[]) =>
+  ids.map((id) => questionById(id) ?? ownQuestion(id)).filter((x): x is Question => !!x)
 
 // Every way this question is asked: the main wording first, then its variants.
 export const wordingsOf = (x: Question) => [x.q, ...(x.variants ?? [])]

@@ -93,8 +93,8 @@ const dateOf = (iso: string) => {
   return isNaN(+d) ? 'an earlier date' : d.toLocaleDateString(undefined, { dateStyle: 'medium' })
 }
 
-// A small dialog over the page (also deleting an own question): a title, a line, and the action (or
-// just OK when there's nothing to confirm).
+// A small dialog over the page, like the question card's: a title, a line, and the action (or
+// just OK when there's nothing to confirm). Deleting a study set or an own question asks with it.
 export function Confirm({
   title,
   action,

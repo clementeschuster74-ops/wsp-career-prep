@@ -25,7 +25,6 @@ export function Modal({
     const dialog = ref.current!
     const previous = document.activeElement as HTMLElement | null
     dialog.showModal()
-    // Its first field takes focus (showModal alone lands on the first button, often Close).
     dialog.querySelector<HTMLElement>('input, textarea')?.focus()
     return () => {
       dialog.close()
