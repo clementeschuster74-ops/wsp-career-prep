@@ -165,7 +165,7 @@ try {
     await page.getByText('Synthetic saved study response', { exact: true }).waitFor()
     await shot('study')
     await menu('Progress')
-    await page.getByRole('heading', { name: 'Progress', exact: true }).waitFor()
+    await page.locator('.report-title').waitFor()
     await shot('report')
 
     await open('paper-lbo')
