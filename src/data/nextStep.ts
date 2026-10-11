@@ -21,7 +21,7 @@ import { daysUntil, type Goals } from '@/lib/goals'
 import { PAGE_PATH, questionsUrl, setsUrl, TEST_PATH, type QuestionView } from '@/lib/routes'
 
 // Progress's recommended next step. Every step the student can take from here right now, best
-// first by the rules below; the first is the rule-based pick. When the server has a key, Claude
+// first by the rules below; the first is the rule-based pick. When the server has a key, DeepSeek
 // picks one of them from the facts of their practice (server/nextStep.ts), and says why.
 
 export const ALL: QuestionView = {

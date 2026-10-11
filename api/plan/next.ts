@@ -1,10 +1,10 @@
-// POST /api/plan/next: Progress's recommended next step, picked by Claude (server/nextStep.ts).
-import { aiConfigured } from '../../server/claude.js'
+// POST /api/plan/next: Progress's recommended next step, picked by DeepSeek (server/nextStep.ts).
+import { deepseekConfigured } from '../../server/deepseek.js'
 import { checkNextRequest, nextStepTurn } from '../../server/nextStep.js'
 import { json } from '../_json.js'
 
 export async function POST(request: Request) {
-  if (!aiConfigured()) return json(503, { error: 'No ANTHROPIC_API_KEY set.' })
+  if (!deepseekConfigured()) return json(503, { error: 'No DEEPSEEK_API_KEY set.' })
   const req = checkNextRequest(await request.json().catch(() => null))
   if (!req) return json(400, { error: 'Invalid next-step request.' })
   try {

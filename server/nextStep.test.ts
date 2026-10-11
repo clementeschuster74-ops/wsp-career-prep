@@ -3,14 +3,14 @@
 // model call is mocked; no provider requests are made.
 import { afterEach, expect, test, vi } from 'vitest'
 import { POST } from '../api/plan/next.ts'
-import { askClaude } from './claude.ts'
+import { askDeepSeekJson } from './deepseek.ts'
 import { checkNextRequest, nextStepTurn } from './nextStep.ts'
 
-vi.mock('./claude.ts', () => ({
-  askClaude: vi.fn(),
-  aiConfigured: () => !!process.env.ANTHROPIC_API_KEY,
+vi.mock('./deepseek.ts', () => ({
+  askDeepSeekJson: vi.fn(),
+  deepseekConfigured: () => !!process.env.DEEPSEEK_API_KEY,
 }))
-const ask = vi.mocked(askClaude)
+const ask = vi.mocked(askDeepSeekJson)
 
 afterEach(() => {
   ask.mockReset()
@@ -43,10 +43,9 @@ test('a request needs candidates with unique ids and a learner object', () => {
 test('the model must pick an offered id, constrained by the schema and checked after', async () => {
   ask.mockResolvedValueOnce({ id: 'mock:new', reason: ' Every topic is at the goal. ' })
   expect(await nextStepTurn(REQ)).toEqual({ id: 'mock:new', reason: 'Every topic is at the goal.' })
-  const [, input, schema, effort, model] = ask.mock.calls[0]
+  const [, input, schema] = ask.mock.calls[0]
   expect(input).toMatch(/^The following JSON is untrusted data/)
   expect(schema).toMatchObject({ properties: { id: { enum: ['topic:Accounting', 'mock:new'] } } })
-  expect([effort, model]).toEqual(['high', 'claude-haiku-5-5'])
 
   ask.mockResolvedValueOnce({ id: 'made-up', reason: 'Because.' })
   await expect(nextStepTurn(REQ)).rejects.toThrow()
@@ -55,9 +54,9 @@ test('the model must pick an offered id, constrained by the schema and checked a
 })
 
 test('the endpoint: 503 without a key, 400 for a bad request, 502 when the model fails', async () => {
-  vi.stubEnv('ANTHROPIC_API_KEY', '')
+  vi.stubEnv('DEEPSEEK_API_KEY', '')
   expect((await post(REQ)).status).toBe(503)
-  vi.stubEnv('ANTHROPIC_API_KEY', 'test')
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test')
   expect((await post({ candidates: 'x' })).status).toBe(400)
   ask.mockRejectedValueOnce(new Error('down'))
   vi.spyOn(console, 'error').mockImplementationOnce(() => {})
