@@ -289,7 +289,7 @@ const ICONS = { Drill: MessageSquareText, Study: BookOpen, Mock: UsersRound }
 function recentItems(progress: Progress, n = 6): Item[] {
   const items: Item[] = []
   for (const [id, record] of Object.entries(progress.drills)) {
-    const x = questionById(id)
+    const x = questionById(id) ?? progress.mine[id]
     if (!x) continue
     const score = lastScore(record)
     items.push({

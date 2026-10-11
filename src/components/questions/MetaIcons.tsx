@@ -1,5 +1,6 @@
-import { ChevronDown, Flame, MessagesSquare, Repeat, type LucideIcon } from 'lucide-react'
+import { ChevronDown, Flame, MessagesSquare, PenLine, Repeat, type LucideIcon } from 'lucide-react'
 import type { ReactNode, SVGProps } from 'react'
+import { isOwn } from '@/data/progress'
 import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questions'
 import { TIER_LABEL, type ListTier, type ScoreBand, type Tag } from '@/data/questionMeta'
 import { cn } from '@/lib/utils'
@@ -208,6 +209,12 @@ export function QuestionMeta({
         <span className="flex items-center gap-1.5">
           <TierIcon tier={tier} />
           {TIER_LABEL[tier].label}
+        </span>
+      )}
+      {isOwn(x) && (
+        <span className="flex items-center gap-1.5">
+          <PenLine aria-hidden="true" className="size-3.5 text-icon-muted" strokeWidth={2} />
+          Yours
         </span>
       )}
       <span className="flex items-center gap-1.5">
