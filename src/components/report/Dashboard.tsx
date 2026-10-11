@@ -4,8 +4,9 @@ import { flushSync } from 'react-dom'
 import { dayKey, practiceThisWeek } from '@/data/activity'
 import { mockTitle, mocksByDate, type MockInterview, type Progress } from '@/data/progress'
 import { replan } from '@/data/plan'
-import { daysUntil, setGoals, useGoals, WEEKLY_GOALS, type Goals } from '@/lib/goals'
-import { useRole } from '@/lib/role'
+import { ROLES, type Role } from '@/data/curriculum'
+import { daysUntil, MAX_BANK, setGoals, useGoals, WEEKLY_GOALS, type Goals } from '@/lib/goals'
+import { setRole, useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { useHeightShift } from '@/lib/motion'
@@ -68,12 +69,16 @@ export function ThisWeek({ progress }: { progress: Progress }) {
     flushSync(() => setEditing(false))
     editButton.current?.focus()
   }
-  // A new date or weekly goal rebuilds the plan from the same test.
-  const save = (next: Goals) => {
+  // A new role, bank, date or weekly goal rebuilds the plan from that role's test.
+  const save = (next: Goals, nextRole: Role) => {
     const changed =
-      next.interviewDate !== goals.interviewDate || next.weeklyGoal !== goals.weeklyGoal
+      nextRole !== role ||
+      next.interviewDate !== goals.interviewDate ||
+      next.bank !== goals.bank ||
+      next.weeklyGoal !== goals.weeklyGoal
+    setRole(nextRole)
     setGoals(next)
-    if (changed) replan(role, next, progress)
+    if (changed) replan(nextRole, next, progress)
     close()
   }
   const done = practiceThisWeek(progress)
@@ -112,14 +117,14 @@ export function ThisWeek({ progress }: { progress: Progress }) {
               <div className="flex items-center gap-2">
                 <CalendarDays className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
                 {goals.interviewDate ? (
-                  <span>{countdown(goals.interviewDate)}</span>
+                  <span>{countdown(goals.interviewDate, goals.bank)}</span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setEditing(true)}
                     className="text-left underline decoration-card-border-hover underline-offset-4 transition-colors hover:decoration-ink"
                   >
-                    Add your interview date
+                    Add your interview: role, bank and date
                   </button>
                 )}
               </div>
@@ -132,7 +137,7 @@ export function ThisWeek({ progress }: { progress: Progress }) {
   )
 }
 
-function countdown(date: string) {
+function countdown(date: string, bank: string) {
   const days = daysUntil(date)
   const [y, m, d] = date.split('-').map(Number)
   const when = new Date(y, m - 1, d).toLocaleDateString('en-US', {
@@ -140,25 +145,35 @@ function countdown(date: string) {
     month: 'short',
     day: 'numeric',
   })
-  if (days > 1) return `Interview in ${days} days · ${when}`
-  if (days === 1) return `Interview tomorrow · ${when}`
+  const at = bank ? ` at ${bank}` : ''
+  if (days > 1) return `Interview${at} in ${days} days · ${when}`
+  if (days === 1) return `Interview${at} tomorrow · ${when}`
   if (days === 0) return 'Interview today. Good luck.'
   return `Your interview on ${when} has passed. Update the date.`
 }
 
-// The date and the weekly goal side by side where they fit (each at a sensible width, so the
-// date picker and the goal's menu stay small), with Cancel and Save on the right.
-function GoalsForm({ onSave, onCancel }: { onSave: (goals: Goals) => void; onCancel: () => void }) {
+// What the plan is tailored to (the role, which is the app's one role setting, and the bank) over
+// the date and the weekly goal, side by side where they fit (each at a sensible width, so the
+// pickers stay small), with Cancel and Save on the right.
+function GoalsForm({
+  onSave,
+  onCancel,
+}: {
+  onSave: (goals: Goals, role: Role) => void
+  onCancel: () => void
+}) {
   const goals = useGoals()
+  const [role, setRoleChoice] = useState(useRole())
+  const [bank, setBank] = useState(goals.bank)
   const [date, setDate] = useState(goals.interviewDate ?? '')
   const [weekly, setWeekly] = useState(goals.weeklyGoal)
   const field =
-    'mt-1 block h-9 w-full min-w-0 rounded-md border border-field-border bg-surface px-2.5 text-[13px] text-ink'
+    'mt-1 block h-11 w-full min-w-0 rounded-md border border-field-border bg-surface px-2.5 text-[13px] text-ink'
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        onSave({ interviewDate: date || null, weeklyGoal: weekly })
+        onSave({ interviewDate: date || null, bank: bank.trim(), weeklyGoal: weekly }, role)
       }}
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return
@@ -167,11 +182,36 @@ function GoalsForm({ onSave, onCancel }: { onSave: (goals: Goals) => void; onCan
       }}
       className="flex flex-wrap items-end gap-3"
     >
+      <label className="max-w-[240px] min-w-0 flex-[1_1_180px] text-[12px] text-card-body">
+        Interviewing for
+        <select
+          // Opening the form starts on its first field
+          autoFocus
+          value={role}
+          onChange={(e) => setRoleChoice(e.target.value as Role)}
+          className={field}
+        >
+          {ROLES.map((r) => (
+            <option key={r}>{r}</option>
+          ))}
+        </select>
+      </label>
+      <label className="max-w-[240px] min-w-0 flex-[1_1_180px] text-[12px] text-card-body">
+        Bank <span className="text-muted">(optional)</span>
+        <input
+          type="text"
+          value={bank}
+          maxLength={MAX_BANK}
+          autoComplete="organization"
+          placeholder="e.g. Goldman Sachs"
+          onChange={(e) => setBank(e.target.value)}
+          className={field}
+        />
+      </label>
+      <div className="basis-full" aria-hidden="true" />
       <label className="max-w-[200px] min-w-0 flex-[1_1_150px] text-[12px] text-card-body">
         Interview date
         <input
-          // Opening the form starts on its first field
-          autoFocus
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}

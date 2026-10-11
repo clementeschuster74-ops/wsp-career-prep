@@ -16,7 +16,7 @@ import type { Goals } from '@/lib/goals'
 import { reportCard } from './readiness'
 
 const ROLE = ROLES[0]
-const NO_DATE: Goals = { interviewDate: null, weeklyGoal: 20 }
+const NO_DATE: Goals = { interviewDate: null, bank: '', weeklyGoal: 20 }
 const ID = 'acc-statements-001'
 const current = () => renderHook(() => useProgress()).result.current
 const steps = (goals = NO_DATE, weak = {}) => {
@@ -35,7 +35,7 @@ test('every step is real and routable, the rules’ pick first, ids unique', () 
   expect(fresh.at(-1)!.id).toBe('mock:new')
   // An interview date ahead and no test yet: the placement test comes first
   const date = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)
-  expect(steps({ interviewDate: date, weeklyGoal: 20 })[0].id).toBe('placement')
+  expect(steps({ interviewDate: date, bank: '', weeklyGoal: 20 })[0].id).toBe('placement')
 
   // After the mock interview: weak spots' sessions, questions marked Weak, the newest sets
   const lesson = questionById(ID).lesson

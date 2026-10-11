@@ -34,3 +34,29 @@ test('the AI’s pick replaces it, with its reason under the step', async () => 
   )
   expect(panel().getByRole('button', { name: 'Start' })).toBeInTheDocument()
 })
+
+test('the interview line asks the role, bank and date, and the plan is tailored to them', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ ok: false })),
+  )
+  const { default: userEvent } = await import('@testing-library/user-event')
+  const { ROLES } = await import('@/data/curriculum')
+  const { setGoals } = await import('@/lib/goals')
+  const { setRole } = await import('@/lib/role')
+  setRole(ROLES[0])
+  setGoals({ interviewDate: null, bank: '', weeklyGoal: 20 })
+  const user = userEvent.setup()
+  render(<ReportCard />)
+  await user.click(screen.getByRole('button', { name: 'Add your interview: role, bank and date' }))
+  expect(screen.getByRole('combobox', { name: 'Interviewing for' })).toHaveFocus()
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Interviewing for' }), ROLES[1])
+  await user.type(screen.getByRole('textbox', { name: /^Bank/ }), '  Goldman Sachs ')
+  const date = new Date(Date.now() + 10 * 86_400_000)
+  const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  await user.type(screen.getByLabelText('Interview date'), day)
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  expect(screen.getByText(/^Interview at Goldman Sachs in 10 days/)).toBeInTheDocument()
+  expect(JSON.parse(localStorage.getItem('goals')!)).toMatchObject({ bank: 'Goldman Sachs' })
+  expect(screen.getByRole('combobox', { name: 'Role' })).toHaveValue(ROLES[1])
+})

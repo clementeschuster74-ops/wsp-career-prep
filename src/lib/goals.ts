@@ -1,13 +1,15 @@
 import { useSyncExternalStore } from 'react'
 import { WEEKLY_GOALS } from '@/data/planSchema'
 
-// The student's own targets, remembered in this browser: the date of their interview (or none)
-// and how much they mean to practice each week (questions answered plus concepts studied).
-export type Goals = { interviewDate: string | null; weeklyGoal: number }
+// The student's own targets, remembered in this browser: the date of their interview (or none),
+// the bank it's with ('' when not given; the planner tailors to it), and how much they mean to
+// practice each week (questions answered plus concepts studied).
+export type Goals = { interviewDate: string | null; bank: string; weeklyGoal: number }
+export const MAX_BANK = 60
 export { WEEKLY_GOALS }
 
 const KEY = 'goals'
-const DEFAULT: Goals = { interviewDate: null, weeklyGoal: 20 }
+const DEFAULT: Goals = { interviewDate: null, bank: '', weeklyGoal: 20 }
 const listeners = new Set<() => void>()
 
 function load(): Goals {
@@ -18,6 +20,7 @@ function load(): Goals {
         typeof saved?.interviewDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.interviewDate)
           ? saved.interviewDate
           : null,
+      bank: typeof saved?.bank === 'string' ? saved.bank.trim().slice(0, MAX_BANK) : '',
       weeklyGoal: (WEEKLY_GOALS as readonly number[]).includes(saved?.weeklyGoal ?? 0)
         ? saved!.weeklyGoal!
         : DEFAULT.weeklyGoal,

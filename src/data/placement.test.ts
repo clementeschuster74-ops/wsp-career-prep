@@ -58,7 +58,7 @@ describe('study plan', () => {
   }
   const req: PlanRequest = planRequest(
     ROLE,
-    { interviewDate: '2026-11-13', weeklyGoal: 20 },
+    { interviewDate: '2026-11-13', bank: '', weeklyGoal: 20 },
     progress,
     '2026-10-09',
   )
