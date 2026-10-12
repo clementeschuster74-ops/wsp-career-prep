@@ -30,9 +30,13 @@ def listener(environment=None, handler=Handler, origin='https://career.example')
 def call(server, path='/api/drill', body=b'{}', headers=None):
     connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
     try:
-        connection.request('POST', path, body=body, headers={
-            'Host': 'career.example', 'Origin': 'https://career.example',
-            'Content-Type': 'application/json', **(headers or {})})
+        try:
+            connection.request('POST', path, body=body, headers={
+                'Host': 'career.example', 'Origin': 'https://career.example',
+                'Content-Type': 'application/json', **(headers or {})})
+        except BrokenPipeError:
+            pass  # Early admission can reject before the body finishes; still require its response.
+
         response = connection.getresponse()
         return response.status, dict(response.getheaders()), response.read()
     finally:

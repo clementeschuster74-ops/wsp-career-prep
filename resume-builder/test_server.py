@@ -319,11 +319,16 @@ class GatewayTests(unittest.TestCase):
              patch.object(supervisor, 'await_ready'), patch.object(supervisor, 'check_children', side_effect=[None, SystemExit(0)]), \
              patch.object(supervisor.subprocess, 'Popen') as processes, \
              patch.object(supervisor, 'WorkspaceHTTPServer', create=True) as listener, \
-             patch.object(supervisor.signal, 'signal'), patch.object(supervisor, 'stop_children') as stopped:
+             patch.object(supervisor, 'Thread') as listener_thread, \
+             patch.object(supervisor.signal, 'signal'), patch.object(supervisor.time, 'sleep'), patch.object(supervisor, 'stop_children') as stopped:
+            listener_thread.return_value.is_alive.return_value = True
             with self.assertRaises(SystemExit):
                 supervisor.main()
             self.assertEqual(processes.call_count, 3, 'Only Resume and the two Node services need child runtimes')
-            listener.return_value.handle_request.assert_called_once()
+            listener_thread.assert_called_once_with(target=listener.return_value.serve_forever, name='workspace-gateway', daemon=True)
+            listener_thread.return_value.start.assert_called_once()
+            listener_thread.return_value.join.assert_called_once()
+            listener.return_value.shutdown.assert_called_once()
             listener.return_value.server_close.assert_called_once()
             self.assertEqual(listener.return_value.public_origin, 'https://career.example')
             self.assertEqual(len(stopped.call_args.args[0]), 3)

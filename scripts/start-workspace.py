@@ -5,7 +5,7 @@ import json
 import os
 import signal
 import secrets
-from threading import Event
+from threading import Event, Thread
 import subprocess
 import sys
 import time
@@ -51,12 +51,16 @@ def check_children(children):
             raise RuntimeError(f'{name} exited with status {process.returncode}.')
 
 
-def await_ready(children, checks, timeout=90):
+def await_ready(children, checks, timeout=90, readiness=None):
     deadline = time.monotonic() + timeout
     pending = list(checks)
     while pending:
         check_children(children)
-        pending = [check for check in pending if not healthy(*check)]
+        for check in pending[:]:
+            if healthy(*check):
+                pending.remove(check)
+                if readiness is not None:
+                    readiness[check[0]].set()
         if not pending:
             check_children(children)
             return
@@ -87,7 +91,7 @@ def stop_children(children):
 
 def main():
     children = []
-    gateway = None
+    gateway = listener = None
     previous_handlers = {}
     try:
         origin, port = configuration(os.environ)
@@ -99,6 +103,14 @@ def main():
             raise SystemExit(128 + signum)
         for signum in (signal.SIGTERM, signal.SIGINT):
             previous_handlers[signum] = signal.signal(signum, stop)
+        # Serve static files before child startup without another Python process. APIs hold
+        # on their child's readiness event; the main thread still supervises startup and exit.
+        gateway = WorkspaceHTTPServer(('0.0.0.0', port), Handler, environment=environment)
+        gateway.public_origin, gateway.credentials = origin, credentials(environment)
+        gateway.backend_port, gateway.coach_port, gateway.interview_port = 18895, 4194, 18896
+        gateway.readiness = {private: Event() for private in (18895, 4194, 18896)}
+        listener = Thread(target=gateway.serve_forever, name='workspace-gateway', daemon=True)
+        listener.start()
         def start(name, command, cwd, child_environment):
             children.append((name, subprocess.Popen(command, cwd=cwd, env=child_environment, start_new_session=True)))
         start('Resume Builder', [sys.executable, 'server.py'], ROOT / 'runtime/resume',
@@ -108,21 +120,15 @@ def main():
               dict(private_environment, PORT='4194'))
         start('Interview API', ['node', '--max-old-space-size=64', '--max-semi-space-size=4', 'dist-api/server.mjs'], ROOT,
               dict(private_environment, PORT='18896'))
-        await_ready(children, [(18895, '/api/bootstrap', 'canonicalResume'), (4194, '/coach-config.js', 'X-WSP-Release'), (18896, '/healthz', 'service')])
-        # Bind the public listener only after every private service is healthy.
-        # The supervisor already imports this gateway. Serve it here instead of
-        # paying for another identical Python interpreter on the 512 MB instance.
-        gateway = WorkspaceHTTPServer(('0.0.0.0', port), Handler, environment=environment)
-        gateway.public_origin, gateway.credentials = origin, credentials(environment)
-        gateway.backend_port, gateway.coach_port, gateway.interview_port = 18895, 4194, 18896
-        gateway.readiness = {private: Event() for private in (18895, 4194, 18896)}
-        for ready in gateway.readiness.values():
-            ready.set()
-        gateway.timeout = .5
+        await_ready(children, [(18895, '/api/bootstrap', 'canonicalResume'), (4194, '/coach-config.js', 'X-WSP-Release'), (18896, '/healthz', 'service')], readiness=gateway.readiness)
+        if not listener.is_alive():
+            raise RuntimeError('Workspace gateway exited.')
         print('WSP Career Prep is ready.', flush=True)
         while True:
+            if not listener.is_alive():
+                raise RuntimeError('Workspace gateway exited.')
             check_children(children)
-            gateway.handle_request()
+            time.sleep(.5)
     except (OSError, ValueError, RuntimeError) as error:
         print(f'Workspace startup failed: {error}', file=sys.stderr)
         return 1
@@ -131,6 +137,9 @@ def main():
             signal.signal(signum, signal.SIG_IGN)
         if gateway is not None:
             gateway.drain()
+            if listener is not None and listener.is_alive():
+                gateway.shutdown()
+                listener.join()
             gateway.server_close()
         stop_children(children)
         for signum, handler in previous_handlers.items():
