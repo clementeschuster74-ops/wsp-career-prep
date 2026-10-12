@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '@/lib/router'
-import { workspaceOrigin } from '@/lib/workspace'
+import { loadedModule, workspaceOrigin } from '@/lib/workspace'
 import { cn } from '@/lib/utils'
 import { primaryButton } from '@/components/shared/buttons'
 import { FileText, RefreshCw } from 'lucide-react'
@@ -176,6 +176,8 @@ export function ResumeBuilder({
           title="Resume Builder workspace"
           allow="microphone"
           onLoad={() => {
+            if (!loadedModule(frame.current, 'embedded.mjs'))
+              setStatus((s) => (s === 'loading' ? 'unavailable' : s))
             sendTheme()
             sendActive()
             sendView()
