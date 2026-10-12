@@ -42,11 +42,11 @@ class HeaderTests(unittest.TestCase):
         manifest = json.loads((server.PROJECT / 'dist/.vite/manifest.json').read_text())
         data = next(chunk['file'] for chunk in manifest.values() if chunk.get('name') == 'questionIndex')
         with gateway() as port:
-            for path in ('/', '/progress', '/questions/ACC-1?q=x', '/sessions/bh-s-2', '/sessions?topic=ma&q=%20', '/mock-interviews/new',
+            for path in ('/', '/progress', '/questions/ACC-1?q=x', '/sessions/bh-s-2', '/sessions?topic=ma&q=%20', '/sessions?q=&q=dcf', '/sessions?status=bogus&show=complete', '/mock-interviews/new',
                          '/paper-lbo', '/practice-tools', '/index.html'):
                 self.assertEqual(request(port, path)[1]['Link'], f'</{data}>; rel=modulepreload; crossorigin')
             for path in ('/ask', '/coach', '/resume-builder', '/networking/x', '/books', '/favicon.png', f'/{data}',
-                         '/sessions?topic=ma&q=dcf', '/sessions?status=complete', '/sessions?show=in-progress'):
+                         '/sessions?topic=ma&q=dcf', '/sessions?status=complete', '/sessions?show=in-progress', '/sessions?status=not-started'):
                 self.assertNotIn('Link', request(port, path)[1])
         self.assertIsNone(server.question_data_link('/WSP Interview Prep.html'))
 
