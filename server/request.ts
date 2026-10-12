@@ -16,7 +16,7 @@ export const drain = () => {
 }
 export const requestId = (request: Request) => {
   const supplied = request.headers.get('x-request-id') ?? ''
-  return /^[a-f0-9-]{36}$/i.test(supplied) ? supplied : randomUUID()
+  return /^(?:[a-f0-9]{32}|[a-f0-9-]{36})$/i.test(supplied) ? supplied : randomUUID()
 }
 export const json = (status: number, value: unknown) =>
   new Response(JSON.stringify(value), {

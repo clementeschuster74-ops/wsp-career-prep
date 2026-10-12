@@ -115,3 +115,18 @@ test('socket close propagates to the provider and releases the accepted operatio
   )
   expect((await post(origin, JSON.stringify(payload))).status).toBe(200)
 })
+
+test('gateway compact request IDs survive both transport and endpoint logging', async () => {
+  const origin = await listen()
+  vi.stubEnv('DEEPSEEK_API_KEY', '')
+  const id = '12345678123412341234123456789abc'
+  const log = vi.spyOn(console, 'info').mockImplementation(() => {})
+  const response = await networkFetch(`${origin}/api/drill`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Request-Id': id },
+    body: '{}',
+  })
+  expect(response.headers.get('x-request-id')).toBe(id)
+  expect((await response.json()).requestId).toBe(id)
+  expect(JSON.parse(log.mock.calls.at(-1)![0]).id).toBe(id)
+})
