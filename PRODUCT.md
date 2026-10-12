@@ -65,8 +65,9 @@ reload, Back and shared links work. Voice first, typing always available.
   making sure every part works as intended. Not a launch with accounts.
 - Progress, conversations and interviews live in the browser (`localStorage`); no sign-in yet.
   Accounts, a database and access control are future work.
-- AI (Claude for scoring, tutoring and mocks; ElevenLabs for voice) runs server-side only. Without
-  keys the app falls back to rule-based scoring and scripted replies.
+- AI (DeepSeek for scoring, tutoring, mocks and the Coach; OpenAI GPT-Live for live voice;
+  ElevenLabs for spoken interview audio) runs server-side only. Without keys the app falls back
+  to rule-based scoring and scripted replies.
 - Locked content: question prompts, answers, IDs, classifications, difficulty, order and
   relationships never change.
 - Locked meanings: Mastered, Starred and Weak are the student's own tags, never derived from or
