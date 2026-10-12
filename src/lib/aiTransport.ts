@@ -46,8 +46,9 @@ export function withAnswer<T>(
   call: (question: Question, signal?: AbortSignal) => Promise<T | null>,
   allowed?: () => boolean,
 ): Promise<T | null> {
-  const full = 'a' in x ? x : loading ? undefined : loadedQuestions.byId?.(x.id)
-  if (full) return call(full)
+  if ('a' in x) return call(x)
+  const full = loading ? undefined : loadedQuestions.byId?.(x.id)
+  if (full) return allowed && !allowed() ? Promise.resolve(null) : call(full)
   loading++
   const abort = new AbortController()
   let timer: ReturnType<typeof setTimeout>
