@@ -405,6 +405,7 @@ function unavailable() {
   warned = true
 }
 function load(): Store | undefined {
+  if (typeof window === 'undefined') return { progress: EMPTY, sync: freshSync() }
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return { progress: EMPTY, sync: freshSync() }
@@ -708,9 +709,11 @@ function storageChanged(event: StorageEvent) {
   committed = disk
   publish()
 }
-window.addEventListener('storage', storageChanged)
-if (import.meta.hot)
-  import.meta.hot.dispose(() => window.removeEventListener('storage', storageChanged))
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', storageChanged)
+  if (import.meta.hot)
+    import.meta.hot.dispose(() => window.removeEventListener('storage', storageChanged))
+}
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
