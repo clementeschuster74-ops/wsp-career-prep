@@ -380,25 +380,30 @@ class AdmissionTests(unittest.TestCase):
                 return response.status, response.read()
             finally:
                 connection.close()
-        with patch.object(WorkspaceHTTPServer, 'max_connections', 2), listener({}, origin='') as server:
-            idle = [socket.create_connection(('127.0.0.1', server.server_port)) for _ in range(2)]
-            try:
-                deadline = time.monotonic() + 2
-                while len(server.active_sockets) < 2 and time.monotonic() < deadline:
-                    time.sleep(.01)
-                self.assertEqual(len(server.active_sockets), 2)
-                self.assertEqual(get('/assets/not-a-deployed-chunk.js')[0], 404)  # Not 503: an idle socket made room.
-                closed = 0
-                for connection in idle:
-                    connection.settimeout(.5)
-                    try:
-                        closed += connection.recv(1) == b''
-                    except TimeoutError:
-                        pass  # Still open.
-                self.assertEqual(closed, 1)  # Exactly one idle socket was closed for it.
-            finally:
-                for connection in idle:
-                    connection.close()
+        # Silent sockets, and slow ones that send a request line and then trickle headers, both count as idle.
+        for sent in (b'', b'GET / HTTP/1.0\r\nX-Slow: 1\r\n'):
+            with self.subTest(sent=sent), patch.object(WorkspaceHTTPServer, 'max_connections', 2), listener({}, origin='') as server:
+                idle = [socket.create_connection(('127.0.0.1', server.server_port)) for _ in range(2)]
+                try:
+                    for connection in idle:
+                        connection.sendall(sent)
+                    deadline = time.monotonic() + 2
+                    while len(server.active_sockets) < 2 and time.monotonic() < deadline:
+                        time.sleep(.01)
+                    self.assertEqual(len(server.active_sockets), 2)
+                    time.sleep(.1)  # Let the handlers read what was sent.
+                    self.assertEqual(get('/assets/not-a-deployed-chunk.js')[0], 404)  # Not 503: an idle socket made room.
+                    closed = 0
+                    for connection in idle:
+                        connection.settimeout(.5)
+                        try:
+                            closed += connection.recv(1) == b''
+                        except TimeoutError:
+                            pass  # Still open.
+                    self.assertEqual(closed, 1)  # Exactly one idle socket was closed for it.
+                finally:
+                    for connection in idle:
+                        connection.close()
 
     def test_sigterm_refuses_new_connections_at_once_and_finishes_the_active_request(self):
         # server.py's own entry point (the local launcher's): serve_forever stops at SIGTERM, so a connection that
