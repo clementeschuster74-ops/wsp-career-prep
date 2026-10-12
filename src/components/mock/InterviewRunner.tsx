@@ -196,7 +196,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       if (m.current.followUp) {
         // The follow-up answer counts too: the question is scored on both answers together, and
         // only ever goes up.
-        const ai = await aiInterviewFollowUp(role, x, { last, history, answer: text })
+        const ai = await aiInterviewFollowUp(role, x, { last, history, answer: text }, valid)
         if (!valid()) return
         const prior = r.answers.at(-1)!
         if (ai && ai.results.length === must.length && outOf10(ai.results) > prior.score) {
@@ -221,7 +221,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       const followUps =
         setup.difficulty === 'advanced' ||
         (setup.difficulty === 'adaptive' && next.target === 'hard')
-      const ai = await aiInterviewAnswer(role, x, { followUps, last, history, answer: text })
+      const ai = await aiInterviewAnswer(role, x, { followUps, last, history, answer: text }, valid)
       if (!valid()) return
       const points =
         ai && ai.results.length === must.length

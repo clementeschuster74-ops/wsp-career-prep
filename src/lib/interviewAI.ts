@@ -23,36 +23,46 @@ export const aiInterviewAnswer = (
   role: string,
   x: Question | QuestionInfo,
   turn: { followUps: boolean; last: boolean; history: Turn[]; answer: string },
+  allowed?: () => boolean,
 ) =>
-  withAnswer(x, 30_000, (question, signal) =>
-    post<{
-      results: ('hit' | 'partial' | 'missed')[]
-      takeaway: string
-      follow_up: string
-      reply: string
-    }>(
-      { kind: 'answer', role, question: payload(question), ...turn },
-      (value) => validReply(interviewAnswerReply(count(question)), value),
-      signal,
-    ),
+  withAnswer(
+    x,
+    30_000,
+    (question, signal) =>
+      post<{
+        results: ('hit' | 'partial' | 'missed')[]
+        takeaway: string
+        follow_up: string
+        reply: string
+      }>(
+        { kind: 'answer', role, question: payload(question), ...turn },
+        (value) => validReply(interviewAnswerReply(count(question)), value),
+        signal,
+      ),
+    allowed,
   )
 
 export const aiInterviewFollowUp = (
   role: string,
   x: Question | QuestionInfo,
   turn: { last: boolean; history: Turn[]; answer: string },
+  allowed?: () => boolean,
 ) =>
-  withAnswer(x, 30_000, (question, signal) =>
-    post<{ results: ('hit' | 'partial' | 'missed')[]; takeaway: string; reply: string }>(
-      {
-        kind: 'followup',
-        role,
-        question: payload(question),
-        ...turn,
-      },
-      (value) => validReply(interviewFollowUpReply(count(question)), value),
-      signal,
-    ),
+  withAnswer(
+    x,
+    30_000,
+    (question, signal) =>
+      post<{ results: ('hit' | 'partial' | 'missed')[]; takeaway: string; reply: string }>(
+        {
+          kind: 'followup',
+          role,
+          question: payload(question),
+          ...turn,
+        },
+        (value) => validReply(interviewFollowUpReply(count(question)), value),
+        signal,
+      ),
+    allowed,
   )
 
 export const aiInterviewSummary = (
