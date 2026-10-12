@@ -40,6 +40,13 @@ jobs:
         run: npm run build
       - name: Build API
         run: npm run build:api
+      - name: Standalone HTML (the Dockerfile builds it too)
+        run: npm run build:single
+      - name: Runtime manifest hashes match the packaged files
+        run: >-
+          node -e "const {createHash} = require('node:crypto'), {readFileSync} = require('node:fs');
+          const stale = require('./runtime/manifest.json').files.filter((f) => createHash('sha256').update(readFileSync('runtime/' + f.path)).digest('hex') !== f.packagedSha256);
+          if (stale.length) { console.error('Stale packagedSha256:', stale.map((f) => f.path)); process.exit(1) }"
       - name: API boundaries
         run: node scripts/check-api.mjs
       - name: I1 question data unchanged
