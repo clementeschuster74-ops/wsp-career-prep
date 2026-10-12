@@ -1,0 +1,22 @@
+declare module 'virtual:wsp-data/questions' {
+  const value: Record<string, import('./questionMeta').QuestionInfo[]>
+  export default value
+}
+declare module 'virtual:wsp-data/answers' {
+  const value: Record<string, string[]>
+  export default value
+}
+declare module 'virtual:wsp-data/concepts' {
+  const value: Record<
+    string,
+    {
+      concepts: { id: string; title: string; lessons: string[] }[]
+      syllabus?: Record<string, { concept: string; goal: string }[]>
+    }
+  >
+  export default value
+}
+declare module 'virtual:wsp-data/tags' {
+  const value: Record<string, string[]>
+  export default value
+}

@@ -1,7 +1,7 @@
 import { CHAPTERS, type Chapter } from './curriculum'
 import type { PointResult } from './drill'
 import type { Attempt, DrillRecord } from './progress'
-import { TOPIC_QUESTIONS, type Question } from './questions'
+import { TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
 
 // Focus Areas: what to work on, worked out from drill results.
 //
@@ -11,18 +11,8 @@ import { TOPIC_QUESTIONS, type Question } from './questions'
 // went badly without a weak concept behind it just needs practice: drill it again.
 
 export type Concept = { id: string; title: string; lessons: string[]; topic: Chapter }
-type ConceptFile = {
-  concepts: Omit<Concept, 'topic'>[]
-  // Question number -> one concept id per scored key point, in key point order.
-  tags: Record<string, string[]>
-  // Lesson -> the concepts its study session teaches.
-  syllabus?: Record<string, { concept: string }[]>
-}
-
-const files = import.meta.glob<ConceptFile>('./concepts/*.json', {
-  eager: true,
-  import: 'default',
-})
+import files from 'virtual:wsp-data/concepts'
+import TAGS from 'virtual:wsp-data/tags'
 
 // Files are named by topic, e.g. accounting.json for Accounting.
 const TOPIC_FILE: Record<string, Chapter> = {
@@ -39,7 +29,6 @@ const TOPIC_FILE: Record<string, Chapter> = {
 }
 
 export const CONCEPTS: Record<string, Concept> = {}
-const TAGS: Record<string, string[]> = {}
 for (const [path, file] of Object.entries(files)) {
   const topic = TOPIC_FILE[path.replace(/^.*\/|\.json$/g, '')]
   if (!topic) continue
@@ -52,7 +41,6 @@ for (const [path, file] of Object.entries(files)) {
     const lessons = [...new Set([...taught, ...c.lessons])]
     CONCEPTS[c.id] = { ...c, lessons, topic }
   }
-  Object.assign(TAGS, file.tags)
 }
 
 // The concept each scored key point tests (in order). Every question is tagged.

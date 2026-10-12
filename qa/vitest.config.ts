@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
+import { questionData } from '../scripts/question-data.mjs'
 
 // The QA agents (npm run qa): simulated students run real drills and study sessions against
 // DeepSeek, rule checks catch hard failures, and a judge grades each transcript. Calls the live API,
@@ -9,6 +10,7 @@ export default defineConfig(({ mode }) => {
   for (const key of ['DEEPSEEK_API_KEY', 'DRILL_MODEL'])
     if (env[key] && !process.env[key]) process.env[key] = env[key]
   return {
+    plugins: [questionData()],
     resolve: { alias: { '@': fileURLToPath(new URL('../src', import.meta.url)) } },
     test: {
       root: fileURLToPath(new URL('..', import.meta.url)),

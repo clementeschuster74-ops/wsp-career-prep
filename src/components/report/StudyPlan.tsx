@@ -11,7 +11,7 @@ import {
   type PlanItem,
 } from '@/data/plan'
 import { useProgress, type StudyPlan } from '@/data/progress'
-import { questionByNumber } from '@/data/questions'
+import { questionByNumber } from '@/data/questionIndex'
 import { findLesson } from '@/data/sessions'
 import { Modal } from '@/components/shared/Modal'
 import { primaryButton, quietButton, secondaryButton } from '@/components/shared/buttons'

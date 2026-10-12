@@ -23,6 +23,8 @@ export type Question = {
   aliases?: string[]
 }
 
+export type QuestionInfo = Omit<Question, 'a'>
+
 // The tiers that make up a role's list (see data/relevance). Students see them as how often a
 // question comes up in interviews for the role: must-know is "Always asked", essential "Frequently
 // asked". `word` is the label inside a sentence ("47 always-asked questions").

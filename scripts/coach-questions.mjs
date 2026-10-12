@@ -2,6 +2,7 @@
 // so the Coach uses exactly the app's questions. build-coach.mjs embeds every file in the Coach
 // bundle and writes SERVER_FILES to runtime/coach/src/data for the Coach server.
 import { createServer } from 'vite';
+import { questionData } from './question-data.mjs';
 import { assertCatalogLock, buildQuestionArtifacts } from '../runtime/coach/scripts/question-bank-core.mjs';
 
 export const SERVER_FILES = ['questions.json', 'questionBankManifest.generated.json', 'questionBankCatalog.lock.json',
@@ -21,7 +22,7 @@ const SHEETS = {
 export async function coachQuestionData(root) {
   // A dev server sets NODE_ENV=development; restore it so a later production build stays production.
   const nodeEnv = process.env.NODE_ENV;
-  const server = await createServer({ root, configFile: false, logLevel: 'error', appType: 'custom',
+  const server = await createServer({ root, configFile: false, plugins: [questionData()], logLevel: 'error', appType: 'custom',
     resolve: { alias: { '@': `${root}/src` } }, // the app's `@/` imports (as in vite.config.ts)
     optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, watch: null } });
   let TOPIC_QUESTIONS, CHAPTERS, CURRICULA, CONCEPTS, conceptsOf;

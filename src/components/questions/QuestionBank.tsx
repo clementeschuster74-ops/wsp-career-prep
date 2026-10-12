@@ -38,21 +38,30 @@ import {
 import { ListSearch } from '@/components/shared/ListSearch'
 import { chaptersFor, type Chapter } from '@/data/curriculum'
 import { CONCEPTS, conceptsOf } from '@/data/focus'
-import { isOwn, lastScore, ownQuestions, scoreBandOf, useProgress } from '@/data/progress'
+import { isOwn, ownQuestions, scoreBandOf, useProgress } from '@/data/progress'
 import { LIST_TIERS, SCORE_BANDS, SORTS, TAGS, type SortId, type Tag } from '@/data/questionMeta'
-import { tierOf, topicQuestionsFor, yourList, type ListTopic, type Tier } from '@/data/relevance'
+import {
+  tierOf,
+  topicQuestionsFor,
+  yourList,
+  type ListTopic as InfoListTopic,
+} from '@/data/relevance'
 import {
   DIFFICULTIES,
   chapterOf,
   matchesSearch,
   questionByNumber,
+  questionById,
   questionsByIds,
   type Question,
 } from '@/data/questions'
+import { orderQuestions } from '@/data/questionOrder'
 import { historyState, navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH, questionsUrl, readQuestionView, subpath, type QuestionView } from '@/lib/routes'
 import { useIndicator } from '@/lib/motion'
 import { cn, normalize, rovingTabs, viewTab } from '@/lib/utils'
+
+type ListTopic = InfoListTopic<Question>
 
 export function QuestionBank({
   onOpenLesson,
@@ -88,7 +97,15 @@ export function QuestionBank({
   const urlTopic = view.topic === 'all' ? null : view.topic
   const chapter: Chapter = urlTopic ?? (open && topicOf(open)) ?? 'Accounting'
   // Your list opens on the role's first topic; topic=all shows every topic.
-  const fullList = yourList(role)
+  const fullList = useMemo(
+    () =>
+      yourList(role).map((t) => ({
+        ...t,
+        mustKnow: t.mustKnow.map((x) => questionById(x.id)),
+        essential: t.essential.map((x) => questionById(x.id)),
+      })),
+    [role],
+  )
   const listTopic: Chapter | null = !yours
     ? null
     : view.topic === 'all'
@@ -140,10 +157,19 @@ export function QuestionBank({
   })
 
   // Each topic's questions for the role: must-know, then essential, then the rest, then their own.
-  const topicQuestions = (c: Chapter) => [
-    ...topicQuestionsFor(role, c),
-    ...own.filter((x) => topicOf(x) === c),
-  ]
+  const topicQuestions = useMemo(() => {
+    const topics = new Map(
+      chaptersFor(role).map((c) => [
+        c,
+        [
+          ...topicQuestionsFor(role, c).map((x) => questionById(x.id)),
+          ...own.filter((x) => progress.mine[x.id]?.topic === c),
+        ],
+      ]),
+    )
+    return (c: Chapter) => topics.get(c) ?? []
+  }, [role, own, progress.mine])
+
   const q = normalize(query.trim())
   // Whether a question passes a set of filters (the current ones, or them with a change).
   type Filters = Pick<QuestionView, 'tiers' | 'difficulties' | 'scores' | 'tags' | 'starred'>
@@ -158,35 +184,7 @@ export function QuestionBank({
   const current: Filters = { tiers, difficulties, scores, tags, starred: starredOnly }
   const matches = (x: Question) => passes(x, current)
   const byRole = chaptersFor(role)
-  // Puts questions in the chosen sort, ties by number.
-  const order = (xs: Question[]) => {
-    const [by, dir] = sort.split('-') as [string, string | undefined]
-    const key = (x: Question): number | undefined =>
-      by === 'asked'
-        ? TIER_RANK[tierOf(role, x)]
-        : by === 'difficulty'
-          ? DIFFICULTY_RANK[x.difficulty]
-          : by === 'score'
-            ? lastScore(progress.drills[x.id])
-            : 0
-    // Asked counts up from most often; number, difficulty, and score count up from low.
-    const up = by === 'asked' ? dir !== 'asc' : by === 'number' ? dir !== 'desc' : dir === 'asc'
-    // By number: topics in the role's order, then number within each (their own after the bank's).
-    const byNumber = (a: Question, b: Question) =>
-      (byRole.indexOf(topicOf(a)!) - byRole.indexOf(topicOf(b)!) ||
-        Number(isOwn(a)) - Number(isOwn(b)) ||
-        a.number.localeCompare(b.number, undefined, { numeric: true })) *
-      (by === 'number' && !up ? -1 : 1)
-    return [...xs].sort((a, b) => {
-      const ka = key(a)
-      const kb = key(b)
-      if (ka === kb) return byNumber(a, b)
-      // Unscored questions go last either way.
-      if (ka === undefined) return 1
-      if (kb === undefined) return -1
-      return up ? ka - kb : kb - ka
-    })
-  }
+  const order = (xs: Question[]) => orderQuestions(xs, sort, role, progress.drills, topicOf)
 
   const chapters = [chapter]
   // A search looks in every topic (people often search because they don't know where something
@@ -1034,6 +1032,3 @@ const EMPTY_VIEW: QuestionView = {
 // The tags with one added or taken away.
 const toggleTags = <T extends string>(tags: T[], id: T) =>
   tags.includes(id) ? tags.filter((x) => x !== id) : [...tags, id]
-
-const TIER_RANK: Record<Tier, number> = { 'must-know': 0, essential: 1, other: 2 }
-const DIFFICULTY_RANK = { easy: 0, medium: 1, hard: 2 }

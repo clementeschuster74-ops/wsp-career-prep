@@ -1,7 +1,7 @@
 import type { Chapter } from './curriculum'
 import { outOf10 } from './drill'
 import type { Progress } from './progress'
-import { chapterOf } from './questions'
+import { chapterOf } from './questionIndex'
 import { findLesson } from './sessions'
 
 // Practice over time, from the timestamps already saved with progress: every question answered
