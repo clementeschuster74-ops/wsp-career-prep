@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 from deployment import app_port, bind_address, public_origin
 
 import ai_service
+import provider_guard
 from ai_service import AIError, provider_status, check_connection, coach_reply, coach_title, generate_intake_proposals, organize_pasted_resume, propose_rewrites, validate_intake_proposal, validate_proposal
 from coach_edits import validate as validate_coach_edits
 import coach_run
@@ -274,8 +275,18 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "ResumeBuilder/1"
 
     def log_message(self, format: str, *args) -> None:
-        # Never log request bodies, authorization values, or provider responses.
-        super().log_message(format, *args)
+        # BaseHTTPRequestHandler includes raw URLs (and malformed request text).
+        # Only fixed fields and a validated correlation ID may reach the log.
+        status = str(args[1]) if format == '"%s" %s %s' and len(args) == 3 else ""
+        try:
+            provider_guard.LOGGER.info(json.dumps({
+                "requestId": provider_guard.request_id(provider_guard.REQUEST_ID.get() or getattr(self, "headers", {}).get("X-Request-Id")),
+                "surface": "resume_http",
+                "method": self.command if getattr(self, "command", None) in {"GET", "HEAD", "POST", "OPTIONS"} else "OTHER",
+                "status": int(status) if re.fullmatch(r"[1-5]\d{2}", status) else None,
+            }))
+        except Exception:
+            pass  # Logging must not affect the response.
 
     def _security_headers(self) -> None:
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -444,11 +455,13 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"error": {"code": "NOT_FOUND", "message": "Resource not found."}}, 404)
 
     def do_POST(self) -> None:
+        request_token = provider_guard.REQUEST_ID.set(provider_guard.request_id(self.headers.get("X-Request-Id")))
         token = CANCELLED.set(lambda: disconnected(self.connection))
         try:
             self._handle_post()
         finally:
             CANCELLED.reset(token)
+            provider_guard.REQUEST_ID.reset(request_token)
 
     def _handle_post(self) -> None:
         try:

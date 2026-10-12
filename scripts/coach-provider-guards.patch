@@ -1,0 +1,409 @@
+diff --git a/scripts/coach-web-search.mjs b/scripts/coach-web-search.mjs
+index 198e941..731a938 100644
+--- a/scripts/coach-web-search.mjs
++++ b/scripts/coach-web-search.mjs
+@@ -20,15 +20,18 @@ export function coachWebSearchQuery(content) {
+ export function createCoachWebSearch(apiKey, fetchSearch = globalThis.fetch) {
+   if (typeof apiKey !== "string" || !apiKey.trim()) return null;
+   return async (content, signal) => {
++    if (/^(1|true|yes)$/i.test(process.env.AI_DISABLED?.trim() ?? "")) throw new Error("Web search unavailable");
++    signal.throwIfAborted();
+     const url = new URL(ENDPOINT);
+     url.searchParams.set("q", coachWebSearchQuery(content));
+     url.searchParams.set("count", "5");
+     url.searchParams.set("text_decorations", "false");
+     url.searchParams.set("safesearch", "moderate");
++    const boundedSignal = AbortSignal.any([signal, AbortSignal.timeout(15_000)]);
+     const response = await fetchSearch(url, {
+       headers: { Accept: "application/json", "X-Subscription-Token": apiKey },
+       redirect: "error",
+-      signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
++      signal: boundedSignal,
+     });
+     if (!response.ok || response.redirected || !response.headers.get("content-type")?.startsWith("application/json")) {
+       await response.body?.cancel();
+@@ -36,21 +39,27 @@ export function createCoachWebSearch(apiKey, fetchSearch = globalThis.fetch) {
+     }
+     const reader = response.body?.getReader();
+     if (!reader) throw new Error("Missing search response");
++    const cancel = () => { void reader.cancel().catch(() => undefined); };
++    boundedSignal.addEventListener("abort", cancel, { once: true });
+     let length = 0;
+     const chunks = [];
+     try {
+       while (true) {
++        boundedSignal.throwIfAborted();
+         const { done, value } = await reader.read();
++        boundedSignal.throwIfAborted();
+         if (done) break;
+         length += value.byteLength;
+         if (length > MAX_RESPONSE_BYTES) throw new Error("Search response too large");
+         chunks.push(value);
+       }
+     } finally {
++      boundedSignal.removeEventListener("abort", cancel);
+       await reader.cancel().catch(() => {});
+       reader.releaseLock();
+     }
+     const payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks)));
++    if (payload === null || typeof payload !== "object" || Array.isArray(payload)) throw new Error("Invalid search response");
+     if (!Array.isArray(payload.web?.results)) {
+       if (payload.type === "search" && payload.web === undefined) return [];
+       throw new Error("Invalid search response");
+diff --git a/scripts/deepseek-coach.mjs b/scripts/deepseek-coach.mjs
+index f0a6574..bbfc287 100644
+--- a/scripts/deepseek-coach.mjs
++++ b/scripts/deepseek-coach.mjs
+@@ -1796,19 +1796,23 @@ function sendJson(response, status, value, headers) {
+   response.end(body);
+ }
+
+-async function readBoundedProviderJson(response, maxBytes = MAX_COACH_TITLE_RESPONSE_BYTES) {
++async function readBoundedProviderJson(response, maxBytes = MAX_COACH_TITLE_RESPONSE_BYTES, signal) {
+   const declared = response.headers.get("content-length");
+   if (
+     declared !== null
+     && (!/^\d+$/.test(declared) || Number(declared) > maxBytes)
+-  ) return null;
++  ) { await response.body?.cancel(); return null; }
+   if (response.body === null) return null;
+   const reader = response.body.getReader();
++  const cancel = () => { void reader.cancel().catch(() => undefined); };
++  signal?.addEventListener("abort", cancel, { once: true });
+   const chunks = [];
+   let total = 0;
+   try {
+     while (true) {
++      if (signal?.aborted) throw new ClientClosedError();
+       const { done, value } = await reader.read();
++      if (signal?.aborted) throw new ClientClosedError();
+       if (done) break;
+       total += value.byteLength;
+       if (total > maxBytes) {
+@@ -1818,6 +1822,7 @@ async function readBoundedProviderJson(response, maxBytes = MAX_COACH_TITLE_RESP
+       chunks.push(value);
+     }
+   } finally {
++    signal?.removeEventListener("abort", cancel);
+     reader.releaseLock();
+   }
+   const bytes = new Uint8Array(total);
+@@ -2066,8 +2071,9 @@ function errorCodeForStatus(status) {
+   return "permanent_rejection";
+ }
+
+-function safeUsageLog(logger, now, startedAt, usage, status, fallbackUsed, model, routing) {
++function safeUsageLog(logger, now, startedAt, usage, status, fallbackUsed, model, routing, requestId) {
+   const value = {
++    requestId,
+     timestamp: new Date(now()).toISOString(),
+     model,
+     surface: routing === null ? "book_assistant" : "coach",
+@@ -2090,8 +2096,45 @@ function safeUsageLog(logger, now, startedAt, usage, status, fallbackUsed, model
+   try { logger.info(JSON.stringify(value)); } catch { /* logging must not affect the request */ }
+ }
+
++let providerInflight = 0;
++export function withProviderAdmission(handler, logger = console, unavailable = (_request, response) => sendJson(response, 503, { status: "unavailable" })) {
++  return async (request, response) => {
++    const supplied = request.headers["x-request-id"];
++    const requestId = typeof supplied === "string" && /^[A-Za-z0-9_-]{8,80}$/.test(supplied) ? supplied : nodeRandomUUID();
++    request.providerRequestId = requestId;
++    response.setHeader("X-Request-Id", requestId);
++    if (providerInflight >= 8) {
++      request.resume();
++      unavailable(request, response);
++      return;
++    }
++    providerInflight += 1;
++    const started = Date.now();
++    try { await handler(request, response); }
++    finally {
++      providerInflight -= 1;
++      try { logger.info(JSON.stringify({ requestId, surface: "coach_transport", durationMs: Date.now() - started,
++        status: response.destroyed && !response.writableEnded ? "aborted" : response.statusCode })); } catch { /* logs cannot fail a request */ }
++    }
++  };
++}
++
+ export function createDeepSeekCoachHandler(options = {}) {
+   const searchWeb = options.searchWeb ?? null;
++  const providerTimeoutMs = options.providerTimeoutMs ?? 120_000;
++  if (!Number.isFinite(providerTimeoutMs) || providerTimeoutMs <= 0) throw new TypeError("Invalid provider deadline");
++  function deadline(response, controller) {
++    const timer = setTimeout(() => {
++      // Finish through the existing failure contract, then abort the paid work.
++      if (!response.destroyed && !response.writableEnded) {
++        if (response.headersSent) response.end(`${JSON.stringify({ type: "error", code: "retryable_failure" })}\n`);
++        else sendJson(response, 503, { status: "unavailable" }, extraHeaders);
++      }
++      controller.abort();
++    }, providerTimeoutMs);
++    timer.unref?.();
++    return () => clearTimeout(timer);
++  }
+   const apiKey = typeof options.apiKey === "string" ? options.apiKey : "";
+   const authorizeRequest = options.authorizeRequest ?? ((request) => browserMetadataAllowed(request, apiKey.length > 0));
+   const providerUrl = options.providerUrl ?? DEEPSEEK_API_URL;
+@@ -2112,7 +2155,7 @@ export function createDeepSeekCoachHandler(options = {}) {
+   ) throw new TypeError("questionBankRetrieval must provide search and createContexts functions");
+
+   // true, false, or null when the decision itself failed.
+-  const decideWebSearch = async (userMessage, signal) => {
++  const decideWebSearch = async (userMessage, signal, request) => {
+     try {
+       const upstream = await fetchProvider(providerUrl, {
+         method: "POST",
+@@ -2126,7 +2169,9 @@ export function createDeepSeekCoachHandler(options = {}) {
+         await upstream.body?.cancel().catch(() => undefined);
+         return null;
+       }
+-      const answer = (await readBoundedProviderJson(upstream))?.choices?.[0]?.message?.content;
++      const payload = await readBoundedProviderJson(upstream, MAX_COACH_TITLE_RESPONSE_BYTES, signal);
++      auxiliaryUsage(request, payload, "search_decision");
++      const answer = payload?.choices?.[0]?.message?.content;
+       return typeof answer === "string" ? /^\W*SEARCH\b/iu.test(answer) : null;
+     } catch {
+       if (signal.aborted) throw new ClientClosedError();
+@@ -2134,6 +2179,13 @@ export function createDeepSeekCoachHandler(options = {}) {
+     }
+   };
+
++  function auxiliaryUsage(request, payload, operation) {
++    const usage = parseDeepSeekUsage(payload?.usage, { requireCache: false });
++    try { logger.info(JSON.stringify({ requestId: request.providerRequestId, surface: operation,
++      model: operation === "passage_summary" ? buildBookPassageSummaryRequest({}).model : DEEPSEEK_FLASH_MODEL, inputTokens: usage?.inputTokens ?? null,
++      outputTokens: usage?.outputTokens ?? null, ...deepSeekCacheLogFields(usage) })); } catch { /* logs cannot fail a request */ }
++  }
++
+   const handleCoachTitleRequest = async (request, response) => {
+     if (request.method !== "POST") {
+       request.resume();
+@@ -2173,11 +2225,12 @@ export function createDeepSeekCoachHandler(options = {}) {
+       sendJson(response, body.status === "too_large" ? 413 : 422, { status: "rejected" }, extraHeaders);
+       return;
+     }
+-    if (apiKey.length === 0) {
++    if (apiKey.length === 0 || /^(1|true|yes)$/i.test(process.env.AI_DISABLED?.trim() ?? "")) {
+       sendJson(response, 503, { status: "unavailable" }, extraHeaders);
+       return;
+     }
+     const controller = new AbortController();
++    const clearDeadline = deadline(response, controller);
+     const abort = () => controller.abort();
+     const close = () => {
+       if (!response.writableEnded) abort();
+@@ -2203,7 +2256,9 @@ export function createDeepSeekCoachHandler(options = {}) {
+         return;
+       }
+       const upstreamType = upstream.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+-      const payload = upstreamType === "application/json" ? await readBoundedProviderJson(upstream) : null;
++      if (upstreamType !== "application/json") await upstream.body?.cancel().catch(() => undefined);
++      const payload = upstreamType === "application/json" ? await readBoundedProviderJson(upstream, MAX_COACH_TITLE_RESPONSE_BYTES, controller.signal) : null;
++      auxiliaryUsage(request, payload, "coach_title");
+       const choices = Array.isArray(payload?.choices) ? payload.choices : [];
+       const choice = choices.length === 1 && isPlainObject(choices[0]) ? choices[0] : null;
+       const message = isPlainObject(choice?.message) ? choice.message : null;
+@@ -2218,6 +2273,7 @@ export function createDeepSeekCoachHandler(options = {}) {
+         sendJson(response, 503, { status: "unavailable" }, extraHeaders);
+       }
+     } finally {
++      clearDeadline();
+       request.off("aborted", abort);
+       response.off("close", close);
+     }
+@@ -2262,11 +2318,12 @@ export function createDeepSeekCoachHandler(options = {}) {
+       sendJson(response, body.status === "too_large" ? 413 : 422, { status: "rejected" }, extraHeaders);
+       return;
+     }
+-    if (apiKey.length === 0) {
++    if (apiKey.length === 0 || /^(1|true|yes)$/i.test(process.env.AI_DISABLED?.trim() ?? "")) {
+       sendJson(response, 503, { status: "unavailable" }, extraHeaders);
+       return;
+     }
+     const controller = new AbortController();
++    const clearDeadline = deadline(response, controller);
+     const abort = () => controller.abort();
+     const close = () => {
+       if (!response.writableEnded) abort();
+@@ -2292,9 +2349,11 @@ export function createDeepSeekCoachHandler(options = {}) {
+         return;
+       }
+       const upstreamType = upstream.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
++      if (upstreamType !== "application/json") await upstream.body?.cancel().catch(() => undefined);
+       const payload = upstreamType === "application/json"
+-        ? await readBoundedProviderJson(upstream, MAX_LEARNER_NOTE_CLEANUP_RESPONSE_BYTES)
++        ? await readBoundedProviderJson(upstream, MAX_LEARNER_NOTE_CLEANUP_RESPONSE_BYTES, controller.signal)
+         : null;
++      auxiliaryUsage(request, payload, "note_cleanup");
+       const choices = Array.isArray(payload?.choices) ? payload.choices : [];
+       const choice = choices.length === 1 && isPlainObject(choices[0]) ? choices[0] : null;
+       const message = isPlainObject(choice?.message) ? choice.message : null;
+@@ -2313,6 +2372,7 @@ export function createDeepSeekCoachHandler(options = {}) {
+         sendJson(response, 503, { status: "unavailable" }, extraHeaders);
+       }
+     } finally {
++      clearDeadline();
+       request.off("aborted", abort);
+       response.off("close", close);
+     }
+@@ -2365,11 +2425,12 @@ export function createDeepSeekCoachHandler(options = {}) {
+       sendJson(response, body.status === "too_large" || stringsTooLarge ? 413 : 422, { status: "rejected" }, extraHeaders);
+       return;
+     }
+-    if (apiKey.length === 0) {
++    if (apiKey.length === 0 || /^(1|true|yes)$/i.test(process.env.AI_DISABLED?.trim() ?? "")) {
+       sendJson(response, 503, { status: "unavailable" }, extraHeaders);
+       return;
+     }
+     const controller = new AbortController();
++    const clearDeadline = deadline(response, controller);
+     const abort = () => controller.abort();
+     const close = () => {
+       if (!response.writableEnded) abort();
+@@ -2395,9 +2456,11 @@ export function createDeepSeekCoachHandler(options = {}) {
+         return;
+       }
+       const upstreamType = upstream.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
++      if (upstreamType !== "application/json") await upstream.body?.cancel().catch(() => undefined);
+       const payload = upstreamType === "application/json"
+-        ? await readBoundedProviderJson(upstream, BOOK_PASSAGE_SUMMARY_RESPONSE_BYTES)
++        ? await readBoundedProviderJson(upstream, BOOK_PASSAGE_SUMMARY_RESPONSE_BYTES, controller.signal)
+         : null;
++      auxiliaryUsage(request, payload, "passage_summary");
+       const choices = Array.isArray(payload?.choices) ? payload.choices : [];
+       const choice = choices.length === 1 && isPlainObject(choices[0]) ? choices[0] : null;
+       const message = isPlainObject(choice?.message) ? choice.message : null;
+@@ -2412,12 +2475,13 @@ export function createDeepSeekCoachHandler(options = {}) {
+         sendJson(response, 503, { status: "unavailable" }, extraHeaders);
+       }
+     } finally {
++      clearDeadline();
+       request.off("aborted", abort);
+       response.off("close", close);
+     }
+   };
+
+-  return async function handleCoachRequest(request, response) {
++  return withProviderAdmission(async function handleCoachRequest(request, response) {
+     if (request.url === BOOK_PASSAGE_SUMMARY_PATH) {
+       await handleBookPassageSummaryRequest(request, response);
+       return;
+@@ -2563,6 +2627,7 @@ export function createDeepSeekCoachHandler(options = {}) {
+     }
+
+     const clientController = new AbortController();
++    const clearDeadline = deadline(response, clientController);
+     const abortClient = () => clientController.abort();
+     const closeClient = () => {
+       // Workers emits close when headers are handed off, before streaming ends.
+@@ -2573,7 +2638,10 @@ export function createDeepSeekCoachHandler(options = {}) {
+     const messageId = `coach:${randomUUID()}`;
+     const startEvent = { type: "start", requestId: validated.requestId, messageId };
+
+-    if (apiKey.length === 0) {
++    if (apiKey.length === 0 || /^(1|true|yes)$/i.test(process.env.AI_DISABLED?.trim() ?? "")) {
++      clearDeadline();
++      request.off("aborted", abortClient);
++      response.off("close", closeClient);
+       sendJson(response, 503, { status: "unavailable" }, extraHeaders);
+       return;
+     }
+@@ -2614,7 +2682,7 @@ export function createDeepSeekCoachHandler(options = {}) {
+       let webResults = null;
+       let searchUnavailable = false;
+       if (!webSearch && !isBookRequest) {
+-        const needed = searchWeb === null ? null : await decideWebSearch(validated.userMessage, clientController.signal);
++        const needed = searchWeb === null ? null : await decideWebSearch(validated.userMessage, clientController.signal, request);
+         if (needed) {
+           try {
+             webResults = await searchWeb(validated.userMessage, clientController.signal);
+@@ -2835,6 +2903,7 @@ export function createDeepSeekCoachHandler(options = {}) {
+         finalStatus = "aborted";
+       }
+     } finally {
++      clearDeadline();
+       request.off("aborted", abortClient);
+       response.off("close", closeClient);
+       safeUsageLog(
+@@ -2846,7 +2915,8 @@ export function createDeepSeekCoachHandler(options = {}) {
+         fallbackUsed,
+         profile.model,
+         routing,
++        request.providerRequestId,
+       );
+     }
+-  };
++  }, logger);
+ }
+diff --git a/scripts/study-playlist-generation.mjs b/scripts/study-playlist-generation.mjs
+index 2b27462..825a58e 100644
+--- a/scripts/study-playlist-generation.mjs
++++ b/scripts/study-playlist-generation.mjs
+@@ -1,5 +1,5 @@
+ import { browserMetadataAllowed } from "./local-request-origin.mjs";
+-import { DEEPSEEK_API_URL, DEEPSEEK_MODEL } from "./deepseek-coach.mjs";
++import { DEEPSEEK_API_URL, DEEPSEEK_MODEL, withProviderAdmission } from "./deepseek-coach.mjs";
+ import {
+   deepSeekCacheLogFields,
+   mergeDeepSeekUsage,
+@@ -218,7 +218,7 @@ function providerRequest(request, candidates, allocation) {
+   };
+ }
+
+-async function readProviderJson(response) {
++async function readProviderJson(response, signal) {
+   const declared = response.headers.get("content-length");
+   if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) > MAX_PROVIDER_BYTES)) {
+     await response.body?.cancel().catch(() => undefined);
+@@ -226,12 +226,16 @@ async function readProviderJson(response) {
+   }
+   if (response.body === null) return null;
+   const reader = response.body.getReader();
++  const cancel = () => { void reader.cancel().catch(() => undefined); };
++  signal.addEventListener("abort", cancel, { once: true });
+   const chunks = [];
+   let total = 0;
+   let completed = false;
+   try {
+     while (true) {
++      if (signal.aborted) return null;
+       const { done, value } = await reader.read();
++      if (signal.aborted) return null;
+       if (done) {
+         completed = true;
+         break;
+@@ -247,6 +251,7 @@ async function readProviderJson(response) {
+   } catch {
+     return null;
+   } finally {
++    signal.removeEventListener("abort", cancel);
+     if (!completed) await reader.cancel().catch(() => undefined);
+     try { reader.releaseLock(); } catch { /* already released */ }
+   }
+@@ -372,7 +377,7 @@ export function createStudyPlaylistHandlers(options = {}) {
+       sendFailure(request, response, 400, "invalid_request", extraHeaders);
+       return;
+     }
+-    if (apiKey.length === 0 || catalogVersion === null) {
++    if (apiKey.length === 0 || catalogVersion === null || /^(1|true|yes)$/i.test(process.env.AI_DISABLED?.trim() ?? "")) {
+       sendFailure(request, response, 503, "unavailable", extraHeaders);
+       return;
+     }
+@@ -492,7 +497,7 @@ export function createStudyPlaylistHandlers(options = {}) {
+
+         const contentType = upstream.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+         if (contentType !== "application/json") await upstream.body?.cancel().catch(() => undefined);
+-        const providerBody = contentType === "application/json" ? await readProviderJson(upstream) : null;
++        const providerBody = contentType === "application/json" ? await readProviderJson(upstream, controller.signal) : null;
+         if (providerTimedOut) {
+           if (!clientDisconnected(request, response)) {
+             status = "timeout";
+@@ -558,5 +563,6 @@ export function createStudyPlaylistHandlers(options = {}) {
+     }
+   }
+
+-  return Object.freeze({ handleStatus, handleGenerate });
++  return Object.freeze({ handleStatus, handleGenerate: withProviderAdmission(handleGenerate, logger,
++    (request, response) => sendFailure(request, response, 503, "unavailable", extraHeaders)) });
+ }

@@ -9,6 +9,7 @@ import urllib.request
 import wave
 
 from ai_service import AIError
+import provider_guard
 
 TRANSCRIPTION_MODEL = "gemini-3.6-flash"
 MAX_AUDIO_BYTES = 16000 * 2 * 120 + 44
@@ -27,6 +28,7 @@ def voice_status():
         return {**status, "configured": False, "error": str(error)}
 
 
+@provider_guard.bounded(45)
 def _request(path, payload=None, *, key=None, version="v1beta"):
     key = key or _voice_key()
     if not key:
@@ -37,13 +39,12 @@ def _request(path, payload=None, *, key=None, version="v1beta"):
         headers={"Content-Type": "application/json", "x-goog-api-key": key},
     )
     try:
-        with urllib.request.urlopen(request, timeout=45) as response:
-            raw = response.read(1024 * 1024 + 1)
-        if len(raw) > 1024 * 1024:
-            raise ValueError("oversized response")
+        with urllib.request.urlopen(request, timeout=provider_guard.remaining(45)) as response:
+            raw = provider_guard.read(response, 1024 * 1024)
         result = json.loads(raw)
         if not isinstance(result, dict):
             raise ValueError("invalid response")
+        provider_guard.usage(result)
         return result
     except urllib.error.HTTPError as exc:
         if exc.code in {400, 401, 403}:
@@ -81,9 +82,12 @@ def transcribe_audio(data):
         "generationConfig": {"temperature": 0, "maxOutputTokens": 4096},
     })
     candidates = response.get("candidates") or []
-    if not candidates or candidates[0].get("finishReason") != "STOP":
+    if not isinstance(candidates, list) or not candidates or not isinstance(candidates[0], dict) or candidates[0].get("finishReason") != "STOP":
         raise AIError("VOICE_TRANSCRIPT", "The recording could not be transcribed completely. Try a shorter recording.", 422)
-    parts = candidates[0].get("content", {}).get("parts", [])
+    content = candidates[0].get("content", {})
+    parts = content.get("parts", []) if isinstance(content, dict) else None
+    if not isinstance(parts, list) or any(not isinstance(part, dict) for part in parts):
+        raise AIError("VOICE_RESPONSE", "Gemini returned an unreadable response. Please retry.", 502)
     text = "".join(p.get("text", "") for p in parts if not p.get("thought") and isinstance(p.get("text"), str)).strip()
     if len(text) > 10000:
         raise AIError("VOICE_TRANSCRIPT", "The transcript was too long. Try a shorter recording.", 422)
