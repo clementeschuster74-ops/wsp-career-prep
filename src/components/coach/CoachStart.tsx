@@ -233,7 +233,6 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             }}
             onSend={send}
             dictating={speech.listening}
-            interim={speech.interim}
             voiceActive={talking}
             voiceMicOff={live.voiceMicOff}
             // Mock's voice is the setup's (browser speech in and out): the composer's default.

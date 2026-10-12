@@ -632,7 +632,6 @@ export function DrillPanel({
           onSend={view === 'voice' ? () => endTurn(draft.trim()) : send}
           busy={busy}
           dictating={dictating}
-          interim={speech.interim}
           error={view === 'chat' ? speech.error : null}
           onDictate={toggleDictate}
           onVoice={enterVoice}

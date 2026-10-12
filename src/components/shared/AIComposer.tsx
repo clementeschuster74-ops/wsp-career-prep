@@ -106,10 +106,9 @@ export function useComposerFiles(
 // out loud has thinking pauses of two to three seconds; 3.5s lets those pass without a long wait.
 export const PAUSE_TO_SEND = 3500
 
-// Dictating, the composer turns into a recorder, as in ChatGPT, so it's unmistakable that the mic is
-// on: Cancel (the words go, the draft comes back) in place of +, a live meter of the mic, Stop
-// (the words stay to edit) and Send. The words appear as they're heard, as in Claude, the last
-// few lighter while the recognizer may still change them.
+// Dictating, the composer turns into a recorder, as in ChatGPT: Cancel (the words go, the draft
+// comes back) in place of +, the waveform of the mic across the field, Stop (the words land in the
+// field, ready to edit) and Send. The words stay out of sight until then.
 // One composer for every AI conversation. With voice on it stays the same pill, as on a call: the
 // field still takes typing (Enter sends it), and mute and end take the place of dictate, voice and
 // send. `mode` sits in the free space before them: the AI Coach's removable mode chip, or the fixed
@@ -126,7 +125,6 @@ export function AIComposer({
   busy = false,
   disabled = false,
   dictating = false,
-  interim = '',
   onDictate,
   onVoice,
   voiceReady = speechSupported && voiceSupported,
@@ -150,8 +148,6 @@ export function AIComposer({
   busy?: boolean
   disabled?: boolean
   dictating?: boolean
-  // The end of `value` dictation may still change (from useSpeech).
-  interim?: string
   onDictate: () => void
   onVoice?: () => void
   // Whether this browser can run the voice behind `onVoice` (GPT-Live needs only WebRTC).
@@ -174,14 +170,23 @@ export function AIComposer({
   const recording = dictating && !voiceActive
   // The draft before dictation started, which Cancel brings back.
   const before = useRef('')
-  const meter = useMicLevel(recording)
-  const heard = useRef<HTMLParagraphElement>(null)
+  const wave = useWaveform(recording, value)
   const form = useRef<HTMLFormElement>(null)
-  useLayoutEffect(() => {
-    if (heard.current) heard.current.scrollTop = heard.current.scrollHeight
-  }, [value])
-  const tail = interim && value.endsWith(interim) ? interim : ''
-  const status = error || notice || (recording ? 'Listening… Stop to edit, or send.' : '')
+  const stop = useRef<HTMLButtonElement>(null)
+  // Starting, focus moves to Stop (its own button, so no tooltip of the mic lingers on it).
+  useEffect(() => {
+    if (recording) stop.current?.focus()
+  }, [recording])
+  // Back to the field, the caret after the words.
+  const toField = () =>
+    setTimeout(() => {
+      const el = form.current?.querySelector('textarea')
+      el?.focus()
+      el?.setSelectionRange(el.value.length, el.value.length)
+    })
+  const status = error || notice || (recording ? 'Listening' : '')
+  // The recorder speaks for itself; only screen readers hear "Listening".
+  const quietStatus = recording && !error && !notice
   const ready = !disabled && !busy && (sendEmpty || !!value.trim())
   const send = () => {
     if (ready) onSend()
@@ -197,7 +202,7 @@ export function AIComposer({
   return (
     <div className="wsp-composer-wrap">
       {status && (
-        <p id={statusId} className="wsp-composer-status" role="status">
+        <p id={statusId} className={quietStatus ? 'sr-only' : 'wsp-composer-status'} role="status">
           {/* The live region stays; each new status fades in inside it. */}
           <span key={status} className="enter-fade">
             {status}
@@ -224,6 +229,7 @@ export function AIComposer({
               onClick={() => {
                 onDictate()
                 onChange(before.current)
+                toField()
               }}
             >
               <X size={20} aria-hidden="true" />
@@ -233,16 +239,7 @@ export function AIComposer({
           <ActionsMenu actions={actions} disabled={busy || disabled} />
         )}
         {recording && (
-          <p ref={heard} className="wsp-composer-heard">
-            {value ? (
-              <>
-                {value.slice(0, value.length - tail.length)}
-                <span className="wsp-composer-interim">{tail}</span>
-              </>
-            ) : (
-              <span className="wsp-composer-interim">Listening…</span>
-            )}
-          </p>
+          <canvas ref={wave} className="wsp-composer-wave enter-fade" aria-hidden="true" />
         )}
         <textarea
           hidden={recording}
@@ -267,35 +264,32 @@ export function AIComposer({
           {!recording && mode}
           {recording ? (
             <>
-              <span ref={meter} className="wsp-composer-meter" aria-hidden="true">
-                {Array.from({ length: METER_BARS }, (_, i) => (
-                  <span key={i} />
-                ))}
-              </span>
               <button
-                key="mic"
+                key="stop"
+                ref={stop}
                 type="button"
                 className="wsp-composer-stop"
                 aria-label="Stop dictation"
                 title="Stop dictation"
-                // The words stay in the field, ready to edit.
                 onClick={() => {
                   onDictate()
-                  setTimeout(() => {
-                    const el = form.current?.querySelector('textarea')
-                    el?.focus()
-                    el?.setSelectionRange(el.value.length, el.value.length)
-                  })
+                  toField()
                 }}
               >
                 <Square size={14} fill="currentColor" aria-hidden="true" />
               </button>
+              {/* Ready the moment the mic opens; with nothing heard yet it just stops. */}
               <button
                 key="send"
-                type="submit"
+                type="button"
                 className="wsp-composer-send"
                 aria-label="Send"
-                disabled={!ready}
+                disabled={disabled || busy}
+                onClick={() => {
+                  if (value.trim()) return send()
+                  onDictate()
+                  toField()
+                }}
               >
                 <ArrowUp size={20} aria-hidden="true" />
               </button>
@@ -383,41 +377,102 @@ export function AIComposer({
   )
 }
 
-// The recorder's meter: the mic's loudness over the last moments, newest on the right, drawn
-// straight onto the bars so it costs no renders. Without mic access they stay a dotted line.
-const METER_BARS = 24
-function useMicLevel(on: boolean) {
-  const meter = useRef<HTMLSpanElement>(null)
+// The recorder's waveform, as in ChatGPT: the mic's loudness over the last seconds, sliding in from
+// the right, a rounded bar for each moment and a dot where it was quiet, drawn on a canvas every
+// frame. Without the mic's level (no access, or audio held back) it follows the recognizer instead:
+// bars while words are coming in. Under reduced motion it steps instead of gliding.
+const SLOT = 5
+const MOMENT = 70
+function useWaveform(on: boolean, heard: string) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const words = useRef(0)
   useEffect(() => {
-    if (!on || !navigator.mediaDevices?.getUserMedia) return
+    if (on && heard) words.current = performance.now()
+  }, [on, heard])
+  useEffect(() => {
+    const el = canvas.current
+    const g = el?.getContext('2d')
+    if (!on || !el || !g) return
+    const glide = !matchMedia('(prefers-reduced-motion: reduce)').matches
     let stopped = false
     let frame = 0
     let stream: MediaStream | undefined
     let context: AudioContext | undefined
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(
+    let analyser: AnalyserNode | null = null
+    let buffer = new Float32Array(0)
+    navigator.mediaDevices?.getUserMedia?.({ audio: true }).then(
       (s) => {
         stream = s
         if (stopped) return s.getTracks().forEach((t) => t.stop())
         context = new AudioContext()
-        const analyser = context.createAnalyser()
-        analyser.fftSize = 512
+        void context.resume().catch(() => {})
+        analyser = context.createAnalyser()
+        analyser.fftSize = 1024
         context.createMediaStreamSource(s).connect(analyser)
-        const buffer = new Float32Array(analyser.fftSize)
-        const bars = [...(meter.current?.children ?? [])] as HTMLElement[]
-        const levels = bars.map(() => 0)
-        let last = 0
-        const tick = (now: number) => {
-          frame = requestAnimationFrame(tick)
-          if (now - last < 60) return
-          last = now
-          levels.push(Math.sqrt(rms(analyser, buffer)))
-          levels.shift()
-          bars.forEach((bar, i) => bar.style.setProperty('--level', levels[i].toFixed(2)))
-        }
-        frame = requestAnimationFrame(tick)
+        buffer = new Float32Array(analyser.fftSize)
       },
       () => {},
     )
+    const levels: number[] = []
+    let peak = 0
+    let last = performance.now()
+    let colors = { bar: '', dot: '', at: -Infinity }
+    const draw = (now: number) => {
+      frame = requestAnimationFrame(draw)
+      const heardMic = analyser && context?.state === 'running'
+      const level = heardMic
+        ? Math.sqrt(rms(analyser, buffer))
+        : now - words.current < 350
+          ? 0.3 + 0.5 * Math.random()
+          : 0
+      peak = Math.max(peak, level)
+      // A late frame fills the moments it missed with what it hears now, not silence.
+      while (now - last >= MOMENT) {
+        levels.push(peak)
+        peak = level
+        last += MOMENT
+      }
+      const ratio = devicePixelRatio || 1
+      const w = el.clientWidth
+      const h = el.clientHeight
+      if (el.width !== Math.round(w * ratio) || el.height !== Math.round(h * ratio)) {
+        el.width = Math.round(w * ratio)
+        el.height = Math.round(h * ratio)
+      }
+      // The theme's colors, read now and then (a theme switch shows within half a second).
+      if (now - colors.at > 500) {
+        const style = getComputedStyle(el)
+        colors = { bar: style.color, dot: style.getPropertyValue('--color-muted'), at: now }
+      }
+      g.setTransform(ratio, 0, 0, ratio, 0, 0)
+      g.clearRect(0, 0, w, h)
+      const shift = glide ? ((now - last) / MOMENT) * SLOT : 0
+      const count = Math.ceil(w / SLOT) + 1
+      if (levels.length > count) levels.splice(0, levels.length - count)
+      g.lineCap = 'round'
+      g.lineWidth = 2.25
+      // The moment still being heard slides in at the right edge, then the earlier ones.
+      for (let i = -1; i < count; i++) {
+        const x = w - SLOT / 2 - i * SLOT - shift
+        if (x < SLOT / 2) break
+        if (x > w - 1.5) continue
+        const v = i < 0 ? peak : (levels[levels.length - 1 - i] ?? 0)
+        if (v < 0.12) {
+          g.fillStyle = colors.dot
+          g.beginPath()
+          g.arc(x, h / 2, 1, 0, Math.PI * 2)
+          g.fill()
+        } else {
+          const half = Math.max(2, (v * h * 0.72) / 2)
+          g.strokeStyle = colors.bar
+          g.beginPath()
+          g.moveTo(x, h / 2 - half)
+          g.lineTo(x, h / 2 + half)
+          g.stroke()
+        }
+      }
+    }
+    frame = requestAnimationFrame(draw)
     return () => {
       stopped = true
       cancelAnimationFrame(frame)
@@ -425,7 +480,7 @@ function useMicLevel(on: boolean) {
       void context?.close().catch(() => undefined)
     }
   }, [on])
-  return meter
+  return canvas
 }
 
 // The + menu: a menu button whose rows rise above the composer. Arrows, Home and End move; Enter
