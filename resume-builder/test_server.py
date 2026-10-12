@@ -17,7 +17,7 @@ import time
 import unittest
 from email.utils import formatdate
 
-from server import Handler, credentials, public_origin
+from server import Handler, WorkspaceHTTPServer, credentials, public_origin
 
 spec = importlib.util.spec_from_file_location('start_workspace', Path(__file__).resolve().parents[1] / 'scripts/start-workspace.py')
 supervisor = importlib.util.module_from_spec(spec)
@@ -26,7 +26,7 @@ spec.loader.exec_module(supervisor)
 
 @contextmanager
 def gateway(origin='', credentials=None, handler=Handler):
-    server = ThreadingHTTPServer(('127.0.0.1', 0), handler)
+    server = WorkspaceHTTPServer(('127.0.0.1', 0), handler, environment={})
     server.public_origin = origin
     server.credentials = credentials
     server.backend_port, server.coach_port, server.interview_port = 18895, 4194, 18896
@@ -327,6 +327,15 @@ class GatewayTests(unittest.TestCase):
             listener.return_value.server_close.assert_called_once()
             self.assertEqual(listener.return_value.public_origin, 'https://career.example')
             self.assertEqual(len(stopped.call_args.args[0]), 3)
+            listener.return_value.drain.assert_called_once()
+            environment = listener.call_args.kwargs['environment']
+            self.assertTrue(environment['WSP_INTERNAL_AI_TOKEN'])
+            resume_env = processes.call_args_list[0].kwargs['env']
+            self.assertEqual(resume_env['WSP_INTERNAL_AI_TOKEN'], environment['WSP_INTERNAL_AI_TOKEN'])
+            self.assertEqual(resume_env['WSP_INTERNAL_GATEWAY_ORIGIN'], 'http://127.0.0.1:10000')
+            for call in processes.call_args_list[1:]:
+                self.assertNotIn('WSP_INTERNAL_AI_TOKEN', call.kwargs['env'])
+
 
     def test_supervisor_stops_its_owned_child(self):
         process = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'], start_new_session=True)

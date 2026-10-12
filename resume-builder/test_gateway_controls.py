@@ -1,0 +1,280 @@
+"""Offline gateway admission and lifecycle regressions; every listener uses port zero."""
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from http.client import HTTPConnection
+from threading import Event, Thread
+from unittest.mock import patch
+import io
+import json
+import random
+import unittest
+
+from server import GatewayControls, Handler, WorkspaceHTTPServer, body_limit, paid_route, trusted_ip
+
+
+@contextmanager
+def listener(environment=None, handler=Handler, origin='https://career.example'):
+    server = WorkspaceHTTPServer(('127.0.0.1', 0), handler, environment=environment or {})
+    server.public_origin, server.credentials = origin, None
+    server.backend_port = server.coach_port = server.interview_port = 1  # Never a real service.
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield server
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
+def call(server, path='/api/drill', body=b'{}', headers=None):
+    connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
+    try:
+        connection.request('POST', path, body=body, headers={
+            'Host': 'career.example', 'Origin': 'https://career.example',
+            'Content-Type': 'application/json', **(headers or {})})
+        response = connection.getresponse()
+        return response.status, dict(response.getheaders()), response.read()
+    finally:
+        connection.close()
+
+
+class EchoHandler(Handler):
+    def proxy(self, port=None, path=None):
+        self.respond(200, b'{"ok":true}')
+
+
+class AdmissionTests(unittest.TestCase):
+    def test_invalid_configuration_does_not_echo_values(self):
+        for name in ('AI_DAILY_BUDGET', 'WSP_TRUSTED_PROXY_CIDRS'):
+            with self.assertRaises(ValueError) as error:
+                GatewayControls({name: 'synthetic-sensitive-value'})
+            self.assertNotIn('synthetic-sensitive-value', str(error.exception))
+
+    def test_concurrent_admission_never_overspends_either_limit(self):
+        for seed in range(12):
+            rng = random.Random(seed)
+            budget, cap = rng.randint(1, 50), rng.randint(1, 50)
+            controls = GatewayControls({'AI_DAILY_BUDGET': str(budget), 'AI_IP_CALLS_PER_10MIN': str(cap)}, clock=lambda: 0, wall=lambda: 0)
+            with ThreadPoolExecutor(max_workers=16) as workers:
+                statuses = list(workers.map(lambda _: controls.admit('203.0.113.1', 1, hosted=True)[0], range(80)))
+            self.assertEqual(statuses.count(200), min(budget, cap))
+            self.assertLessEqual(controls.spent, budget)
+
+    def test_refill_day_rollover_owner_and_local_are_separate_from_kill(self):
+        now = [0]
+        controls = GatewayControls({'AI_DAILY_BUDGET': '2', 'AI_IP_CALLS_PER_10MIN': '1', 'WSP_OWNER_KEY': 'synthetic-owner'}, clock=lambda: now[0], wall=lambda: now[0])
+        self.assertEqual(controls.admit('a', 2, hosted=True)[0], 200)
+        self.assertEqual(controls.admit('a', 1, hosted=True)[0], 429)
+        self.assertEqual(controls.admit('b', 1, hosted=True)[0], 503)
+        self.assertEqual(controls.admit('a', 50, hosted=True, owner='synthetic-owner')[0], 200)
+        self.assertEqual(controls.admit('a', 50, hosted=False)[0], 200)
+        now[0] = 86400
+        self.assertEqual(controls.admit('a', 2, hosted=True)[0], 200)
+        controls.disabled = True
+        self.assertEqual(controls.admit('a', 1, hosted=True, owner='synthetic-owner')[0], 503)
+        self.assertEqual(controls.admit('a', 1, hosted=False)[0], 503)
+
+    def test_untrusted_and_malformed_forwarding_cannot_choose_the_bucket(self):
+        networks = GatewayControls({'WSP_TRUSTED_PROXY_CIDRS': '10.0.0.0/8,127.0.0.1/32'}).trusted_proxies
+        self.assertEqual(trusted_ip('203.0.113.7', '1.1.1.1', networks), '203.0.113.7')
+        self.assertEqual(trusted_ip('10.0.0.2', '1.1.1.1, 203.0.113.7', networks), '203.0.113.7')
+        self.assertEqual(trusted_ip('10.0.0.2', '203.0.113.7, 10.0.0.1', networks), '203.0.113.7')
+        self.assertEqual(trusted_ip('10.0.0.2', 'garbage, 10.0.0.1', networks), '10.0.0.2')
+        self.assertEqual(trusted_ip('::ffff:203.0.113.7', '', networks), '203.0.113.7')
+
+    def test_bucket_memory_is_bounded_without_refilling_evicted_abusers(self):
+        controls = GatewayControls({'AI_IP_CALLS_PER_10MIN': '1'}, clock=lambda: 0, wall=lambda: 0)
+        for i in range(controls.MAX_BUCKETS):
+            controls.admit(str(i), 0, hosted=True)
+        self.assertEqual(controls.admit('new', 0, hosted=True)[0], 503)
+        self.assertEqual(controls.admit('0', 0, hosted=True)[0], 429)
+        self.assertEqual(len(controls.buckets), controls.MAX_BUCKETS)
+
+    def test_paid_route_inventory_keeps_non_ai_operations_available(self):
+        expected = ['/api/drill', '/api/session', '/api/interview', '/api/plan', '/api/plan/next', '/api/voice',
+                    '/coach-api/coach', '/coach-api/coach/title', '/coach-api/coach/note-cleanup', '/coach-api/coach/passage-summary',
+                    '/coach-api/study-playlists/generate', '/coach-api/live/session', '/coach-api/live/delegate',
+                    '/api/coach', '/api/coach-run/start', '/api/coach-run/step', '/api/docs/coach', '/api/chat-title',
+                    '/api/quality-review', '/api/tailor', '/api/proposals', '/api/intake-proposals', '/api/ai/connection', '/api/voice/transcribe']
+        for route in expected:
+            self.assertIsNotNone(paid_route(route, b'{}'), route)
+        self.assertIsNotNone(paid_route('/api/import', b'{"text":"synthetic"}'))
+        self.assertIsNone(paid_route('/api/import', b'{"file":"synthetic"}'))
+        self.assertIsNotNone(paid_route('/api/job-watch', b'{"action":"check"}'))
+        for route, body in [('/api/job-watch', b'{"action":"status"}'), ('/api/coach-run/cancel', b'{}'), ('/api/docs/pdf', b'{}')]:
+            self.assertIsNone(paid_route(route, body))
+        self.assertGreaterEqual(body_limit('/api/docs/coach'), 21 * 1024 * 1024)
+        self.assertGreaterEqual(body_limit('/api/voice/transcribe'), 6 * 1024 * 1024)
+        self.assertEqual(body_limit('/api/drill'), 1024 * 1024)
+
+    def test_burst_owner_kill_request_id_and_redacted_log(self):
+        output = io.StringIO()
+        with patch('sys.stdout', output), listener({'AI_IP_CALLS_PER_10MIN': '1', 'WSP_OWNER_KEY': 'synthetic-owner'}, EchoHandler) as server:
+            self.assertEqual(call(server)[0], 200)
+            status, headers, body = call(server, headers={'X-Forwarded-For': '1.2.3.4', 'X-WSP-Owner': 'wrong'})
+            self.assertEqual(status, 429)
+            self.assertEqual(json.loads(body)['requestId'], headers['X-Request-Id'])
+            self.assertGreater(int(headers['Retry-After']), 0)
+            self.assertEqual(call(server, headers={'X-WSP-Owner': 'synthetic-owner'})[0], 200)
+            server.controls.disabled = True
+            self.assertEqual(call(server, headers={'X-WSP-Owner': 'synthetic-owner'})[0], 503)
+        self.assertNotIn('synthetic-owner', output.getvalue())
+        self.assertNotIn('wrong', output.getvalue())
+        for line in output.getvalue().splitlines():
+            self.assertEqual(set(json.loads(line)), {'id', 'route', 'status', 'ms', 'provider', 'inputTokens', 'outputTokens'})
+
+    def test_oversized_request_rejected_without_reading_body_owner_cannot_bypass(self):
+        with listener({'WSP_OWNER_KEY': 'synthetic-owner'}, EchoHandler) as server:
+            status, _, body = call(server, headers={'Content-Length': str(1024 * 1024 + 1), 'X-WSP-Owner': 'synthetic-owner'})
+            self.assertEqual(status, 413)
+            self.assertIn('requestId', json.loads(body))
+            self.assertEqual(call(server, headers={'Transfer-Encoding': 'chunked'})[0], 400)
+
+    def test_internal_budget_requires_loopback_host_origin_and_private_token(self):
+        with listener({'WSP_INTERNAL_AI_TOKEN': 'synthetic-internal', 'AI_DAILY_BUDGET': '2'}, EchoHandler) as server:
+            path = '/_internal/ai-admission'
+            body = b'{"operation":"job-search"}'
+            self.assertEqual(call(server, path, body, {'X-WSP-Internal': 'synthetic-internal'})[0], 403)
+            origin = f'http://127.0.0.1:{server.server_port}'
+            headers = {'Host': origin.removeprefix('http://'), 'Origin': origin, 'X-WSP-Internal': 'synthetic-internal'}
+            self.assertEqual(call(server, path, body, dict(headers, **{'X-WSP-Internal': 'wrong'}))[0], 403)
+            self.assertEqual(call(server, path, body, headers)[0], 200)
+            self.assertEqual(call(server, path, body, headers)[0], 503)
+            self.assertEqual(call(server, path, body, dict(headers, **{'Content-Length': '1025'}))[0], 413)
+
+    def test_body_caps_preserve_resume_contract_and_proxy_headers(self):
+        self.assertGreaterEqual(body_limit('/api/coach'), 26_990_508)
+        self.assertGreaterEqual(body_limit('/api/validate-backup'), 26_990_508)
+        from unittest.mock import Mock
+        upstream = Mock()
+        response = upstream.getresponse.return_value
+        response.status, response.getheaders.return_value = 200, [('Content-Type', 'application/json')]
+        response.read1.side_effect = [b'{}', b'']
+        with listener() as server, patch('server.HTTPConnection', return_value=upstream):
+            status, headers, _ = call(server, '/coach-api/question-reports', headers={'Idempotency-Key': 'synthetic-id', 'X-WSP-Owner': 'untrusted', 'X-Request-Id': 'untrusted'})
+        self.assertEqual(status, 200)
+        sent = upstream.request.call_args.kwargs['headers']
+        self.assertEqual(sent['Idempotency-Key'], 'synthetic-id')
+        self.assertEqual(sent['X-Request-Id'], headers['X-Request-Id'])
+        self.assertNotEqual(sent['X-Request-Id'], 'untrusted')
+        self.assertNotIn('X-WSP-Owner', sent)
+
+    def test_owner_cannot_bypass_active_ai_limit(self):
+        with listener({'WSP_MAX_AI_REQUESTS': '1', 'WSP_OWNER_KEY': 'synthetic-owner'}, EchoHandler) as server:
+            self.assertTrue(server.controls.ai_slots.acquire(blocking=False))
+            try:
+                self.assertEqual(call(server, headers={'X-WSP-Owner': 'synthetic-owner'})[0], 503)
+            finally:
+                server.controls.ai_slots.release()
+            self.assertEqual(call(server, headers={'X-WSP-Owner': 'synthetic-owner'})[0], 200)
+
+    def test_large_body_is_forwarded_without_rebuilding_an_in_memory_copy(self):
+        from unittest.mock import Mock
+        import hashlib
+        body = b'{"backup":"' + b'x' * (2 * 1024 * 1024) + b'"}'
+        seen = []
+        upstream = Mock()
+        def forward(*args, **kwargs):
+            source = kwargs['body']
+            self.assertTrue(hasattr(source, 'read'))
+            digest = hashlib.sha256()
+            while chunk := source.read(65536):
+                digest.update(chunk)
+            seen.append((source, digest.hexdigest(), kwargs['headers']['Content-Length']))
+        upstream.request.side_effect = forward
+        response = upstream.getresponse.return_value
+        response.status, response.getheaders.return_value = 200, [('Content-Type', 'application/json')]
+        response.read1.side_effect = [b'{}', b'']
+        with listener() as server, patch('server.HTTPConnection', return_value=upstream):
+            self.assertEqual(call(server, '/api/validate-backup', body)[0], 200)
+        self.assertEqual(seen[0][1:], (hashlib.sha256(body).hexdigest(), str(len(body))))
+        self.assertTrue(seen[0][0].closed)
+
+    def test_unbounded_length_and_deep_json_are_client_errors(self):
+        with listener({}, EchoHandler) as server:
+            self.assertEqual(call(server, headers={'Content-Length': '1' * 5000})[0], 400)
+            body = b'{"text":' + b'[' * 10000 + b'0' + b']' * 10000 + b'}'
+            self.assertEqual(call(server, '/api/import', body)[0], 400)
+
+    def test_version_reaches_interview_and_missing_chunk_is_404(self):
+        with listener({}, EchoHandler, origin='') as server:
+            connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
+            try:
+                connection.request('GET', '/version')
+                response = connection.getresponse()
+                self.assertEqual((response.status, response.read()), (200, b'{"ok":true}'))
+                connection.request('GET', '/assets/not-a-deployed-chunk.js')
+                response = connection.getresponse()
+                self.assertEqual(response.status, 404)
+                response.read()
+            finally:
+                connection.close()
+
+    def test_proxy_holds_until_its_child_is_ready(self):
+        from unittest.mock import Mock
+        waiting = Event()
+        class Readiness(Event):
+            def wait(self, timeout=None):
+                waiting.set()
+                return super().wait(timeout)
+        upstream = Mock()
+        response = upstream.getresponse.return_value
+        response.status, response.getheaders.return_value = 200, []
+        response.read1.side_effect = [b'{}', b'']
+        with listener() as server, patch('server.HTTPConnection', return_value=upstream), ThreadPoolExecutor(max_workers=1) as worker:
+            server.readiness[1] = ready = Readiness()
+            pending = worker.submit(call, server)
+            self.assertTrue(waiting.wait(1))
+            upstream.request.assert_not_called()
+            ready.set()
+            self.assertEqual(pending.result()[0], 200)
+            upstream.request.assert_called_once()
+
+    def test_thread_cap_rejects_excess_without_spawning_more_handlers(self):
+        entered, finish = Event(), Event()
+        class Waiting(Handler):
+            def proxy(self, port=None, path=None):
+                entered.set()
+                finish.wait(5)
+                self.respond(200, b'{}')
+        with listener({'WSP_MAX_REQUESTS': '1'}, Waiting) as server, ThreadPoolExecutor(max_workers=1) as worker:
+            pending = worker.submit(call, server)
+            self.assertTrue(entered.wait(1))
+            self.assertEqual(call(server)[0], 503)
+            self.assertEqual(len(server.active_sockets), 1)
+            finish.set()
+            self.assertEqual(pending.result()[0], 200)
+
+    def test_readiness_wait_and_drain_are_bounded(self):
+        with listener({'WSP_READY_TIMEOUT': '0'}, EchoHandler) as server:
+            event = Event()
+            server.readiness[1] = event
+            self.assertEqual(server.wait_ready(1), False)
+            event.set()
+            self.assertEqual(server.wait_ready(1), True)
+            server.drain(timeout=0)
+            self.assertEqual(server.wait_ready(1), False)
+            self.assertEqual(call(server)[0], 503)
+
+    def test_active_request_finishes_during_drain_new_request_is_rejected(self):
+        entered, finish = Event(), Event()
+        class Waiting(Handler):
+            def proxy(self, port=None, path=None):
+                entered.set()
+                finish.wait(2)
+                self.respond(200, b'{}')
+        with listener({}, Waiting) as server, ThreadPoolExecutor(max_workers=2) as workers:
+            pending = workers.submit(call, server)
+            self.assertTrue(entered.wait(1))
+            drain = workers.submit(server.drain, 2)
+            self.assertTrue(server.draining.wait(1))
+            self.assertEqual(call(server)[0], 503)
+            finish.set()
+            self.assertEqual(pending.result()[0], 200)
+            drain.result()
+            self.assertFalse(server.active_sockets)
+
+
+if __name__ == '__main__':
+    unittest.main()

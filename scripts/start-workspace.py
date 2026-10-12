@@ -4,6 +4,8 @@ from pathlib import Path
 import json
 import os
 import signal
+import secrets
+from threading import Event
 import subprocess
 import sys
 import time
@@ -89,8 +91,10 @@ def main():
     previous_handlers = {}
     try:
         origin, port = configuration(os.environ)
-        environment = dict(os.environ, WSP_PUBLIC_ORIGIN=origin, PYTHONUNBUFFERED='1')
-        private_environment = {key: value for key, value in environment.items() if key not in {'WORKSPACE_USERNAME', 'WORKSPACE_PASSWORD', 'OPENAI_API_KEY'}}
+        environment = dict(os.environ, WSP_PUBLIC_ORIGIN=origin, PYTHONUNBUFFERED='1',
+                           WSP_INTERNAL_AI_TOKEN=secrets.token_urlsafe(32))
+        private_environment = {key: value for key, value in environment.items() if key not in {'WORKSPACE_USERNAME', 'WORKSPACE_PASSWORD', 'OPENAI_API_KEY', 'WSP_OWNER_KEY',
+                                                                                         'WSP_INTERNAL_AI_TOKEN', 'WSP_INTERNAL_GATEWAY_ORIGIN'}}
         def stop(signum, _frame):
             raise SystemExit(128 + signum)
         for signum in (signal.SIGTERM, signal.SIGINT):
@@ -98,7 +102,8 @@ def main():
         def start(name, command, cwd, child_environment):
             children.append((name, subprocess.Popen(command, cwd=cwd, env=child_environment, start_new_session=True)))
         start('Resume Builder', [sys.executable, 'server.py'], ROOT / 'runtime/resume',
-              dict(private_environment, PORT='18895', RESUME_APP_PORT='18895', RESUME_BIND_HOST='127.0.0.1', RESUME_PUBLIC_ORIGIN=origin))
+              dict(private_environment, PORT='18895', RESUME_APP_PORT='18895', RESUME_BIND_HOST='127.0.0.1', RESUME_PUBLIC_ORIGIN=origin,
+                   WSP_INTERNAL_AI_TOKEN=environment['WSP_INTERNAL_AI_TOKEN'], WSP_INTERNAL_GATEWAY_ORIGIN=f'http://127.0.0.1:{port}'))
         start('Coach', ['node', '--max-old-space-size=64', '--max-semi-space-size=4', 'scripts/serve-dist.mjs', '--host', '127.0.0.1', '--port', '4194'], ROOT / 'runtime/coach',
               dict(private_environment, PORT='4194'))
         start('Interview API', ['node', '--max-old-space-size=64', '--max-semi-space-size=4', 'dist-api/server.mjs'], ROOT,
@@ -107,9 +112,12 @@ def main():
         # Bind the public listener only after every private service is healthy.
         # The supervisor already imports this gateway. Serve it here instead of
         # paying for another identical Python interpreter on the 512 MB instance.
-        gateway = WorkspaceHTTPServer(('0.0.0.0', port), Handler)
+        gateway = WorkspaceHTTPServer(('0.0.0.0', port), Handler, environment=environment)
         gateway.public_origin, gateway.credentials = origin, credentials(environment)
         gateway.backend_port, gateway.coach_port, gateway.interview_port = 18895, 4194, 18896
+        gateway.readiness = {private: Event() for private in (18895, 4194, 18896)}
+        for ready in gateway.readiness.values():
+            ready.set()
         gateway.timeout = .5
         print('WSP Career Prep is ready.', flush=True)
         while True:
@@ -122,6 +130,7 @@ def main():
         for signum in previous_handlers:
             signal.signal(signum, signal.SIG_IGN)
         if gateway is not None:
+            gateway.drain()
             gateway.server_close()
         stop_children(children)
         for signum, handler in previous_handlers.items():
