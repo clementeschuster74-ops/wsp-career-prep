@@ -7,6 +7,7 @@ from unittest.mock import patch
 import io
 import json
 import random
+import socket
 import unittest
 
 from server import GatewayControls, Handler, WorkspaceHTTPServer, body_limit, paid_route, trusted_ip
@@ -242,13 +243,44 @@ class AdmissionTests(unittest.TestCase):
                 entered.set()
                 finish.wait(5)
                 self.respond(200, b'{}')
-        with listener({'WSP_MAX_REQUESTS': '1'}, Waiting) as server, ThreadPoolExecutor(max_workers=1) as worker:
+        with patch.object(WorkspaceHTTPServer, 'max_connections', 1), listener({}, Waiting) as server, ThreadPoolExecutor(max_workers=1) as worker:
             pending = worker.submit(call, server)
             self.assertTrue(entered.wait(1))
             self.assertEqual(call(server)[0], 503)
             self.assertEqual(len(server.active_sockets), 1)
             finish.set()
             self.assertEqual(pending.result()[0], 200)
+
+    def test_idle_connections_and_busy_proxies_never_block_static_files(self):
+        entered, finish = Event(), Event()
+        class Waiting(Handler):
+            def proxy(self, port=None, path=None):
+                entered.set()
+                finish.wait(5)
+                self.respond(200, b'{}')
+        def get(server, path):
+            connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
+            try:
+                connection.request('GET', path)
+                response = connection.getresponse()
+                return response.status, response.read()
+            finally:
+                connection.close()
+        with listener({'WSP_MAX_REQUESTS': '1'}, Waiting, origin='') as server, ThreadPoolExecutor(max_workers=1) as worker:
+            idle = [socket.create_connection(('127.0.0.1', server.server_port)) for _ in range(3)]
+            try:
+                self.assertEqual(get(server, '/assets/not-a-deployed-chunk.js')[0], 404)  # Idle sockets hold no slot.
+                pending = worker.submit(get, server, '/version')
+                self.assertTrue(entered.wait(1))
+                self.assertEqual(get(server, '/assets/not-a-deployed-chunk.js')[0], 404)  # A busy proxy blocks no static file.
+                status, body = get(server, '/version')
+                self.assertEqual((status, json.loads(body)['error']), (503, 'ai_unavailable'))  # The proxied cap still holds.
+                finish.set()
+                self.assertEqual(pending.result()[0], 200)
+            finally:
+                finish.set()
+                for connection in idle:
+                    connection.close()
 
     def test_readiness_wait_and_drain_are_bounded(self):
         with listener({'WSP_READY_TIMEOUT': '0'}, EchoHandler) as server:
