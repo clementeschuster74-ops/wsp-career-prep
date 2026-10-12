@@ -305,9 +305,10 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     def parse_request(self):
+        parsed = super().parse_request()  # Reads the headers too, so a socket trickling them stays closable for room.
         with self.server.active:
             self.server.idle_sockets.discard(self.connection)  # Parsed from here on; never closed for room.
-        return super().parse_request()
+        return parsed
 
     def send_error(self, code, message=None, explain=None):
         self.request_id = getattr(self, 'request_id', uuid.uuid4().hex)
