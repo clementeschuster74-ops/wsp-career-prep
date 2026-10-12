@@ -75,7 +75,7 @@ replace the existing service. Do not apply that Blueprint for the requested repl
 Provider keys are server-only Render settings: `DEEPSEEK_API_KEY` for all of the app's AI (drill
 scoring, the AI Coach's Chat, study sessions and mock interviews, typed and spoken, Resume AI, the
 study plan and next step), `OPENAI_API_KEY` for GPT-Live voice only (read by the gateway only),
-`GEMINI_API_KEY` for Resume document vision, job search and dictation, and optional
+`GEMINI_API_KEY` for Resume job search and dictation, and optional
 `ELEVENLABS_API_KEY` plus `ELEVENLABS_VOICE_ID` for spoken interview audio. Without keys, exports,
 editing, practice and browser persistence still work, but provider-backed features remain unavailable
 or use the existing explicit offline fallbacks. The hosted supervisor requires either an optional
