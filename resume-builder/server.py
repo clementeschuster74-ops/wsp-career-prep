@@ -610,13 +610,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(401, json.dumps({'error': {'code': 'AUTH_REQUIRED', 'message': 'Sign in to this workspace.'}, 'requestId': self.request_id}).encode(), authenticate=True)
         if any(segment in {'.', '..'} for segment in path.split('/')):
             return self.error(403, 'Invalid asset or endpoint path.')
-        if self.command == 'POST' and not self.read_body(path):
-            return
-        # The proxied-request slot is taken after the body is read, so slow clients hold only a thread.
-        if path == '/version' or path.startswith(('/api/', '/coach-api/', '/fonts/')):
+        # Proxied requests and every body read take a slot, so at most WSP_MAX_REQUESTS bodies sit in memory;
+        # static GETs never wait for one.
+        if self.command == 'POST' or path == '/version' or path.startswith(('/api/', '/coach-api/', '/fonts/')):
             if not self.server.slots.acquire(timeout=1):
                 return self.admission_error(503, 1)
             self.slot_admitted = True
+        if self.command == 'POST' and not self.read_body(path):
+            return
         if self.command == 'POST':
             paid = paid_route(path, self.request_body)
             if paid:
