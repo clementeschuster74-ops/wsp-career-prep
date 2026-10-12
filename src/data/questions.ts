@@ -1,7 +1,7 @@
 import answers from 'virtual:wsp-data/answers'
 import { QUESTION_INFO } from './questionIndex'
 import { questionCatalog } from './questionCatalog'
-import type { Question } from './questionMeta'
+import { loadedQuestions, type Question } from './questionMeta'
 import { ownQuestion } from './progress'
 import { normalize } from '@/lib/utils'
 
@@ -17,6 +17,7 @@ export const QUESTIONS: Record<string, Question[]> = Object.fromEntries(
 )
 export const { questionsIn, TOPIC_QUESTIONS, questionById, questionByNumber } =
   questionCatalog(QUESTIONS)
+loadedQuestions.byId = questionById
 export const questionsByIds = (ids: string[]) =>
   ids.map((id) => questionById(id) ?? ownQuestion(id)).filter((x): x is Question => !!x)
 
