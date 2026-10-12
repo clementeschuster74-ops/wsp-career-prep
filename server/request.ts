@@ -8,7 +8,8 @@ export type Usage = {
   cacheTokens: number
 }
 export const requestContext = new AsyncLocalStorage<{ signal: AbortSignal; usage: Usage }>()
-export const aiDisabled = () => /^(1|true)$/i.test(process.env.AI_DISABLED ?? '')
+// The same values as the gateway and runtime/resume/provider_guard.py.
+export const aiDisabled = () => /^\s*(1|true|yes)\s*$/i.test(process.env.AI_DISABLED ?? '')
 let active = 0
 let draining = false
 export const drain = () => {
