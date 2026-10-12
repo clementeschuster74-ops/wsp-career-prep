@@ -88,8 +88,12 @@ function Screen({ aside, children }: { aside?: ReactNode; children: ReactNode })
     <main ref={screen} className="min-h-dvh bg-page px-4 pt-7 sm:px-8">
       <div className="mx-auto w-full max-w-[760px]">
         <div className="flex min-h-11 items-center justify-between gap-4">
-          <img src={wspLogo} alt="Wall Street Prep" className="h-5 w-fit dark:hidden" />
-          <img src={wspLogoDark} alt="Wall Street Prep" className="hidden h-5 w-fit dark:block" />
+          <img src={wspLogo} alt="Wall Street Prep" className="h-6 w-fit sm:h-7 dark:hidden" />
+          <img
+            src={wspLogoDark}
+            alt="Wall Street Prep"
+            className="hidden h-6 w-fit sm:h-7 dark:block"
+          />
           {aside}
         </div>
         <div className="mt-[clamp(32px,12vh,152px)] pb-8">{children}</div>
