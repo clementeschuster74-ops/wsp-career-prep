@@ -8,6 +8,7 @@ import io
 import json
 import random
 import socket
+import time
 import unittest
 
 import live_voice
@@ -66,6 +67,17 @@ class AdmissionTests(unittest.TestCase):
                 statuses = list(workers.map(lambda _: controls.admit('203.0.113.1', 1, hosted=True)[0], range(80)))
             self.assertEqual(statuses.count(200), min(budget, cap))
             self.assertLessEqual(controls.spent, budget)
+
+    def test_budget_check_and_spend_are_atomic_under_contention(self):
+        class SlowWeight(int):  # Runs for `spent + weight` and `spent += weight`, between reading and storing spent.
+            def __radd__(self, other):
+                time.sleep(.002)  # Forces a thread switch inside the check-and-spend.
+                return int(other) + int(self)
+        controls = GatewayControls({'AI_DAILY_BUDGET': '5'}, clock=lambda: 0, wall=lambda: 0)
+        with ThreadPoolExecutor(max_workers=16) as workers:
+            statuses = list(workers.map(lambda i: controls.admit(f'198.51.100.{i}', SlowWeight(1), hosted=True)[0], range(32)))
+        self.assertEqual(statuses.count(200), 5)
+        self.assertEqual(controls.spent, 5)
 
     def test_refill_day_rollover_owner_and_local_are_separate_from_kill(self):
         now = [0]
