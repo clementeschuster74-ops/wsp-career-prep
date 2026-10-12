@@ -405,6 +405,66 @@ class AdmissionTests(unittest.TestCase):
                     for connection in idle:
                         connection.close()
 
+    def test_closing_for_room_takes_the_socket_idle_longest(self):
+        # A connection accepted a moment ago, which has not sent its request yet, must never be the one closed for room.
+        def accepted(client):
+            with server.active:
+                return client.getsockname() in {s.getpeername() for s in server.active_sockets}
+        def wait(condition):
+            deadline = time.monotonic() + 2
+            while not condition() and time.monotonic() < deadline:
+                time.sleep(.01)
+            return condition()
+        def closed(client):
+            client.settimeout(.3)
+            try:
+                return client.recv(1) == b''
+            except TimeoutError:
+                return False  # Still open.
+        with patch.object(WorkspaceHTTPServer, 'max_connections', 6), listener({}, origin='') as server:
+            silent, fresh = [], []
+            try:
+                for _ in range(6):
+                    silent.append(socket.create_connection(('127.0.0.1', server.server_port)))
+                    self.assertTrue(wait(lambda: accepted(silent[-1])))
+                for _ in range(5):  # Each arrives at the cap while the earlier fresh ones still have sent nothing.
+                    fresh.append(socket.create_connection(('127.0.0.1', server.server_port)))
+                    self.assertTrue(wait(lambda: accepted(fresh[-1])))
+                for client in fresh:
+                    client.sendall(f'GET /assets/not-a-deployed-chunk.js HTTP/1.0\r\nHost: 127.0.0.1:{server.server_port}\r\n\r\n'.encode())
+                    client.settimeout(3)
+                    self.assertTrue(client.recv(64).startswith(b'HTTP/1.0 404'))
+                self.assertEqual([closed(client) for client in silent], [True] * 5 + [False])  # Oldest first.
+            finally:
+                for client in silent + fresh:
+                    client.close()
+
+    def test_a_socket_closed_for_room_never_runs_its_request(self):
+        routed = []
+        class Recording(Handler):
+            def route(self, path):
+                routed.append(path)
+                return super().route(path)
+        with patch.object(WorkspaceHTTPServer, 'max_connections', 1), listener({}, Recording, origin='') as server:
+            with socket.create_connection(('127.0.0.1', server.server_port)) as partial:
+                partial.sendall(b'POST /api/drill HTTP/1.0\r\nHost: 127.0.0.1\r\nContent-Length: 0\r\n')  # Headers unfinished.
+                deadline = time.monotonic() + 2
+                while len(server.active_sockets) < 1 and time.monotonic() < deadline:
+                    time.sleep(.01)
+                time.sleep(.1)  # Let its handler start reading the headers.
+                connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
+                try:
+                    connection.request('GET', '/assets/not-a-deployed-chunk.js')
+                    self.assertEqual(connection.getresponse().status, 404)
+                finally:
+                    connection.close()
+                partial.settimeout(1)
+                self.assertEqual(partial.recv(1), b'')  # Closed for room, with no response.
+            deadline = time.monotonic() + 2
+            while server.active_sockets and time.monotonic() < deadline:
+                time.sleep(.01)
+            self.assertEqual(routed, ['/assets/not-a-deployed-chunk.js'])  # The unfinished POST was never routed.
+
     def test_sigterm_refuses_new_connections_at_once_and_finishes_the_active_request(self):
         # server.py's own entry point (the local launcher's): serve_forever stops at SIGTERM, so a connection that
         # arrives during the drain must be refused now, not held in the listen backlog until the drain ends.
