@@ -47,6 +47,7 @@ const ReportCard = lazy(() =>
 )
 // Once the first screen is up, fetch the other big pages in the background so they open fast.
 const prefetch = () => {
+  void import('@/data/demo')
   void import('@/components/questions/QuestionBank')
   void import('@/components/mock/MockInterviews')
 }
