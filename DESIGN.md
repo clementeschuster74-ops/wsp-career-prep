@@ -430,8 +430,10 @@ mode. The AI Coach's start screen uses it too: voice is just another way to talk
 button talks live in place, Study's opens the matching session in voice or otherwise talks live in
 place as Chat's does, and Mock interview's opens the setup in voice. It stays attached to the
 conversation, grows with its input, makes send and stop obvious, and preserves drafts and keyboard
-behavior. Focus shows no ring: the field's border firms from Hairline Hover to Control Border
-(3:1), with the caret in the field.
+behavior. As in ChatGPT it is a filled pill (Page with 6% Ink) with no box around it: its 1px
+border is transparent, drawn only in forced colors, and focus shows no ring, just the caret in
+the field. The conversation fades out as it scrolls under it (a 24px fade to Page above the
+composer), and nothing shows below it. In the AI Coach chat it is one row at every width.
 
 **Dictation state (the recorder).** Dictating works as in ChatGPT, so it is unmistakable and clean:
 the pill stays one row at every width; "+" (and the mode slot) give way to Cancel, an outlined 44px
@@ -546,7 +548,15 @@ content-sized and right-aligned; assistant responses read directly on the surfac
 card (tables, charts and attachments may use purposeful containers). Question context is explicit
 but compact, behind a disclosure, and never pushes the conversation out of the first viewport.
 History stays available without overpowering the conversation; menus open next to the control that
-invoked them. It should look like WSP built an excellent learning conversation, never like a
+invoked them. Scrolled up, a 44px Jump to latest circle sits centred above the composer, as in
+ChatGPT: Page fill, a faint 16% Ink ring and a Muted arrow. While the Coach answers, "Coach is
+responding." in 14px, after the Coach's 16px spinner and with its silver shine passing through the
+words, sits just above the composer, aligned with the answer text, in the space under the
+conversation's last line, so the composer never shifts. Scrolled away from the bottom, the line gives
+way to three bouncing Muted dots in Jump to latest, which leads back there and follows the answer;
+pointing at it or focusing it brings the arrow back. Only one of the two shows at a time. Spinner,
+shine and dots hold still under reduced motion.
+Answers bold only a key term or figure. It should look like WSP built an excellent learning conversation, never like a
 recolored generic chatbot.
 
 ## Ideas for later

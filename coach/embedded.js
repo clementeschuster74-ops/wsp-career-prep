@@ -52,8 +52,23 @@
   });
   document.addEventListener('pointerdown', () => { restoreHostFocus = null; }, true);
   document.addEventListener('keydown', () => { restoreHostFocus = null; }, true);
+  // On a phone the composer stays one row until its words wrap; then the field takes the whole width
+  // (data-wsp-tall, coach/embedded.css) until it's emptied, so it never flips back while typing.
+  // It measures only while one row holds words, not on every streamed mutation.
+  function fitComposer() {
+    const composer = document.querySelector('.coach-session .coach-composer[data-compact="true"]');
+    const field = composer?.querySelector('.coach-composer-input');
+    if (!field) return;
+    if (field.value === '') return composer.removeAttribute('data-wsp-tall');
+    if (composer.hasAttribute('data-wsp-tall')) return;
+    const style = getComputedStyle(field);
+    const lines = (field.scrollHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / parseFloat(style.lineHeight);
+    if (lines > 1.5) composer.setAttribute('data-wsp-tall', '');
+  }
+  document.addEventListener('input', event => { if (event.target.matches?.('.coach-composer-input')) fitComposer(); }, true);
   function tailorCoach() {
     if (hostView !== 'coach') return;
+    fitComposer();
     if (!hostActive) stopActivity();
     const menu = document.querySelector('.coach-view .coach-response-menu');
     if (menu !== responseMenu) {
@@ -176,6 +191,9 @@
     });
     observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-app-ready', 'data-chats-open'] });
     document.addEventListener('click', event => {
+      // A clicked Jump to latest keeps focus, and the Coach keeps a focused one showing even once
+      // it's at the bottom; let it go, as in ChatGPT. Pressed from the keyboard it keeps focus.
+      if (event.detail) event.target.closest('.coach-jump-latest')?.blur();
       const tab = event.target.closest('.workspace-tab[data-view]');
       if (tab && views.has(tab.dataset.view)) {
         desiredView = tab.dataset.view;
