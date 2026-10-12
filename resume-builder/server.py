@@ -2,7 +2,7 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.client import HTTPConnection
 from pathlib import Path
-from urllib.parse import urlsplit, unquote
+from urllib.parse import parse_qs, urlsplit, unquote
 from hashlib import sha256
 from email.utils import formatdate, parsedate_to_datetime
 import argparse
@@ -42,13 +42,20 @@ STATIC_CACHE = 'private, max-age=86400'
 
 
 # Pages that read the question data before they paint (Progress, Study, Mock Interviews, the Question
-# Bank) start downloading it with the app's own files; pages without it (src/lib/routes.ts) don't.
-# A wrong or missing hint only changes when that file downloads.
-NO_QUESTION_DATA = re.compile(r'/(?:ask|coach|resume-builder|networking|books|practice-tools|paper-lbo)(?:/.*)?')
+# Bank, Paper LBO, and Practice Tools, which opens the Question Bank) start downloading it with the
+# app's own files; pages without it (src/lib/routes.ts) don't, nor does the Study library while its
+# search or Status filter replaces the overview (src/App.tsx). A wrong or missing hint only changes
+# when that file downloads.
+NO_QUESTION_DATA = re.compile(r'/(?:ask|coach|resume-builder|networking|books)(?:/.*)?')
+SESSION_STATUSES = {'in-progress', 'not-started', 'complete'}
 
 
-def question_data_link(path):
+def question_data_link(target):
+    path, query = urlsplit(target)[2:4]
     page = path == '/index.html' or '.' not in path.rsplit('/', 1)[-1]
+    if path == '/sessions':
+        params = parse_qs(query, keep_blank_values=True)
+        page = not params.get('q', [''])[0].strip() and params.get('status', params.get('show', ['']))[0] not in SESSION_STATUSES
     if not page or NO_QUESTION_DATA.fullmatch(path):
         return None
     try:
@@ -472,7 +479,7 @@ class Handler(BaseHTTPRequestHandler):
             if policy:
                 self.send_header('Content-Security-Policy', policy[1].decode() + "; frame-ancestors 'self'")
         elif content_type == 'text/html':
-            if link := question_data_link(urlsplit(self.path).path):
+            if link := question_data_link(self.path):
                 self.send_header('Link', link)
             self.send_header('Content-Security-Policy', "frame-ancestors 'self'")
             self.send_header('Content-Security-Policy-Report-Only', MAIN_CSP_REPORT_ONLY)
