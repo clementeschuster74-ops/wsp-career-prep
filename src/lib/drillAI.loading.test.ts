@@ -142,3 +142,16 @@ test('a mock interview turn without its answer chunk keeps the rule-based fallba
   expect(await aiInterviewAnswer('Investment Banking', info, turn)).toBeNull()
   expect(fetch).not.toHaveBeenCalled()
 })
+
+test('once the full questions have loaded, a metadata attempt starts its request at once', async () => {
+  const fetch = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => ({ ok: false }))
+  vi.stubGlobal('fetch', fetch)
+  const { aiAttempt } = await import('./drillAI')
+  const first = aiAttempt(info, turn)
+  expect(fetch).not.toHaveBeenCalled()
+  await first
+  const second = aiAttempt(info, turn)
+  expect(fetch).toHaveBeenCalledTimes(2)
+  await second
+  expect(fetch.mock.calls[1][1]?.body).toBe(fetch.mock.calls[0][1]?.body)
+})

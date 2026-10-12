@@ -1,5 +1,5 @@
 import { ownerFetch } from './ownerFetch'
-import type { Question, QuestionInfo } from '@/data/questionMeta'
+import { loadedQuestions, type Question, type QuestionInfo } from '@/data/questionMeta'
 
 // Preserve each route's existing deadline and null fallback; validation happens before any caller
 // can use or save the reply. Cancellation includes response-body reads, not just response headers.
@@ -33,15 +33,17 @@ export async function aiPost<T>(
   }
 }
 
-// Runs `call` with the full question. A metadata-only question loads its ideal answer first, and
-// the load shares the call's existing total deadline; a failed or late load returns null.
+// Runs `call` with the full question. A metadata-only question uses the full one when it has
+// already loaded; otherwise it loads its ideal answer first, and the load shares the call's
+// existing total deadline; a failed or late load returns null.
 export function withAnswer<T>(
   x: Question | QuestionInfo,
   ms: number,
   call: (question: Question, signal?: AbortSignal) => Promise<T | null>,
   allowed?: () => boolean,
 ): Promise<T | null> {
-  if ('a' in x) return call(x)
+  const full = 'a' in x ? x : loadedQuestions.byId?.(x.id)
+  if (full) return call(full)
   const abort = new AbortController()
   let timer: ReturnType<typeof setTimeout>
   const deadline = new Promise<null>((resolve) => {

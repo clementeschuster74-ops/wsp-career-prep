@@ -25,6 +25,10 @@ export type Question = {
 
 export type QuestionInfo = Omit<Question, 'a'>
 
+// Set when the full questions' chunk runs (a page or the idle prefetch loaded it), so code holding
+// metadata can use the full question at once instead of waiting a frame for import().
+export const loadedQuestions: { byId?: (id: string) => Question | undefined } = {}
+
 // The tiers that make up a role's list (see data/relevance). Students see them as how often a
 // question comes up in interviews for the role: must-know is "Always asked", essential "Frequently
 // asked". `word` is the label inside a sentence ("47 always-asked questions").
