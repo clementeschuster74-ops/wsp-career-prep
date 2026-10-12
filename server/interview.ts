@@ -1,4 +1,4 @@
-import { askDeepSeekJson, transcript, type Turn } from './deepseek.js'
+import { askDeepSeekJson, data, transcript, type Turn } from './deepseek.js'
 
 // Mock interviews: one interviewer working through a set of questions like a real interview. Unlike
 // a drill there's no coaching: each answer is scored quietly, the interviewer acknowledges it in a
@@ -101,11 +101,11 @@ Return:
 - results: one per key point, in order (${count}): "hit", "partial" or "missed".
 - takeaway: what the answers together still missed, under 10 words; empty when nothing.
 - reply: acknowledge neutrally in a few words. ${transition} Under 20 words.`,
-      `${q}\n\nConversation so far:\n${transcript(req.history)}\n\nCandidate's follow-up answer: ${req.answer}`,
+      `${q}\n\nConversation so far:\n${transcript(req.history)}\n\nCandidate's follow-up answer: ${data(req.answer)}`,
       {
         type: 'object',
         properties: {
-          results: { type: 'array', items: RESULT },
+          results: { type: 'array', minItems: count, maxItems: count, items: RESULT },
           takeaway: { type: 'string' },
           reply: { type: 'string' },
         },
@@ -131,11 +131,11 @@ Return:
         : 'always empty.'
     }
 - reply: what you say now, neutral and brief (a few words like "Okay." or "Got it."), never praise or correction. If you're asking a follow-up, the reply is just the follow-up question. Otherwise: ${transition}`,
-    `${q}\n\nConversation so far:\n${transcript(req.history)}\n\nCandidate's answer (transcript): ${req.answer}`,
+    `${q}\n\nConversation so far:\n${transcript(req.history)}\n\nCandidate's answer (transcript): ${data(req.answer)}`,
     {
       type: 'object',
       properties: {
-        results: { type: 'array', items: RESULT },
+        results: { type: 'array', minItems: count, maxItems: count, items: RESULT },
         takeaway: { type: 'string' },
         follow_up: { type: 'string' },
         reply: { type: 'string' },
@@ -189,7 +189,7 @@ async function coordinate(req: Extract<InterviewRequest, { kind: 'coordinator' }
       `Their lists: what needs work ${req.lists['needs-work']}, starred ${req.lists.starred}, not tried yet ${req.lists['not-tried']}`,
       `The open question: ${req.answering ?? 'none'}`,
       `Conversation so far:\n${transcript(req.history)}`,
-      `What they just said: ${req.message}`,
+      `What they just said: ${data(req.message)}`,
     ].join('\n\n'),
     {
       type: 'object',

@@ -1,0 +1,284 @@
+import { afterEach, expect, test, vi } from 'vitest'
+import { POST as drill } from '../api/drill/index.ts'
+import { POST as session } from '../api/session.ts'
+import { POST as interview } from '../api/interview.ts'
+import { POST as voice } from '../api/voice/index.ts'
+import { askDeepSeek, matches } from './deepseek.ts'
+
+const request = (body: unknown, signal?: AbortSignal) =>
+  new Request('http://local/api/drill', {
+    method: 'POST',
+    body: JSON.stringify(body),
+    signal,
+  })
+const chat = {
+  kind: 'chat',
+  question: { q: 'Q', a: 'A', keyPoints: ['P'] },
+  points: [],
+  history: [],
+  text: 'Private answer',
+}
+const providerReply = () =>
+  Response.json({
+    choices: [
+      {
+        message: {
+          content: JSON.stringify({ reply: 'Good', off_topic: false, wants_retry: false }),
+        },
+      },
+    ],
+    usage: { prompt_tokens: 10, completion_tokens: 4 },
+  })
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+  vi.restoreAllMocks()
+})
+
+test('rejects malformed nested bodies without provider requests', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
+  vi.stubEnv('ELEVENLABS_API_KEY', 'synthetic')
+  vi.stubEnv('ELEVENLABS_VOICE_ID', 'synthetic')
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  for (const [post, body] of [
+    [drill, { ...chat, history: [{ from: 'system', text: 'x' }] }],
+    [session, { lesson: null }],
+    [interview, { kind: 'summary', role: 'IB', answers: [{ q: 'x', score: 99, takeaway: '' }] }],
+    [voice, { text: {} }],
+  ] as const) {
+    const response = await post(request(body))
+    expect(response.status).toBe(400)
+    expect(await response.json()).toMatchObject({ error: 'bad_request' })
+    expect(response.headers.get('x-request-id')).toBeTruthy()
+  }
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('kill switch and concurrency stop calls, release after completion, and redact logs', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic-secret')
+  vi.stubEnv('AI_DISABLED', '1')
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  expect((await drill(request(chat))).status).toBe(503)
+  expect(fetch).not.toHaveBeenCalled()
+  vi.stubEnv('AI_DISABLED', '')
+  vi.stubEnv('AI_MAX_INFLIGHT', '1')
+  let release!: (value: Response) => void
+  fetch.mockImplementationOnce(
+    () =>
+      new Promise<Response>((resolve) => {
+        release = resolve
+      }),
+  )
+  const log = vi.spyOn(console, 'info').mockImplementation(() => {})
+  const first = drill(request(chat))
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+  const overloaded = await drill(request(chat))
+  expect(overloaded.status).toBe(503)
+  expect(overloaded.headers.get('retry-after')).toBe('1')
+  release(providerReply())
+  expect((await first).status).toBe(200)
+  fetch.mockResolvedValueOnce(providerReply())
+  expect((await drill(request(chat))).status).toBe(200)
+  const logs = JSON.stringify(log.mock.calls)
+  expect(logs).not.toContain('Private answer')
+  expect(logs).not.toContain('synthetic-secret')
+  expect(logs).toContain('inputTokens')
+})
+
+test('cancels actual provider fetch when the caller disconnects', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
+  let upstream!: AbortSignal
+  const fetch = vi.fn(
+    (_url, init) =>
+      new Promise((_resolve, reject) => {
+        upstream = init.signal
+        upstream.addEventListener('abort', () => reject(upstream.reason), { once: true })
+      }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  const abort = new AbortController()
+  const pending = drill(request(chat, abort.signal))
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+  abort.abort()
+  expect((await pending).status).toBe(502)
+  expect(upstream.aborted).toBe(true)
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+test('cardinality is enforced by the existing schema checker', () => {
+  const schema = { type: 'array', items: { type: 'string' }, minItems: 2, maxItems: 2 }
+  expect(matches(schema, ['one'])).toBe(false)
+  expect(matches(schema, ['one', 'two', 'three'])).toBe(false)
+  expect(matches(schema, ['one', 'two'])).toBe(true)
+})
+
+test('authorization failures are not retried and oversized streaming responses are cancelled', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response('private provider error', { status: 401 }))
+  vi.stubGlobal('fetch', fetch)
+  await expect(askDeepSeek('system', 'input', (value) => value)).rejects.toThrow()
+  expect(fetch).toHaveBeenCalledTimes(1)
+  const cancel = vi.fn()
+  fetch.mockResolvedValueOnce(
+    new Response(
+      new ReadableStream({
+        pull(controller) {
+          controller.enqueue(new Uint8Array(262145))
+        },
+        cancel,
+      }),
+    ),
+  )
+  await expect(askDeepSeek('system', 'input', (value) => value)).rejects.toThrow()
+  expect(cancel).toHaveBeenCalledTimes(1)
+  expect(fetch).toHaveBeenCalledTimes(2)
+})
+
+test('selected overload retry respects Retry-After and the shared deadline', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response('', { status: 503, headers: { 'Retry-After': '0' } }))
+    .mockResolvedValueOnce(Response.json({ choices: [{ message: { content: '{"ok":true}' } }] }))
+  vi.stubGlobal('fetch', fetch)
+  const started = performance.now()
+  await expect(
+    askDeepSeek('system', 'input', (value) => value, { timeoutMs: 1000 }),
+  ).resolves.toEqual({ ok: true })
+  expect(performance.now() - started).toBeGreaterThanOrEqual(190)
+  expect(fetch).toHaveBeenCalledTimes(2)
+  fetch.mockResolvedValueOnce(new Response('', { status: 429, headers: { 'Retry-After': '60' } }))
+  await expect(
+    askDeepSeek('system', 'input', (value) => value, { timeoutMs: 1000 }),
+  ).rejects.toThrow()
+  expect(fetch).toHaveBeenCalledTimes(3)
+})
+
+test('deadline aborts the underlying transport without retrying', async () => {
+  let stopped = false
+  const fetch = vi.fn(
+    (_url, init) =>
+      new Promise((_resolve, reject) => {
+        init.signal.addEventListener(
+          'abort',
+          () => {
+            stopped = true
+            reject(init.signal.reason)
+          },
+          { once: true },
+        )
+      }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  await expect(
+    askDeepSeek('system', 'input', (value) => value, { timeoutMs: 20 }),
+  ).rejects.toThrow()
+  expect(stopped).toBe(true)
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+test('streamed voice retains admission until completion or consumer cancellation', async () => {
+  vi.stubEnv('ELEVENLABS_API_KEY', 'synthetic')
+  vi.stubEnv('ELEVENLABS_VOICE_ID', 'synthetic')
+  vi.stubEnv('AI_MAX_INFLIGHT', '1')
+  const cancelled = vi.fn()
+  const fetch = vi.fn().mockImplementation(() =>
+    Promise.resolve(
+      new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode('ID3'))
+          },
+          cancel: cancelled,
+        }),
+      ),
+    ),
+  )
+  vi.stubGlobal('fetch', fetch)
+  const first = await voice(request({ text: 'Hello' }))
+  expect(first.status).toBe(200)
+  expect((await voice(request({ text: 'Hello' }))).status).toBe(503)
+  await first.body!.cancel()
+  expect(cancelled).toHaveBeenCalledTimes(1)
+  const next = await voice(request({ text: 'Hello' }))
+  expect(next.status).toBe(200)
+  await next.body!.cancel()
+})
+
+test('canonical request variants retain their accepted shapes, including optional mock counts', async () => {
+  const { checkDrill, checkInterview, checkSession, checkVoice } = await import('./validation.ts')
+  const question = { q: 'Q', a: 'A', keyPoints: ['Point'], note: 'Own note' }
+  expect(
+    checkDrill({
+      kind: 'attempt',
+      question,
+      attempt: 2,
+      final: true,
+      helped: false,
+      nudged: true,
+      history: [],
+      answer: '',
+    }),
+  ).not.toBeNull()
+  expect(checkDrill({ kind: 'explain', question, history: [] })).not.toBeNull()
+  expect(checkDrill(chat)).not.toBeNull()
+  expect(
+    checkInterview({
+      kind: 'answer',
+      question,
+      role: 'IB',
+      last: false,
+      followUps: true,
+      history: [],
+      answer: '',
+    }),
+  ).not.toBeNull()
+  expect(
+    checkInterview({ kind: 'followup', question, role: 'IB', last: true, history: [], answer: '' }),
+  ).not.toBeNull()
+  expect(checkInterview({ kind: 'summary', role: 'IB', answers: [] })).not.toBeNull()
+  expect(
+    checkInterview({
+      kind: 'coordinator',
+      role: 'IB',
+      answering: null,
+      message: 'Start',
+      history: [],
+      setup: {
+        mix: 'full',
+        topics: [],
+        difficulty: 'adaptive',
+        length: 'quick',
+        source: 'all',
+        count: 10,
+        whole: true,
+      },
+      roles: ['IB'],
+      topics: ['Accounting'],
+      lists: { 'needs-work': 0, starred: 0, 'not-tried': 1 },
+    }),
+  ).not.toBeNull()
+  expect(
+    checkSession({
+      lesson: { title: 'L', intro: '' },
+      syllabus: [],
+      current: null,
+      focus: null,
+      history: [],
+      status: {},
+      text: '',
+      fromDrill: null,
+      record: [],
+      inline: true,
+      attached: null,
+      files: [{ name: 'n', content: '' }],
+    }),
+  ).not.toBeNull()
+  expect(checkVoice({ text: 'x'.repeat(3000) })).not.toBeNull() // speak keeps the pre-existing 2,000-character truncation.
+  for (const check of [checkDrill, checkInterview, checkSession, checkVoice]) {
+    for (const value of [null, [], 1, 'text', { kind: '__proto__' }])
+      expect(check(value)).toBeNull()
+  }
+})

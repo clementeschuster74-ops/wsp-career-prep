@@ -45,13 +45,8 @@ test('replies are checked against the schema', () => {
   expect(matches({ type: 'number' }, 1)).toBe(false)
 })
 
-const reply = (content: unknown) => ({
-  ok: true,
-  status: 200,
-  headers: new Headers(),
-  text: async () =>
-    JSON.stringify({ choices: [{ message: { content: JSON.stringify(content) } }] }),
-})
+const reply = (content: unknown) =>
+  Response.json({ choices: [{ message: { content: JSON.stringify(content) } }] })
 
 test('a reply that breaks the schema is retried once, with the schema in the instructions', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
@@ -76,7 +71,10 @@ test('a reply that breaks the schema is retried once, with the schema in the ins
 
 test('two bad replies throw, so the app falls back', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply({ nope: true })))
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(() => reply({ nope: true })),
+  )
   await expect(askDeepSeekJson('Tutor.', 'x', SCHEMA)).rejects.toThrow('valid reply')
 })
 
@@ -111,8 +109,8 @@ test('drill scoring runs on the flash model and returns the parsed verdict', asy
 
 test('malformed drill JSON is retried, then the drill falls back (502)', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-  const broken = { ...reply({}), text: async () => '{"choices":[{"message":{"content":"{oops"}}]}' }
-  const fetch = vi.fn().mockResolvedValue(broken)
+  const broken = () => new Response('{"choices":[{"message":{"content":"{oops"}}]}')
+  const fetch = vi.fn().mockImplementation(broken)
   vi.stubGlobal('fetch', fetch)
   vi.spyOn(console, 'error').mockImplementation(() => {})
   const request = new Request('http://local/api/drill', {
@@ -203,7 +201,7 @@ test('without a DeepSeek key, drill, study and mock turns answer 503 and make no
   for (const post of [drill, session, interview]) {
     const response = await post(request())
     expect(response.status).toBe(503)
-    expect(await response.text()).toBe('{}')
+    expect(await response.json()).toMatchObject({ error: 'ai_unavailable' })
   }
   expect(await drillStatus().json()).toEqual({ ai: false })
   expect(fetch).not.toHaveBeenCalled()

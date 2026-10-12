@@ -1,4 +1,4 @@
-import { askDeepSeekJson, transcript, type Turn } from './deepseek.js'
+import { askDeepSeekJson, data, transcript, type Turn } from './deepseek.js'
 
 // A study session: a Socratic tutor that works through the session's concepts one at a time. Each
 // turn it replies, says which concept it's on, and marks a concept understood or shaky once its
@@ -118,7 +118,7 @@ ${context ? `${context}\n\n` : ''}Currently on: ${req.current ?? 'none yet'}.
 Conversation so far:
 ${transcript(req.history, 20)}
 
-${opening ? open : `Student: ${req.text}`}
+${opening ? open : `Student: ${data(req.text)}`}
 
 Return: reply (what you say), current (the concept id you're on after this reply, or "done" once every concept is marked), and updates (concepts whose check you just finished, with their status; usually empty).`,
     {
