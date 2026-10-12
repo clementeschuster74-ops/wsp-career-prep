@@ -10,20 +10,25 @@ import base64
 import binascii
 import hmac
 import json
+import ipaddress
+import math
+import signal
+import tempfile
+import uuid
 import mimetypes
 import os
 import re
 import select
 import socket
 import time
-from threading import Event, Thread
+from threading import BoundedSemaphore, Condition, Event, Lock, Thread
 
 import live_voice
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
 WORKSPACE_ID = sha256(str(PROJECT.resolve()).encode()).hexdigest()[:16]
-MAX_BODY = 160 * 1024 * 1024
+MAX_BODY = 32 * 1024 * 1024
 RESUME_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
 
 
@@ -58,12 +63,311 @@ def credentials(environment):
     return (username + ':' + password).encode() if username and environment.get('WORKSPACE_PUBLIC_ACCESS') != 'true' else None
 
 
+# Units are conservative admission weights, not currency or measured provider cost.
+PAID_ROUTES = {
+    '/api/drill': (1, 'deepseek'), '/api/session': (4, 'deepseek'),
+    '/api/interview': (4, 'deepseek'), '/api/plan': (4, 'deepseek'),
+    '/api/plan/next': (4, 'deepseek'), '/api/voice': (2, 'elevenlabs'),
+    '/coach-api/coach': (8, 'deepseek/brave'),
+    '/coach-api/coach/title': (1, 'deepseek'),
+    '/coach-api/coach/note-cleanup': (2, 'deepseek'),
+    '/coach-api/coach/passage-summary': (4, 'deepseek'),
+    '/coach-api/study-playlists/generate': (12, 'deepseek'),
+    '/coach-api/live/session': (60, 'openai'),
+    '/coach-api/live/delegate': (8, 'deepseek/brave'),
+    '/api/coach': (12, 'resume-ai/gemini'),
+    '/api/coach-run/start': (12, 'resume-ai'), '/api/coach-run/step': (12, 'resume-ai'),
+    '/api/docs/coach': (12, 'resume-ai'), '/api/chat-title': (1, 'resume-ai'),
+    '/api/quality-review': (4, 'resume-ai'), '/api/tailor': (12, 'resume-ai'),
+    '/api/proposals': (8, 'resume-ai'), '/api/intake-proposals': (8, 'resume-ai'),
+    '/api/ai/connection': (1, 'resume-ai'), '/api/voice/transcribe': (4, 'gemini'),
+}
+
+
+def paid_route(path, body):
+    if path in {'/api/import', '/api/job-watch'}:
+        try:
+            data = json.loads(body)
+        except RecursionError as error:
+            raise ValueError('Request nesting is invalid.') from error
+        except (ValueError, UnicodeError):
+            return None  # The backend retains its existing invalid-input response.
+        if isinstance(data, dict):
+            if path == '/api/import' and 'text' in data:
+                return (8, 'resume-ai')
+            if path == '/api/job-watch' and (data.get('action') == 'check' or
+                    (data.get('action') == 'configure' and data.get('enabled') is True)):
+                return (0, 'gemini')  # Each background provider attempt reserves its own units.
+    return PAID_ROUTES.get(path)
+
+
+def body_limit(path):
+    if path == '/_internal/ai-admission':
+        return 1024
+    if path == '/api/job-watch':
+        return 4096
+    if path == '/api/voice/transcribe':
+        return 6 * 1024 * 1024  # Existing 120-second WAV plus base64/JSON envelope.
+    if path.startswith('/coach-api/'):
+        return 8192 if path.endswith('/generate') else 128 * 1024
+    if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?|voice(?:/status)?)', path):
+        return 1024 * 1024
+    # Resume permits 26,990,508-byte JSON envelopes (base64 source plus library/metadata).
+    # Keep complete native documents and escaped backups valid; one large upload at a time.
+    return MAX_BODY
+
+
+def trusted_ip(peer, forwarded, networks):
+    def address(value):
+        parsed = ipaddress.ip_address(value.strip())
+        return parsed.ipv4_mapped if isinstance(parsed, ipaddress.IPv6Address) and parsed.ipv4_mapped else parsed
+    remote = address(peer)
+    if not forwarded or len(forwarded) > 2048 or not any(remote in network for network in networks):
+        return str(remote)
+    try:
+        chain = [address(value) for value in forwarded.split(',')]
+    except ValueError:
+        return str(remote)
+    # Only configured immediate proxies can vouch for the rightmost untrusted hop.
+    while chain and any(remote in network for network in networks):
+        remote = chain.pop()
+    return str(remote)
+
+
+def setting(environment, name, default, *, minimum=1, maximum=1000000):
+    try:
+        value = int(environment.get(name, default))
+    except (TypeError, ValueError):
+        raise ValueError(f'{name} must be an integer.') from None
+    if not minimum <= value <= maximum:
+        raise ValueError(f'{name} is outside its supported range.')
+    return value
+
+
+class GatewayControls:
+    MAX_BUCKETS = 4096
+
+    def __init__(self, environment, *, clock=time.monotonic, wall=time.time):
+        self.clock, self.wall = clock, wall
+        self.capacity = setting(environment, 'AI_IP_CALLS_PER_10MIN', 60)
+        self.budget = setting(environment, 'AI_DAILY_BUDGET', 1000, minimum=0)
+        self.disabled = environment.get('AI_DISABLED') == '1'
+        self.owner = environment.get('WSP_OWNER_KEY', '')
+        self.internal = environment.get('WSP_INTERNAL_AI_TOKEN', '')
+        try:
+            self.trusted_proxies = tuple(ipaddress.ip_network(value.strip()) for value in
+                                         environment.get('WSP_TRUSTED_PROXY_CIDRS', '').split(',') if value.strip())
+        except ValueError:
+            raise ValueError('Trusted proxy configuration is invalid.') from None
+        self.lock = Lock()
+        self.buckets = {}
+        self.day, self.spent = int(wall() // 86400), 0
+        self.ai_slots = BoundedSemaphore(setting(environment, 'WSP_MAX_AI_REQUESTS', 4, maximum=32))
+        self.upload_slot = BoundedSemaphore(1)
+
+    def admit(self, ip, weight, *, hosted, owner='', background=False):
+        with self.lock:
+            if self.disabled:
+                return 503, 60
+            bypass = bool(self.owner) and hmac.compare_digest(sha256(owner.encode()).digest(), sha256(self.owner.encode()).digest())
+            if not hosted or (bypass and not background):
+                return 200, 0
+            now = self.clock()
+            if not background:
+                if ip not in self.buckets and len(self.buckets) >= self.MAX_BUCKETS:
+                    self.buckets = {key: value for key, value in self.buckets.items() if now - value[1] < 600}
+                    if len(self.buckets) >= self.MAX_BUCKETS:
+                        return 503, 60
+                tokens, last = self.buckets.get(ip, (self.capacity, now))
+                tokens = min(self.capacity, tokens + max(0, now - last) * self.capacity / 600)
+                self.buckets[ip] = (tokens, now)
+                if tokens < 1:
+                    return 429, max(1, math.ceil((1 - tokens) * 600 / self.capacity))
+                self.buckets[ip] = (tokens - 1, now)
+            day = int(self.wall() // 86400)
+            if day > self.day:
+                self.day, self.spent = day, 0
+            if self.spent + weight > self.budget:
+                return 503, max(1, math.ceil((self.day + 1) * 86400 - self.wall()))
+            self.spent += weight
+            return 200, 0
+
+
 class WorkspaceHTTPServer(ThreadingHTTPServer):
-    # Match the existing private listener: queue proxy asset bursts, not five SYNs.
     request_queue_size = 128
+    daemon_threads = True
+
+    def __init__(self, address, handler, *, environment=None):
+        environment = os.environ if environment is None else environment
+        self.controls = GatewayControls(environment)
+        self.slots = BoundedSemaphore(setting(environment, 'WSP_MAX_REQUESTS', 16, maximum=64))
+        self.ready_timeout = setting(environment, 'WSP_READY_TIMEOUT', 15, minimum=0, maximum=90)
+        self.drain_timeout = setting(environment, 'WSP_DRAIN_TIMEOUT', 10, minimum=0, maximum=20)
+        self.readiness = {}
+        self.draining = Event()
+        self.active = Condition()
+        self.active_sockets = set()
+        super().__init__(address, handler)
+
+    def process_request(self, request, client_address):
+        admitted = not self.draining.is_set() and self.slots.acquire(timeout=1)
+        with self.active:
+            if admitted and self.draining.is_set():
+                self.slots.release()
+                admitted = False
+            if admitted:
+                self.active_sockets.add(request)
+        if not admitted:
+            request_id = uuid.uuid4().hex
+            body = json.dumps({'error': 'ai_unavailable', 'requestId': request_id}).encode()
+            try:
+                request.settimeout(1)
+                request.sendall((f'HTTP/1.0 503 Service Unavailable\r\nContent-Type: application/json\r\nContent-Length: {len(body)}\r\nX-Request-Id: {request_id}\r\nRetry-After: 1\r\nConnection: close\r\n\r\n').encode() + body)
+            except OSError:
+                pass
+            self.shutdown_request(request)
+            return
+        request.settimeout(20)
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.release_request(request)
+            raise
+
+    def release_request(self, request):
+        with self.active:
+            self.active_sockets.discard(request)
+            self.slots.release()
+            self.active.notify_all()
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.release_request(request)
+
+    def wait_ready(self, port):
+        event = self.readiness.get(port)
+        return not self.draining.is_set() and (event is None or event.wait(self.ready_timeout)) and not self.draining.is_set()
+
+    def drain(self, timeout=None):
+        self.draining.set()
+        for ready in self.readiness.values():
+            ready.set()  # Wake held requests so they can reject during shutdown.
+        with self.active:
+            self.active.wait_for(lambda: not self.active_sockets, self.drain_timeout if timeout is None else timeout)
+            for connection in self.active_sockets:
+                try:
+                    connection.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
 
 
 class Handler(BaseHTTPRequestHandler):
+    def send_error(self, code, message=None, explain=None):
+        self.request_id = getattr(self, 'request_id', uuid.uuid4().hex)
+        self.error(code, 'Request could not be processed.')
+
+    def send_response(self, code, message=None):
+        self.response_status = code
+        super().send_response(code, message)
+        if not hasattr(self, 'request_id'):
+            self.request_id = uuid.uuid4().hex
+        self.send_header('X-Request-Id', self.request_id)
+
+    def admission_error(self, status, retry=0):
+        if retry:
+            self.retry_after = retry
+        self.respond(status, json.dumps({'error': 'rate_limited' if status == 429 else 'ai_unavailable',
+                                        'requestId': self.request_id, 'retryAfter': retry}).encode())
+
+    def read_body(self, path):
+        lengths = self.headers.get_all('Content-Length', [])
+        length = lengths[0] if lengths else '0'
+        if len(lengths) > 1 or len(length) > 10 or not length.isascii() or not length.isdigit() or self.headers.get('Transfer-Encoding'):
+            self.error(400, 'Request framing is invalid.')
+            return False
+        length = int(length)
+        if length > body_limit(path):
+            self.error(413, 'Request exceeds the local service limit.')
+            return False
+        if length > 1024 * 1024:
+            if not self.server.controls.upload_slot.acquire(blocking=False):
+                self.admission_error(503, 1)
+                return False
+            self.upload_admitted = True
+        # Large binary/backup envelopes stream through a disposable file, not a 160 MiB byte copy.
+        if length > 1024 * 1024 and path != '/api/import':
+            self.request_body = tempfile.TemporaryFile()
+            remaining = length
+            while remaining:
+                chunk = self.rfile.read(min(65536, remaining))
+                if not chunk:
+                    self.error(400, 'Request body is incomplete.')
+                    return False
+                self.request_body.write(chunk)
+                remaining -= len(chunk)
+            self.request_body.seek(0)
+        else:
+            self.request_body = self.rfile.read(length)
+            if len(self.request_body) != length:
+                self.error(400, 'Request body is incomplete.')
+                return False
+        self.body_length = length
+        return True
+
+    def internal_admission(self):
+        expected = f'http://127.0.0.1:{self.server.server_port}'
+        supplied = self.headers.get('X-WSP-Internal', '')
+        token = self.server.controls.internal
+        if (self.command != 'POST' or self.client_address[0] not in {'127.0.0.1', '::1'}
+                or self.headers.get_all('Host', []) != [expected.removeprefix('http://')]
+                or self.headers.get_all('Origin', []) != [expected]
+                or len(self.headers.get_all('X-WSP-Internal', [])) != 1 or not token
+                or not hmac.compare_digest(sha256(supplied.encode()).digest(), sha256(token.encode()).digest())):
+            return self.error(403, 'Only this workspace may access the service.')
+        if not self.read_body('/_internal/ai-admission'):
+            return
+        try:
+            if self.headers.get('Content-Type', '').split(';')[0] != 'application/json' or json.loads(self.request_body) != {'operation': 'job-search'}:
+                raise ValueError
+        except (ValueError, UnicodeError):
+            return self.error(400, 'Request body is invalid.')
+        self.provider = 'gemini'
+        status, retry = self.server.controls.admit('background', 2, hosted=bool(self.server.public_origin), background=True)
+        if status != 200:
+            return self.admission_error(status, retry)
+        self.respond(200, json.dumps({'ok': True, 'requestId': self.request_id}).encode())
+
+    def dispatch(self):
+        self.request_id, self.response_status = uuid.uuid4().hex, 500
+        self.request_body = None
+        self.ai_admitted = self.upload_admitted = False
+        self.retry_after = 0
+        self.provider = None
+        started = time.monotonic()
+        path = ''
+        try:
+            path = unquote(urlsplit(self.path).path)
+            return self.route(path)
+        except (ValueError, RecursionError):
+            self.error(400, 'Request body is invalid.')
+        except (OSError, TimeoutError):
+            self.close_connection = True
+        finally:
+            if hasattr(self.request_body, 'close'):
+                self.request_body.close()
+            if self.upload_admitted:
+                self.server.controls.upload_slot.release()
+            if self.ai_admitted:
+                self.server.controls.ai_slots.release()
+            if path.startswith(('/api/', '/coach-api/', '/_internal/')):
+                known = path in PAID_ROUTES or path in {'/api/import', '/api/job-watch', '/_internal/ai-admission'}
+                route = path if known else '/coach-api/other' if path.startswith('/coach-api/') else '/api/other'
+                print(json.dumps({'id': self.request_id, 'route': route, 'status': self.response_status,
+                                  'ms': round((time.monotonic() - started) * 1000, 1), 'provider': self.provider,
+                                  'inputTokens': None, 'outputTokens': None}), flush=True)
+
     def log_message(self, *_args):
         pass  # Request bodies, queries and user documents never enter the log.
 
@@ -125,6 +429,8 @@ class Handler(BaseHTTPRequestHandler):
                 status = 304
         self.send_response(status)
         self.send_header('Content-Type', content_type)
+        if getattr(self, 'retry_after', 0):
+            self.send_header('Retry-After', str(self.retry_after))
         self.send_header('Content-Length', str(stat.st_size if source else len(body)))
         self.send_header('Cache-Control', cache if tag else 'no-store')
         if tag:
@@ -156,33 +462,35 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
 
     def error(self, status, message):
-        self.respond(status, json.dumps({'error': {'code': 'LOCAL_SERVICE', 'message': message}}).encode())
+        self.respond(status, json.dumps({'error': {'code': 'LOCAL_SERVICE', 'message': message}, 'requestId': self.request_id}).encode())
 
     def live(self, action):
         length = self.headers.get('Content-Length', '')
         if self.command != 'POST' or self.headers.get('Content-Type', '').split(';')[0] != 'application/json' or not length.isdigit() or not 0 < int(length) <= 2 * live_voice.MAX_SDP:
             return self.error(400, 'Voice request is invalid.')
         try:
-            data = json.loads(self.rfile.read(int(length)))
+            data = json.loads(self.request_body)
             if not isinstance(data, dict):
                 raise ValueError
-            result = (live_voice.start_session(data.get('sdp'), mode=data.get('mode', 'chat')) if action == 'session'
+            result = (live_voice.start_session(data.get('sdp'), mode=data.get('mode', 'chat'), quota_checked=True) if action == 'session'
                       else live_voice.answer(data.get('transcript'), self.server.coach_port,
                                                 context=data.get('studentContext')))
             self.respond(201 if action == 'session' else 200, json.dumps(result).encode())
         except ValueError:
             self.error(400, 'Voice request is invalid.')
         except live_voice.VoiceError as error:
-            self.respond(error.status, json.dumps({'error': {'code': error.code, 'message': error.message}}).encode())
+            self.respond(error.status, json.dumps({'error': {'code': error.code, 'message': error.message}, 'requestId': self.request_id}).encode())
 
     def proxy(self, port=None, path=None):
-        length = self.headers.get('Content-Length', '0')
-        if not length.isdigit() or int(length) > MAX_BODY:
-            return self.error(413, 'Request exceeds the local service limit.')
-        body = self.rfile.read(int(length)) if int(length) else None
+        body = self.request_body
         port = port or self.server.backend_port
+        if not self.server.wait_ready(port):
+            return self.admission_error(503, 1)
         upstream = HTTPConnection('127.0.0.1', port, timeout=600)
-        headers = {key: self.headers[key] for key in ['Content-Type', 'Accept', 'X-CRM-Request', 'X-WSP-Deep-Think', 'X-WSP-Web-Search'] if key in self.headers}
+        headers = {key: self.headers[key] for key in ['Content-Type', 'Accept', 'X-CRM-Request', 'X-WSP-Deep-Think', 'X-WSP-Web-Search', 'Idempotency-Key'] if key in self.headers}
+        headers['X-Request-Id'] = self.request_id
+        if body is not None:
+            headers['Content-Length'] = str(self.body_length)
         headers['Origin'] = f'http://127.0.0.1:{port}'
         headers['Sec-Fetch-Site'] = 'same-origin'  # The gateway already validated the browser's origin and access.
         started = False
@@ -208,7 +516,7 @@ class Handler(BaseHTTPRequestHandler):
             response = upstream.getresponse()
             self.send_response(response.status)
             for name, value in response.getheaders():
-                if name.lower() not in {'connection', 'transfer-encoding', 'server', 'date'}:
+                if name.lower() not in {'connection', 'transfer-encoding', 'server', 'date', 'x-request-id'}:
                     if name.lower() == 'cache-control' and response.status == 200 and self.path.startswith('/fonts/'):
                         value = STATIC_CACHE  # Resume fonts are fixed for the process; stop refetching them.
                     self.send_header(name, value)
@@ -230,16 +538,34 @@ class Handler(BaseHTTPRequestHandler):
                 watcher.join(timeout=.3)
             upstream.close()
 
-    def dispatch(self):
+    def route(self, path):
+        if path == '/_internal/ai-admission':
+            return self.internal_admission()
         if not self.allowed():
             return self.error(403, 'Only this workspace may access the service.')
         if not self.authenticated():
-            return self.respond(401, b'{"error":{"code":"AUTH_REQUIRED","message":"Sign in to this workspace."}}', authenticate=True)
-        path = unquote(urlsplit(self.path).path)
+            return self.respond(401, json.dumps({'error': {'code': 'AUTH_REQUIRED', 'message': 'Sign in to this workspace.'}, 'requestId': self.request_id}).encode(), authenticate=True)
         if any(segment in {'.', '..'} for segment in path.split('/')):
             return self.error(403, 'Invalid asset or endpoint path.')
+        if self.command == 'POST':
+            if not self.read_body(path):
+                return
+            paid = paid_route(path, self.request_body)
+            if paid:
+                weight, self.provider = paid
+                if not self.server.controls.ai_slots.acquire(blocking=False):
+                    return self.admission_error(503, 1)
+                self.ai_admitted = True
+                forwarded = self.headers.get('X-Forwarded-For', '') if len(self.headers.get_all('X-Forwarded-For', [])) <= 1 else ''
+                ip = trusted_ip(self.client_address[0], forwarded, self.server.controls.trusted_proxies)
+                owner = self.headers.get('X-WSP-Owner', '') if len(self.headers.get_all('X-WSP-Owner', [])) == 1 else ''
+                status, retry = self.server.controls.admit(ip, weight, hosted=bool(self.server.public_origin), owner=owner)
+                if status != 200:
+                    return self.admission_error(status, retry)
         if path in {'/coach-api/live/session', '/coach-api/live/delegate'}:
             return self.live(path.rsplit('/', 1)[1])
+        if path == '/version' and self.command in {'GET', 'HEAD'}:
+            return self.proxy(self.server.interview_port)
         if path.startswith('/coach-api/'):
             if not re.fullmatch(r'/coach-api/(?:coach(?:/[a-z-]+)?|books(?:/[A-Za-z0-9:._/-]+)?|study-playlists/(?:status|generate)|question-reports)', path):
                 return self.error(404, 'Unknown Coach endpoint.')
@@ -251,7 +577,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.command not in {'GET', 'HEAD'}:
             return self.error(405, 'Method not allowed.')
         if path == '/healthz':
-            health = {'ok': True, 'service': 'wsp-workspace', 'workspace': WORKSPACE_ID}
+            health = {'ok': True, 'service': 'wsp-workspace', 'workspace': WORKSPACE_ID,
+                      'children': {name: self.server.readiness[port].is_set() if port in self.server.readiness else None
+                                   for name, port in [('resume', self.server.backend_port), ('coach', self.server.coach_port), ('interview', self.server.interview_port)]},
+                      'draining': self.server.draining.is_set()}
             if not self.server.public_origin:
                 health['coachPort'] = self.server.coach_port
             return self.respond(200, json.dumps(health).encode())
@@ -305,4 +634,12 @@ if __name__ == '__main__':
     server.coach_port = args.coach_port
     server.interview_port = args.interview_port
     print(f'WSP workspace: {origin or f"http://{args.host}:{args.port}"}/', flush=True)
-    server.serve_forever()
+    def stop(signum, _frame):
+        raise SystemExit(128 + signum)
+    for signum in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(signum, stop)
+    try:
+        server.serve_forever()
+    finally:
+        server.drain()
+        server.server_close()
