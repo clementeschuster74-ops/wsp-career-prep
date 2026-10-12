@@ -233,18 +233,161 @@ function readLog(x: unknown): Activity[] {
     .slice(-KEEP_LOG)
 }
 
-// Saved progress (or a restored backup) as Progress, every part checked.
-function read(saved: Record<string, unknown> & Partial<Progress>): Progress {
+const string = (x: unknown): x is string => typeof x === 'string'
+const number = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
+const strings = (x: unknown): x is string[] => Array.isArray(x) && x.every(string)
+const optional = (x: unknown, ok: (x: unknown) => boolean) => x === undefined || ok(x)
+const verdict = (x: unknown): x is Verdict => x === 'ready' || x === 'almost' || x === 'needs-work'
+const point = (x: unknown): x is PointResult => x === 'hit' || x === 'partial' || x === 'missed'
+const list = (x: unknown, ok: (x: unknown) => boolean) => Array.isArray(x) && x.every(ok)
+function entries<T>(x: unknown, ok: (x: unknown) => x is T): Record<string, T> {
+  return Object.fromEntries(
+    Object.entries(record(x)).filter((entry): entry is [string, T] => ok(entry[1])),
+  )
+}
+const attempt = (raw: unknown): raw is Attempt => {
+  const x = record(raw)
+  return (
+    number(x.at) &&
+    verdict(x.verdict) &&
+    list(x.points, point) &&
+    optional(x.helped, (v) => typeof v === 'boolean') &&
+    optional(x.wording, string) &&
+    optional(x.takeaway, string)
+  )
+}
+const drill = (raw: unknown): raw is DrillRecord => {
+  const x = record(raw)
+  return (
+    verdict(x.verdict) &&
+    number(x.at) &&
+    optional(x.asked, strings) &&
+    optional(x.attempts, (v) => list(v, attempt))
+  )
+}
+const session = (raw: unknown): raw is { status: SessionStatus; at: number } => {
+  const x = record(raw)
+  return (x.status === 'understood' || x.status === 'shaky') && number(x.at)
+}
+const message = (raw: unknown) => {
+  const x = record(raw)
+  return (x.from === 'coach' || x.from === 'student') && string(x.text)
+}
+const conversation = (raw: unknown): raw is Conversation => {
+  const x = record(raw),
+    origin = record(x.origin)
+  return (
+    string(x.id) &&
+    string(x.lessonId) &&
+    number(x.startedAt) &&
+    number(x.updatedAt) &&
+    (origin.kind === 'session' ||
+      (origin.kind === 'focus' && string(origin.concept)) ||
+      (origin.kind === 'drill' && string(origin.number))) &&
+    list(x.messages, message) &&
+    (x.current === null || string(x.current)) &&
+    strings(x.covered)
+  )
+}
+const setupTurn = (raw: unknown) => {
+  const x = record(raw)
+  return x.from === 'student'
+    ? string(x.text)
+    : x.from === 'agent'
+      ? optional(x.text, string) && optional(x.bold, string) && optional(x.after, string)
+      : x.from === 'answered' &&
+        string(x.question) &&
+        string(x.answer) &&
+        optional(x.skipped, (v) => typeof v === 'boolean')
+}
+const mock = (raw: unknown): raw is MockInterview => {
+  const x = record(raw),
+    setup = record(x.setup)
+  return (
+    string(x.id) &&
+    string(x.role) &&
+    number(x.startedAt) &&
+    number(x.updatedAt) &&
+    typeof x.done === 'boolean' &&
+    string(x.target) &&
+    // Stored mock setup strings include legacy values such as difficulty 'mixed'.
+    ['mix', 'source', 'difficulty', 'length'].every((k) => string(setup[k])) &&
+    strings(setup.topics) &&
+    optional(x.setupTurns, (v) => list(v, setupTurn)) &&
+    optional(x.current, (v) => {
+      const c = record(v)
+      return string(c.number) && string(c.asked) && typeof c.followUp === 'boolean'
+    }) &&
+    list(x.rounds, (v) => {
+      const r = record(v)
+      return (
+        list(r.turns, message) &&
+        list(r.answers, (v) => {
+          const a = record(v)
+          return (
+            string(a.number) &&
+            string(a.asked) &&
+            number(a.score) &&
+            a.score >= 0 &&
+            a.score <= 10 &&
+            string(a.takeaway)
+          )
+        })
+      )
+    }) &&
+    optional(x.summary, (v) => {
+      const s = record(v)
+      return string(s.overall) && strings(s.strengths) && strings(s.improve)
+    })
+  )
+}
+const placement = (raw: unknown): raw is Placement => {
+  const x = record(raw)
+  return (
+    string(x.role) &&
+    strings(x.items) &&
+    number(x.startedAt) &&
+    optional(x.finishedAt, number) &&
+    number(x.byRules) &&
+    Number.isInteger(x.byRules) &&
+    x.byRules >= 0
+  )
+}
+const day = (x: unknown): x is string =>
+  string(x) && /^\d{4}-\d{2}-\d{2}$/.test(x) && Number.isFinite(Date.parse(`${x}T00:00`))
+const studyPlan = (raw: unknown): raw is StudyPlan => {
+  const x = record(raw)
+  return (
+    string(x.role) &&
+    day(x.interviewDate) &&
+    number(x.weeklyGoal) &&
+    day(x.start) &&
+    number(x.createdAt) &&
+    (x.by === 'ai' || x.by === 'rules') &&
+    string(x.summary) &&
+    Array.isArray(x.weeks) &&
+    x.weeks.length > 0 &&
+    list(x.weeks, (v) => {
+      const w = record(v)
+      return string(w.focus) && strings(w.sessions) && strings(w.questions)
+    })
+  )
+}
+
+// A versioned store still exposes the same learner-state shape to callers and backups.
+function read(saved: Record<string, unknown>): Progress {
   return {
-    starred: record(saved.starred) as Progress['starred'],
-    tags: record(saved.tags) as Progress['tags'],
-    drills: record(saved.drills) as Progress['drills'],
-    focus: record(saved.focus) as Progress['focus'],
-    sessions: record(saved.sessions) as Progress['sessions'],
-    conversations: record(saved.conversations) as Progress['conversations'],
-    mocks: record(saved.mocks) as Progress['mocks'],
-    placement: Array.isArray(saved.placement?.items) ? saved.placement : undefined,
-    plan: Array.isArray(saved.plan?.weeks) ? saved.plan : undefined,
+    starred: entries(saved.starred, (x): x is true => x === true),
+    tags: entries(saved.tags, (x): x is Tag => x === 'mastered' || x === 'weak'),
+    drills: entries(saved.drills, drill),
+    focus: entries(saved.focus, number),
+    sessions: Object.fromEntries(
+      Object.entries(record(saved.sessions)).map(([id, x]) => [id, entries(x, session)]),
+    ),
+    conversations: entries(saved.conversations, conversation),
+    mocks: entries(saved.mocks, mock),
+    ...(placement(saved.placement) ? { placement: saved.placement } : {}),
+    ...(studyPlan(saved.plan) ? { plan: saved.plan } : {}),
     notes: readNotes(saved.notes),
     mine: readMine(saved.mine),
     sets: readSets(saved.sets),
@@ -252,26 +395,322 @@ function read(saved: Record<string, unknown> & Partial<Progress>): Progress {
   }
 }
 
-function load(): Progress {
+type Sync = { revision: number; reset: number; deleted: Record<string, number> }
+type Store = { progress: Progress; sync: Sync }
+const freshSync = (): Sync => ({ revision: 0, reset: 0, deleted: {} })
+const revision = (x: unknown): x is number => number(x) && Number.isSafeInteger(x) && x >= 0
+let warned = false
+function unavailable() {
+  if (!warned) console.warn('Progress storage unavailable; changes remain in this tab.')
+  warned = true
+}
+function load(): Store | undefined {
   try {
-    return read(record(JSON.parse(localStorage.getItem(KEY) ?? '')))
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return { progress: EMPTY, sync: freshSync() }
+    const saved = record(JSON.parse(raw)),
+      meta = record(saved._sync)
+    return {
+      progress: read(saved),
+      sync: {
+        revision: revision(meta.revision) ? meta.revision : 0,
+        reset: revision(meta.reset) ? meta.reset : 0,
+        deleted: entries(meta.deleted, revision),
+      },
+    }
   } catch {
-    return EMPTY
+    unavailable()
+    return undefined
   }
 }
-
-let progress = load()
+let committed = load() ?? { progress: EMPTY, sync: freshSync() }
+let progress = committed.progress
 const listeners = new Set<() => void>()
-
-function update(next: Progress) {
-  progress = next
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next))
-  } catch {
-    // Storage can be blocked; progress still applies for this visit.
-  }
-  listeners.forEach((l) => l())
+type Change = {
+  base: number
+  afterReset?: { revision?: number }
+  resetStamp?: { revision?: number }
+  deleteStamps?: Map<string, { revision?: number }>
+  apply: (p: Progress, sync: Sync, seen: number) => Progress
+  reset?: boolean
 }
+const pending: Change[] = []
+let lastReset: { revision?: number } | undefined
+const deletedEntities = new Map<string, { revision?: number }>()
+const entityFields = ['mine', 'conversations', 'mocks', 'sets'] as const
+const recordFields = [
+  'starred',
+  'tags',
+  'drills',
+  'focus',
+  'conversations',
+  'mocks',
+  'notes',
+  'mine',
+  'sets',
+] as const
+const localDeletions = new Map<string, { revision?: number }>()
+const deletedSince = (sync: Sync, path: string, seen: number, observed: typeof localDeletions) =>
+  (sync.deleted[path] ?? 0) > Math.max(seen, observed.get(path)?.revision ?? 0)
+let memoryOnly = false
+const notify = () => listeners.forEach((l) => l())
+const seenBy = (change: Change) => Math.max(change.base, change.afterReset?.revision ?? 0)
+function apply(change: Change, store: Store): Store {
+  const sync = {
+    ...store.sync,
+    deleted: { ...store.sync.deleted },
+    revision: store.sync.revision + 1,
+  }
+  const seen = seenBy(change)
+  if (!change.reset && sync.reset > seen) return { ...store, sync }
+  if (change.reset) {
+    sync.reset = sync.revision
+    sync.deleted = {}
+  }
+  return { progress: change.apply(store.progress, sync, seen), sync }
+}
+// Reader memoization (including own-question identity and weak lessons) depends on unchanged
+// branches retaining their references across optimistic updates and storage-event reloads.
+function share(next: Progress): Progress {
+  let same = true
+  const out = { ...next }
+  const keep = <K extends keyof Progress>(key: K) => {
+    if (JSON.stringify(progress[key]) === JSON.stringify(next[key])) {
+      if (key in next) out[key] = progress[key]
+    } else same = false
+  }
+  for (const key of [
+    'starred',
+    'tags',
+    'drills',
+    'focus',
+    'sessions',
+    'conversations',
+    'mocks',
+    'placement',
+    'plan',
+    'notes',
+    'mine',
+    'sets',
+    'log',
+  ] as const)
+    keep(key)
+  return same ? progress : out
+}
+function publish() {
+  progress = share(pending.reduce((p, change) => apply(change, p), committed).progress)
+  notify()
+}
+function transact(change: Change, optimistic = true): Promise<void> {
+  pending.push(change)
+  if (change.reset) {
+    lastReset = {}
+    change.resetStamp = lastReset
+  }
+  if (optimistic) {
+    progress = share(apply(change, { progress, sync: committed.sync }).progress)
+    notify()
+  }
+  const commit = () => {
+    // The lock covers read, conflict resolution, ID allocation and the single durable write.
+    const disk = load()
+    const current = memoryOnly ? committed : (disk ?? committed)
+    committed = apply(change, current)
+    if (change.resetStamp) change.resetStamp.revision = committed.sync.revision
+    for (const [path, stamp] of change.deleteStamps ?? [])
+      if (committed.sync.deleted[path] === committed.sync.revision)
+        stamp.revision = committed.sync.revision
+    try {
+      // After a rejected write, keep this tab's memory rather than overwrite another tab on recovery.
+      if (!memoryOnly)
+        localStorage.setItem(
+          KEY,
+          JSON.stringify({ ...committed.progress, v: 1, _sync: committed.sync }),
+        )
+    } catch {
+      memoryOnly = true
+      unavailable()
+    }
+    pending.splice(pending.indexOf(change), 1)
+    publish()
+  }
+  if (!navigator.locks) {
+    commit()
+    return Promise.resolve()
+  }
+  return navigator.locks.request(KEY, commit).catch(() => {
+    // A disabled lock API has the same in-tab fallback as unavailable storage.
+    memoryOnly = true
+    unavailable()
+    commit()
+  })
+}
+const changed = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b)
+function update(next: Progress, reset = false, deletedMine?: string) {
+  const before = progress
+  // Capture only preceding local deletes. Their commit stamps authorize a later local replacement
+  // without making unrelated stale remote work newer than a deletion it never observed.
+  const observed = new Map(localDeletions)
+  const deleteStamps = new Map<string, { revision?: number }>()
+  if (!reset) {
+    for (const field of recordFields) {
+      const removed = new Set(Object.keys(before[field]).filter((id) => !(id in next[field])))
+      if (field === 'mine' && deletedMine) removed.add(deletedMine)
+      for (const id of removed) {
+        const stamp = {},
+          path = `${field}:${id}`
+        localDeletions.set(path, stamp)
+        deleteStamps.set(path, stamp)
+        if (entityFields.some((entity) => entity === field)) deletedEntities.set(id, stamp)
+      }
+    }
+  }
+  const change: Change = {
+    deleteStamps,
+    base: committed.sync.revision,
+    afterReset: lastReset,
+    reset,
+    apply: (latest, sync, seen) => {
+      if (reset) return next
+      const out: Record<string, unknown> = { ...latest }
+      const accepted = new Set<string>()
+      const blocked = (path: string) => deletedSince(sync, path, seen, observed)
+      for (const field of recordFields) {
+        let values: Record<string, unknown> = { ...latest[field] }
+        const old = record(before[field]),
+          wanted = record(next[field])
+        for (const id of new Set([...Object.keys(old), ...Object.keys(wanted)])) {
+          if (!changed(old[id], wanted[id])) continue
+          const path = `${field}:${id}`
+          if (wanted[id] === undefined) {
+            const { [id]: _removed, ...rest } = values
+            values = rest
+            sync.deleted[path] = sync.revision
+            accepted.add(path)
+            continue
+          }
+          if (blocked(path) || (field !== 'mine' && blocked(`mine:${id}`))) continue
+          accepted.add(path)
+          let value = wanted[id]
+          if (field === 'drills' && drill(value) && drill(values[id])) {
+            const previous = drill(old[id]) ? old[id] : undefined,
+              current = values[id]
+            const additions = (value.attempts ?? []).filter(
+              (a) => !(previous?.attempts ?? []).includes(a),
+            )
+            const wording = additions.at(-1)?.wording
+            const asked = [...new Set([...(current.asked ?? []), ...(value.asked ?? [])])]
+            value = {
+              ...value,
+              asked: wording ? [...asked.filter((w) => w !== wording), wording] : asked,
+              attempts: [...(current.attempts ?? []), ...additions].slice(-KEEP_ATTEMPTS),
+            }
+          }
+          if (field === 'sets') {
+            const desired = record(value),
+              previous = record(old[id]),
+              current = record(values[id])
+            if (strings(desired.items) && strings(previous.items) && strings(current.items)) {
+              const desiredItems = desired.items,
+                previousItems = previous.items
+              const removed = new Set(previousItems.filter((i) => !desiredItems.includes(i)))
+              value = {
+                ...desired,
+                items: [
+                  ...new Set([
+                    ...current.items.filter((i) => !removed.has(i)),
+                    ...desiredItems.filter((i) => !previousItems.includes(i)),
+                  ]),
+                ],
+              }
+            }
+            const set = record(value)
+            if (strings(set.items))
+              value = {
+                ...set,
+                items: set.items.filter((id) => !blocked(`mine:${id}`)),
+              }
+          }
+          values = { ...values, [id]: value }
+        }
+        out[field] = values
+      }
+      const sessions = { ...latest.sessions }
+      for (const [lesson, concepts] of Object.entries(next.sessions)) {
+        const marks = { ...sessions[lesson] }
+        for (const [id, mark] of Object.entries(concepts))
+          if (changed(before.sessions[lesson]?.[id], mark)) marks[id] = mark
+        sessions[lesson] = marks
+      }
+      out.sessions = sessions
+      for (const field of ['placement', 'plan'] as const)
+        if (changed(before[field], next[field])) out[field] = next[field]
+      if (
+        before.placement &&
+        next.placement &&
+        latest.placement &&
+        before.placement.startedAt === next.placement.startedAt &&
+        latest.placement.startedAt === next.placement.startedAt
+      ) {
+        const was = before.placement,
+          wanted = next.placement,
+          current = latest.placement
+        out.placement = {
+          ...current,
+          ...Object.fromEntries(
+            Object.entries(wanted).filter(([key, value]) => changed(record(was)[key], value)),
+          ),
+          byRules: current.byRules + wanted.byRules - was.byRules,
+        }
+      }
+      const added = next.log.filter((e) => {
+        if (before.log.includes(e)) return false
+        if (e.type === 'mine-delete' || e.type === 'set-delete') return true
+        if (blocked(`mine:${e.id}`) || (e.set && blocked(`sets:${e.set}`))) return false
+        const field =
+          e.type === 'note'
+            ? 'notes'
+            : e.type === 'star' || e.type === 'unstar'
+              ? 'starred'
+              : e.type === 'mastered' || e.type === 'weak' || e.type === 'untag'
+                ? 'tags'
+                : undefined
+        const path = `${field}:${e.id}`
+        return !field || !blocked(path) || accepted.has(path)
+      })
+      out.log = [...latest.log, ...added].slice(-KEEP_LOG)
+      if (deletedMine) {
+        sync.deleted[`mine:${deletedMine}`] = sync.revision
+        for (const field of ['mine', 'notes', 'starred', 'tags', 'drills', 'focus']) {
+          const { [deletedMine]: _removed, ...rest } = record(out[field])
+          out[field] = rest
+        }
+        const sets = readSets(out.sets)
+        out.sets = Object.fromEntries(
+          Object.entries(sets).map(([id, set]) => [
+            id,
+            { ...set, items: set.items.filter((id) => id !== deletedMine) },
+          ]),
+        )
+        out.log = readLog(out.log).filter((e) => e.id !== deletedMine || e.type === 'mine-delete')
+      }
+      return read(out)
+    },
+  }
+  void transact(change)
+}
+
+function storageChanged(event: StorageEvent) {
+  if (event.key !== KEY && event.key !== null) return
+  if (memoryOnly) return
+  const disk = load()
+  if (!disk || disk.sync.revision < committed.sync.revision) return
+  committed = disk
+  publish()
+}
+window.addEventListener('storage', storageChanged)
+if (import.meta.hot)
+  import.meta.hot.dispose(() => window.removeEventListener('storage', storageChanged))
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
@@ -361,7 +800,7 @@ export const savePlacement = (next: (current: Placement | undefined) => Placemen
 export const savePlan = (plan: StudyPlan) => update({ ...progress, plan })
 
 // Clears everything (tests, the reviewers' demo menu, and Reset on Progress).
-export const resetProgress = () => update(EMPTY)
+export const resetProgress = () => update(EMPTY, true)
 
 // A backup of everything here as a JSON file's text, and reading one back: a file that isn't a
 // backup from this app throws, so nothing changes until a good one is restored.
@@ -379,7 +818,7 @@ export function readBackup(json: string): { progress: Progress; savedAt?: string
     throw new Error('This file isn’t a backup from WSP Interview Prep.')
   return { progress: read(record(file.progress)), savedAt: text(file.savedAt, 40) || undefined }
 }
-export const restoreBackup = (json: string) => update(readBackup(json).progress)
+export const restoreBackup = (json: string) => update(readBackup(json).progress, true)
 
 export const noteOf = (id: string): string | undefined => progress.notes[id]
 
@@ -395,13 +834,27 @@ export function setNote(id: string, note: string) {
 }
 
 // Adds or edits one of the student's own questions; a new one takes the next number.
-export function saveMine(draft: Omit<MyQuestion, 'id' | 'number' | 'at'> & { id?: string }) {
-  const next = Math.max(0, ...Object.keys(progress.mine).map((id) => Number(id.slice(3)))) + 1
-  const id = draft.id ?? `my-${next}`
-  const saved = readMine({ [id]: { ...draft, id, at: progress.mine[id]?.at ?? Date.now() } })[id]
-  if (!saved) throw new Error('A question needs its wording and a difficulty.')
-  update({ ...progress, mine: { ...progress.mine, [id]: saved } })
-  return saved
+export function saveMine(
+  draft: Omit<MyQuestion, 'id' | 'number' | 'at'> & { id?: string },
+): Promise<MyQuestion> {
+  const at = Date.now()
+  const checkId = draft.id ?? 'my-1'
+  const checked = readMine({ [checkId]: { ...draft, id: checkId, at } })[checkId]
+  if (!checked) throw new Error('A question needs its wording and a difficulty.')
+  let saved = checked
+  const observed = new Map(localDeletions)
+  const change: Change = {
+    base: committed.sync.revision,
+    afterReset: lastReset,
+    apply: (latest, sync, seen) => {
+      const next = Math.max(0, ...Object.keys(latest.mine).map((id) => Number(id.slice(3)))) + 1
+      const id = draft.id ?? `my-${next}`
+      saved = { ...checked, id, number: `MY-${id.slice(3)}`, at: latest.mine[id]?.at ?? at }
+      if (draft.id && deletedSince(sync, `mine:${id}`, seen, observed)) return latest
+      return { ...latest, mine: { ...latest.mine, [id]: saved } }
+    },
+  }
+  return transact(change, false).then(() => saved)
 }
 
 // The student's own questions as bank questions (no study session covers them), by number. The
@@ -426,21 +879,25 @@ export function deleteMine(id: string) {
     const { [id]: _gone, ...rest } = xs
     return rest
   }
-  update({
-    ...progress,
-    mine: drop(progress.mine),
-    notes: drop(progress.notes),
-    starred: drop(progress.starred),
-    tags: drop(progress.tags),
-    drills: drop(progress.drills),
-    sets: Object.fromEntries(
-      Object.entries(progress.sets).map(([k, s]) => [
-        k,
-        { ...s, items: s.items.filter((i) => i !== id) },
-      ]),
-    ),
-    log: logged('mine-delete', id).log.filter((e) => e.id !== id || e.type === 'mine-delete'),
-  })
+  update(
+    {
+      ...progress,
+      mine: drop(progress.mine),
+      notes: drop(progress.notes),
+      starred: drop(progress.starred),
+      tags: drop(progress.tags),
+      drills: drop(progress.drills),
+      sets: Object.fromEntries(
+        Object.entries(progress.sets).map(([k, s]) => [
+          k,
+          { ...s, items: s.items.filter((i) => i !== id) },
+        ]),
+      ),
+      log: logged('mine-delete', id).log.filter((e) => e.id !== id || e.type === 'mine-delete'),
+    },
+    false,
+    id,
+  )
 }
 
 // Study sets: make one (optionally with its questions, as the AI's are), rename it, delete it, and
@@ -474,7 +931,7 @@ export function toggleInSet(setId: string, questionId: string) {
 export const setsByDate = (p: Progress) => Object.values(p.sets).sort((a, b) => b.at - a.at)
 
 // Replaces everything at once (demo progress for reviewers; see data/demo).
-export const replaceProgress = (next: Progress) => update(next)
+export const replaceProgress = (next: Progress) => update(next, true)
 
 // Saves a study conversation (new or continued), stamped with when. Reopening one without
 // changing it isn't activity, so it keeps its time.
@@ -544,6 +1001,28 @@ export const newConversation = () => ({
   id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
   startedAt: Date.now(),
 })
+
+// Capture before asynchronous work, then check before publishing its results. A reset or entity
+// deletion invalidates old work, including changes from another tab not yet delivered as events.
+// Fresh work after a local reset remains valid once that reset's queued commit receives its revision.
+export function progressWriteGuard(id?: string): () => boolean {
+  const reset = lastReset,
+    deletion = id ? deletedEntities.get(id) : undefined,
+    base = committed.sync.revision
+  return () => {
+    if (lastReset !== reset || (id && deletedEntities.get(id) !== deletion)) return false
+    const sync = (memoryOnly ? committed : (load() ?? committed)).sync
+    const seen = Math.max(base, reset?.revision ?? 0)
+    return (
+      sync.reset <= seen &&
+      (!id ||
+        entityFields.every(
+          (field) =>
+            (sync.deleted[`${field}:${id}`] ?? 0) <= Math.max(seen, deletion?.revision ?? 0),
+        ))
+    )
+  }
+}
 
 export const currentProgress = () => progress
 export const useProgress = () => useSyncExternalStore(subscribe, currentProgress)

@@ -6,9 +6,9 @@ import { questionByNumber, questionsByIds } from '@/data/questions'
 
 const main = () => within(screen.getByRole('main'))
 
-test('own questions can sit in a study set beside bank questions', () => {
+test('own questions can sit in a study set beside bank questions', async () => {
   resetProgress()
-  const mine = saveMine({ q: 'Why banks?', a: 'Because.', keyPoints: [], difficulty: 'easy' })
+  const mine = await saveMine({ q: 'Why banks?', a: 'Because.', keyPoints: [], difficulty: 'easy' })
   const bank = questionByNumber('ACC-1')!
   expect(questionsByIds([bank.id, mine.id, 'my-99']).map((x) => x.number)).toEqual([
     'ACC-1',
@@ -92,3 +92,32 @@ test('own questions: add, list in My questions and their topic, open, edit, dele
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
   expect(await main().findByText('No questions of your own yet')).toBeInTheDocument()
 }, 30_000)
+
+test('new-question Save stays open until its coordinated write and ignores double submission', async () => {
+  const { MyQuestionDialog } = await import('./MyQuestionDialog')
+  let commit: (() => void) | undefined
+  const request = vi.fn(
+    (_name: string, work: () => void) =>
+      new Promise<void>((resolve) => {
+        commit = () => {
+          work()
+          resolve()
+        }
+      }),
+  )
+  Object.defineProperty(navigator, 'locks', { configurable: true, value: { request } })
+  const close = vi.fn(),
+    user = userEvent.setup()
+  render(<MyQuestionDialog onClose={close} />)
+  await user.type(screen.getByLabelText('Question'), 'Synthetic question')
+  await user.type(screen.getByLabelText('Answer'), 'Synthetic answer')
+  const save = screen.getByRole('button', { name: 'Add question' })
+  await user.click(save)
+  await user.click(save)
+  expect(request).toHaveBeenCalledTimes(1)
+  expect(close).not.toHaveBeenCalled()
+  expect(screen.getByRole('dialog', { name: 'Add a question' })).toBeInTheDocument()
+  commit!()
+  await waitFor(() => expect(close).toHaveBeenCalledTimes(1))
+  Object.defineProperty(navigator, 'locks', { configurable: true, value: undefined })
+})

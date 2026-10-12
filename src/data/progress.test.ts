@@ -20,9 +20,20 @@ const current = () => renderHook(() => useProgress()).result.current
 
 beforeEach(() => resetProgress())
 
-test('own questions number on, and deleting one drops its note, star and set entries', () => {
-  const first = saveMine({ q: 'Why?', a: 'Because.', keyPoints: ['one', ' '], difficulty: 'easy' })
-  const second = saveMine({ q: 'How?', a: '', keyPoints: [], difficulty: 'hard', topic: 'M&A' })
+test('own questions number on, and deleting one drops its note, star and set entries', async () => {
+  const first = await saveMine({
+    q: 'Why?',
+    a: 'Because.',
+    keyPoints: ['one', ' '],
+    difficulty: 'easy',
+  })
+  const second = await saveMine({
+    q: 'How?',
+    a: '',
+    keyPoints: [],
+    difficulty: 'hard',
+    topic: 'M&A',
+  })
   expect([first.number, second.number]).toEqual(['MY-1', 'MY-2'])
   expect(first.keyPoints).toEqual(['one'])
   expect(() => saveMine({ q: ' ', a: '', keyPoints: [], difficulty: 'easy' })).toThrow()
@@ -39,8 +50,8 @@ test('own questions number on, and deleting one drops its note, star and set ent
   expect(p.sets[set.id].items).toEqual(['acc-statements-001'])
 })
 
-test('a backup restores exactly; a file that is not one changes nothing', () => {
-  saveMine({ q: 'Why?', a: 'Because.', keyPoints: [], difficulty: 'medium' })
+test('a backup restores exactly; a file that is not one changes nothing', async () => {
+  await saveMine({ q: 'Why?', a: 'Because.', keyPoints: [], difficulty: 'medium' })
   setNote('acc-statements-001', 'note')
   const backup = backupText()
   expect(readBackup(backup).savedAt).toMatch(/^\d{4}-/)
@@ -112,8 +123,8 @@ test('the activity log: undated actions are logged with their time, capped, back
   expect(current().log.some((e) => e.type === 'note')).toBe(false) // the oldest went first
 })
 
-test('deleting an own question drops its logged actions and logs the deletion', () => {
-  const mine = saveMine({ q: 'Why?', a: '', keyPoints: [], difficulty: 'easy' })
+test('deleting an own question drops its logged actions and logs the deletion', async () => {
+  const mine = await saveMine({ q: 'Why?', a: '', keyPoints: [], difficulty: 'easy' })
   toggleStar(mine.id)
   toggleStar('acc-statements-001')
   deleteMine(mine.id)
