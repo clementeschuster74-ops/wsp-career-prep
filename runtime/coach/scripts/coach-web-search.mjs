@@ -20,15 +20,18 @@ export function coachWebSearchQuery(content) {
 export function createCoachWebSearch(apiKey, fetchSearch = globalThis.fetch) {
   if (typeof apiKey !== "string" || !apiKey.trim()) return null;
   return async (content, signal) => {
+    if (/^(1|true|yes)$/i.test(process.env.AI_DISABLED?.trim() ?? "")) throw new Error("Web search unavailable");
+    signal.throwIfAborted();
     const url = new URL(ENDPOINT);
     url.searchParams.set("q", coachWebSearchQuery(content));
     url.searchParams.set("count", "5");
     url.searchParams.set("text_decorations", "false");
     url.searchParams.set("safesearch", "moderate");
+    const boundedSignal = AbortSignal.any([signal, AbortSignal.timeout(15_000)]);
     const response = await fetchSearch(url, {
       headers: { Accept: "application/json", "X-Subscription-Token": apiKey },
       redirect: "error",
-      signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
+      signal: boundedSignal,
     });
     if (!response.ok || response.redirected || !response.headers.get("content-type")?.startsWith("application/json")) {
       await response.body?.cancel();
@@ -36,21 +39,27 @@ export function createCoachWebSearch(apiKey, fetchSearch = globalThis.fetch) {
     }
     const reader = response.body?.getReader();
     if (!reader) throw new Error("Missing search response");
+    const cancel = () => { void reader.cancel().catch(() => undefined); };
+    boundedSignal.addEventListener("abort", cancel, { once: true });
     let length = 0;
     const chunks = [];
     try {
       while (true) {
+        boundedSignal.throwIfAborted();
         const { done, value } = await reader.read();
+        boundedSignal.throwIfAborted();
         if (done) break;
         length += value.byteLength;
         if (length > MAX_RESPONSE_BYTES) throw new Error("Search response too large");
         chunks.push(value);
       }
     } finally {
+      boundedSignal.removeEventListener("abort", cancel);
       await reader.cancel().catch(() => {});
       reader.releaseLock();
     }
     const payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks)));
+    if (payload === null || typeof payload !== "object" || Array.isArray(payload)) throw new Error("Invalid search response");
     if (!Array.isArray(payload.web?.results)) {
       if (payload.type === "search" && payload.web === undefined) return [];
       throw new Error("Invalid search response");

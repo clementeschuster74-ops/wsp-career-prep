@@ -1,5 +1,5 @@
 import { browserMetadataAllowed } from "./local-request-origin.mjs";
-import { DEEPSEEK_API_URL, DEEPSEEK_MODEL } from "./deepseek-coach.mjs";
+import { DEEPSEEK_API_URL, DEEPSEEK_MODEL, withProviderAdmission } from "./deepseek-coach.mjs";
 import {
   deepSeekCacheLogFields,
   mergeDeepSeekUsage,
@@ -218,7 +218,7 @@ function providerRequest(request, candidates, allocation) {
   };
 }
 
-async function readProviderJson(response) {
+async function readProviderJson(response, signal) {
   const declared = response.headers.get("content-length");
   if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) > MAX_PROVIDER_BYTES)) {
     await response.body?.cancel().catch(() => undefined);
@@ -226,12 +226,16 @@ async function readProviderJson(response) {
   }
   if (response.body === null) return null;
   const reader = response.body.getReader();
+  const cancel = () => { void reader.cancel().catch(() => undefined); };
+  signal.addEventListener("abort", cancel, { once: true });
   const chunks = [];
   let total = 0;
   let completed = false;
   try {
     while (true) {
+      if (signal.aborted) return null;
       const { done, value } = await reader.read();
+      if (signal.aborted) return null;
       if (done) {
         completed = true;
         break;
@@ -247,6 +251,7 @@ async function readProviderJson(response) {
   } catch {
     return null;
   } finally {
+    signal.removeEventListener("abort", cancel);
     if (!completed) await reader.cancel().catch(() => undefined);
     try { reader.releaseLock(); } catch { /* already released */ }
   }
@@ -372,7 +377,7 @@ export function createStudyPlaylistHandlers(options = {}) {
       sendFailure(request, response, 400, "invalid_request", extraHeaders);
       return;
     }
-    if (apiKey.length === 0 || catalogVersion === null) {
+    if (apiKey.length === 0 || catalogVersion === null || /^(1|true|yes)$/i.test(process.env.AI_DISABLED?.trim() ?? "")) {
       sendFailure(request, response, 503, "unavailable", extraHeaders);
       return;
     }
@@ -492,7 +497,7 @@ export function createStudyPlaylistHandlers(options = {}) {
 
         const contentType = upstream.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
         if (contentType !== "application/json") await upstream.body?.cancel().catch(() => undefined);
-        const providerBody = contentType === "application/json" ? await readProviderJson(upstream) : null;
+        const providerBody = contentType === "application/json" ? await readProviderJson(upstream, controller.signal) : null;
         if (providerTimedOut) {
           if (!clientDisconnected(request, response)) {
             status = "timeout";
@@ -558,5 +563,6 @@ export function createStudyPlaylistHandlers(options = {}) {
     }
   }
 
-  return Object.freeze({ handleStatus, handleGenerate });
+  return Object.freeze({ handleStatus, handleGenerate: withProviderAdmission(handleGenerate, logger,
+    (request, response) => sendFailure(request, response, 503, "unavailable", extraHeaders)) });
 }

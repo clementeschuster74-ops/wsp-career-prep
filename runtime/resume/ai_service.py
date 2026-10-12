@@ -29,6 +29,7 @@ from resume_import import REVIEW_TITLE, TRANSACTION_HEADING, heading_kind, headi
 from line_refine import POLICY as MARGIN_POLICY, source_layout, measure_candidate, _in_transaction
 from resume_vision import renderer_status
 import ai_privacy
+import provider_guard
 from render_process import CANCELLED
 from resume_core import (
     DATE_RANGE,
@@ -1252,6 +1253,7 @@ def _read_response_stream(response, callback, timeout_seconds):
     size, data = 0, []
     reply, previous, output_id = _ReplyPrefix(), "", None
     while True:
+        provider_guard.check()
         if time.monotonic() >= deadline:
             raise TimeoutError("AI stream deadline exceeded")
         try:
@@ -1260,6 +1262,7 @@ def _read_response_stream(response, callback, timeout_seconds):
             raise
         except (OSError, http.client.IncompleteRead) as exc:
             raise urllib.error.URLError("AI stream disconnected") from exc
+        provider_guard.check()
         size += len(line)
         if size > 2_000_000:
             raise AIError("AI_MALFORMED", "AI response exceeded the safe size limit.")
@@ -1297,12 +1300,17 @@ def _read_response_stream(response, callback, timeout_seconds):
             raise AIError("AI_UNAVAILABLE", "AI generation failed. Try again.", 503)
 
 
+@provider_guard.bounded(120)
 def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *, instructions: str = POLICY, max_output_tokens: int = 8192, image: str | None = None, request_attempts: int = 2, reasoning_effort: str = "high", timeout_seconds: float = 120) -> dict:
     if reasoning_effort not in {"none", "low", "medium", "high"}:
         raise ValueError("Reasoning effort must be none, low, medium or high.")
     if (type(timeout_seconds) not in (int, float) or timeout_seconds <= 0
             or not float("-inf") < timeout_seconds < float("inf")):
         raise ValueError("AI request timeout must be positive.")
+    if type(request_attempts) is not int or not 1 <= request_attempts <= 2:
+        raise ValueError("AI attempts must be one or two.")
+    if type(max_output_tokens) is not int or not 1 <= max_output_tokens <= 16384:
+        raise ValueError("AI output token limit is invalid.")
     provider, url, model, api_key = _provider()
     # Every provider request passes here: contact details leave only as masks.
     if ai_privacy.active():
@@ -1344,6 +1352,7 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
 
     transient = {429, 500, 503}
     for attempt in range(request_attempts):
+        provider_guard.check()
         if CANCELLED.get()():
             # The browser left (abort or timeout): never start another paid attempt.
             raise AIError("AI_CANCELLED", "The request was cancelled. Nothing was changed.", 503)
@@ -1357,15 +1366,15 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
+            with urllib.request.urlopen(request, timeout=provider_guard.remaining(timeout_seconds)) as response:
+                provider_guard.track(response)
                 try:
                     if callback is not None:
                         payload = _read_response_stream(response, callback, timeout_seconds)
                     else:
-                        raw = response.read(2_000_001)
-                        if len(raw) > 2_000_000:
-                            raise AIError("AI_MALFORMED", "AI response exceeded the safe size limit.")
+                        raw = provider_guard.read(response, 2_000_000)
                         payload = json.loads(raw)
+                    provider_guard.usage(payload)
                     return ai_privacy.restore(_json_no_duplicates(extract_output_text(payload)))
                 except AIError as exc:
                     if exc.code == "AI_TRUNCATED":
@@ -1407,7 +1416,9 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
                 time.sleep(0.45 + random.random() * 0.25)
                 continue
             raise AIError("AI_NETWORK", "AI service could not be reached.", 503) from exc
-        except (json.JSONDecodeError, UnicodeError) as exc:
+        except provider_guard.ResponseTooLarge as exc:
+            raise AIError("AI_MALFORMED", "AI response exceeded the safe size limit.") from exc
+        except (ValueError, UnicodeError) as exc:
             raise AIError("AI_MALFORMED", "AI returned an unreadable response.") from exc
     raise AIError("AI_UNAVAILABLE", "AI generation failed.", 503)
 
