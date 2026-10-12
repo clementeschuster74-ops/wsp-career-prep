@@ -245,7 +245,7 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
         with self.active:
             admitted = not self.draining.is_set()
             if admitted and len(self.active_sockets) >= self.max_connections:
-                idle = next(iter(self.idle_sockets), None)  # Idle longest: never a connection accepted a moment ago.
+                idle = next(iter(self.idle_sockets), None)  # Idle longest first, not a connection accepted a moment ago.
                 admitted = idle is not None
                 if admitted:
                     self.active_sockets.discard(idle)
