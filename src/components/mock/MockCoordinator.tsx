@@ -188,6 +188,12 @@ export function MockCoordinator({
         ],
   )
 
+  const savedTurns = useRef({ valid: progressWriteGuard(), first: 0 })
+  const currentTurns = () => {
+    if (!savedTurns.current.valid())
+      savedTurns.current = { valid: progressWriteGuard(), first: turns.length }
+    return turns.slice(savedTurns.current.first)
+  }
   const [text, setText] = useState('')
   // On a phone the open choice card replaces the composer; "Type instead" swaps them.
   const [ownWords, setOwnWords] = useState(false)
@@ -356,7 +362,8 @@ export function MockCoordinator({
   const say = async (message: string) => {
     if (!activeRef.current || busyRef.current) return
     busyRef.current = true
-    const valid = progressWriteGuard()
+    const history = currentTurns()
+    const valid = savedTurns.current.valid
     const open = step
     setTurns((all) => [...all, { from: 'student', text: message }])
     setBusy(true)
@@ -372,7 +379,7 @@ export function MockCoordinator({
         starred: count('starred'),
         'not-tried': count('not-tried'),
       },
-      history: turns.flatMap((t) =>
+      history: history.flatMap((t) =>
         t.from === 'student'
           ? [{ from: 'student' as const, text: t.text }]
           : t.from === 'answered'
@@ -483,7 +490,7 @@ export function MockCoordinator({
   const begin = (answer: SetupTurn | null, s = setup, r = role) => {
     if (!activeRef.current) return
     const m = startMock(s, r, lists)
-    m.setupTurns = [...turns, ...(answer ? [answer] : [])]
+    m.setupTurns = [...currentTurns(), ...(answer ? [answer] : [])]
     saveMock(m)
     navigate(`${PAGE_PATH['mock-interviews']}/${m.id}`, { replace: true })
   }

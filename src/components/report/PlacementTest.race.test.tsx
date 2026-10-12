@@ -31,5 +31,8 @@ test('reset wins over placement scoring that finishes later', async () => {
   })
   expect(currentProgress().placement).toBeUndefined()
   expect(Object.keys(currentProgress().drills)).toHaveLength(0)
+  await user.click(screen.getByRole('button', { name: 'Start the test' }))
+  await user.click(screen.getByRole('button', { name: 'I don’t know' }))
+  expect(Object.keys(currentProgress().drills)).toHaveLength(1)
   vi.unstubAllGlobals()
 })

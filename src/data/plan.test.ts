@@ -83,5 +83,15 @@ test('reset wins over an in-flight plan build', async () => {
   finish({ ok: false })
   await pending
   expect(currentProgress().plan).toBeUndefined()
+  const fresh = buildPlan(
+    planRequest(
+      'Investment Banking',
+      { interviewDate: '2099-11-21', bank: '', weeklyGoal: 20 },
+      currentProgress(),
+    ),
+  )
+  finish({ ok: false })
+  await fresh
+  expect(currentProgress().plan?.interviewDate).toBe('2099-11-21')
   vi.unstubAllGlobals()
 })

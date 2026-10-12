@@ -439,7 +439,7 @@ test('reset while a tutor turn is pending wins over its late concept updates', a
   expect(screen.queryByText('Late reset reply.')).not.toBeInTheDocument()
 })
 
-test('an existing conversation autosave cannot resurrect reset history on a later turn', async () => {
+test('a fresh turn after reset starts a new saved conversation without restoring old messages or concepts', async () => {
   const { act } = await import('@testing-library/react')
   render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
   await screen.findByText('Welcome. Why is depreciation called non-cash?')
@@ -447,10 +447,39 @@ test('an existing conversation autosave cannot resurrect reset history on a late
   const input = screen.getByRole('textbox', { name: 'Your response' })
   await user.type(input, 'First answer{Enter}')
   await screen.findByText(/Next, the tax shield/)
+  const oldId = new URL(location.href).searchParams.get('c')!
   act(() => resetProgress())
+  let request: Record<string, unknown> | undefined
+  vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
+    request = JSON.parse(init.body)
+    return {
+      ok: true,
+      json: async () => ({
+        reply: 'Fresh reply.',
+        current: syllabus[2].id,
+        updates: [{ concept: syllabus[2].id, status: 'shaky' }],
+      }),
+    }
+  })
   await user.type(input, 'A later turn{Enter}')
-  await vi.waitFor(() => expect(screen.queryByLabelText('Coach is typing')).not.toBeInTheDocument())
-  expect(
-    Object.keys(JSON.parse(localStorage.getItem('question-progress') ?? '{}').conversations ?? {}),
-  ).toHaveLength(0)
+  await screen.findByText('Fresh reply.')
+  const saved = JSON.parse(localStorage.getItem('question-progress') ?? '{}')
+  const freshId = new URL(location.href).searchParams.get('c')!
+  expect(freshId).not.toBe(oldId)
+  expect(saved.conversations[oldId]).toBeUndefined()
+  expect(saved.conversations[freshId].messages).toEqual([
+    { from: 'student', text: 'A later turn' },
+    { from: 'coach', text: 'Fresh reply.' },
+  ])
+  expect(saved.conversations[freshId].covered).toEqual([syllabus[2].id])
+  expect(saved.sessions['acc-fs-3'][syllabus[0].id]).toBeUndefined()
+  expect(saved.sessions['acc-fs-3'][syllabus[2].id].status).toBe('shaky')
+  expect(request).toMatchObject({
+    history: [],
+    status: {},
+    current: null,
+    record: [],
+    fromDrill: null,
+  })
+  expect(screen.getByText('First answer')).toBeInTheDocument()
 })
