@@ -91,6 +91,15 @@ for (const [file, before, after] of [
   assert(issuer > 0, 'Resume voice issuer changed; review before packaging');
   await writeFile(destination, contents.slice(0, issuer).replace('Local Gemini voice gateway.', 'Local Gemini dictation (speech to text).') + '\n');
 }
+// The upstream scripts name tests and builders that are not packaged; run the packaged offline
+// checks instead (from the image layout: runtime/resume plus resume-builder/app).
+{
+  const destination = resolve(root, 'runtime/resume/package.json');
+  const pkg = JSON.parse(await readFile(destination, 'utf8'));
+  assert.equal(pkg.scripts?.['test:offline'], 'python3 test_render_deployment.py', 'Resume package scripts changed; review before packaging');
+  pkg.scripts = { test: 'npm run test:offline', 'test:offline': 'for c in check-*.py; do python3 "$c" || exit 1; done && python3 -m unittest test_provider_guards' };
+  await writeFile(destination, JSON.stringify(pkg, null, 2) + '\n');
+}
 const resumeServerPath = resolve(root, 'runtime/resume/server.py');
 let resumeServer = await readFile(resumeServerPath, 'utf8');
 const staticAnchor = 'STATIC_FILES = {\n';

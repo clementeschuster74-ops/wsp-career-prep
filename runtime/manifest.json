@@ -62,7 +62,7 @@
     {
       "path": "resume/document_io.py",
       "sourceSha256": "d7e96189cf577ae8f2476a39da07fc9b2b6e1a93df7a0c3d4f899dca54cc3819",
-      "packagedSha256": "6361a41367a619aff3ed5ff182424c9843e0bb3dd5eadf5a407b932965c48f7d"
+      "packagedSha256": "dc55587a3af5b1bb9624e30b2d23c05ddc9a6f033e328e361a1ba6729f0fe2e2"
     },
     {
       "path": "resume/gmail_service.py",
@@ -92,7 +92,7 @@
     {
       "path": "resume/resume_core.py",
       "sourceSha256": "c94dd5af19c1a7dd7dd00994000973ca1c6e1aa81cb28518c2b56904b755095b",
-      "packagedSha256": "50910269c3918f53848c77e53f208107fd4c6b6f882aabcea0ac041c5057a468"
+      "packagedSha256": "e5ee5dafed7734bcaf1f4a115ef7deafb1680ea2146725dd884f1f8d33b2f248"
     },
     {
       "path": "resume/resume_vision.py",
@@ -137,7 +137,7 @@
     {
       "path": "resume/package.json",
       "sourceSha256": "dcc392ba8c420869aee3fbd766111c5d9ee5650a047fed6b96cc7334babef0bd",
-      "packagedSha256": "dcc392ba8c420869aee3fbd766111c5d9ee5650a047fed6b96cc7334babef0bd"
+      "packagedSha256": "36cd5a42b1bb6d6476553bb3c35ff10650d4ad49ea5ee17f4502f09cbdfd906c"
     },
     {
       "path": "resume/package-lock.json",
@@ -231,13 +231,13 @@
     },
     {
       "path": "coach/src/data/questions.json",
-      "sourceSha256": "fef9b13d43c9aa05e949e1fe852ca9b9fe5ff8dd6abe37e5273d92b89514429b",
-      "packagedSha256": "fef9b13d43c9aa05e949e1fe852ca9b9fe5ff8dd6abe37e5273d92b89514429b"
+      "sourceSha256": "448d9eee15189db7c618f856c9445c97541e9e5c02a50589387d9b4041681cf0",
+      "packagedSha256": "448d9eee15189db7c618f856c9445c97541e9e5c02a50589387d9b4041681cf0"
     },
     {
       "path": "coach/src/data/questionBankManifest.generated.json",
-      "sourceSha256": "3043b235e964ba651c8883452dfc919782c8c55b3b89728824514b927e39d4f9",
-      "packagedSha256": "3043b235e964ba651c8883452dfc919782c8c55b3b89728824514b927e39d4f9"
+      "sourceSha256": "be544e667cea0d10f3894522147708559f59e4e6cfc822978e974c96f5cc7130",
+      "packagedSha256": "be544e667cea0d10f3894522147708559f59e4e6cfc822978e974c96f5cc7130"
     },
     {
       "path": "coach/src/data/questionBankCatalog.lock.json",
@@ -296,13 +296,13 @@
     },
     {
       "path": "resume/ats_score.py",
-      "sourceSha256": "6ec690270905f2ccecc512e45fb0d7dbcbdae6178c41f54435c1df99a704619f",
-      "packagedSha256": "6ec690270905f2ccecc512e45fb0d7dbcbdae6178c41f54435c1df99a704619f"
+      "sourceSha256": "372b227d3c6dfb603341dcdde9b288e95e2be6bf2cbd44e1426cd9961fbb4e28",
+      "packagedSha256": "372b227d3c6dfb603341dcdde9b288e95e2be6bf2cbd44e1426cd9961fbb4e28"
     },
     {
       "path": "resume/resume_import.py",
-      "sourceSha256": "4b7dcb0a00ac219c67459d16a42bc51e7cf495e4b68712db4b8c3ae5fa0f8e27",
-      "packagedSha256": "4b7dcb0a00ac219c67459d16a42bc51e7cf495e4b68712db4b8c3ae5fa0f8e27"
+      "sourceSha256": "c42b25793bc7fcf7b1ca01d1f0aca22ed6d127241d3da8b7fb7c1d7391c5dffe",
+      "packagedSha256": "c42b25793bc7fcf7b1ca01d1f0aca22ed6d127241d3da8b7fb7c1d7391c5dffe"
     },
     {
       "path": "resume/keyword_gaps.py",
@@ -311,8 +311,8 @@
     },
     {
       "path": "resume/content_checks.py",
-      "sourceSha256": "06dad5ac8af9b3338b80def7e8742d1cd551bbae8dc07d290b9322b97d0443b6",
-      "packagedSha256": "06dad5ac8af9b3338b80def7e8742d1cd551bbae8dc07d290b9322b97d0443b6"
+      "sourceSha256": "f1faef8b68e949f3e0e4c56644c39b1dac0556bbdd99b300df450b5ed5cce95a",
+      "packagedSha256": "f1faef8b68e949f3e0e4c56644c39b1dac0556bbdd99b300df450b5ed5cce95a"
     },
     {
       "path": "resume/quality_review.py",
