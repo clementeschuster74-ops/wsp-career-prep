@@ -39,5 +39,29 @@ test('reset prevents a pending setup from creating an interview', async () => {
   })
   expect(Object.keys(currentProgress().mocks)).toHaveLength(0)
   expect(screen.queryByText('Synthetic late reply.')).not.toBeInTheDocument()
+  await userEvent
+    .setup()
+    .type(screen.getByRole('textbox', { name: 'Message the coordinator' }), 'Fresh setup{Enter}')
+  await act(async () => {
+    finish({
+      ok: true,
+      json: async () => ({
+        role: 'unchanged',
+        mix: 'technical',
+        topics_changed: false,
+        topics: [],
+        difficulty: 'adaptive',
+        length: 'quick',
+        source: 'all',
+        all_of_list: false,
+        start: true,
+        reply: 'Fresh setup ready.',
+        note: '',
+      }),
+    })
+  })
+  const saved = Object.values(currentProgress().mocks)
+  expect(saved).toHaveLength(1)
+  expect(JSON.stringify(saved[0].setupTurns)).not.toContain('Start now')
   vi.unstubAllGlobals()
 })

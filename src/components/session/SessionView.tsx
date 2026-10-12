@@ -111,8 +111,11 @@ export function SessionView({
     if (conversation && conversation !== 'new') return conversationById(conversation)
     return conversation === 'new' || focus || from ? undefined : conversationToResume(lessonId)
   })
-  const [{ id: convoId, startedAt }] = useState(() => resumed ?? newConversation())
-  const [conversationValid] = useState(() => progressWriteGuard(convoId))
+  const [conversationState, setConversationState] = useState(() => {
+    const { id, startedAt } = resumed ?? newConversation()
+    return { id, startedAt, valid: progressWriteGuard(id), firstMessage: 0 }
+  })
+  const { id: convoId, startedAt, valid: conversationValid, firstMessage } = conversationState
   // Read once; the first save drops it from the history entry, and a reload resumes by its id.
   const [handoff] = useState(() => {
     const state = historyState()
@@ -253,19 +256,21 @@ export function SessionView({
     text: string,
     attachment?: Attached | null,
     files?: CoachFile[],
+    context = conversationState,
+    fresh = false,
   ) => {
     if (!tutored || !lesson) return null
-    const valid = progressWriteGuard(convoId)
+    const valid = context.valid
     const signal = lifetime.current?.signal
     if (signal?.aborted) return null
-    record.current ??= await drillRecord()
+    record.current ??= fresh ? { concepts: [], fromDrill: null } : await drillRecord()
     if (signal?.aborted) return null
     const reply = await aiSession(
       {
         lesson: { title: lesson.title, intro: lesson.intro },
         syllabus,
-        status,
-        current,
+        status: fresh ? {} : status,
+        current: fresh ? null : current,
         focus: focusItem,
         record: record.current.concepts,
         fromDrill: record.current.fromDrill,
@@ -283,7 +288,7 @@ export function SessionView({
       },
       signal,
     )
-    if (!reply || signal?.aborted || !valid() || !conversationValid()) return null
+    if (!reply || signal?.aborted || !valid()) return null
     if (text || history.length > 0) setCurrent(reply.current)
     for (const u of reply.updates) recordSessionConcept(lessonId!, u.concept, u.status)
     const marked = reply.updates.map((u) => u.concept)
@@ -305,7 +310,7 @@ export function SessionView({
         : focus
           ? { kind: 'focus', concept: focus }
           : { kind: 'session' },
-      messages: messages.map((m) => ({ from: m.from, text: m.text })),
+      messages: messages.slice(firstMessage).map((m) => ({ from: m.from, text: m.text })),
       current,
       covered,
     })
@@ -317,7 +322,18 @@ export function SessionView({
         state: { ...historyState(), message: undefined, files: undefined, attached: undefined },
       })
     }
-  }, [messages, current, covered, lessonId, focus, from, convoId, startedAt, conversationValid])
+  }, [
+    messages,
+    current,
+    covered,
+    lessonId,
+    focus,
+    from,
+    convoId,
+    startedAt,
+    conversationValid,
+    firstMessage,
+  ])
 
   // With a tutor, the session opens on its first concept (or the focus) instead of the scripted
   // opener, which stays as the fallback.
@@ -345,8 +361,23 @@ export function SessionView({
   async function respond(text: string, sent?: Attached | null, files: CoachFile[] = []) {
     if (busy.current || lifetime.current?.signal.aborted) return ''
     busy.current = true
-    const valid = progressWriteGuard(convoId)
-    const history = messages
+    // A fresh explicit turn after reset/deletion gets its own identity and save boundary.
+    // Keep the rendered transcript, but never replay or persist its invalidated prefix.
+    const fresh = !conversationValid()
+    const context = fresh
+      ? (() => {
+          const next = newConversation()
+          return { ...next, valid: progressWriteGuard(next.id), firstMessage: messages.length }
+        })()
+      : conversationState
+    if (fresh) {
+      setConversationState(context)
+      setCovered([])
+      setCurrent(null)
+      record.current = null
+    }
+    const valid = context.valid
+    const history = messages.slice(context.firstMessage)
     started.current = true
     setHighlight(undefined)
     // An attached question and files go with this turn only; the transcript keeps which question
@@ -359,7 +390,8 @@ export function SessionView({
     setTyping(true)
     try {
       const reply =
-        (await tutor(history, text, sent, files).catch(() => null)) ?? coachReply(turn.current++)
+        (await tutor(history, text, sent, files, context, fresh).catch(() => null)) ??
+        coachReply(turn.current++)
       if (lifetime.current?.signal.aborted || !valid()) return ''
       setMessages((m) => [...m, message('coach', reply)])
       return reply
