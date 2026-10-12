@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { questionById } from '@/data/questions'
 import { questionById as infoById } from '@/data/questionIndex'
 
@@ -11,6 +11,8 @@ const turn = {
   history: [],
   answer: 'Synthetic answer',
 }
+// Each test starts without the full questions loaded, as a page does before its answer chunk.
+beforeEach(() => vi.resetModules())
 afterEach(() => {
   vi.doUnmock('@/data/questions')
   vi.resetModules()
