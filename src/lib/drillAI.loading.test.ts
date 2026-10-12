@@ -155,3 +155,41 @@ test('once the full questions have loaded, a metadata attempt starts its request
   await second
   expect(fetch.mock.calls[1][1]?.body).toBe(fetch.mock.calls[0][1]?.body)
 })
+
+test.each(['answer', 'follow-up'])(
+  'a reset during answer loading never starts a paid mock interview %s',
+  async (kind) => {
+    let finish!: (value: { questionById: () => typeof full }) => void
+    vi.doMock(
+      '@/data/questions',
+      () =>
+        new Promise((resolve) => {
+          finish = resolve
+        }),
+    )
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    const { aiInterviewAnswer, aiInterviewFollowUp } = await import('./interviewAI')
+    let valid = true
+    const history: { from: 'coach' | 'student'; text: string }[] = []
+    const pending =
+      kind === 'answer'
+        ? aiInterviewAnswer(
+            'Investment Banking',
+            info,
+            { followUps: true, last: false, history, answer: 'Synthetic answer' },
+            () => valid,
+          )
+        : aiInterviewFollowUp(
+            'Investment Banking',
+            info,
+            { last: true, history, answer: 'Synthetic follow-up' },
+            () => valid,
+          )
+    await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
+    valid = false
+    finish({ questionById: () => full })
+    expect(await pending).toBeNull()
+    expect(fetch).not.toHaveBeenCalled()
+  },
+)
