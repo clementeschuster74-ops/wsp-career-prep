@@ -289,21 +289,29 @@ test('an attachment sits inside the composer', () => {
   )
 })
 
-test('dictating, it is a recorder: words as heard (the unsettled ones lighter), Cancel brings the draft back, Stop keeps them', async () => {
+test('dictating, it is a recorder as in ChatGPT: the words hidden till Stop puts them in the field, Cancel brings the draft back', async () => {
   const user = userEvent.setup()
   const onChange = vi.fn()
   const onDictate = vi.fn()
-  const props = { onChange, onDictate, onSend: () => {}, label: 'Message', actions: [] }
+  const onSend = vi.fn()
+  const props = { onChange, onDictate, onSend, label: 'Message', actions: [] }
   const { rerender } = render(<AIComposer {...props} value="Draft" />)
   await user.click(screen.getByRole('button', { name: 'Start dictation' }))
-  rerender(<AIComposer {...props} value="Draft and more wor" interim="more wor" dictating />)
-  expect(screen.getByRole('status')).toHaveTextContent('Listening… Stop to edit, or send.')
-  expect(screen.getByText('more wor')).toHaveClass('wsp-composer-interim')
+  rerender(<AIComposer {...props} value="Draft and more" dictating />)
+  expect(screen.getByRole('status')).toHaveTextContent('Listening')
+  expect(screen.getByText(/Draft and more/)).not.toBeVisible()
   expect(screen.queryByRole('textbox')).toBeNull()
-  expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: 'Stop dictation' })).toHaveFocus()
   await user.click(screen.getByRole('button', { name: 'Cancel dictation' }))
   expect(onDictate).toHaveBeenCalledTimes(2)
   expect(onChange).toHaveBeenLastCalledWith('Draft')
   await user.click(screen.getByRole('button', { name: 'Stop dictation' }))
   expect(onDictate).toHaveBeenCalledTimes(3)
+  await user.click(screen.getByRole('button', { name: 'Send' }))
+  expect(onSend).toHaveBeenCalledTimes(1)
+  // Nothing heard yet, Send just stops
+  rerender(<AIComposer {...props} value="" dictating />)
+  await user.click(screen.getByRole('button', { name: 'Send' }))
+  expect(onSend).toHaveBeenCalledTimes(1)
+  expect(onDictate).toHaveBeenCalledTimes(4)
 })

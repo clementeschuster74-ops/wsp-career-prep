@@ -455,7 +455,6 @@ export function SessionView({
               onSend={send}
               busy={typing || building}
               dictating={speech.listening}
-              interim={speech.interim}
               onDictate={() => {
                 if (speech.listening) {
                   speech.stop()

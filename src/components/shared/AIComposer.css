@@ -108,41 +108,21 @@
   background: transparent;
   cursor: default;
 }
-/* Dictating: the recorder. The border firms as on focus; the heard words sit where the field was,
-   the ones still settling in Muted; Cancel and Stop are outlined circles beside a live meter. */
+/* Dictating: the recorder, as in ChatGPT. One row at any width: Cancel, the waveform across the
+   field (bars in Ink, quiet moments as Muted dots), Stop, Send. Cancel and Stop are outlined. */
 .ai-composer.wsp-ai-composer[data-recording] {
-  border-color: var(--color-control-border);
+  grid-template-columns: 44px minmax(0, 1fr) auto;
 }
-.wsp-composer-heard {
+.wsp-composer-wave {
+  grid-column: 2;
+  display: block;
+  width: 100%;
   min-width: 0;
-  min-height: 44px;
-  max-height: min(192px, 25dvh);
-  overflow-y: auto;
-  margin: 0;
-  padding: 10px 0;
-  font-size: 16px;
-  line-height: 24px;
+  height: 44px;
   color: var(--color-ink);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.wsp-composer-interim {
-  color: var(--color-muted);
 }
 :is(.wsp-composer-controls, .wsp-composer-more) :is(.wsp-composer-stop, .wsp-composer-cancel) {
   border: 1px solid var(--color-control-border);
-}
-.wsp-composer-meter {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 44px;
-}
-.wsp-composer-meter > span {
-  width: 2px;
-  height: calc(2px + var(--level, 0) * 26px);
-  border-radius: 1px;
-  background: var(--color-ink);
 }
 /* The + menu, like the Coach's own: rows of a plain line icon (no outlined circle), a medium
    title and a regular muted line under it, centered together. It rises from the top of the whole
@@ -371,7 +351,7 @@
     grid-template-columns: minmax(0, 1fr);
     padding-left: 8px;
   }
-  .ai-composer.wsp-ai-composer :is(textarea, .wsp-composer-heard) {
+  .ai-composer.wsp-ai-composer textarea {
     grid-column: 1 / -1;
     grid-row: 1;
   }
@@ -383,11 +363,23 @@
     justify-self: end;
   }
   /* With an attachment on top, everything moves down a row. */
-  .ai-composer.wsp-ai-composer:has(> .wsp-composer-attachment) :is(textarea, .wsp-composer-heard) {
+  .ai-composer.wsp-ai-composer:has(> .wsp-composer-attachment) textarea {
     grid-row: 2;
   }
   .wsp-ai-composer:has(> .wsp-composer-attachment) :is(.wsp-composer-more, .wsp-composer-controls) {
     grid-row: 3;
+  }
+  /* The recorder keeps one row here too. */
+  .ai-composer.wsp-ai-composer[data-recording] {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+  .wsp-ai-composer[data-recording]
+    > :is(.wsp-composer-more, .wsp-composer-wave, .wsp-composer-controls) {
+    grid-row: 1;
+  }
+  .wsp-ai-composer[data-recording]:has(> .wsp-composer-attachment)
+    > :is(.wsp-composer-more, .wsp-composer-wave, .wsp-composer-controls) {
+    grid-row: 2;
   }
 }
 /* Added files: a wrapping row of the same pills, each with its remove button (under an attached

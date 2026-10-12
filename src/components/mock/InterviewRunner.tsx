@@ -363,7 +363,6 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               busy={busy}
               disabled={!active}
               dictating={dictating}
-              interim={speech.interim}
               error={live.status || (view === 'chat' ? speech.error : null)}
               voiceActive={live.voiceActive}
               voiceMicOff={live.voiceMicOff}
