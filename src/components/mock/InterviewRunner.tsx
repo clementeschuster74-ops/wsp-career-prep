@@ -129,10 +129,6 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     if (transcript) transcript.scrollTop = transcript.scrollHeight
   }, [turns.length, busy, view])
   useEffect(() => () => pauseMode(), [])
-  // The ideal answers load as the interview opens, so a quick first answer doesn't wait for them.
-  useEffect(() => {
-    void import('@/data/questions')
-  }, [])
   // Starting from setup removes the option that had focus: it goes on to the answer box instead.
   useEffect(() => {
     if (activeRef.current && document.activeElement === document.body)
