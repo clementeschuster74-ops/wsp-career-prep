@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { orbState, shown, type LiveVoice, type LiveVoiceSnapshot } from '@/lib/liveVoice'
-import { VoiceView } from '../questions/DrillPanel'
+import { VoiceView } from './VoiceView'
 
 // The orb and the assistant's line (what was actually said), above the pinned composer.
 export function LiveVoiceView({

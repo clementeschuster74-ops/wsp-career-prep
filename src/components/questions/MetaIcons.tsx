@@ -1,7 +1,7 @@
 import { ChevronDown, Flame, MessagesSquare, PenLine, Repeat, type LucideIcon } from 'lucide-react'
 import type { ReactNode, SVGProps } from 'react'
 import { isOwn } from '@/data/progress'
-import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questions'
+import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questionMeta'
 import { TIER_LABEL, type ListTier, type ScoreBand, type Tag } from '@/data/questionMeta'
 import { cn } from '@/lib/utils'
 import { secondaryButton } from '@/components/shared/buttons'

@@ -1,6 +1,5 @@
 import { FlaskConical } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { loadDemoProgress } from '@/data/demo'
 import { resetProgress, useProgress } from '@/data/progress'
 import { useRole } from '@/lib/role'
 import { cn } from '@/lib/utils'
@@ -66,8 +65,9 @@ export function DemoMenu() {
             type="button"
             role="menuitem"
             className={item}
-            onClick={() => {
+            onClick={async () => {
               if (!confirmed('Load demo progress?')) return
+              const { loadDemoProgress } = await import('@/data/demo')
               loadDemoProgress(role)
               setOpen(false)
             }}
