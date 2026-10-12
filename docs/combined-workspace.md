@@ -172,7 +172,7 @@ Read once at process start unless noted. Secret = never log, never commit, never
 | `AI_DAILY_BUDGET` | `resume-builder/server.py:181` | 1000 (0 to 1,000,000) | Gateway-wide weight units per UTC day; weights in `resume-builder/server.py:95-112` | no |
 | `AI_IP_CALLS_PER_10MIN` | `resume-builder/server.py:180` | 60 | Per-IP token bucket of paid calls, refilled continuously (`resume-builder/server.py:209-214`) | no |
 | `WSP_OWNER_KEY` | `resume-builder/server.py:183` | empty (off) | Owner bypass, see below; removed from children (`scripts/start-workspace.py:100`) | yes |
-| `WSP_MAX_REQUESTS` | `resume-builder/server.py:232` | 16 (1 to 64) | Concurrent proxied requests (`/version`, `/api/*`, `/coach-api/*`, `/fonts/*`) and POST body reads, taken before the body is read (`resume-builder/server.py:613-619`); static GETs are not counted | no |
+| `WSP_MAX_REQUESTS` | `resume-builder/server.py:232` | 16 (1 to 64) | Concurrent proxied requests (`/version`, `/api/*`, `/coach-api/*`, `/fonts/*`) and POST body reads (all but the loopback-only, 1 KiB `/_internal/ai-admission`), taken before the body is read (`resume-builder/server.py:613-619`); static GETs are not counted | no |
 | `WSP_MAX_AI_REQUESTS` | `resume-builder/server.py:193` | 4 (1 to 32) | Concurrent paid calls through the gateway; owner included | no |
 | `WSP_READY_TIMEOUT` | `resume-builder/server.py:233` | 15 s (0 to 90) | How long an API call waits for its child | no |
 | `WSP_DRAIN_TIMEOUT` | `resume-builder/server.py:234` | 10 s (0 to 20) | Shutdown drain | no |
@@ -249,7 +249,7 @@ hard cap, and where, is R:
 | --- | --- | --- |
 | Instance memory | 512 MiB (live service, per this document); `render.yaml` says `plan: free` | "Repository and hosting" above; `render.yaml:5`; R for the live plan |
 | Node heaps | Coach and Interview API: `--max-old-space-size=64 --max-semi-space-size=4` | `scripts/start-workspace.py:119`, `scripts/start-workspace.py:121` |
-| Proxied requests | `WSP_MAX_REQUESTS` 16 (POST bodies included, so at most 16 sit in memory); each further one waits 1 s on its own, then gets JSON 503 `ai_unavailable` with `Retry-After: 1`. Under saturation Resume fonts and API calls fail fast rather than queue | `resume-builder/server.py:613-619`, `resume-builder/server.py:304-308` |
+| Proxied requests | `WSP_MAX_REQUESTS` 16 (POST bodies included, so at most 16 sit in memory, apart from the loopback-only 1 KiB internal admission); each further one waits 1 s on its own, then gets JSON 503 `ai_unavailable` with `Retry-After: 1`. Under saturation Resume fonts and API calls fail fast rather than queue | `resume-builder/server.py:613-619`, `resume-builder/server.py:304-308` |
 | Accepted sockets | 128 per gateway (class constant, no env var); the next gets a raw HTTP/1.0 503 for any path | `resume-builder/server.py:226`, `resume-builder/server.py:241-256` |
 | Listen backlog | 128 (gateway and Resume engine) | `resume-builder/server.py:225`; `runtime/resume/server.py:271` |
 | Paid AI at once | gateway 4; Node API 8; Resume provider slots 8; voice transport 4 | `resume-builder/server.py:193`; `server/request.ts:82-85`; `runtime/resume/provider_guard.py:18`; `resume-builder/live_voice.py:107` |
@@ -259,7 +259,7 @@ hard cap, and where, is R:
 | Gateway timeouts | client socket 20 s; upstream proxy 600 s; child readiness 15 s; startup 90 s | `resume-builder/server.py:257`; `resume-builder/server.py:552`; `resume-builder/server.py:233`; `scripts/start-workspace.py:54` |
 | Child server timeouts | Interview API: request 30 s, headers 15 s. Coach: keep-alive 5 s, headers 10 s, request 15 s | `scripts/serve-api.mjs:10-11`; `runtime/coach/scripts/serve-dist.mjs:737-739` |
 | Provider timeouts | DeepSeek 75 s (drill 28 s); ElevenLabs 28 s; Coach provider 120 s; Brave 15 s; reports upstream 12 s; voice start 20 s, delegate 60 s; Gemini 45 s | `server/deepseek.ts:95`, `server/deepseek.ts:170`; `server/voice.ts:23`; `runtime/coach/scripts/deepseek-coach.mjs:2124`; `runtime/coach/scripts/coach-web-search.mjs:30`; `runtime/coach/scripts/serve-dist.mjs:41`; `resume-builder/live_voice.py:106`; `runtime/resume/voice_service.py:42`, `runtime/resume/job_web_search.py:180` |
-| Document rendering | one shared render slot; 5 s wait for it; 80 s per DOCX render, 30 s per page-image render | `runtime/resume/resume_vision.py:13`, `runtime/resume/resume_vision.py:59`; `runtime/resume/docs_service.py:153`, `runtime/resume/docs_service.py:161` |
+| Document rendering | one shared render slot; 5 s wait for it; 80 s per DOCX render (PDF or page image), 30 s per Resume Builder snapshot for the Coach | `runtime/resume/resume_vision.py:13`, `runtime/resume/resume_vision.py:59`; `runtime/resume/docs_service.py:153`, `runtime/resume/docs_service.py:161` |
 
 ### Limiter caveats
 
@@ -314,7 +314,7 @@ For counsel. Facts are tagged V; rules and provider practices R; the decision C.
 - **ePrivacy and localStorage**: browser storage is treated like cookies, R. The stored keys are
   the user's own progress and preferences; no analytics or tracking code was found. Google Fonts
   loads from Google (`index.html:10-13`). The main app has no privacy notice; the Coach bundle
-  has a "Privacy and local data" screen marked "counsel review required before publication"
+  has a "Policy & accessibility" screen, marked "counsel review required before publication", with a "Privacy and local data" section
   (`coach/index.html`). V / C
 - **Chrome speech recognition may send audio to Google**: the app uses the browser recognizer and
   its code says audio goes to the vendor (`src/lib/speech.ts:4-5`). V for the use, R for Google's
