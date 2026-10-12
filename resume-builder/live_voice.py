@@ -10,13 +10,14 @@ OPENAI_API_KEY stays in this process. The browser receives only the session ID a
 """
 from collections import deque
 from contextlib import closing
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPSConnection
 from pathlib import Path
-from threading import Lock
+from threading import BoundedSemaphore, Event, Lock, Thread
 from uuid import uuid4
 import json
 import os
 import re
+import socket
 import time
 import urllib.error
 import urllib.request
@@ -101,8 +102,170 @@ class StartLimiter:
 LIMITER = StartLimiter()
 
 
-def start_session(sdp, environ=os.environ, urlopen=urllib.request.urlopen, limiter=LIMITER, mode='chat', *, quota_checked=False):
+# Total operation time, including connect, headers and body (socket timeouts alone are idle limits).
+SESSION_SECONDS, DELEGATE_SECONDS = 20, 60
+_TRANSPORT_SLOTS = BoundedSemaphore(4)
+
+
+class VoiceOperation:
+    def __init__(self, seconds, cancelled=lambda: False, release=None):
+        self.deadline = time.monotonic() + seconds
+        self.cancelled, self.release_slot = cancelled, release
+        self.stopped, self.finished, self.lock = Event(), Event(), Lock()
+        self.sockets, self.resources = [], []
+
+    def check(self):
+        if self.stopped.is_set() or self.cancelled() or time.monotonic() >= self.deadline:
+            raise TimeoutError('Voice operation ended')
+
+    def remaining(self):
+        self.check()
+        return max(.001, self.deadline - time.monotonic())
+
+    def socket(self, connection):
+        with self.lock:
+            self.sockets.append(connection)
+        if self.stopped.is_set():
+            self.shutdown()
+        self.check()
+        return connection
+
+    def resource(self, resource):
+        self.resources.append(resource)
+        # urllib's response keeps the socket after HTTPConnection detaches it.
+        source = resource
+        for _ in range(5):
+            connection = getattr(source, '_sock', None) or getattr(source, 'sock', None)
+            if connection is not None:
+                self.socket(connection)
+                break
+            source = getattr(source, 'fp', None) or getattr(source, 'raw', None)
+            if source is None:
+                break
+        self.check()
+        return resource
+
+    def shutdown(self):
+        self.stopped.set()
+        with self.lock:
+            connections = list(self.sockets)
+        for connection in connections:
+            try:
+                connection.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
+    def run(self, operation):
+        # The gateway transfers its existing admission; direct callers use a bounded local pool.
+        release = self.release_slot
+        if release is None:
+            if not _TRANSPORT_SLOTS.acquire(blocking=False):
+                raise VoiceError(429, 'VOICE_BUSY', 'OpenAI voice is busy. Try again shortly.')
+            release = _TRANSPORT_SLOTS.release
+        result, started = {}, False
+        def work():
+            try:
+                self.check()
+                result['value'] = operation()
+            except BaseException as error:
+                result['error'] = error
+            finally:
+                for resource in reversed(self.resources):
+                    try:
+                        close = getattr(resource, 'close', None)
+                        if close: close()
+                    except Exception:
+                        pass
+                for connection in self.sockets:
+                    try:
+                        connection.close()
+                    except Exception:
+                        pass
+                release()  # A late DNS/connect worker keeps capacity until it actually exits.
+                self.finished.set()
+        try:
+            self.check()
+            worker = Thread(target=work, name='voice-transport', daemon=True)
+            worker.start()
+            started = True
+            while not self.finished.wait(min(.05, self.remaining())):
+                self.check()
+            self.check()
+            if 'error' in result:
+                raise result['error']
+            return result['value']
+        finally:
+            self.shutdown()
+            if not started:
+                release()
+
+
+def _connection(kind, operation, *args, **kwargs):
+    connection = operation.resource(kind(*args, **kwargs))
+    create = connection._create_connection
+    def connect(*args, **kwargs):
+        operation.check()
+        return operation.socket(create(*args, **kwargs))
+    connection._create_connection = connect
+    send = connection.send
+    def checked_send(data):
+        if connection.sock is None:
+            connection.connect()
+        operation.check()
+        return send(data)
+    connection.send = checked_send
+    return connection
+
+
+class _HTTPSConnection(HTTPSConnection):
+    def connect(self):
+        HTTPConnection.connect(self)
+        # Register the SSL socket before its handshake can block. The raw socket is detached
+        # during wrapping and cannot interrupt the TLS handshake by itself.
+        self.sock = self._context.wrap_socket(self.sock, server_hostname=self._tunnel_host or self.host,
+                                              do_handshake_on_connect=False)
+        self.operation.socket(self.sock)
+        self.sock.do_handshake()
+        self.operation.check()
+
+
+def _opener(operation):
+    class HTTPSHandler(urllib.request.HTTPSHandler):
+        def https_open(self, request):
+            def connect(*args, **kwargs):
+                connection = _connection(_HTTPSConnection, operation, *args, **kwargs)
+                connection.operation = operation
+                return connection
+            return self.do_open(connect, request)
+    return urllib.request.build_opener(HTTPSHandler()).open
+
+
+def _read(response, maximum, operation):
+    operation.resource(response)
+    chunks, size = [], 0
+    read = getattr(response, 'read1', response.read)
+    while True:
+        operation.check()
+        chunk = read(min(65536, maximum + 1 - size))
+        operation.check()
+        if not chunk:
+            return b''.join(chunks)
+        size += len(chunk)
+        if size > maximum:
+            raise ValueError('Oversized voice response')
+        chunks.append(chunk)
+
+
+def start_session(sdp, environ=os.environ, urlopen=None, limiter=LIMITER, mode='chat', *, quota_checked=False, cancelled=lambda: False, operation=None, request_id=None):
     """Exchange the browser's SDP offer for a GPT-Live session with client delegation."""
+    if operation is None:
+        operation = VoiceOperation(SESSION_SECONDS, cancelled)
+        try:
+            return operation.run(lambda: start_session(sdp, environ, urlopen, limiter, mode,
+                                 quota_checked=quota_checked, operation=operation, request_id=request_id))
+        except (TimeoutError, OSError):
+            raise VoiceError(503, 'VOICE_NETWORK', 'Could not reach OpenAI. Check the connection and try again.') from None
+    operation.check()
     if not isinstance(sdp, str) or not sdp.strip() or len(sdp) > MAX_SDP:
         raise VoiceError(400, 'VOICE_REQUEST', 'An SDP offer is required.')
     if not isinstance(mode, str) or mode not in MODES:
@@ -111,27 +274,29 @@ def start_session(sdp, environ=os.environ, urlopen=urllib.request.urlopen, limit
         raise VoiceError(503, 'VOICE_NOT_CONFIGURED', FAILED)
     key = environ.get('OPENAI_API_KEY', '').strip()
     if not key:
-        raise VoiceError(503, 'VOICE_NOT_CONFIGURED', "Voice isn't set up on this server: OPENAI_API_KEY is missing.")
+        raise VoiceError(503, 'VOICE_NOT_CONFIGURED', "Voice isn't set up on this server.")
     if not quota_checked and not limiter.take():
         raise VoiceError(429, 'VOICE_BUSY', 'Too many voice sessions were started recently. Try again in a few minutes.')
     body = json.dumps({'session': {'model': 'gpt-live-1', 'instructions': MODES[mode], 'delegation': {'type': 'client'}},
                        'transport': {'type': 'webrtc', 'sdp': sdp}}).encode()
-    request = urllib.request.Request(LIVE_SESSIONS_URL, data=body, method='POST', headers={
-        'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'})
+    headers = {'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'}
+    if request_id:
+        headers['X-Request-Id'] = request_id
+    request = urllib.request.Request(LIVE_SESSIONS_URL, data=body, method='POST', headers=headers)
     try:
-        with urlopen(request, timeout=20) as response:
-            raw = response.read(MAX_SDP * 2 + 1)
-            if len(raw) > MAX_SDP * 2:
-                raise ValueError('Oversized voice response')
-            result = json.loads(raw)
+        with (urlopen or _opener(operation))(request, timeout=operation.remaining()) as response:
+            result = json.loads(_read(response, MAX_SDP * 2, operation))
     except urllib.error.HTTPError as error:
         code = ''
         try:
-            code = str(json.loads(error.read(4096)).get('error', {}).get('code') or '')
+            code = str(json.loads(_read(error, 4096, operation)).get('error', {}).get('code') or '')
         except (ValueError, AttributeError, OSError):
             pass
+        finally:
+            error.close()
+        operation.check()
         if error.code in {401, 403}:
-            raise VoiceError(503, 'VOICE_ACCESS', 'OpenAI rejected the voice key. Check OPENAI_API_KEY.') from None
+            raise VoiceError(503, 'VOICE_ACCESS', 'OpenAI could not start the voice session.') from None
         if code == 'insufficient_quota':
             raise VoiceError(503, 'VOICE_QUOTA', 'The OpenAI voice balance is used up.') from None
         if error.code == 429:
@@ -191,8 +356,16 @@ def coach_request(question, history, context=None):
     }
 
 
-def answer(transcript, coach_port, connection=HTTPConnection, context=None):
+def answer(transcript, coach_port, connection=HTTPConnection, context=None, *, cancelled=lambda: False, operation=None, request_id=None):
     """Answer one delegated turn with the Coach's DeepSeek text path (question-bank grounded)."""
+    if operation is None:
+        operation = VoiceOperation(DELEGATE_SECONDS, cancelled)
+        try:
+            return operation.run(lambda: answer(transcript, coach_port, connection, context,
+                                 operation=operation, request_id=request_id))
+        except (TimeoutError, OSError):
+            return {'status': 'error', 'content': FAILED}
+    operation.check()
     turns = _turns(transcript)
     last = max((index for index, turn in enumerate(turns) if turn['role'] == 'user'), default=None)
     if last is None:
@@ -201,16 +374,30 @@ def answer(transcript, coach_port, connection=HTTPConnection, context=None):
     origin = f'http://127.0.0.1:{coach_port}'
     text, outcome = [], None
     try:
-        with closing(connection('127.0.0.1', coach_port, timeout=60)) as coach:
+        coach = (_connection(connection, operation, '127.0.0.1', coach_port, timeout=operation.remaining())
+                 if connection is HTTPConnection else operation.resource(connection('127.0.0.1', coach_port, timeout=operation.remaining())))
+        with closing(coach):
+            operation.check()
             coach.request('POST', '/api/coach', body=body, headers={
-                'Content-Type': 'application/json', 'Accept': 'application/x-ndjson', 'Origin': origin, 'Sec-Fetch-Site': 'same-origin'})
-            response = coach.getresponse()
+                'Content-Type': 'application/json', 'Accept': 'application/x-ndjson', 'Origin': origin, 'Sec-Fetch-Site': 'same-origin',
+                **({'X-Request-Id': request_id} if request_id else {})})
+            response = operation.resource(coach.getresponse())
             if response.status == 503:
                 return {'status': 'unavailable', 'content': UNAVAILABLE}
             if response.status != 200:
                 return {'status': 'error', 'content': FAILED}
-            for line in response:
+            total = 0
+            lines = iter(lambda: response.readline(65537), b'') if hasattr(response, 'readline') else iter(response)
+            for line in lines:
+                operation.check()
+                if len(line) > 65536:
+                    raise ValueError('Oversized voice event')
+                total += len(line)
+                if total > 1024 * 1024:
+                    raise ValueError('Oversized voice delegation')
                 event = json.loads(line) if line.strip() else {}
+                if not isinstance(event, dict):
+                    raise ValueError('Invalid voice event')
                 if event.get('type') == 'delta' and isinstance(event.get('text'), str):
                     text.append(event['text'])
                 elif event.get('type') in {'done', 'error'}:

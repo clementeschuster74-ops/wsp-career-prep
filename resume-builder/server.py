@@ -472,9 +472,29 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.request_body)
             if not isinstance(data, dict):
                 raise ValueError
-            result = (live_voice.start_session(data.get('sdp'), mode=data.get('mode', 'chat'), quota_checked=True) if action == 'session'
-                      else live_voice.answer(data.get('transcript'), self.server.coach_port,
-                                                context=data.get('studentContext')))
+            def disconnected():
+                try:
+                    return bool(select.select([self.connection], [], [], 0)[0]
+                                and not self.connection.recv(1, socket.MSG_PEEK))
+                except OSError:
+                    return True
+            operation = live_voice.VoiceOperation(
+                live_voice.SESSION_SECONDS if action == 'session' else live_voice.DELEGATE_SECONDS,
+                disconnected, self.server.controls.ai_slots.release)
+            # The worker owns this admission until cleanup completes, even when DNS/connect
+            # cannot be interrupted and the caller has already received a deadline response.
+            self.ai_admitted = False
+            try:
+                result = operation.run(lambda: (
+                    live_voice.start_session(data.get('sdp'), mode=data.get('mode', 'chat'), quota_checked=True,
+                                             operation=operation, request_id=self.request_id)
+                    if action == 'session' else
+                    live_voice.answer(data.get('transcript'), self.server.coach_port,
+                                      context=data.get('studentContext'), operation=operation, request_id=self.request_id)))
+            except (OSError, RuntimeError):
+                if action == 'session':
+                    raise live_voice.VoiceError(503, 'VOICE_NETWORK', 'Could not reach OpenAI. Check the connection and try again.') from None
+                result = {'status': 'error', 'content': live_voice.FAILED}
             self.respond(201 if action == 'session' else 200, json.dumps(result).encode())
         except ValueError:
             self.error(400, 'Voice request is invalid.')
