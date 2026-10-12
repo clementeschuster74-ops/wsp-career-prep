@@ -613,7 +613,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.command == 'POST' and not self.read_body(path):
             return
         # The proxied-request slot is taken after the body is read, so slow clients hold only a thread.
-        if path == '/version' or path.startswith(('/api/', '/coach-api/')):
+        if path == '/version' or path.startswith(('/api/', '/coach-api/', '/fonts/')):
             if not self.server.slots.acquire(timeout=1):
                 return self.admission_error(503, 1)
             self.slot_admitted = True
