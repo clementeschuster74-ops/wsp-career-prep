@@ -1,0 +1,20 @@
+Wall Street Prep Interview Prep — third-party notices
+
+This notice inventories included software and fonts. It does not grant rights
+to Wall Street Prep content or replace the applicable third-party licenses.
+
+Inter: /licenses/Inter-OFL.txt
+Source: https://github.com/rsms/inter/blob/master/LICENSE.txt
+Lucide (including its Feather-derived icons): /licenses/Lucide-LICENSE.txt
+Phosphor Icons: /licenses/Phosphor-LICENSE.txt
+SuperDoc: /licenses/SuperDoc-LICENSE.txt
+
+The packaged Resume Builder retains its other third-party notices at
+/resume-builder/THIRD_PARTY_LICENSES.txt and
+/resume-builder/assets/superdoc/THIRD_PARTY_LICENSES.txt.
+The separately licensed DOCX Engine retains its license and notices at
+/resume-builder/assets/superdoc/engine/DOCX-ENGINE-LICENSE.md and
+/resume-builder/assets/superdoc/engine/THIRD_PARTY_NOTICES.
+
+These files preserve the distributed notices. The deployment's applicable
+commercial agreements and source-disclosure obligations require owner review.
