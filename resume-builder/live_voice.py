@@ -25,7 +25,7 @@ import urllib.request
 PROJECT = Path(__file__).resolve().parent.parent
 LIVE_SESSIONS_URL = 'https://api.openai.com/v1/live/sessions'
 MAX_SDP = 64 * 1024
-# Each session is also capped at 75 minutes in the browser; this bounds starts on the public host.
+# Only for callers without gateway admission; the gateway passes quota_checked=True.
 STARTS_PER_WINDOW, WINDOW_SECONDS = 6, 600
 MAX_SPOKEN = 900  # well inside the 500-token limit for session.commentary.append
 
