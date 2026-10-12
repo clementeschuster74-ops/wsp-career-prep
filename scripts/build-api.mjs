@@ -13,6 +13,7 @@ if (!sha) {
 }
 await build({
   configFile: false,
+  publicDir: false,
   define: {
     'process.env.WSP_BUILD_SHA': JSON.stringify(sha),
     'process.env.WSP_BUILD_TIME': JSON.stringify(new Date().toISOString()),
