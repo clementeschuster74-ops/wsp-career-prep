@@ -5,7 +5,7 @@ import { POST as drill } from '../api/drill/index.ts'
 import { GET as drillStatus } from '../api/drill/status.ts'
 import { POST as interview } from '../api/interview.ts'
 import { POST as session } from '../api/session.ts'
-import { askDeepSeekJson, matches } from './deepseek.ts'
+import { askDeepSeekJson, deepseekConfigured, matches } from './deepseek.ts'
 import { drillTurn, type DrillRequest } from './drill.ts'
 import { interviewTurn } from './interview.ts'
 import { sessionTurn, type SessionRequest } from './session.ts'
@@ -205,4 +205,17 @@ test('without a DeepSeek key, drill, study and mock turns answer 503 and make no
   }
   expect(await drillStatus().json()).toEqual({ ai: false })
   expect(fetch).not.toHaveBeenCalled()
+})
+
+test.each([
+  ['1', false],
+  ['true', false],
+  [' YES ', false],
+  ['0', true],
+  ['false', true],
+  ['', true],
+])('AI_DISABLED=%j leaves DeepSeek on: %s', (value, on) => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic-secret')
+  vi.stubEnv('AI_DISABLED', value)
+  expect(deepseekConfigured()).toBe(on)
 })
