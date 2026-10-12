@@ -406,7 +406,7 @@ class AdmissionTests(unittest.TestCase):
                         connection.close()
 
     def test_closing_for_room_takes_the_socket_idle_longest(self):
-        # A connection accepted a moment ago, which has not sent its request yet, must never be the one closed for room.
+        # A connection accepted a moment ago, which has not sent its request yet, is not closed while older idle ones remain.
         def accepted(client):
             with server.active:
                 return client.getsockname() in {s.getpeername() for s in server.active_sockets}
