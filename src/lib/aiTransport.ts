@@ -33,6 +33,10 @@ export async function aiPost<T>(
   }
 }
 
+// Calls still loading the full questions; while any are, later calls load too, so requests leave
+// in the order they were made.
+let loading = 0
+
 // Runs `call` with the full question. A metadata-only question uses the full one when it has
 // already loaded; otherwise it loads its ideal answer first, and the load shares the call's
 // existing total deadline; a failed or late load returns null.
@@ -42,8 +46,9 @@ export function withAnswer<T>(
   call: (question: Question, signal?: AbortSignal) => Promise<T | null>,
   allowed?: () => boolean,
 ): Promise<T | null> {
-  const full = 'a' in x ? x : loadedQuestions.byId?.(x.id)
+  const full = 'a' in x ? x : loading ? undefined : loadedQuestions.byId?.(x.id)
   if (full) return call(full)
+  loading++
   const abort = new AbortController()
   let timer: ReturnType<typeof setTimeout>
   const deadline = new Promise<null>((resolve) => {
@@ -53,6 +58,7 @@ export function withAnswer<T>(
     }, ms)
   })
   const loaded = import('@/data/questions')
+    .finally(() => loading--)
     .then(({ questionById }) => {
       if (abort.signal.aborted || (allowed && !allowed())) return null
       const question = questionById(x.id)
