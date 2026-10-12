@@ -190,6 +190,10 @@ test('voice is opt-in; mute turns off only the mic; end and navigation block lat
   speech.listening = true
   speech.transcript = 'Typed draft plus dictated words'
   root.rerender(<VoiceHarness />)
+  // As the real recognizer does, stopping closes the mic in the same render.
+  speech.stop.mockImplementationOnce(() => {
+    speech.listening = false
+  })
   await user.click(screen.getByRole('button', { name: 'End voice' }))
   const starts = speech.start.mock.calls.length
   act(afterPlayback)
@@ -283,4 +287,23 @@ test('an attachment sits inside the composer', () => {
   expect(screen.getByLabelText('Coach actions').closest('.wsp-composer-more')).not.toHaveAttribute(
     'hidden',
   )
+})
+
+test('dictating, it is a recorder: words as heard (the unsettled ones lighter), Cancel brings the draft back, Stop keeps them', async () => {
+  const user = userEvent.setup()
+  const onChange = vi.fn()
+  const onDictate = vi.fn()
+  const props = { onChange, onDictate, onSend: () => {}, label: 'Message', actions: [] }
+  const { rerender } = render(<AIComposer {...props} value="Draft" />)
+  await user.click(screen.getByRole('button', { name: 'Start dictation' }))
+  rerender(<AIComposer {...props} value="Draft and more wor" interim="more wor" dictating />)
+  expect(screen.getByRole('status')).toHaveTextContent('Listening… Stop to edit, or send.')
+  expect(screen.getByText('more wor')).toHaveClass('wsp-composer-interim')
+  expect(screen.queryByRole('textbox')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
+  await user.click(screen.getByRole('button', { name: 'Cancel dictation' }))
+  expect(onDictate).toHaveBeenCalledTimes(2)
+  expect(onChange).toHaveBeenLastCalledWith('Draft')
+  await user.click(screen.getByRole('button', { name: 'Stop dictation' }))
+  expect(onDictate).toHaveBeenCalledTimes(3)
 })

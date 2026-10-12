@@ -426,11 +426,23 @@ focus to the Coach button.
 
 One shared composer for Ask, Study and Mock interview: a rounded Surface field with an actions
 menu, dictation, hands-free voice ("Talk it through") and send, used the same way in every AI
-mode. The AI Coach's start screen uses it too: Chat's voice button talks live in place, Mock
-interview's opens the setup in voice, and Study has dictation only. It stays attached to the
+mode. The AI Coach's start screen uses it too: voice is just another way to talk, so Chat's voice
+button talks live in place, Study's opens the matching session in voice or otherwise talks live in
+place as Chat's does, and Mock interview's opens the setup in voice. It stays attached to the
 conversation, grows with its input, makes send and stop obvious, and preserves drafts and keyboard
 behavior. Focus shows no ring: the field's border firms from Hairline Hover to Control Border
 (3:1), with the caret in the field.
+
+**Dictation state (the recorder).** Dictating must be unmistakable, as in ChatGPT, while the words
+still appear as they're heard, as in Claude: the browser's recognizer streams them, they reassure
+the student it hears them, and a long spoken answer can be checked before it's sent. The border
+firms to Control Border; "+" (and the mode slot) give way to Cancel, an outlined 44px circle with ✕
+that drops the dictated words and brings the earlier draft back; the field shows the words in Ink,
+with the ones the recognizer may still change in Muted; the controls become a live mic meter (24
+2px Ink bars, newest on the right, a dotted line in silence; driven by the real mic level, never a
+decorative loop), Stop (an outlined circle with a filled square: the words stay and the caret goes
+to the end of the field to edit) and Send (sends now). A visible status line reads "Listening… Stop
+to edit, or send." Nothing about it is red: red stays the "mic off" signal of voice.
 
 **Voice state.** Voice keeps the same pill in the same place, like a call: "+" and the field stay
 (typing still works and Enter sends), and two 44px round controls replace dictate, voice and send.

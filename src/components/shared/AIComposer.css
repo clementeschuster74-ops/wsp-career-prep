@@ -108,9 +108,41 @@
   background: transparent;
   cursor: default;
 }
-.wsp-composer-controls button[aria-pressed='true'] {
-  color: var(--color-level-hard);
-  background: var(--color-row);
+/* Dictating: the recorder. The border firms as on focus; the heard words sit where the field was,
+   the ones still settling in Muted; Cancel and Stop are outlined circles beside a live meter. */
+.ai-composer.wsp-ai-composer[data-recording] {
+  border-color: var(--color-control-border);
+}
+.wsp-composer-heard {
+  min-width: 0;
+  min-height: 44px;
+  max-height: min(192px, 25dvh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 10px 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wsp-composer-interim {
+  color: var(--color-muted);
+}
+:is(.wsp-composer-controls, .wsp-composer-more) :is(.wsp-composer-stop, .wsp-composer-cancel) {
+  border: 1px solid var(--color-control-border);
+}
+.wsp-composer-meter {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 44px;
+}
+.wsp-composer-meter > span {
+  width: 2px;
+  height: calc(2px + var(--level, 0) * 26px);
+  border-radius: 1px;
+  background: var(--color-ink);
 }
 /* The + menu, like the Coach's own: rows of a plain line icon (no outlined circle), a medium
    title and a regular muted line under it, centered together. It rises from the top of the whole
@@ -339,7 +371,7 @@
     grid-template-columns: minmax(0, 1fr);
     padding-left: 8px;
   }
-  .ai-composer.wsp-ai-composer textarea {
+  .ai-composer.wsp-ai-composer :is(textarea, .wsp-composer-heard) {
     grid-column: 1 / -1;
     grid-row: 1;
   }
@@ -351,7 +383,7 @@
     justify-self: end;
   }
   /* With an attachment on top, everything moves down a row. */
-  .ai-composer.wsp-ai-composer:has(> .wsp-composer-attachment) textarea {
+  .ai-composer.wsp-ai-composer:has(> .wsp-composer-attachment) :is(textarea, .wsp-composer-heard) {
     grid-row: 2;
   }
   .wsp-ai-composer:has(> .wsp-composer-attachment) :is(.wsp-composer-more, .wsp-composer-controls) {
