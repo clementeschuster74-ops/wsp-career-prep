@@ -2,12 +2,18 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from http.client import HTTPConnection
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from threading import Event, Lock, Thread
 from unittest.mock import patch
 import io
 import json
+import os
 import random
+import signal
 import socket
+import subprocess
+import sys
 import time
 import unittest
 
@@ -356,6 +362,92 @@ class AdmissionTests(unittest.TestCase):
             self.assertEqual(pending.result()[0], 200)
             drain.result()
             self.assertFalse(server.active_sockets)
+
+    def test_path_parameters_cannot_dodge_paid_admission(self):
+        # The Resume engine routes urlparse(path).path, which drops ';x', so /api/coach;x would run the paid handler.
+        with listener({'AI_IP_CALLS_PER_10MIN': '1'}, EchoHandler) as server:
+            self.assertEqual(call(server, '/api/coach')[0], 200)
+            for path in ('/api/coach;x', '/api/coach%3Bx', '/api/tailor;', '/api/coach-run/start;a', '/coach-api/coach;x'):
+                self.assertEqual(call(server, path)[0], 404, path)
+            self.assertEqual(call(server, '/api/coach')[0], 429)
+
+    def test_idle_sockets_at_the_cap_yield_to_new_requests(self):
+        def get(path):
+            connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
+            try:
+                connection.request('GET', path)
+                response = connection.getresponse()
+                return response.status, response.read()
+            finally:
+                connection.close()
+        with patch.object(WorkspaceHTTPServer, 'max_connections', 2), listener({}, origin='') as server:
+            idle = [socket.create_connection(('127.0.0.1', server.server_port)) for _ in range(2)]
+            try:
+                deadline = time.monotonic() + 2
+                while len(server.active_sockets) < 2 and time.monotonic() < deadline:
+                    time.sleep(.01)
+                self.assertEqual(len(server.active_sockets), 2)
+                self.assertEqual(get('/assets/not-a-deployed-chunk.js')[0], 404)  # Not 503: an idle socket made room.
+                closed = 0
+                for connection in idle:
+                    connection.settimeout(.5)
+                    try:
+                        closed += connection.recv(1) == b''
+                    except TimeoutError:
+                        pass  # Still open.
+                self.assertEqual(closed, 1)  # Exactly one idle socket was closed for it.
+            finally:
+                for connection in idle:
+                    connection.close()
+
+    def test_sigterm_refuses_new_connections_at_once_and_finishes_the_active_request(self):
+        # server.py's own entry point (the local launcher's): serve_forever stops at SIGTERM, so a connection that
+        # arrives during the drain must be refused now, not held in the listen backlog until the drain ends.
+        class Slow(BaseHTTPRequestHandler):
+            def do_GET(self):
+                time.sleep(1.5)
+                self.send_response(200)
+                self.send_header('Content-Length', '2')
+                self.end_headers()
+                self.wfile.write(b'{}')
+            def log_message(self, *_):
+                pass
+        upstream = ThreadingHTTPServer(('127.0.0.1', 0), Slow)
+        Thread(target=upstream.serve_forever, daemon=True).start()
+        with socket.socket() as probe:
+            probe.bind(('127.0.0.1', 0))
+            port = probe.getsockname()[1]
+        stub = str(upstream.server_port)  # Every child port is the stub, never a real service.
+        process = subprocess.Popen([sys.executable, 'server.py', '--port', str(port), '--backend-port', stub, '--coach-port', stub, '--interview-port', stub],
+                                   cwd=Path(__file__).parent, env={'PATH': os.environ.get('PATH', ''), 'WSP_DRAIN_TIMEOUT': '5', 'PYTHONDONTWRITEBYTECODE': '1'},
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        def get():
+            connection = HTTPConnection('127.0.0.1', port, timeout=10)
+            try:
+                connection.request('GET', '/api/bootstrap')
+                return connection.getresponse().status
+            finally:
+                connection.close()
+        try:
+            self.assertIn('WSP workspace:', process.stdout.readline())  # Printed once the listener is bound.
+            with ThreadPoolExecutor(max_workers=1) as worker:
+                pending = worker.submit(get)
+                time.sleep(.3)
+                process.send_signal(signal.SIGTERM)
+                time.sleep(.3)
+                started = time.monotonic()
+                with self.assertRaises(ConnectionRefusedError):
+                    socket.create_connection(('127.0.0.1', port), timeout=3).close()
+                self.assertLess(time.monotonic() - started, 1)
+                self.assertEqual(pending.result(), 200)  # The in-flight request still finishes.
+            self.assertEqual(process.wait(10), 128 + signal.SIGTERM)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+            process.stdout.close()
+            upstream.shutdown()
+            upstream.server_close()
 
 
 if __name__ == '__main__':

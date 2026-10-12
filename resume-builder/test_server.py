@@ -30,7 +30,7 @@ def gateway(origin='', credentials=None, handler=Handler):
     server = WorkspaceHTTPServer(('127.0.0.1', 0), handler, environment={})
     server.public_origin = origin
     server.credentials = credentials
-    server.backend_port, server.coach_port, server.interview_port = 18895, 4194, 18896
+    server.backend_port, server.coach_port, server.interview_port = 1, 2, 3  # Never a real service.
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -54,7 +54,7 @@ def request(port, path='/healthz', headers=None, method='GET'):
 class GatewayTests(unittest.TestCase):
     def test_local_health_reports_routing_without_exposing_hosted_ports(self):
         with gateway() as port:
-            self.assertEqual(json.loads(request(port)[2])['coachPort'], 4194)
+            self.assertEqual(json.loads(request(port)[2])['coachPort'], 2)
         with gateway('https://career.example') as port:
             self.assertNotIn('coachPort', json.loads(request(port)[2]))
 
@@ -266,10 +266,10 @@ class GatewayTests(unittest.TestCase):
                 self.respond(200, str(port or self.server.backend_port).encode())
         with gateway(handler=RoutingHandler) as port:
             for path in ('/api/drill', '/api/drill/status', '/api/session', '/api/interview', '/api/plan', '/api/plan/next', '/api/voice', '/api/voice/status'):
-                self.assertEqual(request(port, path)[2], b'18896')
+                self.assertEqual(request(port, path)[2], b'3')
             for path in ('/api/bootstrap', '/api/voice/transcribe', '/api/pdf', '/api/import'):
-                self.assertEqual(request(port, path)[2], b'18895')
-            self.assertEqual(request(port, '/coach-api/coach')[2], b'4194')
+                self.assertEqual(request(port, path)[2], b'1')
+            self.assertEqual(request(port, '/coach-api/coach')[2], b'2')
 
     def test_proxy_supplies_trusted_loopback_metadata_without_basic_credentials(self):
         upstream = Mock()
@@ -285,7 +285,7 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(body, b'data: connected\n\n')
         args, kwargs = upstream.request.call_args
         self.assertEqual(args[:2], ('POST', '/api/books/resolve-selection'))
-        self.assertEqual(kwargs['headers']['Origin'], 'http://127.0.0.1:4194')
+        self.assertEqual(kwargs['headers']['Origin'], 'http://127.0.0.1:2')
         self.assertEqual(kwargs['headers']['Sec-Fetch-Site'], 'same-origin')
         self.assertNotIn('Authorization', kwargs['headers'])
 

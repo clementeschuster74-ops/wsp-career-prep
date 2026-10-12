@@ -27,8 +27,10 @@ locally and hosted. Navigation and features are described in `README.md` and
   `npm run build && npm run build:single && npm run build:api`.
 - Resume Builder comes from the upstream checkout `~/Desktop/render-deploy-wsp`.
   `scripts/build-resume.mjs` copies its public allowlist, approved assets and notices, then
-  applies asserted integration transforms. The 158 packaged public files are hashed in
-  `resume-builder/manifest.json`.
+  applies asserted integration transforms. The packaged public files are hashed in
+  `resume-builder/manifest.json`; 4 entries (`app.js`, `index.html`, `state.mjs`,
+  `wsp-ats-score.mjs`) do not match their files, as at 57b62a8, and regenerating them needs
+  `npm run build:resume`, an owner decision.
 - Coach comes from the "WSP - HTML" release (revision
   `e99e7d79a6f07fd5727017e08e7309968c20a5ad`). `scripts/build-coach.mjs` verifies the keyless
   standalone artifact's hash before packaging it; `coach/provenance.json` records the hashes.
@@ -61,7 +63,8 @@ DeepSeek is the AI Coach's brain: Chat (the Coach runtime's `/api/coach`), study
 delegation**: it only listens and speaks, and hands each turn back to us for DeepSeek to answer.
 Voice is in the AI Coach's Chat, study sessions and mock interviews, and in the Resume Builder's
 Coach (the same engine and orb, bundled by `npm run build:resume`); Question Bank drills and mock
-setup keep the browser's voice. Gemini live voice was removed; Resume Builder's Gemini dictation and
+setup use the browser's speech recognition, and ElevenLabs reads their replies when configured,
+otherwise the browser's voice (`src/lib/speech.ts:145-259`). Gemini live voice was removed; Resume Builder's Gemini dictation and
 other Gemini features are unchanged.
 
 - **Session start**: the browser engine (`src/lib/liveVoice.ts`) sends its SDP offer to the gateway,
@@ -92,8 +95,8 @@ other Gemini features are unchanged.
   doesn't stop billing, so the idle timeout still applies.
 - **Start admission**: hosted, a session start is a paid gateway call like any other: it takes one
   call from the caller's per-IP bucket and 60 units of the daily budget
-  (`resume-builder/server.py:104`, `resume-builder/server.py:622-633`). The gateway calls
-  `start_session(..., quota_checked=True)` (`resume-builder/server.py:529`), which skips
+  (`resume-builder/server.py:104`, `resume-builder/server.py:643-654`). The gateway calls
+  `start_session(..., quota_checked=True)` (`resume-builder/server.py:548`), which skips
   `live_voice.py`'s own limiter of six starts per 10 minutes (`resume-builder/live_voice.py:29`,
   `resume-builder/live_voice.py:278`); no other production caller uses that limiter.
 
@@ -123,20 +126,22 @@ cannot prove), **C** = needs counsel.
   heap) and Interview API (18896, 64 MiB heap) (`scripts/start-workspace.py:116-122`). Children
   must be ready within 90 s, and any child exit stops the service
   (`scripts/start-workspace.py:54-69`, `scripts/start-workspace.py:127-134`). V
-- **`GET /healthz`** is answered by the gateway with no login (`resume-builder/server.py:421`). It
+- **`GET /healthz`** is answered by the gateway with no login (`resume-builder/server.py:440`). It
   returns 200 as soon as the gateway serves files, even while children are still starting; the
-  body reports each child's readiness and `draining` (`resume-builder/server.py:648-655`). API
-  calls wait up to `WSP_READY_TIMEOUT` for their child (`resume-builder/server.py:275-277`). V
+  body reports each child's readiness and `draining` (`resume-builder/server.py:669-676`). API
+  calls wait up to `WSP_READY_TIMEOUT` for their child (`resume-builder/server.py:289-291`). V
   The live service's health-check path is set in the Render dashboard; `render.yaml:9` only
   describes the Blueprint. R
-- **`GET /version`** is proxied to the Interview API (`resume-builder/server.py:636-637`,
+- **`GET /version`** is proxied to the Interview API (`resume-builder/server.py:657-658`,
   `server/http.ts:74`) and returns `{sha, builtAt}`. Both are baked in when the API is built
   (`scripts/build-api.mjs:3-20`): the SHA from `RENDER_GIT_COMMIT` or `git rev-parse HEAD`, else the
   runtime `RENDER_GIT_COMMIT`, else `development` (`server/http.ts:26-30`). V The image excludes
   `.git` (`.dockerignore:1`) and declares no build `ARG`, so on Render the SHA probably comes from
   the runtime `RENDER_GIT_COMMIT`. R
 - **Shutdown**: on SIGTERM the gateway stops admitting and drains for `WSP_DRAIN_TIMEOUT`
-  (`resume-builder/server.py:279-289`), then children get SIGTERM and, after 10 s, SIGKILL
+  (`resume-builder/server.py:293-303`); hosted, new connections get 503 while it drains
+  (`resume-builder/server.py:245-275`), and `server.py`'s own entry point (the local launcher)
+  refuses them (`resume-builder/server.py:735-738`). Then children get SIGTERM and, after 10 s, SIGKILL
   (`scripts/start-workspace.py:72-89`, `scripts/start-workspace.py:135-144`). V
 
 ### Rollback
@@ -148,7 +153,7 @@ cannot prove), **C** = needs counsel.
 3. **Kill switch**: set `AI_DISABLED=1`. The gateway then answers 503 `ai_unavailable` with
    `Retry-After: 60` to every paid route and to background job-search admission, before anything
    is proxied, and the owner key does not bypass it (`resume-builder/server.py:196-199`,
-   `resume-builder/server.py:622-633`, `resume-builder/server.py:363`). Any of `1`, `true` or `yes`
+   `resume-builder/server.py:643-654`, `resume-builder/server.py:382`). Any of `1`, `true` or `yes`
    (any case, spaces trimmed) works in every service (see the `AI_DISABLED` row below). V
 4. **Soft switch**: set `AI_DAILY_BUDGET=0`. Hosted non-owner paid calls get 503 with
    `Retry-After` until UTC midnight; owner calls still pass, and so does the weight-0
@@ -172,18 +177,18 @@ Read once at process start unless noted. Secret = never log, never commit, never
 | `AI_DAILY_BUDGET` | `resume-builder/server.py:181` | 1000 (0 to 1,000,000) | Gateway-wide weight units per UTC day; weights in `resume-builder/server.py:95-112` | no |
 | `AI_IP_CALLS_PER_10MIN` | `resume-builder/server.py:180` | 60 | Per-IP token bucket of paid calls, refilled continuously (`resume-builder/server.py:209-214`) | no |
 | `WSP_OWNER_KEY` | `resume-builder/server.py:183` | empty (off) | Owner bypass, see below; removed from children (`scripts/start-workspace.py:100`) | yes |
-| `WSP_MAX_REQUESTS` | `resume-builder/server.py:232` | 16 (1 to 64) | Concurrent proxied requests (`/version`, `/api/*`, `/coach-api/*`, `/fonts/*`) and POST body reads (all but the loopback-only, 1 KiB `/_internal/ai-admission`), taken before the body is read (`resume-builder/server.py:613-619`); static GETs are not counted | no |
+| `WSP_MAX_REQUESTS` | `resume-builder/server.py:232` | 16 (1 to 64) | Concurrent proxied requests (`/version`, `/api/*`, `/coach-api/*`, `/fonts/*`) and POST body reads (all but the loopback-only, 1 KiB `/_internal/ai-admission`), taken before the body is read (`resume-builder/server.py:634-640`); static GETs are not counted | no |
 | `WSP_MAX_AI_REQUESTS` | `resume-builder/server.py:193` | 4 (1 to 32) | Concurrent paid calls through the gateway; owner included | no |
 | `WSP_READY_TIMEOUT` | `resume-builder/server.py:233` | 15 s (0 to 90) | How long an API call waits for its child | no |
 | `WSP_DRAIN_TIMEOUT` | `resume-builder/server.py:234` | 10 s (0 to 20) | Shutdown drain | no |
 | `WSP_TRUSTED_PROXY_CIDRS` | `resume-builder/server.py:186-187` | empty | Proxies allowed to vouch for `X-Forwarded-For` (`resume-builder/server.py:148-162`) | no |
 | `AI_MAX_INFLIGHT` | `server/request.ts:82-83` | 8 | Node API AI calls at once; read per request | no |
-| `WSP_INTERNAL_AI_TOKEN` | `resume-builder/server.py:184`; `runtime/resume/job_web_search.py:138` | random per start (`scripts/start-workspace.py:99`) | Authenticates the Resume engine's background admission (`resume-builder/server.py:345-366`) | yes |
+| `WSP_INTERNAL_AI_TOKEN` | `resume-builder/server.py:184`; `runtime/resume/job_web_search.py:138` | random per start (`scripts/start-workspace.py:99`) | Authenticates the Resume engine's background admission (`resume-builder/server.py:364-385`) | yes |
 | `WSP_INTERNAL_GATEWAY_ORIGIN` | `runtime/resume/job_web_search.py:139` | set by the supervisor (`scripts/start-workspace.py:118`) | Where background admission is requested | no |
-| `WSP_PUBLIC_ORIGIN`, `RENDER_EXTERNAL_URL` | `scripts/start-workspace.py:19`; `resume-builder/server.py:697` | none; required hosted | Canonical HTTPS origin; when set, hosted limits apply (`resume-builder/server.py:631`) | no |
+| `WSP_PUBLIC_ORIGIN`, `RENDER_EXTERNAL_URL` | `scripts/start-workspace.py:19`; `resume-builder/server.py:718` | none; required hosted | Canonical HTTPS origin; when set, hosted limits apply (`resume-builder/server.py:652`) | no |
 | `WORKSPACE_PUBLIC_ACCESS` | `resume-builder/server.py:91`; `scripts/start-workspace.py:23` | unset | `true` turns off the login | no |
-| `WORKSPACE_USERNAME`, `WORKSPACE_PASSWORD` | `resume-builder/server.py:88` | empty | Optional Basic login, constant-time compare (`resume-builder/server.py:429`); removed from children | password: yes |
-| `PORT` | `scripts/start-workspace.py:25`; `resume-builder/server.py:691`; `scripts/serve-api.mjs:6`; `runtime/resume/deployment.py:7` | 10000 hosted, 18897 local gateway, 18896 API | Listener port | no |
+| `WORKSPACE_USERNAME`, `WORKSPACE_PASSWORD` | `resume-builder/server.py:88` | empty | Optional Basic login, constant-time compare (`resume-builder/server.py:448`); removed from children | password: yes |
+| `PORT` | `scripts/start-workspace.py:25`; `resume-builder/server.py:712`; `scripts/serve-api.mjs:6`; `runtime/resume/deployment.py:7` | 10000 hosted, 18897 local gateway, 18896 API | Listener port | no |
 | `DEEPSEEK_API_KEY` | `server/deepseek.ts:16`; `runtime/coach/scripts/serve-dist.mjs:90`; `runtime/resume/ai_service.py:1118-1119` | none | All text AI | yes |
 | `DRILL_MODEL` | `server/drill.ts:79` | DeepSeek flash | Drill model | no |
 | `OPENAI_API_KEY` | `resume-builder/live_voice.py:275`; `runtime/resume/ai_service.py:1124` | none | GPT-Live voice. Removed from children hosted (`scripts/start-workspace.py:100`), so the Resume OpenAI fallback runs only locally | yes |
@@ -212,19 +217,19 @@ code reads `NODE_ENV`.
 3. The app then sends it as `X-WSP-Owner` only on same-origin POSTs to paid paths, with
    `redirect: 'error'` (`src/lib/ownerFetch.ts:3-21`). Blocked storage or no key sends the request
    without it (`src/lib/ownerFetch.ts:23-25`).
-4. The gateway accepts exactly one such header (`resume-builder/server.py:630`) and compares
+4. The gateway accepts exactly one such header (`resume-builder/server.py:651`) and compares
    SHA-256 digests with `hmac.compare_digest`, which is constant-time and hides the length; an
    empty server value never matches (`resume-builder/server.py:200`).
 5. **Bypasses** the per-IP bucket and the daily budget for hosted, non-background paid calls
    (`resume-builder/server.py:201-202`).
 6. **Does not bypass** `AI_DISABLED` (`resume-builder/server.py:198`), `WSP_MAX_AI_REQUESTS`
-   (`resume-builder/server.py:625-626`), `WSP_MAX_REQUESTS` (`resume-builder/server.py:615-618`), body
-   caps (`resume-builder/server.py:317`), the Node `AI_MAX_INFLIGHT` cap, or background job
-   search admission (`resume-builder/server.py:363`). A wrong key raises no error; normal limits
+   (`resume-builder/server.py:646-647`), `WSP_MAX_REQUESTS` (`resume-builder/server.py:636-639`), body
+   caps (`resume-builder/server.py:336`), the Node `AI_MAX_INFLIGHT` cap, or background job
+   search admission (`resume-builder/server.py:382`). A wrong key raises no error; normal limits
    apply.
 7. **Not forwarded or logged**: the proxy's header allowlist leaves it out
-   (`resume-builder/server.py:553`), and the request log has no headers or bodies
-   (`resume-builder/server.py:395-400`).
+   (`resume-builder/server.py:572`), and the request log has no headers or bodies
+   (`resume-builder/server.py:414-419`).
 8. **Rotate** by changing `WSP_OWNER_KEY` and redeploying, then setting the new value in each
    browser. The old value stops working when the new process starts.
 
@@ -249,14 +254,14 @@ hard cap, and where, is R:
 | --- | --- | --- |
 | Instance memory | 512 MiB (live service, per this document); `render.yaml` says `plan: free` | "Repository and hosting" above; `render.yaml:5`; R for the live plan |
 | Node heaps | Coach and Interview API: `--max-old-space-size=64 --max-semi-space-size=4` | `scripts/start-workspace.py:119`, `scripts/start-workspace.py:121` |
-| Proxied requests | `WSP_MAX_REQUESTS` 16 (POST bodies included, so at most 16 sit in memory, apart from the loopback-only 1 KiB internal admission); each further one waits 1 s on its own, then gets JSON 503 `ai_unavailable` with `Retry-After: 1`. Under saturation Resume fonts and API calls fail fast rather than queue | `resume-builder/server.py:613-619`, `resume-builder/server.py:304-308` |
-| Accepted sockets | 128 per gateway (class constant, no env var); the next gets a raw HTTP/1.0 503 for any path | `resume-builder/server.py:226`, `resume-builder/server.py:241-256` |
+| Proxied requests | `WSP_MAX_REQUESTS` 16 (POST bodies included, so at most 16 sit in memory, apart from the loopback-only 1 KiB internal admission); each further one waits 1 s on its own, then gets JSON 503 `ai_unavailable` with `Retry-After: 1`. Under saturation Resume fonts and API calls fail fast rather than queue | `resume-builder/server.py:634-640`, `resume-builder/server.py:323-327` |
+| Accepted sockets | 128 per gateway (class constant, no env var). At the cap a new connection closes one whose request has not been read yet (normally one that has sent nothing); only when all 128 have a request being handled does the next get a raw HTTP/1.0 503 for any path. Idle sockets time out after 20 s | `resume-builder/server.py:226`, `resume-builder/server.py:242-276`, `resume-builder/server.py:307-310` |
 | Listen backlog | 128 (gateway and Resume engine) | `resume-builder/server.py:225`; `runtime/resume/server.py:271` |
 | Paid AI at once | gateway 4; Node API 8; Resume provider slots 8; voice transport 4 | `resume-builder/server.py:193`; `server/request.ts:82-85`; `runtime/resume/provider_guard.py:18`; `resume-builder/live_voice.py:107` |
-| Large uploads | over 1 MiB: one at a time (others get 503); spooled to a temp file except `/api/import`, which is read into memory | `resume-builder/server.py:320-336` |
+| Large uploads | over 1 MiB: one at a time (others get 503); spooled to a temp file except `/api/import`, which is read into memory | `resume-builder/server.py:339-355` |
 | Gateway body caps | 32 MiB default; `/api/voice/transcribe` 6 MiB; `/coach-api/*` 128 KiB (`.../generate` 8 KiB); Node API routes 1 MiB; `/api/job-watch` 4 KiB; internal 1 KiB | `resume-builder/server.py:31`, `resume-builder/server.py:132-145` |
 | Child body caps | Node API 1 MiB; Coach 128 KiB; reports 8 KiB; DOCX 15 MiB; voice SDP 64 KiB | `server/request.ts:87-88`; `runtime/coach/scripts/deepseek-coach.mjs:251`; `runtime/coach/scripts/serve-dist.mjs:39`; `runtime/resume/docs_service.py:24`; `resume-builder/live_voice.py:27` |
-| Gateway timeouts | client socket 20 s; upstream proxy 600 s; child readiness 15 s; startup 90 s | `resume-builder/server.py:257`; `resume-builder/server.py:552`; `resume-builder/server.py:233`; `scripts/start-workspace.py:54` |
+| Gateway timeouts | client socket 20 s; upstream proxy 600 s; child readiness 15 s; startup 90 s | `resume-builder/server.py:270`; `resume-builder/server.py:571`; `resume-builder/server.py:233`; `scripts/start-workspace.py:54` |
 | Child server timeouts | Interview API: request 30 s, headers 15 s. Coach: keep-alive 5 s, headers 10 s, request 15 s | `scripts/serve-api.mjs:10-11`; `runtime/coach/scripts/serve-dist.mjs:737-739` |
 | Provider timeouts | DeepSeek 75 s (drill 28 s); ElevenLabs 28 s; Coach provider 120 s; Brave 15 s; reports upstream 12 s; voice start 20 s, delegate 60 s; Gemini 45 s | `server/deepseek.ts:95`, `server/deepseek.ts:170`; `server/voice.ts:23`; `runtime/coach/scripts/deepseek-coach.mjs:2124`; `runtime/coach/scripts/coach-web-search.mjs:30`; `runtime/coach/scripts/serve-dist.mjs:41`; `resume-builder/live_voice.py:106`; `runtime/resume/voice_service.py:42`, `runtime/resume/job_web_search.py:180` |
 | Document rendering | one shared render slot; 5 s wait for it; 80 s per DOCX render (PDF or page image), 30 s per Resume Builder snapshot for the Coach | `runtime/resume/resume_vision.py:13`, `runtime/resume/resume_vision.py:59`; `runtime/resume/docs_service.py:153`, `runtime/resume/docs_service.py:161` |
@@ -276,15 +281,19 @@ hard cap, and where, is R:
   One instance is assumed. R
 - **Probably one shared bucket.** With `WSP_TRUSTED_PROXY_CIDRS` unset, the client IP is the TCP
   peer and `X-Forwarded-For` is ignored (`resume-builder/server.py:148-154`,
-  `resume-builder/server.py:628-629`). V On Render the peer is the platform's proxy, so all
+  `resume-builder/server.py:649-650`). V On Render the peer is the platform's proxy, so all
   visitors likely share one 60-call bucket; Render's proxy address ranges would be needed to fix
   that. R
+- **Classified by exact path.** Paid routes are matched on the decoded path, so `/api/` and
+  `/coach-api/` paths with `;` parameters get 404 (`resume-builder/server.py:632-633`): the Resume
+  engine ignores such parameters (`runtime/resume/server.py:469`) and they would otherwise skip
+  admission. V
 
 ### Data and providers
 
 | Provider and host | Receives | Trigger | Where the data lives locally | Retention |
 | --- | --- | --- | --- | --- |
-| DeepSeek `api.deepseek.com/chat/completions` (Interview API) | Question, model answer, the candidate's answer or transcript and conversation history (drills, study sessions, mock interviews, plan, next step); a fixed `user_id` of `wsp_local`, no per-person ID | `server/deepseek.ts:10`, `server/deepseek.ts:49` | `localStorage['question-progress']` (`src/data/progress.ts:176`) | Gateway and Node logs hold route, status, time and token counts only (`resume-builder/server.py:395-397`, `server/request.ts:65-72`). DeepSeek's own retention: not in code, C |
+| DeepSeek `api.deepseek.com/chat/completions` (Interview API) | Question, model answer, the candidate's answer or transcript and conversation history (drills, study sessions, mock interviews, plan, next step); a fixed `user_id` of `wsp_local`, no per-person ID | `server/deepseek.ts:10`, `server/deepseek.ts:49` | `localStorage['question-progress']` (`src/data/progress.ts:176`) | Gateway and Node logs hold route, status, time and token counts only (`resume-builder/server.py:414-416`, `server/request.ts:65-72`). DeepSeek's own retention: not in code, C |
 | DeepSeek (Coach) | Typed message (up to 4,000 characters), up to 40 history messages, question contexts, memory summaries, student context of up to 3,000 characters with name, target bank, goals, progress and weak questions; notes for note clean-up | `runtime/coach/scripts/deepseek-coach.mjs:50`, `runtime/coach/scripts/deepseek-coach.mjs:257-264`; `src/lib/coachContext.ts:18`, `src/lib/coachContext.ts:44-45` | IndexedDB `wspCoach.v1` (`src/data/coachChats.ts:8`) | C |
 | DeepSeek (Resume) `{DEEPSEEK_BASE_URL}/responses` | Resume text and page images with contact details masked | `runtime/resume/ai_service.py:1114-1123`; `runtime/resume/ai_privacy.py:1-9` | Browser keys such as `ai-resume-builder:team-demo:v1` (`resume-builder/app/state.mjs:5`) and `wsp-recruiting-crm:v1` (`resume-builder/app/crm-state.mjs:1`) | Render temp directories are deleted after each job (`runtime/resume/render_process.py:48`); DeepSeek's retention C |
 | OpenAI GPT-Live `api.openai.com/v1/live/sessions`, then WebRTC | The gateway sends the SDP offer and instructions. **Microphone audio goes from the browser straight to OpenAI**; OpenAI returns transcripts and speaks the app's replies | `resume-builder/live_voice.py:26`; `src/lib/liveVoice.ts:203`, `src/lib/liveVoice.ts:217`; CSP `connect-src` (`resume-builder/server.py:35`) | Transcripts become the screen's saved conversation | API abuse logs up to 30 days; Realtime-specific retention unconfirmed, R |
@@ -294,10 +303,10 @@ hard cap, and where, is R:
 | Brave `api.search.brave.com` | The typed Coach message only, as the query (up to 2,000 characters), only when Web Search is on | `runtime/coach/scripts/coach-web-search.mjs:3-18`, `runtime/coach/scripts/coach-web-search.mjs:25-29` | none | C |
 | Browser speech recognition (Chrome, Edge, Safari) | Microphone audio, sent to the browser vendor's recognizer (Chrome: likely Google) | `src/lib/speech.ts:4-5` | none | Vendor-side, R |
 | Google Fonts | Visitor IP and user agent on page load | `index.html:10-13` | none | C |
-| Report a problem: `/coach-api/question-reports` to `WSP_QUESTION_REPORTS_UPSTREAM` | Question number, reason, note (up to 500 characters), a random pseudonym | `resume-builder/server.py:639-641`; `src/components/questions/ReportProblem.tsx:19-21`, `src/components/questions/ReportProblem.tsx:66` | `localStorage['wsp-report-pseudonym']` | The gateway forwards only allowlisted headers (`resume-builder/server.py:553`); the Coach sets `x-forwarded-for` to its socket peer, the gateway's loopback address (`runtime/coach/scripts/serve-dist.mjs:288`). Upstream retention C |
+| Report a problem: `/coach-api/question-reports` to `WSP_QUESTION_REPORTS_UPSTREAM` | Question number, reason, note (up to 500 characters), a random pseudonym | `resume-builder/server.py:660-662`; `src/components/questions/ReportProblem.tsx:19-21`, `src/components/questions/ReportProblem.tsx:66` | `localStorage['wsp-report-pseudonym']` | The gateway forwards only allowlisted headers (`resume-builder/server.py:572`); the Coach sets `x-forwarded-for` to its socket peer, the gateway's loopback address (`runtime/coach/scripts/serve-dist.mjs:288`). Upstream retention C |
 
 Server logs: one JSON line per API request (id, route, status, ms, provider), never bodies,
-queries or documents (`resume-builder/server.py:392-400`). Render's log retention: R. The only
+queries or documents (`resume-builder/server.py:411-419`). Render's log retention: R. The only
 user data control in the main app is Progress export, import and reset
 (`src/components/report/ProgressMenu.tsx:3`).
 
@@ -325,7 +334,7 @@ For counsel. Facts are tagged V; rules and provider practices R; the decision C.
   question. V / C
 - **superdoc is AGPL-3.0** (`runtime/resume/package-lock.json:2849-2853`) and is shipped: its
   files under `resume-builder/app/assets/superdoc/` are served at
-  `/resume-builder/assets/superdoc/` (`resume-builder/server.py:664-665`). `@superdoc/docx-engine`
+  `/resume-builder/assets/superdoc/` (`resume-builder/server.py:685-686`). `@superdoc/docx-engine`
   0.15.0 is under a proprietary license (`runtime/resume/package-lock.json:673-677`,
   `resume-builder/app/assets/superdoc/engine/DOCX-ENGINE-LICENSE.md:1`). `public/NOTICE.txt:20`
   says the source-disclosure obligations need owner review. No source offer or license link in the
@@ -335,9 +344,10 @@ For counsel. Facts are tagged V; rules and provider practices R; the decision C.
   accessibility section marked "counsel review required before publication" (`coach/index.html`);
   the Resume Builder has skip links. V / C
 - **Microphone permission**: `Permissions-Policy: microphone=(self)`
-  (`resume-builder/server.py:487`); no explanation before the browser prompt. V
-- **Possibly misleading copy**: the note editor says the note is "Private to you" while the Coach
-  sends it to DeepSeek (`src/components/questions/QuestionDetail.tsx:831`). V / C
+  (`resume-builder/server.py:506`); no explanation before the browser prompt. V
+- **Possibly misleading copy**: the note editor says "Private to you and saved on this device. The
+  Coach sees it when you practice this question." The Coach sends it to DeepSeek, a third party the
+  copy does not name (`src/components/questions/QuestionDetail.tsx:831`). V / C
 - **No affiliation or content-ownership statement** found. V / C
 
 ### Pending approvals

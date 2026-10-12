@@ -236,14 +236,27 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
         self.draining = Event()
         self.active = Condition()
         self.active_sockets = set()
+        self.idle_sockets = set()  # Accepted, request not parsed yet.
         super().__init__(address, handler)
 
     def process_request(self, request, client_address):
-        # No request slot here: an idle socket must never make a static file wait or 503.
+        # No request slot here, and at the cap a socket whose request is not parsed yet (normally one that sent nothing)
+        # yields its place: idle sockets never make a static file wait or 503. A parsed request is never closed for room.
         with self.active:
-            admitted = not self.draining.is_set() and len(self.active_sockets) < self.max_connections
+            admitted = not self.draining.is_set()
+            if admitted and len(self.active_sockets) >= self.max_connections:
+                idle = next(iter(self.idle_sockets), None)
+                admitted = idle is not None
+                if admitted:
+                    self.active_sockets.discard(idle)
+                    self.idle_sockets.discard(idle)
+                    try:
+                        idle.shutdown(socket.SHUT_RDWR)  # Its handler reads EOF and exits.
+                    except OSError:
+                        pass
             if admitted:
                 self.active_sockets.add(request)
+                self.idle_sockets.add(request)
         if not admitted:
             request_id = uuid.uuid4().hex
             body = json.dumps({'error': 'ai_unavailable', 'requestId': request_id}).encode()
@@ -264,6 +277,7 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
     def release_request(self, request):
         with self.active:
             self.active_sockets.discard(request)
+            self.idle_sockets.discard(request)
             self.active.notify_all()
 
     def process_request_thread(self, request, client_address):
@@ -290,6 +304,11 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def parse_request(self):
+        with self.server.active:
+            self.server.idle_sockets.discard(self.connection)  # Parsed from here on; never closed for room.
+        return super().parse_request()
+
     def send_error(self, code, message=None, explain=None):
         self.request_id = getattr(self, 'request_id', uuid.uuid4().hex)
         self.error(code, 'Request could not be processed.')
@@ -610,6 +629,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(401, json.dumps({'error': {'code': 'AUTH_REQUIRED', 'message': 'Sign in to this workspace.'}, 'requestId': self.request_id}).encode(), authenticate=True)
         if any(segment in {'.', '..'} for segment in path.split('/')):
             return self.error(403, 'Invalid asset or endpoint path.')
+        if ';' in path and path.startswith(('/api/', '/coach-api/')):
+            return self.error(404, 'Unknown endpoint.')  # The Resume engine drops ;params, which would dodge paid-route admission.
         # Proxied requests and every other body read take a slot, so at most WSP_MAX_REQUESTS bodies sit in memory;
         # static GETs never wait for one.
         if self.command == 'POST' or path == '/version' or path.startswith(('/api/', '/coach-api/', '/fonts/')):
@@ -712,5 +733,6 @@ if __name__ == '__main__':
     try:
         server.serve_forever()
     finally:
+        server.socket.close()  # Nothing accepts now: refuse new connections instead of holding them through the drain.
         server.drain()
         server.server_close()

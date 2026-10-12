@@ -66,8 +66,9 @@ reload, Back and shared links work. Voice first, typing always available.
 - Progress, conversations and interviews live in the browser (`localStorage`); no sign-in yet.
   Accounts, a database and access control are future work.
 - AI (DeepSeek for scoring, tutoring, mocks and the Coach; OpenAI GPT-Live for live voice;
-  ElevenLabs for spoken interview audio) runs server-side only. Without keys the app falls back
-  to rule-based scoring and scripted replies.
+  ElevenLabs for spoken replies; Gemini for Resume dictation and job search; Brave for Coach web
+  search) uses keys held on the server only; live-voice audio streams from the browser straight to
+  OpenAI. Without keys the app falls back to rule-based scoring and scripted replies.
 - Locked content: question prompts, answers, IDs, classifications, difficulty, order and
   relationships never change.
 - Locked meanings: Mastered, Starred and Weak are the student's own tags, never derived from or
