@@ -220,3 +220,12 @@ test('an attempt made while an earlier one loads the answers starts its request 
     'Second answer',
   ])
 })
+
+test('once the full questions have loaded, a reset still prevents the paid attempt', async () => {
+  const fetch = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => ({ ok: false }))
+  vi.stubGlobal('fetch', fetch)
+  const { aiAttempt } = await import('./drillAI')
+  await import('@/data/questions')
+  expect(await aiAttempt(info, turn, () => false)).toBeNull()
+  expect(fetch).not.toHaveBeenCalled()
+})
