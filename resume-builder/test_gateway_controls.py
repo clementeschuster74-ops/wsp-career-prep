@@ -2,7 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from http.client import HTTPConnection
-from threading import Event, Thread
+from threading import Event, Lock, Thread
 from unittest.mock import patch
 import io
 import json
@@ -73,7 +73,16 @@ class AdmissionTests(unittest.TestCase):
             def __radd__(self, other):
                 time.sleep(.002)  # Forces a thread switch inside the check-and-spend.
                 return int(other) + int(self)
+        class YieldingLock:  # Switches threads at every release, so a check and a spend under separate locks interleave.
+            def __init__(self):
+                self.lock = Lock()
+            def __enter__(self):
+                self.lock.acquire()
+            def __exit__(self, *_):
+                self.lock.release()
+                time.sleep(.001)
         controls = GatewayControls({'AI_DAILY_BUDGET': '5'}, clock=lambda: 0, wall=lambda: 0)
+        controls.lock = YieldingLock()
         with ThreadPoolExecutor(max_workers=16) as workers:
             statuses = list(workers.map(lambda i: controls.admit(f'198.51.100.{i}', SlowWeight(1), hosted=True)[0], range(32)))
         self.assertEqual(statuses.count(200), 5)
@@ -291,13 +300,29 @@ class AdmissionTests(unittest.TestCase):
             idle = [socket.create_connection(('127.0.0.1', server.server_port)) for _ in range(3)]
             try:
                 self.assertEqual(get(server, '/assets/not-a-deployed-chunk.js')[0], 404)  # Idle sockets hold no slot.
-                pending = worker.submit(get, server, '/version')
-                self.assertTrue(entered.wait(1))
-                self.assertEqual(get(server, '/assets/not-a-deployed-chunk.js')[0], 404)  # A busy proxy blocks no static file.
+                for path in ('/version', '/fonts/x', '/coach-api/coach'):
+                    entered.clear(), finish.clear()
+                    pending = worker.submit(get, server, path)
+                    self.assertTrue(entered.wait(1), path)
+                    self.assertEqual(get(server, '/assets/not-a-deployed-chunk.js')[0], 404)  # A busy proxy blocks no static file.
+                    status, body = get(server, '/version')
+                    self.assertEqual((status, json.loads(body)['error']), (503, 'ai_unavailable'), path)  # The proxied cap still holds.
+                    finish.set()
+                    self.assertEqual(pending.result()[0], 200, path)
+                # A stalled body on any path holds a slot, so no more than WSP_MAX_REQUESTS bodies are buffered.
+                port = server.server_port
+                stalled = socket.create_connection(('127.0.0.1', port))
+                idle.append(stalled)
+                stalled.sendall(f'POST /not-an-endpoint HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nOrigin: http://127.0.0.1:{port}\r\n'
+                                'Content-Type: application/json\r\nContent-Length: 100\r\n\r\n{'.encode())
+                deadline = time.monotonic() + 2
+                while server.slots._value and time.monotonic() < deadline:
+                    time.sleep(.01)
                 status, body = get(server, '/version')
-                self.assertEqual((status, json.loads(body)['error']), (503, 'ai_unavailable'))  # The proxied cap still holds.
-                finish.set()
-                self.assertEqual(pending.result()[0], 200)
+                self.assertEqual((status, json.loads(body)['error']), (503, 'ai_unavailable'))
+                self.assertEqual(get(server, '/assets/not-a-deployed-chunk.js')[0], 404)
+                stalled.close()
+                self.assertEqual(get(server, '/version')[0], 200)  # Every slot came back.
             finally:
                 finish.set()
                 for connection in idle:
