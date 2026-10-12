@@ -1,4 +1,4 @@
-import { askDeepSeekJson, DEEPSEEK_MODELS, transcript, type Turn } from './deepseek.js'
+import { askDeepSeekJson, data, DEEPSEEK_MODELS, transcript, type Turn } from './deepseek.js'
 
 // The drill's "brain": one interviewer who asks a single question, judges each answer against its
 // key points, coaches one retry when the answer falls short, and closes with a spoken debrief. It
@@ -63,7 +63,7 @@ function questionBlock(q: QuestionIn) {
     ...must.map((p, i) => `${i}. ${p}`),
     trap ? `Common trap: ${trap.replace(/^Watch out:\s*/i, '')}` : '',
     typeof q.note === 'string' && q.note.trim()
-      ? `The student's own note on this question (context for coaching; never score it): ${q.note.slice(0, 2000)}`
+      ? `The student's own note on this question (context for coaching; never score it): ${data(q.note.slice(0, 2000))}`
       : '',
   ]
     .filter(Boolean)
@@ -125,7 +125,7 @@ Return:
         : `Close the drill with a spoken debrief. React to this answer first and whether it improved on the first try, then say what they nailed and at most ONE thing to tighten, named plainly now that the drill is over. Only name something that's really in their answer: if there's nothing real to tighten, say it's solid and don't invent a flaw. Warm but honest.`
       : `If strong: brief, specific praise and a one-line debrief; the drill ends. If partial or wrong: react to what they got right (or say "Not quite" if nothing), give exactly ONE pointer, in one sentence, toward the single most important gap (one gap only, never two joined with "and"; when several things are missing, pick the most important and don't hint at the rest); point to where to look, not what's there: don't name the missing term, example, or idea, and don't state the answer; and ask for the whole answer again from the top, making clear it's a full redo, not a follow-up question (for example, "Give me the whole answer again, start to finish."). If non_answer: one short, easy line like "No problem, let's try that again." (the app then repeats the question).`
   }`,
-      `${q}\n\nConversation so far:\n${transcript(req.history)}\n\nCandidate's answer (transcript): ${req.answer}`,
+      `${q}\n\nConversation so far:\n${transcript(req.history)}\n\nCandidate's answer (transcript): ${data(req.answer)}`,
       {
         type: 'object',
         properties: {
@@ -139,8 +139,8 @@ Return:
               ...(fragmentable ? ['fragment'] : []),
             ],
           },
-          results: { type: 'array', items: RESULT },
-          notes: { type: 'array', items: { type: 'string' } },
+          results: { type: 'array', minItems: count, maxItems: count, items: RESULT },
+          notes: { type: 'array', minItems: count, maxItems: count, items: { type: 'string' } },
           fell_into_trap: { type: 'boolean' },
           takeaway: { type: 'string' },
           missed: { type: 'array', items: { type: 'string' } },
@@ -168,7 +168,7 @@ Return:
   return ask<{ reply: string; off_topic: boolean; wants_retry: boolean }>(
     `The drill is scored. The student is now talking with you about this one question. Your job is to help them answer THIS question well: clarify a missed point, explain the idea behind it briefly, or suggest how to phrase it. Keep replies under 70 words, and when it fits, invite them to try the answer again.
 Set off_topic if their message is about something beyond answering this question (a broader topic, another question, or unrelated). Then reply briefly and steer back to this question. Set wants_retry if they're asking to try the question again.`,
-    `${q}\n\nHow they did: ${req.points.map((p) => `${p.point} (${p.result})`).join('; ')}\n\nConversation so far:\n${transcript(req.history)}\n\nStudent: ${req.text}`,
+    `${q}\n\nHow they did: ${req.points.map((p) => `${p.point} (${p.result})`).join('; ')}\n\nConversation so far:\n${transcript(req.history)}\n\nStudent: ${data(req.text)}`,
     {
       type: 'object',
       properties: {

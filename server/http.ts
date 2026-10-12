@@ -1,0 +1,134 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
+import { randomUUID } from 'node:crypto'
+import { POST as drill } from '../api/drill/index.js'
+import { GET as drillStatus } from '../api/drill/status.js'
+import { POST as session } from '../api/session.js'
+import { POST as interview } from '../api/interview.js'
+import { POST as plan } from '../api/plan.js'
+import { POST as planNext } from '../api/plan/next.js'
+import { POST as voice } from '../api/voice/index.js'
+import { GET as voiceStatus } from '../api/voice/status.js'
+
+export const routes = new Map<string, [string, (request: Request) => Response | Promise<Response>]>(
+  [
+    ['/api/drill', ['POST', drill]],
+    ['/api/drill/status', ['GET', drillStatus]],
+    ['/api/session', ['POST', session]],
+    ['/api/interview', ['POST', interview]],
+    ['/api/plan', ['POST', plan]],
+    ['/api/plan/next', ['POST', planNext]],
+    ['/api/voice', ['POST', voice]],
+    ['/api/voice/status', ['GET', voiceStatus]],
+  ],
+)
+const buildSHA = process.env.WSP_BUILD_SHA || process.env.RENDER_GIT_COMMIT || ''
+export const version = {
+  sha: /^[a-f\d]{40}$/i.test(buildSHA) ? buildSHA : 'development',
+  builtAt: process.env.WSP_BUILD_TIME || null,
+}
+
+// Shared by the packaged listener and Vite; unknown paths remain available to the workspace proxy.
+export async function handleNode(request: IncomingMessage, response: ServerResponse, port: number) {
+  const supplied = request.headers['x-request-id']
+  const id =
+    typeof supplied === 'string' && /^[a-f\d-]{36}$/i.test(supplied) ? supplied : randomUUID()
+  const start = performance.now()
+  const route = routes.get(request.url ?? '')
+  const log = (status: number) =>
+    console.info(
+      JSON.stringify({
+        id,
+        route: route ? request.url : 'unknown',
+        status,
+        ms: Math.round(performance.now() - start),
+        provider: 'none',
+        inputTokens: 0,
+        outputTokens: 0,
+        cacheTokens: 0,
+      }),
+    )
+  const reply = (status: number, value: Record<string, unknown>) => {
+    response.writeHead(status, {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+      'X-Request-Id': id,
+    })
+    response.end(JSON.stringify(status >= 400 ? { ...value, requestId: id } : value))
+    if (request.url?.startsWith('/api/')) log(status)
+  }
+  const host = request.headers.host
+  const allowed = [`127.0.0.1:${port}`, `localhost:${port}`]
+  if (
+    !host ||
+    !allowed.includes(host) ||
+    (request.headers.origin && request.headers.origin !== `http://${host}`) ||
+    request.headers['sec-fetch-site'] === 'cross-site'
+  )
+    return reply(403, { error: 'forbidden' })
+  if (request.url === '/healthz' && request.method === 'GET')
+    return reply(200, { ok: true, service: 'wsp-interview-api' })
+  if (request.url === '/version' && request.method === 'GET') return reply(200, version)
+  if (!route) return reply(404, { error: 'not_found' })
+  if (request.method !== route[0]) return reply(405, { error: 'method_not_allowed' })
+  const abort = new AbortController()
+  const disconnected = () => {
+    if (!response.writableFinished) abort.abort()
+  }
+  request.once('aborted', disconnected)
+  response.once('close', disconnected)
+  try {
+    let body: string | undefined
+    if (request.method === 'POST') {
+      if (request.headers['content-type']?.split(';')[0] !== 'application/json')
+        return reply(415, { error: 'bad_request' })
+      const chunks: Buffer[] = []
+      let size = 0
+      for await (const chunk of request) {
+        size += chunk.length
+        if (size > 1024 * 1024) return reply(413, { error: 'bad_request' })
+        chunks.push(chunk)
+      }
+      body = Buffer.concat(chunks).toString('utf8')
+      let parsed: unknown
+      try {
+        parsed = JSON.parse(body)
+      } catch {
+        return reply(400, { error: 'bad_request' })
+      }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
+        return reply(400, { error: 'bad_request' })
+    }
+    const headers = new Headers()
+    for (const [key, value] of Object.entries(request.headers))
+      if (value !== undefined) headers.set(key, Array.isArray(value) ? value.join(', ') : value)
+    headers.set('X-Request-Id', id)
+    const result = await route[1](
+      new Request(`http://${host}${request.url}`, {
+        method: request.method,
+        headers,
+        body,
+        signal: abort.signal,
+      }),
+    )
+    response.writeHead(result.status, {
+      ...Object.fromEntries(result.headers),
+      'x-request-id': id,
+      'cache-control': 'no-store',
+    })
+    if (result.body)
+      await pipeline(
+        Readable.fromWeb(result.body as import('node:stream/web').ReadableStream),
+        response,
+      )
+    else response.end()
+    if (request.method === 'GET') log(result.status)
+  } catch {
+    if (!response.headersSent && !response.destroyed) reply(502, { error: 'ai_unavailable' })
+    else response.destroy()
+  } finally {
+    request.removeListener('aborted', disconnected)
+    response.removeListener('close', disconnected)
+  }
+}
