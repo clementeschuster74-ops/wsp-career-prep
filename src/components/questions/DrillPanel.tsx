@@ -138,8 +138,8 @@ export function DrillPanel({
   // One student turn, from any mode. Returns what the interviewer says next, and whether the
   // drill just finished (results are for reading, so voice mode steps aside for them).
   // The conversation so far as plain turns, for the AI's context.
-  const history = () =>
-    messages.map((m) => ({
+  const history = (messageStart = 0) =>
+    messages.slice(messageStart).map((m) => ({
       from: m.from === 'student' ? ('student' as const) : ('coach' as const),
       text: m.text,
     }))
@@ -149,9 +149,12 @@ export function DrillPanel({
   // are for reading, so voice mode steps aside for them).
   const [busy, setBusy] = useState(false)
   const respond = async (text: string): Promise<{ say: string; finished?: boolean } | null> => {
+    const renewed = studyConvo && !studyConvo.allowed()
+    const convo = renewed ? startStudyConversation(messages.length) : studyConvo
     const questionAllowed = progressWriteGuard(base.id)
-    const allowed = () => questionAllowed() && (!studyConvo || studyConvo.allowed())
+    const allowed = () => questionAllowed() && (!convo || convo.allowed())
     if (!allowed()) return null
+    if (renewed && stage.kind === 'study') setStage({ kind: 'study', current: null })
     add({ from: 'student', text })
     setBusy(true)
     try {
@@ -162,7 +165,7 @@ export function DrillPanel({
           final,
           helped: !!stage.helped,
           nudged: !!stage.nudged,
-          history: history(),
+          history: history(convo?.messageStart),
           answer: text,
         })
         if (!allowed()) return null
@@ -181,7 +184,9 @@ export function DrillPanel({
             setStage({ ...stage, reasked: true })
             return { say: line }
           }
-          const taught = (await aiExplain(x, history()))?.explanation || explainFromKeyPoints(x)
+          const taught =
+            (await aiExplain(x, history(convo?.messageStart)))?.explanation ||
+            explainFromKeyPoints(x)
           if (!allowed()) return null
           const sayBack = `${taught} Now give me the answer in your own words.`
           add({ from: 'coach', text: sayBack })
@@ -228,7 +233,7 @@ export function DrillPanel({
         return { say: close, finished: true }
       }
       if (stage.kind === 'done') {
-        const ai = await aiChat(x, stage.score.points, history(), text)
+        const ai = await aiChat(x, stage.score.points, history(convo?.messageStart), text)
         if (!allowed()) return null
         const retry = ai ? ai.wants_retry : wantsRetry(text)
         if (retry) {
@@ -248,7 +253,12 @@ export function DrillPanel({
         setStage({ ...stage, drift: turn.kind === 'explain' ? stage.drift : stage.drift + 1 })
         return { say: turn.text }
       }
-      const reply = await studyTurn(text, stage.current, allowed)
+      const reply = await studyTurn(
+        text,
+        renewed ? null : stage.current,
+        allowed,
+        convo?.messageStart,
+      )
       if (!allowed()) return null
       const say = reply?.reply || coachReply(studyTurns.current++)
       add({ from: 'coach', text: say })
@@ -269,9 +279,17 @@ export function DrillPanel({
     Object.entries((lesson && progress.sessions[lesson.id]) || {}).map(([id, v]) => [id, v.status]),
   )
   const studyTurns = useRef(0)
-  const studyTurn = async (text: string, current: string | null, allowed: () => boolean) => {
+  const studyTurn = async (
+    text: string,
+    current: string | null,
+    allowed: () => boolean,
+    messageStart = 0,
+  ) => {
     if (!lesson || !syllabus.length) return null
-    const last = [...messages].reverse().find((m) => m.from === 'result')
+    const last = messages
+      .slice(messageStart)
+      .reverse()
+      .find((m) => m.from === 'result')
     const reply = await aiSession({
       lesson: { title: lesson.title, intro: lesson.intro },
       syllabus,
@@ -295,7 +313,7 @@ export function DrillPanel({
             }
           : null,
       inline: true,
-      history: history(),
+      history: history(messageStart),
       text,
     })
     if (!reply || !allowed()) return null
@@ -310,8 +328,25 @@ export function DrillPanel({
     id: string
     startedAt: number
     allowed: () => boolean
+    messageStart: number
   } | null>(null)
   const [studyCovered, setStudyCovered] = useState<string[]>([])
+  const startStudyConversation = (messageStart: number) => {
+    const convo = newConversation()
+    const questionAllowed = progressWriteGuard(base.id)
+    const conversationAllowed = progressWriteGuard(convo.id)
+    const next = {
+      ...convo,
+      messageStart,
+      allowed: () => questionAllowed() && conversationAllowed(),
+    }
+    setStudyConvo(next)
+    if (messageStart !== studyConvo?.messageStart) {
+      setStudyCovered([])
+      studyTurns.current = 0
+    }
+    return next
+  }
   const studyCurrent = stage.kind === 'study' ? stage.current : null
   useEffect(() => {
     if (!studyConvo || !lesson || !studyConvo.allowed()) return
@@ -320,7 +355,8 @@ export function DrillPanel({
       lessonId: lesson.id,
       startedAt: studyConvo.startedAt,
       origin: { kind: 'drill', number: base.number },
-      messages: messages.map((m) => ({
+      // Earlier messages remain visible after a reset, but belong to the deleted conversation.
+      messages: messages.slice(studyConvo.messageStart).map((m) => ({
         from: m.from === 'student' ? 'student' : 'coach',
         text: m.text,
       })),
@@ -330,14 +366,12 @@ export function DrillPanel({
   }, [studyConvo, lesson, base.number, messages, studyCurrent, studyCovered])
   const becomeStudy = async () => {
     if (!lesson) return
-    const convo = newConversation()
-    const questionAllowed = progressWriteGuard(base.id)
-    const conversationAllowed = progressWriteGuard(convo.id)
-    const allowed = () => questionAllowed() && conversationAllowed()
+    const { allowed, messageStart } = startStudyConversation(
+      studyConvo && !studyConvo.allowed() ? messages.length : (studyConvo?.messageStart ?? 0),
+    )
     setStage({ kind: 'study', current: null })
-    setStudyConvo({ ...convo, allowed })
     setBusy(true)
-    const reply = await studyTurn('', null, allowed).finally(() => setBusy(false))
+    const reply = await studyTurn('', null, allowed, messageStart).finally(() => setBusy(false))
     if (!allowed()) return
     // Says first that this is one of the real study sessions, also under Study Sessions, started
     // here; the coach (or, without AI, a plain question) picks up from there.

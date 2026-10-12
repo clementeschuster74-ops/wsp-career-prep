@@ -27,7 +27,7 @@ function pending<T>() {
 }
 beforeEach(() => {
   resetProgress()
-  vi.clearAllMocks()
+  vi.resetAllMocks()
 })
 
 test('a reset during scoring wins over a late drill result, while a fresh turn still works', async () => {
@@ -66,25 +66,79 @@ test('deleting an own question during scoring does not recreate its drill histor
   expect(screen.queryByRole('region', { name: 'Drill result' })).not.toBeInTheDocument()
 })
 
-test('a reset during the study handoff cannot restore concepts or its conversation', async () => {
-  vi.mocked(aiAttempt).mockResolvedValue(scored)
-  const reply = pending<SessionReply>()
-  vi.mocked(aiSession).mockReturnValueOnce(reply.promise)
-  const user = userEvent.setup()
-  render(<DrillPanel question={questionByNumber('ACC-5')!} startMode="chat" onClose={() => {}} />)
-  await user.type(screen.getByRole('textbox', { name: 'Message' }), 'Synthetic answer{Enter}')
-  await user.click(await screen.findByRole('button', { name: /^Study the concepts/ }))
-  expect(aiSession).toHaveBeenCalledTimes(1)
-  expect(Object.keys(currentProgress().conversations)).toHaveLength(1)
-  act(() => resetProgress())
-  await act(async () =>
-    reply.resolve({
-      reply: 'Synthetic late study',
-      current: 'done',
-      updates: [{ concept: 'synthetic', status: 'understood' }],
-    }),
-  )
-  expect(currentProgress().sessions).toEqual({})
-  expect(currentProgress().conversations).toEqual({})
-  expect(screen.queryByText(/Synthetic late study/)).not.toBeInTheDocument()
-})
+test.each([false, true])(
+  'a reset during study excludes old work and permits a fresh turn (established: %s)',
+  async (established) => {
+    vi.mocked(aiAttempt).mockResolvedValue(scored)
+    const reply = pending<SessionReply>()
+    if (established)
+      vi.mocked(aiSession).mockResolvedValueOnce({
+        reply: 'Synthetic earlier study',
+        current: 'earlier',
+        updates: [{ concept: 'earlier', status: 'understood' }],
+      })
+    vi.mocked(aiSession).mockReturnValueOnce(reply.promise)
+    const user = userEvent.setup()
+    render(<DrillPanel question={questionByNumber('ACC-5')!} startMode="chat" onClose={() => {}} />)
+    await user.type(screen.getByRole('textbox', { name: 'Message' }), 'Synthetic answer{Enter}')
+    await user.click(await screen.findByRole('button', { name: /^Study the concepts/ }))
+    const box = screen.getByRole('textbox', { name: 'Message' })
+    if (established) {
+      await screen.findByText(/Synthetic earlier study/)
+      await user.type(box, 'Synthetic earlier turn{Enter}')
+    }
+    const priorCalls = established ? 2 : 1
+    expect(aiSession).toHaveBeenCalledTimes(priorCalls)
+    const previousId = Object.keys(currentProgress().conversations)[0]
+    expect(Object.keys(currentProgress().conversations)).toHaveLength(1)
+    act(() => resetProgress())
+    await act(async () =>
+      reply.resolve({
+        reply: 'Synthetic late study',
+        current: 'done',
+        updates: [{ concept: 'synthetic', status: 'understood' }],
+      }),
+    )
+    expect(currentProgress().sessions).toEqual({})
+    expect(currentProgress().conversations).toEqual({})
+    expect(screen.queryByText(/Synthetic late study/)).not.toBeInTheDocument()
+    const fresh = pending<SessionReply>()
+    vi.mocked(aiSession).mockReturnValueOnce(fresh.promise)
+    await user.type(box, 'Synthetic fresh study turn{Enter}')
+    expect(aiSession).toHaveBeenCalledTimes(priorCalls + 1)
+    expect(vi.mocked(aiSession).mock.lastCall?.[0]).toMatchObject({
+      text: 'Synthetic fresh study turn',
+      current: null,
+      history: [],
+      fromDrill: null,
+      status: {},
+    })
+    const conversation = Object.values(currentProgress().conversations)[0]
+    expect(conversation.id).not.toBe(previousId)
+    expect(conversation.messages).toEqual([{ from: 'student', text: 'Synthetic fresh study turn' }])
+    expect(conversation.current).toBeNull()
+    expect(conversation.covered).toEqual([])
+    expect(screen.getByText('Synthetic answer')).toBeInTheDocument()
+    if (established) expect(screen.getByText(/Synthetic earlier study/)).toBeInTheDocument()
+    await act(async () =>
+      fresh.resolve({
+        reply: 'Synthetic fresh study reply',
+        current: 'fresh',
+        updates: [{ concept: 'fresh', status: 'understood' }],
+      }),
+    )
+    expect(await screen.findByText('Synthetic fresh study reply')).toBeInTheDocument()
+    const saved = Object.values(currentProgress().conversations)
+    expect(saved).toHaveLength(1)
+    expect(saved[0].messages).toEqual([
+      { from: 'student', text: 'Synthetic fresh study turn' },
+      { from: 'coach', text: 'Synthetic fresh study reply' },
+    ])
+    expect(saved[0].covered).toEqual(['fresh'])
+    expect(saved[0].current).toBe('fresh')
+    expect(Object.values(currentProgress().sessions)[0]).toEqual({
+      fresh: expect.objectContaining({ status: 'understood' }),
+    })
+    expect(currentProgress().drills).toEqual({})
+  },
+)
