@@ -534,9 +534,10 @@ prototype they're kept in your browser (see below).
 - **Fallbacks:** if AI isn't available, drills score by matching key terms, sessions use scripted
   replies, and voice uses the browser's own voice, so the prototype still works.
 - **Voice:** OpenAI GPT-Live for live voice in the Coach, study sessions and mock interviews
-  (DeepSeek still writes every answer); ElevenLabs for spoken interview audio; the browser's
-  speech recognition and voice in drills and mock setup.
-- **Keys stay on the server:** the AI runs behind the app's own endpoints, never in the browser.
+  (DeepSeek still writes every answer); in drills and mock setup, the browser's speech
+  recognition, with replies read by ElevenLabs when it is configured, otherwise by the browser.
+- **Keys stay on the server:** the AI runs behind the app's own endpoints; only live-voice audio
+  goes from the browser straight to OpenAI, over a session the server opens.
 - **QA agents** (`npm run qa`): simulated students with set behaviors (in drills: strong, hedging,
   partial, falling into the trap, fragment retries, "I don't know"; in sessions: quick learner,
   struggler, one-word replies, going off topic) run real drills and sessions against the AI; rule checks and a
