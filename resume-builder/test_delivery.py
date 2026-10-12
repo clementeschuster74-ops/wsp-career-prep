@@ -59,6 +59,17 @@ class HeaderTests(unittest.TestCase):
                 with patch.object(server, 'PROJECT', Path(root)):
                     self.assertIsNone(server.question_data_link('/'))
 
+    def test_missing_bundle_is_a_plain_uncached_404(self):
+        with gateway() as port:
+            for path in ('/assets/ReportCard-00000000.js', '/assets/index-00000000.css'):
+                for method in ('GET', 'HEAD'):
+                    status, headers, body = request(port, path, method=method)
+                    self.assertEqual((status, headers['Content-Type'], headers['Cache-Control']),
+                                     (404, 'text/plain; charset=utf-8', 'no-store'), path)
+                    self.assertEqual(body, b'' if method == 'HEAD' else b'Not found\n')
+            self.assertEqual(request(port, '/questions')[0], 200)  # Pages still fall back to the app.
+            self.assertEqual(json.loads(request(port, '/resume-builder/assets/missing.js')[2])['error']['code'], 'LOCAL_SERVICE')
+
     def test_embedded_policies_are_preserved_and_no_main_policy_on_json_or_script(self):
         with gateway() as port:
             for path in ('/resume-builder/', '/coach/'):

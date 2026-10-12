@@ -672,6 +672,8 @@ class Handler(BaseHTTPRequestHandler):
         if not target.is_file() and not embedded and '.' not in name.rsplit('/', 1)[-1]:
             target = base / 'index.html'
         if not target.is_file():
+            if path.startswith('/assets/'):  # A stale chunk is a plain miss, not a service error.
+                return self.respond(404, b'Not found\n', 'text/plain; charset=utf-8')
             return self.error(404, 'Build the WSP app and Resume Builder assets before opening this page.')
         mime = 'text/javascript' if target.suffix in {'.js', '.mjs'} else mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
         with target.open('rb') as source:
