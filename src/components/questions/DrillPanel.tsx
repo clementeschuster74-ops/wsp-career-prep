@@ -18,6 +18,7 @@ import { conceptRecords } from '@/data/focus'
 import {
   drillHistory,
   newConversation,
+  progressWriteGuard,
   recordDrill,
   recordSessionConcept,
   saveConversation,
@@ -147,7 +148,10 @@ export function DrillPanel({
   // rules do. Returns what the interviewer says next, and whether the drill just finished (results
   // are for reading, so voice mode steps aside for them).
   const [busy, setBusy] = useState(false)
-  const respond = async (text: string): Promise<{ say: string; finished?: boolean }> => {
+  const respond = async (text: string): Promise<{ say: string; finished?: boolean } | null> => {
+    const questionAllowed = progressWriteGuard(base.id)
+    const allowed = () => questionAllowed() && (!studyConvo || studyConvo.allowed())
+    if (!allowed()) return null
     add({ from: 'student', text })
     setBusy(true)
     try {
@@ -161,6 +165,7 @@ export function DrillPanel({
           history: history(),
           answer: text,
         })
+        if (!allowed()) return null
         const fromAI = ai && scoreFromAI(x, ai)
         let score = fromAI || scoreAnswer(x, text)
         const quality = fromAI ? ai.quality : qualityOf(score, text)
@@ -177,6 +182,7 @@ export function DrillPanel({
             return { say: line }
           }
           const taught = (await aiExplain(x, history()))?.explanation || explainFromKeyPoints(x)
+          if (!allowed()) return null
           const sayBack = `${taught} Now give me the answer in your own words.`
           add({ from: 'coach', text: sayBack })
           setStage({ ...stage, helped: true })
@@ -223,6 +229,7 @@ export function DrillPanel({
       }
       if (stage.kind === 'done') {
         const ai = await aiChat(x, stage.score.points, history(), text)
+        if (!allowed()) return null
         const retry = ai ? ai.wants_retry : wantsRetry(text)
         if (retry) {
           const again = `Sure. From the top: ${x.q}`
@@ -241,7 +248,8 @@ export function DrillPanel({
         setStage({ ...stage, drift: turn.kind === 'explain' ? stage.drift : stage.drift + 1 })
         return { say: turn.text }
       }
-      const reply = await studyTurn(text, stage.current)
+      const reply = await studyTurn(text, stage.current, allowed)
+      if (!allowed()) return null
       const say = reply?.reply || coachReply(studyTurns.current++)
       add({ from: 'coach', text: say })
       if (reply) setStage({ kind: 'study', current: reply.current })
@@ -261,7 +269,7 @@ export function DrillPanel({
     Object.entries((lesson && progress.sessions[lesson.id]) || {}).map(([id, v]) => [id, v.status]),
   )
   const studyTurns = useRef(0)
-  const studyTurn = async (text: string, current: string | null) => {
+  const studyTurn = async (text: string, current: string | null, allowed: () => boolean) => {
     if (!lesson || !syllabus.length) return null
     const last = [...messages].reverse().find((m) => m.from === 'result')
     const reply = await aiSession({
@@ -290,7 +298,7 @@ export function DrillPanel({
       history: history(),
       text,
     })
-    if (!reply) return null
+    if (!reply || !allowed()) return null
     for (const u of reply.updates) recordSessionConcept(lesson.id, u.concept, u.status)
     const marked = reply.updates.map((u) => u.concept)
     if (marked.length) setStudyCovered((c) => [...c, ...marked.filter((id) => !c.includes(id))])
@@ -298,11 +306,15 @@ export function DrillPanel({
   }
   // Saved as one of the session's conversations (from this drill), drill exchange included, so it
   // can be reopened from the session page and continued there.
-  const [studyConvo, setStudyConvo] = useState<{ id: string; startedAt: number } | null>(null)
+  const [studyConvo, setStudyConvo] = useState<{
+    id: string
+    startedAt: number
+    allowed: () => boolean
+  } | null>(null)
   const [studyCovered, setStudyCovered] = useState<string[]>([])
   const studyCurrent = stage.kind === 'study' ? stage.current : null
   useEffect(() => {
-    if (!studyConvo || !lesson) return
+    if (!studyConvo || !lesson || !studyConvo.allowed()) return
     saveConversation({
       id: studyConvo.id,
       lessonId: lesson.id,
@@ -318,11 +330,15 @@ export function DrillPanel({
   }, [studyConvo, lesson, base.number, messages, studyCurrent, studyCovered])
   const becomeStudy = async () => {
     if (!lesson) return
+    const convo = newConversation()
+    const questionAllowed = progressWriteGuard(base.id)
+    const conversationAllowed = progressWriteGuard(convo.id)
+    const allowed = () => questionAllowed() && conversationAllowed()
     setStage({ kind: 'study', current: null })
-    setStudyConvo(newConversation())
+    setStudyConvo({ ...convo, allowed })
     setBusy(true)
-    const reply = await studyTurn('', null)
-    setBusy(false)
+    const reply = await studyTurn('', null, allowed).finally(() => setBusy(false))
+    if (!allowed()) return
     // Says first that this is one of the real study sessions, also under Study Sessions, started
     // here; the coach (or, without AI, a plain question) picks up from there.
     const lead = `OK, this question is covered in our ${lesson.title} study session. You can always find it under Study Sessions, but we'll start it right here.`
@@ -366,7 +382,7 @@ export function DrillPanel({
     voice.hush()
     setPhase('thinking')
     const next = await respond(said)
-    if (!voiceLive.current) return
+    if (!next || !voiceLive.current) return
     speech.setTranscript('')
     if (next.finished) {
       voice.say(next.say)

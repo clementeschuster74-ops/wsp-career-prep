@@ -14,6 +14,8 @@ function fakeServer(body: (typeof calls)[number]) {
       results: ['hit', 'missed', 'partial'],
       notes: ['You nailed the non-cash point.', 'No mention of capex.', 'Tax shield only hinted.'],
       fell_into_trap: true,
+      takeaway: '',
+      missed: [],
       reply:
         'Right, it cuts net income without cash leaving. Think about when the cash left. Try it once more.',
     }
@@ -23,6 +25,8 @@ function fakeServer(body: (typeof calls)[number]) {
       results: ['hit', 'hit', 'hit'],
       notes: ['Clear.', 'Now you placed it in investing.', 'Tax shield covered.'],
       fell_into_trap: false,
+      takeaway: '',
+      missed: [],
       reply: 'Much better. You added where the cash went. Keep the tax shield line crisp.',
     }
   return { reply: 'Right.', off_topic: false, wants_retry: false }
@@ -81,6 +85,8 @@ test('a retry that only gives a piece is asked once more for the whole answer, w
             results: ['hit', 'missed', 'missed'],
             notes: ['Right.', 'No capex.', 'No tax shield.'],
             fell_into_trap: false,
+            takeaway: '',
+            missed: [],
             reply: 'Good start. Think about when the cash left. Give me the whole answer again.',
           }
         : !body.nudged
@@ -89,6 +95,8 @@ test('a retry that only gives a piece is asked once more for the whole answer, w
               results: ['missed', 'hit', 'missed'],
               notes: ['', '', ''],
               fell_into_trap: false,
+              takeaway: '',
+              missed: [],
               reply: 'That’s one piece. Give me the full answer from the top.',
             }
           : {
@@ -96,6 +104,8 @@ test('a retry that only gives a piece is asked once more for the whole answer, w
               results: ['hit', 'hit', 'hit'],
               notes: ['Clear.', 'Capex placed.', 'Tax shield covered.'],
               fell_into_trap: false,
+              takeaway: '',
+              missed: [],
               reply: 'That’s the whole answer, nicely put together.',
             }
     return { ok: true, json: async () => reply }
