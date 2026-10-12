@@ -5,18 +5,15 @@ import type { TestResult } from './planSchema'
 import { lastScore, type DrillRecord, type Placement } from './progress'
 import { chapterOf, questionById, type QuestionInfo as Question } from './questionIndex'
 import { yourList } from './relevance'
+import quickNumbers from 'virtual:wsp-data/placement'
 
 // The placement test (docs/placement-and-plan.md): about 50 questions from the role's list, one
 // answer each, scored like a drill. Only questions labelled as quick placement items are used:
 // answerable aloud in about 2 minutes and scored on their key points (./placement, one file per
 // question file, keyed by question number).
 
-const files = import.meta.glob<Record<string, { quick: boolean; seconds: number }>>(
-  './placement/*.json',
-  { eager: true, import: 'default' },
-)
-const LABELS = Object.assign({}, ...Object.values(files)) as Record<string, { quick: boolean }>
-const isQuick = (x: Question) => !!LABELS[x.number]?.quick
+const QUICK = new Set(quickNumbers)
+const isQuick = (x: Question) => QUICK.has(x.number)
 
 export const TEST_SIZE = 50
 // The countdown on each question: a pace, never a cut-off.

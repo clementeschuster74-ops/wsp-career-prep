@@ -41,6 +41,24 @@ HASHED_ASSET = re.compile(r'/(?:assets|resume-builder/assets/superdoc)/(?:.*/)?[
 STATIC_CACHE = 'private, max-age=86400'
 
 
+# Pages that read the question data before they paint (Progress, Study, Mock Interviews, the Question
+# Bank) start downloading it with the app's own files; pages without it (src/lib/routes.ts) don't.
+# A wrong or missing hint only changes when that file downloads.
+NO_QUESTION_DATA = re.compile(r'/(?:ask|coach|resume-builder|networking|books|practice-tools|paper-lbo)(?:/.*)?')
+
+
+def question_data_link(path):
+    page = path == '/index.html' or '.' not in path.rsplit('/', 1)[-1]
+    if not page or NO_QUESTION_DATA.fullmatch(path):
+        return None
+    try:
+        chunks = json.loads((PROJECT / 'dist/.vite/manifest.json').read_text()).values()
+    except (OSError, ValueError, AttributeError):
+        return None
+    file = next((c.get('file') for c in chunks if isinstance(c, dict) and c.get('name') == 'questionIndex'), None)
+    return f'</{file}>; rel=modulepreload; crossorigin' if isinstance(file, str) and re.fullmatch(r'assets/[\w.-]+\.js', file) else None
+
+
 def file_cache(path, content_type):
     if HASHED_ASSET.fullmatch(path):
         return 'private, max-age=31536000, immutable'
@@ -454,6 +472,8 @@ class Handler(BaseHTTPRequestHandler):
             if policy:
                 self.send_header('Content-Security-Policy', policy[1].decode() + "; frame-ancestors 'self'")
         elif content_type == 'text/html':
+            if link := question_data_link(urlsplit(self.path).path):
+                self.send_header('Link', link)
             self.send_header('Content-Security-Policy', "frame-ancestors 'self'")
             self.send_header('Content-Security-Policy-Report-Only', MAIN_CSP_REPORT_ONLY)
             self.send_header('X-Frame-Options', 'SAMEORIGIN')

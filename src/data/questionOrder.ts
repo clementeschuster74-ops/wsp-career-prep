@@ -25,8 +25,10 @@ export function orderQuestions(
           ? lastScore(drills[x.id])
           : 0
   const up = by === 'asked' ? dir !== 'asc' : by === 'number' ? dir !== 'desc' : dir === 'asc'
+  // Each question's topic rank once, not twice per comparison.
+  const rank = new Map(xs.map((x) => [x, byRole.indexOf(topicOf(x)!)]))
   const byNumber = (a: Question, b: Question) =>
-    (byRole.indexOf(topicOf(a)!) - byRole.indexOf(topicOf(b)!) ||
+    (rank.get(a)! - rank.get(b)! ||
       Number(isOwn(a)) - Number(isOwn(b)) ||
       numberOrder(a.number, b.number)) * (by === 'number' && !up ? -1 : 1)
   return [...xs].sort((a, b) => {

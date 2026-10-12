@@ -191,13 +191,17 @@ export function QuestionBank({
   // lives): the current topic first, then the rest in their usual order. Otherwise, just this one.
   // Other topics follow in order of how much they matter for the role.
   const listChapters = q ? [chapter, ...byRole.filter((c) => c !== chapter)] : chapters
-  // One list per topic, sorted across the whole topic rather than by section.
-  const groups = listChapters
-    .map((c) => ({
-      chapter: c,
-      questions: order(topicQuestions(c).filter(matches)),
-    }))
-    .filter((g) => g.questions.length > 0)
+  // One list per topic, sorted across the whole topic rather than by section. Each view builds
+  // only its own list (an open question builds its own below), so a keystroke filters just that.
+  const groups =
+    yours || open
+      ? []
+      : listChapters
+          .map((c) => ({
+            chapter: c,
+            questions: order(topicQuestions(c).filter(matches)),
+          }))
+          .filter((g) => g.questions.length > 0)
   const shown = groups.reduce((n, g) => n + g.questions.length, 0)
 
   // Your list: its topics (or the one picked), each must-know then essential, filtered.
@@ -210,7 +214,7 @@ export function QuestionBank({
         essential: t.essential.filter(keep),
       }))
       .filter((t) => t.mustKnow.length + t.essential.length > 0)
-  const shownList = scopeQuestions(matches)
+  const shownList = yours && !open ? scopeQuestions(matches) : []
   // Your list as one list in the chosen sort.
   const sorted = (list: ListTopic[]) => order(list.flatMap((t) => [...t.mustKnow, ...t.essential]))
 

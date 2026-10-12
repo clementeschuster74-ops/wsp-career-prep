@@ -3,6 +3,7 @@ import { conceptsOf } from './focus'
 import type { ListTier } from './questionMeta'
 import { TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
 import { syllabusFor } from './syllabus'
+import files from 'virtual:wsp-data/tiers'
 
 // What matters for a role, in one place (docs/DATA_ARCHITECTURE.md). Each question has a tier per
 // role: must-know (you'll almost certainly be asked it), essential (likely for your role), or
@@ -14,11 +15,7 @@ import { syllabusFor } from './syllabus'
 
 export type Tier = ListTier | 'other'
 
-type TierFile = Record<
-  string,
-  { tiers: Partial<Record<Role, Exclude<Tier, 'other'>>>; why: string }
->
-const files = import.meta.glob<TierFile>('./tiers/*.json', { eager: true, import: 'default' })
+type TierFile = Record<string, { tiers: Partial<Record<Role, Exclude<Tier, 'other'>>> }>
 
 const FILE_TOPIC: Record<string, Chapter> = {
   accounting: 'Accounting',
@@ -34,9 +31,7 @@ const FILE_TOPIC: Record<string, Chapter> = {
 }
 
 const BY_NUMBER: TierFile = Object.assign({}, ...Object.values(files))
-const TIERED = new Set(
-  Object.keys(files).map((path) => FILE_TOPIC[path.replace(/^.*\/|\.json$/g, '')]),
-)
+const TIERED = new Set(Object.keys(files).map((file) => FILE_TOPIC[file]))
 
 export const isTiered = (topic: Chapter) => TIERED.has(topic)
 

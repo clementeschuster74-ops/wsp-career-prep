@@ -22,7 +22,7 @@ import {
   useProgress,
   type MockInterview,
 } from '@/data/progress'
-import { questionByNumber } from '@/data/questions'
+import { questionByNumber } from '@/data/questionIndex'
 import type { Role } from '@/data/curriculum'
 import { aiInterviewAnswer, aiInterviewFollowUp, aiInterviewSummary } from '@/lib/interviewAI'
 import { useSpeech } from '@/lib/speech'

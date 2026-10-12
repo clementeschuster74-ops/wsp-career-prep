@@ -36,6 +36,16 @@ class HeaderTests(unittest.TestCase):
                     for name in (*expected, 'Content-Security-Policy', 'Content-Security-Policy-Report-Only', 'ETag', 'Cache-Control'):
                         self.assertEqual(subsequent[name], headers[name])
 
+    def test_question_data_preload_only_on_pages_that_read_it(self):
+        manifest = json.loads((server.PROJECT / 'dist/.vite/manifest.json').read_text())
+        data = next(chunk['file'] for chunk in manifest.values() if chunk.get('name') == 'questionIndex')
+        with gateway() as port:
+            for path in ('/', '/progress', '/questions/ACC-1?q=x', '/sessions/bh-s-2', '/mock-interviews/new', '/index.html'):
+                self.assertEqual(request(port, path)[1]['Link'], f'</{data}>; rel=modulepreload; crossorigin')
+            for path in ('/ask', '/coach', '/resume-builder', '/networking/x', '/books', '/favicon.png', f'/{data}'):
+                self.assertNotIn('Link', request(port, path)[1])
+        self.assertIsNone(server.question_data_link('/WSP Interview Prep.html'))
+
     def test_embedded_policies_are_preserved_and_no_main_policy_on_json_or_script(self):
         with gateway() as port:
             for path in ('/resume-builder/', '/coach/'):

@@ -115,3 +115,30 @@ test('a reset during answer loading never starts a paid attempt', async () => {
   expect(await pending).toBeNull()
   expect(fetch).not.toHaveBeenCalled()
 })
+
+test('mock interview turns from metadata send the unchanged full question', async () => {
+  const fetch = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => ({ ok: false }))
+  vi.stubGlobal('fetch', fetch)
+  const { aiInterviewAnswer, aiInterviewFollowUp } = await import('./interviewAI')
+  const answer = { followUps: true, last: false, history: [], answer: 'Synthetic answer' }
+  const followUp = { last: true, history: [], answer: 'Synthetic follow-up' }
+  await aiInterviewAnswer('Investment Banking', info, answer)
+  await aiInterviewFollowUp('Investment Banking', info, followUp)
+  const question = { q: full.q, a: full.a, keyPoints: full.keyPoints }
+  expect(fetch.mock.calls.map(([, init]) => String(init?.body))).toEqual([
+    JSON.stringify({ kind: 'answer', role: 'Investment Banking', question, ...answer }),
+    JSON.stringify({ kind: 'followup', role: 'Investment Banking', question, ...followUp }),
+  ])
+})
+
+test('a mock interview turn without its answer chunk keeps the rule-based fallback', async () => {
+  vi.doMock('@/data/questions', () => {
+    throw new Error('Synthetic missing chunk')
+  })
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  const { aiInterviewAnswer } = await import('./interviewAI')
+  const turn = { followUps: false, last: true, history: [], answer: 'Synthetic answer' }
+  expect(await aiInterviewAnswer('Investment Banking', info, turn)).toBeNull()
+  expect(fetch).not.toHaveBeenCalled()
+})
