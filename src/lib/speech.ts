@@ -1,3 +1,4 @@
+import { ownerFetch } from './ownerFetch'
 import { useEffect, useRef, useState } from 'react'
 
 // Live speech-to-text with the browser's built-in recognizer (Chrome, Edge, Safari; not Firefox).
@@ -123,13 +124,23 @@ export function useSpeech() {
 // server (server/voice.ts), otherwise the browser's built-in voice.
 export const voiceSupported = typeof window !== 'undefined' && 'speechSynthesis' in window
 
-// Whether the ElevenLabs voice is available, asked once.
+// Successful availability is shared; transient failures are retried on the next spoken line.
 let elevenReady: Promise<boolean> | null = null
-const elevenLabs = () =>
-  (elevenReady ??= fetch('/api/voice/status')
+const elevenLabs = () => {
+  if (elevenReady) return elevenReady
+  const abort = new AbortController()
+  const timer = setTimeout(() => abort.abort(), 5000)
+  elevenReady = fetch('/api/voice/status', { signal: abort.signal })
     .then((r) => (r.ok ? r.json() : null))
-    .then((j) => !!j?.voice)
-    .catch(() => false))
+    .then((j) => j?.voice === true)
+    .catch(() => false)
+    .then((ready) => {
+      if (!ready) elevenReady = null
+      return ready
+    })
+    .finally(() => clearTimeout(timer))
+  return elevenReady
+}
 
 export function useVoice() {
   const [speaking, setSpeaking] = useState(false)
@@ -195,12 +206,15 @@ export function useVoice() {
     setSpeaking(true)
     void (async () => {
       if (await elevenLabs()) {
+        if (current.current !== job) return
+        const timeout = new AbortController()
+        const timer = setTimeout(() => timeout.abort(), 25_000)
         try {
-          const res = await fetch('/api/voice', {
+          const res = await ownerFetch('/api/voice', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ text }),
-            signal: job.abort.signal,
+            signal: AbortSignal.any([job.abort.signal, timeout.signal]),
           })
           if (!res.ok) throw new Error(`voice ${res.status}`)
           const url = URL.createObjectURL(await res.blob())
@@ -225,7 +239,10 @@ export function useVoice() {
           return
         } catch {
           if (job.abort.signal.aborted) return
+          elevenReady = null
           // Anything else (network, server): fall back to the browser voice.
+        } finally {
+          clearTimeout(timer)
         }
       }
       if (current.current !== job) return

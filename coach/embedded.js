@@ -33,6 +33,17 @@
       url.pathname = url.pathname.replace('/api/', '/coach-api/');
       input = input instanceof Request ? new Request(url, input) : url;
     }
+    const method = options?.method ?? (input instanceof Request ? input.method : 'GET');
+    if (url.origin === location.origin && method.toUpperCase() === 'POST' && /^\/coach-api\/(?:coach(?:\/(?:title|note-cleanup|passage-summary))?|study-playlists\/generate|live\/(?:session|delegate))$/.test(url.pathname)) {
+      try {
+        const key = localStorage.getItem('wsp-owner-key');
+        if (key) {
+          const headers = new Headers(options?.headers ?? (input instanceof Request ? input.headers : undefined));
+          headers.set('X-WSP-Owner', key);
+          options = { ...options, headers, redirect: 'error' };
+        }
+      } catch { /* Ordinary access still works when local storage is blocked. */ }
+    }
     return originalFetch(input, options);
   };
   function closeHistory() {

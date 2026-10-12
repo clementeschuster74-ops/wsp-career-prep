@@ -1,3 +1,4 @@
+import { sessionReply } from '../src/data/aiReplies.js'
 import { askDeepSeekJson, data, transcript, type Turn } from './deepseek.js'
 
 // A study session: a Socratic tutor that works through the session's concepts one at a time. Each
@@ -121,26 +122,6 @@ ${transcript(req.history, 20)}
 ${opening ? open : `Student: ${data(req.text)}`}
 
 Return: reply (what you say), current (the concept id you're on after this reply, or "done" once every concept is marked), and updates (concepts whose check you just finished, with their status; usually empty).`,
-    {
-      type: 'object',
-      properties: {
-        reply: { type: 'string' },
-        current: { type: 'string', enum: [...ids, 'done'] },
-        updates: {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              concept: { type: 'string', enum: ids },
-              status: { type: 'string', enum: ['understood', 'shaky'] },
-            },
-            required: ['concept', 'status'],
-            additionalProperties: false,
-          },
-        },
-      },
-      required: ['reply', 'current', 'updates'],
-      additionalProperties: false,
-    },
+    sessionReply(ids),
   )
 }

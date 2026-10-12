@@ -23,3 +23,65 @@ test('saving a new interview date rebuilds the plan for it', async () => {
   await waitFor(() => expect(progress().plan?.interviewDate).toBe('2099-11-20'), { timeout: 5000 })
   resetProgress()
 })
+
+test('a superseded plan cannot overwrite the latest request or clear its building state', async () => {
+  const { buildPlan, planRequest, usePlanBuilding } = await import('./plan')
+  const { currentProgress } = await import('./progress')
+  const { act, renderHook } = await import('@testing-library/react')
+  const resolves: ((reply: unknown) => void)[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => new Promise((resolve) => resolves.push(resolve))),
+  )
+  const role = 'Investment Banking'
+  const req = planRequest(
+    role,
+    { interviewDate: '2099-11-20', bank: '', weeklyGoal: 20 },
+    currentProgress(),
+  )
+  const state = renderHook(() => usePlanBuilding())
+  let first!: Promise<unknown>, last!: Promise<unknown>
+  act(() => {
+    first = buildPlan(req)
+    last = buildPlan({ ...req, interviewDate: '2099-11-21' })
+  })
+  await act(async () => {
+    resolves[0]({ ok: false })
+    await first
+  })
+  expect(state.result.current).toBe(true)
+  await act(async () => {
+    resolves[1]({ ok: false })
+    await last
+  })
+  expect(state.result.current).toBe(false)
+  expect(currentProgress().plan?.interviewDate).toBe('2099-11-21')
+  vi.unstubAllGlobals()
+  state.unmount()
+  resetProgress()
+})
+
+test('reset wins over an in-flight plan build', async () => {
+  const { buildPlan, planRequest } = await import('./plan')
+  const { currentProgress } = await import('./progress')
+  let finish!: (value: unknown) => void
+  vi.stubGlobal(
+    'fetch',
+    () =>
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+  )
+  const pending = buildPlan(
+    planRequest(
+      'Investment Banking',
+      { interviewDate: '2099-11-20', bank: '', weeklyGoal: 20 },
+      currentProgress(),
+    ),
+  )
+  resetProgress()
+  finish({ ok: false })
+  await pending
+  expect(currentProgress().plan).toBeUndefined()
+  vi.unstubAllGlobals()
+})

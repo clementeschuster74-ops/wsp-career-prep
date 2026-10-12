@@ -24,7 +24,13 @@ import {
 } from '@/data/placement'
 import { formatDay, planApplies, replan, usePlanBuilding } from '@/data/plan'
 import type { TestResult } from '@/data/planSchema'
-import { recordDrill, savePlacement, useProgress, type Placement } from '@/data/progress'
+import {
+  progressWriteGuard,
+  recordDrill,
+  savePlacement,
+  useProgress,
+  type Placement,
+} from '@/data/progress'
 import { chapterOf, questionById, type Question } from '@/data/questions'
 import { TIER_LABEL } from '@/data/questionMeta'
 import { tierOf } from '@/data/relevance'
@@ -212,8 +218,10 @@ function Runner({ test }: { test: Placement }) {
   }, [finished, test, role, goals, progress])
 
   const submit = (x: Question, answer: string | null) => {
+    const valid = progressWriteGuard(x.id)
     setPending((p) => [...p, x.id])
     const save = (score: DrillScore, byRules: boolean) => {
+      if (!valid()) return setPending((p) => p.filter((id) => id !== x.id))
       recordDrill(
         x.id,
         {

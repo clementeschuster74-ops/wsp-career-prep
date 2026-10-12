@@ -1,3 +1,4 @@
+import { ownerFetch } from '@/lib/ownerFetch'
 import { useEffect, useState } from 'react'
 import { dayKey, practiceStats, practiceThisWeek } from './activity'
 import type { Role } from './curriculum'
@@ -386,7 +387,18 @@ function cachedPick(body: string): { pick: Pick } | null {
       at: number
       pick: Pick
     } | null
-    return c?.key === hash(body) && Date.now() - c.at < (c.pick ? DAY : 600_000) ? c : null
+    if (!c || c.key !== hash(body) || !Number.isFinite(c.at) || c.at < 0 || c.at > Date.now())
+      return null
+    const offered: unknown = JSON.parse(body).candidates
+    const valid =
+      c.pick === null ||
+      (typeof c.pick?.id === 'string' &&
+        typeof c.pick.reason === 'string' &&
+        c.pick.reason.trim().length > 0 &&
+        c.pick.reason.length <= 300 &&
+        Array.isArray(offered) &&
+        offered.some((item) => item?.id === c.pick!.id))
+    return valid && Date.now() - c.at < (c.pick ? DAY : 600_000) ? c : null
   } catch {
     return null
   }
@@ -399,7 +411,7 @@ export async function askNextStep(body: string): Promise<Pick> {
   if (hit) return hit.pick
   let pick: Pick = null
   try {
-    const res = await fetch('/api/plan/next', {
+    const res = await ownerFetch('/api/plan/next', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body,

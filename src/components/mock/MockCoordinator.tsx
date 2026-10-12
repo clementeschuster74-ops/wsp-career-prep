@@ -17,7 +17,7 @@ import {
   type MockSetup,
   type Source,
 } from '@/data/mock'
-import { saveMock, useProgress, type SetupTurn } from '@/data/progress'
+import { progressWriteGuard, saveMock, useProgress, type SetupTurn } from '@/data/progress'
 import { aiCoordinator } from '@/lib/interviewAI'
 import { useRole } from '@/lib/role'
 import { historyState, navigate } from '@/lib/router'
@@ -166,6 +166,7 @@ export function MockCoordinator({
   const [step, setStep] = useState<Step>(suggestion ? 'confirm' : 'mix')
   const [picked, setPicked] = useState<Chapter[]>([])
   const [busy, setBusy] = useState(false)
+  const busyRef = useRef(false)
   const count = (s: Source, r: Role = role) => sourceQuestions(s, r, lists).length
   const available = (s: MockSetup) => (s.source === 'all' ? null : count(s.source))
 
@@ -353,7 +354,9 @@ export function MockCoordinator({
 
   // In their own words, in the composer: Claude turns it into setup changes.
   const say = async (message: string) => {
-    if (!activeRef.current || busy) return
+    if (!activeRef.current || busyRef.current) return
+    busyRef.current = true
+    const valid = progressWriteGuard()
     const open = step
     setTurns((all) => [...all, { from: 'student', text: message }])
     setBusy(true)
@@ -385,7 +388,9 @@ export function MockCoordinator({
               ],
       ),
     })
+    busyRef.current = false
     setBusy(false)
+    if (!valid()) return
     if (!ai) {
       const q = ask(step, 'I couldn’t follow that. Pick an option, or try saying it another way.')
       setTurns((all) => [...all, q])

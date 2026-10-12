@@ -73,6 +73,7 @@ describe('delegate modes', () => {
 
   test('chat: the gateway answers from the transcript with the Coach path', async () => {
     const fetch = vi.fn(async (_url: string, _init: RequestInit) => ({
+      ok: true,
       json: async () => ({ content: 'WACC is the blend.' }),
     }))
     vi.stubGlobal('fetch', fetch)
@@ -177,5 +178,165 @@ describe('the microphone prompt', () => {
     grant()
     await starting
     expect(track.enabled).toBe(false)
+  })
+})
+
+describe('transport guards and cleanup', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+  test('malformed events cannot mutate transcript, usage, or trigger a delegation', () => {
+    const voice = new LiveVoice()
+    const answer = vi.spyOn(voice as unknown as { answer: (id: string) => Promise<void> }, 'answer')
+    for (const event of [
+      null,
+      [],
+      { type: 'session.input_transcript.delta', delta: {} },
+      { type: 'session.delegation.created' },
+      { type: 'session.usage.updated', usage: { seconds: 'bad' } },
+    ]) {
+      expect(() => voice['onEvent'](event as never)).not.toThrow()
+    }
+    expect(voice.getSnapshot()).toMatchObject({ transcript: [], usageSeconds: null })
+    expect(answer).not.toHaveBeenCalled()
+    voice.end('user', true)
+  })
+  test('an old delegated reply cannot speak into a later session or make pending negative', async () => {
+    const voice = new LiveVoice()
+    const send = vi.spyOn(
+      voice as unknown as { send: (type: string, fields?: Record<string, unknown>) => void },
+      'send',
+    )
+    voice['onEvent']({ type: 'session.started' })
+    let done!: (text: string) => void
+    voice.setDelegate(
+      () =>
+        new Promise((resolve) => {
+          done = resolve
+        }),
+    )
+    voice.sendText('Synthetic')
+    await Promise.resolve()
+    voice.end('user', true)
+    const before = send.mock.calls.length
+    done('Late response')
+    await voice['queue']
+    expect(send.mock.calls).toHaveLength(before)
+    expect(voice['pending']).toBe(0)
+  })
+  test('gateway delegate rejects error responses and is bounded and cancelled when ended', async () => {
+    const voice = new LiveVoice()
+    voice['onEvent']({ type: 'session.started' })
+    vi.stubGlobal('fetch', async () => ({
+      ok: false,
+      json: async () => ({ content: 'Do not read' }),
+    }))
+    expect(await voice['ask']()).toBe('')
+    vi.useFakeTimers()
+    let signal!: AbortSignal
+    vi.stubGlobal(
+      'fetch',
+      (_: string, init: RequestInit) =>
+        new Promise((_, reject) => {
+          signal = init.signal!
+          signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+        }),
+    )
+    const pending = voice['ask']().catch(() => '')
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(await pending).toBe('')
+    expect(signal.aborted).toBe(true)
+    const cancelled = voice['ask']().catch(() => '')
+    await Promise.resolve()
+    await Promise.resolve()
+    voice.end('user', true)
+    expect(await cancelled).toBe('')
+    expect(signal.aborted).toBe(true)
+  })
+})
+
+describe('session startup transport', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const prepared = () => {
+    const stop = vi.fn()
+    const stream = {
+      getTracks: () => [{ stop }],
+      getAudioTracks: () => [],
+    } as unknown as MediaStream
+    const remote = vi.fn()
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        close = async () => {}
+        createMediaStreamSource = () => ({ connect: () => {} })
+        createAnalyser = () => ({ fftSize: 0 })
+      },
+    )
+    vi.stubGlobal(
+      'Audio',
+      class {
+        autoplay = false
+      },
+    )
+    vi.stubGlobal(
+      'RTCPeerConnection',
+      class {
+        iceGatheringState = 'complete'
+        localDescription = { sdp: 'synthetic-offer' }
+        addEventListener() {}
+        removeEventListener() {}
+        addTrack() {}
+        close() {}
+        createDataChannel = () => ({ addEventListener() {}, close() {} })
+        createOffer = async () => ({ sdp: 'synthetic-offer' })
+        setLocalDescription = async () => {}
+        setRemoteDescription = remote
+      },
+    )
+    return { voice: new LiveVoice({ stream }), stop, remote }
+  }
+  test('malformed SDP fails closed and frees microphone resources', async () => {
+    const { voice, stop, remote } = prepared()
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => ({ transport: { sdp: {} } }),
+    }))
+    await voice.start()
+    expect(remote).not.toHaveBeenCalled()
+    expect(stop).toHaveBeenCalled()
+    expect(voice.getSnapshot().status).toBe('error')
+  })
+  test('a malformed server error code cannot select an inherited property', async () => {
+    const { voice } = prepared()
+    vi.stubGlobal('fetch', async () => ({
+      ok: false,
+      status: 503,
+      json: async () => ({ error: { code: 'constructor' } }),
+    }))
+    await voice.start()
+    expect(voice.getSnapshot().error).toEqual({
+      code: 'provider',
+      message: "Voice couldn't start. Try again, or keep typing.",
+    })
+  })
+  test('ending a pending session aborts its HTTP request and ignores a late SDP', async () => {
+    const { voice, remote } = prepared()
+    let finish!: (value: unknown) => void
+    let signal!: AbortSignal
+    vi.stubGlobal('fetch', (_: unknown, init: RequestInit) => {
+      signal = init.signal!
+      return new Promise((resolve) => {
+        finish = resolve
+      })
+    })
+    const pending = voice.start()
+    await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
+    voice.end('user', true)
+    expect(signal.aborted).toBe(true)
+    finish({ ok: true, json: async () => ({ transport: { sdp: 'synthetic-answer' } }) })
+    await pending
+    expect(remote).not.toHaveBeenCalled()
+    expect(voice.getSnapshot().status).toBe('ended')
   })
 })

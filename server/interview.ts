@@ -1,3 +1,9 @@
+import {
+  interviewSummaryReply,
+  interviewFollowUpReply,
+  interviewAnswerReply,
+  coordinatorReply,
+} from '../src/data/aiReplies.js'
 import { askDeepSeekJson, data, transcript, type Turn } from './deepseek.js'
 
 // Mock interviews: one interviewer working through a set of questions like a real interview. Unlike
@@ -51,8 +57,6 @@ const INTERVIEWER = `You are a senior interviewer at a top firm running a realis
 
 Everything you say is spoken aloud: plain text, no markdown or lists, short conversational sentences, amounts as figures ($100, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A).`
 
-const RESULT = { type: 'string', enum: ['hit', 'partial', 'missed'] }
-
 function questionBlock(q: QuestionIn) {
   const must = q.keyPoints.filter((p) => !/^Watch out:/i.test(p))
   return [
@@ -75,16 +79,7 @@ export async function interviewTurn(req: InterviewRequest) {
       `Role: ${req.role}\n\nEach question with its score out of 10 and what it missed:\n${req.answers
         .map((a, i) => `${i + 1}. ${a.q} (${a.score}/10)${a.takeaway ? `: ${a.takeaway}` : ''}`)
         .join('\n')}`,
-      {
-        type: 'object',
-        properties: {
-          overall: { type: 'string' },
-          strengths: { type: 'array', items: { type: 'string' } },
-          improve: { type: 'array', items: { type: 'string' } },
-        },
-        required: ['overall', 'strengths', 'improve'],
-        additionalProperties: false,
-      },
+      interviewSummaryReply,
     )
   }
 
@@ -102,16 +97,7 @@ Return:
 - takeaway: what the answers together still missed, under 10 words; empty when nothing.
 - reply: acknowledge neutrally in a few words. ${transition} Under 20 words.`,
       `${q}\n\nConversation so far:\n${transcript(req.history)}\n\nCandidate's follow-up answer: ${data(req.answer)}`,
-      {
-        type: 'object',
-        properties: {
-          results: { type: 'array', minItems: count, maxItems: count, items: RESULT },
-          takeaway: { type: 'string' },
-          reply: { type: 'string' },
-        },
-        required: ['results', 'takeaway', 'reply'],
-        additionalProperties: false,
-      },
+      interviewFollowUpReply(count),
     )
   }
 
@@ -132,17 +118,7 @@ Return:
     }
 - reply: what you say now, neutral and brief (a few words like "Okay." or "Got it."), never praise or correction. If you're asking a follow-up, the reply is just the follow-up question. Otherwise: ${transition}`,
     `${q}\n\nConversation so far:\n${transcript(req.history)}\n\nCandidate's answer (transcript): ${data(req.answer)}`,
-    {
-      type: 'object',
-      properties: {
-        results: { type: 'array', minItems: count, maxItems: count, items: RESULT },
-        takeaway: { type: 'string' },
-        follow_up: { type: 'string' },
-        reply: { type: 'string' },
-      },
-      required: ['results', 'takeaway', 'follow_up', 'reply'],
-      additionalProperties: false,
-    },
+    interviewAnswerReply(count),
   )
 }
 
@@ -169,7 +145,6 @@ Rules:
 - reply: one short line acknowledging what you took from it, addressed to them, plain text, no exclamation marks, no question (for example "A tough 20-minute LBO round, got it."). Don't list the options or ask the next question; the app does that.`
 
 async function coordinate(req: Extract<InterviewRequest, { kind: 'coordinator' }>) {
-  const unchanged = (values: string[]) => ({ type: 'string', enum: [...values, 'unchanged'] })
   return askDeepSeekJson<{
     role: string
     mix: string
@@ -191,35 +166,6 @@ async function coordinate(req: Extract<InterviewRequest, { kind: 'coordinator' }
       `Conversation so far:\n${transcript(req.history)}`,
       `What they just said: ${data(req.message)}`,
     ].join('\n\n'),
-    {
-      type: 'object',
-      properties: {
-        role: unchanged(req.roles),
-        mix: unchanged(['full', 'technical', 'behavioral']),
-        topics_changed: { type: 'boolean' },
-        topics: { type: 'array', items: { type: 'string', enum: req.topics } },
-        difficulty: unchanged(['standard', 'advanced', 'adaptive']),
-        length: unchanged(['quick', 'interview', 'superday']),
-        source: unchanged(['all', 'needs-work', 'starred', 'not-tried']),
-        all_of_list: { type: 'boolean' },
-        start: { type: 'boolean' },
-        reply: { type: 'string' },
-        note: { type: 'string' },
-      },
-      required: [
-        'role',
-        'mix',
-        'topics_changed',
-        'topics',
-        'difficulty',
-        'length',
-        'source',
-        'all_of_list',
-        'start',
-        'reply',
-        'note',
-      ],
-      additionalProperties: false,
-    },
+    coordinatorReply(req.roles, req.topics),
   )
 }

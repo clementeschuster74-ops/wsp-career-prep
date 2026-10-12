@@ -381,7 +381,7 @@ test('Chat voice: the orb and the live transcript above the composer; typing goe
   })
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => ({ json: async () => ({ content: 'EBITDA strips out D&A.' }) })),
+    vi.fn(async () => ({ ok: true, json: async () => ({ content: 'EBITDA strips out D&A.' }) })),
   )
   const user = userEvent.setup()
   render(<App />)

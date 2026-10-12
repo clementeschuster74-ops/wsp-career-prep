@@ -14,7 +14,14 @@ import {
   type MockSetup,
   type Target,
 } from '@/data/mock'
-import { mockById, recordDrill, saveMock, useProgress, type MockInterview } from '@/data/progress'
+import {
+  mockById,
+  progressWriteGuard,
+  recordDrill,
+  saveMock,
+  useProgress,
+  type MockInterview,
+} from '@/data/progress'
 import { questionByNumber } from '@/data/questions'
 import type { Role } from '@/data/curriculum'
 import { aiInterviewAnswer, aiInterviewFollowUp, aiInterviewSummary } from '@/lib/interviewAI'
@@ -59,6 +66,7 @@ export function InterviewRunner({
 function Running({ m, active }: { m: MockInterview; active: boolean }) {
   const activeRef = useRef(active)
   const busyRef = useRef(false)
+  const [interviewValid] = useState(() => progressWriteGuard(m.id))
   const progress = useProgress()
   const lists = { drills: progress.drills, starred: progress.starred }
   const setup = m.setup as MockSetup
@@ -127,7 +135,9 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       inputRef.current?.focus({ preventScroll: true })
   }, [])
 
-  const save = (next: MockInterview) => saveMock(next)
+  const save = (next: MockInterview) => {
+    if (interviewValid()) saveMock(next)
+  }
 
   // Move on: the next question in this round, a break between rounds, or the end.
   const advance = (next: MockInterview, lastScore: number, closing?: string) => {
@@ -149,6 +159,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
   }
 
   const finish = async (next: MockInterview) => {
+    const valid = progressWriteGuard(next.id)
     next.current = undefined
     save(next)
     const answers = next.rounds.flatMap((r) => r.answers)
@@ -158,7 +169,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
           answers.map((a) => ({ q: a.asked, score: a.score, takeaway: a.takeaway })),
         )
       : null
-    save({ ...mockById(next.id)!, done: true, summary: summary ?? undefined })
+    if (valid()) save({ ...mockById(next.id)!, done: true, summary: summary ?? undefined })
   }
 
   async function send(said?: string) {
@@ -169,6 +180,9 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     setDraft('')
     speech.setTranscript('')
     const x = questionByNumber(m.current.number)!
+    const validMock = progressWriteGuard(m.id),
+      validQuestion = progressWriteGuard(x.id)
+    const valid = () => validMock() && validQuestion()
     const next: MockInterview = structuredClone(m)
     const r = next.rounds[round]
     const history = [...r.turns]
@@ -183,6 +197,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
         // The follow-up answer counts too: the question is scored on both answers together, and
         // only ever goes up.
         const ai = await aiInterviewFollowUp(role, x, { last, history, answer: text })
+        if (!valid()) return
         const prior = r.answers.at(-1)!
         if (ai && ai.results.length === must.length && outOf10(ai.results) > prior.score) {
           prior.score = outOf10(ai.results)
@@ -207,6 +222,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
         setup.difficulty === 'advanced' ||
         (setup.difficulty === 'adaptive' && next.target === 'hard')
       const ai = await aiInterviewAnswer(role, x, { followUps, last, history, answer: text })
+      if (!valid()) return
       const points =
         ai && ai.results.length === must.length
           ? ai.results
