@@ -195,3 +195,28 @@ test.each(['answer', 'follow-up'])(
     expect(fetch).not.toHaveBeenCalled()
   },
 )
+
+test('an attempt made while an earlier one loads the answers starts its request after it', async () => {
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => (release = resolve))
+  let evaluated = false
+  // The full questions have run, but the earlier attempt's import() has not resolved yet.
+  vi.doMock('@/data/questions', async (importOriginal) => {
+    const mod = await importOriginal()
+    evaluated = true
+    await gate
+    return mod
+  })
+  const fetch = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => ({ ok: false }))
+  vi.stubGlobal('fetch', fetch)
+  const { aiAttempt } = await import('./drillAI')
+  const first = aiAttempt(info, { ...turn, answer: 'First answer' })
+  await vi.waitFor(() => expect(evaluated).toBe(true))
+  const second = aiAttempt(infoById('acc-statements-002')!, { ...turn, answer: 'Second answer' })
+  release()
+  await Promise.all([first, second])
+  expect(fetch.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).answer)).toEqual([
+    'First answer',
+    'Second answer',
+  ])
+})
