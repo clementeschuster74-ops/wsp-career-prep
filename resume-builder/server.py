@@ -223,6 +223,7 @@ class GatewayControls:
 
 class WorkspaceHTTPServer(ThreadingHTTPServer):
     request_queue_size = 128
+    max_connections = 128  # Accept-time thread bound; WSP_MAX_REQUESTS caps proxied requests.
     daemon_threads = True
 
     def __init__(self, address, handler, *, environment=None):
@@ -238,11 +239,9 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
         super().__init__(address, handler)
 
     def process_request(self, request, client_address):
-        admitted = not self.draining.is_set() and self.slots.acquire(timeout=1)
+        # No request slot here: an idle socket must never make a static file wait or 503.
         with self.active:
-            if admitted and self.draining.is_set():
-                self.slots.release()
-                admitted = False
+            admitted = not self.draining.is_set() and len(self.active_sockets) < self.max_connections
             if admitted:
                 self.active_sockets.add(request)
         if not admitted:
@@ -265,7 +264,6 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
     def release_request(self, request):
         with self.active:
             self.active_sockets.discard(request)
-            self.slots.release()
             self.active.notify_all()
 
     def process_request_thread(self, request, client_address):
@@ -370,7 +368,7 @@ class Handler(BaseHTTPRequestHandler):
     def dispatch(self):
         self.request_id, self.response_status = uuid.uuid4().hex, 500
         self.request_body = None
-        self.ai_admitted = self.upload_admitted = False
+        self.ai_admitted = self.upload_admitted = self.slot_admitted = False
         self.retry_after = 0
         self.provider = None
         started = time.monotonic()
@@ -389,6 +387,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.server.controls.upload_slot.release()
             if self.ai_admitted:
                 self.server.controls.ai_slots.release()
+            if self.slot_admitted:
+                self.server.slots.release()
             if path.startswith(('/api/', '/coach-api/', '/_internal/')):
                 known = path in PAID_ROUTES or path in {'/api/import', '/api/job-watch', '/_internal/ai-admission'}
                 route = path if known else '/coach-api/other' if path.startswith('/coach-api/') else '/api/other'
@@ -610,9 +610,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(401, json.dumps({'error': {'code': 'AUTH_REQUIRED', 'message': 'Sign in to this workspace.'}, 'requestId': self.request_id}).encode(), authenticate=True)
         if any(segment in {'.', '..'} for segment in path.split('/')):
             return self.error(403, 'Invalid asset or endpoint path.')
+        if self.command == 'POST' and not self.read_body(path):
+            return
+        # The proxied-request slot is taken after the body is read, so slow clients hold only a thread.
+        if path == '/version' or path.startswith(('/api/', '/coach-api/')):
+            if not self.server.slots.acquire(timeout=1):
+                return self.admission_error(503, 1)
+            self.slot_admitted = True
         if self.command == 'POST':
-            if not self.read_body(path):
-                return
             paid = paid_route(path, self.request_body)
             if paid:
                 weight, self.provider = paid
