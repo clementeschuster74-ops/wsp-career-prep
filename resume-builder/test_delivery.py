@@ -1,0 +1,197 @@
+"""Delivery/startup regressions: synthetic children and loopback ephemeral listeners only."""
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
+from hashlib import sha256
+from threading import Event
+from unittest.mock import Mock, patch
+import base64
+import json
+import re
+import unittest
+
+import server
+from test_server import gateway, request, supervisor
+from test_gateway_controls import listener, call
+
+
+class HeaderTests(unittest.TestCase):
+    def test_main_html_headers_theme_hash_and_conditional_responses(self):
+        original = (server.PROJECT / 'dist/index.html').read_bytes()
+        theme = re.search(rb'<script>(.*?)</script>', original, re.S)[1]
+        expected_hash = "'sha256-" + base64.b64encode(sha256(theme).digest()).decode() + "'"
+        with gateway() as port:
+            for path in ('/', '/questions?topic=accounting', '/index.html'):
+                status, headers, body = request(port, path)
+                self.assertEqual((status, body), (200, original))
+                self.assertEqual(headers['Content-Security-Policy'], "frame-ancestors 'self'")
+                self.assertIn(expected_hash, headers['Content-Security-Policy-Report-Only'])
+                self.assertNotIn("'unsafe-inline'", headers['Content-Security-Policy-Report-Only'].split('script-src ')[1].split(';')[0])
+                expected = {'X-Frame-Options':'SAMEORIGIN', 'Permissions-Policy':'microphone=(self)',
+                            'Strict-Transport-Security':'max-age=31536000', 'X-Robots-Tag':'noindex'}
+                for name, value in expected.items(): self.assertEqual(headers[name], value)
+                self.assertNotIn('Cross-Origin-Opener-Policy', headers)
+                for method, validators, code in [('HEAD', {}, 200), ('GET', {'If-None-Match':headers['ETag']}, 304)]:
+                    status, subsequent, body = request(port, path, validators, method)
+                    self.assertEqual((status, body), (code, b''))
+                    for name in (*expected, 'Content-Security-Policy', 'Content-Security-Policy-Report-Only', 'ETag', 'Cache-Control'):
+                        self.assertEqual(subsequent[name], headers[name])
+
+    def test_embedded_policies_are_preserved_and_no_main_policy_on_json_or_script(self):
+        with gateway() as port:
+            for path in ('/resume-builder/', '/coach/'):
+                status, headers, _ = request(port, path)
+                self.assertEqual(status, 200)
+                self.assertIn("frame-ancestors 'self'", headers['Content-Security-Policy'])
+                self.assertNotIn('Content-Security-Policy-Report-Only', headers)
+            for path in ('/healthz', '/coach/embedded.js'):
+                headers = request(port, path)[1]
+                self.assertNotIn('Permissions-Policy', headers)
+                self.assertNotIn('Content-Security-Policy-Report-Only', headers)
+
+
+class StartupTests(unittest.TestCase):
+    def test_static_and_health_serve_before_first_child_and_each_child_readies_independently(self):
+        created, events = [], []
+        actual_server = supervisor.WorkspaceHTTPServer
+        def create(address, handler, **kwargs):
+            instance = actual_server(('127.0.0.1', 0), handler, **kwargs)
+            created.append(instance)
+            return instance
+        def spawn(*args, **kwargs):
+            self.assertTrue(created, 'Public listener must exist before the first child starts')
+            instance = created[0]
+            status, _, body = request(instance.server_port, '/', {'Host':'career.example'})
+            self.assertEqual(status, 200)
+            self.assertEqual(body, (server.PROJECT / 'dist/index.html').read_bytes())
+            health = json.loads(request(instance.server_port)[2])
+            self.assertTrue(health['ok'])
+            self.assertEqual(health['children'], {'resume':False,'coach':False,'interview':False})
+            return Mock(poll=Mock(return_value=None))
+        def healthy(port, *_args):
+            flags = created[0].readiness
+            if events:
+                self.assertTrue(flags[events[-1]].is_set(), 'A ready child must not wait for the slowest sibling')
+            events.append(port)
+            return True
+        checks = 0
+        def check(_children):
+            nonlocal checks
+            checks += 1
+            if checks == 3:
+                health = json.loads(request(created[0].server_port)[2])
+                self.assertTrue(all(health['children'].values()))
+                raise SystemExit(0)
+        with patch.dict('os.environ', {}, clear=True), patch.object(supervisor, 'configuration', return_value=('https://career.example', 10000)), \
+             patch.object(supervisor, 'WorkspaceHTTPServer', side_effect=create), patch.object(supervisor.subprocess, 'Popen', side_effect=spawn) as processes, \
+             patch.object(supervisor, 'healthy', side_effect=healthy), patch.object(supervisor, 'check_children', side_effect=check), \
+             patch.object(supervisor, 'stop_children') as stopped, patch.object(supervisor.signal, 'signal'):
+            with self.assertRaises(SystemExit): supervisor.main()
+        self.assertEqual(processes.call_count, 3)
+        self.assertEqual(len(stopped.call_args.args[0]), 3)
+        self.assertEqual(created[0].fileno(), -1)
+        self.assertTrue(created[0].draining.is_set())
+
+    def test_early_child_start_failure_closes_public_listener_and_owned_children(self):
+        actual_server, created = supervisor.WorkspaceHTTPServer, []
+        def create(address, handler, **kwargs):
+            instance = actual_server(('127.0.0.1', 0), handler, **kwargs)
+            created.append(instance)
+            return instance
+        child = Mock(poll=Mock(return_value=None))
+        with patch.dict('os.environ', {}, clear=True), patch.object(supervisor, 'configuration', return_value=('https://career.example', 10000)), \
+             patch.object(supervisor, 'WorkspaceHTTPServer', side_effect=create), \
+             patch.object(supervisor.subprocess, 'Popen', side_effect=[child, OSError('Synthetic startup failure')]), \
+             patch.object(supervisor, 'stop_children') as stopped, patch.object(supervisor.signal, 'signal'):
+            self.assertEqual(supervisor.main(), 1)
+        self.assertEqual(stopped.call_args.args[0], [('Resume Builder', child)])
+        self.assertEqual(len(created), 1)
+        self.assertEqual(created[0].fileno(), -1)
+
+    def test_readiness_timeout_child_exit_and_listener_start_failure_cleanup(self):
+        for failure in ('timeout', 'child-exit', 'listener-start'):
+            with self.subTest(failure=failure):
+                actual_server, created = supervisor.WorkspaceHTTPServer, []
+                def create(address, handler, **kwargs):
+                    instance = actual_server(('127.0.0.1', 0), handler, **kwargs)
+                    created.append(instance)
+                    return instance
+                child = Mock(poll=Mock(return_value=None if failure == 'timeout' else 2), returncode=2)
+                await_ready = supervisor.await_ready
+                with ExitStack() as stack:
+                    stack.enter_context(patch.dict('os.environ', {}, clear=True))
+                    stack.enter_context(patch.object(supervisor, 'configuration', return_value=('https://career.example', 10000)))
+                    stack.enter_context(patch.object(supervisor, 'WorkspaceHTTPServer', side_effect=create))
+                    stack.enter_context(patch.object(supervisor.subprocess, 'Popen', return_value=child))
+                    stack.enter_context(patch.object(supervisor, 'healthy', return_value=False))
+                    stack.enter_context(patch.object(supervisor, 'await_ready', side_effect=lambda children, checks, **kw: await_ready(children, checks, timeout=0, **kw)))
+                    stopped = stack.enter_context(patch.object(supervisor, 'stop_children'))
+                    stack.enter_context(patch.object(supervisor.signal, 'signal'))
+                    if failure == 'listener-start':
+                        stack.enter_context(patch.object(supervisor.Thread, 'start', side_effect=RuntimeError('Synthetic thread start failure')))
+                    self.assertEqual(supervisor.main(), 1)
+                self.assertEqual(len(stopped.call_args.args[0]), 0 if failure == 'listener-start' else 3)
+                self.assertTrue(created[0].draining.is_set())
+                self.assertEqual(created[0].fileno(), -1)
+
+    def test_unexpected_listener_exit_is_fatal_and_closes_owned_resources(self):
+        actual_server, created, exited = supervisor.WorkspaceHTTPServer, [], Event()
+        actual_thread, workers = supervisor.Thread, []
+        def thread(*args, **kwargs):
+            worker = actual_thread(*args, **kwargs); workers.append(worker); return worker
+        def create(address, handler, **kwargs):
+            instance = actual_server(('127.0.0.1', 0), handler, **kwargs)
+            instance.serve_forever = exited.set
+            created.append(instance)
+            return instance
+        child = Mock(poll=Mock(return_value=None))
+        def readiness(*args, **kwargs):
+            self.assertTrue(exited.wait(1))
+            workers[0].join(timeout=1)
+            self.assertFalse(workers[0].is_alive())
+        with patch.dict('os.environ', {}, clear=True), patch.object(supervisor, 'configuration', return_value=('https://career.example', 10000)), \
+             patch.object(supervisor, 'WorkspaceHTTPServer', side_effect=create), patch.object(supervisor.subprocess, 'Popen', return_value=child), \
+             patch.object(supervisor, 'await_ready', side_effect=readiness), patch.object(supervisor, 'Thread', side_effect=thread), patch.object(supervisor.time, 'sleep', side_effect=AssertionError('Dead listener kept supervisor running')), \
+             patch.object(supervisor, 'stop_children') as stopped, patch.object(supervisor.signal, 'signal'):
+            self.assertEqual(supervisor.main(), 1)
+        self.assertEqual(len(stopped.call_args.args[0]), 3)
+        self.assertTrue(created[0].draining.is_set())
+        self.assertEqual(created[0].fileno(), -1)
+
+    def test_disconnected_request_held_during_boot_never_reaches_upstream(self):
+        from http.client import HTTPConnection
+        waiting = Event()
+        class Ready(Event):
+            def wait(self, timeout=None): waiting.set(); return super().wait(timeout)
+        with listener({'WSP_MAX_AI_REQUESTS':'1'}, origin='') as instance, patch('server.HTTPConnection', side_effect=OSError('Cancelled request reached transport')) as upstream:
+            instance.readiness[1] = ready = Ready()
+            client = HTTPConnection('127.0.0.1', instance.server_port, timeout=2)
+            client.request('POST', '/api/drill', body=b'{}', headers={'Content-Type':'application/json'})
+            self.assertTrue(waiting.wait(1))
+            client.close(); ready.set()
+            self.assertTrue(instance.controls.ai_slots.acquire(timeout=1)); instance.controls.ai_slots.release()
+            upstream.assert_not_called()
+
+    def test_delegate_waits_for_coach_without_leaking_admission(self):
+        waiting = Event()
+        class Ready(Event):
+            def wait(self, timeout=None): waiting.set(); return super().wait(timeout)
+        with listener({'WSP_MAX_AI_REQUESTS':'1'}) as instance, ThreadPoolExecutor(max_workers=1) as workers, \
+             patch('live_voice.answer', return_value={'status':'answered','content':'Synthetic'}) as answer:
+            instance.readiness[1] = ready = Ready()
+            pending = workers.submit(call, instance, '/coach-api/live/delegate', b'{"transcript":[]}')
+            self.assertTrue(waiting.wait(1))
+            answer.assert_not_called()
+            self.assertFalse(instance.controls.ai_slots.acquire(blocking=False))
+            ready.set()
+            self.assertEqual(pending.result()[0], 200)
+            self.assertTrue(instance.controls.ai_slots.acquire(timeout=1)); instance.controls.ai_slots.release()
+            ready.clear(); instance.ready_timeout = 0
+            self.assertEqual(call(instance, '/coach-api/live/delegate', b'{"transcript":[]}')[0], 503)
+            self.assertTrue(instance.controls.ai_slots.acquire(timeout=1)); instance.controls.ai_slots.release()
+            self.assertEqual(answer.call_count, 1)
+            with patch('live_voice.start_session', return_value={'session':{'id':'s'},'transport':{'sdp':'answer'}}) as start:
+                self.assertEqual(call(instance, '/coach-api/live/session', b'{"sdp":"offer"}')[0], 201)
+                start.assert_called_once()
+
+
+if __name__ == '__main__': unittest.main()

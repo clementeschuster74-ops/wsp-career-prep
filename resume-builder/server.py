@@ -31,6 +31,9 @@ WORKSPACE_ID = sha256(str(PROJECT.resolve()).encode()).hexdigest()[:16]
 MAX_BODY = 32 * 1024 * 1024
 RESUME_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
 
+# The exact pre-paint theme script in index.html; test_delivery verifies the built bytes.
+MAIN_CSP_REPORT_ONLY = "default-src 'self'; script-src 'self' 'sha256-HitUpkXFGh7db5sigltFwMiXsVcrrHllF/GkLRXqyrk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.openai.com; media-src 'self' blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'"
+
 
 # Content-hashed bundles (Vite's /assets/name-<hash>.js, SuperDoc's chunks) never change under a name;
 # images and fonts may be a day old; code and HTML revalidate on every load, so a deploy is never mixed.
@@ -450,6 +453,13 @@ class Handler(BaseHTTPRequestHandler):
             policy = re.search(rb'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', body)
             if policy:
                 self.send_header('Content-Security-Policy', policy[1].decode() + "; frame-ancestors 'self'")
+        elif content_type == 'text/html':
+            self.send_header('Content-Security-Policy', "frame-ancestors 'self'")
+            self.send_header('Content-Security-Policy-Report-Only', MAIN_CSP_REPORT_ONLY)
+            self.send_header('X-Frame-Options', 'SAMEORIGIN')
+            self.send_header('Permissions-Policy', 'microphone=(self)')
+            self.send_header('Strict-Transport-Security', 'max-age=31536000')
+            self.send_header('X-Robots-Tag', 'noindex')
         self.end_headers()
         try:
             if self.command != 'HEAD' and status != 304:
@@ -464,6 +474,13 @@ class Handler(BaseHTTPRequestHandler):
     def error(self, status, message):
         self.respond(status, json.dumps({'error': {'code': 'LOCAL_SERVICE', 'message': message}, 'requestId': self.request_id}).encode())
 
+    def disconnected(self):
+        try:
+            return bool(select.select([self.connection], [], [], 0)[0]
+                        and not self.connection.recv(1, socket.MSG_PEEK))
+        except OSError:
+            return True
+
     def live(self, action):
         length = self.headers.get('Content-Length', '')
         if self.command != 'POST' or self.headers.get('Content-Type', '').split(';')[0] != 'application/json' or not length.isdigit() or not 0 < int(length) <= 2 * live_voice.MAX_SDP:
@@ -472,15 +489,11 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.request_body)
             if not isinstance(data, dict):
                 raise ValueError
-            def disconnected():
-                try:
-                    return bool(select.select([self.connection], [], [], 0)[0]
-                                and not self.connection.recv(1, socket.MSG_PEEK))
-                except OSError:
-                    return True
+            if action == 'delegate' and not self.server.wait_ready(self.server.coach_port):
+                return self.admission_error(503, 1)
             operation = live_voice.VoiceOperation(
                 live_voice.SESSION_SECONDS if action == 'session' else live_voice.DELEGATE_SECONDS,
-                disconnected, self.server.controls.ai_slots.release)
+                self.disconnected, self.server.controls.ai_slots.release)
             # The worker owns this admission until cleanup completes, even when DNS/connect
             # cannot be interrupted and the caller has already received a deadline response.
             self.ai_admitted = False
@@ -506,6 +519,9 @@ class Handler(BaseHTTPRequestHandler):
         port = port or self.server.backend_port
         if not self.server.wait_ready(port):
             return self.admission_error(503, 1)
+        if self.disconnected():
+            self.close_connection = True
+            return
         upstream = HTTPConnection('127.0.0.1', port, timeout=600)
         headers = {key: self.headers[key] for key in ['Content-Type', 'Accept', 'X-CRM-Request', 'X-WSP-Deep-Think', 'X-WSP-Web-Search', 'Idempotency-Key'] if key in self.headers}
         headers['X-Request-Id'] = self.request_id
@@ -522,7 +538,7 @@ class Handler(BaseHTTPRequestHandler):
                 def watch_disconnect():
                     while not stop_watch.wait(.1):
                         try:
-                            if select.select([self.connection], [], [], 0)[0] and not self.connection.recv(1, socket.MSG_PEEK):
+                            if self.disconnected():
                                 # Wake getresponse/read, not merely close our handle.
                                 # The Resume backend then observes EOF and cancels
                                 # its owned render tree through the shared runner.
