@@ -33,7 +33,9 @@ export const version = {
 export async function handleNode(request: IncomingMessage, response: ServerResponse, port: number) {
   const supplied = request.headers['x-request-id']
   const id =
-    typeof supplied === 'string' && /^[a-f\d-]{36}$/i.test(supplied) ? supplied : randomUUID()
+    typeof supplied === 'string' && /^(?:[a-f\d]{32}|[a-f\d-]{36})$/i.test(supplied)
+      ? supplied
+      : randomUUID()
   const start = performance.now()
   const route = routes.get(request.url ?? '')
   const log = (status: number) =>
