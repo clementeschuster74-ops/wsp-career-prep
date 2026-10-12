@@ -236,7 +236,7 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
         self.draining = Event()
         self.active = Condition()
         self.active_sockets = set()
-        self.idle_sockets = set()  # Accepted, request not parsed yet.
+        self.idle_sockets = {}  # Accepted, request not parsed yet; insertion order, so the oldest comes first.
         super().__init__(address, handler)
 
     def process_request(self, request, client_address):
@@ -245,18 +245,18 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
         with self.active:
             admitted = not self.draining.is_set()
             if admitted and len(self.active_sockets) >= self.max_connections:
-                idle = next(iter(self.idle_sockets), None)
+                idle = next(iter(self.idle_sockets), None)  # Idle longest: never a connection accepted a moment ago.
                 admitted = idle is not None
                 if admitted:
                     self.active_sockets.discard(idle)
-                    self.idle_sockets.discard(idle)
+                    del self.idle_sockets[idle]
                     try:
-                        idle.shutdown(socket.SHUT_RDWR)  # Its handler reads EOF and exits.
+                        idle.shutdown(socket.SHUT_RDWR)  # Its handler sees EOF; parse_request stops it before routing.
                     except OSError:
                         pass
             if admitted:
                 self.active_sockets.add(request)
-                self.idle_sockets.add(request)
+                self.idle_sockets[request] = None
         if not admitted:
             request_id = uuid.uuid4().hex
             body = json.dumps({'error': 'ai_unavailable', 'requestId': request_id}).encode()
@@ -277,7 +277,7 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
     def release_request(self, request):
         with self.active:
             self.active_sockets.discard(request)
-            self.idle_sockets.discard(request)
+            self.idle_sockets.pop(request, None)
             self.active.notify_all()
 
     def process_request_thread(self, request, client_address):
@@ -307,8 +307,10 @@ class Handler(BaseHTTPRequestHandler):
     def parse_request(self):
         parsed = super().parse_request()  # Reads the headers too, so a socket trickling them stays closable for room.
         with self.server.active:
-            self.server.idle_sockets.discard(self.connection)  # Parsed from here on; never closed for room.
-        return parsed
+            self.server.idle_sockets.pop(self.connection, None)  # Parsed from here on; never closed for room.
+            closed = self.connection not in self.server.active_sockets  # Closed for room while its headers came in.
+        self.close_connection = self.close_connection or closed
+        return parsed and not closed
 
     def send_error(self, code, message=None, explain=None):
         self.request_id = getattr(self, 'request_id', uuid.uuid4().hex)
