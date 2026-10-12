@@ -1,4 +1,4 @@
-import { aiPost } from './aiTransport'
+import { aiPost, withAnswer } from './aiTransport'
 import { drillAttemptReply, drillChatReply, drillExplainReply, validReply } from '@/data/aiReplies'
 import type { PointResult } from '@/data/drill'
 import { noteOf } from '@/data/progress'
@@ -53,24 +53,8 @@ export const aiAttempt = (
         ),
       signal,
     )
-  if ('a' in x) return attempt(x)
   // Placement keeps its rubric immediately; loading the ideal answer shares its existing deadline.
-  const abort = new AbortController()
-  let timer: ReturnType<typeof setTimeout>
-  const deadline = new Promise<null>((resolve) => {
-    timer = setTimeout(() => {
-      abort.abort()
-      resolve(null)
-    }, 25_000)
-  })
-  const loaded = import('@/data/questions')
-    .then(({ questionById }) => {
-      if (abort.signal.aborted || (allowed && !allowed())) return null
-      const question = questionById(x.id)
-      return question ? attempt(question, abort.signal) : null
-    })
-    .catch(() => null)
-  return Promise.race([loaded, deadline]).finally(() => clearTimeout(timer))
+  return withAnswer(x, 25_000, attempt, allowed)
 }
 
 export const aiChat = (x: Question, points: Scored[], history: Turn[], message: string) =>

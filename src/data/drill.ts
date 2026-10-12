@@ -208,7 +208,11 @@ export const markHelped = (score: DrillScore): DrillScore => ({
 // Which wording to ask this time: any of the main question and its variants, at random. It never
 // repeats the wording asked last (`avoid`, or the most recent in `asked`), so a retry or the next
 // drill always sounds different. `asked` is oldest first, most recent last.
-export function pickWording(question: Question, asked: string[] = [], avoid?: string) {
+export function pickWording(
+  question: Pick<Question, 'q' | 'variants'>,
+  asked: string[] = [],
+  avoid?: string,
+) {
   const all = [question.q, ...(question.variants ?? [])]
   const last = avoid ?? asked[asked.length - 1]
   const pool = all.length > 1 ? all.filter((w) => w !== last) : all

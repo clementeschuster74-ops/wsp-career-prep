@@ -2,7 +2,7 @@ import { CHAPTER_SHORT, chaptersFor, type Chapter, type Role } from '@/data/curr
 import { BEHAVIORAL, DEFAULT_SETUP, MAX_COUNT, type MockSetup, type Source } from '@/data/mock'
 import { catalogFor } from '@/data/mockCatalog'
 import { lastScore, type DrillRecord } from '@/data/progress'
-import { TOPIC_QUESTIONS } from '@/data/questions'
+import { TOPIC_QUESTIONS } from '@/data/questionIndex'
 
 // The interviews suggested on the Mock Interviews page, for the app's role: A good place to start
 // (built from the student's own record) and the role's catalog (the headline set, then More

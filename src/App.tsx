@@ -45,12 +45,14 @@ const SessionsOverview = lazy(() =>
 const ReportCard = lazy(() =>
   import('@/components/report/ReportCard').then((m) => ({ default: m.ReportCard })),
 )
-// Once the first screen is up, fetch the other big pages in the background so they open fast.
-const prefetch = () => {
-  void import('@/data/demo')
-  void import('@/components/questions/QuestionBank')
-  void import('@/components/mock/MockInterviews')
-}
+// Once the first screen is up, fetch the other big pages in the background so they open fast:
+// after the question data every page shares, so a page still loading it isn't slowed down.
+const prefetch = () =>
+  Promise.allSettled([import('@/data/focus'), import('@/data/questionIndex')]).then(() => {
+    void import('@/data/demo')
+    void import('@/components/questions/QuestionBank')
+    void import('@/components/mock/MockInterviews')
+  })
 if (typeof window !== 'undefined')
   window.addEventListener('load', () => (window.requestIdleCallback ?? setTimeout)(prefetch))
 

@@ -42,6 +42,21 @@ export function questionData() {
             return [section, effective.map(({ a, ...info }) => (kind === 'questions' ? info : a))]
           }),
         )
+      } else if (kind === 'tiers') {
+        // Only the tiers; each file's review notes (why) stay in the source.
+        data = Object.fromEntries(
+          Object.entries(read('tiers')).map(([file, questions]) => [
+            file,
+            Object.fromEntries(Object.entries(questions).map(([n, { tiers }]) => [n, { tiers }])),
+          ]),
+        )
+      } else if (kind === 'placement') {
+        // The numbers labelled quick placement items (their timing isn't used).
+        data = Object.values(read('placement')).flatMap((labels) =>
+          Object.entries(labels)
+            .filter(([, label]) => label.quick)
+            .map(([n]) => n),
+        )
       } else {
         const concepts = read('concepts')
         if (kind === 'concepts')

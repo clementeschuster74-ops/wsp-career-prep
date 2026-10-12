@@ -1,4 +1,4 @@
-import { aiPost } from './aiTransport'
+import { aiPost, withAnswer } from './aiTransport'
 import {
   coordinatorReply,
   interviewAnswerReply,
@@ -6,7 +6,7 @@ import {
   interviewSummaryReply,
   validReply,
 } from '@/data/aiReplies'
-import type { Question } from '@/data/questions'
+import type { Question, QuestionInfo } from '@/data/questionMeta'
 
 // Calls the mock interviewer (server/interview.ts, via the dev server). Every call returns null
 // when AI isn't available, so the interview falls back to rule-based scoring and plain lines.
@@ -14,37 +14,45 @@ import type { Question } from '@/data/questions'
 type Turn = { from: 'coach' | 'student'; text: string }
 const payload = (x: Question) => ({ q: x.q, a: x.a, keyPoints: x.keyPoints ?? [] })
 
-const post = <T>(body: unknown, valid: (value: unknown) => boolean) =>
-  aiPost<T>('/api/interview', body, 30_000, valid)
+const post = <T>(body: unknown, valid: (value: unknown) => boolean, signal?: AbortSignal) =>
+  aiPost<T>('/api/interview', body, 30_000, valid, signal)
 const count = (x: Question) => (x.keyPoints ?? []).filter((p) => !/^Watch out:/i.test(p)).length
 
+// The mock asks from question metadata; the ideal answer loads when the student answers.
 export const aiInterviewAnswer = (
   role: string,
-  x: Question,
+  x: Question | QuestionInfo,
   turn: { followUps: boolean; last: boolean; history: Turn[]; answer: string },
 ) =>
-  post<{
-    results: ('hit' | 'partial' | 'missed')[]
-    takeaway: string
-    follow_up: string
-    reply: string
-  }>({ kind: 'answer', role, question: payload(x), ...turn }, (value) =>
-    validReply(interviewAnswerReply(count(x)), value),
+  withAnswer(x, 30_000, (question, signal) =>
+    post<{
+      results: ('hit' | 'partial' | 'missed')[]
+      takeaway: string
+      follow_up: string
+      reply: string
+    }>(
+      { kind: 'answer', role, question: payload(question), ...turn },
+      (value) => validReply(interviewAnswerReply(count(question)), value),
+      signal,
+    ),
   )
 
 export const aiInterviewFollowUp = (
   role: string,
-  x: Question,
+  x: Question | QuestionInfo,
   turn: { last: boolean; history: Turn[]; answer: string },
 ) =>
-  post<{ results: ('hit' | 'partial' | 'missed')[]; takeaway: string; reply: string }>(
-    {
-      kind: 'followup',
-      role,
-      question: payload(x),
-      ...turn,
-    },
-    (value) => validReply(interviewFollowUpReply(count(x)), value),
+  withAnswer(x, 30_000, (question, signal) =>
+    post<{ results: ('hit' | 'partial' | 'missed')[]; takeaway: string; reply: string }>(
+      {
+        kind: 'followup',
+        role,
+        question: payload(question),
+        ...turn,
+      },
+      (value) => validReply(interviewFollowUpReply(count(question)), value),
+      signal,
+    ),
   )
 
 export const aiInterviewSummary = (

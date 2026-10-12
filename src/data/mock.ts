@@ -2,7 +2,7 @@ import { CHAPTERS, type Chapter, type Role } from './curriculum'
 import { conceptsOf, focusAreas } from './focus'
 import { pickWording } from './drill'
 import { lastScore, newConversation, type DrillRecord, type MockInterview } from './progress'
-import { questionByNumber, TOPIC_QUESTIONS, type Question } from './questions'
+import { questionByNumber, TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
 import { tierOf, type Tier } from './relevance'
 
 // Mock interviews: what an interview is on, how hard and how long, and which questions it asks.

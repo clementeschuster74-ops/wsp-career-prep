@@ -4,9 +4,8 @@ import wspLogo from '@/assets/wsp-logo.svg'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
 import { ROLES } from '@/data/curriculum'
-import { saveGoals } from '@/data/plan'
 import { useProgress } from '@/data/progress'
-import { useGoals } from '@/lib/goals'
+import { setGoals, useGoals } from '@/lib/goals'
 import { cleanName, graphemes, NAME_MAX, setLearner, useLearner } from '@/lib/learner'
 import { play } from '@/lib/motion'
 import { setRole, useRole } from '@/lib/role'
@@ -378,8 +377,13 @@ function DateStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000)
     .toISOString()
     .slice(0, 10)
+  // As saveGoals: a new date rebuilds the plan. The plan module loads only then, so the welcome
+  // screen doesn't ship the question data it reads.
   const save = (interviewDate: string | null) => {
-    saveGoals(goals, { ...goals, interviewDate }, role, progress)
+    const next = { ...goals, interviewDate }
+    setGoals(next)
+    if (interviewDate !== goals.interviewDate)
+      void import('@/data/plan').then((m) => m.replan(role, next, progress))
     onNext()
   }
   return (

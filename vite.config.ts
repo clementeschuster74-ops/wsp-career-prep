@@ -24,6 +24,25 @@ function drillApi(): Plugin {
   }
 }
 
+// Each phosphor icon ships six weights, but lesson icons draw only duotone (LessonIcon) and the two
+// status icons only fill (StatusIcon, SessionLists), so a build keeps just that one. Another
+// weight would draw nothing: add it here first.
+function phosphorWeights(): Plugin {
+  return {
+    name: 'phosphor-weights',
+    apply: 'build',
+    transform(code, id) {
+      const icon = /@phosphor-icons[\\/]react[\\/]dist[\\/]defs[\\/](\w+)\.es\.js$/.exec(id)?.[1]
+      if (!icon) return
+      const keep = icon === 'CheckCircle' || icon === 'CircleHalf' ? 'fill' : 'duotone'
+      const entry = new RegExp(`\\n  \\[\\n    "${keep}",[\\s\\S]*?\\n  \\]`).exec(code)?.[0]
+      const weights = /new Map\(\[[\s\S]*\n\]\)/
+      if (!entry || !weights.test(code)) this.error(`${icon}: no ${keep} weight to keep`)
+      return code.replace(weights, `new Map([${entry}\n])`)
+    },
+  }
+}
+
 // https://vite.dev/config/
 // Resume Builder, the Coach and their APIs live behind the workspace gateway (`npm run
 // start:workspace`, which reads the Keychain key). The dev server forwards them there, so they work
@@ -73,14 +92,25 @@ export default defineConfig(({ mode }) => {
     if (env[key] && !process.env[key]) process.env[key] = env[key]
   }
   return {
-    plugins: [questionData(), react(), tailwindcss(), drillApi()],
+    plugins: [questionData(), phosphorWeights(), react(), tailwindcss(), drillApi()],
     build: {
       manifest: true,
       rolldownOptions: {
         output: {
           codeSplitting: {
             groups: [
-              { name: 'react-vendor', test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/ },
+              {
+                name: 'react-vendor',
+                test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
+                priority: 2,
+              },
+              // The first screen's modules in one file, and the question data the other pages load
+              // after it in another, rather than one file per shared piece.
+              { name: 'progress', tags: ['$initial'], priority: 1 },
+              {
+                name: 'questionIndex',
+                test: /src[\\/]data[\\/](?:(?:questionIndex|questionCatalog|focus|relevance|activity|placement|plan)\.ts$|(?:tiers|placement)[\\/])|virtual:wsp-data\/(?:questions|tags)$/,
+              },
             ],
           },
         },
