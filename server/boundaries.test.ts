@@ -3,6 +3,8 @@ import { POST as drill } from '../api/drill/index.ts'
 import { POST as session } from '../api/session.ts'
 import { POST as interview } from '../api/interview.ts'
 import { POST as voice } from '../api/voice/index.ts'
+import { POST as plan } from '../api/plan.ts'
+import { POST as planNext } from '../api/plan/next.ts'
 import { askDeepSeek, matches } from './deepseek.ts'
 
 const request = (body: unknown, signal?: AbortSignal) =>
@@ -51,6 +53,29 @@ test('rejects malformed nested bodies without provider requests', async () => {
     expect(response.status).toBe(400)
     expect(await response.json()).toMatchObject({ error: 'bad_request' })
     expect(response.headers.get('x-request-id')).toBeTruthy()
+  }
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('every endpoint answers malformed or incomplete bodies with 400, never the provider', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
+  vi.stubEnv('ELEVENLABS_API_KEY', 'synthetic')
+  vi.stubEnv('ELEVENLABS_VOICE_ID', 'synthetic')
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  for (const post of [drill, session, interview, plan, planNext, voice]) {
+    for (const body of [
+      null,
+      [],
+      1,
+      'x',
+      {},
+      { kind: '__proto__' },
+      { kind: 'chat', question: 1 },
+      { today: '2026-11-01', interviewDate: '2026-12-01' }, // dates only: the rest of a plan request is missing
+      { candidates: [{ id: 'a', title: 'A', detail: '' }] }, // a next step with no learner
+    ])
+      expect((await post(request(body))).status).toBe(400)
   }
   expect(fetch).not.toHaveBeenCalled()
 })
