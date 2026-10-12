@@ -8,6 +8,8 @@ import base64
 import json
 import re
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import server
 from test_server import gateway, request, supervisor
@@ -45,6 +47,15 @@ class HeaderTests(unittest.TestCase):
             for path in ('/ask', '/coach', '/resume-builder', '/networking/x', '/books', '/favicon.png', f'/{data}'):
                 self.assertNotIn('Link', request(port, path)[1])
         self.assertIsNone(server.question_data_link('/WSP Interview Prep.html'))
+
+    def test_unusable_manifest_only_drops_the_preload(self):
+        with TemporaryDirectory() as root:
+            manifest = Path(root, 'dist/.vite/manifest.json')
+            manifest.parent.mkdir(parents=True)
+            for text in ('{"q": {"name": "questionIndex", "file": "assets/q\u03a9.js"}}', '[' * 100000 + ']' * 100000):
+                manifest.write_text(text)
+                with patch.object(server, 'PROJECT', Path(root)):
+                    self.assertIsNone(server.question_data_link('/'))
 
     def test_embedded_policies_are_preserved_and_no_main_policy_on_json_or_script(self):
         with gateway() as port:
