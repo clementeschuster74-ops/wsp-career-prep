@@ -1982,6 +1982,51 @@ select {
     animation: none;
   }
 }
+.profile-card-close {
+  display: none;
+}
+/* On phones the card is the whole screen, sliding up over the menu, with a Close in its corner. */
+@media (max-width: 900px) {
+  .profile-card {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    max-height: none;
+    padding: calc(18px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 0;
+    background: var(--color-sidebar);
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .profile-card,
+    .profile-card[data-closing] {
+      animation-name: profile-sheet-in;
+    }
+  }
+  .profile-card-close {
+    position: absolute;
+    top: calc(16px + env(safe-area-inset-top));
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--color-ink);
+    transition: background-color var(--motion-feedback);
+  }
+  .profile-card-close:hover {
+    background: var(--color-row);
+  }
+}
+@keyframes profile-sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
 .profile-card-section {
   margin-top: 14px;
   padding-top: 14px;

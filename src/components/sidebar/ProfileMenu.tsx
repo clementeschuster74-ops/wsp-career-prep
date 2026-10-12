@@ -6,6 +6,7 @@ import {
   Moon,
   Sun,
   Target,
+  X,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
@@ -19,7 +20,7 @@ import { useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
 // The student at the foot of the sidebar: their initials, name and role. It opens a card above it,
-// as wide as the sidebar, with what they're preparing for (the role, and the interview once it's set
+// as wide as the sidebar (on phones, the whole screen, with its own Close), with what they're preparing for (the role, and the interview once it's set
 // on Progress), when they joined and their school, the role
 // to switch to (the app's one role setting, as on Progress), and the theme.
 export function ProfileMenu() {
@@ -73,6 +74,15 @@ export function ProfileMenu() {
           aria-label="Profile and settings"
           className="profile-card"
         >
+          <button
+            type="button"
+            className="profile-card-close"
+            aria-label="Close profile"
+            title="Close profile"
+            onClick={() => close(true)}
+          >
+            <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
+          </button>
           <div className="flex items-center gap-3">
             <Avatar name={name} large />
             <p className="min-w-0 truncate text-[16px] font-semibold text-ink-strong">{name}</p>
