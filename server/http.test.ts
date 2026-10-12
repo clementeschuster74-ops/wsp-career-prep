@@ -127,6 +127,6 @@ test('gateway compact request IDs survive both transport and endpoint logging', 
     body: '{}',
   })
   expect(response.headers.get('x-request-id')).toBe(id)
-  expect((await response.json()).requestId).toBe(id)
+  expect(await response.json()).toMatchObject({ requestId: id })
   expect(JSON.parse(log.mock.calls.at(-1)![0]).id).toBe(id)
 })
