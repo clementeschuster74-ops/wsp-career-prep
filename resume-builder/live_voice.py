@@ -270,7 +270,7 @@ def start_session(sdp, environ=os.environ, urlopen=None, limiter=LIMITER, mode='
         raise VoiceError(400, 'VOICE_REQUEST', 'An SDP offer is required.')
     if not isinstance(mode, str) or mode not in MODES:
         raise VoiceError(400, 'VOICE_REQUEST', 'Unknown voice mode.')
-    if environ.get('AI_DISABLED') == '1':
+    if environ.get('AI_DISABLED', '').strip().lower() in {'1', 'true', 'yes'}:
         raise VoiceError(503, 'VOICE_NOT_CONFIGURED', FAILED)
     key = environ.get('OPENAI_API_KEY', '').strip()
     if not key:

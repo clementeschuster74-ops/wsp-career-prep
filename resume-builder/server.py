@@ -179,7 +179,7 @@ class GatewayControls:
         self.clock, self.wall = clock, wall
         self.capacity = setting(environment, 'AI_IP_CALLS_PER_10MIN', 60)
         self.budget = setting(environment, 'AI_DAILY_BUDGET', 1000, minimum=0)
-        self.disabled = environment.get('AI_DISABLED') == '1'
+        self.disabled = environment.get('AI_DISABLED', '').strip().lower() in {'1', 'true', 'yes'}  # As provider_guard.py.
         self.owner = environment.get('WSP_OWNER_KEY', '')
         self.internal = environment.get('WSP_INTERNAL_AI_TOKEN', '')
         try:

@@ -10,6 +10,7 @@ import random
 import socket
 import unittest
 
+import live_voice
 from server import GatewayControls, Handler, WorkspaceHTTPServer, body_limit, paid_route, trusted_ip
 
 
@@ -79,6 +80,14 @@ class AdmissionTests(unittest.TestCase):
         controls.disabled = True
         self.assertEqual(controls.admit('a', 1, hosted=True, owner='synthetic-owner')[0], 503)
         self.assertEqual(controls.admit('a', 1, hosted=False)[0], 503)
+
+    def test_kill_switch_accepts_the_provider_guard_values(self):
+        for value, disabled in [('1', True), ('true', True), (' YES ', True), (None, False), ('0', False), ('false', False)]:
+            environment = {} if value is None else {'AI_DISABLED': value}
+            self.assertEqual(GatewayControls(environment).admit('203.0.113.1', 1, hosted=True)[0], 503 if disabled else 200, value)
+            with self.assertRaises(live_voice.VoiceError) as caught:
+                live_voice.start_session('offer', environment)  # Without a key, only the kill switch answers FAILED.
+            self.assertEqual(caught.exception.message == live_voice.FAILED, disabled, value)
 
     def test_untrusted_and_malformed_forwarding_cannot_choose_the_bucket(self):
         networks = GatewayControls({'WSP_TRUSTED_PROXY_CIDRS': '10.0.0.0/8,127.0.0.1/32'}).trusted_proxies
