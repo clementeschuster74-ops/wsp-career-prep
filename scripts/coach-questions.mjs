@@ -46,7 +46,7 @@ export async function coachQuestionData(root) {
   }));
   const aliases = Object.fromEntries(CHAPTERS.flatMap(c => TOPIC_QUESTIONS[c].flatMap(x => (x.aliases ?? []).map(a => [a, x.number]))));
   // The app has no reported bank sightings, so the Coach's bank tags stay empty.
-  const bankIndex = { schemaVersion: 1, version: 'main-question-bank', source: 'WSP Interview Prep Question Bank',
+  const bankIndex = { schemaVersion: 1, version: 'main-question-bank', source: 'Wall Street Prep Question Bank',
     setCount: 0, countRange: [12, 16], banks: [], questionIdsByBank: {} };
   const { manifest, revisions } = buildQuestionArtifacts({ primary: questions, tailored: bankIndex, aliases });
   const lock = { schemaVersion: 1, acceptedIds: manifest.ids, catalogVersion: manifest.catalogVersion };
@@ -57,7 +57,7 @@ export async function coachQuestionData(root) {
   const progressive = {
     questionBank: questions.filter(q => starter.has(q)),
     questionMeta: { total: questions.length, sections: manifest.sections, difficulties: count('difficulty'), sheets: count('sheet'),
-      sourceLabel: 'WSP Interview Prep Question Bank' },
+      sourceLabel: 'Wall Street Prep Question Bank' },
     bankMocks: bankIndex,
     reviewableQuestionIds: questions.map(q => q.id),
   };

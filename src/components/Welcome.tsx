@@ -158,7 +158,7 @@ function Landing({ onStart }: { onStart: () => void }) {
   const start = useQuietFocus<HTMLButtonElement>()
   return (
     <Screen>
-      <h1 className={cn(displaySize, display)}>Welcome to WSP Interview Prep.</h1>
+      <h1 className={cn(displaySize, display)}>Welcome to Wall Street Prep Interview Prep.</h1>
       <Actions>
         <button
           ref={start}

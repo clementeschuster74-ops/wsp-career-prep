@@ -334,7 +334,18 @@ for (const [before, after] of [
   assert.equal(adaptedClipboard.split(before).length, 2, 'Coach clipboard boundary changed.');
   adaptedClipboard = adaptedClipboard.replace(before, after);
 }
-const replacements = new Map([[hostPath, adaptedHost], [voicePath, adaptedVoice], [sessionPath, adaptedSession], [transcriptPath, adaptedTranscript], [clipboardPath, adaptedClipboard],
+// The product never shortens Wall Street Prep: every visible "WSP" in the Coach's text is spelled
+// out. Book titles used as data contracts (bookContracts.ts and their checks) are not text and stay.
+const fullName = text => text.replace(/\bWSP\b/g, 'Wall Street Prep');
+const catalogPaths = ['en', 'es', 'fr', 'pt-BR'].map(locale => resolve(source, `src/i18n/catalogs/${locale}.json`));
+const catalogs = await Promise.all(catalogPaths.map(path => readFile(path, 'utf8')));
+assert(catalogs.every(text => (text.match(/\bWSP\b/g) ?? []).length === 7), 'Coach catalog names changed; review the full name.');
+const sourceRowPath = resolve(source, 'src/features/coach/CoachBookSourceRow.tsx');
+const sourceRow = await readFile(sourceRowPath, 'utf8');
+assert.equal(sourceRow.split('`WSP ${bookTitle}`').length, 2, 'Coach book source title changed.');
+const named = [...catalogPaths.map((path, i) => [path, fullName(catalogs[i])]),
+  [sourceRowPath, sourceRow.replace('`WSP ${bookTitle}`', '`Wall Street Prep ${bookTitle}`')]];
+const replacements = new Map([...named, [hostPath, adaptedHost], [voicePath, adaptedVoice], [sessionPath, adaptedSession], [transcriptPath, adaptedTranscript], [clipboardPath, adaptedClipboard],
   [composerPath, adaptedComposer], [appPath, adaptedApp], [packsPath, packs],
   [mountPath, mount.replace(oldFirstQuestion, () => `{${JSON.stringify(first.question)}}`)],
   [retrieverPath, retriever.replace(...RETRIEVER_ID_SEARCH)],
