@@ -1,4 +1,4 @@
-import { useId, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import { DialogCard } from '@/components/shared/Modal'
 import { brandButton, quietButton } from '@/components/shared/buttons'
 import { CHAPTERS, type Chapter } from '@/data/curriculum'
@@ -40,7 +40,9 @@ export function MyQuestionDialog({
   const id = useId()
   const title = question ? `Edit ${question.number}` : 'Add a question'
 
-  const save = () => {
+  const saving = useRef(false)
+  const save = async () => {
+    if (saving.current) return
     const keyPoints = pointsOf(points)
     const found = {
       ...(!q.trim() && { q: 'Write the question.' }),
@@ -54,8 +56,13 @@ export function MyQuestionDialog({
     setErrors(found)
     const first = Object.keys(found)[0]
     if (first) return document.getElementById(`${id}-${first}`)?.focus()
-    saveMine({ id: question?.id, q, a, keyPoints, difficulty, ...(topic && { topic }) })
-    onClose()
+    saving.current = true
+    try {
+      await saveMine({ id: question?.id, q, a, keyPoints, difficulty, ...(topic && { topic }) })
+      onClose()
+    } finally {
+      saving.current = false
+    }
   }
 
   // Editing a field clears its error.
