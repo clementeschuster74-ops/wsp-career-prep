@@ -1385,6 +1385,7 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
                         continue
                     raise
         except urllib.error.HTTPError as exc:
+            exc.close()
             status = exc.code
             mapping = {
                 400: ("AI_CONFIGURATION_ERROR", "AI rejected the request format.", 502),

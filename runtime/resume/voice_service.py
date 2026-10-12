@@ -47,6 +47,7 @@ def _request(path, payload=None, *, key=None, version="v1beta"):
         provider_guard.usage(result)
         return result
     except urllib.error.HTTPError as exc:
+        exc.close()
         if exc.code in {400, 401, 403}:
             raise AIError("VOICE_ACCESS", "Voice couldn’t connect. Try again shortly.", 503) from None
         if exc.code == 429:

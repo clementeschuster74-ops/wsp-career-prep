@@ -1,5 +1,5 @@
 diff --git a/ai_service.py b/ai_service.py
-index f023bbe..91ddba9 100644
+index f023bbe..b55a6c9 100644
 --- a/ai_service.py
 +++ b/ai_service.py
 @@ -29,6 +29,7 @@ from resume_import import REVIEW_TITLE, TRANSACTION_HEADING, heading_kind, headi
@@ -72,7 +72,15 @@ index f023bbe..91ddba9 100644
                      return ai_privacy.restore(_json_no_duplicates(extract_output_text(payload)))
                  except AIError as exc:
                      if exc.code == "AI_TRUNCATED":
-@@ -1407,7 +1416,9 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
+@@ -1376,6 +1385,7 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
+                         continue
+                     raise
+         except urllib.error.HTTPError as exc:
++            exc.close()
+             status = exc.code
+             mapping = {
+                 400: ("AI_CONFIGURATION_ERROR", "AI rejected the request format.", 502),
+@@ -1407,7 +1417,9 @@ def responses_json(schema: dict, envelope: dict, name: str = "resume_rewrite", *
                  time.sleep(0.45 + random.random() * 0.25)
                  continue
              raise AIError("AI_NETWORK", "AI service could not be reached.", 503) from exc
@@ -84,7 +92,7 @@ index f023bbe..91ddba9 100644
      raise AIError("AI_UNAVAILABLE", "AI generation failed.", 503)
 
 diff --git a/job_web_search.py b/job_web_search.py
-index b3ae35c..35758a4 100644
+index b3ae35c..aa1cfe4 100644
 --- a/job_web_search.py
 +++ b/job_web_search.py
 @@ -3,6 +3,8 @@ from concurrent.futures import ThreadPoolExecutor
@@ -96,7 +104,7 @@ index b3ae35c..35758a4 100644
  import re
  from urllib.error import HTTPError, URLError
  from urllib.parse import urlsplit, urlunsplit
-@@ -132,21 +134,52 @@ class _NoRedirects(HTTPRedirectHandler):
+@@ -132,23 +134,58 @@ class _NoRedirects(HTTPRedirectHandler):
          raise ValueError("Unexpected Google API redirect.")
 
 
@@ -117,6 +125,9 @@ index b3ae35c..35758a4 100644
 +            result = json.loads(provider_guard.read(response, 4096))
 +        if not isinstance(result, dict) or result.get("ok") is not True:
 +            raise ValueError()
++    except HTTPError as exc:
++        exc.close()
++        raise ValueError("Google job search is unavailable. Try again later.") from None
 +    except (ValueError, OSError, URLError):
 +        raise ValueError("Google job search is unavailable. Try again later.") from None
 +
@@ -153,8 +164,11 @@ index b3ae35c..35758a4 100644
 +        provider_guard.usage(result)
          return result
      except HTTPError as exc:
++        exc.close()
          if exc.code == 429:
-@@ -171,7 +204,7 @@ def search_firm(name, careers_url):
+             raise ValueError("Google job search quota reached. Try again later.") from None
+         if exc.code in {400, 401, 403}:
+@@ -171,7 +208,7 @@ def search_firm(name, careers_url):
          "contents": [{"role": "user", "parts": [{"text": f"Search for current openings as of {today} at {name}. Official recruiting page: {careers_url}. Search the firm's official career and ATS sites; current open applications may be for future start dates."}]}],
          "tools": [{"google_search": {}}],
          "generationConfig": {"temperature": 0, "maxOutputTokens": 4096},
@@ -211,7 +225,7 @@ index c12ae4c..132bbcb 100644
      def _handle_post(self) -> None:
          try:
 diff --git a/voice_service.py b/voice_service.py
-index 65172b7..2c11ed4 100644
+index 65172b7..17d53e6 100644
 --- a/voice_service.py
 +++ b/voice_service.py
 @@ -9,6 +9,7 @@ import urllib.request
@@ -230,7 +244,7 @@ index 65172b7..2c11ed4 100644
  def _request(path, payload=None, *, key=None, version="v1beta"):
      key = key or _voice_key()
      if not key:
-@@ -37,13 +39,12 @@ def _request(path, payload=None, *, key=None, version="v1beta"):
+@@ -37,15 +39,15 @@ def _request(path, payload=None, *, key=None, version="v1beta"):
          headers={"Content-Type": "application/json", "x-goog-api-key": key},
      )
      try:
@@ -246,8 +260,11 @@ index 65172b7..2c11ed4 100644
 +        provider_guard.usage(result)
          return result
      except urllib.error.HTTPError as exc:
++        exc.close()
          if exc.code in {400, 401, 403}:
-@@ -81,9 +82,12 @@ def transcribe_audio(data):
+             raise AIError("VOICE_ACCESS", "Voice couldn’t connect. Try again shortly.", 503) from None
+         if exc.code == 429:
+@@ -81,9 +83,12 @@ def transcribe_audio(data):
          "generationConfig": {"temperature": 0, "maxOutputTokens": 4096},
      })
      candidates = response.get("candidates") or []
