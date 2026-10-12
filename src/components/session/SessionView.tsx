@@ -4,6 +4,7 @@ import type { Question } from '@/data/questions'
 import type { Attached } from '@/lib/coachMode'
 import {
   conversationById,
+  progressWriteGuard,
   conversationsFor,
   conversationToResume,
   newConversation,
@@ -111,6 +112,7 @@ export function SessionView({
     return conversation === 'new' || focus || from ? undefined : conversationToResume(lessonId)
   })
   const [{ id: convoId, startedAt }] = useState(() => resumed ?? newConversation())
+  const [conversationValid] = useState(() => progressWriteGuard(convoId))
   // Read once; the first save drops it from the history entry, and a reload resumes by its id.
   const [handoff] = useState(() => {
     const state = historyState()
@@ -161,6 +163,13 @@ export function SessionView({
   const [opened] = useState(() => new Set(messages.map((m) => m.id)))
   const arrived = (id: string) => !opened.has(id) && 'enter-message'
   const [typing, setTyping] = useState(opensWithTutor)
+  const busy = useRef(false)
+  const lifetime = useRef<AbortController | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    lifetime.current = controller
+    return () => controller.abort()
+  }, [])
   const [picking, setPicking] = useState(false)
   const [attached, setAttached] = useState<Attached | null>(null)
   const [notice, setNotice] = useState('')
@@ -246,28 +255,35 @@ export function SessionView({
     files?: CoachFile[],
   ) => {
     if (!tutored || !lesson) return null
+    const valid = progressWriteGuard(convoId)
+    const signal = lifetime.current?.signal
+    if (signal?.aborted) return null
     record.current ??= await drillRecord()
-    const reply = await aiSession({
-      lesson: { title: lesson.title, intro: lesson.intro },
-      syllabus,
-      status,
-      current,
-      focus: focusItem,
-      record: record.current.concepts,
-      fromDrill: record.current.fromDrill,
-      history: history.map((m) => ({ from: m.from, text: m.text })),
-      text,
-      attached: attachment
-        ? {
-            number: attachment.question.number,
-            q: attachment.question.q,
-            a: attachment.question.a,
-            answerShown: attachment.shown,
-          }
-        : null,
-      files: files?.length ? files.map(({ name, content }) => ({ name, content })) : undefined,
-    })
-    if (!reply) return null
+    if (signal?.aborted) return null
+    const reply = await aiSession(
+      {
+        lesson: { title: lesson.title, intro: lesson.intro },
+        syllabus,
+        status,
+        current,
+        focus: focusItem,
+        record: record.current.concepts,
+        fromDrill: record.current.fromDrill,
+        history: history.map((m) => ({ from: m.from, text: m.text })),
+        text,
+        attached: attachment
+          ? {
+              number: attachment.question.number,
+              q: attachment.question.q,
+              a: attachment.question.a,
+              answerShown: attachment.shown,
+            }
+          : null,
+        files: files?.length ? files.map(({ name, content }) => ({ name, content })) : undefined,
+      },
+      signal,
+    )
+    if (!reply || signal?.aborted || !valid() || !conversationValid()) return null
     if (text || history.length > 0) setCurrent(reply.current)
     for (const u of reply.updates) recordSessionConcept(lessonId!, u.concept, u.status)
     const marked = reply.updates.map((u) => u.concept)
@@ -278,7 +294,7 @@ export function SessionView({
   // Save the conversation as it goes. The first save puts its id in the URL (keeping the rest),
   // so a reload reopens this conversation.
   useEffect(() => {
-    if (!lessonId || !started.current) return
+    if (!lessonId || !started.current || !conversationValid()) return
     const first = !conversationById(convoId)
     saveConversation({
       id: convoId,
@@ -301,7 +317,7 @@ export function SessionView({
         state: { ...historyState(), message: undefined, files: undefined, attached: undefined },
       })
     }
-  }, [messages, current, covered, lessonId, focus, from, convoId, startedAt])
+  }, [messages, current, covered, lessonId, focus, from, convoId, startedAt, conversationValid])
 
   // With a tutor, the session opens on its first concept (or the focus) instead of the scripted
   // opener, which stays as the fallback.
@@ -309,9 +325,16 @@ export function SessionView({
   const begin = useEffectEvent(async () => {
     if (handoff) return void respond(handoff.message, handoff.attached, handoff.files)
     if (!tutored || resumed) return
-    const reply = await tutor([], '').catch(() => null)
-    setMessages(reply ? [message('coach', reply)] : initial)
-    setTyping(false)
+    busy.current = true
+    const valid = progressWriteGuard(convoId)
+    try {
+      const reply = await tutor([], '').catch(() => null)
+      if (valid() && !lifetime.current?.signal.aborted)
+        setMessages(reply ? [message('coach', reply)] : initial)
+    } finally {
+      busy.current = false
+      if (!lifetime.current?.signal.aborted) setTyping(false)
+    }
   })
   useEffect(() => {
     const t = setTimeout(begin, 0)
@@ -320,6 +343,9 @@ export function SessionView({
 
   // One turn, typed or spoken: saved, answered, and the reply returned (voice says it).
   async function respond(text: string, sent?: Attached | null, files: CoachFile[] = []) {
+    if (busy.current || lifetime.current?.signal.aborted) return ''
+    busy.current = true
+    const valid = progressWriteGuard(convoId)
     const history = messages
     started.current = true
     setHighlight(undefined)
@@ -331,14 +357,19 @@ export function SessionView({
     ].filter(Boolean)
     setMessages((m) => [...m, message('student', [...lead, text].join('\n\n'))])
     setTyping(true)
-    const reply =
-      (await tutor(history, text, sent, files).catch(() => null)) ?? coachReply(turn.current++)
-    setMessages((m) => [...m, message('coach', reply)])
-    setTyping(false)
-    return reply
+    try {
+      const reply =
+        (await tutor(history, text, sent, files).catch(() => null)) ?? coachReply(turn.current++)
+      if (lifetime.current?.signal.aborted || !valid()) return ''
+      setMessages((m) => [...m, message('coach', reply)])
+      return reply
+    } finally {
+      busy.current = false
+      if (!lifetime.current?.signal.aborted) setTyping(false)
+    }
   }
   const send = () => {
-    if (!canSend) return
+    if (!canSend || busy.current) return
     const text = shown.trim()
     const { files } = staged
     if (tooLarge(text, files)) return setNotice(TOO_LARGE)

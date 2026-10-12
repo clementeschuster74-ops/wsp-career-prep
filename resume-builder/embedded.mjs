@@ -1,3 +1,21 @@
+// The local owner credential is only a gateway quota bypass, never a provider credential.
+const nativeFetch = window.fetch.bind(window);
+window.fetch = (input, options) => {
+  const url = new URL(input instanceof Request ? input.url : input, location.href);
+  const method = options?.method ?? (input instanceof Request ? input.method : 'GET');
+  if (url.origin === location.origin && method.toUpperCase() === 'POST' && /^\/api\/(?:coach|coach-run\/(?:start|step)|docs\/coach|chat-title|quality-review|tailor|proposals|intake-proposals|ai\/connection|import|job-watch|voice\/transcribe)$/.test(url.pathname)) {
+    try {
+      const key = localStorage.getItem('wsp-owner-key');
+      if (key) {
+        const headers = new Headers(options?.headers ?? (input instanceof Request ? input.headers : undefined));
+        headers.set('X-WSP-Owner', key);
+        options = { ...options, headers, redirect: 'error' };
+      }
+    } catch { /* Ordinary access still works when local storage is blocked. */ }
+  }
+  return nativeFetch(input, options);
+};
+
 const parentOrigin = document.referrer ? new URL(document.referrer).origin : null;
 const allowedOrigins = new Set([location.origin, 'http://127.0.0.1:5188', 'null']);
 const targetOrigin = parentOrigin && parentOrigin !== 'null' ? parentOrigin : '*';

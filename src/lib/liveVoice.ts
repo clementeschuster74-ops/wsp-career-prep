@@ -1,3 +1,4 @@
+import { ownerFetch } from './ownerFetch'
 // GPT-Live voice over WebRTC (https://developers.openai.com/api/docs/guides/voice-webrtc?api=live).
 // The workspace gateway exchanges the SDP offer (/coach-api/live/session) and answers delegated
 // turns, so no key reaches the browser. GPT-Live only listens and speaks; DeepSeek answers. In
@@ -58,10 +59,9 @@ const SERVER_MESSAGES: Record<ServerError, string> = {
   network: "Couldn't reach voice. Check your connection and try again.",
   provider: "Voice couldn't start. Try again, or keep typing.",
 }
-// Set once the server says voice can't run here: every Voice button in the tab then shows that,
-// without asking for the mic again.
-let unavailable = false
-export const voiceUnavailable = () => unavailable
+// Briefly cache unavailable status across the tab; a transient outage must not disable voice forever.
+let unavailableUntil = 0
+export const voiceUnavailable = () => Date.now() < unavailableUntil
 // Sized for a full mock interview: a 60-minute interview that runs long is never cut off, but a
 // forgotten session still ends. Candidates pause to think, and muting keeps the session alive.
 export const MAX_SESSION_SECONDS = 75 * 60
@@ -127,6 +127,7 @@ export class LiveVoice {
   private buffer = new Float32Array(512)
   private ticker = 0
   private starts = 0
+  private requests = new Set<AbortController>()
   private closeTimer = 0
   private startedAt = 0
   private lastActivity = 0
@@ -217,6 +218,7 @@ export class LiveVoice {
       this.audio = new Audio()
       this.audio.autoplay = true
       peer.addEventListener('track', ({ track }) => {
+        if (this.peer !== peer || !this.audio) return
         const stream = new MediaStream([track])
         this.audio!.srcObject = stream
         void this.audio!.play().catch(() => undefined)
@@ -229,35 +231,51 @@ export class LiveVoice {
       for (const track of this.mic.getAudioTracks()) peer.addTrack(track, this.mic)
       // The event channel must exist before the offer.
       const channel = (this.channel = peer.createDataChannel('oai-events'))
-      channel.addEventListener('message', ({ data }) => this.onEvent(JSON.parse(data)))
+      channel.addEventListener('message', ({ data }) => {
+        if (this.channel !== channel || typeof data !== 'string' || data.length > 65_536) return
+        try {
+          this.onEvent(JSON.parse(data))
+        } catch {
+          /* Ignore malformed transport events. */
+        }
+      })
       channel.addEventListener('close', () => {
         if (this.channel === channel && this.snap.status !== 'ended') this.finish()
       })
       await peer.setLocalDescription(await peer.createOffer())
-      await iceGathered(peer)
-      const response = await fetch(`${this.base}/session`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sdp: peer.localDescription?.sdp,
-          mode: this.options.mode ?? 'chat',
-        }),
+      const gathering = new AbortController()
+      this.requests.add(gathering)
+      try {
+        await iceGathered(peer, gathering.signal)
+      } finally {
+        this.requests.delete(gathering)
+      }
+      if (start !== this.starts) return
+      const { response, result } = await this.request('/session', {
+        sdp: peer.localDescription?.sdp,
+        mode: this.options.mode ?? 'chat',
       }).catch(() => {
         throw new VoiceFailure('network', SERVER_MESSAGES.network)
       })
-      const result = await response.json().catch(() => ({}))
       if (!response.ok) {
         // 404: no workspace gateway behind this page.
         const code: ServerError =
           response.status === 404
             ? 'not-configured'
-            : (SERVER_ERRORS[result?.error?.code] ?? 'provider')
+            : typeof result?.error?.code === 'string' &&
+                Object.hasOwn(SERVER_ERRORS, result.error.code)
+              ? SERVER_ERRORS[result.error.code]
+              : 'provider'
         throw new VoiceFailure(code, SERVER_MESSAGES[code])
       }
       if (this.peer !== peer) return // ended while connecting
       // This HTTP request started the session: never send session.start.
-      await peer.setRemoteDescription({ type: 'answer', sdp: result.transport.sdp })
+      const sdp = result?.transport?.sdp
+      if (typeof sdp !== 'string' || !sdp.trim() || sdp.length > 60_000)
+        throw new VoiceFailure('provider', SERVER_MESSAGES.provider)
+      await peer.setRemoteDescription({ type: 'answer', sdp })
     } catch (error) {
+      if (start !== this.starts) return
       this.fail(
         error instanceof VoiceFailure
           ? error
@@ -311,8 +329,12 @@ export class LiveVoice {
   }
 
   private onEvent(event: Record<string, any>) {
+    if (!event || typeof event !== 'object' || Array.isArray(event)) return
+    const seconds = event.usage?.seconds
+    const validSeconds = typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0
     switch (event.type) {
       case 'session.started':
+        if (this.ticker) return
         this.startedAt = this.lastActivity = Date.now()
         this.ticker = window.setInterval(() => this.tick(), 100)
         this.set({ status: 'listening' })
@@ -321,27 +343,38 @@ export class LiveVoice {
         break
       case 'session.input_transcript.delta':
       case 'session.output_transcript.delta':
+        if (typeof event.delta !== 'string' || event.delta.length > 16_000) return
         this.lastActivity = Date.now()
         this.set({
           transcript: appendDelta(
             this.snap.transcript,
             event.type.includes('input') ? 'user' : 'assistant',
-            String(event.delta ?? ''),
+            event.delta,
           ),
         })
         break
       case 'session.delegation.created':
-        void this.answer(String(event.delegation.id))
+        if (
+          typeof event.delegation?.id !== 'string' ||
+          !event.delegation.id ||
+          event.delegation.id.length > 200
+        )
+          return
+        void this.answer(event.delegation.id)
         break
       case 'session.usage.updated':
-        this.set({ usageSeconds: event.usage?.seconds ?? this.snap.usageSeconds })
+        if (validSeconds) this.set({ usageSeconds: seconds })
         break
       case 'session.closed':
-        this.set({ usageSeconds: event.usage?.seconds ?? null, closeReason: event.reason ?? null })
+        this.set({
+          usageSeconds: validSeconds ? seconds : null,
+          closeReason:
+            typeof event.reason === 'string' && event.reason.length <= 200 ? event.reason : null,
+        })
         this.finish()
         break
       case 'error':
-        console.warn('GPT-Live error', event.error?.code ?? event.error?.type)
+        // Provider diagnostics are not learner content and may contain request details.
         break
     }
   }
@@ -349,18 +382,21 @@ export class LiveVoice {
   // Answer one delegated (or typed) turn and return it as commentary. Turns run one at a time, in
   // order, so a conversation's state is never raced.
   private answer(delegationId: string | null, typed?: string) {
+    const generation = this.starts
     this.pending++
     this.lastActivity = Date.now()
     if (this.live) this.set({ status: 'thinking' })
     // Study and mock take what was said now, before later words or typing can join it.
     const said = this.delegate ? (typed ?? this.heard()) : ''
     const run = async () => {
+      if (generation !== this.starts) return
       let content = "I couldn't reach the coach just now. Please try again."
       try {
         content = (await (this.delegate ? this.relay(said) : this.ask())) || content
       } catch {
         // Keep the honest failure line.
       }
+      if (generation !== this.starts) return
       this.pending--
       this.lastActivity = Date.now()
       this.send('session.commentary.append', { delegation_id: delegationId, content })
@@ -371,16 +407,36 @@ export class LiveVoice {
 
   // Chat: the gateway answers from the transcript with the Coach's DeepSeek path.
   private async ask() {
-    const response = await fetch(`${this.base}/delegate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        transcript: this.snap.transcript.slice(-40),
-        studentContext: await window.wspCoachContext?.().catch(() => undefined),
-      }),
+    const generation = this.starts
+    const studentContext = await window.wspCoachContext?.().catch(() => undefined)
+    if (generation !== this.starts) return ''
+    const { response, result } = await this.request('/delegate', {
+      transcript: this.snap.transcript.slice(-40),
+      studentContext,
     })
-    const result = await response.json()
-    return typeof result.content === 'string' ? result.content : ''
+    return response.ok && typeof result?.content === 'string' && result.content.length <= 65_536
+      ? result.content
+      : ''
+  }
+
+  private async request(path: string, body: unknown) {
+    const abort = new AbortController()
+    this.requests.add(abort)
+    const timer = setTimeout(() => abort.abort(), 30_000)
+    try {
+      const response = await ownerFetch(`${this.base}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: abort.signal,
+      })
+      const result = await response.json().catch(() => null)
+      if (abort.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+      return { response, result }
+    } finally {
+      clearTimeout(timer)
+      this.requests.delete(abort)
+    }
   }
 
   // Study and mock: what the candidate said since the last turn.
@@ -420,7 +476,7 @@ export class LiveVoice {
 
   private fail(error: VoiceFailure) {
     if (this.snap.status === 'ended') return
-    if (error.code === 'not-configured') unavailable = true
+    if (error.code === 'not-configured') unavailableUntil = Date.now() + 60_000
     this.release()
     this.set({ status: 'error', error: { code: error.code, message: error.message } })
   }
@@ -431,11 +487,20 @@ export class LiveVoice {
   }
 
   private release() {
+    this.starts++
+    for (const request of this.requests) request.abort()
+    this.requests.clear()
+    this.queue = Promise.resolve()
     clearInterval(this.ticker)
+    this.ticker = 0
     clearTimeout(this.closeTimer)
     this.mic?.getTracks().forEach((track) => track.stop())
-    this.channel?.close()
-    this.peer?.close()
+    const channel = this.channel,
+      peer = this.peer
+    this.channel = null
+    this.peer = null
+    channel?.close()
+    peer?.close()
     void this.context?.close().catch(() => undefined)
     if (this.audio) this.audio.srcObject = null
     this.peer =
@@ -452,20 +517,27 @@ export class LiveVoice {
   }
 }
 
-function iceGathered(peer: RTCPeerConnection) {
+function iceGathered(peer: RTCPeerConnection, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
-    const timeout = setTimeout(
-      () => reject(new VoiceFailure('network', 'Voice could not connect. Try again.')),
-      10_000,
-    )
-    const check = () => {
-      if (peer.iceGatheringState !== 'complete') return
+    const cleanup = () => {
       clearTimeout(timeout)
       peer.removeEventListener('icegatheringstatechange', check)
+      signal.removeEventListener('abort', cancel)
+    }
+    const cancel = () => {
+      cleanup()
+      reject(new VoiceFailure('network', 'Voice could not connect. Try again.'))
+    }
+    const check = () => {
+      if (peer.iceGatheringState !== 'complete') return
+      cleanup()
       resolve()
     }
+    const timeout = setTimeout(cancel, 10_000)
     peer.addEventListener('icegatheringstatechange', check)
-    check()
+    signal.addEventListener('abort', cancel, { once: true })
+    if (signal.aborted) cancel()
+    else check()
   })
 }
 
@@ -503,10 +575,7 @@ export function useLiveComposer(mode: LiveVoiceMode, delegate?: (said: string) =
     snapshot,
     voiceActive,
     // Off without WebRTC, or once the server has said voice can't run here (AIComposer says so).
-    voiceReady:
-      typeof RTCPeerConnection !== 'undefined' &&
-      !voiceUnavailable() &&
-      error?.code !== 'not-configured',
+    voiceReady: typeof RTCPeerConnection !== 'undefined' && !voiceUnavailable(),
     voiceMicOff: voiceActive && muted,
     // `opening`: the line on the table, said first.
     start: (opening = '') => void voice.start(opening),

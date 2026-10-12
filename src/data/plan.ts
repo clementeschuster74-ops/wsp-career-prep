@@ -1,10 +1,11 @@
+import { ownerFetch } from '@/lib/ownerFetch'
 import { useSyncExternalStore } from 'react'
 import { dayKey, startOfDay } from './activity'
 import { CHAPTER_SHORT, type Chapter, type Role } from './curriculum'
 import { focusAreas } from './focus'
 import { testItems, testTopics } from './placement'
 import { checkPlan, WEEKLY_GOALS, weeksUntil, type PlanReply, type PlanRequest } from './planSchema'
-import { lastScore, savePlan, type Progress, type StudyPlan } from './progress'
+import { lastScore, progressWriteGuard, savePlan, type Progress, type StudyPlan } from './progress'
 import { chapterOf, questionByNumber } from './questions'
 import { tierOf, yourList } from './relevance'
 import { findLesson } from './sessions'
@@ -139,6 +140,8 @@ function coverage(req: PlanRequest, plan: PlanReply) {
 // Builds a plan and saves it. DeepSeek's is used only if it passes the same checks the server
 // ran and every ID is one this app has.
 let building = false
+let generation = 0
+let pending: AbortController | null = null
 const listeners = new Set<() => void>()
 const setBuilding = (b: boolean) => {
   building = b
@@ -154,15 +157,21 @@ export const usePlanBuilding = () =>
   )
 
 export async function buildPlan(req: PlanRequest) {
+  const valid = progressWriteGuard()
+  const request = ++generation
+  pending?.abort()
+  const abort = new AbortController()
+  pending = abort
+  const timer = setTimeout(() => abort.abort(), 80_000)
   setBuilding(true)
   try {
     let reply: PlanReply | null = null
     try {
-      const res = await fetch('/api/plan', {
+      const res = await ownerFetch('/api/plan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(req),
-        signal: AbortSignal.timeout(80_000),
+        signal: abort.signal,
       })
       reply = res.ok ? checkPlan(await res.json(), req) : null
     } catch {
@@ -183,10 +192,14 @@ export async function buildPlan(req: PlanRequest) {
       createdAt: Date.now(),
       by: real ? 'ai' : 'rules',
     }
-    savePlan(plan)
+    if (request === generation && valid()) savePlan(plan)
     return plan
   } finally {
-    setBuilding(false)
+    clearTimeout(timer)
+    if (request === generation) {
+      pending = null
+      setBuilding(false)
+    }
   }
 }
 
@@ -212,6 +225,10 @@ export function saveGoals(
 
 // Rebuilds the plan from the role's finished test, when there's an interview date still ahead.
 export function replan(role: Role, goals: Goals, progress: Progress) {
+  generation++
+  pending?.abort()
+  pending = null
+  if (building) setBuilding(false)
   const test = progress.placement
   if (!goals.interviewDate || daysUntil(goals.interviewDate) < 0) return
   if (test?.role !== role || !test.finishedAt) return

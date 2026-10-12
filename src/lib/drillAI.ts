@@ -1,3 +1,5 @@
+import { aiPost } from './aiTransport'
+import { drillAttemptReply, drillChatReply, drillExplainReply, validReply } from '@/data/aiReplies'
 import type { PointResult } from '@/data/drill'
 import { noteOf } from '@/data/progress'
 import type { Question } from '@/data/questions'
@@ -25,23 +27,9 @@ const payload = (x: Question) => {
   return { q: x.q, a: x.a, keyPoints: x.keyPoints ?? [], ...(note ? { note } : {}) }
 }
 
-async function post<T>(body: unknown): Promise<T | null> {
-  const abort = new AbortController()
-  const timer = setTimeout(() => abort.abort(), 25_000)
-  try {
-    const res = await fetch('/api/drill', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: abort.signal,
-    })
-    return res.ok ? ((await res.json()) as T) : null
-  } catch {
-    return null
-  } finally {
-    clearTimeout(timer)
-  }
-}
+const post = <T>(body: unknown, valid: (value: unknown) => boolean) =>
+  aiPost<T>('/api/drill', body, 25_000, valid)
+const count = (x: Question) => (x.keyPoints ?? []).filter((p) => !/^Watch out:/i.test(p)).length
 
 export const aiAttempt = (
   x: Question,
@@ -53,16 +41,27 @@ export const aiAttempt = (
     history: Turn[]
     answer: string
   },
-) => post<AIAttempt>({ kind: 'attempt', question: payload(x), ...turn })
+) =>
+  post<AIAttempt>({ kind: 'attempt', question: payload(x), ...turn }, (value) =>
+    validReply(
+      drillAttemptReply(turn.attempt === 2 && !turn.helped && !turn.nudged, count(x)),
+      value,
+    ),
+  )
 
-export const aiChat = (x: Question, points: Scored[], history: Turn[], text: string) =>
-  post<{ reply: string; off_topic: boolean; wants_retry: boolean }>({
-    kind: 'chat',
-    question: payload(x),
-    points,
-    history,
-    text,
-  })
+export const aiChat = (x: Question, points: Scored[], history: Turn[], message: string) =>
+  post<{ reply: string; off_topic: boolean; wants_retry: boolean }>(
+    {
+      kind: 'chat',
+      question: payload(x),
+      points,
+      history,
+      text: message,
+    },
+    (value) => validReply(drillChatReply, value),
+  )
 
 export const aiExplain = (x: Question, history: Turn[]) =>
-  post<{ explanation: string }>({ kind: 'explain', question: payload(x), history })
+  post<{ explanation: string }>({ kind: 'explain', question: payload(x), history }, (value) =>
+    validReply(drillExplainReply, value),
+  )

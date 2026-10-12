@@ -91,3 +91,27 @@ test('the AI’s pick is kept only if it names an offered step, and is cached', 
   expect(await askNextStep(third)).toBeNull()
   expect(down).toHaveBeenCalledTimes(1)
 })
+
+test('corrupt or future-dated cached picks are rejected instead of bypassing response checks', async () => {
+  const offered = steps(),
+    body = requestBody(offered, { synthetic: true })
+  const hash = [...body]
+    .reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)
+    .toString(36)
+  const fetcher = vi.fn(async () => ({ ok: false }))
+  vi.stubGlobal('fetch', fetcher)
+  for (const pick of [
+    { id: offered[0].id, reason: 42 },
+    { id: 'invented', reason: 'Why.' },
+    [],
+    { id: offered[0].id, reason: 'Why.' },
+  ]) {
+    localStorage.setItem(
+      'next-step-ai',
+      JSON.stringify({ key: hash, at: Date.now() + 100_000, pick }),
+    )
+    expect(await askNextStep(body)).toBeNull()
+  }
+  expect(fetcher).toHaveBeenCalledTimes(4)
+  vi.unstubAllGlobals()
+})

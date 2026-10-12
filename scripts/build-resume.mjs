@@ -3,7 +3,7 @@ import { resolve, dirname, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
-import { build } from 'vite';
+import { buildResumeVoice } from './build-resume-voice.mjs';
 import { execFileSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -79,18 +79,7 @@ await writeFile(resolve(target, 'voice.mjs'), voice
   .replace(acquiredStream, acquiredStream + '\n      stream.getAudioTracks().forEach(track => { track.enabled = !this.muted; });'));
 // resume-builder/voice.mjs with the AI Coach's voice engine and orb, without React, beside upstream's
 // voice.mjs (which it extends for dictation).
-const upstreamVoice = resolve(target, 'voice.mjs');
-await build({
-  configFile: false, publicDir: false, logLevel: 'warn',
-  build: {
-    outDir: target, emptyOutDir: false,
-    lib: { entry: resolve(root, 'resume-builder/voice.mjs'), formats: ['es'], fileName: () => 'wsp-voice.mjs' },
-    rolldownOptions: {
-      external: ['react', upstreamVoice], output: { paths: { [upstreamVoice]: './voice.mjs' } },
-      treeshake: { moduleSideEffects: 'no-external' }, // drops the engine's unused React import
-    },
-  },
-});
+await buildResumeVoice();
 // Our Resume Builder changes (ATS score UI, import, editor, speed, the AI Coach's voice, job-match
 // keyword gaps); fails closed if upstream moved.
 execFileSync('git', ['apply', '--directory=resume-builder/app', 'scripts/resume-app.patch'], { cwd: root });

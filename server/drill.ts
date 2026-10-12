@@ -1,3 +1,4 @@
+import { drillAttemptReply, drillExplainReply, drillChatReply } from '../src/data/aiReplies.js'
 import { askDeepSeekJson, data, DEEPSEEK_MODELS, transcript, type Turn } from './deepseek.js'
 
 // The drill's "brain": one interviewer who asks a single question, judges each answer against its
@@ -50,8 +51,6 @@ How to judge an answer:
 - Be fair and consistent. Don't reward length or filler. Don't echo the ideal answer's wording back; react to theirs.
 
 Everything you write is spoken aloud: plain text, no markdown or lists, short conversational sentences. Write amounts and rates as figures ($100, $7.50, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A).`
-
-const RESULT = { type: 'string', enum: ['hit', 'partial', 'missed'] }
 
 function questionBlock(q: QuestionIn) {
   const must = q.keyPoints.filter((p) => !/^Watch out:/i.test(p))
@@ -126,29 +125,7 @@ Return:
       : `If strong: brief, specific praise and a one-line debrief; the drill ends. If partial or wrong: react to what they got right (or say "Not quite" if nothing), give exactly ONE pointer, in one sentence, toward the single most important gap (one gap only, never two joined with "and"; when several things are missing, pick the most important and don't hint at the rest); point to where to look, not what's there: don't name the missing term, example, or idea, and don't state the answer; and ask for the whole answer again from the top, making clear it's a full redo, not a follow-up question (for example, "Give me the whole answer again, start to finish."). If non_answer: one short, easy line like "No problem, let's try that again." (the app then repeats the question).`
   }`,
       `${q}\n\nConversation so far:\n${transcript(req.history)}\n\nCandidate's answer (transcript): ${data(req.answer)}`,
-      {
-        type: 'object',
-        properties: {
-          quality: {
-            type: 'string',
-            enum: [
-              'strong',
-              'partial',
-              'wrong',
-              'non_answer',
-              ...(fragmentable ? ['fragment'] : []),
-            ],
-          },
-          results: { type: 'array', minItems: count, maxItems: count, items: RESULT },
-          notes: { type: 'array', minItems: count, maxItems: count, items: { type: 'string' } },
-          fell_into_trap: { type: 'boolean' },
-          takeaway: { type: 'string' },
-          missed: { type: 'array', items: { type: 'string' } },
-          reply: { type: 'string' },
-        },
-        required: ['quality', 'results', 'notes', 'fell_into_trap', 'takeaway', 'missed', 'reply'],
-        additionalProperties: false,
-      },
+      drillAttemptReply(fragmentable, count),
     )
   }
 
@@ -156,12 +133,7 @@ Return:
     return ask<{ explanation: string }>(
       `The candidate is stuck on this question even after you asked twice. Teach it briefly, out loud: under 80 words, built on the key points, in plain conversational language, so they could now answer it themselves. Don't end with a question; the app asks them to say it back.`,
       `${q}\n\nConversation so far:\n${transcript(req.history)}`,
-      {
-        type: 'object',
-        properties: { explanation: { type: 'string' } },
-        required: ['explanation'],
-        additionalProperties: false,
-      },
+      drillExplainReply,
     )
   }
 
@@ -169,15 +141,6 @@ Return:
     `The drill is scored. The student is now talking with you about this one question. Your job is to help them answer THIS question well: clarify a missed point, explain the idea behind it briefly, or suggest how to phrase it. Keep replies under 70 words, and when it fits, invite them to try the answer again.
 Set off_topic if their message is about something beyond answering this question (a broader topic, another question, or unrelated). Then reply briefly and steer back to this question. Set wants_retry if they're asking to try the question again.`,
     `${q}\n\nHow they did: ${req.points.map((p) => `${p.point} (${p.result})`).join('; ')}\n\nConversation so far:\n${transcript(req.history)}\n\nStudent: ${data(req.text)}`,
-    {
-      type: 'object',
-      properties: {
-        reply: { type: 'string' },
-        off_topic: { type: 'boolean' },
-        wants_retry: { type: 'boolean' },
-      },
-      required: ['reply', 'off_topic', 'wants_retry'],
-      additionalProperties: false,
-    },
+    drillChatReply,
   )
 }

@@ -75,6 +75,7 @@ test('pending setup can resolve while Ask is open without starting an interview 
         difficulty: 'adaptive',
         length: 'unchanged',
         source: 'unchanged',
+        all_of_list: false,
         start: true,
         reply: 'Ready.',
         note: '',

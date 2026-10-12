@@ -794,8 +794,18 @@
     },
     {
       "path": "wsp-voice.mjs",
-      "bytes": 13553,
-      "sha256": "46f8e3cddd06a0c38ffbca23bef7d4402851ccd9f74c0e3d4a1ce73abd4daea4"
+      "bytes": 16418,
+      "sha256": "fb6ee70e77afd4de09634de048f451009142f394437185a5f97491a97cde5d85"
+    },
+    {
+      "path": "assets/superdoc/LICENSE",
+      "bytes": 34523,
+      "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"
+    },
+    {
+      "path": "assets/fonts/OFL.txt",
+      "bytes": 4380,
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
     }
   ]
 }

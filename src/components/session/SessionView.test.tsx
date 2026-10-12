@@ -359,3 +359,98 @@ test('Add files: text files go with the next turn only, and the transcript keeps
   await vi.waitFor(() => expect(calls).toHaveLength(before + 1))
   expect(calls.at(-1)).not.toHaveProperty('files')
 })
+
+test('a late tutor response after leaving cannot mark concepts or save a reply', async () => {
+  const { act } = await import('@testing-library/react')
+  let finish!: (value: unknown) => void
+  let signal: AbortSignal | undefined
+  vi.stubGlobal('fetch', (_: unknown, init: RequestInit) => {
+    signal = init.signal ?? undefined
+    return new Promise((resolve) => {
+      finish = resolve
+    })
+  })
+  const view = render(
+    <SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />,
+  )
+  await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
+  view.unmount()
+  expect(signal?.aborted).toBe(true)
+  await act(async () => {
+    finish({
+      ok: true,
+      json: async () => ({
+        reply: 'Late.',
+        current: syllabus[0].id,
+        updates: [{ concept: syllabus[0].id, status: 'understood' }],
+      }),
+    })
+  })
+  const saved = JSON.parse(localStorage.getItem('question-progress') ?? '{}')
+  expect(saved.sessions?.['acc-fs-3']).toBeUndefined()
+})
+
+test('same-task repeated submit sends one tutor turn and always releases the busy state', async () => {
+  const { act, fireEvent } = await import('@testing-library/react')
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
+  await screen.findByText('Welcome. Why is depreciation called non-cash?')
+  const input = screen.getByRole('textbox', { name: 'Your response' })
+  fireEvent.change(input, { target: { value: 'Synthetic answer' } })
+  const form = input.closest('form')!
+  act(() => {
+    fireEvent.submit(form)
+    fireEvent.submit(form)
+  })
+  await screen.findByText(/Next, the tax shield/)
+  expect(calls.filter((call) => call.text === 'Synthetic answer')).toHaveLength(1)
+  expect(screen.queryByLabelText('Coach is typing')).not.toBeInTheDocument()
+})
+
+test('reset while a tutor turn is pending wins over its late concept updates', async () => {
+  const { act } = await import('@testing-library/react')
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
+  await screen.findByText('Welcome. Why is depreciation called non-cash?')
+  let finish!: (value: unknown) => void
+  vi.stubGlobal(
+    'fetch',
+    () =>
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+  )
+  await userEvent
+    .setup()
+    .type(screen.getByRole('textbox', { name: 'Your response' }), 'Before reset{Enter}')
+  await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
+  act(() => resetProgress())
+  await act(async () => {
+    finish({
+      ok: true,
+      json: async () => ({
+        reply: 'Late reset reply.',
+        current: syllabus[1].id,
+        updates: [{ concept: syllabus[0].id, status: 'understood' }],
+      }),
+    })
+  })
+  const saved = JSON.parse(localStorage.getItem('question-progress') ?? '{}')
+  expect(saved.sessions?.['acc-fs-3']).toBeUndefined()
+  expect(Object.keys(saved.conversations ?? {})).toHaveLength(0)
+  expect(screen.queryByText('Late reset reply.')).not.toBeInTheDocument()
+})
+
+test('an existing conversation autosave cannot resurrect reset history on a later turn', async () => {
+  const { act } = await import('@testing-library/react')
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
+  await screen.findByText('Welcome. Why is depreciation called non-cash?')
+  const user = userEvent.setup()
+  const input = screen.getByRole('textbox', { name: 'Your response' })
+  await user.type(input, 'First answer{Enter}')
+  await screen.findByText(/Next, the tax shield/)
+  act(() => resetProgress())
+  await user.type(input, 'A later turn{Enter}')
+  await vi.waitFor(() => expect(screen.queryByLabelText('Coach is typing')).not.toBeInTheDocument())
+  expect(
+    Object.keys(JSON.parse(localStorage.getItem('question-progress') ?? '{}').conversations ?? {}),
+  ).toHaveLength(0)
+})
