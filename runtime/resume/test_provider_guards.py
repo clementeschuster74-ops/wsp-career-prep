@@ -6,6 +6,7 @@ import socket
 import threading
 import time
 import unittest
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 import ai_service as ai
@@ -207,6 +208,55 @@ class ProviderGuards(unittest.TestCase):
                 slots.release()
         finally:
             unblock.set()
+
+    def http_error_with_socket(self, status):
+        connection, peer = socket.socketpair()
+        class ErrorBody(io.BytesIO):
+            def read(self, *_args):
+                raise AssertionError("Error bodies must never be read")
+            def close(self):
+                connection.close()
+                super().close()
+        body = ErrorBody(b"private provider error")
+        self.addCleanup(peer.close)
+        self.addCleanup(body.close)
+        peer.settimeout(.2)
+        return HTTPError("https://provider.invalid", status, "synthetic error", {}, body), body, peer
+
+    def test_http_errors_close_without_reading_on_all_terminal_paths(self):
+        for name, call in [
+            ("text", lambda: ai.responses_json({}, {}, request_attempts=1)),
+            ("dictation", lambda: voice._request("models/test", {}, key="synthetic")),
+            ("research", lambda: jobs._request({})),
+            ("background-admission", lambda: jobs._request({}, background=True)),
+        ]:
+            error, body, peer = self.http_error_with_socket(403)
+            with self.subTest(path=name), \
+                 patch.dict(os.environ, {"GEMINI_API_KEY": "synthetic-only-key-0000", "WSP_INTERNAL_AI_TOKEN": "synthetic-token", "WSP_INTERNAL_GATEWAY_ORIGIN": "http://127.0.0.1:12345"}), \
+                 patch.object(ai, "_provider", return_value=("deepseek", "https://provider.invalid", "deepseek-flash", "synthetic")), \
+                 patch("urllib.request.urlopen", side_effect=error) as transport, \
+                 patch.object(jobs, "build_opener") as opener:
+                opener.return_value.open.side_effect = error
+                with self.assertRaises((ai.AIError, ValueError)):
+                    call()
+                self.assertTrue(body.closed, name)
+                self.assertEqual(peer.recv(1), b"", name)
+                self.assertEqual(transport.call_count + opener.return_value.open.call_count, 1)
+
+    def test_http_error_closes_before_text_retry(self):
+        error, body, peer = self.http_error_with_socket(503)
+        calls = []
+        def transport(*_args, **_kwargs):
+            calls.append(True)
+            if len(calls) == 1:
+                raise error
+            self.assertTrue(body.closed, "Retry began with its preceding error socket still open")
+            self.assertEqual(peer.recv(1), b"")
+            return io.BytesIO(b'{"output":[{"type":"message","content":[{"type":"output_text","text":"{\\"reply\\":\\"ok\\"}"}]}]}')
+        with patch.object(ai, "_provider", return_value=("deepseek", "https://provider.invalid", "deepseek-flash", "synthetic")), \
+             patch("urllib.request.urlopen", side_effect=transport), patch("time.sleep"):
+            self.assertEqual(ai.responses_json({}, {}), {"reply": "ok"})
+        self.assertEqual(len(calls), 2)
 
     def test_http_logs_exclude_private_url_body_and_message(self):
         import server

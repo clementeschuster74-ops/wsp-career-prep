@@ -32,7 +32,7 @@
     {
       "path": "resume/ai_service.py",
       "sourceSha256": "7fd3aa3d3d0b37b362a13cd6a00f797feb4225d1300e7d67d8c8c4d59a32e5a5",
-      "packagedSha256": "e625cd9f8ab8d24e1b938d19006d9d36f99211b33452f917574c8e5e63233137"
+      "packagedSha256": "d764fc7c88e54a836c44e6d8593d941f9838c558e4859c852d6a366103014a4d"
     },
     {
       "path": "resume/bb_job_feeds.py",
@@ -77,7 +77,7 @@
     {
       "path": "resume/job_web_search.py",
       "sourceSha256": "ce36e712582e46b5bb4d731ad233defa46ccd0d6e8f9e5060cf0ff0b9e394191",
-      "packagedSha256": "3c8ab11e11bdd770d40f835838457b65a49708159d884a4999662f560482f55c"
+      "packagedSha256": "9c980385f6a717ca4314f6ae68126ac9f9c15d5ece42c7cf3b633028794c6594"
     },
     {
       "path": "resume/line_refine.py",
@@ -112,7 +112,7 @@
     {
       "path": "resume/voice_service.py",
       "sourceSha256": "7f62be5c9fa348969ad796d2ff05c6a2881966c20740949093f6a1a7049b9061",
-      "packagedSha256": "9526a9535b7bf73af3ae75d8bbc214bf8b0135805a18a3207bca1311b587e19e"
+      "packagedSha256": "2125fdb53a0f80def3ef9ccca95eea7e8b09ea3fbb5026463588aa8b042b1a64"
     },
     {
       "path": "resume/watch_jobs.py",

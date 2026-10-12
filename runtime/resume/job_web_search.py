@@ -150,6 +150,9 @@ def _background_admission():
             result = json.loads(provider_guard.read(response, 4096))
         if not isinstance(result, dict) or result.get("ok") is not True:
             raise ValueError()
+    except HTTPError as exc:
+        exc.close()
+        raise ValueError("Google job search is unavailable. Try again later.") from None
     except (ValueError, OSError, URLError):
         raise ValueError("Google job search is unavailable. Try again later.") from None
 
@@ -182,6 +185,7 @@ def _bounded_request(payload, *, background=False):
         provider_guard.usage(result)
         return result
     except HTTPError as exc:
+        exc.close()
         if exc.code == 429:
             raise ValueError("Google job search quota reached. Try again later.") from None
         if exc.code in {400, 401, 403}:
