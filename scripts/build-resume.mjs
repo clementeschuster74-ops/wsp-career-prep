@@ -24,6 +24,8 @@ for (const folder of ['figma', 'fonts', 'katex-0.16.47', 'superdoc']) {
   await cp(resolve(source, 'assets', folder), resolve(target, 'assets', folder), { recursive: true });
 }
 await cp(resolve(source, 'THIRD_PARTY_LICENSES.txt'), resolve(target, 'THIRD_PARTY_LICENSES.txt'));
+await cp(resolve(root, 'public/licenses/SuperDoc-LICENSE.txt'), resolve(target, 'assets/superdoc/LICENSE'));
+await cp(resolve(root, 'public/licenses/Inter-OFL.txt'), resolve(target, 'assets/fonts/OFL.txt'));
 const html = (await readFile(resolve(target, 'index.html'), 'utf8'))
   .replace('</head>', '<link rel="stylesheet" href="embedded.css" />\n<script type="module" src="embedded.mjs"></script>\n</head>');
 await writeFile(resolve(target, 'index.html'), html);
