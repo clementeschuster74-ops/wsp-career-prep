@@ -25,7 +25,7 @@ beforeEach(() => localStorage.removeItem('role'))
 test('first open: landing, name, role, interview date, then Progress', async () => {
   const user = userEvent.setup()
   open()
-  expect(heading()).toHaveTextContent('Welcome to WSP Interview Prep.')
+  expect(heading()).toHaveTextContent('Welcome to Wall Street Prep Interview Prep.')
   // Escape never skips setup by accident
   await user.keyboard('{Escape}')
   expect(inApp()).toBeNull()
@@ -103,7 +103,7 @@ test('setup left before anything is saved starts over; after the role, it is a r
   page.unmount()
   sessionStorage.clear()
   page = open()
-  expect(heading()).toHaveTextContent('Welcome to WSP Interview Prep.')
+  expect(heading()).toHaveTextContent('Welcome to Wall Street Prep Interview Prep.')
   expect(localStorage.getItem('learner') ?? '').not.toContain('Sam')
   await user.click(screen.getByRole('button', { name: /Get started/ }))
   await user.click(screen.getByRole('button', { name: 'Skip' }))
