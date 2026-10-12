@@ -227,7 +227,7 @@ export function SessionView({
   const drillRecord = async () => {
     const [{ conceptRecords }, { questionByNumber }, { outOf10 }] = await Promise.all([
       import('@/data/focus'),
-      import('@/data/questions'),
+      import('@/data/questionIndex'),
       import('@/data/drill'),
     ])
     const fromQuestion = from ? questionByNumber(from) : undefined

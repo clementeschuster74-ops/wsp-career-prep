@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { configDefaults } from 'vitest/config'
+import { questionData } from './scripts/question-data.mjs'
 
 // The same handlers and trust boundary as the packaged Node server.
 function drillApi(): Plugin {
@@ -72,7 +73,7 @@ export default defineConfig(({ mode }) => {
     if (env[key] && !process.env[key]) process.env[key] = env[key]
   }
   return {
-    plugins: [react(), tailwindcss(), drillApi()],
+    plugins: [questionData(), react(), tailwindcss(), drillApi()],
     build: {
       manifest: true,
       rolldownOptions: {

@@ -1,6 +1,6 @@
 import { chaptersFor, type Chapter, type Role } from './curriculum'
 import { lastScore, type DrillRecord } from './progress'
-import { TOPIC_QUESTIONS, type Question } from './questions'
+import { TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
 import { tierOf, yourList } from './relevance'
 
 // The Report Card: how ready the student is for a role, from how they've drilled.

@@ -14,7 +14,12 @@ import {
   type DrillRecord,
   type Progress,
 } from './progress'
-import { chapterOf, questionById, questionByNumber, type Question } from './questions'
+import {
+  chapterOf,
+  questionById,
+  questionByNumber,
+  type QuestionInfo as Question,
+} from './questionIndex'
 import type { reportCard, TopicGrade } from './readiness'
 import { findLesson } from './sessions'
 import { sessionStatus } from './sessionStatus'

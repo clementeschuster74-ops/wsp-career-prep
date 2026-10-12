@@ -1,7 +1,7 @@
 import { chaptersFor, type Chapter, type Role } from './curriculum'
 import { conceptsOf } from './focus'
 import type { ListTier } from './questionMeta'
-import { TOPIC_QUESTIONS, type Question } from './questions'
+import { TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
 import { syllabusFor } from './syllabus'
 
 // What matters for a role, in one place (docs/DATA_ARCHITECTURE.md). Each question has a tier per
@@ -50,7 +50,11 @@ export const topicQuestionsFor = (role: Role, topic: Chapter) =>
     (x, y) => TIER_RANK[tierOf(role, x)] - TIER_RANK[tierOf(role, y)],
   )
 
-export type ListTopic = { topic: Chapter; mustKnow: Question[]; essential: Question[] }
+export type ListTopic<T extends Question = Question> = {
+  topic: Chapter
+  mustKnow: T[]
+  essential: T[]
+}
 
 // Your list: each tiered topic in order of how much it matters for the role, must-know then
 // essential, each by number.

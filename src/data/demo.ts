@@ -6,7 +6,7 @@ import {
   type DrillRecord,
   type MockInterview,
 } from './progress'
-import type { Question } from './questions'
+import type { QuestionInfo as Question } from './questionMeta'
 import { yourList } from './relevance'
 import { syllabusFor } from './syllabus'
 import { midSentence } from '@/lib/utils'

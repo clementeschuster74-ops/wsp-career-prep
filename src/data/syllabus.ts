@@ -5,14 +5,7 @@
 export type SessionStatus = 'understood' | 'shaky'
 export type SyllabusItem = { id: string; title: string; goal: string }
 
-type ConceptFile = {
-  concepts: { id: string; title: string; lessons: string[] }[]
-  syllabus?: Record<string, { concept: string; goal: string }[]>
-}
-const files = import.meta.glob<ConceptFile>('./concepts/*.json', {
-  eager: true,
-  import: 'default',
-})
+import files from 'virtual:wsp-data/concepts'
 
 const TITLES: Record<string, string> = {}
 const SYLLABI: Record<string, SyllabusItem[]> = {}

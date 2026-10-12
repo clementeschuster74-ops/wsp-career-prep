@@ -31,7 +31,7 @@ import {
   useProgress,
   type Placement,
 } from '@/data/progress'
-import { chapterOf, questionById, type Question } from '@/data/questions'
+import { chapterOf, questionById, type QuestionInfo as Question } from '@/data/questionIndex'
 import { TIER_LABEL } from '@/data/questionMeta'
 import { tierOf } from '@/data/relevance'
 import { aiAttempt } from '@/lib/drillAI'
@@ -236,7 +236,7 @@ function Runner({ test }: { test: Placement }) {
     }
     if (answer === null) return save(blank(x), false)
     // Scored in the background, so the next question comes up at once.
-    void aiAttempt(x, { attempt: 1, final: false, helped: false, history: [], answer }).then(
+    void aiAttempt(x, { attempt: 1, final: false, helped: false, history: [], answer }, valid).then(
       (ai) => {
         const fromAI = ai && ai.quality !== 'non_answer' ? scoreFromAI(x, ai) : null
         if (ai?.quality === 'non_answer') save(blank(x), false)

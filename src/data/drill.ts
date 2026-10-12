@@ -67,7 +67,7 @@ export type DrillScore = {
   takeaway?: string
 }
 
-export function scoreAnswer(question: Question, answer: string): DrillScore {
+export function scoreAnswer(question: Pick<Question, 'keyPoints'>, answer: string): DrillScore {
   const all = question.keyPoints ?? []
   const points = all
     .filter((p) => !isWatchOut(p))
@@ -77,7 +77,7 @@ export function scoreAnswer(question: Question, answer: string): DrillScore {
 
 // The same score shape from the AI's per-point results (ignoring any it got the count of wrong).
 export function scoreFromAI(
-  question: Question,
+  question: Pick<Question, 'keyPoints'>,
   ai: {
     results: PointResult[]
     notes: string[]

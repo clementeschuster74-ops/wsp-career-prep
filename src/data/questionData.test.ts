@@ -1,0 +1,213 @@
+import { expect, test, vi } from 'vitest'
+import { CHAPTERS, CURRICULA, ROLES, chaptersFor, type Role } from './curriculum'
+import { QUESTIONS, questionById, questionByNumber, matchesSearch } from './questions'
+import { yourList, topicQuestionsFor } from './relevance'
+import * as info from './questionIndex'
+import { QUESTION_INFO } from './questionIndex'
+import * as bank from './questions'
+import * as progress from './progress'
+import projectedConcepts from 'virtual:wsp-data/concepts'
+import projectedTags from 'virtual:wsp-data/tags'
+import { syllabusFor, conceptItem } from './syllabus'
+import { normalize } from '@/lib/utils'
+import type { Question } from './questionMeta'
+
+const source = import.meta.glob<Question[]>('./questions/*.json', {
+  eager: true,
+  import: 'default',
+})
+const variants = import.meta.glob<(Question & { title?: string })[]>('./variants/*.json', {
+  eager: true,
+  import: 'default',
+})
+const original = Object.fromEntries(
+  Object.entries(source).map(([path, questions]) => {
+    const section = path.replace(/^.*\/|\.json$/g, '')
+    const reviewed = variants[`./variants/${section}.json`]
+    const ids = Object.fromEntries(questions.map((x) => [x.number, x.id]))
+    return [
+      section,
+      reviewed
+        ? reviewed.map(({ title: _title, ...x }) => ({ ...x, id: ids[x.number] ?? x.id }))
+        : questions,
+    ]
+  }),
+)
+
+test('derived bank reassembles all 2020 effective questions and aliases in source order', () => {
+  expect(Object.keys(QUESTIONS)).toEqual(Object.keys(original))
+  expect(QUESTIONS).toEqual(original)
+  expect(Object.values(QUESTIONS).flat()).toHaveLength(2020)
+  for (const [section, questions] of Object.entries(original)) {
+    expect(QUESTION_INFO[section]).toEqual(questions.map(({ a: _a, ...info }) => info))
+    for (const x of questions) {
+      expect(questionById(x.id)).toEqual(x)
+      for (const n of [x.number, ...(x.aliases ?? [])])
+        expect(questionByNumber(n.toLowerCase())).toBe(questionById(x.id))
+    }
+  }
+})
+
+test('normalized search preserves exact ordered results for diverse and answer-only queries', () => {
+  const queries = [
+    '',
+    'net income',
+    'ETFs',
+    'SWAPS',
+    'DCF',
+    'ACC-12',
+    'Cash',
+    '3.5%',
+    '$100',
+    'EBITDA',
+    'watch out:',
+    'über',
+    'zzzznotfound',
+    'private equity',
+    'capex',
+  ]
+  for (const x of Object.values(original)
+    .flat()
+    .filter((_, i) => i % 173 === 0))
+    queries.push(x.a.slice(15, 45))
+  for (const chapter of CHAPTERS) {
+    const list = CURRICULA[chapter].flatMap((s) => original[s.id] ?? [])
+    for (const query of queries) {
+      const q = normalize(query.trim())
+      expect(list.filter((x) => matchesSearch(questionById(x.id)!, q)).map((x) => x.id)).toEqual(
+        list
+          .filter(
+            (x) =>
+              !q ||
+              normalize(`${x.number} ${[x.q, ...(x.variants ?? [])].join(' ')} ${x.a}`).includes(q),
+          )
+          .map((x) => x.id),
+      )
+    }
+  }
+})
+
+test('edited own questions never reuse old search text', () => {
+  const x: Question = {
+    id: 'mine-synthetic',
+    number: 'MY-1',
+    lesson: '',
+    q: 'First prompt',
+    a: 'First answer',
+    difficulty: 'easy',
+  }
+  expect(matchesSearch(x, 'first')).toBe(true)
+  const edited = { ...x, q: 'Second prompt', a: 'Second answer' }
+  expect(matchesSearch(edited, 'first')).toBe(false)
+  expect(matchesSearch(edited, 'second')).toBe(true)
+})
+
+// Read tier fixtures independently of relevance.ts so all six roles exercise distinct candidate lists.
+const tierFiles = import.meta.glob<
+  Record<string, { tiers: Partial<Record<Role, 'must-know' | 'essential'>> }>
+>('./tiers/*.json', { eager: true, import: 'default' })
+const sourceTiers: Record<string, { tiers: Partial<Record<Role, 'must-know' | 'essential'>> }> =
+  Object.assign({}, ...Object.values(tierFiles))
+test('every role keeps the exact source Your List and topic order with canonical full hydration', () => {
+  for (const role of ROLES) {
+    const topics = chaptersFor(role)
+      .map((topic) => {
+        const xs = CURRICULA[topic]
+          .flatMap((s) => original[s.id] ?? [])
+          .sort((a, b) => Number(a.number.replace(/\D/g, '')) - Number(b.number.replace(/\D/g, '')))
+        const tier = (x: Question) => sourceTiers[x.number]?.tiers[role] ?? 'other'
+        const rank = { 'must-know': 0, essential: 1, other: 2 }
+        const expected = [...xs].sort((a, b) => rank[tier(a)] - rank[tier(b)])
+        const actual = topicQuestionsFor(role, topic).map((x) => questionById(x.id))
+        expect(actual).toEqual(expected)
+        for (const x of actual) expect(x).toBe(questionById(x.id))
+        return {
+          topic,
+          mustKnow: xs.filter((x) => tier(x) === 'must-know'),
+          essential: xs.filter((x) => tier(x) === 'essential'),
+        }
+      })
+      .filter((t) => t.mustKnow.length + t.essential.length)
+    expect(
+      yourList(role).map((t) => ({
+        ...t,
+        mustKnow: t.mustKnow.map((x) => questionById(x.id)),
+        essential: t.essential.map((x) => questionById(x.id)),
+      })),
+    ).toEqual(topics)
+  }
+})
+
+test('section, topic, alias and ID lookups preserve canonical references, duplicates and own fallback', () => {
+  for (const catalog of [bank, info]) {
+    for (const chapter of CHAPTERS) {
+      for (const x of catalog.TOPIC_QUESTIONS[chapter]) {
+        expect(catalog.questionById(x.id)).toBe(x)
+        expect(catalog.questionByNumber(x.number)).toBe(x)
+        expect(catalog.questionsIn(x.id.replace(/-\d+$/, ''))).toContain(x)
+        expect(catalog.questionsByIds([x.id, 'missing', x.id])).toEqual([x, x])
+      }
+    }
+  }
+  const own: Question = {
+    id: 'my-local',
+    number: 'MY-1',
+    lesson: '',
+    q: 'Own',
+    a: 'Own answer',
+    difficulty: 'easy',
+  }
+  const mocked = vi
+    .spyOn(progress, 'ownQuestion')
+    .mockImplementation((id) => (id === own.id ? own : undefined))
+  try {
+    expect(bank.questionsByIds([own.id, 'missing', own.id])).toEqual([own, own])
+    expect(info.questionsByIds([own.id, 'missing', own.id])).toEqual([own, own])
+  } finally {
+    mocked.mockRestore()
+  }
+  for (const role of ROLES) {
+    const fullList = yourList(role)
+      .flatMap((t) => [...t.mustKnow, ...t.essential])
+      .map((x) => bank.questionById(x.id))
+    for (const [i, x] of fullList.entries())
+      expect(fullList.indexOf(bank.questionById(x.id))).toBe(i)
+  }
+})
+
+type ConceptSource = {
+  concepts: { id: string; title: string; lessons: string[] }[]
+  tags: Record<string, string[]>
+  syllabus?: Record<string, { concept: string; goal: string }[]>
+}
+const conceptSource = import.meta.glob<ConceptSource>('./concepts/*.json', {
+  eager: true,
+  import: 'default',
+})
+test('concept and tag projections preserve every item, borrowed title, goal and first occurrence', () => {
+  const entries = Object.entries(conceptSource)
+  const expectedConcepts = Object.fromEntries(
+    entries.map(([path, { tags: _tags, ...x }]) => [path.replace(/^.*\/|\.json$/g, ''), x]),
+  )
+  expect(Object.keys(projectedConcepts)).toEqual(Object.keys(expectedConcepts))
+  expect(projectedConcepts).toEqual(expectedConcepts)
+  expect(projectedTags).toEqual(Object.assign({}, ...entries.map(([, x]) => x.tags)))
+  const titles = Object.fromEntries(
+    entries.flatMap(([, x]) => x.concepts.map((c) => [c.id, c.title])),
+  )
+  const syllabi = Object.fromEntries(
+    entries.flatMap(([, x]) =>
+      Object.entries(x.syllabus ?? {}).map(([lesson, items]) => [
+        lesson,
+        items.map((i) => ({ id: i.concept, title: titles[i.concept], goal: i.goal })),
+      ]),
+    ),
+  )
+  for (const [lesson, items] of Object.entries(syllabi)) expect(syllabusFor(lesson)).toEqual(items)
+  for (const [id, title] of Object.entries(titles))
+    expect(conceptItem(id)).toEqual(
+      Object.values(syllabi)
+        .flat()
+        .find((i) => i.id === id) ?? { id, title, goal: `Understand ${title}.` },
+    )
+})

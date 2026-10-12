@@ -3,7 +3,7 @@ import type { Verdict } from './drill'
 import { conceptsOf } from './focus'
 import type { TestResult } from './planSchema'
 import { lastScore, type DrillRecord, type Placement } from './progress'
-import { chapterOf, questionById, type Question } from './questions'
+import { chapterOf, questionById, type QuestionInfo as Question } from './questionIndex'
 import { yourList } from './relevance'
 
 // The placement test (docs/placement-and-plan.md): about 50 questions from the role's list, one
