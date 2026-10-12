@@ -9,6 +9,7 @@ from pathlib import Path
 from threading import Event, Thread
 from unittest.mock import Mock, patch
 import subprocess
+import signal
 import socket
 import tempfile
 import sys
@@ -315,15 +316,23 @@ class GatewayTests(unittest.TestCase):
             supervisor.await_ready([('Resume Builder', alive)], [(1, '/healthz', 'ok')], timeout=0)
 
     def test_supervisor_serves_public_gateway_without_a_duplicate_runtime(self):
+        def check(_children):  # The second check receives SIGTERM through the registered handler.
+            if checks.call_count > 1:
+                dict(entry.args for entry in signals.call_args_list)[signal.SIGTERM](signal.SIGTERM, None)
         with patch.object(supervisor, 'configuration', return_value=('https://career.example', 10000)), \
-             patch.object(supervisor, 'await_ready'), patch.object(supervisor, 'check_children', side_effect=[None, SystemExit(0)]), \
+             patch.object(supervisor, 'await_ready'), patch.object(supervisor, 'check_children', side_effect=check) as checks, \
              patch.object(supervisor.subprocess, 'Popen') as processes, \
              patch.object(supervisor, 'WorkspaceHTTPServer', create=True) as listener, \
              patch.object(supervisor, 'Thread') as listener_thread, \
-             patch.object(supervisor.signal, 'signal'), patch.object(supervisor.time, 'sleep'), patch.object(supervisor, 'stop_children') as stopped:
+             patch.object(supervisor.signal, 'signal') as signals, patch.object(supervisor.time, 'sleep'), patch.object(supervisor, 'stop_children') as stopped:
             listener_thread.return_value.is_alive.return_value = True
-            with self.assertRaises(SystemExit):
+            order = Mock()
+            order.attach_mock(listener.return_value.drain, 'drain')
+            order.attach_mock(stopped, 'stop_children')
+            with self.assertRaises(SystemExit) as ended:
                 supervisor.main()
+            self.assertEqual(ended.exception.code, 128 + signal.SIGTERM)
+            self.assertEqual([entry[0] for entry in order.mock_calls], ['drain', 'stop_children'], 'Drain the gateway before stopping its children')
             self.assertEqual(processes.call_count, 3, 'Only Resume and the two Node services need child runtimes')
             listener_thread.assert_called_once_with(target=listener.return_value.serve_forever, name='workspace-gateway', daemon=True)
             listener_thread.return_value.start.assert_called_once()
