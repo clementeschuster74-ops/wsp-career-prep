@@ -831,7 +831,7 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
     topics.getByRole('button', { name: topic }).closest('li') as HTMLElement
   // No old Core / Light labels; each topic says where it stands and what to do next
   expect(row('Accounting')).not.toHaveTextContent(/Core/)
-  expect(row('Accounting')).toHaveTextContent(/Not tested.*0 of 6 always asked.*Practice 6/)
+  expect(row('Accounting')).toHaveTextContent(/Not tested.*0 of 6 always asked.*Practice$/)
   // Drilled frequently-asked questions count toward the goal before any always-asked one
   expect(row('Accounting')).toHaveTextContent(/\d+% to goal/)
   // An untouched graded topic has no average yet: a dash, dropped from the stacked phone row
@@ -839,14 +839,14 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
     'data-empty',
   )
   // A topic with only frequently-asked questions for the role isn't graded
-  expect(row('Brainteasers')).toHaveTextContent(/Not graded.*0 of 3 frequently asked.*Practice 2/)
+  expect(row('Brainteasers')).toHaveTextContent(/Not graded.*0 of 3 frequently asked.*Practice$/)
   // Nothing practiced yet shows no "0% to goal"
   expect(row('Brainteasers')).not.toHaveTextContent(/to goal/)
   // "Not tested yet" is folded into the table
   expect(screen.queryByRole('region', { name: 'Not tested yet' })).not.toBeInTheDocument()
 
   // The action opens the Question Bank filtered to just those questions, not the Coach
-  await user.click(within(row('Accounting')).getByRole('button', { name: /^Practice 6/ }))
+  await user.click(within(row('Accounting')).getByRole('button', { name: /^Practice: Accounting/ }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
   expect(window.location.search).toBe('?list=yours&topic=accounting&tier=must-know&score=none')
   expect(screen.queryByRole('region', { name: 'Drill' })).not.toBeInTheDocument()

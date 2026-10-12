@@ -231,7 +231,7 @@ export function topicAction(
   // 1. Practice the always-asked questions not done yet.
   if (g.more > 0)
     return drill(
-      `Practice ${g.more}`,
+      'Practice',
       `${g.more} always-asked ${questions(g.more)} left to practice.`,
       t.untested,
       { tiers: ['must-know'], scores: ['none'] },
@@ -269,7 +269,7 @@ export function topicAction(
   // 3. Practice half the frequently-asked ones.
   if (g.extraMore > 0)
     return drill(
-      `Practice ${g.extraMore}`,
+      'Practice',
       `${g.extraMore} frequently-asked ${questions(g.extraMore)} left to practice.`,
       t.essentialUntested,
       { tiers: ['essential'], scores: ['none'] },
