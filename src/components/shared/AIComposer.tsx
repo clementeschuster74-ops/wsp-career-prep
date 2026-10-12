@@ -176,7 +176,7 @@ export function AIComposer({
   const before = useRef('')
   const meter = useMicLevel(recording)
   const heard = useRef<HTMLParagraphElement>(null)
-  const field = useRef<HTMLTextAreaElement | null>(null)
+  const form = useRef<HTMLFormElement>(null)
   useLayoutEffect(() => {
     if (heard.current) heard.current.scrollTop = heard.current.scrollHeight
   }, [value])
@@ -205,6 +205,7 @@ export function AIComposer({
         </p>
       )}
       <form
+        ref={form}
         className="ai-composer wsp-ai-composer"
         data-recording={recording || undefined}
         onSubmit={(event) => {
@@ -245,11 +246,7 @@ export function AIComposer({
         )}
         <textarea
           hidden={recording}
-          ref={(el) => {
-            field.current = el
-            if (typeof inputRef === 'function') inputRef(el)
-            else if (inputRef) inputRef.current = el
-          }}
+          ref={inputRef}
           aria-label={label}
           aria-describedby={status ? statusId : undefined}
           rows={1}
@@ -285,7 +282,7 @@ export function AIComposer({
                 onClick={() => {
                   onDictate()
                   setTimeout(() => {
-                    const el = field.current
+                    const el = form.current?.querySelector('textarea')
                     el?.focus()
                     el?.setSelectionRange(el.value.length, el.value.length)
                   })
