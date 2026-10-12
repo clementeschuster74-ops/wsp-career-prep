@@ -34,6 +34,8 @@ const ERRORS: Record<string, string> = {
 export function useSpeech() {
   const [listening, setListening] = useState(false)
   const [transcript, setTranscript] = useState('')
+  // The end of `transcript` the recognizer may still change (shown lighter while it listens).
+  const [interim, setInterim] = useState('')
   const [error, setError] = useState<string | null>(null)
   const rec = useRef<Recognition | null>(null)
   // Whether we still want to be listening. Browsers end a session on their own (a few seconds of
@@ -71,8 +73,14 @@ export function useSpeech() {
     r.onresult = (e) => {
       if (rec.current !== r) return
       let text = ''
-      for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript
+      let open = ''
+      for (let i = 0; i < e.results.length; i++) {
+        const said = e.results[i][0].transcript
+        text += said
+        if (!e.results[i].isFinal) open += said
+      }
       show(kept.current + text.trim())
+      setInterim(open.trim())
     }
     r.onerror = (e) => {
       if (rec.current !== r || e.error === 'aborted') return
@@ -102,6 +110,7 @@ export function useSpeech() {
     wanted.current = true
     kept.current = from ? `${from.trim()} ` : ''
     show(from)
+    setInterim('')
     rec.current = session()
     setListening(true)
   }
@@ -113,10 +122,11 @@ export function useSpeech() {
     rec.current = null
     detach(r)
     setListening(false)
+    setInterim('')
   }
 
   const set = (text: string) => show(text)
-  return { listening, transcript, setTranscript: set, error, start, stop }
+  return { listening, transcript, interim, setTranscript: set, error, start, stop }
 }
 
 // Reading text aloud for the drill's "interviewer": the ElevenLabs voice when it's set up on the

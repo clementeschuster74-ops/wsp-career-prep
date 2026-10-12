@@ -635,6 +635,7 @@ export function MockCoordinator({
           busy={busy}
           disabled={!active}
           dictating={dictating}
+          interim={speech.interim}
           error={speech.error}
           {...audio}
           actions={[

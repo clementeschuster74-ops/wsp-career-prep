@@ -6,6 +6,7 @@ import {
   MicOff,
   Paperclip,
   Plus,
+  Square,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -22,7 +23,7 @@ import {
   type RefObject,
 } from 'react'
 import { addCoachFiles, COACH_FILE_ACCEPT, type CoachFile } from '@/lib/coachBridge'
-import { VOICE_UNAVAILABLE } from '@/lib/liveVoice'
+import { rms, VOICE_UNAVAILABLE } from '@/lib/liveVoice'
 import { exit } from '@/lib/motion'
 import { speechSupported, useSpeech, useVoice, voiceSupported } from '@/lib/speech'
 import './AIComposer.css'
@@ -105,6 +106,10 @@ export function useComposerFiles(
 // out loud has thinking pauses of two to three seconds; 3.5s lets those pass without a long wait.
 export const PAUSE_TO_SEND = 3500
 
+// Dictating, the composer turns into a recorder, as in ChatGPT, so it's unmistakable that the mic is
+// on: Cancel (the words go, the draft comes back) in place of +, a live meter of the mic, Stop
+// (the words stay to edit) and Send. The words appear as they're heard, as in Claude, the last
+// few lighter while the recognizer may still change them.
 // One composer for every AI conversation. With voice on it stays the same pill, as on a call: the
 // field still takes typing (Enter sends it), and mute and end take the place of dictate, voice and
 // send. `mode` sits in the free space before them: the AI Coach's removable mode chip, or the fixed
@@ -121,6 +126,7 @@ export function AIComposer({
   busy = false,
   disabled = false,
   dictating = false,
+  interim = '',
   onDictate,
   onVoice,
   voiceReady = speechSupported && voiceSupported,
@@ -144,6 +150,8 @@ export function AIComposer({
   busy?: boolean
   disabled?: boolean
   dictating?: boolean
+  // The end of `value` dictation may still change (from useSpeech).
+  interim?: string
   onDictate: () => void
   onVoice?: () => void
   // Whether this browser can run the voice behind `onVoice` (GPT-Live needs only WebRTC).
@@ -163,7 +171,17 @@ export function AIComposer({
 }) {
   const [notice, setNotice] = useState('')
   const statusId = useId()
-  const status = error || notice || (dictating && !voiceActive ? 'Dictating · Stop to edit' : '')
+  const recording = dictating && !voiceActive
+  // The draft before dictation started, which Cancel brings back.
+  const before = useRef('')
+  const meter = useMicLevel(recording)
+  const heard = useRef<HTMLParagraphElement>(null)
+  const field = useRef<HTMLTextAreaElement | null>(null)
+  useLayoutEffect(() => {
+    if (heard.current) heard.current.scrollTop = heard.current.scrollHeight
+  }, [value])
+  const tail = interim && value.endsWith(interim) ? interim : ''
+  const status = error || notice || (recording ? 'Listening… Stop to edit, or send.' : '')
   const ready = !disabled && !busy && (sendEmpty || !!value.trim())
   const send = () => {
     if (ready) onSend()
@@ -188,20 +206,54 @@ export function AIComposer({
       )}
       <form
         className="ai-composer wsp-ai-composer"
+        data-recording={recording || undefined}
         onSubmit={(event) => {
           event.preventDefault()
           send()
         }}
       >
         {attachment && <div className="wsp-composer-attachment">{attachment}</div>}
-        <ActionsMenu actions={actions} disabled={busy || disabled} />
+        {recording ? (
+          <div className="wsp-composer-more">
+            <button
+              type="button"
+              className="wsp-composer-plus wsp-composer-cancel"
+              aria-label="Cancel dictation"
+              title="Cancel dictation"
+              onClick={() => {
+                onDictate()
+                onChange(before.current)
+              }}
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          <ActionsMenu actions={actions} disabled={busy || disabled} />
+        )}
+        {recording && (
+          <p ref={heard} className="wsp-composer-heard">
+            {value ? (
+              <>
+                {value.slice(0, value.length - tail.length)}
+                <span className="wsp-composer-interim">{tail}</span>
+              </>
+            ) : (
+              <span className="wsp-composer-interim">Listening…</span>
+            )}
+          </p>
+        )}
         <textarea
-          ref={inputRef}
+          hidden={recording}
+          ref={(el) => {
+            field.current = el
+            if (typeof inputRef === 'function') inputRef(el)
+            else if (inputRef) inputRef.current = el
+          }}
           aria-label={label}
           aria-describedby={status ? statusId : undefined}
           rows={1}
           value={value}
-          readOnly={dictating && !voiceActive}
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
           placeholder={voiceActive && dictating ? 'Listening… pause to send' : placeholder}
@@ -215,8 +267,43 @@ export function AIComposer({
         {/* Voice on and off share the button in each slot (same key), so focus stays put when
             voice starts or ends. */}
         <div className="wsp-composer-controls">
-          {mode}
-          {voiceActive ? (
+          {!recording && mode}
+          {recording ? (
+            <>
+              <span ref={meter} className="wsp-composer-meter" aria-hidden="true">
+                {Array.from({ length: METER_BARS }, (_, i) => (
+                  <span key={i} />
+                ))}
+              </span>
+              <button
+                key="mic"
+                type="button"
+                className="wsp-composer-stop"
+                aria-label="Stop dictation"
+                title="Stop dictation"
+                // The words stay in the field, ready to edit.
+                onClick={() => {
+                  onDictate()
+                  setTimeout(() => {
+                    const el = field.current
+                    el?.focus()
+                    el?.setSelectionRange(el.value.length, el.value.length)
+                  })
+                }}
+              >
+                <Square size={14} fill="currentColor" aria-hidden="true" />
+              </button>
+              <button
+                key="send"
+                type="submit"
+                className="wsp-composer-send"
+                aria-label="Send"
+                disabled={!ready}
+              >
+                <ArrowUp size={20} aria-hidden="true" />
+              </button>
+            </>
+          ) : voiceActive ? (
             <>
               <button
                 key="mic"
@@ -248,16 +335,16 @@ export function AIComposer({
               <button
                 key="mic"
                 type="button"
-                aria-label={dictating ? 'Stop dictation' : 'Start dictation'}
-                title={dictating ? 'Stop dictation' : 'Start dictation'}
-                aria-pressed={dictating}
-                disabled={disabled || (busy && !dictating)}
+                aria-label="Start dictation"
+                title="Start dictation"
+                disabled={disabled || busy}
                 onClick={() => {
                   setNotice(
                     speechSupported
                       ? ''
                       : 'Dictation is unavailable in this browser. You can keep typing.',
                   )
+                  before.current = value
                   if (speechSupported) onDictate()
                 }}
               >
@@ -297,6 +384,51 @@ export function AIComposer({
       {popover}
     </div>
   )
+}
+
+// The recorder's meter: the mic's loudness over the last moments, newest on the right, drawn
+// straight onto the bars so it costs no renders. Without mic access they stay a dotted line.
+const METER_BARS = 24
+function useMicLevel(on: boolean) {
+  const meter = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (!on || !navigator.mediaDevices?.getUserMedia) return
+    let stopped = false
+    let frame = 0
+    let stream: MediaStream | undefined
+    let context: AudioContext | undefined
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(
+      (s) => {
+        stream = s
+        if (stopped) return s.getTracks().forEach((t) => t.stop())
+        context = new AudioContext()
+        const analyser = context.createAnalyser()
+        analyser.fftSize = 512
+        context.createMediaStreamSource(s).connect(analyser)
+        const buffer = new Float32Array(analyser.fftSize)
+        const bars = [...(meter.current?.children ?? [])] as HTMLElement[]
+        const levels = bars.map(() => 0)
+        let last = 0
+        const tick = (now: number) => {
+          frame = requestAnimationFrame(tick)
+          if (now - last < 60) return
+          last = now
+          levels.push(Math.sqrt(rms(analyser, buffer)))
+          levels.shift()
+          bars.forEach((bar, i) => bar.style.setProperty('--level', levels[i].toFixed(2)))
+        }
+        frame = requestAnimationFrame(tick)
+      },
+      () => {},
+    )
+    return () => {
+      stopped = true
+      cancelAnimationFrame(frame)
+      stream?.getTracks().forEach((t) => t.stop())
+      void context?.close().catch(() => undefined)
+    }
+  }, [on])
+  return meter
 }
 
 // The + menu: a menu button whose rows rise above the composer. Arrows, Home and End move; Enter
