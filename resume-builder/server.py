@@ -53,10 +53,10 @@ def question_data_link(path):
         return None
     try:
         chunks = json.loads((PROJECT / 'dist/.vite/manifest.json').read_text()).values()
-    except (OSError, ValueError, AttributeError):
+    except (OSError, ValueError, AttributeError, RecursionError):
         return None
     file = next((c.get('file') for c in chunks if isinstance(c, dict) and c.get('name') == 'questionIndex'), None)
-    return f'</{file}>; rel=modulepreload; crossorigin' if isinstance(file, str) and re.fullmatch(r'assets/[\w.-]+\.js', file) else None
+    return f'</{file}>; rel=modulepreload; crossorigin' if isinstance(file, str) and re.fullmatch(r'assets/[\w.-]+\.js', file, re.ASCII) else None
 
 
 def file_cache(path, content_type):
