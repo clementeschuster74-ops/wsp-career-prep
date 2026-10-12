@@ -2,14 +2,14 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import wspLogo from '@/assets/wsp-logo.svg'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
-import { primaryButton, quietButton } from '@/components/shared/buttons'
+import { primaryButton, quietButton, secondaryButton } from '@/components/shared/buttons'
 import { ROLES } from '@/data/curriculum'
 import { saveGoals } from '@/data/plan'
 import { useProgress } from '@/data/progress'
 import { useGoals } from '@/lib/goals'
 import { cleanName, graphemes, NAME_MAX, setLearner, useLearner } from '@/lib/learner'
 import { play } from '@/lib/motion'
-import { setRole, useRole } from '@/lib/role'
+import { roleChosen, setRole, useRole } from '@/lib/role'
 import { currentUrl } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
@@ -75,6 +75,8 @@ const subline = 'max-w-[34ch] text-[clamp(18px,2vw,22px)] leading-snug text-card
 const big = 'min-h-12 px-5 text-[15px] sm:px-6'
 // The quiet ones beside them (Skip, Not sure yet, Back) sit a little tighter.
 const small = cn(quietButton, 'min-h-12 px-4 text-[15px]')
+// Change role and Change name on the welcome back: outlined, the same height.
+const change = cn(secondaryButton, 'min-h-12 px-5 text-[15px]')
 
 // The welcome's own full screen: the logo (and setup's step count) at the top, and the content
 // anchored a little below, so it stays put as the steps change.
@@ -309,17 +311,22 @@ function NameForm({
 // The role, the same setting as the "Preparing for" picker: choosing one sets it.
 function RoleStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
   const role = useRole()
+  // Continuing keeps the role shown, even the default
+  const next = () => {
+    setRole(role)
+    onNext()
+  }
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        onNext()
+        next()
       }}
       // Enter on a choice goes on, as in a text field
       onKeyDown={(e) => {
         if (e.key !== 'Enter' || (e.target as HTMLInputElement).type !== 'radio') return
         e.preventDefault()
-        onNext()
+        next()
       }}
     >
       <h1 id="role-question" className={question}>
@@ -449,27 +456,47 @@ function Done({ name, back, onEnter }: { name: string; back: ReactNode; onEnter:
   )
 }
 
-// Every later landing: a welcome back, by name if there is one. Enter or Escape goes in; the
-// name can be added or changed here.
+// Every later landing: a welcome back, by name if there is one, with the role it's set up for.
+// Enter or Escape goes in; the role and name can be changed here. Someone who never picked a role
+// is asked for it first.
 function Return({ onEnter }: { onEnter: () => void }) {
   const { name } = useLearner()
-  const [editing, setEditing] = useState(false)
-  // Back from Change name, focus returns to it; otherwise it starts on Let's go.
-  const [cameBack, setCameBack] = useState(false)
-  const ref = useStepIn(editing, editing ? 1 : -1)
-  const go = useQuietFocus<HTMLButtonElement>()
-  const cancel = () => {
-    setEditing(false)
-    setCameBack(true)
+  const role = useRole()
+  const [view, setView] = useState<'greet' | 'role' | 'name'>(() =>
+    roleChosen() ? 'greet' : 'role',
+  )
+  // The button that opened a change, so focus goes back to it; none on arrival.
+  const [from, setFrom] = useState<'role' | 'name' | null>(null)
+  const ref = useStepIn(view, view === 'greet' ? -1 : 1)
+  const go = useRef<HTMLButtonElement>(null)
+  const changeRole = useRef<HTMLButtonElement>(null)
+  const changeName = useRef<HTMLButtonElement>(null)
+  const open = (next: 'role' | 'name') => {
+    setFrom(next)
+    setView(next)
   }
+  const back = () => setView('greet')
+  useEffect(() => {
+    if (view !== 'greet') return
+    // On arrival Let's go takes focus quietly; back from a change, the ring shows for the keyboard.
+    if (from === 'role') changeRole.current?.focus()
+    else if (from === 'name') changeName.current?.focus()
+    else go.current?.focus({ focusVisible: false } as FocusOptions)
+  }, [view, from])
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing) return
       if (e.key === 'Escape') {
+        // The first role question can't be skipped; a change made from here can.
+        if (view === 'role' && !from) return
         e.preventDefault()
-        if (editing) cancel()
-        else onEnter()
-      } else if (e.key === 'Enter' && !editing && !(e.target as Element).closest?.('button')) {
+        if (view === 'greet') onEnter()
+        else back()
+      } else if (
+        e.key === 'Enter' &&
+        view === 'greet' &&
+        !(e.target as Element).closest?.('button')
+      ) {
         onEnter()
       }
     }
@@ -478,8 +505,10 @@ function Return({ onEnter }: { onEnter: () => void }) {
   })
   return (
     <Screen>
-      <div ref={ref} key={String(editing)}>
-        {editing ? (
+      <div ref={ref} key={view}>
+        {view === 'role' ? (
+          <RoleStep back={null} onNext={back} />
+        ) : view === 'name' ? (
           <NameForm
             initial={name}
             onSave={(n) => {
@@ -487,7 +516,7 @@ function Return({ onEnter }: { onEnter: () => void }) {
               onEnter()
             }}
             other={
-              <button type="button" onClick={cancel} className={small}>
+              <button type="button" onClick={back} className={small}>
                 Cancel
               </button>
             }
@@ -495,10 +524,13 @@ function Return({ onEnter }: { onEnter: () => void }) {
         ) : (
           <>
             <Greeting lead="Welcome back" name={name} />
-            <p className={cn(subline, 'mt-6')}>Ready to get started?</p>
+            <p className={cn(subline, 'mt-6')}>
+              {/* The role in green, as it shows when chosen */}
+              Preparing for <span className="font-medium text-brand">{role}</span>.
+            </p>
             <Actions>
               <button
-                ref={cameBack ? undefined : go}
+                ref={go}
                 type="button"
                 onClick={onEnter}
                 className={cn(primaryButton, big, 'gap-2')}
@@ -506,14 +538,25 @@ function Return({ onEnter }: { onEnter: () => void }) {
                 Let’s go
                 <ArrowRight className="size-4" strokeWidth={2} />
               </button>
-              <button
-                type="button"
-                autoFocus={cameBack}
-                onClick={() => setEditing(true)}
-                className={small}
-              >
-                {name ? 'Change name' : 'Add your name'}
-              </button>
+              {/* Outlined, so they read as buttons; together when a narrow screen wraps them */}
+              <div className="flex gap-2 sm:gap-3">
+                <button
+                  ref={changeRole}
+                  type="button"
+                  onClick={() => open('role')}
+                  className={change}
+                >
+                  Change role
+                </button>
+                <button
+                  ref={changeName}
+                  type="button"
+                  onClick={() => open('name')}
+                  className={change}
+                >
+                  {name ? 'Change name' : 'Add your name'}
+                </button>
+              </div>
             </Actions>
           </>
         )}
