@@ -186,8 +186,8 @@ it only listens and speaks, and hands each turn back for DeepSeek to answer. Voi
 Coach's Chat, study sessions and mock interviews, and in the Resume Builder's Coach (the same engine
 and orb, bundled by `npm run build:resume`). Question drills and mock setup use the browser's speech
 recognition, and ElevenLabs reads their replies when configured, otherwise the browser's voice
-(`src/lib/speech.ts:145-259`). Gemini live voice was removed (the embedded Coach hides its old
-button); Resume Builder's Gemini dictation is unchanged.
+(`src/lib/speech.ts:145-259`). Gemini live voice was removed (the embedded Coach's own voice button
+now starts GPT-Live instead); Resume Builder's Gemini dictation is unchanged.
 
 - **Session start**: the browser engine (`src/lib/liveVoice.ts`) sends its SDP offer to the gateway,
   `POST /coach-api/live/session` (`resume-builder/live_voice.py`). The gateway calls
@@ -203,12 +203,16 @@ button); Resume Builder's Gemini dictation is unchanged.
   typed turns are one saved conversation and scoring, progress and the score trend see them; the
   reply goes back with `session.commentary.append`. The question on the table is said when voice
   starts.
-- **Delegation in Chat**: on `session.delegation.created` the engine posts the recent transcript to
-  `POST /coach-api/live/delegate`. The gateway sends the latest question to the Coach runtime's
-  `/api/coach` (DeepSeek, flash tier) with a short-spoken-answer note, strips markdown, and the
-  engine returns the text with `session.commentary.append` for GPT-Live to say. Typed text while
-  voice is on goes the same way (with `delegation_id: null`). If DeepSeek isn't configured, voice
-  says so.
+- **Delegation in Chat**: inside a chat (the embedded Coach's voice button, `coach/embedded.js`,
+  running the app's engine through `parent.wspLiveVoice`) the delegate types what GPT-Live hands over
+  into the Coach's composer and sends it, so the turn and the full written answer are saved in the
+  open chat; the answer's text goes back with `session.commentary.append` and GPT-Live says it
+  briefly in its own words. Greetings and small talk GPT-Live answers itself, so they aren't saved.
+  Typed text while voice is on (Enter) goes the same way (with `delegation_id: null`). On the AI
+  Coach start screen, with no chat open, the engine posts the recent transcript to
+  `POST /coach-api/live/delegate` instead: the gateway sends the latest question to the Coach
+  runtime's `/api/coach` (DeepSeek, flash tier) with a short-spoken-answer note and strips markdown;
+  those turns aren't saved. If DeepSeek isn't configured, voice says so.
 - **Spend limits**: sized for a full mock interview of about an hour: a hard 75-minute session
   (with "About 2 minutes left in this voice session" two minutes before), a 5-minute idle timeout
   so thinking pauses and muting don't end it, one session per browser tab, and a graceful close

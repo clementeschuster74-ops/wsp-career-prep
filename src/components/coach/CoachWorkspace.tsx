@@ -50,6 +50,7 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
   useEffect(() => {
     if (status !== 'ready' || !request || !origin) return
     frame.current?.contentWindow?.postMessage({ type: 'wsp-coach-request', request }, origin)
+    // oxlint-disable-next-line react/set-state-in-effect -- posted to the frame (an external system) only once it's ready, then dropped so a reload never resends it
     setRequest(null)
   }, [status, request, origin])
   useEffect(() => {

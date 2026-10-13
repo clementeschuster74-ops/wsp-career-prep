@@ -90,7 +90,8 @@ html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-s
    upward and the controls at the bottom. (The Coach's phone layout gave the field a row of its own.)
    On a phone, once the words wrap, the field takes the whole width above + and the controls until
    it's emptied (data-wsp-tall, set by embedded.js), as the app's own phone composer does. Attached
-   context or settings keep their row above; dictating keeps the Coach's own layout. */
+   context or settings keep their row above. (The Coach never sets data-dictating; the :not() only
+   gives these rules the weight to beat the Coach's phone layout.) */
 html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:not([data-dictating="true"]) {
   --wsp-row: 1;
   --wsp-next: 2;
@@ -106,6 +107,64 @@ html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversatio
 html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"][data-compact="true"][data-wsp-tall]:not([data-dictating="true"]) > .coach-composer-entry { grid-area: var(--wsp-row) / 1 / auto / -1; }
 html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"][data-compact="true"][data-wsp-tall]:not([data-dictating="true"]) > .coach-add-context { grid-area: var(--wsp-next) / 1; }
 html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"][data-compact="true"][data-wsp-tall]:not([data-dictating="true"]) > .coach-composer-actions { grid-area: var(--wsp-next) / 3; }
+/* With the voice button back, the narrowest phones keep "Ask Coach" on one line: the 44px controls
+   and the field sit 4px apart, as in the Coach's own composer, and the words start at the field's
+   edge (the + icon's own 12px inset still separates them). */
+@media (max-width: 360px) {
+  html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer[data-conversation-first="true"],
+  html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer[data-conversation-first="true"] > .coach-composer-actions { column-gap: 4px; }
+  html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer[data-conversation-first="true"] .coach-composer-input { padding-inline: 0; }
+}
+/* Dictating, the recorder takes the whole bar, as in the app's own composer (DESIGN.md "Dictation
+   state"): "+", the field (still mounted), the voice button and the timer step aside, and the app's
+   waveform (drawn by embedded.js; Ink bars, Muted dots) runs from the left edge to Stop, then Send. */
+html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:has(.speech-dictation-listening) > :is(.coach-add-context, .coach-composer-entry),
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions:has(> .speech-dictation-listening) > [data-coach-voice-trigger],
+html[data-embedded-host="coach"] .coach-session .speech-dictation-listening > time { display: none; }
+html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:has(.speech-dictation-listening) > .coach-composer-actions { grid-area: var(--wsp-row) / 1 / auto / -1; justify-self: stretch; }
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .speech-dictation-listening { flex: 1; min-width: 0; max-width: none; }
+html[data-embedded-host="coach"] .coach-session .speech-dictation-stop { border-color: var(--embedded-control-border); background: transparent; }
+html[data-embedded-host="coach"] .coach-session .speech-dictation-bars:has(> .wsp-composer-wave) { position: relative; height: 44px; }
+html[data-embedded-host="coach"] .coach-session .speech-dictation-bars:has(> .wsp-composer-wave) > span { visibility: hidden; }
+html[data-embedded-host="coach"] .coach-session .wsp-composer-wave {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  color: var(--text); --color-muted: var(--muted);
+}
+/* Voice (embedded.js), as in the app's composer (DESIGN.md "Voice state"): Mute and End take the place
+   of dictation, voice and Send. Mute is a quiet ink-tinted circle while the mic is live and solid
+   Hard red (the app's --color-level-hard darkened 15%, the same in both themes) when it's off; End
+   is the solid green of Send. */
+html[data-embedded-host="coach"][data-wsp-voice] .coach-session .coach-composer-actions > :is(.coach-dictation, .speech-dictation-listening, [data-coach-voice-trigger], .coach-send, .coach-stop) { display: none; }
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end) {
+  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
+  border: 1px solid transparent; border-radius: 50%; color: var(--text); cursor: pointer;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+}
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end) svg {
+  width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-mute:hover { background: color-mix(in srgb, var(--text) 16%, transparent); }
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-mute[aria-pressed="true"] { background: color-mix(in srgb, #e0605a 85%, black); color: #fff; }
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-mute[aria-pressed="true"]:hover { filter: brightness(.92); }
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-end { border-color: var(--action); background: var(--action); color: var(--action-ink); }
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-end:hover { border-color: var(--action-hover); background: var(--action-hover); }
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+html[data-embedded-host="coach"] .coach-session [data-coach-voice-trigger][aria-disabled="true"] { color: var(--muted); }
+/* Voice's one status line sits where "Coach is responding." does, just above the input bar, so
+   nothing moves when it comes and goes; while it shows, that line steps aside. */
+html[data-embedded-host="coach"] .coach-composer-dock > .wsp-voice-status {
+  position: absolute; inset-block-end: calc(100% + 6px); inset-inline: 4px;
+  margin: 0; color: var(--muted); font-size: 14px; line-height: 20px;
+}
+html[data-embedded-host="coach"] .coach-composer-dock:has(> .wsp-voice-status:not(:empty)) > .coach-working-status { opacity: 0; }
+/* A new chat has its heading just above the bar, so there the line sits under it and the starters
+   make room; the bar itself never moves. */
+html[data-embedded-host="coach"] .coach-session[data-empty="true"] > .coach-composer-dock > .wsp-voice-status { position: static; margin: 8px 4px 0; }
+html[data-embedded-host="coach"] .coach-session[data-empty="true"] > .coach-composer-dock > .wsp-voice-status:empty { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end) { transition: none; }
+}
 html[data-embedded-host] :is(.book-passage-composer, .book-passage-inline) { border-color: var(--line-strong); border-radius: 12px; }
 html[data-embedded-host] :is(.book-passage-composer, .book-passage-inline):has(.book-passage-question-field textarea:focus-visible) {
   border-color: var(--line-strong); outline: 2px solid var(--muted); outline-offset: 2px;
@@ -404,8 +463,6 @@ html[data-embedded-host] .coach-history-menu > button.danger {
   html[data-embedded-host="coach"] .coach-view.coach-history-enabled,
   html[data-embedded-host="coach"] :is(.coach-view, .coach-history-sheet-layer) .coach-history-drawer { transition: none; }
 }
-/* Gemini live voice was removed; GPT-Live voice arrives with the rebuilt Coach. No dead button meanwhile. */
-[data-coach-voice-trigger] { display: none !important; }
 
 /* A plain table's Copy sits above it at the right, never over its columns at any width or scroll. */
 .coach-data-view[data-eligible="false"] > .coach-copy-table { position: static; display: grid; margin: 0 0 4px auto; }
