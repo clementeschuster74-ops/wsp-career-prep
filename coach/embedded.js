@@ -94,11 +94,15 @@
     flushing = true;
     const said = recognizer ? new Promise(resolve => {
       recognizer.addEventListener('end', resolve, { once: true });
-      setTimeout(resolve, 1500);
+      // The last phrase comes with `end`, usually within a second; the cap only guards a recognizer
+      // that never ends. (Words arriving after it would stay in the field as the next draft.)
+      setTimeout(resolve, 5000);
     }) : Promise.resolve();
     recorder.querySelector('.speech-dictation-stop')?.click();
     said.then(frames).then(() => {
       flushing = false;
+      // Left the Coach meanwhile: the words stay in the field for when the student returns.
+      if (!hostActive) return;
       const send = composerSend();
       if (send && !send.disabled) return send.click();
       // Nothing heard: back to the field, as in the app's composer.
@@ -135,16 +139,31 @@
   const voiceStatus = document.createElement('p');
   voiceStatus.className = 'wsp-voice-status';
   voiceStatus.setAttribute('role', 'status');
-  const say = text => { if (voiceStatus.textContent !== text) voiceStatus.textContent = text; };
+  // The line takes room above the bar, so a transcript read to its end stays at its end. In a new
+  // chat it sits under the bar and the starters move down by its height (--wsp-voice-room), so the
+  // heading and the bar never move.
+  const say = text => {
+    if (voiceStatus.textContent === text) return;
+    const session = voiceStatus.closest('.coach-session');
+    const atEnd = session && session.scrollHeight - session.scrollTop - session.clientHeight < 2;
+    voiceStatus.textContent = text;
+    if (atEnd) session.scrollTop = session.scrollHeight;
+    session?.style.setProperty('--wsp-voice-room', `${voiceStatus.offsetHeight}px`);
+  };
   const voiceTrigger = () => document.querySelector('.coach-session [data-coach-voice-trigger]');
   const markVoice = (trigger, ready) => {
     if (!trigger) return;
     setAttribute(trigger, 'aria-disabled', ready ? null : 'true');
     trigger.title = ready ? 'Start voice conversation' : VOICE_UNAVAILABLE;
   };
+  let wasStreaming = false;
   function tailorVoice() {
     const dock = document.querySelector('.coach-session > .coach-composer-dock');
-    if (dock && voiceStatus.parentNode !== dock) dock.append(voiceStatus);
+    if (dock && voiceStatus.parentNode !== dock) dock.prepend(voiceStatus);
+    // A line left from voice that's off (unavailable, or an error) goes when the next reply starts.
+    const streaming = !!document.querySelector('.coach-session .coach-stop');
+    if (!voice && streaming && !wasStreaming) say('');
+    wasStreaming = streaming;
     const actions = document.querySelector('.coach-session .coach-composer-actions');
     if (voice && actions && endButton.parentNode !== actions) actions.append(muteButton, endButton);
   }
@@ -181,19 +200,25 @@
   // One spoken (or typed) turn: sent from the composer, keeping any typed draft, and answered with
   // the Coach's reply as plain text.
   async function voiceTurn(said) {
-    const replies = () => document.querySelectorAll('.coach-session .coach-message[data-role="assistant"]');
+    const last = role => [...document.querySelectorAll(`.coach-session .coach-message[data-role="${role}"]`)].at(-1);
     await wait(() => !document.querySelector('.coach-session .coach-stop'), 120000);
     const draft = composerField()?.value ?? '';
-    const before = [...replies()].at(-1);
+    const before = last('user');
     fill(composerField(), said);
     (await wait(() => { const send = composerSend(); return send && !send.disabled && send; }, 2000)).click();
+    // The answer to this message only: if the student opens another chat, voice says it couldn't
+    // reach the Coach rather than that chat's answer.
+    const asked = await wait(() => last('user') !== before && last('user'), 5000);
     const reply = await wait(() => {
-      const last = [...replies()].at(-1);
-      return last !== before && last?.dataset.status !== 'streaming' && !document.querySelector('.coach-session .coach-stop') && last;
+      if (!asked.isConnected) return 'gone';
+      const answer = last('assistant');
+      return answer && asked.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING
+        && answer.dataset.status !== 'streaming' && !document.querySelector('.coach-session .coach-stop') && answer;
     }, 120000);
+    // The draft comes back, ahead of anything typed meanwhile (not into another chat's field).
     const field = composerField();
-    if (draft && field && !field.value) fill(field, draft);
-    return (reply.querySelector('.coach-rich-text') ?? reply).innerText.trim();
+    if (draft && field && reply !== 'gone') fill(field, field.value.trim() ? `${draft} ${field.value.trim()}` : draft);
+    return reply === 'gone' ? '' : (reply.querySelector('.coach-rich-text') ?? reply).innerText.trim();
   }
   function startVoice(trigger) {
     if (voice) return;
@@ -278,7 +303,7 @@
     const composer = document.querySelector('.coach-session .coach-composer[data-compact="true"]');
     const field = composer?.querySelector('.coach-composer-input');
     if (!field) return;
-    // Dictating, the recorder takes the bar (and the hidden field can't be measured).
+    // Dictating, the recorder takes the bar.
     if (field.value === '' || composer.querySelector('.speech-dictation-listening')) return composer.removeAttribute('data-wsp-tall');
     if (composer.hasAttribute('data-wsp-tall')) return;
     const style = getComputedStyle(field);
