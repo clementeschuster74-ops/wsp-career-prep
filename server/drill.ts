@@ -47,7 +47,7 @@ How a drill goes (the app enforces the steps; you write what the interviewer say
 How to judge an answer:
 - Judge meaning, not wording. Credit a key point when the candidate clearly conveys it in their own words.
 - Transcripts contain recognition errors ("EBIT DA", "D and A", "dee tee ells"). Read through them; never penalize them.
-- "hit": clearly and correctly stated. "partial": gestured at, incomplete, or vague. "missed": absent or wrong.
+- "hit": clearly and correctly stated. "partial": gestured at, incomplete, or vague. "missed": absent or wrong (if your note says they didn't mention it, it's missed).
 - Be fair and consistent. Don't reward length or filler. Don't echo the ideal answer's wording back; react to theirs.
 
 Everything you write is spoken aloud: plain text, no markdown or lists, short conversational sentences. Write amounts and rates as figures ($100, $7.50, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A). Always write Wall Street Prep in full, never WSP.`
@@ -71,13 +71,21 @@ function questionBlock(q: QuestionIn) {
 
 // Flash: quick structured judging the candidate is waiting on. DRILL_MODEL tries another model
 // (compare with `npm run qa` first).
-const ask = <T>(task: string, input: string, schema: Record<string, unknown>) =>
+const ask = <T>(
+  task: string,
+  input: string,
+  schema: Record<string, unknown>,
+  rule?: { ok: (value: T) => boolean; reminder: string },
+) =>
   askDeepSeekJson<T>(
     `${COACH}\n\n${task}`,
     input,
     schema,
     process.env.DRILL_MODEL || DEEPSEEK_MODELS.flash,
+    rule,
   )
+
+const words = (text: string) => text.split(/\s+/).filter(Boolean).length
 
 export async function drillTurn(req: DrillRequest) {
   const q = questionBlock(req.question)
@@ -85,6 +93,7 @@ export async function drillTurn(req: DrillRequest) {
 
   if (req.kind === 'attempt') {
     const fragmentable = req.attempt === 2 && !req.helped && !req.nudged
+    const firstTry = req.history.findLast((t) => t.from === 'student')?.text ?? ''
     const situation = req.helped
       ? 'You just taught them the answer and asked them to say it back in their own words. This is that say-back, scored for good.'
       : req.final
@@ -103,9 +112,9 @@ export async function drillTurn(req: DrillRequest) {
     }>(
       `${situation}
 Return:
-- quality: "strong" (a complete, interview-ready answer), "partial" (on the right track but missing or fuzzy on something), "wrong" (a real attempt that's mostly incorrect), or "non_answer" ("I don't know", noise, unrelated, or no attempt at the substance; an unsure but real attempt is NOT a non-answer).${
+- quality: "strong" (a complete, interview-ready answer: every key point "hit"; if any is partial or missed, it isn't strong), "partial" (on the right track but missing or fuzzy on something), "wrong" (a real attempt that's mostly incorrect), or "non_answer" ("I don't know", noise, unrelated, or no attempt at the substance; an unsure but real attempt is NOT a non-answer).${
         fragmentable
-          ? ` Or "fragment": instead of the whole answer, they only added the missing piece, answered your pointer as if it were a follow-up question, or repeated part of the first try (a full answer that's still short is "partial", not a fragment).`
+          ? ` Or "fragment": instead of the whole answer, they only added the missing piece, answered your pointer as if it were a follow-up question, or repeated part of the first try (a full answer that's still short, or the first answer said again, is "partial", not a fragment).`
           : ''
       }
 - results and notes: one of each per key point, in order (${count} of each). Notes are at most 15 words, addressed to the candidate ("You explained...", "You didn't mention...").
@@ -121,11 +130,23 @@ Return:
     req.final || req.helped
       ? req.helped
         ? `Close the drill with a short spoken debrief. Acknowledge the say-back honestly: they got it with your help, so it isn't interview-ready yet. Say plainly that because you taught it, the score is capped at 4 out of 10 for now and the question will come back around, and name the one piece to lock in. Warm, never deflating, never calling it interview-ready.`
-        : `Close the drill with a spoken debrief. React to this answer first and whether it improved on the first try, then say what they nailed and at most ONE thing to tighten, named plainly now that the drill is over. Only name something that's really in their answer: if there's nothing real to tighten, say it's solid and don't invent a flaw. Warm but honest.`
+        : `Close the drill with a spoken debrief. React to this answer first and whether it improved on the first try, then say what they nailed and at most ONE thing to tighten (only one, even when more is missing), named plainly as the fact itself now that the drill is over. The drill ends here: don't ask them to try again. Only name something that's really in their answer: if there's nothing real to tighten, say it's solid and don't invent a flaw. Warm but honest.`
       : `If strong: brief, specific praise and a one-line debrief; the drill ends. If partial or wrong: react to what they got right (or say "Not quite" if nothing), give exactly ONE pointer, in one sentence, toward the single most important gap (one gap only, never two joined with "and"; when several things are missing, pick the most important and don't hint at the rest); point to where to look, not what's there: don't name the missing term, example, or idea, and don't state the answer; and ask for the whole answer again from the top, making clear it's a full redo, not a follow-up question (for example, "Give me the whole answer again, start to finish."). If non_answer: one short, easy line like "No problem, let's try that again." (the app then repeats the question).`
   }`,
       `${q}\n\nConversation so far:\n${transcript(req.history)}\n\nCandidate's answer (transcript): ${data(req.answer)}`,
       drillAttemptReply(fragmentable, count),
+      // The verdict decides the next step, so it mustn't contradict the per-point scores: a "strong"
+      // first try ends the drill, and a "fragment" asks for the whole answer again.
+      {
+        ok: (v) =>
+          (req.attempt > 1 ||
+            req.final ||
+            v.quality !== 'strong' ||
+            v.results.every((r) => r === 'hit')) &&
+          (!fragmentable || v.quality !== 'fragment' || words(req.answer) < 0.8 * words(firstTry)),
+        reminder:
+          'quality "strong" needs every key point scored "hit", and a retry about as long as the first answer is a whole answer, not a "fragment": score it ("partial" if it still misses something) and write the reply for that quality (on a retry, the closing debrief; never another ask for the whole answer).',
+      },
     )
   }
 
