@@ -435,29 +435,40 @@ border is transparent, drawn only in forced colors, and focus shows no ring, jus
 the field. The conversation fades out as it scrolls under it (a 24px fade to Page above the
 composer), and nothing shows below it. In the AI Coach chat it is one row at every width (below
 360px its controls and field sit 4px apart so "Ask Coach" stays on one line), and its dictation and
-voice states follow the two paragraphs below: the recorder fills the bar with the same waveform
-(the Coach has no Cancel, so "+" simply steps aside) and Send sends in one press, and voice shows
-Mute and End with one status line just above the bar ("Coach is responding." steps aside for it;
-in a new chat it sits under the bar).
+voice states follow the two paragraphs below: the recorder fills the bar with the same Cancel and
+waveform (`coach/embedded.js` adds Cancel in place of "+") and Send sends in one press, and voice
+shows the small orb, Mute and End with one status line just above the bar ("Coach is responding."
+steps aside for it; in a new chat it sits under the bar).
 
 **Dictation state (the recorder).** Dictating works as in ChatGPT, so it is unmistakable and clean:
 the pill stays one row at every width; "+" (and the mode slot) give way to Cancel, an outlined 44px
-circle with ✕ that drops what was said and brings the earlier draft back; the field gives way to
-the waveform, the mic's real loudness sliding in from the right as rounded 2px Ink bars, with quiet
-moments as Muted dots (a canvas drawn every frame; it steps instead of gliding under reduced motion,
-and follows the recognizer when the mic level isn't available); then Stop, an outlined circle with a
-filled square, which puts the words in the field with the caret after them, and Send, which sends
-them now. The words stay hidden until then and no status line shows; screen readers hear
+circle with ✕ ("Cancel dictation") that stops the recognizer, drops what was said and brings the
+earlier draft back exactly (an empty field stays empty); the field gives way to the waveform
+(`src/lib/waveform.ts`, one canvas drawn every frame, shared by every composer). From the first
+frame the whole bar is dim dots (Muted at 45%): the moments not recorded yet. Each moment the mic
+hears (60ms) enters at the right edge and slides left at a steady 100px a second, so it takes
+several seconds to cross a desktop bar, in Muted at 85%, lighter than the dots it replaces: a dot
+where it was quiet, a rounded 2.5px bar as tall as it was loud (6px apart, vertically centered, at
+most three quarters of the bar's height, so never clipped) where someone spoke. The newest four lean
+toward Ink, and marks fade out over the last 16px at the left edge instead of being cut. It steps
+instead of gliding under reduced motion, and follows the recognizer when the mic level isn't
+available. Then Stop, an outlined circle with a filled square, which puts the words in the field
+with the caret after them, and Send, which sends them now. The words stay hidden until then and no status line shows; screen readers hear
 "Listening". Focus moves to Stop when it starts. Nothing about it is red: red stays the "mic off"
 signal of voice.
 
 **Voice state.** Voice keeps the same pill in the same place, like a call: "+" and the field stay
 (typing still works and Enter sends), and two 44px round controls replace dictate, voice and send.
-The mic toggle is a quiet ink-tinted circle while live and a solid Hard red circle
-(`--color-level-hard` darkened 15%, white icon) whenever the mic is off: muted, or closed on the
-student's turn (after typing, nothing heard, a mic error). "Mute microphone" with `aria-pressed`
-mutes only the mic, and pressing it while off is the one way to reopen it. End voice is the solid
-Bankers' Green circle, the same fill as Send. No status strip; in study and setup the field reads
+The mic toggle is a quiet ink-tinted circle while live and a solid Weak red circle (`--color-weak`
+with a Paper icon: dark red with a light icon in light, light red with a dark icon in dark, as Send
+inverts) whenever the mic is off: muted, or closed on the student's turn (after typing, nothing
+heard, a mic error). "Mute microphone" with `aria-pressed` mutes only the mic, and pressing it while
+off is the one way to reopen it. End voice is a solid Ink circle with a Paper ✕, neutral like a
+call's hang-up, so Send stays the one green control. In the AI Coach chat a 30px voice orb sits in
+a 44px slot just before Mute (so the field keeps its idle width): the app's orb (`Orb.css`, paced by
+`src/lib/orb.ts`), breathing slowly while listening (muted too), shimmering while the voice speaks
+and slower between turns and while connecting; it is aria-hidden (the status line is the words) and
+stands still under reduced motion. No status strip; in study and setup the field reads
 "Listening… pause to send" while the mic is open. In drills and mock interviews the orb sits above
 the pill, then the interviewer's line as a muted caption (max 64ch, scrolls past 4.5 lines), then
 one short muted line (Listening…, Microphone muted, Didn't catch that, or the mic error) that is

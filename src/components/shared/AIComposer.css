@@ -75,19 +75,24 @@
 .wsp-composer-controls .wsp-composer-send {
   border: 1px solid var(--color-card-border-hover);
 }
-/* Send, and End voice in its place: the one solid Bankers' Green control. */
-.wsp-composer-controls .wsp-composer-send:not(:disabled),
-.wsp-composer-controls .wsp-composer-end:not(:disabled) {
+/* Send: the one solid Bankers' Green control. End voice in its place is solid Ink, as a call's
+   hang-up is neutral (a second green would read as "send"). */
+.wsp-composer-controls .wsp-composer-send:not(:disabled) {
   border: 1px solid var(--color-brand);
   background: var(--color-brand);
   color: var(--color-on-ink);
+}
+.wsp-composer-controls .wsp-composer-end:not(:disabled) {
+  border: 1px solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-page);
 }
 .wsp-composer-controls .wsp-composer-send:hover:not(:disabled),
 .wsp-composer-controls .wsp-composer-end:hover:not(:disabled) {
   filter: brightness(0.95);
 }
-/* Mic live: a quiet ink-tinted circle. Muted: solid Hard red (darkened so the white icon clears
-   4.5:1), the same in both themes like the difficulty colors. */
+/* Mic live: a quiet ink-tinted circle. Mic off: solid Weak red with the Paper icon, a dark red
+   with a light icon in light and a light red with a dark icon in dark, like Send and End. */
 .wsp-composer-controls .wsp-composer-mute {
   background: color-mix(in srgb, var(--color-ink) 10%, transparent);
 }
@@ -95,8 +100,8 @@
   background: color-mix(in srgb, var(--color-ink) 16%, transparent);
 }
 .wsp-composer-controls .wsp-composer-mute[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--color-level-hard) 85%, black);
-  color: #fff;
+  background: var(--color-weak);
+  color: var(--color-page);
 }
 .wsp-composer-controls .wsp-composer-mute[aria-pressed='true']:hover {
   filter: brightness(0.92);
@@ -107,7 +112,8 @@
   cursor: default;
 }
 /* Dictating: the recorder, as in ChatGPT. One row at any width: Cancel, the waveform across the
-   field (bars in Ink, quiet moments as Muted dots), Stop, Send. Cancel and Stop are outlined. */
+   field (lib/waveform: dim Muted dots still to come, full Muted dots and bars once recorded, the
+   newest leaning to Ink), Stop, Send. Cancel and Stop are outlined. */
 .ai-composer.wsp-ai-composer[data-recording] {
   grid-template-columns: 44px minmax(0, 1fr) auto;
 }
@@ -117,7 +123,7 @@
   width: 100%;
   min-width: 0;
   height: 44px;
-  color: var(--color-ink);
+  color: var(--color-muted);
 }
 :is(.wsp-composer-controls, .wsp-composer-more) :is(.wsp-composer-stop, .wsp-composer-cancel) {
   border: 1px solid var(--color-control-border);

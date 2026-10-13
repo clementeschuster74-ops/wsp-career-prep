@@ -14,6 +14,7 @@ html:is([data-embedded-host="coach"], [data-embedded-host="books"]) .app-shell {
   --embedded-message-surface: #edf2ef;
   --embedded-focus: #287d56;
   --embedded-control-border: #7f8d84;
+  --embedded-mic-off: #b42318; /* the app's --color-weak */
   --bg: #fafbfa; --shell: #fff; --surface: #fff; --surface-2: #fafbfa;
   --surface-3: #edf2ef; --surface-4: #e7ece9; --control-bg: #fff;
   --text: #1f242b; --muted: #606e65; --subtle: #606e65;
@@ -27,6 +28,7 @@ html:is([data-embedded-host="coach"], [data-embedded-host="books"]) .app-shell {
   --embedded-message-surface: #1d2a22;
   --embedded-focus: #75c59c;
   --embedded-control-border: #617669;
+  --embedded-mic-off: #f0756d;
   --bg: #101614; --shell: #1b2420; --surface: #1b2420; --surface-2: #141c18;
   --surface-3: #28362e; --surface-4: #344239; --control-bg: #28362e;
   --text: #f4f7f5; --muted: #c4d0c7; --subtle: #b9c8be;
@@ -116,8 +118,9 @@ html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversatio
   html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer[data-conversation-first="true"] .coach-composer-input { padding-inline: 0; }
 }
 /* Dictating, the recorder takes the whole bar, as in the app's own composer (DESIGN.md "Dictation
-   state"): "+", the field, the voice button and the timer step aside, and the app's waveform (drawn
-   by embedded.js; Ink bars, Muted dots) runs from the left edge to Stop, then Send. The field stays
+   state"): "+", the field, the voice button and the timer step aside for Cancel (embedded.js), and
+   the app's waveform (src/lib/waveform.ts: dim Muted dots still to come, full Muted dots and bars
+   once recorded, the newest leaning to Ink) runs from Cancel to Stop, then Send. The field stays
    in place, unseen and one row high, so the bar keeps its height (44px controls on a phone, the
    48px field on a wider screen). */
 html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:has(.speech-dictation-listening) > .coach-composer-entry { visibility: hidden; max-height: 48px; overflow: hidden; }
@@ -126,17 +129,25 @@ html[data-embedded-host="coach"] .coach-session .coach-composer-actions:has(> .s
 html[data-embedded-host="coach"] .coach-session .speech-dictation-listening > time { display: none; }
 html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:has(.speech-dictation-listening) > .coach-composer-actions { grid-area: var(--wsp-row) / 1 / auto / -1; justify-self: stretch; }
 html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .speech-dictation-listening { flex: 1; min-width: 0; max-width: none; min-height: 44px; }
-html[data-embedded-host="coach"] .coach-session .speech-dictation-stop { border-color: var(--embedded-control-border); background: transparent; }
+html[data-embedded-host="coach"] .coach-session :is(.speech-dictation-stop, .coach-composer-actions > .wsp-dictation-cancel) { border: 1px solid var(--embedded-control-border); background: transparent; color: var(--text); }
+html[data-embedded-host="coach"] .coach-session :is(.speech-dictation-stop, .coach-composer-actions > .wsp-dictation-cancel):hover { background: var(--surface-3); }
+html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer-actions > .wsp-dictation-cancel {
+  display: inline-grid; place-items: center; flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0;
+  border-radius: 50%; cursor: pointer; transition: background-color 120ms ease-out;
+}
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-dictation-cancel svg {
+  width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
 html[data-embedded-host="coach"] .coach-session .speech-dictation-bars:has(> .wsp-composer-wave) { position: relative; height: 44px; }
 html[data-embedded-host="coach"] .coach-session .speech-dictation-bars:has(> .wsp-composer-wave) > span { visibility: hidden; }
 html[data-embedded-host="coach"] .coach-session .wsp-composer-wave {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  color: var(--text); --color-muted: var(--muted);
+  color: var(--muted); --color-ink: var(--embedded-composer-ink);
 }
-/* Voice (embedded.js), as in the app's composer (DESIGN.md "Voice state"): Mute and End take the place
-   of dictation, voice and Send. Mute is a quiet ink-tinted circle while the mic is live and solid
-   Hard red (the app's --color-level-hard darkened 15%, the same in both themes) when it's off; End
-   is the solid green of Send. */
+/* Voice (embedded.js), as in the app's composer (DESIGN.md "Voice state"): the app's orb, Mute and End
+   take the place of dictation, voice and Send. Mute is a quiet ink-tinted circle while the mic is
+   live and solid red (the app's --color-weak) with a Paper icon when it's off; End is solid Ink with
+   a Paper icon, so Send stays the one green. */
 html[data-embedded-host="coach"][data-wsp-voice] .coach-session .coach-composer-actions > :is(.coach-dictation, .speech-dictation-listening, [data-coach-voice-trigger], .coach-send, .coach-stop) { display: none; }
 html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end) {
   display: inline-grid; place-items: center; flex: none; padding: 0;
@@ -148,10 +159,16 @@ html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.w
   width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
 html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-mute:hover { background: color-mix(in srgb, var(--text) 16%, transparent); }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-mute[aria-pressed="true"] { background: color-mix(in srgb, #e0605a 85%, black); color: #fff; }
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-mute[aria-pressed="true"] { background: var(--embedded-mic-off); color: var(--bg); }
 html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-mute[aria-pressed="true"]:hover { filter: brightness(.92); }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-end { border-color: var(--action); background: var(--action); color: var(--action-ink); }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-end:hover { border-color: var(--action-hover); background: var(--action-hover); }
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-end { border-color: var(--embedded-composer-ink); background: var(--embedded-composer-ink); color: var(--bg); }
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-end:hover { filter: brightness(.95); }
+/* The orb (src/components/questions/Orb.css, paced by embedded.js): 30px in a 44px slot like the
+   controls beside it, so the field is as wide as when idle; its glow and clouds scaled to its size. */
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-orb { display: block; flex: none; width: 30px; height: 30px; margin-inline: 7px; }
+html[data-embedded-host="coach"] .wsp-voice-orb .orb { box-shadow: inset 0 -3px 7px rgb(255 255 255 / .35); }
+html[data-embedded-host="coach"] .wsp-voice-orb .orb-cloud { filter: blur(1px); }
+html[data-embedded-host="coach"][data-reduced-motion="true"] .wsp-voice-orb :is(.orb, .orb-cloud) { animation: none; }
 /* 44px like every control in the bar, over the Coach's 48px desktop size. */
 html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end) { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
 html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer-actions > [data-coach-voice-trigger][aria-disabled="true"] { color: var(--muted); background: transparent; cursor: default; }
@@ -171,7 +188,7 @@ html[data-embedded-host="coach"] .coach-session[data-empty="true"] > .coach-comp
 }
 html[data-embedded-host="coach"] .coach-session[data-empty="true"]:has(> .coach-composer-dock > .wsp-voice-status:not(:empty)) > .coach-starters { translate: 0 max(0px, var(--wsp-voice-room, 0px) - 4px); }
 @media (prefers-reduced-motion: reduce) {
-  html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end) { transition: none; }
+  html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end, .wsp-dictation-cancel) { transition: none; }
 }
 html[data-embedded-host] :is(.book-passage-composer, .book-passage-inline) { border-color: var(--line-strong); border-radius: 12px; }
 html[data-embedded-host] :is(.book-passage-composer, .book-passage-inline):has(.book-passage-question-field textarea:focus-visible) {

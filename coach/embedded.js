@@ -21,8 +21,10 @@
     if (voice && voice.getSnapshot().status !== 'closing') voice.end('hidden', now);
   }
   // The recorder (dictation) as in the app's own composer (src/components/shared/AIComposer.tsx): it
-  // takes the whole bar (coach/embedded.css) with the app's waveform, Stop gets focus, and Send is
-  // ready the moment the mic opens: one press stops, waits for the last words, then sends them. The
+  // takes the whole bar (coach/embedded.css) with Cancel at its left and the app's waveform, Stop
+  // gets focus, and Send is ready the moment the mic opens: one press stops, waits for the last
+  // words, then sends them. Cancel stops the same way, then drops the words and puts back the draft
+  // from before dictation, exactly (empty stays empty), with the caret after it. The
   // Coach keeps Send disabled while recording, so it's enabled here; React leaves it be, since its
   // own prop doesn't change until recording ends. This script runs before the Coach, so it can keep
   // the recognizer, whose late `end` brings the last phrase.
@@ -41,7 +43,15 @@
   let recorder = null;
   let stopWave = null;
   let sendBefore = null;
+  let draftBefore = '';
   let flushing = false;
+  // Lucide's X, as the app composer's Cancel.
+  const cancelButton = document.createElement('button');
+  cancelButton.type = 'button';
+  cancelButton.className = 'wsp-dictation-cancel';
+  cancelButton.setAttribute('aria-label', 'Cancel dictation');
+  cancelButton.title = 'Cancel dictation';
+  cancelButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
   const composerSend = () => document.querySelector('.coach-session .coach-send');
   const composerField = () => document.querySelector('.coach-session .coach-composer-input');
   const setAttribute = (element, name, value) => value === null ? element.removeAttribute(name) : element.setAttribute(name, value);
@@ -59,7 +69,10 @@
       }
       sendBefore = null;
       recorder = next;
+      cancelButton.remove();
       if (next) {
+        draftBefore = composerField()?.value ?? '';
+        next.before(cancelButton);
         next.querySelector('.speech-dictation-stop')?.focus();
         drawWave(next);
       }
@@ -86,29 +99,44 @@
     } catch { /* The Coach's own bars stay. */ }
   }
   const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  // Stops the recorder through the Coach's own Stop, resolving once the recognizer's last phrase
+  // has landed in the field. The last phrase comes with `end`, usually within a second; the cap only
+  // guards a recognizer that never ends. (Words arriving after it would stay in the field.)
+  function stopRecorder() {
+    flushing = true;
+    const said = recognizer ? new Promise(resolve => {
+      recognizer.addEventListener('end', resolve, { once: true });
+      setTimeout(resolve, 5000);
+    }) : Promise.resolve();
+    recorder.querySelector('.speech-dictation-stop')?.click();
+    return said.then(frames).then(() => { flushing = false; });
+  }
+  const toField = () => {
+    const field = composerField();
+    field?.focus();
+    field?.setSelectionRange(field.value.length, field.value.length);
+  };
+  cancelButton.addEventListener('click', () => {
+    if (!recorder || flushing) return;
+    const draft = draftBefore;
+    stopRecorder().then(() => {
+      const field = composerField();
+      if (field && field.value !== draft) fill(field, draft);
+      if (hostActive) requestAnimationFrame(toField);
+    });
+  });
   document.addEventListener('click', event => {
     if (!event.target.closest?.('.coach-session .coach-send') || !recorder && !flushing) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (flushing) return;
-    flushing = true;
-    const said = recognizer ? new Promise(resolve => {
-      recognizer.addEventListener('end', resolve, { once: true });
-      // The last phrase comes with `end`, usually within a second; the cap only guards a recognizer
-      // that never ends. (Words arriving after it would stay in the field as the next draft.)
-      setTimeout(resolve, 5000);
-    }) : Promise.resolve();
-    recorder.querySelector('.speech-dictation-stop')?.click();
-    said.then(frames).then(() => {
-      flushing = false;
+    stopRecorder().then(() => {
       // Left the Coach meanwhile: the words stay in the field for when the student returns.
       if (!hostActive) return;
       const send = composerSend();
       if (send && !send.disabled) return send.click();
       // Nothing heard: back to the field, as in the app's composer.
-      const field = composerField();
-      field?.focus();
-      field?.setSelectionRange(field.value.length, field.value.length);
+      toField();
     });
   }, true);
   // GPT-Live voice, as on the AI Coach start screen, runs in the app (src/lib/coachBridge.ts), so the
@@ -116,8 +144,8 @@
   // through this composer as a typed message, so it's saved in the open chat and the written answer
   // stays in the chat; voice says it briefly. Greetings and small talk GPT-Live answers itself.
   // Voice state (DESIGN.md "Voice state"): "+" and the field stay (Enter speaks what's typed through
-  // the same path), Mute and End replace dictation, voice and Send, and one status line says what
-  // the voice can't: connecting, ending, the time notice or an error.
+  // the same path), the app's orb, Mute and End replace dictation, voice and Send, and one status
+  // line says what the voice can't: connecting, ending, the time notice or an error.
   const VOICE_UNAVAILABLE = "Voice isn't available right now. You can keep typing."; // src/lib/liveVoice.ts
   const VOICE_ON = ['connecting', 'listening', 'speaking', 'thinking', 'closing'];
   let voice = null;
@@ -135,6 +163,27 @@
   const muteButton = voiceButton('wsp-voice-mute', 'Mute microphone', '<path d="M12 19v3"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M16.95 16.95A7 7 0 0 1 5 12v-2"/><path d="M18.89 13.23A7 7 0 0 0 19 12v-2"/><path d="m2 2 20 20"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/>');
   const endButton = voiceButton('wsp-voice-end', 'End voice', '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
   muteButton.addEventListener('click', () => voice?.setMuted(!voice.getSnapshot().muted));
+  // The app's voice orb, small in the pill (parent.wspOrb: Orb.css and src/lib/orb.ts's pace): it
+  // breathes slowly while listening (muted too, as in the AI Coach), shimmers while the voice
+  // speaks, and thinks between turns and while connecting. aria-hidden: the status line speaks.
+  // Standalone it isn't there; under reduced motion it stands still (Orb.css).
+  const voiceOrb = document.createElement('div');
+  voiceOrb.className = 'wsp-voice-orb';
+  voiceOrb.setAttribute('aria-hidden', 'true');
+  let orbShown = '';
+  function paceVoiceOrb() {
+    const kit = parent !== window ? parent.wspOrb : null;
+    if (!kit || !voiceOrb.isConnected) return;
+    if (!voiceOrb.firstChild) {
+      document.head.append(Object.assign(document.createElement('style'), { textContent: kit.css }));
+      voiceOrb.innerHTML = '<div class="orb"><span class="orb-cloud orb-cloud-a"></span><span class="orb-cloud orb-cloud-b"></span><span class="orb-cloud orb-cloud-c"></span></div>';
+    }
+    const status = voice?.getSnapshot().status;
+    const next = status === 'speaking' ? 'speaking' : status === 'listening' ? 'listening' : 'thinking';
+    if (next === orbShown) return;
+    voiceOrb.firstChild.className = `orb orb-${orbShown = next}`;
+    kit.pace(voiceOrb.firstChild, next);
+  }
   endButton.addEventListener('click', () => voice?.end());
   const voiceStatus = document.createElement('p');
   voiceStatus.className = 'wsp-voice-status';
@@ -165,7 +214,12 @@
     if (!voice && streaming && !wasStreaming) say('');
     wasStreaming = streaming;
     const actions = document.querySelector('.coach-session .coach-composer-actions');
-    if (voice && actions && endButton.parentNode !== actions) actions.append(muteButton, endButton);
+    if (voice && actions && endButton.parentNode !== actions) {
+      actions.append(voiceOrb, muteButton, endButton);
+      // Moved, its loops started over at their base speed.
+      orbShown = '';
+    }
+    paceVoiceOrb();
   }
   function showVoice() {
     const { status, muted, error, notice } = voice.getSnapshot();
@@ -177,6 +231,7 @@
     const hadFocus = [muteButton, endButton].includes(document.activeElement);
     voiceUnsubscribe();
     voice = voiceUnsubscribe = null;
+    voiceOrb.remove();
     muteButton.remove();
     endButton.remove();
     const trigger = voiceTrigger();
