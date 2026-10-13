@@ -572,6 +572,7 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
 
 - Product: the open decisions in `PRODUCT.md` "Capabilities and Constraints".
 - The one-version merge's remaining waves: `docs/unified-version-plan.md`.
+- Keep or remove Gemini and ElevenLabs: [ADR-0001](adr/0001-gemini-and-elevenlabs.md) (proposed).
 - **Pending approvals.** Each gap changes what a learner sees, so none is built; each needs an
   explicit yes:
 
