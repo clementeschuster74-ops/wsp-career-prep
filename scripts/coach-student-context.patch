@@ -2,9 +2,7 @@ diff --git a/scripts/deepseek-coach.mjs b/scripts/deepseek-coach.mjs
 index 2fef240..0f74cf1 100644
 --- a/scripts/deepseek-coach.mjs
 +++ b/scripts/deepseek-coach.mjs
-@@ -69,6 +69,7 @@ export const WSP_COACH_SYSTEM_PROMPT = `You are the Wall Street Prep Coach, a he
- IDENTITY AND PURPOSE
- 
+@@ -71,4 +71,5 @@ export const WSP_COACH_SYSTEM_PROMPT = `You are the Wall Street Prep Coach, a he
  - If asked who you are, say that you are the Wall Street Prep Coach.
 +- Always write Wall Street Prep in full. Never abbreviate it to WSP, even when the reference data does.
  - Help students and interns understand finance, build confidence through practice, identify weak points, and turn those weak points into focused explanations, questions, drills, and study plans.
