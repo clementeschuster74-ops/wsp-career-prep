@@ -84,5 +84,8 @@
   "BEH-43": { "quick": true, "seconds": 30 },
   "BEH-153": { "quick": false, "seconds": 30 },
   "BEH-94": { "quick": false, "seconds": 30 },
-  "BEH-129": { "quick": false, "seconds": 30 }
+  "BEH-129": { "quick": false, "seconds": 30 },
+  "BEH-161": { "quick": false, "seconds": 60 },
+  "BEH-162": { "quick": false, "seconds": 60 },
+  "BEH-164": { "quick": false, "seconds": 60 }
 }

@@ -569,7 +569,18 @@
     "BEH-43": ["beh-close-professionally", "beh-close-professionally", "beh-close-professionally"],
     "BEH-153": ["beh-close-professionally", "beh-close-professionally", "beh-close-professionally"],
     "BEH-94": ["beh-open-questions", "beh-concrete-culture", "beh-listen-and-follow-up"],
-    "BEH-129": ["beh-stay-concise", "beh-open-questions", "beh-close-professionally"]
+    "BEH-129": ["beh-stay-concise", "beh-open-questions", "beh-close-professionally"],
+    "BEH-154": ["beh-personal-detail", "beh-personal-detail", "beh-know-it-in-depth"],
+    "BEH-155": ["beh-ground-in-the-work", "beh-prove-interest", "beh-ground-in-the-work"],
+    "BEH-156": ["beh-ground-in-the-work", "beh-back-claims", "beh-fit-not-quality"],
+    "BEH-157": ["beh-ground-in-the-work", "beh-follow-deals", "beh-know-the-job"],
+    "BEH-158": ["beh-star-structure", "beh-back-claims", "beh-quantify-impact"],
+    "BEH-159": ["beh-explain-decisions", "beh-explain-decisions", "beh-focus-on-lessons"],
+    "BEH-160": ["beh-prove-interest", "beh-follow-deals", "beh-know-it-in-depth"],
+    "BEH-161": ["beh-clarify-scope", "beh-bring-options", "beh-escalate-early"],
+    "BEH-162": ["beh-stay-concise", "beh-adapt-to-others", "beh-bring-options"],
+    "BEH-163": ["beh-know-it-in-depth", "beh-own-the-mistake", "beh-star-structure"],
+    "BEH-164": ["beh-confirm-the-error", "beh-plain-bad-news", "beh-bring-the-fix"]
   },
   "syllabus": {
     "bh-s-1": [

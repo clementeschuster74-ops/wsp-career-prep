@@ -11,6 +11,13 @@
       "Compute EV, equity value and multiples",
       "Apply a range (median, quartiles) to target metrics"
     ],
+    "framework": [
+      "Start with the peer group and the criteria you use to pick it.",
+      "Gather the data: prices, diluted shares, debt, cash, historical and projected financials.",
+      "Calculate equity value, enterprise value and the multiples, then the median and quartiles.",
+      "Finish by applying a range to the target's metrics to get an implied valuation range."
+    ],
+    "coachTip": "Keep the four steps in order and end with a range, not a single number. Mentioning consensus estimates for projections shows you've actually built one.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +32,13 @@
       "Sources: 10-K competitor list, industry codes, analyst coverage",
       "Trade-off: tighter criteria, fewer peers; ~5–15 typical"
     ],
+    "framework": [
+      "Start with economics: same industry, products, customers and business model.",
+      "Narrow by size, growth, margins and geography.",
+      "Name your sources: the 10-K competitor list, industry codes, analyst coverage.",
+      "Close with the trade-off and a typical set of five to fifteen, possibly tiered."
+    ],
+    "coachTip": "Name the trade-off: tighter criteria give better comparables but fewer of them. Suggesting tiers of closest and broader peers shows how bankers handle it.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +53,12 @@
       "Con: true comparables are rare; sentiment carries through",
       "Con: minority value, no control premium"
     ],
+    "framework": [
+      "Give the pros: real market prices, public data, quick and easy to explain.",
+      "Give the cons: true comparables are rare and market sentiment carries through.",
+      "Close with the M&A limitation: a minority value with no control premium."
+    ],
+    "coachTip": "Mention that if the whole sector is overvalued, so is your answer. That point shows you know comps measure relative value, not intrinsic value.",
     "difficulty": "medium"
   },
   {
@@ -53,6 +73,13 @@
       "Discount: concentration, leverage, cyclicality, weak governance",
       "Also size, liquidity, accounting, pending catalysts"
     ],
+    "framework": [
+      "State the principle: multiples reflect growth, profitability, risk and capital efficiency.",
+      "Give what earns a premium: faster growth, higher margins or ROIC, recurring revenue.",
+      "Give what causes a discount: concentration, leverage, cyclicality, governance.",
+      "Close with the smaller factors: size, liquidity, accounting, catalysts."
+    ],
+    "coachTip": "Lead with the drivers of value, then use them to explain premiums and discounts. A list of reasons with no organizing idea sounds memorized.",
     "difficulty": "medium"
   },
   {
@@ -67,6 +94,7 @@
       "Also show 25th to 75th percentile range",
       "Use judgment on where the target sits"
     ],
+    "coachTip": "Make the outlier concrete: with under fifteen peers, one company at 40x can drag the mean. Then mention the 25th to 75th percentile range bankers also show.",
     "difficulty": "easy"
   },
   {
@@ -81,6 +109,13 @@
       "Use a tight core set plus a broader tier",
       "Lean more on DCF and precedents; flag limits to the client"
     ],
+    "framework": [
+      "Widen the set carefully: adjacent industries and international peers.",
+      "Compare on traits like growth or margin profile, not just industry.",
+      "Use a tight core set plus a broader tier.",
+      "Close by weighting the DCF and precedents more and flagging the limits to the client."
+    ],
+    "coachTip": "Don't stop at finding more comps. Saying you'd lean more on other methods and be upfront with the client shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -95,6 +130,12 @@
       "Forward excludes one-offs, adjusts for growth and deals",
       "LTM is objective but distorted for fast growers"
     ],
+    "framework": [
+      "Say you show both, but forward multiples usually get more weight.",
+      "Explain why: prices reflect the future, and forward numbers exclude one-offs and reflect growth and deals.",
+      "Close with LTM's role: objective but distorted for fast growers."
+    ],
+    "coachTip": "Give the reason forward multiples win: share prices are set on expectations. Then credit LTM for being objective so the answer isn't one-sided.",
     "difficulty": "easy"
   },
   {
@@ -109,6 +150,12 @@
       "Answer: LTM revenue 1,060",
       "Covers October to September"
     ],
+    "framework": [
+      "Give the formula: latest fiscal year plus current YTD minus prior-year YTD.",
+      "Run the example: 1,000 + 800 - 740 = 1,060.",
+      "Close by saying which months it covers."
+    ],
+    "coachTip": "Say the formula in words before the numbers. Ending with the period covered, October to September, shows you know what the figure represents.",
     "difficulty": "easy"
   },
   {
@@ -123,6 +170,12 @@
       "Blend portions of two fiscal years",
       "June year-end: about half of each of two fiscal years"
     ],
+    "framework": [
+      "Define it: adjusting peers to a common period when fiscal year-ends differ.",
+      "Explain why: otherwise you compare different growth periods and conditions.",
+      "Close with how: blend two fiscal years, about half of each for a June year-end."
+    ],
+    "coachTip": "Give the June year-end example. Saying calendar year results are roughly half of each of two fiscal years shows you can actually do it.",
     "difficulty": "medium"
   },
   {
@@ -137,6 +190,13 @@
       "Consistent definitions: SBC, leases, share count method",
       "Otherwise you compare accounting choices, not businesses"
     ],
+    "framework": [
+      "State the goal: multiples should reflect recurring operating performance.",
+      "Remove one-time items: restructuring, impairments, litigation, asset-sale gains.",
+      "Make definitions consistent: SBC, leases, share count method.",
+      "Close with why: otherwise you're comparing accounting choices, not businesses."
+    ],
+    "coachTip": "Cover both kinds of adjustment: removing one-offs and making definitions consistent. Most candidates only mention the first.",
     "difficulty": "medium"
   },
   {
@@ -151,6 +211,13 @@
       "Fix: pro forma full-year results; update debt and shares",
       "Forward multiples help: consensus includes the deal"
     ],
+    "framework": [
+      "Name the mismatch: market value reflects the combined company, but LTM has only two months of the deal.",
+      "Say the effect: EV/LTM EBITDA looks inflated.",
+      "Give the fix: pro forma full-year results and updated debt and shares.",
+      "Close by noting forward multiples already include the deal."
+    ],
+    "coachTip": "Spot the mismatch first: full value on top, partial earnings below. Once you name it, the pro forma fix follows naturally.",
     "difficulty": "hard"
   },
   {
@@ -165,6 +232,13 @@
       "Answer: 350 / 20 million = $17.50",
       "In practice apply a range, e.g. 25th–75th percentile"
     ],
+    "framework": [
+      "Give the answer: $17.50 per share.",
+      "Show the steps: 9.0 x 50 = 450 EV, minus 100 net debt = 350 equity value.",
+      "Divide by 20 million shares.",
+      "Close by saying you'd apply a range of multiples on a real deal."
+    ],
+    "coachTip": "Remember to subtract net debt before dividing by shares. Going straight from enterprise value to share price is the mistake this question is set up to catch.",
     "difficulty": "medium"
   },
   {
@@ -179,6 +253,7 @@
       "Adjust for target's growth and margins vs peers",
       "Gives EV, equity value, share price ranges for football field"
     ],
+    "coachTip": "Say 'a range, not a single number' up front. Then mention the football field, which shows you know where the output goes next.",
     "difficulty": "easy"
   },
   {
@@ -193,6 +268,12 @@
       "Acquirers get control and pay a premium",
       "So trading comps usually sit below transaction comps"
     ],
+    "framework": [
+      "Explain where prices come from: small-block trades between investors without control.",
+      "Contrast with an acquirer, who gets control and pays a premium for it.",
+      "Close with the result: trading comps usually sit below transaction comps."
+    ],
+    "coachTip": "Say what control actually buys: changing strategy, cutting costs, capturing synergies. That explains why the premium exists instead of just asserting it.",
     "difficulty": "easy"
   },
   {
@@ -207,6 +288,13 @@
       "If temporary or not comparable: exclude or mark NM, explain",
       "Median limits the damage either way"
     ],
+    "framework": [
+      "Say you'd find out why before deciding.",
+      "List the likely causes: takeover speculation, depressed EBITDA, faster growth, a different model.",
+      "Decide: exclude or mark NM if temporary or not comparable, and explain why.",
+      "Close by noting the median limits the damage either way."
+    ],
+    "coachTip": "Don't delete it on reflex. Investigating first and then explaining your choice is the judgment the interviewer wants to see.",
     "difficulty": "hard"
   },
   {
@@ -221,6 +309,13 @@
       "Conglomerate structure, low liquidity, thin coverage",
       "Watch out: a discount isn't automatically a bargain"
     ],
+    "framework": [
+      "Start with fundamentals: slower growth or lower margins.",
+      "Add risk: concentration, cyclicality, leverage, governance.",
+      "Add structure and trading: conglomerate discount, low liquidity, thin coverage.",
+      "Close by saying a discount isn't automatically a bargain."
+    ],
+    "coachTip": "End with the warning that a discount isn't automatically a buying opportunity. It shows you know the market usually has a reason.",
     "difficulty": "medium"
   },
   {
@@ -235,6 +330,13 @@
       "IFRS reporters show higher EBITDA",
       "Adjust to a common basis before comparing"
     ],
+    "framework": [
+      "State the problem: different standards give different EBITDA for the same economics.",
+      "Use leases as the main example: IFRS puts lease costs below EBITDA, US GAAP keeps them in opex.",
+      "Mention other differences briefly.",
+      "Close with the fix: adjust all peers to a common basis."
+    ],
+    "coachTip": "Lead with the lease example and say which way it cuts: IFRS reporters show higher EBITDA. A concrete direction beats a general statement about differences.",
     "difficulty": "hard"
   },
   {
@@ -249,6 +351,7 @@
       "Small companies often discounted",
       "Fast-growing small companies can still earn a premium"
     ],
+    "coachTip": "Explain size through risk: diversification, stability, liquidity and coverage all lower perceived risk. Then add the exception for fast-growing small companies.",
     "difficulty": "medium"
   },
   {
@@ -263,6 +366,13 @@
       "Debt and cash: most recent filing; estimates: consensus",
       "Watch out: verify diluted shares and debt against filings"
     ],
+    "framework": [
+      "Historicals: annual and quarterly reports and earnings releases.",
+      "Prices, shares, debt and cash: market data and the latest filing.",
+      "Projections: equity research consensus.",
+      "Close by saying you verify diluted shares and debt against the filings."
+    ],
+    "coachTip": "End with the check. Saying you verify database figures for shares and debt against filings shows you know where errors usually come from.",
     "difficulty": "easy"
   },
   {
@@ -277,6 +387,13 @@
       "Plug in target's growth for its implied multiple",
       "Needs enough peers and a meaningful relationship"
     ],
+    "framework": [
+      "Plot each peer's multiple against a driver like expected growth.",
+      "Fit a line through the points.",
+      "Plug in the target's growth to get its implied multiple.",
+      "Close with the conditions: enough peers and a meaningful relationship."
+    ],
+    "coachTip": "Explain the benefit: a more objective reason to place the target above or below the median. Then admit it needs enough peers and a real relationship.",
     "difficulty": "hard"
   },
   {
@@ -291,6 +408,13 @@
       "Sometimes subtract investments, add pension deficits",
       "Watch out: EV components must match the denominator"
     ],
+    "framework": [
+      "Start with equity value: price times diluted shares using the treasury stock method.",
+      "Add debt, preferred and noncontrolling interests, and subtract cash.",
+      "Mention the optional adjustments: investments and pension deficits.",
+      "Close with the consistency rule: EV must match the denominator."
+    ],
+    "coachTip": "Explain the consistency rule with the NCI example. If EBITDA includes all of a subsidiary, its noncontrolling interest belongs in EV.",
     "difficulty": "medium"
   },
   {
@@ -305,6 +429,7 @@
       "Can reflect takeover talk or depressed earnings",
       "Watch out: premium isn't proof of overvaluation"
     ],
+    "coachTip": "Say the market expects more or sees less risk, then name the fundamentals. Close by saying a premium isn't proof of overvaluation.",
     "difficulty": "easy"
   },
   {
@@ -319,6 +444,13 @@
       "Compute EV/LTM revenue and EBITDA, premiums paid",
       "Apply range to target: value includes control premium"
     ],
+    "framework": [
+      "Screen for similar past deals by industry, size, geography and time frame.",
+      "Find each deal's price and the target's financials at the time.",
+      "Calculate EV/LTM revenue and EBITDA, and premiums paid, with the median and quartiles.",
+      "Finish by applying a range to the target, noting the value includes a control premium."
+    ],
+    "coachTip": "Keep the four steps in order and close on the control premium. That's what makes this method different from trading comps.",
     "difficulty": "easy"
   },
   {
@@ -333,6 +465,12 @@
       "Strategic buyers can pay more for synergies",
       "Deals at market peaks carry high multiples"
     ],
+    "framework": [
+      "Answer first: acquirers pay for control.",
+      "Give the size of the premium, often 20% to 40%, and what control buys.",
+      "Add strategic synergies and deal timing."
+    ],
+    "coachTip": "Lead with control, then give the 20% to 40% figure. Mentioning market-peak timing shows you know some of the gap isn't about control at all.",
     "difficulty": "easy"
   },
   {
@@ -347,6 +485,12 @@
       "Con: incomplete data, especially private targets",
       "Con: deal-specific circumstances, stale dates, few deals"
     ],
+    "framework": [
+      "Give the pros: actual prices paid, including control premium and synergies.",
+      "Give the cons: incomplete data, especially for private targets.",
+      "Add the deal-specific problems: circumstances, old dates, few deals."
+    ],
+    "coachTip": "Say each deal reflects its own circumstances: buyer type, competition and the market at the time. That's why the multiples vary so much.",
     "difficulty": "medium"
   },
   {
@@ -361,6 +505,13 @@
       "Control acquisitions over minority stakes",
       "Exclude or flag distressed or unusual deals"
     ],
+    "framework": [
+      "Start with comps-style criteria: industry, model, size, geography.",
+      "Add timing: usually the last three to five years.",
+      "Add deal type: control acquisitions over minority stakes.",
+      "Close by excluding or flagging distressed or unusual deals."
+    ],
+    "coachTip": "Show you know the deal-specific criteria. Timing, control and distress are what separate this answer from picking trading comps.",
     "difficulty": "medium"
   },
   {
@@ -375,6 +526,13 @@
       "Market and financing conditions at the time",
       "Healthy or distressed; full or minority; unusual assets"
     ],
+    "framework": [
+      "Start with the buyer: strategic or sponsor, and the synergies.",
+      "Ask about the process and payment: auction or negotiated, cash or stock.",
+      "Ask about the context: market and financing conditions, the target's health, full or minority.",
+      "Close with why: each answer tells you whether the multiple applies to your target."
+    ],
+    "coachTip": "End by saying why you ask. The questions matter because they tell you whether a deal's multiple is relevant, not just to fill in a table.",
     "difficulty": "medium"
   },
   {
@@ -389,6 +547,13 @@
       "Cheap, plentiful debt lets sponsors compete",
       "Sponsors with platform companies may have synergies too"
     ],
+    "framework": [
+      "Answer first: usually the strategic buyer.",
+      "Explain why: cost and revenue synergies make the target worth more to it.",
+      "Contrast the sponsor: limited by debt capacity and a 20%+ return target.",
+      "Close with the exceptions: cheap debt and platform companies."
+    ],
+    "coachTip": "Give the exceptions. Saying sponsors can compete when debt is cheap, or when they have a platform company, shows you know the rule doesn't always hold.",
     "difficulty": "easy"
   },
   {
@@ -403,6 +568,12 @@
       "Answer: 25%",
       "Measure vs 1-day, 1-week, 4-week prior prices"
     ],
+    "framework": [
+      "Define it against the unaffected price.",
+      "Give the formula and the example: $40 / $32 - 1 = 25%.",
+      "Close with the reference points: one day, one week and four weeks before."
+    ],
+    "coachTip": "Say 'unaffected price' and explain why you check several dates: rumors can move the price before the announcement.",
     "difficulty": "medium"
   },
   {
@@ -417,6 +588,7 @@
       "Unaffected price reflects standalone value",
       "Premium then captures true control and synergy value"
     ],
+    "coachTip": "Explain the direction of the error: an inflated base makes the premium look smaller than it really was. That one sentence is the answer.",
     "difficulty": "easy"
   },
   {
@@ -431,6 +603,12 @@
       "Few deals may require going further back",
       "Cover a full cycle; weight recent deals more"
     ],
+    "framework": [
+      "Give the usual answer: three to five years.",
+      "Explain why: older deals reflect different rates, financing and dynamics.",
+      "Close with the trade-offs: going back further when deals are rare, covering a cycle, weighting recent deals."
+    ],
+    "coachTip": "Mention covering a full cycle so you're not anchored to peak multiples. It shows you're thinking about bias in the data set, not just a cutoff date.",
     "difficulty": "medium"
   },
   {
@@ -445,6 +623,13 @@
       "Cash deals give certainty, often lower headline price",
       "Note payment form when comparing multiples"
     ],
+    "framework": [
+      "Explain stock deals: a richly valued acquirer currency can inflate the headline price.",
+      "Add that target holders share the combined risk and upside.",
+      "Contrast cash deals: certainty and often a lower headline price.",
+      "Close by saying you note the payment form when comparing multiples."
+    ],
+    "coachTip": "The point is that the headline price and the real cost can differ in a stock deal. Saying the buyer's own valuation drives that gap is the strong answer.",
     "difficulty": "hard"
   },
   {
@@ -459,6 +644,13 @@
       "Press releases, presentations, M&A databases",
       "Private targets: patchy, often headline price only"
     ],
+    "framework": [
+      "Start with public targets: merger proxies, tender offers and announcements.",
+      "Note that proxies often include projections and fairness opinion analyses.",
+      "Add press releases, presentations and M&A databases.",
+      "Close with private targets: patchy data, often only the headline price."
+    ],
+    "coachTip": "Point to the merger proxy. Knowing it often contains the target's projections and the banks' analyses shows you've read one.",
     "difficulty": "easy"
   },
   {
@@ -473,6 +665,13 @@
       "Figures on different bases: adjusted, pro forma",
       "So sets have gaps; public-target deals dominate"
     ],
+    "framework": [
+      "Start with disclosure: private parties don't have to report the price or financials.",
+      "Add that even a public price may lack the EBITDA behind it.",
+      "Add inconsistent bases: adjusted or pro forma figures.",
+      "Close with the result: gaps in the set, dominated by public-target deals."
+    ],
+    "coachTip": "Explain that a known price alone doesn't give you a multiple. You need the target's EBITDA too, and that's the part that's usually missing.",
     "difficulty": "medium"
   },
   {
@@ -487,6 +686,12 @@
       "LTM is reported, so more objective",
       "Watch out: LTM multiples look high for fast growers"
     ],
+    "framework": [
+      "Answer with availability: LTM results are usually disclosed or rebuildable, projections often aren't.",
+      "Add objectivity: LTM is reported, not estimated.",
+      "Close with the downside and when forward multiples are shown too."
+    ],
+    "coachTip": "Lead with data availability, not preference. Then flag that LTM multiples look high for fast growers because buyers pay for future growth.",
     "difficulty": "medium"
   },
   {
@@ -501,6 +706,12 @@
       "25%–35% on $50 gives $62.50 to $67.50",
       "Filter by industry, size or payment form"
     ],
+    "framework": [
+      "Define it: premiums paid over the unaffected price in past public deals.",
+      "Apply the range to the target: 25% to 35% on $50 gives $62.50 to $67.50.",
+      "Close with how it's filtered and that it sits alongside precedent multiples."
+    ],
+    "coachTip": "Say it's only for public targets, since you need an unaffected share price. Then run the quick example.",
     "difficulty": "easy"
   },
   {
@@ -515,6 +726,12 @@
       "Usually no mechanical adjustment",
       "Weight recent deals; compare to sector trading levels then"
     ],
+    "framework": [
+      "Say yes, at least consider it.",
+      "Explain why: strong markets and cheap financing raise multiples.",
+      "Close with what bankers actually do: weight recent deals, compare with sector trading levels then, look at premiums."
+    ],
+    "coachTip": "Say bankers rarely adjust mechanically, then give the practical alternatives. That shows you know how it's done on a real deal team.",
     "difficulty": "medium"
   },
   {
@@ -529,6 +746,13 @@
       "Or mark as an outlier, give less weight",
       "Goal: multiple for a comparable operating business"
     ],
+    "framework": [
+      "Name the problem: part of the price reflects something your target lacks.",
+      "Give the first fix: subtract the unusual element's value, like the NOL's PV, and recalculate.",
+      "Give the second fix: mark it as an outlier and give it less weight.",
+      "Close with the goal: a multiple for a comparable operating business."
+    ],
+    "coachTip": "Offer a real adjustment, not just exclusion. Subtracting the present value of the NOL tax savings shows you can fix the number rather than drop it.",
     "difficulty": "hard"
   },
   {
@@ -543,6 +767,12 @@
       "Transaction: multiples paid in past acquisitions",
       "Transaction includes control premium, usually higher"
     ],
+    "framework": [
+      "Define trading comps: current multiples of public peers, a minority value.",
+      "Define transaction comps: multiples paid in past acquisitions, including control and synergies.",
+      "Close with the result: transaction comps usually value higher and fit M&A pricing."
+    ],
+    "coachTip": "Make control the dividing line. Trading comps are minority prices today; transaction comps are control prices at the time of each deal.",
     "difficulty": "easy"
   },
   {
@@ -557,6 +787,12 @@
       "12x standalone may be ~8x post-synergy",
       "Watch out: don't read synergy deals as high standalone value"
     ],
+    "framework": [
+      "Explain the mismatch: price reflects synergies, but the multiple uses standalone EBITDA.",
+      "Give the example: 12x standalone may be about 8x after synergies.",
+      "Close with the fix: look at pre- and post-synergy multiples."
+    ],
+    "coachTip": "The 12x versus 8x example carries the answer. It shows how a synergy-heavy deal can look like a high standalone value when it isn't.",
     "difficulty": "hard"
   },
   {
@@ -571,6 +807,12 @@
       "Multiple reflects seller's situation, drags the range down",
       "Exception: target itself is distressed"
     ],
+    "framework": [
+      "Answer first: usually exclude or clearly flag them.",
+      "Explain why: distressed sellers have little leverage and few bidders.",
+      "Close with the exception: when your target is itself distressed."
+    ],
+    "coachTip": "Say the multiple reflects the seller's situation, not the business. Then give the exception, which shows you're applying a principle, not a rule.",
     "difficulty": "medium"
   },
   {
@@ -585,6 +827,13 @@
       "Divide by LTM revenue or EBITDA",
       "Private deals: often cash-free, debt-free headline"
     ],
+    "framework": [
+      "Start with the equity purchase price: offer price times diluted shares at the offer price.",
+      "Add assumed debt, preferred and NCI, and subtract cash.",
+      "Divide by LTM revenue or EBITDA.",
+      "Close with private deals: often a cash-free, debt-free headline."
+    ],
+    "coachTip": "Say you run the treasury stock method at the offer price, not the current price. That detail shows you know the deal changes the dilution.",
     "difficulty": "medium"
   },
   {
@@ -599,6 +848,13 @@
       "Strategic or growth minority stakes can price higher",
       "If included, show separately"
     ],
+    "framework": [
+      "Answer first: generally not alongside control deals.",
+      "Explain why: minority investors usually pay no control premium.",
+      "Add the exception: strategic or growth stakes can price higher.",
+      "Close by saying you'd show them separately if included."
+    ],
+    "coachTip": "The point is that a minority stake measures something different, whether its price is higher or lower. Keeping them separate follows from that.",
     "difficulty": "hard"
   },
   {
@@ -613,6 +869,13 @@
       "Smaller or slower-growing targets",
       "Watch out: LTM deal vs forward trading isn't apples to apples"
     ],
+    "framework": [
+      "Acknowledge it seems backward, since deals include a premium.",
+      "Give the main reason: timing, if sector multiples have risen since.",
+      "Add the set's composition: distressed, downturn, smaller or slower-growing targets.",
+      "Close with the LTM versus forward mismatch and checking premiums paid."
+    ],
+    "coachTip": "Acknowledge the paradox, then lead with timing. Catching the LTM deal versus forward trading mismatch is what sets a strong answer apart.",
     "difficulty": "hard"
   },
   {
@@ -627,6 +890,13 @@
       "P/E is hit by leverage, taxes, D&A, impairments",
       "Ignores CapEx: EV/EBIT better for capital-intensive"
     ],
+    "framework": [
+      "Lead with capital structure: EV/EBITDA isn't affected by leverage.",
+      "Contrast P/E: hit by interest, taxes and non-cash items.",
+      "Add that EBITDA is closer to operating cash flow.",
+      "Close with the limit: it ignores CapEx, so use EV/EBIT for capital-intensive firms."
+    ],
+    "coachTip": "Explain why it's capital-structure neutral: EV includes debt and EBITDA is before interest. Ending with the CapEx limitation shows balance.",
     "difficulty": "easy"
   },
   {
@@ -641,6 +911,13 @@
       "Equity pairs with post-interest: net income, LFCF, book equity",
       "Watch out: mixing gives meaningless multiples"
     ],
+    "framework": [
+      "State the rule: the denominator must belong to the same capital providers as the numerator.",
+      "Pair enterprise value with pre-interest metrics.",
+      "Pair equity value with post-interest metrics.",
+      "Close by saying mixing them gives meaningless multiples."
+    ],
+    "coachTip": "Frame it around who gets paid from each metric. 'Before or after interest' is a quick test that sorts every multiple correctly.",
     "difficulty": "easy"
   },
   {
@@ -655,6 +932,13 @@
       "Price/EBITDA: equity value over all-capital earnings",
       "Leverage would move the multiple, not operations"
     ],
+    "framework": [
+      "Say both mismatch capital providers.",
+      "Explain EV/Net Income: all-capital value over equity-only earnings.",
+      "Explain Price/EBITDA: equity value over all-capital earnings.",
+      "Close with the consequence: leverage moves the multiple, not operations."
+    ],
+    "coachTip": "End with the consequence. Saying leverage would move the multiple for reasons unrelated to operations explains why the mismatch matters.",
     "difficulty": "medium"
   },
   {
@@ -669,6 +953,12 @@
       "Revenue-driven sectors like software",
       "Watch out: ignores profitability; needs similar long-term margins"
     ],
+    "framework": [
+      "Give the main case: EBITDA is negative, near zero or not yet representative.",
+      "Add revenue-driven sectors like software and temporary margin differences.",
+      "Close with the limit: it ignores profitability, so peers need similar long-term margins."
+    ],
+    "coachTip": "End with the condition that makes EV/Revenue valid: peers should reach similar long-term margins. Without it, the multiple can badly misvalue a company.",
     "difficulty": "medium"
   },
   {
@@ -683,6 +973,13 @@
       "Lower PEG: paying less per unit of growth",
       "Watch out: ignores risk, payout, growth duration"
     ],
+    "framework": [
+      "Define it: P/E divided by expected growth, as a whole number.",
+      "Give the example: 20x at 10% growth is 2.0.",
+      "Explain the use: it adjusts P/E for growth.",
+      "Close with its limits: risk, payout, growth duration, low growth."
+    ],
+    "coachTip": "Say growth goes in as a whole number, 10 not 0.10. Then name what PEG ignores, which shows you won't over-rely on it.",
     "difficulty": "easy"
   },
   {
@@ -697,6 +994,12 @@
       "Answer: B looks cheaper on PEG",
       "Watch out: check B's growth durability and risk"
     ],
+    "framework": [
+      "Give the answer: B looks cheaper on a PEG basis.",
+      "Show the math: A is 2.0, B is 1.5.",
+      "Close with the check: whether B's growth is as durable and whether it's riskier."
+    ],
+    "coachTip": "Answer, then qualify. B looks cheaper per point of growth, but saying you'd check how reliable its growth is shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -711,6 +1014,12 @@
       "Regulation ties growth to book capital",
       "Pair with ROE: higher ROE, higher P/B"
     ],
+    "framework": [
+      "Answer first: when the balance sheet is the business, mainly banks and insurers.",
+      "Explain why: financial assets near market value and regulation tied to book capital.",
+      "Close with the ROE pairing: higher ROE, higher P/B."
+    ],
+    "coachTip": "Pair P/B with ROE. Saying a bank earning a higher ROE should trade at a higher P/B shows you know how the multiple is actually read.",
     "difficulty": "easy"
   },
   {
@@ -725,6 +1034,13 @@
       "Preferred for manufacturing, telecom; or EV/(EBITDA − CapEx)",
       "Watch out: D&A policies vary across companies"
     ],
+    "framework": [
+      "Answer first: when capital intensity differs a lot across peers.",
+      "Explain why: EBITDA ignores D&A, the cost of maintaining the asset base.",
+      "Give where it's used and the EV/(EBITDA - CapEx) alternative.",
+      "Close with the limit: D&A policies vary."
+    ],
+    "coachTip": "Explain that two companies with the same EBITDA can have very different capital needs. That's the gap EV/EBIT closes.",
     "difficulty": "medium"
   },
   {
@@ -739,6 +1055,13 @@
       "Fails with negative or near-zero earnings",
       "Buybacks and accounting move EPS; EV multiples preferred in M&A"
     ],
+    "framework": [
+      "Lead with capital structure: interest expense makes P/E depend on leverage.",
+      "Add the distortions: taxes, amortization, impairments, one-offs.",
+      "Add that it fails with negative or near-zero earnings.",
+      "Close with buybacks and why M&A prefers EV multiples."
+    ],
+    "coachTip": "Lead with leverage, the biggest weakness. Ending with why M&A uses EV multiples instead ties the weaknesses to a practical choice.",
     "difficulty": "medium"
   },
   {
@@ -753,6 +1076,13 @@
       "Levered company's equity is a smaller share of EV",
       "Higher or lower P/E depends on cost of debt"
     ],
+    "framework": [
+      "Answer EV/EBITDA first: roughly the same, since operations are identical.",
+      "Then P/E: different, because interest lowers net income and equity is a smaller share of EV.",
+      "Say the direction depends on the cost of debt.",
+      "Close with why EV/EBITDA is preferred for comparing capital structures."
+    ],
+    "coachTip": "Don't guess a direction for P/E. Net income and equity value both fall, so whether P/E ends up higher or lower depends on the cost of debt.",
     "difficulty": "medium"
   },
   {
@@ -767,6 +1097,13 @@
       "20x = 5% yield; 4% after-tax debt is accretive",
       "Watch out: more leverage may lower the P/E"
     ],
+    "framework": [
+      "State the test: after-tax cost of debt versus the earnings yield, 1 / P/E.",
+      "Explain the result: below the earnings yield, EPS rises.",
+      "Give the example: 20x is a 5% yield, so 4% after-tax debt is accretive.",
+      "Close with the catch: more leverage may lower the P/E itself."
+    ],
+    "coachTip": "Separate EPS from P/E. The buyback can raise EPS while the market lowers the multiple for the added risk, and that distinction is the question.",
     "difficulty": "hard"
   },
   {
@@ -781,6 +1118,7 @@
       "EV per barrel: oil and gas; P/TBV: banks; EV/ARR: SaaS",
       "Used alongside standard multiples"
     ],
+    "coachTip": "For each multiple, name the industry and the value driver it captures. Close by saying they're used alongside standard multiples, not instead of them.",
     "difficulty": "easy"
   },
   {
@@ -795,6 +1133,12 @@
       "EBITDAR adds back rent for comparability",
       "Watch out: lease-adjust EV too (e.g. 7x–8x rent)"
     ],
+    "framework": [
+      "Explain the problem: leasing versus owning changes reported EBITDA.",
+      "Explain the fix: EBITDAR adds rent back so everyone is measured before asset financing.",
+      "Close with consistency: lease-adjust EV too, such as 7x to 8x rent or the lease liability."
+    ],
+    "coachTip": "The trap is adjusting the denominator but not EV. Say you add capitalized leases to enterprise value so the multiple stays consistent.",
     "difficulty": "hard"
   },
   {
@@ -809,6 +1153,13 @@
       "Distorted by write-downs, buybacks, historical cost",
       "Works best when book is close to market value"
     ],
+    "framework": [
+      "State the principle: when book value misses the assets that create value.",
+      "Give the asset-light example: brands, customers and IP off the balance sheet.",
+      "Add the distortions: write-downs, buybacks, historical cost.",
+      "Close with when it works: book close to market value."
+    ],
+    "coachTip": "Lead with what's missing from the balance sheet. Asset-light businesses show why a high P/B can mean almost nothing.",
     "difficulty": "medium"
   },
   {
@@ -823,6 +1174,7 @@
       "Or temporarily depressed E, or overvaluation",
       "Compare with growth (PEG) and peers"
     ],
+    "coachTip": "Say a high P/E isn't automatically good or bad. Mention the depressed-E case, then say you'd compare it with growth and peers.",
     "difficulty": "easy"
   },
   {
@@ -837,6 +1189,13 @@
       "ROE above Ke: P/B above 1.0x",
       "15% ROE, 10% Ke, 4% g: 11% / 6% ≈ 1.8x"
     ],
+    "framework": [
+      "Give the formula: P/B = (ROE - g) / (cost of equity - g).",
+      "Explain the anchor: ROE equal to the cost of equity means about 1.0x book.",
+      "Run the example: 15% ROE, 10% cost of equity, 4% growth is about 1.8x.",
+      "Close with why bank comps plot P/B against ROE."
+    ],
+    "coachTip": "The 1.0x anchor is the insight. A company earning exactly its cost of equity creates no value above its capital, so it trades at book.",
     "difficulty": "hard"
   },
   {
@@ -851,6 +1210,12 @@
       "EV would be huge and meaningless",
       "Use P/E, P/B, P/TBV with ROE"
     ],
+    "framework": [
+      "Explain that a bank's debt is part of operations, not financing.",
+      "Show what breaks: interest is the main cost, so EBITDA and EV mean nothing.",
+      "Close with what's used instead: P/E, P/B and P/TBV alongside ROE."
+    ],
+    "coachTip": "Lead with deposits being raw material, not financing. Once you say that, it's clear why EV and EBITDA don't work.",
     "difficulty": "medium"
   },
   {
@@ -865,6 +1230,13 @@
       "Higher with growth, lower WACC, better cash conversion",
       "Growth helps only if ROIC exceeds cost of capital"
     ],
+    "framework": [
+      "Start from the steady-state model: EV = FCF / (WACC - g).",
+      "Rewrite it: EV/EBITDA is roughly FCF conversion over (WACC - g).",
+      "Name the drivers: growth, cost of capital, cash conversion.",
+      "Close with the ROIC condition: growth helps only above the cost of capital."
+    ],
+    "coachTip": "Derive the drivers from the formula instead of listing them. Adding that growth only helps when ROIC beats the cost of capital is the advanced point.",
     "difficulty": "medium"
   },
   {
@@ -879,6 +1251,12 @@
       "Autos, steel, airlines: more reinvestment, less predictable, lower",
       "Watch out: compare multiples only within an industry"
     ],
+    "framework": [
+      "State the principle: industries differ in growth, margins, capital intensity and risk.",
+      "Contrast software's high multiples with autos, steel and airlines.",
+      "Close with the implication: compare multiples only within an industry."
+    ],
+    "coachTip": "Use one high and one low industry and explain each through reinvestment needs and predictability. Contrasting the two makes the drivers clear.",
     "difficulty": "easy"
   },
   {
@@ -893,6 +1271,12 @@
       "Many prefer after-SBC EBITDA, or show both",
       "Watch out: adjusted for target but not peers skews value"
     ],
+    "framework": [
+      "Lead with consistency across peers and with the target.",
+      "Explain the problem: adding back SBC flatters companies that pay in stock.",
+      "Close with the preference: EBITDA after SBC, or show both."
+    ],
+    "coachTip": "Lead with consistency, then take a side: SBC is a real cost, so adding it back flatters companies that pay in stock. Adjusting the target but not peers skews the value.",
     "difficulty": "hard"
   },
   {
@@ -907,6 +1291,12 @@
       "Pass-through, low-margin revenue looks cheap",
       "Best with similar margins; pair with growth or gross margin"
     ],
+    "framework": [
+      "Lead with the main limit: it ignores profitability and cost structure.",
+      "Add business mix: low-margin pass-through revenue looks cheap.",
+      "Close with when it works: similar margins, paired with growth or gross margin."
+    ],
+    "coachTip": "Use the pass-through revenue example. It shows how a low-margin company can look cheap on revenue when it isn't.",
     "difficulty": "medium"
   },
   {
@@ -921,6 +1311,12 @@
       "Tiny positive denominators give huge, misleading multiples",
       "Still use for EV/Revenue; many unprofitable peers: switch metrics"
     ],
+    "framework": [
+      "Mark the multiple NM and exclude it from the median and mean.",
+      "Explain why, including the tiny positive denominator problem.",
+      "Close with alternatives: use the company for other multiples, or switch metrics if many peers are unprofitable."
+    ],
+    "coachTip": "Mention near-zero earnings, not just negative ones. A tiny positive denominator creates a huge multiple that distorts the set just as badly.",
     "difficulty": "easy"
   },
   {
@@ -935,6 +1331,12 @@
       "Rule of 40: growth plus margin",
       "Mature: EV/EBITDA and EV/FCF, EBITDA after SBC"
     ],
+    "framework": [
+      "Lead with revenue multiples: EV/NTM revenue and EV/ARR.",
+      "Explain differences with growth, gross margin, net retention and the Rule of 40.",
+      "Close with mature software: EV/EBITDA and EV/FCF, with EBITDA after SBC."
+    ],
+    "coachTip": "Go beyond naming EV/Revenue. Explaining which metrics justify differences in the multiple, like net retention and the Rule of 40, shows you know the sector.",
     "difficulty": "medium"
   }
 ]

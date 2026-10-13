@@ -65,5 +65,7 @@
   "ACC-185": { "quick": true, "seconds": 30 },
   "ACC-138": { "quick": false, "seconds": 60 },
   "ACC-186": { "quick": true, "seconds": 30 },
-  "ACC-187": { "quick": true, "seconds": 30 }
+  "ACC-187": { "quick": true, "seconds": 30 },
+  "ACC-232": { "quick": false, "seconds": 60 },
+  "ACC-233": { "quick": false, "seconds": 90 }
 }

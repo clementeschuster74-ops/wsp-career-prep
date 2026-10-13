@@ -2311,6 +2311,8 @@ body.is-reordering * { cursor: grabbing !important; user-select: none !important
 .tailor-job-location { font-size: 1rem; font-weight: 400; line-height: 1.4; color: var(--color-muted-foreground); overflow-wrap: anywhere; }
 .tailor-job-row:hover { background: var(--color-surface-subordinate); }
 .tailor-job-new { margin-inline-start: 8px; font-size: 1rem; color: var(--color-brand-strong); }
+.tailor-job-stage { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; padding: 0 4px 14px; cursor: default; }
+.tailor-job-stage :is(select, input) { width: auto; max-width: 100%; }
 .tailor-jobs-empty { padding: 46px 16px; text-align: center; }
 .tailor-jobs-empty > svg { width: 28px; height: 28px; color: var(--color-muted-foreground); }
 .tailor-jobs-empty h3 { margin: 16px 0 8px; font-size: 1.125rem; color: var(--color-strong-foreground); overflow-wrap: anywhere; }

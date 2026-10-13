@@ -73,5 +73,6 @@
   "IND-194": { "quick": true, "seconds": 30 },
   "IND-195": { "quick": true, "seconds": 30 },
   "IND-196": { "quick": true, "seconds": 30 },
-  "IND-165": { "quick": true, "seconds": 30 }
+  "IND-165": { "quick": true, "seconds": 30 },
+  "IND-204": { "quick": false, "seconds": 60 }
 }

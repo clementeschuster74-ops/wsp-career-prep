@@ -1,9 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '@/lib/router'
 import { loadedModule, workspaceOrigin } from '@/lib/workspace'
+import { currentGoals, daysUntil, MAX_BANK, type Goals } from '@/lib/goals'
+import { currentRole } from '@/lib/role'
+import { currentProgress } from '@/data/progress'
 import { cn } from '@/lib/utils'
 import { primaryButton } from '@/components/shared/buttons'
 import { FileText, RefreshCw } from 'lucide-react'
+
+// A saved job moved to Interviewing in the Resume Builder sets the Progress interview date and bank:
+// a real calendar date, today or later, and the job's company.
+function interviewGoals({ date, company }: { date?: unknown; company?: unknown }): Goals | null {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null
+  if (typeof company !== 'string' || !company.trim()) return null
+  const [y, m, d] = date.split('-').map(Number)
+  const day = new Date(y, m - 1, d)
+  if (day.getFullYear() !== y || day.getMonth() !== m - 1 || day.getDate() !== d) return null
+  if (daysUntil(date) < 0) return null
+  return { ...currentGoals(), interviewDate: date, bank: company.trim().slice(0, MAX_BANK) }
+}
 
 export function ResumeBuilder({
   active,
@@ -74,6 +89,20 @@ export function ResumeBuilder({
         sendTheme()
         sendActive()
         sendView()
+      } else if (event.data?.type === 'wsp-resume-interview-date') {
+        // The planner loads with the Progress page; saving the goals rebuilds the plan to this date.
+        // Goals are read after the import so a save made meanwhile isn't overwritten.
+        import('@/data/plan')
+          .then(({ saveGoals }) => {
+            const next = interviewGoals(event.data)
+            if (!next) return
+            saveGoals(currentGoals(), next, currentRole(), currentProgress())
+            frame.current?.contentWindow?.postMessage(
+              { type: 'wsp-interview-date-saved', date: next.interviewDate },
+              origin,
+            )
+          })
+          .catch(() => {})
       } else if (event.data?.type === 'wsp-resume-failed') {
         window.clearTimeout(timer)
         setStatus('unavailable')

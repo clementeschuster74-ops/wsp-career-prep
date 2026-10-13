@@ -89,7 +89,7 @@ const session = object(
         concept: string(200),
         standing: choices('not-drilled', 'solid', 'needs-work'),
         drilledIn: number(100_000),
-        missedIn: list(2020, object({ number: string(100) }, { takeaway: string() })),
+        missedIn: list(2104, object({ number: string(100) }, { takeaway: string() })),
       }),
     ),
     fromDrill: nullable(
@@ -109,7 +109,7 @@ const interview = {
   summary: object({
     kind: choices('summary'),
     role: string(1000),
-    answers: list(2020, object({ q: string(), score: number(10), takeaway: string() })),
+    answers: list(2104, object({ q: string(), score: number(10), takeaway: string() })),
   }),
   coordinator: object({
     kind: choices('coordinator'),
@@ -124,7 +124,7 @@ const interview = {
         difficulty: choices('standard', 'advanced', 'adaptive'),
         length: choices('quick', 'interview', 'superday'),
         source: choices('all', 'needs-work', 'starred', 'not-tried'),
-        count: number(2020),
+        count: number(2104),
         whole: boolean,
       },
     ),

@@ -11,6 +11,12 @@
       "LBO analysis shows what a sponsor could pay",
       "Special cases: sum-of-the-parts, liquidation"
     ],
+    "framework": [
+      "Start with the two families: intrinsic and relative valuation.",
+      "Give the methods in each: the DCF, then trading comps and transaction comps.",
+      "Close with LBO analysis and the special cases: sum-of-the-parts and liquidation."
+    ],
+    "coachTip": "Organize the methods into intrinsic and relative before listing them. A grouped answer sounds like understanding; a list of four method names sounds memorized.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +31,12 @@
       "Intrinsic ignores sentiment but hinges on assumptions",
       "Watch out: relative value inherits sector-wide mispricing"
     ],
+    "framework": [
+      "Define intrinsic valuation: value from the company's own cash flows, growth and risk.",
+      "Define relative valuation: apply the multiples the market pays for peers.",
+      "Close with the trade-off: intrinsic hinges on your assumptions, relative inherits market mispricing."
+    ],
+    "coachTip": "Give each approach its weakness. Saying a relative valuation is wrong whenever the whole sector is mispriced shows you know why bankers run both.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +51,12 @@
       "DCF varies; aggressive projections push it high",
       "LBO often sets a floor; tendencies, not rules"
     ],
+    "framework": [
+      "Answer first: transaction comps usually come out highest.",
+      "Explain why: control premium and synergies, versus minority stakes in trading comps.",
+      "Place the DCF and LBO, and close by calling these tendencies, not rules."
+    ],
+    "coachTip": "Lead with the control premium, since it's the reason precedents run high. Ending with tendencies, not rules shows judgment instead of a memorized ranking.",
     "difficulty": "medium"
   },
   {
@@ -53,6 +71,12 @@
       "Comps: hard-to-forecast cash flows, many close peers",
       "In practice use both and look for overlap"
     ],
+    "framework": [
+      "Give the cases for a DCF: predictable cash flows, no good comps, a mispriced sector.",
+      "Give the cases for comps: hard-to-forecast cash flows, close peers, showing what the market will pay.",
+      "Close by saying you use both and look for the overlap."
+    ],
+    "coachTip": "Tie each method to the situation that favors it rather than to general pros and cons. The mispriced-sector case for a DCF is the point many candidates miss.",
     "difficulty": "medium"
   },
   {
@@ -67,6 +91,12 @@
       "Con: very sensitive to WACC and terminal value",
       "Con: terminal value often well over half the total"
     ],
+    "framework": [
+      "Start with the pros: built on the company's own cash flows and independent of market sentiment.",
+      "Add that it forces explicit assumptions and works without comps.",
+      "Close with the cons: sensitivity to WACC and terminal value, and optimistic projections."
+    ],
+    "coachTip": "Make the main con specific: terminal value is often well over half the total, so small changes in growth or WACC move the answer a lot.",
     "difficulty": "medium"
   },
   {
@@ -81,6 +111,7 @@
       "Each bar spans that method's low-to-high range",
       "Shows overlap and supports a recommended price range"
     ],
+    "coachTip": "Describe what it shows, not just what it is: the overlap across methods that supports a recommended price range. Naming the methods on the bars shows you've seen one.",
     "difficulty": "easy"
   },
   {
@@ -95,6 +126,12 @@
       "Subtract net debt, preferred, NCI to reach equity value",
       "Levered FCF at cost of equity gives equity value directly"
     ],
+    "framework": [
+      "Answer first: enterprise value.",
+      "Explain why: UFCF belongs to all capital providers and is discounted at WACC.",
+      "Close with the bridge to equity value and the levered DCF contrast."
+    ],
+    "coachTip": "Give the answer in one word, then justify it by who the cash flow belongs to. Matching cash flow, discount rate and output is what's being tested.",
     "difficulty": "medium"
   },
   {
@@ -109,6 +146,13 @@
       "Ask what the market prices in that you missed",
       "Watch out: a big gap usually means the model is off"
     ],
+    "framework": [
+      "Say you wouldn't jump to calling it a buy.",
+      "Check your own assumptions first: projections against consensus, terminal value, WACC.",
+      "Ask what the market might be pricing in that you missed.",
+      "Close with when the gap could be a real opportunity."
+    ],
+    "coachTip": "Assume the model is wrong before the market is. Checking your own assumptions first is the judgment this question is built to test.",
     "difficulty": "medium"
   },
   {
@@ -123,6 +167,12 @@
       "Normalize unaudited financials; apply marketability discount",
       "Precedent transactions matter more than trading comps"
     ],
+    "framework": [
+      "Say the methods are the same but the inputs change.",
+      "Cover the cost of capital: peer betas plus size or company-specific premiums.",
+      "Cover the financials and comps: normalize unaudited numbers, apply a marketability discount, lean on precedents."
+    ],
+    "coachTip": "Open with same methods, different inputs. It frames everything that follows and keeps you from implying private companies need a different toolkit.",
     "difficulty": "medium"
   },
   {
@@ -137,6 +187,12 @@
       "Restate related-party deals at arm's length; cash to accrual",
       "Result: adjusted EBITDA comparable to public peers"
     ],
+    "framework": [
+      "Start with the goal: show the business as a buyer would own it.",
+      "Run through the adjustments: owner pay, personal and one-time expenses, related-party deals, cash to accrual.",
+      "Close with the result: an adjusted EBITDA comparable to public peers."
+    ],
+    "coachTip": "Give concrete examples, like owner salary at market rate or below-market rent from a related party. Specifics show you know what actually gets adjusted.",
     "difficulty": "medium"
   },
   {
@@ -151,6 +207,12 @@
       "They measure different things, so both can apply",
       "Minority private stake: large discount, no premium"
     ],
+    "framework": [
+      "Define the marketability discount: shares that can't be sold quickly are worth less.",
+      "Define the control premium: the value of setting strategy, payouts and capital structure.",
+      "Close by saying both can apply, with the controlling and minority private stake examples."
+    ],
+    "coachTip": "Make the point that they measure different things, so they don't cancel out. The minority private stake, with a large discount and no premium, makes it concrete.",
     "difficulty": "hard"
   },
   {
@@ -165,6 +227,12 @@
       "Use for conglomerates with very different segments",
       "Reveals conglomerate discount; supports spin-off case"
     ],
+    "framework": [
+      "Define it: value each segment separately, then subtract net debt and corporate overhead.",
+      "Say when to use it: segments with very different growth, margins or peers.",
+      "Close with what it reveals: a conglomerate discount and the case for a spin-off."
+    ],
+    "coachTip": "Use a concrete pairing, like a slow industrial arm next to a fast software unit. Mentioning corporate overhead in the subtraction is a detail many candidates skip.",
     "difficulty": "easy"
   },
   {
@@ -179,6 +247,12 @@
       "Cash near 100%, receivables less, inventory and equipment much less",
       "Subtract liabilities by priority to show recoveries by class"
     ],
+    "framework": [
+      "Say when: distress, or when going-concern value may be below asset value.",
+      "Explain the asset side: estimated sale values, usually below book, with the recovery range by asset type.",
+      "Close with subtracting liabilities in priority order to show recoveries by class."
+    ],
+    "coachTip": "Give rough recovery levels by asset type, cash near full value and specialized equipment much less. It shows you know liquidation values aren't book values.",
     "difficulty": "easy"
   },
   {
@@ -193,6 +267,12 @@
       "Solve for the highest price that still hits the IRR",
       "Often a floor: strategics with synergies can pay more"
     ],
+    "framework": [
+      "Say it works backward from the sponsor's target IRR.",
+      "Give the setup: debt, a roughly five-year hold, an exit multiple.",
+      "Solve for the highest price that still hits the IRR, and close with why it often sets a floor."
+    ],
+    "coachTip": "Explain why it's a floor: a strategic buyer with synergies should be able to pay more than a sponsor. That's what makes the LBO useful on a football field.",
     "difficulty": "medium"
   },
   {
@@ -207,6 +287,7 @@
       "Assumes the market prices comparables roughly correctly",
       "Watch out: inherits any market mispricing"
     ],
+    "coachTip": "Say the multiples come from what investors pay right now. Then name the catch: if the market misprices the peers, the valuation inherits it.",
     "difficulty": "easy"
   },
   {
@@ -221,6 +302,12 @@
       "Terminal value often 60%–80% of enterprise value",
       "1-point change in WACC or growth can move value 15%–25%+"
     ],
+    "framework": [
+      "Answer first: the DCF, since every input is an estimate.",
+      "Name the biggest levers: the discount rate and terminal value.",
+      "Close with the magnitude: a 1-point change can move value 15% to 25% or more, hence sensitivity tables."
+    ],
+    "coachTip": "Quantify it. Saying terminal value is 60% to 80% of enterprise value and a 1-point WACC change moves value 15% to 25% makes the answer concrete.",
     "difficulty": "easy"
   },
   {
@@ -235,6 +322,12 @@
       "DCF works if projected to positive cash flow",
       "Watch out: that DCF leans heavily on terminal value"
     ],
+    "framework": [
+      "Start with what breaks: P/E and EV/EBITDA don't work with negative earnings.",
+      "Move up the income statement: EV/Revenue, EV/Gross Profit or operating metrics.",
+      "Close with the DCF option and its reliance on terminal value."
+    ],
+    "coachTip": "Explain why you move up the income statement rather than just naming EV/Revenue. Flagging the DCF's heavy reliance on terminal value shows you see its limits here.",
     "difficulty": "medium"
   },
   {
@@ -249,6 +342,12 @@
       "DCF: project a full cycle, mid-cycle terminal margins",
       "Watch out: don't grow a peak year forever"
     ],
+    "framework": [
+      "Lead with the rule: don't value it on peak or trough earnings.",
+      "Give the fix: normalized mid-cycle earnings or a full-cycle average.",
+      "Close with the DCF: project a full cycle with mid-cycle terminal margins."
+    ],
+    "coachTip": "Mention that P/E looks lowest at the peak and highest at the trough. It's the counterintuitive detail that shows you understand cyclicals.",
     "difficulty": "hard"
   },
   {
@@ -263,6 +362,12 @@
       "REIT: capitalize property NOI at a market cap rate",
       "Sector multiples: P/FFO, EV per barrel of reserves"
     ],
+    "framework": [
+      "Name the approach: net asset value, valuing each asset and subtracting liabilities.",
+      "Give the sector versions: proved reserves for oil and gas, NOI at a cap rate for REITs.",
+      "Close with sector multiples and why EBITDA multiples can miss depletion."
+    ],
+    "coachTip": "Give the sector-specific version for each example. P/FFO for REITs and EV per barrel for energy show you know how these sectors are actually valued.",
     "difficulty": "medium"
   },
   {
@@ -277,6 +382,12 @@
       "Add size premium and company-specific risk premium",
       "Some use total beta instead of market beta"
     ],
+    "framework": [
+      "Start with what a peer beta captures: systematic risk for a diversified investor.",
+      "List what it misses: undiversified owners, customer and key-person risk, limited capital access.",
+      "Close with the adjustments: size and company-specific premiums, or total beta."
+    ],
+    "coachTip": "Explain the gap through diversification: CAPM assumes a diversified investor, and a private owner usually isn't one. That's why the extra premiums exist.",
     "difficulty": "hard"
   },
   {
@@ -291,6 +402,12 @@
       "Control: can cut costs, re-lever, sell assets",
       "Control premium often 20%–40%; precedents run higher"
     ],
+    "framework": [
+      "Define a minority valuation: cash flows but no say over strategy.",
+      "Define a control valuation: the ability to cut costs, re-lever or sell assets.",
+      "Close with the premium, often 20% to 40%, and why precedents run higher."
+    ],
+    "coachTip": "Connect each to its comps: trading comps give minority values, transaction comps give control values. That link is what interviewers want to hear.",
     "difficulty": "easy"
   },
   {
@@ -305,6 +422,12 @@
       "Lean on revenue or gross-profit multiples from comps",
       "Use the DCF as a check on implied long-term growth"
     ],
+    "framework": [
+      "Take the staples company first: a reliable DCF and meaningful EBITDA or P/E comps.",
+      "Then the software company: small or negative profits and an uncertain forecast.",
+      "Close with revenue or gross-profit multiples and the DCF as a check on implied growth."
+    ],
+    "coachTip": "Reframe the DCF for the software company as a test of what the price implies about growth. It shows you'd still use the tool, just differently.",
     "difficulty": "medium"
   },
   {
@@ -319,6 +442,12 @@
       "Judge whether those implied assumptions are reasonable",
       "Removes pressure to forecast precisely"
     ],
+    "framework": [
+      "Name it: a reverse DCF.",
+      "Explain the mechanics: start from current enterprise value and solve for implied growth, margins or terminal assumptions.",
+      "Close with how you judge whether those implied assumptions are reasonable."
+    ],
+    "coachTip": "Give an example of an implied assumption, like 25% growth for a decade. It turns an abstract idea into a judgment the interviewer can follow.",
     "difficulty": "hard"
   },
   {
@@ -333,6 +462,7 @@
       "Available for debt paydown, dividends, buybacks",
       "Value rests on cash returnable to capital providers"
     ],
+    "coachTip": "Give the simple formula, cash from operations minus CapEx, then say why it matters: a company is worth the cash it can return to its capital providers.",
     "difficulty": "easy"
   },
   {
@@ -347,6 +477,12 @@
       "UFCF = EBIT(1 − t) + D&A − CapEx − ΔNWC",
       "Available to all capital providers, before lender payments"
     ],
+    "framework": [
+      "Start with EBIT and tax it to get NOPAT.",
+      "Add back D&A, then subtract CapEx and the increase in NWC.",
+      "Close with who it belongs to: all capital providers, before lender payments."
+    ],
+    "coachTip": "Start from EBIT, not net income. Saying it's before any payments to lenders explains why the formula skips interest.",
     "difficulty": "easy"
   },
   {
@@ -361,6 +497,12 @@
       "UFCF at WACC → EV; LFCF at cost of equity → equity value",
       "UFCF is capital-structure neutral, so easier to compare"
     ],
+    "framework": [
+      "Define unlevered FCF: cash for debt and equity, before interest.",
+      "Define levered FCF: cash for equity, after interest and mandatory repayments.",
+      "Pair each with its rate and output, and close with why bankers prefer unlevered."
+    ],
+    "coachTip": "Pair each cash flow with its discount rate and output: unlevered at WACC to EV, levered at cost of equity to equity value. Mismatching them is the common error.",
     "difficulty": "medium"
   },
   {
@@ -375,6 +517,12 @@
       "Subtract mandatory debt repayments, add new borrowing",
       "Result is cash available to equity holders"
     ],
+    "framework": [
+      "Start from net income, which is already after interest.",
+      "Add back D&A, subtract the increase in NWC and CapEx.",
+      "Subtract mandatory debt repayments and add new borrowing, leaving cash for equity holders."
+    ],
+    "coachTip": "Include the debt principal flows. Stopping after CapEx misses what separates levered from unlevered free cash flow.",
     "difficulty": "medium"
   },
   {
@@ -389,6 +537,12 @@
       "Cost of debt is captured in WACC instead",
       "Watch out: deducting it in cash flow too double-counts"
     ],
+    "framework": [
+      "Say what UFCF represents: operating cash for all capital providers.",
+      "Explain that interest is a financing payment to one group, the lenders.",
+      "Close with where the cost of debt goes instead: WACC, so deducting interest too would double-count."
+    ],
+    "coachTip": "Close on the double-count. Saying the cost of debt already lives in WACC is what turns a definition into an explanation.",
     "difficulty": "medium"
   },
   {
@@ -403,6 +557,12 @@
       "Tax shield lives in WACC via Kd × (1 − t)",
       "Watch out: using actual taxes counts the shield twice"
     ],
+    "framework": [
+      "Start with the problem: actual taxes are reduced by the interest tax shield.",
+      "Explain the fix: tax EBIT as if the company had no debt, giving NOPAT.",
+      "Close with where the shield goes: WACC, through the after-tax cost of debt."
+    ],
+    "coachTip": "Make the point that the tax shield isn't lost, just moved to WACC. Using actual taxes would count it twice.",
     "difficulty": "hard"
   },
   {
@@ -417,6 +577,7 @@
       "Deduct to compute taxes, then add back",
       "Actual asset spending captured through CapEx"
     ],
+    "coachTip": "Explain why it's deducted at all before it's added back: D&A lowers taxes, which is real cash. Then say the actual asset spending shows up in CapEx.",
     "difficulty": "easy"
   },
   {
@@ -431,6 +592,12 @@
       "Booked sales or bought inventory without matching cash",
       "Growing companies drain cash even when profitable"
     ],
+    "framework": [
+      "State it: higher NWC means more cash tied up in operations.",
+      "Give the receivables example: 10 of sales booked but not collected.",
+      "Close with growing companies, which drain cash even when profitable."
+    ],
+    "coachTip": "Use a concrete example like uncollected receivables. It shows why profit and cash diverge, which is the real point of the question.",
     "difficulty": "medium"
   },
   {
@@ -445,6 +612,12 @@
       "Subtract NWC increase 10",
       "Answer: 55"
     ],
+    "framework": [
+      "Give the answer first: 55.",
+      "Show NOPAT: 100 times 75% is 75.",
+      "Walk the rest: add D&A of 20, subtract CapEx of 30 and the NWC increase of 10."
+    ],
+    "coachTip": "Tax EBIT first, then adjust. Narrating each running total, 75, 95, 65, 55, makes it easy for the interviewer to follow.",
     "difficulty": "medium"
   },
   {
@@ -459,6 +632,12 @@
       "Adding back overstates FCF unless dilution is modeled",
       "Watch out: be consistent with the share count"
     ],
+    "framework": [
+      "Acknowledge it's debated, then take a side: many say don't add it back.",
+      "Explain why: it's non-cash but a real, dilutive cost.",
+      "Close with consistency between the cash flow treatment and the share count."
+    ],
+    "coachTip": "Take a position rather than just saying it's debated. The share count point, that adding SBC back requires modeling the dilution, is what separates a strong answer.",
     "difficulty": "hard"
   },
   {
@@ -473,6 +652,12 @@
       "Especially keep them out of the terminal year",
       "Handle known one-time payments separately or as debt-like"
     ],
+    "framework": [
+      "Start with the principle: a DCF values normal, repeatable economics.",
+      "Give examples to remove: restructuring, litigation, gains on asset sales.",
+      "Close with the terminal year and how to handle a known one-time payment."
+    ],
+    "coachTip": "Single out the terminal year: a one-time item there gets grown forever. Mentioning how to handle a known one-time payment shows you'd still capture it.",
     "difficulty": "medium"
   },
   {
@@ -487,6 +672,12 @@
       "Serial acquirers: optional 'acquisition capex' matched to growth",
       "Watch out: deal outflows without acquired EBITDA is inconsistent"
     ],
+    "framework": [
+      "Answer first: usually not, since a standard DCF assumes organic growth.",
+      "Explain the consistency rule: leaving out the spending means leaving out the acquired growth.",
+      "Close with serial acquirers and an acquisition capex line matched to growth."
+    ],
+    "coachTip": "Frame it as matching spending with growth. Including deal outflows without the acquired EBITDA is the inconsistency to name.",
     "difficulty": "medium"
   },
   {
@@ -501,6 +692,12 @@
       "Counting its interest too would double-count the asset",
       "So start from EBIT, which excludes interest income"
     ],
+    "framework": [
+      "Say UFCF captures operating cash only.",
+      "Explain that cash is added back at full value in the EV-to-equity bridge.",
+      "Close with the double count, and why EBIT is the right starting point."
+    ],
+    "coachTip": "The double count is the answer: you'd value the cash once as a lump sum in the bridge and again as an income stream in FCF.",
     "difficulty": "hard"
   },
   {
@@ -515,6 +712,7 @@
       "Unaffected by non-cash accounting items, unlike net income",
       "Investors care about cash returnable, not accounting profit"
     ],
+    "coachTip": "Contrast it with net income: free cash flow ignores non-cash items and counts capital spending. Close on why valuation uses it: investors get paid in cash, not accounting profit.",
     "difficulty": "easy"
   },
   {
@@ -529,6 +727,12 @@
       "Key test: do investments earn above cost of capital",
       "Bad sign if from falling margins or poor collections"
     ],
+    "framework": [
+      "Answer first: no.",
+      "Explain the good case: heavy investment in capacity, new markets or working capital for growth.",
+      "Give the test, returns above the cost of capital, and close with the warning signs."
+    ],
+    "coachTip": "Give the test, not just the two cases: what matters is whether the investment earns more than its cost of capital.",
     "difficulty": "easy"
   },
   {
@@ -543,6 +747,12 @@
       "FCF deducts all of those",
       "Same EBITDA can mean very different FCF"
     ],
+    "framework": [
+      "Define EBITDA: an operating cash proxy before taxes, reinvestment and financing.",
+      "Say what FCF deducts that EBITDA ignores: CapEx, working capital, cash taxes.",
+      "Close with the same-EBITDA, different-FCF example and what each is used for."
+    ],
+    "coachTip": "Use the comparison of two companies with the same EBITDA but different capital intensity. It shows why EBITDA can flatter a capital-heavy business.",
     "difficulty": "medium"
   },
   {
@@ -557,6 +767,12 @@
       "Project cash taxes or adjust NOPAT for deferred tax changes",
       "Watch out: deferred taxes often reverse over time"
     ],
+    "framework": [
+      "Start with the rule: FCF uses cash taxes, not book tax expense.",
+      "Explain the DTL case: faster tax depreciation lowers cash taxes.",
+      "Close with how to model it and the warning that deferred taxes often reverse."
+    ],
+    "coachTip": "Close with the reversal point. Assuming a deferred tax benefit lasts forever is the mistake that inflates terminal value.",
     "difficulty": "medium"
   },
   {
@@ -571,6 +787,12 @@
       "CapEx must match the assumed growth rate",
       "Watch out: maintenance CapEx with continued growth overstates FCF"
     ],
+    "framework": [
+      "Define the two: maintenance keeps assets running, growth expands capacity.",
+      "Explain why the split matters: weak FCF may reflect growth investment, not a weak core.",
+      "Close with the DCF rule: CapEx must match the growth rate."
+    ],
+    "coachTip": "The DCF point lands the answer: assuming continued growth on maintenance CapEx overstates cash flow, especially in the terminal year.",
     "difficulty": "medium"
   },
   {
@@ -585,6 +807,7 @@
       "Subtract full CapEx when the cash is spent",
       "Add back non-cash depreciation"
     ],
+    "coachTip": "Explain the timing gap: accounting spreads the cost through depreciation, but cash leaves when the asset is bought. Then tie it to adding back depreciation.",
     "difficulty": "easy"
   },
   {
@@ -599,6 +822,12 @@
       "Subtract the deficit in the EV-to-equity bridge",
       "Watch out: don't also deduct deficit-funding contributions in FCF"
     ],
+    "framework": [
+      "Split the pension into two pieces: ongoing service cost and the deficit.",
+      "Keep service cost in FCF as an operating expense.",
+      "Subtract the deficit, usually after tax, in the bridge, and don't also deduct deficit-funding contributions."
+    ],
+    "coachTip": "Lead with the consistency rule. Subtracting the deficit and also deducting the extra contributions that fund it is the double count to avoid.",
     "difficulty": "hard"
   },
   {
@@ -613,6 +842,12 @@
       "One-time timing gain, limited by supplier tolerance",
       "Separate from real operating improvement"
     ],
+    "framework": [
+      "Answer first: FCF goes up in the short term.",
+      "Explain the mechanics: higher payables lower NWC, a source of cash.",
+      "Close with the caveat: it's a one-time timing gain, not a better business."
+    ],
+    "coachTip": "Give the answer, then the caveat. Calling it a one-time timing gain shows you can tell working capital from operating performance.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +862,12 @@
       "Inverse multiple: 5% yield = 20x FCF",
       "Often better than P/E with large non-cash items"
     ],
+    "framework": [
+      "Define it: free cash flow divided by value.",
+      "Give both versions: levered FCF over market cap, unlevered FCF over enterprise value.",
+      "Close with the inverse-multiple intuition: a 5% yield means paying 20x FCF."
+    ],
+    "coachTip": "Match the cash flow to the value: levered FCF with market cap, unlevered with enterprise value. The 5% equals 20x conversion shows you can use it.",
     "difficulty": "easy"
   },
   {
@@ -641,6 +882,7 @@
       "High conversion: asset-light, low reinvestment (e.g. software)",
       "Quick read on earnings quality"
     ],
+    "coachTip": "Give the ratio, then what high and low conversion say about the business. Linking high conversion to asset-light models like software makes it concrete.",
     "difficulty": "easy"
   },
   {
@@ -655,6 +897,7 @@
       "Assumes compounding",
       "Smooths year-to-year swings into one number"
     ],
+    "coachTip": "Give the formula precisely, including the minus 1 at the end. Saying it smooths year-to-year swings into one number explains why it's used.",
     "difficulty": "easy"
   },
   {
@@ -669,6 +912,7 @@
       "Annualized return reflecting size and timing",
       "Main PE return measure, alongside MOIC"
     ],
+    "coachTip": "Define it as the discount rate that sets NPV to zero. Mentioning that it reflects the timing of every cash flow sets up the contrast with MOIC.",
     "difficulty": "easy"
   },
   {
@@ -683,6 +927,12 @@
       "Same with one cash flow in and one out",
       "Watch out: CAGR misleads once there are interim flows"
     ],
+    "framework": [
+      "Define CAGR: start and end values only.",
+      "Define IRR: every cash flow and its timing.",
+      "Close with when they match, one flow in and one out, and when CAGR misleads."
+    ],
+    "coachTip": "Say when they're equal. Knowing they match with one flow in and one out shows you understand both, not just their definitions.",
     "difficulty": "medium"
   },
   {
@@ -697,6 +947,12 @@
       "Rule of 72 check: ~15% doubles in ~4.8 years",
       "Watch out: simple average of 20% ignores compounding"
     ],
+    "framework": [
+      "Give the answer first: about 14.9%.",
+      "Show the formula: 2 to the 0.2 power, minus 1.",
+      "Close with a check: the Rule of 72, and why the 20% simple average overstates it."
+    ],
+    "coachTip": "Call out the 20% simple average as the wrong answer. Checking with the Rule of 72 shows you can sanity-check a number without a calculator.",
     "difficulty": "medium"
   },
   {
@@ -711,6 +967,12 @@
       "Answer: about 24.6%",
       "Benchmarks: 2x/5 years ~15%, 2x/3 years ~26%"
     ],
+    "framework": [
+      "Give the answer first: about 24.6%.",
+      "Explain why it equals the CAGR: one flow in, one flow out.",
+      "Close with the benchmark: 3x over five years is roughly 25%."
+    ],
+    "coachTip": "Say why IRR equals CAGR here: there are no interim cash flows. Then tie it to the benchmark that 3x in five years is roughly 25%, which PE interviewers expect without a calculator.",
     "difficulty": "medium"
   },
   {
@@ -725,6 +987,7 @@
       "Interim flows make them diverge",
       "CAGR ignores dividends, capital calls, partial sales"
     ],
+    "coachTip": "Give the condition, then the reason: with no interim flows, the rate that grows start into end is CAGR by definition. Name the interim flows that make them diverge.",
     "difficulty": "medium"
   },
   {
@@ -739,6 +1002,12 @@
       "Extra debt and interest may cut exit equity",
       "Watch out: entry-to-exit CAGR misses the distribution entirely"
     ],
+    "framework": [
+      "Say a recap returns cash early, which usually raises IRR.",
+      "Explain that the MOIC effect is smaller and can go either way.",
+      "Close with why an entry-to-exit CAGR would miss the distribution entirely."
+    ],
+    "coachTip": "Separate the two effects: timing lifts IRR, but total dollars may not grow. Noting that extra debt can cut exit equity shows you see the trade-off.",
     "difficulty": "hard"
   },
   {
@@ -753,6 +1022,12 @@
       "Rule slightly understates at higher rates",
       "Also: 3x in 5 years ≈ 25%, 2.5x in 5 years ≈ 20%"
     ],
+    "framework": [
+      "Give both answers first: about 26% over three years, about 15% over five.",
+      "Explain the Rule of 72: 72 divided by the years to double.",
+      "Close with its limit and a couple of other benchmarks."
+    ],
+    "coachTip": "Give the precise figures, then the shortcut. Noting that the Rule of 72 understates at higher rates shows you know why 72 divided by 3 gives 24, not 26.",
     "difficulty": "medium"
   },
   {
@@ -767,6 +1042,12 @@
       "2.5x over 3 years ≈ 36%; over 8 years ≈ 12%",
       "Look at both: high IRR can mean few dollars"
     ],
+    "framework": [
+      "Define MOIC: cash returned over cash invested, ignoring timing.",
+      "Define IRR: an annualized return that depends on timing.",
+      "Show the 2.5x example over three years and eight years, and close with why investors watch both."
+    ],
+    "coachTip": "Use the 2.5x example to show the same multiple producing very different IRRs. It makes the timing point in one line.",
     "difficulty": "easy"
   },
   {
@@ -781,6 +1062,12 @@
       "Late big outflow (e.g. mine closure) can give two IRRs",
       "Then rely on NPV or modified IRR"
     ],
+    "framework": [
+      "Explain that IRR is a root of the NPV equation.",
+      "Tie the number of roots to sign changes in the cash flows.",
+      "Give the mine-closure example, and close with NPV or modified IRR as the fix."
+    ],
+    "coachTip": "Use the mine-closure example. A late, large outflow makes the sign-change idea concrete and shows when IRR stops being reliable.",
     "difficulty": "hard"
   },
   {
@@ -795,6 +1082,12 @@
       "20% for 5 years: 100 → about 249",
       "Watch out: IRR alone ignores MOIC and dollar gain"
     ],
+    "framework": [
+      "Say it depends on what you can do with the money after year one.",
+      "Compare the dollars: 100 becomes 130 versus about 249.",
+      "Close with the reinvestment condition and why MOIC matters alongside IRR."
+    ],
+    "coachTip": "Convert both to dollars. Showing 130 versus about 249 makes the case that a higher IRR doesn't mean more wealth.",
     "difficulty": "medium"
   },
   {
@@ -809,6 +1102,12 @@
       "Ignores interim cash flows like dividends",
       "Sensitive to start and end year choice"
     ],
+    "framework": [
+      "Start with the core issue: it uses only the first and last values.",
+      "List what that hides: volatility and interim cash flows.",
+      "Close with its sensitivity to start and end years, especially for cyclicals."
+    ],
+    "coachTip": "Use the example of a steady path and a volatile one ending at the same value. It shows what CAGR hides in one sentence.",
     "difficulty": "easy"
   },
   {
@@ -823,6 +1122,12 @@
       "Single investment, no interim flows: all equal CAGR",
       "Fund managers judged on time-weighted; PE uses IRR"
     ],
+    "framework": [
+      "Define IRR as money-weighted: driven by the size and timing of the investor's flows.",
+      "Define time-weighted: compounds sub-period returns, ignoring flows.",
+      "Close with when all three match and who is judged on which."
+    ],
+    "coachTip": "Close with who uses which and why: fund managers who don't control flows are judged time-weighted, while PE firms that call capital use IRR.",
     "difficulty": "hard"
   },
   {
@@ -837,6 +1142,12 @@
       "Can disagree on mutually exclusive projects (scale, timing)",
       "NPV is the better guide: measures value created"
     ],
+    "framework": [
+      "Give the link: IRR is the rate where NPV equals zero.",
+      "Explain the decision rule: IRR above the cost of capital means positive NPV.",
+      "Close with when they disagree and why NPV wins."
+    ],
+    "coachTip": "Say when they conflict, on mutually exclusive projects with different scale or timing, and why NPV is the better guide: it measures value created.",
     "difficulty": "easy"
   },
   {
@@ -851,6 +1162,12 @@
       "LPs compare IRRs across managers and asset classes",
       "MOIC reported too: IRR can hide dollars made"
     ],
+    "framework": [
+      "Explain the fit: capital is committed for limited periods, so an annualized return is the natural yardstick.",
+      "Add the fund mechanics: hurdle rates and carry are measured in IRR.",
+      "Close with LP comparisons and why MOIC is reported alongside."
+    ],
+    "coachTip": "Mention that hurdle rates and carried interest are measured in IRR. It shows the focus is built into how the fund gets paid, not just a preference.",
     "difficulty": "easy"
   },
   {
@@ -865,6 +1182,12 @@
       "2.0x in 2 years ≈ 41%; 3.0x in 5 years ≈ 25%",
       "Sponsors weigh this trade-off in timing the sale"
     ],
+    "framework": [
+      "Answer first: an earlier exit usually raises IRR and lowers MOIC.",
+      "Explain why: less time to grow and pay down debt.",
+      "Give the example, 2.0x in two years versus 3.0x in five, and close with the sponsor's trade-off."
+    ],
+    "coachTip": "Use the numbers: 2.0x in two years is about 41%, 3.0x in five about 25%. They show a higher IRR can return fewer dollars.",
     "difficulty": "hard"
   },
   {
@@ -879,6 +1202,12 @@
       "CAGR ignores income received along the way",
       "IRR captures the interim cash flows"
     ],
+    "framework": [
+      "Give both answers first: IRR of 10%, CAGR of 0%.",
+      "Explain the IRR through the par bond analogy.",
+      "Close with the lesson: CAGR ignores the income received along the way."
+    ],
+    "coachTip": "Use the par bond analogy. It makes the 10% IRR obvious and shows why a 0% CAGR misses the coupons.",
     "difficulty": "medium"
   },
   {
@@ -893,6 +1222,12 @@
       "Compound inflows to end, discount outflows to start",
       "Gives one unique, more realistic answer"
     ],
+    "framework": [
+      "Say what it fixes: the reinvestment assumption and multiple IRRs.",
+      "Explain the mechanics: compound inflows to the end at a set rate, discount outflows to the start.",
+      "Close with the result: one unique, more realistic answer."
+    ],
+    "coachTip": "Name the flaw it fixes: standard IRR assumes interim cash is reinvested at the IRR itself, which overstates returns on high-IRR projects.",
     "difficulty": "hard"
   },
   {
@@ -907,6 +1242,12 @@
       "5% historical vs 15% projected needs a clear reason",
       "Also used in comps to compare multiples with growth"
     ],
+    "framework": [
+      "Say it's a quick check on projections.",
+      "Compare projected CAGR with history, peers and the industry.",
+      "Give the 5% versus 15% example, and close with its use in comps."
+    ],
+    "coachTip": "Use the gap example: 5% historical against a 15% projected CAGR needs a clear reason. That's how CAGR actually gets used in a model review.",
     "difficulty": "easy"
   },
   {
@@ -921,6 +1262,12 @@
       "Average ignores compounding; declines hit a larger base",
       "More volatile growth widens the gap"
     ],
+    "framework": [
+      "Give both answers first: CAGR about 5.9%, simple average 6.7%.",
+      "Show the math: 1.10 times 1.20 times 0.90 is 1.188, then take the cube root.",
+      "Close with why they differ: compounding, and a decline hitting a larger base."
+    ],
+    "coachTip": "Explain the gap, not just the numbers. A 10% decline after gains applies to a bigger base, so it costs more than the arithmetic average shows.",
     "difficulty": "medium"
   },
   {
@@ -935,6 +1282,58 @@
       "No rate sets NPV to zero",
       "No money in means no return to calculate"
     ],
+    "coachTip": "Answer no, then explain it through NPV: with only positive flows, NPV is positive at every rate, so no rate makes it zero.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-theory-069",
+    "number": "VAL-231",
+    "lesson": "val-cft-3",
+    "q": "How would you decide whether to approve a capital project? Compare payback period, NPV and IRR.",
+    "variants": [
+      "What's the difference between payback, NPV and IRR when evaluating a capex project?",
+      "Why is payback period a weaker decision rule than NPV?",
+      "A project's IRR beats the hurdle rate. Is that enough to approve it?"
+    ],
+    "a": "I'd lead with NPV. You discount the project's expected cash flows at the hurdle rate, usually WACC adjusted for the project's risk, and subtract the investment. A positive NPV means the project creates value.\nIRR is the rate that makes NPV zero, so you accept if it's above the hurdle rate. It's easy to communicate, but it can mislead when ranking projects of different size or timing.\nPayback is how many years it takes to earn back the investment. It's simple and shows how long capital is at risk, but it ignores the time value of money and any cash after the payback date.\nSo NPV makes the decision, and IRR and payback are supporting checks.",
+    "keyPoints": [
+      "NPV at the hurdle rate: positive means value created",
+      "Accept if IRR beats the hurdle; can mislead when ranking projects",
+      "Payback ignores time value and cash after payback",
+      "NPV decides; IRR and payback are supporting checks"
+    ],
+    "framework": [
+      "Lead with NPV: discount at the risk-adjusted hurdle rate and subtract the investment.",
+      "Cover IRR: accept above the hurdle, but it can mislead when ranking projects.",
+      "Cover payback: simple, but ignores time value and later cash.",
+      "Close with the hierarchy: NPV decides, IRR and payback support."
+    ],
+    "coachTip": "Rank the three instead of describing them equally. Saying NPV makes the decision and naming each other method's flaw shows judgment.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-theory-070",
+    "number": "VAL-232",
+    "lesson": "val-cft-1",
+    "q": "Which company is worth more: one with $100 of assets or one with $200 of assets?",
+    "variants": [
+      "Company A has $100 of assets and Company B has $200. Which one is more valuable?",
+      "Does a company with twice the assets have to be worth more?",
+      "Why isn't a company's value just the value of its assets?"
+    ],
+    "a": "You can't tell from the assets alone. A company is worth the present value of the cash flows it generates, adjusted for risk, not the size of its balance sheet.\nIf the $100 company earns a 30% return on its assets and the $200 company earns 5%, below its cost of capital, the smaller company is likely worth more. The bigger one is destroying value with its capital.\nBook assets are also recorded at historical cost and leave out internally built intangibles like brand or software.\nAssets matter most in a liquidation, or for banks where the balance sheet is the business. Otherwise I'd ask about returns, growth and risk.",
+    "keyPoints": [
+      "Can't tell from asset size alone",
+      "Value is PV of cash flows and risk, not balance sheet size",
+      "Higher return on assets can make the smaller one worth more",
+      "Watch out: book assets are historical cost and miss intangibles"
+    ],
+    "framework": [
+      "Answer first: you can't tell from assets alone.",
+      "Explain that value is the PV of cash flows and risk, with the 30% versus 5% return example.",
+      "Add the book-value caveats, and close with when assets do matter."
+    ],
+    "coachTip": "Don't take the bait on size. Pivoting to returns on those assets, and showing the smaller company can be worth more, is the whole point.",
     "difficulty": "easy"
   }
 ]

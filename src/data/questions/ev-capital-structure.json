@@ -11,6 +11,13 @@
       "Equity holders are residual claimants, bearing the most risk",
       "After-tax cost of debt is almost always below cost of equity"
     ],
+    "framework": [
+      "Say up front that there are three reasons.",
+      "Give the tax reason first: interest is deductible, so the after-tax cost is below the stated rate.",
+      "Then give the risk reasons: lenders rank ahead with contractual payments, while equity holders are residual claimants.",
+      "Close by saying the after-tax cost of debt is almost always below the cost of equity."
+    ],
+    "coachTip": "Most candidates stop at the tax deduction. Adding seniority and the residual claim shows you know debt is cheaper even before taxes, because lenders take less risk.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +32,12 @@
       "Example: $100m at 6% = $6m interest, × 25% = $1.5m saved",
       "After-tax cost = 6% × (1 − 25%) = 4.5%"
     ],
+    "framework": [
+      "Define it in one line: the taxes saved by deducting interest.",
+      "Give the formula: interest expense times the tax rate.",
+      "Run the $100 million at 6% example through to the 4.5% after-tax cost."
+    ],
+    "coachTip": "The number is what makes this answer. Walk through $6 million of interest saving $1.5 million of tax, then convert it to a 4.5% after-tax rate.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +52,13 @@
       "Only realistic option without stable cash flows",
       "Trade-offs: more expensive, dilutive, no tax shield"
     ],
+    "framework": [
+      "Lead with the biggest advantage: no required payments, so no default risk.",
+      "Add the flexibility points: no covenants and borrowing capacity kept for later.",
+      "Say who needs it most: companies without stable cash flows.",
+      "Close with the trade-offs: higher cost, dilution, no tax shield."
+    ],
+    "coachTip": "End with the costs of equity. A one-sided answer sounds like you think equity is free; naming dilution and the missing tax shield shows balance.",
     "difficulty": "easy"
   },
   {
@@ -53,6 +73,13 @@
       "Coverage: EBITDA/interest or EBIT/interest; fixed charge coverage; FCF/debt",
       "Acceptable levels depend on industry and cash flow stability"
     ],
+    "framework": [
+      "Define debt/EBITDA as years of EBITDA needed to repay the debt.",
+      "Mention net debt/EBITDA, which nets out cash.",
+      "Move to coverage: EBITDA or EBIT over interest, fixed charge coverage, and FCF to debt.",
+      "Close by saying acceptable levels depend on the industry."
+    ],
+    "coachTip": "Separate the two questions lenders ask: how much debt there is (leverage) and whether earnings cover the interest (coverage). Naming both families shows you think like a credit analyst.",
     "difficulty": "easy"
   },
   {
@@ -67,6 +94,12 @@
       "Incurrence: restrict actions like new debt, dividends, asset sales",
       "Limit acquisitions and buybacks; a breach can trigger default"
     ],
+    "framework": [
+      "Define covenants as loan or bond terms that protect lenders.",
+      "Split them into maintenance tests and incurrence restrictions, with an example of each.",
+      "Close with the impact: blocked acquisitions, buybacks or borrowing, and default on a breach."
+    ],
+    "coachTip": "Make the maintenance versus incurrence split early. It turns a vague 'they restrict the company' answer into one that shows you know how covenants actually work.",
     "difficulty": "easy"
   },
   {
@@ -81,6 +114,13 @@
       "Cost of equity via CAPM: risk-free rate + beta × equity risk premium",
       "Cost of equity isn't observable, so it's more of an estimate"
     ],
+    "framework": [
+      "Start with cost of debt: the yield on existing bonds or the rate at its credit rating.",
+      "Tax-effect it: multiply by (1 - tax rate).",
+      "Give cost of equity via CAPM: risk-free rate plus beta times the equity risk premium.",
+      "Close by noting cost of equity is an estimate because it can't be observed."
+    ],
+    "coachTip": "Say the cost of debt is the current market rate, not the coupon on old debt. Then contrast it with cost of equity, which you can only estimate.",
     "difficulty": "easy"
   },
   {
@@ -95,6 +135,12 @@
       "Asymmetry makes debt cheaper after tax",
       "Foundation of trade-off theory: tax shield vs distress costs"
     ],
+    "framework": [
+      "Explain the tax treatment: interest is a business expense, dividends are a distribution of after-tax profit.",
+      "Say what that does: debt becomes cheaper after tax.",
+      "Close by tying it to trade-off theory: the tax shield against distress costs."
+    ],
+    "coachTip": "The 'why it matters' half is where you score. Connect the deduction to trade-off theory, where the tax shield pushes toward debt and distress costs limit it.",
     "difficulty": "easy"
   },
   {
@@ -109,6 +155,13 @@
       "Restrictive covenants and no cushion for downturns",
       "Optimal structure is well below 100% debt"
     ],
+    "framework": [
+      "Concede the premise: debt is cheaper.",
+      "Explain that more debt raises the cost of equity first, then the cost of debt.",
+      "Add financial distress costs, covenants and the lack of a cushion.",
+      "Close with the optimal structure: well below 100% debt."
+    ],
+    "coachTip": "Show that cheap debt makes the remaining equity more expensive. That's the insight; distress costs alone sound like a list, the rising cost of equity shows you understand WACC.",
     "difficulty": "medium"
   },
   {
@@ -123,6 +176,13 @@
       "Estimate cost of debt from the implied credit rating",
       "Sanity-check vs peers, rating targets, cash flow stability, flexibility"
     ],
+    "framework": [
+      "Define it: the debt and equity mix that minimizes WACC and maximizes value.",
+      "Explain the method: relever beta and estimate the cost of debt from the implied rating at each leverage level.",
+      "Find where WACC bottoms out.",
+      "Close with the sanity checks: peers, rating targets, cash flow stability, flexibility."
+    ],
+    "coachTip": "Give an actual method, not just the definition. Relevering beta and repricing debt at each leverage level shows you could build the analysis.",
     "difficulty": "medium"
   },
   {
@@ -137,6 +197,12 @@
       "Cyclicals like commodities and autos: lower leverage",
       "High-growth tech and biotech: little debt, intangible assets"
     ],
+    "framework": [
+      "State the principle: stable cash flows and hard assets support more debt.",
+      "Give the high-leverage sectors: utilities, infrastructure, staples, real estate.",
+      "Contrast with cyclicals, then with high-growth tech and biotech."
+    ],
+    "coachTip": "Lead with the two drivers, cash flow stability and collateral, then use sectors as examples. Listing sectors without the reason sounds memorized.",
     "difficulty": "medium"
   },
   {
@@ -151,6 +217,13 @@
       "Example: 6% pre-tax = 4.5% after tax vs 15x P/E = ~6.7%",
       "Watch out: EPS accretion isn't value creation; debt adds risk"
     ],
+    "framework": [
+      "Frame it as a cost comparison: after-tax interest rate versus earnings yield.",
+      "Define earnings yield as the inverse of P/E.",
+      "Run the example: 4.5% after-tax debt versus a 6.7% yield at 15x.",
+      "Close with the caveat: accretion isn't value creation."
+    ],
+    "coachTip": "Turn the P/E into an earnings yield so both costs are in percentages. Then flag that debt adds risk EPS doesn't capture, which separates you from a formula answer.",
     "difficulty": "medium"
   },
   {
@@ -165,6 +238,13 @@
       "Levered beta = unlevered beta × [1 + (1 − t) × D/E]",
       "Partly offsets the WACC benefit of cheap debt"
     ],
+    "framework": [
+      "Answer first: cost of equity rises with leverage.",
+      "Explain why: shareholders bear more risk on a smaller equity base.",
+      "Give the levered beta formula.",
+      "Close with the effect on WACC: it partly offsets the benefit of cheap debt."
+    ],
+    "coachTip": "Back the intuition with the levered beta formula. Being able to write beta x [1 + (1 - t) x D/E] shows you can put the idea into a model.",
     "difficulty": "easy"
   },
   {
@@ -179,6 +259,13 @@
       "With corporate taxes, debt adds value via the tax shield",
       "Shows where capital structure really matters: taxes, distress, agency, signaling"
     ],
+    "framework": [
+      "State the assumptions: no taxes, bankruptcy costs or information asymmetry.",
+      "Give the result: value doesn't depend on capital structure, because cheaper debt makes equity costlier.",
+      "Add taxes: debt now adds value through the tax shield.",
+      "Close with why it matters: it points to where structure really creates value."
+    ],
+    "coachTip": "Interviewers want the 'why it matters' part. Say MM is a baseline that shows capital structure only matters because of taxes, distress, agency and signaling.",
     "difficulty": "medium"
   },
   {
@@ -193,6 +280,13 @@
       "Equity issuance signals the stock may be overvalued",
       "Explains why profitable firms often carry little debt"
     ],
+    "framework": [
+      "Give the order: internal cash, then debt, then equity last.",
+      "Explain the driver: information asymmetry.",
+      "Say what equity issuance signals: management thinks the stock may be overvalued.",
+      "Close with what it explains: profitable firms often carry little debt."
+    ],
+    "coachTip": "The order is easy; the reason is what counts. Tie it to information asymmetry and the overvaluation signal of an equity issue.",
     "difficulty": "easy"
   },
   {
@@ -207,6 +301,13 @@
       "Few taxable profits, so tax shield is worth little",
       "Needs flexibility; high share price makes equity cheap"
     ],
+    "framework": [
+      "Start with cash flows: volatile or negative, so they can't service fixed interest.",
+      "Add the asset point: intangibles give lenders little collateral.",
+      "Add the tax point: few taxable profits, so the shield is worth little.",
+      "Close with flexibility and a high share price making equity cheap."
+    ],
+    "coachTip": "Mention the tax shield point. Saying debt's main advantage barely applies to a company with no taxable profit shows you understand why debt is cheap in the first place.",
     "difficulty": "medium"
   },
   {
@@ -221,6 +322,13 @@
       "Take median or average unlevered beta as business risk",
       "Relever at target's D/E, then use in CAPM"
     ],
+    "framework": [
+      "Start with the comps' observed levered betas.",
+      "Unlever each one using its own D/E and tax rate.",
+      "Take the median or average as the industry's business risk.",
+      "Relever at the target's D/E and plug it into CAPM."
+    ],
+    "coachTip": "Explain why you unlever: to strip out each comp's capital structure and isolate business risk. Then stress that you relever at the target's own D/E.",
     "difficulty": "hard"
   },
   {
@@ -235,6 +343,12 @@
       "Cost of debt rises as credit quality weakens",
       "U-shaped curve; bottom is the optimal capital structure"
     ],
+    "framework": [
+      "Describe low leverage: cheap after-tax debt replaces expensive equity, so WACC falls.",
+      "Describe higher leverage: the cost of equity climbs faster and the cost of debt rises.",
+      "Close with the U-shaped curve and the optimum at its bottom."
+    ],
+    "coachTip": "Explain it as two phases. Saying both the cost of equity and the cost of debt rise at high leverage is what explains the turn upward.",
     "difficulty": "medium"
   },
   {
@@ -249,6 +363,13 @@
       "Underinvestment: gains from projects go to creditors",
       "Rise with leverage and offset the tax shield"
     ],
+    "framework": [
+      "Give the direct costs: legal, advisory and administrative fees.",
+      "Give the indirect costs, which are usually larger: customers, suppliers and employees leave.",
+      "Add underinvestment.",
+      "Close with why it matters: rising distress costs offset the tax shield."
+    ],
+    "coachTip": "Say the indirect costs are usually bigger than the legal bills. That shows you know distress hurts the business long before any bankruptcy filing.",
     "difficulty": "medium"
   },
   {
@@ -263,6 +384,13 @@
       "Shareholders vs creditors: asset substitution, underinvestment",
       "Lenders protect themselves with covenants and higher rates"
     ],
+    "framework": [
+      "Define agency costs as conflicts of interest between stakeholders.",
+      "Cover managers versus shareholders: debt disciplines excess cash.",
+      "Cover shareholders versus creditors: asset substitution and underinvestment.",
+      "Close with how lenders protect themselves: covenants and higher rates."
+    ],
+    "coachTip": "Name both conflicts and notice that debt plays opposite roles: it helps with managers but creates the creditor conflict. That contrast is the strong answer.",
     "difficulty": "hard"
   },
   {
@@ -277,6 +405,13 @@
       "Preferred stock, then common equity at the bottom",
       "More senior = paid earlier, lower risk, lower cost"
     ],
+    "framework": [
+      "Start at the top: revolver and first-lien term loans.",
+      "Move down: second lien, senior unsecured notes, subordinated or mezzanine debt.",
+      "Finish the stack: preferred stock, then common equity.",
+      "Close with the rule: more senior means paid earlier, lower risk, lower cost."
+    ],
+    "coachTip": "Keep strict top-to-bottom order and end with the risk and cost pattern. The closing rule shows you understand why the stack is ordered, not just what's in it.",
     "difficulty": "easy"
   },
   {
@@ -291,6 +426,7 @@
       "Unsecured: general claim only, ranks behind secured",
       "Unsecured carries a higher interest rate"
     ],
+    "coachTip": "Anchor the answer on recovery in default: secured lenders take their collateral first, unsecured lenders get a general claim behind them. The rate difference follows from that.",
     "difficulty": "easy"
   },
   {
@@ -305,6 +441,13 @@
       "Secured, senior unsecured, subordinated, preferred, common",
       "Negotiated restructurings sometimes deviate from strict priority"
     ],
+    "framework": [
+      "Define seniority as the payment order in liquidation or restructuring.",
+      "Name the absolute priority rule.",
+      "Run the order: secured, senior unsecured, subordinated, preferred, common.",
+      "Close with the caveat that negotiated deals sometimes deviate."
+    ],
+    "coachTip": "Name the absolute priority rule, then say real restructurings sometimes bend it. That caveat shows you know how deals actually get done.",
     "difficulty": "easy"
   },
   {
@@ -319,6 +462,13 @@
       "Lenders get a higher rate for deferring payment",
       "Common in mezzanine and holdco notes; balance compounds"
     ],
+    "framework": [
+      "Define PIK: interest added to principal instead of paid in cash.",
+      "Give the borrower's reason: it preserves cash.",
+      "Give the lender's reason: a higher rate.",
+      "Close with where it shows up and the compounding balance."
+    ],
+    "coachTip": "Answer both sides of the question. The trade is cash today for a higher rate, and the compounding balance is the risk you should flag.",
     "difficulty": "easy"
   },
   {
@@ -333,6 +483,7 @@
       "Unlimited upside compensates for the risk",
       "Highest required return: cost of equity tops the stack"
     ],
+    "coachTip": "Lead with 'residual claimant.' Then pair the downside, paid last and wiped out first, with the unlimited upside that justifies the highest required return.",
     "difficulty": "easy"
   },
   {
@@ -347,6 +498,12 @@
       "Subordinated lenders may recover little or nothing",
       "Sub debt demands higher coupons, sometimes warrants"
     ],
+    "framework": [
+      "Start with senior debt: repaid first and often secured, so higher recovery.",
+      "Contrast subordinated debt: paid only after seniors, so it may recover nothing.",
+      "Close with pricing: higher coupons and sometimes warrants down the stack."
+    ],
+    "coachTip": "Frame it as expected recovery. The rate is compensation for expected loss, so link seniority to recovery before you mention coupons.",
     "difficulty": "medium"
   },
   {
@@ -361,6 +518,12 @@
       "High-yield bonds: unsecured, fixed-rate, bullet maturity",
       "Bonds have incurrence covenants and call protection; LBOs use both"
     ],
+    "framework": [
+      "Describe bank loans: senior secured, floating rate, prepayable, amortizing, maintenance covenants.",
+      "Describe high-yield bonds: unsecured, fixed rate, bullet, incurrence covenants, call protection.",
+      "Close with the trade-off and that LBOs often use both."
+    ],
+    "coachTip": "Compare them on the same features in the same order: security, rate, repayment, covenants, prepayment. A side-by-side comparison is much easier to follow than two separate lists.",
     "difficulty": "medium"
   },
   {
@@ -375,6 +538,13 @@
       "Returns: cash interest, PIK, warrants; mid-teens or higher",
       "Common in LBOs; cheaper than equity, pricier than senior debt"
     ],
+    "framework": [
+      "Place it: between senior debt and equity.",
+      "Say what it is: subordinated unsecured debt or preferred equity.",
+      "Explain why it's used and how it's paid: cash interest, PIK and warrants.",
+      "Close with its cost relative to senior debt and equity."
+    ],
+    "coachTip": "Explain the gap it fills: more capital than senior lenders will provide without issuing equity. Then give the mid-teens return to show you know what it costs.",
     "difficulty": "medium"
   },
   {
@@ -389,6 +559,13 @@
       "Top of the stack: senior secured, often first-lien",
       "Interest on drawn amounts, commitment fee on undrawn"
     ],
+    "framework": [
+      "Define it: a line of credit you draw, repay and redraw up to a limit.",
+      "Say what it's for: working capital and liquidity.",
+      "Place it at the top of the stack as senior secured debt.",
+      "Close with pricing: interest on drawn amounts, a commitment fee on undrawn."
+    ],
+    "coachTip": "Mention the commitment fee on the undrawn portion. It's the detail that shows you know how a revolver is priced, not just what it is.",
     "difficulty": "easy"
   },
   {
@@ -403,6 +580,12 @@
       "Incurrence: tested only when taking an action like new debt",
       "Bank loans: maintenance; high-yield bonds and cov-lite: incurrence"
     ],
+    "framework": [
+      "Define maintenance covenants: tested regularly, and a breach is a default even with no action.",
+      "Define incurrence covenants: tested only when the company takes an action.",
+      "Close with where each shows up: bank loans versus high-yield bonds and cov-lite."
+    ],
+    "coachTip": "The sharpest point is that you can breach a maintenance covenant just by having a bad quarter. Incurrence covenants only bite when you act.",
     "difficulty": "medium"
   },
   {
@@ -417,6 +600,12 @@
       "TLB: institutional investors like CLOs, longer maturity",
       "TLB: ~1% amortization, bullet, higher spread; common in LBOs"
     ],
+    "framework": [
+      "Describe the Term Loan A: banks, about five years, meaningful amortization, lower rate.",
+      "Describe the Term Loan B: institutional investors, longer, about 1% amortization, higher spread.",
+      "Close with why LBOs prefer TLBs: lower required cash payments."
+    ],
+    "coachTip": "Compare them on holder, maturity, amortization and price. Ending with why sponsors prefer the TLB shows you know why the difference matters.",
     "difficulty": "medium"
   },
   {
@@ -431,6 +620,13 @@
       "Callable bond above par: YTW often yield to first call",
       "High-yield investors focus on YTW: more conservative"
     ],
+    "framework": [
+      "Define yield to maturity.",
+      "Define yield to worst as the lowest yield across all redemption dates.",
+      "Give the callable bond above par example.",
+      "Close with why high-yield investors focus on yield to worst."
+    ],
+    "coachTip": "Explain why the issuer's call option matters. A bond above par is likely to be called, so yield to worst is the realistic, conservative number.",
     "difficulty": "medium"
   },
   {
@@ -445,6 +641,12 @@
       "Still ahead of unsecured creditors and equity",
       "Borrowers get more secured debt than first-lien alone allows"
     ],
+    "framework": [
+      "Answer first: a higher interest rate for more risk.",
+      "Place it: shares collateral but is repaid after first lien, still ahead of unsecured debt and equity.",
+      "Close with the borrower's side: more secured borrowing than first lien alone allows."
+    ],
+    "coachTip": "Call it a middle ground: more yield than first lien, more protection than unsecured. Adding the borrower's reason rounds out the answer.",
     "difficulty": "medium"
   },
   {
@@ -459,6 +661,13 @@
       "Senior unsecured: $200m of $300m, 67%; sub notes and equity: $0",
       "Unsecured notes are the fulcrum security"
     ],
+    "framework": [
+      "State the rule: pay strictly in order of seniority.",
+      "Pay the senior secured $300 million in full, leaving $200 million.",
+      "Give the unsecured notes the $200 million, a 67% recovery, and zero to the sub notes and equity.",
+      "Close by naming the unsecured notes as the fulcrum security."
+    ],
+    "coachTip": "Keep a running balance out loud as you go down the stack. Naming the fulcrum security at the end shows you see where this leads in a restructuring.",
     "difficulty": "hard"
   },
   {
@@ -473,6 +682,12 @@
       "Usually converts into most of the reorganized equity",
       "Distressed investors target it to control the restructuring"
     ],
+    "framework": [
+      "Define it: the most senior class not fully covered by value.",
+      "Say what happens above and below it.",
+      "Close with why it matters: it converts into most of the new equity, so distressed investors target it."
+    ],
+    "coachTip": "Explain why it's called the fulcrum: it's where value runs out. Then say why it matters, which is control of the restructuring.",
     "difficulty": "hard"
   },
   {
@@ -487,6 +702,12 @@
       "Speed, simplicity, certainty; common in middle-market LBOs",
       "Lenders may split into first-out and last-out behind the scenes"
     ],
+    "framework": [
+      "Define it: senior and subordinated debt in one loan with one blended rate.",
+      "Give the borrower's reasons: speed, simplicity, certainty, especially in middle-market LBOs.",
+      "Close with pricing and the first-out and last-out split behind the scenes."
+    ],
+    "coachTip": "Mention the agreement among lenders splitting it into first-out and last-out pieces. It shows you know the single tranche is simple only from the borrower's side.",
     "difficulty": "hard"
   },
   {
@@ -501,6 +722,12 @@
       "Or majority amendment to issue super-senior debt",
       "Seniority depends on documents; weak covenants enable it"
     ],
+    "framework": [
+      "Define priming: new debt that ranks ahead of existing lenders.",
+      "Give the two methods: moving assets to unrestricted subsidiaries and majority amendments for super-senior debt.",
+      "Close with why it matters: seniority depends on the documents."
+    ],
+    "coachTip": "The line that lands is 'seniority depends on the documents, not the label.' Name at least one real method so it doesn't stay abstract.",
     "difficulty": "hard"
   },
   {
@@ -515,6 +742,12 @@
       "Covers voting rights in bankruptcy",
       "Determines what junior lenders can actually do in distress"
     ],
+    "framework": [
+      "Define it: the rights between creditor groups sharing collateral.",
+      "List what it covers: payment priority, enforcement, standstills, voting.",
+      "Close with why it matters, using the second-lien example."
+    ],
+    "coachTip": "Make it concrete. The point is what junior lenders can actually do in distress, and the second-lien example shows how that hits their recovery.",
     "difficulty": "hard"
   },
   {
@@ -529,6 +762,12 @@
       "Or hold cash for flexibility",
       "Reinvest only if returns exceed the cost of capital"
     ],
+    "framework": [
+      "Say there are five main options, plus holding the cash.",
+      "List them: reinvest, acquire, pay down debt, pay dividends, buy back shares.",
+      "Close with the decision rule: reinvest only if returns beat the cost of capital."
+    ],
+    "coachTip": "The list is the easy part. End with the decision rule, returns versus cost of capital, so it sounds like judgment and not a memorized menu.",
     "difficulty": "easy"
   },
   {
@@ -543,6 +782,13 @@
       "Attracts income investors; disciplines management",
       "Watch out: cutting a dividend is viewed very negatively"
     ],
+    "framework": [
+      "Lead with the core reason: returning cash when reinvestment options are limited.",
+      "Add the signal: a regular dividend shows confidence in stable cash flows.",
+      "Add income investors and management discipline.",
+      "Close with who typically pays them."
+    ],
+    "coachTip": "Mention that cutting a dividend is punished. It explains why a regular dividend is such a strong signal of confidence.",
     "difficulty": "easy"
   },
   {
@@ -557,6 +803,7 @@
       "High (70%+) for mature firms; low or zero for growth",
       "Above 100% may not be sustainable"
     ],
+    "coachTip": "Give the formula, then interpret the range: high for mature firms, low for growth firms, and above 100% as a warning sign. The interpretation is what they're testing.",
     "difficulty": "easy"
   },
   {
@@ -571,6 +818,7 @@
       "Special creates no expectation of future payments",
       "Cutting a regular dividend is a negative signal"
     ],
+    "coachTip": "Focus on expectations. A regular dividend creates one and cutting it hurts; a special dividend explicitly doesn't, which is why it gives management flexibility.",
     "difficulty": "easy"
   },
   {
@@ -585,6 +833,12 @@
       "Key comparison: ROIC vs WACC",
       "Above WACC: reinvest; below: return capital"
     ],
+    "framework": [
+      "Define ROIC: NOPAT divided by invested capital.",
+      "Say what it measures: how efficiently capital becomes profit.",
+      "Close with the decision rule: compare ROIC with WACC."
+    ],
+    "coachTip": "Get to ROIC versus WACC quickly. That comparison is why ROIC matters for capital allocation, and it's what the question is really asking.",
     "difficulty": "easy"
   },
   {
@@ -599,6 +853,13 @@
       "Dividends: stable cash flows, income-focused holders",
       "Watch out: buybacks only help if shares are bought at a fair or cheap price"
     ],
+    "framework": [
+      "Say it depends, then give the case for buybacks: flexibility, tax efficiency, signaling, EPS.",
+      "Give the case for dividends: stable cash flows and income-focused holders.",
+      "Note that both return the same cash economically.",
+      "Close with the key test: whether shares are bought at a fair or cheap price."
+    ],
+    "coachTip": "End on price. A buyback only helps remaining shareholders if the stock isn't overvalued, and that point separates a strong answer from a list of pros.",
     "difficulty": "medium"
   },
   {
@@ -613,6 +874,13 @@
       "High share price makes equity relatively cheap",
       "Large acquisitions debt can't cover; early-stage growth"
     ],
+    "framework": [
+      "Start with balance sheet reasons: already highly levered, rating or covenant pressure.",
+      "Add cash flow reasons: volatile or negative cash flows can't service debt.",
+      "Add market reasons: a high share price makes equity relatively cheap.",
+      "Close with large acquisitions and early-stage companies."
+    ],
+    "coachTip": "Group your reasons into balance sheet, cash flow and valuation. Grouped reasons sound like a framework; a loose list sounds memorized.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +895,13 @@
       "New share supply pressures the price",
       "Muted or positive if proceeds fund value-creating projects"
     ],
+    "framework": [
+      "Say there are two reasons.",
+      "Give signaling first: managers issue when they think the stock is overvalued.",
+      "Give pricing second: the offering discount and new supply.",
+      "Close with the exception: value-creating uses of proceeds."
+    ],
+    "coachTip": "Lead with signaling and explain the information asymmetry. Dilution alone is the weaker answer, since a fairly priced issue doesn't destroy value.",
     "difficulty": "medium"
   },
   {
@@ -641,6 +916,13 @@
       "$200 buys 10 shares, loses $4 interest: $96 ÷ 90 = $1.07 EPS",
       "Watch out: not always accretive; above 5% cost it's dilutive"
     ],
+    "framework": [
+      "Answer 'not always' and give the test: after-tax cost of cash versus earnings yield.",
+      "Set up the example: $100 net income, 100 shares, $20 price, a 5% earnings yield.",
+      "Run the buyback: lose $4 of interest, $96 over 90 shares is $1.07.",
+      "Close with when it would be dilutive."
+    ],
+    "coachTip": "Give the rule before the numbers. Comparing the after-tax cost of cash with the earnings yield lets the interviewer check your math against a clear test.",
     "difficulty": "medium"
   },
   {
@@ -655,6 +937,13 @@
       "Transfers value to remaining holders and signals confidence",
       "Keep liquidity and credit rating; consider ASR or tender offer"
     ],
+    "framework": [
+      "First check for internal projects or acquisitions above the cost of capital.",
+      "If there are none, choose a buyback and explain why it helps remaining holders.",
+      "Add the guardrails: liquidity and the credit rating.",
+      "Close with execution: an ASR or tender offer if speed matters."
+    ],
+    "coachTip": "Don't jump straight to a buyback. Checking for better internal uses first, then protecting liquidity, is what makes it sound like a CFO's decision.",
     "difficulty": "medium"
   },
   {
@@ -669,6 +958,13 @@
       "Overpaying transfers value to selling shareholders",
       "Value created only if bought below intrinsic value"
     ],
+    "framework": [
+      "Answer no: EPS accretion is accounting, not value.",
+      "Explain why accretion is easy: low-yield cash almost always boosts EPS.",
+      "Say what destroys value: overpaying transfers value to selling shareholders.",
+      "Close with the real test: buying below intrinsic value."
+    ],
+    "coachTip": "Say 'no' in your first word. Then explain that overpaying transfers value to the sellers, which is the idea interviewers are looking for.",
     "difficulty": "medium"
   },
   {
@@ -683,6 +979,12 @@
       "Debt cost high vs alternatives; downturn or refinancing wall ahead",
       "Buybacks fit when balance sheet is conservative and stock cheap"
     ],
+    "framework": [
+      "Give the leverage triggers: high or above target, downgrade or covenant risk.",
+      "Add the cost and timing triggers: expensive debt, a downturn or refinancing wall ahead.",
+      "Close with when buybacks fit instead: a conservative balance sheet and cheap stock."
+    ],
+    "coachTip": "Answer both sides. Saying when buybacks win shows you're comparing two uses of cash, not just listing reasons to cut debt.",
     "difficulty": "medium"
   },
   {
@@ -697,6 +999,13 @@
       "Excess cash beyond good projects: return it",
       "Also weigh flexibility, credit targets, taxes, signaling"
     ],
+    "framework": [
+      "State the test: expected return on investment versus WACC.",
+      "If returns beat WACC, reinvest first.",
+      "If cash exceeds good projects, return the excess.",
+      "Close with the other factors: flexibility, credit targets, taxes, signaling."
+    ],
+    "coachTip": "Make WACC the hurdle in your first sentence. Everything else follows from that one comparison, so lead with it.",
     "difficulty": "medium"
   },
   {
@@ -711,6 +1020,12 @@
       "Weaker credit metrics can trigger a downgrade",
       "Bondholders dislike them; firms size buybacks to rating targets"
     ],
+    "framework": [
+      "Explain the mechanics: less cash or more debt, with no earnings or assets added.",
+      "Say what happens to metrics: net leverage rises, coverage weakens.",
+      "Close with the consequences: downgrade risk, bondholder concerns, and sizing to a rating."
+    ],
+    "coachTip": "Point out that a buyback adds no earnings to offset the leverage. Then mention that companies size buybacks to protect a target rating, which shows real-world awareness.",
     "difficulty": "medium"
   },
   {
@@ -725,6 +1040,13 @@
       "Tender offer: fixed price or range, usually at a premium",
       "Privately negotiated purchases from large holders"
     ],
+    "framework": [
+      "Start with the most common: open-market repurchases.",
+      "Explain the accelerated share repurchase.",
+      "Explain the tender offer.",
+      "Close with privately negotiated purchases."
+    ],
+    "coachTip": "For each method, say what makes it different: timing, speed or price. Contrasting them shows you know when a company would pick one over another.",
     "difficulty": "medium"
   },
   {
@@ -739,6 +1061,12 @@
       "Reduces PE sponsor's equity at risk",
       "Trade-off: higher leverage and distress risk"
     ],
+    "framework": [
+      "Define it: new debt raised to pay a large dividend to the owners.",
+      "Give the PE reasons: earlier cash boosts IRR and reduces equity at risk.",
+      "Close with the trade-off and when they're common."
+    ],
+    "coachTip": "Explain why it boosts IRR: cash comes back earlier. That one link to returns shows you understand a sponsor's motive.",
     "difficulty": "hard"
   },
   {
@@ -753,6 +1081,13 @@
       "Returns cash, signals confidence, disciplines management",
       "Risks: less flexibility, downgrades, overpaying for shares"
     ],
+    "framework": [
+      "Name it: a leveraged recapitalization.",
+      "Give the main reason: an underlevered company lowers WACC with cheaper after-tax debt.",
+      "Add the other benefits: returns cash, signals confidence, disciplines management.",
+      "Close with the risks."
+    ],
+    "coachTip": "Name it a leveraged recap and tie it to being underlevered. The WACC argument is the core; signaling and discipline are supporting points.",
     "difficulty": "hard"
   },
   {
@@ -767,6 +1102,13 @@
       "Non-sellers defer taxes, so buybacks usually more efficient",
       "Tax-exempt investors indifferent; buyback taxes narrow the gap"
     ],
+    "framework": [
+      "Explain dividends: taxed as income for all holders when paid.",
+      "Explain buybacks: only sellers realize a gain, above their cost basis.",
+      "Conclude that buybacks are usually more tax-efficient.",
+      "Close with the exceptions: tax-exempt investors and buyback taxes."
+    ],
+    "coachTip": "The key point is choice: dividends tax every holder, buybacks tax only those who choose to sell. Add the caveat that it depends on the tax regime.",
     "difficulty": "hard"
   },
   {
@@ -781,6 +1123,13 @@
       "Rating targets, covenants, or regulatory capital limits",
       "Stock may be overvalued; too much cash invites activists"
     ],
+    "framework": [
+      "Start with strategic reasons: dry powder and a cushion for downturns.",
+      "Add constraints: trapped overseas cash, ratings, covenants, regulatory capital.",
+      "Add valuation: buybacks destroy value if the stock is overvalued.",
+      "Close with the risk of holding too much: activists."
+    ],
+    "coachTip": "Group the reasons into strategy, constraints and valuation. Ending with activist risk shows you see the other side of hoarding cash.",
     "difficulty": "hard"
   },
   {
@@ -795,6 +1144,12 @@
       "Liquidation preference: face value back before common",
       "Hybrid of debt and equity; limited voting and upside"
     ],
+    "framework": [
+      "Place it: below all debt, ahead of common equity.",
+      "Describe its features: fixed dividend paid before common, and a liquidation preference.",
+      "Close by calling it a hybrid of debt and equity with limited voting and upside."
+    ],
+    "coachTip": "Call it a hybrid and explain both halves: it behaves like debt in its fixed payout and priority, and like equity in its ranking below all lenders.",
     "difficulty": "easy"
   },
   {
@@ -809,6 +1164,13 @@
       "Vs common: no voting dilution; banks use it for regulatory capital",
       "Watch out: dividends aren't tax-deductible, so it costs more than debt"
     ],
+    "framework": [
+      "Compare with debt: a missed dividend doesn't trigger bankruptcy, and it gets partial equity credit.",
+      "Compare with common: no voting dilution and cheaper at a low share price.",
+      "Add the regulatory capital reason for banks and insurers.",
+      "Close with the drawback: no tax deduction."
+    ],
+    "coachTip": "Structure it as two comparisons, versus debt and versus common. Then admit the cost, since non-deductible dividends make it pricier than debt.",
     "difficulty": "easy"
   },
   {
@@ -823,6 +1185,7 @@
       "Sits in the debt layer, senior unsecured or subordinated",
       "Lower coupon in exchange for equity upside"
     ],
+    "coachTip": "Explain the trade investors make: a lower coupon in exchange for equity upside, while the bond protects the downside. That trade is the whole point of the instrument.",
     "difficulty": "easy"
   },
   {
@@ -837,6 +1200,12 @@
       "May gain board seats after unpaid dividends",
       "No upside beyond the dividend unless convertible or participating"
     ],
+    "framework": [
+      "Start with what preferred gets: priority on dividends and in liquidation.",
+      "Then what it usually lacks: voting rights, with the exceptions.",
+      "Close with upside: none beyond the dividend unless convertible or participating."
+    ],
+    "coachTip": "Frame it as a trade: priority in exchange for control and upside. Mention board seats after unpaid dividends to show you know the exception.",
     "difficulty": "easy"
   },
   {
@@ -851,6 +1220,12 @@
       "Attached as an equity kicker to mezzanine or preferred",
       "Upside lets the company pay a lower cash coupon"
     ],
+    "framework": [
+      "Define a warrant: like a call option, issued by the company.",
+      "Explain the difference from traded options: exercise creates new shares.",
+      "Close with why it's attached: an equity kicker that lowers the cash coupon."
+    ],
+    "coachTip": "Say exercise creates new shares, so it's dilutive. That is the difference from a traded option, and many candidates miss it.",
     "difficulty": "easy"
   },
   {
@@ -865,6 +1240,13 @@
       "At liquidation preference, or market value if traded",
       "Watch out: in-the-money convertible preferred goes in diluted shares instead"
     ],
+    "framework": [
+      "Answer first: non-convertible preferred is added, like debt.",
+      "Explain why: it ranks ahead of common and isn't in market cap.",
+      "Say at what value: liquidation preference, or market value if traded.",
+      "Close with the convertible exception."
+    ],
+    "coachTip": "Flag the convertible exception. In-the-money convertible preferred goes into diluted shares, and adding it to the bridge as well would count it twice.",
     "difficulty": "medium"
   },
   {
@@ -879,6 +1261,13 @@
       "Dilution is lower and delayed",
       "Popular with high-growth, volatile stocks"
     ],
+    "framework": [
+      "Compare with straight debt: a lower coupon because of the conversion option.",
+      "Compare with common: effectively sells shares at a premium, so dilution is lower and delayed.",
+      "Say who issues them: high-growth companies with volatile stocks.",
+      "Close with the trade-off: dilution if the stock rises."
+    ],
+    "coachTip": "Answer as two comparisons, against debt and against equity. The point that it sells stock at a premium to today's price is what most candidates leave out.",
     "difficulty": "medium"
   },
   {
@@ -893,6 +1282,12 @@
       "Ranks ahead of common with priority and a preference",
       "Cost sits between after-tax debt and equity"
     ],
+    "framework": [
+      "Explain why it costs more than debt: ranks behind all debt, and no tax deduction.",
+      "Explain why it costs less than common: priority dividends and a liquidation preference.",
+      "Close by placing its cost between the two."
+    ],
+    "coachTip": "Give two reasons on the debt side: seniority and taxes. The missing tax shield is the one candidates forget.",
     "difficulty": "easy"
   },
   {
@@ -907,6 +1302,7 @@
       "Non-cumulative: missed dividends are lost",
       "Non-cumulative is typical for bank regulatory capital"
     ],
+    "coachTip": "Explain arrears: cumulative dividends must be caught up before common gets anything. Mentioning that banks use non-cumulative for regulatory capital shows depth.",
     "difficulty": "easy"
   },
   {
@@ -921,6 +1317,13 @@
       "Example ($10m pref, 20%, $50m exit): $10m vs $10m + 20% × $40m = $18m",
       "Participating is investor-friendly, common in venture"
     ],
+    "framework": [
+      "Define non-participating: the greater of the preference or the as-converted share.",
+      "Define participating: the preference plus a pro rata share of the rest.",
+      "Run the $50 million exit example: $10 million versus $18 million.",
+      "Close with who it favors and where it's common."
+    ],
+    "coachTip": "The example is the answer. Show the same exit giving $10 million versus $18 million, so the 'double dip' is obvious.",
     "difficulty": "medium"
   },
   {
@@ -935,6 +1338,13 @@
       "Example: $1,000 ÷ $50 = 20 shares",
       "At $40 stock: $50 ÷ $40 − 1 = 25% premium"
     ],
+    "framework": [
+      "Define the conversion ratio: face value divided by conversion price.",
+      "Define the conversion premium: conversion price over share price, minus one.",
+      "Run the example: 20 shares and a 25% premium.",
+      "Close with what the premium means: the stock must rise 25% before conversion pays."
+    ],
+    "coachTip": "Finish by interpreting the premium. Saying the stock must rise 25% before converting beats par shows you know what the number means.",
     "difficulty": "medium"
   },
   {
@@ -949,6 +1359,13 @@
       "Convertible preferred: equity, non-deductible dividends, no default",
       "Convertible preferred common in venture and PE deals"
     ],
+    "framework": [
+      "Say what they share: both convert into common.",
+      "Describe the convertible bond: debt, deductible interest, maturity, default risk.",
+      "Describe convertible preferred: equity, non-deductible dividends, often no maturity, no default.",
+      "Close with where convertible preferred is common."
+    ],
+    "coachTip": "Lead with where each sits in the capital structure. Every other difference, taxes, maturity and default, follows from debt versus equity.",
     "difficulty": "medium"
   },
   {
@@ -963,6 +1380,13 @@
       "Cost of preferred = annual dividend ÷ preferred price",
       "Watch out: don't tax-effect preferred; dividends aren't deductible"
     ],
+    "framework": [
+      "Add preferred as its own weight in the capital structure.",
+      "Give the full WACC formula.",
+      "Define the cost of preferred: annual dividend divided by price.",
+      "Close by saying it isn't tax-effected."
+    ],
+    "coachTip": "The trap is tax-effecting preferred like debt. Say plainly that preferred dividends aren't deductible, so its cost goes in as is.",
     "difficulty": "medium"
   },
   {
@@ -977,6 +1401,12 @@
       "Higher coupon, since investors bear equity downside",
       "Rating agencies treat it largely as equity"
     ],
+    "framework": [
+      "Define it: must convert into common at maturity, typically about three years.",
+      "Explain the variable share count and the higher coupon.",
+      "Close with why companies issue them: equity treatment from rating agencies, deferred dilution."
+    ],
+    "coachTip": "Contrast it with a regular convertible: investors bear equity downside, so they get a higher coupon. The rating agency equity treatment is the main reason companies issue them.",
     "difficulty": "medium"
   },
   {
@@ -991,6 +1421,13 @@
       "At $100m: 25% = $25m > $20m, converts and takes $25m",
       "Breakeven exit: $20m ÷ 25% = $80m"
     ],
+    "framework": [
+      "State the rule: the greater of the preference or the as-converted value.",
+      "At $60 million: $15 million as-converted, so take the $20 million preference.",
+      "At $100 million: $25 million as-converted, so convert.",
+      "Close with the $80 million breakeven."
+    ],
+    "coachTip": "State the rule before the math. Finishing with the $80 million breakeven shows you understand the structure, not just the two cases.",
     "difficulty": "hard"
   },
   {
@@ -1005,6 +1442,13 @@
       "Option inputs: price, conversion price, volatility, time, rates",
       "Trades like a bond far below conversion price, equity far above"
     ],
+    "framework": [
+      "Break it into a straight bond plus a call option.",
+      "Value the bond floor: coupons and principal at the straight debt yield.",
+      "Value the option: price, conversion price, volatility, time, rates.",
+      "Close with how it trades at each extreme and the lattice or Monte Carlo models used on real deals."
+    ],
+    "coachTip": "Lead with 'bond plus a call option.' Then describe how it trades like a bond far below the conversion price and like equity far above it.",
     "difficulty": "hard"
   },
   {
@@ -1019,6 +1463,13 @@
       "Rebalance as stock moves, earning from volatility",
       "Main risks: credit, liquidity, borrow costs"
     ],
+    "framework": [
+      "Say the goal: capture mispricing in the conversion option.",
+      "Explain the hedge: short shares by the option's delta.",
+      "Explain the returns: rebalancing earns from volatility, plus coupon and short rebate.",
+      "Close with the main risks: credit, liquidity, borrow costs."
+    ],
+    "coachTip": "Say the fund is betting on volatility, not stock direction. Delta hedging removes the stock bet, and that idea is what the interviewer is checking.",
     "difficulty": "hard"
   },
   {
@@ -1033,6 +1484,12 @@
       "Deep subordination, long or perpetual maturity, deferrable payments",
       "Watch out: call dates or coupon step-ups reduce equity credit"
     ],
+    "framework": [
+      "Say they get partial equity credit, such as 50%.",
+      "Name the features that earn it: subordination, long or perpetual maturity, deferrable payments.",
+      "Close with why companies issue them and what reduces the credit."
+    ],
+    "coachTip": "Tie equity credit to loss absorption. Features that let the instrument absorb losses like equity earn credit; call dates and step-ups take it away.",
     "difficulty": "hard"
   },
   {
@@ -1047,6 +1504,89 @@
       "Criteria: perpetual, non-cumulative, cancel, convert, or write down",
       "Cheaper than common equity, no common dilution"
     ],
+    "framework": [
+      "Start with the requirement: regulators set minimum loss-absorbing capital.",
+      "Explain which hybrids qualify and the criteria they must meet.",
+      "Close with why: cheaper than common equity and no common dilution."
+    ],
+    "coachTip": "Lead with regulation. The answer is about meeting capital rules cheaply, so name additional Tier 1 and the loss-absorption criteria.",
     "difficulty": "medium"
+  },
+  {
+    "id": "ev-capital-structure-077",
+    "number": "EV-152",
+    "lesson": "ev-cs-2",
+    "q": "If Chapter 11 looks likely, where would you expect each tranche of debt and the equity to trade?",
+    "a": "Once a filing looks likely, the securities stop trading on yield and start trading on expected recovery. Senior secured debt that's well covered by asset value trades close to par, maybe in the 90s. The fulcrum security, the first class that isn't fully covered, trades at a real discount that reflects its expected recovery, often paid in new equity, so it might sit around 40 to 70. Junior and subordinated debt below the fulcrum trades at deep discounts, often in the teens or single digits. The equity is likely wiped out, so it trades for pennies, which is pure option value.",
+    "keyPoints": [
+      "Prices converge to expected recovery, not yield",
+      "Well-covered senior secured debt trades near par",
+      "Fulcrum trades at a discount reflecting recovery in new equity",
+      "Watch out: junior debt and equity aren't worth zero yet; they trade on option value"
+    ],
+    "framework": [
+      "Say pricing switches from yield to expected recovery.",
+      "Walk down the stack: senior secured near par, the fulcrum at a real discount.",
+      "Finish with junior debt at deep discounts and equity at pennies.",
+      "Close by noting the bottom of the stack trades on option value."
+    ],
+    "coachTip": "Lead with the shift from yield to recovery. Then explain that junior debt and equity still trade above zero because of option value.",
+    "difficulty": "hard",
+    "variants": [
+      "A company is heading toward bankruptcy. How would you expect its capital structure to be priced?",
+      "Where would the first lien, the unsecured notes, and the stock trade if a filing is imminent?",
+      "How does the market price each layer of the capital stack ahead of a Chapter 11?"
+    ]
+  },
+  {
+    "id": "ev-capital-structure-078",
+    "number": "EV-153",
+    "lesson": "ev-cs-2",
+    "q": "A company's notes mature in a year and its liquidity covers them, but they trade at 60. Why?",
+    "a": "A price of 60 a year from maturity means the market doesn't believe the notes get repaid at par. Usually the liquidity isn't as good as it looks: cash burn may eat it first, the revolver may not be available if a covenant trips, or cash may be trapped at subsidiaries whose creditors are structurally senior to the notes. There's also priming risk, where the company uses loose covenants to move assets or add debt ahead of these notes. And other debt can trigger a filing before the maturity date ever arrives. Investors are pricing a distressed exchange or bankruptcy recovery, not a repayment.",
+    "keyPoints": [
+      "Price of 60 means the market expects a default or distressed exchange",
+      "Liquidity may vanish: cash burn, revolver covenants, trapped cash",
+      "Priming or structural subordination can push the notes down the stack",
+      "Watch out: other debt can force a filing before the notes ever mature"
+    ],
+    "framework": [
+      "Say what 60 means: the market doesn't expect repayment at par.",
+      "Explain why liquidity may not be real: cash burn, revolver covenants, trapped cash.",
+      "Add priming and structural subordination risk.",
+      "Close with other debt forcing a filing before maturity."
+    ],
+    "coachTip": "Challenge the premise. Strong answers question whether the liquidity is really available to these noteholders instead of assuming the market is wrong.",
+    "difficulty": "hard",
+    "variants": [
+      "Why would bonds with a near-term maturity trade at a deep discount if the company has cash to repay them?",
+      "The company can pay off its notes from cash on hand, yet they trade at 60 cents. What is the market telling you?",
+      "How can debt that looks fully covered by liquidity still trade at distressed levels?"
+    ]
+  },
+  {
+    "id": "ev-capital-structure-079",
+    "number": "EV-154",
+    "lesson": "ev-cs-2",
+    "q": "How could a company raise more debt without increasing its cash interest payments?",
+    "a": "There are a few ways. It can use PIK debt, where interest accrues to principal instead of being paid in cash, usually at a higher rate. It can issue convertible bonds, which carry a much lower coupon because investors also get the conversion option. It can issue zero-coupon notes or debt at a deep discount, so the return comes from accreting to face value rather than cash coupons. Secured debt also helps at the margin, since a lower rate means less cash interest per dollar, though it still adds some. The catch is that the true cost doesn't go away: leverage still rises and the balance owed at maturity grows.",
+    "keyPoints": [
+      "PIK debt accrues interest to principal instead of paying cash",
+      "Convertibles carry a low coupon in exchange for the equity option",
+      "Zero-coupon or deep-discount notes return via accretion to face",
+      "Watch out: cash interest stays flat but total leverage and cost still rise"
+    ],
+    "framework": [
+      "List the main tools: PIK debt, convertibles, zero-coupon or deep-discount notes.",
+      "Mention secured debt as a partial help through a lower rate.",
+      "Close with the catch: the true cost and leverage still rise."
+    ],
+    "coachTip": "End with the catch. Showing that cash interest stays flat while the balance owed grows proves you see past the accounting.",
+    "difficulty": "medium",
+    "variants": [
+      "What types of debt let a company borrow more without hurting its cash interest coverage?",
+      "If a company can't afford more cash interest, how could it still raise debt?",
+      "How would you structure new debt for a company that needs to preserve cash flow?"
+    ]
   }
 ]

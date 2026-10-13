@@ -19,6 +19,12 @@
       "Cash flow statement: net income adjusted to net change in cash",
       "Watch out: don't mix up period statements with the point-in-time one"
     ],
+    "framework": [
+      "Give each statement in one line: what it measures and whether it covers a period or a single date.",
+      "Name the identity that holds the balance sheet together: Assets = Liabilities + Equity.",
+      "Close with the cash flow statement: it starts with net income and ends with the net change in cash."
+    ],
+    "coachTip": "Lead with timing: two statements cover a period and one is a snapshot. That one distinction shows you understand them rather than memorized them.",
     "difficulty": "easy"
   },
   {
@@ -40,6 +46,12 @@
       "Ending cash from the CFS becomes balance sheet cash",
       "Watch out: name both net income links, not just one"
     ],
+    "framework": [
+      "Start with net income and its two destinations: the top of the cash flow statement and retained earnings.",
+      "Explain that the cash flow statement adjusts net income for non-cash items and balance sheet changes.",
+      "Finish with ending cash moving to the balance sheet, which is what makes it balance."
+    ],
+    "coachTip": "Follow one number, net income, through all three statements. They're asking for the links, so skip the tour of each statement's line items.",
     "difficulty": "medium"
   },
   {
@@ -60,6 +72,13 @@
       "Still starts from net income, so profitability is visible",
       "Acknowledge the caveat: no full view of assets and liabilities"
     ],
+    "framework": [
+      "Commit to the cash flow statement in your first sentence.",
+      "Give the reason: cash is real and harder to manipulate than accrual earnings.",
+      "Point out it still starts with net income, so you don't lose sight of profitability.",
+      "Name the trade-off you're accepting before they ask."
+    ],
+    "coachTip": "This is a judgment call, so pick one and defend it. Naming the weakness of your own choice comes across as confidence, not hedging.",
     "difficulty": "medium"
   },
   {
@@ -80,6 +99,13 @@
       "Balance sheet changes give working capital, capex, debt, equity flows",
       "Watch out: the CFS alone can't give you balance sheet levels"
     ],
+    "framework": [
+      "Answer first: the income statement and the balance sheet.",
+      "Explain that you can rebuild the cash flow statement from net income plus balance sheet changes.",
+      "Add the condition: you need both the beginning and ending balance sheets.",
+      "Close with why it doesn't work the other way around."
+    ],
+    "coachTip": "The real test is whether you know the cash flow statement comes from the other two. Say \"I can rebuild it\" early, then show how.",
     "difficulty": "medium"
   },
   {
@@ -102,6 +128,12 @@
       "Less interest and other items = pre-tax income",
       "Less taxes = net income; ÷ shares = EPS"
     ],
+    "framework": [
+      "Go top to bottom, starting with revenue.",
+      "Stop at each subtotal: gross profit, operating income, pre-tax income, net income.",
+      "Finish with EPS."
+    ],
+    "coachTip": "Name each subtotal as you reach it. They're the landmarks the interviewer listens for, and they keep you from skipping a line.",
     "difficulty": "easy"
   },
   {
@@ -125,6 +157,12 @@
       "Financing: debt, equity issuance or buybacks, dividends",
       "Sum of the three = net change in cash"
     ],
+    "framework": [
+      "Take the sections in order: operations, investing, financing.",
+      "For each one, give its two or three biggest items.",
+      "Close by saying the three add up to the net change in cash."
+    ],
+    "coachTip": "Keep each section to one sentence with its biggest items. Listing every line sounds memorized; the main drivers show you know what matters.",
     "difficulty": "easy"
   },
   {
@@ -145,6 +183,12 @@
       "Add back non-cash expenses, remove gains, adjust working capital",
       "Makes the income statement link explicit"
     ],
+    "framework": [
+      "Name the indirect method up front.",
+      "Explain that net income is accrual profit and operating cash flow reconciles it to cash.",
+      "Give the three kinds of adjustments: non-cash expenses, non-cash gains, and working capital."
+    ],
+    "coachTip": "Use the word \"reconcile.\" The cash flow statement translates accrual profit into cash, and saying that in one sentence is most of the answer.",
     "difficulty": "easy"
   },
   {
@@ -166,6 +210,13 @@
       "Double-entry: every transaction has two offsetting sides",
       "Assets = Liabilities + Equity by definition"
     ],
+    "framework": [
+      "Lay out the two sides: what the company owns, and who funded it.",
+      "Give two or three examples on each side.",
+      "Explain why it balances: every asset is funded by a creditor or an owner.",
+      "Tie it to double-entry accounting: every transaction has two sides."
+    ],
+    "coachTip": "Explain why it balances with funding, not just the formula. Anyone can recite A = L + E; saying every asset was paid for by someone shows you get it.",
     "difficulty": "easy"
   },
   {
@@ -185,6 +236,13 @@
       "Same operating cash flow total; only presentation differs",
       "Almost all companies use indirect"
     ],
+    "framework": [
+      "Define the direct method with an example, like cash collected from customers.",
+      "Define the indirect method as starting from net income.",
+      "Say the operating cash flow total is the same under both.",
+      "Close with which one companies use and why."
+    ],
+    "coachTip": "What sets a strong answer apart is saying only the presentation differs; the cash total doesn't. Say it plainly.",
     "difficulty": "medium"
   },
   {
@@ -205,6 +263,12 @@
       "BS: cash −$7.50, retained earnings −$7.50",
       "Watch out: after-tax cost is $7.50, not $10"
     ],
+    "framework": [
+      "Income statement first: the pre-tax hit, then the after-tax effect on net income.",
+      "Cash flow statement next: start from the lower net income and check whether anything gets added back.",
+      "Balance sheet last: show both sides moving by the same amount."
+    ],
+    "coachTip": "Always go income statement, cash flow statement, then balance sheet, and end by saying it balances. Interviewers listen for that order to tell you aren’t guessing.",
     "difficulty": "medium"
   },
   {
@@ -226,6 +290,13 @@
       "BS: cash +$100, debt +$100",
       "Later: interest hits net income, principal is a financing outflow"
     ],
+    "framework": [
+      "Income statement first: say nothing changes, because raising debt isn't revenue or an expense.",
+      "Cash flow statement next: financing inflow of $100, so cash is up $100.",
+      "Balance sheet last: cash up $100 against debt up $100, so it balances.",
+      "Close with what happens later: interest hits net income and principal repayment is a financing outflow."
+    ],
+    "coachTip": "Saying \"no income statement impact\" with the reason is the point of the question. Mentioning the later interest and principal effects shows you see the whole life of the debt.",
     "difficulty": "easy"
   },
   {
@@ -247,6 +318,13 @@
       "Heavy capex hits cash now, income later via depreciation",
       "Debt principal and dividends cut cash, not net income"
     ],
+    "framework": [
+      "Answer yes, and say why: net income is an accrual measure, not cash.",
+      "Give the working capital case: growing receivables and inventory absorb cash.",
+      "Add capex: it hits cash now but reaches income only through depreciation.",
+      "Close with financing outflows like debt principal and dividends."
+    ],
+    "coachTip": "Lead with the fast-growing company building receivables and inventory. It's the most common real-world case and shows you understand why profitable companies still run out of cash.",
     "difficulty": "medium"
   },
   {
@@ -267,6 +345,13 @@
       "Working capital can help, e.g. rising deferred revenue",
       "Typical for capital-intensive or acquisitive companies"
     ],
+    "framework": [
+      "Answer yes, and say it's common.",
+      "Explain the main driver: large non-cash charges like D&A, impairments and SBC get added back.",
+      "Add working capital, using deferred revenue at a subscription business as the example.",
+      "Close with the type of company where you see this."
+    ],
+    "coachTip": "Name specific non-cash charges rather than saying \"non-cash items.\" The deferred revenue example is what separates a strong answer, because it shows working capital can produce cash too.",
     "difficulty": "medium"
   },
   {
@@ -286,6 +371,7 @@
       "Income statement and CFS: a period of time",
       "Need beginning and ending balance sheets to bridge them"
     ],
+    "coachTip": "Go one step past the definitions: you need a beginning and ending balance sheet to explain what the other two statements show happened in between. That bridge is what interviewers want to hear.",
     "difficulty": "easy"
   },
   {
@@ -303,6 +389,12 @@
       "FCF funds debt paydown, dividends, buybacks, cash build",
       "Watch out: CFO ignores the reinvestment the business needs"
     ],
+    "framework": [
+      "Define CFO: cash from the core business after working capital, before investment.",
+      "Define FCF as CFO minus capex.",
+      "Close with why FCF matters more: it's the cash available for debt paydown, dividends, buybacks or building cash."
+    ],
+    "coachTip": "The difference is capex, so say it in the first sentence. Then explain that CFO ignores the reinvestment the business needs, which is why investors watch FCF.",
     "difficulty": "medium"
   },
   {
@@ -323,6 +415,12 @@
       "Equipment bought with a note: PP&E and debt both rise",
       "Reclassifications, e.g. long-term debt to current portion"
     ],
+    "framework": [
+      "Answer yes: non-cash moves between balance sheet accounts.",
+      "Give the convertible bond example: debt down, equity up, no cash.",
+      "Add equipment bought with a note, or a reclassification of debt to current."
+    ],
+    "coachTip": "A concrete example carries this answer. The convertible bond converting to stock is the cleanest one: walk through debt down and equity up, and note no cash moves.",
     "difficulty": "hard"
   },
   {
@@ -343,6 +441,13 @@
       "Bonus earned this year, paid next: expense now, cash later",
       "CFS reconciles the timing differences"
     ],
+    "framework": [
+      "Define each: an expense is recognized when incurred, a cash flow when money moves.",
+      "Give an example where cash comes first, like buying a machine.",
+      "Give one where the expense comes first, like a bonus paid next year.",
+      "Close by saying the cash flow statement reconciles the timing."
+    ],
+    "coachTip": "Giving examples in both directions is what makes this answer complete. The machine shows cash before expense, and the accrued bonus shows expense before cash.",
     "difficulty": "medium"
   },
   {
@@ -364,6 +469,13 @@
       "Matches revenue with the costs of generating it",
       "Required for public companies under GAAP and IFRS"
     ],
+    "framework": [
+      "Define accrual: revenue when earned, expenses when incurred, regardless of cash.",
+      "Contrast with cash accounting, which records only when cash moves.",
+      "Explain why: it matches revenue with the costs of generating it.",
+      "Close with the requirement under GAAP and IFRS."
+    ],
+    "coachTip": "The \"why\" is the matching of revenue with its costs, so say that plainly. Stopping at the definition leaves out the half of the question that tests understanding.",
     "difficulty": "easy"
   },
   {
@@ -384,6 +496,7 @@
       "Amount the company expects to be entitled to",
       "Watch out: cash collection is not the trigger"
     ],
+    "coachTip": "Lead with the performance obligation and transfer of control, then say directly that cash collection isn't the trigger. The upfront subscription example makes that distinction concrete.",
     "difficulty": "easy"
   },
   {
@@ -401,6 +514,7 @@
       "Depreciation spreads asset cost over its revenue-producing life",
       "Keeps period margins meaningful"
     ],
+    "coachTip": "Use inventory and COGS as your example: the cost hits when the sale is recognized, not when the inventory was bought. Then link depreciation to the same idea for long-lived assets.",
     "difficulty": "easy"
   },
   {
@@ -422,6 +536,13 @@
       "Current-period costs (salaries, rent, repairs) are expensed",
       "Gray areas like software and R&D have specific rules"
     ],
+    "framework": [
+      "Give the test: capitalize if the benefit extends beyond the current period.",
+      "Explain what happens next: it becomes an asset and is depreciated or amortized.",
+      "Contrast with current-period costs like salaries, rent and routine repairs.",
+      "Close with gray areas like software and R&D."
+    ],
+    "coachTip": "State the test in one sentence, benefit beyond the current period, before any examples. Interviewers want the rule first, then proof you can apply it.",
     "difficulty": "medium"
   },
   {
@@ -439,6 +560,12 @@
       "IFRS allows capitalizing development costs if criteria are met",
       "Result: R&D-heavy firms look less profitable and asset-rich"
     ],
+    "framework": [
+      "Give the reason: under US GAAP, future benefits are too uncertain to measure reliably.",
+      "Note the exceptions, like some internal-use software, and IFRS's treatment of development costs.",
+      "Close with the consequence: R&D-heavy companies look less profitable and asset-rich."
+    ],
+    "coachTip": "Acknowledge the tension in the question: R&D does create value, but it can't be measured reliably upfront. Ending on how this understates R&D-heavy companies shows analytical judgment.",
     "difficulty": "medium"
   },
   {
@@ -458,6 +585,12 @@
       "BS: cash +$1,200; deferred revenue +$1,100, retained earnings +$100",
       "Watch out: don't record the full $1,200 as revenue"
     ],
+    "framework": [
+      "Start with the earned portion: 1/12 of the contract, so $100 of revenue.",
+      "Cash flow statement: $100 of net income plus the $1,100 increase in deferred revenue, so cash is up $1,200.",
+      "Balance sheet: cash up $1,200 against deferred revenue up $1,100 and retained earnings up $100."
+    ],
+    "coachTip": "The trap is recording all $1,200 as revenue. Say early that only $100 is earned, and the deferred revenue liability makes the rest of the walk-through fall into place.",
     "difficulty": "medium"
   },
   {
@@ -477,6 +610,12 @@
       "Prepaid expense: paid, benefit not yet received; an asset",
       "Mirror images: expense before cash vs. cash before expense"
     ],
+    "framework": [
+      "Define the accrued expense: incurred, not yet paid, a liability.",
+      "Define the prepaid expense: paid, benefit not yet received, an asset.",
+      "Close by calling them mirror images: expense before cash versus cash before expense."
+    ],
+    "coachTip": "Give each one an example, like wages owed and insurance paid upfront, and say which side of the balance sheet it sits on. Calling them mirror images ties it together.",
     "difficulty": "easy"
   },
   {
@@ -494,6 +633,13 @@
       "BS: cash +$2.50; accrued +$10, retained earnings −$7.50",
       "Next year: cash and accrued liabilities −$10, no IS impact"
     ],
+    "framework": [
+      "This year on the income statement: opex up $10, net income down $7.50.",
+      "Cash flow statement: add back the $10 increase in accrued expenses, so cash is up $2.50.",
+      "Balance sheet: cash up $2.50, accrued liabilities up $10, retained earnings down $7.50.",
+      "Close with next year: cash and accrued liabilities fall $10, no income statement impact."
+    ],
+    "coachTip": "Explain why cash goes up $2.50: the tax savings arrive now while the bonus cash leaves next year. Candidates who just state the number without that reason sound like they memorized it.",
     "difficulty": "medium"
   },
   {
@@ -511,6 +657,13 @@
       "Prepaid falls $1, added back: no further pre-tax cash impact",
       "Watch out: the cash left at payment, not when expensed"
     ],
+    "framework": [
+      "At payment: no income statement impact; cash down $12, prepaid up $12.",
+      "After one month: $1 of rent expense reduces pre-tax income.",
+      "Cash flow statement: add back the $1 decrease in prepaid, so no further pre-tax cash impact.",
+      "Balance sheet: prepaid down $1 and retained earnings down by the after-tax amount."
+    ],
+    "coachTip": "Make the two moments distinct: the cash left at payment, and the expense arrives month by month. Mixing the two is the common mistake.",
     "difficulty": "medium"
   },
   {
@@ -531,6 +684,12 @@
       "40% of expected costs incurred = 40% of contract revenue",
       "Watch out: relies on cost estimates; overruns force catch-ups"
     ],
+    "framework": [
+      "Say revenue is recognized over time as control transfers.",
+      "Explain the cost-to-cost method with the 40% example.",
+      "Close with the risk: it relies on cost estimates, so overruns force catch-up adjustments."
+    ],
+    "coachTip": "Walk through cost-to-cost with numbers, then name the estimate risk. Pointing out that overruns force margin revisions shows you'd know what to watch in a contractor's filings.",
     "difficulty": "hard"
   },
   {
@@ -551,6 +710,12 @@
       "Frequent revenue recognition policy changes",
       "Net income outpacing operating cash flow; shrinking deferred revenue"
     ],
+    "framework": [
+      "Lead with receivables growing faster than revenue, or rising DSO.",
+      "Add deal-timing signs: big end-of-quarter sales, channel stuffing, bill-and-hold.",
+      "Close with the cash check: net income outpacing operating cash flow, or shrinking deferred revenue."
+    ],
+    "coachTip": "Lead with rising DSO and explain why it matters: sales aren't turning into cash. A list without that reason sounds memorized.",
     "difficulty": "hard"
   },
   {
@@ -571,6 +736,12 @@
       "4. Allocate price by relative standalone selling prices",
       "5. Recognize revenue as each obligation is satisfied"
     ],
+    "framework": [
+      "Go through the five steps in order: contract, performance obligations, price, allocation, recognition.",
+      "Mention variable consideration at step three and standalone selling prices at step four.",
+      "Close with where it matters most: bundled deals like hardware with multi-year support."
+    ],
+    "coachTip": "The order is the answer, so number the steps as you go. Ending with the bundled hardware-plus-support example shows you know why the model exists.",
     "difficulty": "hard"
   },
   {
@@ -591,6 +762,13 @@
       "Operating cash flow improves; outflow moves to investing",
       "Why analysts scrutinize capitalized software and interest"
     ],
+    "framework": [
+      "Start with earnings: the expense moves to future periods, so current earnings look higher.",
+      "Add EBITDA: it's boosted permanently, since D&A sits below EBITDA.",
+      "Add operating cash flow: the outflow moves to investing.",
+      "Close with why analysts scrutinize these policies."
+    ],
+    "coachTip": "The EBITDA point is what separates a strong answer: capitalizing doesn't just shift timing, it lifts EBITDA for good. Say that clearly.",
     "difficulty": "medium"
   },
   {
@@ -608,6 +786,13 @@
       "CFO overstated $100, investing understated $100; total cash same",
       "Asset overstated; later earnings understated as it unwinds"
     ],
+    "framework": [
+      "Income statement: EBITDA overstated by $100, net income by about $100 less depreciation, after tax.",
+      "Cash flow statement: CFO overstated and investing understated by $100, total cash unchanged.",
+      "Balance sheet: the asset is overstated.",
+      "Close with the unwind: later earnings are understated as the asset depreciates."
+    ],
+    "coachTip": "Point out that total cash doesn't change; only its classification does. That, plus the later unwind through depreciation, shows you understand the error over time.",
     "difficulty": "hard"
   },
   {
@@ -627,6 +812,12 @@
       "Collection: cash up, A/R down, no new revenue",
       "Accrual shows the sale in the period it was earned"
     ],
+    "framework": [
+      "Cash accounting: nothing is recorded until the customer pays.",
+      "Accrual accounting: $100 of revenue and $100 of receivables at the sale.",
+      "At collection: cash up, receivables down, no new revenue."
+    ],
+    "coachTip": "Walk through the collection step under accrual and say no new revenue is recorded. That shows you understand receivables just convert to cash.",
     "difficulty": "easy"
   },
   {
@@ -647,6 +838,12 @@
       "Agent: only the commission or fee as revenue",
       "Watch out: profit is the same; revenue and margins differ"
     ],
+    "framework": [
+      "Frame it as principal versus agent: who controls the good before transfer.",
+      "Principal reports the full amount as revenue; agent reports only its fee.",
+      "Close with the effect: profit is the same, but revenue and margins differ a lot."
+    ],
+    "coachTip": "Say that profit is unchanged; only revenue and margins move. A marketplace or travel site example makes the agent case concrete.",
     "difficulty": "hard"
   },
   {
@@ -664,6 +861,7 @@
       "Inventory written down below cost, never written up",
       "Lawsuit losses accrued when probable; gains are not"
     ],
+    "coachTip": "Lead with the asymmetry: losses are recognized when probable, gains only when realized. The inventory write-down that never gets written back up is the clearest example.",
     "difficulty": "easy"
   },
   {
@@ -686,6 +884,12 @@
       "BS: cash +$2.50, PP&E −$10; retained earnings −$7.50",
       "Watch out: the $2.50 is the tax shield, not created cash"
     ],
+    "framework": [
+      "Income statement: operating income down $10, net income down $7.50.",
+      "Cash flow statement: add back the $10 non-cash expense, so cash is up $2.50.",
+      "Balance sheet: cash up $2.50, PP&E down $10, retained earnings down $7.50, so it balances."
+    ],
+    "coachTip": "Call the $2.50 the tax shield. Saying depreciation \"creates\" cash is the mistake interviewers listen for; the cash comes from lower taxes.",
     "difficulty": "easy"
   },
   {
@@ -708,6 +912,12 @@
       "Its only cash effect is the tax shield: D&A × tax rate",
       "Watch out: don't say depreciation \"creates\" cash"
     ],
+    "framework": [
+      "Say depreciation lowers net income but isn't a cash outflow.",
+      "Explain where the cash went: it was spent earlier as capex in investing.",
+      "Close with its only cash effect: the tax shield, D&A times the tax rate."
+    ],
+    "coachTip": "Mention that the cash already left as capex. That shows you know where the money went, and it keeps you from implying depreciation generates cash.",
     "difficulty": "easy"
   },
   {
@@ -728,6 +938,13 @@
       "Add back $10: cash +$2.50; PP&E −$10",
       "Assets −$7.50 matched by retained earnings −$7.50"
     ],
+    "framework": [
+      "At purchase: no income statement impact; investing cash down $100, PP&E up $100.",
+      "After one year: $10 of depreciation cuts net income by $7.50.",
+      "Cash flow statement: add back $10, so cash is up $2.50.",
+      "Balance sheet: assets down $7.50, matched by retained earnings down $7.50."
+    ],
+    "coachTip": "Treat it as two separate walk-throughs and say so. At purchase, total assets don't change; only the mix shifts from cash to PP&E.",
     "difficulty": "easy"
   },
   {
@@ -745,6 +962,13 @@
       "Maintenance is recurring; growth is discretionary, should earn returns",
       "Companies rarely disclose the split; analysts estimate it"
     ],
+    "framework": [
+      "Define maintenance capex: keeps existing assets running.",
+      "Define growth capex: expands capacity or enters new areas.",
+      "Explain why the split matters: one is recurring, the other is discretionary and should earn a return.",
+      "Close by noting companies rarely disclose it."
+    ],
+    "coachTip": "Tie each type to its purpose: maintenance capex sustains current revenue, growth capex should earn incremental returns. Treating all capex as discretionary is the mistake to avoid.",
     "difficulty": "medium"
   },
   {
@@ -762,6 +986,12 @@
       "Compare capex/revenue at mature peers",
       "Watch out: inflation means D&A may understate true needs"
     ],
+    "framework": [
+      "Start with the common proxy: depreciation.",
+      "Refine it with management commentary, low-growth years and mature peers' capex to revenue.",
+      "Close with the caveat: inflation means D&A may understate true needs."
+    ],
+    "coachTip": "Give depreciation as the shortcut, then show you know its flaw. The inflation point, that replacement costs exceed historical cost, is what makes the answer stand out.",
     "difficulty": "medium"
   },
   {
@@ -784,6 +1014,13 @@
       "Represents synergies, workforce, brand",
       "Example: pay $500 for $350 of net assets = $150 goodwill"
     ],
+    "framework": [
+      "Define it: the purchase price above the fair value of identifiable net assets.",
+      "Note that identifiable intangibles are valued first, before goodwill.",
+      "Say what it represents: synergies, workforce, brand.",
+      "Close with a quick numerical example."
+    ],
+    "coachTip": "Say \"identifiable net assets at fair value,\" not book value. A quick $500 minus $350 example makes it concrete in one sentence.",
     "difficulty": "easy"
   },
   {
@@ -804,6 +1041,12 @@
       "Goodwill is the residual after all identifiable assets",
       "Goodwill isn't amortized; it's tested for impairment annually"
     ],
+    "framework": [
+      "Describe identifiable intangibles: separable or contractual, valued individually.",
+      "Note most are amortized, with some indefinite-lived exceptions.",
+      "Close with goodwill: the residual, not amortized, tested for impairment."
+    ],
+    "coachTip": "The cleanest way to frame it: goodwill is the residual left after every identifiable asset is valued. Then contrast amortization with impairment testing.",
     "difficulty": "medium"
   },
   {
@@ -824,6 +1067,12 @@
       "Impair if carrying value exceeds reporting unit fair value",
       "Impairment is a non-cash charge reducing goodwill and net income"
     ],
+    "framework": [
+      "Give the reason: goodwill has an indefinite life under US GAAP for public companies and IFRS.",
+      "Explain the impairment test: annually or on a triggering event.",
+      "Close with what an impairment does: a non-cash charge that cuts goodwill and net income."
+    ],
+    "coachTip": "Name a triggering event, like a sharp drop in performance or market value, and say the impairment is non-cash. The trigger shows impairment isn't only an annual check.",
     "difficulty": "medium"
   },
   {
@@ -844,6 +1093,13 @@
       "Book: straight-line for smoother, higher near-term earnings",
       "Tax: accelerated to defer cash taxes, creating DTLs"
     ],
+    "framework": [
+      "Define both: straight-line is even, accelerated is front-loaded.",
+      "Say total depreciation over the life is the same.",
+      "Explain the usual choice: straight-line for book, accelerated for tax.",
+      "Close with the result: deferred tax liabilities."
+    ],
+    "coachTip": "Explaining why companies use both methods at once is what lifts this answer. Linking that mismatch to deferred tax liabilities shows you can connect topics.",
     "difficulty": "medium"
   },
   {
@@ -864,6 +1120,12 @@
       "Net cash +$65; $5 tax on the gain paid",
       "BS: cash +$65, PP&E −$50; retained earnings +$15"
     ],
+    "framework": [
+      "Income statement: a $20 gain, net income up $15.",
+      "Cash flow statement: subtract the $20 gain in operations, add $70 of proceeds in investing, so cash is up $65.",
+      "Balance sheet: cash up $65, PP&E down $50, retained earnings up $15."
+    ],
+    "coachTip": "Explain why the gain comes out of operating cash flow: the full $70 already shows up in investing. Then say the $5 tax is why cash is up $65, not $70.",
     "difficulty": "medium"
   },
   {
@@ -884,6 +1146,12 @@
       "Persistently below 1x: harvesting or underinvesting",
       "Watch out: low ratio flatters near-term FCF at future cost"
     ],
+    "framework": [
+      "Say what it measures: whether the asset base is growing or shrinking.",
+      "Interpret above 1x as growth and below 1x as harvesting or underinvesting.",
+      "Close with the caveat: a low ratio flatters near-term FCF at a future cost."
+    ],
+    "coachTip": "The insight that matters is the trade-off: a low ratio can make free cash flow look strong today while hurting competitiveness later.",
     "difficulty": "medium"
   },
   {
@@ -904,6 +1172,12 @@
       "Remaining shortfall is an immediate gain on the IS",
       "Watch out: it's not recorded as negative goodwill on the BS"
     ],
+    "framework": [
+      "Answer yes economically: it's a bargain purchase.",
+      "Explain the step: the buyer first reassesses its fair value estimates.",
+      "Close with the treatment: any remaining shortfall is an immediate gain, not negative goodwill."
+    ],
+    "coachTip": "The detail interviewers check is that it isn't recorded as negative goodwill on the balance sheet. It runs through the income statement as a gain.",
     "difficulty": "hard"
   },
   {
@@ -921,6 +1195,12 @@
       "No change to EBITDA or pre-tax cash flow",
       "Potential earnings-quality flag"
     ],
+    "framework": [
+      "Say annual depreciation falls, since the remaining value is spread over more years.",
+      "Give the effects: EBIT, net income and EPS rise; EBITDA and pre-tax cash flow don't change.",
+      "Close with why analysts care: it's an earnings-quality flag."
+    ],
+    "coachTip": "Separate what changes from what doesn't: earnings rise, but EBITDA and cash flow stay put. That's why it reads as an earnings-quality flag.",
     "difficulty": "hard"
   },
   {
@@ -938,6 +1218,12 @@
       "Critics: acquired intangibles do wear out and need replacing",
       "Watch out: excluding it can overstate earnings"
     ],
+    "framework": [
+      "Give the argument: it's a non-cash charge from purchase accounting.",
+      "Add the comparison: otherwise acquirers look worse than organic growers.",
+      "Close with the critique: acquired intangibles do wear out, so excluding it can overstate earnings."
+    ],
+    "coachTip": "Give both sides. The comparison to organic growers explains why companies do it, and the point that customer relationships wear out shows you'd question it.",
     "difficulty": "hard"
   },
   {
@@ -957,6 +1243,12 @@
       "Future value of internal intangibles is hard to measure",
       "Organic builders show fewer intangible assets than acquirers"
     ],
+    "framework": [
+      "Explain acquisitions: the purchase price gives an objective value to allocate to intangibles.",
+      "Explain internal development: brand and know-how are mostly expensed because their value is hard to measure.",
+      "Close with the consequence: organic builders show fewer intangible assets than acquirers."
+    ],
+    "coachTip": "Frame it around measurement: an acquisition gives a real price to point to, and internal spending doesn't. The comparison of two similar brands makes the consequence clear.",
     "difficulty": "medium"
   },
   {
@@ -980,6 +1272,13 @@
       "A/R + inventory + prepaids − A/P − accrued − deferred revenue",
       "Measures cash tied up running the business"
     ],
+    "framework": [
+      "Give the formal definition: current assets minus current liabilities.",
+      "Explain the banker version: operating working capital, excluding cash and debt.",
+      "List the accounts on each side.",
+      "Close with what it measures: cash tied up in running the business."
+    ],
+    "coachTip": "Interviewers want to hear that bankers exclude cash and debt. Giving only the textbook formula misses the version used in models.",
     "difficulty": "easy"
   },
   {
@@ -1000,6 +1299,7 @@
       "Subtract the A/R increase to reverse non-cash revenue",
       "Company is extending credit to customers"
     ],
+    "coachTip": "Explain it in two parts: the revenue is already in net income, but the cash hasn't arrived, so you subtract the increase. Adding that the company is extending credit to customers shows the economics.",
     "difficulty": "easy"
   },
   {
@@ -1019,6 +1319,13 @@
       "BS: A/R +$100, cash −$25; retained earnings +$75",
       "Collection: A/R −$100, cash +$100, no IS impact"
     ],
+    "framework": [
+      "At the sale: revenue up $100, net income up $75.",
+      "Cash flow statement: subtract the $100 A/R increase, so cash is down $25, the tax.",
+      "Balance sheet: A/R up $100, cash down $25, retained earnings up $75.",
+      "At collection: A/R down $100, cash up $100, no income statement impact."
+    ],
+    "coachTip": "Explain why cash falls $25 at the sale: tax is paid on revenue that hasn't been collected. That one sentence shows you follow the cash rather than reciting numbers.",
     "difficulty": "medium"
   },
   {
@@ -1040,6 +1347,13 @@
       "Recognized as revenue as the company performs",
       "Increase in deferred revenue is a source of cash"
     ],
+    "framework": [
+      "Define it: cash collected for goods or services not yet delivered.",
+      "Explain why it's a liability: the company owes the service or a refund.",
+      "Say how it unwinds: revenue is recognized as the company performs.",
+      "Close with the cash effect: an increase is a source of cash."
+    ],
+    "coachTip": "Use a concrete case like an annual software subscription billed upfront. Ending on why subscription businesses have strong operating cash flow shows you see the practical effect.",
     "difficulty": "medium"
   },
   {
@@ -1060,6 +1374,7 @@
       "Add back the A/P increase since cash hasn't left",
       "Suppliers are financing the company short term"
     ],
+    "coachTip": "Say the expense is already in net income but the cash hasn't left, so you add back the increase. Framing it as suppliers financing the company short term shows you understand the economics.",
     "difficulty": "easy"
   },
   {
@@ -1080,6 +1395,12 @@
       "CFS: inventory increase is an operating use, cash −$10",
       "BS: cash −$10, inventory +$10, total assets unchanged"
     ],
+    "framework": [
+      "Income statement: no impact, because inventory isn't expensed until sold.",
+      "Cash flow statement: the inventory increase is an operating use of cash, cash down $10.",
+      "Balance sheet: cash down $10, inventory up $10, total assets unchanged."
+    ],
+    "coachTip": "Say why the income statement doesn't move: inventory hits COGS only when it's sold. Also note the cash outflow is in operations, not investing.",
     "difficulty": "easy"
   },
   {
@@ -1099,6 +1420,12 @@
       "BS: A/R +$15, inventory −$10, cash −$1.25; RE +$3.75",
       "Watch out: the $1.25 cash drop is the tax paid"
     ],
+    "framework": [
+      "Income statement: $15 revenue less $10 COGS gives $5 pre-tax, net income up $3.75.",
+      "Cash flow statement: $3.75, less the $15 A/R increase, plus the $10 inventory decrease, so cash is down $1.25.",
+      "Balance sheet: A/R up $15, inventory down $10, cash down $1.25, retained earnings up $3.75."
+    ],
+    "coachTip": "Explain the $1.25 cash drop as the tax paid on a sale you haven't collected yet. Two working capital lines move here, so name both as you reach the cash flow statement.",
     "difficulty": "medium"
   },
   {
@@ -1120,6 +1447,13 @@
       "LIFO understates balance sheet inventory, gives higher cash flow",
       "LIFO allowed under US GAAP, not IFRS"
     ],
+    "framework": [
+      "Explain FIFO: older, cheaper costs expensed first, so lower COGS and higher profit.",
+      "Explain LIFO: newer, pricier costs first, so higher COGS and lower taxes.",
+      "Cover the balance sheet and cash: LIFO understates inventory but gives higher cash flow.",
+      "Close with the rule: LIFO is allowed under US GAAP, not IFRS."
+    ],
+    "coachTip": "Go past the income statement to cash flow: LIFO means lower taxes, so more cash. That's the point candidates most often miss.",
     "difficulty": "medium"
   },
   {
@@ -1140,6 +1474,13 @@
       "Buyers may negotiate a debt-like adjustment for fulfillment cost",
       "Purchase accounting can write it down, lowering post-deal revenue"
     ],
+    "framework": [
+      "Answer that it depends, and give the default: it's usually operating working capital.",
+      "Explain why: it's a service obligation, and fulfillment cost is below face value.",
+      "Give the buyer's argument for a debt-like adjustment.",
+      "Close with the purchase accounting write-down and its effect on post-deal revenue."
+    ],
+    "coachTip": "Show both sides of the negotiation. The seller collected cash for work the buyer will perform, and that buyer's view is what separates a strong answer from the default.",
     "difficulty": "hard"
   },
   {
@@ -1157,6 +1498,13 @@
       "Non-cash, added back: cash +$2.50 from tax savings",
       "BS: net A/R −$10, cash +$2.50; retained earnings −$7.50"
     ],
+    "framework": [
+      "Define the allowance as a contra-asset that reduces gross receivables.",
+      "Income statement: pre-tax down $10, net income down $7.50.",
+      "Cash flow statement: non-cash, so it's added back, and cash is up $2.50 from tax savings.",
+      "Balance sheet: net A/R down $10, cash up $2.50, retained earnings down $7.50."
+    ],
+    "coachTip": "Treat bad debt expense like depreciation: non-cash, with a tax shield. Calling the allowance a contra-asset at the start makes the balance sheet step easy to follow.",
     "difficulty": "hard"
   },
   {
@@ -1177,6 +1525,13 @@
       "Debt is captured separately in net debt",
       "Keeps focus on operating cash needs for a DCF forecast"
     ],
+    "framework": [
+      "Say cash and short-term debt are financing items, not operating ones.",
+      "Explain the problem with cash: working capital would move with capital structure decisions.",
+      "Note debt is captured separately in net debt.",
+      "Close with the payoff: a clean view of operating cash needs for a DCF."
+    ],
+    "coachTip": "Tie it to the DCF: you want to forecast the cash operations need, and financing choices would distort that. Mentioning that debt already sits in net debt prevents double counting.",
     "difficulty": "medium"
   },
   {
@@ -1197,6 +1552,12 @@
       "Risk of supply interruptions",
       "Watch out: DPO-driven cash gains aren't sustainable"
     ],
+    "framework": [
+      "Say it's a one-time boost that ends once DPO stops rising.",
+      "Add the supplier risk: worse pricing, tighter terms, or supply interruptions.",
+      "Close with how to spot it: cash flow gains driven by DPO rather than earnings."
+    ],
+    "coachTip": "The point to lead with is that the boost is one-time. Cash only keeps rising if DPO keeps rising, and it can't do that forever.",
     "difficulty": "medium"
   },
   {
@@ -1213,6 +1574,7 @@
       "Deferred revenue: cash before revenue; a liability",
       "A/R increase uses cash; deferred revenue increase provides cash"
     ],
+    "coachTip": "Use the short form: A/R is revenue before cash, deferred revenue is cash before revenue. Then add which one is an asset, which is a liability, and how each affects cash.",
     "difficulty": "easy"
   },
   {
@@ -1230,6 +1592,12 @@
       "Non-recurring profit boost; analysts adjust it out",
       "LIFO reserve disclosure lets you estimate the effect"
     ],
+    "framework": [
+      "Define it: a LIFO company sells more inventory than it buys.",
+      "Explain the effect: old, low-cost layers cut COGS and spike margins.",
+      "Close with the analyst view: it's non-recurring, and the LIFO reserve lets you estimate it."
+    ],
+    "coachTip": "Make clear the margin spike is non-recurring and doesn't reflect better operations. Mentioning the LIFO reserve disclosure shows you'd know how to adjust for it.",
     "difficulty": "hard"
   },
   {
@@ -1247,6 +1615,12 @@
       "Payment: A/P −$20 is a use of cash, cash −$20",
       "Watch out: no expense until the inventory is sold"
     ],
+    "framework": [
+      "At purchase: inventory and A/P both up $20, no net cash change.",
+      "Say there's no income statement impact at either step.",
+      "At payment: A/P down $20 is a use of cash, so cash falls $20."
+    ],
+    "coachTip": "The trap is booking an expense. Say clearly that nothing hits the income statement until the inventory is sold.",
     "difficulty": "medium"
   },
   {
@@ -1264,6 +1638,13 @@
       "Post-peak: inventory sold, payables paid, WC falls, cash rebuilds",
       "Compare the same quarter year-over-year, not sequentially"
     ],
+    "framework": [
+      "Pre-season: inventory builds faster than payables, so working capital rises.",
+      "Say how it's funded: cash is consumed, often through a revolver.",
+      "Post-peak: inventory sells through, payables get paid, working capital falls and cash rebuilds.",
+      "Close with the analysis point: compare the same quarter year over year."
+    ],
+    "coachTip": "Walk through the season in time order, then give the analytical takeaway: compare the same quarter year over year. That last point shows you'd read the numbers correctly.",
     "difficulty": "hard"
   },
   {
@@ -1284,6 +1665,12 @@
       "Cutting inventory purchases temporarily; supply chain finance",
       "Watch for CFO spikes at period-end and DPO jumps"
     ],
+    "framework": [
+      "Name the receivables tactics: factoring or selling receivables.",
+      "Name the payables and inventory tactics: delaying payments, cutting purchases, supply chain finance.",
+      "Close with how analysts detect it: period-end CFO spikes, DPO jumps, and disclosures."
+    ],
+    "coachTip": "Point out that some tactics reclassify financing as operating cash flow, like supply chain finance. Ending with how you'd detect it shows an analyst's view.",
     "difficulty": "hard"
   },
   {
@@ -1305,6 +1692,7 @@
       "Sit in shareholders' equity",
       "Watch out: retained earnings are not a pile of cash"
     ],
+    "coachTip": "Define it as cumulative net income minus cumulative dividends, then say directly that retained earnings are not cash. That misconception is what the interviewer is checking for.",
     "difficulty": "easy"
   },
   {
@@ -1325,6 +1713,12 @@
       "BS: cash −$10, retained earnings −$10",
       "Watch out: not tax-deductible, so no tax effect"
     ],
+    "framework": [
+      "Income statement: no impact, since a dividend isn't an expense.",
+      "Cash flow statement: financing down $10, cash down $10.",
+      "Balance sheet: cash down $10, retained earnings down $10."
+    ],
+    "coachTip": "Say why there's no income statement impact: dividends distribute profit rather than reduce it. Noting there's no tax effect heads off a common mistake.",
     "difficulty": "easy"
   },
   {
@@ -1345,6 +1739,12 @@
       "As if exercised or converted",
       "Diluted EPS ≤ basic EPS"
     ],
+    "framework": [
+      "Give the basic EPS formula: net income less preferred dividends, over weighted average shares.",
+      "Explain diluted EPS: add options, RSUs, warrants and convertibles as if exercised or converted.",
+      "Close by saying diluted is always less than or equal to basic."
+    ],
+    "coachTip": "Mention the details that show precision: preferred dividends come out of the numerator, and the denominator is a weighted average, not period-end shares.",
     "difficulty": "easy"
   },
   {
@@ -1365,6 +1765,13 @@
       "BS: cash −$100, equity −$100 via treasury stock",
       "Lower share count raises EPS, all else equal"
     ],
+    "framework": [
+      "Income statement: no direct impact, but note the later interest effect.",
+      "Cash flow statement: financing down $100, cash down $100.",
+      "Balance sheet: cash down $100, equity down $100 through treasury stock.",
+      "Close with the lower share count raising EPS, all else equal."
+    ],
+    "coachTip": "Name treasury stock as a contra-equity account. Mentioning the lost interest income or added interest expense shows you think past day one.",
     "difficulty": "medium"
   },
   {
@@ -1385,6 +1792,12 @@
       "Example: 20x P/E = 5% yield vs. 4% × (1 − 25%) = 3%",
       "Watch out: use the after-tax cost of cash or debt"
     ],
+    "framework": [
+      "Answer not always: fewer shares, but lower earnings from the funding cost.",
+      "Give the test: accretive if earnings yield exceeds the after-tax cost of funds.",
+      "Walk through the numerical example."
+    ],
+    "coachTip": "Convert the P/E into an earnings yield, then compare it to the after-tax cost of cash or debt. Forgetting the tax adjustment is the usual mistake.",
     "difficulty": "hard"
   },
   {
@@ -1402,6 +1815,7 @@
       "EPS halves; prior periods restated",
       "At most a reclassification within equity"
     ],
+    "coachTip": "Lead with what doesn't change: the three statements, total equity and market cap. Then say EPS halves and prior periods are restated so the numbers stay comparable.",
     "difficulty": "easy"
   },
   {
@@ -1419,6 +1833,12 @@
       "Total equity unchanged; RE reclassified to common stock and APIC",
       "Ownership percentages unchanged; share price adjusts down"
     ],
+    "framework": [
+      "Explain the cash dividend: cash and retained earnings fall.",
+      "Explain the stock dividend: new shares, no cash leaves, total equity unchanged.",
+      "Close with the shareholder view: same ownership percentage, lower share price."
+    ],
+    "coachTip": "The distinction to lead with is that total equity doesn't change in a stock dividend; value just moves from retained earnings to common stock and APIC.",
     "difficulty": "medium"
   },
   {
@@ -1439,6 +1859,13 @@
       "BS: cash +$2.50; RE −$7.50, common stock/APIC +$10",
       "Watch out: tax deduction often comes later, at vesting or exercise"
     ],
+    "framework": [
+      "Income statement: opex up $10, net income down $7.50.",
+      "Cash flow statement: add back $10 of non-cash SBC, cash up $2.50.",
+      "Balance sheet: cash up $2.50; retained earnings down $7.50, common stock and APIC up $10.",
+      "Close with the caveat on the timing of the tax deduction."
+    ],
+    "coachTip": "The step people miss is on the balance sheet: equity has two moves, retained earnings down and APIC up. Get that right and the balance check works.",
     "difficulty": "medium"
   },
   {
@@ -1459,6 +1886,13 @@
       "Analogy: pay cash wages, then issue stock to raise it",
       "Watch out: ignoring SBC overstates profitability"
     ],
+    "framework": [
+      "Answer yes: paying employees in stock dilutes existing shareholders.",
+      "Explain why it's added back: only because no cash leaves.",
+      "Use the analogy of paying cash wages and issuing stock to raise the cash.",
+      "Close with how investors handle it."
+    ],
+    "coachTip": "Take a clear position, then use the analogy: pay cash wages and issue stock to fund them, and nobody would call that non-cash. It settles the argument quickly.",
     "difficulty": "medium"
   },
   {
@@ -1476,6 +1910,7 @@
       "Treasury stock: negative balance for buybacks",
       "AOCI; sometimes preferred stock and noncontrolling interest"
     ],
+    "coachTip": "Group the components by source: paid-in capital, retained earnings, treasury stock and AOCI. Saying what each represents beats listing names.",
     "difficulty": "easy"
   },
   {
@@ -1497,6 +1932,13 @@
       "Not necessarily distress; many profitable mature firms have it",
       "Makes ROE and debt-to-equity meaningless"
     ],
+    "framework": [
+      "Answer yes, and give the causes: accumulated losses, big buybacks or big dividends.",
+      "Mention dividend recaps in LBOs.",
+      "Say it isn't necessarily distress, with mature profitable companies as the example.",
+      "Close with the consequence: ROE and debt-to-equity become meaningless."
+    ],
+    "coachTip": "The distinction that impresses is that negative equity doesn't always mean distress. Many profitable mature companies have it from returning cash to shareholders.",
     "difficulty": "medium"
   },
   {
@@ -1517,6 +1959,13 @@
       "BS: cash +$100, common stock and APIC +$100",
       "Future EPS diluted unless the cash grows earnings"
     ],
+    "framework": [
+      "Income statement: no impact.",
+      "Cash flow statement: financing up $100, cash up $100.",
+      "Balance sheet: cash up $100, common stock and APIC up $100.",
+      "Close with the future effect: EPS dilution unless the cash grows earnings."
+    ],
+    "coachTip": "Ending with the dilution point shows you think about what happens next. More shares lower EPS unless the $100 earns enough to keep pace.",
     "difficulty": "easy"
   },
   {
@@ -1534,6 +1983,7 @@
       "Late-year issuance would understate EPS on ending shares",
       "Weighting matches numerator and denominator"
     ],
+    "coachTip": "Say the denominator should match the numerator: net income is earned over the whole period, so the share count should be too. The late-year issuance example shows the distortion.",
     "difficulty": "medium"
   },
   {
@@ -1551,6 +2001,12 @@
       "Diluted: if convertible and dilutive, add dividends back",
       "And add conversion shares to the denominator"
     ],
+    "framework": [
+      "Say preferred dividends are subtracted to get net income available to common.",
+      "Note they reduce EPS even though they aren't an income statement expense.",
+      "Close with diluted EPS: if convertible and dilutive, add the dividends back and add the conversion shares."
+    ],
+    "coachTip": "The diluted EPS treatment separates strong answers. If you assume conversion, you add back the dividends and add the shares, since the preferred no longer exists.",
     "difficulty": "medium"
   },
   {
@@ -1570,6 +2026,12 @@
       "Payment next year: cash and dividends payable −$10",
       "Shows as a financing outflow in the payment year"
     ],
+    "framework": [
+      "At declaration: retained earnings down $10, dividends payable up $10.",
+      "Note there's no income statement or cash impact yet.",
+      "At payment: cash and dividends payable fall $10, shown as a financing outflow."
+    ],
+    "coachTip": "The point is that declaration creates the liability, and payment moves the cash. Keep those two dates separate.",
     "difficulty": "medium"
   },
   {
@@ -1587,6 +2049,7 @@
       "Cash flow hedges, some pension adjustments",
       "Some items reclassified into net income when realized"
     ],
+    "coachTip": "Define AOCI as gains and losses that skip the income statement, then name two or three concrete items, like FX translation and cash flow hedges. Mentioning reclassification on realization shows depth.",
     "difficulty": "hard"
   },
   {
@@ -1604,6 +2067,7 @@
       "Anti-dilutive securities are excluded",
       "Watch out: still count dilution when calculating equity value"
     ],
+    "coachTip": "Answer \"they're the same\" right away, then explain anti-dilution. Adding that you'd still count those securities for equity value shows you know accounting rules and valuation differ.",
     "difficulty": "hard"
   },
   {
@@ -1624,6 +2088,123 @@
       "Offsets SBC dilution and raises EPS",
       "Watch out: buybacks destroy value if the stock is overpriced"
     ],
+    "framework": [
+      "Give the case for buybacks: flexibility, since cutting them is penalized less than dividend cuts.",
+      "Add tax efficiency and offsetting SBC dilution.",
+      "Close with the other side: dividends signal stability, and buybacks destroy value if the stock is overpriced."
+    ],
+    "coachTip": "Lead with flexibility, the reason companies cite most. Ending on the overpaying risk shows you see buybacks as a capital allocation decision, not a free EPS boost.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-086",
+    "number": "ACC-228",
+    "aliases": [],
+    "lesson": "acc-fs-1",
+    "title": "COGS vs. operating expenses",
+    "q": "What's the difference between COGS and operating expenses?",
+    "variants": [
+      "How do you decide whether a cost belongs in COGS or in operating expenses?",
+      "What goes into cost of goods sold versus SG&A?",
+      "Why does it matter whether a cost is classified as COGS or opex?"
+    ],
+    "a": "COGS are the costs directly tied to producing the goods or services you sell: raw materials, direct labor, manufacturing overhead, and for a software company things like hosting and customer support. They scale closely with revenue and sit above gross profit. Operating expenses are the costs of running the business that aren't tied to a specific unit sold, like sales and marketing, G&A, and R&D, and they sit between gross profit and operating income. The split matters because it drives gross margin, so you need consistent classification when comparing companies, since peers often draw the line differently.",
+    "keyPoints": [
+      "COGS: direct costs of producing what's sold; above gross profit",
+      "Opex: S&M, G&A, R&D; between gross profit and operating income",
+      "Classification drives gross margin, not operating income",
+      "Watch out: peers classify differently, so normalize before comparing margins"
+    ],
+    "framework": [
+      "Define COGS: direct costs of producing what's sold, above gross profit.",
+      "Define opex: S&M, G&A and R&D, between gross profit and operating income.",
+      "Close with why it matters: the split drives gross margin, and peers classify differently."
+    ],
+    "coachTip": "Give a software example for COGS, like hosting and support, to show it isn't only manufacturing. Ending on inconsistent classification across peers shows you'd normalize before comparing margins.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-087",
+    "number": "ACC-229",
+    "aliases": [],
+    "lesson": "acc-fs-1",
+    "title": "Repaying $100 of debt",
+    "q": "Walk me through what happens on the three statements when a company repays $100 of debt.",
+    "variants": [
+      "A company pays down $100 of debt principal. How are the three statements affected?",
+      "How does repaying $100 of debt flow through the financial statements?",
+      "Walk me through a $100 debt paydown on the three statements."
+    ],
+    "a": "On the income statement, nothing changes from the repayment itself, because principal isn't an expense. Only interest is, and going forward interest expense falls, which raises net income.\nOn the cash flow statement, cash from financing goes down $100, so cash is down $100.\nOn the balance sheet, cash is down $100 on the asset side and debt is down $100 on the liability side, so it balances. If the debt is repaid early at a premium, or there are unamortized fees, you'd also record a loss on extinguishment on the income statement.",
+    "keyPoints": [
+      "IS: no impact from principal; future interest falls",
+      "CFS: financing -$100, cash -$100",
+      "BS: cash -$100, debt -$100",
+      "Watch out: early repayment premiums or unamortized fees create a loss"
+    ],
+    "framework": [
+      "Income statement: no impact from principal; future interest falls.",
+      "Cash flow statement: financing down $100, cash down $100.",
+      "Balance sheet: cash down $100, debt down $100.",
+      "Close with the exception: a loss on extinguishment for premiums or unamortized fees."
+    ],
+    "coachTip": "Say principal isn't an expense, only interest is. Mentioning the loss on early extinguishment shows you know where the simple answer breaks.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "acc-statements-088",
+    "number": "ACC-230",
+    "aliases": [],
+    "lesson": "acc-fs-2",
+    "title": "Quality of earnings",
+    "q": "What does quality of earnings mean, and how do you assess it?",
+    "variants": [
+      "How would you judge the quality of a company's earnings?",
+      "What makes earnings high quality versus low quality?",
+      "What would you look at to decide whether a company's reported earnings are reliable?"
+    ],
+    "a": "Quality of earnings is about how much reported profit reflects real, repeatable cash generation from the core business. High-quality earnings convert to cash, come from recurring operations, and rest on conservative accounting choices. To assess it, I'd compare operating cash flow to net income over several years, strip out one-time gains and look at how big and frequent the adjustments are, and check working capital trends like receivables growing faster than revenue. I'd also look for accounting changes that flatter results, such as longer useful lives, more capitalized costs, or reserve releases.",
+    "keyPoints": [
+      "Measures how much profit is real, recurring, and cash-backed",
+      "Compare operating cash flow to net income over time",
+      "Strip one-time gains; scrutinize recurring adjustments",
+      "Watch out: useful-life changes, capitalized costs, reserve releases"
+    ],
+    "framework": [
+      "Define it: how much profit is real, recurring and backed by cash.",
+      "Give the first test: operating cash flow versus net income over several years.",
+      "Add the next checks: one-time items, adjustments and working capital trends.",
+      "Close with accounting changes that flatter results."
+    ],
+    "coachTip": "Lead with the cash conversion test, operating cash flow against net income over several years. Naming specific flags like longer useful lives or reserve releases shows you'd know what to look for.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "acc-statements-089",
+    "number": "ACC-231",
+    "aliases": [],
+    "lesson": "acc-fs-5",
+    "title": "EPS rising while FCF falls",
+    "q": "How can a company's EPS go up while its free cash flow goes down?",
+    "variants": [
+      "Why might earnings per share rise even though free cash flow is falling?",
+      "A company's EPS grew 10% but free cash flow fell. What could explain that?",
+      "What would make EPS and free cash flow move in opposite directions?"
+    ],
+    "a": "EPS and free cash flow measure different things, so they can diverge. On the share side, buybacks shrink the share count, so EPS can rise even if net income is flat, and if they're debt-funded, higher interest also lowers cash flow. On the cash side, capex running well above depreciation, a working capital build like rising receivables or inventory, and cash taxes above book taxes all cut free cash flow without touching EPS. Aggressive accounting, like capitalizing costs or recognizing revenue early, can also lift earnings ahead of cash, which is a quality-of-earnings concern.",
+    "keyPoints": [
+      "Buybacks lower share count, lifting EPS without more profit",
+      "Capex above depreciation cuts FCF but not EPS",
+      "Working capital build or higher cash taxes reduce FCF",
+      "Watch out: aggressive accounting can lift earnings ahead of cash"
+    ],
+    "framework": [
+      "Say the two measure different things, so they can diverge.",
+      "Give the share-count driver: buybacks lift EPS without more profit.",
+      "Give the cash drivers: capex above depreciation, working capital build, higher cash taxes.",
+      "Close with aggressive accounting as a quality-of-earnings concern."
+    ],
+    "coachTip": "Split the answer into the share side and the cash side. Buybacks are the fastest example, and ending on aggressive accounting shows you'd treat the gap as a warning sign.",
     "difficulty": "medium"
   }
 ]

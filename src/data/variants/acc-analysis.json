@@ -19,6 +19,12 @@
       "Independent of capital structure, taxes, depreciation choices",
       "Denominator for EV/EBITDA and Debt/EBITDA"
     ],
+    "framework": [
+      "Define it: EBIT plus D&A.",
+      "Explain what it shows: core operating profit, independent of capital structure, taxes and depreciation choices.",
+      "Close with where it's used: EV/EBITDA and Debt/EBITDA."
+    ],
+    "coachTip": "Answer the \"why\" with comparability: EBITDA strips out financing, taxes and depreciation choices so companies line up. Naming the multiples it feeds shows you know how bankers use it.",
     "difficulty": "easy"
   },
   {
@@ -40,6 +46,13 @@
       "Same EBITDA can mean very different FCF",
       "Watch out: capital-intensive firms make EBITDA misleading"
     ],
+    "framework": [
+      "Answer directly: only a rough proxy.",
+      "Say what it ignores: capex, working capital, cash taxes and interest.",
+      "Show the consequence: the same EBITDA can mean very different FCF.",
+      "Close with when it works and what you'd use instead."
+    ],
+    "coachTip": "Commit to \"only a rough one\" in the first sentence, then name capex first. Capital-intensive companies are where EBITDA misleads most, and that's the example interviewers want.",
     "difficulty": "medium"
   },
   {
@@ -60,6 +73,12 @@
       "Net margin: after interest, taxes, non-operating items",
       "Net margin reflects capital structure and taxes"
     ],
+    "framework": [
+      "Go top to bottom: gross, then operating, then net margin.",
+      "For each, say what's been subtracted and what it reflects.",
+      "Close by noting net margin is shaped by capital structure and taxes."
+    ],
+    "coachTip": "Say what each margin tells you, not just its formula: gross reflects pricing power, operating the whole business, net the financing and tax picture.",
     "difficulty": "easy"
   },
   {
@@ -79,6 +98,12 @@
       "Accounting: capitalized software, leasing vs. owning",
       "How aggressively one-time items are adjusted"
     ],
+    "framework": [
+      "Start with business model: pricing power, input costs, scale.",
+      "Add operating choices, like outsourcing versus owning, which shift costs between COGS and D&A.",
+      "Close with accounting: capitalized software, leasing, and one-time adjustments."
+    ],
+    "coachTip": "Group the reasons into economics, operating choices and accounting. The accounting bucket is what separates a strong answer, since it shows you'd check comparability before trusting the gap.",
     "difficulty": "medium"
   },
   {
@@ -100,6 +125,13 @@
       "Adjust after-tax for net income and EPS",
       "Watch out: charges that recur every year aren't one-time"
     ],
+    "framework": [
+      "Say you add them back to measure ongoing earning power.",
+      "Give examples: restructuring, litigation, impairments, asset sale gains or losses.",
+      "Note the after-tax adjustment for net income and EPS.",
+      "Close with the caveat: charges that recur every year aren't one-time."
+    ],
+    "coachTip": "Ending with skepticism is what lands here. If restructuring shows up every year, it's a cost of doing business, and saying so shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -120,6 +152,12 @@
       "Depreciation proxies the cost of maintaining assets",
       "EBITDA better when D&A is mostly acquisition accounting"
     ],
+    "framework": [
+      "Define the difference: EBIT is after D&A, EBITDA adds it back.",
+      "Say when you'd prefer EBIT: capital-intensive businesses, since depreciation proxies maintenance cost.",
+      "Close with when EBITDA is better: when D&A mostly reflects acquisition accounting."
+    ],
+    "coachTip": "The second half of the question is the real test. Explain that depreciation stands in for the cost of maintaining assets, which is why EBIT is more honest for a manufacturer or telecom company.",
     "difficulty": "medium"
   },
   {
@@ -140,6 +178,13 @@
       "Margins contract sharply when revenue falls",
       "Measure: % change in operating income ÷ % change in revenue"
     ],
+    "framework": [
+      "Define it: the share of fixed versus variable costs.",
+      "Explain the upside: high fixed costs mean margins expand fast as revenue grows.",
+      "Give the downside: margins contract sharply when revenue falls.",
+      "Close with how to measure it."
+    ],
+    "coachTip": "Cover both directions. Candidates often describe only margin expansion, but the same leverage works against the company when revenue falls.",
     "difficulty": "easy"
   },
   {
@@ -160,6 +205,13 @@
       "Adding back real operating costs like ongoing SBC",
       "Pro forma synergies not achieved; FCF never catches up"
     ],
+    "framework": [
+      "Lead with large, recurring \"non-recurring\" adjustments.",
+      "Add a widening gap between reported and adjusted EBITDA.",
+      "Name add-backs that are really operating costs, and aggressive pro forma synergies.",
+      "Close with the test: compare adjusted EBITDA to free cash flow."
+    ],
+    "coachTip": "End with the free cash flow check: if cash never catches up to adjusted EBITDA, the adjustments are overstated. That gives the interviewer a test you'd actually run.",
     "difficulty": "hard"
   },
   {
@@ -180,6 +232,12 @@
       "Overstates profitability, especially in tech",
       "Watch out: if added back, reflect full dilution in share count"
     ],
+    "framework": [
+      "Acknowledge that many companies add it back because it's non-cash.",
+      "Give the case against: it's real compensation that would otherwise be paid in cash.",
+      "Close with the condition: if you add it back, reflect the full dilution in the share count."
+    ],
+    "coachTip": "Take a position rather than listing both sides evenly. The point that impresses is the dilution condition: adding it back while ignoring dilution erases the cost entirely.",
     "difficulty": "hard"
   },
   {
@@ -199,6 +257,12 @@
       "Remove the after-tax gain from net income and EPS",
       "CFS: subtract gain in CFO, full proceeds in investing"
     ],
+    "framework": [
+      "Say you'd exclude it: it's non-operating and non-recurring.",
+      "Remove the pre-tax gain from EBITDA and EBIT, and the after-tax gain from net income and EPS.",
+      "Close with the cash flow treatment: subtract the gain in CFO, full proceeds in investing."
+    ],
+    "coachTip": "Be precise about pre-tax versus after-tax: pre-tax comes out of EBITDA and EBIT, after-tax out of net income and EPS. That detail shows you'd adjust correctly in a model.",
     "difficulty": "medium"
   },
   {
@@ -216,6 +280,13 @@
       "Could be deliberate investment or cost bloat, higher D&A",
       "Could be reclassification from COGS to opex"
     ],
+    "framework": [
+      "Explain the gross margin side: pricing, mix or input costs improving.",
+      "Explain the operating side: opex growing faster than revenue.",
+      "Separate deliberate investment from cost bloat or higher D&A.",
+      "Close with the accounting possibility and how you'd dig in."
+    ],
+    "coachTip": "Separating deliberate investment from cost bloat shows judgment. Mentioning a reclassification from COGS to opex shows you'd check the accounting before drawing conclusions.",
     "difficulty": "medium"
   },
   {
@@ -233,6 +304,13 @@
       "Compares lessees with asset owners",
       "Paired with lease-adjusted leverage"
     ],
+    "framework": [
+      "Define it: EBITDA before rent expense.",
+      "Say where it's used: lease-heavy sectors like retail, restaurants, airlines and hotels.",
+      "Explain why: it puts lessees and owners on the same footing.",
+      "Close with lease-adjusted leverage."
+    ],
+    "coachTip": "Explain the purpose, comparing companies that lease with those that own, before listing industries. That shows you understand why the metric exists.",
     "difficulty": "hard"
   },
   {
@@ -250,6 +328,7 @@
       "EBIT can include investment income, equity income, FX",
       "Usually interchangeable; in models, choose items deliberately"
     ],
+    "coachTip": "Answer \"not always,\" then name what can sit between them, like investment income, equity method income or FX gains. Saying you'd choose items deliberately in a model shows judgment.",
     "difficulty": "easy"
   },
   {
@@ -267,6 +346,13 @@
       "Full-year contribution of recent acquisitions; implemented savings",
       "Watch out: run-rate synergies not yet achieved get scrutinized"
     ],
+    "framework": [
+      "Start with one-time costs: restructuring, litigation, deal fees.",
+      "Add private-company normalization, like owner compensation at market rates.",
+      "Add full-year acquisitions and implemented savings.",
+      "Close with the aggressive ones, run-rate synergies, and why buyers scrutinize them."
+    ],
+    "coachTip": "Order the adjustments from most defensible to most aggressive. Ending with why buyers push back, since leverage and price are set off this number, shows you see both sides of the deal.",
     "difficulty": "hard"
   },
   {
@@ -284,6 +370,12 @@
       "Non-operating and one-time items",
       "Use operating or EBITDA margin for the core business"
     ],
+    "framework": [
+      "Name the distortions: interest from capital structure, taxes, and one-time items.",
+      "Give the levered versus unlevered example.",
+      "Close with what to use instead: operating or EBITDA margin for the core business."
+    ],
+    "coachTip": "The levered twin example makes the point fast: two identical operators, different net margins purely from debt. Then say which margin you'd use instead.",
     "difficulty": "easy"
   },
   {
@@ -301,6 +393,12 @@
       "Shows profitability of new revenue and operating leverage",
       "Watch out: new revenue rarely carries the base margin"
     ],
+    "framework": [
+      "Define it: change in profit divided by change in revenue.",
+      "Walk through the example: $8 over $20 is 40%, against a 20% base margin.",
+      "Close with why it matters: forecasting, since new revenue rarely carries the base margin."
+    ],
+    "coachTip": "Contrast the incremental margin with the base margin in your example. Tying it to forecasting shows you'd use it, not just define it.",
     "difficulty": "medium"
   },
   {
@@ -318,6 +416,13 @@
       "Footnotes and MD&A",
       "Earnings release GAAP-to-adjusted reconciliation"
     ],
+    "framework": [
+      "Start with the income statement line items.",
+      "Check the cash flow statement's operating adjustments.",
+      "Read the footnotes and MD&A.",
+      "Finish with the earnings release reconciliation from GAAP to adjusted."
+    ],
+    "coachTip": "Name the GAAP-to-adjusted reconciliation in the earnings release. It's where the add-backs are listed one by one, and knowing that shows you've worked with real filings.",
     "difficulty": "easy"
   },
   {
@@ -338,6 +443,12 @@
       "Alternative: EBIT × (1 − t) = NOPAT, + D&A − capex − ΔNWC",
       "Watch out: don't use taxes on pre-tax income"
     ],
+    "framework": [
+      "Start with EBITDA and subtract taxes calculated on EBIT.",
+      "Subtract capex and the increase in net working capital.",
+      "Close with the EBIT route: NOPAT plus D&A, less capex and the change in working capital."
+    ],
+    "coachTip": "Say taxes are calculated on EBIT, not pre-tax income, and explain why: unlevered cash flow ignores the interest tax shield. That's the step interviewers listen for.",
     "difficulty": "medium"
   },
   {
@@ -355,6 +466,7 @@
       "Net income differs with leverage",
       "Pairs with enterprise value; net income pairs with equity value"
     ],
+    "coachTip": "Use the twin-company example: one funded with equity, one with debt, same EBITDA. Ending on why EBITDA pairs with enterprise value shows you know how it's used in multiples.",
     "difficulty": "easy"
   },
   {
@@ -372,6 +484,13 @@
       "Low or negative: customers or suppliers fund operations",
       "Trends: rising DSO or DIO can signal problems"
     ],
+    "framework": [
+      "Define it: cash tied up in day-to-day operations.",
+      "Explain high working capital: growth consumes cash.",
+      "Explain low or negative: customers or suppliers fund operations.",
+      "Close with the trends that signal problems, like rising DSO or DIO."
+    ],
+    "coachTip": "Connect working capital to what growth does to cash. That link, plus a warning sign like rising DSO, turns a definition into analysis.",
     "difficulty": "easy"
   },
   {
@@ -393,6 +512,13 @@
       "For those, growth generates cash",
       "Bad: can't pay suppliers or big current debt maturities"
     ],
+    "framework": [
+      "Answer that it depends on why it's negative.",
+      "Give the good case: businesses that collect before they pay, where growth generates cash.",
+      "Give the bad case: a company that can't pay suppliers or faces large current debt maturities.",
+      "Close by saying you'd look at the components."
+    ],
+    "coachTip": "Lead with \"it depends,\" then give one example of each case. The subscription business versus the company stretching suppliers to survive makes the contrast clear.",
     "difficulty": "medium"
   },
   {
@@ -413,6 +539,12 @@
       "Shorter means less cash tied up",
       "Negative: collects from customers before paying suppliers"
     ],
+    "framework": [
+      "Define it: days to turn cash spent on inventory back into cash.",
+      "Give the formula: DIO plus DSO minus DPO.",
+      "Interpret it: shorter is better, and negative means collecting before paying."
+    ],
+    "coachTip": "Explain why DPO is subtracted: supplier credit shortens the time your own cash is tied up. Saying that shows you understand the formula rather than reciting it.",
     "difficulty": "easy"
   },
   {
@@ -432,6 +564,12 @@
       "Average 50 days to collect",
       "Compare to terms: net 30 vs. 50 days means late payment"
     ],
+    "framework": [
+      "Give the formula and the answer: 50 days.",
+      "Say what it means: about 50 days to collect after a sale.",
+      "Close with the comparison to payment terms and peers."
+    ],
+    "coachTip": "Don't stop at 50 days. Comparing it to net 30 terms is what turns the calculation into an insight about late-paying customers.",
     "difficulty": "easy"
   },
   {
@@ -449,6 +587,12 @@
       "Example: $60 inventory, $365 COGS = 60 days DIO",
       "Watch out: use COGS, not revenue, for DIO and DPO"
     ],
+    "framework": [
+      "Give DIO: inventory over COGS, times 365.",
+      "Give DPO: payables over COGS, times 365.",
+      "Run the quick example for each."
+    ],
+    "coachTip": "Use COGS, not revenue, as the denominator for both. That's the detail interviewers check, so say it explicitly.",
     "difficulty": "easy"
   },
   {
@@ -466,6 +610,13 @@
       "Other items as % of revenue or opex",
       "Year-over-year balance changes flow to the CFS"
     ],
+    "framework": [
+      "Say each item gets an income statement driver.",
+      "Give the main ones: DSO on revenue, DIO and DPO on COGS.",
+      "Cover the rest as a percentage of revenue or opex, based on history.",
+      "Close with the change in balances flowing to the cash flow statement."
+    ],
+    "coachTip": "Match each item to the right driver, especially COGS for inventory and payables. Ending with how the change in balances hits the cash flow statement shows you know where it goes in the model.",
     "difficulty": "medium"
   },
   {
@@ -483,6 +634,12 @@
       "Fallback: % of revenue informed by billing terms",
       "Annual upfront billing builds a much bigger balance"
     ],
+    "framework": [
+      "Say it's driven by billings, not just revenue.",
+      "Give the roll-forward: prior balance plus billings minus revenue recognized.",
+      "Close with the fallback: a percentage of revenue informed by billing terms."
+    ],
+    "coachTip": "Lead with billings. Saying deferred revenue is driven by what's invoiced, not what's recognized, is the insight that separates this from a generic working capital answer.",
     "difficulty": "medium"
   },
   {
@@ -502,6 +659,13 @@
       "Growth also needs capex",
       "Without financing, rising profits can still run out of cash"
     ],
+    "framework": [
+      "Say growth requires funding working capital before cash is collected.",
+      "Explain that receivables and inventory grow with sales.",
+      "Add the capex needed for new capacity.",
+      "Close with the risk: without financing, it runs out of liquidity."
+    ],
+    "coachTip": "Frame it as timing: the cash for receivables and inventory goes out before customers pay. Mentioning revolvers or equity raises shows how real companies bridge that gap.",
     "difficulty": "medium"
   },
   {
@@ -521,6 +685,13 @@
       "At $365 COGS, each day ≈ $1; 10 days ≈ $10 freed",
       "Compare to peers and company history"
     ],
+    "framework": [
+      "Calculate: 45 plus 60 minus 30 is 75 days.",
+      "Interpret it: about 75 days of cash tied up.",
+      "Size it in dollars: at $365 of COGS, each day is about $1.",
+      "Close with the comparison to peers and history."
+    ],
+    "coachTip": "Converting days into dollars is what lifts this answer. It shows you know why the cycle matters: each day cut frees real cash.",
     "difficulty": "medium"
   },
   {
@@ -538,6 +709,12 @@
       "Receivables fall from $50M to $40M",
       "Watch out: one-time release, not recurring annual cash"
     ],
+    "framework": [
+      "Find one day of sales: $1 million.",
+      "Multiply by the 10-day cut: about $10 million freed.",
+      "Close by saying it's a one-time release, not recurring cash."
+    ],
+    "coachTip": "The trap is calling the $10 million an annual benefit. Say clearly that it's a one-time release unless DSO keeps falling.",
     "difficulty": "medium"
   },
   {
@@ -555,6 +732,7 @@
       "Revenue would include margin and understate days",
       "Receivables are at selling price, so DSO uses revenue"
     ],
+    "coachTip": "Say inventory and payables are recorded at cost, so the denominator should be at cost too. Then contrast with receivables at selling price, which is why DSO uses revenue.",
     "difficulty": "easy"
   },
   {
@@ -572,6 +750,12 @@
       "Consistency matters: same method historically and projected",
       "Watch out: seasonality can mislead either way"
     ],
+    "framework": [
+      "Make the case for averages: they match a balance to a flow over the period.",
+      "Make the case for ending balances: simpler and consistent with how models forecast.",
+      "Close with consistency, and the seasonality caveat."
+    ],
+    "coachTip": "There's no single right answer, so the point is consistency between history and projections. Flagging seasonality shows you know where both methods can mislead.",
     "difficulty": "hard"
   },
   {
@@ -589,6 +773,13 @@
       "Use quarterly balances, compare like quarters, size for peak",
       "M&A peg often set on a trailing twelve-month average"
     ],
+    "framework": [
+      "Explain the snapshot problem: year-end balances can be unrepresentative.",
+      "Say annual models miss the intra-year peak and the revolver need.",
+      "Give the fixes: quarterly balances, like-quarter comparisons, sizing for the peak.",
+      "Close with the M&A peg set on a trailing twelve-month average."
+    ],
+    "coachTip": "Use the retailer's post-holiday year-end as the example. Ending with the M&A peg shows you know where this matters in a deal.",
     "difficulty": "hard"
   },
   {
@@ -606,6 +797,12 @@
       "Mix shift to larger or slower-paying customers",
       "Worst case: aggressive revenue recognition; check aging, allowance"
     ],
+    "framework": [
+      "Start with the benign explanations: slower-paying customers, looser terms, mix shift.",
+      "Raise the concern: aggressive revenue recognition.",
+      "Close with what you'd check: the aging schedule, the allowance and quarter-end spikes."
+    ],
+    "coachTip": "Give several explanations, then say how you'd tell them apart. Naming the aging schedule and the bad debt allowance shows you'd investigate rather than guess.",
     "difficulty": "medium"
   },
   {
@@ -623,6 +820,13 @@
       "Economically short-term borrowing hidden in payables",
       "Watch out: sudden cash outflow if the program is pulled"
     ],
+    "framework": [
+      "Explain the mechanics: a bank pays suppliers early, the company pays the bank later.",
+      "Say what it does to the metrics: DPO rises and operating cash flow improves.",
+      "Explain why it's misleading: it's economically short-term borrowing.",
+      "Close with the risk if the program is pulled, and the analyst adjustment."
+    ],
+    "coachTip": "The point to land is that it's debt dressed up as payables. Then mention the sudden cash outflow if the bank pulls the program.",
     "difficulty": "hard"
   },
   {
@@ -643,6 +847,12 @@
       "Above peg: buyer pays more; below: price reduced",
       "Stops the seller from draining working capital pre-close"
     ],
+    "framework": [
+      "Define it: a target level of net working capital delivered at closing.",
+      "Explain the adjustment: above the peg the buyer pays more, below it the price falls.",
+      "Close with why it exists: to stop the seller draining working capital before closing."
+    ],
+    "coachTip": "Explain the purpose with an example of what the seller might do otherwise, like collecting receivables aggressively. That shows you understand the incentive the peg protects against.",
     "difficulty": "hard"
   },
   {
@@ -660,6 +870,13 @@
       "Cushions early-downturn cash flow",
       "Offsets: shrinking payables use cash; slower customer payments"
     ],
+    "framework": [
+      "Say working capital often becomes a source of cash.",
+      "Explain why: shrinking receivables and inventory release cash.",
+      "Note the effect: it cushions cash flow early in a downturn.",
+      "Close with the offsets: shrinking payables and slower customer payments."
+    ],
+    "coachTip": "The counterintuitive point is the one to lead with: falling sales can release cash. Naming the offsets afterward shows you see the full picture.",
     "difficulty": "medium"
   },
   {
@@ -677,6 +894,7 @@
       "Upfront-billing subscription software; marketplaces",
       "For them, growth generates cash"
     ],
+    "coachTip": "Start with the principle, collecting from customers before paying suppliers, then give two or three examples. Ending on growth generating cash shows why it matters.",
     "difficulty": "easy"
   },
   {
@@ -694,6 +912,13 @@
       "Possible revenue lift but higher bad debt risk",
       "After transition, receivables grow in line with revenue"
     ],
+    "framework": [
+      "Say DSO rises about 30 days.",
+      "Size the one-time outflow: about 30 days of revenue, $30 on $365.",
+      "Weigh the possible revenue lift against higher bad debt risk.",
+      "Close by saying the ongoing impact is smaller once the transition is done."
+    ],
+    "coachTip": "Separate the one-time cash hit from the ongoing effect. Raising bad debt risk alongside any revenue lift shows you'd think about both sides of the change.",
     "difficulty": "medium"
   },
   {
@@ -711,6 +936,7 @@
       "Example: $15 ÷ $100 = 15%",
       "Watch out: heavily influenced by leverage"
     ],
+    "coachTip": "Give the formula with average equity and a quick example, then add that leverage heavily influences ROE. That caveat is what shows you'd read the number critically.",
     "difficulty": "easy"
   },
   {
@@ -731,6 +957,7 @@
       "Useful within asset-heavy industries",
       "Refinement: add back after-tax interest"
     ],
+    "coachTip": "Say what it captures that ROE doesn't: the whole asset base, regardless of financing. Mentioning the add-back of after-tax interest shows you know how to make it truly unlevered.",
     "difficulty": "easy"
   },
   {
@@ -751,6 +978,13 @@
       "Returns to all capital providers, not inflated by leverage",
       "Compare to WACC to judge value creation"
     ],
+    "framework": [
+      "Define ROIC: NOPAT over invested capital.",
+      "Define each piece: EBIT times one minus the tax rate, and debt plus equity minus excess cash.",
+      "Explain why investors prefer it: it isn't inflated by leverage.",
+      "Close with the comparison to WACC."
+    ],
+    "coachTip": "Lead with the leverage point: ROE can rise just from borrowing, and ROIC can't. Ending on ROIC versus WACC shows you know what the number is used for.",
     "difficulty": "medium"
   },
   {
@@ -771,6 +1005,13 @@
       "Example: 5% × 1.5x × 2.0x = 15%",
       "Shows if ROE comes from profit, efficiency, or leverage"
     ],
+    "framework": [
+      "Name the three drivers: net margin, asset turnover and the equity multiplier.",
+      "Show how they multiply out: revenue and assets cancel, leaving net income over equity.",
+      "Run the example: 5% times 1.5x times 2.0x is 15%.",
+      "Close with why it matters: it shows whether ROE comes from profit, efficiency or leverage."
+    ],
+    "coachTip": "End on the purpose: two companies with the same ROE can get there very differently. Pointing out that leverage-driven ROE is lower quality shows you'd use the breakdown.",
     "difficulty": "medium"
   },
   {
@@ -788,6 +1029,12 @@
       "Negative equity makes it meaningless",
       "Book equity is historical cost; pair with ROIC"
     ],
+    "framework": [
+      "Lead with leverage: ROE rises with borrowing and buybacks.",
+      "Add equity-base distortions: write-downs and negative equity.",
+      "Close with book equity being historical cost, and the fix: pair it with ROIC."
+    ],
+    "coachTip": "Lead with leverage, since it's the biggest flaw. Showing that ROE can rise while the company gets riskier is the point interviewers want.",
     "difficulty": "medium"
   },
   {
@@ -808,6 +1055,13 @@
       "Economic profit = (ROIC − WACC) × invested capital",
       "Watch out: growing faster below WACC makes it worse"
     ],
+    "framework": [
+      "Say ROIC above WACC creates value, and growth amplifies it.",
+      "Say ROIC below WACC destroys value.",
+      "Explain why growing faster then makes it worse.",
+      "Close with economic profit: the spread times invested capital."
+    ],
+    "coachTip": "The insight that lands is that growth below WACC destroys more value. It shows you know growth is only good when returns beat the cost of capital.",
     "difficulty": "medium"
   },
   {
@@ -827,6 +1081,12 @@
       "Vs. 9% WACC: 6-point spread, creates value",
       "Watch out: use NOPAT, not pre-tax EBIT"
     ],
+    "framework": [
+      "Calculate NOPAT: $100 times 75% is $75.",
+      "Calculate ROIC: $75 over $500 is 15%.",
+      "Close by comparing it to a WACC to judge value creation."
+    ],
+    "coachTip": "Tax-effect EBIT before dividing; using pre-tax EBIT is the common mistake. Adding a quick comparison to WACC shows you know what the 15% means.",
     "difficulty": "easy"
   },
   {
@@ -844,6 +1104,7 @@
       "Retailers high (2x+), utilities and telecom low",
       "One of the three DuPont components"
     ],
+    "coachTip": "Give a contrast across industries, like retailers at 2x or more against utilities and telecom. Linking it to DuPont shows where it fits in return analysis.",
     "difficulty": "easy"
   },
   {
@@ -861,6 +1122,13 @@
       "Could signal weak demand, poor management, obsolescence",
       "Can be deliberate: pre-launch or pre-price-increase stocking"
     ],
+    "framework": [
+      "Define it: COGS over average inventory, with 365 over turnover giving DIO.",
+      "Say what a decline means: inventory building faster than sales.",
+      "Give the concerning causes: weak demand, poor management, obsolescence.",
+      "Close with the deliberate explanations, like stocking up before a launch."
+    ],
+    "coachTip": "Don't assume a decline is bad. Giving the deliberate explanation, like building stock ahead of a launch, shows you'd investigate before concluding.",
     "difficulty": "easy"
   },
   {
@@ -878,6 +1146,13 @@
       "Goodwill inflates assets; old assets deflate them",
       "Best within one industry or over time"
     ],
+    "framework": [
+      "Say asset intensity varies hugely by industry.",
+      "Give the contrast: banks at 1% versus software at 15% or more.",
+      "Add the accounting distortions: goodwill and old depreciated assets.",
+      "Close with where ROA works: within one industry or over time."
+    ],
+    "coachTip": "The bank versus software contrast makes the point in one sentence. Then say where ROA is useful, so the answer doesn't sound like you'd discard it.",
     "difficulty": "easy"
   },
   {
@@ -895,6 +1170,13 @@
       "Including goodwill: returns on total capital paid, incl. M&A",
       "Calculate both; the gap shows value paid away"
     ],
+    "framework": [
+      "Answer that it depends on the question.",
+      "Excluding goodwill measures the underlying business.",
+      "Including it measures returns on what shareholders actually paid, including M&A.",
+      "Close by saying you'd calculate both and read the gap."
+    ],
+    "coachTip": "Tie each version to the question it answers: business quality versus management's acquisitions. Saying the gap shows value paid away in M&A is what makes the answer stand out.",
     "difficulty": "hard"
   },
   {
@@ -912,6 +1194,13 @@
       "Acquisitions, write-downs, leases distort capital",
       "Backward-looking; returns on new investment matter more"
     ],
+    "framework": [
+      "Start with book values: old, depreciated assets inflate ROIC.",
+      "Add accounting choices: expensing R&D or marketing flatters returns.",
+      "Add distortions from acquisitions, write-downs and leases.",
+      "Close with it being backward-looking."
+    ],
+    "coachTip": "End with the forward-looking point: returns on new investment matter more for valuation than the historical average. That shows you know what the metric is used for.",
     "difficulty": "hard"
   },
   {
@@ -929,6 +1218,13 @@
       "Net income is post-debt-holder, inconsistent with debt in denominator",
       "Net income pairs with equity in ROE"
     ],
+    "framework": [
+      "Say ROIC measures returns to both debt and equity holders.",
+      "Explain that NOPAT is profit before financing costs.",
+      "Show the mismatch: net income is after debt holders, but debt is in the denominator.",
+      "Close with the pairing: net income goes with equity in ROE."
+    ],
+    "coachTip": "Frame it as matching numerator and denominator. Once you say both should cover all capital providers, the answer follows.",
     "difficulty": "medium"
   },
   {
@@ -946,6 +1242,13 @@
       "Banks: ~1% ROA, 10%+ ROE",
       "Leverage magnifies both returns and losses"
     ],
+    "framework": [
+      "Answer directly: the company is highly levered.",
+      "Show the link: ROE equals ROA times assets over equity.",
+      "Give banks as the example.",
+      "Close with the risk: leverage magnifies losses as well as returns."
+    ],
+    "coachTip": "Give the conclusion first, then prove it with the equity multiplier. Banks at roughly 1% ROA and 10% or more ROE make it concrete.",
     "difficulty": "medium"
   },
   {
@@ -963,6 +1266,7 @@
       "Most useful in manufacturing, airlines, telecom",
       "Falling ratio can mean capacity added ahead of demand"
     ],
+    "coachTip": "Say where it matters most: capital-intensive industries like manufacturing and airlines. Explaining that a falling ratio can mean capacity added ahead of demand shows you'd interpret it.",
     "difficulty": "easy"
   },
   {
@@ -980,6 +1284,13 @@
       "Legacy business can mask poor new investments",
       "Watch out: it's volatile year to year"
     ],
+    "framework": [
+      "Define it: change in NOPAT over change in invested capital.",
+      "Explain the difference: it measures returns on new capital, not the historical average.",
+      "Give the case where they diverge: a strong legacy business masking poor new investments.",
+      "Close with the caveat: it's volatile year to year."
+    ],
+    "coachTip": "The case that makes this land is the great legacy business earning poor returns on new money. Mentioning volatility shows you'd look at it over several years.",
     "difficulty": "hard"
   },
   {
@@ -997,6 +1308,13 @@
       "ROA rises modestly as assets fall",
       "Watch out: neither reflects better operations"
     ],
+    "framework": [
+      "Say a buyback cuts cash and equity by the same amount.",
+      "Explain ROE: equity shrinks, net income falls only slightly, so ROE rises.",
+      "Explain ROA: it rises modestly as assets fall.",
+      "Close by saying neither reflects better operations."
+    ],
+    "coachTip": "The point is that both ratios improve without any operational change. Say that clearly, since it's why you'd adjust for buybacks when reading trends.",
     "difficulty": "medium"
   },
   {
@@ -1014,6 +1332,12 @@
       "Use FCF margin, incremental returns, fixed-asset ROIC",
       "Growth generates cash in these businesses"
     ],
+    "framework": [
+      "Explain the cause: large negative working capital and few fixed assets.",
+      "Say ROIC becomes negative or meaningless, even for an excellent business.",
+      "Close with what to use instead: FCF margin, incremental returns, or fixed-asset ROIC."
+    ],
+    "coachTip": "Make clear that negative invested capital usually signals a strong business, not a weak one. Offering alternative metrics shows you'd still be able to judge returns.",
     "difficulty": "hard"
   },
   {
@@ -1031,6 +1355,12 @@
       "Interest is the main operating cost",
       "Can't separate operating and financing, so ROIC fails"
     ],
+    "framework": [
+      "Name the metrics: ROE and ROA, often return on tangible common equity.",
+      "Explain why ROIC fails: deposits and borrowings are part of operations, not just financing.",
+      "Close with regulation: capital requirements make ROE the key measure."
+    ],
+    "coachTip": "Lead with why debt is different at a bank: deposits are its raw material and interest is its main operating cost. That's why you can't separate operating from financing.",
     "difficulty": "medium"
   },
   {
@@ -1048,6 +1378,7 @@
       "Above 1x generally fine; below may signal pressure",
       "Watch out: ignores how fast assets convert to cash"
     ],
+    "coachTip": "Give the formula and the 1x threshold, then name the limit: it ignores how quickly assets convert to cash. That caveat sets up why the quick ratio exists.",
     "difficulty": "easy"
   },
   {
@@ -1065,6 +1396,7 @@
       "Inventory can't convert to cash quickly at full value",
       "More conservative than the current ratio"
     ],
+    "coachTip": "Explain why inventory comes out: selling it fast usually means steep discounts. That reason matters more than the formula itself.",
     "difficulty": "easy"
   },
   {
@@ -1087,6 +1419,12 @@
       "Heavy capex or debt maturities it can't refinance",
       "Covenant breach or lost credit line triggers a crisis"
     ],
+    "framework": [
+      "Say bankruptcy is about cash, not accounting profit.",
+      "Give the causes: working capital tied up by growth, heavy capex, debt it can't refinance.",
+      "Close with the triggers: a covenant breach or a lost credit line."
+    ],
+    "coachTip": "Lead with the distinction: companies fail when they can't pay obligations as they come due. Then give the growth-driven working capital example, since it's the most common.",
     "difficulty": "medium"
   },
   {
@@ -1107,6 +1445,13 @@
       "Investment grade often well above 5x",
       "Below about 2x is risky; depends on earnings stability"
     ],
+    "framework": [
+      "Define it: EBIT or EBITDA over interest expense.",
+      "Run a quick example: $60 over $10 is 6.0x.",
+      "Give the ranges: well above 5x for investment grade, below about 2x is risky.",
+      "Close by saying the threshold depends on earnings stability."
+    ],
+    "coachTip": "Give real thresholds rather than \"higher is better.\" Adding that a stable business can live with lower coverage than a cyclical one shows judgment.",
     "difficulty": "easy"
   },
   {
@@ -1124,6 +1469,13 @@
       "Interest coverage ignores amortization",
       "Lenders often require 1.2x to 1.5x minimum"
     ],
+    "framework": [
+      "Define DSCR: cash flow available for debt service over interest plus principal.",
+      "Give the usual numerator: EBITDA minus capex and cash taxes.",
+      "Contrast with interest coverage, which ignores amortization.",
+      "Close with typical lender minimums."
+    ],
+    "coachTip": "Lead with principal: it's the difference between the two ratios. A company can have fine interest coverage and still struggle with large amortization payments.",
     "difficulty": "medium"
   },
   {
@@ -1141,6 +1493,12 @@
       "Fixed charges: interest, principal, sometimes leases",
       "Common covenant, 1.0x to 1.25x; definitions vary"
     ],
+    "framework": [
+      "Define it: coverage of all fixed obligations, not just interest.",
+      "Give a common formula and what counts as fixed charges.",
+      "Close with its use as a covenant, and that definitions vary by agreement."
+    ],
+    "coachTip": "Mention that the definition comes from the credit agreement. Saying you'd read the specific terms shows you know covenants aren't standard formulas.",
     "difficulty": "easy"
   },
   {
@@ -1158,6 +1516,13 @@
       "Main tool to size debt and set covenants",
       "Stable firms 4x to 6x; cyclicals much less"
     ],
+    "framework": [
+      "Define it: total debt over EBITDA, with net leverage subtracting cash.",
+      "Interpret it: roughly years of EBITDA to repay the debt.",
+      "Explain why lenders use it: to size debt and set covenants.",
+      "Close with typical ranges by business type."
+    ],
+    "coachTip": "Give the intuitive reading, years of EBITDA to repay, then real ranges. Contrasting a stable business at 4x to 6x with a cyclical one shows you know leverage depends on risk.",
     "difficulty": "easy"
   },
   {
@@ -1175,6 +1540,12 @@
       "Deferred revenue is a current liability not settled in cash",
       "Concern if driven by debt maturities or overdue payables"
     ],
+    "framework": [
+      "Answer no: some healthy businesses run below 1.0x by design.",
+      "Give the examples: retailers and restaurants, and subscription businesses with deferred revenue.",
+      "Close with when it is a concern: near-term debt maturities or overdue payables."
+    ],
+    "coachTip": "Point out that deferred revenue is a current liability settled with service, not cash. That detail shows you'd look at what's driving the ratio.",
     "difficulty": "medium"
   },
   {
@@ -1195,6 +1566,13 @@
       "FCF to debt and liquidity vs. near-term maturities",
       "Stress-test a downside scenario"
     ],
+    "framework": [
+      "Start with leverage: total and net Debt/EBITDA.",
+      "Move to coverage: EBITDA to interest and fixed charge coverage.",
+      "Add FCF to debt and liquidity against near-term maturities.",
+      "Close with a downside stress test."
+    ],
+    "coachTip": "Ending with a stress test is what makes this sound like a lender. Lenders care most about what happens if things go wrong.",
     "difficulty": "medium"
   },
   {
@@ -1212,6 +1590,7 @@
       "Ignores receivables and inventory",
       "Useful for distress or uncertain environments"
     ],
+    "coachTip": "Call it the most conservative liquidity ratio and say why: it counts only cash on hand. Then name when you'd use it, like distress, where receivables may not come in.",
     "difficulty": "easy"
   },
   {
@@ -1229,6 +1608,12 @@
       "Example: $100 EBITDA − $60 capex = only $40 available",
       "Most relevant for manufacturing, telecom, energy"
     ],
+    "framework": [
+      "Say capex is a real, recurring cash need that competes with debt service.",
+      "Show it with numbers: $100 of EBITDA less $60 of capex leaves $40.",
+      "Close with the industries where it matters most."
+    ],
+    "coachTip": "The numerical example does the work here. Showing that only $40 of $100 is truly available makes the point faster than any definition.",
     "difficulty": "medium"
   },
   {
@@ -1246,6 +1631,12 @@
       "DSCR = $35 ÷ $20 = 1.75x",
       "Watch out: include principal, not just interest"
     ],
+    "framework": [
+      "Calculate cash available for debt service: $50 minus $10 minus $5 is $35.",
+      "Calculate debt service: $10 interest plus $10 principal is $20.",
+      "Divide: 1.75x, and compare it to a typical covenant."
+    ],
+    "coachTip": "Include principal in the denominator; leaving it out is the usual mistake. Comparing 1.75x to a typical 1.25x covenant shows you know what the number means.",
     "difficulty": "medium"
   },
   {
@@ -1263,6 +1654,13 @@
       "B has more debt relative to earnings, refinancing risk",
       "Can't judge from two ratios: check maturities, rates, FCF"
     ],
+    "framework": [
+      "Explain the gap: the cost of debt differs.",
+      "Back out the implied rates: about 11% for A and 4% for B.",
+      "Weigh each: B has more debt and refinancing risk, A has a thinner cushion today.",
+      "Close by saying you'd need maturities, rate type, FCF and earnings stability to decide."
+    ],
+    "coachTip": "Backing out the implied interest rates is what impresses. Then resist picking a winner from two ratios and say what else you'd check.",
     "difficulty": "hard"
   },
   {
@@ -1280,6 +1678,12 @@
       "Solvency: meeting long-term obligations, staying a going concern",
       "Can be solvent but illiquid, or liquid but insolvent"
     ],
+    "framework": [
+      "Define liquidity and its ratios.",
+      "Define solvency and its ratios.",
+      "Close with the two mismatched cases: solvent but illiquid, and liquid but insolvent."
+    ],
+    "coachTip": "The two mismatched cases are what show you understand the difference. A strong business in a cash crunch is the easiest example to give.",
     "difficulty": "easy"
   },
   {
@@ -1297,6 +1701,12 @@
       "Book equity distorted by buybacks, write-downs, losses",
       "Market cap or Debt/EBITDA often better"
     ],
+    "framework": [
+      "Define it: debt over debt plus shareholders' equity.",
+      "Explain the flaw: book equity is distorted by buybacks, write-downs and losses.",
+      "Close with better alternatives: market cap or Debt/EBITDA."
+    ],
+    "coachTip": "Point to companies with negative book equity: the ratio breaks down completely for them. That example makes the case for cash-flow-based metrics.",
     "difficulty": "medium"
   },
   {
@@ -1314,6 +1724,12 @@
       "Captures capex, working capital, interest, taxes",
       "Heavily used by rating agencies"
     ],
+    "framework": [
+      "Say what it measures: how quickly debt could be repaid from internal cash.",
+      "Run the example: 20% means about five years.",
+      "Close with why it beats EBITDA leverage: it captures capex, working capital, interest and taxes."
+    ],
+    "coachTip": "Contrast it with Debt/EBITDA: free cash flow already reflects capex, working capital and interest. That's why it shows real deleveraging capacity.",
     "difficulty": "medium"
   },
   {
@@ -1331,6 +1747,12 @@
       "Springing covenants and letters of credit reduce capacity",
       "Watch out: revolver often matures before the term debt"
     ],
+    "framework": [
+      "Give the measure: cash plus undrawn revolver availability.",
+      "Explain the limits: borrowing base, springing covenants and letters of credit.",
+      "Close with maturity: the revolver often expires before the term debt."
+    ],
+    "coachTip": "The key is not taking the full commitment at face value. Saying you'd check how much can actually be drawn without breaching covenants shows lender-level thinking.",
     "difficulty": "hard"
   },
   {
@@ -1351,6 +1773,13 @@
       "Rising DSO, bloated inventory, stretched payables",
       "Covenant waivers, going-concern language, asset sales, dividend cuts"
     ],
+    "framework": [
+      "Lead with cash: operating cash flow consistently trailing net income.",
+      "Add the credit metrics: falling coverage, rising leverage, growing revolver draws, looming maturities.",
+      "Add working capital signs: rising DSO, bloated inventory, stretched payables.",
+      "Close with the event signals: covenant waivers, going-concern language, asset sales, dividend cuts."
+    ],
+    "coachTip": "Group the warning signs by category rather than listing them. Starting with cash flow trailing earnings shows you look at cash first.",
     "difficulty": "hard"
   }
 ]

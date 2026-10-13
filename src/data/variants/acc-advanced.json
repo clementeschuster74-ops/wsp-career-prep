@@ -17,6 +17,12 @@
       "Effective reflects foreign rates, credits, permanent differences",
       "Effective for net income forecasts; marginal for interest tax shields"
     ],
+    "framework": [
+      "Define the statutory rate as the legal rate on the next dollar of taxable income.",
+      "Define the effective rate as tax expense divided by pre-tax book income, and say what pulls it away from the statutory rate.",
+      "Close with where each one goes in a model: effective for net income, marginal for interest tax shields."
+    ],
+    "coachTip": "Give the effective rate as a formula, tax expense over pre-tax book income. Ending on which rate you use where in a model shows you know why the distinction matters.",
     "difficulty": "easy"
   },
   {
@@ -37,6 +43,12 @@
       "Non-deductible expenses, tax-exempt income",
       "Valuation allowance changes; normalize one-time items"
     ],
+    "framework": [
+      "Open with the biggest driver: foreign income taxed at different rates.",
+      "Run through the other recurring causes: credits, state and local taxes, non-deductible expenses, tax-exempt income.",
+      "Close by separating persistent differences you forecast from one-time items you normalize."
+    ],
+    "coachTip": "A list of reasons is expected. Ending with which ones persist and which you normalize turns the list into an analyst's answer.",
     "difficulty": "easy"
   },
   {
@@ -58,6 +70,12 @@
       "Classic case: straight-line for books, accelerated for taxes",
       "Reverses when tax depreciation falls below book"
     ],
+    "framework": [
+      "Define it: book income exceeds taxable income today from a temporary difference, so more tax is owed later.",
+      "Walk through the depreciation example: straight-line for books, accelerated for taxes.",
+      "Finish with how it reverses when tax depreciation drops below book depreciation."
+    ],
+    "coachTip": "Use the depreciation example; it is the one interviewers expect. Stress that the difference is temporary, since a DTL only exists because it reverses later.",
     "difficulty": "medium"
   },
   {
@@ -78,6 +96,12 @@
       "Book accruals deducted for tax only when paid: warranties, bad debts",
       "Recorded only to the extent likely to be realized"
     ],
+    "framework": [
+      "Define it: the company pays more tax now than it expenses, or holds tax benefits it can use later.",
+      "Give two or three examples, starting with NOL carryforwards and then a book accrual like warranty reserves.",
+      "Close with the condition that DTAs are recorded only to the extent they are likely to be realized."
+    ],
+    "coachTip": "The question asks for examples, so name at least two concrete ones. Adding that a DTA counts only if it is likely to be used shows you know it can be written down.",
     "difficulty": "medium"
   },
   {
@@ -99,6 +123,12 @@
       "Some jurisdictions allow carrybacks for refunds",
       "Recorded as a deferred tax asset"
     ],
+    "framework": [
+      "Define it: deductible expenses exceed taxable revenue in a year.",
+      "Explain how it is used: carried forward to offset future taxable income, and sometimes carried back for a refund.",
+      "Close with where it sits on the balance sheet: a deferred tax asset."
+    ],
+    "coachTip": "Make the point that the value is lower future cash taxes, not the loss itself. Mention that carryforward rules vary by jurisdiction rather than quoting a specific limit.",
     "difficulty": "easy"
   },
   {
@@ -119,6 +149,12 @@
       "Limit ≈ equity purchase price × long-term tax-exempt rate",
       "Asset deal: NOLs typically stay with the seller"
     ],
+    "framework": [
+      "Split by deal type: in a stock deal NOLs carry over; in an asset deal they stay with the seller.",
+      "Introduce Section 382 as the cap on annual usage after an ownership change.",
+      "Give the limit formula and close with how you value the NOLs under that cap."
+    ],
+    "coachTip": "The answer interviewers want is Section 382. Give the formula, equity purchase price times the long-term tax-exempt rate, and explain why a cheap target with big NOLs may never use them.",
     "difficulty": "hard"
   },
   {
@@ -136,6 +172,12 @@
       "Rules differ on timing and deductibility",
       "Deferred tax assets and liabilities reconcile the two"
     ],
+    "framework": [
+      "Contrast the two goals: GAAP or IFRS informs investors, tax rules raise revenue and shape behavior.",
+      "Explain that the rules differ on timing and deductibility, so book and taxable income diverge.",
+      "Close with deferred tax assets and liabilities as the bridge between the two."
+    ],
+    "coachTip": "Lead with the different purposes, then give one concrete example like accelerated tax depreciation. Ending on deferred taxes connects the why to what shows up in the statements.",
     "difficulty": "easy"
   },
   {
@@ -153,6 +195,12 @@
       "Record a $5 DTL",
       "CFS: add back the $5 DTL increase as non-cash"
     ],
+    "framework": [
+      "Find the gap: tax depreciation exceeds book by $20.",
+      "Apply the tax rate: cash taxes are $5 lower than book tax expense, so record a $5 DTL.",
+      "Show the cash flow statement add-back of the $5 DTL increase, then say when it reverses."
+    ],
+    "coachTip": "Get to the $20 difference before touching the tax rate. Saying the $5 is added back on the cash flow statement shows you can follow it beyond the balance sheet.",
     "difficulty": "medium"
   },
   {
@@ -170,6 +218,12 @@
       "DTL decrease or DTA increase: subtract",
       "Often a single line: deferred income taxes"
     ],
+    "framework": [
+      "Place it: an adjustment to net income in cash flow from operations.",
+      "Give the add-back case: a DTL increase or DTA decrease.",
+      "Give the subtraction case: a DTL decrease or DTA increase, and explain why with cash versus book tax."
+    ],
+    "coachTip": "Explain the sign with one sentence about cash: if book tax expense exceeded cash taxes paid, add it back. That logic beats memorizing four cases.",
     "difficulty": "easy"
   },
   {
@@ -187,6 +241,12 @@
       "Increasing it raises tax expense, no cash impact",
       "Releasing it can spike net income; normalize these swings"
     ],
+    "framework": [
+      "Define it: a reduction to a DTA when it is more likely than not that it won't be realized.",
+      "Give the usual cause: not enough future taxable income to use NOLs before they expire.",
+      "Close with the earnings effect of recording and releasing it, and why analysts normalize it."
+    ],
+    "coachTip": "Mention the \"more likely than not\" threshold and that the allowance is non-cash. The release that makes net income spike is the detail that shows you've read real filings.",
     "difficulty": "medium"
   },
   {
@@ -207,6 +267,12 @@
       "Cash taxes then exceed book tax expense",
       "Growing companies' DTL may keep rising from new assets"
     ],
+    "framework": [
+      "State the rule: it reverses when the temporary difference that created it unwinds.",
+      "Apply it to depreciation: in later years, tax depreciation falls below book, so cash taxes exceed book tax expense.",
+      "Add the twist: a growing company's total DTL may keep rising as new assets create new differences."
+    ],
+    "coachTip": "Answer the asset-level reversal first, then add that the aggregate balance may never shrink for a growing company. That second point is what separates a strong answer.",
     "difficulty": "easy"
   },
   {
@@ -224,6 +290,12 @@
       "Permanent: hits book or tax, never both",
       "Permanent differences change the effective rate, no deferred taxes"
     ],
+    "framework": [
+      "Define a temporary difference as the same item recognized in different periods, with an example.",
+      "Define a permanent difference as an item that hits book or tax income but never both, with an example.",
+      "Close with the consequence: temporary creates deferred taxes, permanent changes the effective rate."
+    ],
+    "coachTip": "End on the consequence: temporary differences create deferred taxes, permanent ones move the effective rate. That last line is what makes the distinction matter.",
     "difficulty": "medium"
   },
   {
@@ -241,6 +313,13 @@
       "For growing firms it may never reverse in aggregate",
       "Exception: near-term reversal, count PV of cash tax as debt-like"
     ],
+    "framework": [
+      "Answer first: usually not.",
+      "Give the reasons: no interest, no fixed repayment, and it may never reverse for a growing company.",
+      "Note that a DCF already captures it in lower cash taxes.",
+      "Close with the exception: a near-term reversal, where the PV of the cash tax is debt-like."
+    ],
+    "coachTip": "Say \"usually not\" up front, then earn credibility with the exception. Pointing out the DCF already reflects the lower cash taxes shows you see the double-count risk.",
     "difficulty": "hard"
   },
   {
@@ -260,6 +339,12 @@
       "Year 3: $60 × 25% = $15 tax",
       "Total $20 vs. $45; savings $25 = NOL × tax rate"
     ],
+    "framework": [
+      "Go year by year, tracking the NOL used, taxable income and tax.",
+      "Total the three years and compare it to the no-NOL case.",
+      "Close by tying the savings back to NOL times the tax rate, and note any annual usage cap."
+    ],
+    "coachTip": "Say the remaining NOL balance at the end of each year so the interviewer can follow. The check that $25 equals $100 times 25% shows the math is right.",
     "difficulty": "medium"
   },
   {
@@ -277,6 +362,12 @@
       "Book income below taxable income today",
       "Extra tax paid now is a DTA; reverses when claims paid"
     ],
+    "framework": [
+      "Books: the warranty cost is expensed at the sale under matching.",
+      "Taxes: the deduction comes only when the claim is paid.",
+      "Close with the result: more tax paid now, recorded as a DTA that reverses when claims are paid."
+    ],
+    "coachTip": "Frame it as timing: books expense now, taxes deduct later. Saying the company has effectively prepaid tax makes the asset label obvious.",
     "difficulty": "easy"
   },
   {
@@ -297,6 +388,12 @@
       "DTL = asset write-up × tax rate",
       "Example: $100 write-up at 25% = $25 DTL, goodwill up $25"
     ],
+    "framework": [
+      "Set the scene: in a stock deal, book basis is written up to fair value but tax basis carries over.",
+      "Explain why that creates a DTL: the extra book D&A isn't tax-deductible.",
+      "Give the formula and a quick example, including the matching increase in goodwill."
+    ],
+    "coachTip": "Name the mismatch between book basis and tax basis; that is the whole cause. A one-line example, $100 write-up at 25% gives a $25 DTL, makes it concrete.",
     "difficulty": "hard"
   },
   {
@@ -317,6 +414,12 @@
       "Asset deal write-ups, incl. goodwill, are tax-deductible",
       "Sellers prefer stock deals; 338(h)(10) can bridge them"
     ],
+    "framework": [
+      "Stock purchase first: tax basis carries over, so write-ups aren't deductible and a DTL is created.",
+      "Asset purchase next: tax basis steps up, so D&A on write-ups, including goodwill, is deductible.",
+      "Close with the seller's view and the 338(h)(10) election as a bridge."
+    ],
+    "coachTip": "Anchor everything on tax basis: carried over or stepped up. Mentioning why sellers prefer stock deals shows you understand both sides of the negotiation.",
     "difficulty": "hard"
   },
   {
@@ -337,6 +440,12 @@
       "Depreciation, NOLs, SBC deductions create the gap",
       "DTAs and DTLs bridge book and cash taxes"
     ],
+    "framework": [
+      "Define tax expense: book pre-tax income under accrual accounting, current plus deferred.",
+      "Define cash taxes: taxable income under tax rules and the timing of payments.",
+      "Name the main drivers of the gap and close with DTAs and DTLs as the bridge."
+    ],
+    "coachTip": "Contrast the two bases, book income versus taxable income, before listing causes. Naming depreciation and NOLs as the biggest drivers keeps it concrete.",
     "difficulty": "easy"
   },
   {
@@ -354,6 +463,7 @@
       "Together they equal total income tax expense",
       "Only current is roughly a cash cost"
     ],
+    "coachTip": "Define deferred expense as the change in DTAs and DTLs, not as \"taxes paid later.\" Closing with which portion is roughly cash shows why the split matters.",
     "difficulty": "easy"
   },
   {
@@ -371,6 +481,13 @@
       "Section 382 caps annual usage after ownership change",
       "Watch out: don't value at NOL × tax rate face value"
     ],
+    "framework": [
+      "Start with time value: the savings arrive over years and need discounting.",
+      "Add uncertainty: the company needs future taxable income, and NOLs may expire.",
+      "Add the legal limits: Section 382 and percentage-of-income caps.",
+      "Close: buyers value them well below NOL times the tax rate."
+    ],
+    "coachTip": "Give at least three distinct reasons, timing, uncertainty and legal caps, rather than three versions of one. Naming Section 382 signals deal experience.",
     "difficulty": "medium"
   },
   {
@@ -391,6 +508,13 @@
       "Interest tax shield captured in WACC at the marginal rate",
       "Watch out: model NOLs explicitly, don't lower the rate"
     ],
+    "framework": [
+      "Answer first: the rate that reflects long-run cash taxes on operating income.",
+      "Explain the glide path: effective rate near term, trending to the marginal rate.",
+      "Say where the interest tax shield lives: in WACC, at the marginal rate.",
+      "Close with NOLs: model them explicitly, not by lowering the rate."
+    ],
+    "coachTip": "The trap is lowering the tax rate to capture NOLs. Saying you model them separately, and that the interest shield sits in WACC, shows you keep unlevered cash flow clean.",
     "difficulty": "medium"
   },
   {
@@ -408,6 +532,12 @@
       "Rate cut: smaller DTLs give a one-time benefit",
       "Rate cut shrinks DTAs: non-cash hit for big-NOL firms"
     ],
+    "framework": [
+      "State the rule: deferred taxes are measured at the rate expected when they reverse.",
+      "Explain the mechanics: remeasure immediately, through tax expense, when the law is enacted.",
+      "Walk through a rate cut: DTLs shrink for a benefit, DTAs shrink for a charge."
+    ],
+    "coachTip": "Work through a rate cut on both sides. Most people get the DTL benefit; noting that big-NOL companies take a non-cash hit is the stronger detail.",
     "difficulty": "hard"
   },
   {
@@ -425,6 +555,12 @@
       "SBC deductions at vesting or exercise; R&D credits",
       "Low-tax jurisdictions; many are timing, cash taxes may rise later"
     ],
+    "framework": [
+      "Lead with the two biggest causes: NOL carryforwards and accelerated tax depreciation.",
+      "Add the others: stock compensation deductions, tax credits, low-tax jurisdictions.",
+      "Close by noting many are timing differences, so cash taxes may rise later."
+    ],
+    "coachTip": "List the causes, then say which are timing differences. Flagging that cash taxes can catch up later is what an investor wants to hear.",
     "difficulty": "easy"
   },
   {
@@ -445,6 +581,13 @@
       "BS: cash +$2.50, asset −$10; retained earnings −$7.50",
       "Watch out: often not deductible until sale, creating a DTA"
     ],
+    "framework": [
+      "Income statement first: pre-tax income down $10, net income down $7.50.",
+      "Cash flow statement next: add back the $10 non-cash charge, cash up $2.50.",
+      "Balance sheet last: assets down $7.50, matched by retained earnings, and say it balances.",
+      "Close with the caveat that write-downs often aren't deductible until sale."
+    ],
+    "coachTip": "State the tax assumption before you start, since deductibility changes the answer. Ending with the DTA caveat shows you know the clean version is a simplification.",
     "difficulty": "medium"
   },
   {
@@ -464,6 +607,12 @@
       "BS: inventory −$10, cash +$2.50; retained earnings −$7.50",
       "Triggered when net realizable value falls below cost"
     ],
+    "framework": [
+      "Income statement first: COGS or a write-down line up $10, net income down $7.50.",
+      "Cash flow statement next: add back the $10 inventory reduction, cash up $2.50.",
+      "Balance sheet last: inventory down $10, cash up $2.50, retained earnings down $7.50."
+    ],
+    "coachTip": "Treat it like any non-cash charge: the $10 inventory decrease is the add-back, and the $2.50 of cash is the tax saving. Naming the trigger, net realizable value below cost, shows when you'd see one.",
     "difficulty": "medium"
   },
   {
@@ -484,6 +633,13 @@
       "$10 impairment cuts net income the full $10, no cash impact",
       "Watch out: don't apply a tax shield by default"
     ],
+    "framework": [
+      "Describe the entry: a non-cash charge that cuts goodwill and net income, added back on the cash flow statement.",
+      "Answer the tax question: in most stock deals, goodwill isn't deductible.",
+      "Give the result: a $10 impairment cuts net income the full $10 with no cash impact.",
+      "Close with the asset-deal exception."
+    ],
+    "coachTip": "The trap is applying a tax shield out of habit. Say goodwill from a stock deal usually isn't deductible, so net income falls the full amount.",
     "difficulty": "medium"
   },
   {
@@ -501,6 +657,12 @@
       "IFRS reversal capped at the no-impairment carrying value",
       "Goodwill impairments never reverse under either"
     ],
+    "framework": [
+      "US GAAP first: no, the written-down value becomes the new cost basis.",
+      "IFRS next: most non-goodwill impairments can reverse, capped at the no-impairment carrying value.",
+      "Close with goodwill: it never reverses under either."
+    ],
+    "coachTip": "Answer by framework, since the answer differs. The goodwill point is the one fact that holds under both, so end on it.",
     "difficulty": "hard"
   },
   {
@@ -522,6 +684,12 @@
       "Finance: amortization plus interest, front-loaded expense",
       "Finance lease principal payments are financing outflows"
     ],
+    "framework": [
+      "Start with what's the same: both put an ROU asset and lease liability on the balance sheet.",
+      "Give the operating lease treatment: single straight-line expense, operating cash outflow.",
+      "Give the finance lease treatment: amortization plus interest, front-loaded, principal in financing."
+    ],
+    "coachTip": "Open with what's the same, since both now sit on the balance sheet. That shows you know the current rules, and it focuses the answer on the income statement and cash flows.",
     "difficulty": "medium"
   },
   {
@@ -541,6 +709,12 @@
       "Disclosed as non-cash investing and financing activity",
       "Later: expense hits IS, payments reduce the liability"
     ],
+    "framework": [
+      "Start with what doesn't change: no income statement or cash flow impact at signing.",
+      "Give the balance sheet entry: $100 ROU asset and $100 lease liability.",
+      "Close with what happens over time as expense hits and payments reduce the liability."
+    ],
+    "coachTip": "Say up front that no cash moves at signing. Interviewers ask this to see if you'll invent an expense or cash flow that isn't there.",
     "difficulty": "easy"
   },
   {
@@ -561,6 +735,12 @@
       "US GAAP operating leases: single lease cost reduces EBITDA",
       "Watch out: adjust for consistency when comparing peers"
     ],
+    "framework": [
+      "IFRS 16 first: lease cost splits into depreciation and interest, both below EBITDA.",
+      "US GAAP next: operating lease cost stays in operating expenses and reduces EBITDA.",
+      "Close with the comparability point: adjust peers, including how lease liabilities are treated in debt."
+    ],
+    "coachTip": "Say which standard gives higher EBITDA and why in one sentence. Ending on peer comparisons ties the accounting to how you'd actually use it.",
     "difficulty": "hard"
   },
   {
@@ -578,6 +758,13 @@
       "With US GAAP EBITDA, exclude operating lease liabilities",
       "Finance leases usually treated as debt either way"
     ],
+    "framework": [
+      "Answer with the principle: it depends, and consistency between EV and EBITDA is what matters.",
+      "Give the include case: only with EBITDA that excludes lease costs, like EBITDAR.",
+      "Give the exclude case: with US GAAP EBITDA, leave operating leases out.",
+      "Close with finance leases, which are usually debt either way."
+    ],
+    "coachTip": "Make it about matching numerator and denominator. Saying \"it depends\" only works if you immediately say what it depends on.",
     "difficulty": "hard"
   },
   {
@@ -595,6 +782,12 @@
       "Usually excluded from cash in net debt",
       "Exception: restriction about to lapse"
     ],
+    "framework": [
+      "Define it with examples: collateral, escrow, regulatory requirements.",
+      "Note it's reported separately from cash and equivalents.",
+      "Close with the treatment: usually excluded from cash in net debt, unless the restriction is about to lapse."
+    ],
+    "coachTip": "Tie the treatment to the reason: it can't repay debt or go to shareholders, so it doesn't reduce net debt. Naming the lapse exception shows judgment.",
     "difficulty": "easy"
   },
   {
@@ -615,6 +808,12 @@
       "Share of net income is a single IS line",
       "Watch out: it is not consolidated line by line"
     ],
+    "framework": [
+      "Say when: significant influence but not control, typically 20% to 50%.",
+      "Walk through the balance sheet account: cost, plus share of income, minus losses and dividends.",
+      "Close with the income statement: one line for the share of net income, no line-by-line consolidation."
+    ],
+    "coachTip": "Lead with significant influence, not just the percentage range. Saying dividends reduce the investment rather than counting as income shows you know how it works.",
     "difficulty": "easy"
   },
   {
@@ -634,6 +833,13 @@
       "BS: investment +$30, retained earnings +$30",
       "Later dividends: cash up, investment down"
     ],
+    "framework": [
+      "Income statement first: $30 of equity method income, net income up $30.",
+      "Cash flow statement next: subtract the $30 as non-cash, so cash is unchanged.",
+      "Balance sheet last: investment up $30, retained earnings up $30, and say it balances.",
+      "Close with what a later dividend would do."
+    ],
+    "coachTip": "The key move is subtracting the $30 on the cash flow statement because no cash came in. Many people stop at the income statement and miss it.",
     "difficulty": "medium"
   },
   {
@@ -654,6 +860,12 @@
       "Outside owners' share is noncontrolling interest",
       "NCI in equity; NCI net income subtracted to reach parent's"
     ],
+    "framework": [
+      "Say when: control, usually more than 50% of voting shares.",
+      "Explain consolidation: 100% of the subsidiary's line items, even below full ownership.",
+      "Define NCI as the outside owners' share and show where it appears in equity and net income."
+    ],
+    "coachTip": "Stress the 100%: you consolidate everything even if you own 60%. NCI then exists to carve out the part you don't own, which makes its purpose clear.",
     "difficulty": "easy"
   },
   {
@@ -674,6 +886,12 @@
       "Adding NCI keeps numerator and denominator consistent",
       "Otherwise EV/EBITDA is understated"
     ],
+    "framework": [
+      "Start with the cause: the parent's EBITDA includes 100% of the subsidiary.",
+      "Explain the fix: EV must include the minority owners' value, so add NCI.",
+      "Close with what goes wrong otherwise: EV/EBITDA is understated."
+    ],
+    "coachTip": "Frame it as numerator and denominator consistency. The answer is about matching EV to EBITDA, not about NCI being a claim like debt.",
     "difficulty": "medium"
   },
   {
@@ -691,6 +909,12 @@
       "Equity value still reflects the stake's value",
       "Subtract it, like cash, to keep EV/EBITDA consistent"
     ],
+    "framework": [
+      "Start with the cause: the investee's EBITDA isn't in the parent's EBITDA.",
+      "Note that equity value still reflects the stake.",
+      "Close with the fix: subtract it, like cash, to keep EV/EBITDA consistent."
+    ],
+    "coachTip": "Pair it with the NCI logic in reverse: NCI is added because EBITDA includes it; equity investments are subtracted because EBITDA excludes them. That symmetry is a strong answer.",
     "difficulty": "medium"
   },
   {
@@ -708,6 +932,12 @@
       "Otherwise cost less impairment, adjusted for observable prices",
       "Dividends received recorded as income"
     ],
+    "framework": [
+      "Set the line: below about 20%, there's no significant influence, so no share of earnings.",
+      "Give the default: fair value, with changes through net income under US GAAP.",
+      "Give the fallback: cost less impairment if fair value isn't readily determinable, and note dividends are income."
+    ],
+    "coachTip": "Contrast it with the equity method: here dividends are income and there's no share of earnings. Getting that reversal right is what the question tests.",
     "difficulty": "easy"
   },
   {
@@ -725,6 +955,12 @@
       "Remove intercompany sales, COGS, receivables, payables",
       "Remove unrealized profit on inventory still in the group"
     ],
+    "framework": [
+      "Answer first: they're eliminated.",
+      "Explain why: the group should show only transactions with outside parties.",
+      "Give an example and close with removing unrealized profit on inventory still in the group."
+    ],
+    "coachTip": "Lead with \"eliminated,\" then use the $50 sale example. The unrealized profit point shows you know why it matters: a group can't earn profit selling to itself.",
     "difficulty": "hard"
   },
   {
@@ -742,6 +978,12 @@
       "Boosts future operating and net income with no operational change",
       "Cash affected only via taxes; DTA unwinds if non-deductible"
     ],
+    "framework": [
+      "State the effect: a lower carrying value means lower future depreciation.",
+      "Give the example: five years left, depreciation falls $20 a year.",
+      "Close with the consequences: higher future earnings with no operational change, and cash affected only through taxes."
+    ],
+    "coachTip": "Make the point that future earnings rise even though nothing about the business improved. That is the insight the question is after.",
     "difficulty": "hard"
   },
   {
@@ -759,6 +1001,13 @@
       "Qualifies as sale: remove asset, gain/loss, ROU asset and liability",
       "Fails as sale: treated as financing, proceeds as debt"
     ],
+    "framework": [
+      "Define it: sell an asset and lease it back at the same time, raising cash while keeping use.",
+      "Give the accounting if it qualifies as a sale: remove the asset, book a gain or loss, add an ROU asset and lease liability.",
+      "Give the accounting if it fails: treated as financing, proceeds as debt.",
+      "Close with the economics: it's similar to borrowing."
+    ],
+    "coachTip": "End on the economics: either way the company takes on a long-term payment obligation. Calling it a form of borrowing shows you look past the accounting label.",
     "difficulty": "medium"
   },
   {
@@ -776,6 +1025,12 @@
       "Trading securities: net income; held-to-maturity: amortized cost",
       "Unrealized gains in net income subtracted on the CFS"
     ],
+    "framework": [
+      "Open with \"it depends on the type of investment.\"",
+      "Go through the categories: equity securities and trading securities through net income, available-for-sale debt through OCI, held-to-maturity at amortized cost.",
+      "Close with the cash flow statement: unrealized gains in net income are subtracted as non-cash."
+    ],
+    "coachTip": "Organize by category so the interviewer can follow. Ending on the cash flow statement adjustment shows you can connect the accounting to cash.",
     "difficulty": "medium"
   },
   {
@@ -793,6 +1048,13 @@
       "Remaining 20% recorded as NCI in equity, usually fair value",
       "Future IS includes all results; 20% of NI to NCI"
     ],
+    "framework": [
+      "Assets first: consolidate 100% of the target at fair value, plus goodwill.",
+      "Funding side next: cash or debt for the 80% stake.",
+      "Then the remaining 20% as NCI in equity, usually at fair value.",
+      "Close with the go-forward income statement: all results consolidated, 20% of net income to NCI."
+    ],
+    "coachTip": "The trap is consolidating only 80%. Say 100% first, then show NCI as the balancing piece for the 20% you don't own.",
     "difficulty": "medium"
   },
   {
@@ -810,6 +1072,12 @@
       "Lowers future D&A, boosting future earnings",
       "Watch out: be skeptical of strong margins after the write-down"
     ],
+    "framework": [
+      "Describe it: a large write-down in one period, often after a CEO change or in a bad year.",
+      "Give the motives: reset expectations, a non-cash charge the market looks past, lower future D&A.",
+      "Close with the analyst's response: be skeptical of strong margins that follow."
+    ],
+    "coachTip": "The detail that separates answers is the lower future D&A that flatters later earnings. Ending with how you'd react as an analyst shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -827,6 +1095,12 @@
       "CFS: typically operating, reversing non-cash equity income",
       "Investing if dividends exceed cumulative earnings"
     ],
+    "framework": [
+      "Income statement first: no impact, because the income was already recognized.",
+      "Balance sheet next: cash up $10, investment down $10.",
+      "Cash flow statement last: usually operating, or investing if dividends exceed cumulative earnings."
+    ],
+    "coachTip": "Lead with why there's no income statement hit: under the equity method the income was already booked. Treating the dividend as income is the mistake to avoid.",
     "difficulty": "medium"
   },
   {
@@ -844,6 +1118,12 @@
       "Interest expense on IS but non-cash, added back on CFS",
       "Common in mezzanine, holdco notes, LBOs"
     ],
+    "framework": [
+      "Define it: interest paid by adding to principal instead of cash.",
+      "Give the compounding example: $100 at 10% becomes $110, then accrues on $110.",
+      "Close with the accounting and where it's common."
+    ],
+    "coachTip": "Use the compounding example: interest accrues on the higher balance. That one detail shows you understand why PIK debt grows quickly.",
     "difficulty": "easy"
   },
   {
@@ -864,6 +1144,12 @@
       "BS: cash +$2.50; debt +$10, retained earnings −$7.50",
       "Watch out: the $10 goes onto the debt balance, not out as cash"
     ],
+    "framework": [
+      "Income statement first: interest up $10, net income down $7.50.",
+      "Cash flow statement next: add back the $10 non-cash interest, cash up $2.50.",
+      "Balance sheet last: cash up $2.50; debt up $10 and retained earnings down $7.50, so it balances."
+    ],
+    "coachTip": "The difference from cash interest is on the balance sheet: the $10 goes onto debt. Say that clearly and the rest follows the usual pattern.",
     "difficulty": "medium"
   },
   {
@@ -881,6 +1167,12 @@
       "Lenders get a higher rate and compounding",
       "Watch out: debt balloons, raising risk at maturity"
     ],
+    "framework": [
+      "Borrower's side first: preserves near-term cash, with examples like LBOs, turnarounds and holdcos.",
+      "Lender's side next: a higher rate and compounding.",
+      "Close with the trade-off: the debt balloons and risk builds at maturity."
+    ],
+    "coachTip": "Cover both sides, since the question asks for both. The holdco example, no direct access to operating cash, is a specific detail that stands out.",
     "difficulty": "easy"
   },
   {
@@ -898,6 +1190,12 @@
       "Raises lender yield without raising the coupon",
       "Amortized as non-cash interest expense over the life"
     ],
+    "framework": [
+      "Define it: face value minus the lower issue price.",
+      "Give the example: issued at 98, repay $100, so $2 is extra interest.",
+      "Close with why lenders use it and how it's amortized."
+    ],
+    "coachTip": "Frame the discount as extra interest the lender earns. Saying it raises yield without raising the coupon explains why OID exists, not just what it is.",
     "difficulty": "easy"
   },
   {
@@ -915,6 +1213,12 @@
       "Amortize ~$0.40 a year ($2 ÷ 5), technically effective interest",
       "Non-cash interest added back; carrying value accretes to $100"
     ],
+    "framework": [
+      "At issuance: cash up $98, debt carried at $98, $98 financing inflow.",
+      "Each year: amortize about $0.40 as non-cash interest, added back on the cash flow statement.",
+      "Close with the carrying value accreting to $100 by maturity."
+    ],
+    "coachTip": "Say the debt is carried at $98, not $100, at issuance. Mentioning the effective interest method while using straight-line for the math shows precision without overcomplicating.",
     "difficulty": "medium"
   },
   {
@@ -932,6 +1236,12 @@
       "Holder: taxed as it accrues, before cash (phantom income)",
       "Makes tax-exempt investors natural buyers"
     ],
+    "framework": [
+      "Issuer first: deductible as it accrues, like interest, subject to the usual limits.",
+      "Holder next: taxed as it accrues, before any cash, which is phantom income.",
+      "Close with the consequence: tax-exempt investors are natural buyers."
+    ],
+    "coachTip": "Use the term \"phantom income\" for the holder. Ending with who naturally buys deep-discount debt shows you understand the market effect.",
     "difficulty": "hard"
   },
   {
@@ -952,6 +1262,12 @@
       "Interest → net income → cash flow → debt paydown → interest",
       "Also interest income on cash, revolvers, cash sweeps"
     ],
+    "framework": [
+      "Define it: a calculation that depends on its own result.",
+      "Walk the classic loop: interest, net income, cash flow, debt paydown, back to interest.",
+      "Close with the other common spots: interest on cash, revolvers, cash sweeps."
+    ],
+    "coachTip": "Trace the interest loop step by step instead of just naming it. Walking the chain shows you've built one.",
     "difficulty": "easy"
   },
   {
@@ -969,6 +1285,12 @@
       "Or use beginning-of-period balances to avoid it",
       "Goal: stable and easy to audit"
     ],
+    "framework": [
+      "Give the first fix: iterative calculation in Excel plus a circuit breaker toggle.",
+      "Give the alternative: beginning-of-period balances to avoid the loop.",
+      "Close with the goal: a stable model that's easy to audit."
+    ],
+    "coachTip": "Mention the circuit breaker; it's what experienced modelers add. Naming the trade-off of beginning balances, stability for some precision, shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -990,6 +1312,12 @@
       "$100 ÷ $20 = 5 shares repurchased; net 5 new shares",
       "Diluted shares = 105; exclude out-of-the-money options"
     ],
+    "framework": [
+      "State the assumption: in-the-money options are exercised and the proceeds buy back shares at the market price.",
+      "Run the example: proceeds, shares repurchased, net new shares.",
+      "Give the diluted count and note out-of-the-money options are excluded."
+    ],
+    "coachTip": "State the assumption before the numbers so the math has a reason. The common slip is repurchasing at the $10 strike instead of the $20 current share price.",
     "difficulty": "medium"
   },
   {
@@ -1009,6 +1337,12 @@
       "Proceeds assumed to repurchase shares; count only net new",
       "Also excludes out-of-the-money options"
     ],
+    "framework": [
+      "Answer first: adding all options would overstate dilution.",
+      "Explain why: exercise brings in cash at the strike price.",
+      "Close with how TSM handles it and that it excludes out-of-the-money options."
+    ],
+    "coachTip": "The exercise proceeds are the whole answer. Say the company gets cash that offsets part of the dilution, and TSM assumes it buys back shares.",
     "difficulty": "easy"
   },
   {
@@ -1029,6 +1363,12 @@
       "Remove the bond from debt; add after-tax interest back for EPS",
       "Out of the money: treat as debt"
     ],
+    "framework": [
+      "Name the method: if-converted, used when the share price exceeds the conversion price.",
+      "Give the mechanics: add face value divided by conversion price in shares, and remove the bond from debt.",
+      "Add the EPS adjustment, then close with the out-of-the-money case."
+    ],
+    "coachTip": "Remember both sides: add the shares and remove the debt. Adding back after-tax interest for diluted EPS is the detail most people leave out.",
     "difficulty": "medium"
   },
   {
@@ -1046,6 +1386,7 @@
       "TSM would give a nonsensical net buyback",
       "Could still become dilutive if price rises"
     ],
+    "coachTip": "Give the economic reason first: no one exercises when the market price is cheaper. Adding that TSM would produce a net buyback shows you understand the method, not just the rule.",
     "difficulty": "easy"
   },
   {
@@ -1063,6 +1404,12 @@
       "Valuation: often include all unvested RSUs",
       "Options add only net shares after proceeds"
     ],
+    "framework": [
+      "Start with the difference: RSUs have no exercise price, so no proceeds.",
+      "Give the result: each RSU generally adds a full share.",
+      "Close with valuation versus accounting treatment, and contrast with options' net shares."
+    ],
+    "coachTip": "Lead with \"no exercise price.\" Everything else follows from that, including why RSUs dilute more per unit than options.",
     "difficulty": "medium"
   },
   {
@@ -1083,6 +1430,12 @@
       "Acquirers must pay those holders too",
       "Watch out: basic shares understate the true acquisition cost"
     ],
+    "framework": [
+      "Say what diluted shares add: ITM options, RSUs, warrants, convertibles.",
+      "Explain why: they're claims on equity, so ignoring them overstates value per share.",
+      "Close with the M&A angle: the buyer has to pay those holders too."
+    ],
+    "coachTip": "Use the acquisition framing: a buyer must pay every option and RSU holder. That makes the cost of using basic shares concrete.",
     "difficulty": "easy"
   },
   {
@@ -1100,6 +1453,12 @@
       "Share count depends on the price you're solving for",
       "Fix: iterate, solve algebraically, or use current price; M&A uses offer price"
     ],
+    "framework": [
+      "Explain the dependency: TSM dilution depends on share price.",
+      "Show the loop: DCF price equals equity value divided by diluted shares.",
+      "Close with the fixes, and why M&A has no loop because the offer price is known."
+    ],
+    "coachTip": "Spell out both directions of the loop in one sentence each. Noting that M&A avoids it with a known offer price shows you understand the root cause.",
     "difficulty": "hard"
   },
   {
@@ -1117,6 +1476,13 @@
       "Subtract buyback dollars ÷ assumed future share price",
       "Layer TSM and if-converted dilution; or grow at historical rate"
     ],
+    "framework": [
+      "Start from the current basic share count.",
+      "Add issuance: SBC grants, planned equity raises, conversions.",
+      "Subtract buybacks, estimated as dollars divided by an assumed future price.",
+      "Layer on dilution from options, RSUs and convertibles, and mention the simpler historical growth approach."
+    ],
+    "coachTip": "Build it as a roll-forward: start, add, subtract, then dilute. Converting buyback dollars to shares at a future price is the step people forget.",
     "difficulty": "medium"
   },
   {
@@ -1134,6 +1500,12 @@
       "Pay $100 cash, issue $25 ÷ $25 = 1 share, not 5",
       "Much less dilution; similar to the treasury stock method"
     ],
+    "framework": [
+      "Define it: principal paid in cash, shares only for value above principal.",
+      "Run the example: $125 conversion value, $100 cash, one share.",
+      "Close with the effect: much less dilution, calculated like the treasury stock method."
+    ],
+    "coachTip": "Use the example to contrast 1 share with 5. That comparison makes the dilution benefit obvious in a few seconds.",
     "difficulty": "hard"
   },
   {
@@ -1151,6 +1523,13 @@
       "Some use only exercisable (vested) options",
       "M&A: include options that vest on change of control; check plan terms"
     ],
+    "framework": [
+      "Open with \"it depends on context.\"",
+      "Trading valuation: often all outstanding ITM options, though some use only exercisable ones.",
+      "M&A: include options that vest on a change of control.",
+      "Close with checking plan terms and staying consistent."
+    ],
+    "coachTip": "Split the answer by trading valuation versus M&A. Bringing up change-of-control acceleration shows you know where the real money is at stake.",
     "difficulty": "medium"
   },
   {
@@ -1168,6 +1547,12 @@
       "Preserves cash in weaker periods",
       "Watch out: borrowers pick PIK when credit is deteriorating"
     ],
+    "framework": [
+      "Define it: the borrower chooses cash or PIK each period, usually at a higher rate for PIK.",
+      "Give the borrower's benefit: flexibility to preserve cash in weak periods.",
+      "Give the lender's risk, then close with how you'd model the switch."
+    ],
+    "coachTip": "Name the adverse selection: borrowers pick PIK exactly when credit is getting worse. That is the insight lenders care about.",
     "difficulty": "medium"
   },
   {
@@ -1185,6 +1570,12 @@
       "All paid at maturity; $33.10 expensed but not paid in cash",
       "Watch out: not $130; interest accrues on interest"
     ],
+    "framework": [
+      "Say up front that PIK compounds on the growing balance.",
+      "Go year by year: $110, $121, $133.10.",
+      "Close with what was expensed versus paid in cash."
+    ],
+    "coachTip": "The trap is answering $130. Say \"it compounds\" before the math so the interviewer knows you saw it.",
     "difficulty": "easy"
   },
   {
@@ -1202,6 +1593,12 @@
       "Maturity: full $100 face value as financing outflow",
       "Debt issuance fees treated similarly"
     ],
+    "framework": [
+      "At issuance: net proceeds in financing, like a $98 inflow.",
+      "Each period: OID amortization added back in operating cash flow.",
+      "At maturity: the full $100 face value as a financing outflow."
+    ],
+    "coachTip": "Follow the timeline: issuance, each period, maturity. Saying repayment is the full $100, not $98, shows you know where the $2 actually gets paid.",
     "difficulty": "medium"
   },
   {
@@ -1219,6 +1616,67 @@
       "M&A: use change-of-control terms",
       "Unlikely targets: excluded or included at target, per plan terms"
     ],
+    "framework": [
+      "Warrants first: treat them like options with the treasury stock method if in the money.",
+      "Performance units next: include shares based on current or expected performance.",
+      "Close with M&A change-of-control terms and how unlikely targets are handled."
+    ],
+    "coachTip": "Handle warrants in one line, since they work like options, and spend your time on performance units. Saying you'd check the plan terms shows judgment.",
     "difficulty": "medium"
+  },
+  {
+    "id": "acc-advanced-068",
+    "number": "ACC-232",
+    "aliases": [],
+    "lesson": "acc-adv-3",
+    "title": "Refinancing debt with unamortized fees",
+    "q": "A company refinances $100 of debt with $100 of new debt, and it has $2 of unamortized financing fees on the old debt. Walk me through the three statements, with a 25% tax rate.",
+    "variants": [
+      "Walk me through a debt refinancing on the three statements when there are unamortized fees.",
+      "What happens on the statements when a company refinances and writes off old financing fees?",
+      "How does a loss on debt extinguishment flow through the three statements?"
+    ],
+    "a": "On the income statement, the $2 of unamortized fees is written off as a loss on extinguishment, so pre-tax income falls $2 and net income falls $1.50.\nOn the cash flow statement, net income is down $1.50, but you add back the $2 non-cash loss, so operating cash flow is up $0.50. Financing nets to zero: $100 raised, $100 repaid. Cash is up $0.50, the tax savings.\nOn the balance sheet, cash is up $0.50, debt is up $2 because the old debt was carried net of fees, and equity is down $1.50. Any call premium would be an extra cash loss.",
+    "keyPoints": [
+      "IS: $2 loss on extinguishment; net income -$1.50",
+      "CFS: add back $2 non-cash loss; financing nets to zero; cash +$0.50",
+      "BS: debt +$2 as old net-of-fee carrying value goes away; equity -$1.50",
+      "Watch out: a call or prepayment premium is an additional cash cost"
+    ],
+    "framework": [
+      "Income statement first: $2 loss on extinguishment, net income down $1.50.",
+      "Cash flow statement next: add back the $2, financing nets to zero, cash up $0.50.",
+      "Balance sheet last: cash up $0.50, debt up $2, equity down $1.50, and say it balances.",
+      "Close with the call premium as an extra cash cost."
+    ],
+    "coachTip": "The tricky line is debt rising $2, because the old debt was carried net of fees. Explain that and the balance sheet makes sense.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "acc-advanced-069",
+    "number": "ACC-233",
+    "aliases": [],
+    "lesson": "acc-adv-2",
+    "title": "Pension liability increase",
+    "q": "A company's defined-benefit pension liability increases by $10 because discount rates fell. Walk me through the statements, with a 25% tax rate.",
+    "variants": [
+      "How does an actuarial loss on a pension plan flow through the three statements?",
+      "Walk me through a $10 increase in an unfunded pension obligation.",
+      "Where does a remeasurement loss on a defined-benefit pension plan show up?"
+    ],
+    "a": "A lower discount rate raises the present value of future benefits, which is an actuarial loss. Under US GAAP it normally goes to other comprehensive income, not net income, so the income statement and cash flow statement are unchanged at first, and no cash moves.\nOn the balance sheet, the pension liability is up $10, a deferred tax asset is up $2.50, and AOCI falls $7.50, so equity is down $7.50 and it balances.\nUnder US GAAP the loss can be amortized into pension expense over time, unless the company uses mark-to-market accounting and books it in net income right away; under IFRS it stays in OCI. In valuation, the unfunded pension is a debt-like item.",
+    "keyPoints": [
+      "Actuarial loss goes to OCI, not net income; no cash impact",
+      "BS: liability +$10, DTA +$2.50, AOCI -$7.50",
+      "US GAAP may amortize it into expense later; IFRS doesn't",
+      "Unfunded pension is a debt-like item in valuation"
+    ],
+    "framework": [
+      "Start with the cause and where it goes: an actuarial loss to OCI, so no income statement or cash impact.",
+      "Balance sheet: liability up $10, DTA up $2.50, AOCI down $7.50.",
+      "Close with later amortization under US GAAP and the debt-like treatment in valuation."
+    ],
+    "coachTip": "Say OCI, not net income, before anything else. Most people run it through the income statement out of habit, and that changes every number after it.",
+    "difficulty": "hard"
   }
 ]

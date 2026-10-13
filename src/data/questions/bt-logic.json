@@ -11,6 +11,12 @@
       "Pay up to $3.50; below that the game is positive EV",
       "Risk aversion lowers it slightly, not much at small stakes"
     ],
+    "framework": [
+      "Name the method: the fair price is the expected value.",
+      "Compute it out loud: 21 divided by 6 is $3.50.",
+      "Close with your price and a short note that risk aversion would only lower it slightly."
+    ],
+    "coachTip": "Say \"expected value\" in your first sentence, then do the arithmetic. Mentioning risk aversion is a nice touch, but land on $3.50 as the answer.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +31,13 @@
       "EV = 0.5 × 5 + 0.5 × 3.5 = $4.25",
       "The option to reroll adds $0.75"
     ],
+    "framework": [
+      "Start from the end: a reroll is worth $3.50 on average.",
+      "Set the rule: keep a 4, 5 or 6 and reroll anything lower.",
+      "Combine the two halves to get $4.25.",
+      "Close by noting the option to reroll adds $0.75."
+    ],
+    "coachTip": "The strong move is comparing each first roll to the $3.50 a reroll is worth. Ending with the $0.75 value of the option shows you see why the question was asked.",
     "difficulty": "medium"
   },
   {
@@ -39,6 +52,12 @@
       "Answer: 6/36 = 1/6, about 16.7%",
       "7 is the most likely sum"
     ],
+    "framework": [
+      "State the 36 equally likely outcomes.",
+      "List the 6 ways to make 7 and give 6/36, or 1/6.",
+      "Add why 7 is the most likely sum."
+    ],
+    "coachTip": "Count the six pairs out loud rather than just stating 1/6. Adding why 7 is the most likely sum shows you understand the distribution, not just this one number.",
     "difficulty": "easy"
   },
   {
@@ -53,6 +72,12 @@
       "Answer: about 51.8%, slightly better than even",
       "Watch out: don't add 1/6 four times"
     ],
+    "framework": [
+      "Set it up as 1 minus the chance of no 6s.",
+      "Compute (5/6) to the fourth, about 48.2%.",
+      "Subtract to get about 51.8% and note it is just better than even."
+    ],
+    "coachTip": "Say \"complement\" before any numbers. Adding 1/6 four times is the trap they are listening for, so naming it shows you know why it fails.",
     "difficulty": "medium"
   },
   {
@@ -66,6 +91,12 @@
       "Solve: E = 2 flips",
       "General rule: expected trials to first success = 1/p"
     ],
+    "framework": [
+      "Define E and explain the two outcomes of the first flip.",
+      "Write E = 1 + 0.5E and solve to get 2.",
+      "Generalize: expected trials to first success is 1/p."
+    ],
+    "coachTip": "Write the recursion out loud: one flip, then half the time you start over. That setup is what they want to see, and the 1/p rule is the bonus.",
     "difficulty": "easy"
   },
   {
@@ -80,6 +111,12 @@
       "Intuition: 23 people make 253 pairs",
       "Watch out: it's any pair, not a match with you"
     ],
+    "framework": [
+      "Say you will compute the chance everyone differs, then take the complement.",
+      "Give the product formula and where it crosses 50%: n = 23.",
+      "Explain the intuition with the 253 pairs."
+    ],
+    "coachTip": "The 253 pairs is what makes this answer land. It explains why 23 is so low, and it shows you know the match can be any pair, not one with you.",
     "difficulty": "medium"
   },
   {
@@ -94,6 +131,12 @@
       "Check: C(4,2) ÷ C(52,2) = 6/1326",
       "Watch out: without replacement, the second draw is 3/51"
     ],
+    "framework": [
+      "Give the first draw at 4/52 and the second at 3/51.",
+      "Multiply to get 1/221, about 0.45%.",
+      "Confirm with 4 choose 2 over 52 choose 2."
+    ],
+    "coachTip": "Make the without-replacement step explicit: 3/51, not 4/52. Checking with combinations shows you verify your own answer.",
     "difficulty": "easy"
   },
   {
@@ -108,6 +151,12 @@
       "The host knows and never reveals the car",
       "Watch out: it's not 50/50 with two doors left"
     ],
+    "framework": [
+      "Say switch, and that it wins 2/3 of the time.",
+      "Walk through the case where your first pick is a goat.",
+      "Close with why the host's choice is information."
+    ],
+    "coachTip": "Answer \"switch\" first, then explain through your first pick being wrong 2/3 of the time. The point that the host knows where the car is matters most; without it, the logic breaks.",
     "difficulty": "medium"
   },
   {
@@ -122,6 +171,12 @@
       "If the older child is a boy, it's 1/2",
       "Watch out: be precise about what information you were given"
     ],
+    "framework": [
+      "List BB, BG, GB and GG as equally likely.",
+      "Rule out GG and give 1/3.",
+      "Contrast with the older-child version, which gives 1/2."
+    ],
+    "coachTip": "List the four families before answering. Contrasting \"at least one boy\" with \"the older child is a boy\" shows you know what the question is really testing.",
     "difficulty": "medium"
   },
   {
@@ -135,6 +190,12 @@
       "Answer: 6 rolls",
       "Recursive check: E = 1 + (5/6)E"
     ],
+    "framework": [
+      "State the 1/6 chance on each independent roll.",
+      "Apply expected trials = 1/p to get 6.",
+      "Check with E = 1 + (5/6)E."
+    ],
+    "coachTip": "Name the geometric distribution and its 1/p rule, then confirm with the recursion. Two quick methods agreeing makes a short answer sound solid.",
     "difficulty": "easy"
   },
   {
@@ -149,6 +210,12 @@
       "Total = 6 × (1 + 1/2 + … + 1/6) ≈ 14.7 rolls",
       "Coupon collector problem; the last face takes longest"
     ],
+    "framework": [
+      "Split the problem into waits for each new face.",
+      "Give each stage's wait: 6/6, 6/5, down to 6/1.",
+      "Add them to about 14.7 and name the coupon collector problem."
+    ],
+    "coachTip": "Break it into stages before any math. Pointing out that the last face alone takes 6 rolls on average makes the 14.7 feel intuitive.",
     "difficulty": "hard"
   },
   {
@@ -163,6 +230,13 @@
       "Reasons: diminishing utility, finite bankroll of the payer",
       "St. Petersburg paradox: EV alone doesn't settle decisions"
     ],
+    "framework": [
+      "Show each outcome adds $1, so EV is infinite.",
+      "Contrast with the $10 to $20 people would actually pay.",
+      "Give the reasons: diminishing utility, the payer's limited bankroll, tiny probabilities.",
+      "Close by naming the St. Petersburg paradox."
+    ],
+    "coachTip": "Show the infinite EV, then spend your time on why nobody pays it. Naming the payer's finite bankroll alongside diminishing utility separates a strong answer.",
     "difficulty": "hard"
   },
   {
@@ -177,6 +251,12 @@
       "Don't take it",
       "Break-even payout is $6; name that price"
     ],
+    "framework": [
+      "Give the 1/6 chance of doubles.",
+      "Compute net EV of about minus $0.17 and decline.",
+      "Close with the $6 payout that would make it fair."
+    ],
+    "coachTip": "Don't stop at \"no\". Naming the $6 break-even payout, and offering to play above it, is the part interviewers like.",
     "difficulty": "easy"
   },
   {
@@ -191,6 +271,13 @@
       "Answer: 6 flips",
       "Watch out: HT takes only 4, since a miss doesn't reset"
     ],
+    "framework": [
+      "Define E0 and E1 out loud.",
+      "Write the two equations.",
+      "Solve to get 6 flips.",
+      "Add the HT contrast if time allows."
+    ],
+    "coachTip": "Define your states clearly before writing equations. Mentioning that HT takes only 4 flips shows you understand why the reset matters.",
     "difficulty": "hard"
   },
   {
@@ -205,6 +292,12 @@
       "Answer: 22/52 = 11/26, about 42.3%",
       "Watch out: don't double-count the heart face cards"
     ],
+    "framework": [
+      "State the inclusion-exclusion rule.",
+      "Count 13 plus 12 minus 3 overlap for 22.",
+      "Give 22/52, about 42.3%."
+    ],
+    "coachTip": "Name inclusion-exclusion up front, and point out the three heart face cards. Avoiding the double count is the whole question.",
     "difficulty": "easy"
   },
   {
@@ -219,6 +312,12 @@
       "Answer: 3/8 = 37.5%",
       "General: C(n,k) ÷ 2ⁿ"
     ],
+    "framework": [
+      "State the 8 equally likely outcomes.",
+      "Count the 3 with exactly two heads and give 3/8.",
+      "Close with the general formula, n choose k over 2 to the n."
+    ],
+    "coachTip": "Listing HHT, HTH and THH is fine here, but tie it to 3 choose 2. Showing the general formula tells them you'd handle a bigger version.",
     "difficulty": "easy"
   },
   {
@@ -233,6 +332,12 @@
       "Bet 25% of bankroll per flip",
       "Watch out: betting everything repeatedly leads to ruin"
     ],
+    "framework": [
+      "Answer whether to play: EV is plus $0.50, so yes.",
+      "Explain why sizing matters: betting it all repeatedly leads to ruin.",
+      "Apply Kelly with b = 2 to get 25% of bankroll."
+    ],
+    "coachTip": "Separate the two questions clearly: EV says whether to play, Kelly says how much. Warning that betting everything leads to ruin shows risk judgment.",
     "difficulty": "medium"
   },
   {
@@ -247,6 +352,12 @@
       "Survival without spinning = 3/4",
       "Answer: don't spin; the first click is information"
     ],
+    "framework": [
+      "Give survival if you spin again: 4/6.",
+      "Label the chambers and show only one empty is followed by a bullet: 3/4.",
+      "Conclude don't spin, since the first click is information."
+    ],
+    "coachTip": "Compare both options with numbers, not instinct. Labeling the chambers in firing order makes the 3/4 easy for the interviewer to follow.",
     "difficulty": "hard"
   },
   {
@@ -261,6 +372,12 @@
       "Above 3.5² = 12.25 by the variance (Jensen's inequality)",
       "Watch out: don't just square the average roll"
     ],
+    "framework": [
+      "Compute the EV: 91/6, about $15.17.",
+      "Contrast it with 3.5 squared, 12.25.",
+      "Explain the gap as the variance, and tie it to convex payoffs like options."
+    ],
+    "coachTip": "Flag that squaring 3.5 is the wrong answer before giving the right one. Linking the gap to variance and option value shows depth.",
     "difficulty": "medium"
   },
   {
@@ -275,6 +392,12 @@
       "Answer: about $4.47",
       "Sanity check: above 3.5 since max favors high numbers"
     ],
+    "framework": [
+      "Find the chance the max is at most k, then the chance it equals k.",
+      "Weight each value to get 161/36, about $4.47.",
+      "Sanity check that it beats 3.5."
+    ],
+    "coachTip": "Find the distribution of the max first; the (2k minus 1)/36 pattern does most of the work. A quick sanity check against 3.5 rounds it out.",
     "difficulty": "hard"
   },
   {
@@ -289,6 +412,12 @@
       "Answer: 2/3",
       "Watch out: the intuitive 1/2 is wrong"
     ],
+    "framework": [
+      "Say you will count red faces, not cards.",
+      "Show 2 of the 3 red faces are on the red-red card.",
+      "Give 2/3 and say why 1/2 is wrong."
+    ],
+    "coachTip": "Lead with \"count faces, not cards\". That one reframing is what gets you from the tempting 1/2 to 2/3.",
     "difficulty": "medium"
   },
   {
@@ -303,6 +432,12 @@
       "Answer: 99 ÷ 198 = 50%",
       "Watch out: base rates matter; it's not 99%"
     ],
+    "framework": [
+      "Set up 10,000 people: 100 sick, 9,900 healthy.",
+      "Count 99 true positives and 99 false positives.",
+      "Give 50%, and close on why base rates matter."
+    ],
+    "coachTip": "Use a concrete population instead of the formula. Ten thousand people makes the 99 false positives obvious and the 50% answer believable.",
     "difficulty": "medium"
   },
   {
@@ -317,6 +452,13 @@
       "Events don't overlap: P(no triangle) = 3/4",
       "Answer: 1/4"
     ],
+    "framework": [
+      "State the condition: no piece longer than half the stick.",
+      "Show each piece exceeds half with probability 1/4.",
+      "Explain the events can't overlap, so no triangle is 3/4.",
+      "Give the answer: 1/4."
+    ],
+    "coachTip": "State the triangle condition first: no piece longer than half. Noting that the three bad events can't overlap is what lets you just add them.",
     "difficulty": "hard"
   },
   {
@@ -331,6 +473,13 @@
       "B's remaining 30 minutes burns in 15; total 45",
       "Key: lighting both ends halves the time, however uneven"
     ],
+    "framework": [
+      "Say what you light at time zero.",
+      "Explain what happens at 30 minutes.",
+      "Finish with B burning out at 45.",
+      "Close on why both ends halves the time."
+    ],
+    "coachTip": "Say the timeline in minutes as you go: 0, 30, 45. Stating that lighting both ends halves the time regardless of the uneven burn is the insight they want.",
     "difficulty": "medium"
   },
   {
@@ -345,6 +494,12 @@
       "Found in two weighings",
       "Why: each weighing has 3 outcomes, so 3² = 9 balls"
     ],
+    "framework": [
+      "Give the first weighing: 3 vs 3, 2 aside.",
+      "Walk through the balanced and unbalanced cases.",
+      "Explain why it works: 3 outcomes per weighing covers 9 balls."
+    ],
+    "coachTip": "Leading with 3 against 3 and 2 aside shows you split into three groups. Explaining that each weighing has three outcomes turns a trick into reasoning.",
     "difficulty": "medium"
   },
   {
@@ -359,6 +514,13 @@
       "If unbalanced, rotate balls between sides and swap in good ones",
       "Each weighing has 3 outcomes; 3 weighings cover 24 cases"
     ],
+    "framework": [
+      "Open with 4 vs 4.",
+      "Walk through the balanced case using known good balls.",
+      "Walk through one unbalanced case, then say the other mirrors it.",
+      "Close with why it works: 3 outcomes per weighing covers 24 cases."
+    ],
+    "coachTip": "Narrate one branch fully and say the other is the mirror image. Noting that each weighing has three outcomes, so three weighings can cover all 24 cases, shows why the plan works.",
     "difficulty": "hard"
   },
   {
@@ -372,6 +534,12 @@
       "Switch 1 on for 10 minutes, then off; switch 2 on",
       "On = 2, off and warm = 1, off and cold = 3"
     ],
+    "framework": [
+      "Name the idea: heat as a second signal.",
+      "Give the switch sequence.",
+      "Map each result to a switch: on, off and warm, off and cold."
+    ],
+    "coachTip": "Say \"use heat\" early. Generalizing to finding a second signal when one binary signal can't separate three options shows you can reuse the idea.",
     "difficulty": "medium"
   },
   {
@@ -386,6 +554,12 @@
       "Seven crossings; nothing is left unsafe",
       "Key insight: bringing an item back is allowed"
     ],
+    "framework": [
+      "Identify the chicken as the item that conflicts with both others.",
+      "Walk through the crossings in order.",
+      "Close on the insight: bringing an item back is allowed."
+    ],
+    "coachTip": "Start by naming the chicken as the problem item. The insight that you can bring an item back is what makes the solution click.",
     "difficulty": "easy"
   },
   {
@@ -399,6 +573,12 @@
       "Empty 3, pour in the 2, refill the 5",
       "Top off the 3 with 1: the 5 holds exactly 4"
     ],
+    "framework": [
+      "Fill the 5, pour into the 3, leaving 2.",
+      "Move the 2 into the empty 3 and refill the 5.",
+      "Top off the 3 to leave exactly 4."
+    ],
+    "coachTip": "State the jug contents after each pour so the interviewer can track it. Mentioning the second route shows you see the general pattern.",
     "difficulty": "medium"
   },
   {
@@ -413,6 +593,12 @@
       "For a black pair specifically: 12",
       "General: k colors need k + 1 socks"
     ],
+    "framework": [
+      "Give the answer: three.",
+      "Explain the worst case for two colors.",
+      "Extend to a specific color, 12, and to k colors."
+    ],
+    "coachTip": "Answer three right away and name the pigeonhole principle. Offering the 12 for a specific color shows you thought about the worst case.",
     "difficulty": "easy"
   },
   {
@@ -427,6 +613,12 @@
       "Perfect squares have an odd count and end open",
       "Answer: 10 lockers (1, 4, 9, … 100)"
     ],
+    "framework": [
+      "Say locker n is toggled once per divisor of n.",
+      "Explain that divisors pair up except for perfect squares.",
+      "List the squares up to 100 and give 10."
+    ],
+    "coachTip": "Reframe toggles as divisors before anything else. Explaining why only perfect squares have an odd count is the core of the answer.",
     "difficulty": "hard"
   },
   {
@@ -441,6 +633,12 @@
       "11 overlaps per 12 hours; answer: 22",
       "Watch out: not 24; the overlap near 11 is really 12:00"
     ],
+    "framework": [
+      "Give the relative speed: 330 degrees an hour.",
+      "Get one lap every 12/11 hours, so 11 overlaps in 12 hours.",
+      "Double it to 22 and explain why it isn't 24."
+    ],
+    "coachTip": "Work from the relative speed, 330 degrees an hour. Explaining why it's 11 per 12 hours, not 12, catches the trap they set.",
     "difficulty": "medium"
   },
   {
@@ -455,6 +653,12 @@
       "Answer: 7.5 degrees",
       "Watch out: it's not 0; the hour hand moves too"
     ],
+    "framework": [
+      "Place the minute hand at 90 degrees.",
+      "Place the hour hand at 97.5 degrees, since it moved 7.5.",
+      "Give the 7.5 degree difference and why it isn't zero."
+    ],
+    "coachTip": "Say up front that the hour hand moves too. Computing each hand's position separately avoids the zero-degree trap.",
     "difficulty": "easy"
   },
   {
@@ -469,6 +673,12 @@
       "Send the two slowest together",
       "Watch out: 1 escorting everyone takes 19"
     ],
+    "framework": [
+      "State the answer: 17 minutes.",
+      "Walk through each crossing with a running total.",
+      "Explain the insight and compare with the 19-minute plan."
+    ],
+    "coachTip": "Give 17 first, then the five steps with a running total. Contrasting the 19-minute escort plan shows why sending the two slowest together wins.",
     "difficulty": "hard"
   },
   {
@@ -483,6 +693,12 @@
       "The other two labels then resolve by elimination",
       "Only the mixed label guarantees an answer from one fruit"
     ],
+    "framework": [
+      "Say you draw from the box labeled \"Apples and Oranges\".",
+      "Explain it must hold only the fruit you draw.",
+      "Resolve the other two labels by elimination."
+    ],
+    "coachTip": "The answer hinges on choosing the mixed-label box. Explain why only that box guarantees an answer from one fruit, and the rest resolves itself.",
     "difficulty": "medium"
   },
   {
@@ -497,6 +713,12 @@
       "Answer: A 98, B 0, C 1, D 0, E 1",
       "Watch out: a tie passes, so D keeps all with two left"
     ],
+    "framework": [
+      "Start with two pirates: D keeps everything, since a tie passes.",
+      "Add one pirate at a time, buying the votes of those who'd get 0.",
+      "Finish with five: A 98, B 0, C 1, D 0, E 1."
+    ],
+    "coachTip": "Work backward from two pirates and say who gets 0 at each stage. Calling out that a tie passes keeps your two-pirate base case right.",
     "difficulty": "hard"
   },
   {
@@ -511,6 +733,12 @@
       "Race 7: A2, A3, B1, B2, C1 for 2nd and 3rd",
       "Watch out: eliminate horses with three known faster"
     ],
+    "framework": [
+      "State the answer: 7 races.",
+      "Explain races 1 to 6 and how race 6 finds the fastest.",
+      "Name the five horses in race 7 and why the rest are out."
+    ],
+    "coachTip": "The strong part is explaining who is eliminated before race 7. Say each horse left out already has three known faster horses.",
     "difficulty": "hard"
   },
   {
@@ -525,6 +753,12 @@
       "Need n(n + 1)/2 ≥ 100, so n = 14",
       "Watch out: equal gaps of 10 give 19, not optimal"
     ],
+    "framework": [
+      "State the answer: 14 drops in the worst case.",
+      "Explain shrinking intervals for the first egg.",
+      "Show why 14: n(n + 1)/2 must reach 100."
+    ],
+    "coachTip": "Explain why the gaps shrink: each drop used leaves one fewer for the second egg. The n(n + 1)/2 condition shows you derived 14, not memorized it.",
     "difficulty": "hard"
   },
   {
@@ -539,6 +773,12 @@
       "Answer: 5 cents; the bat is $1.05",
       "Watch out: 10 cents makes the total $1.20"
     ],
+    "framework": [
+      "Set the ball as x and the bat as x + 1.00.",
+      "Solve to get 5 cents.",
+      "Check: 10 cents would make the total $1.20."
+    ],
+    "coachTip": "Set up the algebra out loud even though it's simple. Showing that 10 cents makes the total $1.20 proves you checked your first instinct.",
     "difficulty": "easy"
   },
   {
@@ -552,6 +792,7 @@
       "Answer: day 47",
       "Watch out: day 24 treats growth as linear"
     ],
+    "coachTip": "Answer day 47 straight away, then name day 24 as the linear-thinking trap. Tying it to compounding gives it a finance angle.",
     "difficulty": "easy"
   },
   {
@@ -566,6 +807,12 @@
       "Answer: 45",
       "General: n(n − 1)/2 = C(n,2)"
     ],
+    "framework": [
+      "Say each of 10 people shakes 9 hands: 90.",
+      "Divide by 2 for double-counting to get 45.",
+      "Generalize to n(n minus 1)/2."
+    ],
+    "coachTip": "Show the double count rather than jumping to 45. Linking n choose 2 to the birthday pairs shows you see the shared idea.",
     "difficulty": "easy"
   },
   {
@@ -580,6 +827,12 @@
       "Answer: 204",
       "Watch out: 64 is only the 1×1 squares"
     ],
+    "framework": [
+      "Explain how many positions a k by k square has.",
+      "List the counts from 64 down to 1.",
+      "Sum to 204."
+    ],
+    "coachTip": "Count by square size and say the (9 minus k) squared rule. Pointing out that 64 is only the 1x1 squares shows you saw the trap.",
     "difficulty": "medium"
   },
   {
@@ -594,6 +847,12 @@
       "Answer: 24 trailing zeros",
       "Watch out: multiples of 25 contribute an extra 5"
     ],
+    "framework": [
+      "Say each zero needs a 2 and a 5, and 5s are scarcer.",
+      "Count multiples of 5, then the extra from multiples of 25.",
+      "Give 24."
+    ],
+    "coachTip": "Explain why you only count 5s before you count. Remembering the extra 5 from multiples of 25 is what separates 24 from the common 20.",
     "difficulty": "medium"
   },
   {
@@ -608,6 +867,12 @@
       "Result: 8 equal pieces",
       "Key: think in three dimensions"
     ],
+    "framework": [
+      "Make two vertical cuts at right angles for 4 wedges.",
+      "Make one horizontal cut through the height for 8 pieces.",
+      "Close on the lesson: think in three dimensions."
+    ],
+    "coachTip": "The answer depends on thinking in three dimensions, so say that early. The horizontal cut through the height is the step most people miss.",
     "difficulty": "easy"
   },
   {
@@ -621,6 +886,12 @@
       "Take the opposite road",
       "Both guards give the same wrong answer"
     ],
+    "framework": [
+      "State the question you'd ask and that you take the other road.",
+      "Walk through the truth-teller case.",
+      "Walk through the liar case and note both point the wrong way."
+    ],
+    "coachTip": "Give the exact question, then show both cases. Saying that both guards point the same wrong way is the whole logic.",
     "difficulty": "medium"
   },
   {
@@ -635,6 +906,12 @@
       "Grams short = number of the faulty machine",
       "Key: give each machine a unique signature"
     ],
+    "framework": [
+      "Take 1 to 5 coins from machines 1 to 5.",
+      "Say 15 good coins would weigh 150 grams.",
+      "Read the shortfall as the faulty machine, with an example."
+    ],
+    "coachTip": "Lead with the idea of a unique number of coins per machine. A worked example, like 147 grams pointing to machine 3, makes it concrete.",
     "difficulty": "medium"
   },
   {
@@ -649,6 +926,13 @@
       "Try a small or extreme case to find the pattern",
       "Narrate each step, then state and sanity check an answer"
     ],
+    "framework": [
+      "Restate the question and clarify the rules.",
+      "Say your first instinct as a hypothesis to test.",
+      "Try a small or extreme case, talking through each step.",
+      "State an answer and sanity check it."
+    ],
+    "coachTip": "Answer as a sequence of steps, not a list of qualities. Saying the interviewer is grading process and composure shows you know what the question is for.",
     "difficulty": "easy"
   },
   {
@@ -663,6 +947,13 @@
       "Restart from the last correct step and finish",
       "Watch out: don't push on with a known-wrong answer"
     ],
+    "framework": [
+      "Name the problem out loud.",
+      "Explain briefly why the first approach fails.",
+      "Restart from the last correct step.",
+      "Finish and check the new answer."
+    ],
+    "coachTip": "Use an exact phrase you'd say, like \"I think I'm double-counting.\" Restarting from the last correct step, not from scratch, shows control.",
     "difficulty": "easy"
   },
   {
@@ -677,6 +968,12 @@
       "Answer: roughly 350–400 metric tons",
       "Structure and plausibility checks matter more than knowing it"
     ],
+    "framework": [
+      "Break it into payload, fuel and the empty plane.",
+      "Estimate each with a quick assumption.",
+      "Sum to roughly 350 to 400 metric tons and check plausibility."
+    ],
+    "coachTip": "Name your three buckets before any numbers. The interviewer cares more that your parts add up and you sanity check than about the exact tonnage.",
     "difficulty": "medium"
   },
   {
@@ -691,6 +988,13 @@
       "10,000 trucks move ~2M cubic meters a day",
       "Answer: ~500,000 days, roughly 1,400 years"
     ],
+    "framework": [
+      "Clarify the task and state your assumptions.",
+      "Estimate the volume as a cone.",
+      "Estimate daily truck capacity.",
+      "Divide to get roughly 1,400 years."
+    ],
+    "coachTip": "Ask the clarifying question first: move it where, with what. Defining the task and the unit you divide by matters more than the final number.",
     "difficulty": "medium"
   },
   {
@@ -705,6 +1009,12 @@
       "× 80 years ≈ 3 billion",
       "Round at each step and say so"
     ],
+    "framework": [
+      "Pick about 70 beats a minute and justify it.",
+      "Scale up to a day and a year.",
+      "Multiply by 80 years to get about 3 billion."
+    ],
+    "coachTip": "Round at every step and say you're doing it. Justifying 70 as an average across sleep and exercise shows you thought about the input.",
     "difficulty": "medium"
   },
   {
@@ -719,6 +1029,12 @@
       "100 flips: 40–60 heads is the ~95% range",
       "Small biases need thousands of flips"
     ],
+    "framework": [
+      "Say you'd flip many times and count heads.",
+      "Give the fair-coin mean and standard deviation, with the 100-flip example.",
+      "Explain the sample size tradeoff for small biases."
+    ],
+    "coachTip": "Put numbers on it: 100 flips, mean 50, standard deviation 5. Noting that small biases need thousands of flips shows you understand the tradeoff.",
     "difficulty": "medium"
   },
   {
@@ -733,6 +1049,13 @@
       "Try a smaller version or work backward",
       "Ask for a targeted nudge if still stuck"
     ],
+    "framework": [
+      "Restate what you know.",
+      "Say what you tried and why it fails.",
+      "Try a smaller version or work backward.",
+      "Ask for a targeted nudge if still stuck."
+    ],
+    "coachTip": "Use the actual phrases you'd say. Asking a targeted question like \"Am I right to focus on X?\" earns a hint without sounding lost.",
     "difficulty": "easy"
   },
   {
@@ -747,6 +1070,12 @@
       "≈ $5.4M on day 30 (≈ $10.7M cumulative)",
       "Take the penny; compounding explodes at the end"
     ],
+    "framework": [
+      "Clarify that day 30 is 2 to the 29th cents.",
+      "Estimate it with 2 to the 10th as about 1,000: about $5M.",
+      "Take the penny, and name when you wouldn't."
+    ],
+    "coachTip": "Clarify the setup first, then use 2 to the 10th as about 1,000. Mentioning when you'd take the $1M instead shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -761,6 +1090,12 @@
       "A year ≈ 31.5M seconds, so ≈ 127 years nonstop",
       "Watch out: the average number is large, not small"
     ],
+    "framework": [
+      "Estimate how long a typical large number takes to say.",
+      "Multiply by 1B to get 4B seconds.",
+      "Convert to about 127 years nonstop."
+    ],
+    "coachTip": "Say early that the average number is long, not short. That insight drives the 4 seconds, and the 4 seconds drives everything else.",
     "difficulty": "hard"
   },
   {
@@ -775,6 +1110,12 @@
       "Capacity: tellers on shift, service time",
       "Fixes: stagger breaks, quick line, push to ATM or mobile"
     ],
+    "framework": [
+      "Frame it as demand vs. capacity.",
+      "Ask what drives each side at lunch.",
+      "Say you'd diagnose with data, then give the fixes."
+    ],
+    "coachTip": "Name demand vs. capacity in your first sentence. The structure matters more than any single fix, so keep the fixes short.",
     "difficulty": "medium"
   },
   {
@@ -789,6 +1130,12 @@
       "Own and fix a real error",
       "If it holds, politely restate it and ask about assumptions"
     ],
+    "framework": [
+      "Stay calm and retrace your logic out loud.",
+      "If you find an error, own it and fix it.",
+      "If it holds, restate it and ask which assumption differs."
+    ],
+    "coachTip": "Show you'll recheck before you respond. Politely holding a correct answer while asking about assumptions shows the composure they're testing.",
     "difficulty": "easy"
   },
   {
@@ -803,6 +1150,13 @@
       "Bet a fraction: Kelly for even money is p − q",
       "Utility: losses hurt more than equal gains help"
     ],
+    "framework": [
+      "Answer: positive EV isn't enough.",
+      "Use the 90/10 example to show repeated all-in bets lead to ruin.",
+      "Recommend betting a fraction, like Kelly.",
+      "Mention utility: losses hurt more than equal gains help."
+    ],
+    "coachTip": "Say \"not necessarily\" and give a concrete example. Explaining that ruin is permanent shows you think about risk, not just averages.",
     "difficulty": "hard"
   },
   {
@@ -817,6 +1171,12 @@
       "Answer: 4/8 = 1/2",
       "Confirm by symmetry: girls or boys hold the majority"
     ],
+    "framework": [
+      "List the 8 equally likely orderings.",
+      "Count the 4 with at least two girls: 1/2.",
+      "Confirm by symmetry: girls or boys hold the majority."
+    ],
+    "coachTip": "Give the reason the symmetry check works: with three children, either girls or boys must be the majority, and each is equally likely. That confirms the 1/2 you got by listing.",
     "difficulty": "medium"
   },
   {
@@ -831,6 +1191,12 @@
       "Smallest k with 2ᵏ ≥ 100 is 7",
       "Answer: 7 guesses worst case"
     ],
+    "framework": [
+      "Name binary search and start at 50.",
+      "Explain each guess halves the range.",
+      "Find the smallest k with 2 to the k at least 100: 7."
+    ],
+    "coachTip": "Give the strategy and the number 7, then justify it with powers of 2. Linking each answer to one bit of information shows the general principle.",
     "difficulty": "medium"
   },
   {
@@ -844,6 +1210,12 @@
       "50 pairs × 101 = 5,050",
       "General formula: n(n + 1)/2"
     ],
+    "framework": [
+      "Pair the ends: each pair sums to 101.",
+      "Count 50 pairs to get 5,050.",
+      "Close with the general formula."
+    ],
+    "coachTip": "Rebuild the pairing method instead of quoting the formula. Showing how you get there is what this question is checking.",
     "difficulty": "easy"
   },
   {
@@ -858,6 +1230,12 @@
       "If told \"you decide,\" state an assumption and move on",
       "Watch out: don't ask for data you're meant to estimate"
     ],
+    "framework": [
+      "Say: at the start, and briefly.",
+      "Give examples of when interpretation changes the answer.",
+      "Close on what not to ask."
+    ],
+    "coachTip": "Give example questions, not just a rule. Saying you'd state an assumption and move on when told \"you decide\" shows you won't stall.",
     "difficulty": "easy"
   },
   {
@@ -872,6 +1250,13 @@
       "Check the order of magnitude",
       "Name the assumption that moves the answer most"
     ],
+    "framework": [
+      "Compare with a known anchor.",
+      "Re-estimate it a different way.",
+      "Check the order of magnitude.",
+      "Name the assumption that moves the answer most."
+    ],
+    "coachTip": "Name several distinct checks, not just \"I'd double check\". Offering to sanity check before they ask is the habit they're looking for.",
     "difficulty": "easy"
   },
   {
@@ -886,6 +1271,12 @@
       "Answer: 720 ÷ 12 = 60",
       "Explain why you divide, not just the formula"
     ],
+    "framework": [
+      "Treat all letters as distinct: 720.",
+      "Divide by 3! for the A's and 2! for the N's.",
+      "Give 60."
+    ],
+    "coachTip": "Start from 720 and explain why you divide by the repeats. Showing the reasoning beats quoting the formula.",
     "difficulty": "medium"
   },
   {
@@ -900,6 +1291,12 @@
       "Answer: 91/216, about 42%",
       "Watch out: adding 1/6 three times double-counts"
     ],
+    "framework": [
+      "State the rule: at least one is 1 minus P(none).",
+      "Compute no 6 on three dice: 125/216.",
+      "Give 91/216, about 42%, and name the adding trap."
+    ],
+    "coachTip": "State the rule first, then the example. Showing why adding 1/6 three times fails, and breaks at 7 dice, proves you understand the method.",
     "difficulty": "medium"
   },
   {
@@ -914,6 +1311,12 @@
       "Answer: 63 games",
       "Check by rounds: 32 + 16 + 8 + 4 + 2 + 1"
     ],
+    "framework": [
+      "State that each game eliminates exactly one team.",
+      "Conclude 63 eliminations means 63 games.",
+      "Check by rounds: 32 + 16 + 8 + 4 + 2 + 1."
+    ],
+    "coachTip": "Lead with the invariant: each game eliminates one team. Checking by rounds is good, but the invariant is what generalizes.",
     "difficulty": "easy"
   },
   {
@@ -928,6 +1331,12 @@
       "2¹⁰ ≈ 10³, so 2¹⁰⁰ ≈ 10³⁰",
       "Answer: 2¹⁰⁰ is bigger by about 10¹⁰"
     ],
+    "framework": [
+      "Rewrite 100 to the 10th as 10 to the 20th.",
+      "Use 2 to the 10th as about 10 cubed to get 10 to the 30th.",
+      "Conclude 2 to the 100th is bigger by about 10 to the 10th."
+    ],
+    "coachTip": "Say you'll rewrite both in powers of 10. Using 2 to the 10th as about 1,000 makes the comparison quick.",
     "difficulty": "medium"
   },
   {
@@ -942,6 +1351,256 @@
       "Answer: 5 minutes",
       "Watch out: 100 minutes comes from pattern-matching the numbers"
     ],
+    "framework": [
+      "Find the rate: one machine makes 1 widget in 5 minutes.",
+      "Scale to 100 machines in parallel.",
+      "Give 5 minutes and name the 100-minute trap."
+    ],
+    "coachTip": "State the per-machine rate out loud. It turns a trick question into a one-line calculation and shows you avoided the 100-minute trap.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-069",
+    "number": "BT-186",
+    "lesson": "bt-l-1",
+    "q": "Make me a market on the sum of two dice.",
+    "variants": [
+      "I'm going to roll two dice. Where would you bid and offer the total?",
+      "Quote me a two-way price on the sum of two six-sided dice.",
+      "What's your bid-ask on the sum of a roll of two dice?"
+    ],
+    "a": "First, fair value. Each die averages 3.5, so the sum averages 7, and the distribution is symmetric around 7.\nNext, how uncertain is it? One die has a variance of 35/12, so two dice have 35/6, about 5.8, and a standard deviation of about 2.4. The outcome can land anywhere from 2 to 12.\nSo I'd center my quote on 7 and show a width that compensates me for that risk, say 6.5 bid, 7.5 offer.\nIf you lift my offer or hit my bid, I'd ask whether you know something, and shade the quote, but with fair dice I'd stay near 7.\nMy market: 6.5 at 7.5.",
+    "keyPoints": [
+      "Fair value: 3.5 + 3.5 = 7, symmetric distribution",
+      "Quote two-sided around fair value, e.g. 6.5 at 7.5",
+      "Width reflects risk: SD ≈ 2.4 (variance 35/6)",
+      "Watch out: update the quote if the other side trades with you"
+    ],
+    "framework": [
+      "Find fair value: 7, symmetric.",
+      "Size the uncertainty: standard deviation about 2.4.",
+      "Quote 6.5 at 7.5.",
+      "Say how you'd react if someone trades with you."
+    ],
+    "coachTip": "Give fair value and the two-sided quote, not a single number. Saying you'd update if someone trades with you shows you think like a market maker.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-070",
+    "number": "BT-187",
+    "lesson": "bt-l-1",
+    "q": "In a country, every family keeps having children until they have a boy, then stops. What's the ratio of boys to girls?",
+    "variants": [
+      "Couples keep having kids until their first son. Does that change the share of girls in the population?",
+      "If every family stops after its first boy, will there be more girls than boys?",
+      "Each family has children until a boy is born. What fraction of all children are boys?"
+    ],
+    "a": "It feels like the policy should skew things, but every birth is still an independent 50-50 event. A stopping rule can't change the odds of any single birth, so half of all births are boys.\nTo confirm with expected values: each family has exactly one boy. The number of girls before the first boy is geometric, and the expected count is 1/2 + 1/4 + 1/8 and so on, which sums to 1.\nSo the average family has one boy and one girl, two children in total.\nThe ratio is 1 to 1.",
+    "keyPoints": [
+      "Each birth is an independent 50-50 event",
+      "Stopping rules can't change the odds of a single birth",
+      "Expected girls per family = 1/2 + 1/4 + ... = 1; boys = 1",
+      "Answer: 1 to 1"
+    ],
+    "framework": [
+      "State that every birth is an independent 50-50 event.",
+      "Confirm with expected values: one boy, one girl per family.",
+      "Give the ratio: 1 to 1."
+    ],
+    "coachTip": "Lead with the reason: each birth is still 50-50, and a stopping rule can't change that. Then confirm with expected boys and girls per family.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-071",
+    "number": "BT-188",
+    "lesson": "bt-l-1",
+    "q": "The probability of seeing a shooting star in any given hour is 44%. What's the probability of seeing one in half an hour?",
+    "variants": [
+      "If there's a 44% chance of a falling star in an hour, what's the chance in 30 minutes?",
+      "You have a 44% chance of spotting a shooting star over an hour. What are the odds over half an hour?"
+    ],
+    "a": "The trap is to halve it to 22%. Probabilities of 'at least one' don't scale linearly.\nI'll work with the complement. The chance of seeing no star in an hour is 1 minus 0.44, so 0.56.\nAn hour is two independent half hours, so if q is the chance of no star in half an hour, q squared is 0.56.\nq is the square root of 0.56. Since 0.75 squared is 0.5625, q is just under 0.75, about 0.748.\nSo the chance of seeing a star in half an hour is 1 minus 0.748, about 25%.",
+    "keyPoints": [
+      "Work with the complement: P(none in an hour) = 0.56",
+      "Two independent half hours: q² = 0.56",
+      "q = √0.56 ≈ 0.748, so about 25%",
+      "Watch out: halving to 22% is wrong"
+    ],
+    "framework": [
+      "Name the trap: halving to 22% is wrong.",
+      "Use the complement: 0.56 chance of no star in an hour.",
+      "Solve q squared = 0.56 and give about 25%."
+    ],
+    "coachTip": "Name the 22% trap first, then work with the chance of no star. Using 0.75 squared to estimate the square root shows good mental math.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-072",
+    "number": "BT-189",
+    "lesson": "bt-l-1",
+    "q": "Three cards are face down, numbered n, n+1 and n+2, but you don't know n. You turn them over one at a time. After each card you can keep it and get paid its value, or discard it for good and turn the next. What's your strategy and expected payout?",
+    "variants": [
+      "Three face-down cards show consecutive numbers, n to n+2. You flip them one by one and can stop on any card, but can't go back. How do you play?",
+      "You see one card at a time from three consecutive numbers and must decide to keep or move on. What's the optimal strategy?"
+    ],
+    "a": "One card tells me nothing, since n is unknown, so keeping the first is worth n+1 on average. I'll always turn a second card and compare.\nIf the second is 2 higher, it's the top card: keep it. If it's 2 lower, it's the bottom, so the third is n+1: take that.\nIf it's 1 higher, it's n+1 or n+2, averaging n+1.5, while the third averages n+1: keep it.\nIf it's 1 lower, it averages n+0.5, the third averages n+1: move on.\nAcross the six equally likely orders, the payouts above n are 1, 2, 2, 2, 1 and 0, which total 8.\nExpected payout: n + 8/6, or n + 4/3.",
+    "keyPoints": [
+      "Keeping the first card is worth n+1; always look at a second",
+      "Gap of 2 identifies the order; gap of 1 needs EV comparison",
+      "1 higher: keep; 1 lower: take the third",
+      "Answer: n + 4/3, vs. n + 1 for keeping the first"
+    ],
+    "framework": [
+      "Say the first card alone is worth n+1, so always look at a second.",
+      "Walk through the gap cases and your decision for each.",
+      "Average over the six orders to get n + 4/3."
+    ],
+    "coachTip": "Explain why the first card tells you nothing. Then compare expected values for each gap; that comparison is the core of the answer.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-073",
+    "number": "BT-190",
+    "lesson": "bt-l-1",
+    "q": "We flip a coin repeatedly. You win if HHT appears first, I win if HTH appears first. What's your probability of winning?",
+    "variants": [
+      "Which sequence is more likely to show up first in coin flips, heads-heads-tails or heads-tails-heads?",
+      "HHT versus HTH: which comes first, and with what probability?",
+      "Is a race between HHT and HTH a fair bet?"
+    ],
+    "a": "Both sequences start with H, so nothing matters until the first heads. From there, I'll track states.\nAfter H, if the next flip is H, I'm at HH. From HH, any run of heads still ends in a tail eventually, giving HHT. So HHT wins for sure.\nIf the next flip is T, I'm at HT. Then H gives HTH, and T sends us back to the start.\nCall p the chance HHT wins starting from H. p equals one half times 1, plus one quarter times 0, plus one quarter times p. So three quarters of p is one half, and p is 2/3.\nHHT wins with probability 2/3, so it's not a fair bet.",
+    "keyPoints": [
+      "Nothing matters until the first H; then track states",
+      "From HH, HHT is certain to win",
+      "p = 1/2 + 1/4 p, so p = 2/3",
+      "Watch out: equal-length sequences aren't equally likely to come first"
+    ],
+    "framework": [
+      "Say nothing matters until the first H.",
+      "Explain that HH guarantees HHT and HT can reset.",
+      "Solve p = 1/2 + 1/4 p to get 2/3."
+    ],
+    "coachTip": "Point out that nothing matters before the first heads, then track states. Saying HH guarantees HHT is the insight that makes the math short.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-logic-074",
+    "number": "BT-191",
+    "lesson": "bt-l-1",
+    "q": "You roll two eight-sided dice. What's the probability their product is even?",
+    "variants": [
+      "Two d8s are rolled and multiplied. What's the chance the result is even?",
+      "What are the odds the product of two eight-sided dice is an even number?"
+    ],
+    "a": "A product is odd only if both numbers are odd. Any even factor makes the whole product even.\nSo I'll use the complement. Each eight-sided die has four odd faces, 1, 3, 5 and 7, so the chance of an odd roll is one half.\nThe chance both are odd is one half times one half, so one quarter.\nThat means the probability the product is even is 1 minus one quarter, or 3/4.\nAs a check, 16 of the 64 combinations are odd times odd, leaving 48 out of 64, which is 3/4.",
+    "keyPoints": [
+      "Product is odd only if both numbers are odd",
+      "P(both odd) = 1/2 × 1/2 = 1/4",
+      "Answer: 1 − 1/4 = 3/4",
+      "Watch out: for a sum, even is only 1/2"
+    ],
+    "framework": [
+      "State that a product is odd only if both numbers are odd.",
+      "Compute both odd: 1/4.",
+      "Give 3/4 and check with 48 of 64."
+    ],
+    "coachTip": "Lead with \"odd only if both are odd\". The complement makes it one line, and the 48 of 64 check confirms it.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-logic-075",
+    "number": "BT-192",
+    "lesson": "bt-l-2",
+    "q": "A 10 by 10 by 10 cube is painted on the outside and then cut into 1,000 small cubes. How many small cubes have paint on exactly one face? Two? Three? None?",
+    "variants": [
+      "A painted 10x10x10 block is cut into unit cubes. How many have no paint at all?",
+      "You dip a big cube in paint and slice it into a thousand 1x1x1 cubes. Break down how many have zero, one, two and three painted faces."
+    ],
+    "a": "I'll count by position.\nThree painted faces: only the corners, so 8.\nTwo painted faces: cubes along the edges, excluding the corners. A cube has 12 edges with 10 minus 2, or 8, such cubes each, so 96.\nOne painted face: the interior of each face, 8 by 8, so 64 per face, times 6 faces, is 384.\nNo paint: the inner cube, 8 by 8 by 8, which is 512.\nCheck: 8 plus 96 plus 384 plus 512 is 1,000.",
+    "keyPoints": [
+      "Three faces: the 8 corners",
+      "Two faces: 12 edges × 8 = 96",
+      "One face: 6 faces × 64 = 384; none: 8³ = 512",
+      "Check the total sums to 1,000"
+    ],
+    "framework": [
+      "Count corners: 8.",
+      "Count edge cubes, then face-interior cubes.",
+      "Count the inner cube and check the total is 1,000."
+    ],
+    "coachTip": "Count by position: corners, edges, faces, interior. Checking that the four counts sum to 1,000 proves you didn't miss or double count.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-076",
+    "number": "BT-193",
+    "lesson": "bt-l-2",
+    "q": "What's the largest amount of money you can have in US coins and still not be able to make change for a dollar?",
+    "variants": [
+      "How much money can you hold in coins without being able to give exact change for a dollar?",
+      "What's the most you can have in pennies, nickels, dimes, quarters and half-dollars without being able to make exactly $1?"
+    ],
+    "a": "I'll take each coin type and add as many as I can without being able to reach exactly $1.\nOne half-dollar, but not two. One quarter, since a half plus two quarters makes a dollar. Dimes: four is fine, but with five, a half plus five dimes makes $1. Nickels: none, because a nickel plus the 95 cents from a half, a quarter and two dimes makes a dollar. Pennies: four, since five pennies act like a nickel.\nThat's 50 plus 25 plus 40 plus 4, which is $1.19.\nIf the question is the most coins, it's 99 pennies.",
+    "keyPoints": [
+      "Build up coin by coin, testing whether $1 is reachable",
+      "Half, quarter, four dimes, four pennies; no nickels",
+      "Answer: $1.19",
+      "Watch out: one nickel makes a dollar with half, quarter, two dimes"
+    ],
+    "framework": [
+      "Say you'll add the most of each coin without reaching exactly $1.",
+      "Go coin by coin, explaining each limit.",
+      "Sum to $1.19."
+    ],
+    "coachTip": "Build up coin by coin and say why each limit holds. The nickel is the surprise, so explain why even one breaks the rule.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-077",
+    "number": "BT-194",
+    "lesson": "bt-l-2",
+    "q": "If you stand on a moving escalator, it takes 60 seconds to reach the top. If it's broken, you can walk up it in 90 seconds. How long does it take if you walk up while it's moving?",
+    "variants": [
+      "An escalator carries you up in a minute; walking up it while it's stopped takes a minute and a half. How long if you walk on it while it runs?",
+      "Standing on an escalator takes 60 seconds, walking a stopped one takes 90. What's the time walking a moving one?"
+    ],
+    "a": "I'll work in rates, not times.\nThe escalator covers 1/60 of the distance per second. Walking covers 1/90 per second.\nTogether, the rates add: 1/60 plus 1/90. With a common denominator of 180, that's 3/180 plus 2/180, or 5/180, which is 1/36.\nSo it takes 36 seconds.\nAs a check, it should be faster than 60 seconds, the quicker of the two, and it is.",
+    "keyPoints": [
+      "Convert times to rates: 1/60 and 1/90 per second",
+      "Rates add: 3/180 + 2/180 = 1/36",
+      "Answer: 36 seconds",
+      "Watch out: don't average or add the times"
+    ],
+    "framework": [
+      "Convert each time to a rate.",
+      "Add the rates to get 1/36.",
+      "Give 36 seconds and sanity check it."
+    ],
+    "coachTip": "Say \"rates, not times\" before calculating. Checking that 36 is faster than either alone shows you sanity check.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-logic-078",
+    "number": "BT-195",
+    "lesson": "bt-l-3",
+    "q": "Why are manhole covers round?",
+    "variants": [
+      "What's the reason manhole covers are circular rather than square?",
+      "If you were designing a manhole cover, why would you make it round?"
+    ],
+    "a": "The main reason is safety. A circle has the same width in every direction, so a round cover can't fall through its own hole, however you turn it. A square cover could drop through on the diagonal, which is longer than its side.\nThere are practical reasons too. A round cover drops into place without lining up corners. A heavy one can be rolled instead of carried. Round shafts are easy to dig and handle the surrounding earth pressure well.\nSo the answer is that it can't fall in, plus easier handling and installation.",
+    "keyPoints": [
+      "Main reason: a round cover can't fall through its own hole",
+      "A square drops through along its diagonal",
+      "Also: no alignment needed, can be rolled, round shafts are strong",
+      "Give several reasons, starting with the strongest"
+    ],
+    "framework": [
+      "Lead with the main reason: it can't fall through its own hole.",
+      "Contrast with a square dropping through on the diagonal.",
+      "Add the practical reasons: no alignment, can be rolled, strong shafts."
+    ],
+    "coachTip": "Lead with safety: a round cover can't fall through its hole. Giving several reasons, strongest first, beats a single clever line.",
     "difficulty": "easy"
   }
 ]

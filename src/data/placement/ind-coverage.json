@@ -119,5 +119,16 @@
   "IND-110": { "quick": true, "seconds": 30 },
   "IND-182": { "quick": true, "seconds": 30 },
   "IND-111": { "quick": true, "seconds": 30 },
-  "IND-183": { "quick": true, "seconds": 30 }
+  "IND-183": { "quick": true, "seconds": 30 },
+  "IND-197": { "quick": true, "seconds": 60 },
+  "IND-198": { "quick": true, "seconds": 60 },
+  "IND-199": { "quick": false, "seconds": 60 },
+  "IND-200": { "quick": true, "seconds": 60 },
+  "IND-201": { "quick": true, "seconds": 60 },
+  "IND-202": { "quick": true, "seconds": 60 },
+  "IND-203": { "quick": true, "seconds": 60 },
+  "IND-205": { "quick": true, "seconds": 30 },
+  "IND-206": { "quick": true, "seconds": 60 },
+  "IND-207": { "quick": true, "seconds": 60 },
+  "IND-208": { "quick": true, "seconds": 30 }
 }

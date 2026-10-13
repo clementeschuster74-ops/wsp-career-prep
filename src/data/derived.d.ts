@@ -3,7 +3,10 @@ declare module 'virtual:wsp-data/questions' {
   export default value
 }
 declare module 'virtual:wsp-data/answers' {
-  const value: Record<string, string[]>
+  const value: Record<
+    string,
+    Pick<import('./questionMeta').Question, 'a' | 'framework' | 'coachTip'>[]
+  >
   export default value
 }
 declare module 'virtual:wsp-data/concepts' {

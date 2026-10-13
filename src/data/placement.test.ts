@@ -2,8 +2,14 @@ import { selectTest, testItems, TEST_SIZE } from './placement'
 import { planRequest, rulePlan } from './plan'
 import { checkPlan, weeksUntil, type PlanRequest } from './planSchema'
 import type { DrillRecord, Placement, Progress } from './progress'
-import { chapterOf, questionById } from './questions'
+import { chapterOf, questionById, TOPIC_QUESTIONS } from './questions'
 import { tierOf, yourListFlat } from './relevance'
+
+// Every placement file: the labels must cover the catalog exactly once, with valid timings.
+const placementFiles = import.meta.glob<Record<string, { quick: boolean; seconds: number }>>(
+  './placement/*.json',
+  { eager: true, import: 'default' },
+)
 
 const ROLE = 'Investment Banking'
 const wrong = (at: number): DrillRecord => ({
@@ -39,6 +45,24 @@ describe('placement test', () => {
     expect(of(a.id).result).toBe('wrong')
     expect(rest.every((x) => of(x.id).dropped)).toBe(true)
     expect(items.filter((i) => chapterOf(i.question) !== topic).some((i) => i.dropped)).toBe(false)
+  })
+})
+
+describe('placement labels', () => {
+  const labels = Object.values(placementFiles).flatMap((file) => Object.entries(file))
+  const catalog = Object.values(TOPIC_QUESTIONS).flat()
+  const numbers = new Set(catalog.map((x) => x.number))
+  const count = new Map<string, number>()
+  for (const [n] of labels) count.set(n, (count.get(n) ?? 0) + 1)
+
+  it('labels every question in the catalog exactly once, and no other number', () => {
+    expect([...numbers].filter((n) => count.get(n) !== 1)).toEqual([])
+    expect(labels.map(([n]) => n).filter((n) => !numbers.has(n))).toEqual([])
+  })
+
+  it('times every label at 30, 60, 90, 120 or 180 seconds', () => {
+    const allowed = [30, 60, 90, 120, 180]
+    expect(labels.filter(([, { seconds }]) => !allowed.includes(seconds))).toEqual([])
   })
 })
 

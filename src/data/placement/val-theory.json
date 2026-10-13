@@ -65,5 +65,7 @@
   "VAL-198": { "quick": true, "seconds": 30 },
   "VAL-127": { "quick": true, "seconds": 30 },
   "VAL-160": { "quick": false, "seconds": 60 },
-  "VAL-128": { "quick": true, "seconds": 30 }
+  "VAL-128": { "quick": true, "seconds": 30 },
+  "VAL-231": { "quick": true, "seconds": 60 },
+  "VAL-232": { "quick": true, "seconds": 60 }
 }

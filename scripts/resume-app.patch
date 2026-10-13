@@ -14,7 +14,7 @@ index 715acb7..7d8d1ac 100644
  import { measureBulletLayout, marginFits, renderedTextLines } from "./bullet-layout.mjs";
  import { renderBulletEditor, bindBulletEditors, readBulletEditor } from "./bullet-editor.mjs";
  import { renderInlineFormat, normalizeBulletFormatting, safeInlineHref } from "./inline-format.mjs";
- import { jobFields, readSavedJobs, saveJob } from "./saved-jobs.mjs";
+ import { JOB_STAGES, jobFields, jobStage, readJobStages, readSavedJobs, saveJob, setJobStage } from "./saved-jobs.mjs";
 -import { VoiceSession, voiceSupported } from "./voice.mjs";
 +import { VoiceSession, voiceSupported } from "./wsp-voice.mjs";
  import { mountCrm } from "./crm.mjs";

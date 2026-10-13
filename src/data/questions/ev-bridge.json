@@ -11,6 +11,12 @@
       "EV is independent of how operations are financed",
       "Watch out: don't call EV \"what the company is worth to shareholders\""
     ],
+    "framework": [
+      "Define equity value: common shareholders only, diluted shares times share price.",
+      "Define enterprise value: the core operations, valued for all capital providers.",
+      "Close with the one-line contrast: what the shares are worth versus what the operations are worth, regardless of financing."
+    ],
+    "coachTip": "Lead with who each value belongs to: common shareholders versus all capital providers. Avoid describing EV as what the company is worth to shareholders; that's equity value.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +31,13 @@
       "Subtract cash and non-operating assets like equity investments",
       "Additions are other claims; subtractions aren't core operations"
     ],
+    "framework": [
+      "Start from diluted equity value.",
+      "Add the other claims: debt, preferred stock, noncontrolling interest.",
+      "Subtract cash and other non-operating assets like equity-method investments.",
+      "Close with the logic: additions are other claims, subtractions aren't core operations."
+    ],
+    "coachTip": "Give the reason for each sign, not just the list. \"Add other claims, subtract non-operating assets\" lets you handle any item they throw at you next.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +52,12 @@
       "Cash earns interest income, not EBITDA",
       "Keeps EV consistent with EBITDA and EBIT multiples"
     ],
+    "framework": [
+      "Answer first: cash is a non-operating asset.",
+      "Give the buyer's view: an acquirer gets the cash, which lowers the net price.",
+      "Close with consistency: cash earns interest income, not EBITDA, so it comes out to match EV/EBITDA."
+    ],
+    "coachTip": "Give both reasons: the buyer gets the cash back, and cash doesn't produce EBITDA. The consistency point is the one that shows you understand multiples.",
     "difficulty": "easy"
   },
   {
@@ -53,6 +72,12 @@
       "Add the outside holders' stake so EV covers 100%",
       "Matches numerator to consolidated EBITDA in EV/EBITDA"
     ],
+    "framework": [
+      "Start with consolidation: above 50% ownership, 100% of the subsidiary's EBITDA is included.",
+      "Note that equity value only reflects the parent's share.",
+      "Close with the fix: add the outside stake so EV matches consolidated EBITDA."
+    ],
+    "coachTip": "Make it about matching EV to consolidated EBITDA. That consistency argument is what the interviewer is listening for, not that NCI is \"a claim\" like debt.",
     "difficulty": "easy"
   },
   {
@@ -67,6 +92,13 @@
       "Not in common equity value, so add it to reach EV",
       "Watch out: in-the-money convertible preferred goes in diluted shares instead"
     ],
+    "framework": [
+      "Say where it ranks: ahead of common equity.",
+      "Explain why it's debt-like: fixed dividend and liquidation preference.",
+      "Explain why it's added: common equity value doesn't include it.",
+      "Close with the convertible exception."
+    ],
+    "coachTip": "Mention that in-the-money convertible preferred goes into diluted shares instead. Counting it in both places is the error interviewers probe for.",
     "difficulty": "easy"
   },
   {
@@ -81,6 +113,12 @@
       "House analogy: down payment + mortgage, less cash inside",
       "EV = full economic cost of owning the operations"
     ],
+    "framework": [
+      "Explain what the buyer takes on: the equity, plus the debt, and gets the cash.",
+      "Use the house analogy: down payment plus mortgage, less cash left inside.",
+      "Close by tying it back: EV is the full cost of owning the operations."
+    ],
+    "coachTip": "The house analogy works because it's quick and concrete. Use it, then come back to the finance terms so it doesn't sound like you're avoiding them.",
     "difficulty": "easy"
   },
   {
@@ -95,6 +133,12 @@
       "Market value reflects expected future cash flows",
       "Use market value for valuation and the EV bridge"
     ],
+    "framework": [
+      "Define book value: the balance sheet figure, largely historical cost.",
+      "Define market value: share price times diluted shares, reflecting expected cash flows.",
+      "Close with which one you use for valuation and why."
+    ],
+    "coachTip": "End on why market value is used: book value reflects history, not what the business is worth today. That line turns a definition into a judgment.",
     "difficulty": "easy"
   },
   {
@@ -109,6 +153,12 @@
       "Answer: EV = $2,350m",
       "Watch out: subtract cash, don't add it"
     ],
+    "framework": [
+      "Give the answer first: $2,350 million.",
+      "Compute equity value: $20 times 100 million.",
+      "Walk the bridge: add debt, subtract cash, add NCI."
+    ],
+    "coachTip": "Say the answer, then show the steps so the interviewer can check you. Name each sign as you apply it; subtracting cash is where people slip.",
     "difficulty": "medium"
   },
   {
@@ -123,6 +173,13 @@
       "Numerator and denominator must match the same investors",
       "Watch out: EV/net income mixes all-investor value with equity earnings"
     ],
+    "framework": [
+      "Give the EV multiples and what they pair with: pre-interest metrics for all capital providers.",
+      "Give the equity multiples: post-interest metrics for shareholders only.",
+      "State the rule: numerator and denominator must refer to the same investors.",
+      "Close with a broken example like EV/net income."
+    ],
+    "coachTip": "The \"why it matters\" part is the rule about matching investors. A mismatched example, EV over net income, proves you understand it rather than memorized two lists.",
     "difficulty": "easy"
   },
   {
@@ -137,6 +194,13 @@
       "Market expects operations to burn cash or destroy value",
       "Or doubts the cash really reaches shareholders"
     ],
+    "framework": [
+      "Answer first: yes.",
+      "Say when: cash and non-operating assets exceed equity value plus debt and other claims.",
+      "Give a quick example with numbers.",
+      "Close with what it signals about the market's view."
+    ],
+    "coachTip": "Say yes, then explain what the market is telling you: it expects the operations to destroy value or doubts the cash is really available. The interpretation is the harder half.",
     "difficulty": "medium"
   },
   {
@@ -151,6 +215,12 @@
       "Book equity can be negative: accumulated losses, buybacks, recap dividends",
       "Watch out: negative book equity doesn't necessarily mean distress"
     ],
+    "framework": [
+      "Market value first: no, the share price floors at zero under limited liability.",
+      "Book value next: yes, from accumulated losses, buybacks or debt-funded dividends.",
+      "Close by noting negative book equity doesn't necessarily mean distress."
+    ],
+    "coachTip": "Split market from book before answering, since the answer differs. Saying negative book equity can come from buybacks, not just losses, shows you know real examples.",
     "difficulty": "medium"
   },
   {
@@ -165,6 +235,12 @@
       "Example: $1bn EV, $600m net debt vs $100m net cash",
       "Equity values: $400m vs $1.1bn"
     ],
+    "framework": [
+      "Restate the split: EV is the operations, equity value is what's left for shareholders.",
+      "Give the numeric example: same $1 billion EV, $600 million net debt versus $100 million net cash.",
+      "Close with the cause: capital structure alone."
+    ],
+    "coachTip": "Use numbers; the example makes the point in one breath. Say \"capital structure\" explicitly, since that is the answer they want named.",
     "difficulty": "medium"
   },
   {
@@ -179,6 +255,12 @@
       "Identical businesses with different debt have different P/Es",
       "Watch out: EBITDA ignores capex needed to sustain the business"
     ],
+    "framework": [
+      "Answer with the main reason: EV/EBITDA is capital-structure neutral.",
+      "Explain what distorts P/E: interest, taxes and D&A.",
+      "Close with EBITDA's weakness: it ignores capex."
+    ],
+    "coachTip": "Lead with capital-structure neutral. Naming EBITDA's blind spot, the capex it ignores, keeps the answer balanced instead of one-sided.",
     "difficulty": "medium"
   },
   {
@@ -193,6 +275,13 @@
       "Implied equity value ÷ diluted shares = implied share price",
       "Watch out: diluted shares depend on the price, so it's circular"
     ],
+    "framework": [
+      "Start with DCF EV: PV of unlevered free cash flow plus terminal value.",
+      "Bridge to equity: subtract debt, preferred and NCI; add cash and non-operating assets.",
+      "Divide by diluted shares to get the implied price.",
+      "Close with the circularity in diluted shares."
+    ],
+    "coachTip": "This is the bridge in reverse, so flip the signs carefully. Flagging the circularity in diluted shares is the detail that separates a strong answer.",
     "difficulty": "medium"
   },
   {
@@ -207,6 +296,13 @@
       "Add dilution via treasury stock and if-converted methods at that price",
       "Watch out: not the income statement's weighted average diluted shares"
     ],
+    "framework": [
+      "Price: the current share price.",
+      "Shares: the latest basic count from the 10-Q or 10-K cover page.",
+      "Add dilution with TSM and if-converted at that same price.",
+      "Close with what not to use: the income statement's weighted average diluted shares."
+    ],
+    "coachTip": "Name the source, the cover page of the latest filing. Saying why you avoid the weighted average count shows you know it is built for EPS, not today's value.",
     "difficulty": "medium"
   },
   {
@@ -221,6 +317,12 @@
       "The two should roughly reconcile through the bridge",
       "Rarely match exactly: leverage and discount rate assumptions shift"
     ],
+    "framework": [
+      "Answer first: equity value, when discounted at the cost of equity.",
+      "Contrast with unlevered FCF at WACC, which gives EV.",
+      "Close with how they should reconcile, and why they rarely match exactly."
+    ],
+    "coachTip": "Pair each cash flow with its discount rate: levered with cost of equity, unlevered with WACC. Getting that pairing right is most of the answer.",
     "difficulty": "medium"
   },
   {
@@ -235,6 +337,12 @@
       "Better if material: sub's market value or EBITDA multiple × outside ownership %",
       "Matters when NCI is a large part of the bridge"
     ],
+    "framework": [
+      "Theory first: market value, like every other claim.",
+      "Practice next: book value, since the subsidiary usually isn't traded.",
+      "Close with the better approach when NCI is material."
+    ],
+    "coachTip": "Give theory, then practice, then when it matters. Explaining why book is the default, no market price is available, shows you've done it rather than read about it.",
     "difficulty": "medium"
   },
   {
@@ -249,6 +357,12 @@
       "Large D&A or amortization from acquisitions",
       "High tax rate or one-time charges like impairments"
     ],
+    "framework": [
+      "Frame it: the gap comes from items between EBITDA and net income.",
+      "Name the causes: high leverage, large D&A, high taxes, one-time charges.",
+      "Close with what you'd check to confirm which one it is."
+    ],
+    "coachTip": "Walk down from EBITDA to net income: leverage, D&A, taxes, then one-time charges. Ending with what you'd actually check shows you'd diagnose it, not just list possibilities.",
     "difficulty": "hard"
   },
   {
@@ -263,6 +377,13 @@
       "Reality: tax shield adds value; distress costs subtract it",
       "For quick what-ifs, treat EV as unchanged by financing"
     ],
+    "framework": [
+      "Answer first: only approximately.",
+      "Give the theory: in Modigliani-Miller, the mix doesn't change EV.",
+      "Give reality: the tax shield adds value, distress costs subtract it.",
+      "Close with the convention for quick what-if questions."
+    ],
+    "coachTip": "Say \"only approximately\" and name Modigliani-Miller. Then reassure them you still treat EV as unchanged for quick what-ifs, so your other answers stay consistent.",
     "difficulty": "medium"
   },
   {
@@ -277,6 +398,13 @@
       "Often debt-like items: unfunded pensions, sometimes operating leases",
       "Watch out: exclude accounts payable and accrued expenses (working capital)"
     ],
+    "framework": [
+      "List the interest-bearing debt: loans, bonds, drawn revolver, commercial paper, finance leases.",
+      "Add that both current and long-term portions count.",
+      "Mention debt-like items such as unfunded pensions.",
+      "Close with what's excluded: payables and accrued expenses."
+    ],
+    "coachTip": "Ending with what doesn't count, accounts payable and accrued expenses, shows you know the line between financing and working capital.",
     "difficulty": "easy"
   },
   {
@@ -291,6 +419,12 @@
       "Truer picture of leverage and claims ahead of equity",
       "Used in net debt/EBITDA and the EV bridge"
     ],
+    "framework": [
+      "Define it: total debt minus cash and equivalents.",
+      "Explain why: cash could repay part of the debt right away.",
+      "Close with where it's used: leverage ratios and the EV bridge."
+    ],
+    "coachTip": "Frame net debt as the burden left if the company paid down debt with its cash. That makes the logic obvious without reciting a formula.",
     "difficulty": "easy"
   },
   {
@@ -305,6 +439,13 @@
       "Excess cash earns interest, not EBITDA, and can be paid out",
       "Watch out: subtracting working capital would double-count"
     ],
+    "framework": [
+      "Answer first: receivables and inventory are operating assets.",
+      "Explain that their value is already in the EBITDA EV is measured against.",
+      "Contrast with excess cash, which earns interest and can be paid out.",
+      "Close with the double-count problem."
+    ],
+    "coachTip": "Draw the line between operating and non-operating. Saying subtracting working capital would double-count shows you understand what EV already includes.",
     "difficulty": "easy"
   },
   {
@@ -319,6 +460,12 @@
       "Drawn revolver cash still on hand offsets in net debt",
       "Undrawn letters of credit usually excluded"
     ],
+    "framework": [
+      "Answer first: only the drawn balance counts.",
+      "Explain that undrawn capacity isn't a claim today.",
+      "Close with the edge cases: drawn cash still on hand nets out, and undrawn letters of credit are excluded."
+    ],
+    "coachTip": "Say \"drawn balance only\" in the first sentence. The point that a drawn revolver held as cash offsets in net debt shows you've thought it through.",
     "difficulty": "easy"
   },
   {
@@ -333,6 +480,12 @@
       "Example: $1bn equity + $100m debt − $300m cash = $800m EV",
       "Common for cash-rich tech and asset-light companies"
     ],
+    "framework": [
+      "Define it: cash exceeds debt, so the company has net cash.",
+      "Give the effect: EV is lower than equity value.",
+      "Close with a quick numeric example and the types of companies where you see it."
+    ],
+    "coachTip": "State the direction clearly, EV below equity value, then prove it with the $800 million example. Mentioning cash-rich tech gives it a real-world anchor.",
     "difficulty": "easy"
   },
   {
@@ -347,6 +500,13 @@
       "Subtracted so EV values only operations",
       "Added back when going from EV to equity value"
     ],
+    "framework": [
+      "Define it: not needed to run the business and not in EBITDA.",
+      "Give examples: excess cash, securities, equity investments, assets held for sale.",
+      "Explain why it's subtracted: EV values only operations, matching EBITDA.",
+      "Close by noting the value is added back going from EV to equity value."
+    ],
+    "coachTip": "Tie the definition to EBITDA: if the asset's income isn't in EBITDA, it comes out of EV. That one test lets you classify any item they name.",
     "difficulty": "easy"
   },
   {
@@ -361,6 +521,12 @@
       "NCI is added: 100% of sub's EBITDA consolidated but not owned",
       "Both keep EV consistent with consolidated EBITDA"
     ],
+    "framework": [
+      "Equity-method stake first: subtract it, because the investee's EBITDA isn't consolidated.",
+      "NCI next: add it, because 100% of the subsidiary's EBITDA is consolidated but not owned.",
+      "Close with the shared logic: both keep EV consistent with consolidated EBITDA."
+    ],
+    "coachTip": "Answer the \"why opposite\" part with one principle: match EV to what's in consolidated EBITDA. The symmetry is what the interviewer wants to hear.",
     "difficulty": "medium"
   },
   {
@@ -375,6 +541,13 @@
       "Rent deducted in EBITDA (US GAAP operating leases): exclude it",
       "Watch out: including both double-counts the lease"
     ],
+    "framework": [
+      "Open with the rule: it depends on how EBITDA is defined, and consistency wins.",
+      "If lease cost is excluded from EBITDA, as under IFRS 16, include the liability.",
+      "If rent reduces EBITDA, as with US GAAP operating leases, exclude it.",
+      "Close with the double-count you're avoiding."
+    ],
+    "coachTip": "Don't stop at \"it depends.\" Say exactly what it depends on, the EBITDA definition, and give both cases.",
     "difficulty": "medium"
   },
   {
@@ -389,6 +562,12 @@
       "Often added after tax, since contributions are deductible",
       "Watch out: don't double-count if pension expense is in EBITDA"
     ],
+    "framework": [
+      "Classify it: a debt-like claim, so many analysts add it.",
+      "Explain the after-tax adjustment: contributions are deductible.",
+      "Close with the consistency check against pension expense in EBITDA."
+    ],
+    "coachTip": "Adding it after tax is the detail that sets this answer apart. Explain why in one line: contributions are deductible, so the real cost is lower.",
     "difficulty": "medium"
   },
   {
@@ -403,6 +582,12 @@
       "Minimum operating cash is arguably an operating asset",
       "In practice most subtract all unrestricted cash; deals negotiate it"
     ],
+    "framework": [
+      "Answer first: not always.",
+      "Give the exceptions: restricted cash, minimum operating cash, trapped foreign cash.",
+      "Close with practice: most subtract all unrestricted cash, but deals negotiate it."
+    ],
+    "coachTip": "Show you know the exceptions, then admit the shortcut most analysts use. That combination sounds practical rather than academic.",
     "difficulty": "medium"
   },
   {
@@ -417,6 +602,12 @@
       "Returns are interest income, not EBITDA",
       "Illiquid strategic investments may need separate valuation"
     ],
+    "framework": [
+      "Answer first: treat them like cash and subtract them.",
+      "Give the condition and examples: liquid and not needed for operations, like T-bills.",
+      "Close with the reason, interest income isn't EBITDA, and note illiquid investments may need separate valuation."
+    ],
+    "coachTip": "Link the treatment to EBITDA: the returns are investment income, so the asset comes out of EV. The liquidity condition shows you won't subtract everything labeled an investment.",
     "difficulty": "easy"
   },
   {
@@ -431,6 +622,13 @@
       "Distressed bonds at 60% of par: book overstates the claim",
       "In M&A, use the repayment amount including prepayment premiums"
     ],
+    "framework": [
+      "Say when it matters: when market and book diverge, after credit changes or rate moves.",
+      "Give the distressed example: bonds at 60% of par.",
+      "Note that for healthy companies book value is fine.",
+      "Close with M&A: use the repayment amount, including prepayment premiums."
+    ],
+    "coachTip": "Separate valuation from M&A. In a deal the buyer has to repay or refinance the debt, including any prepayment premiums, so market value stops being the relevant number.",
     "difficulty": "medium"
   },
   {
@@ -445,6 +643,12 @@
       "Buyers argue they cut equity price dollar for dollar",
       "Net debt definition is heavily negotiated in the purchase agreement"
     ],
+    "framework": [
+      "Define them: obligations that aren't formal debt but will cost the buyer cash outside normalized EBITDA.",
+      "Give several examples, starting with unfunded pensions and unpaid bonuses.",
+      "Close with the negotiation: buyers want them to cut the price dollar for dollar, sellers push back."
+    ],
+    "coachTip": "The M&A angle is the point: net debt's definition directly moves the equity check. Saying it gets negotiated in the purchase agreement shows deal awareness.",
     "difficulty": "medium"
   },
   {
@@ -459,6 +663,12 @@
       "Answer: EV = $1,280",
       "Watch out: subtract the equity investment, don't add it"
     ],
+    "framework": [
+      "Give the answer first: $1,280.",
+      "Walk the bridge in order: add debt, subtract cash, subtract the equity investment.",
+      "Then add NCI and preferred, and say why each sign goes the way it does."
+    ],
+    "coachTip": "Group the items into claims you add and non-operating assets you subtract before doing the math. The equity investment is the trap; subtract it.",
     "difficulty": "medium"
   },
   {
@@ -473,6 +683,12 @@
       "Keeps EV consistent with continuing-operations metrics",
       "Net related liabilities held for sale against the asset"
     ],
+    "framework": [
+      "State the condition: if its results are excluded from continuing EBITDA, it's non-operating.",
+      "Give the treatment: subtract the expected sale value, net of taxes and costs.",
+      "Close with why, consistency with the continuing metric, and netting related liabilities."
+    ],
+    "coachTip": "Anchor on consistency with continuing EBITDA. Mentioning that you subtract value net of taxes and costs shows you're thinking about what shareholders actually get.",
     "difficulty": "medium"
   },
   {
@@ -487,6 +703,13 @@
       "In a DCF, cleaner to model NOL usage in the tax line",
       "Watch out: don't count twice; ownership changes can limit usage"
     ],
+    "framework": [
+      "Start with why they matter: they reduce future cash taxes.",
+      "Give the bridge option: subtract the PV of tax savings as a non-operating asset.",
+      "Give the DCF option: model them in the tax line instead.",
+      "Close with the warnings: don't count them twice, and ownership changes can limit usage."
+    ],
+    "coachTip": "Name both places NOLs can live, the bridge or the cash flows, then say pick one. The double-count warning is what shows you've built a model with them.",
     "difficulty": "hard"
   },
   {
@@ -501,6 +724,13 @@
       "Most treat it as working capital, excluded from net debt",
       "In M&A, buyers may argue fulfillment cost is debt-like"
     ],
+    "framework": [
+      "Open with \"it's debated.\"",
+      "Make the case for debt-like: cash collected, obligation still owed.",
+      "Make the case against: only delivery cost is owed, and most treat it as working capital.",
+      "Close with the M&A argument about fulfillment cost."
+    ],
+    "coachTip": "Present both sides, then say what most analysts do. The point that the obligation is to deliver, not to refund cash, is what makes the standard treatment make sense.",
     "difficulty": "hard"
   },
   {
@@ -515,6 +745,13 @@
       "Strip rental income and costs from EBITDA",
       "Consider taxes owed on a sale"
     ],
+    "framework": [
+      "Classify it: a non-operating asset.",
+      "Value it separately and subtract it in the bridge.",
+      "Strip related rental income and costs from EBITDA.",
+      "Close with sum-of-the-parts and the taxes on a sale."
+    ],
+    "coachTip": "Remember both halves: take the asset out of EV and its income out of EBITDA. Doing only one leaves the multiple inconsistent.",
     "difficulty": "hard"
   },
   {
@@ -529,6 +766,12 @@
       "Answer: arguably $940m",
       "Most analysts subtract the full $1bn for trading comps"
     ],
+    "framework": [
+      "Give the answer first: arguably $940 million.",
+      "Show the math: $400 million domestic plus $600 million times 90%.",
+      "Close with practice: most subtract the full $1 billion for comps, but adjust in a deal or when it's material."
+    ],
+    "coachTip": "Say \"arguably,\" then show the math. Admitting that most comps ignore the adjustment shows you know theory from practice.",
     "difficulty": "hard"
   },
   {
@@ -543,6 +786,12 @@
       "Basic shares overstate value per share",
       "Many vest or convert on a change of control"
     ],
+    "framework": [
+      "Say what diluted shares include: options, warrants, RSUs, convertibles.",
+      "Explain why: they'd share in the value, so basic shares overstate value per share.",
+      "Close with the acquirer's view: many vest or convert on a change of control."
+    ],
+    "coachTip": "Frame it as claims on common equity. The change-of-control point gives a concrete reason a buyer can't ignore them.",
     "difficulty": "easy"
   },
   {
@@ -557,6 +806,12 @@
       "Proceeds buy back shares at current price",
       "Net dilution = shares issued − shares repurchased"
     ],
+    "framework": [
+      "Assume in-the-money options are exercised and the company receives the strike price in cash.",
+      "Assume the proceeds buy back shares at the current price.",
+      "Close with net dilution: shares issued minus shares repurchased."
+    ],
+    "coachTip": "Explain why the buyback assumption exists: the exercise cash partly offsets the dilution. Say 'net new shares' so it's clear you don't add the full option count.",
     "difficulty": "easy"
   },
   {
@@ -571,6 +826,12 @@
       "Net new shares = 6m",
       "Answer: 106m diluted shares"
     ],
+    "framework": [
+      "Give the answer first: 106 million.",
+      "Confirm the options are in the money.",
+      "Walk the math: proceeds, shares repurchased, net new shares, diluted total."
+    ],
+    "coachTip": "Check in the money out loud before calculating. It takes two seconds and shows you know when the method applies.",
     "difficulty": "medium"
   },
   {
@@ -585,6 +846,7 @@
       "They still have time value and could become dilutive",
       "TSM is based on the current share price"
     ],
+    "coachTip": "Give the holder's logic first: nobody pays the strike for a share they could buy cheaper in the market. Adding that they could become dilutive later shows you know the exclusion is a snapshot.",
     "difficulty": "easy"
   },
   {
@@ -599,6 +861,13 @@
       "Convertible terms: debt footnote",
       "M&A: proxy, latest disclosures, or data room"
     ],
+    "framework": [
+      "Basic shares: the cover page of the latest 10-Q or 10-K.",
+      "Options and RSUs: the stock-based compensation footnote.",
+      "Convertibles: the debt footnote.",
+      "Close with M&A sources: the proxy, latest disclosures or data room."
+    ],
+    "coachTip": "Name specific locations, not just \"the 10-K.\" Mentioning that options come in tranches by exercise price shows you've actually pulled the data.",
     "difficulty": "easy"
   },
   {
@@ -613,6 +882,12 @@
       "Comps: practice varies between vested and all outstanding",
       "M&A: include all, since unvested RSUs usually accelerate"
     ],
+    "framework": [
+      "Start with the difference: no exercise price, so no TSM proceeds.",
+      "Give the result: add the full number of shares.",
+      "Close with comps versus M&A, where unvested RSUs usually accelerate."
+    ],
+    "coachTip": "Lead with \"no exercise price, so add the full share count.\" Splitting comps from M&A shows you know practice varies by context.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +902,13 @@
       "Out of the money: keep as debt, add no shares",
       "Watch out: counting as both debt and shares double-counts"
     ],
+    "framework": [
+      "Start with the test: is the share price above the conversion price?",
+      "In the money: add the conversion shares and remove the bond from debt.",
+      "Out of the money: keep it as debt and add no shares.",
+      "Close with the double-count warning."
+    ],
+    "coachTip": "The question asks about both shares and EV, so cover both sides of the move. Counting it as debt and shares at once is the mistake to call out.",
     "difficulty": "medium"
   },
   {
@@ -641,6 +923,13 @@
       "Remove the $100m from debt in the bridge",
       "Holders get 4m × $40 = $160m, more than $100m face"
     ],
+    "framework": [
+      "Confirm it's in the money: $40 is above $25.",
+      "Compute the shares: $100 million divided by $25 is 4 million.",
+      "Make both adjustments: add 4 million shares, remove $100 million of debt.",
+      "Close with why holders convert: $160 million of stock beats $100 million."
+    ],
+    "coachTip": "Do both adjustments out loud: shares in, debt out. The $160 million versus $100 million check shows why conversion is rational.",
     "difficulty": "medium"
   },
   {
@@ -655,6 +944,13 @@
       "TSM proceeds buy back fewer shares at a higher price",
       "At very high prices, net dilution nears all options outstanding"
     ],
+    "framework": [
+      "Answer first: it rises.",
+      "Give the first reason: more options and convertibles move into the money.",
+      "Give the second: proceeds buy back fewer shares at a higher price.",
+      "Close with the limit: net dilution approaches all options outstanding."
+    ],
+    "coachTip": "Give both effects, not just one. Most people mention more options coming into the money and forget the buyback math gets weaker too.",
     "difficulty": "easy"
   },
   {
@@ -669,6 +965,7 @@
       "Proceeds buy back shares; add the net new shares",
       "Often issued with mezzanine debt, preferred, or SPACs"
     ],
+    "coachTip": "Say \"same as options, treasury stock method\" first. Noting they usually come attached to mezzanine debt, preferred or SPACs shows you know where to look for them.",
     "difficulty": "easy"
   },
   {
@@ -683,6 +980,12 @@
       "If-converted: convertibles, holders give up the security",
       "If-converted adds all shares and removes the debt or preferred"
     ],
+    "framework": [
+      "TSM first: options and warrants, holders pay cash, count only net new shares.",
+      "If-converted next: convertibles, holders give up the security, add all shares and remove the debt or preferred.",
+      "Close with what they share: both count only in-the-money securities."
+    ],
+    "coachTip": "Anchor the difference on what the holder hands over: cash versus the security itself. That explains why one nets shares and the other removes debt.",
     "difficulty": "medium"
   },
   {
@@ -697,6 +1000,12 @@
       "Valuation: point-in-time basic shares plus dilution at today's price",
       "Watch out: weighted average misstates after buybacks or issuances"
     ],
+    "framework": [
+      "Describe the income statement figure: a weighted average over the period, built for EPS.",
+      "Explain why it lags: past buybacks, issuances and accounting rules.",
+      "Close with what valuation needs: point-in-time shares plus dilution at today's or the offer price."
+    ],
+    "coachTip": "The key contrast is weighted average versus point in time. Giving a case where they diverge, like a big buyback, makes it concrete.",
     "difficulty": "medium"
   },
   {
@@ -711,6 +1020,12 @@
       "Comps: some use exercisable only, many use all outstanding",
       "Apply the choice consistently across the comp set"
     ],
+    "framework": [
+      "M&A first: use all outstanding options, since unvested ones typically vest on a change of control.",
+      "Comps next: practice varies between exercisable only and all outstanding.",
+      "Close with consistency across the comp set."
+    ],
+    "coachTip": "Split the answer by context and give the M&A answer with certainty. The buyer pays for options that accelerate, so there's no debate there.",
     "difficulty": "medium"
   },
   {
@@ -725,6 +1040,13 @@
       "Example: $10 and $50 strikes average $30; at $35 only $10 tranche exercises",
       "Calculate each tranche separately"
     ],
+    "framework": [
+      "Start with the fact: options come in tranches with different strikes.",
+      "Explain the problem: an average strike can include or exclude everything wrongly.",
+      "Run the $10 and $50 example at a $35 share price.",
+      "Close: calculate each tranche separately."
+    ],
+    "coachTip": "Use the example; it makes the error obvious in seconds. The point is that exercise is a yes or no decision per tranche, which an average can't capture.",
     "difficulty": "hard"
   },
   {
@@ -739,6 +1061,12 @@
       "Inputs depend on the output: circular",
       "Solve with Excel iteration or algebra for simple cases"
     ],
+    "framework": [
+      "Show one direction: TSM needs a share price to compute dilution.",
+      "Show the other: the implied price is equity value divided by diluted shares.",
+      "Close with the fixes: Excel iteration, algebra, or the current price as an approximation."
+    ],
+    "coachTip": "State both dependencies so the loop is clear. Noting the current-price shortcut gets less precise as the implied price moves away shows judgment.",
     "difficulty": "hard"
   },
   {
@@ -753,6 +1081,13 @@
       "Equity purchase price rises faster than the premium alone",
       "Watch out: make-whole or change-of-control provisions add shares"
     ],
+    "framework": [
+      "Answer first: the offer price.",
+      "Explain why: the buyer pays that price for every share, including new ones.",
+      "Give the consequence: more dilution, so the equity purchase price rises faster than the premium.",
+      "Close with make-whole and change-of-control provisions."
+    ],
+    "coachTip": "Say \"offer price\" immediately. The follow-on point, that higher offers increase dilution, so total cost grows faster than the premium, is what impresses.",
     "difficulty": "hard"
   },
   {
@@ -767,6 +1102,12 @@
       "Shares issued: $60m ÷ $40 = 1.5m, not 4m",
       "Principal stays as debt in the bridge"
     ],
+    "framework": [
+      "Define it: principal repaid in cash, shares only for the value above principal.",
+      "Run the example: $160 million conversion value, $100 million cash, 1.5 million shares.",
+      "Close with the bridge: principal stays as debt and only 1.5 million shares are added."
+    ],
+    "coachTip": "Contrast 1.5 million shares with the 4 million under if-converted. Saying the principal stays in debt shows you followed it into the bridge too.",
     "difficulty": "hard"
   },
   {
@@ -781,6 +1122,13 @@
       "Out of the money: add preferred at liquidation preference",
       "Watch out: including both double-counts"
     ],
+    "framework": [
+      "Set the test: compare conversion value with the liquidation preference.",
+      "If conversion wins: add the shares and leave preferred out of the bridge.",
+      "If not: leave the shares out and add preferred at its liquidation preference.",
+      "Close with the double-count warning."
+    ],
+    "coachTip": "Name the test, conversion value versus liquidation preference, before the treatment. It's the same logic as a convertible bond, and saying so shows you see the pattern.",
     "difficulty": "hard"
   },
   {
@@ -795,6 +1143,12 @@
       "Usually included at target or expected payout",
       "M&A: merger agreement specifies treatment, so read it"
     ],
+    "framework": [
+      "Describe them: vest only if targets are met, with payouts from zero to a multiple of target.",
+      "Give the usual treatment: include at target or expected payout.",
+      "Close with M&A: the merger agreement specifies treatment, so read it."
+    ],
+    "coachTip": "Explain the payout range first, since that's why treatment is a judgment call. Saying you'd read the merger agreement shows you know where the real answer lives.",
     "difficulty": "hard"
   },
   {
@@ -809,6 +1163,13 @@
       "Shareholders received or contributed nothing",
       "Minor real-world effects from interest cost aside"
     ],
+    "framework": [
+      "Answer first: neither changes.",
+      "EV: debt and cash both rise $100 million, so net debt is unchanged.",
+      "Equity value: shareholders received or contributed nothing.",
+      "Close with the minor real-world effects."
+    ],
+    "coachTip": "Give the answer in the first two words, then prove it through the bridge. Separating the standard answer from real-world effects shows you know which one they want.",
     "difficulty": "easy"
   },
   {
@@ -823,6 +1184,12 @@
       "Operations are the same, just more cash",
       "Share price unchanged in theory: shares sold at fair value"
     ],
+    "framework": [
+      "Answer first: equity value up $100 million, EV unchanged.",
+      "Explain EV: the higher equity is offset by the higher cash in the bridge.",
+      "Close with the share price: unchanged in theory, since shares sold at fair value."
+    ],
+    "coachTip": "Walk through the bridge so the EV answer isn't just asserted. Adding that the share price doesn't change preempts the likely follow-up.",
     "difficulty": "easy"
   },
   {
@@ -837,6 +1204,13 @@
       "Shareholders give or receive nothing",
       "Lower interest and risk could matter over time"
     ],
+    "framework": [
+      "Answer first: neither changes.",
+      "EV: cash and debt both fall $100 million, so net debt is unchanged.",
+      "Equity value: shareholders gave or received nothing.",
+      "Close with possible longer-term effects."
+    ],
+    "coachTip": "Treat it as the mirror of raising debt to hold cash. Saying it's a swap of one balance sheet item for another makes the answer quick and clear.",
     "difficulty": "easy"
   },
   {
@@ -851,6 +1225,12 @@
       "Purely cosmetic: same pie, more slices",
       "EPS halves, but P/E and EV/EBITDA don't change"
     ],
+    "framework": [
+      "Answer first: neither changes.",
+      "Explain: shares double, price halves, equity value is identical.",
+      "Close with what does change: per-share metrics halve, multiples don't."
+    ],
+    "coachTip": "Say \"purely cosmetic\" early. Pointing out that EPS halves but P/E stays the same shows you can separate per-share figures from ratios.",
     "difficulty": "easy"
   },
   {
@@ -865,6 +1245,13 @@
       "Cash spent on an operating asset, so cash ends unchanged",
       "Watch out: this isn't a pure financing transaction, so EV moves"
     ],
+    "framework": [
+      "Answer first: both rise $100 million, assuming fair value.",
+      "Equity value: the share issuance adds $100 million.",
+      "EV: cash is spent on an operating asset, so it nets back to zero and EV rises.",
+      "Close with why: this isn't a pure financing transaction."
+    ],
+    "coachTip": "The trap is answering \"EV doesn't change\" out of habit. Point out that the cash became an operating asset, which is why EV moves this time.",
     "difficulty": "easy"
   },
   {
@@ -879,6 +1266,12 @@
       "Share price drops by about the dividend on ex-date",
       "Shareholders no worse off: they hold the cash"
     ],
+    "framework": [
+      "Answer first: equity value falls $50 million, EV unchanged.",
+      "Explain EV: lower equity is offset by lower cash in the bridge.",
+      "Close with shareholders: the share price drops by the dividend, but they hold the cash."
+    ],
+    "coachTip": "Show the bridge offset for EV, then add that shareholders aren't worse off. That second point heads off the common confusion about dividends destroying value.",
     "difficulty": "easy"
   },
   {
@@ -893,6 +1286,12 @@
       "Share price unchanged in theory",
       "Equity value and share count fall proportionately at fair value"
     ],
+    "framework": [
+      "Answer all three first: equity value down $100 million, EV unchanged, share price unchanged.",
+      "Explain EV: lower cash offsets lower equity in the bridge.",
+      "Explain the price: equity value and share count fall proportionately at fair value."
+    ],
+    "coachTip": "The question asks three things, so answer all three up front. The share price part is where people slip; tie it to buying back at fair value.",
     "difficulty": "medium"
   },
   {
@@ -907,6 +1306,12 @@
       "Capital structure shifts toward debt, more leverage",
       "Tax shield could add value; distress risk could reduce it"
     ],
+    "framework": [
+      "Answer first: equity value falls $100 million, EV unchanged.",
+      "Explain EV: lower equity and higher debt net out in the bridge.",
+      "Close with the shift in capital structure and the tax shield versus distress trade-off."
+    ],
+    "coachTip": "Show the bridge offset, then note the company is now more levered. That turns a mechanical answer into one about risk.",
     "difficulty": "medium"
   },
   {
@@ -921,6 +1326,13 @@
       "Debt financing: the EV increase goes to debt holders",
       "Overpaying or synergies could move equity value"
     ],
+    "framework": [
+      "Answer first: EV rises $200 million, equity value unchanged.",
+      "Explain EV: the company now owns more operations.",
+      "Explain equity: the debt holders funded it, so the increase goes to them.",
+      "Close with when equity value could move: overpaying or synergies."
+    ],
+    "coachTip": "Contrast this with the pure financing cases: here operations change, so EV moves. Saying the funding source decides who captures the increase makes it click.",
     "difficulty": "medium"
   },
   {
@@ -935,6 +1347,13 @@
       "$200m of acquired operations raises EV",
       "Existing holders own less of a bigger company, same value"
     ],
+    "framework": [
+      "Answer first: both rise $200 million, assuming a fair price.",
+      "Equity value: the stock issuance adds $200 million.",
+      "EV: $200 million of acquired operations.",
+      "Close with existing holders: smaller percentage, same value."
+    ],
+    "coachTip": "Compare it to the debt-funded version: same EV change, different equity result. Noting existing holders own less of a bigger company shows you see the dilution point.",
     "difficulty": "medium"
   },
   {
@@ -949,6 +1368,12 @@
       "Cash raised goes straight to shareholders",
       "Essentially a dividend recap: company left more levered"
     ],
+    "framework": [
+      "Answer first: equity value falls $100 million, EV unchanged.",
+      "Explain EV: lower equity and higher debt offset in the bridge.",
+      "Close by naming it: a dividend recap that leaves the company more levered."
+    ],
+    "coachTip": "Name it as a dividend recap. Using the term shows you connect the textbook what-if to a real transaction sponsors do.",
     "difficulty": "medium"
   },
   {
@@ -963,6 +1388,12 @@
       "Shareholders hold the same value in a different form",
       "A price different from market view, or taxes on the gain, could move it"
     ],
+    "framework": [
+      "Answer first: EV falls $300 million, equity value unchanged.",
+      "Explain: operations are swapped for cash.",
+      "Close with what could move equity value: a different price than the market assumed, or taxes on the gain."
+    ],
+    "coachTip": "Frame it as a swap from operations to cash. Mentioning taxes on the gain shows you know \"fair value\" doesn't mean shareholders keep every dollar.",
     "difficulty": "medium"
   },
   {
@@ -977,6 +1408,12 @@
       "If already treated as converted, nothing changes on a diluted basis",
       "Shift from debt to equity, no effect on operations"
     ],
+    "framework": [
+      "Answer first: equity value rises, EV unchanged.",
+      "Explain: debt falls and equity rises by the same claim.",
+      "Close with the diluted view: if already treated as converted, nothing changes."
+    ],
+    "coachTip": "Separate the basic view from the diluted view. Saying nothing changes if you'd already counted it as converted shows you understand why the if-converted method exists.",
     "difficulty": "medium"
   },
   {
@@ -991,6 +1428,13 @@
       "EV rises by the same dollars, less in % terms with net debt",
       "Watch out: with net cash, EV/EBITDA rises more than 2x"
     ],
+    "framework": [
+      "Answer first: both rise, P/E proportionally more.",
+      "Explain P/E: equity value doubles and earnings don't change.",
+      "Explain EV/EBITDA: EV rises by the same dollars, not the same percentage.",
+      "Close with the net cash exception, where EV/EBITDA rises more than 2x."
+    ],
+    "coachTip": "The detail that wins this is the net cash case: EV/EBITDA rises more than P/E. Most people assume P/E always moves more.",
     "difficulty": "medium"
   },
   {
@@ -1005,6 +1449,13 @@
       "Pie-slicing idea from Modigliani-Miller",
       "Indirect effects: tax shield, distress costs, funded investments"
     ],
+    "framework": [
+      "Define EV as the value of the operating assets for all investors.",
+      "Explain that financing only re-slices the claims and changes cash.",
+      "Name the Modigliani-Miller pie idea.",
+      "Close with the real-world indirect effects."
+    ],
+    "coachTip": "Use the pie-slicing image; it captures the whole idea. Ending with the exceptions shows you know the theory is a starting point.",
     "difficulty": "easy"
   },
   {
@@ -1019,6 +1470,13 @@
       "Book equity and reported net income fall",
       "Price moves only if it reveals new information"
     ],
+    "framework": [
+      "Answer first: market EV and equity value shouldn't change directly.",
+      "Explain: it's non-cash and usually already priced in.",
+      "Note what does change: book equity and reported net income.",
+      "Close with when the price could move: new information."
+    ],
+    "coachTip": "Separate market value from book value. Saying any price move comes from the information, not the accounting entry, is the distinction they're testing.",
     "difficulty": "hard"
   },
   {
@@ -1033,6 +1491,13 @@
       "Market debt: EV also falls from the 30% drop in debt value",
       "Market value is more accurate for distressed companies"
     ],
+    "framework": [
+      "Open with \"it depends on book versus market value of debt.\"",
+      "Book debt: EV moves only as equity value falls.",
+      "Market debt: EV also falls from the 30% drop in debt value.",
+      "Close with which is more accurate for distressed companies."
+    ],
+    "coachTip": "Note that equity value likely falls too, since weaker credit signals weaker operations. Then say market value is the better measure when a company is distressed.",
     "difficulty": "hard"
   },
   {
@@ -1047,6 +1512,12 @@
       "Diluted basis with TSM: nothing changes",
       "TSM already assumed this exercise and buyback"
     ],
+    "framework": [
+      "Basic basis first: equity value up by the cash received, cash up the same, EV unchanged.",
+      "Diluted basis next: if you already used TSM, nothing changes.",
+      "Close with why: TSM already assumed this exercise and buyback."
+    ],
+    "coachTip": "Give both views, basic and diluted. Saying TSM already assumed exactly this shows you understand what the method is for.",
     "difficulty": "hard"
   },
   {
@@ -1061,6 +1532,13 @@
       "Too much debt: distress costs, higher costs of capital, underinvestment",
       "Value rises with moderate leverage, falls past the optimum"
     ],
+    "framework": [
+      "Answer first: yes, modestly.",
+      "Give the upside: the interest tax shield lowers WACC and raises EV.",
+      "Give the downside: too much debt brings distress costs and underinvestment.",
+      "Close with the shape: value rises with moderate leverage and falls past the optimum."
+    ],
+    "coachTip": "Acknowledge the textbook answer, then show where it breaks. Describing value rising and then falling with leverage shows you see it as a trade-off.",
     "difficulty": "hard"
   }
 ]

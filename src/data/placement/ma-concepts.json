@@ -77,5 +77,7 @@
   "MA-124": { "quick": true, "seconds": 30 },
   "MA-125": { "quick": true, "seconds": 30 },
   "MA-158": { "quick": true, "seconds": 30 },
-  "MA-159": { "quick": true, "seconds": 30 }
+  "MA-159": { "quick": true, "seconds": 30 },
+  "MA-178": { "quick": true, "seconds": 60 },
+  "MA-183": { "quick": true, "seconds": 60 }
 }

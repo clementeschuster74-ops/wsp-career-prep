@@ -1222,6 +1222,37 @@
       "ma-modeling-earnouts",
       "ma-modeling-earnouts",
       "ma-modeling-earnouts"
+    ],
+    "MA-177": ["ma-weighted-cost-test", "ma-cost-of-debt-funding", "ma-breakeven-synergies"],
+    "MA-178": ["ma-build-vs-buy", "ma-strategic-value", "ma-integration-risk"],
+    "MA-179": [
+      "ma-offer-value",
+      "ma-pro-forma-income-statement",
+      "ma-valuing-synergies",
+      "ma-pro-forma-eps"
+    ],
+    "MA-180": [
+      "ma-cost-of-debt-funding",
+      "ma-cost-of-cash",
+      "ma-debt-financing-risk",
+      "ma-max-price"
+    ],
+    "MA-181": [
+      "ma-pro-forma-income-statement",
+      "ma-new-shares-issued",
+      "ma-pro-forma-eps",
+      "ma-pe-shortcut"
+    ],
+    "MA-182": [
+      "ma-purchase-price-allocation",
+      "ma-purchase-price-allocation",
+      "ma-purchase-price-allocation"
+    ],
+    "MA-183": [
+      "ma-signing-to-closing",
+      "ma-stock-vs-asset-deal",
+      "ma-antitrust-review",
+      "ma-integration-risk"
     ]
   },
   "syllabus": {

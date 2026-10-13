@@ -34,12 +34,15 @@ const original = Object.fromEntries(
   }),
 )
 
-test('derived bank reassembles all 2020 effective questions and aliases in source order', () => {
+test('derived bank reassembles all 2104 effective questions and aliases in source order', () => {
   expect(Object.keys(QUESTIONS)).toEqual(Object.keys(original))
   expect(QUESTIONS).toEqual(original)
-  expect(Object.values(QUESTIONS).flat()).toHaveLength(2020)
+  expect(Object.values(QUESTIONS).flat()).toHaveLength(2104)
   for (const [section, questions] of Object.entries(original)) {
-    expect(QUESTION_INFO[section]).toEqual(questions.map(({ a: _a, ...info }) => info))
+    // The eager metadata never carries the lazy answer side.
+    expect(QUESTION_INFO[section]).toEqual(
+      questions.map(({ a: _a, framework: _f, coachTip: _t, ...info }) => info),
+    )
     for (const x of questions) {
       expect(questionById(x.id)).toEqual(x)
       for (const n of [x.number, ...(x.aliases ?? [])])
@@ -210,4 +213,21 @@ test('concept and tag projections preserve every item, borrowed title, goal and 
         .flat()
         .find((i) => i.id === id) ?? { id, title, goal: `Understand ${title}.` },
     )
+})
+
+test('every question has a unique id and one known concept per scored key point', () => {
+  const questions = Object.values(original).flat()
+  expect(questions).toHaveLength(2104)
+  expect(new Set(questions.map((x) => x.id)).size).toBe(questions.length)
+  const known = new Set(Object.values(conceptSource).flatMap((x) => x.concepts.map((c) => c.id)))
+  const tags: Record<string, string[]> = Object.assign(
+    {},
+    ...Object.values(conceptSource).map((x) => x.tags),
+  )
+  for (const x of questions) {
+    // "Watch out" points are reminders, not scored, so they carry no concept.
+    const scored = (x.keyPoints ?? []).filter((p) => !/^Watch out:/i.test(p))
+    expect(tags[x.number]?.length, x.number).toBe(scored.length)
+    for (const c of tags[x.number]) expect(known.has(c), `${x.number} ${c}`).toBe(true)
+  }
 })

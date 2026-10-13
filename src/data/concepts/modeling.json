@@ -824,7 +824,24 @@
     "FM-94": ["fm-error-checks", "fm-error-checks", "fm-error-checks"],
     "FM-151": ["fm-audit-tools", "fm-audit-tools", "fm-consistent-formulas", "fm-flags"],
     "FM-120": ["fm-stress-testing", "fm-stress-testing", "fm-stress-testing", "fm-stress-testing"],
-    "FM-121": ["fm-model-review", "fm-model-review", "fm-model-review", "fm-documentation"]
+    "FM-121": ["fm-model-review", "fm-model-review", "fm-model-review", "fm-documentation"],
+    "FM-152": ["fm-documentation", "fm-driver-based-revenue", "fm-sensitivity-analysis"],
+    "FM-153": ["fm-model-layout", "fm-hardcodes", "fm-inputs-vs-calculations"],
+    "FM-154": [
+      "fm-defensible-assumptions",
+      "fm-driver-based-revenue",
+      "fm-forecast-horizon",
+      "fm-flags"
+    ],
+    "FM-155": ["fm-timeline-header", "fm-timeline-header", "fm-goal-seek"],
+    "FM-156": ["fm-sumifs", "fm-sumifs", "fm-sanity-checks"],
+    "FM-157": ["fm-driver-based-revenue", "fm-driver-based-revenue", "fm-cost-forecasting"],
+    "FM-158": ["fm-sumifs", "fm-sumifs", "fm-sanity-checks"],
+    "FM-159": ["fm-timeline-header", "fm-timeline-header", "fm-flags"],
+    "FM-160": ["fm-goal-seek", "fm-goal-seek", "fm-goal-seek"],
+    "FM-161": ["fm-revolver", "fm-debt-schedule-checks", "fm-interest-forecast"],
+    "FM-162": ["fm-sanity-checks", "fm-driver-based-revenue", "fm-cost-forecasting"],
+    "FM-163": ["fm-minimum-cash", "fm-forecast-horizon", "fm-defensible-assumptions"]
   },
   "syllabus": {
     "fm-3s-1": [

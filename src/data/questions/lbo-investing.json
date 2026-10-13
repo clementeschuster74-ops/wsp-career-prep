@@ -11,6 +11,13 @@
       "Exit via sale or IPO after roughly 3–7 years",
       "Gains accrue to a small equity base, magnifying returns"
     ],
+    "framework": [
+      "Define it in one line: buying a company with mostly debt and a small sponsor equity check.",
+      "Explain that the target's own cash flow services and repays the debt.",
+      "Give the holding period and the exit: sale or IPO after roughly three to seven years.",
+      "Close with why it works: the gain lands on a small equity base, so returns are magnified."
+    ],
+    "coachTip": "Make the point that the target pays off its own debt. That detail separates an LBO from any other acquisition, and many candidates leave it out.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +32,13 @@
       "Debt paydown grows equity even without business growth",
       "Watch out: mention the trade-off, higher risk of distress"
     ],
+    "framework": [
+      "Lead with the main reason: a smaller equity check turns the same gain into a higher return.",
+      "Add the cost argument: debt is cheaper than equity and interest is tax-deductible.",
+      "Explain that debt paydown grows equity value even if the business doesn't grow.",
+      "Close with the trade-off: more debt means more risk of distress."
+    ],
+    "coachTip": "End with the risk. An answer that lists only the benefits of leverage sounds one-sided; naming distress risk shows you see why sponsors don't max it out.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +53,13 @@
       "Multiple expansion: exit at a higher EV/EBITDA than entry",
       "Watch out: multiple expansion is largely outside the sponsor's control"
     ],
+    "framework": [
+      "Say there are three levers, then name them: EBITDA growth, debt paydown, multiple expansion.",
+      "Give one line on how each one creates equity value.",
+      "Note that entry price and leverage amplify all three.",
+      "Close by ranking them: sponsors want growth and paydown, not a bet on multiples."
+    ],
+    "coachTip": "Say up front that there are three, then deliver all three. Then point out that multiple expansion is outside the sponsor's control; that judgment is what lifts the answer above a list.",
     "difficulty": "easy"
   },
   {
@@ -53,6 +74,13 @@
       "$60 debt, $40 equity: keep $90, 2.25x, roughly 18% IRR",
       "Same $50 gain lands on a smaller equity base"
     ],
+    "framework": [
+      "Set up the deal: buy for $100, sell for $150 in five years.",
+      "Run the all-equity case: 1.5x, roughly 8% IRR.",
+      "Run the levered case: $40 of equity, $60 of debt repaid, keep $90 for 2.25x and roughly 18% IRR.",
+      "Close with the point: the same $50 gain lands on a smaller equity base."
+    ],
+    "coachTip": "Use round numbers you can compute aloud without hesitating. Then name what the simple example leaves out, interest and paydown, so it's clear you know it's simplified.",
     "difficulty": "medium"
   },
   {
@@ -67,6 +95,13 @@
       "Too much debt raises default risk; downturn wipes out equity",
       "Each extra dollar of debt costs more, so benefit diminishes"
     ],
+    "framework": [
+      "Answer directly: lenders won't allow it, and it would be too risky anyway.",
+      "Explain that lenders cap leverage at a multiple of EBITDA and require an equity cushion.",
+      "Add the risk: any downturn could wipe out the equity.",
+      "Close with diminishing returns: each extra dollar of debt costs more."
+    ],
+    "coachTip": "Give both constraints: lenders won't provide it, and you wouldn't want it. Most candidates stop at default risk and miss that the cost of each extra turn of debt rises.",
     "difficulty": "medium"
   },
   {
@@ -81,6 +116,12 @@
       "Sponsor focus: cash flow, debt capacity, exit, target return",
       "Strategic focus: synergies, accretion, long-term fit"
     ],
+    "framework": [
+      "Define each buyer: a strategic combines the target with its business; a sponsor buys it as a standalone investment.",
+      "Contrast the holding period and funding: indefinite versus a few years, heavy debt for the sponsor.",
+      "Close with what each one focuses on: synergies and fit versus cash flow, debt capacity and exit."
+    ],
+    "coachTip": "Frame it as standalone versus combined. Once you say the sponsor owns the business on its own, the heavy debt, exit horizon and focus on cash flow all follow from that.",
     "difficulty": "easy"
   },
   {
@@ -95,6 +136,13 @@
       "Sponsor price capped by required return and debt capacity",
       "Exception: sponsor with a platform company can underwrite synergies"
     ],
+    "framework": [
+      "Lead with synergies: the business is worth more combined with the strategic's operations.",
+      "Add the cost of capital and the lack of a hurdle IRR or exit horizon.",
+      "Explain the sponsor's ceiling: required return on a standalone business with limited debt.",
+      "Close with the exception: a sponsor with a platform company can underwrite synergies too."
+    ],
+    "coachTip": "Explain the sponsor's ceiling, not just the strategic's advantage. Saying the sponsor's price is capped by its required IRR shows you understand how a sponsor actually sets its bid.",
     "difficulty": "medium"
   },
   {
@@ -109,6 +157,12 @@
       "Interest tax shield makes debt cheaper after tax",
       "Watch out: many jurisdictions cap deductibility, e.g. % of EBITDA"
     ],
+    "framework": [
+      "Explain the mechanism: interest lowers taxable income, so the company pays less tax.",
+      "Connect it to the LBO: more cash is left to repay debt and accrue to equity.",
+      "Close with the limit: many jurisdictions cap deductibility, so the benefit is smaller in highly levered deals."
+    ],
+    "coachTip": "Mention the cap on deductibility. Assuming every dollar of interest is deductible is the textbook answer; noting the limits, often tied to EBITDA or EBIT, shows real-world awareness.",
     "difficulty": "medium"
   },
   {
@@ -123,6 +177,13 @@
       "Management runs the business, often rolls or invests equity",
       "Sellers receive the price; bankers, lawyers, accountants advise"
     ],
+    "framework": [
+      "Start with the sponsor: provides the equity and controls the deal.",
+      "Then the lenders: banks, private credit funds, high-yield investors.",
+      "Then management and the sellers: who runs the business and who receives the price.",
+      "Close with the advisors: bankers, lawyers, accountants, consultants."
+    ],
+    "coachTip": "Group the parties by role: who funds it, who runs it, who sells, who advises. Mentioning that management often rolls equity alongside the sponsor is the detail that stands out.",
     "difficulty": "easy"
   },
   {
@@ -137,6 +198,13 @@
       "Board fiduciary duty: go-shops, competing bids, shareholder vote",
       "More regulation and disclosure; diligence relies on public filings"
     ],
+    "framework": [
+      "Define it: an LBO of a public company, after which the stock is delisted.",
+      "Give the price difference: a control premium, typically 20 to 40% over the current share price.",
+      "Cover the process: board fiduciary duty, go-shops, competing bids, a shareholder vote or tender offer.",
+      "Close with diligence: more limited, relying heavily on public filings."
+    ],
+    "coachTip": "Focus on what changes because the target is public: the premium, the board's fiduciary duty and the disclosure. Repeating how an LBO works in general wastes the answer.",
     "difficulty": "medium"
   },
   {
@@ -151,6 +219,12 @@
       "A deal that needs it is really a bet on the market",
       "Base case: exit multiple equal to or below entry; expansion is upside"
     ],
+    "framework": [
+      "Define it: exiting at a higher EV/EBITDA multiple than you paid.",
+      "Explain what drives it: market conditions, rates and sentiment, none of which the sponsor controls.",
+      "Close with how sponsors handle it: assume exit equals or is below entry, and treat expansion as upside."
+    ],
+    "coachTip": "Answer the second half harder than the first. Calling a deal that needs multiple expansion \"a bet on the market\" is the line that shows investor judgment.",
     "difficulty": "medium"
   },
   {
@@ -165,6 +239,13 @@
       "Higher fixed interest reduces flexibility, raises covenant/default risk",
       "Higher expected return but higher probability of total loss"
     ],
+    "framework": [
+      "Lead with the effect: leverage makes equity returns more volatile in both directions.",
+      "Show why with the fixed debt claim: a 20% EV gain might double equity, a 20% loss could wipe it out.",
+      "Add the cash cost: higher fixed interest reduces flexibility and raises covenant and default risk.",
+      "Close with the trade: higher expected returns, higher probability of total loss."
+    ],
+    "coachTip": "Use the symmetric example: the same 20% swing in enterprise value can double the equity or erase it. It makes \"magnifies in both directions\" concrete.",
     "difficulty": "medium"
   },
   {
@@ -179,6 +260,13 @@
       "Heavy interest consumes cash that would repay debt",
       "Distress risk rises, so there's a practical optimum"
     ],
+    "framework": [
+      "Answer no, and give the condition: leverage helps only while the return on capital beats the after-tax cost of debt.",
+      "Explain that incremental tranches get more expensive: higher rates, PIK, warrants.",
+      "Add that heavy interest eats cash that would repay debt, and distress risk rises.",
+      "Close with the practical optimum."
+    ],
+    "coachTip": "State the condition, not just \"no\": extra debt helps only while the business earns more on capital than the debt costs after tax. That rule explains why there's an optimum.",
     "difficulty": "hard"
   },
   {
@@ -193,6 +281,12 @@
       "Net income ignores capex and working capital needs",
       "Sponsors track EBITDA, EBITDA − capex, FCF conversion"
     ],
+    "framework": [
+      "Lead with why cash matters: it pays interest, repays principal and builds equity value.",
+      "Explain what net income gets wrong: it includes non-cash D&A and ignores capex and working capital.",
+      "Close with what sponsors track instead: EBITDA, EBITDA minus capex, free cash flow conversion."
+    ],
+    "coachTip": "Use the two-company example: same net income, but one needs heavy capex, so it supports far less debt. It shows why accounting profit can mislead in an LBO.",
     "difficulty": "easy"
   },
   {
@@ -207,6 +301,12 @@
       "On sale, repay the remaining loan and keep the rest",
       "Appreciation plus principal paydown gives a high return on equity"
     ],
+    "framework": [
+      "Map the structure: down payment is the equity, the mortgage is the debt, both secured by the asset.",
+      "Map the cash flow: rent or salary pays the mortgage; the company's cash flow pays its debt.",
+      "Close with the payoff: on sale, repay the loan, keep the rest, and appreciation plus paydown gives a high return."
+    ],
+    "coachTip": "Make the cash flow parallel explicit: in an LBO, the company itself pays the mortgage. Including principal paydown as a source of return shows you see the full analogy.",
     "difficulty": "easy"
   },
   {
@@ -221,6 +321,13 @@
       "Repay all $400; exit at 8x gives $800 equity",
       "2.0x, roughly 15% IRR, with zero growth or expansion"
     ],
+    "framework": [
+      "Answer yes, purely from debt paydown.",
+      "Set up the numbers: $100 of EBITDA at 8x is $800, funded with $400 of debt and $400 of equity.",
+      "Run it: repay all $400, exit at 8x for $800 of equity, 2.0x and roughly 15% IRR.",
+      "Close with the takeaway: stable, high cash flow businesses make good LBO candidates."
+    ],
+    "coachTip": "Say \"yes, from debt paydown\" before any math, then prove it. The numbers should confirm your answer, not lead the interviewer to it.",
     "difficulty": "hard"
   },
   {
@@ -235,6 +342,13 @@
       "Management stake aligns incentives with the sponsor",
       "Watch out: conflict of interest, management is on the buy side"
     ],
+    "framework": [
+      "Define it: an LBO where the existing management team acquires the business.",
+      "Explain the funding: usually a PE sponsor's equity and lender debt.",
+      "Give when it happens: a retiring founder or a corporate parent selling a division.",
+      "Close with the complication: management is on the buy side, which creates a conflict of interest."
+    ],
+    "coachTip": "Raise the conflict of interest on your own. Management knows the business best and is now the buyer, and that tension is what interviewers want you to notice.",
     "difficulty": "easy"
   },
   {
@@ -249,6 +363,13 @@
       "Margin or growth upside, solid management, limited existing debt",
       "Reasonable price and a credible exit path; collateral helps"
     ],
+    "framework": [
+      "Lead with the core trait: stable, predictable free cash flow to support the debt.",
+      "Give the business traits: strong position, recurring revenue, low capex and working capital needs.",
+      "Add the deal traits: upside levers, solid management, limited existing debt, a credible exit.",
+      "Close with price: overpaying is hard to fix."
+    ],
+    "coachTip": "Tie every trait back to supporting debt. A list of good-business features sounds generic; explaining why each one helps service leverage shows LBO thinking.",
     "difficulty": "easy"
   },
   {
@@ -263,6 +384,13 @@
       "Lowers risk of missed payments or covenant breaches",
       "Signs: recurring revenue, long-term contracts, diversified customers"
     ],
+    "framework": [
+      "Lead with the fixed obligation: interest and principal are due no matter how the business performs.",
+      "Explain the benefit: predictability lets lenders provide more leverage and lowers default risk.",
+      "Contrast with volatility: lower leverage, higher rates or a bigger equity check.",
+      "Close with the signs: recurring revenue, long-term contracts, diversified customers."
+    ],
+    "coachTip": "Start from the debt payments, not the business. Saying payments are fixed while cash flow isn't makes the case for predictability in one sentence.",
     "difficulty": "easy"
   },
   {
@@ -277,6 +405,13 @@
       "Heavy capex reduces flexibility in a downturn",
       "Same EBITDA isn't equal: 5% vs 20% of revenue reinvested"
     ],
+    "framework": [
+      "Lead with the conflict: capex competes directly with debt repayment.",
+      "Explain the payoff: high free cash flow conversion means faster deleveraging and better returns.",
+      "Add the downturn point: heavy capex leaves less flexibility.",
+      "Close with the comparison: same EBITDA, 5% versus 20% of revenue reinvested."
+    ],
+    "coachTip": "Use the same-EBITDA comparison. It shows that sponsors care about the cash left after reinvestment, not EBITDA alone.",
     "difficulty": "easy"
   },
   {
@@ -291,6 +426,12 @@
       "Disruption risk, existing heavy debt, weak management, thin exit",
       "Watch out: a great business can be a poor LBO if overpriced"
     ],
+    "framework": [
+      "Start with cash flow problems: volatile or cyclical cash flow, heavy capex or working capital.",
+      "Add business risks: concentration, disruption, weak management, existing debt, few exit buyers.",
+      "Close with the price point: a great business can be a poor LBO if it's too expensive."
+    ],
+    "coachTip": "End with valuation. Saying a great company can still be a bad LBO at the wrong price shows you think like an investor, not just a business analyst.",
     "difficulty": "medium"
   },
   {
@@ -305,6 +446,13 @@
       "Better fit for VC or growth equity, little or no debt",
       "Contrast: mature, high-recurring-revenue software is a common target"
     ],
+    "framework": [
+      "Answer generally no: a company burning cash can't service debt.",
+      "Add that its value rests on uncertain growth lenders won't lend against.",
+      "Say where it fits: venture capital or growth equity, with little or no debt.",
+      "Close with the contrast: mature, high-recurring-revenue software is a common LBO target."
+    ],
+    "coachTip": "Don't stop at \"no.\" Separating cash-burning startups from mature software with strong recurring revenue shows you know software LBOs are common.",
     "difficulty": "medium"
   },
   {
@@ -319,6 +467,13 @@
       "Equity stake or option pool aligns incentives",
       "A weak team means replacement cost, risk, and delay"
     ],
+    "framework": [
+      "Lead with execution: management has to deliver the plan the returns depend on.",
+      "Add the pressure: a heavy debt load leaves little margin for error.",
+      "Explain alignment: equity stakes or an option pool tie management to the sponsor.",
+      "Close with the cost of a weak team: replacement, risk and delay."
+    ],
+    "coachTip": "Connect management to the debt load. Saying execution matters more because there's little room for error under leverage makes this an LBO answer, not a general one.",
     "difficulty": "easy"
   },
   {
@@ -333,6 +488,13 @@
       "Financials: quality of earnings, adjustments, cash conversion, capex, NWC",
       "Management and risks; goal is to test the thesis and assumptions"
     ],
+    "framework": [
+      "Say you'd organize diligence by area, then start with the market.",
+      "Move to customers, then financials, giving two or three questions for each.",
+      "Cover management and risks.",
+      "Close with the purpose: testing whether the thesis and model assumptions hold up."
+    ],
+    "coachTip": "Give it structure before detail: name the areas, then go through them. Ending with \"the goal is to test the thesis\" shows diligence has a purpose, not just a checklist.",
     "difficulty": "medium"
   },
   {
@@ -347,6 +509,13 @@
       "Lenders push back on leverage with concentration",
       "Not a deal-killer: lower leverage, lower price, or protections"
     ],
+    "framework": [
+      "Explain the risk: losing one large customer can sharply cut cash flow under a heavy debt load.",
+      "Say what you'd check: top-customer share, contract terms, tenure, switching costs.",
+      "Add the lender view: concentration limits leverage.",
+      "Close with how to handle it: not a deal-killer, but lower leverage, a lower price or protections."
+    ],
+    "coachTip": "Don't treat concentration as an automatic no. Saying how you'd price or structure around it, with lower leverage or a lower price, sounds like someone who has worked on deals.",
     "difficulty": "medium"
   },
   {
@@ -361,6 +530,13 @@
       "Seasonal swings may require revolver draws",
       "Low or negative working capital converts more EBITDA to cash"
     ],
+    "framework": [
+      "Lead with the point: working capital growth consumes cash, just like capex.",
+      "Explain how: inventory and long payment terms tie up cash as the company grows.",
+      "Add seasonality: swings may require revolver draws.",
+      "Close with the ideal: low or negative working capital, where customers pay upfront."
+    ],
+    "coachTip": "Link working capital to growth: the faster the company grows, the more cash it ties up. That's the part candidates miss when they treat working capital as a fixed number.",
     "difficulty": "medium"
   },
   {
@@ -375,6 +551,13 @@
       "Looser or cov-lite terms and an undrawn revolver cushion",
       "Watch out: buying at peak earnings and peak multiples"
     ],
+    "framework": [
+      "Answer yes, if you underwrite through the cycle rather than at peak earnings.",
+      "Give the structure: leverage on mid-cycle or trough EBITDA, a bigger equity check, looser covenants, an undrawn revolver.",
+      "Add entry timing: buying near a trough beats buying at the peak.",
+      "Close with stress-testing a recession case."
+    ],
+    "coachTip": "The phrase to use is \"through the cycle.\" Sizing debt off peak EBITDA is the classic mistake, so naming mid-cycle or trough EBITDA shows you know where cyclical deals go wrong.",
     "difficulty": "hard"
   },
   {
@@ -389,6 +572,13 @@
       "Downside protection: value retained in liquidation",
       "Watch out: asset-heavy often means more capex, lower cash conversion"
     ],
+    "framework": [
+      "Name the assets: real estate, equipment, inventory, receivables.",
+      "Explain the financing benefit: collateral means more debt capacity or lower rates, as in asset-based lending.",
+      "Add downside protection: hard assets keep value in a liquidation.",
+      "Close with the trade-off: asset-heavy businesses often need more capex."
+    ],
+    "coachTip": "Give the trade-off. Hard assets help with financing, but they usually come with higher capex and lower cash conversion, and weighing the two is the judgment interviewers look for.",
     "difficulty": "medium"
   },
   {
@@ -403,6 +593,12 @@
       "Price and debt are sized off EBITDA, so errors mean overpaying",
       "Lenders rely on it to underwrite financing"
     ],
+    "framework": [
+      "Define it: an accounting firm's test of whether reported EBITDA is sustainable and recurring.",
+      "Say what it examines: one-time items, add-backs, revenue recognition, working capital, cash conversion.",
+      "Close with why it matters: price and debt are both sized off EBITDA, and lenders rely on it too."
+    ],
+    "coachTip": "Explain the stakes with multiples: because price and debt are both multiples of EBITDA, a small overstatement turns into overpaying and over-levering. That's why sponsors pay for a QoE.",
     "difficulty": "medium"
   },
   {
@@ -417,6 +613,13 @@
       "Skeptical of run-rate savings, synergies, recurring 'one-time' charges",
       "$1 of EBITDA is ~8–12x in price, 5–6x in debt; underwrite diligenced EBITDA"
     ],
+    "framework": [
+      "Say you'd sort each add-back by how credible and recurring it is.",
+      "Give the easy cases: true one-time items like settlements and deal costs.",
+      "Give the skeptical cases: run-rate savings, synergies, and \"one-time\" charges that recur.",
+      "Close with the stakes and your rule: underwrite to diligenced EBITDA, treat aggressive add-backs as upside."
+    ],
+    "coachTip": "Quantify why it matters: each $1 of EBITDA can be worth 8 to 12 times that in price. That turns skepticism about add-backs into a clear financial argument.",
     "difficulty": "hard"
   },
   {
@@ -431,6 +634,13 @@
       "Buy-and-build angle in a fragmented industry",
       "Name exit buyers and key risks"
     ],
+    "framework": [
+      "Name a specific business type in your first sentence.",
+      "Tie it to LBO traits: recurring revenue, diversified customers, light capex, high cash conversion.",
+      "Give the value creation angle, such as buy-and-build in a fragmented industry.",
+      "Close with the likely exit buyers and the key risks."
+    ],
+    "coachTip": "Pick a specific, unglamorous business and connect every point to debt capacity or returns. A pitch that names its own risks sounds like a real investment idea rather than a sales pitch.",
     "difficulty": "medium"
   },
   {
@@ -445,6 +655,13 @@
       "Returns case, key risks and mitigants",
       "Exit route and buyers; specific and testable in diligence"
     ],
+    "framework": [
+      "Open with the question it answers: why this company, at this price, hits the target return.",
+      "Cover business quality and the specific value creation plan.",
+      "Give the returns case, the key risks and their mitigants.",
+      "Close with the exit route, and say a good thesis is testable in diligence."
+    ],
+    "coachTip": "Stress \"at this price.\" A thesis that only argues the company is good misses that the price decides the return, and saying it should be testable shows you know how diligence uses it.",
     "difficulty": "medium"
   },
   {
@@ -459,6 +676,13 @@
       "Downside case: still services debt, equity returns at least 1.0x",
       "Defensible cash flow, hard assets, structural protections like seller notes"
     ],
+    "framework": [
+      "Lead with the mindset: ask how much could be lost and how likely, not just the upside.",
+      "Name the protections: reasonable entry multiple, sustainable leverage with headroom, defensible cash flow, hard assets.",
+      "Explain the downside case: does the company still service debt, and does equity return at least 1.0x?",
+      "Close with structural protections like preferred terms or seller notes."
+    ],
+    "coachTip": "Give the concrete test: in a downside case, can the company still service its debt and does the equity get at least its money back? That turns downside protection into something measurable.",
     "difficulty": "hard"
   },
   {
@@ -473,6 +697,13 @@
       "Larger combined company earns a higher exit multiple (arbitrage)",
       "Watch out: integration risk can sink a roll-up"
     ],
+    "framework": [
+      "Lead with the opportunity: buy-and-build, using the target as a platform.",
+      "Explain the gains: add-ons at lower multiples, plus scale, purchasing power and synergies.",
+      "Add multiple arbitrage: the larger company exits at a higher multiple.",
+      "Close with the risk: integration can sink a roll-up."
+    ],
+    "coachTip": "Name multiple arbitrage: buying small companies at low multiples and selling the combined one at a higher multiple. Pair it with integration risk so the answer isn't one-sided.",
     "difficulty": "medium"
   },
   {
@@ -487,6 +718,12 @@
       "Leverage and refinancing: covenant headroom, floating-rate exposure",
       "Exit and management risk; quantify with a downside case"
     ],
+    "framework": [
+      "Say you'd focus on the risks that could break the returns case, each with a mitigant.",
+      "Go through them: execution, revenue, margin, leverage and refinancing, exit, management.",
+      "Close by quantifying the biggest ones with a downside case for returns and debt coverage."
+    ],
+    "coachTip": "Pair every risk with a mitigant and say you'd quantify the big ones. An IC memo that only lists risks reads as worry; one that sizes them reads as a decision.",
     "difficulty": "hard"
   },
   {
@@ -501,6 +738,12 @@
       "Lower entry multiples keep the price reasonable",
       "Watch out: secular decline erodes cash flow and exit value"
     ],
+    "framework": [
+      "Answer often yes: stable, high cash flow supports debt and steady paydown.",
+      "Explain where returns come from: deleveraging, plus a lower entry multiple.",
+      "Close with the questions you'd test: is it in secular decline, and is there an operational lever for upside?"
+    ],
+    "coachTip": "Separate slow growth from decline. Slow growth is fine for an LBO; secular decline erodes cash flow and exit value, and making that distinction is the point of the question.",
     "difficulty": "easy"
   },
   {
@@ -515,6 +758,13 @@
       "Coverage: EBITDA / interest, fixed charge coverage; benchmark comps",
       "Stable, low-capex businesses get more; stress-test downside"
     ],
+    "framework": [
+      "Start with cash flow: the company must cover interest and amortization and repay principal within the loan's life.",
+      "Give the metrics: leverage multiples and coverage ratios, benchmarked against comparable deals.",
+      "Add business quality: stable, low-capex businesses get more leverage.",
+      "Close with stress-testing a downside case."
+    ],
+    "coachTip": "Lead with cash flow, then the multiples. Debt capacity comes from the ability to repay, and leverage multiples are how lenders shorthand that, not the other way around.",
     "difficulty": "medium"
   },
   {
@@ -529,6 +779,13 @@
       "Fixed charge coverage and FCF to debt",
       "Equity cushion as % of total capitalization"
     ],
+    "framework": [
+      "Start with leverage: total and senior debt to EBITDA.",
+      "Move to coverage: interest coverage, then fixed charge coverage.",
+      "Add free cash flow to debt, which shows how fast debt can be repaid.",
+      "Close with the equity cushion beneath the lenders."
+    ],
+    "coachTip": "Give each metric with its formula, not just its name. Saying \"EBITDA over interest\" or \"EBITDA minus capex over interest\" shows you could actually calculate them.",
     "difficulty": "easy"
   },
   {
@@ -543,6 +800,13 @@
       "Senior notes / high yield: unsecured, fixed, call protection",
       "Mezz / sub debt: junior, costly, PIK or warrants; risk and cost rise going down"
     ],
+    "framework": [
+      "Go from most senior to most junior, starting with the revolver.",
+      "Cover the term loans, contrasting TLA amortization with the TLB bullet.",
+      "Then senior notes or high-yield bonds, then mezzanine or subordinated debt.",
+      "Close with the pattern: risk and cost rise going down, while security and covenants fall."
+    ],
+    "coachTip": "Give each layer its distinguishing feature, like the revolver undrawn at close or TLB mostly bullet. Ending with the overall pattern shows you understand the stack, not just its names.",
     "difficulty": "medium"
   },
   {
@@ -557,6 +821,13 @@
       "Senior: tighter covenants and amortization; sub: bullet, more flexible",
       "Layering both raises more total debt than senior alone"
     ],
+    "framework": [
+      "Lead with priority and security: senior is repaid first and usually secured.",
+      "Contrast the cost: subordinated debt pays a higher rate, sometimes with PIK or kickers.",
+      "Contrast the terms: tighter covenants and amortization for senior, bullet and flexibility for sub.",
+      "Close with why sponsors use both: layering raises more total debt."
+    ],
+    "coachTip": "Explain why they coexist. Saying sponsors layer subordinated debt to raise more than senior lenders alone will provide answers the question behind the question.",
     "difficulty": "easy"
   },
   {
@@ -571,6 +842,7 @@
       "Interest on drawn amounts, commitment fee on undrawn",
       "Most senior, cheapest; usually first repaid in a sweep"
     ],
+    "coachTip": "Stress that it's usually undrawn at close. The revolver is there for liquidity, not to fund the purchase, and confusing the two is a common mistake.",
     "difficulty": "easy"
   },
   {
@@ -585,6 +857,13 @@
       "Incurrence: tested only on actions like new debt, dividends, M&A",
       "Bank loans have maintenance; high-yield bonds only incurrence"
     ],
+    "framework": [
+      "Define covenants: restrictions that protect lenders.",
+      "Explain maintenance covenants with an example, like leverage below 5.0x tested quarterly.",
+      "Explain incurrence covenants: tested only when the company takes an action like new debt or a dividend.",
+      "Close with where each appears: bank loans versus high-yield bonds."
+    ],
+    "coachTip": "The cleanest way to put it: maintenance is tested every period, incurrence only when you act. Adding that bonds carry only incurrence covenants shows you know where each one appears.",
     "difficulty": "medium"
   },
   {
@@ -599,6 +878,13 @@
       "Lenders lose early warning and a seat at the table; lower recoveries",
       "Revolver often keeps a springing covenant when drawn"
     ],
+    "framework": [
+      "Define it: no financial maintenance covenants, only incurrence-style protections.",
+      "Give the sponsor's benefit: more flexibility and fewer technical defaults in a downturn.",
+      "Give the lender's cost: no early warning and lower recoveries.",
+      "Close with the springing covenant on the revolver."
+    ],
+    "coachTip": "Cover both sides: flexibility for the sponsor, lost early warning for lenders. Mentioning the springing revolver covenant shows you know cov-lite isn't entirely covenant-free.",
     "difficulty": "medium"
   },
   {
@@ -613,6 +899,13 @@
       "Preserves cash for senior paydown; adds leverage the company can't service in cash",
       "Watch out: higher rate and compounding erode exit equity"
     ],
+    "framework": [
+      "Define it: interest accrues to principal instead of being paid in cash.",
+      "Show the compounding: $100 at 10% PIK becomes $110, then $121.",
+      "Explain why sponsors use it: preserves cash and adds leverage the company can't service in cash.",
+      "Close with the cost: a higher rate that compounds and erodes exit equity."
+    ],
+    "coachTip": "Show the compounding with numbers. It makes clear that PIK isn't free cash flow relief; the balance grows and comes out of the equity at exit.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +920,12 @@
       "Speed, certainty, simpler docs, no syndication risk",
       "Higher rate than syndicated senior, maybe cheaper than senior + mezz"
     ],
+    "framework": [
+      "Define it: senior and subordinated debt in one loan at one blended rate, usually from a direct lender.",
+      "Explain why sponsors like it: speed, certainty, simpler documents, no syndication risk.",
+      "Close with the cost trade-off: pricier than syndicated senior, sometimes cheaper than senior plus mezz."
+    ],
+    "coachTip": "Lead with certainty of execution. Removing syndication risk between signing and closing is the main reason sponsors pay up for private credit, especially in the middle market.",
     "difficulty": "medium"
   },
   {
@@ -641,6 +940,13 @@
       "6x leverage instead of 4x lets the sponsor bid more",
       "So sponsor valuations track credit market conditions"
     ],
+    "framework": [
+      "Start with the identity: purchase price equals debt plus equity.",
+      "Explain the ceiling: debt raised plus the equity that still earns the target IRR.",
+      "Give the example: 6x leverage instead of 4x lets the sponsor bid more.",
+      "Close with the market link: sponsor valuations move with credit conditions."
+    ],
+    "coachTip": "End with the market implication. Explaining that sponsor bids rise and fall with credit availability shows you can connect deal math to what's happening in the market.",
     "difficulty": "medium"
   },
   {
@@ -655,6 +961,13 @@
       "Bigger equity check lowers IRR at a given price",
       "Sponsors pay lower multiples; fewer deals pencil out"
     ],
+    "framework": [
+      "Start with debt capacity: higher interest makes coverage limits bind sooner, so lenders provide less.",
+      "Add the cash effect: more cash goes to interest, less to principal paydown.",
+      "Explain the returns effect: a bigger equity check lowers IRR at a given price.",
+      "Close with valuations: sponsors pay lower multiples and fewer deals pencil out."
+    ],
+    "coachTip": "Follow the chain from rates to price: less debt, slower paydown, bigger equity check, lower IRR, lower bid. Showing each link is what makes the answer convincing.",
     "difficulty": "hard"
   },
   {
@@ -669,6 +982,13 @@
       "Fills the gap when senior lenders won't go further",
       "Targets low-to-mid teens returns; increasingly replaced by unitranche"
     ],
+    "framework": [
+      "Place it in the stack: between senior debt and equity.",
+      "Describe its terms: subordinated, unsecured, high rate, often PIK and warrants.",
+      "Explain the role: it fills the gap when senior lenders won't go further and the sponsor won't add equity.",
+      "Close with its return target and the shift toward unitranche."
+    ],
+    "coachTip": "Explain why it exists, not just what it is: mezzanine fills the gap between what senior lenders will provide and what the sponsor wants to put in.",
     "difficulty": "medium"
   },
   {
@@ -683,6 +1003,13 @@
       "Limits sponsor flexibility: early repayment, refi, quick exit costly",
       "Why sponsors use prepayable term loans for debt they'll sweep"
     ],
+    "framework": [
+      "Define it: a non-call period, then declining call premiums.",
+      "Give the bondholder's reason: they accepted a fixed coupon and don't want to be refinanced out.",
+      "Explain the sponsor's cost: early repayment, refinancing or a quick exit gets expensive.",
+      "Close with the consequence: sponsors use prepayable term loans for debt they plan to sweep."
+    ],
+    "coachTip": "Answer from both sides of the table. Bondholders want to keep a good coupon; sponsors want flexibility. Connecting that to choosing term loans for debt you'll repay early is the strong finish.",
     "difficulty": "hard"
   },
   {
@@ -697,6 +1024,13 @@
       "Rule of thumb: 1 point ≈ 0.25% yield on a four-year life",
       "In the model: reduces cash proceeds, so more funding needed"
     ],
+    "framework": [
+      "Define it with the example: the lender funds $98 for $100 of principal.",
+      "Explain the yield effect: interest is paid on the full $100, so yield exceeds the coupon.",
+      "Give the rule of thumb: one point of OID adds about 0.25% a year over a four-year life.",
+      "Close with the model impact: lower cash proceeds, so more funding is needed."
+    ],
+    "coachTip": "Mention the model impact, not just the lender's yield. OID means the debt raises less cash than its face value, so the sources and uses need more funding to close the gap.",
     "difficulty": "hard"
   },
   {
@@ -711,6 +1045,12 @@
       "Bridges a financing or price-expectation gap; signals seller confidence",
       "Reduces sponsor equity check but adds to total leverage"
     ],
+    "framework": [
+      "Define it: the seller accepts a note repaid over time instead of all cash, usually subordinated to bank debt.",
+      "Explain when it's used: to bridge a financing gap or high price expectations.",
+      "Close with what it signals and costs: seller confidence and a smaller equity check, but more total leverage."
+    ],
+    "coachTip": "Make the signaling point. A seller willing to finance part of the deal is betting on the business, and interviewers like hearing you read that as information.",
     "difficulty": "easy"
   },
   {
@@ -725,6 +1065,12 @@
       "Sponsor equity is the most expensive",
       "Cost reflects risk: priority and collateral vs absorbing losses first"
     ],
+    "framework": [
+      "Give the order from cheapest to most expensive: revolver and senior secured loans, senior notes, mezzanine, equity.",
+      "Explain the reason: cost reflects risk.",
+      "Close with the mechanism: priority and collateral for senior lenders, absorbing losses first for junior capital and equity."
+    ],
+    "coachTip": "Include equity at the bottom as the most expensive capital. Candidates often list only debt, and saying equity costs the most ties the whole stack to one idea: cost follows risk.",
     "difficulty": "easy"
   },
   {
@@ -739,6 +1085,13 @@
       "IPO, then gradual sell-downs",
       "Dividend recap returns capital without a full exit; also continuation funds"
     ],
+    "framework": [
+      "Name the main routes: strategic sale, secondary buyout, IPO, dividend recap.",
+      "Give one line on each: who buys and what makes it different.",
+      "Mention the other options: continuation funds or a minority sale.",
+      "Close with what decides the route: market conditions, buyer interest, company size."
+    ],
+    "coachTip": "Point out that a dividend recap returns capital without a full exit. Separating partial from full exits shows you understand what each route actually delivers to the fund.",
     "difficulty": "easy"
   },
   {
@@ -753,6 +1106,13 @@
       "Sponsor: faster, more predictable, room to grow or re-lever",
       "Sponsor cons: capped by return targets; LPs dislike double ownership"
     ],
+    "framework": [
+      "Give the strategic's advantages: highest price from synergies, usually 100% cash.",
+      "Give its drawbacks: antitrust, a longer process, management reluctance.",
+      "Give the sponsor's advantages: a faster, predictable process and room to grow or re-lever.",
+      "Close with the sponsor's drawbacks: a capped price, and LPs who dislike double ownership."
+    ],
+    "coachTip": "Structure it as pros and cons for each buyer, not a jumbled list. The LP point about owning the same company twice is a detail few candidates know.",
     "difficulty": "medium"
   },
   {
@@ -767,6 +1127,13 @@
       "Expensive, dependent on market windows, public reporting",
       "Watch out: less immediate cash and certainty than a sale"
     ],
+    "framework": [
+      "Start with the advantages: a potentially high valuation, and the sponsor keeps upside.",
+      "Explain why it's rarely a full exit: partial sale, lockup, gradual sell-down.",
+      "Add the costs: fees, market windows, public reporting.",
+      "Close with the comparison: less immediate cash and certainty than a sale."
+    ],
+    "coachTip": "Stress that an IPO is rarely a full exit. The sponsor still holds most of its stake through a lockup and market risk, and that's the main reason sponsors often prefer a sale.",
     "difficulty": "medium"
   },
   {
@@ -781,6 +1148,13 @@
       "De-risks the investment by recovering part of the equity",
       "Typically after EBITDA growth and paydown create re-levering capacity"
     ],
+    "framework": [
+      "Define it: the company raises new debt and pays a special dividend to the sponsor.",
+      "Explain the IRR benefit: cash comes back earlier.",
+      "Add the de-risking point: part of the equity is already recovered.",
+      "Close with timing: after EBITDA growth and paydown create room to re-lever."
+    ],
+    "coachTip": "Explain why it boosts IRR specifically: cash comes back sooner. Also say when it happens, since a recap only works once the company has grown into new debt capacity.",
     "difficulty": "medium"
   },
   {
@@ -795,6 +1169,13 @@
       "Legal and reputational risk if the company later goes bankrupt",
       "Needs receptive credit markets and lender approval"
     ],
+    "framework": [
+      "Lead with the financial risk: more debt and interest, less flexibility, higher default risk.",
+      "Explain the returns trade-off: IRR rises, but MoM can fall slightly.",
+      "Add the legal and reputational risk if the company later fails.",
+      "Close with the market condition: credit markets must be receptive."
+    ],
+    "coachTip": "Make the IRR versus MoM point. A recap raises IRR through timing but the added interest can trim the multiple, and noticing that split shows you understand both metrics.",
     "difficulty": "medium"
   },
   {
@@ -809,6 +1190,13 @@
       "Add-ons and capital efficiency (working capital, capex)",
       "Governance and talent; plus debt paydown, all sponsor-controllable"
     ],
+    "framework": [
+      "Say value comes from a few sources, then start with revenue growth.",
+      "Move to margin improvement and add-on acquisitions.",
+      "Add capital efficiency and governance and talent.",
+      "Close by saying these levers, plus debt paydown, are what the sponsor controls."
+    ],
+    "coachTip": "Give one concrete example per lever, like procurement savings for margins. Ending with \"these are what the sponsor controls, unlike multiples\" ties the list to returns.",
     "difficulty": "easy"
   },
   {
@@ -823,6 +1211,12 @@
       "Scale, synergies, capabilities; add-ons bought at lower multiples",
       "Watch out: integration and financing capacity are the key risks"
     ],
+    "framework": [
+      "Define it: acquire a platform, then grow through add-ons, usually in a fragmented industry.",
+      "Explain the value: scale, synergies, capabilities, and add-ons bought at lower multiples.",
+      "Close with the risks: integration and financing capacity."
+    ],
+    "coachTip": "Mention that add-ons usually cost less per dollar of EBITDA than the platform. That multiple gap is a big part of why the strategy works, beyond just getting bigger.",
     "difficulty": "medium"
   },
   {
@@ -837,6 +1231,13 @@
       "Add-on: $10M EBITDA bought at 6x = $60M, worth $100M at 10x",
       "$40M of value created with no operational improvement"
     ],
+    "framework": [
+      "Define it in one line: buying EBITDA at a low multiple and having it valued at a higher one.",
+      "Set up the platform: $50M of EBITDA at 10x.",
+      "Add the add-on: $10M bought at 6x for $60M, now worth $100M at 10x.",
+      "Close with the result: $40M of value with no operational change, and why scale earns a higher multiple."
+    ],
+    "coachTip": "Say plainly that the $40M comes with no operational improvement. That's what makes it arbitrage, and explaining why larger companies earn higher multiples completes the logic.",
     "difficulty": "hard"
   },
   {
@@ -851,6 +1252,13 @@
       "Systems, data, professionalized sales and finance, working capital",
       "Delivered via operating partners, often in a 100-day plan"
     ],
+    "framework": [
+      "Start with cost levers: procurement, SKU rationalization, overhead, facility consolidation.",
+      "Add revenue and capability levers: pricing, systems, professionalized sales and finance.",
+      "Mention working capital: collections and inventory turns.",
+      "Close with delivery: operating partners and a 100-day plan."
+    ],
+    "coachTip": "Name specific actions, not categories. \"Renegotiate supplier contracts\" sounds like you've seen a deal; \"improve operations\" sounds like you haven't.",
     "difficulty": "easy"
   },
   {
@@ -865,6 +1273,13 @@
       "Multiple expansion: 1.0x × $150M exit EBITDA = $150M",
       "Debt paydown: $600M − $350M = $250M; total $900M"
     ],
+    "framework": [
+      "Say you'd build a value creation bridge from entry to exit equity.",
+      "Set up entry and exit: EBITDA, multiple, EV, debt and equity at each, for a $900M gain.",
+      "Attribute it: EBITDA growth $500M, multiple expansion $150M, debt paydown $250M.",
+      "Close by checking the pieces sum to $900M and saying where most of it came from."
+    ],
+    "coachTip": "Be precise about the multiples: EBITDA growth at the entry multiple, expansion on exit EBITDA. Then confirm the pieces add up to the total gain, which is the check interviewers watch for.",
     "difficulty": "hard"
   },
   {
@@ -879,6 +1294,13 @@
       "Forces returns from EBITDA growth and debt paydown",
       "Many assume contraction, especially if entry multiple was high"
     ],
+    "framework": [
+      "Call it a conservative, neutral assumption.",
+      "Explain why: the sponsor can't control market multiples.",
+      "Explain the effect: returns have to come from EBITDA growth and paydown.",
+      "Close with the extra caution: many assume contraction, especially after a high entry multiple."
+    ],
+    "coachTip": "Add that many sponsors assume contraction, especially when entry was expensive. It shows you see flat multiples as a ceiling, not an automatic assumption.",
     "difficulty": "easy"
   },
   {
@@ -893,6 +1315,13 @@
       "IRR decays with time at a given multiple",
       "2.0x over 3 years ≈ 26% IRR; over 7 years ≈ 10%"
     ],
+    "framework": [
+      "Explain the floor: value creation and debt paydown take a few years.",
+      "Explain the ceiling: funds have about a ten-year life and IRR decays over time.",
+      "Show it with numbers: 2.0x over three years is about 26% IRR, over seven years about 10%.",
+      "Close with the trade-off sponsors weigh."
+    ],
+    "coachTip": "Use the 2.0x example to show IRR decay. The same multiple produces very different IRRs depending on time, and showing that is what makes the answer stick.",
     "difficulty": "medium"
   },
   {
@@ -907,6 +1336,13 @@
       "Existing LPs choose to cash out or roll",
       "Watch out: conflict of interest; needs fairness opinion or price discovery"
     ],
+    "framework": [
+      "Define it: a new vehicle run by the same sponsor, funded by secondary investors, that buys assets from the existing fund.",
+      "Explain the LP choice: cash out or roll.",
+      "Give why sponsors use it: more upside remains but the fund is near its end, or exit markets are weak.",
+      "Close with the conflict of interest and how it's handled."
+    ],
+    "coachTip": "Raise the conflict of interest: the sponsor is both seller and buyer. Mentioning fairness opinions or a competitive price process shows you know how that's addressed.",
     "difficulty": "hard"
   },
   {
@@ -921,6 +1357,13 @@
       "Equity rises dollar for dollar even with flat EV",
       "Lower interest then accelerates further paydown"
     ],
+    "framework": [
+      "Start with the split: enterprise value is divided between debt and equity claims.",
+      "Explain the shift: repaying debt moves value from lenders to equity.",
+      "Make the point: equity rises dollar for dollar even with flat EV.",
+      "Close with the compounding effect: lower interest speeds further paydown."
+    ],
+    "coachTip": "Say \"even if enterprise value doesn't change.\" That phrase shows you understand paydown as a transfer between claims, not as the business becoming more valuable.",
     "difficulty": "easy"
   },
   {
@@ -935,6 +1378,12 @@
       "Reporting, KPIs, cash and working capital controls",
       "Launch longer projects early, since the returns clock starts at close"
     ],
+    "framework": [
+      "Define it: priorities the sponsor and management agree to execute right after closing.",
+      "Give the contents: quick wins on cost and pricing, key hires, reporting and cash controls, longer projects.",
+      "Close with why it matters: the returns clock starts at close."
+    ],
+    "coachTip": "Explain the urgency: the returns clock starts at closing, so delays cost IRR. That turns a definition into an answer about why sponsors move fast.",
     "difficulty": "easy"
   },
   {
@@ -949,6 +1398,13 @@
       "Hold longer: remaining value creation, weak exit markets, temporary setback",
       "Balance incremental MoM vs IRR drag, fund life, LP distributions"
     ],
+    "framework": [
+      "Give the reasons to exit early: an attractive offer, high valuations, thesis achieved.",
+      "Note the result: a strong IRR even with a lower MoM.",
+      "Give the reasons to hold longer: remaining value creation, weak markets, a temporary setback.",
+      "Close with the trade-off: incremental MoM against IRR drag, fund life and LP distributions."
+    ],
+    "coachTip": "Frame it as MoM versus IRR. Selling early protects IRR; holding longer can grow the multiple, and naming that tension shows you understand how sponsors make the call.",
     "difficulty": "hard"
   },
   {
@@ -963,6 +1419,13 @@
       "Thin buyer universe makes the exit multiple riskier",
       "Shapes the plan: build the scale and reporting buyers pay for"
     ],
+    "framework": [
+      "Lead with the reason: returns are only realized on exit, so the exit is underwritten at entry.",
+      "Explain the question sponsors ask: who buys in about five years, and at what multiple?",
+      "Add the risk: a thin buyer universe makes the exit multiple riskier.",
+      "Close with how it shapes the plan: build what the likely buyer will pay for."
+    ],
+    "coachTip": "End with how exit planning changes the value creation plan. Building the scale or reporting a future buyer wants shows you see the exit as a goal you work toward, not a date.",
     "difficulty": "medium"
   },
   {
@@ -977,6 +1440,13 @@
       "Carry: ~20% of profits after capital back plus preferred return",
       "Carry drives partner wealth and aligns GP with LPs"
     ],
+    "framework": [
+      "Say there are two main sources: the management fee and carried interest.",
+      "Explain the 2: about 2% a year of committed capital, covering salaries and costs.",
+      "Explain the 20: 20% of profits after LPs get capital back plus a preferred return.",
+      "Close with their roles: fees are stable income, carry drives partner wealth and aligns the GP with LPs."
+    ],
+    "coachTip": "Separate the two by purpose: the fee keeps the firm running, the carry is where partners make money. Noting that carry only pays after the hurdle shows you know the order.",
     "difficulty": "easy"
   },
   {
@@ -991,6 +1461,7 @@
       "Performance-based, aligning GP with LPs",
       "Distributed via the waterfall; subject to clawback"
     ],
+    "coachTip": "Say when it's paid, not just the 20%: only after LPs get their capital back and usually a preferred return. That's what makes carry performance-based.",
     "difficulty": "easy"
   },
   {
@@ -1005,6 +1476,7 @@
       "GP shares only in profits above that baseline",
       "Catch-up then lets GP reach 20% of total profits"
     ],
+    "coachTip": "Give the typical number, 8%, and mention the catch-up that follows. Knowing the hurdle isn't the end of the story shows you understand the full waterfall.",
     "difficulty": "easy"
   },
   {
@@ -1019,6 +1491,13 @@
       "3. GP catch-up until GP has 20% of profits",
       "4. Remaining split 80% LPs / 20% GP"
     ],
+    "framework": [
+      "Say there are four tiers, then start with return of capital: 100% to LPs.",
+      "Second, the preferred return: still 100% to LPs, often 8% a year.",
+      "Third, the GP catch-up until the GP has 20% of profits.",
+      "Fourth, the 80/20 split, and close with the result: the GP ends up with 20% of all profits."
+    ],
+    "coachTip": "Go in order and say who gets the money at each tier. The catch-up is where most candidates stumble, so explain its purpose: getting the GP to 20% of total profits.",
     "difficulty": "medium"
   },
   {
@@ -1033,6 +1512,13 @@
       "Remaining $500M splits 80/20: $400M LPs, $100M GP",
       "GP total $200M = 20% of $1,000M profit"
     ],
+    "framework": [
+      "Define it: after the pref, the GP gets most distributions until it has its full carry share.",
+      "Set up the example: $1,000M invested, $2,000M returned, $400M of pref paid to LPs.",
+      "Solve the catch-up: X / (400 + X) = 20%, so X = $100M.",
+      "Split the remaining $500M 80/20 and confirm the GP's $200M is 20% of profit."
+    ],
+    "coachTip": "End by checking the GP's total against 20% of profit. That final check shows the catch-up did its job, and it's the step interviewers watch for.",
     "difficulty": "hard"
   },
   {
@@ -1047,6 +1533,12 @@
       "American: carry deal by deal, GP paid on early winners",
       "European is LP-friendly; American makes clawbacks more important"
     ],
+    "framework": [
+      "Define the European waterfall: carry calculated at the whole-fund level.",
+      "Define the American waterfall: carry calculated deal by deal as investments are realized.",
+      "Close with the implications: European favors LPs; American pays the GP sooner and makes clawbacks matter more."
+    ],
+    "coachTip": "Use the early-winner scenario: under an American waterfall the GP earns carry on a good first deal even if later ones lose. That's the difference in one example.",
     "difficulty": "medium"
   },
   {
@@ -1061,6 +1553,12 @@
       "Most important in deal-by-deal (American) waterfalls",
       "Usually net of GP taxes; escrows help ensure repayment"
     ],
+    "framework": [
+      "Define it: the GP returns carry if it was paid more than its share of total profits.",
+      "Give the typical cause: early winners pay carry, later deals underperform.",
+      "Close with the details: most important in deal-by-deal waterfalls, usually net of taxes, sometimes backed by escrows."
+    ],
+    "coachTip": "Tie it to the American waterfall. Clawbacks exist because deal-by-deal carry can pay the GP before the fund's final result is known.",
     "difficulty": "medium"
   },
   {
@@ -1075,6 +1573,12 @@
       "Aligns incentives and reduces sponsor's cash equity check",
       "Seller may get tax deferral and shares in upside at exit"
     ],
+    "framework": [
+      "Define it: the seller reinvests part of the proceeds into the new company.",
+      "Give the example: a founder sells for $500M and rolls $50M.",
+      "Close with the benefits: alignment, a smaller sponsor check, tax deferral and upside for the seller."
+    ],
+    "coachTip": "Cover both sides: the sponsor gets alignment and a smaller check, the seller gets upside and possible tax deferral. Showing why both want it explains why it's so common.",
     "difficulty": "medium"
   },
   {
@@ -1089,6 +1593,7 @@
       "Aligns interests: partners share losses and gains",
       "Signals confidence; sometimes funded via fee waivers"
     ],
+    "coachTip": "Give the typical range, about 1 to 5%, and explain the alignment: partners share in losses, not just gains. That's why LPs read it as a signal of confidence.",
     "difficulty": "easy"
   },
   {
@@ -1103,6 +1608,12 @@
       "Steps down afterward: lower rate or basis of unrealized invested capital",
       "Larger funds charge less; portfolio fees often offset it"
     ],
+    "framework": [
+      "Start with the investment period: about 1.5 to 2% a year on committed capital, invested or not.",
+      "Explain the step-down after: a lower rate or a basis of unrealized invested capital.",
+      "Close with the adjustments: lower rates for larger funds and offsets from portfolio fees."
+    ],
+    "coachTip": "Explain why the fee steps down: once the investment period ends, the GP isn't deploying new capital. The basis change is the detail most candidates don't know.",
     "difficulty": "medium"
   },
   {
@@ -1117,6 +1628,7 @@
       "The curve dips, then rises like a J",
       "So early interim IRRs aren't meaningful"
     ],
+    "coachTip": "Explain why returns start negative: fees and costs come first while investments sit at cost. Then give the consequence: early interim IRRs aren't meaningful.",
     "difficulty": "medium"
   },
   {
@@ -1131,6 +1643,7 @@
       "Gap is several points: 25% gross ≈ 18–19% net",
       "LPs compare managers on net returns"
     ],
+    "coachTip": "Give a sense of the gap, like 25% gross becoming about 18 to 19% net. Then say LPs compare managers on net, because that's what they actually receive.",
     "difficulty": "hard"
   },
   {
@@ -1145,6 +1658,13 @@
       "TVPI = DPI + RVPI, total value per dollar invested",
       "DPI is most concrete; RVPI depends on marks"
     ],
+    "framework": [
+      "Say they're multiples LPs use to judge fund performance.",
+      "Define DPI: cash returned over paid-in, the realized part.",
+      "Define RVPI: unrealized value over paid-in, and TVPI as their sum.",
+      "Close with which is most concrete: DPI, since RVPI depends on marks."
+    ],
+    "coachTip": "Finish with which one LPs trust most. DPI is cash in hand, while RVPI depends on the GP's own valuation marks, and making that judgment adds more than the definitions.",
     "difficulty": "easy"
   },
   {
@@ -1159,6 +1679,13 @@
       "Aligns management with sponsor returns",
       "Watch out: pool dilutes sponsor at exit; include it in returns"
     ],
+    "framework": [
+      "Describe the pool: options or profits interests, often about 5 to 15% of equity.",
+      "Explain the terms: time vesting, often with MoM or IRR hurdles at exit.",
+      "Give the purpose: aligning management with sponsor returns.",
+      "Close with the sponsor's view: the pool dilutes its stake and belongs in the returns math."
+    ],
+    "coachTip": "Point out the dilution. A strong answer reminds the interviewer that the management pool comes out of the sponsor's exit proceeds and has to be modeled.",
     "difficulty": "medium"
   },
   {
@@ -1173,6 +1700,13 @@
       "GP: the PE firm that manages the fund and makes investments",
       "Partnership agreement sets fees, carry, restrictions, LP rights"
     ],
+    "framework": [
+      "Define LPs and give examples: pensions, endowments, sovereign wealth funds, insurers.",
+      "Explain their position: they commit capital with limited liability and limited control.",
+      "Define the GP: the PE firm that manages the fund and makes investments.",
+      "Close with the partnership agreement that governs the relationship."
+    ],
+    "coachTip": "Make the trade-off clear: LPs get limited liability in exchange for limited control. That one line explains the whole relationship better than a list of investor types.",
     "difficulty": "easy"
   },
   {
@@ -1187,6 +1721,7 @@
       "Dry powder: committed but uncalled capital",
       "High dry powder means capital chasing deals, higher valuations"
     ],
+    "coachTip": "Explain why LPs don't fund upfront: the GP calls capital only as it's needed. Then link dry powder to the market: lots of uncalled capital chasing deals pushes up valuations.",
     "difficulty": "easy"
   },
   {
@@ -1201,6 +1736,12 @@
       "Fee offset reduces the management fee by some or all of those fees",
       "100% offset: $5M monitoring fees cuts management fee by $5M"
     ],
+    "framework": [
+      "Define the fees: a transaction fee at close and an ongoing monitoring fee charged to portfolio companies.",
+      "Explain the LP objection: double-dipping, since LPs already own those companies.",
+      "Close with the fix: offsets reduce the management fee, with the $5M example."
+    ],
+    "coachTip": "Explain the double-dipping problem before the fix. Once it's clear LPs already own the companies paying the fees, the offset makes obvious sense.",
     "difficulty": "hard"
   },
   {
@@ -1215,6 +1756,143 @@
       "Raises IRR without changing profit much",
       "Watch out: interest lowers MoM slightly; check MoM and DPI too"
     ],
+    "framework": [
+      "Define it: a credit line secured by LPs' uncalled commitments.",
+      "Explain the effect: delaying capital calls shortens the time LP money is out, which raises IRR.",
+      "Add the catch: profit barely changes, and interest lowers MoM slightly.",
+      "Close with the LP response: check MoM and DPI alongside IRR."
+    ],
+    "coachTip": "Make clear the line flatters IRR without creating real value. Saying LPs look at MoM and DPI to see through it shows you understand how IRR can be shaped.",
     "difficulty": "hard"
+  },
+  {
+    "id": "lbo-investing-089",
+    "number": "LBO-178",
+    "lesson": "lbo-pe-1",
+    "q": "How does growth equity differ from an LBO?",
+    "variants": [
+      "What's the difference between growth equity and a leveraged buyout?",
+      "How is a growth equity investment structured differently from a buyout?",
+      "Why would a firm do a growth equity deal instead of an LBO?"
+    ],
+    "a": "Both are private equity, but they differ in control, leverage and the source of returns. An LBO buys a controlling stake in a mature, cash-generative business, funds most of the price with debt, and earns returns from debt paydown, margin improvement and growth. Growth equity usually buys a minority stake in a fast-growing, often founder-led company, uses little or no debt, and the return comes almost entirely from revenue growth. Since growth investors don't control the company, they protect themselves with preferred stock, board seats and consent rights. So the main risk in an LBO is leverage, while in growth equity it's execution and valuation.",
+    "keyPoints": [
+      "LBO: control of a mature cash generator; growth: minority stake in a fast grower",
+      "LBO uses heavy debt; growth equity uses little or none",
+      "Growth returns come from revenue growth, not debt paydown",
+      "Without control, growth investors rely on preferred terms and governance rights"
+    ],
+    "framework": [
+      "Say they differ on control, leverage and source of returns.",
+      "Describe the LBO: control of a mature cash generator, heavy debt, returns from paydown, margins and growth.",
+      "Describe growth equity: a minority stake in a fast grower, little or no debt, returns from revenue growth.",
+      "Close with the main risk in each: leverage versus execution and valuation."
+    ],
+    "coachTip": "Mention how growth investors protect themselves without control: preferred stock, board seats and consent rights. It shows you understand why minority deals are structured differently.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "lbo-investing-090",
+    "number": "LBO-180",
+    "lesson": "lbo-pe-3",
+    "q": "If interest rates rise 200 basis points, what happens to the company's interest coverage?",
+    "variants": [
+      "Rates go up 200 bps. How does that affect the LBO's coverage ratios?",
+      "What does a 2% rise in rates do to a levered company's ability to service its debt?",
+      "How would you stress an LBO for higher interest rates?"
+    ],
+    "a": "It depends on how much of the debt floats. Most LBO term loans are floating-rate, so a 200-basis-point rise passes straight through. Say there's $500M of floating debt at 8% and EBITDA of $100M: interest goes from $40M to $50M, and EBITDA-to-interest coverage drops from 2.5x to 2.0x. Free cash flow falls by about $7.5M after tax, so debt paydown slows and returns fall. Fixed-rate bonds aren't affected until they're refinanced, and if half the loan is swapped or capped, interest only rises about $5M. So I'd look at the fixed-floating mix, hedges and covenant headroom.",
+    "keyPoints": [
+      "Floating-rate loans pass the increase straight through",
+      "$500M × 2% = $10M more interest: coverage 2.5x → 2.0x",
+      "About $7.5M less FCF after tax slows paydown and returns",
+      "Watch out: fixed-rate bonds and hedges cushion the hit"
+    ],
+    "framework": [
+      "Lead with the key question: how much of the debt floats.",
+      "Run the numbers: $500M of floating debt, $10M more interest, coverage from 2.5x to 2.0x.",
+      "Carry it through: about $7.5M less free cash flow after tax, slower paydown, lower returns.",
+      "Close with the cushions: fixed-rate bonds, hedges and covenant headroom."
+    ],
+    "coachTip": "Start with \"it depends on how much floats\" and then do the math anyway. Taking the hit through to after-tax cash flow and returns is what separates a strong answer.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-investing-091",
+    "number": "LBO-181",
+    "lesson": "lbo-pe-3",
+    "q": "If the company's credit has improved, why wouldn't the sponsor just refinance the debt earlier?",
+    "variants": [
+      "Why not refinance the LBO debt as soon as rates or spreads fall?",
+      "What stops a sponsor from refinancing expensive debt right after the deal closes?",
+      "When does it make sense to refinance a portfolio company's debt?"
+    ],
+    "a": "Because refinancing has costs, and they have to be smaller than the interest saved. High-yield bonds usually have a non-call period followed by call premiums, and term loans often carry 101 soft-call protection for the first six to twelve months. On top of that you pay new arrangement fees and maybe OID, and you write off the unamortized fees on the old debt. Markets also have to be open, and the process takes management time. So sponsors typically wait until call protection steps down and the spread savings are meaningful, then reprice or refinance, sometimes pairing it with a dividend recap.",
+    "keyPoints": [
+      "Call protection: non-call periods, call premiums, 101 soft call",
+      "New fees and OID, plus writing off unamortized old fees",
+      "Interest savings must exceed the costs, and markets must be open",
+      "Sponsors refinance once protection steps down, sometimes with a dividend recap"
+    ],
+    "framework": [
+      "Answer that refinancing has costs, and they must be smaller than the interest saved.",
+      "Name the costs: call protection, new fees and OID, writing off old unamortized fees.",
+      "Add the practical limits: open markets and management time.",
+      "Close with what sponsors actually do: wait for protection to step down, then reprice or refinance."
+    ],
+    "coachTip": "Frame it as a cost-benefit test, then list the costs. Mentioning 101 soft-call protection on term loans, not just bond call premiums, shows practical knowledge.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-investing-092",
+    "number": "LBO-182",
+    "lesson": "lbo-pe-3",
+    "q": "What multiple would you pay for this business, and why?",
+    "variants": [
+      "How would you decide what to pay for an LBO target?",
+      "How do you justify the entry multiple on a deal?",
+      "What's the most you'd bid for this company?"
+    ],
+    "a": "I'd triangulate. First, what comparable companies trade at and what similar deals have closed at, adjusted for this company's growth, margins and quality. Second, what the LBO math supports: given the leverage lenders will offer, solve backwards for the highest price that still hits our target return, say 20 to 25%, using an exit multiple no higher than entry. Third, the competitive dynamics, meaning how many bidders there are and whether a strategic can pay more. If comps say 10x but our returns only work at 9x, I'd bid around 9x and walk away above it rather than count on multiple expansion.",
+    "keyPoints": [
+      "Anchor on comps and precedents, adjusted for quality",
+      "Solve backwards for the max price at the target IRR",
+      "Available leverage and competition set the range",
+      "Watch out: don't pay a price that only works with multiple expansion"
+    ],
+    "framework": [
+      "Say you'd triangulate, starting with comps and precedents adjusted for quality.",
+      "Solve backwards for the highest price that hits your target return at available leverage.",
+      "Factor in competition: how many bidders, and whether a strategic can pay more.",
+      "Close with your rule: bid where returns work and walk away above it."
+    ],
+    "coachTip": "Show discipline at the end: if comps say 10x but returns only work at 9x, bid 9x. Refusing to pay for multiple expansion is the investor judgment this question tests.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-investing-093",
+    "number": "LBO-183",
+    "lesson": "lbo-pe-2",
+    "q": "Which industries attract the most LBO deal flow, and why?",
+    "variants": [
+      "What sectors do private equity firms like to buy in?",
+      "Where does most buyout activity happen by industry?",
+      "Which industries are best suited to leveraged buyouts?"
+    ],
+    "a": "Software and technology, business services, healthcare services and industrials consistently account for much of sponsor deal flow. They share the traits that support leverage: recurring or contracted revenue, sticky customers, solid margins and modest capex. Software is attractive because subscription revenue is predictable and capex is low. Business and healthcare services are often fragmented, which suits buy-and-build strategies, and niche industrials offer stable cash flow and room for operational improvement. Sponsors are more cautious with highly cyclical, capital-intensive or commodity businesses, and with banks, where regulatory capital makes the LBO structure impractical.",
+    "keyPoints": [
+      "Software, business services, healthcare services, industrials",
+      "Recurring revenue and sticky customers support leverage",
+      "Fragmented services sectors suit buy-and-build",
+      "Watch out: capital-intensive, cyclical or commodity businesses attract less"
+    ],
+    "framework": [
+      "Name the sectors: software, business services, healthcare services, industrials.",
+      "Give the shared traits: recurring revenue, sticky customers, solid margins, modest capex.",
+      "Add one reason specific to each sector, like fragmentation in services.",
+      "Close with what sponsors avoid: cyclical, capital-intensive or commodity businesses, and banks."
+    ],
+    "coachTip": "Tie the sectors to the traits that support leverage rather than just naming them. Explaining why banks don't fit the LBO structure shows you understand the logic, not just the deal data.",
+    "difficulty": "easy"
   }
 ]

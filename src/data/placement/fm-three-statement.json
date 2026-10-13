@@ -73,5 +73,10 @@
   "FM-135": { "quick": true, "seconds": 60 },
   "FM-107": { "quick": true, "seconds": 30 },
   "FM-136": { "quick": true, "seconds": 30 },
-  "FM-85": { "quick": true, "seconds": 30 }
+  "FM-85": { "quick": true, "seconds": 30 },
+  "FM-154": { "quick": true, "seconds": 60 },
+  "FM-157": { "quick": true, "seconds": 60 },
+  "FM-161": { "quick": true, "seconds": 60 },
+  "FM-162": { "quick": true, "seconds": 30 },
+  "FM-163": { "quick": true, "seconds": 30 }
 }

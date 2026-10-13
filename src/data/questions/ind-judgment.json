@@ -11,6 +11,13 @@
       "Execution: financing, regulatory approval, integration",
       "Watch out: a strategically sound deal is still bad if overpaid"
     ],
+    "framework": [
+      "Say up front that you'd test three things: strategy, price and execution.",
+      "Take strategic logic first: what the buyer gains that it couldn't easily get on its own.",
+      "Then price: whether the target's value plus realistic synergies exceeds what's paid.",
+      "Close with execution risk and the point that a good strategy can't rescue an overpaid deal."
+    ],
+    "coachTip": "The line that separates strong answers is that a strategically sound deal can still be a bad deal at the wrong price. Keep strategy and price as separate tests.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +32,13 @@
       "Check implied multiples vs. precedents and trading comps",
       "Watch out: a depressed pre-deal price inflates the headline premium"
     ],
+    "framework": [
+      "Lead with the core test: the dollar premium versus the PV of synergies net of integration costs.",
+      "Say what it means if synergies fall short: value moves to the target's shareholders.",
+      "Cross-check the implied multiples against precedents and trading comps.",
+      "Close by checking whether a depressed pre-deal price inflated the headline premium."
+    ],
+    "coachTip": "Convert the 40% into dollars before comparing it to anything. A percentage premium means nothing until you set it against what the synergies are actually worth.",
     "difficulty": "medium"
   },
   {
@@ -39,6 +53,13 @@
       "Revenue: cross-selling, new markets, pricing power",
       "Cost synergies more credible: within management's control"
     ],
+    "framework": [
+      "Define synergies in one line: value from combining beyond the two standalone values.",
+      "Give cost synergies with two or three concrete sources.",
+      "Give revenue synergies with their sources.",
+      "Close with the judgment: cost synergies are more credible because management controls them."
+    ],
+    "coachTip": "The question has a second half, so answer it plainly. The reason cost synergies win is control: they depend on management's decisions, while revenue synergies depend on customers.",
     "difficulty": "easy"
   },
   {
@@ -53,6 +74,13 @@
       "Better test: return incl. synergies vs. cost of capital",
       "Watch out: accretion shapes perception but doesn't prove value creation"
     ],
+    "framework": [
+      "Answer no in your first word.",
+      "Explain that accretion mostly reflects relative P/E and financing, not value.",
+      "Give the better test: return including synergies versus the buyer's cost of capital.",
+      "Concede that accretion still shapes how the market receives the deal."
+    ],
+    "coachTip": "Show how a buyer can overpay and still be accretive: a high-P/E buyer or cheap debt does it. That one example proves you know accretion is mechanics, not value.",
     "difficulty": "medium"
   },
   {
@@ -67,6 +95,13 @@
       "Could also reflect leverage, dilution, integration, strategy concerns",
       "Small drop is normal; large drop means market disagrees"
     ],
+    "framework": [
+      "Lead with the most likely reading: investors think the buyer overpaid or doubt the synergies.",
+      "Explain that the drop roughly equals the value expected to move to the target's holders.",
+      "List the other possible causes: leverage, dilution, integration risk, strategy.",
+      "Close by separating a normal small dip from a large drop."
+    ],
+    "coachTip": "Frame the price drop as the market's estimate of value transferred to the seller. That turns a stock move into a valuation statement, which is what interviewers want to hear.",
     "difficulty": "medium"
   },
   {
@@ -81,6 +116,13 @@
       "Regulatory blocks or delays; too much debt",
       "Problems diligence missed: accounting, legal, customer decline"
     ],
+    "framework": [
+      "Start with the most common failures: overpaying and overestimating synergies.",
+      "Move to integration: culture, lost people and lost customers.",
+      "Add regulatory and leverage risk.",
+      "Close with what diligence can miss: accounting, legal and customer problems."
+    ],
+    "coachTip": "Group the risks by when they hit: price at signing, regulators and financing before close, integration after. A sorted list sounds like judgment; an unsorted one sounds memorized.",
     "difficulty": "easy"
   },
   {
@@ -95,6 +137,13 @@
       "Stock means taking the buyer's risk, incl. integration",
       "Prefer stock only if buyer shares look fair or cheap"
     ],
+    "framework": [
+      "Give the case for cash: certainty and no exposure to the combined company.",
+      "Give the case for stock: a share of synergies and upside, plus possible tax deferral.",
+      "Name the cost of stock: the seller takes on the buyer's risk.",
+      "Close with when you'd take stock: buyer shares look fair or cheap and the combination is strong."
+    ],
+    "coachTip": "Don't stop at \"it depends.\" Finish with the condition that decides it: take stock only if you believe the buyer's shares are fairly valued and the deal works.",
     "difficulty": "medium"
   },
   {
@@ -109,6 +158,13 @@
       "Stock: no leverage, but dilutes and signals shares fully valued",
       "Aim for manageable leverage without giving away too much ownership"
     ],
+    "framework": [
+      "Say financing drives three things: cost of capital, risk, and who gets the upside.",
+      "Walk through cash or debt: cheaper and no dilution, but leverage risk.",
+      "Walk through stock: no leverage, but dilution and a signal that shares may be fully valued.",
+      "Close with the mix you'd aim for."
+    ],
+    "coachTip": "Mention the signaling point on stock. Paying in shares can tell the market management thinks its stock is fully valued, and few candidates raise it.",
     "difficulty": "medium"
   },
   {
@@ -123,6 +179,13 @@
       "Value created if return beats WACC within a few years",
       "Equivalently: PV of standalone cash flows + net synergies > price"
     ],
+    "framework": [
+      "State the test: return on the investment versus the buyer's cost of capital.",
+      "Build the return: target NOPAT plus phased-in synergies over the full price including fees and integration costs.",
+      "Say value is created if that return beats WACC within a few years.",
+      "Close with the equivalent PV version: standalone cash flows plus net synergies versus price."
+    ],
+    "coachTip": "Put integration costs and fees in the denominator. Leaving them out flatters the return, and an interviewer will notice if you divide by the headline price only.",
     "difficulty": "hard"
   },
   {
@@ -137,6 +200,13 @@
       "Close competitors in concentrated markets face most scrutiny",
       "Risks: divestitures, long reviews, block; reverse termination fees"
     ],
+    "framework": [
+      "Start with combined market share in each relevant market.",
+      "Add how concentrated the industry already is and whether the overlap is direct or adjacent.",
+      "Say which deals get the most scrutiny: close competitors in concentrated markets.",
+      "Close with how the risk shows up in the deal: divestitures, timelines, blocks, reverse termination fees."
+    ],
+    "coachTip": "Finish by tying antitrust to deal terms. Saying buyers offer reverse termination fees to compensate sellers shows you see regulatory risk as something that gets priced.",
     "difficulty": "hard"
   },
   {
@@ -151,6 +221,13 @@
       "Culture differences are a common cause",
       "Needs a clear plan and management capacity to execute"
     ],
+    "framework": [
+      "Lead with why: most of a deal's value is realized after closing.",
+      "List what poor integration does: late synergies, departures, customer disruption.",
+      "Name culture as a common cause.",
+      "Close with what's needed: a clear plan and the management capacity to run it."
+    ],
+    "coachTip": "Connect integration back to the price paid. The synergies justified the premium, so if integration fails, the buyer paid for value it never gets.",
     "difficulty": "easy"
   },
   {
@@ -165,6 +242,13 @@
       "Without synergies, value transfers to target holders",
       "Key question: cash flows + synergies worth more than price"
     ],
+    "framework": [
+      "Answer yes, with the conditions: faster growth, better margins or returns, or synergies.",
+      "Name the risk: paying a higher multiple in stock is EPS-dilutive.",
+      "Add that without enough synergies, value moves to the target's holders.",
+      "Close by reframing: the question is cash flows plus synergies versus price, not the multiple."
+    ],
+    "coachTip": "The strongest close is that the multiple itself isn't the test. Redirect to whether the target's cash flows plus synergies are worth more than the price.",
     "difficulty": "hard"
   },
   {
@@ -179,6 +263,13 @@
       "Regulatory or financing risk too high; rationale weakens",
       "Price discipline separates good acquirers from value destroyers"
     ],
+    "framework": [
+      "Lead with price: walk if winning requires paying more than value plus realistic synergies.",
+      "Add diligence findings, like customer losses or accounting problems.",
+      "Add rising regulatory or financing risk, or a weakening rationale.",
+      "Close with price discipline as what separates good acquirers."
+    ],
+    "coachTip": "Put price first. Most bad deals were good businesses bought at the wrong price, and saying a buyer should be willing to lose an auction shows discipline.",
     "difficulty": "medium"
   },
   {
@@ -193,6 +284,13 @@
       "Working capital and capex needs; legal, regulatory, tax exposure",
       "Test the specific assumptions justifying the price, incl. synergies"
     ],
+    "framework": [
+      "Start with quality of earnings: is reported EBITDA sustainable.",
+      "Move to customers and revenue: concentration, retention, drivers, pipeline.",
+      "Cover cash needs and exposures: working capital, capex, legal, regulatory, tax, key people.",
+      "Close by saying diligence should test the specific assumptions behind the price, including synergies."
+    ],
+    "coachTip": "End on the principle, not the list. Diligence exists to test the assumptions that justify the price, so name the ones that move value most.",
     "difficulty": "easy"
   },
   {
@@ -207,6 +305,13 @@
       "Only works with a real advantage, e.g. operations or capital allocation",
       "Need clear reason combination beats standalone, at a reasonable price"
     ],
+    "framework": [
+      "State your position: skeptical.",
+      "Give the core reason: shareholders can diversify on their own.",
+      "Add the evidence: few synergies and a conglomerate discount.",
+      "Close with what would change your mind: a real operating or capital allocation edge at a reasonable price."
+    ],
+    "coachTip": "Take a side early. The point that shareholders can diversify more cheaply themselves is the argument interviewers want; then name the exception so you don't sound dogmatic.",
     "difficulty": "medium"
   },
   {
@@ -221,6 +326,13 @@
       "LBO model: can price and financing hit target return",
       "Exit path: who buys it and at what valuation"
     ],
+    "framework": [
+      "Start with the business: stable cash flows that can carry leverage and a defensible position.",
+      "Add the value creation levers: operations or growth.",
+      "Test the price with an LBO model: can price and financing hit the target return.",
+      "Close with the exit: who buys it and at what valuation."
+    ],
+    "coachTip": "Answer like the sponsor: everything leads to whether the deal hits the target return. Mentioning the exit buyer before being asked shows you think in full holding periods.",
     "difficulty": "easy"
   },
   {
@@ -235,6 +347,13 @@
       "Discount cash flows or capitalize run-rate at a multiple",
       "Watch out: haircut revenue synergies heavily"
     ],
+    "framework": [
+      "Start with run-rate synergies from specific cost sources.",
+      "Phase them in, subtract one-time integration costs and tax-effect them.",
+      "Value them by discounting or capitalizing the run-rate at a multiple.",
+      "Close with the haircut on revenue synergies and what the result means for price."
+    ],
+    "coachTip": "Don't stop at the run-rate number. Phasing, integration costs and taxes are what turn a press-release figure into something a buyer can actually pay for.",
     "difficulty": "hard"
   },
   {
@@ -249,6 +368,13 @@
       "Lower valuation or use earnout, escrow, renewal conditions",
       "Watch out: losing that customer could wipe out much of the investment"
     ],
+    "framework": [
+      "Answer possibly, but say the risk must be priced in.",
+      "List what you'd check: contract terms, relationship length, how embedded the target is, insourcing risk.",
+      "Explain how you'd protect the buyer: lower price, earnout, escrow or renewal conditions.",
+      "Close with the downside if the customer leaves."
+    ],
+    "coachTip": "Don't answer yes or no. Show that concentration is a pricing and structuring problem, and name a specific tool like an earnout or escrow tied to renewal.",
     "difficulty": "medium"
   },
   {
@@ -263,6 +389,13 @@
       "Moat: scale, brand, switching costs, network effects",
       "Capital intensity and cyclicality determine FCF"
     ],
+    "framework": [
+      "Start with how it makes money: customer, what they pay for, revenue structure.",
+      "Move to unit economics: margins, CAC, retention.",
+      "Then the moat: what protects it from competitors.",
+      "Close with capital intensity and cyclicality, since they decide free cash flow."
+    ],
+    "coachTip": "Ending on free cash flow ties the business model back to value. Interviewers want to see each step feeding into how much cash the business generates over time.",
     "difficulty": "easy"
   },
   {
@@ -277,6 +410,12 @@
       "Scale cost advantages, brands, patents, licenses, regulation",
       "Lets returns exceed cost of capital for a long time"
     ],
+    "framework": [
+      "Define a moat in one line: a durable advantage that protects profits.",
+      "Give three or four sources with a quick example each.",
+      "Close with what a moat does: keeps returns above the cost of capital for a long time."
+    ],
+    "coachTip": "Name a real company for at least two moat types. Examples make the categories stick and show you can spot a moat in a business you'd actually analyze.",
     "difficulty": "easy"
   },
   {
@@ -291,6 +430,13 @@
       "High retention and consistent market share",
       "Margins hold through downturns and new entrants"
     ],
+    "framework": [
+      "Lead with the main test: ROIC above the cost of capital sustained for many years.",
+      "Add pricing evidence: stable or rising gross margins and price increases without lost volume.",
+      "Add customer evidence: retention and steady market share.",
+      "Close with the stress test: margins and returns holding through downturns and new entrants."
+    ],
+    "coachTip": "Explain why sustained ROIC is the proof: competition normally erodes excess returns, so excess returns that persist mean something is blocking competitors.",
     "difficulty": "medium"
   },
   {
@@ -305,6 +451,13 @@
       "Transactional revenue re-earned each sale, more cyclical",
       "Lower risk and visibility earn higher multiples"
     ],
+    "framework": [
+      "Lead with predictability: easier to forecast and less risky.",
+      "Add the lower cost of growth: the company doesn't re-win every dollar each year.",
+      "Contrast transactional revenue: re-earned with every sale and more cyclical.",
+      "Close with the valuation effect: higher multiples."
+    ],
+    "coachTip": "Give the reason most candidates miss: recurring revenue lowers the cost of growth, because the company doesn't have to re-win every dollar each year. Then tie lower risk to the higher multiple.",
     "difficulty": "easy"
   },
   {
@@ -319,6 +472,13 @@
       "Slow grower wins if fast grower's margins are structurally low",
       "Compare unit economics, reinvestment needs, sustainability"
     ],
+    "framework": [
+      "Say it depends on returns and durability, then commit to what decides it.",
+      "Give when the fast grower wins: margins expand and reinvestment beats the cost of capital.",
+      "Give when the slow grower wins: the fast grower's margins are structurally low or growth is costly.",
+      "Close with what you'd compare to choose: unit economics, reinvestment and sustainability."
+    ],
+    "coachTip": "\"It depends\" only works if you say exactly what it depends on. Growth is worth something only when reinvestment earns above the cost of capital.",
     "difficulty": "hard"
   },
   {
@@ -333,6 +493,13 @@
       "Strong brand, small-cost but critical product, few substitutes",
       "High switching costs; protects margins through inflation"
     ],
+    "framework": [
+      "Start with the historical evidence: price increases without losing volume or share.",
+      "Check margins: did gross margins hold when input costs rose.",
+      "Add the structural signals: brand, small but critical cost, few substitutes, switching costs.",
+      "Close with why it matters: margins and cash flows hold up through inflation."
+    ],
+    "coachTip": "Lead with evidence before traits. Showing the company actually raised prices and kept volume is stronger than saying it has a strong brand.",
     "difficulty": "medium"
   },
   {
@@ -347,6 +514,12 @@
       "Evidence: falling CAC, rising engagement and share, higher take rates",
       "Watch out: multi-homing weakens network effects"
     ],
+    "framework": [
+      "Define network effects with one clear example.",
+      "Give the evidence you'd look for: falling CAC, rising engagement, share gains, higher take rates.",
+      "Close with the limit: multi-homing weakens the effect."
+    ],
+    "coachTip": "Most candidates define it and stop. Naming measurable evidence, plus multi-homing as the weakness, shows you can test whether a network effect is real.",
     "difficulty": "medium"
   },
   {
@@ -361,6 +534,13 @@
       "Drive high retention and pricing power",
       "Key reason software and services earn premium multiples"
     ],
+    "framework": [
+      "Define switching costs: the time, money, risk or disruption of moving to a competitor.",
+      "Give two or three concrete examples.",
+      "Explain the effect: high retention and pricing power.",
+      "Close with the valuation link: premium multiples for software and services."
+    ],
+    "coachTip": "Make the link to pricing power explicit: customers won't leave over a modest price increase. That's the step that turns switching costs into value.",
     "difficulty": "easy"
   },
   {
@@ -375,6 +555,12 @@
       "Profitable units: scaling increases profits",
       "Watch out: unprofitable units mean growth enlarges losses"
     ],
+    "framework": [
+      "Define unit economics as the revenue and cost of one unit.",
+      "Give one example, like lifetime gross profit versus CAC.",
+      "Close with why it matters: profitable units mean scaling builds profit, unprofitable units mean growth builds losses."
+    ],
+    "coachTip": "The insight is the last line: if each unit loses money, growth makes the losses bigger. Say it plainly; it's why investors look at units before totals.",
     "difficulty": "easy"
   },
   {
@@ -389,6 +575,13 @@
       "Asset-heavy: manufacturers, utilities, airlines; big ongoing investment",
       "Heavy assets can be barriers to entry; light usually higher multiples"
     ],
+    "framework": [
+      "Describe asset-light with examples and its advantage: little growth capital, high FCF conversion.",
+      "Describe asset-heavy with examples and its cost: big ongoing investment.",
+      "Give asset-heavy its due: costly assets can be barriers to entry.",
+      "Close with the valuation difference."
+    ],
+    "coachTip": "Don't make it one-sided. Saying heavy assets can be a barrier to entry shows you see a trade-off rather than a ranking.",
     "difficulty": "medium"
   },
   {
@@ -403,6 +596,13 @@
       "Buyers and lenders apply lower valuations",
       "Check contract length, relationship history, how essential the product is"
     ],
+    "framework": [
+      "Lead with earnings risk: losing one customer hurts a lot.",
+      "Add bargaining power: big customers push on price and terms.",
+      "Give the valuation effect: buyers and lenders apply a discount.",
+      "Close with what you'd check: contract length, relationship history, how essential the product is."
+    ],
+    "coachTip": "Mention bargaining power, not just the risk of losing the customer. A large customer can squeeze margins even if it never leaves.",
     "difficulty": "easy"
   },
   {
@@ -417,6 +617,13 @@
       "Variable costs flex with volume: more stable margins",
       "Fixed costs + cyclical demand limit safe debt levels"
     ],
+    "framework": [
+      "Explain fixed costs and operating leverage: profits swing hard with revenue.",
+      "Contrast variable costs: margins stay stable.",
+      "Combine with demand: fixed costs plus cyclicality limit safe debt.",
+      "Close with how you'd use it: estimate the profit hit in a downturn."
+    ],
+    "coachTip": "Link cost structure to debt capacity. Operating leverage stacked on financial leverage is what breaks companies in downturns, and saying so shows you see the full risk picture.",
     "difficulty": "medium"
   },
   {
@@ -431,6 +638,13 @@
       "Discretionary, capital goods, construction, commodities are cyclical",
       "Recurring or essential products, long contracts, backlog smooth swings"
     ],
+    "framework": [
+      "Start with the history: how revenue and margins behaved in past downturns.",
+      "Then the demand drivers and which categories tend to be cyclical.",
+      "Contrast what's resilient: recurring, essential or low-ticket products.",
+      "Close with what smooths the cycle: long contracts and backlog."
+    ],
+    "coachTip": "Lead with the data, not the category. Past downturn performance is direct evidence; industry labels are a starting guess.",
     "difficulty": "easy"
   },
   {
@@ -445,6 +659,13 @@
       "ROIC below cost of capital destroys value as it grows",
       "High ROIC + reinvestment runway drives long-term value"
     ],
+    "framework": [
+      "Lead with the principle: growth creates value only if ROIC beats the cost of capital.",
+      "Show both sides: high ROIC compounds, low ROIC destroys value as it grows.",
+      "Add that ROIC reflects competitive position.",
+      "Close with the combination that matters: high ROIC plus room to reinvest."
+    ],
+    "coachTip": "Say that a company can grow revenue and earnings while destroying value. That counterintuitive point is what the question is really testing.",
     "difficulty": "hard"
   },
   {
@@ -459,6 +680,12 @@
       "Bargaining power of suppliers and buyers",
       "Low rivalry, high barriers, weak suppliers and buyers: more profitable"
     ],
+    "framework": [
+      "Name the five forces quickly.",
+      "Say what an attractive industry looks like on each.",
+      "Close by applying it, or offering to, for a specific industry."
+    ],
+    "coachTip": "Listing the five forces is the minimum. Apply them to one real industry in a sentence or two, because that's what shows you can use the framework.",
     "difficulty": "easy"
   },
   {
@@ -473,6 +700,13 @@
       "Growth becomes a source of cash",
       "Watch out: if growth reverses, it unwinds and consumes cash"
     ],
+    "framework": [
+      "Define it: the company collects from customers before paying suppliers.",
+      "Give one or two examples, like upfront subscription billing.",
+      "Explain why it's strong: growth generates cash and reflects bargaining power.",
+      "Close with the risk: it unwinds and consumes cash if growth reverses."
+    ],
+    "coachTip": "Most candidates assume negative working capital is a warning sign. Say why it's a strength here: customers and suppliers are financing the company's growth.",
     "difficulty": "hard"
   },
   {
@@ -487,6 +721,13 @@
       "Compare growth, margins, cash conversion, cyclicality; model returns",
       "Watch out: at 15x there's less room for mistakes"
     ],
+    "framework": [
+      "Open by rejecting the cheap-is-better assumption.",
+      "Make the case for the recurring business: predictable cash, more debt capacity, stronger exit value.",
+      "Say what you'd compare and model before choosing.",
+      "Close with your lean and its caveat: less room for error at 15x."
+    ],
+    "coachTip": "Commit to a lean and name its cost. Saying you'd favor recurring revenue but that 15x leaves little margin for error shows a view and awareness of risk.",
     "difficulty": "hard"
   },
   {
@@ -501,6 +742,12 @@
       "Marketplace earns take rate on GMV: higher margins, less capital",
       "Marketplaces scale faster; retailers control selection and experience"
     ],
+    "framework": [
+      "Describe the retailer: owns inventory, books the full sale price, needs capital, bears unsold-goods risk.",
+      "Describe the marketplace: earns a take rate on GMV with higher margins and less capital.",
+      "Close with the trade-off: marketplaces scale faster, retailers control the experience."
+    ],
+    "coachTip": "Point out the revenue definition difference: a retailer books the full sale, a marketplace books only its take. It's why their margins and multiples can't be compared directly.",
     "difficulty": "medium"
   },
   {
@@ -515,6 +762,13 @@
       "Profitable: margins hold or expand; retention strong",
       "Watch out: growth bought with heavy discounting or marketing"
     ],
+    "framework": [
+      "Start with the source: organic or acquired, volume or price.",
+      "Check profitability: margins holding or expanding as revenue grows.",
+      "Check sustainability: retention, and no reliance on heavy discounting or marketing.",
+      "Close with the definition: repeatable, good returns, converts to free cash flow."
+    ],
+    "coachTip": "Ask where each dollar of growth came from. Separating organic from acquired and volume from price is what makes the answer analytical rather than a checklist.",
     "difficulty": "medium"
   },
   {
@@ -529,6 +783,13 @@
       "Rough valuation and how it's financed",
       "Close with one or two biggest risks and why they're manageable"
     ],
+    "framework": [
+      "Name the target and a specific buyer in your first sentence.",
+      "Give two or three rationale points: what the buyer gains and why the target is attractive.",
+      "Give a rough valuation and how the deal could be financed.",
+      "Close with the one or two biggest risks and why they're manageable."
+    ],
+    "coachTip": "Name a specific buyer, not \"a strategic.\" A pitch without a buyer has no rationale, and interviewers will push on fit right away.",
     "difficulty": "easy"
   },
   {
@@ -543,6 +804,13 @@
       "Financial capacity: balance sheet and stock currency; integration record",
       "PE natural if stable cash flows and few strategic buyers"
     ],
+    "framework": [
+      "State the principle: the buyer that creates the most value and can afford it.",
+      "Look for strategic fit: cost overlap, cross-sell, or a gap to fill.",
+      "Check capacity: balance sheet, stock currency, integration record.",
+      "Close with when a private equity firm is the natural buyer."
+    ],
+    "coachTip": "Pair value creation with ability to pay. The buyer with the best synergies doesn't matter if it can't finance the price.",
     "difficulty": "easy"
   },
   {
@@ -557,6 +825,13 @@
       "Sponsor price capped by required returns, leverage, exit",
       "Sponsors win with a platform company, cheap debt, or constrained strategics"
     ],
+    "framework": [
+      "Answer: usually the strategic buyer.",
+      "Give the reasons: synergies, often a lower cost of capital, a longer horizon.",
+      "Explain what caps the sponsor: required returns given leverage and exit.",
+      "Close with when sponsors win."
+    ],
+    "coachTip": "Don't stop at \"strategics have synergies.\" Naming when a sponsor can win, like owning a platform company or cheap debt, shows you know the rule's limits.",
     "difficulty": "easy"
   },
   {
@@ -571,6 +846,13 @@
       "Certainty: committed financing, manageable regulatory path",
       "Consideration form and non-price factors: employees, brand, founder role"
     ],
+    "framework": [
+      "Frame it: the seller needs a reason to sell now and to this buyer.",
+      "Lead with price: a premium beyond what the target could achieve alone.",
+      "Add certainty: committed financing and a manageable regulatory path.",
+      "Close with consideration form and non-price factors."
+    ],
+    "coachTip": "Certainty is the point most candidates miss. A seller may take a lower bid that's sure to close over a higher one with financing or regulatory risk.",
     "difficulty": "medium"
   },
   {
@@ -585,6 +867,13 @@
       "Valuation football field: comps, precedents, DCF, LBO",
       "Pro forma impact, potential buyers or targets, structure, process"
     ],
+    "framework": [
+      "Go in book order, starting with the situation overview and credentials.",
+      "Move to target profiles and strategic rationale.",
+      "Then valuation in a football field, plus pro forma analysis.",
+      "Close with buyers or targets, structure and process."
+    ],
+    "coachTip": "Walk it in the order the pages appear. A pitch book tells a story from why to how much to how, and following that order shows you've seen one.",
     "difficulty": "easy"
   },
   {
@@ -599,6 +888,13 @@
       "Long list from databases and industry knowledge",
       "Narrow on fit, affordability, availability, willingness to sell"
     ],
+    "framework": [
+      "Start from the client's strategic goal.",
+      "Turn it into screening criteria: industry, size, geography, growth, margins.",
+      "Build a long list from databases and industry knowledge.",
+      "Narrow to a short list on fit, affordability, availability and willingness to sell."
+    ],
+    "coachTip": "Begin with the client's goal, not a database. Screening criteria only make sense once you know what the acquisition is supposed to achieve.",
     "difficulty": "medium"
   },
   {
@@ -613,6 +909,13 @@
       "Value of synergies",
       "Pro forma impact: accretion/dilution and leverage"
     ],
+    "framework": [
+      "Name the methods: comps, precedents, DCF, and an LBO where relevant.",
+      "Explain how you'd show them: a football field against share price and 52-week range.",
+      "Add synergy value.",
+      "Close with pro forma impact, so the client sees what it can afford."
+    ],
+    "coachTip": "Explain why the LBO is there: it shows what a financial sponsor could pay, which is a competing bid the client may need to beat.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +930,13 @@
       "Sponsor: price that still hits target IRR given debt and exit",
       "Frames negotiations: shows each bidder's room"
     ],
+    "framework": [
+      "Define it: the maximum price a buyer can pay within its constraints.",
+      "Give the strategic version: EPS-neutral or leverage within rating targets.",
+      "Give the sponsor version: the price that still hits the target IRR.",
+      "Close with how it's used: framing each bidder's room in negotiations."
+    ],
+    "coachTip": "Distinguish ability to pay from value. It's set by the buyer's constraints, not by what the target is worth, and saying so shows you know why bankers run both.",
     "difficulty": "hard"
   },
   {
@@ -641,6 +951,13 @@
       "Propose remedies like divestitures and their value impact",
       "Reverse termination fee and timeline"
     ],
+    "framework": [
+      "Say you'd raise it directly rather than wait to be asked.",
+      "Lay out the facts: overlaps, combined shares, precedent approvals or blocks.",
+      "Propose remedies and their value impact.",
+      "Close with protections and timeline: reverse termination fee and expected review length."
+    ],
+    "coachTip": "Pair each risk with a remedy. Proposing divestitures and a reverse termination fee shows you're solving the problem for the client, not just flagging it.",
     "difficulty": "medium"
   },
   {
@@ -655,6 +972,13 @@
       "Revenue synergies as upside, not core case",
       "Quantify run-rate and timeline; compare to the premium"
     ],
+    "framework": [
+      "Lead with the most concrete cost synergies.",
+      "Present revenue synergies as upside, not the core case.",
+      "Quantify a run-rate and timeline.",
+      "Close by comparing synergy value to the premium."
+    ],
+    "coachTip": "Ordering is the answer: cost first because it's credible, revenue as upside. Finish by sizing synergies against the premium, since that's what the client will ask.",
     "difficulty": "easy"
   },
   {
@@ -669,6 +993,13 @@
       "Value levers: margins, add-ons, underinvestment in growth",
       "Reasonable entry price, credible exit; show target IRR"
     ],
+    "framework": [
+      "Lead with stable, predictable cash flows that support debt.",
+      "Add market position and limited capex.",
+      "Name the value creation levers.",
+      "Close with entry price, exit path and how it all shows up in the IRR."
+    ],
+    "coachTip": "Tie every trait back to returns. Cash flow supports debt, levers grow EBITDA, and entry and exit set the multiple; that chain is how a sponsor thinks.",
     "difficulty": "medium"
   },
   {
@@ -683,6 +1014,12 @@
       "Target situation changes, e.g. founder exit; buyer's urgent gap",
       "Show that waiting has a cost"
     ],
+    "framework": [
+      "Lead with specific catalysts on the target side: depressed valuation, open financing, rival interest, founder exit.",
+      "Add the buyer side: a strategic gap that's getting more urgent.",
+      "Close by showing that waiting has a cost."
+    ],
+    "coachTip": "Every catalyst should end in \"waiting costs you.\" Timing arguments land when they show a price or opportunity that will be gone later.",
     "difficulty": "medium"
   },
   {
@@ -697,6 +1034,13 @@
       "Large stock issuance effectively becomes a merger",
       "PE partner or non-core sales; risks: leverage, dilution, integration"
     ],
+    "framework": [
+      "Answer yes, but harder.",
+      "Give the debt route and what it needs: stable cash flows and willing lenders.",
+      "Give the stock route and what it becomes: effectively a merger.",
+      "Close with other funding options and the main risks."
+    ],
+    "coachTip": "Point out that a large stock deal shifts ownership enough that the target's shareholders may end up owning much of the combined company. That shows you follow the mechanics through.",
     "difficulty": "hard"
   },
   {
@@ -711,6 +1055,13 @@
       "Investors may read stock as a sign shares are overvalued",
       "Seller bears price risk; cash-stock mix is a common compromise"
     ],
+    "framework": [
+      "Say it can make sense: rich shares mean fewer shares issued.",
+      "Raise the pushback: sellers know this.",
+      "Add the signal to investors that shares may be overvalued.",
+      "Close with the seller's price risk and a cash-stock mix as the compromise."
+    ],
+    "coachTip": "Show both sides of the table. The buyer sees cheap currency, but the seller and the market read the same choice as a warning.",
     "difficulty": "medium"
   },
   {
@@ -725,6 +1076,13 @@
       "Removes a potential competitor",
       "Costs a premium plus integration risk; build if near core, time not critical"
     ],
+    "framework": [
+      "Lead with speed: buying gives product, customers, team and position immediately.",
+      "Add that it removes a potential competitor.",
+      "Name the costs: a premium and integration risk.",
+      "Close with when building makes more sense."
+    ],
+    "coachTip": "Finish with when building wins: the capability is close to the core and time to market isn't critical. Saying when the other side wins shows judgment.",
     "difficulty": "easy"
   },
   {
@@ -739,6 +1097,13 @@
       "If fair, name the break-even price",
       "Defend your view while staying open to change"
     ],
+    "framework": [
+      "Acknowledge the concern first.",
+      "Support your view with numbers: precedents and synergies against the premium.",
+      "If the pushback is fair, name the break-even price.",
+      "Show you can hold a view while staying open to changing it."
+    ],
+    "coachTip": "Naming the price at which you'd agree with them is the strongest move. It shows you have a quantified view rather than just a position to defend.",
     "difficulty": "medium"
   },
   {
@@ -753,6 +1118,13 @@
       "Foreign investment approval on top of antitrust",
       "Cultural, accounting, labor, governance differences; political risk"
     ],
+    "framework": [
+      "Say you'd start with the usual strategic and valuation questions, then add cross-border issues.",
+      "Cover money issues: currency exposure, cross-currency financing, tax regimes.",
+      "Cover approvals: foreign investment review on top of antitrust.",
+      "Close with integration and country risk: culture, accounting, labor, governance, politics."
+    ],
+    "coachTip": "Group the issues instead of listing them. Money, approvals, then people and politics gives the interviewer a structure to follow.",
     "difficulty": "hard"
   },
   {
@@ -767,6 +1139,12 @@
       "Transformative: financing, leverage, ownership, shareholder reaction, integration",
       "Much higher bar to justify a transformative deal"
     ],
+    "framework": [
+      "Define the tuck-in and what its pitch focuses on: fit and easy plug-in.",
+      "Define the transformative deal and the bigger questions it raises.",
+      "Close by saying the bar for a transformative deal is much higher."
+    ],
+    "coachTip": "Make the contrast about what the pitch has to prove. A tuck-in proves fit; a transformative deal must also answer financing, ownership and shareholder reaction.",
     "difficulty": "medium"
   },
   {
@@ -781,6 +1159,13 @@
       "Recent share price performance",
       "Competing bid likelihood and major holders' expectations"
     ],
+    "framework": [
+      "Start with precedent premiums at one day, one week and one month before announcement.",
+      "Check the result against the synergies the buyer can capture.",
+      "Adjust for recent share price performance.",
+      "Close with competing bids and major holders' expectations."
+    ],
+    "coachTip": "Mention multiple reference dates. A one-day premium can be distorted by leaks or recent moves, so checking one week and one month shows you know that.",
     "difficulty": "medium"
   },
   {
@@ -795,6 +1180,13 @@
       "Strategic rationale and market reaction",
       "Your view and risks, in about 2 minutes"
     ],
+    "framework": [
+      "Open with who the buyer and target are and what they do.",
+      "Give the key terms: price, multiples, premium, consideration.",
+      "Explain the rationale and how the market reacted.",
+      "Close with your own view and the main risks."
+    ],
+    "coachTip": "End with your opinion. Facts are what you prepared; a view on whether it was a good deal is what interviewers are actually testing. Keep it to about two minutes.",
     "difficulty": "easy"
   },
   {
@@ -809,6 +1201,12 @@
       "Known enough, but needn't be the most famous",
       "Clear rationale plus debate on price or risk lets you give a view"
     ],
+    "framework": [
+      "Lead with the main rule: a deal you understand well enough to discuss in depth.",
+      "Narrow it to the group's sector or product area.",
+      "Close with what makes a deal good to discuss: clear rationale with some debate on price or risk."
+    ],
+    "coachTip": "Choose a deal with something to argue about. A clear rationale plus a debatable price or risk gives you room to share a real opinion.",
     "difficulty": "easy"
   },
   {
@@ -823,6 +1221,13 @@
       "Strategic rationale and synergy targets",
       "Timeline, regulatory issues, market reaction, advisors; have a view"
     ],
+    "framework": [
+      "Start with the core facts: buyer, target, price, implied multiples.",
+      "Add premium, consideration and financing.",
+      "Add rationale and synergy targets.",
+      "Close with the extras and your own view on whether it made sense."
+    ],
+    "coachTip": "Facts get you through the first question; your view gets you through the follow-ups. Know the numbers, but have an opinion ready.",
     "difficulty": "easy"
   },
   {
@@ -837,6 +1242,13 @@
       "Premium vs. typical premiums and announced synergies",
       "Buyer's share price reaction as a quick market read"
     ],
+    "framework": [
+      "Start with implied multiples versus comps and precedents.",
+      "Adjust for growth and margin differences.",
+      "Check the premium against typical premiums and announced synergies.",
+      "Close with the buyer's share price reaction as a quick market read."
+    ],
+    "coachTip": "Adjust before you conclude. A multiple above precedents isn't overpaying if the target grows faster, and saying so shows you compare like with like.",
     "difficulty": "medium"
   },
   {
@@ -851,6 +1263,13 @@
       "Buyer up: market believes synergies and price",
       "Buyer down: overpaying, leverage, dilution, integration concerns"
     ],
+    "framework": [
+      "Compare how both stocks moved on announcement.",
+      "Explain the target: trades toward the offer, and the remaining gap reflects closing risk.",
+      "Explain the buyer: up or down and what each signals.",
+      "Close by tying the reaction to the specific issues investors raised."
+    ],
+    "coachTip": "Explain the target's spread to the offer price. It's the market's estimate of closing risk, and few candidates read it that way.",
     "difficulty": "medium"
   },
   {
@@ -865,6 +1284,12 @@
       "Explain the trade-off each change involves",
       "Watch out: don't criticize everything with hindsight"
     ],
+    "framework": [
+      "Pick one or two specific changes rather than a list.",
+      "Explain each change concretely.",
+      "Name the trade-off each one involves."
+    ],
+    "coachTip": "Naming the trade-off is what separates judgment from hindsight. Every change you suggest should come with what the buyer would have given up.",
     "difficulty": "medium"
   },
   {
@@ -879,6 +1304,12 @@
       "Advisors are a minor detail",
       "Rationale, valuation, risks matter far more"
     ],
+    "framework": [
+      "Answer yes, especially if the interviewing bank was involved.",
+      "Say why: it shows homework and buy-side versus sell-side awareness.",
+      "Close by saying advisors are a minor detail next to rationale, valuation and risks."
+    ],
+    "coachTip": "If the bank you're interviewing with advised on the deal, know which side and what it did. Not knowing that is the one advisor detail that hurts.",
     "difficulty": "easy"
   },
   {
@@ -893,6 +1324,12 @@
       "Gives implied enterprise value",
       "Divide by LTM and forward EBITDA or revenue"
     ],
+    "framework": [
+      "Start with offer price times diluted shares to get equity purchase price.",
+      "Add debt, preferred and noncontrolling interests, then subtract cash, to get enterprise value.",
+      "Divide by LTM and forward EBITDA or revenue."
+    ],
+    "coachTip": "Use diluted shares under the treasury stock method at the offer price. Using basic shares understates the purchase price, and it's the detail interviewers check.",
     "difficulty": "medium"
   },
   {
@@ -907,6 +1344,12 @@
       "Offer a deal you've followed closely",
       "Candor and structure beat a confident wrong answer"
     ],
+    "framework": [
+      "Say honestly that you don't know the details.",
+      "Reason through it: the companies, the likely rationale, and the questions you'd ask on price and risk.",
+      "Offer to discuss a deal you've followed closely."
+    ],
+    "coachTip": "Admit the gap in one sentence, then show structured thinking. Interviewers respect candor; a confident but wrong answer is the one thing that can sink you here.",
     "difficulty": "easy"
   },
   {
@@ -921,6 +1364,12 @@
       "Stock: shares risk and upside, dilutes buyer owners",
       "Choice signals buyer's view of its valuation and balance sheet"
     ],
+    "framework": [
+      "Lead with the principle: financing shapes risk and returns for both sides.",
+      "Contrast debt-funded cash with stock.",
+      "Close with the signal the choice sends about the buyer's valuation and balance sheet."
+    ],
+    "coachTip": "Close on signaling. Why a buyer chose cash or stock says how it views its own shares and balance sheet, and explaining that shows deeper understanding.",
     "difficulty": "medium"
   },
   {
@@ -935,6 +1384,13 @@
       "What each side lost: termination fees, time; strategy afterward",
       "Shows you understand deal risk, not just deal logic"
     ],
+    "framework": [
+      "Give the original rationale and terms briefly.",
+      "Spend most of the answer on why it failed.",
+      "Explain what each side lost and how strategies changed afterward.",
+      "Close with why it's a good deal to discuss: it shows you understand deal risk."
+    ],
+    "coachTip": "Spend most of your time on why it failed and what it cost. A failed deal is a strong pick precisely because it lets you talk about risk, not just logic.",
     "difficulty": "medium"
   },
   {
@@ -949,6 +1405,13 @@
       "Return on invested capital vs. cost of capital",
       "Goodwill impairments or divestitures signal overpaying"
     ],
+    "framework": [
+      "Start with share price performance against peers or an index.",
+      "Check whether promised synergies arrived on time.",
+      "Test return on the capital invested against the cost of capital.",
+      "Close with warning signs: goodwill impairments or divestitures."
+    ],
+    "coachTip": "Compare to peers, not just to the starting price. A stock that rose with its whole sector didn't necessarily benefit from the deal.",
     "difficulty": "hard"
   },
   {
@@ -963,6 +1426,13 @@
       "Why the sponsor liked it: cash flows, position, value levers",
       "Exit options, target returns, sector comparison; sketch LBO logic"
     ],
+    "framework": [
+      "Start with price and entry multiple.",
+      "Cover leverage and debt structure.",
+      "Explain why the sponsor liked the company.",
+      "Close with exit options, target returns and a quick LBO sketch."
+    ],
+    "coachTip": "Be ready to sketch the returns logic: entry multiple, leverage, EBITDA growth, exit. That turns deal facts into an investment case, which is what PE interviewers want.",
     "difficulty": "medium"
   },
   {
@@ -977,6 +1447,13 @@
       "Defend with evidence: synergies, multiples, fit",
       "Change your mind if persuaded, and say why"
     ],
+    "framework": [
+      "Stay calm and engage with their argument.",
+      "Acknowledge what's valid in it.",
+      "Defend your view with specific evidence.",
+      "If they've persuaded you, say so and explain why."
+    ],
+    "coachTip": "The test is how you think under pressure, not whether you're right. Neither caving instantly nor digging in; engage with evidence and update if the argument earns it.",
     "difficulty": "medium"
   },
   {
@@ -991,6 +1468,12 @@
       "Leveraged finance: financing structure; restructuring: distressed deal",
       "End with how it fits a broader sector trend"
     ],
+    "framework": [
+      "Pick a deal in the group's sector or product area.",
+      "Highlight what that group cares about: sector metrics, financing structure, or distress.",
+      "Close with how the deal fits a broader sector trend."
+    ],
+    "coachTip": "Match the angle to the group. The same deal should be told as a financing story for leveraged finance and a sector story for an industry group.",
     "difficulty": "easy"
   },
   {
@@ -1005,6 +1488,12 @@
       "Reverse fee: buyer pays target if it can't close (regulatory, financing)",
       "Size reveals how each side viewed closing risk"
     ],
+    "framework": [
+      "Define the breakup fee: target pays buyer if it walks away.",
+      "Define the reverse fee: buyer pays target if it can't close.",
+      "Close with what the size tells you about each side's view of closing risk."
+    ],
+    "coachTip": "Explain what the fee size signals. A large reverse termination fee tells you the seller was worried about regulatory or financing risk.",
     "difficulty": "hard"
   },
   {
@@ -1019,6 +1508,7 @@
       "Common in take-privates without a full auction; board duty to get best price",
       "Reduced breakup fee if a better bidder emerges"
     ],
+    "coachTip": "Explain why it exists: when a target signs without a full auction, the go-shop helps the board show it sought the best price. That reason is what separates understanding from a definition.",
     "difficulty": "hard"
   },
   {
@@ -1033,6 +1523,13 @@
       "Pro forma leverage and ownership split in stock deals",
       "Explain drivers: relative P/E, financing mix, synergies; judge realism"
     ],
+    "framework": [
+      "Give the headline figures: accretion or dilution and the timeframe.",
+      "Add synergy targets and pro forma leverage and ownership.",
+      "Explain what drives those numbers.",
+      "Close with whether management's targets look realistic."
+    ],
+    "coachTip": "Know the drivers behind the headline numbers. Saying a deal is accretive because the buyer's P/E is higher and debt is cheap shows understanding without a full model.",
     "difficulty": "hard"
   },
   {
@@ -1047,6 +1544,39 @@
       "Tender offer closes faster than a voted merger",
       "These explain the offer-to-trading price spread"
     ],
+    "framework": [
+      "List the main closing conditions: regulatory, shareholder vote, financing.",
+      "Give the expected timeline and why longer adds risk.",
+      "Note tender offer versus voted merger.",
+      "Close by linking these to the spread between offer price and trading price."
+    ],
+    "coachTip": "Tie closing conditions to the arbitrage spread. It turns a list of conditions into something the market is pricing, which shows real understanding.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ind-judgment-077",
+    "number": "IND-204",
+    "lesson": "ind-dj-4",
+    "q": "What's a recent trend in the sector you're interviewing for?",
+    "variants": [
+      "What's an interesting trend you're following in this industry?",
+      "Tell me about something changing in the industry this group covers.",
+      "What's a development in our sector that you think will drive deal activity?"
+    ],
+    "a": "A good answer picks one trend, not five, and builds it in four steps. First, name it specifically, such as a shift in how customers buy, a regulatory change, or consolidation among mid-sized players. Second, explain the driver, meaning why it's happening now. Third, connect it to the economics: which companies gain or lose on growth, margins or capital needs. Fourth, tie it to deal activity, like who is likely to buy whom, divest a business, or raise capital, and name one or two companies as examples. Use facts you've read recently and can defend, and have a view on what could make the trend fade.",
+    "keyPoints": [
+      "Pick one specific trend relevant to the group",
+      "Explain the driver: why it's happening now",
+      "Connect it to economics and deal activity, with named companies",
+      "Watch out: use current facts you can defend; expect follow-ups"
+    ],
+    "framework": [
+      "Name one specific trend.",
+      "Explain the driver: why it's happening now.",
+      "Connect it to economics: who gains or loses on growth, margins or capital needs.",
+      "Tie it to deal activity with one or two named companies."
+    ],
+    "coachTip": "Pick one trend and go deep. Ending on who is likely to buy, sell or raise capital turns a news item into a banker's view.",
     "difficulty": "medium"
   }
 ]

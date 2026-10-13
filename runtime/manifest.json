@@ -231,18 +231,18 @@
     },
     {
       "path": "coach/src/data/questions.json",
-      "sourceSha256": "448d9eee15189db7c618f856c9445c97541e9e5c02a50589387d9b4041681cf0",
-      "packagedSha256": "448d9eee15189db7c618f856c9445c97541e9e5c02a50589387d9b4041681cf0"
+      "sourceSha256": "022e313dab856173479944b5b00ac42da13f0401dbc008f18e16b49a66b3ebf6",
+      "packagedSha256": "022e313dab856173479944b5b00ac42da13f0401dbc008f18e16b49a66b3ebf6"
     },
     {
       "path": "coach/src/data/questionBankManifest.generated.json",
-      "sourceSha256": "904604a6a4b30a74db562b464a881592fd0e5545a6949e3e571a29640dab370e",
-      "packagedSha256": "904604a6a4b30a74db562b464a881592fd0e5545a6949e3e571a29640dab370e"
+      "sourceSha256": "33f4b9eb80ca502944cdd802f94dac81454386ce17a73ce2f7727eaf98f70472",
+      "packagedSha256": "33f4b9eb80ca502944cdd802f94dac81454386ce17a73ce2f7727eaf98f70472"
     },
     {
       "path": "coach/src/data/questionBankCatalog.lock.json",
-      "sourceSha256": "18ff6e9a4e853e5d55701a2ca27a74bdba5ad9eb8a32ccf3a32b97c84b380573",
-      "packagedSha256": "18ff6e9a4e853e5d55701a2ca27a74bdba5ad9eb8a32ccf3a32b97c84b380573"
+      "sourceSha256": "acdcdcbcd32a8f2f8905a9a29cdf5fe161ee199213e5a50d133cc57a266c78dd",
+      "packagedSha256": "acdcdcbcd32a8f2f8905a9a29cdf5fe161ee199213e5a50d133cc57a266c78dd"
     },
     {
       "path": "coach/src/data/bankQuestionIndex.generated.json",

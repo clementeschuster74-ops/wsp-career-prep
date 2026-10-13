@@ -11,6 +11,13 @@
       "Ending cash on the CFS becomes balance sheet cash",
       "Watch out: don't forget the retained earnings link"
     ],
+    "framework": [
+      "Start with net income and its two destinations: the top of the cash flow statement and retained earnings.",
+      "Explain how the cash flow statement adjusts net income for non-cash items and working capital.",
+      "Move ending cash to the balance sheet.",
+      "Close by saying every other balance sheet change runs through the cash flow statement, which is why it balances."
+    ],
+    "coachTip": "Follow net income through all three statements instead of describing each one. Forgetting the retained earnings link is the most common gap, so name it early.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +32,13 @@
       "BS: cash +$4, PP&E −$10, retained earnings −$6",
       "The $4 is the tax shield: $10 × 40%"
     ],
+    "framework": [
+      "Income statement first: operating income down $10, net income down $6.",
+      "Cash flow statement next: start from the lower net income, add back $10, cash up $4.",
+      "Balance sheet last: cash up $4, PP&E down $10, retained earnings down $6.",
+      "Close by naming the $4 as the tax shield."
+    ],
+    "coachTip": "Naming the $4 as the tax shield, $10 times 40%, shows you understand why cash goes up when profit goes down. Say it before they ask.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +53,12 @@
       "BS: cash −$100, inventory +$100, total assets unchanged",
       "Watch out: don't expense the inventory at purchase"
     ],
+    "framework": [
+      "Income statement first: no impact until the inventory is sold as COGS.",
+      "Cash flow statement next: the inventory increase is a $100 use of cash.",
+      "Balance sheet last: cash down $100, inventory up $100, so total assets are unchanged."
+    ],
+    "coachTip": "Say \"no income statement impact\" with the reason: inventory is expensed only when sold. Adding how it changes if bought on credit shows you can flex the scenario.",
     "difficulty": "medium"
   },
   {
@@ -52,6 +72,12 @@
       "Into retained earnings on the balance sheet",
       "Ending RE = beginning RE + net income − dividends"
     ],
+    "framework": [
+      "Say it goes to two places.",
+      "First: the top of the cash flow statement, where it's adjusted to cash from operations.",
+      "Second: retained earnings, with the roll-forward formula."
+    ],
+    "coachTip": "Give both destinations in your first sentence. Adding the retained earnings roll-forward, including dividends, turns a short answer into a complete one.",
     "difficulty": "easy"
   },
   {
@@ -66,6 +92,13 @@
       "BS: PP&E +$100, debt +$100, cash unchanged",
       "Later: depreciation and interest hit net income"
     ],
+    "framework": [
+      "Income statement first: no impact at purchase.",
+      "Cash flow statement next: $100 capex outflow in investing and $100 debt inflow in financing, so net cash is unchanged.",
+      "Balance sheet last: PP&E and debt each up $100, so it balances.",
+      "Close with what happens in later periods: depreciation and interest."
+    ],
+    "coachTip": "Keep it to the moment of purchase, as asked, then add one line on later periods. That shows you know where depreciation and interest show up without muddling the answer.",
     "difficulty": "easy"
   },
   {
@@ -80,6 +113,13 @@
       "BS: RE −$7.50, APIC +$10, equity net +$2.50",
       "Watch out: don't forget the APIC offset in equity"
     ],
+    "framework": [
+      "Income statement first: expense up $10, net income down $7.50.",
+      "Cash flow statement next: add back the $10 of non-cash SBC, so cash is up $2.50.",
+      "Balance sheet last: cash up $2.50, retained earnings down $7.50, APIC up $10.",
+      "Close by confirming both sides rise $2.50."
+    ],
+    "coachTip": "The APIC offset is the trap. Most people stop at retained earnings and can't make the balance sheet balance; the shares issued add $10 back to equity.",
     "difficulty": "medium"
   },
   {
@@ -93,6 +133,12 @@
       "Every non-cash balance sheet change appears on the CFS",
       "Working capital in operations, capex in investing, debt/equity in financing"
     ],
+    "framework": [
+      "Lead with cash: ending cash on the cash flow statement becomes balance sheet cash.",
+      "Broaden it: every non-cash balance sheet change appears on the cash flow statement.",
+      "Map them to sections: working capital in operations, capex in investing, debt and equity in financing."
+    ],
+    "coachTip": "Go beyond the cash link. Saying every balance sheet change has a home on the cash flow statement explains why a correct model balances.",
     "difficulty": "easy"
   },
   {
@@ -107,6 +153,12 @@
       "BS: cash −$20, retained earnings −$20",
       "Watch out: dividends never reduce net income"
     ],
+    "framework": [
+      "Income statement first: no impact, because a dividend is a distribution, not an expense.",
+      "Cash flow statement next: a $20 outflow in financing.",
+      "Balance sheet last: cash down $20, retained earnings down $20."
+    ],
+    "coachTip": "Lead with why it skips the income statement: dividends go to owners, they aren't a cost of running the business. Putting them in net income is the error to avoid.",
     "difficulty": "easy"
   },
   {
@@ -121,6 +173,13 @@
       "BS: cash +$4, accrued liabilities +$10, RE −$6",
       "The $4 is the tax savings; no cash left yet"
     ],
+    "framework": [
+      "Income statement first: expense up $10, net income down $6.",
+      "Cash flow statement next: the accrued expense increase is a $10 source, so cash is up $4.",
+      "Balance sheet last: cash up $4, accrued liabilities up $10, retained earnings down $6.",
+      "Close by explaining the $4: tax savings, with no cash out yet."
+    ],
+    "coachTip": "Explain why cash rises on an expense: nothing has been paid yet, but taxes fell. That reasoning is what the interviewer is testing.",
     "difficulty": "medium"
   },
   {
@@ -135,6 +194,13 @@
       "BS: cash +$20, PP&E −$50, RE −$30",
       "Watch out: if not deductible, tax effect goes to deferred taxes"
     ],
+    "framework": [
+      "Income statement first: pre-tax income down $50, net income down $30.",
+      "Cash flow statement next: add back the $50 non-cash write-down, so cash is up $20.",
+      "Balance sheet last: cash up $20, PP&E down $50, retained earnings down $30.",
+      "Close with the non-deductible case and deferred taxes."
+    ],
+    "coachTip": "Treat it like extra depreciation: non-cash, but tax-deductible here, so cash goes up. Mentioning the deferred tax case if it weren't deductible shows depth.",
     "difficulty": "medium"
   },
   {
@@ -149,6 +215,13 @@
       "CFS: $10 deferred revenue decrease, cash down $2.50 (tax paid)",
       "Watch out: cash in upfront isn't revenue yet"
     ],
+    "framework": [
+      "At receipt: no income statement impact; cash and deferred revenue each up $120.",
+      "After one month: $10 of revenue, net income up $7.50.",
+      "Cash flow statement: the $10 deferred revenue decrease, so cash is down $2.50 for the tax.",
+      "Balance sheet: deferred revenue down $10, retained earnings up $7.50, assets down $2.50."
+    ],
+    "coachTip": "Separate the two moments clearly. Cash received upfront isn't revenue; it's a liability until the service is delivered, and that's the distinction being tested.",
     "difficulty": "hard"
   },
   {
@@ -163,6 +236,12 @@
       "BS: cash −$53.75, debt −$50, RE −$3.75",
       "Watch out: principal repayment never hits the income statement"
     ],
+    "framework": [
+      "Income statement first: only the $5 of interest hits it, so net income falls $3.75.",
+      "Cash flow statement next: down $3.75 in operations and $50 in financing, $53.75 in total.",
+      "Balance sheet last: cash down $53.75, debt down $50, retained earnings down $3.75."
+    ],
+    "coachTip": "Split interest from principal in your first sentence. Principal repayment never touches the income statement, and that's the trap this question sets.",
     "difficulty": "medium"
   },
   {
@@ -176,6 +255,13 @@
       "Rebuild the CFS from net income and balance sheet changes",
       "Can't rebuild the IS or BS from the other two as precisely"
     ],
+    "framework": [
+      "Answer first: the income statement and the balance sheet.",
+      "Add the condition: beginning and ending balance sheets.",
+      "Explain how you'd rebuild the cash flow statement from net income and balance sheet changes.",
+      "Close with why it doesn't work the other way."
+    ],
+    "coachTip": "The real test is knowing the cash flow statement comes from the other two. Say you can rebuild it early, then show how.",
     "difficulty": "medium"
   },
   {
@@ -190,6 +276,12 @@
       "Investing: +$120 proceeds, net cash +$115",
       "BS: cash +$115, PP&E −$100, RE +$15"
     ],
+    "framework": [
+      "Income statement first: a $20 gain, net income up $15.",
+      "Cash flow statement next: subtract the gain in operations, a net $5 decrease, and add $120 in investing.",
+      "Balance sheet last: cash up $115, PP&E down $100, retained earnings up $15."
+    ],
+    "coachTip": "Explain why the gain is subtracted in operations: the full $120 already shows up in investing. The leftover negative $5 is the tax on the gain.",
     "difficulty": "hard"
   },
   {
@@ -204,6 +296,13 @@
       "BS: AR +$30, cash −$30, total assets unchanged",
       "Fast growth with rising AR consumes cash"
     ],
+    "framework": [
+      "Income statement first: no impact, revenue was already recorded.",
+      "Cash flow statement next: the AR increase is a $30 use of cash.",
+      "Balance sheet last: AR up $30, cash down $30, total assets unchanged.",
+      "Close with the real-world point: fast growth with rising AR consumes cash."
+    ],
+    "coachTip": "The closing point is what lifts this answer. Growing companies can show profits and still run short of cash because receivables soak it up.",
     "difficulty": "easy"
   },
   {
@@ -218,6 +317,12 @@
       "Net income from the IS, dividends from the CFS",
       "Watch out: buybacks usually sit in treasury stock, not RE"
     ],
+    "framework": [
+      "Give the formula: beginning plus net income minus dividends.",
+      "Explain the links: prior period's ending balance, net income from the income statement, dividends from the cash flow statement.",
+      "Close with the caution: buybacks usually sit in treasury stock."
+    ],
+    "coachTip": "Say where each piece links from, not just the formula. Keeping buybacks out of retained earnings shows you've built the equity section yourself.",
     "difficulty": "easy"
   },
   {
@@ -232,6 +337,12 @@
       "CFS: add back $50, cash unchanged",
       "BS: goodwill −$50, retained earnings −$50"
     ],
+    "framework": [
+      "Income statement first: pre-tax and net income both fall by the full $50.",
+      "Cash flow statement next: add back the $50 non-cash charge, so cash is unchanged.",
+      "Balance sheet last: goodwill down $50, retained earnings down $50."
+    ],
+    "coachTip": "The non-deductible part changes the answer: there's no tax savings, so net income falls the full $50 and cash doesn't move. Contrast it with a deductible write-down.",
     "difficulty": "hard"
   },
   {
@@ -246,6 +357,12 @@
       "Depreciation to the IS and added back on the CFS",
       "Capex as an investing outflow; beginning links to prior ending"
     ],
+    "framework": [
+      "Give the roll-forward: beginning PP&E plus capex minus depreciation minus sales or write-downs.",
+      "Link each piece out: ending PP&E to the balance sheet, depreciation to the income statement and cash flow add-back, capex to investing.",
+      "Close with beginning PP&E linking to the prior year's ending balance."
+    ],
+    "coachTip": "Lead with the roll-forward, then follow each line to its statement. Noting that depreciation may sit inside COGS or opex shows you've worked with real filings.",
     "difficulty": "medium"
   },
   {
@@ -260,6 +377,13 @@
       "Examples: stores × sales per store, customers × revenue per customer",
       "Driver-based builds are easier to defend"
     ],
+    "framework": [
+      "Say it depends on the business and the data available.",
+      "Give the simple approach: a growth rate from history, guidance, and consensus.",
+      "Give the better approach: build from drivers, with an example or two.",
+      "Close with why drivers win: each assumption can be checked."
+    ],
+    "coachTip": "Give a driver that fits a real business, like stores times sales per store. A specific example shows you'd build it, not just grow last year's number.",
     "difficulty": "easy"
   },
   {
@@ -274,6 +398,12 @@
       "Fixed costs grow with inflation or step up with capacity",
       "The split captures operating leverage"
     ],
+    "framework": [
+      "Start with the standard approach: a percentage of revenue from historical margins.",
+      "Add the refinement: split fixed and variable costs.",
+      "Close with why: the split captures operating leverage."
+    ],
+    "coachTip": "Name operating leverage. It's the reason the fixed and variable split matters, and it explains how margins expand as revenue grows.",
     "difficulty": "easy"
   },
   {
@@ -288,6 +418,13 @@
       "Hold historical days flat or trend to a target",
       "Watch out: inventory and AP are driven by COGS, not revenue"
     ],
+    "framework": [
+      "Say the standard approach uses days metrics based on history.",
+      "Give the three formulas, with inventory and AP on COGS.",
+      "Explain holding days flat or trending to a target.",
+      "Close with smaller items as a percentage and the change flowing to operating cash flow."
+    ],
+    "coachTip": "Point out that inventory and payables run off COGS, not revenue. Getting the base right is the detail that separates a careful answer.",
     "difficulty": "easy"
   },
   {
@@ -302,6 +439,13 @@
       "New AR = 1.2 × 50 = $60 million",
       "AR up $10 million, a $10 million use of cash"
     ],
+    "framework": [
+      "Calculate historical DSO: 50 days, or $1 million of revenue per day.",
+      "Calculate the new revenue per day: $1.2 million.",
+      "Multiply to get new AR of $60 million.",
+      "Close with the cash impact: a $10 million use of cash."
+    ],
+    "coachTip": "Spot that $365 million means $1 million a day, and the math becomes simple. Close with the point that growth ties up cash even when collections don't slow.",
     "difficulty": "medium"
   },
   {
@@ -316,6 +460,12 @@
       "Growing business: capex should exceed depreciation",
       "Watch out: mature steady state means capex and D&A converge"
     ],
+    "framework": [
+      "Give the capex approach: a percentage of revenue, possibly split into maintenance and growth.",
+      "Give the depreciation options: percentage of revenue, percentage of PP&E, or a waterfall.",
+      "Close with the consistency check: capex exceeds depreciation while growing and converges at steady state."
+    ],
+    "coachTip": "The consistency check is the real question. Depreciation running above capex while revenue grows means a shrinking asset base, and that's what a reviewer flags.",
     "difficulty": "medium"
   },
   {
@@ -330,6 +480,12 @@
       "Assumptions must be consistent with each other",
       "Watch out: high growth with falling capex invites pushback"
     ],
+    "framework": [
+      "Anchor it to evidence: history, peers, guidance, and consensus.",
+      "Explain any departure from history with a reason.",
+      "Close with consistency: assumptions have to agree with each other."
+    ],
+    "coachTip": "Consistency between assumptions is the point most people miss. Give an example, like high growth with falling capex, to show what draws pushback.",
     "difficulty": "medium"
   },
   {
@@ -344,6 +500,13 @@
       "Top-down for early-stage or new markets; bottom-up for established",
       "Use top-down to sanity check implied market share"
     ],
+    "framework": [
+      "Define top-down: market size times growth times market share.",
+      "Define bottom-up: built from units, price, customers, or stores.",
+      "Say when to use each.",
+      "Close with using both: bottom-up to forecast, top-down to check market share."
+    ],
+    "coachTip": "Don't treat it as either-or. Using top-down to sanity check the implied market share of a bottom-up forecast is the answer that shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -358,6 +521,13 @@
       "Inventory and payables use COGS as the right base",
       "Percent of revenue still fine for small items"
     ],
+    "framework": [
+      "Start with the main reason: days tie balances to the operating cycle.",
+      "Add that they're intuitive and easy to compare with peers.",
+      "Explain the right base: inventory and payables use COGS.",
+      "Close by noting percentage of revenue still works for small items."
+    ],
+    "coachTip": "The COGS base is the technical point to land. With days on COGS, inventory and payables stay right even if gross margins change.",
     "difficulty": "medium"
   },
   {
@@ -372,6 +542,13 @@
       "Overstates free cash flow and valuation",
       "Fix: capex at least D&A plus growth capex"
     ],
+    "framework": [
+      "Name the issue: the assumptions are inconsistent.",
+      "Explain why: net PP&E shrinks every year while revenue grows 8%.",
+      "Say the effect: free cash flow and valuation are overstated.",
+      "Close with the fix: capex at least D&A plus growth capex."
+    ],
+    "coachTip": "Say what it does to valuation: it overstates free cash flow. Allowing for the asset-light exception shows you'd ask before assuming it's wrong.",
     "difficulty": "hard"
   },
   {
@@ -386,6 +563,13 @@
       "Detailed models split current and deferred taxes",
       "Watch out: taxes shouldn't go negative in loss years"
     ],
+    "framework": [
+      "Start with the usual approach: an effective tax rate times pre-tax income.",
+      "Add an NOL schedule for companies with losses.",
+      "Mention splitting current and deferred taxes in detailed models.",
+      "Close with the caution: taxes shouldn't go negative in loss years."
+    ],
+    "coachTip": "The negative-tax caution is what interviewers listen for. A model that books a tax benefit on every loss overstates cash unless the losses can be used.",
     "difficulty": "easy"
   },
   {
@@ -400,6 +584,13 @@
       "Alternative: ARR bridge with new, expansion, contraction, churn",
       "Key drivers: new adds, churn, net revenue retention"
     ],
+    "framework": [
+      "Build the customer roll-forward: beginning plus new minus churned.",
+      "Multiply average customers by ARPU.",
+      "Mention the ARR bridge as an alternative.",
+      "Close with the key drivers: new adds, churn, and net revenue retention."
+    ],
+    "coachTip": "Use the subscription vocabulary: churn, ARPU, net revenue retention. It shows you know how these businesses are actually measured.",
     "difficulty": "medium"
   },
   {
@@ -414,6 +605,13 @@
       "New stores: openings, partial-year convention, ramp to maturity",
       "Subtract closures; model e-commerce separately"
     ],
+    "framework": [
+      "Split existing and new stores.",
+      "Grow existing stores at same-store sales.",
+      "Add new stores with a partial-year convention and a ramp, and subtract closures.",
+      "Close with e-commerce as a separate line and the assumptions to defend."
+    ],
+    "coachTip": "The partial-year convention and ramp for new stores are the details that show real modeling experience. A new store doesn't open at full sales on January 1.",
     "difficulty": "medium"
   },
   {
@@ -428,6 +626,13 @@
       "Reinvestment should fall as growth slows",
       "Final year must be steady state for terminal value"
     ],
+    "framework": [
+      "Say you wouldn't hold 30% flat.",
+      "Fade growth toward nominal GDP or the industry rate.",
+      "Move margins toward mature peers and slow reinvestment with growth.",
+      "Close with why: the final year feeds the terminal value."
+    ],
+    "coachTip": "Tie it to the terminal value. The last forecast year has to be a steady state because a DCF capitalizes it forever.",
     "difficulty": "hard"
   },
   {
@@ -442,6 +647,13 @@
       "Drivers are easier to audit, sensitize, and update",
       "Inputs belong in a clearly marked assumptions area"
     ],
+    "framework": [
+      "Define a hardcoded forecast with an example.",
+      "Define a driver-based forecast.",
+      "Explain why drivers win: easier to audit, sensitize, and update.",
+      "Close with where inputs belong: a marked assumptions area."
+    ],
+    "coachTip": "Give the concrete contrast: typed numbers versus prior revenue times one plus growth. Then make the case on what each means for the next person who updates the model.",
     "difficulty": "easy"
   },
   {
@@ -456,6 +668,13 @@
       "Average balance: more accurate but creates circularity",
       "Floating rate: base rate plus spread, often forward curve"
     ],
+    "framework": [
+      "Give the basic formulas: rate times debt, yield times cash.",
+      "Frame the main decision: beginning or average balance.",
+      "Explain the trade-off: simplicity versus accuracy and circularity.",
+      "Close with floating-rate debt and the forward curve."
+    ],
+    "coachTip": "Frame the balance choice as the real decision. Explaining that average balances create circularity shows you understand how the model fits together.",
     "difficulty": "medium"
   },
   {
@@ -470,6 +689,13 @@
       "Shares: beginning + SBC issuance − repurchases",
       "Diluted EPS uses weighted-average shares"
     ],
+    "framework": [
+      "Start with dividends: payout ratio or dividends per share.",
+      "Then buybacks: a dollar amount divided by an assumed share price.",
+      "Roll the share count forward: beginning plus SBC issuance minus repurchases.",
+      "Close with weighted-average shares for diluted EPS."
+    ],
+    "coachTip": "The weighted-average point is the detail to add. A buyback in the middle of the year only reduces diluted EPS shares for part of the year.",
     "difficulty": "medium"
   },
   {
@@ -484,6 +710,13 @@
       "Revenue up 20%, EBIT up 60%: operating leverage",
       "Watch out: flat % of revenue costs miss this effect"
     ],
+    "framework": [
+      "Work the base case: EBIT of 20, a 20% margin.",
+      "Work the growth case: EBIT of 32, a 26.7% margin.",
+      "Name the result: revenue up 20%, EBIT up 60%, operating leverage.",
+      "Close with the forecasting point: flat-percentage costs miss it."
+    ],
+    "coachTip": "Do the math quickly, then spend your time on why it matters. A model with every cost as a flat percent of revenue makes upside and downside cases look too similar.",
     "difficulty": "hard"
   },
   {
@@ -498,6 +731,13 @@
       "DCF terminal value depends on the final year",
       "LBO: holding period plus cushion, often 5–7 years"
     ],
+    "framework": [
+      "Give the typical answer: five years, up to ten for high-growth or cyclical businesses.",
+      "Explain the rule: forecast until the business reaches a steady state.",
+      "Say why: the terminal value depends on the final year.",
+      "Close with LBOs: the holding period plus some cushion."
+    ],
+    "coachTip": "Give the number, then the principle. \"Until it reaches steady state\" is the real answer; five years is just the usual result.",
     "difficulty": "easy"
   },
   {
@@ -512,6 +752,12 @@
       "Every forecast change must flow through the CFS",
       "Watch out: missing CFS lines break the balance"
     ],
+    "framework": [
+      "Forecast operating items like prepaids and accruals as a percentage of revenue or opex.",
+      "Hold non-operating items flat, which means no cash impact.",
+      "Close with the rule: every forecast change must flow through the cash flow statement."
+    ],
+    "coachTip": "The closing rule is what matters. A small balance that changes without a cash flow line is a common reason a model won't balance.",
     "difficulty": "medium"
   },
   {
@@ -526,6 +772,12 @@
       "Net income depends on interest: the loop closes",
       "Beginning balance breaks the loop"
     ],
+    "framework": [
+      "Start with interest depending on average debt, which includes ending debt.",
+      "Follow the chain: ending debt depends on cash, cash on net income, net income on interest.",
+      "Close with how the beginning balance breaks the loop."
+    ],
+    "coachTip": "Trace the loop one link at a time and say where it closes. Ending with the beginning-balance fix shows you know the alternative.",
     "difficulty": "easy"
   },
   {
@@ -540,6 +792,13 @@
       "Add a circuit breaker toggle",
       "Copy-paste macro; banks usually use iteration plus breaker"
     ],
+    "framework": [
+      "Name iterative calculation first.",
+      "Give beginning-balance interest as the way to avoid the loop.",
+      "Explain the circuit breaker and the copy-paste macro.",
+      "Close with what banks usually use: iteration plus a breaker."
+    ],
+    "coachTip": "End with what you'd actually do. Saying banks pair iterative calculation with a circuit breaker shows you know the standard choice, not just the options.",
     "difficulty": "easy"
   },
   {
@@ -554,6 +813,13 @@
       "Errors in the loop persist even after fixing the cause",
       "Flip to 0 to clear, then back to 1"
     ],
+    "framework": [
+      "Define it: a toggle that cuts the circular loop.",
+      "Show how to build it: an input cell wrapped around the interest formula.",
+      "Explain why you need it: errors keep circulating after you fix the cause.",
+      "Close with how to use it: flip to 0, then back to 1."
+    ],
+    "coachTip": "Explain the problem it solves: an error stuck in the loop that won't clear on its own. Without that, the breaker sounds like an optional nicety.",
     "difficulty": "medium"
   },
   {
@@ -568,6 +834,13 @@
       "Average creates circularity: slower, less stable, harder to audit",
       "Common compromise: average with a circuit breaker"
     ],
+    "framework": [
+      "Give the case for average balance: it's more accurate when debt is paid down.",
+      "Give its cost: circularity makes the model slower, less stable, and harder to audit.",
+      "Give the case for beginning balance: simple, but less precise with big balance changes.",
+      "Close with the common compromise: average with a circuit breaker."
+    ],
+    "coachTip": "Make the trade-off concrete with an LBO cash sweep, where balances fall fast and beginning-balance interest is noticeably off. That's when the choice actually matters.",
     "difficulty": "medium"
   },
   {
@@ -582,6 +855,13 @@
       "Surplus: repay the revolver first",
       "Flows to financing, the BS balance, and interest on the IS"
     ],
+    "framework": [
+      "Define it: the revolver is the funding plug for cash.",
+      "Explain the calculation: cash available after operations, investing, mandatory repayments, and minimum cash.",
+      "Explain the two cases: draw on a shortfall up to the limit, repay with a surplus.",
+      "Close with where it flows: financing, the balance sheet, and interest on the income statement."
+    ],
+    "coachTip": "Call it the funding plug in your first sentence. Then show both directions, draw and repay, since many answers only cover the shortfall.",
     "difficulty": "medium"
   },
   {
@@ -596,6 +876,13 @@
       "Positive result is a draw, negative a repayment",
       "Watch out: cap draws at the facility limit"
     ],
+    "framework": [
+      "Define Surplus: beginning cash plus FCF minus mandatory repayment minus minimum cash.",
+      "Give the formula and say a positive result is a draw and a negative one a repayment.",
+      "Walk through one draw example and one repayment example.",
+      "Close with the facility limit cap and the shortfall check."
+    ],
+    "coachTip": "Run numbers through the formula. Showing that a $30 shortfall gives a $30 draw and a $50 surplus repays the $20 balance proves the logic works both ways.",
     "difficulty": "hard"
   },
   {
@@ -610,6 +897,13 @@
       "Per tranche: MIN(cash available, DebtBeg − MandatoryRepay)",
       "Watch out: with average-balance interest, it's circular"
     ],
+    "framework": [
+      "Define it: excess cash pays down prepayable debt in seniority order.",
+      "Explain how to calculate cash available for the sweep.",
+      "Give the per-tranche formula and how leftover cash flows to the next tranche.",
+      "Close with the circularity it creates under average-balance interest."
+    ],
+    "coachTip": "Get the order of uses right: operations, capex, mandatory amortization, revolver, minimum cash, then the sweep. Linking it to LBOs shows you know where it matters.",
     "difficulty": "medium"
   },
   {
@@ -624,6 +918,13 @@
       "Iteration hides accidental circular references",
       "Hence a circuit breaker and a small documented loop"
     ],
+    "framework": [
+      "Explain how iteration works: Excel loops until changes fall below the tolerance.",
+      "Give the first risk: an error inside the loop keeps feeding itself.",
+      "Give the second risk: Excel stops warning about accidental circular references.",
+      "Close with the safeguards: a circuit breaker and a small, documented loop."
+    ],
+    "coachTip": "The second risk is the one most people miss. Once iteration is on, Excel stops flagging new accidental loops, so you can't count on its warnings anymore.",
     "difficulty": "medium"
   },
   {
@@ -638,6 +939,13 @@
       "Maximum Change: convergence tolerance, often 0.001",
       "Watch out: the setting applies to the whole Excel session"
     ],
+    "framework": [
+      "Give the menu path on Windows and Mac.",
+      "Explain Maximum Iterations and a typical value.",
+      "Explain Maximum Change and a typical value.",
+      "Close with the caution: the setting applies to the whole Excel session."
+    ],
+    "coachTip": "Say what each setting does, not just where it is. The session-wide caution shows you've seen a model behave differently next to another open workbook.",
     "difficulty": "easy"
   },
   {
@@ -652,6 +960,12 @@
       "Use beginning cash or put it under the circuit breaker",
       "Watch out: avoid a hidden, unintended circularity"
     ],
+    "framework": [
+      "Answer first: yes, if it uses average cash.",
+      "Trace the loop: interest income raises net income, cash, and average cash.",
+      "Close with the fixes: beginning cash or the same circuit breaker."
+    ],
+    "coachTip": "Say yes immediately, then trace the loop. The point to land is that circularity should be a choice you made, not one you discover later.",
     "difficulty": "medium"
   },
   {
@@ -666,6 +980,13 @@
       "At 10% and 25%: 0.05 × 0.75 = 3.75% per cycle",
       "Instability comes from errors, not the math"
     ],
+    "framework": [
+      "State the idea: each pass through the loop is much smaller than the last.",
+      "Give the feedback factor: half the rate times one minus the tax rate.",
+      "Work the example: 3.75% per cycle at 10% and 25%.",
+      "Close with where instability really comes from: errors in the loop."
+    ],
+    "coachTip": "Putting a number on the feedback factor is what makes this answer. Showing it's around 4% per cycle explains convergence better than any description.",
     "difficulty": "hard"
   },
   {
@@ -680,6 +1001,13 @@
       "Beginning-balance interest = 8% × 100 = $8.0, overstated $0.8",
       "Watch out: fixed repayment means no circularity here"
     ],
+    "framework": [
+      "Calculate ending debt of 80 and an average balance of 90.",
+      "Give both interest figures: $7.20 on average, $8.00 on beginning.",
+      "State the difference: beginning overstates by $0.80.",
+      "Close with why there's no circularity here: the repayment is fixed."
+    ],
+    "coachTip": "Finish with the circularity point. A fixed repayment doesn't depend on cash flow, so the loop only appears with a sweep or revolver.",
     "difficulty": "medium"
   },
   {
@@ -693,6 +1021,12 @@
       "CFS: already in net income; add back only non-cash (PIK, fees)",
       "BS: lower retained earnings, lower cash or higher revolver"
     ],
+    "framework": [
+      "Income statement first: below operating income, reducing pre-tax income, with a tax shield.",
+      "Cash flow statement next: already inside net income, with add-backs only for non-cash pieces like PIK.",
+      "Balance sheet last: lower retained earnings, and lower cash or a higher revolver."
+    ],
+    "coachTip": "The cash flow statement is where people stumble. Cash interest has no separate line because it's already in net income; only non-cash interest gets added back.",
     "difficulty": "easy"
   },
   {
@@ -707,6 +1041,13 @@
       "More revolver raises interest again, in smaller steps",
       "Converges to a slightly higher revolver and interest"
     ],
+    "framework": [
+      "Start with the first effect: higher interest lowers net income after tax.",
+      "Follow the loop: lower cash flow, a bigger shortfall, a larger revolver draw.",
+      "Close the loop: a bigger revolver raises interest again, in smaller steps.",
+      "Finish with where it converges and how the balance sheet balances."
+    ],
+    "coachTip": "Say each step causes the next, then note the steps shrink. Ending at a slightly higher revolver than one pass suggests shows you understand convergence.",
     "difficulty": "hard"
   },
   {
@@ -721,6 +1062,13 @@
       "No true circular references: more stable, easier to audit",
       "Watch out: rerun after every change; data tables won't trigger it"
     ],
+    "framework": [
+      "Explain the mechanics: a helper row calculates interest and a macro pastes it as a value.",
+      "Say it loops until the pasted and calculated values match.",
+      "Give why banks use it: no true circular references, so it's stable and auditable.",
+      "Close with the downsides: rerun after every change, and data tables won't trigger it."
+    ],
+    "coachTip": "Mention the data table problem. It's the drawback that bites on the job, because sensitivity tables quietly use stale interest.",
     "difficulty": "medium"
   },
   {
@@ -735,6 +1083,13 @@
       "Interest expense on IS, added back on CFS",
       "On beginning balance: no circularity; on average: circular"
     ],
+    "framework": [
+      "Define PIK: interest that accrues to principal instead of being paid in cash.",
+      "Give the debt roll-forward with PIK added.",
+      "Cover the statements: interest expense on the income statement, added back on the cash flow statement.",
+      "Close with circularity: none on beginning balance, circular on average."
+    ],
+    "coachTip": "Answer both halves of the question. PIK on the beginning balance is the norm and avoids circularity, which is why most models calculate it that way.",
     "difficulty": "hard"
   },
   {
@@ -749,6 +1104,12 @@
       "Only cash above the minimum is available to sweep",
       "Revolver draws to restore the minimum"
     ],
+    "framework": [
+      "Explain why: companies need operating cash on hand.",
+      "Say how it's set: a fixed amount or a percentage of revenue.",
+      "Explain the interaction: only cash above the minimum is available, and the revolver draws to restore it."
+    ],
+    "coachTip": "Close with what goes wrong without it: the model sweeps cash to zero. That's an unrealistic result, and naming it shows why the input exists.",
     "difficulty": "easy"
   },
   {
@@ -763,6 +1124,7 @@
       "Accidental loops are errors and should be fixed",
       "Watch out: iteration stops Excel warning about new loops"
     ],
+    "coachTip": "Say no, then draw the line between intentional and accidental loops. The point that iteration hides new accidental loops shows you know the real risk of turning it on.",
     "difficulty": "easy"
   },
   {
@@ -777,6 +1139,13 @@
       "Match every balance sheet change to a CFS line",
       "Confirm ending cash links from the CFS"
     ],
+    "framework": [
+      "Find the first period where the balance check isn't zero.",
+      "Look at the size of the gap: a line item, or twice one for a sign error.",
+      "Match every balance sheet change to a cash flow statement line.",
+      "Close by confirming ending cash links from the cash flow statement."
+    ],
+    "coachTip": "Show a process, not a list of guesses. Starting with the first period that fails and the size of the gap shows you'd narrow it down fast.",
     "difficulty": "easy"
   },
   {
@@ -791,6 +1160,13 @@
       "Cash hardcoded or not linked to the CFS",
       "Retained earnings, non-cash items, or beginning balances mislinked"
     ],
+    "framework": [
+      "Lead with the most common cause: a balance sheet change with no cash flow line.",
+      "Add sign errors, with an example.",
+      "Add cash not linked to the cash flow statement.",
+      "Close with retained earnings, non-cash items, and beginning balances."
+    ],
+    "coachTip": "Put the most common cause first. A balance sheet item with no matching cash flow line explains most broken models, and leading with it shows experience.",
     "difficulty": "easy"
   },
   {
@@ -805,6 +1181,13 @@
       "Times tax rate or (1 − tax rate): a tax link problem",
       "Search for the number with Ctrl+F"
     ],
+    "framework": [
+      "Equal to a line item: that item is missing from one statement.",
+      "Twice a line item: a sign error, so divide by two and search.",
+      "A line item times the tax rate: a tax link problem.",
+      "Close with searching for the number with Ctrl+F."
+    ],
+    "coachTip": "Give each pattern with what it points to. The divide-by-two trick for sign errors is the one interviewers like to hear.",
     "difficulty": "medium"
   },
   {
@@ -819,6 +1202,13 @@
       "Growing gap: a recurring flow is mislinked",
       "Example: depreciation not reducing PP&E"
     ],
+    "framework": [
+      "Explain a constant gap: a one-time error, often the opening balance sheet.",
+      "Say why it stays constant: cash carries forward.",
+      "Explain a growing gap: a recurring flow is mislinked, with an example.",
+      "Close with where to look for each."
+    ],
+    "coachTip": "Answer with the contrast: constant means one-time, growing means recurring. That diagnosis tells you where to look before you open a single formula.",
     "difficulty": "medium"
   },
   {
@@ -833,6 +1223,13 @@
       "Subtracting it moves cash the wrong way: gap = 2× change",
       "Fix: liabilities = current − prior; assets = prior − current"
     ],
+    "framework": [
+      "Name it: a sign error on accounts payable in the cash flow statement.",
+      "Explain the correct sign: an AP increase is a source of cash.",
+      "Say why the gap is double: cash moves the wrong way by the full change.",
+      "Close with the fix for liabilities and assets."
+    ],
+    "coachTip": "Explain why it's exactly twice: the wrong sign doesn't just miss the change, it reverses it. That reasoning shows you'd catch the next one too.",
     "difficulty": "medium"
   },
   {
@@ -847,6 +1244,13 @@
       "Compare each account's change with its CFS line",
       "Non-cash items must show up on both statements"
     ],
+    "framework": [
+      "Go through the balance sheet line by line.",
+      "Set the sign rule: asset increases are uses, liability and equity increases are sources.",
+      "Compare each account's change with its cash flow line.",
+      "Close with non-cash items appearing on both statements."
+    ],
+    "coachTip": "Make the test concrete: compute each account's change on the balance sheet and compare it with its cash flow line, sign included. Then confirm non-cash items like depreciation hit both statements.",
     "difficulty": "medium"
   },
   {
@@ -861,6 +1265,13 @@
       "Conditional formatting to flag nonzero cells",
       "Summary check at the top: ERROR or OK"
     ],
+    "framework": [
+      "Add a row of total assets minus liabilities and equity for every period.",
+      "Round it to avoid floating-point noise.",
+      "Add conditional formatting to flag nonzero cells.",
+      "Close with a summary check at the top of the model."
+    ],
+    "coachTip": "Checking every period, not just one, is the detail that matters. Mentioning rounding shows you've seen a check fail on 0.0000001.",
     "difficulty": "medium"
   },
   {
@@ -875,6 +1286,13 @@
       "BS balance picks up both draws and repayments",
       "Check the loop converged and revolver interest hits the IS"
     ],
+    "framework": [
+      "Say it points to the revolver logic.",
+      "Check the cash flow draw links to the balance sheet revolver with the right sign.",
+      "Check the balance picks up both draws and repayments.",
+      "Close with convergence and revolver interest hitting the income statement."
+    ],
+    "coachTip": "Use the pattern as the clue: the error only shows when the revolver is used. Saying that first tells the interviewer you read the symptom before searching.",
     "difficulty": "hard"
   },
   {
@@ -889,6 +1307,13 @@
       "PP&E carries forward, so the gap accumulates",
       "Fix: one depreciation cell feeds all three statements"
     ],
+    "framework": [
+      "Name it: depreciation is missing from the PP&E roll-forward.",
+      "Explain why: it's expensed and added back, but PP&E isn't reduced.",
+      "Say why the gap grows: PP&E carries forward.",
+      "Close with the fix: one depreciation cell feeds all three statements."
+    ],
+    "coachTip": "The fix is the strongest part. Having one depreciation cell feed all three statements stops the error from coming back.",
     "difficulty": "hard"
   },
   {
@@ -903,6 +1328,12 @@
       "Liabilities and equity show how assets were funded",
       "A model that doesn't balance has a linking error"
     ],
+    "framework": [
+      "Lead with double-entry accounting: every transaction hits at least two accounts.",
+      "Explain the identity with funding: assets were paid for by creditors or owners.",
+      "Close with the modeling point: a model that doesn't balance has a linking error."
+    ],
+    "coachTip": "Explain it with funding, not just the formula. Then tie it to modeling: if every cash flow line changes cash and one other account, the balance holds automatically.",
     "difficulty": "easy"
   },
   {
@@ -917,6 +1348,13 @@
       "A funding plug like cash or revolver is legitimate",
       "Watch out: a hardcoded 'other' line is a red flag"
     ],
+    "framework": [
+      "Answer first: never plug an arbitrary number.",
+      "Explain the harm: it hides the error and distorts cash, debt, and valuation.",
+      "Draw the distinction: a funding plug like cash or the revolver is legitimate.",
+      "Close with the red flag: a hardcoded 'other' line."
+    ],
+    "coachTip": "The distinction between an arbitrary plug and a funding plug is the answer. Saying no without it sounds rigid; with it, you show you know how models actually balance.",
     "difficulty": "medium"
   },
   {
@@ -931,6 +1369,13 @@
       "Offset: common stock/APIC increases by the SBC amount",
       "Fix: link SBC into the equity roll-forward"
     ],
+    "framework": [
+      "Name it: the equity side of the SBC entry.",
+      "Explain the entry: SBC reduces net income and is added back because no cash left.",
+      "Give the offset: common stock or APIC rises by the SBC amount.",
+      "Close with the fix: link SBC into the equity roll-forward."
+    ],
+    "coachTip": "Say why there's an equity offset: the company issued shares to employees. Knowing where the add-back comes from is what lets you find the missing link.",
     "difficulty": "medium"
   },
   {
@@ -945,6 +1390,13 @@
       "Any input change breaks a hardcoded cash balance",
       "Check by tracing precedents on the cash cell"
     ],
+    "framework": [
+      "Answer first: the model will almost never balance.",
+      "Explain the link: balance sheet cash must equal beginning cash plus the net change.",
+      "Say why hardcoding breaks it: any input change moves the other side but not cash.",
+      "Close with the quick check: trace precedents on the cash cell."
+    ],
+    "coachTip": "Add that it can balance by accident in one period. That shows you know why a hardcoded cash cell is so easy to miss.",
     "difficulty": "easy"
   },
   {
@@ -959,6 +1411,13 @@
       "Turn the breaker off, fix the cause, turn it back on",
       "No breaker: temporarily hardcode the interest formula"
     ],
+    "framework": [
+      "Name the cause: an error like #REF! got into the circular loop.",
+      "Explain why it spreads and stays: iteration keeps feeding it.",
+      "Give the fix in order: breaker off, fix the cause, breaker back on.",
+      "Close with what to do if there's no breaker."
+    ],
+    "coachTip": "Give the fix as a sequence. Turning the breaker off before fixing the source is the step people miss, and the error won't clear without it.",
     "difficulty": "hard"
   },
   {
@@ -973,6 +1432,13 @@
       "Liabilities: current − prior (increase is a source)",
       "Sanity check: AR up should mean operating cash flow down"
     ],
+    "framework": [
+      "Name the source: mixing up assets and liabilities.",
+      "Give the asset rule: prior minus current.",
+      "Give the liability rule: current minus prior.",
+      "Close with the sanity check: AR up should mean operating cash flow down."
+    ],
+    "coachTip": "Give the two formulas side by side. The quick sanity check at the end shows you'd catch a flipped sign without auditing every line.",
     "difficulty": "medium"
   },
   {
@@ -987,6 +1453,7 @@
       "Flag only when the absolute value exceeds ~0.001",
       "Watch out: any real difference, however small, needs investigating"
     ],
+    "coachTip": "Say zero, then explain the tolerance. The point to land is that anything above rounding noise, however small, is a real error and tends to grow in later periods.",
     "difficulty": "easy"
   },
   {
@@ -1001,6 +1468,13 @@
       "Compare each BS change with its CFS line; use the gap size",
       "If circular, turn the breaker off first"
     ],
+    "framework": [
+      "Learn the structure: the balance check, the inputs, and the calculation order.",
+      "Find the first period the check fails.",
+      "Compare each balance sheet change with its cash flow line and use the size of the gap.",
+      "If the model is circular, turn the breaker off first."
+    ],
+    "coachTip": "Start with orientation, not formulas. Turning the circuit breaker off first separates the loop from the imbalance, which saves a lot of chasing.",
     "difficulty": "hard"
   },
   {
@@ -1015,6 +1489,12 @@
       "Fix: one dividend cell drives both",
       "Financing outflow and a reduction in retained earnings"
     ],
+    "framework": [
+      "Name it: the dividend is recorded on only one statement.",
+      "Give the two cases: cash flow only leaves equity too high; retained earnings only leaves cash too high.",
+      "Close with the fix: one dividend cell drives both."
+    ],
+    "coachTip": "Walk through both possible cases. Knowing which side ends up too high in each tells you where to look first.",
     "difficulty": "medium"
   },
   {
@@ -1029,6 +1509,13 @@
       "Usually from faster tax depreciation",
       "Add the DTL increase back in operations"
     ],
+    "framework": [
+      "Name it: the change in the DTL is missing from the cash flow statement.",
+      "Explain what a rising DTL means: book taxes exceed cash taxes.",
+      "Give the usual cause: faster tax depreciation.",
+      "Close with the fix: add the increase back in operations."
+    ],
+    "coachTip": "Explain why it's an add-back: the income statement shows more tax than was paid in cash. That one sentence shows you understand deferred taxes, not just the fix.",
     "difficulty": "hard"
   },
   {
@@ -1043,6 +1530,143 @@
       "Easy-to-miss items: NCI, preferred stock, OCI",
       "Compare totals with the filing to find which side is off"
     ],
+    "framework": [
+      "Check data entry first: transposed digits, units, wrong rows.",
+      "Check subtotals for the right rows and no double-counting.",
+      "Look for easy-to-miss items: NCI, preferred stock, OCI.",
+      "Close by comparing your totals with the filing to find the side that's off."
+    ],
+    "coachTip": "Name the easy-to-miss items like noncontrolling interest and OCI. Those are the lines that actually trip people up when spreading historicals.",
     "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-077",
+    "number": "FM-154",
+    "lesson": "fm-3s-2",
+    "q": "What's the difference between a budget and a forecast, and how does a rolling forecast work?",
+    "variants": [
+      "How is budgeting different from forecasting?",
+      "What is a rolling forecast, and why do companies use one?",
+      "How would you build a rolling 12-month forecast?"
+    ],
+    "a": "A budget is the annual plan, set once before the year starts. It becomes the target that performance, and often compensation, is measured against, so it usually stays fixed. A forecast is the current best estimate of where the year will actually land, updated monthly or quarterly as actuals come in. A rolling forecast always looks a fixed window ahead, say 12 months or four to six quarters: each month you drop the period that just closed, load actuals, and add a new period at the end. To build one, keep drivers in one input area, pull actuals in by date, and use a flag that switches each period from forecast to actual, so the timeline rolls without rebuilding.",
+    "keyPoints": [
+      "Budget: annual plan set once, the target results are measured against",
+      "Forecast: best current estimate, updated as actuals come in",
+      "A rolling forecast always looks a fixed window ahead, e.g. 12 months",
+      "Build with an actual/forecast flag by date so it rolls without rebuilding"
+    ],
+    "framework": [
+      "Define the budget: the annual plan, set once and used as the target.",
+      "Define the forecast: the current best estimate, updated as actuals come in.",
+      "Explain the rolling forecast: a fixed window ahead that drops and adds a period each month.",
+      "Close with how to build it: drivers in one place and an actual/forecast flag by date."
+    ],
+    "coachTip": "Lead with the purpose of each: the budget is a target, the forecast is an estimate. That contrast explains why one stays fixed and the other keeps moving.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-three-statement-078",
+    "number": "FM-157",
+    "lesson": "fm-3s-2",
+    "q": "How would you model seasonality in a forecast?",
+    "variants": [
+      "How do you build a quarterly or monthly forecast for a seasonal business?",
+      "A business makes 40% of its sales in Q4. How would you handle that in a model?",
+      "How do you forecast monthly revenue when sales are seasonal?"
+    ],
+    "a": "I'd forecast the annual figure from the usual drivers, then spread it across periods with a seasonality curve: the share of annual revenue each quarter or month has historically represented. Average several years so one odd year doesn't distort it, and make sure the weights sum to 100%. Alternatively, grow each period off the same period last year, which preserves the pattern automatically. Variable costs follow the same curve while fixed costs stay flat, so margins swing by quarter. Working capital matters most: inventory builds ahead of the peak and receivables spike after it, so the intra-year cash need, and revolver draw, can be much bigger than year-end balances suggest.",
+    "keyPoints": [
+      "Spread an annual forecast with historical seasonal weights summing to 100%",
+      "Or grow each period off the same period last year",
+      "Variable costs follow the curve; fixed costs don't, so margins swing",
+      "Watch out: peak working capital needs exceed what year-end balances show"
+    ],
+    "framework": [
+      "Forecast the annual figure from the usual drivers.",
+      "Spread it with historical seasonal weights that sum to 100%, or grow off the same period last year.",
+      "Explain margins: variable costs follow the curve, fixed costs don't.",
+      "Close with working capital and the intra-year cash need."
+    ],
+    "coachTip": "Finish on working capital. The peak cash need, and revolver draw, can be much bigger than year-end balances show, and that's what makes seasonality matter.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-079",
+    "number": "FM-161",
+    "lesson": "fm-3s-3",
+    "q": "How do you model revolver availability and the unused commitment fee?",
+    "variants": [
+      "How much can the company actually draw on its revolver in your model?",
+      "How do you calculate the commitment fee on a revolver in a three-statement model?",
+      "Walk me through the revolver availability and fee calculations in a debt schedule."
+    ],
+    "a": "Availability is the capacity the company can still draw: the commitment, or for an asset-based revolver the lesser of the commitment and the borrowing base, minus the drawn balance and any letters of credit outstanding. The draw formula caps borrowing at that availability, and a check flags any shortfall the revolver can't cover. The commitment fee is charged on the unused portion, so it's the fee rate times the undrawn amount, often on the average undrawn balance. For example, a $100 commitment with $20 drawn and a 0.50% fee costs $0.40 a year, on top of interest on the $20. Basing the fee on average balances ties it to the draw, which adds to the interest circularity.",
+    "keyPoints": [
+      "Availability: commitment (or borrowing base) minus drawn balance and LCs",
+      "Cap draws at availability and flag any uncovered shortfall",
+      "Fee = fee rate × undrawn amount, often on average balances",
+      "Watch out: average-balance fees feed the interest circularity"
+    ],
+    "framework": [
+      "Define availability: the commitment or borrowing base, minus drawn balance and letters of credit.",
+      "Cap draws at availability and flag any shortfall.",
+      "Calculate the fee on the undrawn amount, with the $100 example.",
+      "Close with the circularity from average-balance fees."
+    ],
+    "coachTip": "Work the example: $80 undrawn at 0.50% is $0.40. Remembering letters of credit reduce availability is the detail that shows credit experience.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-080",
+    "number": "FM-162",
+    "lesson": "fm-3s-2",
+    "q": "How do you do a budget vs. actual variance analysis?",
+    "variants": [
+      "Walk me through how you'd explain a variance between budget and actual results.",
+      "What is a flexible budget variance?",
+      "Revenue came in 5% below budget. How would you analyze why?"
+    ],
+    "a": "You compare actual results to budget line by line, in dollars and percent, and label each variance favorable or unfavorable. Then you explain the material ones by driver. For revenue, split the gap into volume and price: the volume variance is the change in units times budgeted price, and the price variance is the change in price times actual units, with mix as a further split. A flexible budget restates the budget at actual volume, so cost variances show efficiency and spending rather than just selling more or less. Finally, separate timing differences, which reverse, from permanent ones, and feed what you learn into the forecast.",
+    "keyPoints": [
+      "Compare actual to budget in dollars and %, favorable or unfavorable",
+      "Split revenue into volume and price (and mix) variances",
+      "A flexible budget restates costs at actual volume",
+      "Watch out: separate timing differences from permanent ones"
+    ],
+    "framework": [
+      "Compare actual to budget line by line, in dollars and percent, favorable or unfavorable.",
+      "Explain the material variances by driver, splitting revenue into volume and price.",
+      "Use a flexible budget for cost variances.",
+      "Close with separating timing from permanent differences and updating the forecast."
+    ],
+    "coachTip": "Go past \"we missed budget\" to why. Splitting volume from price, and timing from permanent, is what makes the analysis useful to the business.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-three-statement-081",
+    "number": "FM-163",
+    "lesson": "fm-3s-2",
+    "q": "How does a short-term cash flow forecast differ from a long-term one?",
+    "variants": [
+      "What's the difference between a 13-week cash forecast and an annual cash flow projection?",
+      "When would you use a direct cash forecast instead of the indirect method?",
+      "How would you forecast cash over the next quarter versus the next five years?"
+    ],
+    "a": "A short-term forecast, like a 13-week cash flow, is about liquidity: will we have enough cash week to week? It uses the direct method, forecasting actual receipts and disbursements, such as collections, payroll, rent and interest dates, and it's compared with actuals every week. A long-term forecast, over one to five years, supports strategy, funding and valuation. It uses the indirect method, starting from forecast net income and adjusting for non-cash items, working capital, capex and financing, usually monthly, quarterly or annually. Short-term needs precise timing; long-term needs sound drivers. A company can look fine on an annual basis and still run short mid-quarter, so both matter.",
+    "keyPoints": [
+      "Short-term: liquidity, direct receipts and disbursements, weekly",
+      "Long-term: strategy and funding, indirect method from net income",
+      "Short-term needs precise timing; long-term needs sound drivers",
+      "Watch out: annual cash can look fine while weekly cash runs short"
+    ],
+    "framework": [
+      "Define the short-term forecast: liquidity, direct method, weekly.",
+      "Define the long-term forecast: strategy and funding, indirect method from net income.",
+      "Contrast what each needs: precise timing versus sound drivers.",
+      "Close with why both matter: annual cash can look fine while weekly cash runs short."
+    ],
+    "coachTip": "Mention the 13-week cash flow by name and say it uses the direct method. Closing on the mid-quarter cash crunch shows why one forecast isn't enough.",
+    "difficulty": "medium"
   }
 ]
