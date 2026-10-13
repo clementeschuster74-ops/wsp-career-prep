@@ -684,8 +684,8 @@
     },
     {
       "path": "crm.mjs",
-      "bytes": 65660,
-      "sha256": "181f9009867bbfa76b3ca8f3c0b5a789d6ebc31a131e36fa37ba513381066cc8"
+      "bytes": 65783,
+      "sha256": "cd533e6e35f816d59fbadf46faccb5f66be46611c95538bc2131e105ec225196"
     },
     {
       "path": "design.json",

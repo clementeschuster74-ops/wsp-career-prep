@@ -322,7 +322,8 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
     const form = $('#crm-draft-form'), { contactId, expected } = dialogState, contact = record('contacts', contactId);
     const value = { subject: form.elements.subject.value, body: form.elements.body.value };
     const contactIds = new Set(store.data.contacts.map(row => row.id));
-    const keep = async () => { await writeDraft(storage, contactId, value, { contactIds }); dialogSnapshot = snapshotForm(); };
+    // A failed save (storage full) must not block copying or opening; closing still warns about unsaved changes.
+    const keep = () => writeDraft(storage, contactId, value, { contactIds }).then(() => { dialogSnapshot = snapshotForm(); }, () => {});
     if (name === 'draft-discard') {
       if (!confirm('Discard this email draft? Your contact and conversation history stay unchanged.')) return;
       await writeDraft(storage, contactId, null, { contactIds });
