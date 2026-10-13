@@ -13,10 +13,218 @@
   document.documentElement.dataset.embeddedHost = hostView;
   let revealPending = false;
   let hostActive = true;
-  function stopActivity() {
+  // `now`: the page is going away, so voice releases at once instead of closing gracefully.
+  function stopActivity(now = false) {
     document.querySelector('.speech-dictation-stop')?.click();
     document.querySelector('.coach-stop:not(:disabled)')?.click();
+    if (now) voiceUnsubscribe?.();
+    if (voice && voice.getSnapshot().status !== 'closing') voice.end('hidden', now);
   }
+  // The recorder (dictation) as in the app's own composer (src/components/shared/AIComposer.tsx): it
+  // takes the whole bar (coach/embedded.css) with the app's waveform, Stop gets focus, and Send is
+  // ready the moment the mic opens: one press stops, waits for the last words, then sends them. The
+  // Coach keeps Send disabled while recording, so it's enabled here; React leaves it be, since its
+  // own prop doesn't change until recording ends. This script runs before the Coach, so it can keep
+  // the recognizer, whose late `end` brings the last phrase.
+  let recognizer = null;
+  let heardAt = 0;
+  for (const name of ['SpeechRecognition', 'webkitSpeechRecognition']) {
+    const Native = window[name];
+    if (typeof Native === 'function') window[name] = class extends Native {
+      constructor() {
+        super();
+        recognizer = this;
+        this.addEventListener('result', () => { heardAt = performance.now(); });
+      }
+    };
+  }
+  let recorder = null;
+  let stopWave = null;
+  let sendBefore = null;
+  let flushing = false;
+  const composerSend = () => document.querySelector('.coach-session .coach-send');
+  const composerField = () => document.querySelector('.coach-session .coach-composer-input');
+  const setAttribute = (element, name, value) => value === null ? element.removeAttribute(name) : element.setAttribute(name, value);
+  function tailorRecorder() {
+    const next = document.querySelector('.coach-session .speech-dictation-listening[data-state="recording"]');
+    const send = composerSend();
+    if (next !== recorder) {
+      stopWave?.();
+      stopWave = null;
+      // Stopped with nothing heard: Send goes back to how the Coach left it. With words, React has set it.
+      if (sendBefore && send && !composerField()?.value.trim()) {
+        send.disabled = true;
+        setAttribute(send, 'title', sendBefore.title);
+        setAttribute(send, 'aria-describedby', sendBefore.describedBy);
+      }
+      sendBefore = null;
+      recorder = next;
+      if (next) {
+        next.querySelector('.speech-dictation-stop')?.focus();
+        drawWave(next);
+      }
+    }
+    if (recorder && send?.disabled) {
+      sendBefore ??= { title: send.getAttribute('title'), describedBy: send.getAttribute('aria-describedby') };
+      send.disabled = false;
+      send.title = 'Send';
+      send.removeAttribute('aria-describedby');
+    }
+  }
+  // Standalone, or if the app's waveform fails, the Coach's own level bars stay.
+  function drawWave(listening) {
+    const bars = listening.querySelector('.speech-dictation-bars');
+    if (!bars || parent === window) return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'wsp-composer-wave';
+    canvas.setAttribute('aria-hidden', 'true');
+    try {
+      const stop = parent.wspWaveform?.(canvas, () => heardAt);
+      if (!stop) return;
+      bars.append(canvas);
+      stopWave = () => { stop(); canvas.remove(); };
+    } catch { /* The Coach's own bars stay. */ }
+  }
+  const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  document.addEventListener('click', event => {
+    if (!event.target.closest?.('.coach-session .coach-send') || !recorder && !flushing) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (flushing) return;
+    flushing = true;
+    const said = recognizer ? new Promise(resolve => {
+      recognizer.addEventListener('end', resolve, { once: true });
+      setTimeout(resolve, 1500);
+    }) : Promise.resolve();
+    recorder.querySelector('.speech-dictation-stop')?.click();
+    said.then(frames).then(() => {
+      flushing = false;
+      const send = composerSend();
+      if (send && !send.disabled) return send.click();
+      // Nothing heard: back to the field, as in the app's composer.
+      const field = composerField();
+      field?.focus();
+      field?.setSelectionRange(field.value.length, field.value.length);
+    });
+  }, true);
+  // GPT-Live voice, as on the AI Coach start screen, runs in the app (src/lib/coachBridge.ts), so the
+  // tab keeps one voice session and its audio plays there. Each turn GPT-Live hands to the Coach goes
+  // through this composer as a typed message, so it's saved in the open chat and the written answer
+  // stays in the chat; voice says it briefly. Greetings and small talk GPT-Live answers itself.
+  // Voice state (DESIGN.md "Voice state"): "+" and the field stay (Enter speaks what's typed through
+  // the same path), Mute and End replace dictation, voice and Send, and one status line says what
+  // the voice can't: connecting, ending, the time notice or an error.
+  const VOICE_UNAVAILABLE = "Voice isn't available right now. You can keep typing."; // src/lib/liveVoice.ts
+  const VOICE_ON = ['connecting', 'listening', 'speaking', 'thinking', 'closing'];
+  let voice = null;
+  let voiceUnsubscribe = null;
+  const voiceButton = (className, label, paths) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+    return button;
+  };
+  // Lucide's MicOff and X, as in the app's composer.
+  const muteButton = voiceButton('wsp-voice-mute', 'Mute microphone', '<path d="M12 19v3"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M16.95 16.95A7 7 0 0 1 5 12v-2"/><path d="M18.89 13.23A7 7 0 0 0 19 12v-2"/><path d="m2 2 20 20"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/>');
+  const endButton = voiceButton('wsp-voice-end', 'End voice', '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
+  muteButton.addEventListener('click', () => voice?.setMuted(!voice.getSnapshot().muted));
+  endButton.addEventListener('click', () => voice?.end());
+  const voiceStatus = document.createElement('p');
+  voiceStatus.className = 'wsp-voice-status';
+  voiceStatus.setAttribute('role', 'status');
+  const say = text => { if (voiceStatus.textContent !== text) voiceStatus.textContent = text; };
+  const voiceTrigger = () => document.querySelector('.coach-session [data-coach-voice-trigger]');
+  const markVoice = (trigger, ready) => {
+    if (!trigger) return;
+    setAttribute(trigger, 'aria-disabled', ready ? null : 'true');
+    trigger.title = ready ? 'Start voice conversation' : VOICE_UNAVAILABLE;
+  };
+  function tailorVoice() {
+    const dock = document.querySelector('.coach-session > .coach-composer-dock');
+    if (dock && voiceStatus.parentNode !== dock) dock.append(voiceStatus);
+    const actions = document.querySelector('.coach-session .coach-composer-actions');
+    if (voice && actions && endButton.parentNode !== actions) actions.append(muteButton, endButton);
+  }
+  function showVoice() {
+    const { status, muted, error, notice } = voice.getSnapshot();
+    const on = VOICE_ON.includes(status);
+    muteButton.setAttribute('aria-pressed', String(on && muted));
+    say(error?.message ?? notice ?? (status === 'connecting' ? 'Connecting voice…' : status === 'closing' ? 'Ending voice…' : ''));
+    document.documentElement.toggleAttribute('data-wsp-voice', on);
+    if (on) return tailorVoice();
+    const hadFocus = [muteButton, endButton].includes(document.activeElement);
+    voiceUnsubscribe();
+    voice = voiceUnsubscribe = null;
+    muteButton.remove();
+    endButton.remove();
+    const trigger = voiceTrigger();
+    markVoice(trigger, !parent.wspLiveVoice.voiceUnavailable());
+    if (hadFocus) trigger?.focus();
+  }
+  const wait = (test, ms) => new Promise((resolve, reject) => {
+    const until = Date.now() + ms;
+    (function check() {
+      const value = test();
+      if (value) resolve(value);
+      else if (Date.now() > until) reject(new Error('The Coach did not answer in time.'));
+      else setTimeout(check, 100);
+    })();
+  });
+  // The same onChange path dictation uses.
+  const fill = (field, text) => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field, text);
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  // One spoken (or typed) turn: sent from the composer, keeping any typed draft, and answered with
+  // the Coach's reply as plain text.
+  async function voiceTurn(said) {
+    const replies = () => document.querySelectorAll('.coach-session .coach-message[data-role="assistant"]');
+    await wait(() => !document.querySelector('.coach-session .coach-stop'), 120000);
+    const draft = composerField()?.value ?? '';
+    const before = [...replies()].at(-1);
+    fill(composerField(), said);
+    (await wait(() => { const send = composerSend(); return send && !send.disabled && send; }, 2000)).click();
+    const reply = await wait(() => {
+      const last = [...replies()].at(-1);
+      return last !== before && last?.dataset.status !== 'streaming' && !document.querySelector('.coach-session .coach-stop') && last;
+    }, 120000);
+    const field = composerField();
+    if (draft && field && !field.value) fill(field, draft);
+    return (reply.querySelector('.coach-rich-text') ?? reply).innerText.trim();
+  }
+  function startVoice(trigger) {
+    if (voice) return;
+    const live = parent !== window ? parent.wspLiveVoice : null;
+    const ready = !!live && typeof parent.RTCPeerConnection === 'function' && !live.voiceUnavailable();
+    markVoice(trigger, ready);
+    say(ready ? '' : VOICE_UNAVAILABLE);
+    if (!ready) return;
+    voice = new live.LiveVoice({ mode: 'chat' });
+    voice.setDelegate(voiceTurn);
+    voiceUnsubscribe = voice.subscribe(showVoice);
+    void voice.start();
+    endButton.focus();
+  }
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest?.('.coach-session [data-coach-voice-trigger]');
+    if (!trigger) return;
+    // Never the Coach's own (removed) Gemini voice panel.
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    startVoice(trigger);
+  }, true);
+  document.addEventListener('keydown', event => {
+    if (!voice || event.key !== 'Enter' || event.shiftKey || event.isComposing || !event.target.matches?.('.coach-session .coach-composer-input')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const text = event.target.value;
+    if (!text.trim() || !['listening', 'speaking', 'thinking'].includes(voice.getSnapshot().status)) return;
+    fill(event.target, '');
+    voice.sendText(text);
+  }, true);
   const originalFetch = window.fetch.bind(window);
   window.fetch = async (input, options) => {
     const url = new URL(input instanceof Request ? input.url : input, location.href);
@@ -70,7 +278,8 @@
     const composer = document.querySelector('.coach-session .coach-composer[data-compact="true"]');
     const field = composer?.querySelector('.coach-composer-input');
     if (!field) return;
-    if (field.value === '') return composer.removeAttribute('data-wsp-tall');
+    // Dictating, the recorder takes the bar (and the hidden field can't be measured).
+    if (field.value === '' || composer.querySelector('.speech-dictation-listening')) return composer.removeAttribute('data-wsp-tall');
     if (composer.hasAttribute('data-wsp-tall')) return;
     const style = getComputedStyle(field);
     const lines = (field.scrollHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / parseFloat(style.lineHeight);
@@ -80,6 +289,8 @@
   function tailorCoach() {
     if (hostView !== 'coach') return;
     fitComposer();
+    tailorRecorder();
+    tailorVoice();
     if (!hostActive) stopActivity();
     const menu = document.querySelector('.coach-view .coach-response-menu');
     if (menu !== responseMenu) {
@@ -182,7 +393,7 @@
   window.addEventListener('pagehide', () => {
     // A destroyed iframe does not run React unmount effects. Reuse its explicit
     // stop controls while the document still owns the microphone and transport.
-    stopActivity();
+    stopActivity(true);
   });
   // The verified source renders plan, quiz, then mock in this fixed starter group.
   // Capture before React handles it so both entry points share the primary Mock flow.
@@ -204,7 +415,7 @@
       if (!ready) synchronize();
       tailorCoach();
     });
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-app-ready', 'data-chats-open'] });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-app-ready', 'data-chats-open', 'data-state'] });
     document.addEventListener('click', event => {
       // A clicked Jump to latest keeps focus, and the Coach keeps a focused one showing even once
       // it's at the bottom; let it go, as in ChatGPT. Pressed from the keyboard it keeps focus.

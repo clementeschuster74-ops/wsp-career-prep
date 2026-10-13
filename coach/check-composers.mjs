@@ -50,7 +50,8 @@ try {
         assert.equal(styles.shadow, 'none');
         assert.equal(styles.font, '16px');
         assert.equal(styles.radius, surface === 'coach' ? '28px' : '22px');
-        assert.equal(styles.ring, 'solid');
+        // The Coach's pill shows no ring, only the caret (DESIGN.md "AI Composer").
+        assert.equal(styles.ring, surface === 'coach' ? 'none' : 'solid');
         const geometry = await composer.evaluate(el => {
           const box = el.getBoundingClientRect(), style = getComputedStyle(el);
           const controls = [...el.querySelectorAll('button')].filter(button => button.checkVisibility()).map(button => ({ name: button.getAttribute('aria-label'), box: button.getBoundingClientRect().toJSON() }));
@@ -78,24 +79,17 @@ try {
         assert.equal(await page.getByRole('button', { name: 'Add attachments', exact: true }).getAttribute('aria-expanded'), 'true');
         await page.keyboard.press('Escape');
         if (width === 390) {
+          // Standalone (no app around it) GPT-Live can't run: the voice button stays, dimmed, and says
+          // so; the Coach's removed Gemini panel never opens.
           const draft = await input.inputValue();
-          await page.evaluate(() => {
-            navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Synthetic microphone denial', 'NotAllowedError'); };
-          });
-          await page.locator('[data-coach-voice-trigger]').click();
-          await page.locator('.coach-voice-panel[data-lifecycle="error"]').waitFor();
-          const voiceComposer = page.locator('.coach-voice-composer');
-          assert.deepEqual(await voiceComposer.evaluate(el => {
-            const style = getComputedStyle(el);
-            return [style.borderRadius, style.padding];
-          }), ['28px', '4px 8px'], 'Voice composer shares the chat geometry after denial');
-          for (const control of ['.coach-voice-mute', '.coach-voice-exit']) {
-            const box = await voiceComposer.locator(control).boundingBox();
-            assert.ok(box && box.width === 44 && box.height === 44, `${control}: denied voice touch target`);
-          }
-          await page.getByRole('button', { name: 'End voice and return to Coach', exact: true }).click();
-          await page.locator('.coach-voice-panel').waitFor({ state: 'hidden' });
-          assert.equal(await input.inputValue(), draft, 'Denied voice preserves the exact pre-voice draft');
+          const voice = page.locator('[data-coach-voice-trigger]');
+          const box = await voice.boundingBox();
+          assert.ok(box && box.width >= 44 && box.height >= 44, 'Voice button touch target');
+          await voice.click();
+          await page.locator('.wsp-voice-status', { hasText: "Voice isn't available right now. You can keep typing." }).waitFor();
+          assert.equal(await voice.getAttribute('aria-disabled'), 'true', 'Unavailable voice is dimmed');
+          assert.equal(await page.locator('.coach-voice-panel').count(), 0, 'No Gemini voice panel');
+          assert.equal(await input.inputValue(), draft, 'Unavailable voice keeps the draft');
         }
       } else {
         await page.locator('#coach-permission').click();
@@ -108,7 +102,7 @@ try {
     }
     await context.close();
   }
-  console.log('PASS: isolated Coach and Resume composers, dark/light, 1440/390/320/430, blank-send gating, multiline and long drafts, 44px controls without overlap, single neutral focus ring, attachments, denied voice geometry/draft recovery, and Resume permissions. No provider submissions.');
+  console.log('PASS: isolated Coach and Resume composers, dark/light, 1440/390/320/430, blank-send gating, multiline and long drafts, 44px controls without overlap, no ring on the Coach pill, attachments, unavailable voice (button kept, dimmed, status line, draft kept, no Gemini panel), and Resume permissions. No provider submissions.');
 } finally {
   await browser.close();
 }

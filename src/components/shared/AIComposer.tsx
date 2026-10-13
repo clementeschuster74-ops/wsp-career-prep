@@ -23,15 +23,17 @@ import {
   type RefObject,
 } from 'react'
 import { addCoachFiles, COACH_FILE_ACCEPT, type CoachFile } from '@/lib/coachBridge'
-import { rms, VOICE_UNAVAILABLE } from '@/lib/liveVoice'
+import { VOICE_UNAVAILABLE } from '@/lib/liveVoice'
 import { exit } from '@/lib/motion'
 import { speechSupported, useSpeech, useVoice, voiceSupported } from '@/lib/speech'
+import { startWaveform } from '@/lib/waveform'
 import './AIComposer.css'
 
 // One row of the + menu: an icon in a circle, the title, and a short line under it.
 export type Action = { icon: LucideIcon; label: string; detail?: string; onClick: () => void }
 
 // Chat and study attach a bank question the same way.
+// oxlint-disable-next-line react/only-export-components -- shared with the composer by CoachStart, SessionView and DrillPanel; a move would edit DrillPanel, which other work owns
 export const attachQuestion = (onClick: () => void): Action => ({
   icon: BookOpen,
   label: 'Attach question',
@@ -42,6 +44,7 @@ export const attachQuestion = (onClick: () => void): Action => ({
 // Text files staged for the next message, as Chat stages them (the rules are in coachBridge): the
 // + menu's Add files row, the hidden file input it opens, and the removable chips. `notify` shows
 // why a pick was refused ('' clears it); `field` gets focus back after a pick or a removal.
+// oxlint-disable-next-line react/only-export-components -- the composer's file staging, kept beside it for CoachStart and SessionView; a move gains nothing but fast refresh
 export function useComposerFiles(
   text: string,
   notify: (message: string) => void,
@@ -377,12 +380,8 @@ export function AIComposer({
   )
 }
 
-// The recorder's waveform, as in ChatGPT: the mic's loudness over the last seconds, sliding in from
-// the right, a rounded bar for each moment and a dot where it was quiet, drawn on a canvas every
-// frame. Without the mic's level (no access, or audio held back) it follows the recognizer instead:
-// bars while words are coming in. Under reduced motion it steps instead of gliding.
-const SLOT = 5
-const MOMENT = 70
+// The recorder's waveform (lib/waveform), drawn while `on`; the recognizer's words (`heard`)
+// stand in for the mic's level when that isn't available.
 function useWaveform(on: boolean, heard: string) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const words = useRef(0)
@@ -390,95 +389,7 @@ function useWaveform(on: boolean, heard: string) {
     if (on && heard) words.current = performance.now()
   }, [on, heard])
   useEffect(() => {
-    const el = canvas.current
-    const g = el?.getContext('2d')
-    if (!on || !el || !g) return
-    const glide = !matchMedia('(prefers-reduced-motion: reduce)').matches
-    let stopped = false
-    let frame = 0
-    let stream: MediaStream | undefined
-    let context: AudioContext | undefined
-    let analyser: AnalyserNode | null = null
-    let buffer = new Float32Array(0)
-    navigator.mediaDevices?.getUserMedia?.({ audio: true }).then(
-      (s) => {
-        stream = s
-        if (stopped) return s.getTracks().forEach((t) => t.stop())
-        context = new AudioContext()
-        void context.resume().catch(() => {})
-        analyser = context.createAnalyser()
-        analyser.fftSize = 1024
-        context.createMediaStreamSource(s).connect(analyser)
-        buffer = new Float32Array(analyser.fftSize)
-      },
-      () => {},
-    )
-    const levels: number[] = []
-    let peak = 0
-    let last = performance.now()
-    let colors = { bar: '', dot: '', at: -Infinity }
-    const draw = (now: number) => {
-      frame = requestAnimationFrame(draw)
-      const heardMic = analyser && context?.state === 'running'
-      const level = heardMic
-        ? Math.sqrt(rms(analyser, buffer))
-        : now - words.current < 350
-          ? 0.3 + 0.5 * Math.random()
-          : 0
-      peak = Math.max(peak, level)
-      // A late frame fills the moments it missed with what it hears now, not silence.
-      while (now - last >= MOMENT) {
-        levels.push(peak)
-        peak = level
-        last += MOMENT
-      }
-      const ratio = devicePixelRatio || 1
-      const w = el.clientWidth
-      const h = el.clientHeight
-      if (el.width !== Math.round(w * ratio) || el.height !== Math.round(h * ratio)) {
-        el.width = Math.round(w * ratio)
-        el.height = Math.round(h * ratio)
-      }
-      // The theme's colors, read now and then (a theme switch shows within half a second).
-      if (now - colors.at > 500) {
-        const style = getComputedStyle(el)
-        colors = { bar: style.color, dot: style.getPropertyValue('--color-muted'), at: now }
-      }
-      g.setTransform(ratio, 0, 0, ratio, 0, 0)
-      g.clearRect(0, 0, w, h)
-      const shift = glide ? ((now - last) / MOMENT) * SLOT : 0
-      const count = Math.ceil(w / SLOT) + 1
-      if (levels.length > count) levels.splice(0, levels.length - count)
-      g.lineCap = 'round'
-      g.lineWidth = 2.25
-      // The moment still being heard slides in at the right edge, then the earlier ones.
-      for (let i = -1; i < count; i++) {
-        const x = w - SLOT / 2 - i * SLOT - shift
-        if (x < SLOT / 2) break
-        if (x > w - 1.5) continue
-        const v = i < 0 ? peak : (levels[levels.length - 1 - i] ?? 0)
-        if (v < 0.12) {
-          g.fillStyle = colors.dot
-          g.beginPath()
-          g.arc(x, h / 2, 1, 0, Math.PI * 2)
-          g.fill()
-        } else {
-          const half = Math.max(2, (v * h * 0.72) / 2)
-          g.strokeStyle = colors.bar
-          g.beginPath()
-          g.moveTo(x, h / 2 - half)
-          g.lineTo(x, h / 2 + half)
-          g.stroke()
-        }
-      }
-    }
-    frame = requestAnimationFrame(draw)
-    return () => {
-      stopped = true
-      cancelAnimationFrame(frame)
-      stream?.getTracks().forEach((t) => t.stop())
-      void context?.close().catch(() => undefined)
-    }
+    if (on && canvas.current) return startWaveform(canvas.current, () => words.current)
   }, [on])
   return canvas
 }
@@ -611,6 +522,7 @@ export function Typing({ label, children }: { label: string; children?: ReactNod
 // field (a pause sends them, see AIComposer). Mute turns off only the mic; typing takes over from
 // the mic until the next reply or a press of the mic toggle. Plain dictation (voice off) never
 // sends an unfinished draft.
+// oxlint-disable-next-line react/only-export-components -- the composer's voice hook for study and mock; a move would edit MockCoordinator, which other work owns
 export function useConversationVoice(
   draft: string,
   setDraft: (value: string) => void,
@@ -656,6 +568,7 @@ export function useConversationVoice(
   }
   const deactivate = useEffectEvent(end)
   useLayoutEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- leaving the screen must stop the mic and playback (external systems); the state reset is part of that same end()
     if (!active) deactivate()
     return () => {
       live.current = false

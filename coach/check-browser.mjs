@@ -14,8 +14,9 @@ try {
   const page = await context.newPage();
   await page.goto(`${workspaceOrigin}/coach/?view=coach`);
   await page.locator('.app-shell[data-app-ready="true"]').waitFor();
-  // Gemini live voice was removed; until the GPT-Live Coach ships there is no voice button.
-  assert.equal(await page.locator('[data-coach-voice-trigger]').isVisible(), false, 'No dead voice button');
+  await page.locator('.coach-composer-input').first().waitFor();
+  // The Coach's voice button runs GPT-Live from the app (coach/embedded.js).
+  assert.equal(await page.locator('[data-coach-voice-trigger]').isVisible(), true, 'Voice button shows');
   await page.goto(`${workspaceOrigin}/coach/?view=practice`);
   await page.locator('.app-shell[data-app-ready="true"]').waitFor();
   await page.locator('.workspace-tab[data-view="coach"]').click();
@@ -38,5 +39,5 @@ try {
   await lifecyclePage.evaluate(() => { location.hash = '#/ask' });
   await frame.locator('.coach-composer-input').first().waitFor();
   assert.equal(coachLoads, 1, 'Returning to Coach reuses the view instead of loading it again');
-  console.log('PASS: no dead voice button, Practice tools navigation and laptop containment, and returning to Coach reuses its view. No provider request.');
+  console.log('PASS: the voice button shows, Practice tools navigation and laptop containment, and returning to Coach reuses its view. No provider request.');
 } finally { await browser.close(); }
