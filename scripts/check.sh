@@ -5,7 +5,7 @@ set -euxo pipefail
 cd "$(dirname "$0")/.."
 
 npm run typecheck
-git diff --name-only --diff-filter=d 57b62a8 HEAD -- '*.js' '*.mjs' '*.ts' '*.tsx' | xargs -r node_modules/.bin/oxlint
+npm run lint
 node_modules/.bin/vitest run --maxWorkers=1
 npm run build # includes the bundle budget
 npm run build:api
