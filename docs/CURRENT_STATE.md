@@ -169,6 +169,10 @@ and Retake the test (`src/components/report/StudyPlan.tsx`).
   browser's voice. The app never uses Anthropic API keys.
 - **Keys stay on the server.** Only live-voice audio goes from the browser straight to OpenAI, over
   a session the gateway opens.
+- **Resume's model name differs on purpose.** Resume sends page images to DeepSeek's `/responses`
+  and runs only on a model `supports_vision` accepts (`runtime/resume/ai_service.py:1130-1132`),
+  so it defaults to `deepseek-flash` (`DEEPSEEK_MODEL`, read only by Resume, overrides it), not
+  the text-only `deepseek-v4-*` chat-completions names the Interview API and Coach share.
 - **QA agents** (`npm run qa`): a simulated student and a judge, both on the expert model, run real
   drills and study sessions; check mock interviews by hand. Compare a model change with
   `DRILL_MODEL=<candidate>`.
