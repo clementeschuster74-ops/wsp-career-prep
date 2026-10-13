@@ -25,8 +25,8 @@ are no accounts.
 - **Questions** (`/questions`) tabs: Your list, All questions, My questions, Sets, Paper LBO
   (`src/components/questions/QuestionBank.tsx:612-629`). A question page reveals the ideal answer
   and key points, holds the student's Mastered, Weak and Star tags, and opens a drill beside it.
-- **AI Coach** (`/coach`) opens on a Chat | Sessions switch (`src/components/coach/CoachStart.tsx:37-52`).
-  Chat is the embedded Coach (`/ask`); Sessions starts a study session (`/sessions/<id>`) or a mock
+- **AI Coach** (`/coach`) opens on a Chat | Study switch (`src/components/coach/CoachSwitch.tsx:5-8`).
+  Chat is the embedded Coach (`/ask`); Study starts a study session (`/sessions/<id>`) or a mock
   interview's setup (`/mock-interviews/new`).
 - **Progress**: Recommended next step, This week (weekly goal, interview date, the study plan),
   Your level, By topic, Weak spots, Score trend, Mock interviews.

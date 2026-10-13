@@ -262,7 +262,7 @@ never delays a result: state changes at once and the animation runs on top.
   pill (colored with `before:` utilities) or, with `.slide-underline`, the 2px Bankers' Green bar.
   It snaps into place when it first shows or the layout resizes and fades out when nothing is
   selected. Used by Practice's range and view tabs, the Question Bank's view tabs, the Score
-  trend's week marker, the AI Coach's Chat | Sessions switch and the study rail's
+  trend's week marker, the AI Coach's Chat | Study switch and the study rail's
   current concept. Labels keep one weight so nothing shifts under it.
 - **Height** changes ease with the `.answer-reveal` grid-rows pattern (answers, wordings) or, when
   content is swapped, `useHeightShift` (Practice's views, This week's goals form) with the new
@@ -360,7 +360,7 @@ Refined and restrained.
   toggle is a bare three-bar icon (no text) that turns a quarter as the phone menu opens or while
   the desktop sidebar is the rail (reveal speed, instant under reduced motion). AI Coach stays current on every AI Coach page and always opens its start
   screen.
-- **AI Coach switch:** the start screen's only place switch, a small "Chat | Sessions" control
+- **AI Coach switch:** the start screen's only place switch, a small "Chat | Study" control
   centred in its header (on its own row on phones): two equal 44px tabs on a fully round Surface
   track with a 1px Control Border, and a Bankers' Green Soft pill ringed in Bankers' Green, inset
   4px, that slides to the selected tab, whose label turns Bankers' Green (the motion ease-out; instant under reduced motion). Labels keep one weight, so
