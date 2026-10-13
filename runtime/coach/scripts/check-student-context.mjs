@@ -58,4 +58,23 @@ for (const studentContext of [42, ['x'], 'x'.repeat(3001)]) {
 }
 assert.equal((await send(request({ studentContext: '  ' }))).status, 200, 'A blank summary is ignored');
 assert.equal((await send(request({ unknownField: 'x' }))).status, 422, 'Other unknown fields stay rejected');
-console.log('Student context: validated, cleaned, labelled as data with its use rules; absent or blank leaves the prompt unchanged.');
+
+// A question the learner attached (grounding score 5, or 6 when open) is named, so "this question"
+// has one meaning; one the client picked itself (score 4 or less) is not.
+const revision = { catalogVersion, promptRevision: `sha256:${'1'.repeat(64)}`, answerRevision: `sha256:${'2'.repeat(64)}` };
+const prompt = "How is EPS calculated, and what's the difference between basic and diluted EPS?";
+const attached = score => request({ userMessage: 'Explain this question',
+  questionContexts: [{ schemaVersion: 1, questionId: 'ACC-11', ...revision, section: 'Accounting', difficulty: 'Easy',
+    subtopic: 'Financial Statements & Accrual Concepts', prompt, answerAccess: 'hidden' }],
+  grounding: { protocolVersion: 1, intent: 'neither', query: 'Explain this question',
+    sources: [{ sourceType: 'bank_question', sourceId: 'ACC-11', revision, score, access: 'hidden', budgetBytes: 525 }],
+    budget: { targetBytes: 98304, hardBytes: 131072, usedBytes: 2457, sourceBytes: 525, historyBytes: 2, memoryBytes: 2,
+      selectedCounts: { book_passage: 0, bank_question: 1, history: 0, memory: 0 }, omissions: [] } } });
+const chosen = messages => messages.find(m => m.role === 'system' && m.content.startsWith('CHOSEN QUESTIONS'));
+const withAttached = await send(attached(5));
+assert.equal(withAttached.status, 200);
+assert(chosen(withAttached.messages)?.content.includes(`ACC-11 ("${prompt}")`), 'An attached question is named');
+const withPicked = await send(attached(4));
+assert.equal(withPicked.status, 200);
+assert.equal(chosen(withPicked.messages), undefined, "The client's own picks are not");
+console.log('Student context: validated, cleaned, labelled as data with its use rules; absent or blank leaves the prompt unchanged. Attached questions are named.');
