@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # I1, lint and whitespace diff against 57b62a8
+          fetch-depth: 0 # I1 diffs against 5557a7c (upstream content merge); lint and whitespace against 57b62a8
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -50,7 +50,7 @@ jobs:
       - name: API boundaries
         run: node scripts/check-api.mjs
       - name: I1 question data unchanged
-        run: git diff --exit-code 57b62a8 -- src/data/questions/ src/data/variants/
+        run: git diff --exit-code 5557a7c -- src/data/questions/ src/data/variants/
       - name: Whitespace
         run: git diff --check 57b62a8 HEAD
       - name: Gateway tests (need dist)
