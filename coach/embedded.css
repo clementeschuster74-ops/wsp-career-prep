@@ -116,13 +116,16 @@ html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversatio
   html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer[data-conversation-first="true"] .coach-composer-input { padding-inline: 0; }
 }
 /* Dictating, the recorder takes the whole bar, as in the app's own composer (DESIGN.md "Dictation
-   state"): "+", the field (still mounted), the voice button and the timer step aside, and the app's
-   waveform (drawn by embedded.js; Ink bars, Muted dots) runs from the left edge to Stop, then Send. */
-html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:has(.speech-dictation-listening) > :is(.coach-add-context, .coach-composer-entry),
+   state"): "+", the field, the voice button and the timer step aside, and the app's waveform (drawn
+   by embedded.js; Ink bars, Muted dots) runs from the left edge to Stop, then Send. The field stays
+   in place, unseen and one row high, so the bar keeps its height (44px controls on a phone, the
+   48px field on a wider screen). */
+html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:has(.speech-dictation-listening) > .coach-composer-entry { visibility: hidden; max-height: 48px; overflow: hidden; }
+html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:has(.speech-dictation-listening) > .coach-add-context,
 html[data-embedded-host="coach"] .coach-session .coach-composer-actions:has(> .speech-dictation-listening) > [data-coach-voice-trigger],
 html[data-embedded-host="coach"] .coach-session .speech-dictation-listening > time { display: none; }
 html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:has(.speech-dictation-listening) > .coach-composer-actions { grid-area: var(--wsp-row) / 1 / auto / -1; justify-self: stretch; }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .speech-dictation-listening { flex: 1; min-width: 0; max-width: none; }
+html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .speech-dictation-listening { flex: 1; min-width: 0; max-width: none; min-height: 44px; }
 html[data-embedded-host="coach"] .coach-session .speech-dictation-stop { border-color: var(--embedded-control-border); background: transparent; }
 html[data-embedded-host="coach"] .coach-session .speech-dictation-bars:has(> .wsp-composer-wave) { position: relative; height: 44px; }
 html[data-embedded-host="coach"] .coach-session .speech-dictation-bars:has(> .wsp-composer-wave) > span { visibility: hidden; }
@@ -136,7 +139,7 @@ html[data-embedded-host="coach"] .coach-session .wsp-composer-wave {
    is the solid green of Send. */
 html[data-embedded-host="coach"][data-wsp-voice] .coach-session .coach-composer-actions > :is(.coach-dictation, .speech-dictation-listening, [data-coach-voice-trigger], .coach-send, .coach-stop) { display: none; }
 html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end) {
-  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
+  display: inline-grid; place-items: center; flex: none; padding: 0;
   border: 1px solid transparent; border-radius: 50%; color: var(--text); cursor: pointer;
   background: color-mix(in srgb, var(--text) 10%, transparent);
   transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
@@ -149,19 +152,24 @@ html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-v
 html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-mute[aria-pressed="true"]:hover { filter: brightness(.92); }
 html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-end { border-color: var(--action); background: var(--action); color: var(--action-ink); }
 html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-end:hover { border-color: var(--action-hover); background: var(--action-hover); }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-html[data-embedded-host="coach"] .coach-session [data-coach-voice-trigger][aria-disabled="true"] { color: var(--muted); }
-/* Voice's one status line sits where "Coach is responding." does, just above the input bar, so
-   nothing moves when it comes and goes; while it shows, that line steps aside. */
+/* 44px like every control in the bar, over the Coach's 48px desktop size. */
+html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end) { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer-actions > [data-coach-voice-trigger][aria-disabled="true"] { color: var(--muted); background: transparent; cursor: default; }
+/* Voice's one status line, as the app composer's (.wsp-composer-status): just above the bar, taking
+   its own room so it never covers the chat (the transcript keeps its end in view, embedded.js);
+   while it shows, "Coach is responding." steps aside. */
 html[data-embedded-host="coach"] .coach-composer-dock > .wsp-voice-status {
-  position: absolute; inset-block-end: calc(100% + 6px); inset-inline: 4px;
-  margin: 0; color: var(--muted); font-size: 14px; line-height: 20px;
+  display: flex; align-items: center; min-height: 32px; margin: 0 4px 6px;
+  color: var(--muted); font-size: 13px; line-height: 20px;
 }
+html[data-embedded-host="coach"] .coach-composer-dock > .wsp-voice-status:empty { display: none; }
 html[data-embedded-host="coach"] .coach-composer-dock:has(> .wsp-voice-status:not(:empty)) > .coach-working-status { opacity: 0; }
-/* A new chat has its heading just above the bar, so there the line sits under it and the starters
-   make room; the bar itself never moves. */
-html[data-embedded-host="coach"] .coach-session[data-empty="true"] > .coach-composer-dock > .wsp-voice-status { position: static; margin: 8px 4px 0; }
-html[data-embedded-host="coach"] .coach-session[data-empty="true"] > .coach-composer-dock > .wsp-voice-status:empty { display: none; }
+/* A new chat has its heading just above the bar, so there the line sits 8px under it and the
+   starters move down by its height (embedded.js sets --wsp-voice-room); the heading and bar stay. */
+html[data-embedded-host="coach"] .coach-session[data-empty="true"] > .coach-composer-dock > .wsp-voice-status {
+  position: absolute; inset-block-start: calc(100% + 8px); inset-inline: 4px; min-height: 0; margin: 0;
+}
+html[data-embedded-host="coach"] .coach-session[data-empty="true"]:has(> .coach-composer-dock > .wsp-voice-status:not(:empty)) > .coach-starters { translate: 0 max(0px, var(--wsp-voice-room, 0px) - 4px); }
 @media (prefers-reduced-motion: reduce) {
   html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end) { transition: none; }
 }

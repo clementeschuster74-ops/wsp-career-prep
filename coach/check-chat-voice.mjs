@@ -139,6 +139,7 @@ try {
     assert.equal(await trigger.isVisible(), true, `${label}: voice button visible`);
     const triggerBox = await box(trigger);
     assert.ok(triggerBox.width >= 44 && triggerBox.height >= 44, `${label}: voice button 44px`);
+    const idleHeight = (await box(composer)).height;
     if (shoot) await page.screenshot({ path: resolve(output, `idle-${label}.png`) });
 
     // Dictating: the recorder takes the whole bar and Stop has focus.
@@ -158,6 +159,7 @@ try {
     assert.ok(recorder.wave.right <= recorder.stop.left && recorder.stop.right <= recorder.send.left, `${label}: waveform, Stop, Send in order without overlap`);
     assert.equal(recorder.focus, 'Stop dictation', `${label}: Stop has focus`);
     assert.equal(recorder.sendDisabled, false, `${label}: Send ready while dictating`);
+    assert.equal((await box(composer)).height, idleHeight, `${label}: the bar keeps its height while dictating`);
     await noOverflow('dictating');
     if (shoot || width === 320) await page.screenshot({ path: resolve(output, `dictating-${label}.png`) });
 
@@ -189,7 +191,10 @@ try {
       await trigger.click();
       await frame.waitForFunction(text => document.querySelector('.wsp-voice-status')?.textContent === text, UNAVAILABLE, { timeout: 20000 });
       assert.equal(await frame.locator('.coach-voice-panel').count(), 0, `${label}: no Gemini panel`);
-      assert.equal(await trigger.getAttribute('aria-disabled'), 'true', `${label}: unavailable voice is dimmed`);
+      assert.equal(await trigger.getAttribute('aria-disabled'), 'true', `${label}: unavailable voice is marked`);
+      // Read once its color transition has finished.
+      const ink = control => frame.locator(control).first().evaluate(async el => { await Promise.all(el.getAnimations().map(a => a.finished)); return getComputedStyle(el).color; });
+      assert.notEqual(await ink('.coach-session [data-coach-voice-trigger]'), await ink('.coach-session .coach-dictation'), `${label}: unavailable voice is dimmed`);
       assert.equal(await trigger.isVisible(), true, `${label}: the voice button stays in place`);
       await noOverflow('voice unavailable');
       await page.screenshot({ path: resolve(output, `voice-unavailable-${label}.png`) });
@@ -206,7 +211,7 @@ try {
     const end = frame.getByRole('button', { name: 'End voice', exact: true });
     for (const control of [mute, end]) {
       const b = await box(control);
-      assert.ok(b.width >= 44 && b.height >= 44, `${label}: voice control 44px`);
+      assert.ok(b.width === 44 && b.height === 44, `${label}: voice control 44px, like the bar's others`);
     }
     assert.equal(await end.evaluate(el => el === document.activeElement), true, `${label}: End has focus`);
     for (const hidden of ['Start dictation', 'Start voice conversation', 'Send']) assert.equal(await frame.locator('.coach-session').getByRole('button', { name: hidden, exact: true }).isVisible(), false, `${label}: ${hidden} gives way to voice`);
