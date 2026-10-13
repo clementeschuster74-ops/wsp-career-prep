@@ -2,7 +2,9 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 type Options = { onUncaughtError: (error: unknown) => void } | undefined
 const roots = vi.hoisted(() => [] as Options[])
-vi.mock('react-dom/client', () => ({ createRoot: (_: unknown, options: Options) => (roots.push(options), { render() {} }) }))
+vi.mock('react-dom/client', () => ({
+  createRoot: (_: unknown, options: Options) => (roots.push(options), { render() {} }),
+}))
 vi.mock('./App.tsx', () => ({ default: () => null }))
 vi.mock('@/components/Welcome', () => ({ Welcome: () => null }))
 
@@ -13,7 +15,9 @@ async function load() {
   vi.resetModules()
   await import('./main')
   const chunk = new TypeError('Failed to fetch dynamically imported module')
-  window.dispatchEvent(Object.assign(new Event('vite:preloadError', { cancelable: true }), { payload: chunk }))
+  window.dispatchEvent(
+    Object.assign(new Event('vite:preloadError', { cancelable: true }), { payload: chunk }),
+  )
   return { handle: roots.at(-1)!.onUncaughtError, chunk }
 }
 
@@ -46,7 +50,9 @@ test('builds served in turn during a deploy stop once each has reloaded', async 
   let page = await load()
   page.handle(page.chunk)
   expect(reload).toHaveBeenCalledTimes(1)
-  expect(sessionStorage.getItem('chunk-reload')).toMatch(/^https:\/\/career\.example\/assets\/index-other\.js \S+\/src\/main\.tsx$/)
+  expect(sessionStorage.getItem('chunk-reload')).toMatch(
+    /^https:\/\/career\.example\/assets\/index-other\.js \S+\/src\/main\.tsx$/,
+  )
   page = await load()
   page.handle(page.chunk)
   expect(reload).toHaveBeenCalledTimes(1)

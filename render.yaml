@@ -11,7 +11,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: WORKSPACE_PUBLIC_ACCESS
-        value: "true"
+        value: 'true'
       - key: DEEPSEEK_API_KEY
         sync: false
       - key: GEMINI_API_KEY

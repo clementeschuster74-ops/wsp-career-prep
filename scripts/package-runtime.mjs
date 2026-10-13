@@ -1,154 +1,329 @@
-import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
-import { RETRIEVER_ID_SEARCH, SERVER_FILES } from './coach-questions.mjs';
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
+import { RETRIEVER_ID_SEARCH, SERVER_FILES } from './coach-questions.mjs'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [resumeSource, coachSource] = process.argv.slice(2);
-assert(resumeSource && coachSource, 'Usage: node scripts/package-runtime.mjs RESUME_SOURCE COACH_SOURCE');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const [resumeSource, coachSource] = process.argv.slice(2)
+assert(
+  resumeSource && coachSource,
+  'Usage: node scripts/package-runtime.mjs RESUME_SOURCE COACH_SOURCE',
+)
 // Verify the source and built artifact recorded by build-resume, rather than
 // duplicating (and trying to reverse) its evolving guarded UI adaptations.
-const frontend = JSON.parse(await readFile(resolve(root, 'resume-builder/manifest.json'), 'utf8'));
-const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
-assert.equal(sha256(await readFile(resolve(resumeSource, 'app.js'))), frontend.sourceAppSha256,
-  'Resume frontend source changed; rebuild and verify the compatible frontend first');
-assert.equal(sha256(await readFile(resolve(root, 'resume-builder/app/app.js'))), frontend.files.find(file => file.path === 'app.js')?.sha256,
-  'Resume frontend artifact changed; rebuild and verify it first');
+const frontend = JSON.parse(await readFile(resolve(root, 'resume-builder/manifest.json'), 'utf8'))
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
+assert.equal(
+  sha256(await readFile(resolve(resumeSource, 'app.js'))),
+  frontend.sourceAppSha256,
+  'Resume frontend source changed; rebuild and verify the compatible frontend first',
+)
+assert.equal(
+  sha256(await readFile(resolve(root, 'resume-builder/app/app.js'))),
+  frontend.files.find((file) => file.path === 'app.js')?.sha256,
+  'Resume frontend artifact changed; rebuild and verify it first',
+)
 const resumeFiles = [
-  'ai_service.py', 'bb_job_feeds.py', 'coach_edits.py', 'coach_run.py', 'deployment.py',
-  'docs_service.py', 'document_io.py', 'gmail_service.py', 'job_catalog.py', 'job_web_search.py',
-  'line_refine.py', 'public_job_feeds.py', 'resume_core.py', 'resume_vision.py', 'server.py',
-  'tailor_service.py', 'voice_service.py', 'watch_jobs.py',
-  'resume_guidance.md', 'design.json', 'requirements.txt',
-  'package.json', 'package-lock.json', 'template/Anonymized_Random_Resume.docx',
-];
+  'ai_service.py',
+  'bb_job_feeds.py',
+  'coach_edits.py',
+  'coach_run.py',
+  'deployment.py',
+  'docs_service.py',
+  'document_io.py',
+  'gmail_service.py',
+  'job_catalog.py',
+  'job_web_search.py',
+  'line_refine.py',
+  'public_job_feeds.py',
+  'resume_core.py',
+  'resume_vision.py',
+  'server.py',
+  'tailor_service.py',
+  'voice_service.py',
+  'watch_jobs.py',
+  'resume_guidance.md',
+  'design.json',
+  'requirements.txt',
+  'package.json',
+  'package-lock.json',
+  'template/Anonymized_Random_Resume.docx',
+]
 const coachFiles = [
-  'scripts/book-api.mjs', 'scripts/coach-web-search.mjs', 'scripts/deepseek-coach.mjs',
-  'scripts/deepseek-usage.mjs', 'scripts/local-request-origin.mjs', 'scripts/question-bank-core.mjs',
-  'scripts/question-bank-retrieval.mjs', 'scripts/serve-dist.mjs',
-  'scripts/study-playlist-generation.mjs', 'scripts/text-coach-provider.mjs',
+  'scripts/book-api.mjs',
+  'scripts/coach-web-search.mjs',
+  'scripts/deepseek-coach.mjs',
+  'scripts/deepseek-usage.mjs',
+  'scripts/local-request-origin.mjs',
+  'scripts/question-bank-core.mjs',
+  'scripts/question-bank-retrieval.mjs',
+  'scripts/serve-dist.mjs',
+  'scripts/study-playlist-generation.mjs',
+  'scripts/text-coach-provider.mjs',
   'src/features/books/bookKnowledgeRuntime.js',
-  'src/features/books/bookPassageSummaryContract.js', 'src/features/coach/coachTitleContract.js',
-  'src/services/bankQuestionRetriever.js', 'src/services/financeQueryNormalization.js',
-  'src/data/bookKnowledge.generated.json', 'package.json', 'package-lock.json',
-];
-const inventory = [];
-for (const [name, source, files] of [['resume', resumeSource, resumeFiles], ['coach', coachSource, coachFiles]]) {
+  'src/features/books/bookPassageSummaryContract.js',
+  'src/features/coach/coachTitleContract.js',
+  'src/services/bankQuestionRetriever.js',
+  'src/services/financeQueryNormalization.js',
+  'src/data/bookKnowledge.generated.json',
+  'package.json',
+  'package-lock.json',
+]
+const inventory = []
+for (const [name, source, files] of [
+  ['resume', resumeSource, resumeFiles],
+  ['coach', coachSource, coachFiles],
+]) {
   for (const file of files) {
-    const destination = resolve(root, 'runtime', name, file);
-    await mkdir(dirname(destination), { recursive: true });
-    await cp(resolve(source, file), destination);
-    const bytes = await readFile(destination);
-    inventory.push({ path: `${name}/${file}`, sourceSha256: createHash('sha256').update(bytes).digest('hex') });
+    const destination = resolve(root, 'runtime', name, file)
+    await mkdir(dirname(destination), { recursive: true })
+    await cp(resolve(source, file), destination)
+    const bytes = await readFile(destination)
+    inventory.push({
+      path: `${name}/${file}`,
+      sourceSha256: createHash('sha256').update(bytes).digest('hex'),
+    })
   }
 }
-const serverPath = resolve(root, 'runtime/coach/scripts/serve-dist.mjs');
-let server = await readFile(serverPath, 'utf8');
-const imports = 'import { defaultBookPackRoot, loadBookPackCatalog } from "./book-pack.mjs";\nimport { loadGeneratedBookKnowledge } from "./book-knowledge.mjs";';
-assert(server.includes(imports), 'Coach publication imports changed; review snapshot adaptation');
-server = server.replace(imports + '\n', '');
-const catalog = /const bookPackRoot = Object\.hasOwn\(process\.env, "WSP_BOOK_PACK_ROOT"\)[\s\S]*?(?=if \(bookCatalog\.length > 0)/;
-assert(catalog.test(server), 'Coach catalog startup changed; review snapshot adaptation');
-server = server.replace(catalog, '// Books are excluded from this release to leave room for document rendering on 512 MB.\nconst bookCatalog = [], bookKnowledge = null;\n');
-await writeFile(serverPath, server);
-const textCoachPath = resolve(root, 'runtime/coach/scripts/deepseek-coach.mjs');
-let textCoach = await readFile(textCoachPath, 'utf8');
-const noBooksAnchor = 'export function resolveAutomaticBookGrounding(request, lookup, knowledge) {';
-assert.equal(textCoach.split(noBooksAnchor).length, 2);
-textCoach = textCoach.replace('\n', '\nimport releaseBookAuthority from "../../../coach/book-authority.json" with { type: "json" };\n')
-  .replace(noBooksAnchor, noBooksAnchor + '\n  if (knowledge === null) {\n    const grounding = validateBookGroundingResult(request.bookGrounding);\n    return grounding?.status === "no_match"\n      && JSON.stringify(grounding.authority) === JSON.stringify(releaseBookAuthority) ? grounding : null;\n  }')
-  .replace('const automaticBookGrounding = !isBookRequest && bookKnowledge !== null', 'const automaticBookGrounding = !isBookRequest');
-await writeFile(textCoachPath, textCoach);
-const retrieverPath = resolve(root, 'runtime/coach/src/services/bankQuestionRetriever.js');
-const retriever = await readFile(retrieverPath, 'utf8');
-assert.equal(retriever.split(RETRIEVER_ID_SEARCH[0]).length, 2, 'Coach question ID search changed; review adaptation');
-await writeFile(retrieverPath, retriever.replace(...RETRIEVER_ID_SEARCH));
+const serverPath = resolve(root, 'runtime/coach/scripts/serve-dist.mjs')
+let server = await readFile(serverPath, 'utf8')
+const imports =
+  'import { defaultBookPackRoot, loadBookPackCatalog } from "./book-pack.mjs";\nimport { loadGeneratedBookKnowledge } from "./book-knowledge.mjs";'
+assert(server.includes(imports), 'Coach publication imports changed; review snapshot adaptation')
+server = server.replace(imports + '\n', '')
+const catalog =
+  /const bookPackRoot = Object\.hasOwn\(process\.env, "WSP_BOOK_PACK_ROOT"\)[\s\S]*?(?=if \(bookCatalog\.length > 0)/
+assert(catalog.test(server), 'Coach catalog startup changed; review snapshot adaptation')
+server = server.replace(
+  catalog,
+  '// Books are excluded from this release to leave room for document rendering on 512 MB.\nconst bookCatalog = [], bookKnowledge = null;\n',
+)
+await writeFile(serverPath, server)
+const textCoachPath = resolve(root, 'runtime/coach/scripts/deepseek-coach.mjs')
+let textCoach = await readFile(textCoachPath, 'utf8')
+const noBooksAnchor = 'export function resolveAutomaticBookGrounding(request, lookup, knowledge) {'
+assert.equal(textCoach.split(noBooksAnchor).length, 2)
+textCoach = textCoach
+  .replace(
+    '\n',
+    '\nimport releaseBookAuthority from "../../../coach/book-authority.json" with { type: "json" };\n',
+  )
+  .replace(
+    noBooksAnchor,
+    noBooksAnchor +
+      '\n  if (knowledge === null) {\n    const grounding = validateBookGroundingResult(request.bookGrounding);\n    return grounding?.status === "no_match"\n      && JSON.stringify(grounding.authority) === JSON.stringify(releaseBookAuthority) ? grounding : null;\n  }',
+  )
+  .replace(
+    'const automaticBookGrounding = !isBookRequest && bookKnowledge !== null',
+    'const automaticBookGrounding = !isBookRequest',
+  )
+await writeFile(textCoachPath, textCoach)
+const retrieverPath = resolve(root, 'runtime/coach/src/services/bankQuestionRetriever.js')
+const retriever = await readFile(retrieverPath, 'utf8')
+assert.equal(
+  retriever.split(RETRIEVER_ID_SEARCH[0]).length,
+  2,
+  'Coach question ID search changed; review adaptation',
+)
+await writeFile(retrieverPath, retriever.replace(...RETRIEVER_ID_SEARCH))
 for (const [file, before, after] of [
-  ['resume_vision.py', '_RENDER_SLOTS = BoundedSemaphore(2)', '# ponytail: one browser for the 512 MB instance; increase only with measured headroom.\n_RENDER_SLOTS = BoundedSemaphore(1)'],
-  ['docs_service.py', 'from threading import BoundedSemaphore', 'from resume_vision import _RENDER_SLOTS as SLOTS'],
+  [
+    'resume_vision.py',
+    '_RENDER_SLOTS = BoundedSemaphore(2)',
+    '# ponytail: one browser for the 512 MB instance; increase only with measured headroom.\n_RENDER_SLOTS = BoundedSemaphore(1)',
+  ],
+  [
+    'docs_service.py',
+    'from threading import BoundedSemaphore',
+    'from resume_vision import _RENDER_SLOTS as SLOTS',
+  ],
   ['docs_service.py', 'SLOTS = BoundedSemaphore(2)\n', ''],
-  ['docs_service.py', "[node, str(ROOT / 'snapshot_document.mjs')]", "[node, '--max-old-space-size=64', '--max-semi-space-size=4', str(ROOT / 'snapshot_document.mjs')]"],
-  ['resume_vision.py', "[node, str(Path(__file__).with_name('snapshot_resume.mjs'))]", "[node, '--max-old-space-size=64', '--max-semi-space-size=4', str(Path(__file__).with_name('snapshot_resume.mjs'))]"],
+  [
+    'docs_service.py',
+    "[node, str(ROOT / 'snapshot_document.mjs')]",
+    "[node, '--max-old-space-size=64', '--max-semi-space-size=4', str(ROOT / 'snapshot_document.mjs')]",
+  ],
+  [
+    'resume_vision.py',
+    "[node, str(Path(__file__).with_name('snapshot_resume.mjs'))]",
+    "[node, '--max-old-space-size=64', '--max-semi-space-size=4', str(Path(__file__).with_name('snapshot_resume.mjs'))]",
+  ],
   // GPT-Live in the gateway replaced the Gemini live-voice issuer; Gemini dictation stays.
   ['server.py', ', transcribe_audio, live_token', ', transcribe_audio'],
-  ['server.py', ',\n                           "/api/voice/transcribe": transcribe_audio, "/api/voice/live": live_token}', ', "/api/voice/transcribe": transcribe_audio}'],
+  [
+    'server.py',
+    ',\n                           "/api/voice/transcribe": transcribe_audio, "/api/voice/live": live_token}',
+    ', "/api/voice/transcribe": transcribe_audio}',
+  ],
   ['voice_service.py', 'from datetime import datetime, timedelta, timezone\n', ''],
   ['voice_service.py', 'from resume_core import flattened_text, validate_resume\n', ''],
   ['voice_service.py', 'LIVE_MODEL = "gemini-3.1-flash-live-preview"\n', ''],
 ]) {
-  const destination = resolve(root, 'runtime/resume', file);
-  const contents = await readFile(destination, 'utf8');
-  assert.equal(contents.split(before).length, 2, `${file} render admission changed; review before packaging`);
-  await writeFile(destination, contents.replace(before, after));
+  const destination = resolve(root, 'runtime/resume', file)
+  const contents = await readFile(destination, 'utf8')
+  assert.equal(
+    contents.split(before).length,
+    2,
+    `${file} render admission changed; review before packaging`,
+  )
+  await writeFile(destination, contents.replace(before, after))
 }
 {
-  const destination = resolve(root, 'runtime/resume/voice_service.py');
-  const contents = await readFile(destination, 'utf8');
-  const issuer = contents.indexOf('\n\ndef live_token(data):');
-  assert(issuer > 0, 'Resume voice issuer changed; review before packaging');
-  await writeFile(destination, contents.slice(0, issuer).replace('Local Gemini voice gateway.', 'Local Gemini dictation (speech to text).') + '\n');
+  const destination = resolve(root, 'runtime/resume/voice_service.py')
+  const contents = await readFile(destination, 'utf8')
+  const issuer = contents.indexOf('\n\ndef live_token(data):')
+  assert(issuer > 0, 'Resume voice issuer changed; review before packaging')
+  await writeFile(
+    destination,
+    contents
+      .slice(0, issuer)
+      .replace('Local Gemini voice gateway.', 'Local Gemini dictation (speech to text).') + '\n',
+  )
 }
 // The upstream scripts name tests and builders that are not packaged; run the packaged offline
 // checks instead (from the image layout: runtime/resume plus resume-builder/app).
 {
-  const destination = resolve(root, 'runtime/resume/package.json');
-  const pkg = JSON.parse(await readFile(destination, 'utf8'));
-  assert.equal(pkg.scripts?.['test:offline'], 'python3 test_render_deployment.py', 'Resume package scripts changed; review before packaging');
-  pkg.scripts = { test: 'npm run test:offline', 'test:offline': 'for c in check-*.py; do python3 "$c" || exit 1; done && python3 -m unittest test_provider_guards' };
-  await writeFile(destination, JSON.stringify(pkg, null, 2) + '\n');
+  const destination = resolve(root, 'runtime/resume/package.json')
+  const pkg = JSON.parse(await readFile(destination, 'utf8'))
+  assert.equal(
+    pkg.scripts?.['test:offline'],
+    'python3 test_render_deployment.py',
+    'Resume package scripts changed; review before packaging',
+  )
+  pkg.scripts = {
+    test: 'npm run test:offline',
+    'test:offline':
+      'for c in check-*.py; do python3 "$c" || exit 1; done && python3 -m unittest test_provider_guards',
+  }
+  await writeFile(destination, JSON.stringify(pkg, null, 2) + '\n')
 }
-const resumeServerPath = resolve(root, 'runtime/resume/server.py');
-let resumeServer = await readFile(resumeServerPath, 'utf8');
-const staticAnchor = 'STATIC_FILES = {\n';
-assert.equal(resumeServer.split(staticAnchor).length, 2, 'Resume static allowlist changed');
-resumeServer = resumeServer.replace(staticAnchor, staticAnchor +
-  '    "/wsp-navigation.mjs": "wsp-navigation.mjs",\n' +
-  '    "/embedded.mjs": "embedded.mjs",\n' +
-  '    "/embedded.css": "embedded.css",\n');
-await writeFile(resumeServerPath, resumeServer);
-const deploymentPath = resolve(root, 'runtime/resume/deployment.py');
-let deployment = await readFile(deploymentPath, 'utf8');
-const bindAnchor = '    return ("0.0.0.0" if public_origin() or os.environ.get("PORT") else "127.0.0.1", app_port())';
-assert(deployment.includes(bindAnchor), 'Resume binding contract changed');
-deployment = deployment.replace(bindAnchor,
+const resumeServerPath = resolve(root, 'runtime/resume/server.py')
+let resumeServer = await readFile(resumeServerPath, 'utf8')
+const staticAnchor = 'STATIC_FILES = {\n'
+assert.equal(resumeServer.split(staticAnchor).length, 2, 'Resume static allowlist changed')
+resumeServer = resumeServer.replace(
+  staticAnchor,
+  staticAnchor +
+    '    "/wsp-navigation.mjs": "wsp-navigation.mjs",\n' +
+    '    "/embedded.mjs": "embedded.mjs",\n' +
+    '    "/embedded.css": "embedded.css",\n',
+)
+await writeFile(resumeServerPath, resumeServer)
+const deploymentPath = resolve(root, 'runtime/resume/deployment.py')
+let deployment = await readFile(deploymentPath, 'utf8')
+const bindAnchor =
+  '    return ("0.0.0.0" if public_origin() or os.environ.get("PORT") else "127.0.0.1", app_port())'
+assert(deployment.includes(bindAnchor), 'Resume binding contract changed')
+deployment = deployment.replace(
+  bindAnchor,
   '    host = os.environ.get("RESUME_BIND_HOST")\n' +
-  '    if host is not None and host not in {"127.0.0.1", "0.0.0.0"}:\n' +
-  '        raise ValueError("RESUME_BIND_HOST must be 127.0.0.1 or 0.0.0.0.")\n' +
-  '    return (host or ("0.0.0.0" if public_origin() or os.environ.get("PORT") else "127.0.0.1"), app_port())');
-await writeFile(deploymentPath, deployment);
+    '    if host is not None and host not in {"127.0.0.1", "0.0.0.0"}:\n' +
+    '        raise ValueError("RESUME_BIND_HOST must be 127.0.0.1 or 0.0.0.0.")\n' +
+    '    return (host or ("0.0.0.0" if public_origin() or os.environ.get("PORT") else "127.0.0.1"), app_port())',
+)
+await writeFile(deploymentPath, deployment)
 // Keep the measured memory/lifecycle corrections repeatable when refreshing the
 // compatible upstream snapshot. Fail closed if its source contracts changed.
-execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-memory.patch'], { cwd: root });
+execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-memory.patch'], {
+  cwd: root,
+})
 // The Resume Builder's ATS read-back score, import parser, AI privacy and speed changes.
-execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-runtime.patch'], { cwd: root });
+execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-runtime.patch'], {
+  cwd: root,
+})
 // The Coach decides on its own when an answer needs the web (the manual toggle is removed).
-execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-native-search.patch'], { cwd: root });
+execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-native-search.patch'], {
+  cwd: root,
+})
 // The Coach reads the student's progress summary from the host app (studentContext).
-execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-student-context.patch'], { cwd: root });
+execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-student-context.patch'], {
+  cwd: root,
+})
 // Bound every copied provider path after applying the compatible upstream adaptations.
-execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-provider-guards.patch'], { cwd: root });
-execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-provider-guards.patch'], { cwd: root });
+execFileSync(
+  'git',
+  ['apply', '--directory=runtime/resume', 'scripts/resume-provider-guards.patch'],
+  { cwd: root },
+)
+execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-provider-guards.patch'], {
+  cwd: root,
+})
 // Linux hosts have no Arial file: Arial reads the metric-compatible Liberation Sans there.
-execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-fonts.patch'], { cwd: root });
+execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-fonts.patch'], {
+  cwd: root,
+})
 // source-map-js 1.2.2 fixes GHSA-68fv-2mgg-jv7q (high); the Dockerfile installs this lockfile.
-execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-lockfile.patch'], { cwd: root });
+execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-lockfile.patch'], {
+  cwd: root,
+})
 // These are authoritative release sources, not upstream snapshots. The Coach's question data
 // is generated from the main Question Bank by build-coach.mjs.
-for (const file of ['render_process.py', 'provider_guard.py', 'ai_privacy.py', 'ats_score.py', 'content_checks.py', 'resume_import.py', 'keyword_gaps.py', 'quality_review.py', 'chromium-renderer.mjs', 'snapshot_document.mjs', 'snapshot_resume.mjs', 'scripts/verify-renderer.mjs']
-  .map(file => `resume/${file}`).concat(SERVER_FILES.map(file => `coach/src/data/${file}`))) {
-  const bytes = await readFile(resolve(root, 'runtime', file));
-  inventory.push({ path: file, sourceSha256: createHash('sha256').update(bytes).digest('hex') });
+for (const file of [
+  'render_process.py',
+  'provider_guard.py',
+  'ai_privacy.py',
+  'ats_score.py',
+  'content_checks.py',
+  'resume_import.py',
+  'keyword_gaps.py',
+  'quality_review.py',
+  'chromium-renderer.mjs',
+  'snapshot_document.mjs',
+  'snapshot_resume.mjs',
+  'scripts/verify-renderer.mjs',
+]
+  .map((file) => `resume/${file}`)
+  .concat(SERVER_FILES.map((file) => `coach/src/data/${file}`))) {
+  const bytes = await readFile(resolve(root, 'runtime', file))
+  inventory.push({ path: file, sourceSha256: createHash('sha256').update(bytes).digest('hex') })
 }
 for (const file of inventory) {
-  file.packagedSha256 = createHash('sha256').update(await readFile(resolve(root, 'runtime', file.path))).digest('hex');
+  file.packagedSha256 = createHash('sha256')
+    .update(await readFile(resolve(root, 'runtime', file.path)))
+    .digest('hex')
 }
-await writeFile(resolve(root, 'runtime/manifest.json'), JSON.stringify({
-  sources: { resume: 'render-deploy-wsp current compatible runtime', coach: 'WSP - HTML release runtime' },
-  exclusions: ['credentials', 'private data', 'raw Book packs', 'browser storage', 'outputs', 'local dependencies'],
-  adaptations: ['Books excluded for 512 MB hosting', 'Coach questions generated from the main Question Bank', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override', 'Bounded asset streaming and cached readiness', 'Whole-tree render ownership and Linux orphan reaping', 'Release validated DOCX buffers before rendering', 'Coach searches the web natively when an answer needs it', 'Coach answers from the student progress summary', 'Gemini live-voice issuer removed (GPT-Live runs in the gateway)', 'Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)', 'Check job match lists keyword gaps (after Resume-Matcher)', 'Resume score grades quality and spelling with AI', 'Bounded paid transports, redacted request logs and background Gemini admission', 'Resume Arial falls back to Liberation Sans where Arial is not installed', 'Resume lockfile takes source-map-js 1.2.2'],
-  files: inventory,
-}, null, 2) + '\n');
-console.log(`Snapshotted ${inventory.length} allowlisted runtime files; upstreams unchanged.`);
+await writeFile(
+  resolve(root, 'runtime/manifest.json'),
+  JSON.stringify(
+    {
+      sources: {
+        resume: 'render-deploy-wsp current compatible runtime',
+        coach: 'WSP - HTML release runtime',
+      },
+      exclusions: [
+        'credentials',
+        'private data',
+        'raw Book packs',
+        'browser storage',
+        'outputs',
+        'local dependencies',
+      ],
+      adaptations: [
+        'Books excluded for 512 MB hosting',
+        'Coach questions generated from the main Question Bank',
+        'One shared Resume rendering slot',
+        'Resume serves embedded navigation adapters',
+        'Resume supports validated private bind override',
+        'Bounded asset streaming and cached readiness',
+        'Whole-tree render ownership and Linux orphan reaping',
+        'Release validated DOCX buffers before rendering',
+        'Coach searches the web natively when an answer needs it',
+        'Coach answers from the student progress summary',
+        'Gemini live-voice issuer removed (GPT-Live runs in the gateway)',
+        'Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)',
+        'Check job match lists keyword gaps (after Resume-Matcher)',
+        'Resume score grades quality and spelling with AI',
+        'Bounded paid transports, redacted request logs and background Gemini admission',
+        'Resume Arial falls back to Liberation Sans where Arial is not installed',
+        'Resume lockfile takes source-map-js 1.2.2',
+      ],
+      files: inventory,
+    },
+    null,
+    2,
+  ) + '\n',
+)
+console.log(`Snapshotted ${inventory.length} allowlisted runtime files; upstreams unchanged.`)

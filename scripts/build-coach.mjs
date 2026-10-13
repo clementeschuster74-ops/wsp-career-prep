@@ -1,29 +1,53 @@
-import assert from 'node:assert/strict';
-import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
-import { resolve, dirname, basename } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { homedir, tmpdir } from 'node:os';
-import { bookKnowledgeAuthority } from '../runtime/coach/src/features/books/bookKnowledgeRuntime.js';
-import { serializeGeneratedJson } from '../runtime/coach/scripts/question-bank-core.mjs';
-import { coachQuestionData, RETRIEVER_ID_SEARCH, SERVER_FILES } from './coach-questions.mjs';
+import assert from 'node:assert/strict'
+import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { resolve, dirname, basename } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { homedir, tmpdir } from 'node:os'
+import { bookKnowledgeAuthority } from '../runtime/coach/src/features/books/bookKnowledgeRuntime.js'
+import { serializeGeneratedJson } from '../runtime/coach/scripts/question-bank-core.mjs'
+import { coachQuestionData, RETRIEVER_ID_SEARCH, SERVER_FILES } from './coach-questions.mjs'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const source = resolve(process.argv[2] || process.env.WSP_COACH_SOURCE || resolve(homedir(), '.codex/worktrees/4ae7/WSP - HTML'));
-const input = await readFile(resolve(source, 'WSP Interview Prep.html'), 'utf8');
-const sha256 = value => createHash('sha256').update(value).digest('hex');
-const expected = '76f5084d189d3abb039245abb13a6d089ac3776a0389d351a49273ae8c1fbf6b';
-assert.equal(sha256(input), expected, 'Source release changed. Reconcile the 4194 provenance before packaging.');
-const configs = [...input.matchAll(/globalThis\.__WSP_(?:COACH__|GEMINI_LIVE__)\s*=\s*Object\.freeze\([\s\S]*?\);/g)].map(([block]) => block);
-assert.ok(configs.length >= 2 && configs.every(block => !/(?:["']?apiKey["']?)\s*:/.test(block)), 'Only the verified keyless Coach release may be packaged.');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const source = resolve(
+  process.argv[2] ||
+    process.env.WSP_COACH_SOURCE ||
+    resolve(homedir(), '.codex/worktrees/4ae7/WSP - HTML'),
+)
+const input = await readFile(resolve(source, 'WSP Interview Prep.html'), 'utf8')
+const sha256 = (value) => createHash('sha256').update(value).digest('hex')
+const expected = '76f5084d189d3abb039245abb13a6d089ac3776a0389d351a49273ae8c1fbf6b'
+assert.equal(
+  sha256(input),
+  expected,
+  'Source release changed. Reconcile the 4194 provenance before packaging.',
+)
+const configs = [
+  ...input.matchAll(
+    /globalThis\.__WSP_(?:COACH__|GEMINI_LIVE__)\s*=\s*Object\.freeze\([\s\S]*?\);/g,
+  ),
+].map(([block]) => block)
+assert.ok(
+  configs.length >= 2 && configs.every((block) => !/(?:["']?apiKey["']?)\s*:/.test(block)),
+  'Only the verified keyless Coach release may be packaged.',
+)
 // Wrap the verified release through a repeatable packaging transform. Never patch its bundle.
-const publication = /<script>globalThis\.__WSP_EMBEDDED_BOOKS__ = Object\.freeze\([\s\S]*?<\/script>/g;
-assert.equal([...input.matchAll(publication)].length, 1, 'Books publication boundary changed; review before packaging.');
+const publication =
+  /<script>globalThis\.__WSP_EMBEDDED_BOOKS__ = Object\.freeze\([\s\S]*?<\/script>/g
+assert.equal(
+  [...input.matchAll(publication)].length,
+  1,
+  'Books publication boundary changed; review before packaging.',
+)
 // Rebuild the pinned source with Books optional at Coach startup. The original
 // checkout stays unchanged; the bundle itself is never patched.
-const hostPath = resolve(source, 'src/features/coach/CoachFeatureHost.tsx');
-const host = await readFile(hostPath, 'utf8');
-assert.equal(sha256(host), '75c59aaa2c60e3fa2efa79c4ea916eb9dd8fa34a0d7d0e6338c1f1301449a733', 'Coach startup source changed; review adaptation.');
+const hostPath = resolve(source, 'src/features/coach/CoachFeatureHost.tsx')
+const host = await readFile(hostPath, 'utf8')
+assert.equal(
+  sha256(host),
+  '75c59aaa2c60e3fa2efa79c4ea916eb9dd8fa34a0d7d0e6338c1f1301449a733',
+  'Coach startup source changed; review adaptation.',
+)
 // Requests from the host app (coach/embedded.js relays them): Ask starts a new chat and sends its
 // text as the first message, through the draft the Coach composer sends, so a failed send keeps it
 // there, with any files (Add files) attached as that composer attaches them; Attach opens the
@@ -98,56 +122,91 @@ const hostRequests = `  const { ready, openQuestionThread } = coach;
       void coach.send(threadId, encodeCoachAttachmentPayload((request.text ?? "").trim(), request.files ?? []));
     }
   }, [coach, hostRequest, openQuestionThread, ready]);
-`;
+`
 const transforms = [
-  ['      loadEmbeddedBookAuthority(),', '      Promise.resolve(embeddedBookKnowledgeAuthority()),'],
+  [
+    '      loadEmbeddedBookAuthority(),',
+    '      Promise.resolve(embeddedBookKnowledgeAuthority()),',
+  ],
   ['  const { ready, openQuestionThread } = coach;\n', hostRequests],
-];
+]
 // Ask's files go out with its message as the Coach composer sends them.
-let adaptedHost = 'import { encodeCoachAttachmentPayload, type CoachLocalFileAttachment } from "./coachAttachmentPayload";\n' + host;
+let adaptedHost =
+  'import { encodeCoachAttachmentPayload, type CoachLocalFileAttachment } from "./coachAttachmentPayload";\n' +
+  host
 for (const [before, after] of transforms) {
-  assert.equal(adaptedHost.split(before).length, 2, 'Coach startup adaptation boundary changed.');
-  adaptedHost = adaptedHost.replace(before, after);
+  assert.equal(adaptedHost.split(before).length, 2, 'Coach startup adaptation boundary changed.')
+  adaptedHost = adaptedHost.replace(before, after)
 }
 // Keep the native stop action available to touch users while a voice draft is typed.
 // Adapt source during packaging; preserve the upstream checkout and its onEnd cleanup.
-const voicePath = resolve(source, 'src/features/coach/CoachVoicePanel.tsx');
-const voice = await readFile(voicePath, 'utf8');
-assert.equal(sha256(voice), '1dc945460667c78d7ce73251a07ae3571fdedb642a39fbf4cf2544bb1e0d9e8c', 'Coach voice source changed; review end-control adaptation.');
-const conditionalExit = '{!canSubmit || lifecycle === "local" ? (\n                  <VoiceExitButton disabled={lifecycle === "ending"} onClick={onEnd} />\n                ) : null}';
-assert.equal(voice.split(conditionalExit).length, 2, 'Coach voice exit boundary changed.');
-const adaptedVoice = voice.replace(conditionalExit, '<VoiceExitButton disabled={lifecycle === "ending"} onClick={onEnd} />');
-const sessionPath = resolve(source, 'src/features/coach/CoachSession.tsx');
-const session = await readFile(sessionPath, 'utf8');
-assert.equal(sha256(session), 'd29ce1eb65e849112fa3132d3bed1efd95f60703ae9fda9440a92e404acb327e', 'Coach session source changed; review draft handoff.');
-const endBoundary = '  const endVoiceAndRestoreFocus = (): void => {\n';
-assert.equal(session.split(endBoundary).length, 2, 'Coach draft handoff boundary changed.');
+const voicePath = resolve(source, 'src/features/coach/CoachVoicePanel.tsx')
+const voice = await readFile(voicePath, 'utf8')
+assert.equal(
+  sha256(voice),
+  '1dc945460667c78d7ce73251a07ae3571fdedb642a39fbf4cf2544bb1e0d9e8c',
+  'Coach voice source changed; review end-control adaptation.',
+)
+const conditionalExit =
+  '{!canSubmit || lifecycle === "local" ? (\n                  <VoiceExitButton disabled={lifecycle === "ending"} onClick={onEnd} />\n                ) : null}'
+assert.equal(voice.split(conditionalExit).length, 2, 'Coach voice exit boundary changed.')
+const adaptedVoice = voice.replace(
+  conditionalExit,
+  '<VoiceExitButton disabled={lifecycle === "ending"} onClick={onEnd} />',
+)
+const sessionPath = resolve(source, 'src/features/coach/CoachSession.tsx')
+const session = await readFile(sessionPath, 'utf8')
+assert.equal(
+  sha256(session),
+  'd29ce1eb65e849112fa3132d3bed1efd95f60703ae9fda9440a92e404acb327e',
+  'Coach session source changed; review draft handoff.',
+)
+const endBoundary = '  const endVoiceAndRestoreFocus = (): void => {\n'
+assert.equal(session.split(endBoundary).length, 2, 'Coach draft handoff boundary changed.')
 // The Coach server decides when an answer needs the web, so the manual Web search toggle is
 // off for good: its saved draft positions are cleared and sends never request it.
-const searchToggle = '  const webSearchAvailable = !bookMode && coach.textProvider?.webSearch === true;\n';
-assert.equal(session.split(searchToggle).length, 2, 'Coach web search toggle boundary changed.');
-const adaptedSession = session.replace(endBoundary, endBoundary + `    if (coach.voice.lifecycle !== "local" && coach.voice.draft.trim()) {
+const searchToggle =
+  '  const webSearchAvailable = !bookMode && coach.textProvider?.webSearch === true;\n'
+assert.equal(session.split(searchToggle).length, 2, 'Coach web search toggle boundary changed.')
+const adaptedSession = session
+  .replace(
+    endBoundary,
+    endBoundary +
+      `    if (coach.voice.lifecycle !== "local" && coach.voice.draft.trim()) {
       const spokenDraft = coach.voice.draft;
       coach.setDraft(thread.id, draft.trim() && draft.trim() !== spokenDraft.trim()
         ? draft + "\\n\\n" + spokenDraft : spokenDraft);
     }
-`).replace(searchToggle, '  const webSearchAvailable = false;\n');
+`,
+  )
+  .replace(searchToggle, '  const webSearchAvailable = false;\n')
 // The pinned composer assumes at least 160px above it. Embedded landscape windows
 // can be shorter; overlay the composer within the viewport instead of clipping actions.
 // The question chooser needs room for its controls and about four results (480px).
-const composerPath = resolve(source, 'src/features/coach/CoachComposer.tsx');
-const composer = await readFile(composerPath, 'utf8');
-assert.equal(sha256(composer), '518036d0885590c905627efaff10631f4db850374389c1b650f735acaaf2757f', 'Coach composer source changed; review popover adaptation.');
+const composerPath = resolve(source, 'src/features/coach/CoachComposer.tsx')
+const composer = await readFile(composerPath, 'utf8')
+assert.equal(
+  sha256(composer),
+  '518036d0885590c905627efaff10631f4db850374389c1b650f735acaaf2757f',
+  'Coach composer source changed; review popover adaptation.',
+)
 // Overlaid, the chooser spans the whole composer so none of it (or the heading above) peeks out.
-let adaptedComposer = composer;
+let adaptedComposer = composer
 for (const [before, after] of [
-  ['        const desiredWidth = popover === "questions" ? 560 : 384;', `        const overlay = rect.top - 26 < (popover === "questions" ? 480 : 160);
-        const desiredWidth = popover === "questions" ? Math.max(560, overlay ? rect.width : 0) : 384;`],
-  ['          bottom: Math.max(viewportPadding, window.innerHeight - rect.top + 10),\n          maxHeight: Math.max(160, rect.top - 26),', `          bottom: overlay ? viewportPadding : Math.max(viewportPadding, window.innerHeight - rect.top + 10),
-          maxHeight: Math.max(0, overlay ? window.innerHeight - viewportPadding * 2 : rect.top - 26),`],
+  [
+    '        const desiredWidth = popover === "questions" ? 560 : 384;',
+    `        const overlay = rect.top - 26 < (popover === "questions" ? 480 : 160);
+        const desiredWidth = popover === "questions" ? Math.max(560, overlay ? rect.width : 0) : 384;`,
+  ],
+  [
+    '          bottom: Math.max(viewportPadding, window.innerHeight - rect.top + 10),\n          maxHeight: Math.max(160, rect.top - 26),',
+    `          bottom: overlay ? viewportPadding : Math.max(viewportPadding, window.innerHeight - rect.top + 10),
+          maxHeight: Math.max(0, overlay ? window.innerHeight - viewportPadding * 2 : rect.top - 26),`,
+  ],
   // The "+" menu keeps Add files and Attach question; web search is native (see CoachSession).
   ['    const webSearchExplanationId = `${id}-web-search-explanation`;\n', ''],
-  [`    const clearWebSearch = (): void => {
+  [
+    `    const clearWebSearch = (): void => {
       const input = richInputRef.current;
       const offset = input === null ? resolvedWebSearchOffset : readRichComposer(input).webSearchOffset;
       pendingTextareaCaretRef.current = { offset, focus: true };
@@ -166,8 +225,11 @@ for (const [before, after] of [
       closePopover(false);
     };
 
-`, ''],
-  [`            <button
+`,
+    '',
+  ],
+  [
+    `            <button
               type="button"
               role="menuitem"
               aria-disabled={webSearchAvailable ? undefined : "true"}
@@ -181,38 +243,71 @@ for (const [before, after] of [
             <span id={webSearchExplanationId} className="sr-only">
               Connect a search service to the local Coach server to enable web search.
             </span>
-`, ''],
+`,
+    '',
+  ],
 ]) {
-  assert.equal(adaptedComposer.split(before).length, 2, 'Coach composer adaptation boundary changed.');
-  adaptedComposer = adaptedComposer.replace(before, after);
+  assert.equal(
+    adaptedComposer.split(before).length,
+    2,
+    'Coach composer adaptation boundary changed.',
+  )
+  adaptedComposer = adaptedComposer.replace(before, after)
 }
-const appPath = resolve(source, 'src/App.tsx');
-let adaptedApp = await readFile(appPath, 'utf8');
-assert.equal(sha256(adaptedApp), '379f6af9d2a55c59d2891d6001e424b1b3ae9fb12f27b8af2cf3f74362363c8b', 'Coach app source changed; review direct-entry adaptation.');
+const appPath = resolve(source, 'src/App.tsx')
+let adaptedApp = await readFile(appPath, 'utf8')
+assert.equal(
+  sha256(adaptedApp),
+  '379f6af9d2a55c59d2891d6001e424b1b3ae9fb12f27b8af2cf3f74362363c8b',
+  'Coach app source changed; review direct-entry adaptation.',
+)
 for (const [before, after] of [
-  ['const [view, setView] = useState<ViewName>("practice");', 'const [view, setView] = useState<ViewName>(() => new URLSearchParams(window.location.search).get("view") === "coach" ? "coach" : "practice");'],
-  ['const [coachFeatureRequested, setCoachFeatureRequested] = useState(false);', 'const [coachFeatureRequested, setCoachFeatureRequested] = useState(view === "coach");'],
+  [
+    'const [view, setView] = useState<ViewName>("practice");',
+    'const [view, setView] = useState<ViewName>(() => new URLSearchParams(window.location.search).get("view") === "coach" ? "coach" : "practice");',
+  ],
+  [
+    'const [coachFeatureRequested, setCoachFeatureRequested] = useState(false);',
+    'const [coachFeatureRequested, setCoachFeatureRequested] = useState(view === "coach");',
+  ],
   // The workspace serves the same logo under the Resume Builder; /assets/ is not served.
-  ['src="/assets/brand/wsp-logo-reverse.svg"', 'src="/resume-builder/assets/brand/wsp-logo-reverse.svg"'],
+  [
+    'src="/assets/brand/wsp-logo-reverse.svg"',
+    'src="/resume-builder/assets/brand/wsp-logo-reverse.svg"',
+  ],
 ]) {
-  assert.equal(adaptedApp.split(before).length, 2, 'Coach direct-entry boundary changed.');
-  adaptedApp = adaptedApp.replace(before, after);
+  assert.equal(adaptedApp.split(before).length, 2, 'Coach direct-entry boundary changed.')
+  adaptedApp = adaptedApp.replace(before, after)
 }
 // Only revision metadata survives for the existing no-match protocol: no PDFs,
 // passages, notes, retrieval index, or claims that Books are available.
-const knowledgeBytes = await readFile(resolve(root, 'runtime/coach/src/data/bookKnowledge.generated.json'));
-assert.equal(sha256(knowledgeBytes), 'a77ae225fda8c6d8c2a06f4fac27487124d873ad17ad02b6c6f1d16084f0e3ac');
-const authority = bookKnowledgeAuthority(JSON.parse(knowledgeBytes));
-assert(authority);
-const packsPath = resolve(source, 'src/features/books/embeddedBookPacks.ts');
-let packs = await readFile(packsPath, 'utf8');
-assert.equal(sha256(packs), '1fd2aab7c46a07969961d8c5b389a481645e3e8c332d10abdb1d274a0b2dfaf4');
-packs = packs.replace('return bookKnowledgeAuthority(readKnowledgePayload());', `return ${JSON.stringify(authority)} as const;`)
-  .replace('export async function embeddedBookGrounding(queryValue: string): Promise<BookGroundingResult | null> {',
-    'export async function embeddedBookGrounding(queryValue: string): Promise<BookGroundingResult | null> {\n  return validateBookGroundingResult({ schemaVersion: 1, status: "no_match", authority: embeddedBookKnowledgeAuthority(), primaryNotes: [], passages: [] });');
-await writeFile(resolve(root, 'coach/book-authority.json'), JSON.stringify(authority, null, 2) + '\n');
+const knowledgeBytes = await readFile(
+  resolve(root, 'runtime/coach/src/data/bookKnowledge.generated.json'),
+)
+assert.equal(
+  sha256(knowledgeBytes),
+  'a77ae225fda8c6d8c2a06f4fac27487124d873ad17ad02b6c6f1d16084f0e3ac',
+)
+const authority = bookKnowledgeAuthority(JSON.parse(knowledgeBytes))
+assert(authority)
+const packsPath = resolve(source, 'src/features/books/embeddedBookPacks.ts')
+let packs = await readFile(packsPath, 'utf8')
+assert.equal(sha256(packs), '1fd2aab7c46a07969961d8c5b389a481645e3e8c332d10abdb1d274a0b2dfaf4')
+packs = packs
+  .replace(
+    'return bookKnowledgeAuthority(readKnowledgePayload());',
+    `return ${JSON.stringify(authority)} as const;`,
+  )
+  .replace(
+    'export async function embeddedBookGrounding(queryValue: string): Promise<BookGroundingResult | null> {',
+    'export async function embeddedBookGrounding(queryValue: string): Promise<BookGroundingResult | null> {\n  return validateBookGroundingResult({ schemaVersion: 1, status: "no_match", authority: embeddedBookKnowledgeAuthority(), primaryNotes: [], passages: [] });',
+  )
+await writeFile(
+  resolve(root, 'coach/book-authority.json'),
+  JSON.stringify(authority, null, 2) + '\n',
+)
 // The Coach uses only the main Question Bank: its own corpus files are swapped for generated ones.
-const questionData = await coachQuestionData(root);
+const questionData = await coachQuestionData(root)
 // The question chooser lists questions in the app's order (topic, then number, as questions.json
 // is). Section and Difficulty narrow the list before its limit; a search shows the ranked matches,
 // then every question whose number starts with, or whose prompt contains, what was typed.
@@ -235,10 +330,18 @@ const chooserBoundary = `    const sections = useMemo(() => {
         && (difficultyFilter.length === 0 || question.difficulty === difficultyFilter)
       )).slice(0, 20);
     }, [difficultyFilter, questionSearch, repository, sectionFilter]);
-`;
-assert.equal(adaptedComposer.split(chooserBoundary).length, 2, 'Coach question chooser boundary changed.');
-const topics = JSON.stringify([...new Set(questionData['questions.json'].map(({ section }) => section))]);
-adaptedComposer = adaptedComposer.replace(chooserBoundary, () => `    const orderedQuestions = useMemo(() => {
+`
+assert.equal(
+  adaptedComposer.split(chooserBoundary).length,
+  2,
+  'Coach question chooser boundary changed.',
+)
+const topics = JSON.stringify([
+  ...new Set(questionData['questions.json'].map(({ section }) => section)),
+])
+adaptedComposer = adaptedComposer.replace(
+  chooserBoundary,
+  () => `    const orderedQuestions = useMemo(() => {
       const topics = ${topics};
       return repository === undefined ? [] : repository.list().sort((left, right) => (
         topics.indexOf(left.section) - topics.indexOf(right.section)
@@ -282,118 +385,247 @@ adaptedComposer = adaptedComposer.replace(chooserBoundary, () => `    const orde
       document.addEventListener("wsp-coach-open-chooser", open);
       return () => document.removeEventListener("wsp-coach-open-chooser", open);
     }, [attachmentsEnabled]);
-`);
+`,
+)
 for (const [before, after] of [
   // Fits the search field at 320px.
-  ['placeholder={t("coach.composer.searchPlaceholder")}', 'placeholder="ID, concept, topic or question"'],
-  ['{questionResults.length === 0 ? <p role="status">{t("coach.composer.noQuestions")}</p> : (',
+  [
+    'placeholder={t("coach.composer.searchPlaceholder")}',
+    'placeholder="ID, concept, topic or question"',
+  ],
+  [
+    '{questionResults.length === 0 ? <p role="status">{t("coach.composer.noQuestions")}</p> : (',
     `{questionResults.total > questionResults.length ? <p className="coach-question-chooser-cap">Showing {questionResults.length.toLocaleString("en-US")} of {questionResults.total.toLocaleString("en-US")}. Pick a section or search to narrow it.</p> : null}
-              {questionResults.length === 0 ? <p role="status">{t("coach.composer.noQuestions")}</p> : (`],
+              {questionResults.length === 0 ? <p role="status">{t("coach.composer.noQuestions")}</p> : (`,
+  ],
 ]) {
-  assert.equal(adaptedComposer.split(before).length, 2, 'Coach question chooser boundary changed.');
-  adaptedComposer = adaptedComposer.replace(before, () => after);
+  assert.equal(adaptedComposer.split(before).length, 2, 'Coach question chooser boundary changed.')
+  adaptedComposer = adaptedComposer.replace(before, () => after)
 }
-const { catalogVersion } = questionData['questionBankManifest.generated.json'];
-const [first] = questionData['questions.json'];
-const total = questionData['questions.json'].length.toLocaleString('en-US');
-const oldFirstQuestion = 'Describe the three financial statements and what each one tells you?';
+const { catalogVersion } = questionData['questionBankManifest.generated.json']
+const [first] = questionData['questions.json']
+const total = questionData['questions.json'].length.toLocaleString('en-US')
+const oldFirstQuestion = 'Describe the three financial statements and what each one tells you?'
 // The render-failure page quotes the first question.
-const mountPath = resolve(source, 'src/mountApp.tsx');
-const mount = await readFile(mountPath, 'utf8');
-assert.equal(sha256(mount), '2318ff2e8d6938ba7fe1566a45eff461bc332584ec368be0da0afae5deaf006d', 'Coach recovery source changed; review question adaptation.');
-assert.equal(mount.split(oldFirstQuestion).length, 2, 'Coach recovery question boundary changed.');
-const retrieverPath = resolve(source, 'src/services/bankQuestionRetriever.js');
-const retriever = await readFile(retrieverPath, 'utf8');
-assert.equal(retriever.split(RETRIEVER_ID_SEARCH[0]).length, 2, 'Coach question ID search boundary changed.');
+const mountPath = resolve(source, 'src/mountApp.tsx')
+const mount = await readFile(mountPath, 'utf8')
+assert.equal(
+  sha256(mount),
+  '2318ff2e8d6938ba7fe1566a45eff461bc332584ec368be0da0afae5deaf006d',
+  'Coach recovery source changed; review question adaptation.',
+)
+assert.equal(mount.split(oldFirstQuestion).length, 2, 'Coach recovery question boundary changed.')
+const retrieverPath = resolve(source, 'src/services/bankQuestionRetriever.js')
+const retriever = await readFile(retrieverPath, 'utf8')
+assert.equal(
+  retriever.split(RETRIEVER_ID_SEARCH[0]).length,
+  2,
+  'Coach question ID search boundary changed.',
+)
 // Regenerate replaces the answer in place: the new answer streams as the next version of the one
 // it replaces (the old one stays behind the version arrows) instead of below it.
-const transcriptPath = resolve(source, 'src/features/coach/CoachTranscript.tsx');
-const transcript = await readFile(transcriptPath, 'utf8');
-assert.equal(sha256(transcript), '3f3e26433aa1957cbbe69e9c8e54c0290c29ce68af61a9acca36512fe8d078a4', 'Coach transcript source changed; review regenerate adaptation.');
+const transcriptPath = resolve(source, 'src/features/coach/CoachTranscript.tsx')
+const transcript = await readFile(transcriptPath, 'utf8')
+assert.equal(
+  sha256(transcript),
+  '3f3e26433aa1957cbbe69e9c8e54c0290c29ce68af61a9acca36512fe8d078a4',
+  'Coach transcript source changed; review regenerate adaptation.',
+)
 // Each version is its own message, so copy/share feedback never carries over to the next one.
-let adaptedTranscript = transcript;
+let adaptedTranscript = transcript
 for (const [before, after] of [
-  ['        && message.status === "complete"\n', '        && ["complete", "sending", "streaming"].includes(message.status)\n'],
-  ['                  <CoachMessage\n', '                  <CoachMessage\n                    key={message.id}\n'],
+  [
+    '        && message.status === "complete"\n',
+    '        && ["complete", "sending", "streaming"].includes(message.status)\n',
+  ],
+  [
+    '                  <CoachMessage\n',
+    '                  <CoachMessage\n                    key={message.id}\n',
+  ],
 ]) {
-  assert.equal(adaptedTranscript.split(before).length, 2, 'Coach regenerate boundary changed.');
-  adaptedTranscript = adaptedTranscript.replace(before, after);
+  assert.equal(adaptedTranscript.split(before).length, 2, 'Coach regenerate boundary changed.')
+  adaptedTranscript = adaptedTranscript.replace(before, after)
 }
 // Copy (table, response, Share's fallback) falls back to the selection copy when the browser or its
 // embedder denies clipboard permission, and gives focus back to the button that copied.
-const clipboardPath = resolve(source, 'src/features/coach/coachClipboard.ts');
-let adaptedClipboard = await readFile(clipboardPath, 'utf8');
-assert.equal(sha256(adaptedClipboard), '0395d70ee37d09720eac182a36f27bbfe1b5a0defc966082453442df4ef3265a', 'Coach clipboard source changed; review copy fallback.');
+const clipboardPath = resolve(source, 'src/features/coach/coachClipboard.ts')
+let adaptedClipboard = await readFile(clipboardPath, 'utf8')
+assert.equal(
+  sha256(adaptedClipboard),
+  '0395d70ee37d09720eac182a36f27bbfe1b5a0defc966082453442df4ef3265a',
+  'Coach clipboard source changed; review copy fallback.',
+)
 for (const [before, after] of [
-  ['    await navigator.clipboard.writeText(text);\n    return;\n',
-    '    if (await navigator.clipboard.writeText(text).then(() => true, () => false)) return;\n'],
-  ['  const field = document.createElement("textarea");\n',
-    '  const focused = document.activeElement as HTMLElement | null;\n  const field = document.createElement("textarea");\n'],
+  [
+    '    await navigator.clipboard.writeText(text);\n    return;\n',
+    '    if (await navigator.clipboard.writeText(text).then(() => true, () => false)) return;\n',
+  ],
+  [
+    '  const field = document.createElement("textarea");\n',
+    '  const focused = document.activeElement as HTMLElement | null;\n  const field = document.createElement("textarea");\n',
+  ],
   ['  field.remove();\n', '  field.remove();\n  focused?.focus({ preventScroll: true });\n'],
 ]) {
-  assert.equal(adaptedClipboard.split(before).length, 2, 'Coach clipboard boundary changed.');
-  adaptedClipboard = adaptedClipboard.replace(before, after);
+  assert.equal(adaptedClipboard.split(before).length, 2, 'Coach clipboard boundary changed.')
+  adaptedClipboard = adaptedClipboard.replace(before, after)
 }
 // The product never shortens Wall Street Prep: every visible "WSP" in the Coach's text is spelled
 // out. Book titles used as data contracts (bookContracts.ts and their checks) are not text and stay.
-const fullName = text => text.replace(/\bWSP\b/g, 'Wall Street Prep');
-const catalogPaths = ['en', 'es', 'fr', 'pt-BR'].map(locale => resolve(source, `src/i18n/catalogs/${locale}.json`));
-const catalogs = await Promise.all(catalogPaths.map(path => readFile(path, 'utf8')));
-assert(catalogs.every(text => (text.match(/\bWSP\b/g) ?? []).length === 7), 'Coach catalog names changed; review the full name.');
-const sourceRowPath = resolve(source, 'src/features/coach/CoachBookSourceRow.tsx');
-const sourceRow = await readFile(sourceRowPath, 'utf8');
-assert.equal(sourceRow.split('`WSP ${bookTitle}`').length, 2, 'Coach book source title changed.');
-const named = [...catalogPaths.map((path, i) => [path, fullName(catalogs[i])]),
-  [sourceRowPath, sourceRow.replace('`WSP ${bookTitle}`', '`Wall Street Prep ${bookTitle}`')]];
-const replacements = new Map([...named, [hostPath, adaptedHost], [voicePath, adaptedVoice], [sessionPath, adaptedSession], [transcriptPath, adaptedTranscript], [clipboardPath, adaptedClipboard],
-  [composerPath, adaptedComposer], [appPath, adaptedApp], [packsPath, packs],
+const fullName = (text) => text.replace(/\bWSP\b/g, 'Wall Street Prep')
+const catalogPaths = ['en', 'es', 'fr', 'pt-BR'].map((locale) =>
+  resolve(source, `src/i18n/catalogs/${locale}.json`),
+)
+const catalogs = await Promise.all(catalogPaths.map((path) => readFile(path, 'utf8')))
+assert(
+  catalogs.every((text) => (text.match(/\bWSP\b/g) ?? []).length === 7),
+  'Coach catalog names changed; review the full name.',
+)
+const sourceRowPath = resolve(source, 'src/features/coach/CoachBookSourceRow.tsx')
+const sourceRow = await readFile(sourceRowPath, 'utf8')
+assert.equal(sourceRow.split('`WSP ${bookTitle}`').length, 2, 'Coach book source title changed.')
+const named = [
+  ...catalogPaths.map((path, i) => [path, fullName(catalogs[i])]),
+  [sourceRowPath, sourceRow.replace('`WSP ${bookTitle}`', '`Wall Street Prep ${bookTitle}`')],
+]
+const replacements = new Map([
+  ...named,
+  [hostPath, adaptedHost],
+  [voicePath, adaptedVoice],
+  [sessionPath, adaptedSession],
+  [transcriptPath, adaptedTranscript],
+  [clipboardPath, adaptedClipboard],
+  [composerPath, adaptedComposer],
+  [appPath, adaptedApp],
+  [packsPath, packs],
   [mountPath, mount.replace(oldFirstQuestion, () => `{${JSON.stringify(first.question)}}`)],
   [retrieverPath, retriever.replace(...RETRIEVER_ID_SEARCH)],
-  ...Object.entries(questionData).map(([name, value]) => [resolve(source, 'src/data', name), JSON.stringify(value)])]);
-const replaced = new Set();
-const { build } = await import(pathToFileURL(resolve(source, 'node_modules/vite/dist/node/index.js')).href);
-const outDir = await mkdtemp(resolve(tmpdir(), 'wsp-coach-no-books-'));
-let moduleSource;
+  ...Object.entries(questionData).map(([name, value]) => [
+    resolve(source, 'src/data', name),
+    JSON.stringify(value),
+  ]),
+])
+const replaced = new Set()
+const { build } = await import(
+  pathToFileURL(resolve(source, 'node_modules/vite/dist/node/index.js')).href
+)
+const outDir = await mkdtemp(resolve(tmpdir(), 'wsp-coach-no-books-'))
+let moduleSource
 try {
   // The runner config loader writes no temporary file into the upstream checkout.
-  await build({ root: source, configFile: resolve(source, 'vite.config.ts'), configLoader: 'runner', base: './', publicDir: false,
-    plugins: [{ name: 'coach-adaptations', enforce: 'pre', transform(code, id) { if (!replacements.has(id)) return null; replaced.add(id); return replacements.get(id); } }],
+  await build({
+    root: source,
+    configFile: resolve(source, 'vite.config.ts'),
+    configLoader: 'runner',
+    base: './',
+    publicDir: false,
+    plugins: [
+      {
+        name: 'coach-adaptations',
+        enforce: 'pre',
+        transform(code, id) {
+          if (!replacements.has(id)) return null
+          replaced.add(id)
+          return replacements.get(id)
+        },
+      },
+    ],
     define: { __REPORT_CATALOG_VERSION__: JSON.stringify(catalogVersion) },
-    build: { outDir, emptyOutDir: true, cssCodeSplit: false, assetsInlineLimit: Number.MAX_SAFE_INTEGER,
-      modulePreload: false, rolldownOptions: { output: { codeSplitting: false } } },
-  });
-  assert.deepEqual([...replaced].sort(), [...replacements.keys()].sort(), 'Every Coach adaptation and question file must be replaced.');
-  const built = await readFile(resolve(outDir, 'index.html'), 'utf8');
-  const entry = built.match(/<script\s+type="module"[^>]*\ssrc="([^"]+)"[^>]*><\/script>/);
-  assert(entry, 'Missing rebuilt Coach entry');
-  moduleSource = await readFile(resolve(outDir, entry[1]), 'utf8');
-} finally { await rm(outDir, { recursive: true, force: true }); }
-let leanInput = input.replace(publication, '');
-const moduleTag = /<script type="module">[\s\S]*?<\/script>/g;
-assert.equal([...leanInput.matchAll(moduleTag)].length, 1);
-leanInput = leanInput.replace(moduleTag, () => `<script type="module">${moduleSource.replace(/<\/script/gi, '<\\/script')}</script>`);
+    build: {
+      outDir,
+      emptyOutDir: true,
+      cssCodeSplit: false,
+      assetsInlineLimit: Number.MAX_SAFE_INTEGER,
+      modulePreload: false,
+      rolldownOptions: { output: { codeSplitting: false } },
+    },
+  })
+  assert.deepEqual(
+    [...replaced].sort(),
+    [...replacements.keys()].sort(),
+    'Every Coach adaptation and question file must be replaced.',
+  )
+  const built = await readFile(resolve(outDir, 'index.html'), 'utf8')
+  const entry = built.match(/<script\s+type="module"[^>]*\ssrc="([^"]+)"[^>]*><\/script>/)
+  assert(entry, 'Missing rebuilt Coach entry')
+  moduleSource = await readFile(resolve(outDir, entry[1]), 'utf8')
+} finally {
+  await rm(outDir, { recursive: true, force: true })
+}
+let leanInput = input.replace(publication, '')
+const moduleTag = /<script type="module">[\s\S]*?<\/script>/g
+assert.equal([...leanInput.matchAll(moduleTag)].length, 1)
+leanInput = leanInput.replace(
+  moduleTag,
+  () => `<script type="module">${moduleSource.replace(/<\/script/gi, '<\\/script')}</script>`,
+)
 // The static loading preview shows the first question and the count of the bank the Coach now uses.
 for (const [before, after] of [
   ['1 of 3,721 ready', `1 of ${total} ready`],
-  ['<span>Accounting</span><span>Easy</span><span>Preview / 3,721</span>', `<span>${first.section}</span><span>${first.difficulty}</span><span>Preview / ${total}</span>`],
+  [
+    '<span>Accounting</span><span>Easy</span><span>Preview / 3,721</span>',
+    `<span>${first.section}</span><span>${first.difficulty}</span><span>Preview / ${total}</span>`,
+  ],
   ['data-bootstrap-question-id="A1.1"', `data-bootstrap-question-id="${first.id}"`],
   ['<h2 data-font-role="mono">A1.1</h2>', `<h2 data-font-role="mono">${first.id}</h2>`],
   [oldFirstQuestion, first.question.replace(/&/g, '&amp;').replace(/</g, '&lt;')],
   ['Ask Coach about A1.1', `Ask Coach about ${first.id}`],
-  ['"More actions for A1.1" title="More actions for A1.1"', `"More actions for ${first.id}" title="More actions for ${first.id}"`],
+  [
+    '"More actions for A1.1" title="More actions for A1.1"',
+    `"More actions for ${first.id}" title="More actions for ${first.id}"`,
+  ],
 ]) {
-  assert.equal(leanInput.split(before).length, 2, 'Coach loading preview boundary changed.');
-  leanInput = leanInput.replace(before, () => after);
+  assert.equal(leanInput.split(before).length, 2, 'Coach loading preview boundary changed.')
+  leanInput = leanInput.replace(before, () => after)
 }
-const scriptHashes = [...leanInput.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
-  .map(([, script]) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`);
-leanInput = leanInput.replace(/script-src 'self' blob:[^;]+/, `script-src 'self' blob: ${scriptHashes.join(' ')}`);
-assert(!/globalThis\.__WSP_(?:EMBEDDED_BOOKS|EMBEDDED_BOOK_PACKS|BOOK_KNOWLEDGE)__ =/.test(leanInput), 'All Books payloads must be excluded.');
-const output = leanInput.replace(/<script\b/, '<script src="/coach/embedded.js"></script><script')
-  .replace('</head>', '<link rel="stylesheet" href="/coach/embedded.css"></head>');
-assert.notEqual(output, input);
-await mkdir(resolve(root, 'coach'), { recursive: true });
-await writeFile(resolve(root, 'coach/index.html'), output);
-for (const name of SERVER_FILES) await writeFile(resolve(root, 'runtime/coach/src/data', name), serializeGeneratedJson(questionData[name]));
-await writeFile(resolve(root, 'coach/provenance.json'), JSON.stringify({ source: basename(source), revision: 'e99e7d79a6f07fd5727017e08e7309968c20a5ad', sourceSha256: expected, packagedSha256: sha256(output), bytes: Buffer.byteLength(output), questionCatalogVersion: catalogVersion, evidence: 'output/playwright/plasma-merge-4194/HANDOFF.md', includes: ['original Coach engine and single microphone pipeline', `main question bank (${total})`], excludes: ["the Coach's own question corpus", 'Books PDFs, packs and knowledge payload', 'private credential variant', 'browser storage', 'server secrets'] }, null, 2) + '\n');
-console.log(`Packaged verified keyless Coach release (${(Buffer.byteLength(output) / 1048576).toFixed(1)} MiB).`);
+const scriptHashes = [...leanInput.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(
+  ([, script]) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`,
+)
+leanInput = leanInput.replace(
+  /script-src 'self' blob:[^;]+/,
+  `script-src 'self' blob: ${scriptHashes.join(' ')}`,
+)
+assert(
+  !/globalThis\.__WSP_(?:EMBEDDED_BOOKS|EMBEDDED_BOOK_PACKS|BOOK_KNOWLEDGE)__ =/.test(leanInput),
+  'All Books payloads must be excluded.',
+)
+const output = leanInput
+  .replace(/<script\b/, '<script src="/coach/embedded.js"></script><script')
+  .replace('</head>', '<link rel="stylesheet" href="/coach/embedded.css"></head>')
+assert.notEqual(output, input)
+await mkdir(resolve(root, 'coach'), { recursive: true })
+await writeFile(resolve(root, 'coach/index.html'), output)
+for (const name of SERVER_FILES)
+  await writeFile(
+    resolve(root, 'runtime/coach/src/data', name),
+    serializeGeneratedJson(questionData[name]),
+  )
+await writeFile(
+  resolve(root, 'coach/provenance.json'),
+  JSON.stringify(
+    {
+      source: basename(source),
+      revision: 'e99e7d79a6f07fd5727017e08e7309968c20a5ad',
+      sourceSha256: expected,
+      packagedSha256: sha256(output),
+      bytes: Buffer.byteLength(output),
+      questionCatalogVersion: catalogVersion,
+      evidence: 'output/playwright/plasma-merge-4194/HANDOFF.md',
+      includes: [
+        'original Coach engine and single microphone pipeline',
+        `main question bank (${total})`,
+      ],
+      excludes: [
+        "the Coach's own question corpus",
+        'Books PDFs, packs and knowledge payload',
+        'private credential variant',
+        'browser storage',
+        'server secrets',
+      ],
+    },
+    null,
+    2,
+  ) + '\n',
+)
+console.log(
+  `Packaged verified keyless Coach release (${(Buffer.byteLength(output) / 1048576).toFixed(1)} MiB).`,
+)

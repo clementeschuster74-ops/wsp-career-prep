@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 
 npm run typecheck
 npm run lint
+npm run format:check
 node_modules/.bin/vitest run --maxWorkers=1
 npm run build # includes the bundle budget
 npm run build:api

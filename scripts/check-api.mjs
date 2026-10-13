@@ -4,7 +4,11 @@ import { once } from 'node:events'
 import { readdir } from 'node:fs/promises'
 
 // The API serves no public/ files; scripts/build-api.mjs sets publicDir: false.
-assert.deepEqual((await readdir('dist-api')).sort(), ['assets', 'server.mjs'], 'dist-api holds only the server and its chunks')
+assert.deepEqual(
+  (await readdir('dist-api')).sort(),
+  ['assets', 'server.mjs'],
+  'dist-api holds only the server and its chunks',
+)
 
 // Every child has an allowlisted environment and synthetic transport, never inherited provider keys.
 const environment = {
