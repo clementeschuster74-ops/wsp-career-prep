@@ -53,8 +53,8 @@ Six-item sidebar (`src/data/nav.ts`), with New conversation, Search, Pinned and 
 - **Questions**: browse questions by topic in "Your list" (the role's always- and usually-asked
   questions; Comprehensive depth adds sometimes-asked), "All questions", My questions and Sets;
   filters, Weak / Starred / Mastered, drill any question.
-- **AI Coach**: one AI workspace with a Chat | Sessions switch: Chat (open coaching) and Sessions,
-  which starts a Study session (tutored concept sessions) or a Mock interview (realistic, no
+- **AI Coach**: one AI workspace with a Chat | Study switch: Chat (open coaching) and Study, whose
+  picker starts a Study session (tutored concept sessions) or a Mock interview (realistic, no
   coaching until the end).
 - **Resume Builder**, **Networking**: embedded modules for the rest of recruiting.
 - **Books**: an empty library in this release.
@@ -70,7 +70,7 @@ always available.
 - Progress, conversations and interviews live in the browser (`localStorage`; Coach chats in
   IndexedDB); no sign-in yet. Accounts, a database and access control are future work.
 - AI (DeepSeek for all text AI: scoring, tutoring, mocks, the study plan, the Coach and Resume AI;
-  OpenAI GPT-Live for live voice; ElevenLabs for the interviewer's voice in drills; Gemini for
+  OpenAI GPT-Live for live voice; ElevenLabs for spoken replies in drills and mock setup; Gemini for
   Resume dictation and job search; Brave for Coach web search) uses keys held on the server only;
   live-voice audio streams from the browser straight to OpenAI. Whether to keep ElevenLabs and
   Gemini is an open decision (`docs/adr/0001-gemini-and-elevenlabs.md`). Without keys the app falls
@@ -79,8 +79,8 @@ always available.
   relationships never change.
 - Locked meanings: Mastered, Starred and Weak are the student's own tags, never derived from or
   changing the score (drills set it; Progress reports it); Flag is for reporting a problem.
-- Scores are out of 10. Taught answers are capped at 4/10. A weak spot is a concept missed in 2+
-  questions, needed taught, or left shaky in a study session.
+- Scores are out of 10. Taught answers are capped at 4/10. A weak spot is a concept that fell short
+  in 2+ questions, needed teaching, or was left shaky in a study session.
 - Distributed as a standalone HTML file and as a combined workspace hosted on Render.
 - Open decisions: Wealth Management role; behavioral answers as advice vs first-person samples;
   Progress trend; resume-based mock questions; past drill attempts per question.
