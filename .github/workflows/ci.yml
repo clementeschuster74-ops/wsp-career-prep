@@ -30,44 +30,5 @@ jobs:
           cache: pip
           cache-dependency-path: runtime/resume/requirements.txt
       - run: npm ci
-      - name: Typecheck
-        run: npm run typecheck
-      - name: Lint files changed since 57b62a8
-        run: git diff --name-only --diff-filter=d 57b62a8 HEAD -- '*.js' '*.mjs' '*.ts' '*.tsx' | xargs -r node_modules/.bin/oxlint
-      - name: Unit tests
-        run: node_modules/.bin/vitest run --maxWorkers=1
-      - name: Build (includes bundle budget)
-        run: npm run build
-      - name: Build API
-        run: npm run build:api
-      - name: Standalone HTML (the Dockerfile builds it too)
-        run: npm run build:single
-      - name: Runtime manifest hashes match the packaged files
-        run: >-
-          node -e "const {createHash} = require('node:crypto'), {readFileSync} = require('node:fs');
-          const stale = require('./runtime/manifest.json').files.filter((f) => createHash('sha256').update(readFileSync('runtime/' + f.path)).digest('hex') !== f.packagedSha256);
-          if (stale.length) { console.error('Stale packagedSha256:', stale.map((f) => f.path)); process.exit(1) }"
-      - name: API boundaries
-        run: node scripts/check-api.mjs
-      - name: I1 question data unchanged
-        run: git diff --exit-code 5557a7c -- src/data/questions/ src/data/variants/
-      - name: Whitespace
-        run: git diff --check 57b62a8 HEAD
-      - name: Gateway tests (need dist)
-        run: python -m unittest discover -s resume-builder -p 'test_*.py'
-      - name: Coach runtime checks
-        run: |
-          node runtime/coach/scripts/check-provider-guards.mjs
-          node runtime/coach/scripts/check-native-search.mjs
-          node runtime/coach/scripts/check-student-context.mjs
-      - name: Assemble Resume runtime as the Dockerfile does
-        run: |
-          cp -R resume-builder/app/. runtime/resume/
-          cp resume-builder/embedded.css resume-builder/embedded.mjs runtime/resume/
-          python -m pip install -r runtime/resume/requirements.txt
-      - name: Resume runtime offline tests
-        working-directory: runtime/resume
-        run: npm run test:offline
-      - name: Audit production dependencies
-        # One high advisory (source-map-js, GHSA-68fv-2mgg-jv7q) is open today; fail on anything worse.
-        run: npm audit --omit=dev --audit-level=critical
+      - run: python -m pip install -r runtime/resume/requirements.txt
+      - run: npm run check
