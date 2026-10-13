@@ -367,6 +367,10 @@ html[data-embedded-host="coach"] .coach-response-menu {
   top: calc(100% + 6px);
   bottom: auto;
 }
+html[data-embedded-host="coach"] .coach-response-menu[data-wsp-above] {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
 /* The native response menu has edition-specific blue colors; use the same
    neutral surfaces as the attachment and history menus in this workspace. */
 html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog, .book-passage-answer) .coach-response-menu {

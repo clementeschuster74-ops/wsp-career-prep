@@ -1,5 +1,5 @@
 import { sessionReply } from '../src/data/aiReplies.js'
-import { askDeepSeekJson, data, transcript, type Turn } from './deepseek.js'
+import { askDeepSeekJson, data, DEEPSEEK_MODELS, transcript, type Turn } from './deepseek.js'
 
 // A study session: a Socratic tutor that works through the session's concepts one at a time. Each
 // turn it replies, says which concept it's on, and marks a concept understood or shaky once its
@@ -12,8 +12,9 @@ export type SessionRequest = {
   lesson: { title: string; intro: string }
   syllabus: SyllabusItem[]
   status: Record<string, Status>
-  // The concept being taught now, or null to begin.
+  // The concept being taught now, or null to begin, and how many replies the tutor has spent on it.
   current: string | null
+  onCurrent?: number
   // A concept to start with (from Focus Areas), even if it isn't in the syllabus.
   focus: SyllabusItem | null
   // What the student's drills show about each concept, and the drill the session came from.
@@ -40,8 +41,10 @@ const TUTOR = `You are a patient, sharp finance tutor coaching a candidate for i
 
 How a session goes:
 - It opens by agreeing on where to start. You say what the session covers and what you know from their drills, suggest a starting point, and ask how they want to go. Then you follow their choice: their weak spots first, the whole session from the top, or something specific they ask for.
-- Work through the session's concepts in order (or in the order you agreed), one at a time. Stay on the current concept until the student can explain it in their own words.
-- When you think they have it, ask ONE quick check question on that concept. Then mark it: "understood" only if they answered the check correctly AND gave the reasoning in their own words, without you giving it to them; "shaky" if they needed you to explain it or still can't say it. A bare answer ("December", "yeah", "makes sense") isn't enough: ask for the why once, and if you end up supplying the reasoning yourself, it's shaky. Either way, move on to the next concept that isn't understood (say so in a short line, like "Good. Next, let's look at...").
+- Work through the session's concepts in order (or in the order you agreed), one at a time. Stay on the current concept until the student can explain it in their own words, but don't keep probing: once they've answered a question or two on it correctly in their own words, ask the check. By your fourth reply on a concept, ask the check if you haven't; mark the concept as soon as they answer it.
+- Never ask a question you've already asked in this conversation. If they didn't get it, come at it from a different angle.
+- If they reply with filler instead of content ("ok", "yeah", "sure", "makes sense"), don't ask again: explain the idea in two or three sentences and make your next question the quick check, kept easy and concrete. If the check gets filler too, mark the concept shaky and move on.
+- When you think they have it, ask ONE quick check question on that concept. Then mark it: "understood" only if they answered the check correctly AND gave the reasoning in their own words, without you giving it to them; "shaky" if at any point on this concept you had to correct them or explain the idea (even if they then answer the check well), or they still can't say it. A bare answer ("December", "yeah", "makes sense") isn't enough: ask for the why once, and if you end up supplying the reasoning yourself, it's shaky. Either way, move on to the next concept in order, never skipping one, even if you touched on it in passing (say so in a short line, like "Good. Next, let's look at...").
 - If the student asks about something outside the session, answer briefly and come back.
 - When every concept is marked, wrap up: name what they've got, and suggest testing themselves with a drill (from Progress or Questions). Then keep helping if they ask more.
 - Treat speech-to-text quirks ("EBIT DA", "D and A") as what they obviously mean.
@@ -61,6 +64,7 @@ export async function sessionTurn(req: SessionRequest) {
     )
     .join('\n')
   const opening = !req.text.trim()
+  const asked = req.history.flatMap((t) => (t.from === 'coach' && lastQuestion(t.text)) || [])
   const title = (id: string) => items.find((s) => s.id === id)?.title ?? id
   const record = (req.record ?? [])
     .map((r) =>
@@ -103,10 +107,10 @@ export async function sessionTurn(req: SessionRequest) {
 3. Ask how they want to go: suggest starting where the session opens: the concept they came from a drill for, otherwise the first concept not yet understood, say you'll give the weak spots extra time when you reach them, and invite anything specific they'd like to focus on.
 Under 90 words. Set current to that starting concept.`
 
-  return askDeepSeekJson<{
+  const out = await askDeepSeekJson<{
     reply: string
     current: string
-    updates: { concept: string; status: Status }[]
+    updates: { concept: string; status: Status; explained: boolean }[]
   }>(
     TUTOR,
     `Session: ${req.lesson.title}. ${req.lesson.intro}
@@ -114,14 +118,42 @@ Under 90 words. Set current to that starting concept.`
 Concepts, in teaching order, with where the student stands:
 ${plan}
 
-${context ? `${context}\n\n` : ''}Currently on: ${req.current ?? 'none yet'}.
+${context ? `${context}\n\n` : ''}Currently on: ${req.current ?? 'none yet'}${req.onCurrent ? ` (you've replied ${req.onCurrent} ${req.onCurrent === 1 ? 'time' : 'times'} on it)` : ''}.
 
 Conversation so far:
 ${transcript(req.history, 20)}
 
 ${opening ? open : `Student: ${data(req.text)}`}
 
-Return: reply (what you say), current (the concept id you're on after this reply, or "done" once every concept is marked), and updates (concepts whose check you just finished, with their status; usually empty).`,
-    sessionReply(ids),
+Return: reply (what you say), current (the concept id you're on after this reply, or "done" once every concept is marked), and updates (concepts whose check you just finished, with their status, and explained: whether at any point on that concept you corrected them or explained the idea yourself; usually empty).`,
+    sessionReply(ids, true),
+    DEEPSEEK_MODELS.expert,
+    {
+      ok: (v) => {
+        const q = lastQuestion(v.reply)
+        const overdue = (req.onCurrent ?? 0) >= 6 && v.current === req.current && !v.updates.length
+        return !overdue && (!q || !asked.some((a) => a.endsWith(q) || q.endsWith(a)))
+      },
+      reminder:
+        "never repeat a question you've already asked in this conversation, and after six replies on one concept, mark it (shaky if you had to explain it) and move on to the next.",
+    },
   )
+  // A concept the tutor had to correct or explain is shaky at most, whatever the check showed.
+  return {
+    ...out,
+    updates: out.updates.map(({ concept, status, explained }) => ({
+      concept,
+      status: explained ? ('shaky' as const) : status,
+    })),
+  }
+}
+
+// A reply's closing question, normalized, so a tutor stuck in a loop is caught and asked again.
+// Short ones ("Sound good?", "Does that make sense?") may repeat.
+function lastQuestion(text: string) {
+  const q = (/[^.!?]*\?\s*$/.exec(text)?.[0] ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+  return q.split(' ').length >= 6 ? q : null
 }
