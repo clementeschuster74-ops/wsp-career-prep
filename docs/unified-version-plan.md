@@ -12,7 +12,7 @@ Nothing ends up running in parallel. Every upstream commit lands as a step or is
 our equivalent; [Appendix A](#appendix-a-every-upstream-commit-mapped) maps all 88. Symbols are named
 rather than line numbers, because the code is still moving.
 
-## Facts the plan rests on (verified)
+## Facts the plan rests on (verified 2026-10-12, before W1)
 
 **Upstream**
 
@@ -92,7 +92,17 @@ Every step finishes with:
 
 At the end of each workstream, run the CI gates locally.
 
-Status for every step: not started.
+Status, checked on 2026-10-13 against Git history and the code:
+
+- **Done:** W1.1–W1.4 (`5557a7c`; CI baseline `b621906`, since replaced by
+  `src/data/manifest.json`); W2.1–W2.4 (`d37f47e`: `src/data/askTiers/` replaces the deleted
+  `src/data/tiers/`; standalone rebuilt in `469937c`); W5.1 and W5.2 (`5557a7c`).
+- **Partly done:** W6.1. `CLAUDE.md`, `README.md`, `docs/CURRENT_STATE.md` and `PRODUCT.md` state
+  2,104 questions and askTiers; the content-lock rule is not reworded (D2) and `docs/ask-tiers/` is
+  not imported.
+- **Not started:** W0.2 (`render.yaml` still sets `WORKSPACE_PUBLIC_ACCESS` to `"true"`),
+  W3.1–W3.7, W4.1–W4.2, W5.3, W6.2.
+- **Not verified:** W0.1, W6.3.
 
 ### W0: Baseline and safety
 
