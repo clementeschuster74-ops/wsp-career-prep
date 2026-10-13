@@ -360,7 +360,7 @@ Replaces today's `kind: 'setup'`.
 | `server/interview.ts`                     | Replace `kind: 'setup'` with `kind: 'coordinator'` (request/response above)                     |
 | `src/lib/interviewAI.ts`                  | `aiCoordinator(...)` client call                                                                |
 | `src/components/report/ReportCard.tsx`    | Link stays `/mock-interviews/new?start=needs-work`                                              |
-| `docs/PRODUCT_OVERVIEW.md`                | Update the Mock Interviews section                                                              |
+| `docs/CURRENT_STATE.md`                   | Update the Mock Interviews section                                                              |
 
 ---
 

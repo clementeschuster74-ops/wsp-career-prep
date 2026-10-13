@@ -16,15 +16,20 @@ const stale = require('./runtime/manifest.json').files.filter((f) => createHash(
 if (stale.length) { console.error('Stale packagedSha256:', stale.map((f) => f.path)); process.exit(1) }"
 node scripts/check-api.mjs
 node scripts/question-hashes.mjs # question data unchanged
-# Whitespace across the whole tree; patches, PDFs and the generated, hash-pinned voice_service.py are exempt.
-git diff --check "$(git hash-object -t tree /dev/null)" HEAD -- . ':!*.patch' ':!*.pdf' ':!runtime/resume/voice_service.py'
+# Whitespace in every tracked file as it is on disk; patches, PDFs and the generated, hash-pinned
+# voice_service.py are exempt.
+git diff --check "$(git hash-object -t tree /dev/null)" -- . ':!*.patch' ':!*.pdf' ':!runtime/resume/voice_service.py'
 python3 -m unittest discover -s resume-builder -p 'test_*.py'
 node runtime/coach/scripts/check-provider-guards.mjs
 node runtime/coach/scripts/check-native-search.mjs
 node runtime/coach/scripts/check-student-context.mjs
-# Assemble the Resume runtime as the Dockerfile does, then run its offline tests.
-cp -R resume-builder/app/. runtime/resume/
-cp resume-builder/embedded.css resume-builder/embedded.mjs runtime/resume/
-(cd runtime/resume && npm run test:offline)
-# Fail on any high or critical production advisory.
+# Assemble the Resume runtime as the Dockerfile does, in a throwaway folder so the checkout stays
+# clean, then run its offline tests.
+resume=$(mktemp -d)
+trap 'rm -rf "$resume"' EXIT
+cp -R runtime/resume/. resume-builder/app/. "$resume"/
+cp resume-builder/embedded.css resume-builder/embedded.mjs "$resume"/
+(cd "$resume" && npm run test:offline)
+# Fail on any high or critical advisory in the root app's production dependencies (runtime/resume's
+# lockfile is packaged separately).
 npm audit --omit=dev --audit-level=high

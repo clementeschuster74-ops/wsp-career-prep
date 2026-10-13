@@ -18,6 +18,6 @@ const files = ['questions', 'variants'].flatMap((dir) =>
 const text = JSON.stringify({ files }, null, 2) + '\n'
 if (process.argv.includes('--write')) writeFileSync(manifest, text)
 else if (readFileSync(manifest, 'utf8') !== text) {
-  console.error('Question data differs from src/data/manifest.json; rerun with --write only for an intended content change.')
+  console.error('Question data differs from src/data/manifest.json (see `git status src/data`); rerun with --write only for an intended content change.')
   process.exit(1)
 }
