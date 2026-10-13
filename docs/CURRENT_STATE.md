@@ -560,8 +560,9 @@ For counsel. Facts are tagged V; rules and provider practices R; the decision C.
 - **`npm run check`** runs the whole CI gate locally (`scripts/check.sh`; CI calls it): type check,
   lint, unit tests, the builds and bundle budget, the runtime manifest hashes, the API check, the
   question-data lock, whitespace, the gateway tests, the Coach patch checks, the Resume runtime's
-  offline tests and `npm audit` (the root app and the Resume runtime's lockfile). Run it before a
-  push; for a change, run the focused check that covers it.
+  offline tests and `npm audit` (the root app's production dependencies and, as the image installs
+  them, all of the Resume runtime's). Run it before a push; for a change, run the focused check that
+  covers it.
 - Unit tests: `npm test` (Vitest). Gateway and launcher: `python3 -m unittest discover -s
 resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Small instance:
   `node runtime/coach/scripts/check-small-instance.mjs`.
