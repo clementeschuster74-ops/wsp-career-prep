@@ -34,46 +34,53 @@ improvement.
 
 ## Positioning
 
-It runs on Wall Street Prep's own curriculum: 2,020 canonical questions with ideal answers written
-as speech, role tiers and concept maps drawn from the WSP Red Book, and every scored key point
-tagged with the concept it tests. That concept tagging lets the app tell "you blanked on this
-question" from "you don't understand this idea" and send a missed idea in a drill straight to the
-study session that teaches it.
+It runs on Wall Street Prep's own curriculum: 2,104 canonical questions with ideal answers written
+as speech, a per-role rating of how often each question is asked (always, usually, sometimes,
+never), concept maps drawn from the WSP Red Book, and every scored key point tagged with the concept
+it tests. That concept tagging lets the app tell "you blanked on this question" from "you don't
+understand this idea" and send a missed idea in a drill straight to the study session that teaches
+it.
 
 ## Operating Context
 
-Six-item sidebar (`src/data/nav.ts`):
+Six-item sidebar (`src/data/nav.ts`), with New conversation, Search, Pinned and History below it:
 
 - **Progress** (the landing page, at `/progress`), in three groups: today (practice: a year-long
-  grid with 7-day / 30-day / all-time figures, and a Topics view; one next step; this week
-  against the student's weekly goal and their interview date, both set by them, saved in the
-  browser), where they stand (their level for the role, a weekly score trend, mock interview
-  results), and what to work on (weak spots, each topic's next step).
-- **Question Bank**: browse questions by topic, "Your list" (role-tailored) vs "All questions",
+  grid with 7-day / 30-day / all-time figures, and a Topics view; one next step; this week against
+  the student's weekly goal and their interview date, both set by them, saved in the browser, and a
+  study plan built from a placement test), where they stand (their level for the role, a weekly
+  score trend, mock interview results), and what to work on (weak spots, each topic's next step).
+- **Questions**: browse questions by topic in "Your list" (the role's always- and usually-asked
+  questions; Comprehensive depth adds sometimes-asked), "All questions", My questions and Sets;
   filters, Weak / Starred / Mastered, drill any question.
-- **AI Coach**: one AI workspace with three modes: Study (tutored concept sessions), Ask Coach
-  (open coaching), Mock Interview (realistic, no coaching until the end).
+- **AI Coach**: one AI workspace with a Chat | Sessions switch: Chat (open coaching) and Sessions,
+  which starts a Study session (tutored concept sessions) or a Mock interview (realistic, no
+  coaching until the end).
 - **Resume Builder**, **Networking**: embedded modules for the rest of recruiting.
 - **Books**: an empty library in this release.
 
-Also: practice tools such as Paper LBO. One role setting applies everywhere. Every view has a URL so
-reload, Back and shared links work. Voice first, typing always available.
+Also: practice tools such as Paper LBO. One role and depth (Focused or Comprehensive) setting
+applies everywhere. Every view has a URL so reload, Back and shared links work. Voice first, typing
+always available.
 
 ## Capabilities and Constraints
 
 - Stage: a prototype. The parts are still being defined; current focus is refining the UI and
   making sure every part works as intended. Not a launch with accounts.
-- Progress, conversations and interviews live in the browser (`localStorage`); no sign-in yet.
-  Accounts, a database and access control are future work.
-- AI (DeepSeek for scoring, tutoring, mocks and the Coach; OpenAI GPT-Live for live voice;
-  ElevenLabs for spoken replies; Gemini for Resume dictation and job search; Brave for Coach web
-  search) uses keys held on the server only; live-voice audio streams from the browser straight to
-  OpenAI. Without keys the app falls back to rule-based scoring and scripted replies.
+- Progress, conversations and interviews live in the browser (`localStorage`; Coach chats in
+  IndexedDB); no sign-in yet. Accounts, a database and access control are future work.
+- AI (DeepSeek for all text AI: scoring, tutoring, mocks, the study plan, the Coach and Resume AI;
+  OpenAI GPT-Live for live voice; ElevenLabs for the interviewer's voice in drills; Gemini for
+  Resume dictation and job search; Brave for Coach web search) uses keys held on the server only;
+  live-voice audio streams from the browser straight to OpenAI. Whether to keep ElevenLabs and
+  Gemini is an open decision (`docs/adr/0001-gemini-and-elevenlabs.md`). Without keys the app falls
+  back to rule-based scoring and scripted replies.
 - Locked content: question prompts, answers, IDs, classifications, difficulty, order and
   relationships never change.
 - Locked meanings: Mastered, Starred and Weak are the student's own tags, never derived from or
   changing the score (drills set it; Progress reports it); Flag is for reporting a problem.
-- Scores are out of 10. Taught answers are capped at 4/10. A weak spot needs 2+ questions.
+- Scores are out of 10. Taught answers are capped at 4/10. A weak spot is a concept missed in 2+
+  questions, needed taught, or left shaky in a study session.
 - Distributed as a standalone HTML file and as a combined workspace hosted on Render.
 - Open decisions: Wealth Management role; behavioral answers as advice vs first-person samples;
   Progress trend; resume-based mock questions; past drill attempts per question.
@@ -88,10 +95,10 @@ the machine.
 
 ## Evidence on Hand
 
-- 2,020 canonical questions: `src/data/questions/`.
-- Role tiers, concept maps, study sessions: `src/data/tiers/`, `concepts/`, `chapters/`,
+- 2,104 canonical questions: `src/data/questions/`.
+- Per-role ratings, concept maps, study sessions: `src/data/askTiers/`, `concepts/`, `chapters/`,
   `curriculum.ts`.
-- Demo progress for reviewers (a made-up student, "Scott"): `src/data/demo.ts`.
+- Demo progress for reviewers (a made-up student): `src/data/demo.ts`.
 - No real users, testimonials, outcome data or pass rates exist. Never claim interview readiness
   or invent metrics.
 
