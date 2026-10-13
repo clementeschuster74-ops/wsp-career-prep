@@ -15,7 +15,7 @@ def blocks(css, selector):
     return [
         dict((name, value.lower()) for name, value in COLOR.findall(match.group(2)))
         for match in re.finditer(r"(?:^|(?<=[;}]))\s*([^{};]+?)\s*\{([^{}]*)\}", css)
-        if match.group(1).strip() == selector
+        if match.group(1).strip().replace("'", '"') == selector  # Prettier may single-quote attributes
     ]
 
 
