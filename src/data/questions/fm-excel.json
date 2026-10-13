@@ -11,6 +11,12 @@
       "INDEX/MATCH looks any direction and references the return range",
       "=INDEX(ReturnRange, MATCH(LookupValue, LookupRange, 0))"
     ],
+    "framework": [
+      "Lead with the two VLOOKUP limits: it only searches the leftmost column and returns to the right.",
+      "Explain the hardcoded column number and how inserting a column silently breaks it.",
+      "Close with how INDEX/MATCH fixes both by referencing the return range directly, and give the syntax."
+    ],
+    "coachTip": "The silent break is the point that lands. VLOOKUP doesn't error after a column insert, it returns the wrong number, and that's what a reviewer worries about.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +31,12 @@
       "Lock input cells, e.g. =B5*(1+$C$2)",
       "F4 cycles through reference types"
     ],
+    "framework": [
+      "Define relative and absolute references with A1 and $A$1.",
+      "Add mixed references: $A1 locks the column, A$1 locks the row.",
+      "Show when it matters with a growth formula like =B5*(1+$C$2), where the input stays locked."
+    ],
+    "coachTip": "A concrete example beats the definitions. Showing which part of =B5*(1+$C$2) moves and which stays fixed proves you've actually copied formulas across a model.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +51,12 @@
       "Built-in if-not-found; can search bottom-up",
       "Watch out: not available in older Excel versions"
     ],
+    "framework": [
+      "Start with what it shares with INDEX/MATCH: separate lookup and return ranges, any direction.",
+      "List what it adds: exact match by default, built-in if-not-found, bottom-up search.",
+      "Close with the drawback: older Excel versions don't have it."
+    ],
+    "coachTip": "Frame it against both functions, not just VLOOKUP. Naming the compatibility drawback shows you think about who else will open the file.",
     "difficulty": "easy"
   },
   {
@@ -53,6 +71,13 @@
       "Newer Excel: nested XLOOKUPs",
       "Point lookup values to input cells, not typed text"
     ],
+    "framework": [
+      "Give the structure: INDEX with one MATCH for the row and one for the column.",
+      "Write out the formula and say what each MATCH finds.",
+      "Mention nested XLOOKUPs as the newer-Excel option.",
+      "Close by pointing both lookup values to input cells."
+    ],
+    "coachTip": "Say the formula out loud in order: data range, row match, column match. Interviewers want to hear you can build it, not just name it.",
     "difficulty": "medium"
   },
   {
@@ -67,6 +92,12 @@
       "Lookup column must be sorted ascending",
       "Watch out: unsorted data gives a wrong answer with no error"
     ],
+    "framework": [
+      "Give the use case first: bands like tax brackets or commission tiers.",
+      "Explain what it returns: the largest value less than or equal to the lookup value.",
+      "Close with the risk: unsorted data returns a wrong answer with no error."
+    ],
+    "coachTip": "The risk is the half that matters. Stress that the failure is silent, which is why exact match should be your default.",
     "difficulty": "medium"
   },
   {
@@ -81,6 +112,12 @@
       "B$4 locks the row for the year",
       "One formula fills the whole grid"
     ],
+    "framework": [
+      "Set up the case: one formula copied both across and down a grid.",
+      "Walk through the example and say what $A5 locks and what B$4 locks.",
+      "Close with the payoff: one formula fills the whole grid."
+    ],
+    "coachTip": "Use a real grid, like growth rates down and years across. Explaining why each reference is locked the way it is shows you've built one.",
     "difficulty": "medium"
   },
   {
@@ -95,6 +132,12 @@
       "XLOOKUP with the same multiplied condition",
       "Watch out: SUMIFS sums duplicates instead of flagging them"
     ],
+    "framework": [
+      "Name the three approaches up front: helper column, array MATCH, XLOOKUP.",
+      "Walk through each briefly with its formula.",
+      "Close with the SUMIFS warning: it sums duplicates instead of flagging them."
+    ],
+    "coachTip": "Start with the helper column; it's the simplest and works in any Excel version. The SUMIFS caveat shows you know where shortcuts go wrong.",
     "difficulty": "medium"
   },
   {
@@ -109,6 +152,13 @@
       "Fix the cause first; use IFNA if missing is expected",
       "Watch out: blanket IFERROR hides real errors"
     ],
+    "framework": [
+      "Say what #N/A means: the lookup value wasn't found.",
+      "List the common causes: typos, extra spaces, numbers stored as text.",
+      "Explain the order: fix the cause first, then use IFNA only if missing is expected.",
+      "Close with why a blanket IFERROR is risky."
+    ],
+    "coachTip": "The order is what separates a strong answer: diagnose before you suppress. Saying IFERROR hides real errors shows you care about model integrity.",
     "difficulty": "easy"
   },
   {
@@ -123,6 +173,12 @@
       "−1: smallest value ≥ lookup, sorted descending",
       "Watch out: omitting the argument defaults to 1"
     ],
+    "framework": [
+      "Define 0 as exact match, with no sorting needed.",
+      "Define 1 and -1 with their sort requirements.",
+      "Close with the trap: omitting the argument defaults to 1."
+    ],
+    "coachTip": "End on the default. Knowing that a missing argument means approximate match, and that it fails silently, is the detail interviewers are listening for.",
     "difficulty": "easy"
   },
   {
@@ -137,6 +193,12 @@
       "INDEX builds the same dynamic range without volatility",
       "e.g. =SUM(B5:INDEX(B5:Z5, NumYears))"
     ],
+    "framework": [
+      "Lead with the core problem: OFFSET is volatile and recalculates on every change.",
+      "Add the auditing issue: the referenced range is hidden from trace precedents.",
+      "Close with how INDEX builds the same dynamic range without either problem, with an example."
+    ],
+    "coachTip": "Use the word \"volatile\" and explain what it means for a large model. Conceding that OFFSET is fine in small models makes the answer sound balanced.",
     "difficulty": "hard"
   },
   {
@@ -151,6 +213,13 @@
       "No match returns 0, not an error",
       "Watch out: duplicates are silently summed"
     ],
+    "framework": [
+      "Start with where SUMIFS works well: multi-criteria numeric pulls and true aggregation.",
+      "Explain the danger of using it as a lookup: no match returns 0.",
+      "Add the second failure: duplicates get summed.",
+      "Close with when it's safe: unique, complete keys."
+    ],
+    "coachTip": "Both failures are silent, and that's the point to make. A 0 looks like a real value, so nobody notices the lookup missed.",
     "difficulty": "medium"
   },
   {
@@ -165,6 +234,12 @@
       "Trace precedents can't follow it",
       "Watch out: renamed sheets or inserted rows break it silently"
     ],
+    "framework": [
+      "Say what INDIRECT does and why it's tempting: pulling data from a sheet chosen by an input.",
+      "Give the two problems: it's volatile, and trace precedents can't follow it.",
+      "Close with the safer alternatives: INDEX, CHOOSE, or a consolidated data sheet."
+    ],
+    "coachTip": "Acknowledge why people use it before explaining why you'd avoid it. The renamed-sheet failure is the concrete risk that makes the case.",
     "difficulty": "hard"
   },
   {
@@ -179,6 +254,7 @@
       "Same weaknesses: hardcoded row index, approximate by default",
       "INDEX/MATCH or XLOOKUP is more robust"
     ],
+    "coachTip": "Tie HLOOKUP to how models are laid out: time runs across columns. Then note it has VLOOKUP's same weaknesses, so INDEX/MATCH or XLOOKUP is still the better choice.",
     "difficulty": "easy"
   },
   {
@@ -193,6 +269,12 @@
       "Older Excel: =LOOKUP(2, 1/(A=Ticker), C)",
       "Alternative: MAXIFS for latest date, then two-criteria lookup"
     ],
+    "framework": [
+      "Lead with XLOOKUP and search mode -1, and give the formula.",
+      "Give the older-Excel approach with LOOKUP(2, 1/...) and explain how it works.",
+      "Mention the MAXIFS alternative for date-sorted data."
+    ],
+    "coachTip": "Explaining why LOOKUP(2, 1/...) works, not just reciting it, is what impresses. The division turns non-matches into errors that LOOKUP skips.",
     "difficulty": "medium"
   },
   {
@@ -207,6 +289,12 @@
       "No error, just a wrong number",
       "Fix: INDEX/MATCH, XLOOKUP, or MATCH on the header"
     ],
+    "framework": [
+      "Name the cause: VLOOKUP's column index is a hardcoded integer.",
+      "Walk through an example where a column is inserted and the 3 doesn't change.",
+      "Close with the fixes: INDEX/MATCH, XLOOKUP, or MATCH on the header row."
+    ],
+    "coachTip": "Stress that there's no error, just a wrong number. That's why this bug is dangerous and why many banks avoid VLOOKUP.",
     "difficulty": "medium"
   },
   {
@@ -221,6 +309,13 @@
       "Dates as text or with times; misaligned ranges",
       "Watch out: fix the data, don't just wrap in IFERROR"
     ],
+    "framework": [
+      "Say the cause is usually an invisible difference between the values.",
+      "List the suspects: numbers as text, stray spaces, text dates, misaligned ranges.",
+      "Explain how you'd test it with a direct comparison like =A2=D5.",
+      "Close with fixing the data rather than wrapping in IFERROR."
+    ],
+    "coachTip": "Give a debugging process, not just a list of causes. The =A2=D5 test shows you'd find the problem quickly instead of guessing.",
     "difficulty": "hard"
   },
   {
@@ -235,6 +330,13 @@
       "Harder to audit: need the Name Manager",
       "Watch out: copying sheets can create duplicate or broken names"
     ],
+    "framework": [
+      "Define a named range with an example like TaxRate.",
+      "Give the pros: readable formulas, automatically absolute.",
+      "Give the cons: harder to audit, broken names when copying sheets.",
+      "Close with how banks use them: sparingly, for a few key inputs."
+    ],
+    "coachTip": "Give both sides and land on a realistic view. Saying banks use them sparingly shows you know how models are built on the job.",
     "difficulty": "easy"
   },
   {
@@ -249,6 +351,12 @@
       "Timeline must hold real Excel dates, sorted ascending",
       "Watch out: text date labels make the match fail"
     ],
+    "framework": [
+      "Give the INDEX/MATCH formula against the timeline date row.",
+      "Explain the approximate-match option when the date falls inside a period.",
+      "Close with the requirement: the timeline must hold real Excel dates, not text."
+    ],
+    "coachTip": "The detail that separates answers is the date that isn't a period end. Handling it with approximate match against a sorted date row shows real modeling experience.",
     "difficulty": "medium"
   },
   {
@@ -263,6 +371,12 @@
       "Can pick up stray totals or notes below the data",
       "Use bounded ranges or Excel tables instead"
     ],
+    "framework": [
+      "Start with the performance hit: array formulas over full columns evaluate a million rows.",
+      "Add the second risk: picking up stray totals or notes below the data.",
+      "Close with the fix: bounded ranges or Excel tables."
+    ],
+    "coachTip": "Admit full-column references are convenient, then explain the cost. Recommending Excel tables shows you know a fix that keeps the convenience.",
     "difficulty": "hard"
   },
   {
@@ -277,6 +391,13 @@
       "Data > What-If Analysis > Data Table, set row and column inputs",
       "Watch out: input cells must be on the same sheet"
     ],
+    "framework": [
+      "Start with the corner cell: link it to the output you want to sensitize.",
+      "Lay out the inputs: one set across the top, the other down the left.",
+      "Give the menu path and how to set the row and column input cells.",
+      "Close with the rule that input cells must be on the same sheet."
+    ],
+    "coachTip": "Go in the order you'd actually build it. Mentioning the same-sheet rule without being asked shows you've hit it in a real model.",
     "difficulty": "easy"
   },
   {
@@ -291,6 +412,12 @@
       "Output: implied share price or enterprise value grid",
       "Also operating drivers like revenue growth and EBITDA margin"
     ],
+    "framework": [
+      "Lead with WACC and the terminal assumption, and say why: they drive most of the value.",
+      "Describe the typical output: an implied share price grid.",
+      "Close with operating drivers like revenue growth and margin."
+    ],
+    "coachTip": "Explain why those two inputs come first, not just that they do. Most of a DCF's value sits in the terminal value, which is why small changes there move the answer so much.",
     "difficulty": "easy"
   },
   {
@@ -305,6 +432,12 @@
       "Also leverage, exit year, revenue growth, EBITDA margin",
       "What price hits a target IRR like 20%"
     ],
+    "framework": [
+      "Lead with the standard table: IRR and multiple of money against purchase and exit multiples.",
+      "Add the other common flexes: leverage, exit year, growth, and margin.",
+      "Close with the target-IRR view: what price hits 20% at different exit multiples."
+    ],
+    "coachTip": "Explain what the deal team does with the tables: decide how much to pay. Linking the sensitivities to that decision shows you understand the deal, not just the Excel.",
     "difficulty": "easy"
   },
   {
@@ -319,6 +452,12 @@
       "Or build the table on the assumptions tab",
       "Watch out: input cell must be a hardcode the model uses"
     ],
+    "framework": [
+      "Say it's an Excel limitation: input cells must be on the table's sheet.",
+      "Give the workaround: put the sensitized input on the table sheet and link the model to it.",
+      "Close with the requirement that the input cell be a hardcode the model actually uses."
+    ],
+    "coachTip": "The workaround is what they want to hear. Noting the input must be a hardcode the model uses shows you know why tables quietly fail.",
     "difficulty": "medium"
   },
   {
@@ -333,6 +472,13 @@
       "=CHOOSE(Case, Base, Upside, Downside) or INDEX",
       "Calculations reference only the live row"
     ],
+    "framework": [
+      "Start with the Case input cell: 1 base, 2 upside, 3 downside.",
+      "Explain the layout: one row per case for each assumption, plus a live row.",
+      "Give the CHOOSE or INDEX formula for the live row.",
+      "Close with the payoff: one switch drives the model and can feed a data table."
+    ],
+    "coachTip": "Make clear that calculations only reference the live row. That's what keeps one switch in control of the whole model.",
     "difficulty": "medium"
   },
   {
@@ -347,6 +493,13 @@
       "Shrink tables, move them, or paste as values",
       "Watch out: press F9 before trusting the numbers"
     ],
+    "framework": [
+      "Explain the cause: each data table recalculates the whole model once per cell.",
+      "Give the main fix: Automatic Except for Data Tables, and press F9 to update.",
+      "Add the other options: shrink, move, or paste final tables as values.",
+      "Close with the reminder to recalculate before trusting the numbers."
+    ],
+    "coachTip": "Lead with the calculation setting; it's the fix bankers use every day. The F9 reminder shows you know the trade-off it creates.",
     "difficulty": "medium"
   },
   {
@@ -361,6 +514,12 @@
       "Results miss the interest feedback",
       "Fix: iterative calc, beginning balances, or a looping macro"
     ],
+    "framework": [
+      "Start with the cause: data tables don't run macros.",
+      "Explain the effect: interest stays at the base-case pasted values.",
+      "Close with the fixes: iterative calculation, beginning-balance interest, or a looping macro."
+    ],
+    "coachTip": "Name the mechanism plainly: the table recalculates formulas, but the pasted interest never updates. That one sentence shows you understand both tools.",
     "difficulty": "hard"
   },
   {
@@ -375,6 +534,12 @@
       "e.g. purchase price for exactly a 20% IRR",
       "Watch out: it hardcodes the result and isn't dynamic"
     ],
+    "framework": [
+      "Define Goal Seek: it finds the one input that makes a formula hit a target.",
+      "Give an example, like the purchase price for exactly a 20% IRR.",
+      "Close with the limits: one variable, it hardcodes the result, and it isn't dynamic."
+    ],
+    "coachTip": "Use a deal example like target IRR. Mentioning that it hardcodes the answer into the input cell shows you've used it and know to clean up after.",
     "difficulty": "medium"
   },
   {
@@ -389,6 +554,13 @@
       "Each case tells a coherent story",
       "Benchmark against past downturns and peers"
     ],
+    "framework": [
+      "Anchor the base case to history, guidance, and consensus.",
+      "Explain how to build the other cases: flex the most uncertain drivers, not a flat percent of revenue.",
+      "Give an example of a downside that tells a coherent story.",
+      "Close with benchmarking against past downturns and peers."
+    ],
+    "coachTip": "Say what you'd avoid: a flat plus or minus 10% on revenue. A downside with its own story shows you think about what actually goes wrong.",
     "difficulty": "medium"
   },
   {
@@ -403,6 +575,12 @@
       "Two-variable output goes in the top-left corner",
       "One-variable for one driver's effects; two for interaction"
     ],
+    "framework": [
+      "Describe the one-variable table: one input, several outputs.",
+      "Describe the two-variable table: two inputs, one output in the top-left corner.",
+      "Close with when you'd use each."
+    ],
+    "coachTip": "The trade-off is the answer: one-variable shows several outputs, two-variable shows interaction but only one output. Say that contrast directly.",
     "difficulty": "easy"
   },
   {
@@ -417,6 +595,13 @@
       "Input cell not used by the model, or overridden",
       "Test: change the input manually and watch the output"
     ],
+    "framework": [
+      "Check the calculation setting first: press F9 if it's Automatic Except for Data Tables.",
+      "Then check the row and column input cells for a swap or wrong reference.",
+      "Then check whether the model actually uses the input cell.",
+      "Close with the test: change the input by hand and watch the output."
+    ],
+    "coachTip": "Order the causes from quickest to check to hardest. Ending with the manual test shows you'd confirm the fix rather than guess.",
     "difficulty": "hard"
   },
   {
@@ -431,6 +616,12 @@
       "A single point estimate gives false precision",
       "Shows which assumptions matter and the range of outcomes"
     ],
+    "framework": [
+      "Define it: how an output moves when you flex key inputs.",
+      "Explain why bankers use it: assumptions are uncertain and a point estimate gives false precision.",
+      "Close with how clients use it: understanding risk and negotiating price."
+    ],
+    "coachTip": "\"False precision\" is the idea to land. A valuation is a range, and sensitivity tables show which assumptions decide where in that range you end up.",
     "difficulty": "easy"
   },
   {
@@ -445,6 +636,12 @@
       "Horizontal bars sorted widest to narrowest",
       "Shows which assumptions deserve the most diligence"
     ],
+    "framework": [
+      "Define it: a chart ranking inputs by their impact on one output.",
+      "Explain how it's built: flex each input low and high, holding the rest constant.",
+      "Close with what it's for: showing where to focus diligence."
+    ],
+    "coachTip": "Explain the use, not just the shape. It tells the team which assumptions deserve diligence and which barely matter.",
     "difficulty": "medium"
   },
   {
@@ -459,6 +656,12 @@
       "Keep g realistic, near long-run nominal GDP",
       "Watch out: check the implied exit multiple in each cell"
     ],
+    "framework": [
+      "Give the formula and point out it blows up as g approaches WACC.",
+      "Say to keep growth realistic, near long-run nominal GDP.",
+      "Close with checking the implied exit multiple in each cell."
+    ],
+    "coachTip": "The implied exit multiple check is what sets a strong answer apart. A cell can be valid math and still imply a price no buyer would pay.",
     "difficulty": "hard"
   },
   {
@@ -473,6 +676,12 @@
       "e.g. WACC ±1% in 0.5% steps, exit multiple ±1.0x",
       "Even increments, typically five by five"
     ],
+    "framework": [
+      "Center the table on the base case so the middle cell matches the model.",
+      "Pick realistic ranges from history, peers, and market data, with an example.",
+      "Close with even increments and a readable size, typically five by five."
+    ],
+    "coachTip": "Mention that the middle cell doubles as a check against the model. Giving real ranges like WACC plus or minus 1% shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -487,6 +696,12 @@
       "Overwrites input cells, easy to lose the live case",
       "Custom toggle keeps cases visible and feeds data tables"
     ],
+    "framework": [
+      "Give the problems with Scenario Manager: scenarios are hidden and clunky to audit.",
+      "Add that it overwrites input cells, so it's easy to lose the live case.",
+      "Close with the custom toggle and what it does better."
+    ],
+    "coachTip": "Visibility is the theme. Bankers want every case on the sheet where a reviewer can see it, and a custom toggle also feeds data tables.",
     "difficulty": "easy"
   },
   {
@@ -501,6 +716,12 @@
       "Check convergence speed; large tables can get slow",
       "Watch out: errors in the loop may need the circuit breaker"
     ],
+    "framework": [
+      "Lead with the requirement: iterative calculation must be on.",
+      "Explain why speed matters: the loop recalculates for every table cell.",
+      "Close with the safeguards: the circuit breaker and beginning-balance interest."
+    ],
+    "coachTip": "Answer the requirement in your first sentence, then show you know the side effects. The circuit breaker shows you've dealt with a model that blew up.",
     "difficulty": "medium"
   },
   {
@@ -515,6 +736,13 @@
       "Link the assumptions-sheet driver to it",
       "Watch out: label it so nobody hardcodes over it"
     ],
+    "framework": [
+      "Say the limitation: data table inputs can't be on another sheet.",
+      "Give the workaround: a sensitivity input on the output sheet that the assumption links to.",
+      "Add the safeguard: label it so nobody hardcodes over it.",
+      "Mention the alternative: build the table on the assumptions sheet and link the results."
+    ],
+    "coachTip": "The label is the detail that shows experience. Reversing the link direction works, but only if the next person knows the driver now lives on the output sheet.",
     "difficulty": "hard"
   },
   {
@@ -529,6 +757,7 @@
       "Often custom-formatted to show a label like 'WACC / g'",
       "Watch out: a hardcode there just repeats the number"
     ],
+    "coachTip": "Say it must be a live formula link to the output, not a hardcode. Mentioning the custom format that shows a label like 'WACC / g' shows you've built presentation-ready tables.",
     "difficulty": "easy"
   },
   {
@@ -543,6 +772,12 @@
       "Green: links to other worksheets",
       "Red sometimes for external links or flags"
     ],
+    "framework": [
+      "Give the three core colors: blue for inputs, black for formulas, green for links to other sheets.",
+      "Mention red for external links or flags at some firms.",
+      "Close with the purpose: a reviewer instantly sees what's an assumption."
+    ],
+    "coachTip": "Explain why the convention exists, not just the colors. It lets anyone see which numbers they can change and which are calculated.",
     "difficulty": "easy"
   },
   {
@@ -557,6 +792,12 @@
       "Calculation cells stay formulas, fewer overwrites",
       "Reviewers check assumptions in one place"
     ],
+    "framework": [
+      "Give the main benefit: change a driver once and it flows through.",
+      "Add the error benefit: no numbers buried in formulas and fewer overwrites.",
+      "Close with what it looks like in a model: an inputs area or tab."
+    ],
+    "coachTip": "Frame it around the person who uses the model after you. Easier updates and faster reviews are the reasons bankers care.",
     "difficulty": "easy"
   },
   {
@@ -571,6 +812,13 @@
       "Time left to right, calculations top to bottom",
       "Short formulas, clear labels, error checks, notes"
     ],
+    "framework": [
+      "Define the goal: someone else can follow the logic quickly.",
+      "Cover structure: separated, color-coded inputs and a consistent flow.",
+      "Cover formulas: consistent across rows, short, and no buried hardcodes.",
+      "Close with checks and documentation."
+    ],
+    "coachTip": "Organize your answer into structure, formulas, and checks rather than listing tips. That grouping itself shows you think about models the way a reviewer does.",
     "difficulty": "easy"
   },
   {
@@ -585,6 +833,13 @@
       "Fix: =B10*(1+$C$5) with a separate input",
       "Only structural constants like 12 or 365 belong in formulas"
     ],
+    "framework": [
+      "Name the problem: the 5% assumption is hardcoded in the formula.",
+      "Explain the consequences: invisible, hard to update, can't be sensitized.",
+      "Give the fix with a separate input cell.",
+      "Close with the exception for structural constants like 12 or 365."
+    ],
+    "coachTip": "The exception for constants like 12 months is the detail that rounds out the answer. It shows you know the rule's purpose, not just the rule.",
     "difficulty": "medium"
   },
   {
@@ -599,6 +854,12 @@
       "One-off overrides are easy to miss in review",
       "Handle different periods with a flag or separate row"
     ],
+    "framework": [
+      "Give the main benefit: check one cell and you understand the whole row.",
+      "Explain the risk of a one-off override: it's easy to miss in review.",
+      "Close with the right way to handle a period that needs different logic: a flag or separate row."
+    ],
+    "coachTip": "Don't stop at \"it's cleaner.\" Offering the flag or separate-row fix shows you know how to handle real exceptions without breaking the rule.",
     "difficulty": "medium"
   },
   {
@@ -613,6 +874,13 @@
       "Tabs: cover, inputs, schedules, statements, valuation",
       "Predictable structure reduces linking errors"
     ],
+    "framework": [
+      "Start with time: left to right, same columns on every sheet.",
+      "Then calculations: top to bottom, from inputs to calculations to outputs.",
+      "Walk through the tab order from cover to valuation.",
+      "Close with why: a predictable structure reduces linking errors."
+    ],
+    "coachTip": "Mention that column F is the same year on every sheet. That detail shows you've linked across tabs and know where errors creep in.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +895,13 @@
       "Label lines clearly, e.g. 'Less: capex'",
       "Watch out: mixing conventions, especially in working capital"
     ],
+    "framework": [
+      "Say the rule first: pick one convention and apply it consistently.",
+      "Describe the two common conventions and that either works.",
+      "Point out where mixing them goes wrong: working capital on the cash flow statement.",
+      "Close with labeling and parentheses formats."
+    ],
+    "coachTip": "Don't argue for one convention as correct. The point interviewers want is consistency, with working capital as the place sign errors usually show up.",
     "difficulty": "medium"
   },
   {
@@ -641,6 +916,12 @@
       "Can make formulas reference the wrong cell",
       "Use Center Across Selection instead"
     ],
+    "framework": [
+      "List what merged cells break: copying, sorting, filtering, Ctrl+arrow navigation.",
+      "Add that formulas can end up referencing the wrong cell.",
+      "Close with the alternative: Center Across Selection."
+    ],
+    "coachTip": "Naming Center Across Selection is what makes this answer. It shows you know how to get the same look without the problems.",
     "difficulty": "easy"
   },
   {
@@ -655,6 +936,12 @@
       "F9 recalculates or evaluates part of a formula",
       "Speed matters in modeling tests: avoid the mouse"
     ],
+    "framework": [
+      "Start with navigation and editing shortcuts.",
+      "Move to the auditing tools: Ctrl+[, trace precedents and dependents, Ctrl+`.",
+      "Close with why it matters: speed in modeling tests."
+    ],
+    "coachTip": "Group shortcuts by building and auditing instead of reciting a list. Including auditing tools shows you check your work, not just type fast.",
     "difficulty": "medium"
   },
   {
@@ -669,6 +956,13 @@
       "Many sheets: organized, collaborative, but links harder to trace",
       "Compromise: few tabs with identical column layouts"
     ],
+    "framework": [
+      "Give the case for one sheet: easy to audit, same columns, data tables work.",
+      "Give its limit: it gets unwieldy for large models.",
+      "Give the case for many sheets and its cost: links are harder to trace.",
+      "Close with the compromise: a few tabs with identical column layouts."
+    ],
+    "coachTip": "Land on the compromise rather than picking a side. Mentioning that data tables need inputs on the same sheet shows you've hit the real limits.",
     "difficulty": "hard"
   },
   {
@@ -683,6 +977,13 @@
       "Percentages one decimal, multiples like 0.0x",
       "Bold or underline subtotals and totals"
     ],
+    "framework": [
+      "Start with units: consistent, and labeled in headers.",
+      "Cover negatives in parentheses with a custom format.",
+      "Cover percentages, multiples, and subtotal formatting.",
+      "Close with why it matters: readability and attention to detail."
+    ],
+    "coachTip": "Give specific formats, like 0.0x for multiples and parentheses for negatives. Concrete conventions sound like experience; general advice about neatness doesn't.",
     "difficulty": "easy"
   },
   {
@@ -697,6 +998,13 @@
       "Real Excel dates for lookups, flags, stubs",
       "Build once and link across every sheet"
     ],
+    "framework": [
+      "Start with the period for each column, as a fiscal year or period-end date.",
+      "Add the actual versus projected labels, like 2025A and 2026E.",
+      "Explain why real Excel dates help: lookups, flags, and stubs.",
+      "Close with building it once and linking it across every sheet."
+    ],
+    "coachTip": "Mention real Excel dates, not just labels. That's what makes flags and stub calculations work, and it shows you think ahead to how the timeline gets used.",
     "difficulty": "easy"
   },
   {
@@ -711,6 +1019,12 @@
       "Paste source data into an inputs tab and note the source",
       "Find stray links with Data > Edit Links"
     ],
+    "framework": [
+      "Give the main problem: links break when the source is moved, renamed, or not shared.",
+      "Add the other costs: stale values, update prompts, a slower file.",
+      "Close with the better approach: paste source data into an inputs tab and note the source."
+    ],
+    "coachTip": "Picture the person who opens the file without access to the source. Offering Data > Edit Links to find stray links shows you'd clean it up.",
     "difficulty": "medium"
   },
   {
@@ -718,13 +1032,20 @@
     "number": "FM-146",
     "lesson": "fm-x-3",
     "q": "How do you handle a stub period or a fiscal year that doesn't match the calendar year in a model's structure?",
-    "a": "Use real period-end dates in the timeline and calculate the fraction of each period that falls in the analysis window. For a transaction closing mid-year, a stub fraction like =(PeriodEnd - CloseDate)/(PeriodEnd - PriorPeriodEnd) scales the first period's cash flows and adjusts discounting. For a fiscal year that differs from the calendar year, you can calendarize by weighting adjacent fiscal years, for example 75% of FY1 plus 25% of FY2 for a March year-end. Build this into flags and formulas rather than hardcoding adjusted numbers.",
+    "a": "Use real period-end dates in the timeline and calculate the fraction of each period that falls in the analysis window. For a transaction closing mid-year, a stub fraction like =(PeriodEnd - CloseDate)/(PeriodEnd - PriorPeriodEnd) scales the first period's cash flows and adjusts discounting. For a fiscal year that differs from the calendar year, you can calendarize by weighting adjacent fiscal years. For a March year-end, calendar 2025 is 25% of the fiscal year ending March 2025 (January to March) plus 75% of the fiscal year ending March 2026 (April to December). Build this into flags and formulas rather than hardcoding adjusted numbers.",
     "keyPoints": [
       "Use real period-end dates in the timeline",
       "Stub fraction scales first-period cash flows and discounting",
-      "Calendarize by weighting fiscal years, e.g. 75% / 25%",
+      "Calendarize by weighting fiscal years, e.g. CY2025 = 25% FY Mar-25 + 75% FY Mar-26",
       "Watch out: use flags and formulas, not hardcoded adjustments"
     ],
+    "framework": [
+      "Start with real period-end dates in the timeline.",
+      "Explain the stub fraction for a mid-year close and what it scales.",
+      "Explain calendarizing a non-calendar fiscal year with a weighted example.",
+      "Close with building it into flags and formulas, not hardcodes."
+    ],
+    "coachTip": "For a March year-end, calendar 2025 is three months of the fiscal year ending March 2025 plus nine months of the year ending March 2026. Working the weights out loud shows you've done it.",
     "difficulty": "hard"
   },
   {
@@ -739,6 +1060,13 @@
       "Multiply the calculation by the flag",
       "Keeps row formulas uniform and timing visible"
     ],
+    "framework": [
+      "Define a flag: a 1/0 formula that switches logic on or off by period.",
+      "Give an example, like debt amortization while the loan is outstanding.",
+      "Explain how it's used: multiply the calculation by the flag.",
+      "Close with the benefit: uniform row formulas and visible timing."
+    ],
+    "coachTip": "Tie flags back to consistent formulas. They let one formula handle different periods, which is why modelers use them instead of overriding cells.",
     "difficulty": "medium"
   },
   {
@@ -753,6 +1081,12 @@
       "Hidden rows can contain unchecked hardcodes or errors",
       "Watch out: hidden rows cause copy and sum mistakes"
     ],
+    "framework": [
+      "Answer first: group, don't hide.",
+      "Explain why grouping is better: the plus sign shows something is there.",
+      "Close with the risks of hidden rows: unchecked hardcodes and copy or sum mistakes."
+    ],
+    "coachTip": "Give the answer in your first word. The reason is about reviewers: hidden rows are where unchecked hardcodes live.",
     "difficulty": "easy"
   },
   {
@@ -767,6 +1101,13 @@
       "Balances take the last quarter's value",
       "Adjust rates for period length, e.g. (1+r)^(1/4) − 1"
     ],
+    "framework": [
+      "Build at the most granular level, usually quarterly.",
+      "Roll flows up with SUMIFS on a fiscal-year row.",
+      "Take balances from the last quarter.",
+      "Close with adjusting rates for period length."
+    ],
+    "coachTip": "The flow versus balance distinction is the heart of the answer. Revenue sums across quarters, but debt at year-end is just the last quarter's balance.",
     "difficulty": "hard"
   },
   {
@@ -781,6 +1122,7 @@
       "Separate labeled rows make each step testable",
       "Three simple rows beat one clever formula"
     ],
+    "coachTip": "Name what goes wrong: errors hide in long nested formulas. \"Three simple rows beat one clever formula\" is the point reviewers agree with, so say it plainly.",
     "difficulty": "easy"
   },
   {
@@ -795,6 +1137,12 @@
       "Notes and sources beside key assumptions",
       "Error check summary, sequential versions, change log"
     ],
+    "framework": [
+      "Start with the cover sheet: purpose, author, version, date, and a tab guide.",
+      "Add notes and sources next to key assumptions.",
+      "Close with the error check summary and version control."
+    ],
+    "coachTip": "Mention sources next to assumptions, like a filing or consensus. That's what a reviewer asks for first when a number looks off.",
     "difficulty": "medium"
   },
   {
@@ -809,6 +1157,13 @@
       "Debt checks: no negatives, revolver within limit",
       "Sum and historical checks rolled into one master check"
     ],
+    "framework": [
+      "Lead with the balance check.",
+      "Add the cash check and the debt checks.",
+      "Mention sum and historical checks.",
+      "Close by rolling them into one master check at the top."
+    ],
+    "coachTip": "Start with the balance check, then show you go beyond it. The master check cell shows you think about how someone else will use the model.",
     "difficulty": "easy"
   },
   {
@@ -823,6 +1178,13 @@
       "Trace logic from inputs to outputs; check row consistency",
       "Sanity check outputs against benchmarks"
     ],
+    "framework": [
+      "Start high level: purpose, tab structure, outputs, and whether the checks pass.",
+      "Review the inputs for sense and sources.",
+      "Trace the logic from inputs to outputs, looking for hardcodes and inconsistent rows.",
+      "Close by sanity checking outputs against benchmarks."
+    ],
+    "coachTip": "Show a process that runs from big picture to detail. Ending with a sanity check on outputs shows you know a model can be mechanically right and still wrong.",
     "difficulty": "easy"
   },
   {
@@ -837,6 +1199,12 @@
       "Evaluate Formula and F9 on part of a formula",
       "Show Formulas (Ctrl+`) and the Watch Window"
     ],
+    "framework": [
+      "Start with Trace Precedents and Trace Dependents.",
+      "Add the faster tools: Ctrl+[ and F9 on part of a formula.",
+      "Close with Show Formulas and the Watch Window."
+    ],
+    "coachTip": "Say what each tool is for, not just its name. Ctrl+[ and F9 on part of a formula are the ones that show you audit quickly.",
     "difficulty": "medium"
   },
   {
@@ -851,6 +1219,12 @@
       "Show Formulas (Ctrl+`) to spot typed numbers",
       "Watch out: hardcodes inside formulas like =B5*1.1"
     ],
+    "framework": [
+      "Lead with Go To Special > Constants > Numbers.",
+      "Add conditional formatting with ISFORMULA for ongoing highlighting.",
+      "Close with the harder case: hardcodes inside formulas like =B5*1.1."
+    ],
+    "coachTip": "Don't stop at Go To Special. The hardcode buried inside a formula is the one it misses, and naming how you'd find it shows depth.",
     "difficulty": "medium"
   },
   {
@@ -865,6 +1239,12 @@
       "Conditional formatting turns it red",
       "Link it to the cover sheet"
     ],
+    "framework": [
+      "Collect every individual check in one place, each returning 0 when correct.",
+      "Build a single summary cell with a small tolerance that shows ERROR or OK.",
+      "Close with conditional formatting and linking it to the cover sheet."
+    ],
+    "coachTip": "Mention the tolerance in the summary formula. It shows you know rounding can trip a check, and that the master check is built for someone else to read.",
     "difficulty": "medium"
   },
   {
@@ -879,6 +1259,7 @@
       "#VALUE!: wrong data type; #N/A: lookup not found",
       "#NAME?: unrecognized function or name, usually a typo"
     ],
+    "coachTip": "Pair each error with its usual cause, like #REF! after deleting rows. Closing on understanding the cause rather than suppressing it shows the right instinct.",
     "difficulty": "easy"
   },
   {
@@ -893,6 +1274,13 @@
       "Model looks clean but gives wrong numbers",
       "Handle the specific case: IFNA, or IF(denominator=0, …)"
     ],
+    "framework": [
+      "Say what IFERROR does: it catches every error type.",
+      "Give an example of what it hides, like a #REF! from a deleted row.",
+      "Explain the result: the model looks clean but gives wrong numbers.",
+      "Close with the safer alternatives: IFNA or a specific IF test."
+    ],
+    "coachTip": "The point is that a hidden error often becomes a zero that looks real. Offering IFNA as the targeted fix shows you'd handle the expected case only.",
     "difficulty": "medium"
   },
   {
@@ -907,6 +1295,13 @@
       "Is the LBO IRR plausible for the leverage and growth?",
       "Watch out: a model can balance and still be wrong"
     ],
+    "framework": [
+      "Frame it: ask whether the results make economic sense.",
+      "Check operating results: growth, margins, and returns against history and peers.",
+      "Check valuation: DCF implied multiples against comps and LBO IRR against leverage and growth.",
+      "Close with the point that a model can balance and still be wrong."
+    ],
+    "coachTip": "Close on the line that a balanced model can still be wrong. Interviewers want to see you judge the numbers, not just the mechanics.",
     "difficulty": "medium"
   },
   {
@@ -921,6 +1316,13 @@
       "Data tables that update only on F9",
       "Check iteration settings; use the circuit breaker to isolate"
     ],
+    "framework": [
+      "Start with volatile functions like RAND, TODAY, or NOW.",
+      "Then a circular reference that isn't converging.",
+      "Mention data tables that update only on F9.",
+      "Close with how you'd isolate it: check iteration settings and use the circuit breaker."
+    ],
+    "coachTip": "Give the causes, then a way to test them. Using the circuit breaker to isolate the loop shows you'd actually find the problem.",
     "difficulty": "hard"
   },
   {
@@ -935,6 +1337,13 @@
       "Beginning CFS cash = prior period BS cash",
       "If those hold and the balance fails, look at non-cash lines"
     ],
+    "framework": [
+      "Build a check row: balance sheet cash minus cash flow ending cash, every period.",
+      "Explain that balance sheet cash should be a direct link to the cash flow statement.",
+      "Add the beginning cash check against the prior period.",
+      "Close with what it means if these hold but the balance check fails."
+    ],
+    "coachTip": "The last step is what sets this apart. If cash ties and the balance check still fails, you've narrowed the error to a non-cash line.",
     "difficulty": "medium"
   },
   {
@@ -949,6 +1358,13 @@
       "Build in a tolerance or use ROUND",
       "Watch out: don't make the tolerance so loose real errors pass"
     ],
+    "framework": [
+      "Answer first: no, it's floating-point rounding.",
+      "Explain why: Excel stores numbers in binary.",
+      "Give the fix: a tolerance or ROUND in the check.",
+      "Close with the caution: keep the tolerance tight enough to catch real errors."
+    ],
+    "coachTip": "Say it isn't a real error right away, then show you'd still fix the check. The caution about tolerance shows you won't let a real error slip through.",
     "difficulty": "hard"
   },
   {
@@ -963,6 +1379,7 @@
       "Catches missed rows, double-counted subtotals, hardcoded totals",
       "Set up as a difference cell that should be zero"
     ],
+    "coachTip": "Give a concrete example, like segments by year, and say what it catches: missed rows, double-counted subtotals, and hardcoded totals. The catches are what make it worth building.",
     "difficulty": "easy"
   },
   {
@@ -977,6 +1394,13 @@
       "Interest ties to the IS; flows on the CFS with right signs",
       "Stress inputs to test MIN and MAX logic"
     ],
+    "framework": [
+      "Check the roll-forward: ending equals beginning plus draws minus repayments, linked to the prior period.",
+      "Check the limits: no negative balances, revolver within its limit, minimum cash holds.",
+      "Check the ties: interest to the income statement and flows on the cash flow statement.",
+      "Close with stress testing the MIN and MAX logic."
+    ],
+    "coachTip": "End with stress testing. Pushing inputs to extremes is how you find MIN and MAX logic that only works in the base case.",
     "difficulty": "medium"
   },
   {
@@ -991,6 +1415,13 @@
       "Cash flow: missing taxes, low capex, working capital inflows",
       "IRR mechanics: timing, sign of equity, double-counted dividends"
     ],
+    "framework": [
+      "Say up front that a 45% IRR on a stable business points to an error or aggressive assumption.",
+      "Check the exit: the multiple versus entry and any jump in exit EBITDA.",
+      "Check the entry and the cash flow: price, fees, leverage, taxes, capex, working capital.",
+      "Close with the IRR mechanics: timing, the sign of the equity, double-counted dividends."
+    ],
+    "coachTip": "Work from the biggest likely drivers down. Most inflated IRRs come from the exit assumptions, so starting there shows you know where returns come from.",
     "difficulty": "hard"
   },
   {
@@ -1005,6 +1436,13 @@
       "Interest on converged balances matches the IS",
       "Toggle the circuit breaker and confirm the same answer"
     ],
+    "framework": [
+      "Confirm iterative calculation is on.",
+      "Press F9 repeatedly and check the values stop changing.",
+      "Check that interest on the converged balances matches the income statement.",
+      "Close with toggling the circuit breaker and what to do if it drifts."
+    ],
+    "coachTip": "The interest tie-out is the strongest check. It proves the loop solved, not just that the numbers stopped moving.",
     "difficulty": "medium"
   },
   {
@@ -1019,6 +1457,12 @@
       "Easier to trace errors early",
       "Watch out: checks catch mechanics, not bad assumptions"
     ],
+    "framework": [
+      "Start with why: models change constantly and small link or sign errors go unnoticed.",
+      "Explain the benefit: checks catch errors right away, when they're easiest to trace.",
+      "Close with the limit: checks catch mechanics, not bad assumptions."
+    ],
+    "coachTip": "Naming the limit makes the answer credible. Checks prove the model works, not that its assumptions are right.",
     "difficulty": "easy"
   },
   {
@@ -1033,6 +1477,13 @@
       "The green-triangle inconsistent formula warning",
       "Move intentional differences into a flag or separate row"
     ],
+    "framework": [
+      "Lead with Go To Special > Row Differences.",
+      "Add Show Formulas and the green-triangle warning.",
+      "Mention the Inquire add-in for deeper review.",
+      "Close with what to do with an intentional difference: a flag or separate row."
+    ],
+    "coachTip": "Finding the odd cell is half the answer. Saying you'd move an intentional difference into a flag or separate row shows you'd fix the structure, not just the cell.",
     "difficulty": "hard"
   },
   {
@@ -1047,6 +1498,13 @@
       "Look for negative balances, revolver over limit, negative taxes",
       "Exposes missing MIN and MAX constraints"
     ],
+    "framework": [
+      "Explain the approach: push inputs to extreme but possible values.",
+      "Give examples: zero growth, margin cuts, higher rates, more leverage.",
+      "List what you look for: negative balances, a revolver over its limit, negative taxes.",
+      "Close with what it exposes: logic that only works in the base case."
+    ],
+    "coachTip": "Say what breakage looks like, not just which inputs you'd flex. Negative cash or a revolver past its limit tells you a MIN or MAX is missing.",
     "difficulty": "medium"
   },
   {
@@ -1061,6 +1519,194 @@
       "Spreadsheet Compare lists changed formulas and values",
       "Going forward: change log and sequential versions"
     ],
+    "framework": [
+      "Compare the inputs first, for example with a difference sheet.",
+      "Trace back from the output to where the numbers first diverge.",
+      "Mention Spreadsheet Compare for a full list of changes.",
+      "Close with preventing it: a change log and sequential versions."
+    ],
+    "coachTip": "Start with inputs; most changes trace back to an assumption. Ending on the change log shows you'd stop it from happening again.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-077",
+    "number": "FM-152",
+    "lesson": "fm-x-3",
+    "q": "Walk me through a model you've built.",
+    "variants": [
+      "Tell me about a financial model you've built.",
+      "Describe the most complex model you've worked on.",
+      "Pick a model on your resume and walk me through how you built it."
+    ],
+    "a": "I'd pick one model and tell it as a story: what decision it was for, how it was structured, and what it showed. For example: \"I built a three-statement model and DCF for a mid-cap retailer to decide whether the stock was undervalued. Revenue was store count times sales per store, margins and working capital were driven off history, and a debt schedule fed interest. I added a scenario toggle and sensitized WACC and terminal growth. The base case showed about 15% upside, mostly from margin recovery.\" Then I'd say what I'd do differently, and be ready to defend any assumption.",
+    "keyPoints": [
+      "Start with the purpose: the decision the model answered",
+      "Structure: key drivers, schedules, and how they link",
+      "Outputs and the main takeaway, with sensitivities",
+      "Watch out: only describe models you can defend line by line"
+    ],
+    "framework": [
+      "Open with the purpose: the decision the model was built to answer.",
+      "Describe the structure: the key drivers, the schedules, and how they link.",
+      "Give the outputs and main takeaway, including sensitivities.",
+      "Close with what you'd do differently."
+    ],
+    "coachTip": "Pick a model you can defend line by line, because they will probe it. Telling it as a story about a decision lands better than listing tabs.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-078",
+    "number": "FM-153",
+    "lesson": "fm-x-3",
+    "q": "What makes a good financial model?",
+    "variants": [
+      "What separates a good FP&A model from a bad one?",
+      "What are the qualities of a well-built financial model?",
+      "If you were building a model from scratch, what principles would you follow?"
+    ],
+    "a": "A good model answers the question it was built for, simply and accurately. It's driver-based, so outputs flow from a few clearly labeled assumptions the user can change, not hardcodes. It's flexible enough to run scenarios and sensitivities without rebuilding. It's transparent: inputs separate from calculations, consistent formulas and a logical flow, so someone else can follow and audit it. And it's reliable, with error checks and sanity checks on the outputs. For FP&A, it also needs to be easy to update with actuals each month. The common mistake is overbuilding: more detail than the decision needs makes a model slower and more error-prone.",
+    "keyPoints": [
+      "Built for a purpose: answers a specific decision",
+      "Driver-based and flexible enough for scenarios",
+      "Transparent and auditable: inputs separate, consistent formulas",
+      "Watch out: overbuilding adds errors without adding insight"
+    ],
+    "framework": [
+      "Lead with purpose: it answers the question it was built for.",
+      "Cover driver-based and flexible: a few clear assumptions and room for scenarios.",
+      "Cover transparent and reliable: auditable structure and error checks.",
+      "Close with the common mistake: overbuilding."
+    ],
+    "coachTip": "Open with purpose and close with overbuilding. More detail than the decision needs adds errors without adding insight, and saying so shows judgment.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-079",
+    "number": "FM-155",
+    "lesson": "fm-x-3",
+    "q": "What's the difference between NPV and XNPV in Excel, and when would you use XIRR?",
+    "variants": [
+      "Why might Excel's NPV function give you the wrong answer in a DCF?",
+      "When would you use XNPV instead of NPV?",
+      "How do XNPV and XIRR handle cash flow timing?"
+    ],
+    "a": "Excel's NPV assumes every cash flow is exactly one period apart and that the first one arrives a full period from today, so it discounts the first value too. If you have a time-zero cash flow, like the initial investment, you leave it out of NPV and add it separately. XNPV takes an actual date for each cash flow and discounts each one by the exact days elapsed since the first date, on a 365-day year, so it handles stub periods, mid-year closes and irregular timing. XIRR is the matching return function: the rate at which XNPV equals zero. With real transaction dates, use XNPV and XIRR; with clean annual periods, NPV and IRR are fine.",
+    "keyPoints": [
+      "NPV assumes equal periods and discounts the first cash flow a full period",
+      "XNPV discounts by actual dates, back to the first date, on a 365-day year",
+      "XIRR is the rate at which XNPV equals zero",
+      "Watch out: put a time-zero cash flow outside the NPV function"
+    ],
+    "framework": [
+      "Explain NPV's assumptions: equal periods, with the first cash flow discounted a full period.",
+      "Explain XNPV: it discounts by actual dates.",
+      "Define XIRR as the rate at which XNPV equals zero.",
+      "Close with when to use each."
+    ],
+    "coachTip": "The time-zero trap is what interviewers look for. Saying the initial investment goes outside the NPV function shows you've seen the mistake it causes.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "fm-excel-080",
+    "number": "FM-156",
+    "lesson": "fm-x-1",
+    "q": "What is a pivot table, and when would you use one?",
+    "variants": [
+      "How would you use a pivot table to summarize a large data set?",
+      "When would you use a pivot table instead of SUMIFS?",
+      "Walk me through building a pivot table."
+    ],
+    "a": "A pivot table summarizes a large flat data set, like a general ledger export or a list of trades, by grouping rows into categories and aggregating the values. You insert one on the data, then drag fields into rows, columns, values and filters, for example region in rows, month in columns and sum of revenue in values. It's great for exploring and reconciling data quickly, and double-clicking any number shows the rows behind it. The tradeoff is that it doesn't update on its own: you refresh it when the source changes, and its layout can shift, so for live links in a model, formulas like SUMIFS are more reliable.",
+    "keyPoints": [
+      "Summarizes a flat data set by grouping and aggregating",
+      "Drag fields into rows, columns, values and filters",
+      "Good for exploring, reconciling and drilling into detail",
+      "Watch out: needs a manual refresh; use SUMIFS for live model links"
+    ],
+    "framework": [
+      "Define it: it summarizes a flat data set by grouping and aggregating.",
+      "Give an example layout, like region in rows and month in columns.",
+      "Say what it's good for: exploring, reconciling, and drilling into detail.",
+      "Close with the trade-off: manual refresh, so use SUMIFS for live model links."
+    ],
+    "coachTip": "The trade-off shows modeling sense. Pivot tables are for exploring data; SUMIFS is what you'd link into a model that has to update.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-081",
+    "number": "FM-158",
+    "lesson": "fm-x-1",
+    "q": "How would you calculate a weighted average in Excel with SUMPRODUCT?",
+    "variants": [
+      "How do you compute a weighted average interest rate across several debt tranches?",
+      "What does SUMPRODUCT do, and how would you use it in a model?",
+      "How would you calculate a revenue-weighted average margin across segments in Excel?"
+    ],
+    "a": "SUMPRODUCT multiplies two ranges element by element and adds up the results. For a weighted average, divide that by the sum of the weights: =SUMPRODUCT(Rates, Balances)/SUM(Balances). For example, with $100 of debt at 5% and $300 at 9%, it's (5 + 27) / 400, or 8%, not the simple average of 7%. The same pattern gives a weighted average margin across segments, using revenue as the weights, or a portfolio return. Both ranges must be the same size and orientation, and you can add conditions, like =SUMPRODUCT((Type=\"Term Loan\")*Rates*Balances)/SUMIF(Type,\"Term Loan\",Balances) for the term loans only.",
+    "keyPoints": [
+      "SUMPRODUCT multiplies ranges element by element and sums",
+      "=SUMPRODUCT(Values, Weights)/SUM(Weights)",
+      "e.g. $100 at 5% and $300 at 9% is 8%, not 7%",
+      "Watch out: ranges must be the same size and orientation"
+    ],
+    "framework": [
+      "Give the formula: SUMPRODUCT of values and weights divided by the sum of weights.",
+      "Work the debt example to show 8%, not the simple average of 7%.",
+      "Close with the requirement that both ranges match in size and orientation."
+    ],
+    "coachTip": "Work the number out loud. Showing the weighted answer differs from the simple average makes the point faster than any definition.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-082",
+    "number": "FM-159",
+    "lesson": "fm-x-3",
+    "q": "How would you use EOMONTH to build a monthly or quarterly timeline in a model?",
+    "variants": [
+      "How do you set up period-end dates in a model so they update automatically?",
+      "What does EOMONTH do, and why do modelers use it?",
+      "How would you build a date header that rolls forward from a single start date?"
+    ],
+    "a": "EOMONTH returns the last day of the month a given number of months from a start date. So with the first period end in D4, =EOMONTH(D4, 1) in E4 gives the next month-end, and using 3 or 12 gives the next quarter- or year-end. Copy it across and the whole timeline flows from one input date, so changing the start date or fiscal year-end updates everything, and month lengths and leap years are handled for you. Real dates then drive days in each period, timing flags and date lookups. EDATE is similar but keeps the same day of the month, which can drift off month-end.",
+    "keyPoints": [
+      "EOMONTH(start, n) returns the month-end n months away",
+      "Link every period to one start date so the timeline updates",
+      "Real dates drive days-in-period, flags and date lookups",
+      "Watch out: EDATE keeps the day of month and can drift off month-end"
+    ],
+    "framework": [
+      "Say what EOMONTH returns: the month-end n months from a start date.",
+      "Show how to build the timeline from one input date, with 1, 3, or 12 months.",
+      "Explain what real dates then drive: days in period, flags, and lookups.",
+      "Close with the EDATE caution."
+    ],
+    "coachTip": "Stress that the whole timeline flows from one input date. Mentioning that EDATE can drift off month-end shows you've seen the bug.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "fm-excel-083",
+    "number": "FM-160",
+    "lesson": "fm-x-2",
+    "q": "What is Solver, and how does it differ from Goal Seek?",
+    "variants": [
+      "When would you use Solver instead of Goal Seek?",
+      "How would you use Solver to optimize something in a model?",
+      "What can Solver do that Goal Seek can't?"
+    ],
+    "a": "Goal Seek changes one input to make one formula hit an exact target. Solver, an Excel add-in, is an optimizer: it can change several inputs at once, maximize or minimize an objective instead of hitting a single value, and respect constraints. For example, you could find the mix of debt tranches that minimizes interest cost while keeping leverage under 5.0x and each tranche within what the market will take, or allocate a budget across channels to maximize return. Like Goal Seek, it pastes static values into the inputs, so results don't update when assumptions change, and on non-linear models it can stop at a local rather than global optimum, so sanity check the answer.",
+    "keyPoints": [
+      "Goal Seek: one input, one exact target",
+      "Solver: several inputs, maximize or minimize, with constraints",
+      "e.g. cheapest debt mix subject to a leverage cap",
+      "Watch out: results are static and can be a local optimum"
+    ],
+    "framework": [
+      "Define Goal Seek: one input, one exact target.",
+      "Contrast Solver: several inputs, an objective to maximize or minimize, with constraints.",
+      "Give an example, like the cheapest debt mix under a leverage cap.",
+      "Close with the cautions: static results and local optima."
+    ],
+    "coachTip": "Frame the difference as target versus optimize. A constrained example like the debt mix shows you know when you'd actually reach for Solver.",
     "difficulty": "medium"
   }
 ]

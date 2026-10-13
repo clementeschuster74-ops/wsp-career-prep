@@ -906,7 +906,28 @@
       "bt-risk-discount-rate",
       "bt-expected-value",
       "bt-cash-flow-valuation"
-    ]
+    ],
+    "BT-186": ["bt-expected-value", "bt-expected-value", "bt-sampling-noise"],
+    "BT-187": ["bt-symmetry", "bt-symmetry", "bt-geometric-waiting", "bt-expected-value"],
+    "BT-188": ["bt-complement-rule", "bt-conditional-probability", "bt-bracket-and-interpolate"],
+    "BT-189": [
+      "bt-expected-value",
+      "bt-conditional-probability",
+      "bt-work-backwards",
+      "bt-count-outcomes"
+    ],
+    "BT-190": ["bt-recursion-states", "bt-work-backwards", "bt-recursion-states"],
+    "BT-191": ["bt-count-outcomes", "bt-complement-rule", "bt-complement-rule"],
+    "BT-192": [
+      "bt-count-systematically",
+      "bt-count-systematically",
+      "bt-count-systematically",
+      "bt-sanity-check"
+    ],
+    "BT-193": ["bt-sequence-under-constraints", "bt-deduce-by-elimination", "bt-sanity-check"],
+    "BT-194": ["bt-work-in-rates", "bt-work-in-rates", "bt-work-in-rates"],
+    "BT-195": ["bt-hidden-lever", "bt-hidden-lever", "bt-decompose", "bt-hypothesis-first"],
+    "BT-196": ["bt-population-chain", "bt-key-assumption", "bt-round-assumptions"]
   },
   "syllabus": {
     "bt-e-1": [

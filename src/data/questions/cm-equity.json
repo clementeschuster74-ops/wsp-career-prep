@@ -11,6 +11,13 @@
       "Investor ownership = investment / post-money",
       "Watch out: divide by post-money, not pre-money"
     ],
+    "framework": [
+      "Define pre-money: value right before the investment.",
+      "Define post-money: pre-money plus new cash.",
+      "Give ownership: investment divided by post-money, with the $5 million on $20 million example.",
+      "Close with price per share: pre-money over fully diluted shares."
+    ],
+    "coachTip": "Run a quick example out loud. Showing that $5 million on a $20 million pre-money buys 20%, not 25%, proves you divide by post-money.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +32,12 @@
       "Existing holders go from 100% to 80%",
       "Watch out: $8M / $32M = 25% is the classic mistake"
     ],
+    "framework": [
+      "Compute post-money: $32 million plus $8 million is $40 million.",
+      "Compute ownership: $8 million / $40 million = 20%.",
+      "Close with the existing holders going from 100% to 80%."
+    ],
+    "coachTip": "Get to post-money first, then divide. Naming the 25% mistake yourself shows the interviewer you know exactly what they're testing.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +52,13 @@
       "Series B, C+: expand go-to-market, geographies, products",
       "Each round priced higher, dilutes holders; exit via sale or IPO"
     ],
+    "framework": [
+      "Start with pre-seed and seed: founders, angels, seed funds, often SAFEs or notes.",
+      "Move to Series A once there's product-market fit.",
+      "Cover Series B and C: expanding go-to-market, geographies and products with larger investors.",
+      "Close with dilution at each round and the exit through a sale or IPO."
+    ],
+    "coachTip": "Tie each stage to the milestone it funds, not just the letter. Product-market fit before Series A is the anchor that shows you understand why rounds happen.",
     "difficulty": "easy"
   },
   {
@@ -53,6 +73,13 @@
       "Growth takes minority stakes, little or no leverage",
       "Less business-model risk, more execution and valuation risk"
     ],
+    "framework": [
+      "Describe venture: early stage, unproven models, high failure rate, a few big winners.",
+      "Describe growth: mature, proven, meaningful revenue, often profitable.",
+      "Contrast the deal shape: minority stakes and little or no leverage.",
+      "Close with the risk trade: less business-model risk, more execution and valuation risk."
+    ],
+    "coachTip": "End on the different risk each takes. Saying growth trades business-model risk for valuation risk shows you understand why return profiles differ.",
     "difficulty": "medium"
   },
   {
@@ -67,6 +94,13 @@
       "After B: 80% × 75% = 60%",
       "Watch out: don't subtract percentages (100 − 20 − 25 = 55%)"
     ],
+    "framework": [
+      "State the principle: each round dilutes all existing holders proportionally.",
+      "After the Series A: 100% × 80% = 80%.",
+      "After the Series B: 80% × 75% = 60%.",
+      "Sanity check that all holders add to 100%."
+    ],
+    "coachTip": "Multiply, don't subtract. The trap answer is 55%; showing the Series A investor also drops to 15% proves you understand proportional dilution.",
     "difficulty": "medium"
   },
   {
@@ -81,6 +115,13 @@
       "Effective pre-money for founders is lower than the headline",
       "Counter by sizing the pool to a realistic hiring plan"
     ],
+    "framework": [
+      "Define it: the VC requires the option pool to sit in the pre-money.",
+      "Explain the effect: the new pool dilutes only existing holders.",
+      "Conclude that the founders' effective pre-money is lower than the headline.",
+      "Close with the counter: size the pool to a realistic hiring plan."
+    ],
+    "coachTip": "The point to make is that the headline pre-money overstates what founders get. Offering the counter, a pool sized to an actual hiring plan, shows negotiating sense.",
     "difficulty": "medium"
   },
   {
@@ -95,6 +136,13 @@
       "Capital needed to reach the next milestone and round competition",
       "Watch out: DCFs rarely work this early; cash flows too uncertain"
     ],
+    "framework": [
+      "Start with comparable recent rounds for similar companies.",
+      "Explain the VC method: exit value divided by target multiple gives today's post-money.",
+      "Add the practical factors: capital needed for the next milestone and round competition.",
+      "Close with why a DCF rarely works this early."
+    ],
+    "coachTip": "Say why the usual tools fail before giving the ones that work. Explaining that cash flows are too uncertain for a DCF shows you understand the problem, not just the method.",
     "difficulty": "medium"
   },
   {
@@ -109,6 +157,13 @@
       "To get 10x: 20% / 0.60 ≈ 33% today: ~$30M post, $20M pre",
       "Watch out: ignoring future dilution overpays"
     ],
+    "framework": [
+      "Compute the simple answer: $500 million / 10 = $50 million post, $40 million pre, 20%.",
+      "Apply future dilution: 40% leaves 12% at exit, only 6x.",
+      "Solve for the stake needed: 20% / 0.60 is about 33%.",
+      "Give the adjusted valuation: about $30 million post and $20 million pre."
+    ],
+    "coachTip": "Give the simple answer, then correct it for future dilution. Raising dilution yourself is what separates a strong answer; ignoring it means the VC overpays.",
     "difficulty": "hard"
   },
   {
@@ -123,6 +178,13 @@
       "SAFE: not debt, no interest, no maturity",
       "Both convert at the next priced round with a cap and/or discount"
     ],
+    "framework": [
+      "Start with what they share: raising money without pricing the shares.",
+      "Define the convertible note: debt with interest and a maturity.",
+      "Define the SAFE: not debt, no interest, no maturity.",
+      "Close with how both convert and why they dominate seed."
+    ],
+    "coachTip": "Lead with the similarity, then the one real difference: a note is debt and a SAFE isn't. Interest and maturity follow directly from that.",
     "difficulty": "easy"
   },
   {
@@ -137,6 +199,13 @@
       "Cap wins: $1M / $1.00 = 1 million shares",
       "Watch out: accrued interest converts too"
     ],
+    "framework": [
+      "State the rule: convert at the lower of the discount price and the cap price.",
+      "Compute both: $1.60 discount and $1.00 cap.",
+      "Pick the cap: $1 million / $1.00 = 1 million shares.",
+      "Note accrued interest converts too."
+    ],
+    "coachTip": "Compute both prices before choosing, and say the holder gets whichever is cheaper. Comparing 1 million shares to 500,000 for new money shows what the cap is worth.",
     "difficulty": "medium"
   },
   {
@@ -151,6 +220,13 @@
       "Employee options can go underwater, hurting morale and recruiting",
       "Signals growth didn't justify the prior valuation"
     ],
+    "framework": [
+      "Define it: a round priced below the prior round's price per share.",
+      "Give the direct effects: dilution and anti-dilution adjustments that hit common further.",
+      "Add the people effect: underwater options hurt morale and recruiting.",
+      "Close with the signal it sends to the market."
+    ],
+    "coachTip": "Go beyond dilution. Mentioning anti-dilution adjustments and underwater employee options shows you see who gets hurt most: common holders and employees.",
     "difficulty": "easy"
   },
   {
@@ -165,6 +241,13 @@
       "Larger preference stack means common gets less in modest exits",
       "Investor quality and clean terms can matter more than headline price"
     ],
+    "framework": [
+      "Lead with the next-round bar: a high price raises down round risk.",
+      "Add the terms: investor-friendly prefs, participation or ratchets.",
+      "Explain the preference stack: common gets less in modest exits.",
+      "Close with what matters more: investor quality and clean terms."
+    ],
+    "coachTip": "Show that valuation and terms trade against each other. A higher headline price with heavy preferences can leave founders worse off in a modest exit.",
     "difficulty": "hard"
   },
   {
@@ -179,6 +262,13 @@
       "Funds expansion, acquisitions or founder liquidity; little or no debt",
       "Preferred stock with liquidation preference, board seats, consent rights"
     ],
+    "framework": [
+      "Describe the stake: minority, often 10% to 40%.",
+      "Describe the target: fast-growing and profitable or close to it.",
+      "Give the use of funds: expansion, acquisitions or founder liquidity, with little or no debt.",
+      "Close with the security: preferred with a preference, board seats and consent rights."
+    ],
+    "coachTip": "Explain why the investor takes preferred with protections: it doesn't control the company. Linking minority status to the terms shows you understand the structure.",
     "difficulty": "easy"
   },
   {
@@ -193,6 +283,12 @@
       "Secondary doesn't change the share count",
       "Later rounds often mix both: growth capital plus liquidity"
     ],
+    "framework": [
+      "Define primary: new shares, cash to the company, existing holders diluted.",
+      "Define secondary: existing shares bought from holders, cash to the sellers.",
+      "Close with why later rounds mix both."
+    ],
+    "coachTip": "Follow the cash: primary money goes to the company, secondary money goes to the sellers. That one distinction explains dilution and share count too.",
     "difficulty": "easy"
   },
   {
@@ -207,6 +303,13 @@
       "Example: $20M / 10M fully diluted = $2.00, not $2.50",
       "Watch out: VC term sheets price on a fully diluted basis"
     ],
+    "framework": [
+      "Define fully diluted: common, as-converted preferred, options, warrants and the unissued pool.",
+      "Explain the error from issued common alone: overstated ownership, understated price.",
+      "Run the example: $20 million over 10 million is $2.00, not $2.50.",
+      "Close with term sheets pricing on a fully diluted basis."
+    ],
+    "coachTip": "Use the numbers to show the error: $2.00 versus $2.50 per share. Including the unissued option pool is the detail most candidates leave out.",
     "difficulty": "hard"
   },
   {
@@ -221,6 +324,13 @@
       "Rule of 40: growth rate + profit margin",
       "Path to profitability, burn, market size, competitive position"
     ],
+    "framework": [
+      "Start with revenue growth and quality: ARR, net revenue retention, gross margin.",
+      "Move to unit economics: CAC, LTV to CAC, payback.",
+      "Mention the rule of 40 for software.",
+      "Close with path to profitability, burn, market size and competitive position."
+    ],
+    "coachTip": "Group the metrics instead of listing them. Growth quality, then efficiency, then durability shows you know what question each metric answers.",
     "difficulty": "medium"
   },
   {
@@ -235,6 +345,13 @@
       "Extends runway with less dilution than equity",
       "Lenders rely on the strength of the equity investors"
     ],
+    "framework": [
+      "Define it: a loan to a venture-backed startup, alongside or after an equity round.",
+      "Describe the terms: a few years, interest-only periods, warrants.",
+      "Give the use: extending runway with less dilution.",
+      "Close with what lenders rely on: the strength of the equity investors."
+    ],
+    "coachTip": "Explain what the lender is underwriting. With little cash flow to service the debt, they're relying on the equity investors to keep funding, and saying so shows real credit sense.",
     "difficulty": "easy"
   },
   {
@@ -249,6 +366,13 @@
       "Each deal must be able to return the whole fund",
       "Hence huge markets, scalability, follow-ons in winners"
     ],
+    "framework": [
+      "Name the pattern: returns follow a power law.",
+      "Explain it: most startups fail, and a few winners drive the fund.",
+      "Give the implication: each deal must be able to return the whole fund.",
+      "Close with how that shapes behavior: huge markets, scalability, follow-ons in winners."
+    ],
+    "coachTip": "Use the phrase \"return the fund.\" It explains why VCs pass on good but modest businesses, which is the insight interviewers want.",
     "difficulty": "medium"
   },
   {
@@ -263,6 +387,13 @@
       "$1M at $10M post-money cap = 10% before the priced round",
       "Watch out: post-money SAFEs shift extra SAFE dilution to founders"
     ],
+    "framework": [
+      "Define the pre-money SAFE: the cap excludes SAFE money, so holders dilute each other.",
+      "Define the post-money SAFE: the cap includes all SAFE money, so ownership is fixed.",
+      "Give the example: $1 million at a $10 million post-money cap is 10%.",
+      "Close with who pays for that certainty: the founders."
+    ],
+    "coachTip": "Finish with who absorbs the extra dilution. Post-money SAFEs give investors certainty by shifting additional SAFE dilution onto the founders.",
     "difficulty": "hard"
   },
   {
@@ -277,6 +408,13 @@
       "Also anti-dilution, protective provisions, board seats, information rights",
       "Justifies a higher price per share than common"
     ],
+    "framework": [
+      "Give the short answer: downside protection and control rights common lacks.",
+      "Lead with the liquidation preference.",
+      "List the other rights: anti-dilution, protective provisions, board seats, information rights.",
+      "Close with why it justifies a higher price per share."
+    ],
+    "coachTip": "End by linking the rights to the price. Investors pay more per share than common because they're buying a safer security, and that's the reason preferred exists.",
     "difficulty": "easy"
   },
   {
@@ -291,6 +429,13 @@
       "Higher multiples or participation are more investor-friendly",
       "Watch out: non-participating gets one or the other, not both"
     ],
+    "framework": [
+      "Define it: what preferred receives before common in an exit.",
+      "Explain the standard 1x non-participating: the greater of money back or the as-converted share.",
+      "Note what makes it more investor-friendly: higher multiples or participation.",
+      "Close with when it matters: low exits, while large exits lead to conversion."
+    ],
+    "coachTip": "Say \"greater of\" clearly. Non-participating preferred gets its money back or converts, never both, and that's the most common point of confusion.",
     "difficulty": "easy"
   },
   {
@@ -305,6 +450,13 @@
       "Participating: $10M + 25% × $20M = $15M; common gets $15M",
       "Watch out: participation applies to proceeds after the preference"
     ],
+    "framework": [
+      "Non-participating: compare the $10 million preference to 25% of $30 million and take the larger.",
+      "Give the split: investor $10 million, common $20 million.",
+      "Participating: take $10 million, then 25% of the remaining $20 million.",
+      "Give the split: investor $15 million, common $15 million, and the takeaway."
+    ],
+    "coachTip": "Apply participation to proceeds after the preference, not the full $30 million. Closing with how much value moves to the investor in a modest exit shows why the term matters.",
     "difficulty": "medium"
   },
   {
@@ -319,6 +471,13 @@
       "Weighted average: adjusts for both price and number of new shares",
       "Broad-based weighted average is standard; full ratchet is rare"
     ],
+    "framework": [
+      "Start with what both do: lower the preferred conversion price after a cheaper issuance.",
+      "Explain full ratchet: reset to the new price regardless of size.",
+      "Explain weighted average: adjusts for both price and number of new shares.",
+      "Close with the market norm: broad-based weighted average is standard and full ratchet is rare."
+    ],
+    "coachTip": "The difference is whether the size of the down round matters. Full ratchet ignores it, which is why it's so punitive and rare.",
     "difficulty": "medium"
   },
   {
@@ -333,6 +492,13 @@
       "CP2 = 2.00 × 11 / 12 ≈ $1.83, vs $1.00 under full ratchet",
       "Watch out: B uses the old price, C the new price"
     ],
+    "framework": [
+      "State the formula and define A, B and C.",
+      "Set up the example: CP1 of $2.00, A of 10 million, $2 million raised at $1.00.",
+      "Compute B at the old price and C at the new price.",
+      "Solve for CP2, about $1.83, and compare to $1.00 under full ratchet."
+    ],
+    "coachTip": "Define B and C carefully: B uses the old price, C the new one. Ending with the full ratchet comparison shows how much milder weighted average is.",
     "difficulty": "hard"
   },
   {
@@ -347,6 +513,12 @@
       "At cap: stops participating",
       "In a big enough exit, converts to common instead"
     ],
+    "framework": [
+      "Define it: a limit on total payout to participating preferred, like 3x.",
+      "Explain below the cap: preference plus a pro rata share.",
+      "Explain at the cap: participation stops, and in a big exit it converts instead."
+    ],
+    "coachTip": "Position it as the middle ground between non-participating and full participation. Saying when the holder would convert instead shows you can follow the payout logic.",
     "difficulty": "medium"
   },
   {
@@ -361,6 +533,13 @@
       "Lets early investors double down and avoid dilution",
       "Can crowd out new leads, so often limited to major investors"
     ],
+    "framework": [
+      "Define it: the right to buy into future rounds to keep ownership.",
+      "Give the example: a 10% owner can buy 10% of the next round.",
+      "Explain the investor benefit: doubling down on winners.",
+      "Close with the founder concern: crowding out new leads."
+    ],
+    "coachTip": "Give both sides. Investors want to double down on winners, but broad pro rata rights can crowd out a new lead, which is why they're often limited to major investors.",
     "difficulty": "easy"
   },
   {
@@ -375,6 +554,13 @@
       "Tag-along (co-sale): minority can join when a major holder sells",
       "Ensures clean exits and fair treatment"
     ],
+    "framework": [
+      "Define drag-along: a majority can force minority holders to join a sale on the same terms.",
+      "Explain its purpose: holdouts can't block an exit.",
+      "Define tag-along: minority holders can join when a major holder sells.",
+      "Close with how the two together ensure clean exits and fair treatment."
+    ],
+    "coachTip": "Remember who each protects. Drag-along protects the majority from holdouts; tag-along protects minorities from being left behind. Saying that keeps the two from blurring.",
     "difficulty": "medium"
   },
   {
@@ -389,6 +575,12 @@
       "Also significant debt, dividends, board size changes",
       "Protects minority investors without a board majority"
     ],
+    "framework": [
+      "Define them: veto rights requiring preferred approval for major actions.",
+      "Give examples: a sale, new senior securities, charter changes, significant debt, dividends.",
+      "Close with why: they protect minority investors without a board majority."
+    ],
+    "coachTip": "Make the link to control: investors usually lack a board majority, so protective provisions are how they block harmful decisions. That's why they exist.",
     "difficulty": "medium"
   },
   {
@@ -403,6 +595,13 @@
       "Board approves budgets, executive hires, option grants, exits",
       "Control tends to shift toward investors over rounds"
     ],
+    "framework": [
+      "Describe the seats: founders or common, lead investors, sometimes independents.",
+      "Give a post-Series A example: two common and one investor, or 2-2-1.",
+      "Explain why composition matters: budgets, executive hires, option grants, exits.",
+      "Close with control shifting toward investors over rounds."
+    ],
+    "coachTip": "Give a concrete seat count, then explain what the board decides. Noting that control shifts toward investors over rounds shows you understand the long game.",
     "difficulty": "easy"
   },
   {
@@ -417,6 +616,13 @@
       "Exit path if the company never sells or IPOs",
       "Rarely exercised since cash is lacking, but gives negotiating leverage"
     ],
+    "framework": [
+      "Define it: preferred can force the company to buy back its shares.",
+      "Give the terms: original price plus accrued dividends after about five years.",
+      "Explain the purpose: an exit path if the company never sells or IPOs.",
+      "Close with the reality: rarely exercised, but useful leverage."
+    ],
+    "coachTip": "Explain why they're rarely used: the company usually lacks the cash. Their real value is negotiating leverage, and saying so shows practical understanding.",
     "difficulty": "medium"
   },
   {
@@ -431,6 +637,12 @@
       "Pari passu means equal percentage haircuts in a low exit",
       "Matters most in disappointing exits"
     ],
+    "framework": [
+      "Define stacked: later series are paid their preference first.",
+      "Define pari passu: series share proportionally to preference amounts.",
+      "Close with when it matters: disappointing exits."
+    ],
+    "coachTip": "Add that seniority only matters when proceeds don't cover every preference. If they do, the order barely matters, so this is a question about the downside.",
     "difficulty": "hard"
   },
   {
@@ -445,6 +657,13 @@
       "Breakpoint: above a $50M exit",
       "Watch out: with multiple series, compute each breakpoint in turn"
     ],
+    "framework": [
+      "State the rule: it converts when its as-converted share exceeds its preference.",
+      "Set up the example: $10 million for 20%.",
+      "Solve: 20% × exit > $10 million, so above $50 million.",
+      "Close with multiple series: compute each breakpoint in turn."
+    ],
+    "coachTip": "Give the breakpoint formula as preference divided by ownership. Noting that multiple series need breakpoints computed in turn shows you can handle a real cap table.",
     "difficulty": "medium"
   },
   {
@@ -459,6 +678,13 @@
       "Company can repurchase unvested shares if a founder leaves",
       "Protects investors backing the team; credit for prior time possible"
     ],
+    "framework": [
+      "Give the standard: four years with a one-year cliff.",
+      "Explain the schedule: 25% at year one, then monthly.",
+      "Explain what happens if a founder leaves: unvested shares can be repurchased.",
+      "Close with why investors require it."
+    ],
+    "coachTip": "Explain why investors insist on it: they're backing the team. Mentioning credit for prior time shows you know founders negotiate it.",
     "difficulty": "easy"
   },
   {
@@ -473,6 +699,13 @@
       "Double-trigger: change of control plus termination without cause or good reason",
       "Buyers prefer double-trigger to keep key employees incentivized"
     ],
+    "framework": [
+      "Define acceleration: speeding up vesting.",
+      "Define single-trigger: one event, usually a change of control.",
+      "Define double-trigger: a change of control plus termination without cause or for good reason.",
+      "Close with why buyers prefer double-trigger."
+    ],
+    "coachTip": "Explain it from the acquirer's view. Fully vested key employees have little reason to stay, which is why buyers and investors push for double-trigger.",
     "difficulty": "medium"
   },
   {
@@ -487,6 +720,13 @@
       "409A valuations set a lower common FMV, the option strike price",
       "Gap narrows toward IPO when preferred converts"
     ],
+    "framework": [
+      "Give the reason: preferred has rights common lacks.",
+      "Conclude each preferred share is worth more.",
+      "Explain the 409A valuation and its link to option strike prices.",
+      "Close with the gap narrowing toward an IPO."
+    ],
+    "coachTip": "Connect it to employees: the lower common value sets the option strike price. That shows you know why the gap matters to real people, not just on a cap table.",
     "difficulty": "hard"
   },
   {
@@ -501,6 +741,13 @@
       "Non-cumulative: only owed if declared, no carry-forward",
       "VC standard is non-cumulative and rarely paid"
     ],
+    "framework": [
+      "Define cumulative: accrues every year and is paid before common, often at exit.",
+      "Explain the effect: it grows the effective preference like a return hurdle.",
+      "Define non-cumulative: owed only if declared, no carry-forward.",
+      "Close with what is standard in VC versus structured deals."
+    ],
+    "coachTip": "Explain the economic effect of cumulative dividends: they quietly grow the preference over time. Noting non-cumulative is the VC standard shows you know how the market actually works.",
     "difficulty": "medium"
   },
   {
@@ -515,6 +762,12 @@
       "Non-participants may convert to common or lose rights",
       "Keeps investors supporting the company in tough times"
     ],
+    "framework": [
+      "Define it: existing preferred must invest pro rata in future rounds, usually down rounds.",
+      "Give the penalty: conversion to common or loss of rights.",
+      "Close with the purpose: keeping investors supporting the company in tough times."
+    ],
+    "coachTip": "Explain the fairness logic: investors who don't put in new money shouldn't keep rights at the expense of those who do. That shows you see why companies use it.",
     "difficulty": "hard"
   },
   {
@@ -529,6 +782,13 @@
       "Mostly non-binding",
       "Binding parts: confidentiality, exclusivity/no-shop, sometimes expenses"
     ],
+    "framework": [
+      "Define it: a short summary of key economic and control terms.",
+      "Give examples of those terms.",
+      "Answer the binding question: mostly non-binding.",
+      "Name the binding parts: confidentiality, exclusivity or no-shop, sometimes expenses."
+    ],
+    "coachTip": "Answer the second half precisely: mostly non-binding, with a few named exceptions. Naming the no-shop shows you know what actually binds the company after signing.",
     "difficulty": "easy"
   },
   {
@@ -543,6 +803,13 @@
       "Roadshow with price range while banks build the book",
       "Price night before trading, allocate; then stabilization, research, lockup expiry"
     ],
+    "framework": [
+      "Start with preparation: pick underwriters, run diligence and draft the S-1.",
+      "Cover the SEC phase: confidential filing, comment rounds, then public filing.",
+      "Describe the roadshow with a price range while the banks build the book.",
+      "Close with pricing the night before, allocation, then stabilization, research and lockup expiry."
+    ],
+    "coachTip": "Tell it in time order with each phase's purpose. Ending with what happens after day one, like stabilization and lockup expiry, shows you know the process doesn't stop at the bell.",
     "difficulty": "easy"
   },
   {
@@ -557,6 +824,12 @@
       "Cons: fees, compliance costs, public disclosure",
       "Cons: quarterly pressure, volatility, less control, activism"
     ],
+    "framework": [
+      "Give the pros: primary capital, liquidity, a public currency, profile, cheaper future capital.",
+      "Give the cons: fees, compliance, disclosure, quarterly pressure, volatility, less control.",
+      "Close with the judgment: it depends on capital needs, scale and readiness for scrutiny."
+    ],
+    "coachTip": "Group the pros and cons instead of listing them at random, then end with a judgment. Saying what the decision depends on shows you can weigh it, not just recite it.",
     "difficulty": "easy"
   },
   {
@@ -571,6 +844,13 @@
       "Co-managers add distribution and research coverage",
       "Fees split by role; lead left takes the most"
     ],
+    "framework": [
+      "Start with the lead left bookrunner and what it runs.",
+      "Move to the other bookrunners and their shared duties.",
+      "Cover co-managers: distribution and research coverage.",
+      "Close with how fees split by role."
+    ],
+    "coachTip": "Go top-down by role and finish with fees. Explaining that fees follow role is what tells the interviewer you know why banks fight for lead left.",
     "difficulty": "medium"
   },
   {
@@ -585,6 +865,13 @@
       "MD&A, audited financials, executive comp, principal/selling holders",
       "Preliminary prospectus for the roadshow comes from it"
     ],
+    "framework": [
+      "Define it: the SEC registration statement filed before an IPO.",
+      "Walk through the main sections: business, risk factors, use of proceeds, capitalization and dilution.",
+      "Add MD&A, audited financials, executive comp and selling shareholders.",
+      "Close with the preliminary prospectus coming from it."
+    ],
+    "coachTip": "Group the sections rather than reading a table of contents. Linking the S-1 to the roadshow prospectus shows you know how it's used in the deal.",
     "difficulty": "easy"
   },
   {
@@ -599,6 +886,13 @@
       "Banks judge demand quality and coverage, favor long-term holders",
       "Drives final price, range changes and allocations"
     ],
+    "framework": [
+      "Describe the roadshow: management pitches institutions over one to two weeks.",
+      "Explain the book: indications of interest by price and size.",
+      "Say how banks judge it: demand quality and coverage, favoring long-term holders.",
+      "Close with what it drives: final price, range changes and allocations."
+    ],
+    "coachTip": "Stress that banks judge the quality of demand, not just the amount. Favoring long-term holders over flippers is the detail that shows you understand bookbuilding.",
     "difficulty": "medium"
   },
   {
@@ -613,6 +907,12 @@
       "Banks protect relationships with institutional buyers",
       "Watch out: a big pop means money left on the table"
     ],
+    "framework": [
+      "Explain the discount: compensating for no trading history and making sure the deal clears.",
+      "Explain the pop: momentum, rewarding investors and protecting bank relationships.",
+      "Close with the limit: a big pop means money left on the table."
+    ],
+    "coachTip": "Give the balance in your close. A modest pop is healthy, a big one means the company sold too cheaply, and showing both views is what interviewers want.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +927,12 @@
       "Stock can come under pressure at expiry",
       "Some deals have staged or early releases"
     ],
+    "framework": [
+      "Define it: insiders can't sell for a set period, commonly 180 days.",
+      "Explain why: it reassures new investors and limits supply.",
+      "Close with expiry pressure and staged releases."
+    ],
+    "coachTip": "Mention what happens at expiry. Saying the stock can come under pressure when a lot of shares become sellable at once shows you know why the date matters to traders.",
     "difficulty": "easy"
   },
   {
@@ -641,6 +947,12 @@
       "Underwriters overallot 115%, creating a short",
       "Stock up: exercise the option; stock down: buy in the market"
     ],
+    "framework": [
+      "Define it: an option to sell up to 15% more shares at the offer price, within about 30 days.",
+      "Explain the overallotment: underwriters sell 115%, creating a short.",
+      "Close with the two cases: stock up, exercise the option; stock down, buy in the market."
+    ],
+    "coachTip": "Start from the short position. Once you say underwriters sell 115%, both outcomes follow logically, and that shows you understand the mechanics rather than memorizing them.",
     "difficulty": "medium"
   },
   {
@@ -655,6 +967,13 @@
       "Stock rises: exercise the greenshoe at the offer price",
       "Short covered either way without a loss to the banks"
     ],
+    "framework": [
+      "Set up the short: sell 115% of the base deal.",
+      "Stock falls: buy in the market, supporting the price at a profit.",
+      "Stock rises: exercise the greenshoe at the offer price.",
+      "Close with the result: the short is covered without a loss either way."
+    ],
+    "coachTip": "Explain why each choice is rational for the bank. Buying in the market when the stock falls both supports the price and makes money, which is the clever part.",
     "difficulty": "hard"
   },
   {
@@ -669,6 +988,12 @@
       "Large IPOs are firm commitment",
       "Watch out: commitment comes at pricing, so the risk window is short"
     ],
+    "framework": [
+      "Define firm commitment: banks buy all shares and resell, taking the risk.",
+      "Define best efforts: banks sell what they can, and the issuer bears the risk.",
+      "Close with the practical point: large IPOs are firm commitment, but only from pricing."
+    ],
+    "coachTip": "Add that the commitment only comes at pricing, after the book is built. That shows you know the banks' real risk window is short.",
     "difficulty": "easy"
   },
   {
@@ -683,6 +1008,13 @@
       "Final price set by bookbuild demand and quality",
       "Market conditions and recent IPO performance matter"
     ],
+    "framework": [
+      "Start with valuation: trading comps, sometimes a DCF, on forward metrics.",
+      "Apply the IPO discount, often 10% to 15%, to set the range.",
+      "Explain how the bookbuild sets the final price.",
+      "Close with market conditions and recent IPO performance."
+    ],
+    "coachTip": "Separate the range from the final price. The range comes from valuation and a discount; the final price comes from demand, and saying that shows you know the sequence.",
     "difficulty": "medium"
   },
   {
@@ -697,6 +1029,13 @@
       "Testing-the-waters meetings with qualified investors are allowed",
       "~25 days post-IPO before underwriters' research can publish"
     ],
+    "framework": [
+      "Define it: SEC limits on what the company and banks can say publicly.",
+      "Explain the purpose: investors rely on the prospectus, not hype.",
+      "Note testing-the-waters meetings are allowed.",
+      "Close with the roughly 25 days before underwriters' research can publish."
+    ],
+    "coachTip": "Mention both phases: limits during registration and the post-IPO research blackout. Most candidates only cover the first.",
     "difficulty": "easy"
   },
   {
@@ -711,6 +1050,12 @@
       "Secondary doesn't change share count",
       "Big secondary can signal cashing out; primary needs a clear use"
     ],
+    "framework": [
+      "Define primary: new shares, proceeds to the company, existing holders diluted.",
+      "Define secondary: shares sold by existing holders, proceeds to them.",
+      "Close with how investors read the mix."
+    ],
+    "coachTip": "Go beyond definitions to what investors infer. A large secondary piece can signal insiders cashing out, and primary proceeds need a clear use.",
     "difficulty": "easy"
   },
   {
@@ -725,6 +1070,13 @@
       "Protects long-term strategy from short-term pressure and takeovers",
       "Critics: weaker governance; pushback and sunset provisions"
     ],
+    "framework": [
+      "Define it: multiple common classes with different votes, like 10 to 1.",
+      "Explain the reason: founders keep control as their stake shrinks.",
+      "Give the benefit: protecting long-term strategy from short-term pressure and takeovers.",
+      "Close with the criticism and sunset provisions."
+    ],
+    "coachTip": "Present both sides. Founders get control, investors get weaker governance; mentioning sunset provisions shows you know how the market has responded.",
     "difficulty": "hard"
   },
   {
@@ -739,6 +1091,13 @@
       "Public filing at least 15 days before the roadshow; red herring with range",
       "SEC declares it effective right before pricing"
     ],
+    "framework": [
+      "Start with the confidential draft registration statement.",
+      "Describe the comment letter rounds and amendments.",
+      "Cover the public filing at least 15 days before the roadshow, with the red herring.",
+      "Close with the SEC declaring it effective right before pricing."
+    ],
+    "coachTip": "Walk it in order and hit the timing rule: public filing at least 15 days before the roadshow. Using \"red herring\" for the preliminary prospectus shows you know the terms.",
     "difficulty": "medium"
   },
   {
@@ -753,6 +1112,13 @@
       "Target strong demand, modest pop, stable aftermarket",
       "Overpricing breaks the deal; underpricing leaves money on the table"
     ],
+    "framework": [
+      "State the tension: the issuer wants the highest price, investors want a return.",
+      "Explain the bank's position: the company pays fees, but investors are repeat clients.",
+      "Give the target: strong demand, a modest pop, stable trading.",
+      "Close with the risks of overpricing and underpricing."
+    ],
+    "coachTip": "Name the bank's dual relationship directly. The company pays this time, but investors buy every deal, which is why banks aim for a healthy aftermarket over the maximum price.",
     "difficulty": "hard"
   },
   {
@@ -767,6 +1133,13 @@
       "Price-sensitive orders and likely aftermarket buyers get more",
       "Likely flippers get less; oversubscribed deals are scaled back"
     ],
+    "framework": [
+      "Say allocations are discretionary, set by the bookrunners with company input.",
+      "Describe who gets more: long-term institutions who engaged early and placed price-sensitive orders.",
+      "Describe who gets less: likely flippers.",
+      "Close with scaling back in oversubscribed deals."
+    ],
+    "coachTip": "Explain the logic, not just the list. Banks reward investors likely to hold or buy more after the IPO because that supports the stock.",
     "difficulty": "medium"
   },
   {
@@ -781,6 +1154,12 @@
       "Investors were willing to pay more",
       "A modest pop is still considered healthy"
     ],
+    "framework": [
+      "Define it: first-day price minus IPO price, times shares sold.",
+      "Run the example: $10 times 20 million is $200 million.",
+      "Close with the nuance: a modest pop is still considered healthy."
+    ],
+    "coachTip": "Put a number on it. Then add that a modest pop is fine, so you don't sound like you think every first-day gain is a failure.",
     "difficulty": "easy"
   },
   {
@@ -795,6 +1174,13 @@
       "Company issues: missed forecasts, SEC/accounting, governance, or a dual-track sale",
       "Pricing too low can hurt the stock for years, so waiting is common"
     ],
+    "framework": [
+      "Lead with the most common reason: weak demand at an acceptable valuation.",
+      "Add market conditions: a sell-off, volatility or poor recent IPOs.",
+      "Cover company issues, including a dual-track sale.",
+      "Close with why waiting is often better than pricing low."
+    ],
+    "coachTip": "End with why companies wait: a badly priced IPO can weigh on the stock for years. Mentioning a dual-track sale shows you know pulling an IPO isn't always bad news.",
     "difficulty": "hard"
   },
   {
@@ -809,6 +1195,13 @@
       "Secondary (non-dilutive): existing holders sell, share count unchanged",
       "Many offerings combine both"
     ],
+    "framework": [
+      "Define it: any public equity sale by an already listed company.",
+      "Explain primary: new shares, cash to the company, dilutive.",
+      "Explain secondary: existing holders sell, share count unchanged.",
+      "Note many offerings combine both."
+    ],
+    "coachTip": "Tie \"dilutive\" to who gets the cash. If the company receives money, new shares were issued; if holders do, the share count doesn't change.",
     "difficulty": "easy"
   },
   {
@@ -823,6 +1216,13 @@
       "Often no lockup, no stabilization or greenshoe",
       "Cheaper, avoids underpricing; historically no new capital raised"
     ],
+    "framework": [
+      "Define it: existing shares list without underwriters buying a new offering.",
+      "Contrast the mechanics: an opening auction instead of bank-set pricing, no traditional roadshow.",
+      "Note what's missing: often no lockup, no stabilization or greenshoe.",
+      "Close with who it suits: well-known companies that don't need money."
+    ],
+    "coachTip": "Frame the difference around the underwriters' role. Without banks buying and reselling shares, there's no IPO discount, but also no stabilization, and that's the trade-off.",
     "difficulty": "easy"
   },
   {
@@ -837,6 +1237,13 @@
       "Shareholders vote and can redeem for their share of the trust",
       "No deal in time: liquidates and returns the cash"
     ],
+    "framework": [
+      "Describe the setup: a shell raises cash in an IPO and holds it in trust.",
+      "Give the deadline: about two years to find a target.",
+      "Explain the deal vote and redemption rights.",
+      "Close with what happens if no deal closes: liquidation."
+    ],
+    "coachTip": "Highlight the redemption right. Shareholders can take back their trust cash, which shapes how much money the target actually receives.",
     "difficulty": "medium"
   },
   {
@@ -851,6 +1258,12 @@
       "Fast, cheap, confidential, certain funds",
       "Used for quick capital, strategic investors, and SPAC mergers"
     ],
+    "framework": [
+      "Define it: a public company sells shares privately to select institutions, usually at a discount.",
+      "Give the advantages: fast, cheap, confidential, certain funds.",
+      "Close with when companies use it, including SPAC mergers."
+    ],
+    "coachTip": "Link the discount to what the company gets: speed, confidentiality and certainty. Mentioning SPAC PIPEs shows you know where they're most common.",
     "difficulty": "medium"
   },
   {
@@ -865,6 +1278,13 @@
       "ABB minimizes exposure to price drops and front-running",
       "Trade-off: relies on investors who know the stock, bigger discount"
     ],
+    "framework": [
+      "Describe the marketed follow-on: a roadshow over a few days.",
+      "Describe the accelerated bookbuild: launched after the close, priced before the open.",
+      "Explain the ABB benefit: less exposure to price drops and front-running.",
+      "Close with the trade-off: it relies on investors who know the stock and costs a bigger discount."
+    ],
+    "coachTip": "Frame it as time versus discount. Less time on the market reduces risk but limits buyers to those who already know the company.",
     "difficulty": "medium"
   },
   {
@@ -879,6 +1299,13 @@
       "Faster, cheaper, tailored terms; resale may be restricted",
       "Smaller buyer pool; investors want an illiquidity discount"
     ],
+    "framework": [
+      "Define it: a sale to a limited group of institutional or accredited investors.",
+      "Note it's exempt from full SEC registration.",
+      "Give the benefits: faster, cheaper, tailored terms.",
+      "Close with the cost: a smaller buyer pool and an illiquidity discount."
+    ],
+    "coachTip": "Explain the discount through illiquidity: the securities may be restricted from resale. That ties the cost to the structure rather than leaving it as a fact.",
     "difficulty": "easy"
   },
   {
@@ -893,6 +1320,13 @@
       "Offsets the signal that insiders see a good time to sell",
       "Bigger discount for larger deals vs volume, volatile stocks, overnight deals"
     ],
+    "framework": [
+      "Start with supply: a large block of new shares needs a discount to attract buyers.",
+      "Add price risk between launch and settlement.",
+      "Add the signal that insiders see a good time to sell.",
+      "Close with what makes the discount bigger."
+    ],
+    "coachTip": "Give the reasons, then the drivers of size. Saying the discount grows with deal size relative to trading volume shows you think about it like a desk would.",
     "difficulty": "easy"
   },
   {
@@ -907,6 +1341,13 @@
       "Redemptions shrink the trust, but promote and warrants remain",
       "Plus fees and PIPE discounts: costlier than a traditional IPO"
     ],
+    "framework": [
+      "Start with the sponsor promote: about 20% of post-IPO shares for a nominal price.",
+      "Add the warrants given to SPAC IPO investors.",
+      "Explain the redemption effect: the trust shrinks but the promote and warrants remain.",
+      "Close with fees and PIPE discounts making it costlier than an IPO."
+    ],
+    "coachTip": "Explain redemptions as the multiplier. The promote and warrants stay fixed while the cash shrinks, so dilution per dollar delivered to the target rises sharply.",
     "difficulty": "hard"
   },
   {
@@ -921,6 +1362,12 @@
       "Participants avoid dilution; others can often sell their rights",
       "Common in Europe and restructurings; often backstopped"
     ],
+    "framework": [
+      "Define it: existing holders get the right to buy new shares pro rata, usually at a discount.",
+      "Explain the choice: participate and avoid dilution, or sell the rights.",
+      "Close with where it's common and the role of a backstop."
+    ],
+    "coachTip": "Explain why it's fair to existing holders: everyone can buy their share. Mentioning the backstop shows you know how the company makes sure the money comes in.",
     "difficulty": "medium"
   },
   {
@@ -935,6 +1382,13 @@
       "Cheap, flexible, minimal market impact",
       "Slow and small; common for REITs, utilities, growth companies"
     ],
+    "framework": [
+      "Define it: selling new shares gradually through a bank agent at market prices.",
+      "Contrast it with one large discounted offering.",
+      "Give the trade-off: cheap and flexible, but slow and small.",
+      "Close with who uses it: REITs, utilities and growth companies."
+    ],
+    "coachTip": "Contrast it with a follow-on: no big discount, but no big check either. Naming the typical users shows you know which companies need steady, small raises.",
     "difficulty": "medium"
   },
   {
@@ -949,6 +1403,13 @@
       "Suits volatile stocks and issuers with poor HY access",
       "Downsides: dilution, refinancing risk if the stock lags, complex accounting"
     ],
+    "framework": [
+      "Compare to straight debt: a lower coupon because of the embedded equity option.",
+      "Compare to equity: less and later dilution through a 20% to 40% conversion premium.",
+      "Say who it suits: volatile stocks and issuers with poor high yield access.",
+      "Close with the drawbacks."
+    ],
+    "coachTip": "Answer against both alternatives separately: cheaper than debt, less dilutive than equity. That structure directly matches how the question is asked.",
     "difficulty": "hard"
   },
   {
@@ -963,6 +1424,13 @@
       "Signal: stock may be fully valued or company needs cash",
       "Smaller hit if proceeds fund an accretive use, or if purely secondary"
     ],
+    "framework": [
+      "Start with dilution of ownership and EPS from new primary shares.",
+      "Add the offering discount pulling the price toward it.",
+      "Add the signal: the stock may be fully valued, or the company needs cash.",
+      "Close with when the hit is smaller."
+    ],
+    "coachTip": "Give the signaling reason; it's the one that shows judgment. Ending with when the drop is smaller, an accretive use or a purely secondary sale, shows you can tell the cases apart.",
     "difficulty": "medium"
   },
   {
@@ -977,6 +1445,13 @@
       "Enables overnight follow-ons, ATMs, quick bond deals",
       "Large issuers can use automatic shelves effective immediately"
     ],
+    "framework": [
+      "Define it: Form S-3 pre-registration of securities for future sales.",
+      "Explain the benefit: issue quickly via a prospectus supplement, no new SEC review.",
+      "Say what it enables: overnight follow-ons, ATMs, quick bond deals.",
+      "Close with automatic shelves for large issuers."
+    ],
+    "coachTip": "Link the shelf to the deals it makes possible. Saying overnight follow-ons and ATMs depend on it shows you know why it matters, not just what form it is.",
     "difficulty": "easy"
   },
   {
@@ -991,6 +1466,13 @@
       "Marketed block: quick overnight bookbuild",
       "Seller exits quickly at the cost of a discount"
     ],
+    "framework": [
+      "Define it: a large, fast sale of existing shares through a bank.",
+      "Explain the bought deal: the bank buys at a discount and takes the risk.",
+      "Explain the marketed block: a quick overnight bookbuild.",
+      "Close with the seller's trade-off: speed at the cost of a discount."
+    ],
+    "coachTip": "Separate the two formats by who carries the risk. In a bought deal the bank owns the shares, so the discount is the price of that risk.",
     "difficulty": "medium"
   },
   {
@@ -1005,6 +1487,13 @@
       "Cons: less control over shareholders, no greenshoe or stabilization",
       "Cons: volatile early trading; historically no primary raise"
     ],
+    "framework": [
+      "Give the pros: no underwriting spread or IPO discount, auction price discovery, immediate selling.",
+      "Give the cons: less control over shareholders, no greenshoe or stabilization, volatile early trading.",
+      "Note the primary raise: historically none, though rules now allow one.",
+      "Close with who it suits: well-known companies."
+    ],
+    "coachTip": "Mention that the rules now allow a primary raise in the opening auction. It shows current knowledge and answers the most common objection to direct listings.",
     "difficulty": "medium"
   },
   {
@@ -1019,6 +1508,13 @@
       "Much of the book built confidentially",
       "Then launched and priced quickly, limiting announcement risk"
     ],
+    "framework": [
+      "Define it: bankers wall-cross a few institutions before announcement.",
+      "Explain the restriction: those investors can't trade until launch.",
+      "Explain the process: much of the book is built confidentially.",
+      "Close with the benefit: a quick launch that limits announcement risk."
+    ],
+    "coachTip": "Use the term \"wall cross\" and explain the trade restriction. The point is testing demand without exposing the stock to a public announcement drop.",
     "difficulty": "medium"
   },
   {
@@ -1033,6 +1529,13 @@
       "Levered or risky use: equity strengthens balance sheet but dilutes",
       "Converts in between: lower coupon, delayed dilution, suit volatile stocks"
     ],
+    "framework": [
+      "Start with use of proceeds and the current capital structure.",
+      "Make the case for debt: low leverage, stable cash flow, cheapest and no dilution.",
+      "Make the case for equity: already levered or a risky use.",
+      "Place convertibles in between, then close with valuation, markets and EPS impact."
+    ],
+    "coachTip": "Lead with questions about the company before picking an answer. Showing the choice depends on leverage and use of proceeds is what makes this sound like advisory judgment.",
     "difficulty": "hard"
   },
   {
@@ -1047,6 +1550,38 @@
       "Pure dilution when proceeds earn nothing",
       "Accretive only if after-tax return on proceeds beats earnings yield given up"
     ],
+    "framework": [
+      "Compute before: $200 million / 100 million = $2.00.",
+      "Compute after: $200 million / 125 million = $1.60, a 20% decline.",
+      "Close with when it would be accretive: the after-tax return on proceeds beats the earnings yield given up."
+    ],
+    "coachTip": "Do the math fast, then add the accretion test. Saying the offering only helps if the proceeds earn more than the earnings yield shows you understand dilution beyond arithmetic.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-equity-076",
+    "number": "MKT-386",
+    "lesson": "cm-e-3",
+    "q": "What's going on in the IPO market right now?",
+    "variants": [
+      "Is the IPO window open?",
+      "What recent IPO caught your attention, and how did it trade?",
+      "How would you size up the state of the equity capital markets?"
+    ],
+    "a": "I'd structure it around a few indicators and then give a view. Volume: how many deals and how much was raised compared with last year and the long-run average. Pricing: whether deals are pricing above, within or below the range, and how they trade on day one and a few months later, because aftermarket performance decides whether investors want more. Then the drivers: equity market levels and volatility, since windows open when the VIX is low and stocks are near highs, plus the backlog of sponsor and venture-backed companies waiting to exit. I'd finish with one or two recent deals, how they priced and traded, and what that says about the window.",
+    "keyPoints": [
+      "Volume: deal count and proceeds versus history",
+      "Pricing versus range, day-one pop and aftermarket trading",
+      "Drivers: equity levels, volatility, backlog of sponsor and VC exits",
+      "Watch out: cite a recent deal or two; don't recite stale figures"
+    ],
+    "framework": [
+      "Set the structure: volume, pricing, drivers.",
+      "Give volume versus history and pricing versus the range, with aftermarket trading.",
+      "Explain the drivers: equity levels, volatility and the exit backlog.",
+      "Close with one or two recent deals and what they say about the window."
+    ],
+    "coachTip": "Cite one or two recent deals you can actually describe. Current, specific examples beat stale statistics, and they show you follow the market.",
     "difficulty": "medium"
   }
 ]

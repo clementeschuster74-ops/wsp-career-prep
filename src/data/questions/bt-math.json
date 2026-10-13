@@ -6,6 +6,7 @@
     "q": "Your dinner bill is $86. What's a 15% tip?",
     "a": "Split 15% into 10% + 5%.\n10% of 86 = 8.60.\n5% is half of that = 4.30.\n15% = 8.60 + 4.30 = $12.90.\nThe same trick works for 20% (double the 10%) and 18% (20% minus 2%). Building percentages from 10% and 1% is the fastest general method.",
     "keyPoints": ["Split 15% into 10% + 5%", "10% = $8.60; 5% = $4.30", "Answer: $12.90"],
+    "coachTip": "Say the split out loud: 10% plus half of that. Interviewers want to see a method you can reuse for 18% or 20%, not just the number.",
     "difficulty": "easy"
   },
   {
@@ -19,6 +20,12 @@
       "(20 − 3)(20 + 3) = 400 − 9",
       "Answer: 391"
     ],
+    "framework": [
+      "Name the pattern: both numbers are 3 away from 20.",
+      "Compute 400 minus 9.",
+      "Check with a second route and state 391."
+    ],
+    "coachTip": "Spot that both numbers sit 3 from 20 before you start multiplying. Naming the difference of squares shows a method, and a quick second route confirms 391.",
     "difficulty": "easy"
   },
   {
@@ -28,6 +35,7 @@
     "q": "What's 48 times 52?",
     "a": "Both are 2 away from 50, so I'd use a minus b times a plus b equals a squared minus b squared.\n48 times 52 is 50 squared minus 2 squared, which is 2,500 minus 4, or 2,496.\nSo it's 2,496. Look for a round midpoint whenever two numbers sit an equal distance on either side of it.",
     "keyPoints": ["Both are 2 from 50: a² − b²", "2,500 − 4", "Answer: 2,496"],
+    "coachTip": "Point out the midpoint, 50, right away. Recognizing a squared midpoint minus a small square is faster and less error-prone than long multiplication.",
     "difficulty": "medium"
   },
   {
@@ -37,6 +45,7 @@
     "q": "What's 25 times 64?",
     "a": "25 is 100 over 4, so I'd multiply by 100 and divide by 4.\n64 divided by 4 is 16, and 16 times 100 is 1,600.\nSo it's 1,600. Similarly, 50 is 100 over 2 and 125 is 1,000 over 8. Swapping these numbers for fractions makes many products trivial.",
     "keyPoints": ["25 = 100/4", "64 ÷ 4 = 16, × 100", "Answer: 1,600"],
+    "coachTip": "Swap 25 for 100 over 4 and the problem becomes one division. Saying that substitution out loud shows the interviewer a habit, not a lucky guess.",
     "difficulty": "easy"
   },
   {
@@ -46,6 +55,7 @@
     "q": "What's 99 times 87?",
     "a": "I'd treat 99 as 100 minus 1.\n87 times 100 is 8,700. Then I subtract 87, and 8,700 minus 87 is 8,613.\nSo it's 8,613. You can use the same move for 98, which is 100 minus 2, 101, which is 100 plus 1, 999, which is 1,000 minus 1, and so on.",
     "keyPoints": ["Treat 99 as 100 − 1", "8,700 − 87", "Answer: 8,613"],
+    "coachTip": "Treat 99 as 100 minus 1 and say so. The subtraction of 87 is where people slip, so say 8,700 minus 87 carefully.",
     "difficulty": "easy"
   },
   {
@@ -55,6 +65,12 @@
     "q": "What's 43 squared?",
     "a": "I'd expand around a round number. 40 plus 3, squared, is 40 squared plus 2 times 40 times 3 plus 3 squared, which is 1,600 plus 240 plus 9, or 1,849.\nAnother way is that 43 squared is (43 minus 3) times (43 plus 3), plus 3 squared. That's 40 times 46 plus 9, which is 1,840 plus 9, or 1,849.\nSo the answer is 1,849.",
     "keyPoints": ["Expand (40 + 3)²", "1,600 + 240 + 9", "Answer: 1,849"],
+    "framework": [
+      "Split 43 into 40 plus 3.",
+      "Square each piece and add the cross term: 1,600 plus 240 plus 9.",
+      "State 1,849."
+    ],
+    "coachTip": "Break 43 into 40 plus 3 and say each piece: 1,600, 240 and 9. Calling out the cross term, 2 times 40 times 3, avoids the most common slip.",
     "difficulty": "medium"
   },
   {
@@ -69,6 +85,12 @@
       "Equal gain and loss of x% nets to −x²",
       "Watch out: percentage changes compound, they don't add"
     ],
+    "framework": [
+      "Answer first: no, it's down 4%.",
+      "Show it with $100: down to $80, then up to $96.",
+      "Generalize: multipliers compound, so equal moves net to minus x squared."
+    ],
+    "coachTip": "Answer \"no, it's down 4%\" in your first sentence, then prove it with $100. The general rule, a net loss of x squared, shows you understand why.",
     "difficulty": "easy"
   },
   {
@@ -83,6 +105,12 @@
       "Rule: undo gain g with a decline of g ÷ (1 + g)",
       "Watch out: it's not 25%; the base is now larger"
     ],
+    "framework": [
+      "Answer first: 20%.",
+      "Show it: lose 25 out of 125.",
+      "Give the general rule, g divided by 1 plus g."
+    ],
+    "coachTip": "The trap is saying 25%. Lead with 20% and explain that the decline is measured from the larger base of 125.",
     "difficulty": "medium"
   },
   {
@@ -96,6 +124,7 @@
       "Answer: about 14.29%",
       "Other sevenths reuse the same digits"
     ],
+    "coachTip": "Knowing that all the sevenths reuse the same repeating digits is the detail that stands out. It shows you've memorized a pattern, not one fact.",
     "difficulty": "easy"
   },
   {
@@ -110,6 +139,12 @@
       "Answer: 20%",
       "Watch out: dividing by the ending value gives 16.7%"
     ],
+    "framework": [
+      "State the formula: change divided by the starting value.",
+      "Compute 70 over 350 and give 20%.",
+      "Flag the trap of dividing by 420."
+    ],
+    "coachTip": "Divide by the starting value and say so. Mentioning that dividing by the ending value gives 16.7% shows you know the trap without falling into it.",
     "difficulty": "easy"
   },
   {
@@ -119,6 +154,7 @@
     "q": "What's 1,250 times 16?",
     "a": "1,250 is 10,000 divided by 8.\nSo 1,250 times 16 is 10,000 times 16 over 8, which is 10,000 times 2, or 20,000.\nAlternatively, I can halve and double: 1,250 times 16 is 2,500 times 8, which is 5,000 times 4, which is 10,000 times 2, or 20,000.\nSo the answer is 20,000.",
     "keyPoints": ["1,250 = 10,000 ÷ 8", "10,000 × 16 ÷ 8 = 10,000 × 2", "Answer: 20,000"],
+    "coachTip": "Swap 1,250 for 10,000 over 8 and it collapses to 10,000 times 2. Saying the substitution shows a fraction habit interviewers like.",
     "difficulty": "medium"
   },
   {
@@ -133,6 +169,12 @@
       "Answer: $450",
       "Watch out: adding 20% of $360 back gives $432"
     ],
+    "framework": [
+      "Set it up: the sale price is 80% of the original.",
+      "Divide 360 by 0.8 to get $450.",
+      "Check it, and name the trap of adding 20% of $360 back."
+    ],
+    "coachTip": "The sale price is 80% of the original, so divide by 0.8. Naming the $432 trap shows you know why adding 20% back fails.",
     "difficulty": "medium"
   },
   {
@@ -142,6 +184,7 @@
     "q": "What's 16% of 25?",
     "a": "I'd swap the order, since x% of y always equals y% of x.\n16% of 25 is the same as 25% of 16, which is 16 divided by 4, or 4.\nThis trick is handy whenever one of the numbers is a friendly percentage like 25%, 50% or 20%. For example, 8% of 50 is 50% of 8, which is 4.",
     "keyPoints": ["x% of y = y% of x", "25% of 16 = 4", "Answer: 4"],
+    "coachTip": "Swap the order: 16% of 25 equals 25% of 16. Naming that rule turns an awkward percentage into a quarter of 16.",
     "difficulty": "easy"
   },
   {
@@ -151,6 +194,7 @@
     "q": "What's 3.5% of 2.4 billion?",
     "a": "I'd split it up: 3.5% is 3% plus 0.5%.\n1% of 2.4B is 24M, so 3% is 72M and 0.5% is 12M. 72M plus 12M is 84M.\nSo the answer is $84 million. Anchoring on 1% first keeps the zeros under control with large numbers.",
     "keyPoints": ["Anchor on 1%: 24M", "3% = 72M, 0.5% = 12M", "Answer: $84 million"],
+    "coachTip": "Anchor on 1% first. With billions, getting 24M right keeps the zeros under control, and the rest is simple addition.",
     "difficulty": "medium"
   },
   {
@@ -160,6 +204,7 @@
     "q": "A company has an enterprise value of $1.44 billion and EBITDA of $120 million. What's the EV/EBITDA multiple?",
     "a": "It's 1,440 divided by 120, which is 12.\nThe shortcut is that 120 times 12 is 1,440, since 12 times 12 is 144. So the answer is 12.0x.\nWork in consistent units, both in millions, to avoid misplacing zeros. Knowing your squares to 20, like 12 squared is 144 and 15 squared is 225, speeds up a lot of these.",
     "keyPoints": ["Consistent units: 1,440 ÷ 120", "12 × 12 = 144", "Answer: 12.0x"],
+    "coachTip": "Put both figures in millions before dividing. Spotting 12 times 12 is 144 makes the answer immediate, and stating it as 12.0x sounds like a banker.",
     "difficulty": "easy"
   },
   {
@@ -174,6 +219,12 @@
       "Say \"500 bps\" for margins and rates",
       "Watch out: \"up 5%\" is ambiguous"
     ],
+    "framework": [
+      "Give the absolute change: 5 percentage points, or 500 bps.",
+      "Give the relative change: 25%.",
+      "Say which wording finance uses for margins and why \"up 5%\" is ambiguous."
+    ],
+    "coachTip": "Lead with \"500 basis points\" rather than \"5%\". Then give the 25% relative change, so the interviewer sees you know both and which one finance uses.",
     "difficulty": "easy"
   },
   {
@@ -183,6 +234,12 @@
     "q": "What's 999 times 999?",
     "a": "I'd use 1,000 minus 1, squared, which is 1,000,000 minus 2 times 1,000 plus 1. That's 1,000,000 minus 2,000 plus 1, or 998,001.\nAnother way is 999 times 1,000 is 999,000, minus 999 is 998,001.\nSo it's 998,001. As a pattern check, 99 squared is 9,801 and 9 squared is 81, and the nines-squared pattern, n minus 1 nines, then an 8, then n minus 1 zeros, then a 1, confirms it.",
     "keyPoints": ["(1,000 − 1)²", "1,000,000 − 2,000 + 1", "Answer: 998,001"],
+    "framework": [
+      "Rewrite 999 as 1,000 minus 1 and expand.",
+      "Compute 1,000,000 minus 2,000 plus 1.",
+      "Confirm with 999,000 minus 999 and state 998,001."
+    ],
+    "coachTip": "Use 1,000 minus 1, squared, and say each term. A second route, 999,000 minus 999, confirms it in seconds.",
     "difficulty": "medium"
   },
   {
@@ -196,6 +253,12 @@
       "Interpolate: 44 + 64/89",
       "Answer: about 44.7"
     ],
+    "framework": [
+      "Bracket it: 44 squared is 1,936 and 45 squared is 2,025.",
+      "Interpolate within the gap to about 44.7.",
+      "Check by squaring 44.7."
+    ],
+    "coachTip": "Bracket it between 44 squared and 45 squared before estimating. Interpolating within that gap gets you to 44.7 with a method the interviewer can follow.",
     "difficulty": "hard"
   },
   {
@@ -209,6 +272,12 @@
       "Answer: 8%",
       "Sanity check: between 5% and 10%, closer to 10%"
     ],
+    "framework": [
+      "Set it up as a weighted average.",
+      "Compute 6% plus 2% for 8%.",
+      "Sanity check that it sits closer to the heavier-weighted return."
+    ],
+    "coachTip": "Do the weighted average, then sanity check that 8% sits between 5% and 10% and closer to 10%. That check shows you can catch your own errors.",
     "difficulty": "easy"
   },
   {
@@ -218,6 +287,12 @@
     "q": "What's 8.25% sales tax on a $240 purchase?",
     "a": "I'd break it up: 8.25% is 8% plus 0.25%.\n1% of 240 is 2.40, so 8% is 8 times that, or 19.20. And 0.25% is a quarter of 2.40, which is 0.60.\nSo the total tax is 19.20 plus 0.60, or $19.80, and the total price is $259.80.",
     "keyPoints": ["Split 8.25% into 8% + 0.25%", "$19.20 + $0.60", "Tax $19.80; total $259.80"],
+    "framework": [
+      "Anchor on 1% of 240.",
+      "Build 8% and 0.25% from it.",
+      "Give the tax, $19.80, and the total, $259.80."
+    ],
+    "coachTip": "Split 8.25% into 8% plus 0.25% from a 1% anchor. Giving both the tax and the total price shows you answered what a real person would want.",
     "difficulty": "medium"
   },
   {
@@ -232,6 +307,12 @@
       "Answer: 20 million new shares",
       "Compare with existing shares for dilution"
     ],
+    "framework": [
+      "State the formula: price paid divided by share price.",
+      "Compute 500M divided by 25 with the times-4 shortcut.",
+      "Close by comparing to existing shares for dilution."
+    ],
+    "coachTip": "Show the divide-by-25 shortcut: multiply by 4, divide by 100. Ending with a comparison to existing shares links the arithmetic to dilution, which is the real point.",
     "difficulty": "easy"
   },
   {
@@ -241,6 +322,12 @@
     "q": "A stock trades at $40 and earnings per share are $2.50. What's the P/E ratio?",
     "a": "P/E is 40 divided by 2.50, which is 16.\nThe shortcut is that 2.50 goes into 10 four times, so into 40 it goes 16 times. So it's 16.0x.\nThe inverse, the earnings yield, is 2.5 over 40, or 6.25%. Being able to flip between a multiple and a yield quickly is useful.",
     "keyPoints": ["P/E = 40 ÷ 2.50", "Answer: 16.0x", "Earnings yield is the inverse: 6.25%"],
+    "framework": [
+      "Compute 40 divided by 2.50 using how many times 2.50 goes into 10.",
+      "State 16.0x.",
+      "Flip it to the earnings yield of 6.25%."
+    ],
+    "coachTip": "Get 16.0x quickly, then flip it to a 6.25% earnings yield. Moving between a multiple and a yield is what makes this more than division.",
     "difficulty": "easy"
   },
   {
@@ -255,6 +342,12 @@
       "Answer: $714 million",
       "Sanity check: a bit under a fifth of $4.2B"
     ],
+    "framework": [
+      "Get the margin: 100% minus 83% is 17%.",
+      "Build 17% of $4.2B from 10% and 7%.",
+      "Sanity check against a fifth of $4.2B."
+    ],
+    "coachTip": "Find the 17% margin first instead of computing 83% of revenue. It saves a large multiplication, and the one-fifth check catches errors.",
     "difficulty": "medium"
   },
   {
@@ -264,6 +357,7 @@
     "q": "What is 3/16 as a percentage?",
     "a": "I'd build from known fractions. 1/8 is 12.5%, so 1/16 is 6.25%, and 3/16 is 3 times 6.25%, or 18.75%.\nKnowing the eighths, 12.5, 25, 37.5, 50, 62.5, 75 and 87.5, and the sixteenths, in 6.25% steps, helps with quick conversions.\nAs a check, 3/16 is a bit less than 1/5, which is 20%, so 18.75% makes sense.",
     "keyPoints": ["1/16 = 6.25%", "3 × 6.25%", "Answer: 18.75%"],
+    "coachTip": "Build from 1/8 to 1/16, then triple it. Checking that 18.75% sits just under 1/5 shows you sanity-check conversions.",
     "difficulty": "medium"
   },
   {
@@ -278,6 +372,12 @@
       "Answer: 11,891",
       "Check the last digit: 3 × 7 × 1 ends in 1"
     ],
+    "framework": [
+      "Compute 23 times 47 as 23 times 50 minus 69.",
+      "Multiply 1,081 by 11 as times 10 plus itself.",
+      "Check the last digit and state 11,891."
+    ],
+    "coachTip": "Do one multiplication at a time and say each result. The last-digit check at the end is a quick way to show you verified 11,891.",
     "difficulty": "hard"
   },
   {
@@ -291,6 +391,12 @@
       "17 × 6 = 102, so 1/17 = 0.06 × 100/102",
       "Answer: about 0.0588"
     ],
+    "framework": [
+      "Anchor on 1/16 to show 1/17 is slightly smaller.",
+      "Refine with 17 times 6 is 102 to get about 0.0588.",
+      "Check by multiplying back by 17."
+    ],
+    "coachTip": "Anchor on 1/16 to show 1/17 is a bit smaller, then use 17 times 6 is 102 to refine. Checking 17 times 0.0588 closes it cleanly.",
     "difficulty": "hard"
   },
   {
@@ -305,6 +411,12 @@
       "Answer: 21% growth",
       "Watch out: adding to 20% misses the cross term"
     ],
+    "framework": [
+      "State the setup: profit is revenue times margin, so factors multiply.",
+      "Multiply 1.10 by 22 over 20 to get 1.21.",
+      "Check with revenue of 100 and name the adding trap."
+    ],
+    "coachTip": "Say that profit is revenue times margin, so the growth factors multiply. Then name the trap: adding 10% and 10% to get 20% misses the cross term.",
     "difficulty": "medium"
   },
   {
@@ -319,6 +431,12 @@
       "Answer: revenue falls 1%",
       "Watch out: equal and opposite changes don't net to zero"
     ],
+    "framework": [
+      "Write revenue as price times volume.",
+      "Multiply 1.10 by 0.90 to get 0.99.",
+      "Explain why equal and opposite changes net to a loss of x squared."
+    ],
+    "coachTip": "Lead with \"revenue falls 1%\", then explain why it isn't zero. The volume drop hits a higher price base, and the x squared rule generalizes it.",
     "difficulty": "medium"
   },
   {
@@ -333,6 +451,12 @@
       "Shortcut: a + b − ab",
       "Watch out: not 35%; the second discount hits a smaller base"
     ],
+    "framework": [
+      "Multiply the remaining fractions: 0.80 times 0.85.",
+      "State the total discount of 32%.",
+      "Explain why it isn't 35% and give the a plus b minus ab shortcut."
+    ],
+    "coachTip": "Multiply what's left rather than adding the discounts. Saying why it's 32% and not 35% shows you understand the second discount hits a smaller base.",
     "difficulty": "medium"
   },
   {
@@ -340,8 +464,14 @@
     "number": "BT-177",
     "lesson": "bt-m-1",
     "q": "What's 17 cubed?",
-    "a": "I'd square it first: 17 squared is 289.\nThen 289 times 17 is 289 times 10 plus 289 times 7, which is 2,890 plus 2,023, or 4,913.\nAs a check, 17 cubed should be a bit under 20 cubed times 0.85 cubed, which is about 8,000 times 0.61, or about 4,900.\nSo the answer is 4,913.",
+    "a": "I'd square it first: 17 squared is 289.\nThen 289 times 17 is 289 times 10 plus 289 times 7, which is 2,890 plus 2,023, or 4,913.\nAs a check, 17 is 20 times 0.85, so 17 cubed equals 20 cubed times 0.85 cubed, which is about 8,000 times 0.61, or about 4,900.\nSo the answer is 4,913.",
     "keyPoints": ["Square first: 17² = 289", "289 × 17 = 2,890 + 2,023", "Answer: 4,913"],
+    "framework": [
+      "Square 17 to get 289.",
+      "Multiply 289 by 17 as 2,890 plus 2,023.",
+      "Sanity check the size and state 4,913."
+    ],
+    "coachTip": "Square first, then multiply by 17 in two pieces. A rough check near 4,900 confirms you didn't drop a digit.",
     "difficulty": "hard"
   },
   {
@@ -355,6 +485,12 @@
       "At 8%: 9 years",
       "Works in reverse: double in 6 years needs ~12%"
     ],
+    "framework": [
+      "State the rule: 72 divided by the rate gives years to double.",
+      "Apply it: 9 years at 8%.",
+      "Show it in reverse: doubling in 6 years needs about 12%."
+    ],
+    "coachTip": "Give 9 years quickly, then check it: 1.08 to the 9th is about 2. Explaining why 72 beats 69 for annual compounding shows you know where the rule comes from.",
     "difficulty": "easy"
   },
   {
@@ -368,6 +504,12 @@
       "Triple: rule of ~114, so ~19 years",
       "Check: 1.06¹² ≈ 2.01, 1.06¹⁹ ≈ 3.03"
     ],
+    "framework": [
+      "Double first: 72 divided by 6 is 12 years.",
+      "Triple with the rule of about 114, or a doubling plus a 50% gain.",
+      "Check both with the powers of 1.06."
+    ],
+    "coachTip": "Know the rule of about 114 for tripling. If you don't, splitting 3x into a doubling and a 50% gain still gets you to 19 years with visible logic.",
     "difficulty": "medium"
   },
   {
@@ -382,6 +524,12 @@
       "Answer: about 15%",
       "Benchmarks: 2x in 3 years ≈ 26%, in 7 years ≈ 10%"
     ],
+    "framework": [
+      "Answer first: about 15%.",
+      "Show the Rule of 72, then refine with the fifth root of 2.",
+      "Check with 1.15 to the 5th and mention the benchmarks."
+    ],
+    "coachTip": "Answer \"about 15%\" first, then show the Rule of 72 and the more precise root. Knowing the benchmark table signals you've done PE math before.",
     "difficulty": "medium"
   },
   {
@@ -396,6 +544,12 @@
       "Answer: about 25%",
       "Benchmarks: 2x ≈ 15%, 2.5x ≈ 20%, 3x ≈ 25% over 5 years"
     ],
+    "framework": [
+      "Answer first: about 25%.",
+      "Set up the equation and try 25%, then 24%, to bracket 3x.",
+      "Refine to about 24.6% and mention the LBO benchmarks."
+    ],
+    "coachTip": "Don't use the Rule of 72 for a tripling. Trial values that bracket 3x, 25% versus 24%, show you can solve it directly.",
     "difficulty": "medium"
   },
   {
@@ -409,6 +563,12 @@
       "Check: 1.2⁵ ≈ 2.49",
       "Memorize: the standard PE target benchmark"
     ],
+    "framework": [
+      "Answer immediately: about 20%.",
+      "Check by computing 1.2 to the 5th.",
+      "Note it's the standard PE target benchmark."
+    ],
+    "coachTip": "This one should be instant: 2.5x over 5 years is about 20%. Back it up by computing 1.2 to the 5th so it's clear you can prove it.",
     "difficulty": "medium"
   },
   {
@@ -423,6 +583,12 @@
       "Answer: about 26%",
       "Watch out: the Rule of 72 understates high rates"
     ],
+    "framework": [
+      "Start with the Rule of 72: about 24%.",
+      "Refine with the cube root of 2 to about 26%.",
+      "Explain that the rule understates high rates."
+    ],
+    "coachTip": "Give the Rule of 72 estimate, then correct it to about 26%. Saying the rule understates high rates is the point that separates a strong answer.",
     "difficulty": "medium"
   },
   {
@@ -436,6 +602,12 @@
       "Answer: $133.10",
       "Vs. simple interest: $130; the $3.10 is interest on interest"
     ],
+    "framework": [
+      "Compound year by year: 110, 121, 133.10.",
+      "State $133.10.",
+      "Compare with simple interest and explain the $3.10."
+    ],
+    "coachTip": "Show each year's value: 110, 121, 133.10. Comparing with $130 under simple interest makes the interest-on-interest point concrete.",
     "difficulty": "easy"
   },
   {
@@ -449,6 +621,12 @@
       "Step: 1.05⁵ ≈ 1.276, then square it",
       "Answer: about 1.63"
     ],
+    "framework": [
+      "Bound it with the Rule of 72: under 2x.",
+      "Step up to 1.05 to the 5th, then square it.",
+      "State about 1.63."
+    ],
+    "coachTip": "Use the Rule of 72 to bound it under 2, then get the number by squaring 1.05 to the 5th. Bounding first shows you know roughly where the answer lands.",
     "difficulty": "medium"
   },
   {
@@ -462,6 +640,12 @@
       "Exact: ln 2 ÷ ln 1.03 ≈ 23.4 years",
       "Answer: about 24 years"
     ],
+    "framework": [
+      "Reframe: half the purchasing power means prices double.",
+      "Apply the Rule of 72: 24 years.",
+      "Refine with the exact log calculation and close on why inflation matters."
+    ],
+    "coachTip": "Explain that prices doubling means each dollar buys half as much. That one link turns the Rule of 72 into the answer.",
     "difficulty": "easy"
   },
   {
@@ -476,6 +660,13 @@
       "Annual compounding lifts the numerator to ~72 near 8%",
       "Less accurate at high rates; 69.3 is exact if continuous"
     ],
+    "framework": [
+      "Set up the doubling equation and solve for T.",
+      "Show the small-rate approximation gives 69.3.",
+      "Explain why annual compounding lifts it to about 72.",
+      "Name where it breaks down with a high-rate example."
+    ],
+    "coachTip": "Derive it from ln 2 divided by ln of 1 plus r, then explain why 72 beats 69.3 for annual compounding. Giving a high-rate example shows where it breaks.",
     "difficulty": "hard"
   },
   {
@@ -490,6 +681,12 @@
       "B has the higher IRR; A has the higher MOIC",
       "Depends on reinvesting B's proceeds for 4 more years"
     ],
+    "framework": [
+      "Compute the IRR for each deal.",
+      "State that B has the higher IRR and A the higher MOIC.",
+      "Close on reinvestment risk for B's remaining 4 years."
+    ],
+    "coachTip": "Separate IRR from MOIC explicitly: B wins on IRR, A on multiple. Raising the reinvestment question is what makes this sound like a PE answer.",
     "difficulty": "hard"
   },
   {
@@ -504,6 +701,12 @@
       "Answer: about 5.4 years",
       "Watch out: the rule runs long for declines"
     ],
+    "framework": [
+      "Start with the Rule of 72: about 6 years.",
+      "Solve exactly for about 5.4 years.",
+      "Check with powers of 0.88 and note the rule runs long for decay."
+    ],
+    "coachTip": "Point out that the Rule of 72 runs long for declines. Getting 5.4 years from the exact calculation, then confirming between years 5 and 6, shows care.",
     "difficulty": "hard"
   },
   {
@@ -518,6 +721,12 @@
       "EAR = 1.01¹² − 1 ≈ 12.7%",
       "Watch out: at low rates, 72 slightly overstates the time"
     ],
+    "framework": [
+      "Apply the Rule of 72 in months: 72 months.",
+      "Refine to about 69.7 months, or 5.8 years.",
+      "Cross-check with the effective annual rate."
+    ],
+    "coachTip": "Apply the rule in monthly units, then convert to years. Noting that 72 slightly overstates the time at low rates shows you know the rule's limits.",
     "difficulty": "medium"
   },
   {
@@ -531,6 +740,12 @@
       "Answer: about $751",
       "Know 10% factors: 0.909, 0.826, 0.751"
     ],
+    "framework": [
+      "Set up the PV: 1,000 divided by 1.1 cubed.",
+      "Use the 0.751 factor to get about $751.",
+      "Check by multiplying back."
+    ],
+    "coachTip": "Knowing the 10% discount factors by heart makes this instant. Say 0.751 and check by multiplying back by 1.331.",
     "difficulty": "medium"
   },
   {
@@ -540,6 +755,12 @@
     "q": "Your money doubles every 7 years. How much will $10,000 be worth in 21 years?",
     "a": "21 years is 3 doubling periods. So $10,000 becomes $20,000, then $40,000, then $80,000.\nThe answer is $80,000, or 2 cubed, which is 8x.\nThat implies about 72 divided by 7, about 10.3% a year. Counting doublings is the fastest way to estimate long-horizon compounding. And after 28 years, it would be 2 to the 4th, or 16x, which is $160,000.",
     "keyPoints": ["21 years = 3 doublings", "2³ = 8x", "Answer: $80,000"],
+    "framework": [
+      "Count the doublings: 21 years is 3 periods.",
+      "Apply 2 cubed, 8x, to get $80,000.",
+      "Note the implied rate of about 10%."
+    ],
+    "coachTip": "Count doublings instead of computing a rate. Three doublings is 8x, and that framing gets you to $80,000 in seconds.",
     "difficulty": "easy"
   },
   {
@@ -553,6 +774,12 @@
       "Exact: 2^(1/6) − 1 ≈ 12.2%",
       "Answer: about 12%"
     ],
+    "framework": [
+      "Spot that revenue doubled in 6 years.",
+      "Apply the Rule of 72 for about 12%.",
+      "Check against the exact sixth root of 2."
+    ],
+    "coachTip": "Spot that it doubled before doing any math. The Rule of 72 then gives 12% immediately, and the exact check shows it's close enough.",
     "difficulty": "easy"
   },
   {
@@ -567,6 +794,12 @@
       "Answer: about 11.5–12%",
       "Check: ~1.6 doublings in 10 years ≈ 3x"
     ],
+    "framework": [
+      "Set up: 1 plus g to the 10th equals 3.",
+      "Solve with ln 3 divided by 10 to get about 11.6%.",
+      "Cross-check by counting doublings."
+    ],
+    "coachTip": "Solve with logs, then cross-check with doublings: 1.6 doublings is about 3x. Using two methods that agree is what makes the 11.6% believable.",
     "difficulty": "hard"
   },
   {
@@ -580,6 +813,12 @@
       "30 years ≈ 2.9 doublings, a bit under 8x",
       "Answer: about $76,000"
     ],
+    "framework": [
+      "Get the doubling time at 7%: about 10.3 years.",
+      "Count about 2.9 doublings, a bit under 8x.",
+      "Refine to about 7.6x and state about $76,000."
+    ],
+    "coachTip": "Count doublings: about 2.9 at 7% over 30 years. That gets you close to 8x before any precise math, which is the instinct interviewers want.",
     "difficulty": "medium"
   },
   {
@@ -594,6 +833,12 @@
       "The extra $1 is interest on the first year's interest",
       "The gap grows a lot over long horizons"
     ],
+    "framework": [
+      "Compute simple interest: $120.",
+      "Compute compound interest: $121.",
+      "Explain the extra $1 and how the gap grows over time."
+    ],
+    "coachTip": "Pinpoint the extra $1 as interest on the first year's interest. Adding how the gap grows over 20 years shows why the distinction matters.",
     "difficulty": "easy"
   },
   {
@@ -608,6 +853,12 @@
       "Limit of (1 + 1/n)ⁿ is e",
       "General: continuous compounding gives e^(rt)"
     ],
+    "framework": [
+      "Answer first: e, about $2.718.",
+      "Build it up: annual, semiannual, quarterly, monthly, daily.",
+      "Generalize to e to the rt."
+    ],
+    "coachTip": "Answer \"e\" first, then show the compounding sequence converging toward it. Ending with e to the rt links it back to finance.",
     "difficulty": "hard"
   },
   {
@@ -622,6 +873,12 @@
       "Growth adds about 43%",
       "Watch out: g must stay below r"
     ],
+    "framework": [
+      "Apply the growing perpetuity: 5 divided by 0.07.",
+      "Give the no-growth value: 5 divided by 0.10.",
+      "Explain the 43% gap and the rule that g must stay below r."
+    ],
+    "coachTip": "Give both values, then say what the gap means: growth adds about 43%. That links the math to why terminal growth gets so much scrutiny in a DCF.",
     "difficulty": "medium"
   },
   {
@@ -635,6 +892,12 @@
       "Doubling in 3 years ≈ 26%",
       "Answer: about 26% a year"
     ],
+    "framework": [
+      "Rewrite 4x as two doublings, one every 3 years.",
+      "Use the cube root of 2 to get about 26%.",
+      "State about 26% a year."
+    ],
+    "coachTip": "Rewrite 4x as two doublings. That turns a sixth root into a doubling every 3 years, which you already know is about 26%.",
     "difficulty": "medium"
   },
   {
@@ -649,6 +912,12 @@
       "Answer: about 19.6%",
       "Compounding always pushes EAR above APR"
     ],
+    "framework": [
+      "Convert to the monthly rate: 1.5%.",
+      "Compound 1.015 to the 12th by repeated squaring.",
+      "State about 19.6% and explain why EAR exceeds APR."
+    ],
+    "coachTip": "Convert to the monthly rate first, then compound. Ending with why EAR always beats APR shows you understand the concept, not just the arithmetic.",
     "difficulty": "hard"
   },
   {
@@ -663,6 +932,12 @@
       "Geometric return ≈ −13.4% a year",
       "Watch out: use CAGR, not the average annual return"
     ],
+    "framework": [
+      "Give the arithmetic average: 0%.",
+      "Show what investors earned: a 25% total loss.",
+      "Compute the geometric return and explain why CAGR is the right measure."
+    ],
+    "coachTip": "Contrast the 0% average with the 25% loss investors actually took. That gap is the whole point, and it's why CAGR is the right measure.",
     "difficulty": "medium"
   },
   {
@@ -677,6 +952,12 @@
       "Answer: about 24–25 years",
       "Compound the gap, not each economy separately"
     ],
+    "framework": [
+      "Reframe: B needs to double relative to A.",
+      "Get the relative growth rate of about 2.9%.",
+      "Apply the Rule of 72 and refine to about 24 years."
+    ],
+    "coachTip": "Compound the growth gap, not each economy separately. Framing it as B needing to double relative to A makes it a one-step Rule of 72 problem.",
     "difficulty": "hard"
   },
   {
@@ -690,6 +971,12 @@
       "1.1⁷ ≈ 1.95",
       "Answer: slightly less than 2"
     ],
+    "framework": [
+      "Answer with the Rule of 72: slightly less.",
+      "Confirm by building up the powers of 1.1.",
+      "State about 1.95."
+    ],
+    "coachTip": "Use the Rule of 72 to answer before computing: doubling takes 7.2 years at 10%, so 7 years falls short. The exact powers then confirm it.",
     "difficulty": "easy"
   },
   {
@@ -704,6 +991,12 @@
       "30% for 4 years would be about 2.9x",
       "Sanity-check return claims with quick benchmarks"
     ],
+    "framework": [
+      "Answer first: no.",
+      "Show what 2x in 4 years really is: about 19%.",
+      "Show what 30% for 4 years would produce: about 2.9x."
+    ],
+    "coachTip": "Say \"no\" first, then show both sides: 2x in 4 years is about 19%, and 30% for 4 years would be about 2.9x. Testing the claim from both ends is convincing.",
     "difficulty": "medium"
   },
   {
@@ -717,6 +1010,12 @@
       "So $1 in 10 years is worth just over $0.50",
       "Exact: 1 ÷ 1.07¹⁰ ≈ 0.508; answer about $0.51"
     ],
+    "framework": [
+      "Use the Rule of 72: doubling at 7% takes about 10.3 years.",
+      "Conclude $1 in 10 years is worth just over $0.50.",
+      "Refine to about $0.508."
+    ],
+    "coachTip": "Use the Rule of 72 to see that $1 in 10 years at 7% is worth about half. Turning discounting into a halving shows quick intuition before exact math.",
     "difficulty": "easy"
   },
   {
@@ -731,6 +1030,12 @@
       "You lose about 45% of potential ending wealth",
       "Check: 72 ÷ 2 = 36 years to halve"
     ],
+    "framework": [
+      "Set up the effect: ending wealth scales by about 0.98 to the 30th.",
+      "Compute it with logs: about 0.55.",
+      "State that you lose about 45% and check with the Rule of 72."
+    ],
+    "coachTip": "Give the answer as share of wealth lost, about 45%, not just the fee rate. That framing shows why a 2% fee is so costly over 30 years.",
     "difficulty": "hard"
   }
 ]

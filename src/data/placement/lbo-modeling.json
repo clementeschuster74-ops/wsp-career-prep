@@ -86,5 +86,8 @@
   "LBO-145": { "quick": true, "seconds": 30 },
   "LBO-175": { "quick": true, "seconds": 30 },
   "LBO-146": { "quick": false, "seconds": 60 },
-  "LBO-111": { "quick": true, "seconds": 30 }
+  "LBO-111": { "quick": true, "seconds": 30 },
+  "LBO-176": { "quick": false, "seconds": 60 },
+  "LBO-177": { "quick": true, "seconds": 60 },
+  "LBO-179": { "quick": false, "seconds": 60 }
 }

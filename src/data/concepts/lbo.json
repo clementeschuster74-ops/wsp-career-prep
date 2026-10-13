@@ -966,7 +966,25 @@
       "lbo-cash-flow-timing",
       "lbo-cash-flow-timing"
     ],
-    "LBO-111": ["lbo-mom", "lbo-mom", "lbo-mom"]
+    "LBO-111": ["lbo-mom", "lbo-mom", "lbo-mom"],
+    "LBO-176": ["lbo-irr-benchmarks", "lbo-solve-backwards", "lbo-exit-equity-value"],
+    "LBO-177": ["lbo-purchase-price", "lbo-sources-uses", "lbo-debt-sizing"],
+    "LBO-178": [
+      "lbo-candidate-traits",
+      "lbo-leverage-magnifies",
+      "lbo-returns-drivers",
+      "lbo-deal-parties"
+    ],
+    "LBO-179": ["lbo-downside-case", "lbo-cash-flow-focus", "lbo-debt-sizing"],
+    "LBO-180": ["lbo-interest-rates", "lbo-debt-sizing", "lbo-debt-paydown-value"],
+    "LBO-181": [
+      "lbo-call-protection",
+      "lbo-fee-treatment",
+      "lbo-interest-rates",
+      "lbo-dividend-recap"
+    ],
+    "LBO-182": ["lbo-purchase-price", "lbo-solve-backwards", "lbo-debt-capacity-price"],
+    "LBO-183": ["lbo-candidate-traits", "lbo-cash-flow-stability", "lbo-buy-and-build"]
   },
   "syllabus": {
     "lbo-pe-1": [

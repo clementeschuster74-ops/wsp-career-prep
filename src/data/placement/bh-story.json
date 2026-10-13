@@ -65,5 +65,13 @@
   "BEH-106": { "quick": false, "seconds": 30 },
   "BEH-107": { "quick": false, "seconds": 30 },
   "BEH-108": { "quick": false, "seconds": 30 },
-  "BEH-139": { "quick": false, "seconds": 30 }
+  "BEH-139": { "quick": false, "seconds": 30 },
+  "BEH-154": { "quick": false, "seconds": 60 },
+  "BEH-155": { "quick": false, "seconds": 60 },
+  "BEH-156": { "quick": false, "seconds": 60 },
+  "BEH-157": { "quick": false, "seconds": 60 },
+  "BEH-158": { "quick": false, "seconds": 60 },
+  "BEH-159": { "quick": false, "seconds": 60 },
+  "BEH-160": { "quick": false, "seconds": 60 },
+  "BEH-163": { "quick": false, "seconds": 60 }
 }

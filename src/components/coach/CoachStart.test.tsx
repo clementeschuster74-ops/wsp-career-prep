@@ -91,7 +91,7 @@ test('Attach question picks from the whole bank, by search, topic and difficulty
 
   const picker = within(await open())
   expect(picker.getByRole('searchbox', { name: 'Search questions' })).toHaveFocus()
-  expect(picker.getByRole('status')).toHaveTextContent('2020 questions, the first 50 shown')
+  expect(picker.getByRole('status')).toHaveTextContent('2104 questions, the first 50 shown')
   expect(picker.getAllByRole('button', { name: /^[A-Z]+-\d+/ })).toHaveLength(50)
 
   // Topic and difficulty narrow it; every row says its number, topic and difficulty, never its answer

@@ -30,8 +30,10 @@ export function bundleSizes(manifest, read) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
   const sizes = bundleSizes(manifest, (file) => readFileSync(resolve('dist', file)))
-  // Wave0 measured gzip bytes; the target remains separate from the 5% regression gate.
-  const baseline = { initialGzip: 911956, allGzip: 981197 }
+  // Wave0 measured gzip bytes; the target remains separate from the 5% regression gate. allGzip
+  // was re-measured after the upstream content merge (84 questions, frameworks, coaching tips),
+  // which load lazily with the answers; the initial load grew 0.1% (the eager question index).
+  const baseline = { initialGzip: 911956, allGzip: 1151748 }
   console.log(
     JSON.stringify({
       ...sizes,

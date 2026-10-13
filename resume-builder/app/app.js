@@ -8,7 +8,7 @@ import { RESUME_FIELDS, ResumeStore, STORAGE_KEY, childCollection, contactPinned
 import { measureBulletLayout, marginFits, renderedTextLines } from "./bullet-layout.mjs";
 import { renderBulletEditor, bindBulletEditors, readBulletEditor } from "./bullet-editor.mjs";
 import { renderInlineFormat, normalizeBulletFormatting, safeInlineHref } from "./inline-format.mjs";
-import { jobFields, readSavedJobs, saveJob } from "./saved-jobs.mjs";
+import { JOB_STAGES, jobFields, jobStage, readJobStages, readSavedJobs, saveJob, setJobStage } from "./saved-jobs.mjs";
 import { VoiceSession, voiceSupported } from "./wsp-voice.mjs";
 import { mountCrm } from "./crm.mjs";
 import { createDocumentWorkspace } from "./docs-workspace.mjs";
@@ -40,6 +40,7 @@ let jobWatchTimer = null, jobWatchBusy = false;
 let catalogController = null;
 let catalogJobController = null;
 let jobScope = "all";
+let interviewDate = { jobId: "", value: "" }; // The open "Set interview date" field on a saved job.
 let tailorPosting = null;
 let analysis;
 let analysisError = "";
@@ -5068,11 +5069,54 @@ function jobTitleLevel(job) {
   ].find(([, pattern]) => pattern.test(title))?.[0] || "Other roles";
 }
 
+// The Wall Street Prep workspace embeds this app from the same origin; its Progress page keeps the interview date.
+function workspaceParent() {
+  try { return window.parent !== window && window.parent.location.origin === location.origin ? window.parent : null; }
+  catch { return null; }
+}
+
+const localToday = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+function jobStageMarkup(job, stages) {
+  const stage = jobStage(stages, job.id), name = `${escapeHtml(job.role)} at ${escapeHtml(job.company)}`, id = escapeHtml(job.id);
+  const action = stage !== "Interviewing" || !workspaceParent() ? "" : interviewDate.jobId === job.id
+    ? `<label><span>Interview date</span><input type="date" data-interview-date-input min="${localToday()}" value="${escapeHtml(interviewDate.value)}" aria-label="Interview date for ${name}" /></label><button type="button" class="secondary" data-save-interview-date="${id}">Save date</button><button type="button" class="quiet" data-cancel-interview-date>Cancel</button>`
+    : `<button type="button" class="quiet" data-open-interview-date="${id}" aria-label="Set interview date for ${name}">Set interview date</button>`;
+  return `<div class="tailor-job-stage"><label><span class="visually-hidden">Application stage for ${name}</span><select data-job-stage="${id}">${JOB_STAGES.map(value => `<option${value === stage ? " selected" : ""}>${value}</option>`).join("")}</select></label>${action}</div>`;
+}
+
+function interviewDateAction(button) {
+  const jobId = button.dataset.openInterviewDate || button.dataset.saveInterviewDate || interviewDate.jobId;
+  if (button.hasAttribute("data-save-interview-date")) {
+    const date = interviewDate.value, parent = workspaceParent();
+    let job;
+    try { job = readSavedJobs(localStorage).find(item => item.id === jobId); }
+    catch (error) { setStatus($("#clone-state"), error.message, "error"); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < localToday()) {
+      setStatus($("#clone-state"), "Choose today or a later date for the interview.", "error");
+      $("[data-interview-date-input]")?.focus();
+      return;
+    }
+    if (!job || !parent) {
+      setStatus($("#clone-state"), job ? "Open Resume Builder from the Wall Street Prep workspace to set the interview date." : "This saved job changed in another window. Choose it again from the job list.", "error");
+      return;
+    }
+    parent.postMessage({ type: "wsp-resume-interview-date", date, company: job.company }, location.origin);
+  }
+  interviewDate = { jobId: button.hasAttribute("data-open-interview-date") ? jobId : "", value: "" };
+  renderSavedJobs();
+  $(interviewDate.jobId ? "[data-interview-date-input]" : `[data-open-interview-date="${CSS.escape(jobId)}"]`)?.focus({ preventScroll: true });
+}
+
 function renderSavedJobs() {
-  let saved = [];
+  let saved = [], stages = null;
   try { saved = readSavedJobs(localStorage); }
   catch (error) {
     setStatus($("#clone-state"), error.message, "error");
+  }
+  if (jobScope === "saved") {
+    try { stages = readJobStages(localStorage); }
+    catch (error) { setStatus($("#clone-state"), error.message, "error"); }
   }
   const matchesScope = item => jobScope === "all" || item.firmType === jobScope;
   const feedUrls = new Set(jobCatalog.jobs.map(job => job.url));
@@ -5087,7 +5131,7 @@ function renderSavedJobs() {
   const selectedSource = sources.find(source => source.company === $("#clone-job-filter").value);
   const unavailable = [...new Set(sources.filter(source => matchesCompany(source) && (source.error || source.stale)).map(source => source.company))];
   const catalogStatus = $("#clone-catalog-state");
-  catalogStatus.textContent = jobScope === "saved" ? "" : catalogController ? "Loading openings…" : jobCatalogError || (unavailable.length ? selectedSource ? `Couldn't refresh ${selectedSource.company}. Check its website for current openings.` : "Some firms couldn’t refresh. Previously loaded jobs are still available." : "");
+  catalogStatus.textContent = jobScope === "saved" ? stages && saved.length ? JOB_STAGES.map(stage => [stage, saved.filter(job => jobStage(stages, job.id) === stage).length]).filter(([, count]) => count).map(([stage, count]) => `${stage} ${count}`).join(" · ") : "" : catalogController ? "Loading openings…" : jobCatalogError || (unavailable.length ? selectedSource ? `Couldn't refresh ${selectedSource.company}. Check its website for current openings.` : "Some firms couldn’t refresh. Previously loaded jobs are still available." : "");
   catalogStatus.hidden = !catalogStatus.textContent;
   const filter = $("#clone-job-filter"), company = filter.value;
   const companies = [...new Set([...jobs.map(job => job.company), ...sources.map(source => source.company)])].sort((a, b) => a.localeCompare(b));
@@ -5122,6 +5166,7 @@ function renderSavedJobs() {
       <span class="tailor-job-location">${escapeHtml(job.company)}${job.location ? ` · ${escapeHtml(jobCities(job).join(", ") || job.location)}` : ""}</span>
     </button>
     ${job.url ? `<a class="tailor-posting-link" href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer" aria-label="View ${escapeHtml(job.role)} at ${escapeHtml(job.company)} (opens in a new tab)">View job<img class="figma-icon" src="assets/figma/job-link.svg" width="20" height="20" alt="" aria-hidden="true" /></a>` : ""}
+    ${stages ? jobStageMarkup(job, stages) : ""}
   </article>`).join("") : `<div class="tailor-jobs-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12c5 3 13 3 18 0m-9 0v4"/></svg><h3>${catalogController && jobScope !== "saved" ? "Loading openings" : jobs.length || query || filter.value ? "No matching jobs" : jobScope === "saved" ? "Choose the job you want" : "No openings available"}</h3><p>${jobs.length || query || filter.value ? "Try a different title, company or location." : jobScope === "saved" ? "Save a job description, then use it to tailor a copy of your resume." : "You can also add a job description from any firm."}</p>${jobs.length || query || filter.value ? '<button type="button" class="secondary" data-clear-job-search>Clear filters</button>' : '<button type="button" class="secondary" data-create-job>Add a job</button>'}</div>`;
   if (selectedSource && !visible.length && !query && !location && !level && !catalogController && jobScope !== "saved") {
     $("#clone-job-list").innerHTML = `<div class="tailor-jobs-empty"><h3>${escapeHtml(selectedSource.company)}</h3><p>${selectedSource.coverage === "website" ? jobWatch.searchSources.some(source => source.company === selectedSource.company && source.searchPerformed && !source.error) ? "No verified postings were found in the latest web search. Check the firm’s website for other opportunities." : "Check the firm's website for opportunities. Its vacancies aren't synced here yet." : selectedSource.error || selectedSource.stale ? "The latest openings couldn't be loaded. You can check the firm’s website directly." : "No matching openings in the current feed. The firm may list other programmes on its website."}</p><a class="tailor-posting-link" href="${escapeHtml(selectedSource.url)}" target="_blank" rel="noopener noreferrer">${["M. Klein & Company", "Qatalyst Partners"].includes(selectedSource.company) ? "Visit firm website" : "View careers"}</a></div>`;
@@ -7367,7 +7412,9 @@ function bindStaticEvents() {
       showTailorJobs();
       return;
     }
-    if (!event.target.closest("a, button") && event.target.closest(".tailor-job-row")) {
+    const interviewDateButton = event.target.closest("[data-open-interview-date], [data-save-interview-date], [data-cancel-interview-date]");
+    if (interviewDateButton) { interviewDateAction(interviewDateButton); return; }
+    if (!event.target.closest("a, button, .tailor-job-stage") && event.target.closest(".tailor-job-row")) {
       event.target.closest(".tailor-job-row").querySelector("button")?.click();
       return;
     }
@@ -7391,6 +7438,32 @@ function bindStaticEvents() {
       showTailorJobForm({ job });
       $("#clone-form").requestSubmit();
     } catch (error) { setStatus($("#clone-state"), error.message, "error"); }
+  });
+  $("#clone-job-list").addEventListener("change", async event => {
+    const select = event.target.closest("[data-job-stage]");
+    if (!select) return;
+    const id = select.dataset.jobStage;
+    try {
+      await setJobStage(localStorage, id, select.value);
+      if (select.value !== "Interviewing" && interviewDate.jobId === id) interviewDate = { jobId: "", value: "" };
+      setStatus($("#clone-state"), "", "idle");
+    } catch (error) { setStatus($("#clone-state"), error.message, "error"); }
+    renderSavedJobs();
+    $$("[data-job-stage]").find(item => item.dataset.jobStage === id)?.focus({ preventScroll: true });
+  });
+  $("#clone-job-list").addEventListener("input", event => {
+    if (event.target.matches("[data-interview-date-input]")) interviewDate.value = event.target.value;
+  });
+  $("#clone-job-list").addEventListener("keydown", event => {
+    // Enter would submit the tailoring form; here it saves the date.
+    if (event.key !== "Enter" || !event.target.matches("[data-interview-date-input]")) return;
+    event.preventDefault();
+    $("[data-save-interview-date]")?.click();
+  });
+  window.addEventListener("message", event => {
+    const parent = workspaceParent(), date = event.data?.date;
+    if (!parent || event.source !== parent || event.origin !== location.origin || event.data?.type !== "wsp-interview-date-saved" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    setStatus($("#clone-state"), `Interview date saved to Progress: ${new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}.`, "ok");
   });
   for (const id of ["clone-close", "clone-cancel"]) $("#" + id).addEventListener("click", () => els.cloneDialog.close());
   els.cloneDialog.addEventListener("cancel", () => tailorController?.abort());

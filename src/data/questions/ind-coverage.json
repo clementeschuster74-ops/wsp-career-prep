@@ -11,6 +11,12 @@
       "Free cash flow (EBITDA − capex) and leverage",
       "Watch out: high churn means spending just to replace lost customers"
     ],
+    "framework": [
+      "Open with the customer metrics: subscribers, net adds, ARPU and churn.",
+      "Move to profitability and capital intensity: EBITDA margin and capex as a share of revenue.",
+      "Close with free cash flow and leverage, since the network never stops needing investment."
+    ],
+    "coachTip": "Tie the metrics together instead of listing them: rising ARPU with stable churn means pricing power, while high churn means spending just to stand still.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +31,12 @@
       "Also check EV/(EBITDA − capex) or FCF yield",
       "Watch out: EBITDA ignores heavy recurring network capex"
     ],
+    "framework": [
+      "State the problem with P/E: heavy debt and network depreciation distort net income.",
+      "Explain that EV/EBITDA is capital-structure neutral and strips out D&A, so peers become comparable.",
+      "Close with the caveat and the fix: check EV/(EBITDA - capex) or free cash flow yield."
+    ],
+    "coachTip": "The caveat is what separates a strong answer. EBITDA ignores the heavy recurring capex telecoms need, so mention a capex-adjusted measure before they ask.",
     "difficulty": "medium"
   },
   {
@@ -39,6 +51,12 @@
       "Compare cash content spend to amortization",
       "Watch out: EBITDA overstates cash since content spend is amortized"
     ],
+    "framework": [
+      "Name the method: a DCF or sum-of-the-parts on the library's licensing, streaming and syndication cash flows.",
+      "Flag the accounting issue: content spend is a recurring cash cost but runs through amortization.",
+      "Close by valuing on free cash flow, comparing cash content spend to amortization."
+    ],
+    "coachTip": "The point interviewers look for is that EBITDA overstates cash generation for content businesses. Show you would compare cash content spend to amortization.",
     "difficulty": "hard"
   },
   {
@@ -53,6 +71,7 @@
       "Separates customer growth from monetization growth",
       "Rising ARPU: pricing, upselling, better mix; high incremental margins"
     ],
+    "coachTip": "Go past the definition to why it matters: revenue equals users times ARPU, so ARPU tells you whether growth came from more customers or from earning more per customer.",
     "difficulty": "easy"
   },
   {
@@ -67,6 +86,13 @@
       "Growth, gross margin, path to profitability set position in range",
       "Watch out: P/E and EV/EBITDA don't work with negative earnings"
     ],
+    "framework": [
+      "Say why the usual multiples fail: earnings and EBITDA are negative.",
+      "Give the primary method: EV/NTM revenue or EV/gross profit against peers with similar growth and margins.",
+      "Support it with a DCF that runs long enough to reach steady-state margins.",
+      "Close with what sets its place in the peer range: growth, gross margin and path to profitability."
+    ],
+    "coachTip": "Explain why the projection runs long: the terminal value has to be built on steady-state margins, or it capitalizes today's losses or thin margins forever.",
     "difficulty": "medium"
   },
   {
@@ -81,6 +107,12 @@
       "Network effects and switching costs protect margins",
       "Investors pay today for much larger future cash flows"
     ],
+    "framework": [
+      "Lead with the two causes: faster expected growth and better economics.",
+      "Explain the economics: high gross margins, low capex and scalable costs, protected by network effects or switching costs.",
+      "Close by linking it to valuation: investors pay today for much larger future cash flows."
+    ],
+    "coachTip": "Don't stop at \"they grow faster.\" Explain why each extra revenue dollar drops heavily to profit, since that is what justifies the premium.",
     "difficulty": "easy"
   },
   {
@@ -95,6 +127,12 @@
       "In a DCF, keep it as expense or model future dilution",
       "Watch out: adding SBC back flatters EBITDA and FCF"
     ],
+    "framework": [
+      "Take a clear position: SBC is a real expense.",
+      "Explain why: it pays employees in equity instead of cash and dilutes shareholders.",
+      "Close with how you'd handle it in a DCF: keep it as an expense or model the future dilution."
+    ],
+    "coachTip": "Commit to treating it as a cost. Saying you'd add it back like D&A is the trap, because for many tech companies SBC is a large share of revenue.",
     "difficulty": "hard"
   },
   {
@@ -109,6 +147,12 @@
       "Subscription: subscribers, pricing, churn; more predictable",
       "Many blend both with an ad-supported cheaper tier"
     ],
+    "framework": [
+      "Describe the ad-supported model: free content, revenue driven by audience, engagement and ad pricing.",
+      "Contrast the subscription model: revenue driven by subscribers, pricing and churn.",
+      "Close with the risk difference and the hybrid tiers many companies now run."
+    ],
+    "coachTip": "Make the comparison about predictability: ad revenue follows the economy, while subscription revenue depends on churn and tends to be steadier.",
     "difficulty": "easy"
   },
   {
@@ -123,6 +167,12 @@
       "Telecom EBITDA converts to FCF at a much lower rate",
       "Same EBITDA, different value: software deserves higher multiple"
     ],
+    "framework": [
+      "Contrast the spending: telecoms put a large share of revenue into network capex every year, software mostly spends on people.",
+      "Explain the consequence: telecom EBITDA converts to free cash flow at a much lower rate.",
+      "Close with the valuation point: same EBITDA, but software deserves the higher multiple."
+    ],
+    "coachTip": "The \"why it matters\" half carries the answer. Land on the conclusion that two companies with identical EBITDA are not worth the same.",
     "difficulty": "medium"
   },
   {
@@ -137,6 +187,12 @@
       "Fabless: asset-light, higher ROIC, higher multiples",
       "IDM earnings cyclical with utilization; value on cycle-adjusted cash flow"
     ],
+    "framework": [
+      "Define both: fabless designs and outsources to foundries, an IDM designs and owns its fabs.",
+      "Contrast the economics: asset-light with higher returns versus huge fixed costs and capex.",
+      "Close with valuation: fabless gets higher multiples, IDMs are judged on cycle-adjusted cash flow."
+    ],
+    "coachTip": "Connect owning fabs to cyclicality: utilization swings hit a high fixed-cost base, which is why IDM earnings are volatile and valued through the cycle.",
     "difficulty": "medium"
   },
   {
@@ -151,6 +207,12 @@
       "Pricing depends on targeting and measurable advertiser ROI",
       "Cyclical: brand ads cut before performance ads"
     ],
+    "framework": [
+      "Give the formula: users times engagement times monetization.",
+      "Break it into active users, time spent, ad load and price per impression or click.",
+      "Close with cyclicality: ad budgets track the economy, and brand ads get cut before performance ads."
+    ],
+    "coachTip": "Start from the formula so each driver has a place. Explaining that pricing depends on targeting and measurable advertiser return shows you understand the business, not only the math.",
     "difficulty": "medium"
   },
   {
@@ -165,6 +227,12 @@
       "Adding tenants to existing towers: very high incremental margins",
       "Low maintenance capex; often valued on AFFO"
     ],
+    "framework": [
+      "Lead with the lease economics: long-term contracts with built-in rent escalators and tenants that rarely leave.",
+      "Explain the operating leverage: extra tenants on an existing tower cost little, and maintenance capex is low.",
+      "Contrast the carriers' price competition, churn and network spend, and close on the AFFO-based premium."
+    ],
+    "coachTip": "The detail that lands is the second and third tenant: adding them to an existing tower costs almost nothing, so incremental margins are very high.",
     "difficulty": "hard"
   },
   {
@@ -179,6 +247,12 @@
       "Network effects: more buyers attract more sellers",
       "Strong network effects support take rate and lower marketing spend"
     ],
+    "framework": [
+      "Start with GMV and take rate, since revenue is GMV times take rate.",
+      "Add the user metrics: active buyers and sellers, frequency, repeat rates and CAC.",
+      "Close with network effects and what they allow: higher take rates and lower marketing spend over time."
+    ],
+    "coachTip": "Lead with take rate, not just GMV. GMV is not revenue, and confusing the two is a common slip.",
     "difficulty": "medium"
   },
   {
@@ -193,6 +267,7 @@
       "Revenue is recognized over a period, can include one-time fees",
       "GAAP revenue lags changes in ARR"
     ],
+    "coachTip": "Frame it as snapshot versus period: ARR is the annualized recurring base at a point in time, while revenue is recognized over a period and can include one-time fees.",
     "difficulty": "easy"
   },
   {
@@ -207,6 +282,7 @@
       "About 3x or higher is healthy; below 1x loses money",
       "Watch out: very high ratio may mean underinvesting in growth"
     ],
+    "coachTip": "Define both sides precisely: LTV is lifetime gross profit, not revenue. Then add that a very high ratio can mean the company is underinvesting in growth.",
     "difficulty": "easy"
   },
   {
@@ -221,6 +297,7 @@
       "NRR can exceed 100%",
       "NRR above 100%: base grows with zero new customers"
     ],
+    "coachTip": "The cleanest distinction is the cap: GRR tops out at 100% because it ignores expansion, while NRR can exceed it. Say what NRR above 100% means for the base.",
     "difficulty": "medium"
   },
   {
@@ -235,6 +312,7 @@
       "Compares cash-burning growers with slower profitable companies",
       "Example: 30% growth + 10% margin passes"
     ],
+    "coachTip": "Give a quick example both ways, like 30% growth plus 10% margin and the reverse. It shows you know the rule trades growth against profitability.",
     "difficulty": "easy"
   },
   {
@@ -249,6 +327,12 @@
       "Rule of 40 as a summary; DCF as support",
       "Mature profitable SaaS increasingly valued on EBITDA or FCF"
     ],
+    "framework": [
+      "Give the primary multiples: EV/ARR or EV/NTM revenue, and why: recurring revenue, often no profits yet.",
+      "Name what sets its spot in the peer range: growth, NRR, gross margin and path to FCF, summarized by the Rule of 40.",
+      "Close with the DCF as support and the shift to EBITDA or FCF multiples for mature SaaS."
+    ],
+    "coachTip": "Naming the multiple is the easy part. Strong answers explain what moves a company up or down the peer range, especially growth and net revenue retention.",
     "difficulty": "medium"
   },
   {
@@ -263,6 +347,12 @@
       "Billings = revenue + change in deferred revenue",
       "Slowing deferred revenue growth flags weaker bookings early"
     ],
+    "framework": [
+      "Explain the mechanics: annual upfront billing puts cash in before revenue is recognized.",
+      "Describe the cash benefit: growing deferred revenue is a source of cash.",
+      "Close with its value as a signal: billings, and slowing deferred revenue growth as an early warning."
+    ],
+    "coachTip": "Give the billings formula, revenue plus the change in deferred revenue. It turns a balance sheet line into a leading indicator of demand.",
     "difficulty": "medium"
   },
   {
@@ -277,6 +367,7 @@
       "Under ~12 months excellent; 12–24 typical enterprise",
       "Watch out: use gross profit, not revenue, in the denominator"
     ],
+    "coachTip": "Use gross profit, not revenue, in the denominator: CAC divided by monthly recurring revenue per customer times gross margin. Then give the 12 and 24 month benchmarks.",
     "difficulty": "medium"
   },
   {
@@ -291,6 +382,7 @@
       "~0.75+ supports spending more; well below 0.5 is inefficient",
       "Watch out: use prior quarter's S&M spend, not current"
     ],
+    "coachTip": "Get the timing right: divide by the prior quarter's sales and marketing spend, since that spend produced this quarter's revenue. Then give the 0.75 and 0.5 benchmarks.",
     "difficulty": "hard"
   },
   {
@@ -305,6 +397,12 @@
       "High gross margin, strong retention, healthy LTV/CAC",
       "Margins expand as growth slows and S&M falls as % of revenue"
     ],
+    "framework": [
+      "Lead with the cause: losses reflect investment in growth, not bad unit economics.",
+      "Explain the timing mismatch: CAC is expensed upfront while customers pay over many years.",
+      "Close with what has to be true: high gross margins, strong retention, healthy LTV/CAC, and margins expanding as growth slows."
+    ],
+    "coachTip": "The timing mismatch is the core of the answer. Acquisition cost hits today while the customer pays for years, so fast growth depresses reported profit.",
     "difficulty": "medium"
   },
   {
@@ -319,6 +417,13 @@
       "Cash flow can weaken even if business is healthy",
       "Recurring base builds; successful transitions earn higher multiples"
     ],
+    "framework": [
+      "Start with the immediate effect: revenue and profits dip.",
+      "Explain why: a license books value upfront, a subscription spreads it over years.",
+      "Note cash flow can weaken even while the business is healthy.",
+      "Close with the payoff: a recurring base that builds and earns a higher multiple."
+    ],
+    "coachTip": "Make clear the dip is a timing effect, not deterioration. The same customer value is recognized over years instead of upfront.",
     "difficulty": "hard"
   },
   {
@@ -333,6 +438,12 @@
       "Professional services mix drags margins down",
       "Lower gross margin usually means lower valuation multiple"
     ],
+    "framework": [
+      "Give the range: roughly 70% to 85% for mature SaaS.",
+      "Name what sits in cost of revenue: hosting, support, third-party software or data, and services.",
+      "Close with why it matters: lower gross margin usually means a lower multiple."
+    ],
+    "coachTip": "Give a number first, then explain what pulls it down. A heavy professional services mix is the usual culprit, and it cuts the multiple.",
     "difficulty": "easy"
   },
   {
@@ -347,6 +458,12 @@
       "Covenants later switch to EBITDA-based tests",
       "Returns from growth and margin expansion, not early paydown"
     ],
+    "framework": [
+      "State the problem: EBITDA leverage multiples don't work without EBITDA.",
+      "Give the financing solution: recurring-revenue loans sized on ARR, with covenants that later switch to EBITDA tests.",
+      "Close with the returns case: growth and margin expansion, not early debt paydown."
+    ],
+    "coachTip": "Show you know where returns come from here. With little cash for paydown, value creation comes from growth and cutting operating expenses, supported by high retention.",
     "difficulty": "hard"
   },
   {
@@ -361,6 +478,12 @@
       "Can't separate operating and financing as EV requires",
       "Use P/E, P/TBV, dividend discount models"
     ],
+    "framework": [
+      "Lead with the reason: for a bank, debt and interest are operations, not financing.",
+      "Explain it: deposits are raw material and interest expense is effectively COGS.",
+      "Close with the alternative: P/E, P/TBV and dividend discount models."
+    ],
+    "coachTip": "Explain why EV breaks, not just that it does. Interest expense is effectively a bank's cost of goods sold, so you can't separate operating from financing.",
     "difficulty": "easy"
   },
   {
@@ -375,6 +498,12 @@
       "Key driver: ROTCE vs. cost of equity",
       "ROTCE above cost of equity: premium to book; below: discount"
     ],
+    "framework": [
+      "Name the three methods: P/TBV, P/E and a dividend discount model.",
+      "Explain why P/TBV leads: a bank's assets are financial and carried near fair value.",
+      "Close with what drives the multiple: ROTCE versus cost of equity, and premium or discount to book."
+    ],
+    "coachTip": "Lead with P/TBV and its driver. Linking ROTCE to cost of equity explains why some banks trade above book and others below.",
     "difficulty": "easy"
   },
   {
@@ -389,6 +518,12 @@
       "Higher ROE justifies a premium; lower implies a discount",
       "Regress P/TBV against ROTCE across peers"
     ],
+    "framework": [
+      "Give the formula: P/B equals (ROE - g) / (cost of equity - g).",
+      "Anchor it: when ROE equals cost of equity, the bank trades around 1.0x book.",
+      "Close with how it's used: regress P/TBV against ROTCE across peers."
+    ],
+    "coachTip": "Explain the 1.0x anchor in plain terms: if ROE equals cost of equity, each retained dollar of equity is worth exactly a dollar.",
     "difficulty": "hard"
   },
   {
@@ -403,6 +538,7 @@
       "Main earnings driver for traditional banks",
       "Driven by rates, loan mix and pricing, deposit cost lag"
     ],
+    "coachTip": "Give the formula with both sides of net interest income, then name what moves NIM: rates, loan mix and pricing, and how fast deposit costs follow rates.",
     "difficulty": "easy"
   },
   {
@@ -417,6 +553,7 @@
       "Lower is better; well-run banks mid-50s% or lower",
       "Used to compare cost discipline and size merger synergies"
     ],
+    "coachTip": "Say lower is better right after the formula, since that trips people up. Then add a benchmark, around the mid-50s percent or lower, and its use in sizing merger synergies.",
     "difficulty": "easy"
   },
   {
@@ -431,6 +568,12 @@
       "Sets growth capacity, dividends and buybacks, loss absorption",
       "Capital above requirement is excess capital, key to bank value"
     ],
+    "framework": [
+      "Define CET1: common equity less goodwill and certain intangibles, divided by risk-weighted assets.",
+      "Explain what it constrains: growth, dividends and buybacks, and loss absorption.",
+      "Close with excess capital and why it matters to bank value."
+    ],
+    "coachTip": "Connect the ratio to value. Capital above the required level is excess capital that can fund growth or be returned, which is central to how banks are analyzed.",
     "difficulty": "medium"
   },
   {
@@ -445,6 +588,13 @@
       "Life: embedded value = net assets + PV of in-force profits",
       "DDM works since capital return tied to regulatory capital"
     ],
+    "framework": [
+      "Start with the common approach: P/B and P/E driven by ROE, as with banks.",
+      "Cover P&C: combined ratio plus investment income on float.",
+      "Cover life: embedded value, since liabilities are long-duration.",
+      "Close with the dividend discount model, tied to regulatory capital."
+    ],
+    "coachTip": "Split P&C from life insurers. Using one approach for both misses that life insurers need embedded value because of their long-duration liabilities.",
     "difficulty": "medium"
   },
   {
@@ -459,6 +609,7 @@
       "Above 100%: pays out more than it collects",
       "Can still be profitable above 100% via investment income on float"
     ],
+    "coachTip": "Mention the twist after the 100% line: an insurer can run above 100% and still profit if investment income on float covers the underwriting loss.",
     "difficulty": "medium"
   },
   {
@@ -473,6 +624,12 @@
       "Excess over required capital is dividendable",
       "Discount at cost of equity: gives equity value directly"
     ],
+    "framework": [
+      "Define shareholder cash for a bank: what it can distribute while holding required regulatory capital.",
+      "Walk through the model: project earnings and balance sheet growth, set aside the capital that growth needs, treat the excess as dividends.",
+      "Close with the payoff: discounting at cost of equity gives equity value directly."
+    ],
+    "coachTip": "Explain why a DDM fits: it sidesteps defining free cash flow for a business where debt is part of operations. The capital requirement is what sets the dividend.",
     "difficulty": "medium"
   },
   {
@@ -487,6 +644,12 @@
       "Fixed-rate securities and loans lose value, hurting TBV",
       "Watch out: deposit flight and higher credit losses offset NIM gains"
     ],
+    "framework": [
+      "Open with \"it depends on the balance sheet\" and the upside: assets repricing faster than deposits widens NIM.",
+      "Then cover the costs: fixed-rate securities and loans lose value, which hurts tangible book value.",
+      "Close with the other risks: deposit flight and higher credit losses."
+    ],
+    "coachTip": "Don't stop at \"higher rates mean higher NIM.\" Naming the hit to tangible book value from fixed-rate securities shows you see both sides of the balance sheet.",
     "difficulty": "medium"
   },
   {
@@ -501,6 +664,12 @@
       "Check provisions vs. loans, net charge-offs, reserve coverage",
       "Watch out: low provisions may reflect a temporarily benign environment"
     ],
+    "framework": [
+      "Define it: the expense a bank records to build reserves for loans it expects won't be repaid.",
+      "Explain why it matters: it's the biggest swing factor in bank earnings across the cycle.",
+      "Close with how you'd judge it: provisions versus loans, net charge-offs and reserve coverage."
+    ],
+    "coachTip": "Point out that low provisions can flatter earnings in a benign environment. Showing you'd test whether earnings reflect real credit quality is what lands.",
     "difficulty": "medium"
   },
   {
@@ -515,6 +684,13 @@
       "Net flows matter; AUM moves with markets (high beta)",
       "Premium for inflows, pricing power, sticky private markets products"
     ],
+    "framework": [
+      "Start with why normal multiples work: asset managers aren't balance-sheet businesses, so P/E and EV/EBITDA apply.",
+      "Give the revenue driver: AUM times average fee rate, with net flows on top.",
+      "Note the market beta, since AUM moves with asset prices.",
+      "Close with what earns a premium: inflows, pricing power and sticky products like private markets."
+    ],
+    "coachTip": "Contrast with banks up front: unlike a bank, an asset manager's balance sheet isn't the business, so standard multiples apply. Then build from AUM times fees.",
     "difficulty": "medium"
   },
   {
@@ -529,6 +705,12 @@
       "Combined ratio below 100%: float costs nothing",
       "Long-tail lines hold float for years; compounding model"
     ],
+    "framework": [
+      "Define float: money held between collecting premiums and paying claims.",
+      "Explain the income: the insurer invests it and keeps the return.",
+      "Close with when it's free: a combined ratio below 100%, and long-tail lines that hold float for years."
+    ],
+    "coachTip": "The insight is the cost of float. With underwriting profit, the insurer is effectively paid to hold other people's money, which is why disciplined underwriting compounds.",
     "difficulty": "hard"
   },
   {
@@ -543,6 +725,12 @@
       "Devices: innovation and approvals; services: volume, labor, reimbursement",
       "Payors: premiums minus medical costs, enrollment and cost trends"
     ],
+    "framework": [
+      "List the subsectors: pharma, biotech, devices, services and providers, managed care, and HC IT and tools.",
+      "Give the driver for each group: pipelines and patents, innovation and approvals, volumes and reimbursement.",
+      "Close with payors: premiums minus medical costs, driven by enrollment and cost trends."
+    ],
+    "coachTip": "A list alone doesn't answer \"how they differ.\" Pair each subsector with what drives its revenue so the answer shows judgment, not memorization.",
     "difficulty": "easy"
   },
   {
@@ -557,6 +745,13 @@
       "Multiply by probability of approval for its phase, then discount",
       "Sum assets + net cash = equity value; earnings multiples don't apply"
     ],
+    "framework": [
+      "Name the method: a risk-adjusted NPV, valued drug by drug.",
+      "Walk through one asset: peak sales, launch timing, margins and patent life, times the probability of approval for its phase, then discounted.",
+      "Sum the assets and add net cash to get equity value.",
+      "Close with comparable asset values as a cross-check."
+    ],
+    "coachTip": "Probability of approval by clinical phase is what makes this answer. Applying it asset by asset shows you understand why the same drug is worth more in Phase 3 than Phase 1.",
     "difficulty": "medium"
   },
   {
@@ -571,6 +766,12 @@
       "Can erase large share of revenue for blockbuster-dependent firms",
       "Focus on expiry timing and whether pipeline or M&A replaces it"
     ],
+    "framework": [
+      "Define it: a major drug loses patent protection and generics or biosimilars enter.",
+      "Give the impact: sales drop sharply within a year or two, hitting blockbuster-dependent companies hardest.",
+      "Close with what investors watch: expiry timing and whether the pipeline or M&A can replace the revenue."
+    ],
+    "coachTip": "Tie the cliff to strategy. Explaining that it pushes pharma toward pipeline investment and acquisitions shows you see why it shapes valuation and M&A.",
     "difficulty": "medium"
   },
   {
@@ -585,6 +786,12 @@
       "Payor mix: commercial pays far more than government",
       "Labor % of revenue, contract staff, bad debt, capex"
     ],
+    "framework": [
+      "Lead with volumes: admissions, adjusted admissions, outpatient visits, plus occupancy and revenue per adjusted admission.",
+      "Cover payor mix, since commercial pays far more than government.",
+      "Close with costs: labor as a share of revenue, contract staff, bad debt and capex."
+    ],
+    "coachTip": "Payor mix is the detail that separates strong answers. The same admission is worth very different amounts depending on who pays.",
     "difficulty": "medium"
   },
   {
@@ -599,6 +806,7 @@
       "Shift to government or uninsured hurts margins",
       "Watch out: margins can fall even with flat volumes"
     ],
+    "coachTip": "Make the margin point explicit: a shift toward government or uninsured patients can cut margins even when volumes are flat, because the same service pays less.",
     "difficulty": "easy"
   },
   {
@@ -613,6 +821,12 @@
       "Investors discount or stress-test with lower rates",
       "Diversified payors or cost-saving services earn higher multiples"
     ],
+    "framework": [
+      "Explain the exposure: rates are set by government or a few large insurers.",
+      "Describe the impact: a rate cut hits revenue immediately with little offset.",
+      "Close with valuation: investors discount or stress-test with lower rates, and diversified payors earn higher multiples."
+    ],
+    "coachTip": "Translate the risk into what you'd do in a model: stress-test projections at lower rates. That shows how the risk actually moves the multiple.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +841,12 @@
       "Sales forces, surgeon relationships, recurring disposables",
       "Pharma: long risky R&D, sharp drops at patent expiry"
     ],
+    "framework": [
+      "Lead with the innovation model: devices iterate continuously, pharma relies on a single patent-protected molecule.",
+      "Contrast the regulatory path: devices are usually faster and cheaper to approve.",
+      "Close with commercial differences: sales forces, surgeon relationships and recurring disposables versus pharma's patent cliffs."
+    ],
+    "coachTip": "Mention recurring disposables used with installed equipment. It explains why device revenue can be steadier than a pharma company facing patent expiry.",
     "difficulty": "easy"
   },
   {
@@ -641,6 +861,12 @@
       "Long-duration assets and strong pipeline support higher multiples",
       "Supplement with SOTP or product-level DCF modeling LOE"
     ],
+    "framework": [
+      "Give the main multiples: P/E and EV/EBITDA, since large pharma is mature and profitable.",
+      "Add the context: patent expiration exposure pulls the multiple down, a strong pipeline holds it up.",
+      "Close with the supplement: sum-of-the-parts or product-level DCF that models loss of exclusivity."
+    ],
+    "coachTip": "Naming P/E and EV/EBITDA is expected. What lands is explaining why two pharma companies can deserve different multiples: patent expiry timing.",
     "difficulty": "easy"
   },
   {
@@ -655,6 +881,7 @@
       "Most closely watched managed care metric",
       "Watch out: small rise in cost trend can wipe out much of earnings"
     ],
+    "coachTip": "Show the sensitivity: because margins are thin relative to premiums, a small rise in medical cost trend can wipe out a large share of earnings. That's why MLR gets watched so closely.",
     "difficulty": "medium"
   },
   {
@@ -669,6 +896,7 @@
       "More stable revenue than cyclical sectors",
       "Watch out: elective procedures still slow; policy risk remains"
     ],
+    "coachTip": "Give both reasons: demand is non-discretionary and it's largely funded by insurers and government, not disposable income. Then add the exceptions, elective procedures and policy risk.",
     "difficulty": "easy"
   },
   {
@@ -683,6 +911,12 @@
       "Small molecules often lose a large majority to generics",
       "Watch out: terminal value can't assume the drug lasts forever"
     ],
+    "framework": [
+      "Say you'd model the drug's revenue explicitly, not with a smooth growth rate.",
+      "Walk the curve: launch ramp, peak plateau, then sharp erosion after loss of exclusivity.",
+      "Close with the terminal value: it can't assume the drug lasts forever and should reflect the pipeline."
+    ],
+    "coachTip": "The terminal value trap is the point to hit. A growth-rate terminal value on today's product assumes cash flows that will disappear after the patent expires.",
     "difficulty": "hard"
   },
   {
@@ -697,6 +931,12 @@
       "Scale: payer leverage, shared back office",
       "Risks: reimbursement cuts, regulatory scrutiny, clinician retention, leverage"
     ],
+    "framework": [
+      "Explain the opportunity: fragmented markets like physician, dental, vet and outpatient practices.",
+      "Describe the value creation: buy small at low multiples, exit as a platform at a higher multiple, with scale benefits.",
+      "Close with the risks: reimbursement cuts, regulatory scrutiny, clinician retention, and leverage amplifying all of them."
+    ],
+    "coachTip": "Name multiple arbitrage directly, buying small practices cheap and selling a larger platform at a higher multiple. Then show you see the risks, not just the thesis.",
     "difficulty": "hard"
   },
   {
@@ -711,6 +951,7 @@
       "Strips out new openings and closures",
       "Watch out: total growth from new stores can hide negative comps"
     ],
+    "coachTip": "Explain what comps strip out: new openings and closures. Then give the warning case, a retailer growing total sales through new stores while comps are negative.",
     "difficulty": "easy"
   },
   {
@@ -725,6 +966,13 @@
       "Store count growth, SG&A %, EBITDA margin, e-commerce penetration",
       "Lease-heavy retailers: EBITDAR and lease-adjusted leverage"
     ],
+    "framework": [
+      "Lead with same-store sales, split into traffic and average ticket.",
+      "Cover productivity and margins: sales per square foot, gross margin, inventory turnover, SG&A and EBITDA margin.",
+      "Add growth: store count and e-commerce penetration.",
+      "Close with lease-heavy retailers: EBITDAR and lease-adjusted leverage."
+    ],
+    "coachTip": "Group the metrics instead of reciting them. Splitting comps into traffic and ticket and adding EBITDAR for leased stores shows you know retail specifically.",
     "difficulty": "easy"
   },
   {
@@ -739,6 +987,13 @@
       "EBITDAR adds back rent; add capitalized leases to EV",
       "Newer lease accounting reduces but doesn't eliminate the issue"
     ],
+    "framework": [
+      "State the problem: owners and leasers report differently, so EBITDA and EV aren't comparable.",
+      "Explain how: a leaser books rent as opex, an owner has depreciation and debt.",
+      "Give the fix: add back rent for EBITDAR and add capitalized leases to EV.",
+      "Close by noting newer lease accounting has reduced but not removed the issue."
+    ],
+    "coachTip": "Mention both sides of the adjustment. Adding back rent without adding lease obligations to enterprise value creates a new mismatch.",
     "difficulty": "hard"
   },
   {
@@ -753,6 +1008,7 @@
       "Higher: less cash tied up, fresher goods, fewer markdowns",
       "Falling turnover signals weak demand, future discounting"
     ],
+    "coachTip": "Go past the formula to what it signals: falling turnover often comes before discounting and margin pressure, so it's an early warning on demand.",
     "difficulty": "easy"
   },
   {
@@ -767,6 +1023,12 @@
       "Traffic-driven growth is higher quality",
       "Watch out: price-only ticket growth may not last if customers trade down"
     ],
+    "framework": [
+      "Break it into traffic times average ticket.",
+      "Explain what drives ticket: price, mix shift and units per basket.",
+      "Close with quality: traffic-driven growth is stronger, price-only ticket growth may fade."
+    ],
+    "coachTip": "Judge the quality of growth, not just the source. Traffic growth reflects rising demand, while price-driven ticket growth can reverse if customers trade down.",
     "difficulty": "medium"
   },
   {
@@ -781,6 +1043,12 @@
       "Less risk of losing share to private label",
       "Premium multiples; large purchase price allocated to brand intangibles"
     ],
+    "framework": [
+      "Name what a brand provides: pricing power, loyalty and leverage with retailers.",
+      "Show where it appears in the numbers: higher gross margins, stable volumes, less private-label risk.",
+      "Close with valuation: premium multiples, and brand intangibles in acquisitions."
+    ],
+    "coachTip": "Connect brand to financials. Saying \"strong brands are worth more\" is vague; pointing to higher gross margins and stable volumes shows why.",
     "difficulty": "medium"
   },
   {
@@ -795,6 +1063,13 @@
       "Cash-on-cash return and payback; strong concepts ~2–3 years",
       "Watch out: cannibalization and weaker new locations"
     ],
+    "framework": [
+      "Start with the upfront investment: build-out, fixtures and opening inventory.",
+      "Set it against the sales ramp and four-wall EBITDA at maturity.",
+      "Calculate cash-on-cash return and payback, with two to three years as a strong benchmark.",
+      "Close with the risks: cannibalization and weaker new locations."
+    ],
+    "coachTip": "Framing it as a payback calculation shows you think like an investor. Mentioning cannibalization of nearby stores is the detail many candidates miss.",
     "difficulty": "medium"
   },
   {
@@ -809,6 +1084,7 @@
       "Compares locations and new store returns",
       "Strong four-wall, weak corporate margins: overhead problem, not demand"
     ],
+    "coachTip": "Show how you'd use it: strong four-wall margins with weak corporate margins points to an overhead or scale problem, not a demand problem.",
     "difficulty": "easy"
   },
   {
@@ -823,6 +1099,13 @@
       "Wages, freight, rent rising faster than sales",
       "Mix shift to low-margin categories or costly e-commerce fulfillment"
     ],
+    "framework": [
+      "Lead with the point that comps measure revenue only.",
+      "Give the margin causes: discounting and mix shift to lower-margin categories or costly e-commerce.",
+      "Give the cost causes: wages, freight or rent rising faster than sales.",
+      "Close by saying you'd check gross and operating margin alongside comps."
+    ],
+    "coachTip": "Lead with the fact that comps measure revenue only, then name discounting first: sales bought with markdowns raise comps while cutting gross margin.",
     "difficulty": "medium"
   },
   {
@@ -837,6 +1120,12 @@
       "Shipping and returns can lower online margins",
       "Watch out: comps get murky when they include digital sales"
     ],
+    "framework": [
+      "Say which metrics weaken: sales per square foot loses meaning.",
+      "Name what you'd track instead: e-commerce penetration, digital growth and fulfillment costs.",
+      "Close with the margin and comps issues: shipping and returns, and comps that include digital sales."
+    ],
+    "coachTip": "Mention that stores used as fulfillment points can offset online costs. It shows you don't assume e-commerce is always worse for margins.",
     "difficulty": "medium"
   },
   {
@@ -851,6 +1140,12 @@
       "Working capital and debt peak pre-season, then unwind",
       "Watch out: compare same quarter year over year, use averages"
     ],
+    "framework": [
+      "Start with the pattern: much of sales and profit lands in the holiday season.",
+      "Walk the cycle: inventory and revolver draws peak before the season, then convert to cash and get paid down.",
+      "Close with the analysis point: compare the same quarter year over year and use averages."
+    ],
+    "coachTip": "The practical takeaway is what lands: a single balance sheet date can mislead, so compare the same quarter year over year.",
     "difficulty": "medium"
   },
   {
@@ -865,6 +1160,7 @@
       "Staples defensive with steadier multiples",
       "Discretionary more cyclical, higher beta"
     ],
+    "coachTip": "Give examples of each, then connect demand to valuation: staples are defensive with steadier multiples, discretionary is cyclical and higher beta.",
     "difficulty": "easy"
   },
   {
@@ -879,6 +1175,7 @@
       "Chapter 7: liquidation by a trustee, business ceases",
       "Chapter 11 when going-concern value exceeds breakup value"
     ],
+    "coachTip": "Lead with reorganization versus liquidation, then say when each fits: Chapter 11 when the business is worth more as a going concern than broken up.",
     "difficulty": "easy"
   },
   {
@@ -893,6 +1190,7 @@
       "Negotiated plans sometimes give juniors a small recovery",
       "Sets the baseline for negotiations"
     ],
+    "coachTip": "Give the order of claims, then add the nuance: negotiated plans sometimes give juniors a small recovery to win support, so the rule is a baseline, not always the outcome.",
     "difficulty": "easy"
   },
   {
@@ -907,6 +1205,7 @@
       "Secured by company assets; high fees and rates",
       "Gives lender significant influence over the restructuring"
     ],
+    "coachTip": "Lead with super-priority: the court can rank the DIP loan ahead of existing debt. That one point explains why lenders will fund a bankrupt company.",
     "difficulty": "medium"
   },
   {
@@ -921,6 +1220,12 @@
       "Chapter 11: binds dissenters, automatic stay, reject contracts and leases",
       "Watch out: holdouts can't be forced to agree out of court"
     ],
+    "framework": [
+      "Give the out-of-court advantages: faster, cheaper, less disruptive, no stigma.",
+      "Name its weakness: it needs very high creditor participation, and holdouts can't be forced.",
+      "Close with what Chapter 11 offers in return: binding dissenters, the automatic stay, and rejecting contracts and leases."
+    ],
+    "coachTip": "Frame it as a trade-off around holdouts. Out of court is cheaper, but Chapter 11 can bind dissenting creditors, which is often why companies file.",
     "difficulty": "medium"
   },
   {
@@ -935,6 +1240,13 @@
       "Creditors accept to avoid lower bankruptcy recovery",
       "Incentives like seniority; rating agencies treat it as a default"
     ],
+    "framework": [
+      "Define it: new securities offered in place of existing debt.",
+      "Give the typical terms: lower principal, longer maturity, lower cash interest, or equity.",
+      "Explain why creditors agree: a likely lower recovery in bankruptcy, plus incentives like more senior security.",
+      "Close with the rating agency view: it's usually treated as a default."
+    ],
+    "coachTip": "Explain the creditor's logic, not just the mechanics. They accept a worse deal because the alternative is likely a lower recovery in bankruptcy.",
     "difficulty": "medium"
   },
   {
@@ -949,6 +1261,7 @@
       "Fulcrum typically gets most of the reorganized equity",
       "Holders become the new owners with most influence"
     ],
+    "coachTip": "Define it relative to enterprise value: the most senior class not fully covered. Then say why it matters, since its holders usually end up owning the company.",
     "difficulty": "hard"
   },
   {
@@ -963,6 +1276,13 @@
       "Allocate value down the capital structure by priority",
       "Watch out: key judgment is how realistic management's plan is"
     ],
+    "framework": [
+      "Start with going-concern value: a DCF and comps on turnaround projections.",
+      "Compare it with a liquidation analysis of what creditors would get in a sale of assets.",
+      "Allocate the value down the capital structure by priority to get each class's recovery.",
+      "Close with the judgment call: how realistic management's plan is."
+    ],
+    "coachTip": "The allocation step is what makes this a distressed valuation. Show that value flows down the capital structure by priority to set each class's recovery.",
     "difficulty": "hard"
   },
   {
@@ -977,6 +1297,12 @@
       "Falling revenue and margins, negative FCF, suppliers tightening terms",
       "Bonds well below par, widening spreads, covenant waivers"
     ],
+    "framework": [
+      "Start with balance sheet signs: rising leverage, shrinking coverage, maturities without a refinancing path, tight liquidity.",
+      "Add operating signs: falling revenue and margins, negative free cash flow, suppliers tightening terms.",
+      "Close with market signs: bonds well below par, widening spreads, covenant waivers."
+    ],
+    "coachTip": "Group the warning signs into balance sheet, operating and market signals. A structured answer shows you'd watch distress develop from several angles.",
     "difficulty": "easy"
   },
   {
@@ -991,6 +1317,7 @@
       "Stalking horse sets floor, gets breakup fee",
       "Followed by an auction for a higher offer"
     ],
+    "coachTip": "Lead with \"free and clear of liens and claims,\" since that's why buyers like it. Then walk through the stalking horse and auction process.",
     "difficulty": "medium"
   },
   {
@@ -1005,6 +1332,12 @@
       "Maturity wall, working capital crunch, or covenant breach",
       "Bankruptcy often a balance sheet or liquidity problem, not operations"
     ],
+    "framework": [
+      "Lead with the core point: EBITDA isn't the cash available to service the capital structure.",
+      "Give the mechanisms: interest and amortization above cash after capex and taxes, an unrefinanceable maturity, a working capital crunch, a covenant breach.",
+      "Close by framing bankruptcy as a balance sheet or liquidity problem, not an operating one."
+    ],
+    "coachTip": "Separate operating health from capital structure. A profitable business can still fail if its debt load or maturity schedule is wrong for its cash flow.",
     "difficulty": "medium"
   },
   {
@@ -1019,6 +1352,7 @@
       "Must be fair and equitable (absolute priority), no unfair discrimination",
       "Gives debtor leverage against holdouts"
     ],
+    "coachTip": "Give both conditions: at least one impaired class must accept, and the plan must be fair and equitable to dissenters, which usually means respecting absolute priority.",
     "difficulty": "hard"
   },
   {
@@ -1033,6 +1367,12 @@
       "Built on a direct cash basis, not accounting projections",
       "Lenders track actuals against it closely"
     ],
+    "framework": [
+      "Define it: a week-by-week forecast of cash receipts and disbursements.",
+      "Explain why it's used: the central question in distress is when the company runs out of cash.",
+      "Close with how it's built and used: on a direct cash basis, with lenders tracking actuals against it."
+    ],
+    "coachTip": "Stress that it's built on direct cash, not accounting projections. In distress, timing of receipts and payments matters more than earnings.",
     "difficulty": "medium"
   },
   {
@@ -1047,6 +1387,12 @@
       "Creditor-side represents lender group or committee, maximizes recovery",
       "Debtor wants flexibility; creditors often end up owning it"
     ],
+    "framework": [
+      "Describe the debtor side: representing the company, evaluating options, raising financing, running the process.",
+      "Describe the creditor side: representing a lender group or committee, testing the plan and valuation, pushing for recovery.",
+      "Close with the different goals: flexibility for the debtor, recovery and often ownership for creditors."
+    ],
+    "coachTip": "End on the conflicting goals. Noting that creditors often end up owning the company shows you understand what's at stake for each side.",
     "difficulty": "easy"
   },
   {
@@ -1061,6 +1407,7 @@
       "Must distribute at least 90% of taxable income",
       "Avoids corporate tax; shareholders taxed on dividends"
     ],
+    "coachTip": "Lead with the 90% distribution requirement and connect it to the tax benefit: REITs avoid corporate tax, so income is taxed once at the shareholder level.",
     "difficulty": "easy"
   },
   {
@@ -1075,6 +1422,12 @@
       "Gains removed as non-recurring",
       "Cleaner measure of recurring portfolio earnings"
     ],
+    "framework": [
+      "Give the formula: net income plus real estate D&A, excluding gains on property sales.",
+      "Explain the depreciation add-back: well-kept buildings often hold or gain value.",
+      "Explain why gains come out: they aren't recurring operating income."
+    ],
+    "coachTip": "Explain the reasoning behind each adjustment. Saying depreciation is added back because real estate often doesn't lose value is what makes the answer land.",
     "difficulty": "easy"
   },
   {
@@ -1089,6 +1442,7 @@
       "Adjusts for straight-line rent and other non-cash items",
       "Closer to cash available for dividends; better coverage measure"
     ],
+    "coachTip": "Name the specific deductions: tenant improvements, leasing commissions and maintenance capex. Then say why it matters: AFFO is closer to the cash that pays the dividend.",
     "difficulty": "medium"
   },
   {
@@ -1103,6 +1457,13 @@
       "Premium or discount to NAV",
       "Dividend yield; DCF or DDM secondary"
     ],
+    "framework": [
+      "Name the main tools: P/FFO or P/AFFO against peers and net asset value.",
+      "Explain NAV: NOI capitalized at a market cap rate, minus debt.",
+      "Note what NAV tells you: whether the stock trades at a premium or discount to its real estate.",
+      "Close with dividend yield and a DCF or DDM as secondary checks."
+    ],
+    "coachTip": "Use FFO, not earnings, in your multiple. Saying P/E for a REIT is the giveaway that you don't know the sector.",
     "difficulty": "medium"
   },
   {
@@ -1117,6 +1478,13 @@
       "Subtract debt, preferred, other liabilities; divide by shares",
       "Watch out: NAV is highly sensitive to the cap rate"
     ],
+    "framework": [
+      "Value the properties: forward NOI divided by a market cap rate.",
+      "Add other assets: cash, development pipeline and land.",
+      "Subtract debt, preferred and other liabilities, then divide by shares outstanding.",
+      "Close with the sensitivity to the cap rate."
+    ],
+    "coachTip": "Mention cap rate sensitivity at the end. Small changes in the cap rate move NAV significantly, which is why the assumption gets debated.",
     "difficulty": "hard"
   },
   {
@@ -1131,6 +1499,7 @@
       "Lower cap rate = higher price: better location, tenants, growth",
       "Moves with interest rates and perceived risk"
     ],
+    "coachTip": "Call it the unlevered yield, then get the direction right: a lower cap rate means a higher price relative to income, usually for a better location or stronger tenants.",
     "difficulty": "easy"
   },
   {
@@ -1145,6 +1514,12 @@
       "Recycle capital by selling mature assets; retain some depreciation-sheltered cash",
       "Cost of capital drives ability to do accretive deals"
     ],
+    "framework": [
+      "State the constraint: REITs can retain very little taxable income.",
+      "Give the funding sources: new equity and debt, selling mature assets, and some depreciation-sheltered cash.",
+      "Close with why cost of capital matters: it decides whether acquisitions are accretive."
+    ],
+    "coachTip": "Don't miss the depreciation point: cash flow sheltered by depreciation isn't taxable income, so REITs can keep some of it.",
     "difficulty": "medium"
   },
   {
@@ -1159,6 +1534,7 @@
       "Shows organic growth: rents, occupancy, expense control",
       "Real estate equivalent of same-store sales"
     ],
+    "coachTip": "Compare it to same-store sales; it makes the concept click. Then name the organic drivers it isolates: rent growth, occupancy and expense control.",
     "difficulty": "medium"
   },
   {
@@ -1173,6 +1549,7 @@
       "Excludes debt service, D&A, income taxes, usually capex",
       "Unlevered profit; base for cap rate valuation"
     ],
+    "coachTip": "Be precise about what's excluded: debt service, depreciation, income taxes and usually capex. That's what makes NOI an unlevered figure you can use with cap rates.",
     "difficulty": "easy"
   },
   {
@@ -1187,6 +1564,12 @@
       "Tenant credit quality and concentration",
       "Watch out: heavy TI and leasing costs push AFFO well below FFO"
     ],
+    "framework": [
+      "Lead with the core metrics: occupancy, rent per square foot and leasing spreads.",
+      "Cover lease risk: weighted average lease term, the expiration schedule, and tenant credit and concentration.",
+      "Close with re-leasing costs and their effect on AFFO."
+    ],
+    "coachTip": "Leasing spreads and the expiration schedule show you think about future cash flow, not only today's occupancy. Tie re-leasing costs to the gap between FFO and AFFO.",
     "difficulty": "easy"
   },
   {
@@ -1201,6 +1584,13 @@
       "Dividends less attractive vs. bond yields",
       "Softer for fixed-rate long debt and fast-repricing rents"
     ],
+    "framework": [
+      "Start with financing: borrowing costs rise as debt is refinanced.",
+      "Then valuation: cap rates rise, lowering property values and NAV.",
+      "Then investor demand: dividends look less attractive against bond yields.",
+      "Close with who's hurt less: fixed-rate long-dated debt and fast-repricing rents."
+    ],
+    "coachTip": "Cover all three channels, cash flow, property values and yield competition, then show nuance by naming which REITs hold up better.",
     "difficulty": "medium"
   },
   {
@@ -1215,6 +1605,12 @@
       "Cost-of-capital advantage for premium REITs",
       "Discount: issuing equity destroys value; sell assets, buy back, or takeover target"
     ],
+    "framework": [
+      "Explain the premium case: the REIT can issue stock above the value of the assets it buys.",
+      "Show the result: stock-funded deals are accretive to NAV and FFO per share, a cost-of-capital edge.",
+      "Close with the discount case: issuing equity destroys value, so it sells assets, buys back stock, or becomes a target."
+    ],
+    "coachTip": "Frame it as cost of capital. The premium or discount decides whether a REIT can grow by issuing stock, which is why it matters beyond the share price.",
     "difficulty": "hard"
   },
   {
@@ -1229,6 +1625,7 @@
       "Core-plus: modest leasing or light improvements",
       "Value-add repositions; opportunistic is development or distress, highest risk"
     ],
+    "coachTip": "Present them as a spectrum from low to high risk, and for each name what drives returns: income at the core end, appreciation and development at the opportunistic end.",
     "difficulty": "easy"
   },
   {
@@ -1243,6 +1640,12 @@
       "Cash-on-cash = annual cash flow ÷ equity",
       "Levered vs. unlevered; gross vs. net of fees and carry"
     ],
+    "framework": [
+      "Start with IRR, which captures the timing of cash flows.",
+      "Add the equity multiple and cash-on-cash return for total and current returns.",
+      "Close with the two splits investors look at: levered versus unlevered, and gross versus net of fees and carry."
+    ],
+    "coachTip": "Explain why you need more than IRR: it rewards quick returns, while the equity multiple shows how much money was actually made.",
     "difficulty": "easy"
   },
   {
@@ -1257,6 +1660,13 @@
       "Then split, e.g. 80% investors / 20% sponsor",
       "Further tiers raise sponsor share past IRR hurdles"
     ],
+    "framework": [
+      "First tier: investors get their capital back plus a preferred return, often around 8%.",
+      "Second tier: the catch-up, where the sponsor takes a large share until it reaches its agreed profit split.",
+      "Third tier: remaining profits split, for example 80/20.",
+      "Close with additional tiers that raise the sponsor's share past IRR hurdles."
+    ],
+    "coachTip": "Walk it strictly in order and explain the catch-up clearly; it's the step candidates most often skip or garble.",
     "difficulty": "hard"
   },
   {
@@ -1271,6 +1681,7 @@
       "Can be cumulative: unpaid amounts accrue",
       "Aligns incentives: sponsor earns outsized share only after baseline"
     ],
+    "coachTip": "Explain what it's for, not just what it is: the pref makes sure investors earn a baseline before the sponsor gets its promote. Mention whether it's cumulative.",
     "difficulty": "medium"
   },
   {
@@ -1285,6 +1696,13 @@
       "Financing: loan size, rate, amortization gives levered cash flow",
       "Exit: exit cap on forward NOI, less costs and debt; IRR and multiple"
     ],
+    "framework": [
+      "Project NOI from current leases, market rents, occupancy and operating expenses.",
+      "Layer in capital needs: renovation, tenant improvements and leasing costs.",
+      "Apply financing to get levered cash flow, then model the exit with an exit cap on forward NOI.",
+      "Close with levered and unlevered IRR and equity multiple against the target."
+    ],
+    "coachTip": "Go in the order a model is built: NOI, capex, debt, exit, returns. Skipping capital needs is the common gap, and it overstates returns.",
     "difficulty": "hard"
   },
   {
@@ -1299,6 +1717,12 @@
       "Small cap rate changes swing IRR significantly",
       "Watch out: conservative exit cap is at or above entry cap"
     ],
+    "framework": [
+      "Start with why it matters: sale proceeds are a large share of total returns.",
+      "Give the math: sale value is forward NOI divided by the exit cap rate, so small changes swing IRR.",
+      "Close with conservative underwriting: an exit cap at or above the entry cap."
+    ],
+    "coachTip": "Explain why you'd assume a higher exit cap: the building will be older and market pricing could be worse. That shows underwriting discipline.",
     "difficulty": "medium"
   },
   {
@@ -1313,6 +1737,7 @@
       "Lenders set max LTV and min DSCR, often ~1.25x",
       "The more restrictive test sets loan size"
     ],
+    "coachTip": "Define both, then explain how they interact: lenders apply both tests and the more restrictive one sets the loan size.",
     "difficulty": "easy"
   },
   {
@@ -1327,6 +1752,7 @@
       "Independent of rate, amortization, cap rate",
       "Not swayed by appraisals (LTV) or low rates (DSCR)"
     ],
+    "coachTip": "Explain why lenders like it by contrast: unlike LTV it doesn't rely on an appraisal, and unlike DSCR it isn't flattered by low interest rates.",
     "difficulty": "medium"
   },
   {
@@ -1341,6 +1767,7 @@
       "Property return above cost of debt: leverage boosts levered IRR",
       "Watch out: leverage also raises risk; equity absorbs losses first"
     ],
+    "coachTip": "Give the condition, not just the definitions: leverage only boosts IRR when the property's return beats the cost of debt, and it adds risk because equity takes losses first.",
     "difficulty": "medium"
   },
   {
@@ -1355,6 +1782,12 @@
       "Underwrite rents, occupancy, capex, exit cap rates",
       "Corporate PE: EBITDA leverage; growth, margins, multiple expansion"
     ],
+    "framework": [
+      "Start with what's bought: physical properties versus operating companies.",
+      "Contrast financing: asset-level mortgages versus EBITDA-based leverage.",
+      "Close with value creation: NOI, leasing and cap rates versus revenue growth, margins and multiple expansion."
+    ],
+    "coachTip": "Organize the comparison around the same three points for both: what you buy, how you finance it, how you create value. Parallel structure keeps it clear.",
     "difficulty": "easy"
   },
   {
@@ -1369,6 +1802,12 @@
       "Shows reliance on future sale",
       "Watch out: high IRR, low cash-on-cash means exit-dependent risk"
     ],
+    "framework": [
+      "Explain IRR's blind spot: it blends current income and sale proceeds.",
+      "Define cash-on-cash: the annual cash yield on equity.",
+      "Close with the risk signal: a high IRR with low cash-on-cash means the return depends on the exit."
+    ],
+    "coachTip": "Make the risk point explicit: a return that depends mostly on future sale pricing is less certain than one paid out in cash along the way.",
     "difficulty": "medium"
   },
   {
@@ -1383,6 +1822,12 @@
       "Works only with fast NOI growth or lower exit cap rate",
       "Otherwise less or no debt gives a better return"
     ],
+    "framework": [
+      "Name it: negative leverage, since the 5% yield is below the 7% cost of debt.",
+      "Explain the effect: each dollar borrowed lowers the equity's cash yield.",
+      "Close with when it still works: fast NOI growth or a lower exit cap, otherwise use less debt."
+    ],
+    "coachTip": "Say \"negative leverage\" in your first sentence. Then show you know the deal can still work, but only if NOI grows or the exit cap falls.",
     "difficulty": "hard"
   },
   {
@@ -1397,6 +1842,13 @@
       "OE vs. aftermarket split: aftermarket higher margin, stable",
       "Working capital efficiency and FCF conversion"
     ],
+    "framework": [
+      "Start with demand: organic growth, backlog and book-to-bill.",
+      "Move to profitability: margins, incremental margins, utilization and capex intensity.",
+      "Add the OE versus aftermarket split, since aftermarket is higher margin and steadier.",
+      "Close with cash: working capital efficiency and FCF conversion."
+    ],
+    "coachTip": "The aftermarket split is the industrial-specific detail that stands out. Explain that service and parts revenue is higher margin and less cyclical than new equipment.",
     "difficulty": "easy"
   },
   {
@@ -1411,6 +1863,7 @@
       "Above 1.0: backlog growing",
       "Below 1.0: demand slowing, revenue may decline"
     ],
+    "coachTip": "Give the 1.0 threshold and what each side means: above 1.0 the backlog is growing, below 1.0 demand is slowing and revenue may follow.",
     "difficulty": "easy"
   },
   {
@@ -1425,6 +1878,12 @@
       "Normalize revenue and margins across a full cycle",
       "Also used for sizing acquisition debt"
     ],
+    "framework": [
+      "State the problem: a cyclical company's current earnings may be far from sustainable.",
+      "Show the error both ways: a multiple on peak earnings overvalues, on trough earnings undervalues.",
+      "Close with the fix: normalize revenue and margins across a full cycle, also for sizing debt."
+    ],
+    "coachTip": "Show the mistake in both directions, peak and trough. It proves you understand why normalizing matters, not only that analysts do it.",
     "difficulty": "medium"
   },
   {
@@ -1439,6 +1898,12 @@
       "Incremental and decremental margins are key metrics",
       "More volatile earnings limit safe debt levels"
     ],
+    "framework": [
+      "Define it: the degree to which costs are fixed.",
+      "Explain the effect: profits move much faster than revenue in both directions.",
+      "Close with why it matters: incremental and decremental margins, earnings volatility and safe debt levels."
+    ],
+    "coachTip": "Mention decremental margins, not just incremental. The downside is what limits how much debt an industrial can safely carry.",
     "difficulty": "medium"
   },
   {
@@ -1453,6 +1918,12 @@
       "Some sell OE at thin margins to build installed base",
       "Large, young installed base justifies higher multiple"
     ],
+    "framework": [
+      "Explain the source: installed equipment needs parts, repairs and service for years.",
+      "Give the economics: recurring, less cyclical and much higher margin.",
+      "Close with the strategy and valuation: selling OE thin to build the installed base, which earns a higher multiple."
+    ],
+    "coachTip": "Mention that some companies sell original equipment at thin margins to build the installed base. It shows you see aftermarket as the real profit engine.",
     "difficulty": "medium"
   },
   {
@@ -1467,6 +1938,12 @@
       "At peak, P/E looks cheap right before earnings fall",
       "Watch out: low cyclical multiple can be a warning, not a bargain"
     ],
+    "framework": [
+      "Explain the math: trough earnings are depressed, so P/E looks high.",
+      "Explain investor behavior: the stock is priced on expected recovery.",
+      "Close with the reverse at the peak, and why normalized earnings work better."
+    ],
+    "coachTip": "End on the counterintuitive point: for cyclicals, a low P/E near the peak can be a warning sign rather than a bargain.",
     "difficulty": "hard"
   },
   {
@@ -1481,6 +1958,12 @@
       "Downturns release working capital, offsetting falling earnings",
       "Days inventory and receivables drive FCF conversion"
     ],
+    "framework": [
+      "Explain why it's large: inventories at several stages plus credit extended to customers.",
+      "Show the cycle: growth consumes cash, a downturn releases it.",
+      "Close with how you'd measure it: days inventory and receivables, and FCF conversion."
+    ],
+    "coachTip": "Mention the downturn effect: shrinking working capital releases cash and partly offsets falling earnings. That shows you think about cash, not only growth.",
     "difficulty": "medium"
   },
   {
@@ -1495,6 +1978,12 @@
       "Pass-through contracts (often lagged), price increases, surcharges, hedging",
       "Check pass-through speed and margins in past commodity swings"
     ],
+    "framework": [
+      "State the exposure: steel, aluminum and resins can be a large share of COGS.",
+      "Give the tools: pass-through contracts, often lagged, plus price increases, surcharges and hedging.",
+      "Close with how you'd analyze it: pass-through speed and margins in past commodity swings."
+    ],
+    "coachTip": "Mention the lag in pass-through contracts. Margins often get squeezed temporarily even when costs are eventually passed on, and past cycles show how long that lasts.",
     "difficulty": "medium"
   },
   {
@@ -1509,6 +1998,12 @@
       "EV/EBITDA flatters heavy-capex companies",
       "EV/EBIT uses depreciation as proxy for maintenance capex"
     ],
+    "framework": [
+      "State the issue: for capital-intensive companies, depreciation reflects a real, recurring replacement need.",
+      "Show the distortion: same EBITDA can hide very different capex, so EV/EBITDA flatters heavy spenders.",
+      "Close with the fix: EV/EBIT uses depreciation as a proxy for maintenance capex."
+    ],
+    "coachTip": "Use a two-company comparison: same EBITDA, different capex needs. That makes clear why EBITDA alone can make the heavier spender look cheap.",
     "difficulty": "medium"
   },
   {
@@ -1523,6 +2018,13 @@
       "Test real synergies, integration track record, organic growth",
       "Watch out: overpaying and relying on multiple expansion"
     ],
+    "framework": [
+      "Explain the thesis: a fragmented market lets a platform buy smaller distributors at lower multiples.",
+      "Name the sources of value: scale in purchasing, logistics and systems.",
+      "Say what you'd test: real synergies, integration track record and organic growth.",
+      "Close with the risks: overpaying and relying on multiple expansion."
+    ],
+    "coachTip": "Separate operating gains from multiple arbitrage. Checking organic growth apart from acquisitions shows you'd test whether the platform actually works.",
     "difficulty": "hard"
   },
   {
@@ -1537,6 +2039,7 @@
       "Downstream: refining and marketing",
       "Downstream profit depends on crude vs. product price spread"
     ],
+    "coachTip": "For each segment, name both the activity and how it makes money: commodity prices upstream, fees midstream, and the crude-to-product spread downstream.",
     "difficulty": "easy"
   },
   {
@@ -1551,6 +2054,12 @@
       "EV per daily production and per proved reserves",
       "Show sensitivity to oil and gas price assumptions"
     ],
+    "framework": [
+      "Lead with NAV: reserve cash flows under a price deck, discounted, less net debt.",
+      "Add the multiples: EV/EBITDAX, EV per daily production and EV per proved reserves.",
+      "Close with sensitivity to oil and gas price assumptions."
+    ],
+    "coachTip": "Lead with NAV, not a DCF with a terminal value, since reserves deplete. Showing commodity price sensitivity proves you know what really drives the value.",
     "difficulty": "medium"
   },
   {
@@ -1565,6 +2074,7 @@
       "Adding back exploration makes methods comparable",
       "EV/EBITDAX is the standard E&P cash flow multiple"
     ],
+    "coachTip": "Explain why the X exists: successful efforts companies expense exploration while full cost companies capitalize it, so adding it back makes them comparable.",
     "difficulty": "easy"
   },
   {
@@ -1579,6 +2089,7 @@
       "Probable: more likely than not; possible: lower likelihood",
       "PDP already flowing; PUD needs capital, worth less per unit"
     ],
+    "coachTip": "After 1P, 2P and 3P, add the PDP versus PUD distinction. Undeveloped reserves need capital to produce, so they're worth less per unit.",
     "difficulty": "medium"
   },
   {
@@ -1593,6 +2104,7 @@
       "Longer life: more durable, less replacement pressure",
       "Watch out: ignores development cost and decline profile"
     ],
+    "coachTip": "Give the limitation along with the formula: reserve life ignores what it costs to develop the reserves and how production declines over time.",
     "difficulty": "easy"
   },
   {
@@ -1607,6 +2119,7 @@
       "Usually expressed per BOE",
       "Compare to cash margin per barrel to judge profitable growth"
     ],
+    "coachTip": "Go one step past the definition: compare F&D cost to cash margin per barrel. That's how you tell whether reserve growth actually creates value.",
     "difficulty": "medium"
   },
   {
@@ -1621,6 +2134,12 @@
       "Full cost shows smoother, higher earnings and larger assets",
       "Compare across methods with EBITDAX and cash flow"
     ],
+    "framework": [
+      "Explain successful efforts: capitalize productive finds, expense dry holes and certain exploration costs.",
+      "Contrast full cost: capitalize all exploration and development, successful or not.",
+      "Close with the effect and the fix: full cost shows smoother earnings, so compare on EBITDAX and cash flow."
+    ],
+    "coachTip": "Tie the accounting choice to comparability. Analysts use EBITDAX and cash flow precisely because the two methods report the same activity differently.",
     "difficulty": "hard"
   },
   {
@@ -1635,6 +2154,12 @@
       "Fee-based vs. commodity-exposed mix, customer credit, volume commitments",
       "Leverage and returns on expansion capital"
     ],
+    "framework": [
+      "Name the metrics: EV/EBITDA, distributable cash flow yield and distribution yield.",
+      "Explain why: cash flows are relatively stable and fee-based.",
+      "Close with what you'd check: contract mix, customer credit, volume commitments, leverage and returns on expansion capital."
+    ],
+    "coachTip": "Focus on contract quality. The share of fee-based versus commodity-exposed revenue is what tells you how stable the cash flows really are.",
     "difficulty": "medium"
   },
   {
@@ -1649,6 +2174,7 @@
       "3-2-1: 3 crude → 2 gasoline + 1 distillate",
       "Watch out: refiners track crack spreads, not absolute oil price"
     ],
+    "coachTip": "Give the 3-2-1 example, then the takeaway: refiner earnings follow the crack spread more than the absolute oil price.",
     "difficulty": "easy"
   },
   {
@@ -1663,6 +2189,12 @@
       "Caps upside if prices rise",
       "Value hedged volumes at hedge prices plus hedge book mark-to-market"
     ],
+    "framework": [
+      "Explain what hedging does: locks in prices on part of future production.",
+      "Give the trade-off: less volatility and protected capex and debt service, but capped upside.",
+      "Close with the valuation mechanics: hedged volumes at hedge prices, unhedged at the deck, plus the hedge book."
+    ],
+    "coachTip": "Show the valuation mechanics, not just the pros and cons. Splitting hedged and unhedged volumes is the detail that separates a strong answer.",
     "difficulty": "hard"
   },
   {
@@ -1677,6 +2209,7 @@
       "Compares companies with different production mixes",
       "Watch out: gas is cheaper per energy unit; same BOE ≠ same revenue"
     ],
+    "coachTip": "Give the 6,000 cubic feet conversion, then the caveat: gas usually sells for less per unit of energy, so the same BOE output can mean very different revenue.",
     "difficulty": "easy"
   },
   {
@@ -1691,6 +2224,298 @@
       "Model production to exhaustion via well-level decline curves",
       "Discount with no terminal value; add risked undeveloped resources"
     ],
+    "framework": [
+      "Lead with the reason: reserves are finite and deplete.",
+      "Explain why a standard DCF fails: a perpetual terminal value doesn't fit.",
+      "Describe NAV: model production to exhaustion on decline curves, discount with no terminal value, add risked undeveloped resources."
+    ],
+    "coachTip": "Make depletion the center of the answer. A terminal value assumes the business lasts forever, but a reserve base runs out.",
     "difficulty": "hard"
+  },
+  {
+    "id": "ind-coverage-123",
+    "number": "IND-197",
+    "lesson": "ind-6",
+    "q": "Walk me through the Chapter 11 process.",
+    "variants": [
+      "What happens when a company files for Chapter 11?",
+      "Walk me through a Chapter 11 case from filing to emergence, including the automatic stay.",
+      "What is the automatic stay, and where does it fit in a Chapter 11 case?"
+    ],
+    "a": "The company files a petition, which immediately triggers the automatic stay: creditors have to stop collection efforts, lawsuits and foreclosures, which gives the company breathing room. Management keeps running the business as debtor in possession, usually funded by DIP financing, and asks the court for first-day orders to keep paying employees and critical vendors. The company can also reject burdensome contracts and leases. It then negotiates a plan of reorganization, files a disclosure statement, and impaired classes vote. A class accepts with two-thirds by amount and a majority by number of those voting. If a class rejects, the judge can still cram the plan down, as long as at least one impaired class accepted and the plan is fair and equitable to the dissenters. Once the judge confirms the plan, the company emerges with a new capital structure.",
+    "keyPoints": [
+      "Filing triggers the automatic stay: collections, lawsuits, foreclosures stop",
+      "Debtor in possession runs the business, funded by DIP; first-day orders",
+      "Plan and disclosure statement; impaired classes vote (two-thirds amount, majority number); cramdown if a class rejects",
+      "Court confirms the plan; company emerges with a new capital structure"
+    ],
+    "framework": [
+      "Start with the filing and the automatic stay, which stops collections, lawsuits and foreclosures.",
+      "Cover operating in bankruptcy: debtor in possession, DIP financing, first-day orders and rejecting contracts.",
+      "Walk through the plan: disclosure statement, the class vote thresholds, and cramdown if a class rejects.",
+      "Close with confirmation and emergence with a new capital structure."
+    ],
+    "coachTip": "Go in chronological order and include the voting thresholds: two-thirds by amount and a majority by number. That level of detail shows you know the process.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ind-coverage-124",
+    "number": "IND-198",
+    "lesson": "ind-6",
+    "q": "What are liability management transactions, and how do an uptier and a drop-down work?",
+    "variants": [
+      "Walk me through an uptier exchange and a drop-down transaction.",
+      "What is a liability management exercise, and why do creditors fight over them?",
+      "How can a struggling company raise new money ahead of its existing lenders without filing?"
+    ],
+    "a": "Liability management transactions are out-of-court deals that use flexibility in the debt documents to buy runway, usually by raising new money or capturing a discount on existing debt, often at the expense of creditors who don't participate. In an uptier, a majority group of lenders amends the credit agreement to allow new super-senior debt, then exchanges its own loans into that priority debt, leaving the minority effectively subordinated. In a drop-down, the company moves valuable assets, like intellectual property, into an unrestricted or non-guarantor subsidiary and borrows against them, so the new lenders have a structurally senior claim. These deals buy time, but they often don't fix leverage, and many companies still file later.",
+    "keyPoints": [
+      "Out-of-court deals using loose debt documents to raise money or extend runway",
+      "Uptier: majority amends, exchanges into new super-senior debt, minority primed",
+      "Drop-down: assets moved to an unrestricted subsidiary and borrowed against",
+      "Watch out: they buy time but often don't cut leverage; many still file later"
+    ],
+    "framework": [
+      "Define LMEs: out-of-court deals that use loose debt documents to raise money or extend runway.",
+      "Explain the uptier: a majority amends the agreement and exchanges into new super-senior debt, priming the minority.",
+      "Explain the drop-down: assets moved to an unrestricted subsidiary and borrowed against.",
+      "Close with the limitation: they buy time but often don't fix leverage."
+    ],
+    "coachTip": "Describe who wins and who loses in each structure. The non-participating minority getting primed is the point that makes these deals contentious.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ind-coverage-125",
+    "number": "IND-199",
+    "lesson": "ind-6",
+    "q": "Where do you think we are in the credit cycle, and which sectors are likely to produce restructurings?",
+    "variants": [
+      "Which industries do you expect to see the most restructuring activity in?",
+      "Where do you think the next wave of distress will come from?",
+      "What's your view on the credit cycle right now?"
+    ],
+    "a": "I'd anchor the answer in indicators rather than a guess: default rates and their direction, high-yield and leveraged loan spreads, the share of debt trading at distressed levels, the upcoming maturity wall, how easily companies are refinancing, and where interest rates are. Then I'd name sectors where those pressures overlap: heavy floating-rate debt from LBOs, large maturities in the next couple of years, secular decline or weakening demand, and thin margins exposed to labor or input costs. I'd give one or two specific companies or sectors I've actually followed, and say what would change my view. I'd also note that liability management deals can delay filings rather than prevent them.",
+    "keyPoints": [
+      "Use indicators: defaults, spreads, distressed ratio, maturity wall, rates",
+      "Sectors where floating-rate LBO debt, near maturities and weak demand overlap",
+      "Give one or two specific examples and what would change your view",
+      "Watch out: don't just guess; LMEs can delay filings rather than prevent them"
+    ],
+    "framework": [
+      "Anchor in indicators: defaults, spreads, the distressed ratio, the maturity wall and rates.",
+      "Name the sector profile where pressures overlap: floating-rate LBO debt, near maturities, weak demand, thin margins.",
+      "Give one or two specific examples you've followed and what would change your view.",
+      "Close by noting LMEs can delay filings rather than prevent them."
+    ],
+    "coachTip": "Back your view with indicators rather than a guess. A specific example you actually followed carries far more weight than a broad sector list.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ind-coverage-126",
+    "number": "IND-200",
+    "lesson": "ind-6",
+    "q": "How would you build a 13-week cash flow forecast, and what would you look for when reviewing one?",
+    "variants": [
+      "Walk me through building a 13-week cash flow model.",
+      "If a client handed you their 13-week cash flow, what would you check?",
+      "What are the main line items in a 13-week cash flow forecast?"
+    ],
+    "a": "Start with opening bank cash, then forecast receipts week by week from the receivables aging and expected collections by customer, not from revenue. Disbursements come from the payables run, payroll dates, rent, taxes, capex, interest and professional fees, timed to when cash actually leaves. Opening cash plus net cash flow gives ending cash, and adding undrawn revolver or DIP availability gives liquidity each week, compared with a minimum cash level. When reviewing one, I'd test collection assumptions against history, look for lumpy payments like interest or insurance that are easy to miss, check whether vendors are tightening terms, and compare prior weeks' forecasts with actuals, since a pattern of big variances means the forecast can't be trusted.",
+    "keyPoints": [
+      "Opening cash, then receipts from AR aging and collections, not revenue",
+      "Disbursements timed to cash: payables, payroll, rent, interest, professional fees",
+      "Weekly liquidity vs. minimum cash, including revolver or DIP availability",
+      "Reviewing: test collections, lumpy payments, vendor terms, variance to actuals"
+    ],
+    "framework": [
+      "Start with opening bank cash and forecast receipts from the AR aging and collections, not revenue.",
+      "Time disbursements to when cash leaves: payables, payroll, rent, interest and professional fees.",
+      "Get weekly liquidity, including revolver or DIP availability, against a minimum cash level.",
+      "Close with your review checks: collections, lumpy payments, vendor terms and variance to actuals."
+    ],
+    "coachTip": "Stress receipts from collections, not revenue. Then show judgment: checking past forecast variances tells you whether the model can be trusted.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ind-coverage-127",
+    "number": "IND-201",
+    "lesson": "ind-6",
+    "q": "How would you adjust a three-statement model for a company in financial distress?",
+    "variants": [
+      "What changes when you model a distressed company's three statements?",
+      "How does distress show up on the income statement, balance sheet and cash flow statement?",
+      "What would you change in a three-statement model for a company heading toward bankruptcy?"
+    ],
+    "a": "The main shift is that liquidity, not earnings, drives the model. On the income statement I'd separate one-time restructuring charges and professional fees to see underlying performance, and model interest on the actual terms, including any default rate or PIK. On the balance sheet, working capital changes: suppliers tighten terms, so payables shrink, and customers may pay more slowly. Debt in default or near maturity may need to move to current liabilities. On the cash flow statement I'd add restructuring cash costs and not assume the revolver is available, which is why these models often run monthly or feed a 13-week forecast. In Chapter 11, pre-petition claims become liabilities subject to compromise and unsecured interest generally stops.",
+    "keyPoints": [
+      "Liquidity, not earnings, drives the model",
+      "Separate restructuring costs; model actual interest, including default rate or PIK",
+      "Suppliers tighten terms, payables shrink; debt may move to current",
+      "In Chapter 11: liabilities subject to compromise; unsecured interest stops"
+    ],
+    "framework": [
+      "Lead with the shift: liquidity, not earnings, drives the model.",
+      "Income statement: separate restructuring costs and model actual interest terms, including default rate or PIK.",
+      "Balance sheet and cash flow: tighter supplier terms, debt moving to current, no assumed revolver.",
+      "Close with Chapter 11: liabilities subject to compromise and unsecured interest stopping."
+    ],
+    "coachTip": "Go statement by statement after stating the theme. Saying you wouldn't assume the revolver is available shows you understand how distress actually plays out.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ind-coverage-128",
+    "number": "IND-202",
+    "lesson": "ind-6",
+    "q": "What happens to a company's days payable outstanding as it gets into financial distress?",
+    "variants": [
+      "How do payables days behave for a distressed company?",
+      "Why do suppliers tighten terms on a struggling company, and what does that do to cash?",
+      "Would you expect DPO to rise or fall as a company approaches bankruptcy?"
+    ],
+    "a": "It usually moves both ways, which is the point. Early on, a struggling company often stretches payables to conserve cash, so DPO rises and cash flow looks better than the business really is. Once suppliers notice, or their credit insurers pull coverage, they shorten terms or demand cash in advance, so DPO collapses. That reverses the earlier benefit all at once and drains liquidity just when the company can least afford it, so you model that tightening explicitly in the 13-week forecast. In Chapter 11, the picture shifts again: pre-petition payables are frozen, critical vendor orders let the company pay key suppliers, and goods delivered after the filing are administrative claims, paid ahead of pre-petition unsecured debt.",
+    "keyPoints": [
+      "Early: the company stretches payables, DPO rises, cash looks better",
+      "Then suppliers shorten terms or demand cash in advance, and DPO collapses",
+      "The reversal drains liquidity when it's tightest; model it in the 13-week",
+      "Watch out: rising DPO can mask distress rather than show strength"
+    ],
+    "framework": [
+      "Start with the early phase: the company stretches payables, so DPO rises and cash looks better.",
+      "Then the reversal: suppliers shorten terms or demand cash in advance, and DPO collapses.",
+      "Explain the impact: liquidity drains when it's tightest, so you model it in the 13-week.",
+      "Close with Chapter 11: frozen pre-petition payables, critical vendor orders, and administrative claims."
+    ],
+    "coachTip": "Say up front that it moves both ways. The trap is reading rising DPO as strength when it can be masking distress.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ind-coverage-129",
+    "number": "IND-203",
+    "lesson": "ind-6",
+    "q": "Why isn't a company's book equity a good estimate of its liquidation value?",
+    "variants": [
+      "If a company has positive shareholders' equity, would shareholders get anything in a liquidation?",
+      "Why do liquidation recoveries usually fall short of book value?",
+      "What's the difference between book value and liquidation value?"
+    ],
+    "a": "Book equity is assets at historical cost, less depreciation, minus liabilities, while liquidation value is what the assets would actually fetch in a forced sale, less everything owed. They differ for a few reasons. Assets usually sell well below book in a liquidation: receivables lose some value, inventory and specialized equipment sell at steep discounts, and goodwill and most intangibles are worth little or nothing. Liquidation also creates costs and claims that aren't on the balance sheet, like wind-down costs, trustee and professional fees, severance and lease rejection damages. So a company with positive book equity can leave shareholders with nothing. Occasionally it goes the other way, for example real estate carried well below market value.",
+    "keyPoints": [
+      "Book: historical cost less depreciation; liquidation: forced-sale value",
+      "Inventory and equipment at steep discounts; goodwill and intangibles near zero",
+      "Liquidation adds costs and claims not on the balance sheet",
+      "Watch out: positive book equity can still mean zero equity recovery"
+    ],
+    "framework": [
+      "Contrast the definitions: historical cost less depreciation versus forced-sale value.",
+      "Explain the asset haircuts: inventory and equipment at steep discounts, goodwill and intangibles near zero.",
+      "Add the costs and claims not on the balance sheet: wind-down, fees, severance, lease rejection.",
+      "Close with the result: positive book equity can still leave shareholders nothing."
+    ],
+    "coachTip": "Cover both sides: assets fetch less and liquidation creates new claims. Mentioning the exception, like real estate carried below market, adds nuance.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ind-coverage-130",
+    "number": "IND-205",
+    "lesson": "ind-10",
+    "q": "What's the difference between PV-10 and a full NAV for an E&P company?",
+    "variants": [
+      "What is PV-10, and why isn't it the same as an E&P company's NAV?",
+      "Why would an analyst's NAV for an E&P differ from the company's reported PV-10?",
+      "What is PV-10 and how is it used?"
+    ],
+    "a": "PV-10 is a standardized disclosure: the present value of future pre-tax cash flows from proved reserves only, using SEC pricing, which is a 12-month average of first-of-month prices held flat, current costs, and a fixed 10% discount rate. Because everyone uses the same rules, it's useful for comparing companies, and lenders lean on similar figures for reserve-based loans. A full NAV is the analyst's own valuation. It uses a forward price deck or the strip, adds risked probable and possible reserves and undrilled locations, deducts taxes and corporate G&A, includes hedges, and may use a different discount rate. Then you subtract net debt to get equity value per share.",
+    "keyPoints": [
+      "PV-10: proved reserves only, SEC prices held flat, 10% discount, pre-tax",
+      "Standardized, so it's comparable across companies",
+      "Full NAV: own price deck plus risked probable, possible and undrilled inventory",
+      "NAV deducts taxes and corporate G&A; adds hedges; subtracts net debt"
+    ],
+    "framework": [
+      "Define PV-10: proved reserves only, SEC prices held flat, 10% discount, pre-tax.",
+      "Explain its use: standardized, so it's comparable across companies.",
+      "Contrast full NAV: your own price deck, risked probable, possible and undrilled locations.",
+      "Close with the NAV adjustments: taxes, G&A, hedges, then subtract net debt."
+    ],
+    "coachTip": "Frame it as standardized disclosure versus your own valuation. PV-10 is comparable precisely because its assumptions are fixed, not because they're right.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ind-coverage-131",
+    "number": "IND-206",
+    "lesson": "ind-2",
+    "q": "Walk me through an ARR bridge.",
+    "variants": [
+      "How would you break down the change in a SaaS company's ARR over a year?",
+      "What goes into an ARR roll-forward from beginning to ending ARR?",
+      "How do new, expansion and churned ARR fit together?"
+    ],
+    "a": "An ARR bridge, or roll-forward, explains how ARR moved from the start of a period to the end. Start with beginning ARR, add new ARR from new customers, add expansion from upsells, cross-sells and price increases, then subtract contraction from downgrades and churn from customers who leave, to get ending ARR. The useful part is the composition. Beginning ARR plus expansion, less contraction and churn, divided by beginning ARR gives net revenue retention, and leaving out expansion gives gross retention. Growth that comes from expansion is usually cheaper and more durable than growth that relies on new customers to replace heavy churn.",
+    "keyPoints": [
+      "Beginning ARR + new + expansion − contraction − churn = ending ARR",
+      "Expansion: upsell, cross-sell, price; contraction: downgrades",
+      "The bridge gives net and gross revenue retention",
+      "Watch out: strong new-customer growth can hide heavy churn"
+    ],
+    "framework": [
+      "Start with beginning ARR.",
+      "Add new ARR and expansion, then subtract contraction and churn to reach ending ARR.",
+      "Show what the bridge gives you: net and gross revenue retention.",
+      "Close with quality: expansion-driven growth is cheaper and more durable than replacing churn."
+    ],
+    "coachTip": "Don't stop at the arithmetic. The composition is the point: strong new-customer growth can hide heavy churn, and the bridge exposes it.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ind-coverage-132",
+    "number": "IND-207",
+    "lesson": "ind-4",
+    "q": "What is a contingent value right, and why are CVRs common in healthcare deals?",
+    "variants": [
+      "Why would a pharma acquisition include a CVR?",
+      "How does a CVR help a buyer and seller agree on price?",
+      "What's the difference between a CVR and an earnout?"
+    ],
+    "a": "A CVR gives the target's shareholders an extra payment if a specified event happens after closing, typically a drug approval, a launch by a certain date, or a sales milestone. It's common in biotech and pharma because so much value hinges on binary clinical and regulatory outcomes, and buyers and sellers often disagree on the odds. The CVR bridges that gap: the buyer pays less upfront and only pays more if the risk resolves favorably. It works like an earnout for a public target, and some CVRs trade. You value it as a probability-weighted, discounted payoff. Sellers worry the buyer controls whether the milestone is hit, so the effort language matters.",
+    "keyPoints": [
+      "Extra payment to target holders if a milestone hits, like approval or sales",
+      "Common in pharma: value hinges on binary clinical and regulatory events",
+      "Bridges a valuation gap; works like an earnout for a public target",
+      "Watch out: the buyer controls the milestone, so effort terms get disputed"
+    ],
+    "framework": [
+      "Define it: an extra payment to target holders if a milestone hits after closing.",
+      "Explain why healthcare: value hinges on binary clinical and regulatory outcomes, and the sides disagree on the odds.",
+      "Describe how it works and is valued: like an earnout for a public target, as a probability-weighted discounted payoff.",
+      "Close with the seller's risk: the buyer controls the milestone, so effort terms matter."
+    ],
+    "coachTip": "Frame the CVR as a bridge for a valuation gap over binary risk. Raising the effort-language issue shows you understand how these get disputed.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ind-coverage-133",
+    "number": "IND-208",
+    "lesson": "ind-8",
+    "q": "Two identical buildings sit next to each other. Would they have the same cap rate and the same value?",
+    "variants": [
+      "If two buildings are physically identical and on the same block, why might they be worth different amounts?",
+      "What could make identical neighboring properties trade at different cap rates?",
+      "Same building, same street: what would drive a difference in value?"
+    ],
+    "a": "Not necessarily, because you're buying the cash flows, not the bricks. The leases drive it: tenant credit quality, remaining lease term, rents above or below market, rent escalators, and who pays operating expenses. A building leased long-term to a strong tenant at market rent should trade at a lower cap rate than one with a short lease to a weak tenant. Occupancy matters too, and a building with below-market rents shows lower current NOI but more upside, so it trades at a low cap rate on today's income. Deferred maintenance, upcoming capital needs, and assumable debt or a ground lease can also change the price.",
+    "keyPoints": [
+      "You buy the cash flows, not the building",
+      "Leases drive it: tenant credit, term, rent vs. market, escalators",
+      "Occupancy and below-market rents change NOI and the cap rate",
+      "Watch out: capex needs, debt or ground leases also move value"
+    ],
+    "framework": [
+      "Answer directly: not necessarily, because you buy the cash flows, not the building.",
+      "Explain the leases: tenant credit, remaining term, rent versus market and escalators.",
+      "Add occupancy and below-market rents, which change NOI and the cap rate.",
+      "Close with other factors: capex needs, assumable debt or a ground lease."
+    ],
+    "coachTip": "Lead with \"you're buying the cash flows, not the bricks.\" That one line reframes the question and sets up everything else you say.",
+    "difficulty": "medium"
   }
 ]

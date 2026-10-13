@@ -50,3 +50,40 @@ export async function saveJob(storage, value, { id = "", locks = globalThis.navi
     return job;
   });
 }
+
+// Application stages live beside saved jobs, so older builds keep reading version 1 jobs unchanged.
+export const JOB_STAGES_KEY = "wsp-resume-job-stages:v1";
+export const JOB_STAGES = ["Saved", "Applied", "Interviewing", "Offer", "Closed"];
+
+// Returns a Map of job id to { stage, stageAt }. A job without an entry is Saved.
+export function readJobStages(storage) {
+  const text = storage.getItem(JOB_STAGES_KEY);
+  if (text === null) return new Map();
+  try {
+    const data = JSON.parse(text);
+    if (data?.version !== 1 || !data.stages || typeof data.stages !== "object" || Array.isArray(data.stages) || Object.keys(data.stages).length > MAX_SAVED_JOBS) throw new Error();
+    return new Map(Object.entries(data.stages).map(([id, value]) => {
+      if (!id || id.length > 100 || !value || typeof value !== "object" || Object.keys(value).length !== 2 || !JOB_STAGES.includes(value.stage) || typeof value.stageAt !== "string" || value.stageAt.length > 40 || !Number.isFinite(Date.parse(value.stageAt))) throw new Error();
+      return [id, { stage: value.stage, stageAt: value.stageAt }];
+    }));
+  } catch {
+    throw new Error("Application stages could not be opened. Your stored stages have been kept. Reload the page to try again.");
+  }
+}
+
+export const jobStage = (stages, id) => stages.get(id)?.stage || "Saved";
+
+export async function setJobStage(storage, id, stage, { locks = globalThis.navigator?.locks } = {}) {
+  if (!JOB_STAGES.includes(stage)) throw new Error("Choose Saved, Applied, Interviewing, Offer or Closed.");
+  if (!locks?.request) throw new Error("This browser could not save the stage safely. Open the app in a current browser and try again.");
+  return locks.request(`${JOB_STAGES_KEY}:write`, { mode: "exclusive" }, () => {
+    const ids = new Set(readSavedJobs(storage).map(job => job.id));
+    if (!ids.has(id)) throw new Error("This saved job changed in another window. Choose it again from the job list.");
+    // Stages of deleted jobs are dropped here, so the sidecar never outgrows the job list.
+    const stages = [...readJobStages(storage)].filter(([key]) => ids.has(key) && key !== id);
+    const entry = { stage, stageAt: new Date().toISOString() };
+    try { storage.setItem(JOB_STAGES_KEY, JSON.stringify({ version: 1, stages: Object.fromEntries([...stages, [id, entry]]) })); }
+    catch { throw new Error("The stage could not be saved in this browser. Free some browser storage and try again."); }
+    return entry;
+  });
+}

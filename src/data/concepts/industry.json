@@ -1402,7 +1402,33 @@
       "ma-signing-to-closing",
       "ma-signing-to-closing",
       "ma-signing-to-closing"
-    ]
+    ],
+    "IND-197": ["ind-out-of-court", "ind-dip-financing", "ind-cramdown", "ind-chapter-11-vs-7"],
+    "IND-198": ["ind-out-of-court", "ind-distressed-exchange", "ind-distressed-exchange"],
+    "IND-199": ["ind-distress-warning-signs", "ind-cyclicality-assessment", "ind-deal-pushback"],
+    "IND-200": [
+      "ind-13-week-cash-flow",
+      "ind-13-week-cash-flow",
+      "ind-dip-financing",
+      "ind-13-week-cash-flow"
+    ],
+    "IND-201": [
+      "ind-13-week-cash-flow",
+      "ind-distressed-valuation",
+      "ind-distress-warning-signs",
+      "ind-chapter-11-vs-7"
+    ],
+    "IND-202": [
+      "ind-distress-warning-signs",
+      "ind-distress-warning-signs",
+      "ind-13-week-cash-flow"
+    ],
+    "IND-203": ["ind-chapter-11-vs-7", "ind-distressed-valuation", "ind-chapter-11-vs-7"],
+    "IND-204": ["ind-deal-choice", "ind-why-now", "ind-five-forces"],
+    "IND-205": ["ind-ep-nav", "ind-ep-valuation", "ind-reserve-categories", "ind-ep-hedging"],
+    "IND-206": ["ind-arr", "ind-net-retention", "ind-net-retention"],
+    "IND-207": ["ind-risk-allocation-terms", "ind-biotech-rnpv", "ind-risk-allocation-terms"],
+    "IND-208": ["ind-noi", "ind-cap-rate-drivers", "ind-cap-rate-drivers"]
   },
   "syllabus": {
     "ind-1": [

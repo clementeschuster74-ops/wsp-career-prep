@@ -1124,6 +1124,17 @@
       "diluted-share-count",
       "diluted-share-count",
       "diluted-share-count"
+    ],
+    "ACC-228": ["income-statement-structure", "income-statement-structure", "profit-margins"],
+    "ACC-229": ["financing-bypasses-is", "cfs-sections", "balance-sheet-equation"],
+    "ACC-230": ["earnings-quality-red-flags", "net-income-vs-cash", "non-recurring-items"],
+    "ACC-231": ["share-buybacks", "capex-cash-timing", "working-capital-cash-flow"],
+    "ACC-232": ["oid", "indirect-method", "balance-sheet-equation"],
+    "ACC-233": [
+      "equity-components",
+      "deferred-tax-assets",
+      "balance-sheet-only-transactions",
+      "net-debt-items"
     ]
   },
   "syllabus": {

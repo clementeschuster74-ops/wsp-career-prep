@@ -11,6 +11,13 @@
       "State round assumptions out loud; do round-number math",
       "Sanity check, ideally with a second approach"
     ],
+    "framework": [
+      "Clarify scope first: geography, units or dollars, and the time period.",
+      "Pick top-down or bottom-up and say why it fits this question.",
+      "State round assumptions out loud and do the math in round numbers.",
+      "Close with a sanity check, ideally from a second approach."
+    ],
+    "coachTip": "Spend your first sentence on scope, not numbers. Asking whether they want units or dollars, per day or per year, shows you won't solve the wrong problem.",
     "difficulty": "easy"
   },
   {
@@ -18,13 +25,20 @@
     "number": "BT-12",
     "lesson": "bt-e-1",
     "q": "How many gas stations are there in the US?",
-    "a": "I'd start on the demand side, then work out capacity per station.\nThere are about 330M people and about 250M cars in the US. A typical car fills up about once a week, so that's 250M fill-ups a week, or about 35M a day.\nOn capacity, a station has about 8 pumps. Each fill-up takes about 5 minutes, and pumps are busy maybe a third of a 16-hour day, so a station handles about 250 to 300 fill-ups a day.\nSo 35M divided by 300 is about 120,000 stations.\nThat gives roughly 120,000 to 150,000. The structure matters more than the exact figure.",
+    "a": "I'd start on the demand side, then work out capacity per station.\nThere are about 330M people and about 250M cars in the US. A typical car fills up about once a week, so that's 250M fill-ups a week, or about 35M a day.\nOn capacity, a station has about 8 pumps. Each fill-up takes about 5 minutes, so a pump could do about 190 over a 16-hour day, or about 1,500 for the station. But pumps sit idle most of the day, busy maybe 15% of the time, so a station handles about 230 fill-ups a day.\nSo 35M divided by 230 is about 150,000 stations.\nThat gives roughly 130,000 to 160,000. The structure matters more than the exact figure.",
     "keyPoints": [
       "Demand: ~250M cars × one fill-up a week ≈ 35M a day",
-      "Capacity: ~250–300 fill-ups per station per day",
-      "Answer: roughly 120,000–150,000 stations",
+      "Capacity: 8 pumps × ~190 slots × ~15% busy ≈ 230 a day",
+      "Answer: roughly 130,000 to 160,000 stations",
       "Watch out: pumps aren't busy all day; apply utilization"
     ],
+    "framework": [
+      "Set up the structure: daily fill-up demand divided by fill-ups one station can handle.",
+      "Size demand from cars times one fill-up a week, converted to a daily figure.",
+      "Build station capacity from pumps, minutes per fill-up and how busy pumps really are.",
+      "Divide and give a range of roughly 130,000 to 160,000."
+    ],
+    "coachTip": "The step people skip is utilization. A pump isn't busy all 16 hours, and saying so before you divide is what makes the capacity number believable.",
     "difficulty": "medium"
   },
   {
@@ -39,6 +53,13 @@
       "Each ball takes ~4 cubic inches with ~65% packing",
       "Answer: roughly 500,000–700,000"
     ],
+    "framework": [
+      "Say the structure up front: bus volume divided by space per ball.",
+      "Estimate interior dimensions, subtract seats and convert to cubic inches.",
+      "Size one ball, then apply about 65% packing to get space per ball.",
+      "Divide and give a range of roughly 500,000 to 700,000."
+    ],
+    "coachTip": "Two adjustments separate a strong answer: taking out room for seats and applying a packing factor. Skip packing and each ball counts as 2.5 cubic inches instead of about 4, which inflates the total badly.",
     "difficulty": "medium"
   },
   {
@@ -53,6 +74,13 @@
       "One tuning a year; a tuner does ~1,000 a year",
       "Answer: roughly 50–100 tuners"
     ],
+    "framework": [
+      "Go from population to households, then to pianos, adding schools, churches and venues.",
+      "Turn pianos into tunings a year at about one tuning each.",
+      "Work out one tuner's annual capacity from tunings a day and working days.",
+      "Divide demand by capacity and give a range of 50 to 100."
+    ],
+    "coachTip": "This is the classic, so the interviewer knows the numbers. What they're watching is whether you remember institutional pianos and limit a tuner's day for travel time.",
     "difficulty": "medium"
   },
   {
@@ -67,6 +95,13 @@
       "Answer: roughly 10,000–15,000 barbers",
       "Watch out: scope to barbers; leave out salons and women's cuts"
     ],
+    "framework": [
+      "Scope it: barbers, so count men's haircuts and leave out salons.",
+      "Size demand from men in the city times cuts a year.",
+      "Estimate one barber's annual capacity from cuts a day and working days.",
+      "Divide and land on roughly 10,000 to 15,000."
+    ],
+    "coachTip": "Scope is the trap here. Say early that you're counting men's barber cuts and leaving out salons, so your demand number matches the question.",
     "difficulty": "easy"
   },
   {
@@ -81,6 +116,13 @@
       "Answer: roughly 7–8 million cups a day",
       "Sanity check: ~1 drink per 45 Americans a day"
     ],
+    "framework": [
+      "Choose the supply side: stores times drinks per store.",
+      "State the store count as an assumption the interviewer can change.",
+      "Build drinks per store from hours open and an average hourly rate.",
+      "Multiply, then sanity check against drinks per American per day."
+    ],
+    "coachTip": "Call the store count an assumption and invite the interviewer to adjust it. The sanity check of one drink per 45 Americans a day is what makes the final number credible.",
     "difficulty": "medium"
   },
   {
@@ -95,6 +137,13 @@
       "× ~$0.25 each ≈ $5B a year",
       "Mention adult incontinence as a separate add-on"
     ],
+    "framework": [
+      "Size the users: annual births times years in diapers.",
+      "Set an average daily usage across ages and turn it into diapers a year.",
+      "Multiply to total diapers, then by price per diaper for dollars.",
+      "Close with the answer and flag adult incontinence as a separate market."
+    ],
+    "coachTip": "Average usage across ages instead of using newborn rates for everyone. Then mention adult incontinence as a separate add-on so you show you thought about scope.",
     "difficulty": "medium"
   },
   {
@@ -109,6 +158,13 @@
       "Add cargo, private and general aviation at peak",
       "Answer: roughly 3,000–5,000 at a busy moment"
     ],
+    "framework": [
+      "Get daily flights from passengers divided by passengers per flight.",
+      "Convert to planes aloft: flights times duration, divided by flying hours.",
+      "Adjust from average to peak and add cargo, private and general aviation.",
+      "Give a range of roughly 3,000 to 5,000 at a busy moment."
+    ],
+    "coachTip": "Lead with the insight: planes aloft equals flights times flight duration divided by flying hours. Interviewers care more about that logic than the passenger count.",
     "difficulty": "hard"
   },
   {
@@ -123,6 +179,13 @@
       "Add ~20% for clubs, schools, coaching and dog toys",
       "Answer: roughly 250–300 million balls a year"
     ],
+    "framework": [
+      "Start with the total player base, then split it into regular and casual players.",
+      "Give each segment its own usage rate and convert cans to balls.",
+      "Add a share for clubs, schools, coaching and other uses.",
+      "Total it and give a range of roughly 250 to 300 million balls."
+    ],
+    "coachTip": "Segmenting regular and casual players is what makes this answer. One average usage rate across all 18M players would badly overstate or understate it.",
     "difficulty": "medium"
   },
   {
@@ -137,6 +200,13 @@
       "280M ÷ 2.75 ≈ 100M, plus ~10% business and second phones",
       "Answer: roughly 100–120 million a year"
     ],
+    "framework": [
+      "Size the installed base: population times the share with a smartphone.",
+      "Set a replacement cycle and divide the base by it.",
+      "Add a share for business devices and second phones.",
+      "Give a range of roughly 100 to 120 million a year."
+    ],
+    "coachTip": "Name the method out loud: users divided by replacement cycle. That stock-and-replacement logic is what the interviewer wants to see, and it carries to any mature durable good.",
     "difficulty": "easy"
   },
   {
@@ -151,6 +221,13 @@
       "Office: ~500M sq ft ÷ ~150 sq ft per window ≈ 3.3M",
       "Answer: roughly 8–10 million"
     ],
+    "framework": [
+      "Segment by building type: residential, office and everything else.",
+      "Size residential from apartments times windows per unit.",
+      "Size offices from square footage divided by area per window.",
+      "Add the other buildings and total to roughly 8 to 10 million."
+    ],
+    "coachTip": "Announce the segmentation before any numbers. A clean split by building type, with one defensible ratio per segment, matters far more than the total.",
     "difficulty": "hard"
   },
   {
@@ -165,6 +242,13 @@
       "Other pets add ~$2–3B; total roughly $55–60B",
       "Mention premiumization as the growth driver"
     ],
+    "framework": [
+      "Set up the structure: pets by type times annual food spend each.",
+      "Size dog food, then cat food, each with its own annual spend.",
+      "Add a small amount for other pets and total it.",
+      "Close with the range and premiumization as the growth driver."
+    ],
+    "coachTip": "Size dogs and cats separately, since their food spending differs. Closing with premiumization as the growth driver shows you understand the market, not just its size.",
     "difficulty": "medium"
   },
   {
@@ -179,6 +263,13 @@
       "÷ (365 × 85% occupancy) ≈ 175,000 rooms",
       "Answer: roughly 125,000–175,000; name the key assumption"
     ],
+    "framework": [
+      "Say you'll work from demand: visitors who stay in hotels.",
+      "Convert to room-nights a year using stay length and guests per room.",
+      "Divide by 365 times occupancy to get the rooms needed.",
+      "Give the range and name the assumption that drives it most."
+    ],
+    "coachTip": "The occupancy adjustment is where answers go wrong. Rooms needed are room-nights divided by 365 times occupancy, and naming the assumption that drives the result shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -193,6 +284,13 @@
       "Answer: roughly 3 billion a year",
       "Sanity check: ~30 a day per pizza outlet"
     ],
+    "framework": [
+      "Set the per-person rate: how often people eat pizza and how much each time.",
+      "Convert that to pizzas per person a year.",
+      "Multiply by the population.",
+      "Sanity check with pizzas per outlet per day."
+    ],
+    "coachTip": "The sanity check makes this one. Translating 3B pizzas into about 30 a day per outlet turns a guess into something the interviewer can believe.",
     "difficulty": "easy"
   },
   {
@@ -207,6 +305,13 @@
       "Less ~20% with no bought dress",
       "Answer: roughly 1.3–1.5 million a year"
     ],
+    "framework": [
+      "Get an age cohort from population divided by lifespan.",
+      "Apply the share that marries, add remarriages and divide by two for weddings.",
+      "Take out weddings with no bought dress.",
+      "Give a range of roughly 1.3 to 1.5 million."
+    ],
+    "coachTip": "Count weddings, not people marrying. Dividing by two for couples and adjusting for remarriages are the steps that separate a careful answer.",
     "difficulty": "easy"
   },
   {
@@ -221,6 +326,13 @@
       "Gas and convenience ~90,000; other retail ~200,000",
       "Answer: roughly 400,000–450,000"
     ],
+    "framework": [
+      "Choose the supply side and segment by location type.",
+      "Size bank ATMs from branches times machines per branch.",
+      "Add gas stations, convenience stores and other retail.",
+      "Total it and mention a demand-side cross-check."
+    ],
+    "coachTip": "Segment by location type, since ATM density differs so much between banks and gas stations. Mentioning a demand-side cross-check shows you can test your own answer.",
     "difficulty": "medium"
   },
   {
@@ -235,6 +347,13 @@
       "× ~$400 blended price ≈ $3.4B",
       "Answer: ~8 million units, $3–4B a year"
     ],
+    "framework": [
+      "Narrow households to single-family homes that mow their own lawn.",
+      "Divide by mower life for replacement units, then add commercial buyers.",
+      "Multiply units by a blended price for the dollar market.",
+      "Give both answers: about 8 million units and $3 to 4B."
+    ],
+    "coachTip": "Use the replacement cycle: mowing households divided by mower life. Then a blended price that reflects mostly push mowers keeps the dollar figure grounded.",
     "difficulty": "medium"
   },
   {
@@ -242,13 +361,20 @@
     "number": "BT-116",
     "lesson": "bt-e-1",
     "q": "How many golf courses are there in the US?",
-    "a": "I'd compare demand, meaning rounds played, with capacity per course.\nAssume about 25M golfers averaging about 20 rounds a year, a few avid players and many casual ones. That's about 500M rounds.\nOn capacity, tee times every 10 minutes, times 4 players, over about 10 hours is about 240 players a day.\nCourses run at about 40% utilization over about 250 playable days, so 240 times 0.4 times 250 is about 24,000 rounds per course per year.\nSo 500M divided by 24,000 is about 20,000 courses.\nThat gives roughly 15,000 to 20,000.",
+    "a": "I'd compare demand, meaning rounds played, with capacity per course.\nAssume about 25M golfers averaging about 20 rounds a year, a few avid players and many casual ones. That's about 500M rounds.\nOn capacity, tee times every 10 minutes, times 4 players, over about 10 hours is about 240 players a day.\nCourses run at about 40% utilization over about 250 playable days, so 240 times 0.4 times 250 is about 24,000 rounds per course per year.\nSo 500M divided by 24,000 is about 21,000 courses.\nThat gives roughly 17,000 to 21,000.",
     "keyPoints": [
       "Demand: ~25M golfers × ~20 rounds ≈ 500M rounds",
       "Capacity: ~240 players a day × 40% × 250 days ≈ 24,000",
-      "500M ÷ 24,000 ≈ 20,000",
-      "Answer: roughly 15,000–20,000 courses"
+      "500M ÷ 24,000 ≈ 21,000",
+      "Answer: roughly 17,000 to 21,000 courses"
     ],
+    "framework": [
+      "Set up the structure: total rounds played divided by rounds per course.",
+      "Size demand from golfers times rounds a year.",
+      "Build course capacity from tee times, utilization and playable days.",
+      "Divide and give a range of roughly 17,000 to 21,000."
+    ],
+    "coachTip": "Lead with the demand-versus-capacity structure. Applying utilization and playable days to course capacity is the step that makes the per-course number realistic.",
     "difficulty": "medium"
   },
   {
@@ -256,13 +382,20 @@
     "number": "BT-31",
     "lesson": "bt-e-1",
     "q": "How many new cars are sold in the US each year?",
-    "a": "There are about 330M people and about 1 vehicle for every 1.3 people, so about 250M vehicles on the road.\nA vehicle lasts about 15 years before it's scrapped.\nFor the fleet to stay the same size, you need about 250M divided by 15, or about 17M new vehicles a year.\nThen I'd adjust for fleet growth, which pushes it up, and for cars bought used, which are already in the stock, so no change.\nThat gives roughly 15 to 17 million new vehicles a year. This stock-divided-by-lifespan approach works for any durable good.",
+    "a": "There are about 330M people and about 1 vehicle for every 1.3 people, so about 250M vehicles on the road.\nA vehicle lasts about 15 years before it's scrapped.\nFor the fleet to stay the same size, you need about 250M divided by 15, or about 17M new vehicles a year.\nThen I'd adjust for fleet growth, which pushes it up a little, and for cars bought used, which are already in the stock, so no change.\nThat gives roughly 16 to 18 million new vehicles a year. This stock-divided-by-lifespan approach works for any durable good.",
     "keyPoints": [
       "Stock ÷ lifespan: ~250M vehicles ÷ ~15 years",
       "≈ 17M new vehicles a year to hold the fleet steady",
-      "Answer: roughly 15–17 million",
+      "Answer: roughly 16 to 18 million",
       "Watch out: used-car sales don't add to new demand"
     ],
+    "framework": [
+      "Size the fleet from population and people per vehicle.",
+      "Divide by vehicle lifespan to get the new cars needed to hold the fleet steady.",
+      "Adjust for fleet growth and explain why used sales don't change it.",
+      "Give a range of roughly 16 to 18 million."
+    ],
+    "coachTip": "Say \"stock divided by lifespan\" in your first sentence. Then point out that used-car sales don't add to new demand, which is the trap most people walk into.",
     "difficulty": "easy"
   },
   {
@@ -277,6 +410,13 @@
       "÷ 7 ≈ 500,000 trips a day",
       "Answer: roughly 500,000–700,000; check via driver count"
     ],
+    "framework": [
+      "Start with adults and the share who ride in a given week.",
+      "Multiply by trips per rider and add commuters and tourists.",
+      "Convert weekly trips to a daily figure.",
+      "Sanity check with the number of drivers it implies."
+    ],
+    "coachTip": "Build from weekly behavior, which is easier to reason about than a daily rate. The driver-count check at the end shows you can test your own number.",
     "difficulty": "medium"
   },
   {
@@ -291,6 +431,13 @@
       "Discount a bit for bulk buying",
       "Answer: roughly $3–4B; units matter more than price"
     ],
+    "framework": [
+      "Start with households as the buying unit.",
+      "Justify tubes per household a year from brushing habits.",
+      "Multiply to tubes, then by a blended price for dollars.",
+      "Shade down for bulk buying and give a range of $3 to 4B."
+    ],
+    "coachTip": "Spend your effort on the unit assumption, tubes per household, and justify it from how fast two people finish a tube. Price is secondary.",
     "difficulty": "easy"
   },
   {
@@ -305,6 +452,13 @@
       "Small engines and EVs roughly cancel out",
       "Answer: roughly 330–370 million gallons a day"
     ],
+    "framework": [
+      "Set up the chain: vehicles times miles driven, divided by fuel economy.",
+      "Get gallons per vehicle, then gallons a year for the fleet.",
+      "Convert to a daily figure.",
+      "Net out small engines against EVs and give the range."
+    ],
+    "coachTip": "Chain it cleanly: vehicles times miles divided by mpg. Noting that small engines and EVs roughly cancel shows you considered adjustments without overcomplicating it.",
     "difficulty": "hard"
   },
   {
@@ -319,6 +473,13 @@
       "400M ÷ 2,400 ≈ 165,000, plus non-clinical dentists",
       "Answer: roughly 150,000–200,000"
     ],
+    "framework": [
+      "Size demand: share of people who see a dentist times visits a year.",
+      "Set one dentist's annual capacity, with hygienists doing many cleanings.",
+      "Divide demand by capacity.",
+      "Add academic and specialist dentists and give the range."
+    ],
+    "coachTip": "Account for hygienists when you set a dentist's capacity. That detail keeps patients per day realistic, and adding non-clinical dentists at the end shows care.",
     "difficulty": "medium"
   },
   {
@@ -333,6 +494,13 @@
       "Answer: roughly 350–400 million a day",
       "Cross-check: ~540 transactions per adult per year"
     ],
+    "framework": [
+      "Size card users from adults times the share who use cards.",
+      "Build transactions per user per day from everyday purchases.",
+      "Multiply and add business and corporate cards.",
+      "Cross-check with transactions per adult per year."
+    ],
+    "coachTip": "Build frequency from everyday purchases like coffee, lunch and gas so the per-user rate feels real. The per-adult annual cross-check shows you tested the result.",
     "difficulty": "hard"
   },
   {
@@ -347,6 +515,13 @@
       "Other buildings and freight add ~15,000–20,000",
       "Answer: roughly 70,000; most small buildings have none"
     ],
+    "framework": [
+      "Segment by building type: residential, commercial and other.",
+      "Size residential from units in elevator buildings divided by units per elevator.",
+      "Size commercial from office square footage divided by area per elevator.",
+      "Add other buildings and freight, then total to roughly 70,000."
+    ],
+    "coachTip": "Say early that most small buildings have no elevator. Sizing by units or square feet served, not by building count, is the move interviewers look for.",
     "difficulty": "hard"
   },
   {
@@ -361,6 +536,13 @@
       "≈ 4.3M, plus ~10% early replacements",
       "Answer: roughly 4.5–5 million a year"
     ],
+    "framework": [
+      "Size the base: college students times the share with a laptop.",
+      "Use a roughly four-year life to say a quarter buy each year.",
+      "Add early replacements from damage.",
+      "Give a range of roughly 4.5 to 5 million."
+    ],
+    "coachTip": "Tie the laptop's life to the length of a college career. That makes \"a quarter buy each year\" an easy step for the interviewer to accept.",
     "difficulty": "easy"
   },
   {
@@ -375,6 +557,13 @@
       "3.6M ÷ 365 ≈ 10,000",
       "Answer: roughly 10,000 births a day"
     ],
+    "framework": [
+      "Use population divided by lifespan for annual births.",
+      "Shade it down for below-replacement fertility and an aging population.",
+      "Divide by 365 for a daily figure.",
+      "Land on roughly 10,000 a day."
+    ],
+    "coachTip": "Lead with the population-divided-by-lifespan shortcut, then adjust it. Shading for below-replacement fertility shows you know the shortcut is a starting point.",
     "difficulty": "easy"
   },
   {
@@ -389,6 +578,13 @@
       "Add ~1M for gifts and toy balls",
       "Answer: roughly 10–12 million a year"
     ],
+    "framework": [
+      "Start with players and a replacement cycle for personal balls.",
+      "Add institutional buyers: schools, gyms, rec centers and leagues.",
+      "Add gifts and toy balls.",
+      "Total to roughly 10 to 12 million."
+    ],
+    "coachTip": "Don't stop at individual players. Institutional buyers like schools and leagues are a real share of demand, and including them shows you segmented the market.",
     "difficulty": "easy"
   },
   {
@@ -403,6 +599,13 @@
       "× ~$8 ≈ $2.6B",
       "Answer: roughly $2.5–3B; mention the very high margin"
     ],
+    "framework": [
+      "Size admissions from population times visits a year.",
+      "Apply the share of admissions that buy popcorn.",
+      "Multiply by average price.",
+      "Close with the range and the margin point."
+    ],
+    "coachTip": "Use an attach rate on admissions rather than assuming everyone buys. Mentioning popcorn's very high margin shows you know why theaters care about this number.",
     "difficulty": "medium"
   },
   {
@@ -417,6 +620,13 @@
       "Adjust for condition, provenance, exhibition history, rarity",
       "Give a range; the auction is the final answer"
     ],
+    "framework": [
+      "Lead with why: there are no cash flows, so comparables drive value.",
+      "Find comparable sales by artist, period, size and medium.",
+      "Adjust for condition, provenance, exhibition history and rarity, then market conditions.",
+      "Give a range and note that the auction sets the final price."
+    ],
+    "coachTip": "Say \"no cash flows\" in your first sentence. It explains why you're using comparable sales and qualitative adjustments instead of a DCF.",
     "difficulty": "medium"
   },
   {
@@ -431,6 +641,13 @@
       "Add assets: stadium, real estate, network stakes",
       "Scarcity and prestige premium push price above DCF"
     ],
+    "framework": [
+      "Start with recent franchise sales as a revenue multiple.",
+      "Run a DCF of media, ticket and sponsorship cash flows less salaries and costs.",
+      "Add assets like the stadium, nearby real estate and network stakes.",
+      "Close with the scarcity premium and why the multiple runs high."
+    ],
+    "coachTip": "The scarcity premium is the point that sets this answer apart. Explain why prices exceed a pure DCF instead of treating the high multiple as an error.",
     "difficulty": "medium"
   },
   {
@@ -445,6 +662,13 @@
       "Cross-check with a DCF at a 20%+ discount rate",
       "Equipment value as a floor; e.g. $120K × 3 ≈ $360K"
     ],
+    "framework": [
+      "Normalize earnings: add back owner perks and charge a market salary for the owner.",
+      "Apply a small-business multiple and name what moves it.",
+      "Cross-check with a high-discount-rate DCF and use equipment as a floor.",
+      "Finish with a worked number, like $120K times 3."
+    ],
+    "coachTip": "Normalizing earnings is what interviewers watch for. Replacing the owner's pay with a market salary shows you understand what a buyer is actually getting.",
     "difficulty": "easy"
   },
   {
@@ -459,6 +683,13 @@
       "No moat, so at most 1x–2x profit",
       "Worth little beyond its assets (~$50) unless location is unique"
     ],
+    "framework": [
+      "Estimate annual profit from cups, price, cost and selling days.",
+      "Charge a market wage for labor and show economic profit near zero.",
+      "Explain the low multiple: there's no moat.",
+      "Close on asset value as the floor, unless the location can't be copied."
+    ],
+    "coachTip": "The real lesson is competitive advantage. Charging a market wage and noting there's no moat shows why it's worth little beyond its assets.",
     "difficulty": "easy"
   },
   {
@@ -473,6 +704,13 @@
       "Value ≈ 2x–3x earnings, about $200–300K",
       "The permit and spot drive value, not the cart"
     ],
+    "framework": [
+      "Build revenue from daily sales, average ticket and operating days.",
+      "Subtract food, permit and upkeep costs, then a market wage for the operator.",
+      "Apply a small-business multiple to economic earnings.",
+      "Close on the permit and location as the source of value."
+    ],
+    "coachTip": "End on the permit. Saying the spot, not the cart, drives value shows you found the real asset, and whether the permit transfers changes the answer.",
     "difficulty": "easy"
   },
   {
@@ -487,6 +725,13 @@
       "Venture method: exit value discounted at 40–60%",
       "Adjust for dilution; weigh team, market, traction, IP"
     ],
+    "framework": [
+      "Explain why standard methods fail without revenue.",
+      "Cover comparable financings at a similar stage.",
+      "Walk through the venture method and a probability-weighted DCF.",
+      "Finish with qualitative drivers and a worked venture-method example."
+    ],
+    "coachTip": "Say up front that DCF and multiples don't work well, then show you know the venture method. Work a quick example and note it's before dilution, which you'd still adjust for.",
     "difficulty": "hard"
   },
   {
@@ -501,6 +746,13 @@
       "Value only to the concession end; no terminal value if it reverts",
       "Low discount rate for monopoly-like cash flows"
     ],
+    "framework": [
+      "Say a DCF fits because cash flows are predictable.",
+      "Build revenue from crossings and tolls, then costs and margins.",
+      "Value only to the end of the concession, with no terminal value if it reverts.",
+      "Pick a low discount rate and cross-check with infrastructure multiples."
+    ],
+    "coachTip": "The concession term is the detail that separates answers. No terminal value if the bridge reverts to the government changes the DCF meaningfully.",
     "difficulty": "hard"
   },
   {
@@ -515,6 +767,13 @@
       "Replacement cost: land plus rebuild, less depreciation",
       "Market, income, cost apply to almost any real asset"
     ],
+    "framework": [
+      "Lead with comparable sales and the price-per-square-foot shortcut.",
+      "Add the income approach: net rent divided by a cap rate.",
+      "Add replacement cost for unusual properties.",
+      "Close with which method gets the most weight for an owner-occupied home."
+    ],
+    "coachTip": "Name all three methods, then say which one appraisers weight most for a home. Noting that market, income and cost apply to almost any real asset adds depth.",
     "difficulty": "easy"
   },
   {
@@ -529,6 +788,13 @@
       "Project with aging curves and injury risk; discount",
       "Worth it if PV of value exceeds PV of salary"
     ],
+    "framework": [
+      "Frame it as the player's incremental value against the salary.",
+      "Value on-field wins over a replacement player, then off-field revenue.",
+      "Project over the term with aging and injury risk, then discount.",
+      "Conclude by comparing PV of value created with PV of salary."
+    ],
+    "coachTip": "Frame it as incremental value versus cost from the start. Mentioning aging curves shows you know why long contracts often lose value in later years.",
     "difficulty": "medium"
   },
   {
@@ -543,6 +809,13 @@
       "Adjust for remaining life, legal strength, commercial odds",
       "Example: 5% × $100M, after 25% tax ≈ $3.75M a year"
     ],
+    "framework": [
+      "Lead with relief-from-royalty and how it works.",
+      "Mention incremental cash flow and comparable licenses as alternatives.",
+      "Adjust for remaining life, legal strength and commercial odds.",
+      "Finish with a worked royalty example."
+    ],
+    "coachTip": "Lead with relief-from-royalty and explain it in one line. Then name the adjustments, especially remaining legal life and strength against challenges.",
     "difficulty": "hard"
   },
   {
@@ -557,6 +830,13 @@
       "Subtract upfront capitalization; discount at a high rate",
       "Right-skewed payoff: most shows don't recoup, like VC"
     ],
+    "framework": [
+      "Set up flop, moderate and hit scenarios.",
+      "Build weekly cash flow for each and add rights income for hits.",
+      "Subtract the upfront capitalization, probability-weight and discount.",
+      "Close on the right-skewed payoff."
+    ],
+    "coachTip": "Describe the right-skewed payoff. Most shows don't recoup, so value comes from a small chance of a big hit, and comparing it to venture capital shows you get that.",
     "difficulty": "hard"
   },
   {
@@ -571,6 +851,13 @@
       "Benefit: lifetime earnings premium (~$25K a year) discounted",
       "Watch out: adjust for selection bias"
     ],
+    "framework": [
+      "Frame the degree as an investment and say you'll compute its NPV.",
+      "Size the cost: tuition plus wages given up while in school.",
+      "Value the lifetime earnings premium, discounted and after tax.",
+      "Adjust for selection bias and note the answer depends on major and school."
+    ],
+    "coachTip": "Including forgone wages in the cost and adjusting for selection bias are the two points that separate a thoughtful answer from a plain NPV.",
     "difficulty": "medium"
   },
   {
@@ -585,6 +872,13 @@
       "EV is almost always below the ticket price",
       "People buy for entertainment, not value"
     ],
+    "framework": [
+      "Define expected value across prize tiers.",
+      "Adjust the jackpot for lump sum, taxes and split winners.",
+      "Work a quick example against the ticket price.",
+      "Conclude that EV is negative and people buy for entertainment."
+    ],
+    "coachTip": "Go past the headline EV. Cutting the jackpot for the lump sum, taxes and split winners is what shows the EV falls well below the ticket price.",
     "difficulty": "easy"
   },
   {
@@ -599,6 +893,13 @@
       "Add brand value; weigh weather, vine age, water rights",
       "Lifestyle buyers often pay above cash-flow value"
     ],
+    "framework": [
+      "Split the value into land and operations.",
+      "Value land with per-acre comparables, driven by appellation.",
+      "Value operations with a DCF or multiple, then add brand value.",
+      "Weigh the risks and note that lifestyle buyers pay above cash-flow value."
+    ],
+    "coachTip": "Split land from operations right away. Mentioning inventory held for years and lifestyle buyers shows you know what makes vineyards different.",
     "difficulty": "medium"
   },
   {
@@ -613,6 +914,13 @@
       "Cash per ounce: gold price less all-in sustaining cost",
       "Subtract capex and closure costs; public miners trade on P/NAV"
     ],
+    "framework": [
+      "Name the method: NAV, a DCF over the mine's life.",
+      "Estimate reserves from tonnes, grade and recovery, then a production schedule.",
+      "Build cash per ounce, subtract capex, royalties, taxes and closure costs, then discount.",
+      "Close with option value and how public miners trade on P/NAV."
+    ],
+    "coachTip": "Stress that there's no terminal value because the resource runs out. That one point shows you understand why mines are valued differently from going concerns.",
     "difficulty": "hard"
   },
   {
@@ -627,6 +935,13 @@
       "NOI ÷ cap rate: $1.1M ÷ 7% ≈ $16M",
       "Compare with the land's redevelopment value; take the higher"
     ],
+    "framework": [
+      "Build revenue from spaces, occupancy, rate and days, plus contracts and events.",
+      "Subtract operating costs to get NOI.",
+      "Divide by a market cap rate.",
+      "Compare with the land's redevelopment value and take the higher."
+    ],
+    "coachTip": "Don't stop at the cap rate value. Comparing it with the site's redevelopment value and taking the higher shows you think like an investor.",
     "difficulty": "medium"
   },
   {
@@ -641,6 +956,13 @@
       "× ~3x–4x ≈ $325K–$430K",
       "Key checks: lease term and machine age"
     ],
+    "framework": [
+      "Build revenue from machines, turns per day, price and days.",
+      "Subtract utilities, rent and labor to get cash flow.",
+      "Apply a small-business multiple.",
+      "Close with the checks: lease term, machine age, competition."
+    ],
+    "coachTip": "Name the lease as the key check. Moving machines is expensive, so the remaining lease term can matter as much as the cash flow.",
     "difficulty": "easy"
   },
   {
@@ -655,6 +977,13 @@
       "Low multiple (~2x–4x) for platform and key-person risk",
       "Evergreen content is worth more than trend-driven"
     ],
+    "framework": [
+      "Lay out the revenue streams: ads, sponsors, merchandise and memberships.",
+      "Normalize earnings and separate what depends on the creator.",
+      "Apply a low multiple or steep-decline DCF and adjust for evergreen content.",
+      "Finish with a worked example."
+    ],
+    "coachTip": "Separating creator-dependent value from transferable value is the core of this answer. It explains the low multiple better than platform risk alone.",
     "difficulty": "medium"
   },
   {
@@ -669,6 +998,13 @@
       "Adjust for demand trends and authentication",
       "Thin market: give a range, not a point estimate"
     ],
+    "framework": [
+      "Start with comparable auction sales at the same grade.",
+      "Check population counts at each grade for scarcity.",
+      "Adjust for demand trends, authentication and provenance.",
+      "Give a range because the market is thin."
+    ],
+    "coachTip": "Stress how much grade matters, then use population counts to show scarcity. Ending with a range rather than a point estimate shows you understand thin markets.",
     "difficulty": "easy"
   },
   {
@@ -683,6 +1019,13 @@
       "Subtract budget, marketing and participations",
       "Add franchise option value from sequels"
     ],
+    "framework": [
+      "Map the revenue windows from box office through streaming, TV and merchandise.",
+      "Build flop, base and hit scenarios from comparable films.",
+      "Subtract budget, marketing and participations, then probability-weight and discount.",
+      "Add franchise option value and note the skewed payoff."
+    ],
+    "coachTip": "Franchise option value is the point that lifts this answer. A hit creates sequel rights that can be worth more than the film itself.",
     "difficulty": "hard"
   },
   {
@@ -697,6 +1040,13 @@
       "Drivers: patient count, payer mix, hygiene base, owner transition",
       "Rule of thumb: ~60–80% of annual collections"
     ],
+    "framework": [
+      "Normalize earnings with a market associate salary in place of owner pay.",
+      "Apply a multiple and explain why consolidators pay more.",
+      "Name the drivers: patient count, payer mix, hygiene base and owner transition.",
+      "Close with the rule of thumb on annual collections."
+    ],
+    "coachTip": "Replace the owner-dentist's pay with a market associate salary before you apply any multiple. That normalization step is what the interviewer is listening for.",
     "difficulty": "medium"
   },
   {
@@ -711,6 +1061,13 @@
       "Add hospitality and B2B value; check comparable deals",
       "Discount over the term for relocation and reputational risk"
     ],
+    "framework": [
+      "Pick the sponsor's view: naming rights as a marketing return.",
+      "Price impressions against equivalent advertising, then add hospitality and B2B value.",
+      "Check comparable deals.",
+      "Discount over the term for relocation, performance and reputational risk."
+    ],
+    "coachTip": "Say whose side you're valuing it from. Framing it as the sponsor's marketing return, priced against equivalent advertising, gives the answer a clear anchor.",
     "difficulty": "medium"
   },
   {
@@ -725,6 +1082,13 @@
       "Value any type-in traffic or lead-gen income",
       "Strategic buyer may pay far more; few buyers, so it's thin"
     ],
+    "framework": [
+      "Start with comparable sales by length, extension and keyword value.",
+      "Value any type-in traffic or lead-generation income.",
+      "Add strategic value to a buyer whose brand matches.",
+      "Close on thin liquidity and what the likely buyer would pay."
+    ],
+    "coachTip": "The strategic buyer point lifts this answer. With few buyers, value is what the likely buyer would pay, not an average of past sales.",
     "difficulty": "easy"
   },
   {
@@ -739,6 +1103,13 @@
       "With growth: CF ÷ (r − g)",
       "Ask how certain the $1M is; value depends on risk"
     ],
+    "framework": [
+      "Name it as a perpetuity: cash flow divided by the discount rate.",
+      "Show values at a few discount rates.",
+      "Extend to a growing perpetuity.",
+      "Close with the questions you'd ask about risk and certainty."
+    ],
+    "coachTip": "Show a range of discount rates instead of committing to one. It makes the point that the value depends on risk, which is what the question is testing.",
     "difficulty": "easy"
   },
   {
@@ -753,6 +1124,13 @@
       "Weight cash flows by phase odds (~20–30% to approval)",
       "Add balance sheet cash and partnership value"
     ],
+    "framework": [
+      "Name the method: risk-adjusted NPV.",
+      "Model peak sales and the curve after patent expiry, less trial, manufacturing and launch costs.",
+      "Weight each year's cash flow by the odds of reaching that phase, then discount.",
+      "Add balance sheet cash and partnership value."
+    ],
+    "coachTip": "Use rNPV and explain that probability weighting, not a high discount rate, captures trial risk. That distinction is what biotech interviewers look for.",
     "difficulty": "hard"
   },
   {
@@ -767,6 +1145,13 @@
       "Model decay by song age; mature catalogs are stable",
       "Check reversion rights; evergreen hits get top multiples"
     ],
+    "framework": [
+      "Frame it as a royalty stream valued by DCF or a multiple.",
+      "Lay out revenue sources and split master from publishing rights.",
+      "Model decay by song age and check reversion rights.",
+      "Close on why evergreen hits get the highest multiples."
+    ],
+    "coachTip": "Model decay by song age. Showing that newer songs fall fast while mature catalogs stabilize is what separates a real answer from a generic DCF.",
     "difficulty": "medium"
   },
   {
@@ -781,6 +1166,13 @@
       "$685K ÷ 5.5% ≈ $12.5M",
       "Lower cap rate means higher value; cross-check per unit"
     ],
+    "framework": [
+      "Name the method: NOI divided by cap rate.",
+      "Build NOI from gross rent, less vacancy, less operating expenses.",
+      "Divide by a market cap rate.",
+      "Cross-check per unit and explain the cap rate's link to value."
+    ],
+    "coachTip": "Walk the steps from gross rent to NOI in order with numbers. Ending on why a lower cap rate means a higher value shows you understand what drives it.",
     "difficulty": "easy"
   },
   {
@@ -795,6 +1187,13 @@
       "× customer count; value new customers net of CAC",
       "Watch out: small churn changes move value a lot"
     ],
+    "framework": [
+      "Name the method: customer lifetime value.",
+      "Build annual margin per customer, then use churn for retention.",
+      "Compute LTV and multiply by the customer count, valuing new customers net of CAC.",
+      "Close on how sensitive the value is to churn."
+    ],
+    "coachTip": "Get the LTV formula right with churn in the denominator, then stress sensitivity to churn. Separating the existing base from new customers net of CAC shows rigor.",
     "difficulty": "hard"
   },
   {
@@ -809,6 +1208,38 @@
       "Probability-weight career paths",
       "Compare with the cost of upgrades like an MBA"
     ],
+    "framework": [
+      "Frame your earning power as human capital valued with a DCF.",
+      "Project lifetime after-tax earnings.",
+      "Discount at a rate that reflects career risk and weight career paths.",
+      "Compare with the cost of upgrades like an MBA."
+    ],
+    "coachTip": "Tie the discount rate to career risk. Comparing stable careers to bonds and volatile ones to equity gives the answer a clear, memorable logic.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-059",
+    "number": "BT-196",
+    "lesson": "bt-e-1",
+    "q": "Give me a 90% confidence interval for the number of McDonald's restaurants in the US.",
+    "variants": [
+      "Instead of a single number, give me a range you're 90% sure contains the number of McDonald's in the US.",
+      "What's your 90% confidence interval for how many McDonald's locations there are in America?"
+    ],
+    "a": "I'll get a point estimate, then range the key assumption.\nThe US has about 330 million people. A McDonald's needs a big enough local market, maybe one per 25,000 people. That gives about 13,000.\nThe swing assumption is people per restaurant. I'm fairly confident it's between one per 15,000 and one per 50,000, which gives roughly 7,000 to 22,000.\nA 90% interval should be wide enough to be right 9 times in 10. Most people make theirs too narrow.\nMy interval: 7,000 to 22,000, with a best guess around 13,000.",
+    "keyPoints": [
+      "Start from a point estimate: 330M ÷ 25k ≈ 13,000",
+      "Range the swing assumption, not every input",
+      "90% interval: about 7,000 to 22,000",
+      "Watch out: most people make intervals too narrow"
+    ],
+    "framework": [
+      "Build a point estimate from population divided by people per restaurant.",
+      "Identify the swing assumption and give a low and high value for it.",
+      "Turn that into your interval and explain why it's deliberately wide.",
+      "State the interval with your best guess inside it."
+    ],
+    "coachTip": "Range the swing assumption, not every input. Then make the interval wide on purpose, since most people's 90% intervals are too narrow to be right 9 times in 10.",
     "difficulty": "medium"
   }
 ]

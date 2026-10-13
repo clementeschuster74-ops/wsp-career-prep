@@ -11,6 +11,12 @@
       "Motives: cost synergies, revenue growth, tech/talent, market power",
       "Can be defensive: block a competitor from the asset"
     ],
+    "framework": [
+      "Lead with the core logic: the combined company is worth more, and buying beats building.",
+      "Give the main motives: cost synergies, revenue growth, technology or talent, market power.",
+      "Close with the defensive motive: keeping a competitor from the asset."
+    ],
+    "coachTip": "Open with the principle before the list of motives. \"Worth more together, cheaper than building\" frames every reason that follows.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +31,12 @@
       "Conglomerate: unrelated businesses, fewest synergies",
       "Watch out: diversification is something shareholders can do themselves"
     ],
+    "framework": [
+      "Define horizontal with an example and its driver.",
+      "Define vertical with an example and its driver.",
+      "Define conglomerate and close with why diversification is a weak rationale."
+    ],
+    "coachTip": "Pair each type with its typical motive. Ending on shareholders diversifying more cheaply themselves shows you can judge the deals, not just name them.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +51,13 @@
       "Integration failures: culture, talent loss, customers, IT",
       "Also weak diligence and empire-building"
     ],
+    "framework": [
+      "Lead with the main cause: overpayment.",
+      "Explain why buyers overpay: auctions and optimistic synergies.",
+      "Add integration failures as the second cause.",
+      "Close with weak diligence and empire-building."
+    ],
+    "coachTip": "Name overpayment first and explain that the gain goes to the target's shareholders. Ranking the causes, rather than listing them, shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -53,6 +72,13 @@
       "Sponsors are capped by leverage and ~20%+ IRR hurdle",
       "Exceptions: loose credit markets or a sponsor platform with synergies"
     ],
+    "framework": [
+      "Answer: usually the strategic buyer.",
+      "Explain why: synergies justify a higher price.",
+      "Contrast the sponsor's limits: leverage and the IRR hurdle.",
+      "Close with the exceptions: loose credit or a sponsor platform."
+    ],
+    "coachTip": "Give the answer, then the exceptions. Knowing when a sponsor can outbid a strategic is what separates a strong answer from the textbook one.",
     "difficulty": "medium"
   },
   {
@@ -67,6 +93,7 @@
       "Merger: similar-size companies, ownership and board more evenly split",
       "Legally, merger is also the mechanism of absorbing one entity"
     ],
+    "coachTip": "Admit the terms are used interchangeably, then give the technical distinction: control and relative size. Noting that \"merger\" is also a legal mechanism adds precision.",
     "difficulty": "easy"
   },
   {
@@ -81,6 +108,12 @@
       "Buyers prefer asset deals: limited liability and tax step-up",
       "Sellers prefer stock deals: clean exit, avoid C-corp double tax"
     ],
+    "framework": [
+      "Define the stock purchase: the buyer inherits the whole entity.",
+      "Define the asset purchase: the buyer picks assets and liabilities.",
+      "Close with each side's preference and why."
+    ],
+    "coachTip": "Cover both sides' preferences: buyers want liability protection and a step-up, sellers want a clean exit and to avoid double tax. That tension is the answer.",
     "difficulty": "medium"
   },
   {
@@ -95,6 +128,12 @@
       "Control lets the buyer set strategy and capture synergies",
       "Market price reflects standalone value, so holders won't sell at it"
     ],
+    "framework": [
+      "Define it with a typical range for public companies.",
+      "Explain why control is worth more: strategy, management, cash flows, synergies.",
+      "Close with why holders will not sell at the market price."
+    ],
+    "coachTip": "Give a range, around 20-40%. Explaining that the market price already reflects standalone value shows why a premium is needed, not just that one is paid.",
     "difficulty": "easy"
   },
   {
@@ -109,6 +148,13 @@
       "Tender offers close faster, less risk of a competing bid",
       "Harder with long regulatory reviews or stock needing registration"
     ],
+    "framework": [
+      "Describe the one-step merger: a shareholder vote, a proxy, several months.",
+      "Describe the two-step: tender offer, then a back-end squeeze-out merger.",
+      "Compare speed and the competing-bid risk.",
+      "Close with when tender offers are harder to use."
+    ],
+    "coachTip": "The main point is speed and what it buys: less time for a competing bid. Adding when a tender offer does not work shows you know the trade-off.",
     "difficulty": "hard"
   },
   {
@@ -123,6 +169,12 @@
       "Winning is itself a sign you overestimated value",
       "Defense: set a walk-away price, be skeptical of vague synergies"
     ],
+    "framework": [
+      "Define it: the auction winner tends to overpay.",
+      "Explain why: the winner usually has the most optimistic estimate.",
+      "Close with the defenses: a walk-away price and skepticism of vague synergies."
+    ],
+    "coachTip": "The key insight is that winning is itself evidence you overestimated. Say that line plainly, since it is the heart of the concept.",
     "difficulty": "medium"
   },
   {
@@ -137,6 +189,13 @@
       "Also scarcity, defensive value, option value of new markets",
       "Watch out: premium can't exceed synergies the buyer can capture"
     ],
+    "framework": [
+      "Answer: because value to this buyer includes synergies.",
+      "Give the numeric example.",
+      "Add other rational reasons: scarcity, defense, option value.",
+      "Close with the limit: the premium cannot exceed capturable value."
+    ],
+    "coachTip": "Separate standalone value from value to a specific buyer. Ending with the limit on the premium keeps the answer disciplined.",
     "difficulty": "medium"
   },
   {
@@ -151,6 +210,7 @@
       "Low risk, often lower multiples, easy synergies",
       "Common for strategics and PE platform companies"
     ],
+    "coachTip": "Stress that it is folded into the existing business, not run separately. Explaining why PE platforms favor them, low risk and lower multiples, shows you know where they show up.",
     "difficulty": "easy"
   },
   {
@@ -165,6 +225,12 @@
       "Hard part is social issues: CEO, HQ, name, culture",
       "Shared leadership slows integration; synergies must justify it"
     ],
+    "framework": [
+      "Define it: similar size, usually all-stock with little premium, roles split evenly.",
+      "Explain the social issues: CEO, headquarters, name, culture.",
+      "Close with why the low premium makes synergies essential."
+    ],
+    "coachTip": "Lead with the social issues, since that is what makes these deals hard. Many candidates focus only on the financial terms.",
     "difficulty": "medium"
   },
   {
@@ -179,6 +245,13 @@
       "Buy: immediate access, but premium plus integration risk",
       "Buy when speed matters or the capability is hard to replicate"
     ],
+    "framework": [
+      "Frame it as cost, speed and risk.",
+      "Give the build case and its drawbacks.",
+      "Give the buy case and its drawbacks.",
+      "Close with when buying wins."
+    ],
+    "coachTip": "Finish with clear conditions for buying, such as speed or a hard-to-replicate capability. A framework with a conclusion beats a list of pros and cons.",
     "difficulty": "easy"
   },
   {
@@ -193,6 +266,13 @@
       "Private deals and EBITDA multiples: often enterprise value",
       "Buyer pays equity and assumes/refinances debt, so true cost ≈ EV"
     ],
+    "framework": [
+      "Say it depends and is worth asking.",
+      "Explain public deals: usually equity value.",
+      "Explain private deals and multiples: often enterprise value.",
+      "Close with the true economic cost being closer to EV."
+    ],
+    "coachTip": "Saying \"it depends, so I'd ask\" is the strong opener here. Then explain why the true cost is closer to enterprise value once debt is assumed or refinanced.",
     "difficulty": "easy"
   },
   {
@@ -207,6 +287,12 @@
       "Check synergy delivery, stock vs. peers, goodwill impairments",
       "Watch out: EPS accretion alone doesn't prove value creation"
     ],
+    "framework": [
+      "Give the main test: ROIC on the full price versus WACC.",
+      "Add the supporting checks: synergy delivery, stock versus peers, impairments.",
+      "Close with why EPS accretion alone is not proof."
+    ],
+    "coachTip": "Include the premium and integration costs in the invested capital. Measuring returns on the target's book value is the common error.",
     "difficulty": "medium"
   },
   {
@@ -221,6 +307,12 @@
       "Faster and cheaper than an IPO, not tied to market windows",
       "Downsides: little capital raised, thin coverage, shell's hidden liabilities"
     ],
+    "framework": [
+      "Define it: a private company merges into a public shell.",
+      "Give the advantages over an IPO.",
+      "Close with the downsides and the accounting treatment."
+    ],
+    "coachTip": "Explain why it is called reverse: the private company's holders end up in control and it is treated as the acquirer for accounting.",
     "difficulty": "hard"
   },
   {
@@ -235,6 +327,12 @@
       "Also integration risk, higher leverage, dilution",
       "Paying in stock can signal management thinks its shares are overvalued"
     ],
+    "framework": [
+      "Lead with the market's judgment: did the buyer overpay?",
+      "Explain value transfer when the premium exceeds achievable synergies.",
+      "Close with other reasons: integration risk, leverage, dilution, the stock signal."
+    ],
+    "coachTip": "Frame the drop as value transferred from the acquirer's shareholders to the target's. That turns a list of worries into an explanation.",
     "difficulty": "medium"
   },
   {
@@ -249,6 +347,12 @@
       "Few real synergies; often a conglomerate discount",
       "Mainly reduces risk for management, looks like empire-building"
     ],
+    "framework": [
+      "Lead with the core point: shareholders can diversify themselves cheaply.",
+      "Add that it brings few synergies and often a conglomerate discount.",
+      "Close with who really benefits: management, which looks like empire-building."
+    ],
+    "coachTip": "The point is that investors will not pay a control premium for something they can do for free. Lead with that and the rest follows.",
     "difficulty": "medium"
   },
   {
@@ -263,6 +367,12 @@
       "Contracts and permits stay intact, avoiding most consents",
       "Liabilities stay in the sub; only target holders vote"
     ],
+    "framework": [
+      "Describe the structure: a merger sub merges into the target, which survives.",
+      "Explain why it is common: contracts and permits stay intact.",
+      "Close with the other benefits: liability containment and a target-only vote."
+    ],
+    "coachTip": "Lead with avoiding consents: the target's entity survives, so contracts rarely need reassignment. That benefit is why lawyers default to it.",
     "difficulty": "hard"
   },
   {
@@ -277,6 +387,13 @@
       "Outcomes: clear, second request, remedies/divestitures, or sue to block",
       "Creates timing and closing risk: covenants, reverse termination fees"
     ],
+    "framework": [
+      "Say what regulators check: whether competition is substantially reduced.",
+      "Describe the process: filing above thresholds and waiting for clearance.",
+      "List the outcomes, from clearance to a lawsuit.",
+      "Close with the deal impact: covenants and reverse termination fees."
+    ],
+    "coachTip": "Connect antitrust to deal terms. Mentioning reverse termination fees shows you know how buyers and sellers allocate regulatory risk.",
     "difficulty": "medium"
   },
   {
@@ -291,6 +408,13 @@
       "Round 2: management presentations, data room, diligence",
       "Final binding bids with agreement markup, then sign and close"
     ],
+    "framework": [
+      "Start with preparation: materials, model and buyer list.",
+      "Cover round one: teaser, NDA, CIM and non-binding IOIs.",
+      "Cover round two: management presentations, data room and diligence.",
+      "Close with final binding bids, signing and closing."
+    ],
+    "coachTip": "Name the document at each stage: teaser, CIM, IOI, purchase agreement markup. Using the right terms in order shows you have seen a process.",
     "difficulty": "easy"
   },
   {
@@ -305,6 +429,13 @@
       "Auction cons: slower, costlier, leak and confidentiality risk",
       "Negotiated sale: fast and discreet, but less price pressure"
     ],
+    "framework": [
+      "Give the auction's advantages: price tension and fiduciary cover.",
+      "Give its drawbacks: time, cost, leaks and confidentiality.",
+      "Contrast the negotiated sale.",
+      "Close with the targeted auction as the middle ground."
+    ],
+    "coachTip": "Mention the board's fiduciary duties. That is a reason for an auction beyond price that interviewers like to hear.",
     "difficulty": "medium"
   },
   {
@@ -319,6 +450,7 @@
       "Sent at the start to gauge buyer interest",
       "Interested parties sign an NDA, then get the CIM"
     ],
+    "coachTip": "Stress that it is anonymous and short, and say what comes next: an NDA, then the CIM. Placing it in the process shows you know its job.",
     "difficulty": "easy"
   },
   {
@@ -333,6 +465,12 @@
       "Contents: highlights, business, industry, management, financials, projections",
       "Goal: enough information for a first-round IOI"
     ],
+    "framework": [
+      "Define it as the main marketing document, sent after the NDA.",
+      "List the contents: highlights, business, industry, management, financials, projections.",
+      "Close with its goal: enough information for a first-round IOI."
+    ],
+    "coachTip": "End with what the CIM is for: getting buyers to a first-round bid. \"Best defensible light\" captures the balance between marketing and accuracy.",
     "difficulty": "easy"
   },
   {
@@ -347,6 +485,7 @@
       "Public targets: standstill bars buying shares or going hostile",
       "Leaked data could help competitors"
     ],
+    "coachTip": "Go beyond confidentiality. Mentioning the non-solicit and, for public targets, the standstill shows you know what else NDAs carry.",
     "difficulty": "easy"
   },
   {
@@ -361,6 +500,12 @@
       "LOI: later, specific price, structure, terms; often exclusivity",
       "Watch out: LOI price is non-binding, but exclusivity and confidentiality bind"
     ],
+    "framework": [
+      "Define the IOI: a non-binding first-round range.",
+      "Define the LOI: later, specific terms, often exclusivity.",
+      "Close with what is and is not binding in an LOI."
+    ],
+    "coachTip": "The detail that stands out is that LOI pricing is non-binding while exclusivity and confidentiality usually bind. Many candidates assume an LOI is a contract.",
     "difficulty": "easy"
   },
   {
@@ -375,6 +520,12 @@
       "Also commercial, legal, tax, HR, IT, environmental",
       "Findings feed valuation, reps and warranties, indemnification"
     ],
+    "framework": [
+      "Give the purpose: confirm the business and find risks to price.",
+      "Walk through the workstreams, starting with financial.",
+      "Close with where findings go: valuation, reps and warranties, indemnification."
+    ],
+    "coachTip": "Name quality of earnings under financial diligence. Ending with how findings change price and terms shows diligence has consequences.",
     "difficulty": "easy"
   },
   {
@@ -389,6 +540,12 @@
       "Public targets keep a fiduciary out for superior proposals",
       "Usually paired with matching rights and a breakup fee"
     ],
+    "framework": [
+      "Define it: the target cannot solicit other bids after signing.",
+      "Explain whom it protects: the buyer.",
+      "Close with the fiduciary out, matching rights and the breakup fee."
+    ],
+    "coachTip": "Do not stop at the definition. Saying that public targets keep a fiduciary out shows you know a no-shop is never absolute.",
     "difficulty": "easy"
   },
   {
@@ -403,6 +560,12 @@
       "Seen after no full auction: quick PE deal or MBO",
       "Watch out: rarely produces a topping bid, first bidder can match"
     ],
+    "framework": [
+      "Define it: the target can solicit bids for a set window after signing.",
+      "Say when you see it: no full auction, such as a quick PE deal or MBO.",
+      "Close with how rarely it produces a topping bid, and why."
+    ],
+    "coachTip": "Contrast it with a no-shop. Adding that go-shops rarely produce a higher bid shows you know the gap between purpose and outcome.",
     "difficulty": "medium"
   },
   {
@@ -417,6 +580,12 @@
       "Courts set a very high bar to invoke it",
       "In practice mostly leverage to renegotiate price"
     ],
+    "framework": [
+      "Define it: the buyer can walk if the target deteriorates significantly and lastingly.",
+      "Explain the carve-outs and the disproportionate-impact exception.",
+      "Close with how it is really used: courts set a high bar, so it is mainly renegotiation leverage."
+    ],
+    "coachTip": "The detail that stands out is how rarely buyers win a MAC claim in court. Saying it mostly serves as renegotiation leverage shows real-world awareness.",
     "difficulty": "medium"
   },
   {
@@ -431,6 +600,12 @@
       "Reverse breakup fee: buyer pays target if it can't close",
       "Reverse fee triggers: financing failure or regulatory block"
     ],
+    "framework": [
+      "Define the breakup fee: target pays buyer, with typical triggers and size.",
+      "Define the reverse breakup fee: buyer pays target if it cannot close.",
+      "Close with when reverse fees are larger: sponsors and antitrust risk."
+    ],
+    "coachTip": "Get the direction of each fee right, since mixing them up is common. Giving the usual triggers for each makes the answer concrete.",
     "difficulty": "medium"
   },
   {
@@ -445,6 +620,12 @@
       "Sets a leverage floor, speeds process, can push bids up",
       "Watch out: conflict, bank earns fees only if a levered buyer wins"
     ],
+    "framework": [
+      "Define it: a pre-arranged debt package from the sell-side bank.",
+      "Explain the benefits: leverage floor, speed and higher bids.",
+      "Close with the conflict of interest."
+    ],
+    "coachTip": "Raise the conflict yourself: the bank earns fees only if a levered buyer wins. Noting that bidders can use their own financing shows balance.",
     "difficulty": "hard"
   },
   {
@@ -459,6 +640,13 @@
       "Exists because directors owe fiduciary duties to shareholders",
       "Negotiation is over fee size, match period, 'superior' definition"
     ],
+    "framework": [
+      "Define it: the board can accept a superior proposal.",
+      "Give the conditions: notice, matching rights, breakup fee.",
+      "Explain why it exists: fiduciary duties.",
+      "Close with what is really negotiated: fee size, match period, definitions."
+    ],
+    "coachTip": "Ending on what parties negotiate shows real understanding. The fiduciary out itself is standard; the fight is over the protections around it.",
     "difficulty": "hard"
   },
   {
@@ -473,6 +661,12 @@
       "Buy-side represents the acquirer: targets, valuation, structure, bid strategy",
       "Sell-side mandates are more likely to end in a completed deal"
     ],
+    "framework": [
+      "Describe the sell-side role.",
+      "Describe the buy-side role.",
+      "Close with the difference in how mandates tend to end."
+    ],
+    "coachTip": "Keep the contrast parallel: who each side represents and what each does. Noting sell-side mandates are more likely to close adds an insider's angle.",
     "difficulty": "easy"
   },
   {
@@ -487,6 +681,7 @@
       "Buyers evaluate the team they'd be backing",
       "Seller builds credibility and competitive tension before final bids"
     ],
+    "coachTip": "Give both perspectives: buyers judge the team they would back, and the seller builds credibility before final bids. That two-sided view is what makes the answer complete.",
     "difficulty": "easy"
   },
   {
@@ -501,6 +696,13 @@
       "Limits disclosure to competitors and management time",
       "Keeps enough bidders to preserve competitive tension"
     ],
+    "framework": [
+      "Frame it as balancing reach against efficiency and confidentiality.",
+      "Explain round one: limited information to many bidders.",
+      "Explain round two: sensitive information only to the shortlist.",
+      "Close with how it keeps competitive tension."
+    ],
+    "coachTip": "Lead with protecting sensitive information from competitors. That is the reason two rounds exist, not just tradition.",
     "difficulty": "easy"
   },
   {
@@ -515,6 +717,12 @@
       "Limits: basket/deductible, cap, survival period",
       "Escrow often funds claims; together they allocate risk"
     ],
+    "framework": [
+      "Define reps and warranties with examples.",
+      "Define indemnification and its limits: basket, cap, survival.",
+      "Close with escrow and how these terms allocate risk."
+    ],
+    "coachTip": "Name the limits: basket, cap and survival period. Those terms show you know how indemnification works in an actual agreement.",
     "difficulty": "medium"
   },
   {
@@ -529,6 +737,13 @@
       "Interim covenants restrict the target meanwhile",
       "Closing risk is why targets trade below the offer price"
     ],
+    "framework": [
+      "Define signing and closing.",
+      "List the conditions that create the gap.",
+      "Explain interim covenants and the buyer's risk.",
+      "Close with why the target trades below the offer price."
+    ],
+    "coachTip": "Ending on the target trading at a discount to the offer ties the legal process to the market. That link shows a broader view.",
     "difficulty": "medium"
   },
   {
@@ -543,6 +758,12 @@
       "Financing certainty, antitrust risk, conditions, timing",
       "Also agreement markup, indemnification, escrow size"
     ],
+    "framework": [
+      "Answer: not always; it is the highest value the seller can count on.",
+      "List what matters beyond price: consideration, financing, antitrust, conditions, terms.",
+      "Close with the example of a lower but surer bid winning."
+    ],
+    "coachTip": "Lead with certainty of value. The example of a lower bid with committed financing beating a riskier higher bid makes the point concrete.",
     "difficulty": "medium"
   },
   {
@@ -557,6 +778,12 @@
       "Discourages rivals: must bid twice and fund the breakup fee",
       "Courts accept them unless a topping bid becomes effectively impossible"
     ],
+    "framework": [
+      "Define matching rights and the short window.",
+      "Explain the deterrent: a rival must bid twice and fund the breakup fee.",
+      "Close with how courts view them."
+    ],
+    "coachTip": "Explain why they deter rivals, not just what they are. The \"bid twice\" logic is what interviewers want to hear.",
     "difficulty": "hard"
   },
   {
@@ -571,6 +798,13 @@
       "Seller accepts smaller escrow/indemnity, cleaner exit (PE sellers)",
       "Excludes known diligence issues and forward-looking projections"
     ],
+    "framework": [
+      "Define it: a policy covering losses from breaches of seller reps.",
+      "Explain the mechanics: the buyer claims against the insurer, so escrow shrinks.",
+      "Explain why it is common: cleaner exits and more competitive bids.",
+      "Close with the exclusions."
+    ],
+    "coachTip": "Explain why PE sellers like it: a smaller escrow means they can distribute proceeds quickly. Mentioning the exclusion for known issues shows you know its limits.",
     "difficulty": "hard"
   },
   {
@@ -585,6 +819,12 @@
       "Tools: tender offer, proxy fight, or both",
       "Often starts as an unsolicited offer the board rejects"
     ],
+    "framework": [
+      "Define it: buying a company over the board's objection.",
+      "Explain how: going to shareholders by tender offer, proxy fight or both.",
+      "Close with how most begin: an unsolicited offer the board rejects."
+    ],
+    "coachTip": "Name both tools, tender offer and proxy fight. Noting that most start as unsolicited offers shows you know how they unfold.",
     "difficulty": "easy"
   },
   {
@@ -599,6 +839,7 @@
       "Rejecting it can anger shareholders and raise fiduciary questions",
       "Often the first step before a tender offer or proxy fight"
     ],
+    "coachTip": "Explain why it works: making a generous offer public pressures directors through their fiduciary duties. Placing it as the first step before escalation shows you know the sequence.",
     "difficulty": "easy"
   },
   {
@@ -613,6 +854,12 @@
       "New directors can approve the deal or remove defenses",
       "Often combined, since a pill blocks a tender offer alone"
     ],
+    "framework": [
+      "Define the tender offer: buying shares directly from holders.",
+      "Define the proxy fight: electing the bidder's nominees.",
+      "Close with why they are combined: a pill blocks a tender offer alone."
+    ],
+    "coachTip": "Ending on why bidders combine them shows you understand how defenses shape tactics. The poison pill is the link.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +874,12 @@
       "Massive dilution makes the deal prohibitively expensive",
       "Purpose: force negotiation; board can redeem it; bidder counters with proxy fight"
     ],
+    "framework": [
+      "Explain the mechanism: holders except the bidder buy discounted shares.",
+      "Give the trigger threshold and the dilution effect.",
+      "Close with its purpose: forcing negotiation, and the bidder's counter."
+    ],
+    "coachTip": "Make clear that pills are almost never triggered; their purpose is to force the bidder to negotiate. That is the insight beyond the mechanics.",
     "difficulty": "medium"
   },
   {
@@ -641,6 +894,12 @@
       "Bidder needs two annual meetings, often over a year, for a majority",
       "Combined with a pill, makes hostile bids far costlier"
     ],
+    "framework": [
+      "Define it: directors in classes, one class elected each year.",
+      "Explain the delay: two annual meetings to win a majority.",
+      "Close with the combined effect with a poison pill."
+    ],
+    "coachTip": "Spell out the timing: winning a majority takes two annual meetings, often more than a year. Linking it to the pill shows why it matters.",
     "difficulty": "easy"
   },
   {
@@ -655,6 +914,7 @@
       "Squire's stake blocks the hostile bidder's control",
       "Squire lets the target stay independent"
     ],
+    "coachTip": "The contrast is whole company versus minority stake. Ending on the white squire letting the target stay independent makes the difference clear.",
     "difficulty": "easy"
   },
   {
@@ -669,6 +929,7 @@
       "Can leave both companies heavily indebted",
       "Works best between companies of similar size"
     ],
+    "coachTip": "Define it, then explain why it is rare: the target needs the size and financing to be credible. Saying it works best between similar-size companies shows judgment.",
     "difficulty": "easy"
   },
   {
@@ -683,6 +944,12 @@
       "Usually too small relative to deal size to deter a bidder",
       "Real effect: makes executives more willing to support a sale"
     ],
+    "framework": [
+      "Define golden parachutes.",
+      "Say they add cost in theory but rarely deter a serious bidder.",
+      "Close with their real effect: making executives more willing to sell."
+    ],
+    "coachTip": "Answer the second half directly: they usually do not deter. The twist that they make executives more willing to sell is what makes the answer memorable.",
     "difficulty": "easy"
   },
   {
@@ -697,6 +964,7 @@
       "Risky, can destroy shareholder value",
       "Board must justify on business merits; courts scrutinize lock-ups"
     ],
+    "coachTip": "Explain the logic, removing what the bidder wants, then the risk. Noting that boards must justify it on business merits and courts scrutinize lock-ups shows legal awareness.",
     "difficulty": "medium"
   },
   {
@@ -711,6 +979,12 @@
       "Uses up debt capacity a bidder would rely on",
       "Cost: much riskier balance sheet, scorched earth"
     ],
+    "framework": [
+      "Describe the move: heavy borrowing to fund a dividend or buyback.",
+      "Explain the two defensive effects: value to holders now and used-up debt capacity.",
+      "Close with the cost: a much riskier balance sheet."
+    ],
+    "coachTip": "Give both defensive effects: it weakens the case for the premium and removes debt capacity a bidder needs. Most candidates name only one.",
     "difficulty": "medium"
   },
   {
@@ -725,6 +999,12 @@
       "Limit: crossing 5% with control intent requires a Schedule 13D",
       "Antitrust filing thresholds and pill triggers also cap buying"
     ],
+    "framework": [
+      "Describe the toehold and its benefits.",
+      "Give the main limit: the 5% Schedule 13D filing.",
+      "Close with the other caps: antitrust thresholds and pill triggers."
+    ],
+    "coachTip": "Name the 5% threshold and Schedule 13D. That specific rule is what the question is testing.",
     "difficulty": "medium"
   },
   {
@@ -739,6 +1019,12 @@
       "Hostile bids cost more, take longer, lack full diligence",
       "Most end as negotiated deals, often at a higher price"
     ],
+    "framework": [
+      "Lead with defenses and the legal framework giving boards leverage.",
+      "Add the bidder's costs: time, expense and limited diligence.",
+      "Close with the outcome: most become negotiated deals at higher prices."
+    ],
+    "coachTip": "End with what happens instead: unsolicited approaches usually become negotiated deals. That shows you know hostility is mostly a tactic.",
     "difficulty": "medium"
   },
   {
@@ -753,6 +1039,12 @@
       "Board acts like an auctioneer; can't favor a bidder without reason",
       "Watch out: generally not triggered in stock-for-stock deals with dispersed control"
     ],
+    "framework": [
+      "Say when they are triggered: control is put up for sale.",
+      "Explain the shift in duty to the best value reasonably available.",
+      "Close with when they generally do not apply: stock deals with dispersed control."
+    ],
+    "coachTip": "Use the auctioneer comparison and mention the exception for stock-for-stock deals with dispersed control. That exception is what separates a strong answer.",
     "difficulty": "hard"
   },
   {
@@ -767,6 +1059,12 @@
       "Insiders control the vote with a minority economic stake",
       "Most effective defense, but investors and index providers penalize it"
     ],
+    "framework": [
+      "Describe the structure: super-voting insider shares, low-vote public shares.",
+      "Explain why it blocks hostile bids.",
+      "Close with the cost: investor and index penalties."
+    ],
+    "coachTip": "Explain the gap between voting control and economic ownership. Ending on the investor penalty shows you see the trade-off.",
     "difficulty": "medium"
   },
   {
@@ -781,6 +1079,12 @@
       "Staggered board blocks quickly electing directors to redeem the pill",
       "Bidder must win two annual elections, often over a year"
     ],
+    "framework": [
+      "Say each defense alone can be overcome, and how.",
+      "Explain how together they block both routes.",
+      "Close with the timing: two annual elections, often over a year."
+    ],
+    "coachTip": "Show how each defense covers the other's weakness. Explaining why the bidder cannot simply buy or vote its way in is the whole answer.",
     "difficulty": "hard"
   },
   {
@@ -795,6 +1099,7 @@
       "Rewards the raider at other shareholders' expense",
       "Rare now: tax penalties, backlash, charter bans"
     ],
+    "coachTip": "Explain who loses: other shareholders who do not get the premium. Adding why it is rare today, tax penalties and charter bans, shows historical context.",
     "difficulty": "easy"
   },
   {
@@ -809,6 +1114,12 @@
       "Blocks the bidder's back-end merger",
       "Fair price: all holders get the bidder's highest price, stops two-tier offers"
     ],
+    "framework": [
+      "Say both are charter-based defenses.",
+      "Explain supermajority provisions and what they block.",
+      "Explain fair price provisions and the two-tier offers they stop."
+    ],
+    "coachTip": "Tie each provision to what it blocks: the back-end merger and coercive two-tier offers. That is more useful than the definitions alone.",
     "difficulty": "medium"
   },
   {
@@ -823,6 +1134,12 @@
       "Win a proxy fight to install directors who redeem the pill",
       "Tender offer's concrete price strengthens the proxy case"
     ],
+    "framework": [
+      "Lead with the problem: a tender offer alone fails against a pill.",
+      "Explain the proxy fight's role: directors who redeem the pill.",
+      "Close with how the tender offer strengthens the proxy case."
+    ],
+    "coachTip": "Show how the two work together: the proxy fight removes the pill, and the tender price gives shareholders a reason to vote. Both directions matter.",
     "difficulty": "hard"
   },
   {
@@ -837,6 +1154,12 @@
       "Defenses can't be coercive or preclusive",
       "Main check: shareholders can replace directors via proxy fight"
     ],
+    "framework": [
+      "Answer: largely yes, under \"just say no.\"",
+      "Explain the standard: Delaware enhanced scrutiny, not coercive or preclusive.",
+      "Close with the main check: shareholders can replace directors."
+    ],
+    "coachTip": "Give a direct answer, then the conditions. Ending on the proxy fight as the real check shows you understand where power sits.",
     "difficulty": "hard"
   },
   {
@@ -851,6 +1174,13 @@
       "Carve-out: IPO of a minority stake, parent keeps control",
       "Carve-out is often a first step to a full spin"
     ],
+    "framework": [
+      "Define the divestiture: sale to a third party.",
+      "Define the spin-off: shares distributed pro rata, no cash.",
+      "Define the carve-out: IPO of a minority stake.",
+      "Close with the carve-out as a step toward a spin."
+    ],
+    "coachTip": "For each, say whether cash changes hands and whether the parent keeps control. Those two questions organize the whole answer.",
     "difficulty": "easy"
   },
   {
@@ -865,6 +1195,7 @@
       "Antitrust remedy or eliminate a conglomerate discount",
       "Different risk/growth profile confuses investors"
     ],
+    "coachTip": "Lead with value to another owner who can run it better. Mentioning the conglomerate discount and confused investors shows you see the market angle.",
     "difficulty": "easy"
   },
   {
@@ -879,6 +1210,12 @@
       "No cash changes hands; two separate public companies",
       "Often a pre-spin debt-funded dividend to parent; tax-free if structured properly"
     ],
+    "framework": [
+      "Describe the separation into a new legal entity.",
+      "Explain the pro rata distribution and that no cash changes hands.",
+      "Close with the pre-spin dividend and tax-free treatment."
+    ],
+    "coachTip": "Mention the debt-funded dividend to the parent before the spin. It is how parents pull cash out and is the detail most candidates miss.",
     "difficulty": "easy"
   },
   {
@@ -893,6 +1230,12 @@
       "Raises cash and sets a public valuation and stock currency",
       "Preserves the option of a later tax-free spin"
     ],
+    "framework": [
+      "Define it: IPO of a minority stake while the parent keeps control.",
+      "Give the benefits: cash, public valuation, stock currency.",
+      "Close with when it makes sense, including a later tax-free spin."
+    ],
+    "coachTip": "Connect the minority stake to keeping a later tax-free spin possible. That shows you understand why carve-outs are sized the way they are.",
     "difficulty": "medium"
   },
   {
@@ -907,6 +1250,12 @@
       "Exchange usually offered at a small premium",
       "Parent retires shares like a buyback; shareholder bases diverge"
     ],
+    "framework": [
+      "Describe the spin-off: pro rata, holders keep parent shares.",
+      "Describe the split-off: holders choose to exchange, usually at a premium.",
+      "Close with the result: the parent retires shares and holder bases diverge."
+    ],
+    "coachTip": "The difference is choice and exchange. Comparing a split-off to a buyback makes the parent-side effect clear.",
     "difficulty": "medium"
   },
   {
@@ -921,6 +1270,13 @@
       "Both run an active business for at least five years",
       "Valid business purpose, not a device; watch 50%+ ownership change"
     ],
+    "framework": [
+      "Name Section 355.",
+      "Give the control test: at least 80%.",
+      "Add the active business, business purpose and device requirements.",
+      "Close with the 50% ownership change trap."
+    ],
+    "coachTip": "Give the three numbers: 80% control, five years of active business, and a 50% ownership change. The 50% test matters because a pre-arranged sale after the spin can make it taxable to the parent.",
     "difficulty": "hard"
   },
   {
@@ -935,6 +1291,12 @@
       "Market may value the standalone company higher than any buyer",
       "Downsides: no cash (except pre-spin dividend), separation costs"
     ],
+    "framework": [
+      "Lead with tax: tax-free spin versus corporate tax on a sale.",
+      "Add the valuation case: the market may value it higher.",
+      "Close with the downsides: no cash and separation costs."
+    ],
+    "coachTip": "Lead with tax and say when it matters most: low tax basis. Acknowledging the parent gets no cash, except a pre-spin dividend, gives balance.",
     "difficulty": "medium"
   },
   {
@@ -949,6 +1311,7 @@
       "Parent keeps control, tax consolidation, shared financing",
       "Out of favor: no claim on assets, share class conflicts"
     ],
+    "coachTip": "Stress that there is no legal separation; the parent owns the assets. Explaining why it has fallen out of favor shows you know where it stands today.",
     "difficulty": "medium"
   },
   {
@@ -963,6 +1326,12 @@
       "Sale: 8-K on signing if material",
       "Proxy if a shareholder vote is needed, e.g. substantially all assets"
     ],
+    "framework": [
+      "Spin-off: Form 10 and an information statement.",
+      "Carve-out: an S-1.",
+      "Sale: an 8-K, plus a proxy if a vote is needed."
+    ],
+    "coachTip": "Name the form for each transaction. Mentioning when a sale needs a proxy, such as substantially all assets, adds the detail interviewers look for.",
     "difficulty": "medium"
   },
   {
@@ -977,6 +1346,7 @@
       "Inefficient capital allocation across divisions",
       "Fix with spin-offs or divestitures; size it with SOTP"
     ],
+    "coachTip": "Give the causes, then the fix: spin-offs or divestitures. Mentioning sum-of-the-parts as the way to size the discount ties it to valuation work.",
     "difficulty": "easy"
   },
   {
@@ -991,6 +1361,12 @@
       "TSA: seller provides shared services for a fee, for a period",
       "TSAs speed closing and give time to cut stranded costs"
     ],
+    "framework": [
+      "Define stranded costs and their effect on parent margins.",
+      "Define the TSA and how it works.",
+      "Close with how a TSA helps both sides."
+    ],
+    "coachTip": "Connect the two: the TSA buys the parent time to cut stranded costs and the buyer time to build its own functions.",
     "difficulty": "medium"
   },
   {
@@ -1005,6 +1381,12 @@
       "Parent holders must own more than 50% of the combined company",
       "So the counterparty is usually smaller than the spun business"
     ],
+    "framework": [
+      "Describe the structure: spin or split-off, then an immediate merger.",
+      "Explain the purpose: a tax-free way to effectively sell a division.",
+      "Close with the over-50% ownership rule and its consequence."
+    ],
+    "coachTip": "The over-50% rule is the detail to know. Explaining that it forces the counterparty to be smaller shows you understand the constraint.",
     "difficulty": "hard"
   },
   {
@@ -1019,6 +1401,13 @@
       "Use comps, precedents, and a DCF",
       "Parent SOTP shows whether separation unlocks value"
     ],
+    "framework": [
+      "Say to value it as a standalone company.",
+      "Adjust for standalone costs, lost shared services and new debt.",
+      "Apply comps, precedents and a DCF.",
+      "Close with a parent sum-of-the-parts."
+    ],
+    "coachTip": "The adjustments are the point: standalone overhead, lost shared services and new debt. The parent's allocated costs may not match what the business will actually spend on its own.",
     "difficulty": "medium"
   },
   {
@@ -1033,6 +1422,12 @@
       "Keeps the 80% control needed for a later tax-free spin",
       "Still sets a market value and raises cash"
     ],
+    "framework": [
+      "Lead with the 80% threshold.",
+      "Explain the two tax benefits: consolidation and a later tax-free spin.",
+      "Close with what selling a small stake still achieves."
+    ],
+    "coachTip": "Connect 80% to Section 355. Saying many carve-outs are the first step of a planned spin shows you see the strategy behind the number.",
     "difficulty": "hard"
   },
   {
@@ -1047,6 +1442,12 @@
       "Before close: held for sale, lower of carrying or fair value less costs",
       "At close: remove net assets, record cash, book gain or loss"
     ],
+    "framework": [
+      "Explain discontinued operations and restated prior periods.",
+      "Explain held-for-sale treatment before closing.",
+      "Close with the entries at closing: remove net assets, record cash, book gain or loss."
+    ],
+    "coachTip": "Follow the timeline: before closing, at closing, and in reported results. Mentioning the lower of carrying value and fair value less costs to sell adds precision.",
     "difficulty": "medium"
   },
   {
@@ -1061,6 +1462,12 @@
       "Compare after-tax proceeds, not headline price",
       "Watch out: a higher bid can lose to a tax-free spin"
     ],
+    "framework": [
+      "Define it: corporate tax on the gain over tax basis.",
+      "Explain why low basis makes it large.",
+      "Close with comparing after-tax proceeds and why a tax-free spin can win."
+    ],
+    "coachTip": "End on the point that a higher bid can lose to a tax-free spin. It shows you compare after-tax outcomes, not headline prices.",
     "difficulty": "medium"
   },
   {
@@ -1075,6 +1482,12 @@
       "Must rebuild IT, HR, finance, often via a TSA",
       "Diligence: standalone costs, one-time costs, what actually transfers"
     ],
+    "framework": [
+      "Lead with the financials: allocated costs may not reflect standalone costs.",
+      "Explain rebuilding functions and relying on a TSA.",
+      "Close with the diligence focus."
+    ],
+    "coachTip": "Lead with the unreliable carve-out financials. It is the main risk and drives the diligence, so starting there shows you know where problems hide.",
     "difficulty": "medium"
   },
   {
@@ -1089,6 +1502,12 @@
       "Little analyst coverage at first",
       "Later re-rates with focused management and aligned incentives"
     ],
+    "framework": [
+      "Explain the early selling: holders did not choose to own it.",
+      "Add thin analyst coverage.",
+      "Close with the later re-rating and why investors look for spins."
+    ],
+    "coachTip": "Call the early selling technical, not fundamental. Explaining that it reflects mandates and index rules is the insight.",
     "difficulty": "hard"
   },
   {
@@ -1103,6 +1522,64 @@
       "Pulls cash out tax-efficiently and sets leverage per credit profile",
       "Watch out: overloading SpinCo with debt leaves it weak at launch"
     ],
+    "framework": [
+      "Describe the usual mechanics: SpinCo borrows to pay the parent, or debt is transferred.",
+      "Explain the purpose: cash out efficiently and set leverage by credit profile.",
+      "Close with the risk of overloading SpinCo."
+    ],
+    "coachTip": "Raise the criticism yourself: too much debt can leave the spun-off company weak at launch. It shows you see both sides of the allocation.",
     "difficulty": "hard"
+  },
+  {
+    "id": "ma-concepts-080",
+    "number": "MA-178",
+    "lesson": "ma-c-1",
+    "q": "What makes a good acquisition target?",
+    "variants": [
+      "How would you evaluate a potential acquisition target?",
+      "What would you look for in a company you were thinking of buying?",
+      "How do you decide whether a target is worth pursuing?"
+    ],
+    "a": "I'd start with strategic fit: does the target fill a real gap for the buyer, like a product, a market, a capability or scale, that would be slower or harder to build? Then the standalone business: durable revenue, healthy margins and cash flow, and a defensible market position. Then synergies and integration: are there specific, credible cost savings or cross-selling opportunities, and can the buyer actually integrate it given culture, systems and management? Finally, price and feasibility: can the buyer pay a price that still earns a return above its cost of capital, and can the deal get done given antitrust, financing and the owners' willingness to sell? A great company at too high a price is a bad acquisition.",
+    "keyPoints": [
+      "Strategic fit: fills a gap faster than building",
+      "Strong standalone business: durable revenue, margins, cash flow",
+      "Credible synergies and a realistic integration",
+      "Watch out: a great company at too high a price is a bad deal"
+    ],
+    "framework": [
+      "Start with strategic fit.",
+      "Then the standalone business quality.",
+      "Then synergies and integration feasibility.",
+      "Close with price and deal feasibility."
+    ],
+    "coachTip": "Close on price: a great company at too high a price is a bad acquisition. That line shows judgment beyond listing good-company traits.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-concepts-081",
+    "number": "MA-183",
+    "lesson": "ma-c-1",
+    "q": "How is cross-border M&A different from a domestic deal?",
+    "variants": [
+      "What extra issues come up when a buyer acquires a company in another country?",
+      "What are the main risks in a cross-border acquisition?",
+      "How would your analysis change if the target were overseas?"
+    ],
+    "a": "The core analysis is the same, but several issues get added. Currency: the target's earnings and cash flows are in another currency, so the price and synergies move with exchange rates, and buyers often hedge the purchase price between signing and closing. Tax: different rates, withholding taxes on cash sent home and the deal structure all change after-tax value. Regulation: antitrust filings in several countries plus foreign investment reviews like CFIUS in the U.S., which can block deals in sensitive sectors. Accounting differences, like IFRS versus U.S. GAAP, complicate comparisons. And integration is harder given distance, language, labor laws and culture, so these deals often take longer and carry more closing risk.",
+    "keyPoints": [
+      "Currency: value moves with FX; hedge from signing to closing",
+      "Tax: rates, withholding on repatriated cash and structure",
+      "Regulation: multiple antitrust filings plus foreign investment review",
+      "Integration is harder: culture, labor laws, distance"
+    ],
+    "framework": [
+      "Say the core analysis is the same, with issues added.",
+      "Cover currency and tax.",
+      "Cover regulation, including foreign investment reviews, and accounting differences.",
+      "Close with harder integration and more closing risk."
+    ],
+    "coachTip": "Name a specific regime like CFIUS and mention hedging the price between signing and closing. Concrete examples beat a generic list.",
+    "difficulty": "medium"
   }
 ]

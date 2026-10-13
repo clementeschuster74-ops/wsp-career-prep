@@ -252,3 +252,37 @@ export function contactsCsv(data) {
   const quote = value => `"${(/^[\s]*[=+\-@\t\r]/.test(value) ? "'" + value : value).replaceAll('"', '""')}"`;
   return [CSV_FIELDS, ...data.contacts.filter(row => !row.archived).map(row => CSV_FIELDS.map(key => key === 'firm' ? data.firms.find(firm => firm.id === row.firmId)?.name || '' : row[key]))].map(row => row.map(quote).join(',')).join('\r\n');
 }
+
+// Outreach drafts live in their own key: the CRM's exact-key validation and backups stay unchanged.
+export const DRAFTS_KEY = 'wsp-recruiting-crm-drafts:v1';
+export const DRAFTS_LIMIT_BYTES = 1024 * 1024;
+export const DRAFT_LIMITS = { subject: 300, body: 10000 };
+
+export function readDrafts(storage) {
+  const raw = storage.getItem(DRAFTS_KEY);
+  if (raw === null) return new Map();
+  try {
+    const data = JSON.parse(raw);
+    if (size(raw) > DRAFTS_LIMIT_BYTES || !exactKeys(data, ['version', 'drafts']) || data.version !== 1 || !object(data.drafts) || Object.keys(data.drafts).length > limits.contacts) fail();
+    return new Map(Object.entries(data.drafts).map(([id, draft]) => {
+      if (!text(id, 100, true) || !exactKeys(draft, ['subject', 'body', 'updatedAt']) || !text(draft.subject, DRAFT_LIMITS.subject) || !text(draft.body, DRAFT_LIMITS.body) || !stamp(draft.updatedAt)) fail();
+      return [id, { subject: draft.subject, body: draft.body, updatedAt: draft.updatedAt }];
+    }));
+  } catch { return fail('Saved email drafts could not be opened. Your stored drafts have been kept. Reload the page to try again.'); }
+}
+
+// Saves (or, with draft = null, removes) one contact's draft. Drafts of contacts no longer in the CRM are dropped.
+export async function writeDraft(storage, contactId, draft, { contactIds, locks = globalThis.navigator?.locks } = {}) {
+  if (!contactIds?.has(contactId)) fail('This contact is no longer available. Your draft is still here.');
+  if (draft && (!text(draft.subject, DRAFT_LIMITS.subject) || !text(draft.body, DRAFT_LIMITS.body))) fail(`Keep the subject under ${DRAFT_LIMITS.subject} and the message under ${DRAFT_LIMITS.body.toLocaleString()} characters.`);
+  if (!locks?.request) fail('Safe browser storage is unavailable. Use a browser with Web Locks on localhost.');
+  return locks.request(`${DRAFTS_KEY}:write`, { mode: 'exclusive' }, () => {
+    const drafts = [...readDrafts(storage)].filter(([id]) => contactIds.has(id) && id !== contactId);
+    const saved = draft && { subject: draft.subject, body: draft.body, updatedAt: new Date().toISOString() };
+    const raw = JSON.stringify({ version: 1, drafts: Object.fromEntries(saved ? [...drafts, [contactId, saved]] : drafts) });
+    if (size(raw) > DRAFTS_LIMIT_BYTES) fail('Saved drafts exceed 1 MB. Discard drafts you no longer need, then save again.');
+    try { storage.setItem(DRAFTS_KEY, raw); }
+    catch { fail('This browser could not save the draft. Your draft is still here. Free browser storage and try again.'); }
+    return saved;
+  });
+}

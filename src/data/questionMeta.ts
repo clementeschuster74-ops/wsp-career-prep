@@ -15,6 +15,10 @@ export type Question = {
   // What the interviewer listens for: 3–4 short must-say points, the last optionally a
   // "Watch out: " trap. Shown under the ideal answer on the question page.
   keyPoints?: string[]
+  // How to structure a strong answer, step by step (most questions).
+  framework?: string[]
+  // One coaching tip on delivering this answer.
+  coachTip?: string
   difficulty: Difficulty
   // Other ways interviewers really ask this same question (same answer). The drill picks among
   // the main wording and these. Empty or absent when it's only asked one way.
@@ -23,7 +27,8 @@ export type Question = {
   aliases?: string[]
 }
 
-export type QuestionInfo = Omit<Question, 'a'>
+// Metadata only: the answer side (answer, framework, coach tip) loads with the full questions.
+export type QuestionInfo = Omit<Question, 'a' | 'framework' | 'coachTip'>
 
 // Set when the full questions' chunk runs (a page or the idle prefetch loaded it), so code holding
 // metadata can use the full question at once instead of waiting a frame for import().

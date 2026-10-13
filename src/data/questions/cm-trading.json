@@ -11,6 +11,12 @@
       "Traders: execute, make markets, manage position risk",
       "Earns from spreads, commissions, and managing inventory"
     ],
+    "framework": [
+      "Place the division between institutional clients and the markets.",
+      "Give each role in a line: sales brings flow and ideas, traders price and manage risk, structurers and research support them.",
+      "Close with how the bank earns: spreads, commissions and managing inventory well."
+    ],
+    "coachTip": "Name the clients and how the desk makes money. Listing job titles alone sounds like a careers page; tying each role to P&L shows you understand the business.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +31,12 @@
       "Sales: relationships and communication",
       "Trading: pricing, speed, quantitative judgment, risk"
     ],
+    "framework": [
+      "Define sales as client-facing: understanding needs, pitching ideas, bringing orders.",
+      "Define trading as pricing, executing and managing the desk's inventory risk.",
+      "Close with how they depend on each other: sales brings the flow, traders provide the prices."
+    ],
+    "coachTip": "Frame it as a partnership, not two separate jobs. If you're applying to one seat, say which skills from that side fit you.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +51,12 @@
       "Prop: firm's own capital, unrelated to clients",
       "Volcker Rule largely limited prop trading at US banks"
     ],
+    "framework": [
+      "Start with who holds the risk in each: the bank as principal, the client as principal, or the firm for itself.",
+      "Give how each earns: the spread, a commission, or trading profit.",
+      "Close with the Volcker Rule largely limiting prop trading at US banks."
+    ],
+    "coachTip": "The distinction that matters is whether the bank takes the position onto its own book. Lead with that and the revenue model for each follows.",
     "difficulty": "easy"
   },
   {
@@ -53,6 +71,13 @@
       "Wider spreads for illiquid or volatile securities",
       "Watch out: inventory moves between trades can wipe out the spread"
     ],
+    "framework": [
+      "Define the bid, the ask and the spread.",
+      "Run the $50.00 bid, $50.05 ask example to show $0.05 earned by matching flows.",
+      "Explain why spreads widen for illiquid or volatile securities.",
+      "Close with inventory risk between trades."
+    ],
+    "coachTip": "Don't stop at 'they earn the spread.' The strong answer adds that holding inventory between trades is the real risk, which is why spreads widen.",
     "difficulty": "easy"
   },
   {
@@ -67,6 +92,7 @@
       "Stop: becomes a market order at the trigger",
       "Stop-limit: becomes a limit order; may not execute in a gap"
     ],
+    "coachTip": "Frame each order as a tradeoff between guaranteed execution and guaranteed price. That one lens makes all four orders easy to explain.",
     "difficulty": "easy"
   },
   {
@@ -81,6 +107,13 @@
       "Algorithms slice large orders to reduce impact",
       "Then confirmed, cleared, and settled via clearing house"
     ],
+    "framework": [
+      "Start with the router seeking best execution on price, speed, likelihood of fill and cost.",
+      "Name the venues it can choose: exchanges, internal crossing, dark pools and wholesalers.",
+      "Explain how algorithms slice large orders to reduce market impact.",
+      "Finish with confirmation, clearing and settlement through a clearing house."
+    ],
+    "coachTip": "Keep it in order from client to settlement. Interviewers want to hear the post-trade steps too, not just the moment of execution.",
     "difficulty": "medium"
   },
   {
@@ -95,6 +128,12 @@
       "Usually matched at the public bid-offer midpoint",
       "Drawbacks: less transparency, uncertain fills, informed counterparties"
     ],
+    "framework": [
+      "Define a dark pool: a venue with no pre-trade display of orders.",
+      "Give the reason to use one: trading large blocks without moving the price against you.",
+      "Mention midpoint matching, then close with the drawbacks."
+    ],
+    "coachTip": "Lead with the problem it solves: big orders leaking information and moving the price. Ending with the drawbacks shows you see the regulatory debate, not just the benefit.",
     "difficulty": "medium"
   },
   {
@@ -109,6 +148,13 @@
       "ETF below NAV: buy ETF, redeem, sell basket",
       "In-kind process makes ETFs tax-efficient"
     ],
+    "framework": [
+      "Explain that authorized participants create or redeem ETF shares in kind with the underlying basket.",
+      "Walk the above-NAV case: buy the basket, create shares, sell them.",
+      "Give the below-NAV case as the reverse.",
+      "Close with the tax efficiency of the in-kind process."
+    ],
+    "coachTip": "This is an arbitrage mechanism, so walk at least one direction trade by trade. Saying 'APs keep it near NAV' without the trade sounds memorized.",
     "difficulty": "hard"
   },
   {
@@ -123,6 +169,12 @@
       "A $300 stock moves the Dow more than a $30 stock",
       "Cap weighting better reflects the market's total value"
     ],
+    "framework": [
+      "Define each, with the Dow as price-weighted and the S&P 500 as cap-weighted.",
+      "Use the $300 versus $30 stock example to show the distortion.",
+      "Close with why cap weighting better reflects the market's total value."
+    ],
+    "coachTip": "The example carries the answer: a high-priced stock moves the Dow more even if its company is smaller. Name the Dow and the S&P 500 so it sounds concrete.",
     "difficulty": "medium"
   },
   {
@@ -137,6 +189,7 @@
       "ETFs: usually passive, lower fees, more tax-efficient",
       "ETFs can be shorted and optioned; mutual funds may have loads"
     ],
+    "coachTip": "Lead with how they trade: intraday at market prices versus once a day at NAV. Then tie the tax advantage to in-kind creation so it doesn't sound like a list.",
     "difficulty": "easy"
   },
   {
@@ -151,6 +204,12 @@
       "Market making and hedging allowed, tied to client demand",
       "Prop desks shut or spun out; desks focus on client flow"
     ],
+    "framework": [
+      "Say what it is: a Dodd-Frank rule banning prop trading at deposit-taking US banks.",
+      "Note what's still allowed: market making and hedging tied to expected client demand.",
+      "Close with the effect: prop desks shut or spun out, traders moved to hedge funds, desks focused on client flow."
+    ],
+    "coachTip": "The second half of the question is the effect on desks, so spend time there. Noting that market making survived but must tie to client demand separates strong answers.",
     "difficulty": "medium"
   },
   {
@@ -165,6 +224,12 @@
       "TWAP: spread evenly over a set time",
       "Tradeoff: slower means less impact but more price risk"
     ],
+    "framework": [
+      "Say what both do: slice large orders to reduce market impact.",
+      "Contrast VWAP, which trades in line with market volume, with TWAP, which spreads evenly over time.",
+      "Close with the tradeoff: slower execution cuts impact but adds price risk."
+    ],
+    "coachTip": "Mention that clients benchmark execution quality against VWAP. It shows you know why the algorithm exists, not just how it works.",
     "difficulty": "medium"
   },
   {
@@ -179,6 +244,12 @@
       "Volatility, available hedges, and expected impact",
       "Several days' volume in a volatile name: several percent discount"
     ],
+    "framework": [
+      "Define the risk bid: the bank buys the whole block at a discount and owns the unwind risk.",
+      "Walk through the drivers: size versus average daily volume, volatility, available hedges and expected impact.",
+      "Close with how the discount scales, from a small liquid block to several days' volume in a volatile name."
+    ],
+    "coachTip": "Anchor on size relative to average daily volume; it's the first thing a trader asks. Giving a rough discount range shows you can quote, not just list factors.",
     "difficulty": "hard"
   },
   {
@@ -193,6 +264,13 @@
       "Drives trading costs and crisis exit speed",
       "Watch out: liquidity can disappear suddenly in stress"
     ],
+    "framework": [
+      "Define liquidity: trading quickly in size without moving the price much.",
+      "Give the signs, with examples: tight spreads, deep order books, high volume.",
+      "Explain why it matters: trading costs, exit speed and market maker inventory risk.",
+      "Close with the warning that it can vanish in stress."
+    ],
+    "coachTip": "The point that lands is that liquidity can disappear exactly when you need it. Ending there shows you think like someone who has to exit a position.",
     "difficulty": "easy"
   },
   {
@@ -207,6 +285,13 @@
       "Set a stop level where you'd exit",
       "Be ready to say why the market is mispricing it"
     ],
+    "framework": [
+      "State the trade in one line, ideally a relative-value or hedged structure.",
+      "Give the rationale: why the market is mispricing it.",
+      "Set the entry, the target and the stop.",
+      "Close with the catalyst."
+    ],
+    "coachTip": "Bring one idea where you can say exactly why the market is wrong and where you'd stop out. Interviewers push on both, and a vague view falls apart fast.",
     "difficulty": "medium"
   },
   {
@@ -221,6 +306,12 @@
       "Answer: what moved, by how much, and why",
       "Connect to one theme you follow and what's next"
     ],
+    "framework": [
+      "Describe your routine briefly: news, indices, yields, the dollar, oil, gold and upcoming data.",
+      "Answer the market question with what moved, by roughly how much and why.",
+      "Connect it to one theme you're following and what you'd watch next."
+    ],
+    "coachTip": "Specific moves with a reason beat a broad tour of every market. If you can't say why something moved, talk about a market where you can.",
     "difficulty": "easy"
   },
   {
@@ -235,6 +326,12 @@
       "For: zero commissions and price improvement",
       "Against: conflict with best execution, less exchange transparency"
     ],
+    "framework": [
+      "Define it: a wholesale market maker pays the broker to route retail orders.",
+      "Explain why wholesalers pay: retail orders are small and uninformed.",
+      "Give the case for, then the case against."
+    ],
+    "coachTip": "Explaining why retail flow is valuable to a market maker is what separates this answer. Present both sides evenly unless they ask for your view.",
     "difficulty": "hard"
   },
   {
@@ -249,6 +346,12 @@
       "Equities: cash stocks, derivatives, prime brokerage; more exchange",
       "FICC more macro-driven; equities more company- and flow-driven"
     ],
+    "framework": [
+      "Spell out FICC and list what it covers, noting that much of it trades OTC.",
+      "Cover equities: cash stocks, derivatives and prime brokerage, with more exchange trading.",
+      "Close with the drivers: macro for FICC, company and flow for equities."
+    ],
+    "coachTip": "Ending on what drives each business tells them which one fits you. If you have a preference, connect it to that difference.",
     "difficulty": "easy"
   },
   {
@@ -263,6 +366,12 @@
       "Funding and carry on held inventory",
       "Bad days come from large unhedged positions in sharp moves"
     ],
+    "framework": [
+      "Name the three sources: spread, inventory P&L, and funding and carry.",
+      "Explain each briefly, with hedging as the control on inventory risk.",
+      "Close with what a bad day looks like: a large unhedged position in a sharp move."
+    ],
+    "coachTip": "Separating spread income from inventory P&L is the core insight. A desk can capture spreads all day and still lose money on what it holds.",
     "difficulty": "medium"
   },
   {
@@ -277,6 +386,12 @@
       "Buyer's max loss is the premium",
       "Seller: uncovered call loss unlimited; put loss to zero on stock"
     ],
+    "framework": [
+      "Define the call as the right to buy and the put as the right to sell at the strike.",
+      "Give when each buyer profits, including the premium.",
+      "Close with the buyer's capped loss versus the seller's larger risk."
+    ],
+    "coachTip": "Say 'right, not obligation' early and include the premium in each breakeven. Forgetting the premium is the common slip.",
     "difficulty": "easy"
   },
   {
@@ -291,6 +406,12 @@
       "Breakeven = strike + premium = $105",
       "Loss capped at premium, upside unlimited"
     ],
+    "framework": [
+      "Work the $112 case: $12 intrinsic minus the $5 premium is $7 a share, $700 a contract.",
+      "Work the $95 case: the call expires worthless and you lose the $500 premium.",
+      "Close with the breakeven and the capped-loss, unlimited-upside profile."
+    ],
+    "coachTip": "Give the per-share number, then the per-contract number. Stating the $105 breakeven unprompted shows you understand the payoff, not just the arithmetic.",
     "difficulty": "easy"
   },
   {
@@ -305,6 +426,13 @@
       "Put: spot and strike reverse; rates lower it, dividends raise it",
       "Volatility is the only unobservable input: quoted as implied vol"
     ],
+    "framework": [
+      "List the six inputs.",
+      "Walk through how each one moves a call's value.",
+      "Note which effects reverse for a put.",
+      "Close with volatility as the only unobservable input, which is why options are quoted in implied vol."
+    ],
+    "coachTip": "Get the put directions right, especially rates and dividends; that's where answers slip. Ending on implied volatility shows you know how options are quoted.",
     "difficulty": "easy"
   },
   {
@@ -319,6 +447,13 @@
       "$50 call at $7, stock $55: $5 intrinsic, $2 time",
       "Time value highest at the money, decays to zero at expiry"
     ],
+    "framework": [
+      "Define intrinsic value as what the option is worth if exercised now.",
+      "Define time value as everything above that.",
+      "Split the $50-strike call at $7 into $5 intrinsic and $2 time value.",
+      "Close with time value peaking at the money and decaying to zero at expiry."
+    ],
+    "coachTip": "The quick numeric split is what makes this answer stick. Do the $5 and $2 out loud rather than stopping at definitions.",
     "difficulty": "easy"
   },
   {
@@ -333,6 +468,12 @@
       "Call at $8: sell call, buy put, buy stock, borrow $97",
       "Locks in $1 riskless profit"
     ],
+    "framework": [
+      "State the relationship: call minus put equals stock minus the present value of the strike.",
+      "Price the call: 100 minus 97 plus 4 is $7.",
+      "Show the arbitrage at $8: sell the call, buy the put, buy the stock, borrow $97, lock in $1."
+    ],
+    "coachTip": "Say 'European' when you state the formula. Walking through the arbitrage trade, not just the price, shows you understand why parity holds.",
     "difficulty": "medium"
   },
   {
@@ -347,6 +488,13 @@
       "Implied usually above realized: sellers want tail compensation",
       "Compare the two to judge cheap or expensive options"
     ],
+    "framework": [
+      "Define historical vol as the annualized standard deviation of past returns.",
+      "Define implied vol as the vol that makes the model price match the market price.",
+      "Explain why implied usually trades above realized.",
+      "Close with how traders compare the two to judge cheap or expensive options."
+    ],
+    "coachTip": "Stress that one looks backward and the other is the market's forward expectation. The risk premium point is what moves this beyond a definition.",
     "difficulty": "medium"
   },
   {
@@ -361,6 +509,13 @@
       "Hedge ratio: 10 calls × 100 × 0.5 = short 500 shares",
       "Rough probability of finishing in the money"
     ],
+    "framework": [
+      "Define delta as the option's price change per $1 move in the underlying.",
+      "Give the ranges and the at-the-money value of about 0.5.",
+      "Show the hedge ratio: 10 calls at 0.5 delta means shorting 500 shares.",
+      "Close with delta as a rough probability of finishing in the money."
+    ],
+    "coachTip": "Use delta as a hedge ratio with real numbers. Remembering the 100-share contract multiplier is the detail interviewers listen for.",
     "difficulty": "easy"
   },
   {
@@ -375,6 +530,12 @@
       "Highest for at-the-money options near expiry",
       "Short-dated ATM options are hardest to hedge"
     ],
+    "framework": [
+      "Define gamma as the rate of change of delta.",
+      "Explain what positive gamma means for a long option holder.",
+      "Close with where it peaks, at the money near expiry, and why that makes hedging hardest."
+    ],
+    "coachTip": "Explain why gamma peaks there: delta swings from near 0 to near 1 as the stock crosses the strike. The reason matters more than the fact.",
     "difficulty": "medium"
   },
   {
@@ -389,6 +550,12 @@
       "Theta −0.05 = lose $0.05/share per day",
       "Theta is the cost of owning gamma; accelerates near expiry"
     ],
+    "framework": [
+      "Define theta as value lost per day, all else equal.",
+      "Say who pays it and who collects it, using the -0.05 example.",
+      "Close with theta as the cost of owning gamma and its acceleration near expiry."
+    ],
+    "coachTip": "Linking theta to gamma is what separates this answer. It shows you see the Greeks as a tradeoff, not a list of definitions.",
     "difficulty": "easy"
   },
   {
@@ -403,6 +570,12 @@
       "Vega 0.20: +$0.20 if implied vol goes 25% to 26%",
       "Highest for at-the-money, longer-dated options"
     ],
+    "framework": [
+      "Define vega as the price change per 1-point move in implied vol.",
+      "Note that long calls and long puts both have positive vega, using the 0.20 example.",
+      "Close with where it's highest: at the money and longer-dated."
+    ],
+    "coachTip": "Explain why longer-dated at-the-money options carry the most vega: they have the most time value. Mentioning delta-neutral volatility bets shows you know how traders use it.",
     "difficulty": "medium"
   },
   {
@@ -417,6 +590,12 @@
       "Delta to 0.6: buy 1,000 more; to 0.4: sell 1,000",
       "Short gamma: profit only if realized vol < implied vol sold"
     ],
+    "framework": [
+      "Set up the position: short 100 contracts at 0.5 delta is -5,000 shares, so buy 5,000.",
+      "Rehedge as delta moves: buy 1,000 more at 0.6, sell 1,000 at 0.4.",
+      "Close with the P&L logic: short gamma means buying high and selling low, so theta must beat the rehedging losses."
+    ],
+    "coachTip": "Use specific numbers at every step. The finish matters most: you profit only if realized volatility comes in below the implied you sold.",
     "difficulty": "hard"
   },
   {
@@ -431,6 +610,12 @@
       "$4 + $4 = $8 cost: need above $108 or below $92",
       "Bet realized vol exceeds implied; used around earnings"
     ],
+    "framework": [
+      "Define it: buy a call and a put at the same strike and expiry.",
+      "Work the breakevens: an $8 cost means above $108 or below $92.",
+      "Close with when you'd use it: a big expected move with no directional view, like earnings."
+    ],
+    "coachTip": "Frame it as a bet that realized volatility beats implied. That shows you know the market already prices an expected move into the premium.",
     "difficulty": "medium"
   },
   {
@@ -445,6 +630,12 @@
       "Protective put: own stock, buy a put as insurance",
       "$100 stock, $90 put for $2: max loss $12/share"
     ],
+    "framework": [
+      "Define the covered call: own the stock, sell a call, collect premium, give up upside.",
+      "Define the protective put: own the stock, buy a put as insurance.",
+      "Close with the $100 stock and $90 put example: a $12 maximum loss."
+    ],
+    "coachTip": "Pair each strategy with the view that suits it. Including the premium in the max loss, $10 plus $2, is the detail people miss.",
     "difficulty": "easy"
   },
   {
@@ -459,6 +650,13 @@
       "Markets fall faster than they rise; vol spikes in sell-offs",
       "Shows where Black-Scholes' constant-vol assumption breaks"
     ],
+    "framework": [
+      "Define skew: implied vol differs by strike for the same expiry.",
+      "Describe the equity pattern: low-strike puts carry higher implied vol.",
+      "Give the reasons: markets fall faster, vol spikes in sell-offs, investors pay up for protection.",
+      "Close with what it says about Black-Scholes and the commodity exception."
+    ],
+    "coachTip": "Give the economic reason, not just the shape. Noting that some commodities skew the other way shows you understand why skew exists.",
     "difficulty": "hard"
   },
   {
@@ -473,6 +671,12 @@
       "Also pays the strike sooner and loses downside protection",
       "Exception: just before ex-dividend if dividend > time value"
     ],
+    "framework": [
+      "State the answer: the call is worth at least as much alive as exercised.",
+      "Give the reasons: you throw away time value, pay the strike sooner and lose downside protection.",
+      "Close with the exception just before an ex-dividend date."
+    ],
+    "coachTip": "Add that selling the call beats exercising if you want to lock in gains. The dividend exception shows you know when the rule breaks.",
     "difficulty": "medium"
   },
   {
@@ -487,6 +691,12 @@
       "Put receives the strike later: worth less",
       "Small for short-dated, bigger for long-dated like LEAPS"
     ],
+    "framework": [
+      "State the direction: higher rates raise calls and lower puts, measured by rho.",
+      "Give the intuition: a call defers paying the strike, a put receives it later.",
+      "Close with size: small for short-dated, bigger for long-dated options like LEAPS."
+    ],
+    "coachTip": "The intuition about deferring the strike payment is what interviewers want. Noting the effect is small for short-dated options keeps the answer in proportion.",
     "difficulty": "medium"
   },
   {
@@ -501,6 +711,12 @@
       "Theta becomes more negative",
       "Vega falls: little time left for vol to matter"
     ],
+    "framework": [
+      "Start with delta staying around 0.5.",
+      "Explain why gamma rises sharply and theta becomes more negative.",
+      "Explain why vega falls, then sum up: most sensitive to price and time, least to vol."
+    ],
+    "coachTip": "Give the reason for each change, not just the direction. The one-line summary at the end shows you can connect them.",
     "difficulty": "medium"
   },
   {
@@ -515,6 +731,13 @@
       "Short gamma: buy high and sell low when rehedging",
       "Short gamma collects theta but faces big losses in large moves"
     ],
+    "framework": [
+      "Explain long gamma: own options, delta hedge, buy low and sell high.",
+      "Say how it wins: realized vol above the implied paid, with theta as the cost.",
+      "Contrast short gamma: rehedge by buying high and selling low, collect theta.",
+      "Close with the payoff profile: steady income versus large losses in big moves."
+    ],
+    "coachTip": "Frame both sides as a bet on realized versus implied volatility, with theta as the price. That's how a trader thinks about the question.",
     "difficulty": "hard"
   },
   {
@@ -529,6 +752,12 @@
       "Max profit $10 − $3 = $7 at or above $60",
       "Breakeven $50 + $3 = $53"
     ],
+    "framework": [
+      "Name it: a bull call spread with a $3 net cost.",
+      "Give max loss ($3 below $50), max profit ($7 at or above $60) and breakeven ($53).",
+      "Close with when you'd choose it over buying the $50 call outright."
+    ],
+    "coachTip": "Name the strategy first, then give the three numbers in the order asked. Comparing it to the outright call shows judgment beyond the arithmetic.",
     "difficulty": "medium"
   },
   {
@@ -543,6 +772,7 @@
       "Stock $100: $90 call and $110 put both in the money",
       "OTM options have only time value"
     ],
+    "coachTip": "Cover the put reversal clearly; that's where people slip. The $90 call and $110 put example shows both can be in the money at once.",
     "difficulty": "easy"
   },
   {
@@ -557,6 +787,12 @@
       "Futures: standardized, exchange-traded, cleared, marked daily",
       "Forwards carry counterparty risk; futures nearly eliminate it"
     ],
+    "framework": [
+      "Start with what they share: buy or sell at a set price on a future date.",
+      "Contrast forwards (private, OTC, settled at maturity) with futures (standardized, cleared, marked daily).",
+      "Close with the tradeoff: customization versus counterparty risk and liquidity."
+    ],
+    "coachTip": "Lead with what they share, then explain how clearing and daily marking nearly eliminate counterparty risk. That's the reason the difference matters.",
     "difficulty": "easy"
   },
   {
@@ -571,6 +807,13 @@
       "Margin call: top back up to initial, post $3,000",
       "Watch out: top up to initial, not just to maintenance"
     ],
+    "framework": [
+      "Define initial and maintenance margin.",
+      "Walk the example: $10,000 falls $3,000 to $7,000, below the $7,500 maintenance level.",
+      "Explain the margin call: post $3,000 to get back to $10,000.",
+      "Close with what happens if you can't meet it."
+    ],
+    "coachTip": "The common mistake is topping up only to maintenance. Say you restore the account to the initial level and show the $3,000.",
     "difficulty": "medium"
   },
   {
@@ -585,6 +828,13 @@
       "Tools: initial margin, daily marks, variation margin, default fund",
       "Post-2008: standardized OTC swaps pushed into clearing"
     ],
+    "framework": [
+      "Say it becomes the counterparty to both sides of every trade.",
+      "Explain the effect: traders face the clearing house, not each other.",
+      "List how it manages its own risk: initial margin, daily marks, variation margin and a default fund.",
+      "Close with post-2008 rules pushing standardized OTC swaps into clearing."
+    ],
+    "coachTip": "Explaining how the clearing house protects itself separates strong answers. Saying it 'removes risk' without margin and the default fund sounds incomplete.",
     "difficulty": "easy"
   },
   {
@@ -599,6 +849,12 @@
       "Forward at $108: borrow, buy stock, sell forward",
       "Locks in $3 riskless profit; arbitrage enforces cost of carry"
     ],
+    "framework": [
+      "Give the cost-of-carry formula: spot grown at the financing rate, less income, plus storage.",
+      "Price the example: a $100 stock at 5% with no dividends is about $105.",
+      "Show the arbitrage at $108: borrow $100, buy the stock, sell the forward, keep $3."
+    ],
+    "coachTip": "The arbitrage is the proof, so walk the cash flows. It shows the forward price comes from cost of carry, not a forecast of the stock.",
     "difficulty": "medium"
   },
   {
@@ -613,6 +869,12 @@
       "Rolling in contango drags on returns",
       "Backwardation produces positive roll yield"
     ],
+    "framework": [
+      "Define contango: futures above spot, reflecting storage and financing.",
+      "Define backwardation: futures below spot, from shortages or convenience yield.",
+      "Close with why it matters: roll yield for investors who roll futures."
+    ],
+    "coachTip": "Ending on roll yield shows you know why investors care. Explain the contango drag as selling the cheaper expiring contract and buying a pricier one.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +889,12 @@
       "Notional isn't exchanged, only net interest",
       "Uses: hedge rate risk, change debt profile, speculate"
     ],
+    "framework": [
+      "Define it: exchanging interest payments on a notional, usually fixed for floating.",
+      "Explain the two sides and that only the net payment changes hands.",
+      "Close with the uses: hedging, changing the debt profile and speculating."
+    ],
+    "coachTip": "Say clearly that the notional is not exchanged, only the net interest. That detail shows you understand the mechanics.",
     "difficulty": "easy"
   },
   {
@@ -641,6 +909,13 @@
       "Floating at 6%: net cost fixed at 4% plus loan spread",
       "Tradeoff: gives up the benefit if rates fall"
     ],
+    "framework": [
+      "State the motive: change rate exposure without refinancing.",
+      "Set up the example: a $100 million floating loan, pay 4% fixed and receive floating.",
+      "Show rates at 6%: the floating legs cancel, leaving 4% plus the loan spread.",
+      "Close with the tradeoff if rates fall."
+    ],
+    "coachTip": "Show the floating payments canceling out; that's the moment the answer clicks. Remember the loan spread still sits on top of the 4% fixed.",
     "difficulty": "medium"
   },
   {
@@ -655,6 +930,13 @@
       "Credit event: seller pays notional − recovery",
       "Uses: hedge bonds, short credit, or sell protection for exposure"
     ],
+    "framework": [
+      "Describe it as insurance against a borrower defaulting.",
+      "Explain the premium: a spread in basis points a year on the notional.",
+      "Give the payout on a credit event: notional minus recovery.",
+      "Close with the uses: hedging, shorting credit or selling protection."
+    ],
+    "coachTip": "Mention that CDS lets you short credit without owning the bond. That use is what makes it more than plain insurance.",
     "difficulty": "easy"
   },
   {
@@ -669,6 +951,13 @@
       "Net gain: $6M minus premiums paid",
       "Spread ≈ default probability × LGD: 200 bp ÷ 60% ≈ 3.3%"
     ],
+    "framework": [
+      "Compute the premium: $200,000 a year, or $50,000 a quarter.",
+      "Compute the payout: $10 million times 60% is $6 million.",
+      "Give the net: $6 million minus the premiums paid so far.",
+      "Close with the implied default probability of about 3.3%."
+    ],
+    "coachTip": "Pay out on the loss, 60%, not on the 40% recovery; mixing them up is the classic error. The implied default probability is a strong finish.",
     "difficulty": "medium"
   },
   {
@@ -683,6 +972,12 @@
       "Tradeoff: gives up upside if prices rise",
       "Must fund margin; basis risk if local price diverges"
     ],
+    "framework": [
+      "Name the exposure: falling prices before harvest, so sell wheat futures now.",
+      "Show the offset in both directions: prices fall and prices rise.",
+      "Close with the tradeoffs: lost upside, margin funding and basis risk."
+    ],
+    "coachTip": "Margin is the tradeoff people forget: the farmer may have to fund futures losses before selling the crop. Mentioning it shows you think about cash, not just price.",
     "difficulty": "medium"
   },
   {
@@ -697,6 +992,13 @@
       "Sources: different asset, location, grade, or timing",
       "Hedging swaps price risk for smaller basis risk"
     ],
+    "framework": [
+      "Define the basis: spot price of the hedged asset minus the futures price.",
+      "Define basis risk as that gap changing unexpectedly.",
+      "Give the sources, with an example like jet fuel hedged with crude oil futures.",
+      "Close with hedging swapping price risk for smaller basis risk."
+    ],
+    "coachTip": "Use the jet fuel and crude example; a concrete mismatch makes the idea clear. The closing point that hedging trades one risk for a smaller one shows perspective.",
     "difficulty": "medium"
   },
   {
@@ -711,6 +1013,12 @@
       "Central clearing and mandatory margin for uncleared trades",
       "Remaining risk priced via CVA"
     ],
+    "framework": [
+      "Name the three tools: netting, collateral and central clearing.",
+      "Explain each: ISDA netting, CSA collateral, clearing and mandatory margin for uncleared trades.",
+      "Close with CVA pricing the risk that's left."
+    ],
+    "coachTip": "Naming the ISDA and the CSA signals you know the documents desks use. Ending on CVA shows you know some risk always remains.",
     "difficulty": "medium"
   },
   {
@@ -725,6 +1033,12 @@
       "Stops losses from accumulating, limiting counterparty risk",
       "Watch out: need cash for margin even if it eventually wins"
     ],
+    "framework": [
+      "Explain the daily revaluation at the settlement price.",
+      "Show the cash moving: $2,000 credited to the long, debited from the short.",
+      "Close with why: it limits counterparty risk but requires cash for margin."
+    ],
+    "coachTip": "The trap is the cash need: a position that eventually wins can still trigger margin calls along the way. Ending there shows you understand the practical cost.",
     "difficulty": "easy"
   },
   {
@@ -739,6 +1053,12 @@
       "Higher-yielding currency trades at a forward discount",
       "Watch out: hedged carry earns no riskless profit"
     ],
+    "framework": [
+      "State covered interest parity and the formula.",
+      "Run the example: 1.10 times 1.05 divided by 1.03 is about 1.121.",
+      "Close with the meaning: the higher-yielding currency trades at a forward discount, so hedged carry earns no riskless profit."
+    ],
+    "coachTip": "Getting the rates on the wrong side of the fraction is the common slip, so state the formula before plugging in. The point that hedged carry earns no riskless profit is the intuition they want.",
     "difficulty": "hard"
   },
   {
@@ -753,6 +1073,12 @@
       "Rates rise: fixed payer gains, receiver loses equally",
       "Value = PV of (market swap rate − contract rate) over remaining life"
     ],
+    "framework": [
+      "Start at inception: zero value, with PV of fixed equal to PV of expected floating.",
+      "Explain a rate rise: the fixed payer gains and the receiver loses the same amount.",
+      "Close with the valuation: PV of the market swap rate minus the contract rate over the remaining life."
+    ],
+    "coachTip": "Explain the direction with intuition: the fixed payer locked in a below-market rate. Saying the gain and loss are equal shows you see the swap as zero-sum.",
     "difficulty": "hard"
   },
   {
@@ -767,6 +1093,12 @@
       "Equity index futures are cash-settled",
       "Most traders close or roll before expiry"
     ],
+    "framework": [
+      "Define physical settlement with the crude oil example.",
+      "Define cash settlement as paying the difference to the final reference price.",
+      "Close with index futures being cash-settled and most traders closing or rolling before expiry."
+    ],
+    "coachTip": "Explain why index futures are cash-settled: delivering every stock would be impractical. That reasoning beats just naming which contracts settle which way.",
     "difficulty": "easy"
   },
   {
@@ -781,6 +1113,13 @@
       "Negative basis: buy bond and buy protection",
       "Risks: funding, liquidity, counterparty; can widen before converging"
     ],
+    "framework": [
+      "Define the basis: CDS spread minus the bond's credit spread.",
+      "Explain why it should be near zero: bond plus protection is close to riskless.",
+      "Give the negative-basis trade: buy the bond and buy protection.",
+      "Close with the risks: funding, liquidity, counterparty and widening before convergence."
+    ],
+    "coachTip": "Get the sign right: a negative basis means the bond spread is wider than CDS. Ending with the risk that it widens first shows you know these trades aren't free money.",
     "difficulty": "hard"
   },
   {
@@ -795,6 +1134,12 @@
       "$100M × 4.5 × 0.0001 ≈ $45,000",
       "Use it to size offsetting hedges and set risk limits"
     ],
+    "framework": [
+      "Define DV01: dollar change per 1 bp move in rates.",
+      "Give the swap shortcut and run the $100 million, 4.5 duration example to about $45,000.",
+      "Close with the uses: sizing offsetting hedges and setting limits by maturity bucket."
+    ],
+    "coachTip": "Say which side gains: a receive-fixed swap gains when rates fall. Knowing the direction is what makes DV01 usable for hedging.",
     "difficulty": "medium"
   },
   {
@@ -809,6 +1154,13 @@
       "$50M × 1.2 ÷ $250,000 = 240 contracts short",
       "Watch out: beta is an estimate; stock-specific risk remains"
     ],
+    "framework": [
+      "Give the formula: portfolio value times beta divided by contract notional.",
+      "Compute the notional: 5,000 times $50 is $250,000.",
+      "Solve: $50 million times 1.2 divided by $250,000 is 240 contracts short.",
+      "Close with why the hedge is imperfect."
+    ],
+    "coachTip": "State your assumptions for the index level and multiplier out loud, since the question doesn't give them. Ending on beta risk and stock-specific risk shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -823,6 +1175,12 @@
       "SPV issues bonds in tranches of differing risk",
       "Turns illiquid loans into tradable securities"
     ],
+    "framework": [
+      "Define it: pooling income-generating assets into tradable securities.",
+      "Walk the structure: the originator sells the pool to an SPV, which issues bonds in tranches.",
+      "Close with the purpose: turning illiquid loans into securities for a broad investor base."
+    ],
+    "coachTip": "Give one or two asset examples and mention the SPV and tranches. A definition with no structure sounds memorized.",
     "difficulty": "easy"
   },
   {
@@ -837,6 +1195,12 @@
       "Transfers credit and rate risk; earns origination and servicing fees",
       "Watch out: weaker underwriting incentives if risk isn't retained"
     ],
+    "framework": [
+      "Lead with capital: moving loans off balance sheet frees capital to lend again.",
+      "Add cheaper funding, risk transfer and fee income.",
+      "Close with the incentive problem when originators don't keep the risk."
+    ],
+    "coachTip": "Answer from the lender's point of view first, since that's what was asked. Ending with the underwriting incentive problem shows you know the 2008 lesson.",
     "difficulty": "easy"
   },
   {
@@ -851,6 +1215,12 @@
       "Bankruptcy remoteness: credit depends on the pool",
       "Can be rated higher than the originator itself"
     ],
+    "framework": [
+      "Define the SPV as a separate entity that holds the assets and issues the securities.",
+      "Explain the true sale and how it protects investors.",
+      "Close with bankruptcy remoteness letting the securities rate above the originator."
+    ],
+    "coachTip": "Use the phrase 'bankruptcy remote' and explain it: the originator's creditors can't reach the assets. That's the whole reason the SPV exists.",
     "difficulty": "medium"
   },
   {
@@ -865,6 +1235,12 @@
       "Agency risks: interest rate and prepayment",
       "Non-agency: no guarantee, credit risk, relies on tranching"
     ],
+    "framework": [
+      "Define an MBS as a bond paid from homeowners' principal and interest.",
+      "Explain agency MBS: guaranteed, so the risks are interest rates and prepayment.",
+      "Contrast non-agency MBS: no guarantee, credit risk, protection through tranching."
+    ],
+    "coachTip": "The split is about who bears credit risk. Pointing out that agency investors still face prepayment risk shows you know the guarantee doesn't remove all risk.",
     "difficulty": "easy"
   },
   {
@@ -879,6 +1255,13 @@
       "Rates fall: price gains capped; rates rise: duration extends",
       "That asymmetry is negative convexity; paid via higher yield"
     ],
+    "framework": [
+      "Define prepayment risk: homeowners refinance when rates fall.",
+      "Explain falling rates: principal returns when reinvestment rates are lower and price gains are capped.",
+      "Explain rising rates: duration extends and prices fall more.",
+      "Close by naming the asymmetry negative convexity, paid for with higher yield."
+    ],
+    "coachTip": "Cover both rate directions; negative convexity is an asymmetry, so one side isn't enough. Mentioning the yield over Treasuries shows why investors accept it.",
     "difficulty": "medium"
   },
   {
@@ -893,6 +1276,12 @@
       "CMO: splits cash flows into tranches with principal rules",
       "Sequential and PAC structures; support tranches absorb volatility"
     ],
+    "framework": [
+      "Describe the pass-through: a pro-rata share, with the same prepayment risk for everyone.",
+      "Explain how a CMO splits cash flows into tranches with rules for receiving principal.",
+      "Close with sequential and PAC examples, with support tranches absorbing the volatility."
+    ],
+    "coachTip": "The point of a CMO is redistributing prepayment risk. Say that directly before describing the structures.",
     "difficulty": "medium"
   },
   {
@@ -907,6 +1296,13 @@
       "Auto amortizes; credit card ABS use a revolving period",
       "Tranched to create highly rated senior bonds"
     ],
+    "framework": [
+      "Define ABS as securities backed by non-mortgage assets.",
+      "Give examples, from auto loans and credit cards to aircraft leases.",
+      "Contrast structures: amortizing auto loans versus revolving credit card ABS.",
+      "Close with tranching to create highly rated senior bonds."
+    ],
+    "coachTip": "Going past a list of collateral to how structures differ by asset, like the credit card revolving period, is what makes this answer stand out.",
     "difficulty": "easy"
   },
   {
@@ -921,6 +1317,13 @@
       "Crisis CDOs: backed by subprime MBS tranches, correlated housing risk",
       "CLOs: senior collateral, diversification, coverage tests"
     ],
+    "framework": [
+      "Say what they share: pooled debt issued in tranches.",
+      "Define a CLO: actively managed senior secured leveraged loans.",
+      "Contrast the crisis CDOs backed by subprime MBS tranches.",
+      "Close with why CLOs benefit from their collateral and protection tests."
+    ],
+    "coachTip": "Clarify that CDO is the broader term. Interviewers want to hear that the collateral, not the tranching, is what made crisis CDOs fail.",
     "difficulty": "medium"
   },
   {
@@ -935,6 +1338,13 @@
       "$80M / $15M / $5M: first $5M of losses hits equity",
       "Senior: high rating, low yield; equity: highest expected return"
     ],
+    "framework": [
+      "Explain cash paid top-down: senior, mezzanine, then equity.",
+      "Explain losses hitting bottom-up, starting with equity.",
+      "Run the $80, $15 and $5 million example.",
+      "Close with what that means for ratings and returns."
+    ],
+    "coachTip": "Describe both directions: cash flows down from the top, losses come up from the bottom. The numeric example makes the waterfall concrete.",
     "difficulty": "medium"
   },
   {
@@ -949,6 +1359,13 @@
       "Reserve accounts funded with cash",
       "External: third-party guarantees or bond insurance"
     ],
+    "framework": [
+      "Split them into internal and external enhancements.",
+      "Cover internal: subordination, overcollateralization, excess spread and reserve accounts.",
+      "Cover external: third-party guarantees or bond insurance.",
+      "Close with the purpose: senior tranches rated above the underlying loans."
+    ],
+    "coachTip": "Grouping them into internal and external makes the list sound organized. Briefly say how each one absorbs losses rather than just naming it.",
     "difficulty": "medium"
   },
   {
@@ -963,6 +1380,13 @@
       "Ratings models underestimated housing default correlation",
       "National price drop hit senior tranches; leverage caused a funding crisis"
     ],
+    "framework": [
+      "Start with origination: originate-to-sell weakened subprime underwriting.",
+      "Explain the repackaging of risky MBS tranches into highly rated CDOs.",
+      "Name the flaw: ratings models underestimated housing default correlation.",
+      "Close with the chain: national price drop, senior tranche losses, leverage and a funding crisis."
+    ],
+    "coachTip": "Tell it as a chain of cause and effect. Correlation is the technical heart of the story, so name it explicitly.",
     "difficulty": "medium"
   },
   {
@@ -977,6 +1401,13 @@
       "Active management and coverage tests divert cash to seniors",
       "No forced liquidation on price drops"
     ],
+    "framework": [
+      "Start with collateral: senior secured loans with higher recoveries.",
+      "Add diversification across companies versus correlated housing risk.",
+      "Cover structure: active management and coverage tests.",
+      "Close with no forced liquidation on price drops."
+    ],
+    "coachTip": "Contrast each CLO feature with what went wrong in crisis CDOs. The comparison is the answer, not the list.",
     "difficulty": "hard"
   },
   {
@@ -991,6 +1422,12 @@
       "Duration rises just as rates rise: bigger price drops",
       "Flip side of prepayment risk; worst in longer CMO tranches"
     ],
+    "framework": [
+      "Define it: rates rise, refinancing slows, expected life lengthens.",
+      "Explain the damage: a below-market coupon held longer, with duration rising as rates rise.",
+      "Close by linking it to prepayment risk and negative convexity."
+    ],
+    "coachTip": "Present it as the flip side of prepayment risk. Tying both to negative convexity shows you see one mechanism, not two separate risks.",
     "difficulty": "medium"
   },
   {
@@ -1005,6 +1442,13 @@
       "IO loses when prepayments speed up",
       "IO can gain as rates rise: unusual for fixed income"
     ],
+    "framework": [
+      "Define IO and PO strips.",
+      "Explain POs gaining when prepayments speed up as rates fall.",
+      "Explain IOs losing when prepayments speed up and potentially gaining as rates rise.",
+      "Close with how investors use IOs."
+    ],
+    "coachTip": "Flag that IOs can gain when rates rise, which is unusual for fixed income. That counterintuitive point is what the question is testing.",
     "difficulty": "hard"
   },
   {
@@ -1019,6 +1463,13 @@
       "Failure diverts cash from junior and equity to pay down seniors",
       "Self-correcting mechanism behind CLO senior resilience"
     ],
+    "framework": [
+      "Say what they do: protect senior investors.",
+      "Define the OC test and the IC test.",
+      "Explain a failure: cash diverts from junior tranches and equity to pay down seniors.",
+      "Close with why this makes senior tranches resilient."
+    ],
+    "coachTip": "The failure mechanism is the important part: cash is redirected until the test is back in compliance. Mention the haircuts on defaulted or low-rated loans.",
     "difficulty": "hard"
   },
   {
@@ -1033,6 +1484,12 @@
       "SMM = 1 − (1 − CPR)^(1/12)",
       "12% CPR ≈ 1.06% SMM"
     ],
+    "framework": [
+      "Define CPR as the annualized prepayment rate.",
+      "Define SMM as the monthly equivalent and give the conversion formula.",
+      "Run 12% CPR to about 1.06% SMM, then close with how investors use the numbers."
+    ],
+    "coachTip": "Don't just divide CPR by 12; the conversion compounds. Showing the formula and the 1.06% result proves you know the difference.",
     "difficulty": "hard"
   },
   {
@@ -1047,6 +1504,13 @@
       "Hurts senior: raises the chance losses reach it",
       "Watch out: underestimated correlation made senior CDOs look safe"
     ],
+    "framework": [
+      "Explain what higher correlation does: pushes outcomes to the extremes.",
+      "Explain why that helps the equity tranche.",
+      "Explain why that hurts the senior tranches.",
+      "Close with the 2008 lesson of underestimated correlation."
+    ],
+    "coachTip": "The counterintuitive part is that equity benefits from higher correlation. Explain the reason, a higher chance of few defaults, or it sounds like a guess.",
     "difficulty": "hard"
   },
   {
@@ -1061,6 +1525,89 @@
       "Equity: hedge funds, private credit, specialists",
       "Originator or manager often holds equity to align incentives"
     ],
+    "framework": [
+      "Start at the top: senior buyers seeking safety and yield above government bonds.",
+      "Move to mezzanine: credit hedge funds, insurers and asset managers seeking higher yield.",
+      "Close with equity buyers, noting the originator or manager often holds it to align incentives."
+    ],
+    "coachTip": "Match each tranche to the buyer's risk appetite and constraints, like rating limits. The incentive point on equity is the strong finish.",
     "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-077",
+    "number": "MKT-381",
+    "lesson": "cm-t-2",
+    "q": "What's the intuition behind Black-Scholes, and what does it assume?",
+    "variants": [
+      "Explain the Black-Scholes model without the formula.",
+      "What are the key assumptions of Black-Scholes, and which ones break down in practice?",
+      "How does Black-Scholes price an option?"
+    ],
+    "a": "Black-Scholes says you can replicate an option by continuously holding a changing amount of stock, the delta, and borrowing or lending cash, so the option must be worth the cost of that hedge or there's an arbitrage. Because the hedge removes risk, the option is priced as if investors were risk-neutral, so the stock's expected return drops out. The inputs are spot, strike, time, rates, dividends and volatility, and volatility is the only one you can't observe. The assumptions are log-normal prices, constant volatility and rates, no jumps, frictionless continuous trading and European exercise. In reality volatility changes and prices jump, so the implied vol that matches market prices differs by strike and expiry, which is the skew and term structure.",
+    "keyPoints": [
+      "Price equals the cost of replicating with a delta-hedged stock position",
+      "Risk-neutral pricing: expected return drops out, volatility is the key unknown",
+      "Assumes constant vol and rates, no jumps, frictionless trading, European exercise",
+      "Watch out: vol isn't constant and prices jump, so implied vol varies by strike (skew)"
+    ],
+    "framework": [
+      "Start with replication: a delta-hedged stock position plus borrowing reproduces the option.",
+      "Explain risk-neutral pricing: expected return drops out and volatility is the key unknown.",
+      "List the assumptions.",
+      "Close with where they break: changing vol and jumps, which create skew and term structure."
+    ],
+    "coachTip": "Lead with the replication idea, not the formula. Linking the broken assumptions to skew shows you know how traders actually use the model.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-trading-078",
+    "number": "MKT-382",
+    "lesson": "cm-t-3",
+    "q": "What's the difference between futures and options?",
+    "variants": [
+      "How does a futures contract differ from an option?",
+      "Why would a hedger choose an option over a future?",
+      "Compare the payoffs of a long future and a long call."
+    ],
+    "a": "A future is an obligation: both sides must transact at the agreed price, so the payoff is linear and you gain or lose one-for-one with the underlying. There's no upfront cost beyond margin, and it's marked to market daily on an exchange. An option is a right, not an obligation. The buyer pays a premium and can walk away, so the payoff is asymmetric: the buyer's loss is capped at the premium, while the seller can lose a lot. Futures are priced off cost of carry; options also depend on time and volatility. Hedgers use futures to lock in a price and options to buy insurance while keeping the upside.",
+    "keyPoints": [
+      "Future: an obligation, linear payoff, only margin upfront",
+      "Option: a right; buyer pays a premium for an asymmetric payoff",
+      "Futures priced on cost of carry; options also on time and volatility",
+      "Futures lock in a price; options insure and keep the upside"
+    ],
+    "framework": [
+      "Start with the core split: a future is an obligation, an option is a right.",
+      "Contrast payoffs and upfront cost: linear with margin versus asymmetric with a premium.",
+      "Note pricing: cost of carry versus also time and volatility.",
+      "Close with hedging: futures lock in a price, options insure and keep the upside."
+    ],
+    "coachTip": "Obligation versus right is the distinction everything else follows from. Lead with it, then show how the payoffs differ.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "cm-trading-079",
+    "number": "MKT-383",
+    "lesson": "cm-t-1",
+    "q": "Where are the VIX, credit spreads, the dollar, oil and gold right now, and what are they telling you?",
+    "variants": [
+      "Where's the VIX today?",
+      "What are high yield spreads doing, and what does that say about risk appetite?",
+      "Give me the levels of a few key markets and your read on them."
+    ],
+    "a": "I'd give each level and its recent direction, then tie them into one story. I check these every morning. The VIX is the market's implied 30-day volatility on the S&P 500, so I'd say where it is versus its long-run average near 20. For credit, I'd quote investment grade and high yield index spreads, like CDX IG and HY, versus their recent range. Then the dollar index or EUR/USD and USD/JPY, Brent or WTI, and gold. The point is the read: a low VIX and tight spreads say risk-on, while rising gold and a weaker dollar might point to expected rate cuts or hedging. If I'm unsure of a number, I'd give a range and say so.",
+    "keyPoints": [
+      "Know each level and its recent direction; check them daily",
+      "VIX is 30-day implied vol on the S&P; compare to its long-run average",
+      "Quote IG and HY spreads, such as CDX, versus their range",
+      "Watch out: tie levels into a risk story; give a range rather than guess"
+    ],
+    "framework": [
+      "Open with the VIX level against its long-run average near 20.",
+      "Run through IG and HY spreads, the dollar, oil and gold with levels and direction.",
+      "Finish with the read: what they say together about risk appetite."
+    ],
+    "coachTip": "Check these the morning of the interview. If you're unsure of a level, give a range and say so; a confident wrong number does more damage.",
+    "difficulty": "medium"
   }
 ]

@@ -11,6 +11,13 @@
       "Let the staffer set priority, or get them to align",
       "Watch out: don't silently pick one or deliver both late"
     ],
+    "framework": [
+      "Estimate how long each task will take.",
+      "Tell both people about the conflict right away.",
+      "Ask whoever staffs you to set the priority, or get the two to align.",
+      "Offer ways to deliver both, like help from another analyst or a partial version first."
+    ],
+    "coachTip": "Don't guess who outranks whom. The right move is surfacing the conflict fast and letting the seniors decide, which is exactly what the interviewer is listening for.",
     "difficulty": "medium"
   },
   {
@@ -25,6 +32,13 @@
       "Share a plan with both teams; escalate to your staffer",
       "Watch out: flag early, not at midnight"
     ],
+    "framework": [
+      "Weigh the stakes of each: live client work usually beats internal updates.",
+      "Confirm the true deadlines, time needed and dependencies.",
+      "Share your plan with both teams.",
+      "Escalate to your staffer early if both can't be met."
+    ],
+    "coachTip": "Give a repeatable method, then show the communication. The phrase that lands is flagging early, not at midnight.",
     "difficulty": "medium"
   },
   {
@@ -39,6 +53,13 @@
       "Offer options: help, simpler version, partial delivery",
       "Watch out: no silent all-nighter ending in sloppy work"
     ],
+    "framework": [
+      "Work out what's done and what's left.",
+      "Tell your associate or VP tonight, with specifics.",
+      "Offer options: help, a simpler version, or partial delivery now.",
+      "Close with the example message you'd actually send."
+    ],
+    "coachTip": "Tonight beats tomorrow morning. An uncomfortable message at 11pm is far better than a surprise at 8am, and quoting the message you'd send makes the answer concrete.",
     "difficulty": "medium"
   },
   {
@@ -53,6 +74,13 @@
       "Keep each team updated on status and capacity",
       "Watch out: \"I'm very organized\" isn't an answer"
     ],
+    "framework": [
+      "Describe your system: a running task list with deadlines and requesters.",
+      "Explain daily prioritization and breaking big tasks into pieces.",
+      "Show how you keep each team updated on status and capacity.",
+      "Close with an example where you juggled several commitments and delivered."
+    ],
+    "coachTip": "Describe habits you actually use, not traits. \"I'm very organized\" says nothing; a task list with requesters and deadlines shows how you'd run three deals at once.",
     "difficulty": "easy"
   },
   {
@@ -67,6 +95,13 @@
       "If it can't wait, tell the VP and confirm priority",
       "Watch out: don't just drop the VP's work or ignore the associate"
     ],
+    "framework": [
+      "Ask the associate about urgency and scope.",
+      "Explain what you're working on and when it's due.",
+      "Propose a time you can start.",
+      "If it truly can't wait, tell the VP and confirm the new priority."
+    ],
+    "coachTip": "Don't settle the conflict between two seniors yourself. Being transparent with both and letting them make the call protects you and the relationships.",
     "difficulty": "medium"
   },
   {
@@ -81,6 +116,13 @@
       "Outcome and what you'd do differently",
       "Watch out: \"I just worked harder\" misses the point"
     ],
+    "framework": [
+      "Set up what was competing for your time.",
+      "Explain how you decided what came first.",
+      "Describe who you told and when.",
+      "Close with the outcome and what you'd do differently."
+    ],
+    "coachTip": "Include the moment you flagged the problem or renegotiated a deadline. \"I just worked harder\" misses what they're testing, which is how you handle overload.",
     "difficulty": "easy"
   },
   {
@@ -95,6 +137,13 @@
       "Propose solutions: work around the event, stay reachable",
       "Watch out: neither \"I'd cancel everything\" nor a flat refusal"
     ],
+    "framework": [
+      "Find out what's actually needed and when.",
+      "Tell the staffer about the commitment early and honestly.",
+      "Propose a plan that covers the work around the event.",
+      "Close with the specific offer you'd make."
+    ],
+    "coachTip": "Avoid both extremes. Neither \"I'd cancel everything\" nor a flat no; a specific offer like working Saturday morning and all of Sunday shows commitment and honesty.",
     "difficulty": "hard"
   },
   {
@@ -109,6 +158,12 @@
       "Let the VP decide with full information",
       "Watch out: don't silently send flawed work or refuse"
     ],
+    "framework": [
+      "Explain the speed versus accuracy trade-off with specifics.",
+      "Offer options: flagged caveats, key pages first, or an extension or extra help.",
+      "Let the VP decide with full information."
+    ],
+    "coachTip": "Make the trade-off concrete, like which pages you can't check in time. Specific options let the VP decide quickly, which reads as helpful rather than difficult.",
     "difficulty": "medium"
   },
   {
@@ -123,6 +178,13 @@
       "Formatting and nice-to-have analysis are what flex",
       "Watch out: polishing everything equally misses deadlines"
     ],
+    "framework": [
+      "Clarify the purpose and audience first.",
+      "Say what never flexes: the numbers must be accurate.",
+      "Say what does flex: formatting and nice-to-have analysis.",
+      "Close with an example where you protected key figures and flagged what was left."
+    ],
+    "coachTip": "Draw a hard line: accuracy never flexes, polish does. Asking whether it's for the client or internal discussion shows you know who decides the bar.",
     "difficulty": "medium"
   },
   {
@@ -137,6 +199,13 @@
       "A concrete lesson: estimate conservatively, flag earlier",
       "Watch out: don't claim you've never missed one or blame others"
     ],
+    "framework": [
+      "Set up the situation in a sentence or two.",
+      "Own your part in the miss clearly.",
+      "Explain how and when you communicated it.",
+      "Close with the concrete change you've made since."
+    ],
+    "coachTip": "Make the lesson specific, like flagging risk the moment you see it. A vague \"I learned to manage time better\" sounds rehearsed.",
     "difficulty": "hard"
   },
   {
@@ -151,6 +220,12 @@
       "Raise any deadline conflicts with your staffer",
       "Watch out: don't ignore the MD or work around your team"
     ],
+    "framework": [
+      "Acknowledge the MD promptly and start the work.",
+      "Let your associate or VP know right away.",
+      "Raise any deadline conflicts with your staffer."
+    ],
+    "coachTip": "Do both: respond to the MD and inform your team. Choosing one over the other is the trap, since either option creates a surprise for someone.",
     "difficulty": "medium"
   },
   {
@@ -165,6 +240,12 @@
       "Speak up when you have room for more too",
       "Watch out: tone is planning, not complaining"
     ],
+    "framework": [
+      "Describe your regular update: live projects, deadlines, expected hours.",
+      "Say you flag immediately when new work arrives or a deal heats up.",
+      "Add that you speak up when you have room for more."
+    ],
+    "coachTip": "Mention telling your staffer when you have capacity, not just when you're full. It shows the updates are about planning, not complaining.",
     "difficulty": "easy"
   },
   {
@@ -179,6 +260,12 @@
       "Send an outline or first page early to check direction",
       "Watch out: don't guess the scope and dive in"
     ],
+    "framework": [
+      "Ask a few focused questions: purpose, audience, format, precedents.",
+      "Confirm the deadline.",
+      "Send an outline or first page early to check direction before building the rest."
+    ],
+    "coachTip": "The early check-in is what sets this apart. Sending a skeleton within the hour shows you protect a tight deadline from rework on the wrong scope.",
     "difficulty": "easy"
   },
   {
@@ -193,6 +280,13 @@
       "Check in at natural points; update the list constantly",
       "Watch out: keep a checking routine even when busy"
     ],
+    "framework": [
+      "Start the day with your task list, deadlines and team priorities.",
+      "Block time for focused work and batch small tasks.",
+      "Check in at natural points and update the list as asks come in.",
+      "Close with the checking routine you keep even when busy."
+    ],
+    "coachTip": "End with how you protect accuracy. A busy-day system that skips checking is the one interviewers worry about.",
     "difficulty": "easy"
   },
   {
@@ -207,6 +301,13 @@
       "Flag the staffing issue early and propose a plan",
       "Watch out: seniors make trade-offs; don't silently struggle"
     ],
+    "framework": [
+      "Work out what each client needs and when.",
+      "Find work you can reuse or simplify.",
+      "Flag the staffing issue to your senior banker early, with a proposed plan.",
+      "Close with the goal: both clients served, with seniors making any trade-offs."
+    ],
+    "coachTip": "Escalate with a plan, not a problem. Proposing which deliverable goes first and where help could come from shows you're solving it, not just flagging it.",
     "difficulty": "medium"
   },
   {
@@ -221,6 +322,13 @@
       "Check work more carefully when tired",
       "Watch out: if fatigue causes errors, tell your associate"
     ],
+    "framework": [
+      "Acknowledge that stretches happen and you'd get the work done.",
+      "Explain how you stay effective: breaks, food, sleep, recovery.",
+      "Say you check work more carefully when tired.",
+      "Close with the judgment call: tell your associate if fatigue is causing mistakes."
+    ],
+    "coachTip": "Show you're realistic, not heroic. Saying you'd tell your associate before sending flawed work shows judgment that matters more than stamina.",
     "difficulty": "hard"
   },
   {
@@ -235,6 +343,13 @@
       "The relationship stayed intact",
       "Watch out: saying yes to everything leads to missed deadlines"
     ],
+    "framework": [
+      "Describe the request and why you couldn't take it on as asked.",
+      "Explain how you communicated.",
+      "Say what you offered instead.",
+      "Close with how the relationship stayed intact."
+    ],
+    "coachTip": "The alternative you offered is the heart of the story. Saying no without offering a later time or partial version sounds uncooperative.",
     "difficulty": "medium"
   },
   {
@@ -249,6 +364,13 @@
       "Senior banker decides how to tell the client",
       "Watch out: don't hide it or email the client yourself"
     ],
+    "framework": [
+      "Confirm it's an error and understand its impact.",
+      "Tell your associate or VP right away, with the fix ready.",
+      "Let the senior banker decide how to tell the client.",
+      "Close with how you'd prevent it next time."
+    ],
+    "coachTip": "Two wrong answers sit on either side: quietly fixing it, and emailing the client yourself. Going straight to your VP with the fix ready is the answer.",
     "difficulty": "medium"
   },
   {
@@ -263,6 +385,12 @@
       "Most of the answer on the response and the lesson",
       "Watch out: no trivial mistakes, dishonesty, or blame"
     ],
+    "framework": [
+      "Name a real mistake with real consequences.",
+      "Explain how you found it and how fast you owned and fixed it.",
+      "Spend most of the answer on what you changed afterward."
+    ],
+    "coachTip": "Pick a mistake that actually cost something. A trivial one sounds evasive; a real one handled well is what builds credibility.",
     "difficulty": "medium"
   },
   {
@@ -277,6 +405,13 @@
       "Offer to make the fix; raise immediately if client-bound",
       "Watch out: staying silent fails the analyst's core job"
     ],
+    "framework": [
+      "Double-check that it's really an error.",
+      "Raise it privately and quickly, framed as a question.",
+      "Offer to make the fix.",
+      "Note that you'd raise it immediately if it's going to a client soon."
+    ],
+    "coachTip": "Phrase it as a question, like \"should I update it?\" It flags the error without correcting your VP, and that tone is what builds trust.",
     "difficulty": "medium"
   },
   {
@@ -291,6 +426,13 @@
       "Update every affected page; check dependent analyses",
       "Watch out: don't wait until morning hoping no one notices"
     ],
+    "framework": [
+      "Assess the impact: which outputs change and by how much.",
+      "Contact your associate or VP immediately, with corrected numbers.",
+      "Help update every affected page and check dependent analyses.",
+      "Close with how you'd avoid a repeat."
+    ],
+    "coachTip": "Bring the corrected numbers when you call. Raising it tonight with the fix in hand turns an embarrassing moment into proof you can be trusted.",
     "difficulty": "medium"
   },
   {
@@ -305,6 +447,13 @@
       "Fresh eyes, different screen, personal error checklist",
       "Watch out: check more carefully when rushed, not less"
     ],
+    "framework": [
+      "Start with tying numbers to the model and sources.",
+      "Then check totals, footnotes and consistency across pages.",
+      "Describe how you get fresh eyes and use a personal error checklist.",
+      "Close with an error you caught this way."
+    ],
+    "coachTip": "Say you check more carefully when rushed, not less. A real error you caught makes the process believable.",
     "difficulty": "easy"
   },
   {
@@ -319,6 +468,13 @@
       "Fix everywhere it appears and tell your associate",
       "Watch out: ask if it's a judgment call on sources"
     ],
+    "framework": [
+      "Trace the number before changing anything.",
+      "Work through the likely causes: period, pro forma, units, or a real error.",
+      "If it's an error, fix it everywhere and tell your associate what changed.",
+      "If it's a judgment call on sources, ask."
+    ],
+    "coachTip": "Investigate before you fix. Many mismatches are period or pro forma differences, and changing a correct number is its own error.",
     "difficulty": "easy"
   },
   {
@@ -333,6 +489,13 @@
       "Accept their call if there's no ethical issue",
       "Watch out: escalate to the VP only if it misleads the client"
     ],
+    "framework": [
+      "Understand their reasoning and the error's real size.",
+      "If it still matters, raise your concern once, respectfully, with a quick fix.",
+      "Accept their call if there's no ethical issue.",
+      "Escalate to the VP only if it would meaningfully mislead the client."
+    ],
+    "coachTip": "Raise it once, then let it go. Offering a five-minute fix makes it easy to say yes; repeating the argument makes it a hierarchy problem.",
     "difficulty": "hard"
   },
   {
@@ -347,6 +510,12 @@
       "Offer options: fix key numbers now, rest later, or extension",
       "Watch out: never send known-wrong work without saying so"
     ],
+    "framework": [
+      "Tell your associate or VP immediately.",
+      "Explain the error and how long the proper fix takes.",
+      "Offer options: fix the key numbers now and the rest later, or a short extension."
+    ],
+    "coachTip": "Never send known-wrong work without saying so. Give timings for each option so the senior can decide in one reply.",
     "difficulty": "medium"
   },
   {
@@ -361,6 +530,13 @@
       "Reduce repeats: list recurring edits, walk through markup",
       "Watch out: don't complain about the reviewer's style"
     ],
+    "framework": [
+      "Set up the situation and your honest first reaction.",
+      "Explain how you worked through the comments.",
+      "Describe what you did to reduce the same comments next time.",
+      "Close with how you improved afterward."
+    ],
+    "coachTip": "Admit the first reaction stung, then show what you did with it. A list of recurring edits or asking to walk through the markup proves you learned.",
     "difficulty": "medium"
   },
   {
@@ -375,6 +551,13 @@
       "Find the root cause and fix the process, not just output",
       "Watch out: don't claim you never repeat mistakes"
     ],
+    "framework": [
+      "Say you write down every correction you receive.",
+      "Explain how you find the root cause of each mistake.",
+      "Describe the checklist and process fixes that follow.",
+      "Close with one mistake you eliminated this way."
+    ],
+    "coachTip": "Fix the process, not just the output. Saying why a mistake happened, like a broken link or a convention you didn't know, shows you'll actually stop repeating it.",
     "difficulty": "easy"
   },
   {
@@ -389,6 +572,13 @@
       "If needed, clarify facts calmly with the senior banker",
       "Watch out: don't throw a teammate under the bus"
     ],
+    "framework": [
+      "Fix the problem first.",
+      "Talk privately with the colleague.",
+      "If it persists, clarify the facts calmly with the senior banker.",
+      "Close by showing you cared more about the fix than the credit."
+    ],
+    "coachTip": "Lead with fixing the problem. Saying you'd correct the record calmly, without accusation, shows maturity; getting defensive is what interviewers watch for.",
     "difficulty": "hard"
   },
   {
@@ -403,6 +593,12 @@
       "Keep it matter-of-fact: error, impact, fix",
       "Watch out: praise shouldn't make you less honest"
     ],
+    "framework": [
+      "Confirm the mistake and its impact.",
+      "Tell the MD promptly with a corrected version.",
+      "Keep it matter-of-fact: error, impact, fix."
+    ],
+    "coachTip": "Praise changes nothing. Telling the MD quickly, with the size of the impact and the fix, builds more trust than the original praise did.",
     "difficulty": "medium"
   },
   {
@@ -417,6 +613,13 @@
       "Say how you'll prevent it; in person if significant",
       "Watch out: no over-apologizing, burying the lead, or excuses"
     ],
+    "framework": [
+      "State the issue plainly.",
+      "Give the impact.",
+      "Show the fix you've already prepared.",
+      "Close with how you'll prevent it."
+    ],
+    "coachTip": "Lead with the error, not an apology. Have the fix ready before you speak, and go in person or by phone if it's significant.",
     "difficulty": "easy"
   },
   {
@@ -431,6 +634,13 @@
       "About 30% the mistake, 70% response and lesson",
       "Watch out: don't shrink it into something trivial"
     ],
+    "framework": [
+      "Name a real mistake with real cost.",
+      "Own your role directly.",
+      "Spend most of the answer on how you handled the aftermath.",
+      "Close with what specifically changed in how you work."
+    ],
+    "coachTip": "Keep it about 30% mistake, 70% response and lesson. Shrinking it into something trivial is the common failure on the costly mistake question.",
     "difficulty": "hard"
   },
   {
@@ -445,6 +655,12 @@
       "Flag uncertainty; batch minor questions",
       "Watch out: don't let something ambiguous go out"
     ],
+    "framework": [
+      "Investigate first: source, model, precedents or a peer.",
+      "If it's still unclear, ask your associate a specific question with your hypothesis.",
+      "Close by saying you'd flag the uncertainty rather than let it go out."
+    ],
+    "coachTip": "Ask with a hypothesis. \"I think it's a pro forma adjustment, can you confirm?\" shows you did the work before interrupting anyone.",
     "difficulty": "easy"
   },
   {
@@ -459,6 +675,12 @@
       "If already sent, tell the MD so they decide on a correction",
       "Watch out: don't hesitate out of deference"
     ],
+    "framework": [
+      "Flag it immediately through the fastest channel.",
+      "Keep it brief and respectful, with the correct figure.",
+      "If it has already gone out, tell the MD so they can decide on a correction."
+    ],
+    "coachTip": "Speed matters more than deference here. A one-line note with the right number before the email goes out is the answer.",
     "difficulty": "medium"
   },
   {
@@ -473,6 +695,13 @@
       "Speed habits: templates, shortcuts, check as you build",
       "Watch out: don't make the trade-off call silently"
     ],
+    "framework": [
+      "Say what never bends: key numbers and client-facing content.",
+      "Say what flexes: polish and extra analysis.",
+      "Describe the habits that make you faster without cutting corners.",
+      "Close with what you'd do when time forces a trade-off: tell the requester."
+    ],
+    "coachTip": "Answer with a rule, not a balance. Accuracy on key numbers is fixed; everything else flexes, and the trade-off call belongs to the requester.",
     "difficulty": "easy"
   },
   {
@@ -487,6 +716,13 @@
       "Clear personal contribution, credit to the team",
       "Watch out: not a story where you did everything"
     ],
+    "framework": [
+      "Set up the team, its goal and the challenge.",
+      "Describe your specific role.",
+      "Explain how you collaborated.",
+      "Close with the outcome, crediting the team."
+    ],
+    "coachTip": "Make your role clear without making it a solo story. Deadline pressure similar to a deal makes the example more relevant.",
     "difficulty": "easy"
   },
   {
@@ -501,6 +737,13 @@
       "Disagree, then commit to the decision",
       "Watch out: don't make the teammate the villain"
     ],
+    "framework": [
+      "Explain the disagreement about the work.",
+      "Show how you understood their view.",
+      "Explain how you made your case with evidence.",
+      "Close with how it was resolved and how you committed to the decision."
+    ],
+    "coachTip": "End with disagree and commit. Showing you went with the decision and moved on matters more than whether you won.",
     "difficulty": "medium"
   },
   {
@@ -515,6 +758,13 @@
       "Concrete steps you took and the outcome",
       "Watch out: sounding bitter or blaming is the red flag"
     ],
+    "framework": [
+      "Describe the behavior objectively.",
+      "Explain what you did to understand their perspective.",
+      "Describe the concrete steps you took.",
+      "Close with the outcome and what you learned."
+    ],
+    "coachTip": "How you describe the other person is the test. Any bitterness or blame is the red flag, so explain what was driving their behavior.",
     "difficulty": "hard"
   },
   {
@@ -529,6 +779,13 @@
       "If it persists, escalate focused on the deliverable",
       "Watch out: don't silently do their work or complain"
     ],
+    "framework": [
+      "Talk to them privately first, since there may be a reason.",
+      "Clarify expectations and offer help.",
+      "If it continues, raise it with the team lead, focused on the deliverable.",
+      "Use a real example if you have one."
+    ],
+    "coachTip": "Start with a private conversation, not escalation. Silently doing their work or complaining to others are the two answers to avoid.",
     "difficulty": "medium"
   },
   {
@@ -543,6 +800,12 @@
       "As an analyst you'll mostly execute and support",
       "Watch out: don't sound like you need to be in charge"
     ],
+    "framework": [
+      "Name your natural role with a quick example.",
+      "Show you adapt: lead when needed, execute when someone else leads.",
+      "Close by tying it to the analyst role, where you'll mostly execute and support."
+    ],
+    "coachTip": "Show you're happy executing. Analysts mostly do the work and support others, so needing to be in charge is the wrong signal.",
     "difficulty": "easy"
   },
   {
@@ -557,6 +820,13 @@
       "Fine if you didn't win; accept the decision",
       "Watch out: don't go over your boss's head without cause"
     ],
+    "framework": [
+      "Explain the work disagreement.",
+      "Describe how you raised it: privately, with data.",
+      "Give your boss's response and the outcome.",
+      "Close with what you learned, even if you didn't win."
+    ],
+    "coachTip": "It's fine if you lost the argument. What matters is that you raised it privately with evidence and then accepted the decision.",
     "difficulty": "medium"
   },
   {
@@ -571,6 +841,13 @@
       "Later, privately ask what they're looking for",
       "Watch out: don't get defensive in front of the team"
     ],
+    "framework": [
+      "Stay calm in the moment and acknowledge the feedback.",
+      "Fix the issue.",
+      "Later, privately ask what they're looking for.",
+      "If it's a pattern, consider a private conversation or a mentor's advice."
+    ],
+    "coachTip": "Separate the moment from the follow-up. Composure in front of the team, then a private question about expectations, is what interviewers want to hear.",
     "difficulty": "hard"
   },
   {
@@ -585,6 +862,13 @@
       "Balanced with your own responsibilities",
       "Watch out: keep the teammate's dignity intact"
     ],
+    "framework": [
+      "Explain how you noticed the teammate was struggling.",
+      "Describe the practical help you gave.",
+      "Show how you balanced it with your own work.",
+      "Close with the result."
+    ],
+    "coachTip": "Protect the teammate's dignity in how you tell it. The story should show your empathy, not their incompetence.",
     "difficulty": "easy"
   },
   {
@@ -599,6 +883,13 @@
       "Make your contributions visible going forward",
       "Watch out: escalate only if it's a persistent pattern"
     ],
+    "framework": [
+      "Don't react in the moment.",
+      "Talk to the analyst privately and calmly later.",
+      "Make your contributions visible going forward.",
+      "Escalate only if it becomes a pattern."
+    ],
+    "coachTip": "Assume it may have been unintentional. A private conversation plus clearer updates going forward solves it without making an enemy.",
     "difficulty": "hard"
   },
   {
@@ -613,6 +904,12 @@
       "A concrete example with a positive result",
       "Watch out: different doesn't mean \"difficult\""
     ],
+    "framework": [
+      "Explain how you figure out others' preferences.",
+      "Describe how you adjust your approach.",
+      "Close with a concrete example and its positive result."
+    ],
+    "coachTip": "Name specific preferences, like detail versus summary or email versus a call. It shows you read people, and never call someone difficult just for being different.",
     "difficulty": "easy"
   },
   {
@@ -627,6 +924,12 @@
       "What you'd do differently and have applied since",
       "Watch out: don't say you did your part perfectly"
     ],
+    "framework": [
+      "Explain what went wrong and the causes.",
+      "Own your share of the failure.",
+      "Close with what you'd do differently and how you've applied it since."
+    ],
+    "coachTip": "Own a piece of it. Saying you did your part perfectly and others let you down is the answer interviewers are screening for.",
     "difficulty": "medium"
   },
   {
@@ -641,6 +944,13 @@
       "Be specific in requests; available at overlap hours",
       "Watch out: be proactive, not waiting for miscommunication"
     ],
+    "framework": [
+      "Agree up front on handoff times and who owns what.",
+      "Send clear end-of-day summaries so work continues overnight.",
+      "Be specific in requests and available at overlapping hours.",
+      "Close with a relevant example if you have one."
+    ],
+    "coachTip": "Give concrete habits like end-of-day handoff notes. They show you'd prevent miscommunication rather than react to it.",
     "difficulty": "easy"
   },
   {
@@ -655,6 +965,13 @@
       "Trust comes mainly from consistently good work",
       "Watch out: shouldn't sound like a networking strategy"
     ],
+    "framework": [
+      "Describe how you start: introduce yourself and ask about people's work.",
+      "Offer help and follow through on commitments.",
+      "Say trust comes mainly from consistently good work.",
+      "Close with a quick example."
+    ],
+    "coachTip": "Keep it about reliability, not networking. In banking, trust comes from doing small tasks well and on time.",
     "difficulty": "easy"
   },
   {
@@ -669,6 +986,13 @@
       "Ask what would help; show the result",
       "Watch out: critique behavior, not personality"
     ],
+    "framework": [
+      "Explain why the feedback was necessary.",
+      "Describe how you prepared.",
+      "Explain how you delivered it: privately, specifically, on behavior and impact.",
+      "Close with what happened."
+    ],
+    "coachTip": "Show you asked what would help, not just what was wrong. Feedback that leads to a fix, like earlier internal deadlines, is the strong version.",
     "difficulty": "medium"
   },
   {
@@ -683,6 +1007,13 @@
       "If it keeps hurting the deliverable, tell the team lead",
       "Watch out: don't take sides, gossip, or play therapist"
     ],
+    "framework": [
+      "Keep the focus on the work.",
+      "Talk to each person to understand the issue.",
+      "Propose a practical fix, like clarifying roles or dividing tasks.",
+      "If it keeps hurting the deliverable, raise it with the team lead."
+    ],
+    "coachTip": "Solve the work problem, not the relationship. Clarifying who owns what removes the friction without you taking sides or playing therapist.",
     "difficulty": "medium"
   },
   {
@@ -697,6 +1028,12 @@
       "An honest, slightly less flattering trait adds credibility",
       "Watch out: generic claims without evidence"
     ],
+    "framework": [
+      "Pick two or three traits teammates would actually mention.",
+      "Back each with an example or real feedback.",
+      "Close with one honest, slightly less flattering trait."
+    ],
+    "coachTip": "Quote real feedback when you can. An honest, slightly less flattering trait makes the positive ones believable.",
     "difficulty": "easy"
   },
   {
@@ -711,6 +1048,13 @@
       "If it still matters, offer an alternative case",
       "Watch out: accept their final call unless it's serious"
     ],
+    "framework": [
+      "Check your reasoning; they may have context you don't.",
+      "Raise it privately as a question, with evidence.",
+      "If it still matters, offer an alternative case.",
+      "Close by accepting their final call unless it's serious."
+    ],
+    "coachTip": "Lead with a question and a data point, like historical growth versus the assumption. It challenges the model without challenging the associate.",
     "difficulty": "medium"
   },
   {
@@ -725,6 +1069,13 @@
       "You can discuss the job in general terms",
       "Watch out: avoid casual slips in public places"
     ],
+    "framework": [
+      "State the rule: no deal details, client names or nonpublic information.",
+      "Say it applies to friends and family too.",
+      "Say what you can talk about: the job in general.",
+      "Close with avoiding casual slips in public places."
+    ],
+    "coachTip": "Answer quickly and firmly. Hesitating on confidentiality is a red flag; adding the point about casual slips in public shows it's a habit.",
     "difficulty": "easy"
   },
   {
@@ -739,6 +1090,13 @@
       "You acted on principle and sought guidance",
       "Watch out: no trivial dilemmas or stories where you acted unethically"
     ],
+    "framework": [
+      "Set up a situation with real tension.",
+      "Explain why it was hard and what you considered.",
+      "Describe what you did, including any guidance you sought.",
+      "Close with the outcome."
+    ],
+    "coachTip": "Choose a real tension, like loyalty versus honesty. A clear-cut case doesn't show judgment, and a story where you acted unethically ends the interview.",
     "difficulty": "medium"
   },
   {
@@ -753,6 +1111,13 @@
       "You may need to restrict trading in that stock",
       "Watch out: know pre-clearance and disclosure rules from day one"
     ],
+    "framework": [
+      "Say you wouldn't trade on it or share it.",
+      "Report it to compliance right away.",
+      "Accept any restriction on trading that stock.",
+      "Close with pre-clearance and disclosure rules you'd follow from day one."
+    ],
+    "coachTip": "Go to compliance first. This has a clear right answer, so give it without hedging, then show you know about pre-clearing personal trades.",
     "difficulty": "medium"
   },
   {
@@ -767,6 +1132,13 @@
       "Say so respectfully if inputs become indefensible",
       "Watch out: escalate only if there's real pressure to mislead"
     ],
+    "framework": [
+      "Say adjusting assumptions isn't wrong in itself.",
+      "Understand the reason for the target number.",
+      "Show the VP what assumptions would get there, with sensitivities.",
+      "If inputs become indefensible, say so with evidence and suggest an alternative like an upside case."
+    ],
+    "coachTip": "Don't treat this as a simple ethics refusal. Valuation involves judgment, so the line is defensibility; framing it as an upside case is the strong move.",
     "difficulty": "hard"
   },
   {
@@ -781,6 +1153,13 @@
       "If clear and ongoing, report through proper channels",
       "Watch out: ignoring it isn't an option; avoid gossip"
     ],
+    "framework": [
+      "Make sure you actually know what you saw.",
+      "Consider raising it with the colleague directly.",
+      "If it's clear and ongoing, report it through the proper channel.",
+      "Close by explaining why staying silent isn't an option."
+    ],
+    "coachTip": "Balance certainty and action. Confirm what you saw first, but once you're confident, report it through the firm's process rather than gossiping.",
     "difficulty": "medium"
   },
   {
@@ -795,6 +1174,12 @@
       "Notify compliance if it's sensitive",
       "Watch out: information barriers apply inside the same firm"
     ],
+    "framework": [
+      "Stop reading and don't forward or act on it.",
+      "Tell the sender it reached the wrong person.",
+      "Notify compliance if it's sensitive."
+    ],
+    "coachTip": "Mention information barriers. Even inside the same firm, deal teams often can't share information, and knowing that shows you understand why compliance gets involved.",
     "difficulty": "easy"
   },
   {
@@ -809,6 +1194,12 @@
       "Offer public information; tell your senior banker",
       "Watch out: even hinting at the relationship is a breach"
     ],
+    "framework": [
+      "Decline politely without confirming or denying the other relationship.",
+      "Offer public information and general market perspective instead.",
+      "Tell your senior banker about the request."
+    ],
+    "coachTip": "Don't even confirm the firm advises the competitor. Redirecting to public information keeps the client relationship intact while holding the line.",
     "difficulty": "hard"
   },
   {
@@ -823,6 +1214,12 @@
       "Lock your laptop; don't print materials",
       "Watch out: confidentiality is a habit, not just a rule"
     ],
+    "framework": [
+      "Start with screens and documents: privacy screen, nothing sensitive in crowds.",
+      "Add calls and names: no deal calls in public, use code names.",
+      "Close with physical habits: lock your laptop, don't print materials."
+    ],
+    "coachTip": "Keep it short and practical. A few concrete habits show confidentiality is something you do, not just a rule you've read.",
     "difficulty": "easy"
   },
   {
@@ -837,6 +1234,13 @@
       "Offer an effective-date clause; consult legal or compliance",
       "Watch out: backdating can be fraud"
     ],
+    "framework": [
+      "Understand the request, since \"dated as of\" can be legitimate.",
+      "If it would misrepresent timing, decline respectfully and explain why.",
+      "Offer an alternative like an effective-date clause.",
+      "Consult legal or compliance if pressured."
+    ],
+    "coachTip": "Clarify before refusing. Knowing that \"dated as of\" can be legitimate shows nuance, and offering an effective-date clause shows you're solving the problem.",
     "difficulty": "hard"
   },
   {
@@ -851,6 +1255,12 @@
       "Redirect the conversation if it happens in front of you",
       "Watch out: doing nothing or calling it \"banter\" is weak"
     ],
+    "framework": [
+      "Check on the colleague privately and ask how they'd like to handle it.",
+      "Support them in reporting through HR, a trusted senior or firm channels.",
+      "If it happens in front of you, redirect the conversation in the moment."
+    ],
+    "coachTip": "Center the affected colleague. Asking what they want before acting shows judgment, and dismissing it as banter is the weak answer.",
     "difficulty": "hard"
   },
   {
@@ -865,6 +1275,12 @@
       "Offer to rebuild from public sources",
       "Watch out: having copies doesn't make them yours to use"
     ],
+    "framework": [
+      "Say you wouldn't use a former employer's proprietary files or data.",
+      "Explain that general skills and knowledge are fine.",
+      "Offer to rebuild the analysis from public sources."
+    ],
+    "coachTip": "Draw the line between what you know and what they own. Offering to rebuild from scratch turns a refusal into help.",
     "difficulty": "medium"
   },
   {
@@ -879,6 +1295,12 @@
       "Insider trading is illegal, with criminal penalties",
       "Watch out: personal loyalty doesn't change the answer"
     ],
+    "framework": [
+      "Report your concern to compliance promptly with the facts.",
+      "Don't investigate or confront them yourself.",
+      "Close with why: insider trading is illegal and damages client trust."
+    ],
+    "coachTip": "Explain why you wouldn't confront them: it could tip them off. Saying loyalty doesn't change the answer shows you understand the stakes.",
     "difficulty": "hard"
   },
   {
@@ -893,6 +1315,13 @@
       "Seek advice from a trusted senior or compliance",
       "Watch out: neither blind compliance nor reflexive refusal"
     ],
+    "framework": [
+      "Pause and understand the request and its purpose.",
+      "Ask clarifying questions and consider how it would look if public.",
+      "Seek advice from a trusted senior or compliance.",
+      "Close by voicing your concern respectfully if it isn't resolved."
+    ],
+    "coachTip": "Show a process for gray areas, not a reflex. The test of how it would look if it became public is a useful line to include.",
     "difficulty": "medium"
   },
   {
@@ -907,6 +1336,12 @@
       "Public deals and career topics are fine",
       "Watch out: the line holds in casual settings too"
     ],
+    "framework": [
+      "Decline politely.",
+      "Don't hint, confirm or deny anything nonpublic.",
+      "Offer what you can discuss: public deals and career topics."
+    ],
+    "coachTip": "Stay friendly while holding the line. Saying it applies in casual settings too shows the boundary is automatic, not situational.",
     "difficulty": "easy"
   },
   {
@@ -921,6 +1356,13 @@
       "Tie it to client trust in banking",
       "Watch out: not a dictionary definition; give a real example"
     ],
+    "framework": [
+      "Define integrity in practical terms: doing what you said you'd do.",
+      "Add honesty about mistakes and protecting confidential information.",
+      "Tie it to client trust in banking.",
+      "Close with a short example from your own experience."
+    ],
+    "coachTip": "Skip the dictionary definition. One real example, like owning an error or declining a shortcut, carries the whole answer.",
     "difficulty": "easy"
   },
   {
@@ -935,6 +1377,12 @@
       "Framing a risk differs from omitting a material fact",
       "Watch out: buyers will likely find it in diligence"
     ],
+    "framework": [
+      "Raise it with your deal team rather than the client.",
+      "Let senior bankers and counsel decide how to present it.",
+      "Close with the distinction between framing a risk and omitting a material fact."
+    ],
+    "coachTip": "Know your lane: as an analyst you flag it to your VP. Adding that buyers will likely find it in diligence shows you see the business risk, not just the ethics.",
     "difficulty": "medium"
   },
   {
@@ -949,6 +1397,12 @@
       "Say when you'll finish, then check them",
       "Watch out: one small lie destroys trust in all your work"
     ],
+    "framework": [
+      "Tell the truth immediately.",
+      "Name exactly which pages you skipped.",
+      "Say when you'll finish, then check them."
+    ],
+    "coachTip": "Be specific about what you skipped. A small lie here makes your associate doubt every page you've ever checked.",
     "difficulty": "medium"
   },
   {
@@ -963,6 +1417,13 @@
       "Tailor to their role and follow up on answers",
       "Watch out: no pay, hours, or exit questions"
     ],
+    "framework": [
+      "Say yes.",
+      "Ask two or three thoughtful questions you couldn't answer from the website.",
+      "Tailor them to the interviewer's role.",
+      "Follow up on their answers."
+    ],
+    "coachTip": "Your follow-up matters as much as the question. Responding to their answer turns a scripted question into a real conversation.",
     "difficulty": "easy"
   },
   {
@@ -977,6 +1438,12 @@
       "Use material from earlier interviews or ask their path",
       "Watch out: \"all my questions were answered\" sounds disengaged"
     ],
+    "framework": [
+      "Ask a question, even if you've asked it before.",
+      "Use something from an earlier interview to make it specific.",
+      "Or ask about the interviewer's own path."
+    ],
+    "coachTip": "Build on earlier interviews, like a point another banker raised. It shows you're still engaged on the fifth conversation, which is the real test.",
     "difficulty": "medium"
   },
   {
@@ -991,6 +1458,12 @@
       "Avoid anything online, too personal, or yes/no",
       "Instead: their experience, success factors, how the group works"
     ],
+    "framework": [
+      "List the categories to avoid: pay and perks, hours as a worry, exits.",
+      "Add the preparation traps: anything online, too personal, yes or no.",
+      "Close with what to ask instead."
+    ],
+    "coachTip": "Explain why each category hurts: it signals misplaced priorities or weak preparation. Then show you know where pay and hours questions belong instead.",
     "difficulty": "easy"
   },
   {
@@ -1005,6 +1478,12 @@
       "Thank them briefly and mention following up",
       "Watch out: don't cram in three or ask something complex"
     ],
+    "framework": [
+      "Pick one strong, open question.",
+      "Make sure it invites a quick but meaningful answer.",
+      "Thank them briefly and mention following up."
+    ],
+    "coachTip": "Respect the clock. One open question asked well beats three rushed ones, and ending on time shows you read the room.",
     "difficulty": "easy"
   },
   {
@@ -1019,6 +1498,12 @@
       "Client relationships, interesting deals, competing for mandates",
       "Watch out: skip granular day-to-day questions"
     ],
+    "framework": [
+      "Match the questions to an MD's strategic, client-focused view.",
+      "Choose from sector direction, what they look for in analysts, or client relationships.",
+      "Close with one example question."
+    ],
+    "coachTip": "Ask about the sector or clients, not the day-to-day. MDs are best placed to talk strategy, and asking them about staffing wastes the chance.",
     "difficulty": "easy"
   },
   {
@@ -1033,6 +1518,12 @@
       "Keep it professional",
       "Watch out: they're still evaluating you; no complaint-style questions"
     ],
+    "framework": [
+      "Use the chance to learn the day-to-day.",
+      "Choose from typical week, staffing, client exposure, training, or what they wish they'd known.",
+      "Close with one example question."
+    ],
+    "coachTip": "Remember they're still evaluating you. Ask about the job, but skip anything that sounds like complaining about hours or pay.",
     "difficulty": "easy"
   },
   {
@@ -1047,6 +1538,13 @@
       "Frame workload positively: how teams handle busy stretches",
       "Watch out: avoid asking about exits entirely"
     ],
+    "framework": [
+      "Save pay and benefits for HR or after an offer.",
+      "Ask about hours informally in networking calls.",
+      "If you raise workload, frame it positively.",
+      "Avoid exit questions entirely."
+    ],
+    "coachTip": "Reframe rather than avoid. \"How do teams handle busy stretches?\" gets the information without signaling worry.",
     "difficulty": "medium"
   },
   {
@@ -1061,6 +1559,12 @@
       "Briefly revisit a stumble with the correct answer",
       "Watch out: don't apologize repeatedly"
     ],
+    "framework": [
+      "Stay engaged and ask a genuine question.",
+      "Briefly revisit a stumble with the correct answer.",
+      "Close composed, without repeated apologies."
+    ],
+    "coachTip": "Revisiting a missed question with the right answer can recover real ground. Keep it short and confident; interviewers often remember the ending more than the stumble.",
     "difficulty": "hard"
   },
   {
@@ -1075,6 +1579,12 @@
       "Portfolio involvement, IC process, lessons from a bad deal",
       "Watch out: no public-info fund questions or carried interest"
     ],
+    "framework": [
+      "Ask questions that show you think like an investor.",
+      "Choose from sourcing, what makes a deal attractive, portfolio involvement or the IC process.",
+      "Close with a question about lessons from a deal that didn't go to plan."
+    ],
+    "coachTip": "Ask how they think about deals, not about fund size or carry. A question on what they look for that others miss shows investor thinking.",
     "difficulty": "medium"
   },
   {
@@ -1089,6 +1599,13 @@
       "Asking how the team stays effective in busy periods",
       "Watch out: move on; don't dwell or get defensive"
     ],
+    "framework": [
+      "Answer calmly that it isn't a concern.",
+      "Show you know the demands and have researched the lifestyle.",
+      "Reframe your question around how the team stays effective.",
+      "Move on to another question."
+    ],
+    "coachTip": "Answer briefly and move on. Dwelling on it or getting defensive confirms the worry they're probing for.",
     "difficulty": "hard"
   },
   {
@@ -1103,6 +1620,12 @@
       "Listen and ask a follow-up based on their answer",
       "Watch out: not too personal or put-on-the-spot"
     ],
+    "framework": [
+      "Pick a question about their path, like what's kept them here or their hardest first year.",
+      "Listen actively.",
+      "Ask a follow-up based on their answer."
+    ],
+    "coachTip": "The follow-up is what builds rapport. Picking up on something specific they said shows genuine interest rather than a script.",
     "difficulty": "easy"
   },
   {
@@ -1117,6 +1640,12 @@
       "Connect back to what you heard in networking",
       "Watch out: \"What's the culture like?\" gets a generic answer"
     ],
+    "framework": [
+      "Replace the generic culture question with one about concrete behavior.",
+      "Pick a specific angle: feedback, staffing, or what happens when teams are stretched.",
+      "Connect it to what you heard in networking."
+    ],
+    "coachTip": "Ask about behavior, not culture. \"How do senior bankers give feedback?\" gets a real answer; \"what's the culture like?\" gets a brochure.",
     "difficulty": "medium"
   },
   {
@@ -1131,6 +1660,12 @@
       "Be ready for them to turn it back on you",
       "Watch out: don't ask for confidential details"
     ],
+    "framework": [
+      "Pick a publicly announced deal.",
+      "Ask about something they can discuss, like rationale or market reaction.",
+      "Be ready to give your own view when they turn it back on you."
+    ],
+    "coachTip": "Prepare your own opinion of the deal before asking. Interviewers often turn the question around, and having a view ready is what makes it work.",
     "difficulty": "medium"
   },
   {
@@ -1145,6 +1680,12 @@
       "Explain why it appeals, then return to your question",
       "Watch out: no rumors, rankings chatter, or negatives"
     ],
+    "framework": [
+      "Share specific positive points from research and real conversations.",
+      "Explain why they appeal to you.",
+      "Return to your original question if appropriate."
+    ],
+    "coachTip": "Name what people told you, not what rankings say. Specifics from real conversations prove your networking happened.",
     "difficulty": "medium"
   },
   {
@@ -1159,6 +1700,12 @@
       "Mention competing deadlines professionally, usually to HR",
       "Watch out: don't make it your only question or ask how you did"
     ],
+    "framework": [
+      "Ask briefly and politely at the end.",
+      "Keep it simple: what are the next steps.",
+      "Mention competing deadlines professionally, usually to HR."
+    ],
+    "coachTip": "Make it your last question, never your only one. Asking how you did is the version that hurts.",
     "difficulty": "easy"
   },
   {
@@ -1173,6 +1720,12 @@
       "Downside: may spotlight a weakness they missed",
       "Watch out: if you ask, respond calmly, never defensively"
     ],
+    "framework": [
+      "Weigh the upside: it shows confidence and lets you address a concern.",
+      "Weigh the downside: it can spotlight a weakness they missed.",
+      "Close with when you'd ask and how you'd respond."
+    ],
+    "coachTip": "Give a conditional answer and say what decides it: how the interview went and how formal it is. If you ask, respond calmly to whatever comes back.",
     "difficulty": "hard"
   },
   {
@@ -1187,6 +1740,12 @@
       "Follow up based on their answer",
       "Watch out: frame it around learning, not what the firm owes you"
     ],
+    "framework": [
+      "Ask how training connects to real deal work.",
+      "Or ask about feedback, how strong analysts develop, or mentorship.",
+      "Follow up based on their answer."
+    ],
+    "coachTip": "Frame it around getting good at the job. A question about how strong first-years develop reads as ambition; one about what the firm provides reads as entitlement.",
     "difficulty": "easy"
   },
   {
@@ -1201,6 +1760,90 @@
       "End with thanks and ask who else to speak to",
       "Watch out: a vague start wastes the banker's time"
     ],
+    "framework": [
+      "Open with a brief introduction and your goal.",
+      "Ask two or three focused questions.",
+      "Close with thanks and ask who else you should speak to."
+    ],
+    "coachTip": "Have your goal ready in one sentence. A vague opening wastes the banker's time, and asking who else to speak to keeps your network growing.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-087",
+    "number": "BEH-161",
+    "lesson": "bh-j-1",
+    "q": "Tell me about a time you had to make a decision with incomplete information.",
+    "variants": [
+      "How do you make decisions when you don't have all the facts?",
+      "Describe a time you had to act before you had all the data.",
+      "How do you handle ambiguity when a decision can't wait?"
+    ],
+    "a": "The interviewer wants to see that you can act under uncertainty without being reckless.\nExample: \"In my internship I had to send a revenue estimate for a private target to my VP by end of day, and the company's data room was missing a full year of results. I used the two years we had, checked the trend against three public comparables, and built a range instead of a single number. In the email, I flagged the missing year and the assumption I'd made, and noted the result would change if the data came in. It did the next week, and the estimate held within about five percent.\"\nShow you separate what you know from what you're assuming, and say so to the people relying on you.",
+    "keyPoints": [
+      "Separate known facts from assumptions",
+      "Use a range or a reasonable proxy, not paralysis",
+      "Flag the gaps and assumptions to the people relying on you",
+      "Watch out: don't present a guess as a certainty"
+    ],
+    "framework": [
+      "Set up the decision and what information was missing.",
+      "Explain how you filled the gap: a proxy, a range, a cross-check.",
+      "Say how you flagged the assumptions to the people relying on you.",
+      "Close with how the decision held up."
+    ],
+    "coachTip": "Separate what you knew from what you assumed, and say you told people which was which. Presenting a guess as certain is what interviewers screen for.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-088",
+    "number": "BEH-162",
+    "lesson": "bh-j-3",
+    "q": "How would you explain financial results to someone without a finance background?",
+    "variants": [
+      "Tell me about a time you explained something technical to a non-finance audience.",
+      "How would you walk a department head through why they missed budget?",
+      "How do you make numbers understandable for business partners?"
+    ],
+    "a": "FP&A teams ask this because half the job is translating numbers for operators. The interviewer wants plain language, a focus on what drives the result, and a clear so-what.\nExample: \"I'd start with the one thing they care about: we were 8% over budget on costs this quarter. Then I'd give the two or three drivers in their terms, like overtime from the delayed hire and a price increase from one supplier, and skip the accounting terms. I'd end with what it means for the rest of the year and what they could change. And I'd check they followed by asking what they'd do first.\"\nStart with the conclusion, use their vocabulary, and tie it to a decision.",
+    "keyPoints": [
+      "Lead with the headline number and conclusion",
+      "Explain two or three drivers in the listener's terms",
+      "End with what it means and what they can do",
+      "Watch out: don't hide behind jargon or every detail"
+    ],
+    "framework": [
+      "Lead with the headline number and conclusion.",
+      "Explain two or three drivers in the listener's terms.",
+      "Close with what it means and what they can do.",
+      "Check they followed."
+    ],
+    "coachTip": "Start with the conclusion and end with a decision. The test is translation, so drop accounting terms and use the listener's vocabulary.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-089",
+    "number": "BEH-164",
+    "lesson": "bh-j-2",
+    "q": "How would you deliver bad news to a client?",
+    "variants": [
+      "A client's order was filled at a much worse price than expected. How do you tell them?",
+      "Tell me about a time you had to give someone news they didn't want to hear.",
+      "How do you handle telling a client that something went wrong?"
+    ],
+    "a": "The interviewer is testing honesty, speed and composure in client relationships.\nExample: \"First I'd make sure I had the facts right, what happened and the impact, and tell my senior right away, since if it was our error the desk, and sometimes compliance, needs to be involved. Then I'd call quickly, rather than email or wait for them to find out. I'd lead with the news plainly: the order filled at a worse price than we discussed, and here's why. Then I'd say what we can do now and what we'll change. Clients forgive bad outcomes far more readily than surprises or spin.\"\nBe direct and fast, own your part, and bring a next step.",
+    "keyPoints": [
+      "Confirm the facts and align with your senior first",
+      "Tell the client quickly and plainly, ideally by phone",
+      "Bring a next step or fix",
+      "Watch out: don't delay, spin or bury the news"
+    ],
+    "framework": [
+      "Confirm the facts and tell your senior first.",
+      "Call the client quickly rather than emailing or waiting.",
+      "Lead with the news plainly, then why.",
+      "Close with what you'll do now and what will change."
+    ],
+    "coachTip": "Speed and plain language are the answer. Clients forgive bad outcomes more readily than surprises or spin, so lead with the news, not the context.",
     "difficulty": "medium"
   }
 ]

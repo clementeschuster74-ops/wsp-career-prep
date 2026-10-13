@@ -951,7 +951,10 @@
       "ev-convertible-valuation"
     ],
     "EV-151": ["ev-hybrid-capital", "ev-hybrid-capital", "ev-hybrid-capital"],
-    "EV-122": ["ev-hybrid-capital", "ev-hybrid-capital", "ev-hybrid-capital", "ev-hybrid-capital"]
+    "EV-122": ["ev-hybrid-capital", "ev-hybrid-capital", "ev-hybrid-capital", "ev-hybrid-capital"],
+    "EV-152": ["ev-absolute-priority", "ev-seniority-risk-return", "ev-fulcrum-security"],
+    "EV-153": ["ev-seniority-risk-return", "ev-covenants", "ev-creditor-protections"],
+    "EV-154": ["ev-mezzanine", "ev-why-convertibles", "ev-loans-vs-bonds"]
   },
   "syllabus": {
     "ev-b-1": [

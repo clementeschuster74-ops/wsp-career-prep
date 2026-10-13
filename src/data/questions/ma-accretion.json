@@ -11,6 +11,13 @@
       "Combine, add synergies, new D&A, financing costs, all tax-effected",
       "Pro forma NI ÷ pro forma shares vs. standalone EPS"
     ],
+    "framework": [
+      "Start with the two standalone income statement projections.",
+      "Set the purchase price and the funding mix, and work out the cost of each source: foregone interest, new interest, new shares.",
+      "Combine the income statements and layer in synergies, new D&A and financing effects, all tax-effected.",
+      "Close by dividing pro forma net income by pro forma shares and comparing with standalone EPS."
+    ],
+    "coachTip": "Land on the EPS comparison, since that is the output the whole model builds to. Saying that every adjustment is tax-effected is the detail that shows you have built one.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +32,7 @@
       "Dilutive: pro forma EPS below standalone EPS",
       "Watch out: accretion doesn't mean value creation (returns vs. cost of capital)"
     ],
+    "coachTip": "Define it against the acquirer's standalone EPS, not the target's. Adding that accretion is not the same as value creation shows you know the metric's limits.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +47,13 @@
       "High P/E means expensive currency buying cheaper earnings",
       "Watch out: ignores synergies, fees, new D&A, tax differences"
     ],
+    "framework": [
+      "Give the rule first: compare the acquirer's P/E with the P/E it pays for the target.",
+      "State the direction: a higher acquirer P/E means accretive before synergies.",
+      "Explain the intuition: expensive currency buys cheaper earnings.",
+      "Close with what the shortcut ignores: synergies, fees, new D&A and tax differences."
+    ],
+    "coachTip": "Be precise that it is the P/E paid for the target, based on the purchase price, not the target's trading P/E. Many candidates miss that the premium is baked in.",
     "difficulty": "medium"
   },
   {
@@ -53,6 +68,13 @@
       "Pro forma EPS = $120 ÷ 57.5 ≈ $2.09, ~4% accretive",
       "Consistent with 20x acquirer P/E above 15x paid"
     ],
+    "framework": [
+      "Set up the numbers: acquirer EPS and share price, target earnings and purchase price.",
+      "Calculate new shares issued and pro forma net income.",
+      "Divide to get pro forma EPS and the percentage accretion.",
+      "Check the result against the P/E comparison."
+    ],
+    "coachTip": "Say each formula before the number so the interviewer can follow you. Ending with the P/E sanity check shows you understand why the answer came out accretive.",
     "difficulty": "medium"
   },
   {
@@ -67,6 +89,13 @@
       "Shares unchanged at 50: EPS $2.22, ~11% accretive",
       "Target earnings yield 6.7% beats 3% after-tax cash yield"
     ],
+    "framework": [
+      "Set up the acquirer's EPS, the cash price, the interest rate on cash and the tax rate.",
+      "Calculate the after-tax foregone interest and subtract it from combined net income.",
+      "Divide by the unchanged share count to get pro forma EPS and the accretion.",
+      "Explain why: the target's earnings yield beats the after-tax yield on cash."
+    ],
+    "coachTip": "Point out that the share count does not change in a cash deal. Remembering to tax-effect the foregone interest is where most people slip.",
     "difficulty": "medium"
   },
   {
@@ -81,6 +110,12 @@
       "E.g. $20 × 1.3 = $26 × 10m shares = $260m equity",
       "Add net debt ($40m) for implied EV of $300m"
     ],
+    "framework": [
+      "Start with the unaffected share price and apply the premium to get the offer price.",
+      "Multiply by diluted shares, using the treasury stock method at the offer price, to get equity value.",
+      "Add net debt and other claims to reach implied enterprise value."
+    ],
+    "coachTip": "Say \"treasury stock method at the offer price\" explicitly. Using the current price understates dilution, and interviewers listen for that detail.",
     "difficulty": "easy"
   },
   {
@@ -95,6 +130,12 @@
       "Depends on accounting choices like intangible amortization",
       "Ignores leverage risk and return vs. cost of capital"
     ],
+    "framework": [
+      "Explain why EPS matters: it is simple, widely watched, and dilution can pressure the stock.",
+      "List the limitations: no cost of equity or time value, accounting-driven, ignores leverage risk.",
+      "Close with the real test: return on the price versus the cost of capital."
+    ],
+    "coachTip": "Give both halves. Bankers use EPS for a reason, so dismissing it sounds naive, but stopping at the reasons without the limits sounds uncritical.",
     "difficulty": "medium"
   },
   {
@@ -109,6 +150,12 @@
       "Return on total price can still be below WACC",
       "Also accretion from risky leverage or high-P/E buying weak earnings"
     ],
+    "framework": [
+      "Answer yes and say accretion only means EPS goes up.",
+      "Give the cheap-financing example: a target yield above the after-tax rate but a return below WACC.",
+      "Add the other routes: risky leverage or a high-P/E buyer buying weak earnings."
+    ],
+    "coachTip": "Anchor the answer in return on the total price versus WACC. That comparison is what turns a yes into an explanation.",
     "difficulty": "medium"
   },
   {
@@ -123,6 +170,12 @@
       "Shortfall $6.67 after tax vs. $120",
       "Gross up: $6.67 ÷ (1 − 25%) ≈ $8.9 pre-tax"
     ],
+    "framework": [
+      "State the approach: find the net income needed to hold standalone EPS.",
+      "Calculate new shares, total pro forma shares and the required net income.",
+      "Find the after-tax shortfall and gross it up for tax to get pre-tax synergies."
+    ],
+    "coachTip": "The step people forget is the tax gross-up. Synergies are quoted pre-tax, so dividing the shortfall by one minus the tax rate is what gets you the right answer.",
     "difficulty": "hard"
   },
   {
@@ -137,6 +190,12 @@
       "Cost of each source: cash yield, debt rate, new shares",
       "Deal adjustments: synergies, new D&A, financing fees, tax rate"
     ],
+    "framework": [
+      "Start with the inputs for both companies: projected net income, acquirer shares and price.",
+      "Add the deal terms: purchase price, funding mix and the cost of each source.",
+      "Finish with the deal adjustments: synergies, new D&A, financing fee amortization and the tax rate."
+    ],
+    "coachTip": "Group the inputs into buckets rather than listing them at random. It shows you know how the model is built, not just what goes in it.",
     "difficulty": "easy"
   },
   {
@@ -151,6 +210,13 @@
       "Change-of-control may accelerate unvested options and RSUs",
       "Test convertibles at the offer price: convert or treat as debt"
     ],
+    "framework": [
+      "Lead with the method: treasury stock method at the offer price.",
+      "Explain why a higher offer price brings more options into the money.",
+      "Add the plan terms: change-of-control acceleration of unvested options and RSUs.",
+      "Close with convertibles: test whether they convert at the offer price."
+    ],
+    "coachTip": "The offer price, not the current price, is the point to lead with. Mentioning accelerated vesting on change of control separates you from a textbook answer.",
     "difficulty": "hard"
   },
   {
@@ -165,6 +231,13 @@
       "E.g. 40% of EBITDA but 30% ownership: target underpaid",
       "Watch out: ignores synergies, growth, and capital structure"
     ],
+    "framework": [
+      "Define it: compare each side's contribution with its pro forma ownership.",
+      "Name the metrics: revenue, EBITDA, net income and equity value.",
+      "Give a quick example of a mismatch and what it implies.",
+      "Close with when it is used and what it ignores."
+    ],
+    "coachTip": "A short numeric example, like 40% of EBITDA for 30% of the shares, makes the idea click. Tie it to negotiating the exchange ratio in stock deals.",
     "difficulty": "easy"
   },
   {
@@ -179,6 +252,12 @@
       "Focus on multi-year accretion as target turns profitable",
       "Use other metrics: EBITDA, cash flow per share, strategic case"
     ],
+    "framework": [
+      "Say it is almost always dilutive near term, and why.",
+      "Note that the P/E shortcut breaks down because the target's P/E is meaningless.",
+      "Close with what bankers look at instead: multi-year accretion, other metrics and the strategic case."
+    ],
+    "coachTip": "Do not stop at \"it's dilutive.\" The strong answer explains how bankers still make the case, through later-year accretion and metrics like EBITDA or cash flow per share.",
     "difficulty": "medium"
   },
   {
@@ -193,6 +272,7 @@
       "Matters for governance and contribution analysis",
       "Determines how synergy benefits are shared"
     ],
+    "coachTip": "Divide by total pro forma shares, not the acquirer's existing shares. A quick example and a line on why ownership matters, such as governance and sharing synergies, rounds it out.",
     "difficulty": "easy"
   },
   {
@@ -207,6 +287,12 @@
       "Debt paydown reduces interest expense",
       "Front-loaded purchase accounting: inventory, short-lived intangibles"
     ],
+    "framework": [
+      "Frame it as effects that fade or build over time.",
+      "Walk through them: synergies phasing in, faster target growth, debt paydown, front-loaded purchase accounting.",
+      "Close with why models show several years, not just year one."
+    ],
+    "coachTip": "Give at least three distinct drivers. Integration costs hitting early while synergies phase in is the one interviewers expect first.",
     "difficulty": "medium"
   },
   {
@@ -221,6 +307,7 @@
       "Cash EPS adds back deal amortization after tax",
       "Many serial acquirers guide to cash or adjusted EPS"
     ],
+    "coachTip": "Name the specific item: amortization of acquired intangibles, added back after tax. Noting that serial acquirers guide to cash EPS explains why bankers show both.",
     "difficulty": "medium"
   },
   {
@@ -235,6 +322,12 @@
       "Target holders share risk and upside; tax deferral in a reorganization",
       "Cost: ownership dilution and a possible overvaluation signal"
     ],
+    "framework": [
+      "Give the funding reason first: not enough cash or debt capacity.",
+      "Add the valuation and risk reasons: rich share price, sharing risk, tax deferral for sellers.",
+      "Close with the cost: ownership dilution and a possible overvaluation signal."
+    ],
+    "coachTip": "Finish with the downside. Naming the overvaluation signal shows you see how the market reads a stock deal, not just why the acquirer chooses it.",
     "difficulty": "easy"
   },
   {
@@ -249,6 +342,12 @@
       "Stock: earnings yield = 1 ÷ P/E",
       "Target earnings yield above weighted cost: accretive before synergies"
     ],
+    "framework": [
+      "Give the cost of each source: cash and debt as after-tax interest, stock as the earnings yield.",
+      "Explain how to weight them by the funding mix.",
+      "Compare the weighted cost with the target's earnings yield to call accretion."
+    ],
+    "coachTip": "Remember that the cost of stock is 1 / P/E, the earnings yield. Comparing the weighted cost with the target's yield ties it straight to accretion.",
     "difficulty": "medium"
   },
   {
@@ -263,6 +362,12 @@
       "Debt costs more but interest is tax-deductible",
       "Watch out: order can flip if the acquirer's P/E is very high"
     ],
+    "framework": [
+      "Give the order: cash, then debt, then stock.",
+      "Explain each in a line: cash earns little, debt is tax-deductible, stock costs the earnings yield.",
+      "Close with the exception: a very high P/E can flip the order."
+    ],
+    "coachTip": "Ending with when the order flips shows real understanding. A high-P/E acquirer can have an earnings yield below its after-tax cost of debt.",
     "difficulty": "medium"
   },
   {
@@ -277,6 +382,7 @@
       "E.g. $26 ÷ $40 = 0.65",
       "Ratio × target diluted shares = new shares issued"
     ],
+    "coachTip": "Give the formula and a quick example, then add that the ratio times target diluted shares gives new shares issued. That last step links it to the dilution math.",
     "difficulty": "easy"
   },
   {
@@ -291,6 +397,12 @@
       "Floating: fixed value, share count adjusts at closing",
       "Fixed puts price risk on target; floating puts dilution risk on acquirer"
     ],
+    "framework": [
+      "Define fixed: set shares per target share, so ownership is locked and value moves.",
+      "Define floating: set value per share, so the share count moves.",
+      "Close with who bears which risk."
+    ],
+    "coachTip": "End on the risk split: fixed puts price risk on the target, floating puts dilution risk on the acquirer. That one line is what the interviewer wants.",
     "difficulty": "medium"
   },
   {
@@ -305,6 +417,13 @@
       "Floating ratio: caps and floors shares, protecting the acquirer",
       "Shares market risk; may include walk-away rights"
     ],
+    "framework": [
+      "Define a collar: a limit on how much value or share count can move before closing.",
+      "Explain the fixed-ratio version and who it protects.",
+      "Explain the floating-ratio version and who it protects.",
+      "Close with the purpose: sharing market risk, sometimes with walk-away rights."
+    ],
+    "coachTip": "Tie each type of collar to the side it protects. Mixing up which party benefits is the common mistake.",
     "difficulty": "hard"
   },
   {
@@ -319,6 +438,12 @@
       "Stock appeals for upside, synergies, or tax deferral",
       "Large holders worry about liquidity and lock-ups"
     ],
+    "framework": [
+      "Answer that most sellers prefer cash, because it is certain and immediate.",
+      "Explain when stock appeals: upside, synergies or tax deferral.",
+      "Close with the concerns large holders have about liquidity and lock-ups."
+    ],
+    "coachTip": "Commit to cash as the default, then give the conditions that flip it. Mentioning tax deferral in a qualifying reorganization adds depth.",
     "difficulty": "easy"
   },
   {
@@ -333,6 +458,13 @@
       "Mixed deals: cash portion (boot) taxed, stock deferred",
       "Tax status can drive seller preference between bids"
     ],
+    "framework": [
+      "Start with cash: taxable now as a capital gain.",
+      "Then stock: deferred in a qualifying reorganization, with basis carrying over.",
+      "Then mixed deals: the cash boot is taxed, the stock is deferred.",
+      "Close with how this drives seller preference."
+    ],
+    "coachTip": "Use the term \"boot\" for the cash portion in a mixed deal. It is a small detail that signals you know how these deals are actually structured.",
     "difficulty": "medium"
   },
   {
@@ -347,6 +479,13 @@
       "Pro forma EPS = $113.25 ÷ 53.75 ≈ $2.11, ~5% accretive",
       "Check: 4.75% weighted cost below 6.7% target earnings yield"
     ],
+    "framework": [
+      "Set up the numbers and split the price into debt and stock halves.",
+      "Calculate after-tax interest on the debt half and new shares on the stock half.",
+      "Combine into pro forma net income and shares to get EPS and accretion.",
+      "Check with the weighted cost of funding versus the target's earnings yield."
+    ],
+    "coachTip": "Handle each half separately before combining. The weighted-cost check at the end is what confirms your math and shows you see the shortcut.",
     "difficulty": "hard"
   },
   {
@@ -361,6 +500,12 @@
       "Acquirers react worse to stock deals than cash deals",
       "Weaker signal when stock is the only option for a huge deal"
     ],
+    "framework": [
+      "Give the two signals: shares may be overvalued and confidence in the deal is lower.",
+      "Add the evidence: acquirers' stocks react worse to stock deals.",
+      "Close with when the signal is weaker: very large deals."
+    ],
+    "coachTip": "Contrast it with cash, which signals confidence. Adding that the signal weakens for huge deals shows judgment rather than a rule recited.",
     "difficulty": "medium"
   },
   {
@@ -375,6 +520,13 @@
       "Show pro forma debt/EBITDA and interest coverage",
       "Raises financial risk and cost of equity, which EPS ignores"
     ],
+    "framework": [
+      "Name the direct effects: higher leverage and interest expense.",
+      "List the consequences: ratings, borrowing costs, covenants and flexibility.",
+      "Say what the model should show: pro forma debt/EBITDA and interest coverage.",
+      "Close with the cost of equity effect EPS misses."
+    ],
+    "coachTip": "Mention the credit metrics by name, debt/EBITDA and interest coverage. It shows you think about the deal the way rating agencies and lenders will.",
     "difficulty": "medium"
   },
   {
@@ -389,6 +541,7 @@
       "Avoids financing fees, new leverage, and financing risk",
       "Watch out: minimum cash needs and trapped overseas cash"
     ],
+    "coachTip": "Say it is the cheapest source, then add the real-world catch: minimum operating cash and trapped overseas cash mean reported cash overstates what is available.",
     "difficulty": "easy"
   },
   {
@@ -403,6 +556,12 @@
       "Ownership split and dilution unchanged",
       "Vote risk and renegotiation, hence collars or walk-away rights"
     ],
+    "framework": [
+      "State what stays fixed: the number of shares, the ownership split and dilution.",
+      "State what changes: value to target holders falls about 20% and the premium shrinks.",
+      "Close with the consequences: vote risk, renegotiation, and why targets seek collars."
+    ],
+    "coachTip": "Separate what changes from what doesn't. Many candidates wrongly say the acquirer's dilution changes, when only the value to target holders moves.",
     "difficulty": "medium"
   },
   {
@@ -417,6 +576,7 @@
       "Premium vs. unaffected: $8 ÷ $32 = 25%",
       "In a fixed-ratio deal, the premium moves daily"
     ],
+    "coachTip": "Give the multiplication, then the premium against the unaffected price. Noting that the premium moves daily in a fixed-ratio deal shows you understand the mechanics.",
     "difficulty": "easy"
   },
   {
@@ -431,6 +591,12 @@
       "Cost of equity usually above earnings yield for growers",
       "So stock deals can look accretive yet destroy value"
     ],
+    "framework": [
+      "Explain why the model uses earnings yield: it measures EPS impact.",
+      "Say the true economic cost is the cost of equity from CAPM, usually higher.",
+      "Close with the consequence: stock deals can look accretive yet destroy value."
+    ],
+    "coachTip": "The distinction is accounting cost versus economic cost. Say that plainly and link it to accretive deals that destroy value.",
     "difficulty": "hard"
   },
   {
@@ -445,6 +611,12 @@
       "Stock: target holders share upside and downside by ownership",
       "Stock common when valuations are uncertain"
     ],
+    "framework": [
+      "Describe cash: acquirer holders bear all the risk, target holders take a fixed amount.",
+      "Describe stock: target holders share upside and downside by ownership.",
+      "Close with when stock is used for that reason."
+    ],
+    "coachTip": "Frame it as who owns the outcome after closing. Ending with stock being common when valuations are uncertain shows why the risk split matters.",
     "difficulty": "medium"
   },
   {
@@ -459,6 +631,13 @@
       "Eliminate target equity and old goodwill; record new goodwill",
       "Reflect funding (cash, debt, new shares) and deal fees"
     ],
+    "framework": [
+      "Start by adding the two balance sheets together.",
+      "Make the fair value adjustments: write-ups, new intangibles and the DTLs they create.",
+      "Eliminate target equity and old goodwill, then record new goodwill.",
+      "Close with the funding entries and deal fees."
+    ],
+    "coachTip": "Remember the DTL from write-ups and the elimination of the target's old goodwill. Those two items separate a complete answer from a rough one.",
     "difficulty": "medium"
   },
   {
@@ -473,6 +652,12 @@
       "Represents workforce, synergies, going-concern value",
       "Not amortized under U.S. GAAP; tested for impairment annually"
     ],
+    "framework": [
+      "Define goodwill: purchase price minus the fair value of identifiable net assets.",
+      "Say what it represents: workforce, synergies and going-concern value.",
+      "Close with the accounting: not amortized under U.S. GAAP, tested for impairment annually."
+    ],
+    "coachTip": "Be precise that net assets are measured after write-ups and identified intangibles. Using book value is the common shortcut that gets marked down.",
     "difficulty": "easy"
   },
   {
@@ -487,6 +672,13 @@
       "Net assets = $200 + $150 − $37.5 = $312.5",
       "Goodwill = $500 − $312.5 = $187.5"
     ],
+    "framework": [
+      "Calculate total write-ups from PP&E and new intangibles.",
+      "Calculate the DTL on those write-ups.",
+      "Adjust book equity to get the fair value of net assets.",
+      "Subtract from the purchase price to get goodwill."
+    ],
+    "coachTip": "Do not forget the DTL. It reduces net assets, which increases goodwill, and leaving it out is the most common error on this question.",
     "difficulty": "medium"
   },
   {
@@ -501,6 +693,12 @@
       "$18.75 after 25% tax",
       "Goodwill isn't amortized, so less EPS hit if allocated there"
     ],
+    "framework": [
+      "State the effect: write-ups raise D&A, which lowers pre-tax income and EPS.",
+      "Run the example: annual D&A from each write-up, then after tax.",
+      "Close with why goodwill allocation matters for EPS."
+    ],
+    "coachTip": "Divide each write-up by its own useful life. Ending on goodwill not being amortized explains why allocation choices change EPS.",
     "difficulty": "medium"
   },
   {
@@ -515,6 +713,12 @@
       "Financing fees: capitalized, amortized as interest over the loan",
       "Equity issuance fees reduce proceeds in APIC"
     ],
+    "framework": [
+      "Start with advisory, legal and accounting fees: expensed and excluded from pro forma EPS.",
+      "Contrast financing fees: capitalized and amortized as interest.",
+      "Close with equity issuance fees reducing APIC."
+    ],
+    "coachTip": "The point is that three kinds of fees get three treatments. Most candidates lump them together, so separating them is what earns credit.",
     "difficulty": "medium"
   },
   {
@@ -529,6 +733,12 @@
       "Generally not tax-deductible",
       "Often an admission of overpaying or underperformance"
     ],
+    "framework": [
+      "Define it: a write-down when fair value falls below carrying value.",
+      "Explain the statements: a non-cash expense that reduces goodwill and equity.",
+      "Close with what it means: often an admission of overpaying."
+    ],
+    "coachTip": "Explain what it signals, not just the accounting. Saying it usually means the buyer overpaid or the business underperformed is what makes the answer complete.",
     "difficulty": "easy"
   },
   {
@@ -543,6 +753,13 @@
       "Remaining gap: immediate gain on the income statement",
       "Usually in distressed or forced sales"
     ],
+    "framework": [
+      "Name it: a bargain purchase, or negative goodwill.",
+      "Say the acquirer must first reassess its fair value measurements.",
+      "Explain the treatment: an immediate gain on the income statement.",
+      "Close with when it happens: distressed or forced sales."
+    ],
+    "coachTip": "Mention the reassessment step before recording a gain. It shows you know accountants treat a true bargain as rare.",
     "difficulty": "hard"
   },
   {
@@ -557,6 +774,7 @@
       "All identifiable assets are restated; excess becomes new goodwill",
       "Keeping old goodwill would double count"
     ],
+    "coachTip": "Lead with double counting. The old goodwill reflects the target's past deals, and the new deal recalculates goodwill from scratch, so keeping both would count it twice.",
     "difficulty": "medium"
   },
   {
@@ -571,6 +789,7 @@
       "Replaced by the purchase price and resulting goodwill",
       "Combined equity = acquirer equity + new shares − expensed costs"
     ],
+    "coachTip": "Start with \"because the acquirer bought it.\" Then explain that combined equity is acquirer equity plus new shares minus expensed costs, which shows you can follow it through.",
     "difficulty": "easy"
   },
   {
@@ -585,6 +804,12 @@
       "Most amortized; some trade names indefinite-lived",
       "Goodwill is the residual, not amortized, impairment-tested only"
     ],
+    "framework": [
+      "Define other intangibles as identifiable, with examples.",
+      "Explain their treatment: valued individually, mostly amortized, some indefinite-lived.",
+      "Contrast goodwill: the residual, not amortized, only impairment-tested."
+    ],
+    "coachTip": "Use the word \"identifiable\" and the separable or contractual test. Calling goodwill the residual makes the contrast clear.",
     "difficulty": "easy"
   },
   {
@@ -599,6 +824,13 @@
       "Foregone interest, new interest, fee amortization, refinanced debt savings",
       "Tax-effect each, subtract NCI, divide by pro forma diluted shares"
     ],
+    "framework": [
+      "Start by adding the two income statements.",
+      "List the operating adjustments: synergies and new D&A from write-ups.",
+      "List the financing adjustments: foregone interest, new interest, fee amortization, refinancing savings.",
+      "Close with tax-effecting, subtracting NCI and dividing by pro forma shares."
+    ],
+    "coachTip": "Split the adjustments into operating and financing groups. It makes a long list easy to follow and shows how the model is organized.",
     "difficulty": "medium"
   },
   {
@@ -613,6 +845,13 @@
       "Refinancing adds to total cash needed; cheap portable debt may be assumed",
       "Debt is part of the true cost: EV is the right measure"
     ],
+    "framework": [
+      "Say it depends on the debt's terms and the buyer's plans.",
+      "Explain change-of-control provisions and refinancing at closing.",
+      "Note when cheap, portable debt is assumed instead.",
+      "Close with why enterprise value is the right measure of price."
+    ],
+    "coachTip": "Mention change-of-control clauses by name. Linking the target's debt to enterprise value as the true price is the insight interviewers look for.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +866,12 @@
       "Recognize identifiable intangibles and deferred taxes",
       "Residual becomes goodwill; finalized after closing"
     ],
+    "framework": [
+      "Define it: assigning the consideration to assets and liabilities at fair value.",
+      "Walk through the steps: revalue tangibles, recognize intangibles, record deferred taxes.",
+      "Close with goodwill as the residual, finalized after closing."
+    ],
+    "coachTip": "Present it as a sequence that ends in goodwill. Mentioning that it is finalized after closing with valuation specialists shows real-world awareness.",
     "difficulty": "easy"
   },
   {
@@ -641,6 +886,12 @@
       "Goodwill typically calculated on the full company",
       "Subtract 30% of target NI as NCI before acquirer EPS"
     ],
+    "framework": [
+      "State the rule: over 50% means consolidating 100% of the target.",
+      "Explain the 30% not owned: noncontrolling interest in equity at fair value.",
+      "Close with the income statement: subtract NCI's share before EPS."
+    ],
+    "coachTip": "The point that trips people up is consolidating 100% despite owning 70%. Say that first, then explain how NCI backs out the part not owned.",
     "difficulty": "hard"
   },
   {
@@ -655,6 +906,12 @@
       "Share of income as one line on the income statement",
       "No consolidation or goodwill line; control over 50% triggers purchase accounting"
     ],
+    "framework": [
+      "Name the method: the equity method for 20-50% with significant influence.",
+      "Explain the mechanics: one asset, plus share of income, minus dividends.",
+      "Contrast with control above 50%: full consolidation and purchase accounting."
+    ],
+    "coachTip": "Make the contrast explicit: one line on each statement versus full consolidation. Noting that any premium sits inside the investment balance adds precision.",
     "difficulty": "hard"
   },
   {
@@ -669,6 +926,13 @@
       "BS: cash and retained earnings each down $7.50",
       "Watch out: many deal fees aren't fully deductible"
     ],
+    "framework": [
+      "Start on the income statement: the expense and its after-tax effect on net income.",
+      "Move to the cash flow statement: cash falls by the after-tax amount.",
+      "Finish on the balance sheet: cash and retained earnings both fall.",
+      "Add the caveat that many deal fees are not fully deductible."
+    ],
+    "coachTip": "Walk the three statements in order and make sure the balance sheet balances. The deductibility caveat shows you know real deal fees differ from the textbook.",
     "difficulty": "easy"
   },
   {
@@ -683,6 +947,13 @@
       "Cost synergies more reliable: within management's control",
       "Revenue synergies depend on customers; often discounted or excluded"
     ],
+    "framework": [
+      "Define cost synergies with examples.",
+      "Define revenue synergies with examples.",
+      "Answer which is more reliable and why.",
+      "Close with how investors treat revenue synergies."
+    ],
+    "coachTip": "Give a clear answer: cost synergies, because they are within management's control. Adding that revenue synergies are often discounted or excluded shows market awareness.",
     "difficulty": "easy"
   },
   {
@@ -697,6 +968,7 @@
       "Better supplier pricing from combined purchasing",
       "Remove duplicate public company costs; one to three years to realize"
     ],
+    "coachTip": "Group examples by type: overhead, facilities, purchasing and public company costs. Adding the one-to-three-year timeline shows you know they are not instant.",
     "difficulty": "easy"
   },
   {
@@ -711,6 +983,7 @@
       "Bundling, new combined offerings, better pricing",
       "Watch out: overlapping customers may move business elsewhere"
     ],
+    "coachTip": "Give a few concrete examples, then name the risk: overlapping customers may move business elsewhere. That caveat shows you understand why revenue synergies are discounted.",
     "difficulty": "easy"
   },
   {
@@ -725,6 +998,13 @@
       "Discount; higher rate for revenue synergies",
       "Shortcut: $50m run-rate × 10x ≈ $500m; compare with premium"
     ],
+    "framework": [
+      "Project after-tax synergies with a realistic phase-in.",
+      "Subtract integration costs and discount, using a higher rate for revenue synergies.",
+      "Give the multiple shortcut as a quick check.",
+      "Close by comparing the value with the premium paid."
+    ],
+    "coachTip": "End by comparing synergy value with the premium. That turns a valuation exercise into a judgment on whether the price makes sense.",
     "difficulty": "medium"
   },
   {
@@ -739,6 +1019,12 @@
       "Model both timing and costs",
       "Watch out: ignoring them overstates early accretion"
     ],
+    "framework": [
+      "Explain phase-in with typical percentages.",
+      "Explain integration costs and their typical size.",
+      "Close with the modeling point: ignoring both overstates early accretion."
+    ],
+    "coachTip": "Give rough numbers, like 25-50% in year one and costs near one year of run-rate synergies. Specifics make the answer credible.",
     "difficulty": "medium"
   },
   {
@@ -753,6 +1039,12 @@
       "Support with precedent premiums and multiples",
       "Also DCF above the offer, scarcity, defensive value"
     ],
+    "framework": [
+      "Give the core argument: achievable synergy value must exceed the premium.",
+      "Show it with a quick example of value kept by the acquirer.",
+      "Add the supporting evidence: precedent premiums, DCF and strategic value."
+    ],
+    "coachTip": "Lead with synergies versus premium, not with precedents. Precedents support the price, but the synergy math is what justifies it to the acquirer's shareholders.",
     "difficulty": "medium"
   },
   {
@@ -767,6 +1059,7 @@
       "Backed by comps, precedents, DCF, premiums paid",
       "Watch out: says price is in a fair range, not the best"
     ],
+    "coachTip": "Say who it is addressed to and the phrase \"from a financial point of view.\" Adding that it only says the price is fair, not the best available, is the detail that stands out.",
     "difficulty": "easy"
   },
   {
@@ -781,6 +1074,12 @@
       "Valuation ranges wide enough to cover almost any price",
       "Fix: second independent bank on a flat fee"
     ],
+    "framework": [
+      "Lead with the conflict of interest from success fees.",
+      "Add the reliance on management projections and wide ranges.",
+      "Close with the fix: a second independent bank on a flat fee."
+    ],
+    "coachTip": "Name the conflict first and the fix last. Offering the independent second opinion shows you know how boards respond to the criticism.",
     "difficulty": "medium"
   },
   {
@@ -795,6 +1094,7 @@
       "Required antitrust divestitures, higher pay/system costs, cannibalization",
       "Net against synergies; a common reason deals underdeliver"
     ],
+    "coachTip": "Give a few specific examples, like lost customers or antitrust divestitures, then say they should be netted against synergies. That makes it a modeling point, not just a definition.",
     "difficulty": "medium"
   },
   {
@@ -809,6 +1109,12 @@
       "Acquirers bid well below to keep synergy value",
       "Auctions push toward the ceiling: winner's curse"
     ],
+    "framework": [
+      "State the ceiling: standalone value plus PV of unique synergies, net of costs.",
+      "Explain that paying the ceiling gives all value to target holders.",
+      "Close with what happens in real bids: bidding below the ceiling, and the winner's curse in auctions."
+    ],
+    "coachTip": "Use the word \"unique\": only synergies this buyer can capture belong in its ceiling. Ending on the winner's curse shows you see how auctions play out.",
     "difficulty": "hard"
   },
   {
@@ -823,6 +1129,13 @@
       "Acquirer keeps synergy value above the premium paid",
       "Stock deals share post-close synergies; cash leaves them with acquirer"
     ],
+    "framework": [
+      "Say it depends on bargaining power.",
+      "Explain that target holders often capture most through the premium.",
+      "Contrast stock and cash deals on post-closing synergies.",
+      "Close with what announcement reactions show."
+    ],
+    "coachTip": "Separate the premium at signing from post-closing sharing in stock deals. Citing the typical market reaction gives evidence, not just theory.",
     "difficulty": "hard"
   },
   {
@@ -837,6 +1150,12 @@
       "With $30m synergies: $1.2bn ÷ $130m ≈ 9.2x",
       "Watch out: assumes synergies realized and ignores integration costs"
     ],
+    "framework": [
+      "Say bankers show the multiple before and after synergies.",
+      "Walk through the example: headline multiple, then synergy-adjusted.",
+      "Close with the caveat: it assumes synergies are realized and ignores integration costs."
+    ],
+    "coachTip": "Do the division out loud, then give the caveat. Showing why the adjusted multiple flatters the price is what earns credit.",
     "difficulty": "medium"
   },
   {
@@ -851,6 +1170,12 @@
       "Premiums paid; sometimes LBO or 52-week range",
       "Stock deals: contribution analysis and accretion/dilution"
     ],
+    "framework": [
+      "Name the football field as the summary.",
+      "List the analyses: comps, precedents, DCF, premiums paid, sometimes LBO or 52-week range.",
+      "Close with the extras for stock deals: contribution analysis and accretion/dilution."
+    ],
+    "coachTip": "Mention that the DCF uses management projections and that the bank shows where the offer falls. Those details show you know how the opinion is built.",
     "difficulty": "medium"
   },
   {
@@ -865,6 +1190,12 @@
       "Synergies are what it's worth to this buyer, with execution risk",
       "Bid standalone plus only a portion of synergies"
     ],
+    "framework": [
+      "Answer: value it both ways.",
+      "Explain what standalone value and synergy value each tell the buyer.",
+      "Close with the bidding discipline: standalone plus only a portion of synergies."
+    ],
+    "coachTip": "The point is not paying the seller for value only the buyer creates. Ending on bidding standalone plus part of the synergies shows discipline.",
     "difficulty": "easy"
   },
   {
@@ -879,6 +1210,12 @@
       "Use the phased-in amount, not full run-rate",
       "Watch out: apply a margin to revenue synergies, don't add revenue"
     ],
+    "framework": [
+      "Add synergies to pre-tax income and tax-effect them.",
+      "Use the phased-in amount for each year.",
+      "Close with the traps: integration costs separately, and margin on revenue synergies."
+    ],
+    "coachTip": "Mention applying a margin to revenue synergies. Adding the revenue itself to net income is a common error, and catching it signals care.",
     "difficulty": "easy"
   },
   {
@@ -893,6 +1230,12 @@
       "Often achievable without a merger or offset by risk",
       "Diversification doesn't lower cost of equity; Section 382 limits NOLs"
     ],
+    "framework": [
+      "Define financial synergies with examples.",
+      "Explain the skepticism: achievable without a merger, offset by risk.",
+      "Close with diversification and Section 382 limits."
+    ],
+    "coachTip": "The strongest point is that diversification does not lower the cost of equity for diversified investors. Say it plainly, since it is the classic reason these are discounted.",
     "difficulty": "hard"
   },
   {
@@ -907,6 +1250,13 @@
       "Some may expire unused",
       "Asset deal: NOLs stay with the seller"
     ],
+    "framework": [
+      "Start with stock deals: NOLs stay with the target.",
+      "Explain the Section 382 cap and how it is calculated.",
+      "Contrast asset deals: NOLs stay with the seller.",
+      "Close with why NOLs are worth less than face value."
+    ],
+    "coachTip": "Give the Section 382 formula, equity value times the long-term tax-exempt rate. Concluding that NOLs are worth less than face value shows you see the valuation impact.",
     "difficulty": "medium"
   },
   {
@@ -921,6 +1271,12 @@
       "$100m of NOLs takes ~7 years; expiring ones are lost",
       "Tax savings $3.75m a year at 25%; value is the PV"
     ],
+    "framework": [
+      "Give the formula: equity purchase price times the long-term tax-exempt rate.",
+      "Calculate the annual limit and how long the NOLs take to use.",
+      "Close with valuing them as the present value of the tax savings."
+    ],
+    "coachTip": "Do not stop at the annual limit. Converting it into annual tax savings and valuing them as a present value is what makes the answer complete.",
     "difficulty": "hard"
   },
   {
@@ -935,6 +1291,13 @@
       "DTL = write-up × tax rate",
       "No DTL in an asset deal or 338(h)(10): tax basis steps up"
     ],
+    "framework": [
+      "Explain the mismatch: book basis is written up but tax basis is unchanged in a stock deal.",
+      "Show the consequence: higher cash taxes than book tax expense.",
+      "Give the formula: write-up times tax rate.",
+      "Close with when no DTL is created: asset deals and 338(h)(10)."
+    ],
+    "coachTip": "Lead with book basis versus tax basis. Ending on asset deals and 338(h)(10) shows you know the DTL depends on deal structure.",
     "difficulty": "medium"
   },
   {
@@ -949,6 +1312,12 @@
       "Pays ~$2.50 more cash tax each year",
       "DTL falls $2.50 a year to zero after 10 years"
     ],
+    "framework": [
+      "Calculate the DTL at closing.",
+      "Show the annual gap between book and tax depreciation.",
+      "Explain how the extra cash tax unwinds the DTL each year to zero."
+    ],
+    "coachTip": "Follow the DTL all the way to zero. The unwind, not the initial calculation, is what the question is really testing.",
     "difficulty": "medium"
   },
   {
@@ -963,6 +1332,12 @@
       "Asset deal: basis steps up; tax-deductible D&A including goodwill",
       "Seller may pay more tax in an asset deal, especially C corps"
     ],
+    "framework": [
+      "Describe the stock deal: basis carries over, no step-up, NOLs stay.",
+      "Describe the asset deal: basis steps up, deductible D&A including goodwill.",
+      "Close with the seller's side: higher tax in an asset deal, especially for C corps."
+    ],
+    "coachTip": "Cover both sides of the table. Ending on why the seller resists an asset deal shows you understand the negotiation, not just the buyer's benefit.",
     "difficulty": "easy"
   },
   {
@@ -977,6 +1352,12 @@
       "Target must be a corporate subsidiary or an S corp; both agree",
       "Seller bears extra tax, so buyer often pays more"
     ],
+    "framework": [
+      "Define it: a stock purchase treated as an asset purchase for tax.",
+      "Explain the benefit: legal simplicity plus a basis step-up.",
+      "Close with eligibility, mutual consent and the seller's extra tax."
+    ],
+    "coachTip": "Say who can use it: a corporate subsidiary or an S corp, with both parties agreeing. Noting that buyers often pay more to compensate shows deal awareness.",
     "difficulty": "hard"
   },
   {
@@ -991,6 +1372,12 @@
       "Leave unknown liabilities like litigation with the seller",
       "Drawback: transferring assets, contracts, permits, consents"
     ],
+    "framework": [
+      "Give the tax reason: stepped-up basis and deductible D&A.",
+      "Give the liability reason: choosing which liabilities to assume.",
+      "Close with the drawback: transferring assets, contracts and consents."
+    ],
+    "coachTip": "Name both reasons with a concrete example of each: goodwill amortization that becomes tax-deductible, and litigation left behind with the seller. Ending on transfers and consents shows you see the cost of the structure.",
     "difficulty": "easy"
   },
   {
@@ -1005,6 +1392,13 @@
       "Stock sale: single capital gains tax and a clean exit",
       "Gap much smaller for S corps, so asset deals more common there"
     ],
+    "framework": [
+      "Name the issue: double taxation in a C corp asset sale.",
+      "Explain the two layers of tax versus one in a stock sale.",
+      "Add the clean exit benefit.",
+      "Close with why the gap is smaller for S corps."
+    ],
+    "coachTip": "Walk through the two layers of tax explicitly. Contrasting C corps with S corps shows you know the answer depends on entity type.",
     "difficulty": "medium"
   },
   {
@@ -1019,6 +1413,7 @@
       "U.S.: goodwill and intangibles amortized over 15 years for tax",
       "PV of savings can justify paying more for an asset deal"
     ],
+    "coachTip": "Explain why it is valuable in cash terms: higher tax D&A lowers cash taxes for years. Mentioning the 15-year U.S. tax amortization adds a specific detail.",
     "difficulty": "easy"
   },
   {
@@ -1033,6 +1428,13 @@
       "Write DTA down to usable NOLs, which increases goodwill",
       "Valuation allowance if taxable income is insufficient"
     ],
+    "framework": [
+      "Explain what the DTA represents: future tax savings from NOLs.",
+      "Show how Section 382 can make some NOLs expire unused.",
+      "Explain the write-down and its effect on goodwill.",
+      "Close with a possible valuation allowance."
+    ],
+    "coachTip": "Connect the dots to goodwill: a smaller DTA reduces net assets acquired, which increases goodwill. That link is what interviewers look for.",
     "difficulty": "hard"
   },
   {
@@ -1047,6 +1449,12 @@
       "Continuity of business enterprise and a valid business purpose",
       "Cash (boot) is taxable; the rest is deferred"
     ],
+    "framework": [
+      "Say it must qualify as a tax-free reorganization.",
+      "Name the requirements: continuity of interest, continuity of business enterprise and a business purpose.",
+      "Close with boot: cash is taxable and the rest is deferred."
+    ],
+    "coachTip": "Give a rough number for continuity of interest, around 40-50% or more in stock. That specific shows you know where mixed deals cross the line.",
     "difficulty": "hard"
   },
   {
@@ -1061,6 +1469,12 @@
       "Regular stock deal: not deductible, basis doesn't change",
       "Key reason buyers value asset deals more"
     ],
+    "framework": [
+      "Answer that it depends on the deal structure.",
+      "Explain asset deals and 338(h)(10): deductible over 15 years.",
+      "Contrast regular stock deals: not deductible because basis is unchanged."
+    ],
+    "coachTip": "Do not answer yes or no outright. Separating book from tax treatment and tying the answer to deal structure is what the interviewer is testing.",
     "difficulty": "medium"
   },
   {
@@ -1075,6 +1489,7 @@
       "The difference reduces the DTL until it's gone",
       "CFS: DTL decrease is a negative adjustment to CFO"
     ],
+    "coachTip": "Explain the mechanism: book D&A exceeds tax D&A, so cash taxes run above book tax. Adding the negative adjustment to cash from operations shows you can follow it to the cash flow statement.",
     "difficulty": "easy"
   },
   {
@@ -1089,6 +1504,7 @@
       "Multiply each by (1 − tax rate)",
       "Watch out: effective rate can be distorted by one-time items"
     ],
+    "coachTip": "Say marginal rate and explain why: these items change taxable income at the margin. Flagging that the effective rate can be distorted by one-time items is the detail that stands out.",
     "difficulty": "easy"
   },
   {
@@ -1103,6 +1519,12 @@
       "NOL DTAs may be cut for Section 382",
       "Asset deal: old deferred taxes eliminated with the new basis"
     ],
+    "framework": [
+      "Start with stock deals: existing deferred taxes carry over.",
+      "Add the remeasurement and new DTLs or DTAs from write-ups, and Section 382 cuts.",
+      "Contrast asset deals: old deferred taxes are eliminated with the new basis."
+    ],
+    "coachTip": "Anchor the answer in whether the tax basis changes. Once you say that, the stock versus asset treatment follows logically.",
     "difficulty": "hard"
   },
   {
@@ -1117,6 +1539,12 @@
       "Discount near the cost of equity: depends on profitability",
       "Watch out: value is well below face value × tax rate"
     ],
+    "framework": [
+      "Project usable NOLs each year using the 382 limit, expirations and taxable income.",
+      "Multiply by the tax rate to get annual savings.",
+      "Discount near the cost of equity and compare with face value."
+    ],
+    "coachTip": "Explain the discount rate: savings depend on profitability, so use something near the cost of equity. Concluding that value is well below face value shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -1131,6 +1559,7 @@
       "E.g. $100m at close plus up to $30m if EBITDA > $20m",
       "Common in private, fast-growing, or hard-to-value deals"
     ],
+    "coachTip": "Call it contingent consideration and give a quick example with a metric and time period. Noting where earnouts are common, private or hard-to-value deals, adds context.",
     "difficulty": "easy"
   },
   {
@@ -1145,6 +1574,12 @@
       "Shifts risk back to the seller",
       "Keeps founders and management motivated post-closing"
     ],
+    "framework": [
+      "Lead with the purpose: bridging a valuation gap.",
+      "Explain how it shifts the risk of projected growth back to the seller.",
+      "Close with the retention benefit for founders and management."
+    ],
+    "coachTip": "Frame it from both sides: the seller believes the projections, the buyer won't pay upfront for unproven growth. The earnout lets both be right.",
     "difficulty": "easy"
   },
   {
@@ -1159,6 +1594,13 @@
       "Harder integration: business run separately to measure",
       "Careful drafting reduces but doesn't eliminate problems"
     ],
+    "framework": [
+      "Lead with disputes: the buyer controls decisions that affect the targets.",
+      "Give both sides' suspicions.",
+      "Add the integration problem.",
+      "Close with drafting as a partial fix."
+    ],
+    "coachTip": "Explain why disputes arise, not just that they do. Saying the buyer controls pricing, investment and cost allocations after closing is the core of the answer.",
     "difficulty": "medium"
   },
   {
@@ -1173,6 +1615,12 @@
       "Remeasured each period; changes go through the income statement",
       "Watch out: outperformance creates an expense, making earnings volatile"
     ],
+    "framework": [
+      "Say it is recorded at fair value at closing as part of the price, increasing goodwill.",
+      "Explain remeasurement each period through the income statement.",
+      "Close with the counterintuitive result: outperformance creates an expense."
+    ],
+    "coachTip": "The counterintuitive point is that a business beating targets makes the acquirer record an expense. Saying that shows you understand the accounting, not just the definition.",
     "difficulty": "hard"
   },
   {
@@ -1187,6 +1635,12 @@
       "Show cash payments when due and how they're funded",
       "Run full, partial, and no-payout scenarios"
     ],
+    "framework": [
+      "Include the probability-weighted fair value in the price and goodwill as a contingent liability.",
+      "Show the cash payments when due and how they are funded.",
+      "Close with full, partial and no-payout scenarios."
+    ],
+    "coachTip": "Mention running scenarios and why: the payout is highest when the business does well, which also changes accretion. That link shows modeling judgment.",
     "difficulty": "medium"
   },
   {
@@ -1201,6 +1655,7 @@
       "Reduces cash and third-party financing the buyer needs",
       "Common in smaller private deals and LBOs; usually subordinated"
     ],
+    "coachTip": "Define it as the seller lending part of the price, then say why it helps: less cash and third-party debt needed. Noting it is usually subordinated shows you know its place in the capital structure.",
     "difficulty": "easy"
   },
   {
@@ -1215,6 +1670,12 @@
       "Seller earns interest; may get installment tax treatment",
       "Cost: credit risk and delayed cash"
     ],
+    "framework": [
+      "Give the deal reason: it fills a financing gap or supports a higher price.",
+      "Add the signaling benefit to buyers and lenders.",
+      "Close with the seller's trade-off: interest and tax timing versus credit risk and delayed cash."
+    ],
+    "coachTip": "Answer from the seller's point of view, which is what the question asks. The confidence signal to lenders is the point many candidates miss.",
     "difficulty": "medium"
   },
   {
@@ -1229,6 +1690,13 @@
       "Rate usually above senior debt for its junior position",
       "Can be offset against indemnification claims"
     ],
+    "framework": [
+      "Start with ranking: subordinated to senior debt, with intercreditor terms.",
+      "Cover terms: multi-year maturity and possible PIK interest.",
+      "Explain pricing relative to senior debt.",
+      "Close with the offset against indemnification claims."
+    ],
+    "coachTip": "Mention intercreditor terms and the indemnification offset. Those two details show you know how seller notes work in real deals.",
     "difficulty": "medium"
   },
   {
@@ -1243,6 +1711,7 @@
       "Above peg: buyer pays more; below: price reduced",
       "Ensures a normal working capital level, not a drained business"
     ],
+    "coachTip": "Say the price adjusts dollar for dollar against the peg, in both directions. Explaining that it stops the buyer receiving a drained business shows why it exists.",
     "difficulty": "easy"
   },
   {
@@ -1257,6 +1726,7 @@
       "Excludes cash, debt, and debt-like items",
       "Heavily negotiated: every dollar is a dollar of price"
     ],
+    "coachTip": "Give the usual basis, a trailing 12-month average of monthly balances, and say why: it smooths seasonality. Noting that every dollar of difference is a dollar of price explains the hard negotiation.",
     "difficulty": "medium"
   },
   {
@@ -1271,6 +1741,12 @@
       "Estimate at closing, trued up within a few months",
       "Disputes go to an independent accountant"
     ],
+    "framework": [
+      "Give the answer: the price falls by $6 million.",
+      "Explain why and the effect on the seller's equity proceeds.",
+      "Close with the mechanics: estimate at closing, true-up later, disputes to an independent accountant."
+    ],
+    "coachTip": "Answer the number in your first sentence. Adding how the true-up and dispute process work shows you have seen how these clauses play out.",
     "difficulty": "medium"
   },
   {
@@ -1285,6 +1761,12 @@
       "Otherwise the buyer funds the shortfall, overpaying",
       "Also protects the seller if NWC is above normal"
     ],
+    "framework": [
+      "Describe what the seller could do without a peg: collect early, cut inventory, delay payables.",
+      "Explain the cost to the buyer: funding the shortfall after closing.",
+      "Close with how the peg removes the incentive and protects the seller too."
+    ],
+    "coachTip": "Give concrete examples of draining working capital. Ending with the peg protecting the seller as well shows a balanced view.",
     "difficulty": "medium"
   },
   {
@@ -1299,6 +1781,12 @@
       "Earnout: extra consideration only if targets are met",
       "Escrow depends on no problems; earnout on performance"
     ],
+    "framework": [
+      "Define escrow: already-earned price held back to secure indemnification.",
+      "Define earnout: extra consideration only if targets are met.",
+      "Close with the contrast: one depends on no problems, the other on performance."
+    ],
+    "coachTip": "The cleanest line is that escrow is money the seller has earned, while an earnout is money it might earn. Lead with that contrast.",
     "difficulty": "easy"
   },
   {
@@ -1313,6 +1801,13 @@
       "EBITDA/NI: better alignment, but needs detailed definitions",
       "Non-financial milestones are easier to verify"
     ],
+    "framework": [
+      "Say each metric has trade-offs.",
+      "Cover revenue: hard to manipulate but may reward unprofitable growth.",
+      "Cover EBITDA and net income: better aligned but need tight definitions.",
+      "Close with non-financial milestones as an option."
+    ],
+    "coachTip": "Frame it as manipulation risk versus alignment with value. Saying which side prefers which metric shows you understand the negotiation.",
     "difficulty": "hard"
   },
   {
@@ -1327,6 +1822,12 @@
       "Reduces cash needed; aligns management with the new owner",
       "Common in PE deals; can defer tax on the rolled portion"
     ],
+    "framework": [
+      "Define rollover equity: the seller reinvests for a minority stake.",
+      "Explain how it bridges the gap: the seller captures upside at the next sale.",
+      "Close with the other benefits: less cash, alignment, tax deferral."
+    ],
+    "coachTip": "Tie it back to the valuation gap: a seller who thinks the price is too low can keep exposure to the upside. That is the point of the question.",
     "difficulty": "medium"
   },
   {
@@ -1341,6 +1842,13 @@
       "Equity proceeds = price + cash − debt ± NWC adjustment",
       "Standard in private deals; separates valuation from capital structure"
     ],
+    "framework": [
+      "Say the headline price is effectively enterprise value.",
+      "Explain that the seller keeps cash and pays off debt.",
+      "Give the equity proceeds formula, including the working capital adjustment.",
+      "Close with why it is the standard convention."
+    ],
+    "coachTip": "Give the equity proceeds bridge: price plus cash, minus debt, plus or minus the working capital adjustment. That formula is what interviewers want to hear.",
     "difficulty": "easy"
   },
   {
@@ -1355,6 +1863,141 @@
       "Discount one year at 10% ≈ $18.2m",
       "Multi-year or sliding scale: scenarios or Monte Carlo"
     ],
+    "framework": [
+      "State the method: probability-weighted, discounted expected payout.",
+      "Run the example: expected payment, then discount.",
+      "Close with more complex earnouts: scenarios or Monte Carlo."
+    ],
+    "coachTip": "Do both steps, probability and discounting. Many candidates stop at the expected payment and forget the time value of money.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-098",
+    "number": "MA-177",
+    "lesson": "ma-ad-1",
+    "q": "How can a buyer make a dilutive deal accretive?",
+    "variants": [
+      "The deal you just modeled is dilutive. What could the buyer change?",
+      "What levers can you pull to fix a dilutive acquisition?",
+      "If a deal is dilutive, how would you restructure it?"
+    ],
+    "a": "There are a few levers. First, pay less: a lower price raises the target's earnings yield relative to the cost of funding the deal. Second, change the funding mix toward the cheapest source, usually cash on hand or new debt, since their after-tax cost is often below the acquirer's earnings yield, especially when its P/E is low. Third, find more synergies or realize them faster. Fourth, look at later years or cash EPS, once synergies have phased in and deal amortization is excluded. But I'd point out that engineering accretion doesn't mean the deal creates value, since paying less or adding leverage can just shift risk.",
+    "keyPoints": [
+      "Pay a lower price or premium",
+      "Shift funding toward cheaper cash or debt",
+      "Find more synergies or realize them faster",
+      "Watch out: engineered accretion isn't value creation"
+    ],
+    "framework": [
+      "Give the levers: pay less, shift funding to cheaper sources, find more synergies.",
+      "Add looking at later years or cash EPS.",
+      "Close by noting that engineered accretion is not value creation."
+    ],
+    "coachTip": "List the levers, then add the caveat. Pointing out that paying less or adding leverage can just shift risk shows you are not optimizing EPS for its own sake.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-099",
+    "number": "MA-179",
+    "lesson": "ma-ad-1",
+    "q": "How do you calculate the combined company's EV/EBITDA and P/E after an acquisition?",
+    "variants": [
+      "What happens to the acquirer's multiples after it buys a target?",
+      "If a 10x company buys a 15x company, what does the combined company trade at?",
+      "How would you estimate pro forma multiples for the combined company?"
+    ],
+    "a": "Assume the market values the combined company at what was paid. Combined enterprise value is the acquirer's EV plus the target's enterprise value at the purchase price, and combined EBITDA is the two EBITDAs plus synergies, so the combined multiple is an EBITDA-weighted blend. If the acquirer is worth $1,000 at 10x $100 of EBITDA and buys a target with $50 of EBITDA for $750, or 15x, the combined company is $1,750 over $150, about 11.7x, or 10.9x with $10 of synergies. P/E is messier because it depends on funding: it's pro forma equity value over pro forma net income after interest, new D&A and synergies. In an all-stock deal, equity value is the acquirer's market cap plus the stock issued.",
+    "keyPoints": [
+      "Combined EV ≈ acquirer EV + target EV at the purchase price",
+      "Combined EBITDA = both EBITDAs + synergies: a weighted blend",
+      "E.g. $1,750 ÷ $150 ≈ 11.7x; ≈ 10.9x with $10 synergies",
+      "P/E depends on funding: pro forma equity value ÷ pro forma net income"
+    ],
+    "framework": [
+      "Assume the market values the combined company at the price paid.",
+      "Build combined EV and combined EBITDA with synergies to get the blended multiple.",
+      "Run the example with and without synergies.",
+      "Close with P/E: it depends on funding, so use pro forma equity value and net income."
+    ],
+    "coachTip": "Say the combined EV/EBITDA is an EBITDA-weighted blend. Flagging that P/E depends on the funding mix shows you know why it is messier.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-100",
+    "number": "MA-180",
+    "lesson": "ma-ad-2",
+    "q": "How do rising interest rates affect M&A?",
+    "variants": [
+      "What happens to deal activity when financing costs go up?",
+      "How do higher interest rates change a merger model?",
+      "Why does M&A volume tend to slow when rates rise?"
+    ],
+    "a": "Most directly, they raise the cost of debt-funded deals. In a merger model, higher rates increase the after-tax interest on new borrowing, so a deal that was accretive with cheap debt can turn dilutive, and the buyer may shift toward stock or pay less. Cash gets more expensive too, because the foregone interest on it rises. Higher rates also cut how much debt buyers can carry, which hits private equity bidders hardest, so strategic buyers with strong balance sheets or stock to use become relatively more competitive. And valuations usually fall as discount rates rise, which widens the gap between what sellers expect and what buyers will pay, so deal volume tends to drop.",
+    "keyPoints": [
+      "Higher after-tax cost of new debt: accretive deals can turn dilutive",
+      "Cash costs more too: higher foregone interest",
+      "Less debt capacity hurts PE; strategics with cash or stock gain",
+      "Lower valuations widen the bid-ask gap and slow volume"
+    ],
+    "framework": [
+      "Start with the direct effect: debt-funded deals cost more and can turn dilutive.",
+      "Add that cash costs more too, through higher foregone interest.",
+      "Explain the buyer mix shift: PE loses debt capacity, strategics gain.",
+      "Close with valuations falling and the bid-ask gap slowing volume."
+    ],
+    "coachTip": "Go from the merger model to the market. Mentioning that strategics with cash or stock gain ground on PE shows you think about who wins deals.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ma-accretion-101",
+    "number": "MA-181",
+    "lesson": "ma-ad-1",
+    "q": "Do a quick merger model on paper. The acquirer has $200 of net income, 100 shares and a $30 stock price. It buys a target earning $30 for $450, half in cash earning 4% and half in stock, with $20 of pre-tax synergies, $10 of new annual D&A and a 25% tax rate. Is it accretive?",
+    "variants": [
+      "Walk me through a paper merger model with cash, stock, synergies and new D&A.",
+      "Without a spreadsheet, work out pro forma EPS for this deal.",
+      "Here are the numbers for a deal. Is it accretive or dilutive, and by how much?"
+    ],
+    "a": "I'd do it in four steps and tax the pre-tax adjustments once. Standalone EPS is $200 over 100 shares, or $2.00. Funding: the $225 of cash loses $9 of pre-tax interest, and $225 of stock at $30 is 7.5 new shares. Pre-tax adjustments: plus $20 of synergies, minus $10 of new D&A, minus $9 of interest, which nets to plus $1, or $0.75 after tax. Pro forma net income is $200 plus $30 plus $0.75, or $230.75, over 107.5 shares, which is about $2.15. That's roughly 7% accretive. As a check, both P/Es are 15x, so the stock half is neutral. The accretion comes from the cash half, costing 3% after tax against a 6.7% earnings yield, plus the synergies net of D&A.",
+    "keyPoints": [
+      "Net pre-tax adjustments first: +$20 − $10 − $9 = +$1, then tax once",
+      "New shares: $225 ÷ $30 = 7.5",
+      "$230.75 ÷ 107.5 ≈ $2.15 vs. $2.00: ~7% accretive",
+      "Check: equal 15x P/Es make the stock half neutral; cash and net synergies drive accretion"
+    ],
+    "framework": [
+      "Calculate standalone EPS and the funding effects: lost interest and new shares.",
+      "Net the pre-tax adjustments, then tax them once.",
+      "Calculate pro forma EPS and the accretion percentage.",
+      "Check it: equal P/Es make the stock half neutral, so cash and synergies drive accretion."
+    ],
+    "coachTip": "Net the pre-tax items first and tax once, which keeps the arithmetic short. The P/E check at the end explains where the accretion comes from.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ma-accretion-102",
+    "number": "MA-182",
+    "lesson": "ma-ad-3",
+    "q": "What happens to the target's deferred revenue and inventory in purchase accounting?",
+    "variants": [
+      "What is a deferred revenue haircut?",
+      "Why can an acquisition depress gross margins in the first quarters after closing?",
+      "How do inventory step-ups and deferred revenue write-downs affect post-deal earnings?"
+    ],
+    "a": "Both get marked when the target's balance sheet is restated to fair value, and both distort early post-deal earnings. Inventory is written up toward its selling price less a profit for the selling effort, so as that inventory is sold over the next few months, COGS is higher and gross margin is temporarily depressed. Deferred revenue was historically written down to the cost to fulfill it plus a margin, so revenue the target had already billed was never recognized, which hurt software deals in year one. Under U.S. GAAP since ASU 2021-08, effective for public companies in 2023, buyers measure it under ASC 606 as if they'd written the contracts, which usually means the target's existing amount, but the write-down still applies under IFRS. Companies usually add these one-time effects back in adjusted earnings.",
+    "keyPoints": [
+      "Inventory stepped up; flows through COGS and depresses early margins",
+      "Deferred revenue historically written down to fulfillment cost plus margin",
+      "U.S. GAAP (ASU 2021-08) now keeps it at book; IFRS still writes it down",
+      "Watch out: one-time effects, usually added back in adjusted earnings"
+    ],
+    "framework": [
+      "Say both are marked to fair value and both distort early earnings.",
+      "Explain inventory: the step-up runs through COGS and depresses early margins.",
+      "Explain deferred revenue: the historic write-down and the change under ASU 2021-08, with IFRS still writing down.",
+      "Close with adjusted earnings adding these back."
+    ],
+    "coachTip": "Know the rule change: under U.S. GAAP since ASU 2021-08, deferred revenue is no longer written down, but IFRS still does it. That current detail sets you apart.",
     "difficulty": "hard"
   }
 ]

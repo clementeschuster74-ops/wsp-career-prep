@@ -2375,7 +2375,26 @@
       "mkt-volatility-vs-risk",
       "mkt-volatility-vs-risk",
       "mkt-volatility-vs-risk"
-    ]
+    ],
+    "MKT-379": ["mkt-mpt", "mkt-diversification", "mkt-position-sizing"],
+    "MKT-380": ["mkt-real-rates", "mkt-inflation-and-assets", "mkt-global-macro"],
+    "MKT-381": ["mkt-delta-hedging", "mkt-option-pricing-inputs", "mkt-option-pricing-inputs"],
+    "MKT-382": [
+      "mkt-futures-margin",
+      "mkt-calls-puts",
+      "mkt-forward-pricing",
+      "mkt-futures-hedging"
+    ],
+    "MKT-383": ["mkt-market-awareness", "mkt-implied-vol", "mkt-credit-spreads"],
+    "MKT-384": [
+      "mkt-credit-spreads",
+      "mkt-interest-rate-swaps",
+      "mkt-bond-pricing",
+      "mkt-negative-convexity"
+    ],
+    "MKT-385": ["mkt-credit-spreads", "mkt-rates-for-dcm", "mkt-credit-ratings"],
+    "MKT-386": ["mkt-market-awareness", "mkt-ipo-pop", "mkt-ipo-pricing"],
+    "MKT-387": ["mkt-soft-call", "mkt-credit-spreads", "mkt-private-credit", "mkt-refinancing-risk"]
   },
   "syllabus": {
     "cm-d-1": [

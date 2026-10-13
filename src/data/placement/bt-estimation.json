@@ -56,5 +56,6 @@
   "BT-125": { "quick": true, "seconds": 60 },
   "BT-37": { "quick": false, "seconds": 60 },
   "BT-161": { "quick": false, "seconds": 90 },
-  "BT-126": { "quick": false, "seconds": 90 }
+  "BT-126": { "quick": false, "seconds": 90 },
+  "BT-196": { "quick": false, "seconds": 60 }
 }

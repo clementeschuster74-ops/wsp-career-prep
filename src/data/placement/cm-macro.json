@@ -43,5 +43,6 @@
   "MKT-212": { "quick": true, "seconds": 30 },
   "MKT-349": { "quick": false, "seconds": 60 },
   "MKT-157": { "quick": true, "seconds": 30 },
-  "MKT-213": { "quick": true, "seconds": 30 }
+  "MKT-213": { "quick": true, "seconds": 30 },
+  "MKT-380": { "quick": true, "seconds": 60 }
 }

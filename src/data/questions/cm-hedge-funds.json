@@ -11,6 +11,13 @@
       "Valuation method with bull, base, and bear cases",
       "Watch out: skipping catalysts, risks, and exit triggers"
     ],
+    "framework": [
+      "Open with the call: long or short, current price, target and implied upside.",
+      "Give two or three thesis points on where you differ from consensus, each with evidence.",
+      "Show how you got to the target, with bull, base and bear cases.",
+      "Close with catalysts, the main risks and what would make you exit."
+    ],
+    "coachTip": "Say the call in your first sentence. Interviewers lose patience with pitches that open on the business description, and the whole thing should fit in about two minutes.",
     "difficulty": "medium"
   },
   {
@@ -25,6 +32,12 @@
       "Catalysts with a time frame, plus honest risks",
       "Watch out: reciting the business description or consensus facts"
     ],
+    "framework": [
+      "Lead with the variant view: a specific reason the market is wrong.",
+      "Add the supporting pieces: a defensible valuation, catalysts with timing, and honest risks.",
+      "Contrast with a mediocre pitch: business description and consensus facts with no view on timing or downside."
+    ],
+    "coachTip": "Anchor everything on the variant view. \"This is a great company\" is not a thesis; a good pitch says exactly what the market is missing.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +52,13 @@
       "Events: spin-offs, management or index changes, forced selling",
       "Goal: a reason the price may be wrong, then deep work"
     ],
+    "framework": [
+      "Start with quantitative screens and what they flag.",
+      "Add the reading you do: transcripts, trade press and filings.",
+      "Name the events you watch for, like spin-offs or index changes that force selling.",
+      "Close with the goal: a reason the price may be wrong, then deep work."
+    ],
+    "coachTip": "Give a real example of an idea you found and how. A concrete source story is far more convincing than a list of screens.",
     "difficulty": "easy"
   },
   {
@@ -53,6 +73,12 @@
       "Without one, a mispriced stock can stay mispriced for years",
       "Gives checkpoints to test the thesis"
     ],
+    "framework": [
+      "Define a catalyst as an identifiable event that re-prices the stock toward your view.",
+      "Give two or three examples, like an earnings release or a spin-off.",
+      "Explain why it matters: without one, a mispriced stock can stay mispriced for years."
+    ],
+    "coachTip": "Make the point that being right on value is not enough. Something has to force the market to notice, or your capital sits idle.",
     "difficulty": "easy"
   },
   {
@@ -67,6 +93,12 @@
       "Reverse DCF: back out what the price implies",
       "Watch out: forecasts matching consensus means it's priced in"
     ],
+    "framework": [
+      "Define the variant view as the specific belief you hold that the market doesn't.",
+      "Explain how you test it: compare your forecasts to consensus and run a reverse DCF.",
+      "Close with the check: if your numbers match consensus, it's already priced in."
+    ],
+    "coachTip": "Show that you measure the gap against numbers, not a feeling. Naming consensus estimates and a reverse DCF proves you checked what the price already implies.",
     "difficulty": "medium"
   },
   {
@@ -81,6 +113,12 @@
       "$500M EBITDA × 10x = $5B EV, less $1B net debt = $40/share",
       "Stress test key assumptions for bull and bear cases"
     ],
+    "framework": [
+      "Pick the method that fits the business and name a second one to cross-check.",
+      "Walk through the math: EBITDA times the peer multiple, less net debt, divided by shares.",
+      "Close by stress testing the main assumptions to get bull and bear cases."
+    ],
+    "coachTip": "Do the bridge from enterprise value to a per-share price out loud. Forgetting to subtract net debt is the mistake interviewers listen for.",
     "difficulty": "medium"
   },
   {
@@ -95,6 +133,12 @@
       "Mitigate: sizing, hedging a peer or ETF, thesis-break triggers",
       "Watch out: generic risks like \"the market could fall\""
     ],
+    "framework": [
+      "Name the two or three risks that would actually break the thesis.",
+      "For each, give the downside to the stock and how likely it is.",
+      "Close with mitigation: sizing, a hedge on a peer or ETF, and exit triggers."
+    ],
+    "coachTip": "Skip generic risks like \"the market could fall.\" Specific, thesis-breaking risks with a rough downside show you have done the bear case seriously.",
     "difficulty": "medium"
   },
   {
@@ -109,6 +153,13 @@
       "A better use of the capital comes along",
       "Watch out: define triggers before entering, not after"
     ],
+    "framework": [
+      "Give the first trigger: the stock reaches target and risk/reward is no longer attractive.",
+      "Give the second: the thesis breaks, so you sell regardless of price.",
+      "Give the third: a better use of the capital comes along.",
+      "Close by saying you set these before entering."
+    ],
+    "coachTip": "Stress that a broken thesis means selling even at a loss. Deciding the triggers before you buy is what separates discipline from rationalizing.",
     "difficulty": "medium"
   },
   {
@@ -123,6 +174,12 @@
       "Willing to lose 1%, bear case −25% → about 4% of NAV",
       "Check size vs. average daily volume; scale in on catalysts"
     ],
+    "framework": [
+      "List the drivers: conviction, upside versus downside, liquidity and correlation with the book.",
+      "Size so the bear case loses an acceptable share of NAV, and do the example.",
+      "Close with a liquidity check against daily volume and scaling in as catalysts confirm."
+    ],
+    "coachTip": "Do the math: willing to lose 1% of NAV with a 25% bear case means about a 4% position. Tying size to downside is what interviewers want to hear.",
     "difficulty": "hard"
   },
   {
@@ -137,6 +194,12 @@
       "Fixed vs. variable costs drive operating leverage",
       "Capital intensity and cash conversion affect value"
     ],
+    "framework": [
+      "Start with how the company makes money: customers, what they pay for, and how recurring it is.",
+      "Move to unit economics and the fixed versus variable cost structure.",
+      "Close with capital intensity and cash conversion, and why they affect value."
+    ],
+    "coachTip": "End on reinvestment needs. Noting that a business growing with little capex or working capital is worth more shows you connect the model to value.",
     "difficulty": "easy"
   },
   {
@@ -151,6 +214,13 @@
       "Explain why your estimate differs from consensus",
       "Show the bear-to-bull range and the upside/downside skew"
     ],
+    "framework": [
+      "Give the number, the time frame and the method in one sentence.",
+      "Explain why your estimate differs from consensus.",
+      "Justify the multiple against history and peers.",
+      "Close with the bear-to-bull range and the upside/downside skew."
+    ],
+    "coachTip": "Lead with a specific number and the method behind it. The strongest answers then explain why their earnings estimate is above or below consensus.",
     "difficulty": "medium"
   },
   {
@@ -165,6 +235,12 @@
       "Anchoring on bad news, hidden segment value, short-term focus",
       "Watch out: if you can't explain it, question your variant view"
     ],
+    "framework": [
+      "Accept the premise: you need a credible reason for the mispricing.",
+      "Give the reason that applies, such as forced sellers, low coverage or anchoring on bad news.",
+      "Close by saying that if you can't explain it, you'd question the view."
+    ],
+    "coachTip": "Answer with a specific mechanism, not \"the market is overreacting.\" Naming who is forced or inclined to sell, and why, makes the variant view believable.",
     "difficulty": "hard"
   },
   {
@@ -179,6 +255,13 @@
       "A near-term catalyst matters more on a short",
       "Watch out: a high multiple alone is a weak short thesis"
     ],
+    "framework": [
+      "Open with the recommendation and a downside target.",
+      "Explain why it's overvalued: deteriorating fundamentals, aggressive accounting or unrealistic growth.",
+      "Name a near-term catalyst that exposes the problem.",
+      "Close with borrow cost, short interest and squeeze risk."
+    ],
+    "coachTip": "Build the short on fundamental decline, not a high multiple. Mentioning borrow cost and squeeze risk unprompted shows you know shorts carry extra costs.",
     "difficulty": "medium"
   },
   {
@@ -193,6 +276,12 @@
       "Insider ownership and buying or selling",
       "Watch out: pay tied to revenue or adjusted EBITDA is a red flag"
     ],
+    "framework": [
+      "Start with track record: guidance, acquisitions and capital allocation.",
+      "Move to incentives: what their pay is tied to.",
+      "Close with insider ownership and how candid they are when results disappoint."
+    ],
+    "coachTip": "Talk about how management is paid. Pay tied to ROIC or per-share value versus revenue or adjusted EBITDA is a specific test most candidates skip.",
     "difficulty": "easy"
   },
   {
@@ -207,6 +296,13 @@
       "Subscription: net revenue retention, churn, CAC payback",
       "Set expected KPI values up front; watch consensus revisions"
     ],
+    "framework": [
+      "Say you'd track only the few metrics that test your variant view.",
+      "Give an example tied to a thesis, like price realization and gross margin for a pricing story.",
+      "Add consensus revisions as a signal the thesis is working.",
+      "Close by setting expected values up front."
+    ],
+    "coachTip": "Tie each KPI to your thesis. A list of every reported metric sounds unfocused; two or three that prove or disprove your view sounds like an investor.",
     "difficulty": "medium"
   },
   {
@@ -221,6 +317,12 @@
       "Same EPS can mean very different FCF: capex, working capital",
       "Net income vs. FCF divergence is a red flag"
     ],
+    "framework": [
+      "Lead with the contrast: earnings reflect accounting choices, FCF is cash after reinvestment.",
+      "Show how two companies with the same EPS can have very different FCF.",
+      "Close with divergence between net income and FCF as a red flag."
+    ],
+    "coachTip": "Use the same-EPS, different-FCF comparison. It shows you understand capex and working capital, not just that cash is \"harder to manipulate.\"",
     "difficulty": "medium"
   },
   {
@@ -235,6 +337,13 @@
       "Attach probabilities to get an expected value",
       "The skew matters more than the base case alone"
     ],
+    "framework": [
+      "Explain that each case ties specific assumptions to a price.",
+      "Walk through an example with the current price, bear, base and bull.",
+      "Attach rough probabilities to get an expected value.",
+      "Close by saying the skew matters more than the base case."
+    ],
+    "coachTip": "Make each case about an assumption, not a percentage haircut. \"Bear if margins stay flat\" is analysis; \"bear is 20% lower\" is not.",
     "difficulty": "medium"
   },
   {
@@ -249,6 +358,13 @@
       "Three years of growth, margins, cash conversion, leverage",
       "Goal: clear recommendation with support, not a perfect model"
     ],
+    "framework": [
+      "Say you'd budget the time deliberately.",
+      "Business overview, segments and MD&A first.",
+      "Then three years of financials, then a quick valuation against peers.",
+      "Close with the view, catalysts, risks and a one-page summary."
+    ],
+    "coachTip": "Give actual minutes for each step. It shows you can prioritize under time pressure and won't sink two hours into a perfect model.",
     "difficulty": "medium"
   },
   {
@@ -263,6 +379,12 @@
       "Mutual funds: public, regulated, daily liquidity, benchmarked",
       "Hedge funds: absolute returns, lockups, management plus performance fee"
     ],
+    "framework": [
+      "Define a hedge fund: private, for accredited or institutional investors, flexible strategies.",
+      "Contrast with mutual funds on regulation, liquidity and benchmarks.",
+      "Close with returns and fees: absolute return target, lockups, management plus performance fee."
+    ],
+    "coachTip": "Organize the contrast by investors, tools, liquidity and fees. Saying only \"hedge funds can short\" misses most of the difference.",
     "difficulty": "easy"
   },
   {
@@ -277,6 +399,13 @@
       "Usually net long: 130% long, 70% short = 60% net",
       "Returns come from stock selection on both sides"
     ],
+    "framework": [
+      "Define it: long expected outperformers, short expected underperformers.",
+      "Explain what the shorts do: cut market exposure and can add alpha.",
+      "Give the exposure example, like 130% long and 70% short for 60% net.",
+      "Close by saying returns come from stock selection on both sides."
+    ],
+    "coachTip": "Mention that most long/short funds run net long. Candidates who assume they are market neutral confuse it with a different strategy.",
     "difficulty": "easy"
   },
   {
@@ -291,6 +420,7 @@
       "Often neutralizes sector, factor, and country exposures",
       "Lower volatility, so typically runs more leverage"
     ],
+    "coachTip": "Lead with net exposure: near zero, usually beta-adjusted, versus a net long bias. Then add that low volatility per unit of gross is why these funds run more leverage.",
     "difficulty": "medium"
   },
   {
@@ -305,6 +435,13 @@
       "Six months to close ≈ 8.5% annualized",
       "Watch out: break downside ($10) far exceeds the spread ($2)"
     ],
+    "framework": [
+      "Define merger arb: a bet that an announced deal closes.",
+      "Walk through the spread: offer price versus trading price, as a percent.",
+      "Annualize it based on time to close.",
+      "Close with the break downside and what the spread implies about deal odds."
+    ],
+    "coachTip": "Finish with the downside if the deal breaks. Showing that the $10 loss dwarfs the $2 gain is what proves you understand the risk you're paid for.",
     "difficulty": "medium"
   },
   {
@@ -319,6 +456,13 @@
       "Causes: antitrust, financing, MAC, votes, buyer walks",
       "Also timing risk and correlated breaks in sell-offs"
     ],
+    "framework": [
+      "Lead with deal break risk and the lopsided payoff, like selling insurance.",
+      "List the causes: antitrust, financing, MAC, shareholder votes.",
+      "Add timing risk and correlated breaks in a sell-off.",
+      "Close with how arbs manage it: diligence and diversification."
+    ],
+    "coachTip": "Use the insurance comparison. It captures the shape of the payoff in one line: small steady gains with an occasional large loss.",
     "difficulty": "medium"
   },
   {
@@ -333,6 +477,7 @@
       "Tactics: private talks up to public letters and proxy fights",
       "Needs concentration, a long horizon, and shareholder support"
     ],
+    "coachTip": "Say what the activist is betting on: a company undervalued because of fixable problems. Then give the escalation path from private talks to a proxy fight.",
     "difficulty": "easy"
   },
   {
@@ -347,6 +492,7 @@
       "Example: long bonds if expecting faster rate cuts than priced",
       "Flexible across assets, low correlation to equity strategies"
     ],
+    "coachTip": "Give a concrete trade, like going long a country's bonds if you expect faster cuts than the market prices. It shows you know macro trades express a view against what's priced.",
     "difficulty": "easy"
   },
   {
@@ -361,6 +507,12 @@
       "Why: under-reaction, herding, slow information diffusion",
       "Watch out: momentum crashes when trends reverse after bottoms"
     ],
+    "framework": [
+      "Define it: buy recent winners, short recent losers over roughly 3 to 12 months.",
+      "Explain why it may work: under-reaction, herding and slow information flow.",
+      "Close with the main risk: momentum crashes when trends reverse after a bottom."
+    ],
+    "coachTip": "Give a behavioral reason it works and name the crash risk. Strong answers note crashes tend to hit right after market bottoms, when losers rebound hardest.",
     "difficulty": "easy"
   },
   {
@@ -375,6 +527,7 @@
       "Pairs trade: short the outperformer, buy the underperformer",
       "Hundreds of positions, market-neutral, high turnover, low costs"
     ],
+    "coachTip": "Use the pairs trade to explain it, then scale up: real stat-arb books hold hundreds of small, market-neutral positions and live or die on transaction costs.",
     "difficulty": "medium"
   },
   {
@@ -389,6 +542,7 @@
       "Edge: judging outcome and timing better than the market",
       "Returns driven by the event, not market direction"
     ],
+    "coachTip": "Say where the edge comes from: judging an event's outcome and timing better than the market, often where other holders are forced or reluctant to own the security.",
     "difficulty": "easy"
   },
   {
@@ -403,6 +557,13 @@
       "Same net can hide very different risk at higher gross",
       "Watch out: beta-adjusted net can differ from headline net"
     ],
+    "framework": [
+      "Define gross as longs plus shorts and net as longs minus shorts.",
+      "Work the example: $150 million long, $90 million short on $100 million.",
+      "Explain that the same net can hide very different gross risk.",
+      "Close with beta-adjusted net."
+    ],
+    "coachTip": "Do the arithmetic cleanly: 240% gross and 60% net. Adding the beta-adjusted point shows you know headline net can understate market risk.",
     "difficulty": "medium"
   },
   {
@@ -417,6 +578,12 @@
       "Hurdle rate: performance fee only above a benchmark",
       "$100M fund up 15%: $2M + $3M in fees"
     ],
+    "framework": [
+      "Give the classic structure: 2% management and 20% performance.",
+      "Explain the high-water mark and the hurdle rate.",
+      "Close with the $100 million fund example: $2 million plus $3 million."
+    ],
+    "coachTip": "Explain the high-water mark clearly: no performance fee until losses are recovered. Noting that many funds now charge less than 2 and 20 shows current awareness.",
     "difficulty": "easy"
   },
   {
@@ -431,6 +598,12 @@
       "Rebalancing the hedge sells stock high and buys low",
       "Risks: credit, borrow costs, liquidity crunches, falling volatility"
     ],
+    "framework": [
+      "Set up the trade: long the convertible, short the stock at the option delta.",
+      "Explain the three sources of return: a cheap convert, coupon plus rebate, and gamma.",
+      "Close with the risks: credit, borrow, liquidity crunches and falling volatility."
+    ],
+    "coachTip": "Explain gamma in plain words: rebalancing the hedge means selling stock after it rises and buying after it falls. That shows you understand why the trade earns money.",
     "difficulty": "hard"
   },
   {
@@ -445,6 +618,13 @@
       "Buy 1,000 target, short 500 acquirer",
       "Locks in $3,000 at close; remaining risk is a deal break"
     ],
+    "framework": [
+      "State the structure: buy the target, short the acquirer at the exchange ratio.",
+      "Work out the implied deal value and the spread.",
+      "Walk through the share counts and how the short is covered at close.",
+      "Close with the remaining risk: a deal break."
+    ],
+    "coachTip": "Show why the acquirer short matters: it locks the spread regardless of the acquirer's price. Getting the 1,000 target, 500 acquirer share math right is the test.",
     "difficulty": "hard"
   },
   {
@@ -459,6 +639,12 @@
       "Show you know what the day-to-day job looks like",
       "Watch out: picking one just because it sounds sophisticated"
     ],
+    "framework": [
+      "Name one strategy in your first sentence.",
+      "Tie it to something you've actually done, like your own stock research.",
+      "Show you understand how it makes money, its risks and the day-to-day work."
+    ],
+    "coachTip": "Pick the strategy your experience supports, not the one that sounds most sophisticated. Interviewers will probe it, so choose one you can discuss in depth.",
     "difficulty": "easy"
   },
   {
@@ -473,6 +659,7 @@
       "Breach loss limits and capital gets cut",
       "Single-manager: one CIO, more concentrated, more volatility"
     ],
+    "coachTip": "Frame it around risk limits. Multi-manager PMs run market-neutral books and lose capital when they breach drawdown limits, which shapes everything about how they invest.",
     "difficulty": "medium"
   },
   {
@@ -487,6 +674,7 @@
       "Analyze capital structure, asset value, covenants, restructuring",
       "Some take control by converting debt into new equity"
     ],
+    "coachTip": "Separate the two clearly: credit funds go long and short bonds, loans and CDS; distressed funds buy debt near bankruptcy betting recoveries beat the price.",
     "difficulty": "medium"
   },
   {
@@ -501,6 +689,13 @@
       "Example: buy CDS protection and go long the stock",
       "Risks: no convergence, or an LBO helps one layer and hurts another"
     ],
+    "framework": [
+      "Define it: trading inconsistent pricing across one company's securities.",
+      "Give an example: equity falling while bonds and CDS barely move.",
+      "Describe the trade, like buying CDS protection and going long the stock.",
+      "Close with the risks: no convergence, or an LBO helping one layer and hurting another."
+    ],
+    "coachTip": "Make the logic clear: bonds, CDS and equity should tell the same story about the company. When they don't, one market is likely wrong.",
     "difficulty": "hard"
   },
   {
@@ -515,6 +710,7 @@
       "Efficient frontier: highest return for each risk level",
       "Choose your point on it by risk tolerance"
     ],
+    "coachTip": "Lead with the main idea: judge an asset by its effect on the whole portfolio. Imperfect correlation is the reason combining assets cuts risk without cutting return.",
     "difficulty": "easy"
   },
   {
@@ -529,6 +725,12 @@
       "Higher is better; compares different risk levels",
       "Watch out: treats upside and downside volatility the same"
     ],
+    "framework": [
+      "Give the formula: return minus the risk-free rate, divided by standard deviation.",
+      "Work the example: (12% minus 4%) divided by 16% is 0.5.",
+      "Close with a weakness: it treats upside and downside volatility the same."
+    ],
+    "coachTip": "State the formula before the numbers, and remember to subtract the risk-free rate. Naming a limitation shows you'd use the ratio with judgment.",
     "difficulty": "easy"
   },
   {
@@ -543,6 +745,7 @@
       "Better for skewed return strategies",
       "Neither captures tail risk: check drawdowns and skew"
     ],
+    "coachTip": "Lead with the one difference: Sortino uses only downside deviation. Then say who it suits better, strategies with large occasional gains and limited losses.",
     "difficulty": "medium"
   },
   {
@@ -557,6 +760,7 @@
       "Can't remove systematic, market-wide risk",
       "CAPM: only systematic risk (beta) is compensated"
     ],
+    "coachTip": "Separate the two kinds of risk: diversification removes company-specific risk but not market risk. Linking that to CAPM paying only for beta finishes the answer.",
     "difficulty": "easy"
   },
   {
@@ -571,6 +775,13 @@
       "Semi-strong: all public info, so fundamental analysis fails",
       "Strong: all info incl. private; contradicted by insider profits"
     ],
+    "framework": [
+      "Define the EMH: prices reflect available information, so no consistent excess returns.",
+      "Go through the forms from weakest to strongest: past prices, public information, all information.",
+      "For each, say what it rules out.",
+      "Close by noting the strong form is contradicted by insider profits."
+    ],
+    "coachTip": "For each form, say which kind of analysis it rules out. That turns a list of definitions into an answer that shows understanding.",
     "difficulty": "easy"
   },
   {
@@ -585,6 +796,13 @@
       "Paradox: someone must be paid to make markets efficient",
       "Also value from diversification and downside protection"
     ],
+    "framework": [
+      "Say markets are mostly, not perfectly, efficient.",
+      "Name where mispricings come from: behavioral biases, forced sellers, limits to arbitrage.",
+      "Add the paradox: someone has to be paid to make markets efficient.",
+      "Close with value beyond alpha: diversification and downside protection."
+    ],
+    "coachTip": "The paradox is the strongest point: markets are efficient because people do the research, so research has to pay. It turns a defensive question into a confident answer.",
     "difficulty": "medium"
   },
   {
@@ -599,6 +817,13 @@
       "4% + 1.3 × 5% = 10.5%",
       "Watch out: beta captures only systematic risk"
     ],
+    "framework": [
+      "Define beta as sensitivity to market moves.",
+      "Give the CAPM formula.",
+      "Work the example: 4% plus 1.3 times 5% is 10.5%.",
+      "Close by noting beta captures only systematic risk."
+    ],
+    "coachTip": "Explain beta with a number: a 1.3 beta moves about 1.3% for each 1% market move. Then connect it to CAPM, rather than treating them as separate facts.",
     "difficulty": "easy"
   },
   {
@@ -613,6 +838,13 @@
       "Alpha: 14% − 11.4% = 2.6%",
       "Watch out: it should persist and survive factor controls"
     ],
+    "framework": [
+      "Define alpha as return above what CAPM predicts for the risk taken.",
+      "Compute the expected return: 3% plus 1.2 times 7% is 11.4%.",
+      "Subtract from the actual return to get 2.6%.",
+      "Close with the caveat: it should persist and survive factor controls."
+    ],
+    "coachTip": "Use the market excess return, 10% minus 3%, not the raw market return. That step is where most calculation errors happen.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +859,13 @@
       "Tangency = highest Sharpe, in theory the market portfolio",
       "Everyone mixes it with the risk-free asset, borrowing or lending"
     ],
+    "framework": [
+      "Define the efficient frontier: highest return for each level of volatility.",
+      "Add the risk-free asset: the capital market line runs from it, tangent to the frontier.",
+      "Identify the tangency portfolio as the highest Sharpe ratio.",
+      "Close with borrowing or lending along the line."
+    ],
+    "coachTip": "The tangency point is the link. Saying it's the highest-Sharpe portfolio, and that everyone mixes it with the risk-free asset, ties the two concepts together.",
     "difficulty": "medium"
   },
   {
@@ -641,6 +880,13 @@
       "ρ = −1 drops volatility to 0%",
       "Lower correlation cuts risk; expected return unchanged"
     ],
+    "framework": [
+      "Write the two-asset variance formula.",
+      "Work the correlation of 1 case: 20%, no benefit.",
+      "Work zero correlation: about 14.1%, then negative 1: 0%.",
+      "Close by noting expected return doesn't change."
+    ],
+    "coachTip": "Show the zero-correlation step: variance of 0.02, square root about 14.1%. Then end on the point that risk falls while expected return stays the same.",
     "difficulty": "hard"
   },
   {
@@ -655,6 +901,13 @@
       "3% excess with 6% tracking error = 0.5",
       "IR for benchmark-relative, Sharpe for absolute-return funds"
     ],
+    "framework": [
+      "Define tracking error as the volatility of returns relative to the benchmark.",
+      "Define the information ratio as active return divided by tracking error.",
+      "Work the example: 3% over 6% is 0.5.",
+      "Close with when to use it versus the Sharpe ratio."
+    ],
+    "coachTip": "Finish with the split: information ratio for benchmark-relative managers, Sharpe for absolute-return funds. That shows you know when each one applies.",
     "difficulty": "medium"
   },
   {
@@ -669,6 +922,13 @@
       "A 30% loss needs about a 43% gain to recover",
       "Triggers redemptions and PM capital cuts"
     ],
+    "framework": [
+      "Define it as the largest peak-to-trough decline before a new high.",
+      "Work the example: $150 to $105 is 30%.",
+      "Explain why investors care: recovery needs a larger gain, about 43%.",
+      "Close with consequences: redemptions and PM capital cuts."
+    ],
+    "coachTip": "Use the recovery math: a 30% loss needs about a 43% gain to break even. It shows why drawdowns hurt more than volatility suggests.",
     "difficulty": "easy"
   },
   {
@@ -683,6 +943,12 @@
       "In practice it falls: borrowing costs exceed risk-free",
       "Watch out: Sharpe misses margin calls and forced selling"
     ],
+    "framework": [
+      "Answer first: in theory, no.",
+      "Show why: leverage scales excess return and volatility equally, 6%/10% and 12%/20%.",
+      "Close with why it falls in reality: borrowing costs, margin calls and forced selling."
+    ],
+    "coachTip": "Give the theory, then the reality. Saying the Sharpe ratio misses margin calls and forced selling shows you know leverage risk isn't fully captured by volatility.",
     "difficulty": "hard"
   },
   {
@@ -697,6 +963,12 @@
       "Explains momentum, post-earnings drift, bubbles",
       "Limits to arbitrage let mispricings persist"
     ],
+    "framework": [
+      "State the claim: investors make systematic errors that move prices away from value.",
+      "Give examples of biases and the anomalies they explain, like momentum.",
+      "Close with limits to arbitrage: why mispricings persist."
+    ],
+    "coachTip": "Include limits to arbitrage. Biases alone don't explain why smart money doesn't correct prices; limits to arbitrage do.",
     "difficulty": "medium"
   },
   {
@@ -711,6 +983,13 @@
       "Hit rate and average win vs. average loss",
       "Watch out: short track records can reflect luck"
     ],
+    "framework": [
+      "Start with risk-adjusted returns: Sharpe and alpha after factor exposure.",
+      "Look at drawdowns and consistency across market regimes.",
+      "Check hit rate and average win versus average loss, and fit with the stated process.",
+      "Close with track record length and luck."
+    ],
+    "coachTip": "Explain why raw returns mislead: high returns may just be beta or leverage. Starting there makes every metric after it make sense.",
     "difficulty": "medium"
   },
   {
@@ -725,6 +1004,7 @@
       "Later: profitability, investment, momentum",
       "Separates true alpha from cheap factor exposure"
     ],
+    "coachTip": "Name the Fama-French factors, then say why hedge fund investors care: if outperformance disappears after controlling for value and momentum, they could get it cheaper elsewhere.",
     "difficulty": "hard"
   },
   {
@@ -739,6 +1019,12 @@
       "Crowded trades unwind together",
       "Stress test with crisis correlations and watch liquidity"
     ],
+    "framework": [
+      "Lead with the mechanism: correlations rise toward one in a crisis.",
+      "Explain why: everyone sells to raise cash or cut leverage, and crowded trades unwind together.",
+      "Close with the response: stress testing with crisis correlations and watching liquidity."
+    ],
+    "coachTip": "Explain why correlations jump: forced selling, not fundamentals. Ending with how risk managers respond shows you think about it from a portfolio seat.",
     "difficulty": "hard"
   },
   {
@@ -753,6 +1039,13 @@
       "Costs: borrow fee, dividends owed, margin",
       "Watch out: you lose if the stock rises"
     ],
+    "framework": [
+      "Describe the mechanics: borrow shares through a broker, sell now, buy back later.",
+      "Work the example: sell 1,000 at $50, cover at $40 for $10,000.",
+      "Add the costs: borrow fee, dividends owed and margin.",
+      "Close with the risk: you lose if the stock rises."
+    ],
+    "coachTip": "Walk through it in sequence with numbers. Mentioning that you owe dividends to the lender is a detail that separates a complete answer.",
     "difficulty": "easy"
   },
   {
@@ -767,6 +1060,12 @@
       "Share recall and rising borrow costs",
       "Market drifts up over time, fighting the short"
     ],
+    "framework": [
+      "Lead with the asymmetry: unlimited losses, gains capped at 100%.",
+      "Cover squeezes, recalls and rising borrow costs.",
+      "Close with fighting the market's upward drift even when you're right."
+    ],
+    "coachTip": "Start with the payoff asymmetry, since every other risk builds on it. Ending with \"you can be right and still lose for a long time\" shows real understanding.",
     "difficulty": "easy"
   },
   {
@@ -781,6 +1080,13 @@
       "Risk: high short interest, high days to cover, tight borrow",
       "Triggers: positive surprise, takeover bid, retail buying"
     ],
+    "framework": [
+      "Define it: a heavily shorted stock rises and shorts are forced to cover.",
+      "Explain the feedback loop: covering pushes the price higher.",
+      "List the warning signs: high short interest, high days to cover, tight borrow.",
+      "Close with triggers and why shorts are sized smaller."
+    ],
+    "coachTip": "Emphasize the feedback loop: covering itself drives the price up. Naming short interest and days to cover as warning signs shows you'd spot one coming.",
     "difficulty": "easy"
   },
   {
@@ -795,6 +1101,7 @@
       "Fees can climb to 10%, 50%, or more a year",
       "Expect a 20% drop but pay 25% borrow: trade loses"
     ],
+    "coachTip": "Show the math on why it matters: expect a 20% drop but pay 25% to borrow and you lose money. Then add that high borrow signals a crowded short.",
     "difficulty": "medium"
   },
   {
@@ -809,6 +1116,13 @@
       "Alpha short: a specific stock you expect to underperform",
       "Market +10%, alpha short +2%: 8% relative return"
     ],
+    "framework": [
+      "Define the index short as a hedge that offsets beta only.",
+      "Define the alpha short as a specific stock you expect to underperform.",
+      "Work the relative return example: market up 10%, short up 2%.",
+      "Close with the trade-off: research burden and company-specific risk."
+    ],
+    "coachTip": "Use the relative return example. It shows an alpha short can earn money even while losing in absolute terms, which is the point of the distinction.",
     "difficulty": "medium"
   },
   {
@@ -823,6 +1137,13 @@
       "Rising leverage or cash burn, insider selling",
       "Watch out: a high valuation alone is a weak thesis"
     ],
+    "framework": [
+      "Lead with the combination: deteriorating fundamentals plus a catalyst.",
+      "Give the warning signs, like falling share, margin pressure and aggressive accounting.",
+      "Say why a high valuation alone is weak.",
+      "Close with manageable borrow and short interest."
+    ],
+    "coachTip": "Say outright that expensive is not enough. Expensive stocks can stay expensive, so a short needs fundamentals getting worse and an event to force the re-rating.",
     "difficulty": "medium"
   },
   {
@@ -837,6 +1158,13 @@
       "Borrow fees, dividends, recall and squeeze risk, upward drift",
       "So shorter horizons and smaller position sizes"
     ],
+    "framework": [
+      "Start with the payoff asymmetry: capped upside, unlimited loss.",
+      "Explain how losing shorts grow as a share of the portfolio.",
+      "Add borrow costs, dividends, squeezes, recalls and the upward drift.",
+      "Close with the result: shorter horizons and smaller sizes."
+    ],
+    "coachTip": "The position-growth point is the one most candidates miss: a losing short gets bigger while a losing long shrinks. Lead with it after the payoff asymmetry.",
     "difficulty": "medium"
   },
   {
@@ -851,6 +1179,7 @@
       "10M short ÷ 1M daily volume = 10 days",
       "High readings mean a crowded short and squeeze risk"
     ],
+    "coachTip": "Define both, then do the division: 10 million short over 1 million daily volume is 10 days. Close by saying high readings mean a crowded short and squeeze risk.",
     "difficulty": "easy"
   },
   {
@@ -865,6 +1194,7 @@
       "Price drops about the dividend on the ex-date",
       "Roughly neutral, but watch high-yield and special dividends"
     ],
+    "coachTip": "Say who gets paid and why: the lender would have received it. Then note the ex-date price drop makes it roughly neutral, except for special dividends.",
     "difficulty": "easy"
   },
   {
@@ -879,6 +1209,7 @@
       "Forced selling and complexity create mispricing",
       "Returns less correlated with the market"
     ],
+    "coachTip": "Explain why these create mispricing: forced selling and complexity keep many investors away. That reason matters more than the list of event types.",
     "difficulty": "easy"
   },
   {
@@ -893,6 +1224,12 @@
       "Forced selling depresses the early price",
       "New incentivized management and sharper focus"
     ],
+    "framework": [
+      "Explain who gets the shares: holders who didn't choose the business.",
+      "Describe the forced or inclined selling by index and large funds.",
+      "Close with the upside: new incentivized management and sharper focus."
+    ],
+    "coachTip": "Lead with forced selling, since it's the source of the mispricing. Adding that the parent can be interesting too shows you think beyond the obvious side.",
     "difficulty": "medium"
   },
   {
@@ -907,6 +1244,13 @@
       "Cleaner balance sheet, lower interest, possible tax assets",
       "Under-followed: little coverage, no trading history"
     ],
+    "framework": [
+      "Explain who ends up holding the new equity: creditors who often don't want stock.",
+      "Describe the selling pressure that follows.",
+      "Add the fundamentals: cleaner balance sheet, lower interest and possible tax assets.",
+      "Close with why it's under-followed."
+    ],
+    "coachTip": "Connect the holder base to the price: bond and loan funds can't or won't hold equity, so they sell regardless of value. That's the mispricing mechanism.",
     "difficulty": "hard"
   },
   {
@@ -921,6 +1265,13 @@
       "Oversubscribed: only part of your shares bought",
       "Watch out: judging it on the headline premium alone"
     ],
+    "framework": [
+      "Describe the tender: an offer to buy shares at a premium within a set window.",
+      "Name what to analyze: offer versus market price, conditions and proration.",
+      "Explain proration if oversubscribed.",
+      "Close with the blended return, including the likely post-tender price."
+    ],
+    "coachTip": "Bring up proration early. Judging a tender on the headline premium ignores that only part of your shares may be bought and the rest may fall afterward.",
     "difficulty": "hard"
   },
   {
@@ -935,6 +1286,13 @@
       "About 21% of the $160,000 initial short",
       "Watch out: exposure grew to $190,000 as it moved against you"
     ],
+    "framework": [
+      "Compute the gross loss: 2,000 times $15 is $30,000.",
+      "Add borrow cost and dividends for about $33,400 total.",
+      "Express it as roughly 21% of the $160,000 short.",
+      "Close with the exposure growing to $190,000."
+    ],
+    "coachTip": "Don't stop at $30,000. Adding borrow and dividends, then pointing out the position grew as it went against you, is what makes this answer complete.",
     "difficulty": "medium"
   },
   {
@@ -949,6 +1307,12 @@
       "Deleted stocks can be oversold then rebound",
       "Watch out: much is priced in early; edge is predicting changes"
     ],
+    "framework": [
+      "Explain the mechanism: index funds must buy adds and sell deletes regardless of price.",
+      "Describe the trades: position ahead, provide liquidity, buy oversold deletions.",
+      "Close with the catch: much is priced in early, so the edge is predicting changes."
+    ],
+    "coachTip": "Stress the price-insensitive buyer or seller. Then show realism by noting the effect is well known, so the edge is predicting the change before the announcement.",
     "difficulty": "medium"
   },
   {
@@ -963,6 +1327,7 @@
       "Can cause failures to deliver and artificial supply",
       "Largely restricted; regulators can ban shorting in stress"
     ],
+    "coachTip": "Define the locate first, since naked shorting is defined by skipping it. Then explain why regulators restrict it: failures to deliver and artificial supply.",
     "difficulty": "hard"
   },
   {
@@ -977,6 +1342,13 @@
       "Recurring \"one-time\" charges and capitalized expenses",
       "Auditor or policy changes, related parties, GAAP vs. adjusted gap"
     ],
+    "framework": [
+      "Lead with net income consistently above operating cash flow.",
+      "Add working capital signs: receivables and inventory outgrowing sales.",
+      "Cover recurring one-time charges, capitalized expenses and GAAP versus adjusted gaps.",
+      "Close by saying these suggest weak earnings quality, not proof of fraud."
+    ],
+    "coachTip": "Explain what each flag suggests, like receivables outgrowing revenue pointing to aggressive recognition. The caveat that these aren't proof of fraud shows judgment.",
     "difficulty": "hard"
   },
   {
@@ -991,6 +1363,7 @@
       "Stocks as partial ownership of a business",
       "Avoid permanent loss; be patient for the gap to close"
     ],
+    "coachTip": "Define intrinsic value as what the business is worth based on its cash flows and assets. Then add the mindset: stocks as ownership, avoiding permanent loss, and patience.",
     "difficulty": "easy"
   },
   {
@@ -1005,6 +1378,7 @@
       "Cushion for imprecise valuation and mistakes",
       "More uncertainty means require a bigger margin"
     ],
+    "coachTip": "Give the example: worth $100, bought at $65, a 35% margin. Then explain why it exists, that valuation is imprecise, and that more uncertainty demands a bigger cushion.",
     "difficulty": "easy"
   },
   {
@@ -1019,6 +1393,12 @@
       "Cost advantages, intangibles, efficient scale",
       "Evidence: sustained high returns on capital"
     ],
+    "framework": [
+      "Define a moat: a durable advantage that keeps returns above the cost of capital.",
+      "Go through the sources with an example each.",
+      "Close with the evidence: sustained high returns on capital."
+    ],
+    "coachTip": "Give a real company for each moat source you name. Ending with sustained high ROIC as proof shows you'd test for a moat rather than assume one.",
     "difficulty": "easy"
   },
   {
@@ -1033,6 +1413,7 @@
       "Causes: disruption, lost pricing power, secular decline, bad management",
       "Watch out: buying on the multiple alone"
     ],
+    "coachTip": "Make the point that the low multiple is justified: earnings are falling, so the stock never re-rates. Naming a cause like disruption or lost pricing power makes it concrete.",
     "difficulty": "medium"
   },
   {
@@ -1047,6 +1428,13 @@
       "FCF and balance sheet buy time; leverage turns decline into crisis",
       "Look at capital allocation and require a catalyst"
     ],
+    "framework": [
+      "Lead with the core test: is earnings power stable or shrinking?",
+      "Check whether problems are cyclical or structural.",
+      "Look at FCF, the balance sheet and capital allocation.",
+      "Close by requiring a catalyst."
+    ],
+    "coachTip": "End with the one-line rule: cheap with stable cash flows and a catalyst is value; cheap with falling cash flows is a trap. It shows you can decide, not just list checks.",
     "difficulty": "hard"
   },
   {
@@ -1061,6 +1449,7 @@
       "A drop with no change in value widens the margin of safety",
       "Requires patient capital"
     ],
+    "coachTip": "Lead with the redefinition: risk is permanent loss, not volatility. Then use Mr. Market to show that a drop with no change in value means a bigger margin of safety.",
     "difficulty": "medium"
   },
   {
@@ -1075,6 +1464,13 @@
       "Cross-check: normalized earnings multiple, assets, strategic value",
       "Think in a range: $5 FCF/share × 10x ≈ $50"
     ],
+    "framework": [
+      "Define intrinsic value as the present value of cash to owners.",
+      "Name the main tool: a DCF with conservative assumptions.",
+      "Cross-check with normalized earnings, asset value or strategic value.",
+      "Close by thinking in a range."
+    ],
+    "coachTip": "Say you'd use more than one method and land on a range. A single precise number sounds overconfident given how sensitive the estimate is to assumptions.",
     "difficulty": "medium"
   },
   {
@@ -1089,6 +1485,7 @@
       "Growth is a component of value; the line is blurry",
       "The real question: is price below business value?"
     ],
+    "coachTip": "Give both definitions, then say the line is blurry because growth is part of value. The question for either style is whether the price is below what the business is worth.",
     "difficulty": "easy"
   },
   {
@@ -1103,6 +1500,13 @@
       "Heavy debt: cheap P/E but not cheap EV/EBITDA",
       "Watch out: understand why the multiple is low first"
     ],
+    "framework": [
+      "Say a low P/E can reflect real problems, not mispricing.",
+      "Give the reasons: peak cyclical earnings, one-time gains, heavy debt.",
+      "Add that low growth or high risk justify a lower multiple.",
+      "Close by saying you need to know why the multiple is low."
+    ],
+    "coachTip": "The debt point is the one that shows depth: a stock can look cheap on P/E but not on EV/EBITDA. Mention cyclical peak earnings too.",
     "difficulty": "medium"
   },
   {
@@ -1117,6 +1521,12 @@
       "ROIC below cost of capital: growth destroys value",
       "Sustained high ROIC is evidence of a moat"
     ],
+    "framework": [
+      "Give the rule: value is created only when ROIC exceeds the cost of capital.",
+      "Show both sides: 20% ROIC versus 9% makes growth valuable; below cost of capital, growth destroys value.",
+      "Close with sustained high ROIC as evidence of a moat."
+    ],
+    "coachTip": "Say that growth can destroy value when ROIC is below the cost of capital. That point is less obvious and shows you understand why ROIC matters.",
     "difficulty": "medium"
   },
   {
@@ -1131,6 +1541,7 @@
       "Adjust for working capital needs",
       "Key: separate maintenance from growth capex"
     ],
+    "coachTip": "Lead with what makes it different from free cash flow: subtracting only maintenance capex. Note that separating maintenance from growth capex takes judgment.",
     "difficulty": "hard"
   },
   {
@@ -1145,6 +1556,13 @@
       "$200M − $80M = $120M NCAV vs. $90M market cap",
       "Small, troubled, illiquid: hold a diversified basket"
     ],
+    "framework": [
+      "Define NCAV: current assets minus all liabilities, nothing for long-term assets.",
+      "Work the example: $120 million NCAV against a $90 million market cap.",
+      "Explain the logic: even a liquidation would return more than the price.",
+      "Close with why you hold a basket."
+    ],
+    "coachTip": "Subtract all liabilities, not just current ones. That detail is what makes NCAV so conservative, and getting it wrong is the common mistake.",
     "difficulty": "hard"
   },
   {
@@ -1159,6 +1577,13 @@
       "A clearly better opportunity appears",
       "Watch out: a big move up or down isn't a reason by itself"
     ],
+    "framework": [
+      "First case: price approaches intrinsic value, so the margin of safety is gone.",
+      "Second case: the thesis is wrong, so you sell even at a loss.",
+      "Third case: a better opportunity appears.",
+      "Close by saying a big move alone is not a reason."
+    ],
+    "coachTip": "Every sell decision compares price to updated intrinsic value. Saying that a big gain or loss is not a reason by itself shows you avoid anchoring.",
     "difficulty": "medium"
   },
   {
@@ -1173,6 +1598,13 @@
       "Respect position-size limits",
       "Watch out: anchoring on your entry price in a value trap"
     ],
+    "framework": [
+      "Answer first: only if the thesis still holds.",
+      "Explain how you'd check: re-underwrite as if you didn't own it.",
+      "Name the danger: anchoring on your entry price in a value trap.",
+      "Close with position-size limits."
+    ],
+    "coachTip": "\"Re-underwrite as if you didn't own it\" is the line that lands. It shows you know your purchase price is irrelevant to the decision.",
     "difficulty": "medium"
   },
   {
@@ -1187,6 +1619,12 @@
       "Compounders: excellent moated business at a fair price (Buffett)",
       "Hold for years, but moat durability must be judged right"
     ],
+    "framework": [
+      "Define cigar butts: mediocre businesses at very low prices, sold near fair value.",
+      "Define quality compounders: excellent moated businesses at fair prices, held for years.",
+      "Close with the trade-off: turnover versus judging moat durability."
+    ],
+    "coachTip": "Attribute each approach correctly, Graham for cigar butts and Buffett's later style for compounders. Ending on what each requires of you makes it a comparison, not two definitions.",
     "difficulty": "medium"
   },
   {
@@ -1201,6 +1639,13 @@
       "Rising churn or falling pricing power",
       "Watch out: the market often keeps paying a premium too long"
     ],
+    "framework": [
+      "Start with the financial signs: falling ROIC and gross margin pressure.",
+      "Add the customer signs: share losses, rising churn, more discounting.",
+      "Name outside threats: new business models, technology shifts, regulation.",
+      "Close by noting the market often keeps paying a premium too long."
+    ],
+    "coachTip": "Tie each sign to the moat it tests, like rising churn meaning weaker switching costs. That shows you know what each metric is telling you.",
     "difficulty": "hard"
   },
   {
@@ -1215,6 +1660,38 @@
       "Adapt value definitions, e.g. intangibles like R&D",
       "Patient capital and clear investor communication"
     ],
+    "framework": [
+      "Start by checking whether underperformance is multiple compression or flawed analysis.",
+      "Note that cheap-versus-expensive gaps can widen for years.",
+      "Consider adapting how you measure value, for example for intangibles.",
+      "Close with patient capital and investor communication."
+    ],
+    "coachTip": "Lead with self-diagnosis: is it the style or your analysis? Ending on forced redemptions turning temporary losses permanent shows you understand the business side.",
     "difficulty": "hard"
+  },
+  {
+    "id": "cm-hedge-funds-088",
+    "number": "MKT-379",
+    "lesson": "cm-h-3",
+    "q": "If I gave you $1 million, $10 million or $100 million to invest, where would you put it?",
+    "variants": [
+      "How would you invest $10 million today?",
+      "You have $100 million to deploy. What do you do with it?",
+      "Where would you put a million dollars right now, and why?"
+    ],
+    "a": "I'd start with the objective before naming assets: time horizon, return target, risk tolerance and liquidity needs. Then size changes the opportunity set. With $1 million, I'd keep it simple and liquid: low-cost diversified index funds across stocks and bonds, plus maybe a few names I know well, since fees and concentration matter most. At $10 million, I can add some private funds and still be nimble in small caps. At $100 million, small illiquid names can't move the needle, but I can negotiate fees, build a multi-asset portfolio and go direct into private deals. I'd finish with one specific idea, why it's mispriced and what could go wrong.",
+    "keyPoints": [
+      "Start with horizon, return target, risk tolerance and liquidity",
+      "Small sums: diversified, low cost, liquid, nimble in small caps",
+      "Large sums: access to alternatives and fee leverage, but capacity limits",
+      "Watch out: don't just name a hot stock; back one idea with risks"
+    ],
+    "framework": [
+      "Start with the objective: horizon, return target, risk tolerance and liquidity.",
+      "Explain how size changes the opportunity set, from $1 million to $100 million.",
+      "Close with one specific idea, why it's mispriced and what could go wrong."
+    ],
+    "coachTip": "Ask about the objective before naming assets, then show size changes what you can do. Finish with one backed idea, not a hot stock tip.",
+    "difficulty": "medium"
   }
 ]

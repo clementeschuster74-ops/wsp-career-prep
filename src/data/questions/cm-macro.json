@@ -11,6 +11,12 @@
       "Plus moderate long-term interest rates",
       "Price stability defined as a 2% inflation target"
     ],
+    "framework": [
+      "Say what the Fed is and list its roles: monetary policy, supervision, stability and payments.",
+      "State the dual mandate: maximum employment and stable prices, plus moderate long-term rates.",
+      "Close with how it defines price stability: a 2% inflation target."
+    ],
+    "coachTip": "Name the dual mandate exactly, then make it concrete with the 2% target. Listing only \"sets interest rates\" misses most of what the Fed does.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +31,7 @@
       "Anchors short rates: SOFR, CP, prime, floating loans",
       "Feeds into long rates, asset prices and the economy"
     ],
+    "coachTip": "Define it precisely as overnight lending of reserves between banks, then explain why it matters: it anchors other short rates and flows into long rates and asset prices.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +46,7 @@
       "All regional presidents attend and discuss",
       "Eight scheduled meetings a year, plus unscheduled if needed"
     ],
+    "coachTip": "Get the voter math right: seven governors, the New York Fed president and four rotating regional presidents make twelve. Note that all presidents still join the discussion.",
     "difficulty": "easy"
   },
   {
@@ -53,6 +61,13 @@
       "Overnight reverse repo facility sets a floor for non-banks",
       "Watch out: open market operations no longer set the rate day to day"
     ],
+    "framework": [
+      "Name the framework: ample reserves, controlled through administered rates.",
+      "Explain IORB: banks won't lend reserves for less than the Fed pays.",
+      "Add the reverse repo facility as a floor for non-banks.",
+      "Close with the supporting roles of open market operations and the discount rate."
+    ],
+    "coachTip": "Lead with interest on reserves, not open market operations. Saying the Fed buys and sells Treasuries to hit the rate daily is the outdated answer interviewers listen for.",
     "difficulty": "medium"
   },
   {
@@ -67,6 +82,7 @@
       "Paid for by creating reserves; balance sheet expands",
       "Lowers term premiums, signals low rates, pushes into riskier assets"
     ],
+    "coachTip": "Say when it's used, with short rates near zero, and how it's paid for, by creating reserves. Then name the effects: lower term premiums, signaling and a push into riskier assets.",
     "difficulty": "easy"
   },
   {
@@ -81,6 +97,13 @@
       "Liquidity: adds reserves, calms dysfunctional markets",
       "Lower borrowing costs, higher asset prices, weaker dollar support growth"
     ],
+    "framework": [
+      "Start with portfolio balance: removing duration pushes investors into riskier assets.",
+      "Add signaling: purchases reinforce that rates stay low.",
+      "Add liquidity: reserves calm dysfunctional markets.",
+      "Close with the economic effects: cheaper borrowing, higher asset prices, a weaker dollar."
+    ],
+    "coachTip": "Name each channel and its market effect before moving to the economy. Showing the chain from asset purchases to spending is what separates this from a QE definition.",
     "difficulty": "medium"
   },
   {
@@ -95,6 +118,7 @@
       "Drains reserves; upward pressure on long yields and term premium",
       "Watch out: it's passive runoff, not usually active selling"
     ],
+    "coachTip": "Stress how it's done: passive runoff, letting bonds mature up to monthly caps, not active selling. Then say what it does to reserves and long yields.",
     "difficulty": "medium"
   },
   {
@@ -102,13 +126,14 @@
     "number": "MKT-258",
     "lesson": "cm-m-1",
     "q": "What is the discount window?",
-    "a": "The discount window is the Fed's lending facility for banks, offering short-term loans against collateral. The main program, primary credit, is available to healthy banks at the discount rate, which is set above the top of the fed funds target range. It acts as a backstop source of liquidity and a ceiling on short-term rates. Banks have historically avoided it because of a perceived stigma that borrowing signals weakness, which the Fed has tried to reduce.",
+    "a": "The discount window is the Fed's lending facility for banks, offering short-term loans against collateral. The main program, primary credit, is available to healthy banks at the discount rate, which is set at the top of the fed funds target range. It acts as a backstop source of liquidity and a ceiling on short-term rates. Banks have historically avoided it because of a perceived stigma that borrowing signals weakness, which the Fed has tried to reduce.",
     "keyPoints": [
       "Fed lending facility for banks against collateral",
-      "Primary credit at the discount rate, above the fed funds range",
+      "Primary credit at the discount rate, at the top of the fed funds range",
       "Backstop liquidity and a ceiling on short-term rates",
       "Stigma: borrowing seen as a sign of weakness"
     ],
+    "coachTip": "Explain both roles: backstop liquidity for banks and a ceiling on short rates, since the discount rate is set at the top of the fed funds range. Mentioning the stigma shows you know how it works in reality.",
     "difficulty": "medium"
   },
   {
@@ -123,6 +148,13 @@
       "Lower asset prices, stronger dollar tighten conditions",
       "Cools hiring, wages and inflation with long and variable lags"
     ],
+    "framework": [
+      "Start with rates: short rates rise and pass into loans, cards, long yields and mortgages.",
+      "Move to demand: spending, housing and investment slow.",
+      "Add financial conditions: lower asset prices and a stronger dollar.",
+      "Close with the outcome: cooler hiring, wages and inflation, with long and variable lags."
+    ],
+    "coachTip": "Walk the chain in order from rates to demand to inflation. Ending with long and variable lags shows you know the effect isn't immediate.",
     "difficulty": "medium"
   },
   {
@@ -137,6 +169,13 @@
       "Ample: controls rates with IORB and reverse repo rate",
       "Balance sheet managed separately from the rate decision"
     ],
+    "framework": [
+      "Describe the scarce reserves system: small open market operations moved the rate.",
+      "Explain why QE broke it: the marginal bank no longer needed to borrow.",
+      "Describe ample reserves: rates set through IORB and the reverse repo rate.",
+      "Close with the benefit: the balance sheet is managed separately from rates."
+    ],
+    "coachTip": "Tell it as a before and after, with QE as the turning point. That explains why the framework changed, not just what each one is.",
     "difficulty": "hard"
   },
   {
@@ -144,13 +183,20 @@
     "number": "MKT-82",
     "lesson": "cm-m-1",
     "q": "Why does the Fed target 2% inflation rather than zero?",
-    "a": "A small positive rate gives a buffer against deflation, which can be very damaging because it raises real debt burdens and encourages people to delay spending. It also gives the Fed more room to cut rates in a downturn, since nominal rates tend to be higher when inflation is higher. Measured inflation may also slightly overstate true inflation because of quality improvements. The Fed defines its target in terms of PCE inflation, and aims to average about 2% over time.",
+    "a": "A small positive rate gives a buffer against deflation, which can be very damaging because it raises real debt burdens and encourages people to delay spending. It also gives the Fed more room to cut rates in a downturn, since nominal rates tend to be higher when inflation is higher. Measured inflation may also slightly overstate true inflation because of quality improvements. The Fed defines its target in terms of PCE inflation, and aims for 2% over the longer run.",
     "keyPoints": [
       "Buffer against deflation, which raises real debt burdens",
       "More room to cut rates in a downturn",
       "Measured inflation may overstate true inflation (quality gains)",
-      "Target is 2% PCE, averaged over time"
+      "Target is 2% PCE inflation over the longer run"
     ],
+    "framework": [
+      "Lead with the deflation buffer and why deflation is damaging.",
+      "Add room to cut: higher inflation means higher nominal rates.",
+      "Mention measurement bias from quality improvements.",
+      "Close with the specifics: the target is 2% PCE inflation over the longer run."
+    ],
+    "coachTip": "Lead with deflation risk and room to cut rates. Mentioning that the target is PCE, not CPI, is a detail that signals precision.",
     "difficulty": "easy"
   },
   {
@@ -165,6 +211,13 @@
       "LBO: sponsor can pay less for the same return; bid-ask gap widens",
       "Lower valuations and volatility make commitments riskier; easing reverses it"
     ],
+    "framework": [
+      "Start with financing: higher base rates and yields raise acquisition costs.",
+      "Explain the LBO effect: less leverage and a lower price for the same return.",
+      "Add the bid-ask gap with sellers and riskier financing commitments.",
+      "Close by noting easing reverses it."
+    ],
+    "coachTip": "Connect rates to what a sponsor can pay. Saying higher rates widen the bid-ask gap with sellers explains why deal volume slows, not just that it does.",
     "difficulty": "medium"
   },
   {
@@ -179,6 +232,7 @@
       "Time-based or outcome-based",
       "Only works if credible; changes can move markets sharply"
     ],
+    "coachTip": "Explain why it works: long rates reflect expected short rates, so shaping expectations moves long yields without changing today's rate. Add that it only works if credible.",
     "difficulty": "medium"
   },
   {
@@ -193,6 +247,13 @@
       "Term premium can rise: heavy issuance, inflation uncertainty, QT",
       "Watch out: the Fed controls short rates, not the long end"
     ],
+    "framework": [
+      "Break long yields into expected future short rates plus a term premium.",
+      "Explain how cuts can raise growth and inflation expectations.",
+      "Give the reasons the term premium can rise: issuance, inflation uncertainty, QT.",
+      "Close with the result: a steeper curve while short rates fall."
+    ],
+    "coachTip": "Start with the decomposition into expected rates and term premium. Once you say the Fed controls the short end, not the long end, the rest follows.",
     "difficulty": "hard"
   },
   {
@@ -207,6 +268,13 @@
       "Higher borrowing costs cut earnings of leveraged companies",
       "Bonds become more competitive with stocks"
     ],
+    "framework": [
+      "Lead with the discount rate: higher rates lower present values and multiples.",
+      "Say who's hit hardest: long-duration equities like high-growth tech.",
+      "Add the earnings effect on leveraged companies and competition from bonds.",
+      "Close by noting falling rates work the other way."
+    ],
+    "coachTip": "Use equity duration to explain why growth stocks fall more. It shows you understand the mechanism rather than just stating that rates hurt stocks.",
     "difficulty": "medium"
   },
   {
@@ -221,6 +289,7 @@
       "Markets watch the median vs futures pricing",
       "Watch out: not a commitment; it changes with data"
     ],
+    "coachTip": "Say what each dot is: one anonymous official's projection for the year-end rate. Then add that markets compare the median to futures, and that it's not a commitment.",
     "difficulty": "medium"
   },
   {
@@ -235,6 +304,7 @@
       "Makes controlling inflation less costly",
       "Doubts raise inflation compensation and term premiums"
     ],
+    "coachTip": "Link independence to inflation expectations. The market consequence, higher inflation compensation and term premiums when independence is doubted, is what makes the answer complete.",
     "difficulty": "hard"
   },
   {
@@ -242,13 +312,14 @@
     "number": "MKT-209",
     "lesson": "cm-m-1",
     "q": "What are bank reserves?",
-    "a": "Reserves are balances that commercial banks hold in their accounts at the Federal Reserve, plus the physical cash in their vaults. They are the ultimate settlement asset for payments between banks. The Fed creates reserves when it buys assets or lends to banks and drains them when it sells assets or its balance sheet shrinks. Reserve requirements can force banks to hold a share of deposits as reserves, but in an ample-reserves system they matter little; banks hold reserves mainly for liquidity, regulatory needs and the interest paid on them.",
+    "a": "Reserves are balances that commercial banks hold in their accounts at the Federal Reserve, plus the physical cash in their vaults. They are the ultimate settlement asset for payments between banks. The Fed creates reserves when it buys assets or lends to banks and drains them when it sells assets or its balance sheet shrinks. Reserve requirements have been zero since March 2020, so in today's ample-reserves system banks hold reserves mainly for liquidity, regulatory needs and the interest the Fed pays on them, which is how the Fed steers short-term rates.",
     "keyPoints": [
       "Bank balances held at the Fed, plus vault cash",
       "Ultimate settlement asset between banks",
       "Created when the Fed buys assets or lends; drained when it shrinks",
-      "In ample reserves, requirements matter little; held for liquidity and interest"
+      "Requirements zero since 2020; held for liquidity and interest, which the Fed uses to set rates"
     ],
+    "coachTip": "Explain how reserves are created and drained through the Fed's balance sheet. Adding that reserve requirements have been zero since 2020, so banks hold reserves for liquidity and interest, shows current knowledge.",
     "difficulty": "easy"
   },
   {
@@ -263,6 +334,12 @@
       "Rate differentials and expected paths matter, not absolute levels",
       "Strong dollar hurts exports, foreign dollar borrowers, multinational earnings"
     ],
+    "framework": [
+      "State the direction: relatively tighter policy strengthens the dollar.",
+      "Explain why: higher rates attract capital, and differentials matter more than levels.",
+      "Close with the effects of a strong dollar on exports, foreign borrowers and multinationals."
+    ],
+    "coachTip": "Stress \"relative\": it's the rate differential and expected paths versus other countries, not the US rate alone. That word separates a strong answer.",
     "difficulty": "medium"
   },
   {
@@ -277,6 +354,13 @@
       "Example: 0.5 + 3 + 0.5 × 1 = 4.0%",
       "Watch out: a benchmark, not a rule the Fed follows mechanically"
     ],
+    "framework": [
+      "Describe it as a guideline linking the policy rate to inflation and slack.",
+      "Give the formula.",
+      "Work the example: 0.5 plus 3 plus 0.5 times 1 is 4.0%.",
+      "Close by saying it's a benchmark, not a rule the Fed follows."
+    ],
+    "coachTip": "Work the example out loud, including the inflation gap term. Ending on how it's used, to judge whether policy looks tight or loose, shows you know its purpose.",
     "difficulty": "hard"
   },
   {
@@ -291,6 +375,7 @@
       "Fed moves fast; fiscal goes through legislation",
       "They can reinforce or offset each other"
     ],
+    "coachTip": "Contrast who runs each, what tools they use and how fast they move. An example of them working against each other, like deficits while the Fed tightens, makes it stick.",
     "difficulty": "easy"
   },
   {
@@ -305,6 +390,13 @@
       "Key data and risks on each side",
       "Close with a view and tie it to the job, e.g. deal financing"
     ],
+    "framework": [
+      "Start with where policy sits relative to inflation and the labor market.",
+      "Compare what the Fed is signaling with what markets are pricing.",
+      "Name the data that would change the path and the risks each way.",
+      "Close with your view and tie it to the job."
+    ],
+    "coachTip": "Show a framework instead of guessing a number, but still commit to a view. Tying it to the role, like deal financing, is what interviewers remember.",
     "difficulty": "easy"
   },
   {
@@ -319,6 +411,7 @@
       "Tools: discount window, emergency facilities, dollar swap lines",
       "Balance stability against moral hazard"
     ],
+    "coachTip": "Use the classic formula: lend freely to solvent firms against good collateral at a penalty rate. Then close with the trade-off against moral hazard.",
     "difficulty": "hard"
   },
   {
@@ -333,6 +426,7 @@
       "Normally upward sloping",
       "Can be flat or inverted; signals growth, inflation, policy"
     ],
+    "coachTip": "Specify same credit quality, usually Treasuries, across maturities. Then say why people watch the shape: it signals growth, inflation and policy expectations.",
     "difficulty": "easy"
   },
   {
@@ -347,6 +441,13 @@
       "2s10s and 3m10s inversions preceded most US recessions",
       "Watch out: long, variable lags; a signal, not a guarantee"
     ],
+    "framework": [
+      "Define inversion: short yields above long yields.",
+      "Explain what it signals: expected rate cuts, usually on slower growth.",
+      "Add the track record: 2s10s and 3m10s inversions preceded most US recessions.",
+      "Close with the caveats: long lags, a signal not a guarantee."
+    ],
+    "coachTip": "Explain why it inverts, expected cuts, before citing its recession record. The caveat about long and variable lags keeps the answer balanced.",
     "difficulty": "easy"
   },
   {
@@ -361,6 +462,13 @@
       "Expected hikes steepen; expected cuts flatten or invert",
       "Supply and demand: issuance, central bank purchases"
     ],
+    "framework": [
+      "Name the two main drivers: expected short rates and the term premium.",
+      "Explain expectations: expected hikes steepen, expected cuts flatten or invert.",
+      "Define the term premium.",
+      "Close with supply and demand from issuance and central bank buying."
+    ],
+    "coachTip": "Lead with the two-part breakdown. Every other factor you mention fits under expectations or the term premium, which keeps the answer organized.",
     "difficulty": "medium"
   },
   {
@@ -375,6 +483,7 @@
       "With neutral policy and growth, short rates expected stable or rising",
       "So long yields exceed short yields normally"
     ],
+    "coachTip": "Give both reasons: a term premium for longer rate and inflation risk, and expectations of stable or rising short rates in a growing economy.",
     "difficulty": "easy"
   },
   {
@@ -389,6 +498,12 @@
       "The Fed targets PCE",
       "Core excludes food and energy; headline includes everything"
     ],
+    "framework": [
+      "Cover CPI versus PCE: source, scope and substitution weighting.",
+      "Note PCE usually runs lower and is the Fed's target.",
+      "Close with headline versus core: core excludes food and energy."
+    ],
+    "coachTip": "Explain why PCE runs lower: broader scope and weights that adjust for substitution. Saying the Fed targets PCE is the detail interviewers check for.",
     "difficulty": "medium"
   },
   {
@@ -403,6 +518,13 @@
       "Communication anchors inflation expectations",
       "Goal: soft landing without a severe recession"
     ],
+    "framework": [
+      "Lead with the main tool: raising rates and tightening financial conditions.",
+      "Add quantitative tightening.",
+      "Add communication to anchor expectations.",
+      "Close with the goal: a soft landing."
+    ],
+    "coachTip": "Explain that hikes work by slowing demand. Including communication and expectations shows you know the Fed fights inflation with words as well as rates.",
     "difficulty": "medium"
   },
   {
@@ -417,6 +539,12 @@
       "Bull steepener: short falls more (cuts); bear steepener: long rises more",
       "Bull flattener: long falls more (growth fears); bear flattener: short rises faster (hikes)"
     ],
+    "framework": [
+      "Define the terms: bull means yields falling, bear means rising; steepening widens the spread, flattening narrows it.",
+      "Explain the two steepeners and their usual causes.",
+      "Explain the two flatteners and their usual causes."
+    ],
+    "coachTip": "Define the building blocks first, then combine them. Pairing each move with a typical cause, like a bear flattener during hikes, shows you can read the market.",
     "difficulty": "medium"
   },
   {
@@ -431,6 +559,7 @@
       "5% nominal, 3% inflation → ~2% real",
       "Policy tightness judged by real rates vs neutral"
     ],
+    "coachTip": "Give the Fisher relationship with numbers: 5% nominal and 3% expected inflation is about 2% real. Then say policy tightness is judged by real rates.",
     "difficulty": "medium"
   },
   {
@@ -445,6 +574,13 @@
       "4.5% − 2.0% = 2.5% breakeven",
       "Watch out: also includes risk and liquidity premiums"
     ],
+    "framework": [
+      "Define TIPS: principal adjusts with CPI, so the yield is real.",
+      "Define breakeven as the nominal yield minus the TIPS yield.",
+      "Work the example: 4.5% minus 2.0% is 2.5%.",
+      "Close with the caveat about risk and liquidity premiums."
+    ],
+    "coachTip": "Interpret the number: 2.5% is the inflation rate at which both bonds earn the same. The caveat about risk and liquidity premiums shows you won't read it as a pure forecast.",
     "difficulty": "medium"
   },
   {
@@ -459,6 +595,13 @@
       "Aggressive hikes can invert on expected disinflation, not recession",
       "Long, variable lags make timing hard"
     ],
+    "framework": [
+      "Explain how QE and strong long-dated demand depress the term premium.",
+      "Show how that makes inversions more likely without a growth scare.",
+      "Add the inflation case: hikes can invert the curve on expected disinflation.",
+      "Close with long, variable lags."
+    ],
+    "coachTip": "Give a mechanism, not just \"this time is different.\" A depressed term premium and inflation-driven inversions are the two concrete reasons.",
     "difficulty": "hard"
   },
   {
@@ -473,6 +616,12 @@
       "Hikes work well on demand-pull",
       "Watch out: hikes can't fix supply problems, only cut demand"
     ],
+    "framework": [
+      "Define demand-pull with an example cause.",
+      "Define cost-push with an example cause.",
+      "Close with why it matters: hikes work on demand but can't fix supply."
+    ],
+    "coachTip": "End on the policy point. Saying rate hikes can only cut demand to match weaker supply is what turns two definitions into an insight.",
     "difficulty": "easy"
   },
   {
@@ -487,6 +636,7 @@
       "Positive = normal; negative = inverted",
       "3-month to 10-year may be a better recession predictor"
     ],
+    "coachTip": "Explain what each leg reflects: the 2-year tracks expected Fed policy, the 10-year growth, inflation and term premium. Mentioning the 3-month to 10-year spread adds depth.",
     "difficulty": "easy"
   },
   {
@@ -501,6 +651,12 @@
       "Long yields fall while short rates rise: flattening or inversion",
       "Credibility keeps inflation compensation low"
     ],
+    "framework": [
+      "Explain what aggressive hikes signal: the Fed will beat inflation and slow growth.",
+      "Show the effect on expected future inflation and short rates.",
+      "Close with the result: long yields fall as short rates rise, and credibility keeps inflation compensation low."
+    ],
+    "coachTip": "Frame it as credibility. When markets believe the Fed, they price lower future inflation and rates, so the long end falls even mid-hiking cycle.",
     "difficulty": "hard"
   },
   {
@@ -515,6 +671,13 @@
       "Floating and inflation-linked bonds better protected",
       "Equities partial hedge; pricing power and real assets hold up best"
     ],
+    "framework": [
+      "Lead with fixed-rate bondholders: nominal cash flows lose real value and prices fall.",
+      "Note floating and inflation-linked bonds are better protected.",
+      "Explain why equities are only a partial hedge.",
+      "Close with which companies hold up best."
+    ],
+    "coachTip": "Specify unexpected inflation. Then explain why equities only partly hedge it: higher discount rates and margin pressure can offset price increases.",
     "difficulty": "medium"
   },
   {
@@ -529,6 +692,7 @@
       "Policy dilemma: hikes worsen slowdown, cuts entrench inflation",
       "Often from supply shocks like energy prices"
     ],
+    "coachTip": "Lead with the policy dilemma: hiking deepens the slowdown, cutting entrenches inflation. Naming a supply shock like energy prices as the usual cause completes it.",
     "difficulty": "easy"
   },
   {
@@ -543,6 +707,12 @@
       "Flat or inverted curve squeezes margins",
       "Deposit rates lag at first, but funding costs catch up"
     ],
+    "framework": [
+      "Explain the model: banks borrow short and lend long.",
+      "Show how a steeper curve widens margins and a flat or inverted one squeezes them.",
+      "Close with deposit behavior: rates lag at first, then funding costs catch up."
+    ],
+    "coachTip": "Bring in deposit behavior. It shows you know net interest margin depends on how fast deposit rates follow, not just on the curve's shape.",
     "difficulty": "medium"
   },
   {
@@ -557,6 +727,13 @@
       "Rises with inflation volatility, heavy issuance, QT, fiscal doubts",
       "Also when big buyers step back; steepens the curve"
     ],
+    "framework": [
+      "Define it: extra yield for holding a long bond instead of rolling short ones.",
+      "Say what it compensates for: rate and inflation uncertainty.",
+      "List what raises it: inflation volatility, heavy issuance, QT, fiscal doubts, buyers stepping back.",
+      "Close with the effect: a steeper curve."
+    ],
+    "coachTip": "Define it against rolling short bonds, which makes it precise. Then group the causes into uncertainty and supply-demand to keep the list organized.",
     "difficulty": "hard"
   },
   {
@@ -571,6 +748,13 @@
       "Anchored expectations let temporary shocks fade",
       "Watch surveys, breakevens, wage growth; credibility is key"
     ],
+    "framework": [
+      "Explain how expectations feed actual prices and wages.",
+      "Describe the risk when unanchored: a wage-price spiral.",
+      "Show the benefit when anchored: temporary shocks fade.",
+      "Close with what central banks watch."
+    ],
+    "coachTip": "Contrast anchored and unanchored. Showing that anchored expectations let a shock fade without a deep recession explains why credibility is so valuable.",
     "difficulty": "medium"
   },
   {
@@ -585,6 +769,13 @@
       "Near-zero nominal rates limit room to cut; real rates too high",
       "Why central banks target positive inflation"
     ],
+    "framework": [
+      "Start with delayed purchases cutting demand.",
+      "Add the real burden of debt rising, leading to defaults.",
+      "Explain the zero lower bound problem: real rates end up too high.",
+      "Close by linking it to positive inflation targets."
+    ],
+    "coachTip": "Give the debt mechanism: borrowers repay in money worth more. Then connect to the zero lower bound, which explains why central banks target 2%, not 0%.",
     "difficulty": "easy"
   },
   {
@@ -599,6 +790,13 @@
       "Implied forward ≈ 6.0%",
       "Watch out: part of the forward is term premium, not pure forecast"
     ],
+    "framework": [
+      "Set up the no-arbitrage equation: (1.05) squared equals 1.04 times (1 + f).",
+      "Solve: 1.1025 divided by 1.04 is 1.0601.",
+      "State the answer: about 6.0%.",
+      "Close with the caveat that part of the forward is term premium."
+    ],
+    "coachTip": "Say the logic before the math: two years at 5% must equal one year at 4% then rolled. The shortcut, 2 × 5% minus 4% = 6%, is a quick sanity check.",
     "difficulty": "hard"
   },
   {
@@ -613,6 +811,13 @@
       "Steep: short or floating cheaper but adds refinancing and rate risk",
       "All-in yield = benchmark + credit spread; swaps convert fixed/floating"
     ],
+    "framework": [
+      "Say why it matters: rates drive client borrowing costs, timing and structure.",
+      "Explain the flat or inverted case: long fixed-rate debt looks attractive.",
+      "Explain the steep case: floating is cheaper but adds refinancing risk.",
+      "Close with all-in yield and swaps."
+    ],
+    "coachTip": "Answer as an advisor: what would you tell a client in each curve shape? Mentioning all-in yield as benchmark plus spread shows you know both pieces move.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +832,33 @@
       "Survey expectations and TIPS breakevens",
       "Commodities, import prices, PMI prices; sticky shelter and services"
     ],
+    "coachTip": "Group the indicators: pipeline (PPI), wages, expectations and market prices. Flagging shelter and services as the sticky components shows you follow inflation closely.",
     "difficulty": "easy"
+  },
+  {
+    "id": "cm-macro-046",
+    "number": "MKT-380",
+    "lesson": "cm-m-1",
+    "q": "What drives exchange rates?",
+    "variants": [
+      "What moves FX rates?",
+      "Why would the euro strengthen against the dollar?",
+      "Walk me through the main drivers of a currency's value."
+    ],
+    "a": "In the short run, the biggest driver is relative interest rates and expected central bank paths: higher expected real rates attract capital and support a currency. Growth and inflation differentials matter too, since stronger growth draws investment and high inflation erodes purchasing power. The current account and capital flows count, because a country running persistent deficits relies on foreign financing. Risk sentiment is big: the dollar, yen and Swiss franc tend to rise in risk-off periods. Commodity prices move currencies like the Canadian and Australian dollar. And what matters is the surprise versus expectations, so a hike can weaken a currency if markets expected more. Over long horizons, purchasing power parity pulls rates toward fair value, and politics or intervention can override everything.",
+    "keyPoints": [
+      "Rate differentials and expected policy paths, especially real rates",
+      "Growth, inflation and current account or capital flows",
+      "Risk sentiment and commodities: safe havens and commodity currencies",
+      "Watch out: a hike can weaken a currency if markets expected more"
+    ],
+    "framework": [
+      "Lead with the biggest short-run driver: rate differentials and expected policy paths.",
+      "Add growth, inflation and the current account.",
+      "Add risk sentiment and commodities.",
+      "Close with surprises versus expectations and long-run purchasing power parity."
+    ],
+    "coachTip": "Mention that surprises matter more than levels: a hike can weaken a currency if markets expected more. That point separates a market-aware answer from a textbook list.",
+    "difficulty": "medium"
   }
 ]

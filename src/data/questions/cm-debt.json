@@ -11,6 +11,13 @@
       "Loans have maintenance covenants; bonds only incurrence",
       "Bonds pay higher yields: lower ranking, longer lock-in"
     ],
+    "framework": [
+      "Open with where each sits: loans are senior secured, bonds are unsecured or junior.",
+      "Contrast the terms: floating versus fixed, prepayable at par versus call protection, maintenance versus incurrence covenants.",
+      "Explain why bonds pay more: lower ranking and a longer lock-in.",
+      "Close with who holds each: banks, CLOs and loan funds versus high yield funds and insurers."
+    ],
+    "coachTip": "Organize the comparison by feature rather than describing each instrument separately. Security, rate type, prepayment and covenants side by side shows you know why the two price differently.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +32,12 @@
       "HY pays wider spreads and accepts tighter terms",
       "Many institutions can only hold investment grade"
     ],
+    "framework": [
+      "Start with the cutoff: BBB- at S&P and Fitch, Baa3 at Moody's.",
+      "Contrast spreads, security and covenant terms on either side of the line.",
+      "Close with why the line matters: many institutions can only hold investment grade."
+    ],
+    "coachTip": "Give the exact rating cutoff for both agencies in your first sentence. Ending on investment-grade-only mandates shows you know why one notch can move prices so much.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +52,13 @@
       "Tighter covenants, amortization and earlier maturities",
       "Subordinated lenders absorb losses next after equity"
     ],
+    "framework": [
+      "Answer in one line: they take less risk.",
+      "Explain the bankruptcy angle: first claim on collateral and much higher expected recovery.",
+      "Add the structural protections: tighter covenants, amortization and earlier maturities.",
+      "Close with subordinated lenders absorbing losses right after equity, so they need a higher coupon."
+    ],
+    "coachTip": "Frame it as risk and reward: lower rate because of higher recovery and more control. Mentioning recovery in default, not just ranking, is what makes the answer complete.",
     "difficulty": "easy"
   },
   {
@@ -53,6 +73,13 @@
       "Stretches leverage without more sponsor equity",
       "Costlier than senior debt, cheaper than equity"
     ],
+    "framework": [
+      "Place it in the capital structure: between senior debt and equity.",
+      "Describe the terms: unsecured, subordinated, cash plus PIK coupon, sometimes warrants.",
+      "Explain why sponsors use it: more leverage without a bigger equity check.",
+      "Close on cost: pricier than senior debt, cheaper than equity."
+    ],
+    "coachTip": "Lead with its position between senior debt and equity, then the reason sponsors pay up for it. The cost comparison on both sides shows you understand where it fits.",
     "difficulty": "easy"
   },
   {
@@ -67,6 +94,12 @@
       "Fix: upstream guarantees or lending at the opco",
       "Watch out: a \"senior\" holdco note can still be junior to opco debt"
     ],
+    "framework": [
+      "Set up the structure: debt at the holdco, assets and cash flows in the subsidiaries.",
+      "Explain the consequence: opco creditors, including trade creditors, get paid first.",
+      "Close with the fixes: upstream guarantees or lending at the opco."
+    ],
+    "coachTip": "The point to make is that a \"senior\" holdco note can still be junior to every opco liability. Mentioning trade creditors shows you understand it's not only about other debt.",
     "difficulty": "medium"
   },
   {
@@ -81,6 +114,12 @@
       "TLB usually covenant-lite",
       "TLB pays a higher spread for back-ended repayment"
     ],
+    "framework": [
+      "Describe the Term Loan A: banks, about five years, meaningful amortization, maintenance covenants.",
+      "Contrast the Term Loan B: institutions like CLOs, about seven years, 1% amortization and a bullet, usually covenant-lite.",
+      "Close with pricing: the TLB pays a higher spread for its back-ended repayment."
+    ],
+    "coachTip": "Anchor the answer on who holds each one. Banks versus CLOs explains most of the other differences, from amortization to covenants.",
     "difficulty": "medium"
   },
   {
@@ -95,6 +134,13 @@
       "PIK election usually carries a higher rate",
       "Preserves cash, but debt compounds and leverage rises"
     ],
+    "framework": [
+      "Define PIK: interest is added to principal instead of paid in cash.",
+      "Explain the toggle: the issuer chooses cash or PIK each period, usually at a higher rate for PIK.",
+      "Give the borrower's reason: it preserves cash in a highly leveraged deal.",
+      "Close with the cost: the balance compounds and leverage rises."
+    ],
+    "coachTip": "Don't stop at the definition. Say that electing PIK costs more and grows the debt, which hurts everyone junior to it.",
     "difficulty": "medium"
   },
   {
@@ -109,6 +155,13 @@
       "Costs: higher rate, call protection, slower public process",
       "Often combined: secured TLB plus junior bonds"
     ],
+    "framework": [
+      "Lead with the flexibility: fixed rate, longer dated, incurrence covenants only.",
+      "Add capacity: unsecured bonds let the company borrow beyond what secured lenders will provide.",
+      "Name the trade-offs: higher cost, call protection, a slower public process.",
+      "Close with the common answer: a secured TLB for the bulk and bonds for the junior layer."
+    ],
+    "coachTip": "Give both sides, then say most deals use both. Showing that bonds add capacity beyond senior secured limits is what separates this from a generic loan-versus-bond comparison.",
     "difficulty": "medium"
   },
   {
@@ -123,6 +176,13 @@
       "Speed, certainty, no syndication risk or rating needed",
       "Lenders may split first-out and last-out behind the scenes"
     ],
+    "framework": [
+      "Define it: senior and junior debt in one loan, one blended rate, one set of documents.",
+      "Say who provides it: a direct lender or a small club.",
+      "Explain the appeal: speed, certainty, no syndication risk or rating.",
+      "Close with the cost and the first-out and last-out split behind the scenes."
+    ],
+    "coachTip": "Lead with certainty of execution as the main draw. Mentioning the first-out and last-out split among lenders shows you know it isn't truly one risk layer.",
     "difficulty": "hard"
   },
   {
@@ -137,6 +197,12 @@
       "Expected loss ≈ PD × (1 − recovery rate)",
       "Watch out: pricing reflects both default odds and recovery, not just one"
     ],
+    "framework": [
+      "Define it: the percentage of par a creditor gets back after a default.",
+      "Walk down the capital structure: first lien highest, then second lien and unsecured, then subordinated, with equity often wiped out.",
+      "Close with expected loss: probability of default times one minus the recovery rate."
+    ],
+    "coachTip": "Ending with the expected loss formula ties recovery to pricing. It shows you know spreads reflect both how likely a default is and how much you get back.",
     "difficulty": "easy"
   },
   {
@@ -151,6 +217,13 @@
       "Second lien is senior to unsecured on collateral value",
       "Watch out: \"senior\" in senior notes doesn't mean secured"
     ],
+    "framework": [
+      "Describe the second lien loan: same collateral as the first lien, ranked behind it under an intercreditor agreement.",
+      "Contrast senior unsecured notes: no collateral, only a general claim on what's left.",
+      "Conclude that second lien is senior to unsecured on collateral value.",
+      "Close with the format difference: floating-rate loan versus fixed-rate bond."
+    ],
+    "coachTip": "Flag that \"senior\" in senior notes doesn't mean secured. Candidates often rank senior unsecured notes above second lien, and that's the trap here.",
     "difficulty": "medium"
   },
   {
@@ -165,6 +238,12 @@
       "In practice deviations are common: gifting, settlements, valuation fights",
       "Watch out: don't claim it always holds strictly"
     ],
+    "framework": [
+      "State the rule: each class is paid in full before any junior class gets anything.",
+      "Say plainly that it often doesn't hold strictly in real cases.",
+      "Give the reasons: gifting to avoid litigation, valuation fights, new-money rights, and liability management before any filing."
+    ],
+    "coachTip": "The question invites you to say it doesn't always hold. Give one concrete reason, like seniors gifting value to speed up the case, rather than just saying \"negotiations.\"",
     "difficulty": "hard"
   },
   {
@@ -179,6 +258,7 @@
       "IG-only mandates drive forced selling of fallen angels",
       "Rising stars gain a bigger buyer base and cheaper funding"
     ],
+    "coachTip": "Go beyond the definitions to why the move matters. Investment-grade-only mandates force selling of fallen angels, and that forced selling is what drives the price drop.",
     "difficulty": "easy"
   },
   {
@@ -193,6 +273,13 @@
       "Private credit: speed, confidentiality, certainty, flexible structures",
       "Syndicated is cheaper for large borrowers but carries flex risk"
     ],
+    "framework": [
+      "Describe the syndicated model: a bank arranges and sells to many investors, and the loan trades.",
+      "Contrast private credit: a direct lender or club originates and holds.",
+      "Give the borrower's trade-off: speed, certainty and flexibility for a higher spread.",
+      "Close with when syndicated wins: larger borrowers who can accept flex risk."
+    ],
+    "coachTip": "Frame it as originate-to-distribute versus originate-to-hold. That one contrast explains why private credit offers certainty and why it costs more.",
     "difficulty": "medium"
   },
   {
@@ -207,6 +294,12 @@
       "Structurally subordinated to all opco debt",
       "High rate: depends entirely on opco equity value"
     ],
+    "framework": [
+      "Give the purpose: extra leverage for a dividend recap or a smaller equity check.",
+      "Explain why it sits at the holdco: outside the opco debt limits and no claim on opco cash.",
+      "Close with the risk: structurally subordinated, so investors demand a high rate."
+    ],
+    "coachTip": "Connect the structure to the purpose. It sits at the holdco to avoid the opco credit agreement limits, and that same placement is why it is so risky.",
     "difficulty": "hard"
   },
   {
@@ -221,6 +314,13 @@
       "Bonds: HY funds and ETFs, insurers, pensions, hedge funds",
       "Investor base shapes terms: CLOs want floating, rated, secured"
     ],
+    "framework": [
+      "Name the loan buyers, starting with CLOs as the largest, plus loan funds and private credit.",
+      "Note that banks hold the revolvers and Term Loan As.",
+      "Name the bond buyers: high yield funds and ETFs, insurers, pensions and hedge funds.",
+      "Close with how the investor base shapes the terms."
+    ],
+    "coachTip": "Naming CLOs as the biggest loan buyer is the expected detail. Linking what CLOs need, floating, rated and secured, to how loans are structured is what lifts the answer.",
     "difficulty": "easy"
   },
   {
@@ -235,6 +335,12 @@
       "Below par → yield above coupon; above par → yield below coupon",
       "Watch out: the coupon never changes, only the yield moves"
     ],
+    "framework": [
+      "Define the coupon: a fixed rate on face value, set at issuance.",
+      "Define the yield: the return based on the price actually paid.",
+      "Give the price relationship: below par means yield above coupon, above par means yield below it."
+    ],
+    "coachTip": "Use a quick number: a 6% coupon always pays $60 on $1,000. Then say only the yield moves with price, which is the whole distinction.",
     "difficulty": "easy"
   },
   {
@@ -249,6 +355,13 @@
       "Rates fall → existing higher coupon worth more → price rises",
       "Higher discount rate means lower present value"
     ],
+    "framework": [
+      "Start with the principle: price is the present value of fixed cash flows at the market yield.",
+      "Walk through rates rising: new bonds pay more, so the existing bond's price falls until its yield matches.",
+      "Mirror it for rates falling.",
+      "Close with the math: a higher discount rate means a lower present value."
+    ],
+    "coachTip": "Give both the intuition and the math. The intuition is competing with new bonds at higher coupons; the math is a higher discount rate on fixed cash flows.",
     "difficulty": "easy"
   },
   {
@@ -263,6 +376,7 @@
       "Standard way to compare bonds across coupons and maturities",
       "Watch out: assumes hold to maturity, no default, reinvestment at YTM"
     ],
+    "coachTip": "Call it the bond's IRR, then name its assumptions: held to maturity, no default, coupons reinvested at the same rate. The assumptions are what interviewers probe next.",
     "difficulty": "easy"
   },
   {
@@ -277,6 +391,13 @@
       "Driven by rate moves or credit changes since issuance",
       "Price pulls to par as maturity approaches"
     ],
+    "framework": [
+      "Explain a premium: the coupon is above the required yield, so YTM is below the coupon.",
+      "Explain a discount: the reverse.",
+      "Give the causes: rate moves or credit changes since issuance.",
+      "Close with pull to par as maturity approaches."
+    ],
+    "coachTip": "Tie price to the gap between coupon and required yield, then say why that gap opened. Mentioning credit changes, not just rates, makes the answer complete.",
     "difficulty": "easy"
   },
   {
@@ -291,6 +412,13 @@
       "Discount bond: 5% coupon is below the 6% market yield",
       "Watch out: include the $1,000 principal in year 3"
     ],
+    "framework": [
+      "Say the method: discount each cash flow at 6%.",
+      "Work each year: 47.17, 44.50, then 881.60 including principal.",
+      "Add them to about $973.27.",
+      "Sanity check: it's a discount because the 5% coupon is below the 6% yield."
+    ],
+    "coachTip": "Say the sanity check out loud before or after the math: a 5% coupon at a 6% yield must price below par. Don't forget the $1,000 principal in year 3.",
     "difficulty": "medium"
   },
   {
@@ -305,6 +433,12 @@
       "YTM adds pull to par and timing; discount bond YTM > current yield",
       "Watch out: current yield ignores the gain or loss to par"
     ],
+    "framework": [
+      "Define current yield as coupon over price, with the 60 / 950 example.",
+      "Say what it ignores: the pull to par and the timing of cash flows.",
+      "Close with the comparison: YTM is above current yield for a discount bond and below it for a premium bond."
+    ],
+    "coachTip": "Name the specific thing current yield misses, the gain or loss as price converges to par. That explains which direction YTM differs, which is what they're testing.",
     "difficulty": "medium"
   },
   {
@@ -319,6 +453,12 @@
       "The conservative yield if the issuer acts in its own interest",
       "Watch out: for premium callable bonds, YTW is usually a yield to call"
     ],
+    "framework": [
+      "Define yield to call: assume redemption at a call date and price.",
+      "Define yield to worst: the lowest yield across all call dates and maturity.",
+      "Close with when it matters: for premium callable bonds, YTW is usually a yield to call."
+    ],
+    "coachTip": "Explain yield to worst from the issuer's view: it will call when that's best for it, so the investor should assume the worst case. The premium bond example shows you can apply it.",
     "difficulty": "medium"
   },
   {
@@ -333,6 +473,13 @@
       "Most leveraged loans float; most bonds are fixed",
       "Floaters have little price sensitivity; borrowers often hedge with swaps"
     ],
+    "framework": [
+      "Define fixed: the same coupon for life, so the investor bears rate risk.",
+      "Define floating: a benchmark like SOFR plus a fixed spread that resets.",
+      "Say which markets use which: most loans float, most bonds are fixed.",
+      "Close with who bears the risk: floaters barely move in price, and borrowers often hedge with swaps."
+    ],
+    "coachTip": "Make it about who carries the interest rate risk. With fixed debt it's the investor; with floating it shifts to the borrower, which is why they hedge.",
     "difficulty": "easy"
   },
   {
@@ -347,6 +494,13 @@
       "Rule of thumb: ~4-year life, 1 point OID ≈ 25 bps of yield",
       "Watch out: don't spread OID over full maturity; loans repay early"
     ],
+    "framework": [
+      "Define OID: the lender funds below face, like 98 for 100 owed.",
+      "Explain that the discount adds return above the stated spread.",
+      "Give the rule of thumb: about a four-year life, so one point is about 25 basis points.",
+      "Close with why arrangers use it: adjusting pricing without changing the headline spread."
+    ],
+    "coachTip": "The detail that separates answers is amortizing OID over about four years, not full maturity, because loans usually repay early. That's where the 25 basis points per point comes from.",
     "difficulty": "medium"
   },
   {
@@ -361,6 +515,13 @@
       "Company drivers: leverage, cash flow stability, seniority, collateral",
       "Market drivers: outlook, demand, fund flows; widens as risk rises"
     ],
+    "framework": [
+      "Define it: extra yield over a risk-free benchmark of similar maturity.",
+      "Say what it compensates for: default risk, loss given default and liquidity.",
+      "Split the drivers into company-specific and market-wide.",
+      "Close with direction: spreads widen as perceived risk rises."
+    ],
+    "coachTip": "Split the drivers into company factors and market factors. It shows you know a spread can widen on fund outflows or a weaker outlook even when nothing at the company has changed.",
     "difficulty": "easy"
   },
   {
@@ -375,6 +536,12 @@
       "Fixed-rate bonds would lose value as yields rise",
       "Watch out: higher rates raise borrower interest burden and credit risk"
     ],
+    "framework": [
+      "Answer directly: the coupon resets higher as the benchmark rises.",
+      "Explain the price effect: very low duration, so the loan stays near par while fixed bonds fall.",
+      "Close with the catch: higher rates also raise the borrower's interest burden and credit risk."
+    ],
+    "coachTip": "Finish with the trade-off. Saying the investor swaps rate risk for some extra credit risk shows you thought about the borrower, not just the coupon.",
     "difficulty": "medium"
   },
   {
@@ -389,6 +556,12 @@
       "Only matters when the benchmark is below the floor",
       "Watch out: the floor applies to the benchmark, not the all-in rate"
     ],
+    "framework": [
+      "Define it: a minimum value for the benchmark rate.",
+      "Run the example: SOFR at 0.25% with a 0.50% floor and 400 spread pays 4.50%.",
+      "Close with when it matters and the option view from the borrower's side."
+    ],
+    "coachTip": "Be precise that the floor applies to the benchmark, not the all-in rate. A quick worked example makes that obvious and avoids the most common mistake.",
     "difficulty": "medium"
   },
   {
@@ -403,6 +576,13 @@
       "Average price (1,050 + 1,000) / 2 = 1,025, so YTM ≈ 6.8%",
       "Watch out: premium bond yield must come out below the 8% coupon"
     ],
+    "framework": [
+      "State the approximation: coupon plus annual price change, over the average price.",
+      "Plug in: $80 coupon, minus $10 a year of premium, over 1,025.",
+      "Give the answer: about 6.8%.",
+      "Sanity check that it's below the 8% coupon because of the premium."
+    ],
+    "coachTip": "Name the shortcut formula before you start so the interviewer can follow. The closing check, a premium bond must yield below its coupon, catches sign errors.",
     "difficulty": "hard"
   },
   {
@@ -417,6 +597,13 @@
       "5-year $1,000 at 5%: 1,000 / 1.05^5 ≈ $783.53",
       "More rate-sensitive than coupon bonds of the same maturity"
     ],
+    "framework": [
+      "Define it: no coupons, bought at a discount, pays face at maturity.",
+      "Give the formula: face divided by one plus yield to the n.",
+      "Work the example: 1,000 / 1.05^5 is about $783.53.",
+      "Close with rate sensitivity: higher than a coupon bond of the same maturity."
+    ],
+    "coachTip": "Ending on rate sensitivity shows you understand why timing matters: all the cash arrives at the end, so a zero moves more with rates than a coupon bond of the same maturity.",
     "difficulty": "easy"
   },
   {
@@ -431,6 +618,13 @@
       "Example: 6% semiannual, halfway through period → 1.5 accrued, 99 → 100.5",
       "Clean quotes avoid the sawtooth from accrued interest"
     ],
+    "framework": [
+      "Define clean price: the quoted price excluding accrued interest.",
+      "Define dirty price: clean plus accrued, what the buyer pays.",
+      "Run the example: halfway through a 6% semiannual period, 99 clean is 100.5 dirty.",
+      "Close with why markets quote clean: it avoids the sawtooth."
+    ],
+    "coachTip": "Explain why accrued interest exists: the seller earned it since the last coupon. That makes the dirty price feel logical rather than a convention you memorized.",
     "difficulty": "hard"
   },
   {
@@ -445,6 +639,13 @@
       "Investor still earns the purchase yield: high coupon offsets premium loss",
       "Discount bonds accrete up; this is pull to par"
     ],
+    "framework": [
+      "Answer directly: it declines steadily toward par.",
+      "Explain why: par is paid at maturity, so the premium has to disappear.",
+      "Say the investor still earns the purchase yield, with the high coupon offsetting the premium loss.",
+      "Close with the discount bond mirror and the name, pull to par."
+    ],
+    "coachTip": "Make the point that the falling price isn't a loss on the yield. The high coupon was always offsetting the premium, so the investor still earns what they bought at.",
     "difficulty": "medium"
   },
   {
@@ -459,6 +660,13 @@
       "Duration 5 → ~5% price drop for a 1-point rise in yields",
       "Longer maturity and lower coupon mean higher duration"
     ],
+    "framework": [
+      "Define it as price sensitivity to interest rates.",
+      "Add the second meaning: weighted average time to cash flows.",
+      "Give the rule of thumb: duration 5 means about a 5% move for a 1 point change in yields.",
+      "Close with what raises it: longer maturity and lower coupon."
+    ],
+    "coachTip": "Use the rule of thumb with a number. Saying a duration of 5 means roughly a 5% price move per point of yield is what makes the concept usable.",
     "difficulty": "easy"
   },
   {
@@ -473,6 +681,13 @@
       "Modified gives % price change for a 1% yield change; 5.3 / 1.06 = 5.0",
       "Watch out: use modified, not Macaulay, for price sensitivity"
     ],
+    "framework": [
+      "Define Macaulay: PV-weighted average time to cash flows, in years.",
+      "Define modified: Macaulay divided by one plus yield per period.",
+      "Say modified is the one used for price sensitivity.",
+      "Close with the example: 5.3 / 1.06 = 5.0."
+    ],
+    "coachTip": "Make clear Macaulay is a time measure and modified is a price sensitivity measure. Saying which one risk managers use shows you know why the distinction matters.",
     "difficulty": "medium"
   },
   {
@@ -487,6 +702,12 @@
       "Price of 100 falls to roughly 97",
       "Watch out: convexity makes the actual loss slightly smaller"
     ],
+    "framework": [
+      "State the formula: percentage change is about minus modified duration times the yield change.",
+      "Plug in: -6 × 0.50% = -3%, so 100 goes to about 97.",
+      "Close with convexity: the actual loss is slightly smaller."
+    ],
+    "coachTip": "Convert basis points carefully: 50 bps is 0.50%. Adding that convexity makes the real loss a bit smaller shows you know duration is only a first-order estimate.",
     "difficulty": "medium"
   },
   {
@@ -501,6 +722,13 @@
       "Option-free bonds have positive convexity",
       "Matters most for big rate moves and long-duration bonds"
     ],
+    "framework": [
+      "Define it: how duration changes as yields change, the curvature of the price-yield relationship.",
+      "Explain that duration is a straight line on a curve.",
+      "Give the effect for option-free bonds: prices rise more than they fall for equal yield moves.",
+      "Close with when it matters: big rate moves and long-duration bonds."
+    ],
+    "coachTip": "Position convexity as the correction to duration. Saying duration is a straight-line estimate of a curve makes the concept click in one sentence.",
     "difficulty": "easy"
   },
   {
@@ -515,6 +743,12 @@
       "Yields rise → duration shrinks → losses decelerate",
       "Investors accept slightly lower yield for more convexity"
     ],
+    "framework": [
+      "Answer directly: gains from falling yields exceed losses from equal rises.",
+      "Explain the mechanism in both directions: duration rises as yields fall and shrinks as yields rise.",
+      "Close with the price of it: investors accept a slightly lower yield for more convexity."
+    ],
+    "coachTip": "Explain the asymmetry through duration changing, not just the result. Ending with investors paying for convexity through lower yield shows you see it as something with a cost.",
     "difficulty": "medium"
   },
   {
@@ -529,6 +763,13 @@
       "8% bond returns more value earlier through coupons",
       "Watch out: same maturity doesn't mean same duration"
     ],
+    "framework": [
+      "Answer first: the 2% coupon bond.",
+      "Explain why: more of its value comes from principal at maturity.",
+      "Contrast the 8% bond returning more value earlier.",
+      "Close with the consequence: the 2% bond is more rate-sensitive."
+    ],
+    "coachTip": "Give the answer in your first word, then explain it through timing of cash flows. The trap is assuming same maturity means same duration.",
     "difficulty": "medium"
   },
   {
@@ -543,6 +784,13 @@
       "Modified duration = 10 / (1 + yield), slightly lower",
       "Highest duration of any bond with that maturity"
     ],
+    "framework": [
+      "Answer directly: Macaulay duration equals maturity.",
+      "Explain why: there's only one cash flow, at the end.",
+      "Add that modified duration is slightly lower: maturity over one plus yield.",
+      "Close with zeros being the most rate-sensitive bonds for a given maturity."
+    ],
+    "coachTip": "Separate Macaulay from modified. Saying \"equals maturity\" for Macaulay and \"slightly lower\" for modified shows precision interviewers look for.",
     "difficulty": "easy"
   },
   {
@@ -557,6 +805,13 @@
       "Higher coupons → lower duration",
       "Watch out: higher yields lower duration, not raise it"
     ],
+    "framework": [
+      "Take maturity first: longer maturity raises duration.",
+      "Then yield level: higher yields lower duration because distant cash flows are discounted more.",
+      "Add coupons: higher coupons lower duration.",
+      "Close with the riskiest combination: long-dated, low coupon, low yields."
+    ],
+    "coachTip": "The trap is the yield effect. Higher yields lower duration, and explaining it through heavier discounting of distant cash flows shows you understand why.",
     "difficulty": "medium"
   },
   {
@@ -571,6 +826,13 @@
       "MBS: homeowners refinance and prepay when rates fall",
       "Investors demand higher yields for this asymmetry"
     ],
+    "framework": [
+      "Define it: as yields fall, price rises less than duration predicts and caps out.",
+      "Give callable bonds: the issuer calls at a fixed price as rates fall.",
+      "Give MBS: homeowners refinance and prepay when rates fall.",
+      "Close with the consequence: investors demand higher yields."
+    ],
+    "coachTip": "Explain both examples through the same idea: someone else holds an option that gets exercised against you as rates fall. That shows you understand the cause, not just the list.",
     "difficulty": "hard"
   },
   {
@@ -585,6 +847,13 @@
       "Total ≈ −6.7%",
       "Watch out: the convexity term is positive whether yields rise or fall"
     ],
+    "framework": [
+      "State the formula: minus duration times the yield change, plus half convexity times the change squared.",
+      "Compute the duration effect: -7.0%.",
+      "Compute the convexity effect: +0.3%.",
+      "Give the total, about -6.7%, and note convexity cushions the loss."
+    ],
+    "coachTip": "Write 100 basis points as 0.01 and square it carefully. The convexity term is positive whether yields rise or fall; getting that sign right is the test.",
     "difficulty": "hard"
   },
   {
@@ -599,6 +868,13 @@
       "$10M × 5 × 0.0001 = $5,000",
       "Used to size hedges by matching DV01s"
     ],
+    "framework": [
+      "Define it: the dollar change in value for a one basis point move in yield.",
+      "Give the formula: market value times modified duration times 0.0001.",
+      "Work the example: $10 million at duration 5 is $5,000.",
+      "Close with the use: sizing hedges by matching DV01s."
+    ],
+    "coachTip": "Show it as a dollar number, not a percentage. Ending with hedge sizing explains why traders think in DV01 rather than duration.",
     "difficulty": "medium"
   },
   {
@@ -613,6 +889,12 @@
       "Still has credit spread duration",
       "Watch out: floaters still fall in price if spreads widen"
     ],
+    "framework": [
+      "Answer directly: very low, roughly the time to the next reset.",
+      "Explain why: the coupon resets to market, so price stays near par.",
+      "Close with the catch: it still has credit spread duration."
+    ],
+    "coachTip": "Don't stop at \"near zero.\" Adding that floaters still lose value when spreads widen shows you separate interest rate risk from credit risk.",
     "difficulty": "medium"
   },
   {
@@ -627,6 +909,13 @@
       "Modified = 1.909 / 1.10 = 1.74, so ~1.74% loss per 1% rise",
       "Watch out: Macaulay is below 2 years, not equal to maturity"
     ],
+    "framework": [
+      "Note the bond is at par, $1,000.",
+      "Discount each cash flow: 90.91 and 909.09.",
+      "Compute Macaulay: the PV-weighted time, 1.909 years.",
+      "Compute modified: 1.909 / 1.10 = 1.74, and say what it means for price."
+    ],
+    "coachTip": "Spot that coupon equals yield, so price is par, before doing any math. Check that Macaulay comes out just under 2 years, not equal to maturity.",
     "difficulty": "hard"
   },
   {
@@ -641,6 +930,13 @@
       "Insurers and pensions match asset and liability duration: immunization",
       "Banks and desks use it to size hedges and set limits"
     ],
+    "framework": [
+      "Lead with what it is: the main measure of interest rate risk.",
+      "Give portfolio managers: adjusting duration to express rate views.",
+      "Give insurers and pensions: matching asset and liability duration.",
+      "Close with banks and desks: hedge sizing and risk limits."
+    ],
+    "coachTip": "Organize by who uses it and how. Naming immunization for insurers and pensions shows you know duration matters on the liability side too.",
     "difficulty": "easy"
   },
   {
@@ -655,6 +951,12 @@
       "Bonds with embedded options need model-based effective duration",
       "Watch out: same duration can still react differently to curve twists"
     ],
+    "framework": [
+      "Start with linearity: inaccurate for large moves without convexity.",
+      "Add the parallel shift assumption and key rate durations as the fix.",
+      "Close with embedded options needing model-based effective duration."
+    ],
+    "coachTip": "Give each limitation with its fix. Mentioning that two portfolios with the same duration can react differently to a curve twist shows real risk-management thinking.",
     "difficulty": "hard"
   },
   {
@@ -669,6 +971,13 @@
       "Used for working capital swings and liquidity backstop",
       "Usually senior secured, bank-provided, maintenance or springing covenant"
     ],
+    "framework": [
+      "Define it: a committed line you can draw, repay and redraw up to a maximum.",
+      "Explain the pricing: interest on drawn amounts, commitment fee on undrawn.",
+      "Give the uses: working capital swings and a liquidity backstop.",
+      "Close with the typical terms: senior secured, bank-provided, maintenance or springing covenant."
+    ],
+    "coachTip": "The credit card comparison works if you add the two-part pricing. Drawn interest plus an undrawn commitment fee is the detail that shows you know how revolvers actually work.",
     "difficulty": "easy"
   },
   {
@@ -683,6 +992,12 @@
       "$100M revolver, $20M drawn, 0.375% × $80M = $300,000 per year",
       "Watch out: charge it on the undrawn amount, not the full commitment"
     ],
+    "framework": [
+      "Define it: a fee on the unused portion of a revolver.",
+      "Explain why: it pays banks for keeping capital available.",
+      "Run the example: 0.375% on $80 million undrawn is $300,000 a year."
+    ],
+    "coachTip": "Make sure the example charges the fee on the undrawn $80 million, not the full $100 million commitment. That's the mistake interviewers listen for.",
     "difficulty": "easy"
   },
   {
@@ -697,6 +1012,13 @@
       "Excess cash repays the revolver first, before optional paydown",
       "Watch out: creates circularity; use iteration or a circuit breaker"
     ],
+    "framework": [
+      "Call it the funding plug.",
+      "Explain the draw: cash after operating needs, mandatory payments and minimum cash, with any shortfall drawn.",
+      "Explain the repayment: excess cash repays the revolver first.",
+      "Close with the circularity and how modelers handle it."
+    ],
+    "coachTip": "Lay out the cash waterfall order: mandatory payments, minimum cash, then revolver. Raising the circularity yourself shows you've built one, not just read about it.",
     "difficulty": "medium"
   },
   {
@@ -711,6 +1033,13 @@
       "Event-driven mandatory prepayments: cash sweep, asset sale proceeds",
       "In a model, pay mandatory first, then optional"
     ],
+    "framework": [
+      "Define mandatory amortization with the TLB 1% example.",
+      "Define optional prepayment, subject to call protection.",
+      "Add the event-driven middle ground: cash sweeps and asset sale proceeds.",
+      "Close with the model order: mandatory first, then optional."
+    ],
+    "coachTip": "Mention event-driven mandatory prepayments like the cash sweep. Most answers treat this as a two-way split, and the third category shows you've read a credit agreement.",
     "difficulty": "medium"
   },
   {
@@ -725,6 +1054,12 @@
       "Low annual debt service frees cash for the business",
       "Watch out: concentrates refinancing risk at maturity"
     ],
+    "framework": [
+      "Define it: principal repaid in one lump sum at maturity.",
+      "Give examples: most high yield bonds, and TLBs at about 1% amortization.",
+      "Close with the trade-off: low annual debt service but concentrated refinancing risk."
+    ],
+    "coachTip": "Give the benefit and the risk together. Low debt service along the way, refinancing risk at the end, is the trade-off they want you to name.",
     "difficulty": "easy"
   },
   {
@@ -739,6 +1074,13 @@
       "Then declining premiums, e.g. par plus half the coupon, stepping to par",
       "Protects investors when rates or spreads fall"
     ],
+    "framework": [
+      "Define it: limits on how soon and at what cost the issuer can redeem early.",
+      "Describe the non-call period, often with a make-whole.",
+      "Describe the declining premium schedule, such as par plus half the coupon stepping to par.",
+      "Close with why investors want it: protection when rates or spreads fall."
+    ],
+    "coachTip": "Walk the schedule in time order: non-call, then stepping premiums, then par. A concrete premium like par plus half the coupon makes it sound like you've seen real terms.",
     "difficulty": "medium"
   },
   {
@@ -753,6 +1095,13 @@
       "Discounted at Treasury plus a small spread, so well above par",
       "Makes early exit expensive but possible, e.g. in an acquisition"
     ],
+    "framework": [
+      "Define it: redemption during the non-call period by paying the PV of remaining payments.",
+      "Specify the discounting: Treasury plus a small spread, through the first call date or maturity.",
+      "Explain the result: usually well above par, so early exit is expensive.",
+      "Close with when issuers use it, such as an acquisition."
+    ],
+    "coachTip": "Explain why it's expensive: the low discount spread pushes the payment well above par. That turns the definition into an explanation of the economics.",
     "difficulty": "medium"
   },
   {
@@ -767,6 +1116,12 @@
       "Much weaker than bond call protection",
       "Watch out: it doesn't block repayment from cash flow or a sale"
     ],
+    "framework": [
+      "Define it: a 1% premium to reprice or refinance to a lower spread.",
+      "Give the window: usually six months after closing.",
+      "Close with what it doesn't block and how weak it is compared with bond call protection."
+    ],
+    "coachTip": "Say what it doesn't do: it doesn't block repayment from cash flow or a sale. It only targets opportunistic repricings, and that precision is the point.",
     "difficulty": "medium"
   },
   {
@@ -781,6 +1136,13 @@
       "Fixed-rate bond investors demand non-call and call premiums",
       "Sponsors eyeing a quick exit or deleveraging prefer loans"
     ],
+    "framework": [
+      "Answer directly: loans are prepayable at par apart from a short soft call.",
+      "Explain why: lenders are paid through floating rates and senior security.",
+      "Contrast bonds: fixed-rate investors demand non-call periods and premiums.",
+      "Close with the practical result: sponsors planning a quick exit prefer loans."
+    ],
+    "coachTip": "Tie prepayability to rate type. Floating-rate lenders don't lose much when repaid early; fixed-rate bond investors do, so they demand protection.",
     "difficulty": "easy"
   },
   {
@@ -795,6 +1157,13 @@
       "Highest when bullet maturities cluster: a maturity wall",
       "Manage: stagger maturities, refinance early, revolver liquidity, A&E"
     ],
+    "framework": [
+      "Define it: the risk of not rolling maturing debt, or only on much worse terms.",
+      "Give the causes: closed markets, higher rates or spreads, weaker credit.",
+      "Say when it peaks: a maturity wall.",
+      "Close with how companies manage it."
+    ],
+    "coachTip": "Mention the maturity wall and at least two specific tools, like staggering maturities and amend-and-extend. A list of fixes tied to the causes shows practical judgment.",
     "difficulty": "hard"
   },
   {
@@ -809,6 +1178,13 @@
       "Advance rates, e.g. 85% of eligible AR + 60% of inventory",
       "Watch out: draw is capped at the lesser of base and commitment"
     ],
+    "framework": [
+      "Define it: a revolver secured by receivables and inventory.",
+      "Explain the borrowing base with advance rates, like 85% of eligible receivables plus 60% of inventory.",
+      "State availability: the lesser of the borrowing base and the commitment.",
+      "Close with the trade-off: lower spreads and lighter covenants, but reporting and field exams."
+    ],
+    "coachTip": "The point that separates answers is that availability moves with the collateral. Saying the draw is capped at the lesser of base and commitment shows you know how it works day to day.",
     "difficulty": "medium"
   },
   {
@@ -823,6 +1199,12 @@
       "Banks: simultaneous draws consume capital at the worst time",
       "Junior creditors: more senior secured debt ahead of them"
     ],
+    "framework": [
+      "Give the company's motive: precautionary cash in case markets freeze or access gets restricted.",
+      "Explain the bank's problem: simultaneous draws consume capital at the worst time.",
+      "Close with junior creditors: more senior secured debt ahead of them."
+    ],
+    "coachTip": "Cover all three parties: the company, the banks and junior creditors. The junior creditor angle is the one most candidates miss.",
     "difficulty": "hard"
   },
   {
@@ -837,6 +1219,13 @@
       "Percentage steps down as leverage falls, e.g. 50% to 0%",
       "$100M ECF × 50% sweep = $50M prepayment"
     ],
+    "framework": [
+      "Define it: a required prepayment of a percentage of annual excess cash flow.",
+      "Say how ECF is defined: roughly cash flow after capex and debt service.",
+      "Explain the step-downs as leverage falls.",
+      "Close with the example: $100 million at 50% is a $50 million prepayment."
+    ],
+    "coachTip": "Mention the leverage-based step-downs. They show you know the sweep is designed to speed deleveraging early and relax once the credit improves.",
     "difficulty": "medium"
   },
   {
@@ -851,6 +1240,13 @@
       "Refinancing: new facility, can change maturity, size or terms",
       "Often done right after the soft call expires"
     ],
+    "framework": [
+      "Define repricing: amend the existing loan to a lower spread, same documents, holdouts replaced.",
+      "Define refinancing: a new facility that can also change maturity, size or terms.",
+      "Explain the timing: often right after the soft call expires.",
+      "Close with what it means for lenders' upside."
+    ],
+    "coachTip": "Link repricing to the soft call window. Saying borrowers reprice as soon as the 101 period ends shows you see how the two terms work together.",
     "difficulty": "hard"
   },
   {
@@ -865,6 +1261,12 @@
       "Non-extending lenders keep the original maturity",
       "Addresses a maturity wall when new-issue markets are tough"
     ],
+    "framework": [
+      "Define it: pushing out maturities by amending the credit agreement.",
+      "Explain the split: extending lenders get better terms, holdouts keep the original maturity.",
+      "Close with why both sides agree: it addresses a maturity wall and avoids a potential default."
+    ],
+    "coachTip": "Explain why lenders say yes. Avoiding a default is the lenders' incentive, and saying so shows you understand both sides of the negotiation.",
     "difficulty": "medium"
   },
   {
@@ -879,6 +1281,13 @@
       "Premium usually par plus the coupon",
       "Investors accept it: equity funding improves the remaining credit"
     ],
+    "framework": [
+      "Define it: redeeming up to about 35% to 40% of bonds during the non-call period.",
+      "Say how it's funded: proceeds from an equity offering, like an IPO.",
+      "Give the price: usually par plus the coupon.",
+      "Close with why investors accept it: equity funding improves the remaining credit."
+    ],
+    "coachTip": "Explain why investors accept it. The redemption is paid for with equity, so the bonds that remain are safer, which is what makes the trade fair.",
     "difficulty": "hard"
   },
   {
@@ -893,6 +1302,12 @@
       "Require ongoing reporting",
       "Early warning: seat at the table before default becomes a loss"
     ],
+    "framework": [
+      "Give the two purposes: limiting borrower actions and providing early warning.",
+      "List what they restrict: more debt, big dividends, key asset sales.",
+      "Close with the payoff: a seat at the table before a default becomes a loss."
+    ],
+    "coachTip": "Frame covenants as protecting value and buying time. \"A seat at the table before default\" is the phrase that shows you understand why lenders care.",
     "difficulty": "easy"
   },
   {
@@ -907,6 +1322,12 @@
       "Loans traditionally maintenance; HY bonds incurrence",
       "Watch out: failing maintenance is a default even with no action taken"
     ],
+    "framework": [
+      "Define maintenance: tested every quarter, like leverage below 5.0x.",
+      "Define incurrence: tested only when the company takes an action, on a pro forma basis.",
+      "Close with where each shows up: loans versus high yield bonds."
+    ],
+    "coachTip": "Make the point that failing a maintenance test is a default even if the company did nothing. That's the practical difference between the two.",
     "difficulty": "easy"
   },
   {
@@ -921,6 +1342,12 @@
       "Negative also limits investments, asset sales, mergers",
       "Financial covenants sometimes treated as a third category"
     ],
+    "framework": [
+      "Define affirmative covenants with examples: deliver financials, pay taxes, maintain insurance.",
+      "Define negative covenants with examples: debt, liens, dividends, asset sales, mergers.",
+      "Close with financial covenants as a possible third category."
+    ],
+    "coachTip": "Use \"must do\" and \"can't do\" as your framing, with two examples each. Mentioning financial covenants as a separate bucket shows you know where leverage tests fit.",
     "difficulty": "easy"
   },
   {
@@ -935,6 +1362,13 @@
       "Minimum fixed charge coverage; sometimes capex caps or liquidity tests",
       "Set with ~20–30% EBITDA cushion, often stepping down"
     ],
+    "framework": [
+      "Name the main three: maximum leverage, minimum interest coverage, minimum fixed charge coverage.",
+      "Give each formula briefly.",
+      "Mention occasional extras: capex caps or liquidity tests.",
+      "Close with how levels are set: a 20% to 30% EBITDA cushion that often steps down."
+    ],
+    "coachTip": "Give the ratios with their formulas, then explain how levels are set. The cushion to projections is what shows you know covenants are negotiated, not just defined.",
     "difficulty": "medium"
   },
   {
@@ -949,6 +1383,13 @@
       "Borrowers gain flexibility; lenders lose early warning, lower recoveries",
       "Watch out: the revolver often still has a springing covenant"
     ],
+    "framework": [
+      "Define it: no financial maintenance covenants, only incurrence-style.",
+      "Explain why it spread: strong CLO demand in the TLB market.",
+      "Give the trade-off: borrower flexibility versus lenders losing early warning.",
+      "Close with the revolver's springing covenant."
+    ],
+    "coachTip": "Explain it as a supply and demand outcome, not a legal quirk. Noting that the revolver often keeps a springing covenant shows you know it isn't covenant-free.",
     "difficulty": "medium"
   },
   {
@@ -963,6 +1404,13 @@
       "Sponsor may inject equity to cure if permitted",
       "Watch out: lenders rarely accelerate right away"
     ],
+    "framework": [
+      "State the technical result: an event of default, possible acceleration and cross-defaults.",
+      "Say what usually happens instead: a negotiation for a waiver or amendment.",
+      "List the typical price: a fee, a higher spread, tighter terms.",
+      "Close with the equity cure option."
+    ],
+    "coachTip": "Contrast what lenders can do with what they usually do. Saying acceleration is rare and a negotiated amendment is the norm shows you know how it plays out.",
     "difficulty": "medium"
   },
   {
@@ -977,6 +1425,12 @@
       "Limited, e.g. no more than twice in four quarters",
       "Capped at the amount needed to cure"
     ],
+    "framework": [
+      "Define it: the sponsor contributes equity to fix a covenant breach.",
+      "Explain the mechanics: counted as EBITDA or debt paydown in the test.",
+      "Close with the limits: frequency caps and an amount capped at what's needed."
+    ],
+    "coachTip": "Mention the limits on how often it can be used. That shows you know lenders allow cures for temporary problems, not as a permanent fix for a weak business.",
     "difficulty": "medium"
   },
   {
@@ -991,6 +1445,13 @@
       "Cushion: $20M, or 20% of EBITDA; or $100M more debt",
       "Watch out: solve for breach EBITDA; 1.0x headroom alone isn't the answer"
     ],
+    "framework": [
+      "Compute current leverage: 400 / 100 = 4.0x.",
+      "Solve for the breach EBITDA: 400 / 5.0 = $80 million.",
+      "State the cushion: $20 million, or 20% of EBITDA.",
+      "Add the debt view: $100 million more debt at constant EBITDA."
+    ],
+    "coachTip": "Express cushion as how far EBITDA can fall, not just 1.0x of headroom. A 20% EBITDA cushion is how lenders and sponsors actually talk about it.",
     "difficulty": "medium"
   },
   {
@@ -1005,6 +1466,13 @@
       "Inflated EBITDA lowers leverage and expands debt/dividend capacity",
       "Watch out: same headline covenant can mean very different protection"
     ],
+    "framework": [
+      "Say covenants use the agreement's own EBITDA definition, not reported EBITDA.",
+      "Give the add-backs: restructuring, synergies, cost savings, one-offs.",
+      "Explain the effect: lower leverage on paper, more debt and dividend capacity, later breaches.",
+      "Close with why lenders scrutinize caps and time limits."
+    ],
+    "coachTip": "Make the point that two deals with the same 5.0x covenant can protect lenders very differently. That shows you read definitions, not just headline numbers.",
     "difficulty": "hard"
   },
   {
@@ -1019,6 +1487,13 @@
       "Builder basket grows with cumulative net income; plus fixed and ratio baskets",
       "Stops the sponsor extracting value meant for debt repayment"
     ],
+    "framework": [
+      "Define it: limits on cash leaving to equity holders and junior creditors.",
+      "List what it covers: dividends, buybacks, junior debt prepayments, some investments.",
+      "Describe the baskets: a builder basket plus fixed-dollar and ratio-based permissions.",
+      "Close with its purpose: stopping the sponsor from extracting value meant for lenders."
+    ],
+    "coachTip": "Mentioning the builder basket and how it grows with net income shows you know these covenants allow measured payouts rather than banning them outright.",
     "difficulty": "medium"
   },
   {
@@ -1033,6 +1508,13 @@
       "Risk: moving assets like IP out of lenders' reach",
       "Protection: tighter investment baskets, blocks on material asset transfers"
     ],
+    "framework": [
+      "Define restricted subsidiaries: bound by covenants and usually guarantors.",
+      "Define unrestricted subsidiaries: outside the covenant package.",
+      "Explain the risk: moving assets like IP out of reach to raise new debt.",
+      "Close with how lenders protect themselves."
+    ],
+    "coachTip": "Give the IP example. Showing how an asset can move to an unrestricted subsidiary and back new debt makes the risk to lenders concrete.",
     "difficulty": "hard"
   },
   {
@@ -1047,6 +1529,13 @@
       "TLBs have moved to covenant-lite, bond-like terms",
       "Bond covenants often fall away at investment grade"
     ],
+    "framework": [
+      "Describe bonds: incurrence covenants only, with the main categories.",
+      "Contrast traditional bank loans: quarterly maintenance tests on top.",
+      "Note the shift: TLBs now often covenant-lite.",
+      "Close with bond covenants falling away at investment grade."
+    ],
+    "coachTip": "Note that the line has blurred: covenant-lite TLBs now look like bonds. That shows you know how the market works today, not just the textbook split.",
     "difficulty": "easy"
   },
   {
@@ -1061,6 +1550,12 @@
       "Lightly drawn revolver means no quarterly test",
       "Common in cov-lite deals to protect revolver lenders"
     ],
+    "framework": [
+      "Define it: a maintenance test that applies only when triggered.",
+      "Give the trigger: revolver usage above about 35% to 40%.",
+      "Close with where it shows up: cov-lite deals, protecting revolver lenders."
+    ],
+    "coachTip": "Explain who it protects. The TLB has no maintenance test, so the springing covenant is the revolver lenders' safeguard if the company leans on the facility.",
     "difficulty": "medium"
   },
   {
@@ -1075,6 +1570,13 @@
       "Acceptable when confident in projections with ample cushion",
       "Cost: less flexibility, risk of a costly amendment"
     ],
+    "framework": [
+      "Give what tighter covenants buy: lower pricing, higher leverage or more lenders.",
+      "Add that for a riskier credit they may be the price of getting the deal done.",
+      "Say when it's acceptable: confident projections and ample cushion.",
+      "Close with the cost: less flexibility and a possible costly amendment."
+    ],
+    "coachTip": "Treat covenants as something traded for pricing or capacity. Framing it as a negotiation shows you understand that borrowers give up flexibility to get something back.",
     "difficulty": "hard"
   },
   {
@@ -1089,6 +1591,12 @@
       "Stops new secured debt from priming unsecured bondholders",
       "IG bonds often require equal and ratable security"
     ],
+    "framework": [
+      "Define it: limits on granting security to other creditors, with permitted carve-outs.",
+      "Explain why unsecured bondholders care: it stops new secured debt ranking ahead.",
+      "Close with the investment grade version: equal and ratable security."
+    ],
+    "coachTip": "Tie it to priming. The covenant exists so new secured debt can't jump ahead of unsecured bondholders on the collateral, and saying so explains why it matters.",
     "difficulty": "medium"
   },
   {
@@ -1103,6 +1611,13 @@
       "Protects against a new owner adding leverage",
       "Watch out: holders only put if bonds trade below 101"
     ],
+    "framework": [
+      "Define it: holders can put bonds back if control changes.",
+      "Give the price: usually 101% of par plus accrued interest.",
+      "Explain the protection: against a new owner adding leverage.",
+      "Close with the M&A angle: holders put only if bonds trade below 101."
+    ],
+    "coachTip": "The detail that separates answers is that holders only put if the bonds trade below 101. That's why acquirers need committed financing for the bonds.",
     "difficulty": "hard"
   },
   {
@@ -1117,6 +1632,13 @@
       "High fees and step-up rates push quick refinancing",
       "Often never funded because the takeout closes first"
     ],
+    "framework": [
+      "Define it: short-term bank financing until permanent financing is in place.",
+      "Give the purpose: certainty of funds at signing.",
+      "Explain the structure: high fees and step-up rates push quick refinancing.",
+      "Close with the fact that it's often never funded."
+    ],
+    "coachTip": "Make clear the bridge's job is certainty, not funding. Saying it is often never drawn because the takeout closes first shows you understand how deals actually close.",
     "difficulty": "easy"
   },
   {
@@ -1131,6 +1653,13 @@
       "Markets can move between signing and closing",
       "Bridge guarantees funds at closing; raise permanent debt later"
     ],
+    "framework": [
+      "Start with the seller: they want funding certainty, often with no financing condition.",
+      "Explain the timing problem: permanent debt can't be raised until after announcement.",
+      "Add market risk between signing and closing.",
+      "Close with the bridge as the guarantee, with permanent debt raised later."
+    ],
+    "coachTip": "Lead with the seller's need for certainty. The bridge exists because the buyer must commit before it can raise permanent debt, and naming that timing gap is the answer.",
     "difficulty": "medium"
   },
   {
@@ -1145,6 +1674,13 @@
       "Paired with a fee letter covering fees and market flex",
       "Banks bear the risk if markets deteriorate"
     ],
+    "framework": [
+      "Define it: a binding bank agreement to provide specified financing.",
+      "Describe the contents: facilities, amounts and terms, with a term sheet.",
+      "Mention the paired fee letter with fees and market flex.",
+      "Close with who bears the risk: the banks, if markets deteriorate."
+    ],
+    "coachTip": "Emphasize that it's binding and shifts market risk to the banks. Mentioning the fee letter and flex shows you know the commitment comes with negotiated escape valves.",
     "difficulty": "easy"
   },
   {
@@ -1159,6 +1695,13 @@
       "Buyers aren't required to use it",
       "Watch out: conflict, since the sell-side bank earns financing fees"
     ],
+    "framework": [
+      "Define it: pre-arranged financing from the sell-side, offered to all bidders.",
+      "Give the benefits: shows supportable leverage, speeds the process, can lift price.",
+      "Note buyers don't have to use it.",
+      "Close with the conflict of interest."
+    ],
+    "coachTip": "Raise the conflict of interest yourself. The sell-side bank earns financing fees if a buyer uses the staple, and naming that shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -1173,6 +1716,13 @@
       "Shifts some market risk from banks to the borrower",
       "Can reverse-flex tighter if demand is strong; set in the fee letter"
     ],
+    "framework": [
+      "Define it: arrangers can change pricing, OID, structure or tranche mix.",
+      "Add the limit: only within agreed caps, to syndicate successfully.",
+      "Explain the effect: some market risk shifts to the borrower.",
+      "Close with reverse flex when demand is strong."
+    ],
+    "coachTip": "Mention reverse flex. Showing flex can tighten pricing when demand is strong proves you see it as a two-way mechanism, not just protection for banks.",
     "difficulty": "medium"
   },
   {
@@ -1187,6 +1737,13 @@
       "Converts to longer-term debt at a cap rate after about a year",
       "Aligns incentives and compensates banks for capital and market risk"
     ],
+    "framework": [
+      "Start with the banks' goal: they don't want bridges on their balance sheets.",
+      "Explain the mechanics: quarterly step-ups and duration fees make staying costly.",
+      "Add the conversion to longer-term debt at a cap rate.",
+      "Close with how it aligns incentives and compensates banks."
+    ],
+    "coachTip": "Explain it from the bank's incentive. The structure is designed to make staying in the bridge more painful every quarter, so the borrower refinances fast.",
     "difficulty": "hard"
   },
   {
@@ -1201,6 +1758,13 @@
       "Funds working capital near money market rates, cheaper than bank lines",
       "Buyers: money market funds and corporate treasurers"
     ],
+    "framework": [
+      "Define it: short-term unsecured debt from highly rated companies.",
+      "Give the terms: sold at a discount, matures in days to months.",
+      "Explain the use: working capital, cheaper than bank lines.",
+      "Close with the buyers: money market funds and corporate treasurers."
+    ],
+    "coachTip": "Stress who can issue it: only highly rated companies, since buyers like money market funds want safe, liquid paper. That's what keeps its cost close to money market rates.",
     "difficulty": "easy"
   },
   {
@@ -1215,6 +1779,12 @@
       "Backup revolver guarantees repayment of maturing paper",
       "Supports top short-term ratings; rarely drawn"
     ],
+    "framework": [
+      "Explain the risk: CP must be rolled constantly, and the market can shut.",
+      "Give the solution: a committed backup revolver to repay maturing paper.",
+      "Close with the rating link: investors and agencies expect it."
+    ],
+    "coachTip": "Frame it as rollover risk. Saying the backup line is part of why CP earns top short-term ratings links liquidity to credit quality.",
     "difficulty": "medium"
   },
   {
@@ -1229,6 +1799,7 @@
       "No registration statement for each issuance",
       "Most CP matures within 30 to 60 days"
     ],
+    "coachTip": "Name the reason in one line: 270 days or less is exempt from SEC registration. Adding that most CP matures in 30 to 60 days shows you know how the market actually works.",
     "difficulty": "medium"
   },
   {
@@ -1243,6 +1814,12 @@
       "Financing as certain as the acquisition agreement",
       "Stops buyers using financing failure as an escape hatch"
     ],
+    "framework": [
+      "Define the purpose: limiting the conditions banks can use to refuse funding at closing.",
+      "Explain the mechanics: only specified reps count, not broad reps or a general MAC.",
+      "Close with why sellers insist: no financing escape hatch for the buyer."
+    ],
+    "coachTip": "Explain it from the seller's view: the financing should be as certain as the acquisition agreement. That's the reason the provisions exist.",
     "difficulty": "hard"
   },
   {
@@ -1257,6 +1834,12 @@
       "Possible conversion fee into longer-term notes",
       "Real prize: underwriting fees on the takeout financing"
     ],
+    "framework": [
+      "List the fees in order: commitment at signing, funding if drawn, duration or ticking over time.",
+      "Add a possible conversion fee.",
+      "Close with the real prize: underwriting fees on the takeout."
+    ],
+    "coachTip": "End with the takeout underwriting fees. Banks commit to bridges mainly to win the permanent financing, and saying that shows you understand the business.",
     "difficulty": "medium"
   },
   {
@@ -1271,6 +1854,12 @@
       "HCL gives less certainty and is weaker in an auction",
       "Commitments put bank capital at risk and earn higher fees"
     ],
+    "framework": [
+      "Define the highly confident letter: a non-binding view that financing can be raised.",
+      "Define the commitment letter: a binding obligation to fund.",
+      "Close with the trade-off: certainty in an auction versus bank risk and fees."
+    ],
+    "coachTip": "Lead with binding versus non-binding. Linking it to auction competitiveness shows you know why sellers favor bidders with commitment letters.",
     "difficulty": "easy"
   },
   {
@@ -1285,6 +1874,13 @@
       "If not enough: sell at a steep discount or hold a hung deal",
       "Why underwritten commitments carry meaningful fees"
     ],
+    "framework": [
+      "Start with the obligation: the banks are still bound to fund.",
+      "First step: use market flex on pricing, OID or tranches.",
+      "If that fails: sell at a steep discount or hold a hung deal.",
+      "Close with why underwritten commitments carry meaningful fees."
+    ],
+    "coachTip": "Walk the escalation in order: flex first, then losses or a hung deal. Using the term \"hung deal\" shows you know how this plays out on a desk.",
     "difficulty": "hard"
   },
   {
@@ -1299,6 +1895,12 @@
       "Often raised before closing",
       "Bridge frequently never drawn and just expires"
     ],
+    "framework": [
+      "Name the takeout sources: bonds, term loans, or equity and equity-linked securities.",
+      "Note that the committing banks usually lead the takeout.",
+      "Close with the common outcome: raised before closing, so the bridge is never drawn."
+    ],
+    "coachTip": "Close on the bridge often never being drawn. It shows you know the commitment is insurance, and the permanent financing is the real deal.",
     "difficulty": "easy"
   },
   {
@@ -1313,6 +1915,12 @@
       "Best-efforts: only commit to try; deal can be downsized or pulled",
       "Underwritten earns higher fees; best-efforts shifts risk to borrower"
     ],
+    "framework": [
+      "Define underwritten: arrangers commit to the full amount and hold any shortfall, subject to flex.",
+      "Define best-efforts: arrangers only commit to try, so the deal can shrink or be pulled.",
+      "Close with the trade-off: certainty and higher fees versus risk on the borrower."
+    ],
+    "coachTip": "Frame it as who carries the market risk. In underwritten deals it's the banks, which is why they earn higher fees; in best-efforts it's the borrower.",
     "difficulty": "medium"
   },
   {
@@ -1327,6 +1935,91 @@
       "Unsecured, and money funds face strict credit limits",
       "Weaker credits use revolvers or asset-backed CP instead"
     ],
+    "framework": [
+      "Name the issuers: large highly rated companies, financial institutions, some municipalities.",
+      "Give the rating bar: A-1/P-1 or A-2/P-2.",
+      "Explain why weaker credits are shut out: unsecured paper and money fund limits.",
+      "Close with their alternatives: revolvers or asset-backed CP."
+    ],
+    "coachTip": "Explain the rating bar through the buyers. Money market funds face strict credit limits, which is why weaker credits can't access the market.",
     "difficulty": "easy"
+  },
+  {
+    "id": "cm-debt-097",
+    "number": "MKT-384",
+    "lesson": "cm-d-2",
+    "q": "What's the difference between G-spread, I-spread, Z-spread and OAS?",
+    "variants": [
+      "How do you measure a bond's spread?",
+      "What is a Z-spread, and how is it different from OAS?",
+      "Why would you use OAS instead of a simple spread to Treasuries?"
+    ],
+    "a": "They all measure a bond's extra yield, just against different benchmarks. G-spread is the bond's yield over an interpolated Treasury yield of the same maturity. I-spread is its yield over the interpolated swap rate. Both compare at a single point. Z-spread is the constant spread you add to every point on the zero-coupon curve so the discounted cash flows equal the bond's price, so it reflects the curve's whole shape. OAS starts from that and removes the value of embedded options, like a call or prepayment, using a rate model. For callable bonds or mortgage securities, OAS is the fair comparison; for a plain bullet bond, Z-spread and OAS are about the same.",
+    "keyPoints": [
+      "G-spread: yield over the interpolated Treasury",
+      "I-spread: yield over the interpolated swap rate",
+      "Z-spread: constant spread over the whole zero curve that reprices the bond",
+      "OAS: Z-spread less embedded option value; use it for callables and MBS"
+    ],
+    "framework": [
+      "Open with the common idea: all four measure extra yield against different benchmarks.",
+      "Cover the single-point spreads: G-spread over Treasuries, I-spread over swaps.",
+      "Explain the Z-spread: a constant spread over the whole zero curve.",
+      "Close with OAS removing option value, and when to use it."
+    ],
+    "coachTip": "Group them as a progression: single point, whole curve, then option-adjusted. Saying when to use OAS, for callables and MBS, shows you know why the distinctions exist.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cm-debt-098",
+    "number": "MKT-385",
+    "lesson": "cm-d-1",
+    "q": "When a company issues a new bond, what's a new-issue concession, and how do ratings affect its market access?",
+    "variants": [
+      "How does a DCM team price a new bond?",
+      "Why do new bonds usually come at a wider spread than the issuer's existing bonds?",
+      "How does a downgrade to high yield change a company's access to the debt markets?"
+    ],
+    "a": "The new-issue concession is the extra spread a new bond pays over where the issuer's existing bonds, or close comparables, trade at a similar maturity. Investors want it for taking down a large amount at once and for some execution risk. Bankers start with initial price thoughts on the wide side and tighten as the order book builds, so a heavily oversubscribed book can shrink the concession to nothing. Ratings drive access: investment grade issuers can come to market in a day with a deep investor base, while high yield issuers need roadshows, covenants and higher spreads, and their windows shut in volatile markets. Falling below BBB- forces some holders to sell.",
+    "keyPoints": [
+      "Concession: extra spread over the issuer's existing curve or comps",
+      "Guidance starts wide and tightens as the book builds",
+      "IG: fast, deep, cheap access; HY needs roadshows, covenants, open windows",
+      "Watch out: crossing BBB- changes the buyer base and forces selling"
+    ],
+    "framework": [
+      "Define the concession: extra spread over the issuer's existing curve or comparables.",
+      "Explain the process: guidance starts wide and tightens as the book builds.",
+      "Contrast market access for investment grade and high yield.",
+      "Close with the BBB- line and forced selling."
+    ],
+    "coachTip": "Explain the concession as payment for taking down size at once. Describing how a strong book tightens it shows you know how a deal is actually priced.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "cm-debt-099",
+    "number": "MKT-387",
+    "lesson": "cm-d-1",
+    "q": "What trends are you seeing in the leveraged finance and direct lending markets?",
+    "variants": [
+      "How are the debt markets right now?",
+      "Are banks or private credit funds winning LBO financings these days?",
+      "What's happening in leveraged loans and high yield?"
+    ],
+    "a": "I'd cover issuance, pricing and who's winning deals, then give a view. Issuance: is new money for LBOs and M&A picking up, or is volume mostly refinancings, repricings and extensions? Pricing: where high yield and leveraged loan spreads sit versus history, and whether terms like covenants are loosening. Then banks versus private credit: when syndicated markets are open and spreads are tight, borrowers refinance direct loans into cheaper syndicated debt, and when markets are volatile, direct lenders win on certainty. I'd also touch on credit quality: default rates, liability management deals and the maturity wall. I'd close with one recent deal that shows the trend.",
+    "keyPoints": [
+      "Issuance mix: new-money LBO and M&A versus refinancings and repricings",
+      "Spreads and covenant terms versus history",
+      "Banks versus private credit: syndicated wins when open, direct lenders on certainty",
+      "Credit quality: defaults, liability management and the maturity wall"
+    ],
+    "framework": [
+      "Lay out the structure: issuance, pricing, banks versus private credit.",
+      "Cover issuance mix and where spreads and terms sit versus history.",
+      "Explain the banks versus private credit dynamic.",
+      "Close with credit quality and one recent deal that shows the trend."
+    ],
+    "coachTip": "Bring a current view and one real recent deal. Explaining when borrowers move between private credit and syndicated markets shows you follow the market.",
+    "difficulty": "medium"
   }
 ]

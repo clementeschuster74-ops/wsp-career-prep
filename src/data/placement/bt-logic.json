@@ -66,5 +66,15 @@
   "BT-75": { "quick": false, "seconds": 60 },
   "BT-105": { "quick": true, "seconds": 30 },
   "BT-142": { "quick": false, "seconds": 90 },
-  "BT-50": { "quick": true, "seconds": 30 }
+  "BT-50": { "quick": true, "seconds": 30 },
+  "BT-186": { "quick": true, "seconds": 60 },
+  "BT-187": { "quick": true, "seconds": 60 },
+  "BT-188": { "quick": false, "seconds": 60 },
+  "BT-189": { "quick": false, "seconds": 90 },
+  "BT-190": { "quick": false, "seconds": 90 },
+  "BT-191": { "quick": true, "seconds": 30 },
+  "BT-192": { "quick": true, "seconds": 60 },
+  "BT-193": { "quick": true, "seconds": 60 },
+  "BT-194": { "quick": true, "seconds": 60 },
+  "BT-195": { "quick": true, "seconds": 30 }
 }

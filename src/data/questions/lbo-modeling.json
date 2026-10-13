@@ -11,6 +11,13 @@
       "Project income statement and FCF, typically five years",
       "Debt schedule, then exit: multiple × EBITDA − net debt; IRR and MoM"
     ],
+    "framework": [
+      "Start with entry assumptions: price as an EBITDA multiple, debt and equity mix, rates, fees.",
+      "Build sources and uses, with sponsor equity as the plug.",
+      "Project the income statement and free cash flow, and run the debt schedule.",
+      "Finish at exit: multiple times EBITDA, minus net debt, then IRR and MoM against the initial equity."
+    ],
+    "coachTip": "Keep it in the order you'd build it: entry, projections and debt, exit. Saying equity is the plug and that exit equity is EV minus net debt are the two details interviewers listen for.",
     "difficulty": "medium"
   },
   {
@@ -25,6 +32,12 @@
       "Total sources must equal total uses",
       "Sponsor equity is usually the plug"
     ],
+    "framework": [
+      "Start with uses: the equity purchase price, refinanced debt, fees, any cash to the balance sheet.",
+      "Then sources: debt tranches, sponsor equity, and sometimes rollover, seller notes or target cash.",
+      "Close with the rule: sources equal uses, with sponsor equity as the plug."
+    ],
+    "coachTip": "Start with uses, since what you need to pay determines what you need to raise. Ending with sponsor equity as the plug shows you know how the table actually gets built.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +52,12 @@
       "Public: offer price (incl. premium) × diluted shares = equity price",
       "Add net debt for EV; uses add refinanced debt and fees"
     ],
+    "framework": [
+      "Give the private company method: a multiple of LTM or forward EBITDA, with the $500M example.",
+      "Give the public company method: offer price including premium, times diluted shares, plus net debt.",
+      "Close with how it feeds the uses: equity price plus refinanced debt and fees."
+    ],
+    "coachTip": "Separate private from public targets. For a public company the price starts per share with a premium, and mentioning diluted shares shows you know the mechanics.",
     "difficulty": "easy"
   },
   {
@@ -53,6 +72,12 @@
       "Sponsor fills the gap, so sources equal uses",
       "Plug defines the initial equity for returns"
     ],
+    "framework": [
+      "Explain the order: debt is sized first, from what lenders will provide.",
+      "Show the gap: total uses minus total debt is what's left to fund.",
+      "Close with the result: the sponsor fills it, which balances the table and sets the equity for returns."
+    ],
+    "coachTip": "The answer is about sequence: lenders set the debt, then the sponsor covers the rest. Add that the plug becomes the equity investment in the returns math.",
     "difficulty": "easy"
   },
   {
@@ -67,6 +92,12 @@
       "Write up assets to fair value and record the DTL",
       "Not amortized for book; tested for impairment"
     ],
+    "framework": [
+      "Define it: equity purchase price minus the fair value of identifiable net assets.",
+      "Walk the steps: write off existing goodwill, write up assets, record the DTL.",
+      "Close with what remains as new goodwill and its treatment: no amortization, impairment testing."
+    ],
+    "coachTip": "Mention writing off the target's existing goodwill first. Skipping that step is a common error, and including it shows you've built a pro forma balance sheet.",
     "difficulty": "medium"
   },
   {
@@ -81,6 +112,13 @@
       "Financing fees: capitalized, amortized over the debt's life",
       "Amortization is non-cash interest, added back on the CFS"
     ],
+    "framework": [
+      "Say both are funded in the uses at close.",
+      "Explain transaction fees: expensed, reducing pro forma equity.",
+      "Explain financing fees: capitalized and amortized over the debt's life as non-cash interest.",
+      "Close with the add-back of that amortization on the cash flow statement."
+    ],
+    "coachTip": "The distinction is expensed versus capitalized. State it in one sentence first, then explain each, so the interviewer hears the answer before the detail.",
     "difficulty": "medium"
   },
   {
@@ -95,6 +133,12 @@
       "BS: capitalized fee asset (or debt discount) declines",
       "Retained earnings fall by the after-tax expense"
     ],
+    "framework": [
+      "Income statement: a non-cash expense in interest that lowers pre-tax income and taxes.",
+      "Cash flow statement: added back, so cash rises by the tax savings.",
+      "Balance sheet: the fee asset declines, and retained earnings fall by the after-tax expense."
+    ],
+    "coachTip": "Go income statement, cash flow statement, balance sheet, and finish with the net effect: a small cash gain from the tax deduction. Ending with the cash result shows you followed it through.",
     "difficulty": "medium"
   },
   {
@@ -109,6 +153,13 @@
       "FCF after mandatory payments, above minimum cash, is swept",
       "Sweep goes in order of seniority; interest feeds back into net income"
     ],
+    "framework": [
+      "Start with the roll-forward for each tranche: beginning balance, less amortization and prepayments, plus draws or PIK.",
+      "Explain interest: each tranche's rate on the beginning or average balance.",
+      "Explain the sweep: free cash flow above minimum cash goes to tranches in order of seniority.",
+      "Close with the link back: interest feeds into net income and cash flow."
+    ],
+    "coachTip": "Close the loop: interest from the schedule feeds net income, which feeds the cash available to repay debt. Showing that connection is what makes it a walk-through rather than a list.",
     "difficulty": "medium"
   },
   {
@@ -123,6 +174,13 @@
       "Often 50–75% of excess cash flow, stepping down with leverage",
       "Applied to most senior prepayable debt first; boosts equity value"
     ],
+    "framework": [
+      "Define it: excess free cash flow used to repay debt early.",
+      "Say what comes first: operations, mandatory amortization and minimum cash.",
+      "Give the terms: often 50 to 75% of excess cash flow, stepping down with leverage.",
+      "Close with where it goes and why it matters: senior prepayable debt first, boosting equity value."
+    ],
+    "coachTip": "Say what \"excess\" means: cash left after operations, mandatory amortization and minimum cash. Precision on that order shows you could build it in a model.",
     "difficulty": "easy"
   },
   {
@@ -137,6 +195,13 @@
       "Remainder goes to optional prepayment via the sweep",
       "If negative, draw on the revolver"
     ],
+    "framework": [
+      "Start with beginning cash plus free cash flow, defined as net income plus non-cash items, less capex and working capital.",
+      "Subtract the minimum cash balance and mandatory amortization.",
+      "The remainder goes to optional prepayment through the sweep.",
+      "If it's negative, draw on the revolver."
+    ],
+    "coachTip": "Give the formula in order, then cover the negative case. Saying the revolver covers a shortfall shows you know the model has to handle bad years too.",
     "difficulty": "medium"
   },
   {
@@ -151,6 +216,7 @@
       "Optional: extra paydown from excess cash, voluntary or sweep",
       "Mandatory comes first; optional uses cash above the minimum"
     ],
+    "coachTip": "Give a concrete example, like 1% a year on a Term Loan B, and say mandatory comes first in the model. The ordering is what makes the distinction matter.",
     "difficulty": "easy"
   },
   {
@@ -165,6 +231,12 @@
       "Fix: iterative calculation with a circuit-breaker toggle",
       "Or use beginning balances: no circularity, slightly less precise"
     ],
+    "framework": [
+      "Trace the loop: interest, net income, cash available, debt balance, back to interest.",
+      "Say when it arises: interest calculated on average balances.",
+      "Give the two fixes: iterative calculation with a circuit breaker, or beginning balances."
+    ],
+    "coachTip": "Trace the loop out loud in one sentence. Then mention the circuit breaker, which shows you've actually dealt with a broken circular model in Excel.",
     "difficulty": "medium"
   },
   {
@@ -179,6 +251,12 @@
       "Beginning balance avoids circularity and keeps the model stable",
       "Beginning overstates interest and slightly understates returns; difference small"
     ],
+    "framework": [
+      "Explain the accuracy argument for average balances: debt is repaid during the year.",
+      "Explain the cost: average balances create a circular reference.",
+      "Close with beginning balances: stable, slightly understates returns, and the difference is usually small."
+    ],
+    "coachTip": "Say which way the error goes: beginning balances overstate interest and slightly understate returns. Knowing the direction of the error is what separates a strong answer.",
     "difficulty": "medium"
   },
   {
@@ -193,6 +271,13 @@
       "Repaid first when excess cash is available",
       "Interest on drawn balance plus commitment fee on undrawn"
     ],
+    "framework": [
+      "Define its role: a liquidity backstop.",
+      "Explain draws: it covers shortfalls in mandatory payments while keeping minimum cash, up to capacity.",
+      "Explain repayment: it's repaid first when excess cash is available.",
+      "Close with the costs: interest on drawn amounts, a commitment fee on undrawn."
+    ],
+    "coachTip": "Describe it as an automatic balancing tool: it draws when cash falls short and is repaid first when cash is available. That framing shows how it actually behaves in the model.",
     "difficulty": "medium"
   },
   {
@@ -207,6 +292,7 @@
       "Set as a fixed amount or % of revenue",
       "Higher minimum cash means less paydown, slightly lower returns"
     ],
+    "coachTip": "Give the practical reason first: the business needs cash for payroll and suppliers. Then note the model cost: a higher minimum means less paydown and slightly lower returns.",
     "difficulty": "medium"
   },
   {
@@ -221,6 +307,13 @@
       "EBITDA − D&A = EBIT; − interest from debt schedule; apply taxes",
       "Management projections adjusted by sponsor; base, upside, downside"
     ],
+    "framework": [
+      "Start with revenue growth assumptions.",
+      "Project EBITDA through margins that reflect the sponsor's plan.",
+      "Go down to net income: subtract D&A, interest from the debt schedule, then taxes.",
+      "Close with the sources and cases: management projections adjusted by the sponsor, run as base, upside and downside."
+    ],
+    "coachTip": "Say that interest comes from the debt schedule. That link is what makes an LBO income statement different from a standalone projection.",
     "difficulty": "easy"
   },
   {
@@ -235,6 +328,13 @@
       "Operations: growth, margins, capex, NWC, taxes; exit: hold period, multiple",
       "Most sensitive: price, exit multiple, leverage, EBITDA growth"
     ],
+    "framework": [
+      "Say they fall into four groups, then start with entry.",
+      "Cover financing, then operations.",
+      "Cover exit: holding period and exit multiple.",
+      "Close with which assumptions returns are most sensitive to."
+    ],
+    "coachTip": "Group the assumptions instead of listing them, then say which ones move returns most. Naming price, exit multiple, leverage and growth shows you know where to focus sensitivity tables.",
     "difficulty": "easy"
   },
   {
@@ -249,6 +349,12 @@
       "Sits alongside equity purchase price and fees",
       "If assumed instead, not a use but counts toward leverage and effective price"
     ],
+    "framework": [
+      "Explain why it's usually refinanced: change-of-control provisions or a new capital structure.",
+      "Place it: repaying existing debt is a use, alongside the equity price and fees.",
+      "Close with the exception: assumed debt isn't a use but still counts toward leverage and price."
+    ],
+    "coachTip": "Cover the assumed-debt case. Saying it isn't a use but still counts toward the effective price shows you understand that enterprise value includes it either way.",
     "difficulty": "easy"
   },
   {
@@ -263,6 +369,13 @@
       "Equity price = EV − debt + cash, adjusted to a NWC target",
       "In the model, target's cash isn't a source"
     ],
+    "framework": [
+      "Define it: the buyer pays an agreed enterprise value.",
+      "Explain the mechanics: the seller keeps cash and repays all debt at close.",
+      "Give the equity price: EV minus debt plus cash, adjusted to a working capital target.",
+      "Close with the model effect: the target's cash isn't a source."
+    ],
+    "coachTip": "Give the equity bridge, EV minus debt plus cash, and mention the working capital target. That adjustment is the detail people who have seen a purchase agreement include.",
     "difficulty": "medium"
   },
   {
@@ -277,6 +390,13 @@
       "BS: PIK debt balance grows by the accrued interest",
       "Preserves cash but increases debt at exit, lowering exit equity"
     ],
+    "framework": [
+      "Income statement: recorded as interest expense, lowering pre-tax income and taxes if deductible.",
+      "Cash flow statement: added back as non-cash.",
+      "Balance sheet: the PIK debt balance grows by the accrued interest.",
+      "Close with the trade-off: cash preserved now, more debt at exit."
+    ],
+    "coachTip": "Finish with the exit effect. PIK saves cash today, but the debt balance grows and comes straight out of the equity value at exit.",
     "difficulty": "medium"
   },
   {
@@ -291,6 +411,12 @@
       "Bonds and sub notes usually not swept: call protection, fixed maturities",
       "Actual order set by credit agreements; may be pro rata"
     ],
+    "framework": [
+      "Give the order: revolver first, then senior secured term loans, TLA before TLB.",
+      "Explain what's usually not swept: bonds and subordinated notes, because of call protection and fixed maturities.",
+      "Close with the caveat: the credit agreements set the actual order, which may be pro rata."
+    ],
+    "coachTip": "Explain why bonds aren't swept, not just that they aren't. Call protection makes early repayment expensive, and connecting the two shows you understand the order.",
     "difficulty": "easy"
   },
   {
@@ -305,6 +431,13 @@
       "Deduct preferred, options, or apply sponsor ownership %",
       "Compare to initial equity for IRR and MoM"
     ],
+    "framework": [
+      "Start with exit EV: exit-year EBITDA times the exit multiple.",
+      "Bridge to equity: subtract remaining debt, including accrued PIK, and add cash.",
+      "Adjust for other claims: preferred, options, or the sponsor's ownership percentage.",
+      "Close by comparing to the initial equity for IRR and MoM."
+    ],
+    "coachTip": "Include the other claims on equity: accrued PIK, preferred, the option pool. Stopping at EV minus net debt gives total equity, not the sponsor's share.",
     "difficulty": "easy"
   },
   {
@@ -319,6 +452,13 @@
       "Offer price × diluted shares = equity purchase price",
       "Add refinanced debt and fees; convertibles convert or refinance"
     ],
+    "framework": [
+      "Start with the offer price: current share price plus a premium.",
+      "Calculate diluted shares at the offer price using the treasury stock method.",
+      "Multiply to get the equity purchase price.",
+      "Close with total uses: add refinanced debt and fees, and handle convertibles."
+    ],
+    "coachTip": "Use the offer price, not the current price, for the treasury stock method. More securities are in the money at the higher price, and that detail shows you know the mechanics.",
     "difficulty": "medium"
   },
   {
@@ -333,6 +473,12 @@
       "Example: $400M equity price, management rolls $40M",
       "Apply sponsor ownership % to exit equity for its returns"
     ],
+    "framework": [
+      "Say rolled equity is a source of funds, while the full purchase price stays in the uses.",
+      "Give the example: a $400M equity price with $40M rolled by management.",
+      "Close with the returns effect: apply the sponsor's ownership percentage to exit equity."
+    ],
+    "coachTip": "Make the point that the uses don't shrink: the full price is still paid, and part of it is funded by the seller's reinvestment. Many candidates net it out incorrectly.",
     "difficulty": "medium"
   },
   {
@@ -347,6 +493,13 @@
       "Liabilities: remove refinanced debt, add new tranches, add DTL",
       "Equity: eliminate old equity, add sponsor/rollover, deduct expensed fees; must balance"
     ],
+    "framework": [
+      "Start with the target's balance sheet and apply transaction adjustments.",
+      "Assets: use of cash, write off old goodwill, write-ups, new goodwill, capitalized financing fees.",
+      "Liabilities: remove refinanced debt, add new tranches, add the DTL.",
+      "Equity: eliminate old equity, add sponsor and rollover equity, deduct expensed fees, then confirm it balances."
+    ],
+    "coachTip": "Go section by section and end by checking that it balances. Covering both goodwill steps and the expensed fees hitting equity is what shows you've built one.",
     "difficulty": "hard"
   },
   {
@@ -361,6 +514,13 @@
       "DTL = write-up × tax rate, unwinds over asset lives",
       "Asset deal or step-up election: no DTL, real tax savings"
     ],
+    "framework": [
+      "Set up the stock deal: book basis is written up, tax basis stays the same.",
+      "Explain the mismatch: higher book D&A means book taxes are lower than cash taxes.",
+      "Give the DTL: write-up times the tax rate, unwinding over the assets' lives.",
+      "Close with the exception: an asset deal or step-up election creates no DTL."
+    ],
+    "coachTip": "Lead with the mismatch between book and tax basis. Once you say the tax basis doesn't change, the DTL follows, and the asset-deal contrast proves you understand why.",
     "difficulty": "hard"
   },
   {
@@ -375,6 +535,13 @@
       "Doesn't change EBITDA or EBITDA-based exit value",
       "Watch out: the real cash cost of assets is capex, not D&A"
     ],
+    "framework": [
+      "Explain the mechanism: D&A lowers taxes, then gets added back.",
+      "Give the net effect: free cash flow rises by D&A times the tax rate.",
+      "Note that it doesn't change EBITDA or an EBITDA-based exit value.",
+      "Close with the caution: the real cash cost of assets is capex."
+    ],
+    "coachTip": "Give the net effect as a formula, D&A times the tax rate. Ending with \"capex is the real cost\" stops the answer from implying D&A is good for the business.",
     "difficulty": "easy"
   },
   {
@@ -389,6 +556,12 @@
       "Cash up $2.50 per year from the tax savings",
       "Exit equity rises $2.50 per year of extra D&A; returns tick up"
     ],
+    "framework": [
+      "Start with EV: EBITDA doesn't change, so exit EV doesn't either.",
+      "Run the cash: net income falls $7.50, add back $10, so cash rises $2.50.",
+      "Close with equity: exit equity rises $2.50 for each year of extra D&A, so returns tick up."
+    ],
+    "coachTip": "Start by saying exit EV doesn't move, then follow the cash. The $2.50 per year is the answer, and saying it repeats each year shows you're thinking across the hold.",
     "difficulty": "medium"
   },
   {
@@ -403,6 +576,13 @@
       "Paid its accreted balance before common at exit, maybe plus upside",
       "Subtract accreted preferred from exit equity before common returns"
     ],
+    "framework": [
+      "Say it's a source of funds at close.",
+      "Explain the accrual: a fixed dividend, often PIK, so the balance compounds.",
+      "Explain the exit: preferred is paid its accreted balance, maybe plus upside, before common.",
+      "Close with the returns step: subtract the preferred claim before calculating common returns."
+    ],
+    "coachTip": "Make it clear the preferred is paid before common at exit. Subtracting the accreted balance, not the original amount, is the detail that shows you've modeled it.",
     "difficulty": "hard"
   },
   {
@@ -417,6 +597,13 @@
       "Dividend is an interim sponsor inflow: IRR needs yearly cash flows",
       "More debt outstanding lowers exit equity value"
     ],
+    "framework": [
+      "In the recap year, add or upsize a debt tranche.",
+      "Pay the proceeds, net of fees, as a dividend.",
+      "Run the new tranche through the debt schedule.",
+      "For returns, treat the dividend as an interim inflow and use yearly cash flows; exit equity is lower."
+    ],
+    "coachTip": "Point out that the IRR calculation now needs yearly cash flows. A simple entry-to-exit calculation misses the dividend, and catching that shows modeling experience.",
     "difficulty": "medium"
   },
   {
@@ -431,6 +618,13 @@
       "Include synergies and integration costs; update the debt schedule",
       "New equity is a cash outflow; exit value includes add-on EBITDA"
     ],
+    "framework": [
+      "Add the purchase price as a use, funded by incremental debt, cash or new equity.",
+      "Consolidate the add-on's revenue, EBITDA, capex and working capital from the closing date.",
+      "Add synergies and integration costs, and update the debt schedule.",
+      "Close with returns: new equity is an outflow, and exit value includes the add-on's EBITDA."
+    ],
+    "coachTip": "Remember any new sponsor equity is an additional outflow in the returns. Leaving it out overstates IRR, and catching it shows you think about the full cash flow series.",
     "difficulty": "hard"
   },
   {
@@ -445,6 +639,13 @@
       "Or solve for the price that hits a target IRR",
       "LBO focuses on levered cash flows and capital structure"
     ],
+    "framework": [
+      "Describe the DCF: unlevered free cash flow discounted at WACC to get value today.",
+      "Describe the LBO: price is an input, and it solves for the sponsor's equity return.",
+      "State the contrast: value given a discount rate versus IRR given a price.",
+      "Close with the capital structure focus of the LBO."
+    ],
+    "coachTip": "Say what each one solves for. A DCF solves for value; an LBO solves for return, or for the price that hits a target return. That one contrast is the answer.",
     "difficulty": "easy"
   },
   {
@@ -459,6 +660,13 @@
       "It repays principal or builds cash, increasing equity value",
       "Unlevered FCF ignores capital structure, the point of an LBO"
     ],
+    "framework": [
+      "Lead with the reason: the sponsor's return depends on cash after servicing debt.",
+      "Define levered free cash flow: after interest, taxes, capex and working capital.",
+      "Explain what it does: repays principal or builds cash, increasing equity value.",
+      "Close with the contrast: unlevered cash flow ignores the capital structure."
+    ],
+    "coachTip": "End with the contrast: unlevered cash flow is right for valuing a business, but an LBO exists to model how debt interacts with cash flow. That shows you know when each applies.",
     "difficulty": "easy"
   },
   {
@@ -472,6 +680,12 @@
       "Only cash above the minimum operating balance",
       "Watch out: in a cash-free, debt-free deal the seller keeps the cash"
     ],
+    "framework": [
+      "Answer yes: excess cash is a source that reduces the debt or equity needed.",
+      "Qualify it: only cash above the minimum operating balance.",
+      "Close with the exception: in a cash-free, debt-free deal the seller keeps the cash."
+    ],
+    "coachTip": "Say \"excess\" cash and explain why: the business still needs operating cash after closing. Adding the cash-free, debt-free exception shows you know how deals are actually structured.",
     "difficulty": "medium"
   },
   {
@@ -486,6 +700,13 @@
       "Fast growers with high NWC delever slower than EBITDA suggests",
       "Sponsors target faster collections, leaner inventory"
     ],
+    "framework": [
+      "Explain the direction: an increase in working capital uses cash, a decrease releases it.",
+      "Connect to paydown: higher working capital means less free cash flow for debt.",
+      "Give the implication: fast growers delever slower than EBITDA suggests.",
+      "Close with the sponsor response: faster collections, leaner inventory."
+    ],
+    "coachTip": "Make the growth point: a fast-growing company can have strong EBITDA and still pay down debt slowly because working capital absorbs cash.",
     "difficulty": "medium"
   },
   {
@@ -500,6 +721,12 @@
       "Debt balances never negative; CFS ending cash ties to BS",
       "Circularity breaker and sanity checks on credit stats and multiples"
     ],
+    "framework": [
+      "Start with the integrity checks: the balance sheet balances and sources equal uses.",
+      "Add the cash and debt checks: minimum cash, revolver limit, no negative balances, ending cash ties.",
+      "Close with the circularity breaker and sanity checks on credit stats and multiples."
+    ],
+    "coachTip": "Separate mechanical checks from sanity checks. A model can balance and still produce unreasonable credit stats, and saying you'd check both shows judgment.",
     "difficulty": "easy"
   },
   {
@@ -514,6 +741,12 @@
       "Usually small since excess cash is swept to debt",
       "Matters if cash builds up, e.g. non-prepayable bonds"
     ],
+    "framework": [
+      "Explain the effect: interest income adds to net income and cash flow.",
+      "Note the circularity on average balances, like interest expense.",
+      "Close with when it matters: usually small, but bigger when cash builds up behind non-prepayable bonds."
+    ],
+    "coachTip": "Say when it matters. Interest income is usually small because cash gets swept, but it grows when bonds can't be prepaid, and that condition is the useful insight.",
     "difficulty": "medium"
   },
   {
@@ -528,6 +761,12 @@
       "FCF, interest, amortization reflect only that portion",
       "Use XIRR with dates or time fractions for returns"
     ],
+    "framework": [
+      "Define it: when the deal closes mid-year, the first period is a partial stub.",
+      "Explain the adjustment: pro-rate income statement and cash flow items for the remaining fraction.",
+      "Close with returns: use XIRR with actual dates or time fractions."
+    ],
+    "coachTip": "Mention the returns side, not just the projections. Using XIRR or time fractions shows you know a stub changes the timing of cash flows, which IRR is sensitive to.",
     "difficulty": "hard"
   },
   {
@@ -542,6 +781,13 @@
       "Early: benchmark comparable deals and leverage levels",
       "Update with actual committed terms as the deal progresses"
     ],
+    "framework": [
+      "Say they come from lenders: banks and private credit.",
+      "Name the document and its terms: amounts, spreads, fees, amortization, maturity, covenants.",
+      "Explain the early stage: benchmark against comparable deals.",
+      "Close with updating to committed terms as the deal progresses."
+    ],
+    "coachTip": "Show how the source changes over the deal: comps and benchmarks early, committed terms later. That sequence shows you understand how a live deal model evolves.",
     "difficulty": "easy"
   },
   {
@@ -556,6 +802,12 @@
       "Apply any floor, e.g. 0.5% minimum base rate",
       "Sensitize to rate increases; hedge with swaps or caps"
     ],
+    "framework": [
+      "Define it: a base rate plus a fixed spread.",
+      "Explain the projection: base rate from the forward curve, plus spread, with any floor.",
+      "Close with the risk management: sensitize to rate increases and hedge with swaps or caps."
+    ],
+    "coachTip": "Mention the floor. It's a small mechanic, but including it shows you've worked with real loan terms, not just a single interest rate input.",
     "difficulty": "medium"
   },
   {
@@ -570,6 +822,13 @@
       "Higher taxes reduce FCF and debt paydown",
       "Disallowed interest often carried forward; highly levered deals hit hardest"
     ],
+    "framework": [
+      "Explain the calculation: deduct the lower of actual interest and the cap.",
+      "Give the effect: higher taxes, less free cash flow and paydown.",
+      "Add the carryforward of disallowed interest.",
+      "Close with who's hit hardest: highly levered deals."
+    ],
+    "coachTip": "Connect it to leverage: the cap bites hardest on the most levered deals, which reduces the payoff from adding more debt.",
     "difficulty": "hard"
   },
   {
@@ -584,6 +843,12 @@
       "Typically only if in the money or vested",
       "Subtract option value from exit equity, then apply 90%"
     ],
+    "framework": [
+      "Set ownership at close by contribution: $360M sponsor plus $40M rollover gives 90%.",
+      "Explain the option pool: it dilutes everyone at exit, typically if in the money or vested.",
+      "Close with the calculation: subtract the option value from exit equity, then apply 90%."
+    ],
+    "coachTip": "Do it in the right order: take the option pool out first, then apply the sponsor's percentage. Applying 90% to the full equity value overstates the sponsor's proceeds.",
     "difficulty": "medium"
   },
   {
@@ -598,6 +863,13 @@
       "Non-cash interest lowers taxes but is added back",
       "Lenders usually calculate coverage on cash interest"
     ],
+    "framework": [
+      "Define total interest: cash interest plus PIK and fee or OID amortization.",
+      "Explain the difference: only cash interest reduces cash for repayment.",
+      "Note that non-cash interest still lowers taxes and is added back.",
+      "Close with why it matters: coverage ratios and debt paydown."
+    ],
+    "coachTip": "Mention that lenders calculate coverage on cash interest. It gives the distinction a practical purpose beyond the accounting.",
     "difficulty": "easy"
   },
   {
@@ -612,6 +884,13 @@
       "Fixes: less leverage, PIK or longer-dated debt, more equity, lower price",
       "Useful downside test of cushion before default"
     ],
+    "framework": [
+      "Start with the mechanics: the model draws the revolver for the shortfall.",
+      "Read the signal: rising revolver balances and falling coverage mean too much leverage.",
+      "Give the fixes: less leverage, PIK or longer-dated debt, more equity, lower price.",
+      "Close with its value as a downside test."
+    ],
+    "coachTip": "Treat the shortfall as information, not a bug. Saying it tells you the structure is too aggressive, then offering fixes, is how a deal team would respond.",
     "difficulty": "hard"
   },
   {
@@ -626,6 +905,12 @@
       "Cash flows: equity outflow; dividends and exit proceeds inflows",
       "LBO targets often 20–25%"
     ],
+    "framework": [
+      "Define it: the discount rate that sets NPV to zero, the annualized return on equity.",
+      "Give the PE cash flows: equity in as an outflow, dividends and exit proceeds as inflows.",
+      "Close with how sponsors use it: comparing deals against a target, often 20 to 25%."
+    ],
+    "coachTip": "Translate the textbook definition into plain terms: the annualized return on the equity invested. Then give the typical LBO target so it's grounded.",
     "difficulty": "easy"
   },
   {
@@ -640,6 +925,7 @@
       "Measures absolute return per dollar",
       "Watch out: ignores time; 2.5x in 3 years ≠ 2.5x in 10"
     ],
+    "coachTip": "Give the example, then the limitation: MoM ignores time. Contrasting 2.5x over three years with 2.5x over ten is the line that makes the answer complete.",
     "difficulty": "easy"
   },
   {
@@ -654,6 +940,13 @@
       "1.3x in six months: great IRR, barely moves the fund",
       "3.0x over ten years: strong MoM, mediocre IRR; LPs want both"
     ],
+    "framework": [
+      "Say each one captures something the other misses.",
+      "Explain IRR: annualized, rewards speed, but a quick win can mean little profit.",
+      "Explain MoM: total money made, but it ignores time.",
+      "Close with the two examples, 1.3x in six months and 3.0x over ten years, and say LPs want both."
+    ],
+    "coachTip": "Use one example where IRR looks great and MoM doesn't, and one the other way around. The pair proves why neither metric works alone.",
     "difficulty": "medium"
   },
   {
@@ -668,6 +961,13 @@
       "Exit 10x: $1,500M EV − $300M = $1,200M equity",
       "3.0x, about 25% IRR; growth $500M, paydown $300M"
     ],
+    "framework": [
+      "Set up entry: $100M of EBITDA at 10x, $600M of debt and $400M of equity.",
+      "Project: EBITDA grows to $150M and $300M of free cash flow cuts debt to $300M.",
+      "Exit: $1,500M EV less $300M of debt gives $1,200M of equity.",
+      "Give the returns, 3.0x and about 25% IRR, and split the gain into growth and paydown."
+    ],
+    "coachTip": "Pick round numbers and say each step out loud: entry, cash flow, exit, returns. Ending with where the gain came from shows you understand the drivers, not just the arithmetic.",
     "difficulty": "medium"
   },
   {
@@ -682,6 +982,7 @@
       "2x in 3 ≈ 26%, 2x in 7 ≈ 10%, 2.5x in 5 ≈ 20%, 3x in 3 ≈ 44%",
       "Memorize benchmarks to estimate without a calculator"
     ],
+    "coachTip": "Answer both numbers immediately: about 15% and about 25%. Having the other benchmarks ready, like 2x in three years at about 26%, lets you estimate any paper LBO quickly.",
     "difficulty": "easy"
   },
   {
@@ -696,6 +997,12 @@
       "Double in 6 years ≈ 12%",
       "Chain for bigger multiples: 4x in 8 years ≈ 18%"
     ],
+    "framework": [
+      "State the rule: years to double is about 72 divided by the annual return.",
+      "Apply it: doubling in four years is about 18%, versus a precise 19%.",
+      "Close by chaining it for bigger multiples: 4x in eight years is two doublings, about 18%."
+    ],
+    "coachTip": "Show you can extend it past 2x by chaining doublings. Mentioning that the rule slightly understates the precise answer shows you know it's an approximation.",
     "difficulty": "easy"
   },
   {
@@ -710,6 +1017,13 @@
       "Debt $250M − $60M = $190M; exit equity ≈ $342M",
       "About 2.3x, roughly 31–32% IRR over three years"
     ],
+    "framework": [
+      "Entry: $400M price, $250M of debt and $150M of equity.",
+      "Exit value: year-3 EBITDA of about $66.5M at 8x gives about $532M.",
+      "Exit equity: debt falls by $60M to $190M, leaving about $342M.",
+      "Returns: about 2.3x, roughly 31 to 32% IRR over three years."
+    ],
+    "coachTip": "Show how you got the IRR: 1.3 cubed is about 2.2 and 1.32 cubed is about 2.3. Checking the result against known cubes is what makes the estimate credible.",
     "difficulty": "hard"
   },
   {
@@ -724,6 +1038,7 @@
       "Stable large deals accept high teens; riskier deals need more",
       "Net returns to LPs are lower after fees and carry"
     ],
+    "coachTip": "Give the range, about 20 to 25% gross, and pair it with a MoM target. Then say targets vary with risk and that LPs net less after fees and carry.",
     "difficulty": "easy"
   },
   {
@@ -738,6 +1053,13 @@
       "2.0x over 5 years ≈ 15%; over 7 ≈ 10%",
       "Why holding too long hurts fund returns"
     ],
+    "framework": [
+      "Answer directly: the IRR falls.",
+      "Explain why: IRR is annualized, so the same return over more years is a lower annual rate.",
+      "Show it: 2.0x is about 26% over three years, 15% over five, 10% over seven.",
+      "Close with the implication: holding too long can hurt fund returns."
+    ],
+    "coachTip": "Give the answer in your first two words, then the numbers. Showing 2.0x across three, five and seven years makes the decay concrete.",
     "difficulty": "easy"
   },
   {
@@ -752,6 +1074,13 @@
       "New debt repaid at exit and adds interest, cutting exit proceeds",
       "Also de-risks by recovering part of the equity"
     ],
+    "framework": [
+      "Start with IRR: it usually rises because cash comes back earlier.",
+      "Then MoM: neutral to slightly negative.",
+      "Explain why: the new debt is repaid at exit and adds interest.",
+      "Close with the de-risking benefit."
+    ],
+    "coachTip": "Treat IRR and MoM separately, since they move differently. Saying the recap changes when the money comes back more than how much is the insight.",
     "difficulty": "medium"
   },
   {
@@ -766,6 +1095,12 @@
       "EBITDA growth or margin vs exit multiple; exit year vs exit multiple",
       "IC focuses on downside ranges, not just base case"
     ],
+    "framework": [
+      "Say you'd sensitize IRR and MoM across pairs of variables.",
+      "Name the pairs: entry versus exit multiple, leverage versus price or rate, growth versus exit multiple, exit year versus exit multiple.",
+      "Close with the purpose: find what the deal depends on, with the investment committee focused on downside ranges."
+    ],
+    "coachTip": "Name the pairs, not just the variables. Entry versus exit multiple is the table everyone expects first, and ending on downside ranges shows you know how the tables get used.",
     "difficulty": "medium"
   },
   {
@@ -780,6 +1115,13 @@
       "Then EBITDA growth (exit value and paydown) and leverage (equity check size)",
       "Rates, capex, NWC matter less, except rates on highly levered deals"
     ],
+    "framework": [
+      "Lead with purchase price and exit multiple, which set entry and exit value.",
+      "Next, EBITDA growth: it drives both exit value and paydown.",
+      "Then leverage, which changes the size of the equity check.",
+      "Close with what matters less: rates, capex and working capital, except rates in highly levered deals."
+    ],
+    "coachTip": "Rank them, don't just list them. Saying why price and exit multiple top the list, because they set entry and exit value directly, shows you understand the mechanics.",
     "difficulty": "medium"
   },
   {
@@ -794,6 +1136,13 @@
       "Lower MoM and IRR",
       "Extra debt instead adds interest and reduces exit equity"
     ],
+    "framework": [
+      "Answer directly: IRR decreases.",
+      "Explain with debt constant: the sponsor puts in more equity for the same exit.",
+      "Cover the alternative: extra debt adds interest and reduces exit equity.",
+      "Close with the lesson: overpaying is hard to fix later."
+    ],
+    "coachTip": "Cover both ways the higher price gets funded, more equity or more debt. Either way returns fall, and showing both closes the loophole.",
     "difficulty": "easy"
   },
   {
@@ -808,6 +1157,13 @@
       "But more interest cuts cash flow and paydown",
       "Watch out: more downside risk; expensive debt can reduce returns"
     ],
+    "framework": [
+      "Answer: typically both rise, if the cost of debt is below the return on the business.",
+      "Explain why: a smaller equity check magnifies the same equity growth.",
+      "Add the costs: more interest, less cash for paydown.",
+      "Close with the risk: sharper downside, and expensive debt can reduce returns."
+    ],
+    "coachTip": "State the condition with the answer: leverage helps only while debt costs less than the business earns. Without it, \"more leverage means higher returns\" sounds memorized.",
     "difficulty": "medium"
   },
   {
@@ -822,6 +1178,13 @@
       "Second wins if proceeds can be reinvested at strong returns",
       "Watch out: name the trade-off rather than picking mechanically"
     ],
+    "framework": [
+      "Give the IRRs: 3x in five years is about 25%, 2x in two years is about 41%.",
+      "Make the case for the first: more absolute profit and no need to redeploy.",
+      "Make the case for the second: better if proceeds can be reinvested at strong returns.",
+      "Close with your view and the condition it depends on."
+    ],
+    "coachTip": "Do the IRR math, then say it depends on reinvestment. Picking the higher IRR without discussing redeployment is the trap this question is designed to catch.",
     "difficulty": "medium"
   },
   {
@@ -836,6 +1199,13 @@
       "IRR ≈ 13%",
       "Only 1.2x MoM, but quick cash lifts IRR"
     ],
+    "framework": [
+      "Set up the equation: 100 = 60 / (1 + r) + 60 / (1 + r) squared.",
+      "Test a rate: at 13%, 53.1 plus 47.0 is about 100.1.",
+      "Give the answer: roughly 13%.",
+      "Close with the point: only 1.2x MoM, but quick cash lifts the IRR."
+    ],
+    "coachTip": "Pick a sensible starting rate and test it rather than guessing. Ending with the 1.2x versus 13% contrast shows you see why interim cash flows raise IRR.",
     "difficulty": "hard"
   },
   {
@@ -850,6 +1220,12 @@
       "PE cash flows are irregular, so XIRR is more accurate",
       "Watch out: IRR on irregular timing can misstate returns"
     ],
+    "framework": [
+      "Explain IRR: it assumes equal, regular periods.",
+      "Explain XIRR: it uses actual dates for each cash flow.",
+      "Close with why it matters in PE: cash flows are irregular, so IRR can misstate returns."
+    ],
+    "coachTip": "Connect it to PE specifically: capital calls, dividends and exits happen on irregular dates. That's why XIRR is standard in fund and deal returns.",
     "difficulty": "easy"
   },
   {
@@ -864,6 +1240,13 @@
       "Max equity today = $1,200M / 2.5 ≈ $480M",
       "Plus $500M debt ≈ $980M, about 9.8x before fees"
     ],
+    "framework": [
+      "Say you'd work backwards from exit, and convert 20% over five years to about 2.5x.",
+      "Calculate exit equity: $1,500M EV less $300M of debt gives $1,200M.",
+      "Divide by 2.5 for maximum equity today: about $480M.",
+      "Add the $500M of debt for a maximum price of about $980M, or 9.8x, before fees."
+    ],
+    "coachTip": "Say \"work backwards from exit\" first, then convert the IRR to a multiple. Noting that a real model solves this iteratively shows you know the shortcut's limits.",
     "difficulty": "hard"
   },
   {
@@ -878,6 +1261,13 @@
       "Exit 9x $140M = $1,260M − $350M = $910M equity",
       "About 2.3x; sponsors often underwrite compression"
     ],
+    "framework": [
+      "Answer yes, if EBITDA growth and paydown offset the contraction.",
+      "Set up entry: 10x $100M of EBITDA, $600M of debt, $400M of equity.",
+      "Exit at 9x $140M for $1,260M, less $350M of debt, for $910M of equity, about 2.3x.",
+      "Close with the habit: sponsors often underwrite compression when they buy high."
+    ],
+    "coachTip": "Show the math, then make the investing point: sponsors who buy at high multiples often assume compression on purpose, so the deal works without help from the market.",
     "difficulty": "medium"
   },
   {
@@ -892,6 +1282,13 @@
       "Can be managed via sub lines or early dividend recaps",
       "Multiple IRRs with sign changes; pair with MoM, DPI, profit"
     ],
+    "framework": [
+      "Lead with the biggest limit: it's a rate, not dollars, so it can favor small quick wins.",
+      "Add the reinvestment assumption.",
+      "Add that it's sensitive to timing and can be managed, through sub lines or early recaps.",
+      "Close with multiple IRRs and what to pair it with: MoM, DPI, absolute profit."
+    ],
+    "coachTip": "Mention that IRR can be managed, through subscription lines or early dividend recaps. It shows you know how the metric gets shaped on real funds, not just its textbook flaws.",
     "difficulty": "hard"
   },
   {
@@ -906,6 +1303,13 @@
       "Bigger equity check without higher exit value lowers MoM and IRR",
       "$20M fees on $400M equity cuts MoM about 5%"
     ],
+    "framework": [
+      "Say fees are uses, so they raise total funding needed.",
+      "Explain who pays: debt is sized on EBITDA, so fees fall on equity.",
+      "Give the effect: a bigger equity check with no higher exit value lowers MoM and IRR.",
+      "Close with the example: $20M on a $400M check cuts MoM by about 5%."
+    ],
+    "coachTip": "Explain why fees land on equity: debt is sized on EBITDA, not on total uses. That link is what turns a fee into a lower return.",
     "difficulty": "medium"
   },
   {
@@ -920,6 +1324,13 @@
       "Sponsor returns below returns on total equity",
       "Hurdle-based vesting means most dilution in best outcomes"
     ],
+    "framework": [
+      "Say the pool dilutes the sponsor's share of exit equity.",
+      "Give the example: with a 10% pool, the sponsor shares only in the remaining 90%.",
+      "State the result: sponsor returns fall below returns on total equity.",
+      "Close with hurdle vesting: dilution is largest in the best outcomes."
+    ],
+    "coachTip": "End with the hurdle-vesting point. The pool costs the sponsor most when the deal goes best, which is a detail few candidates think through.",
     "difficulty": "medium"
   },
   {
@@ -934,6 +1345,12 @@
       "$150M / $400M = +0.375x MoM",
       "E.g. 3.0x base becomes about 3.4x"
     ],
+    "framework": [
+      "Calculate the EV change: one turn times $150M is $150M.",
+      "Explain where it goes: debt is fixed, so all of it goes to equity.",
+      "Convert to MoM: $150M over $400M is 0.375x, so 3.0x becomes about 3.4x."
+    ],
+    "coachTip": "Say why the full $150M reaches equity: debt doesn't change with the multiple. Then put the 0.375x in context so the size of the effect is clear.",
     "difficulty": "medium"
   },
   {
@@ -948,6 +1365,13 @@
       "Exit 10x × $100M = $1,000M − $200M = $800M equity",
       "2.0x, ~15% IRR; $200M from growth, $200M from paydown"
     ],
+    "framework": [
+      "Entry: $800M price, $400M of debt and $400M of equity.",
+      "Paydown: $40M a year for five years repays $200M, leaving $200M.",
+      "Exit: $1,000M EV less $200M of debt is $800M of equity.",
+      "Returns: 2.0x, about 15% IRR, split evenly between growth and paydown."
+    ],
+    "coachTip": "Narrate each step before computing it so the interviewer can follow. Ending with the $200M and $200M split between growth and paydown adds insight with no extra math.",
     "difficulty": "medium"
   },
   {
@@ -962,6 +1386,12 @@
       "About 26% IRR",
       "Sanity check: 1.25⁴ ≈ 2.44x"
     ],
+    "framework": [
+      "Set up the equation: (1 + r) to the fourth equals 2.5.",
+      "Take the square root twice: about 1.58, then about 1.26.",
+      "Give the answer, about 26%, and sanity-check it against 1.25 to the fourth, about 2.44x."
+    ],
+    "coachTip": "Use the square-root-twice trick and then sanity-check against 25%. The check shows the interviewer you can catch your own mistakes in mental math.",
     "difficulty": "medium"
   },
   {
@@ -975,6 +1405,7 @@
       "1.2⁵ ≈ 2.49: 1.44, then ≈ 2.07, then × 1.2",
       "Compare: 25% over five ≈ 3.0x, 15% ≈ 2.0x"
     ],
+    "coachTip": "Answer 2.5x first, then show 1.2 to the fifth in steps. Giving the neighbors, 15% at about 2.0x and 25% at about 3.0x, shows you have the benchmarks memorized.",
     "difficulty": "easy"
   },
   {
@@ -989,6 +1420,13 @@
       "Redeployment takes time and may earn less",
       "LPs care about total dollars and net multiples"
     ],
+    "framework": [
+      "Give the example: 1.4x in one year is a 40% IRR but only a 0.4x gain.",
+      "Explain the redeployment problem: the fund has to find, diligence and close a new deal.",
+      "Add that the new deal may earn less.",
+      "Close with what LPs care about: total dollars and net multiples."
+    ],
+    "coachTip": "Make the redeployment point. A quick flip only helps if the fund can reinvest the proceeds at similar returns, and that's rarely easy or fast.",
     "difficulty": "hard"
   },
   {
@@ -1003,6 +1441,13 @@
       "$400M + $400M = $800M / $120M EBITDA ≈ 6.7x",
       "Vs 10x entry, shows room for compression; downside metric"
     ],
+    "framework": [
+      "Define it: the exit multiple where the sponsor gets back 1.0x.",
+      "Set the condition: exit EV must equal equity invested plus remaining debt.",
+      "Calculate: $800M over $120M of EBITDA is about 6.7x.",
+      "Close by comparing to the 10x entry multiple as a downside measure."
+    ],
+    "coachTip": "Compare the answer to the entry multiple. A break-even of 6.7x against a 10x entry tells you how much compression the deal can absorb, which is the point of the metric.",
     "difficulty": "hard"
   },
   {
@@ -1017,6 +1462,13 @@
       "Tighter coverage means less leverage, bigger equity check",
       "Largest effect on highly levered floating-rate deals; hedge with swaps/caps"
     ],
+    "framework": [
+      "Start with cash flow: higher interest reduces free cash flow.",
+      "Carry it through: slower paydown lowers exit equity and IRR.",
+      "Add the leverage effect: tighter coverage means less debt and a bigger equity check.",
+      "Close with who's hit hardest and the response: sensitize and hedge."
+    ],
+    "coachTip": "Cover both effects: more interest on the debt you have, and less debt available. Many candidates stop at the first one.",
     "difficulty": "medium"
   },
   {
@@ -1031,6 +1483,13 @@
       "Slightly smaller interest tax shield; direct savings dominate",
       "EBITDA-based exit EV unchanged, only remaining debt changes"
     ],
+    "framework": [
+      "Lead with the effect: lower cash taxes raise free cash flow.",
+      "Carry it through: more paydown, higher exit equity and returns.",
+      "Note the offset: a slightly smaller interest tax shield.",
+      "Close with scale: exit EV doesn't change, so the impact is smaller than EBITDA or multiple changes."
+    ],
+    "coachTip": "Say that exit enterprise value doesn't change, only the debt left at exit. That keeps you from overstating the effect.",
     "difficulty": "medium"
   },
   {
@@ -1045,6 +1504,13 @@
       "Plus $250M remaining debt = $1,500M EV; at 10x = $150M EBITDA",
       "50% cumulative, about 8.4% per year"
     ],
+    "framework": [
+      "Convert the target: 2.5x over five years, about 20% IRR, on $500M of equity.",
+      "Calculate required exit equity: $1,250M.",
+      "Add remaining debt for exit EV of $1,500M, which at 10x is $150M of EBITDA.",
+      "Convert to growth, about 8.4% a year, and judge whether it's realistic."
+    ],
+    "coachTip": "End with a judgment, not just the number. Asking whether 8.4% a year is achievable, and saying the price or structure changes if not, is what the interviewer wants.",
     "difficulty": "hard"
   },
   {
@@ -1059,6 +1525,7 @@
       "Longer holds make losses look less negative annualized",
       "$80 on $100: −20% after one year, about −4% after five"
     ],
+    "coachTip": "Answer 0% right away, then add the point about losses: a longer hold makes a loss look less negative annualized. That's why MoM matters for judging losses.",
     "difficulty": "easy"
   },
   {
@@ -1073,6 +1540,13 @@
       "Lower interest and faster paydown only partly offset",
       "Minimizing the equity check is why sponsors use leverage"
     ],
+    "framework": [
+      "Answer: with the same exit, both MoM and IRR fall.",
+      "Give the causes: less debt available, higher fees, a higher price.",
+      "Note the partial offset: lower interest and faster paydown.",
+      "Close with the link to leverage: minimizing the equity check is why sponsors borrow."
+    ],
+    "coachTip": "Acknowledge the offset and say it rarely makes up the difference. Recognizing that less debt means less interest shows you're thinking through the whole model.",
     "difficulty": "easy"
   },
   {
@@ -1087,6 +1561,13 @@
       "Common wins if equity value grows faster than the accretion rate",
       "If slower, preferred takes more value and common returns fall sharply"
     ],
+    "framework": [
+      "Say preferred reduces the common equity check, much like debt.",
+      "Explain its claim: it compounds, often at 10 to 15% PIK, and is paid before common.",
+      "Give the condition: common gains if equity value grows faster than the accretion rate.",
+      "Close with the downside: if growth is slower, common returns fall sharply."
+    ],
+    "coachTip": "Frame preferred as leverage on the equity, with the accretion rate as its cost. The condition, growth above or below that rate, decides who wins.",
     "difficulty": "hard"
   },
   {
@@ -1101,6 +1582,12 @@
       "Or if management gets options on top, or fees hit only the fund",
       "Management often earns more overall due to incentive equity"
     ],
+    "framework": [
+      "Answer: yes, if they hold the same security at the same price and time.",
+      "Give the exceptions: preferred versus common, options on top, fees only on the fund.",
+      "Close with the usual outcome: management often earns more because of incentive equity."
+    ],
+    "coachTip": "Give the condition, then the exceptions. Saying management usually ends up ahead because of incentive equity shows you know how these deals actually work.",
     "difficulty": "easy"
   },
   {
@@ -1115,6 +1602,13 @@
       "E.g. 3.0x gross ≈ 2.5x net",
       "LPs compare funds on net figures"
     ],
+    "framework": [
+      "Say deal-level returns are gross.",
+      "Explain what LPs pay: management fees, fund expenses, carried interest.",
+      "Give the example: 3.0x gross might be about 2.5x net.",
+      "Close with why LPs compare funds on net."
+    ],
+    "coachTip": "Name all three drags: fees, expenses and carry. The example, 3.0x gross to about 2.5x net, gives the interviewer a sense of scale.",
     "difficulty": "medium"
   },
   {
@@ -1129,6 +1623,13 @@
       "Do equity returns stay positive, ideally ~1.0x?",
       "If default or total loss: lower leverage or price"
     ],
+    "framework": [
+      "Define the case: a plausible bad outcome like a recession, margin compression or a lower exit multiple.",
+      "Test the credit: can the company service debt and stay within covenants?",
+      "Test the equity: do returns stay positive, ideally around 1.0x?",
+      "Close with the action: if not, lower leverage or price."
+    ],
+    "coachTip": "Give the two tests, debt service and getting the equity back, and say what you'd change if it fails. A downside case matters because it changes the deal, not just because you ran it.",
     "difficulty": "medium"
   },
   {
@@ -1143,6 +1644,13 @@
       "Cash is added back to exit equity, partially offsetting",
       "Small effect overall; drag on highly levered, expensive-debt deals"
     ],
+    "framework": [
+      "Explain the effect: cash held instead of swept doesn't reduce debt or earn much.",
+      "Carry it through: slower paydown and more interest.",
+      "Note the offset: the cash is added back to exit equity.",
+      "Close with the scale: small overall, a bigger drag on expensive, highly levered deals."
+    ],
+    "coachTip": "Mention the offset: the cash is still there at exit. The real cost is the interest you didn't save, which is why the effect is usually small.",
     "difficulty": "medium"
   },
   {
@@ -1157,6 +1665,13 @@
       "Set leverage and price so the downside is survivable",
       "Lenders run their own, more conservative case"
     ],
+    "framework": [
+      "Lead with the reason: no single forecast is right.",
+      "Describe each case: base is the plan, upside if initiatives work, downside tests resilience.",
+      "Explain how they're used: set leverage and price so the downside is survivable.",
+      "Close with the lender's own conservative case."
+    ],
+    "coachTip": "Say what the cases are used for: setting leverage and price so the downside is survivable. Describing them without that purpose misses the point.",
     "difficulty": "easy"
   },
   {
@@ -1171,6 +1686,13 @@
       "PME above 1.0 means the fund beat the market",
       "IRR alone can't show outperformance vs passive investing"
     ],
+    "framework": [
+      "Define it: a comparison of fund returns to the same cash flows invested in a public index.",
+      "Explain the mechanics: invest each capital call in the index, withdraw each distribution.",
+      "Give the reading: above 1.0 means the fund beat the market.",
+      "Close with why LPs use it: IRR alone doesn't show outperformance versus passive investing."
+    ],
+    "coachTip": "Explain the gap PME fills: a strong IRR can still trail the index if public markets rose sharply over the same period. PME is how LPs check whether the fund beat passive investing.",
     "difficulty": "hard"
   },
   {
@@ -1185,6 +1707,13 @@
       "Year-two dividend plus exit beats the same total at exit",
       "MoM unchanged; sponsors value early distributions"
     ],
+    "framework": [
+      "Answer: earlier cash flows raise IRR, later ones lower it.",
+      "Give the example: a year-two dividend plus exit beats the same total at exit.",
+      "Explain why: IRR discounts each cash flow by time, while MoM only sees the total.",
+      "Close with the implication: sponsors value early distributions."
+    ],
+    "coachTip": "Contrast with MoM, which doesn't change. Pointing out that the same dollars produce different IRRs makes the timing effect clear.",
     "difficulty": "medium"
   },
   {
@@ -1199,6 +1728,13 @@
       "Probability-weighted: less chance of losing equity",
       "Watch out: base-case IRR overstates the benefit of leverage"
     ],
+    "framework": [
+      "Start with cost: incremental debt like mezzanine or PIK may cost more than the business returns.",
+      "Add the cash and covenant effects in weaker scenarios.",
+      "Explain the probability view: less chance of losing the equity.",
+      "Close with the lesson: base-case IRR overstates the benefit of leverage."
+    ],
+    "coachTip": "Use the phrase \"probability-weighted.\" The question is about expected IRR, so the answer has to weigh bad scenarios, not just the base case.",
     "difficulty": "hard"
   },
   {
@@ -1213,6 +1749,13 @@
       "2.4x over five years alone ≈ 19%",
       "Early $40 lifts IRR to about 22%; use IRR/XIRR in a model"
     ],
+    "framework": [
+      "Treat the dividend as an interim cash flow and solve for NPV of zero.",
+      "Set up the example: $100 in, $40 in year two, $200 in year five, 2.4x total.",
+      "Estimate without timing: 2.4x over five years is about 19%.",
+      "Adjust for the early dividend to about 22%, and use IRR or XIRR in a model."
+    ],
+    "coachTip": "Estimate from the plain MoM first, then adjust upward for the early cash. Explaining the direction and rough size of the adjustment is more useful than an exact number.",
     "difficulty": "medium"
   },
   {
@@ -1227,6 +1770,85 @@
       "Doesn't account for timing",
       "Watch out: in real estate it can mean annual cash income / equity"
     ],
+    "coachTip": "Say it's another name for MoM, give a quick example, then flag the real estate meaning. Pointing out the two definitions shows care with terminology.",
     "difficulty": "easy"
+  },
+  {
+    "id": "lbo-modeling-089",
+    "number": "LBO-176",
+    "lesson": "lbo-m-2",
+    "q": "What exit multiple do you need to hit a 20% IRR over five years?",
+    "variants": [
+      "How high does the exit multiple have to be to get a 20% IRR in five years?",
+      "Solve for the exit multiple that gets you to a 20% IRR over a five-year hold.",
+      "What exit multiple makes this deal hit a 20% return?"
+    ],
+    "a": "Work backwards. A 20% IRR over five years is about 2.5x, since 1.2 to the fifth is roughly 2.49. Say we buy $100M of EBITDA at 10x, so $1,000M, funded with $600M of debt and $400M of equity. We need about $1,000M of equity at exit. If EBITDA grows to $130M and debt is paid down to $350M, exit enterprise value has to be $1,000M plus $350M, or $1,350M. Divide by $130M and you need roughly a 10.4x exit multiple, slightly above entry. Then I'd ask whether that's realistic or whether the deal depends on multiple expansion.",
+    "keyPoints": [
+      "20% over five years ≈ 2.5x MoM (1.2⁵ ≈ 2.49)",
+      "Required exit equity = $400M × 2.5 = $1,000M",
+      "Exit EV = $1,000M + $350M debt = $1,350M ÷ $130M ≈ 10.4x",
+      "Watch out: above the entry multiple means returns rely on multiple expansion"
+    ],
+    "framework": [
+      "Convert the target: 20% over five years is about 2.5x.",
+      "Set up entry and required exit equity: $400M of equity times 2.5 is $1,000M.",
+      "Add remaining debt for exit EV of $1,350M, divide by $130M: about 10.4x.",
+      "Close by comparing to the 10x entry and asking whether it relies on expansion."
+    ],
+    "coachTip": "Finish by comparing the answer to the entry multiple. Needing 10.4x when you bought at 10x means the deal relies on multiple expansion, and flagging that is the judgment being tested.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-090",
+    "number": "LBO-177",
+    "lesson": "lbo-m-1",
+    "q": "If the target had no existing debt, would the sponsor's returns be higher?",
+    "variants": [
+      "Does it help the sponsor's returns if the target is debt-free going in?",
+      "Would an LBO of a company with no debt produce a better IRR than one with existing debt?",
+      "How does the target's existing debt affect LBO returns?"
+    ],
+    "a": "Not if the enterprise value paid is the same. In an LBO the sponsor buys the whole enterprise and normally refinances any existing debt at closing, so that debt is repaid out of the purchase price and the seller's equity just receives enterprise value minus net debt. Sources and uses are the same size either way, and the new debt is sized on EBITDA, not on what was there before. So returns depend on the price, the new structure and performance. It only matters at the edges: if the price is fixed as an equity value, a debt-free target is effectively cheaper, and existing debt with prepayment penalties adds to uses and lowers returns.",
+    "keyPoints": [
+      "No, holding the enterprise value paid constant",
+      "Existing debt is refinanced out of the price; seller gets EV minus net debt",
+      "New debt is sized on EBITDA, not the old capital structure",
+      "Watch out: an equity-value price or prepayment penalties change the answer"
+    ],
+    "framework": [
+      "Answer no, holding the enterprise value paid constant.",
+      "Explain why: existing debt is refinanced out of the price, and the seller gets EV minus net debt.",
+      "Add that new debt is sized on EBITDA, not the old capital structure.",
+      "Close with the exceptions: a price set as equity value, or prepayment penalties."
+    ],
+    "coachTip": "Anchor on enterprise value: the sponsor buys the whole business either way. Then give the edge cases, which shows you know when the simple answer breaks.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "lbo-modeling-091",
+    "number": "LBO-179",
+    "lesson": "lbo-m-2",
+    "q": "If EBITDA falls 20%, can the company still service its debt?",
+    "variants": [
+      "Stress the deal: EBITDA drops 20%. Does the company still cover its debt service?",
+      "Walk me through a downside where EBITDA declines 20%. What happens to the credit?",
+      "How would you test whether the business can handle a 20% drop in EBITDA?"
+    ],
+    "a": "I'd rerun cash flow and the credit stats. Say EBITDA is $100M, with $500M of debt at 8%, so $40M of interest, $15M of capex roughly equal to D&A, about $11M of taxes and $5M of required amortization. Free cash flow is about $34M, comfortably covering amortization. If EBITDA drops to $80M, taxes fall to about $6M, so free cash flow is roughly $19M, still enough for the $5M. But interest coverage falls from 2.5x to 2.0x and leverage rises from 5.0x to 6.25x, which could breach a maintenance covenant. So it can pay, but I'd check covenant headroom, revolver liquidity and upcoming maturities.",
+    "keyPoints": [
+      "Rerun FCF: $80M − $40M interest − $15M capex − $6M tax ≈ $19M",
+      "Still covers $5M of amortization, so debt service holds",
+      "Coverage 2.5x → 2.0x; leverage 5.0x → 6.25x",
+      "Watch out: paying interest isn't enough; check covenants, revolver and maturities"
+    ],
+    "framework": [
+      "Say you'd rerun free cash flow and the credit stats.",
+      "Set up the base: $100M of EBITDA, $40M of interest, $15M of capex, taxes, $5M of amortization.",
+      "Rerun at $80M: about $19M of free cash flow still covers the $5M.",
+      "Close with the catch: coverage and leverage worsen, so check covenants, the revolver and maturities."
+    ],
+    "coachTip": "Don't stop at \"yes, it can pay.\" Leverage rising from 5.0x to 6.25x could trip a maintenance covenant even while cash covers debt service, and that's the risk to flag.",
+    "difficulty": "medium"
   }
 ]

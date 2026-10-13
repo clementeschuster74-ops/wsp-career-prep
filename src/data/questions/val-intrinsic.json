@@ -11,6 +11,13 @@
       "Terminal value: perpetuity growth or exit multiple",
       "PV of cash flows + PV of TV = EV; less net debt, ÷ diluted shares"
     ],
+    "framework": [
+      "Open with the one-line idea: value is the present value of future cash flows.",
+      "Project unlevered free cash flow and give its formula, then name WACC as the discount rate.",
+      "Add terminal value, discount everything back, and sum to enterprise value.",
+      "Close with the bridge: subtract net debt to get equity value, then divide by diluted shares."
+    ],
+    "coachTip": "Give the UFCF formula and finish at a share price without being asked. Many candidates stop at enterprise value; carrying it through the bridge shows you know where the number goes.",
     "difficulty": "easy"
   },
   {
@@ -25,6 +32,12 @@
       "Risk: future cash flows are uncertain",
       "Converts each year to today's value so they can be summed"
     ],
+    "framework": [
+      "Start with the principle: a future dollar is worth less than one today.",
+      "Give the two reasons: time value and risk.",
+      "Close with the mechanics: discounting puts every year in today's dollars so they can be added."
+    ],
+    "coachTip": "Name both reasons, time value and risk. Many candidates stop at time value, and the risk piece is what ties the discount rate back to WACC.",
     "difficulty": "easy"
   },
   {
@@ -39,6 +52,12 @@
       "Mature companies ~5 years; high growth 10+",
       "Trade-off: longer projections add uncertainty"
     ],
+    "framework": [
+      "Give the range up front: five to ten years.",
+      "Explain the goal: reach a steady, mature state before terminal value.",
+      "Contrast mature companies with high-growth ones, and close on the uncertainty trade-off."
+    ],
+    "coachTip": "Anchor the answer to steady state, not a fixed number. The length depends on when growth and margins level off, because terminal value assumes they have.",
     "difficulty": "easy"
   },
   {
@@ -53,6 +72,12 @@
       "Divide by diluted shares",
       "Treasury stock method at implied price is circular: iterate"
     ],
+    "framework": [
+      "Start with the bridge: subtract debt and debt-like claims, add cash and non-operating assets.",
+      "Divide equity value by diluted shares.",
+      "Close by flagging the treasury stock method circularity and that you iterate to solve it."
+    ],
+    "coachTip": "Name the debt-like items, like preferred, NCI and pension deficits, not just net debt. Mentioning the share count circularity separates someone who has built the model from someone reciting it.",
     "difficulty": "medium"
   },
   {
@@ -67,6 +92,12 @@
       "Or build from drivers: volume, price, margins, CapEx, NWC",
       "Watch out: management cases skew optimistic; show a downside"
     ],
+    "framework": [
+      "Say it depends on the situation, then give the sell-side source: management forecasts.",
+      "Cover public companies without management access: consensus estimates, then extend them.",
+      "Mention building from drivers, and close with the downside case."
+    ],
+    "coachTip": "Close with the point that management cases skew optimistic. It shows you'd question the numbers rather than just plug them in.",
     "difficulty": "medium"
   },
   {
@@ -81,6 +112,12 @@
       "Raises value by roughly (1 + WACC)^0.5",
       "Generally more realistic"
     ],
+    "framework": [
+      "Define it: cash arrives mid-year, not at year-end.",
+      "Show the mechanics: discount periods of 0.5, 1.5, 2.5 instead of 1, 2, 3.",
+      "Close with the effect: value rises slightly, roughly by (1 + WACC)^0.5."
+    ],
+    "coachTip": "Give the discount periods as numbers. Saying 0.5, 1.5, 2.5 proves you know how it changes the model, not just the idea behind it.",
     "difficulty": "easy"
   },
   {
@@ -94,6 +131,12 @@
       "Answer: about 75",
       "Mid-year convention: 2.5 periods, about 78.8"
     ],
+    "framework": [
+      "Give the answer first: about 75.",
+      "Show the math: 100 divided by 1.10 cubed, or 1.331.",
+      "Add the mid-year version if asked: 2.5 periods, about 78.8."
+    ],
+    "coachTip": "Discount by three full years, not 2.5, unless the interviewer mentions the mid-year convention. Saying 100 over 1.331 out loud lets them follow your math.",
     "difficulty": "easy"
   },
   {
@@ -108,6 +151,13 @@
       "Compare with trading and transaction comps",
       "Run sensitivities on WACC and terminal assumptions"
     ],
+    "framework": [
+      "Start with the terminal value cross-check: implied multiple or implied growth rate.",
+      "Check what share of enterprise value comes from terminal value.",
+      "Compare the result with trading and transaction comps.",
+      "Close with sensitivity tables on WACC and terminal assumptions."
+    ],
+    "coachTip": "Lead with the implied multiple or implied growth check. It tests the assumption that drives most of the value, which shows you know where a DCF usually goes wrong.",
     "difficulty": "medium"
   },
   {
@@ -122,6 +172,12 @@
       "Stub discounted by its fraction (0.375 with mid-year)",
       "Each later period shifts down by 0.25"
     ],
+    "framework": [
+      "Explain which cash flow belongs to the buyer: only the remaining months of Year 1.",
+      "Size the stub: three months in leaves about 75% of Year 1 FCF.",
+      "Close with discount periods: the stub uses its fraction of a year, and each later year shifts down by 0.25."
+    ],
+    "coachTip": "Don't stop at prorating the cash flow. Shifting every later discount period down is the step most candidates miss.",
     "difficulty": "hard"
   },
   {
@@ -136,6 +192,12 @@
       "Unlevered separates operations from financing; no debt schedule",
       "Levered used mostly for financial institutions"
     ],
+    "framework": [
+      "Define both: unlevered cash flow at WACC gives enterprise value; levered cash flow at the cost of equity gives equity value.",
+      "Give the reasons bankers prefer unlevered: it separates operations from financing and skips the debt schedule.",
+      "Close with the exception: levered DCFs for financial institutions."
+    ],
+    "coachTip": "Pair each cash flow with its discount rate and its output. A mismatch, like levered cash flow at WACC, is the error interviewers listen for.",
     "difficulty": "medium"
   },
   {
@@ -150,6 +212,13 @@
       "Next: revenue growth and margins",
       "Then reinvestment: CapEx and working capital"
     ],
+    "framework": [
+      "Lead with the discount rate and terminal assumptions, and say why: terminal value is often most of enterprise value.",
+      "Next, revenue growth and margins.",
+      "Then reinvestment: CapEx and working capital.",
+      "Close with sensitivity tables as how you show the range."
+    ],
+    "coachTip": "Rank the assumptions instead of listing them. Explaining why WACC and terminal value come first is what shows judgment.",
     "difficulty": "easy"
   },
   {
@@ -164,6 +233,12 @@
       "Common: WACC vs terminal growth or exit multiple",
       "Also revenue growth vs EBITDA margin; feeds football field"
     ],
+    "framework": [
+      "Define it: value as two inputs vary together, turning a point estimate into a range.",
+      "Name the common pairing: WACC against terminal growth or the exit multiple.",
+      "Close with operating flexes and how the range feeds the football field."
+    ],
+    "coachTip": "Name the WACC versus terminal growth table specifically. It's built around the two assumptions that move value most, and saying so shows you know why.",
     "difficulty": "easy"
   },
   {
@@ -178,6 +253,12 @@
       "D&A and CapEx as % of revenue; CapEx ≥ D&A when growing",
       "NWC via days or percentages; normalized tax on EBIT"
     ],
+    "framework": [
+      "Start with revenue, since most items are driven off it.",
+      "Move to margins, then D&A and CapEx as a percentage of revenue.",
+      "Finish with working capital in days or percentages and taxes at a normalized rate on EBIT."
+    ],
+    "coachTip": "Say revenue drives almost everything else. Noting that CapEx should sit at or above D&A for a growing company shows you'd catch an inconsistent model.",
     "difficulty": "medium"
   },
   {
@@ -192,6 +273,12 @@
       "Levered uses a debt schedule with changing leverage",
       "Cost of equity must update yearly to reconcile"
     ],
+    "framework": [
+      "Say they should match in theory but rarely do in real models.",
+      "Give the main cause: constant target leverage in WACC versus a changing debt schedule.",
+      "Add the other gaps, and close with the fix: update the cost of equity each year."
+    ],
+    "coachTip": "Lead with the mismatch in leverage assumptions. It's the main reason the two diverge, and naming the yearly cost of equity fix shows you understand it.",
     "difficulty": "hard"
   },
   {
@@ -206,6 +293,12 @@
       "Negative NPV destroys value",
       "DCF is an NPV where the investment is the purchase price"
     ],
+    "framework": [
+      "Define NPV: PV of inflows minus PV of outflows at the required return.",
+      "Interpret the sign: positive creates value, negative destroys it.",
+      "Close by linking it to a DCF, where the investment is the purchase price."
+    ],
+    "coachTip": "Explain positive NPV as earning more than the required return, not just making money. Linking it to buying a company below its DCF value makes the answer stand out.",
     "difficulty": "easy"
   },
   {
@@ -220,6 +313,12 @@
       "Add preferred as a third component if present",
       "Discounts UFCF because it belongs to debt and equity"
     ],
+    "framework": [
+      "Define it as the blended required return of all capital providers.",
+      "Give the formula, with the cost of debt after tax.",
+      "Close with why it discounts UFCF: those cash flows belong to debt and equity holders."
+    ],
+    "coachTip": "Say the (1 minus tax rate) on the cost of debt out loud. Ending with why WACC pairs with unlevered cash flow shows you know where it fits in the DCF.",
     "difficulty": "easy"
   },
   {
@@ -234,6 +333,12 @@
       "Beta: sensitivity to market; ERP: premium over risk-free",
       "Sometimes add size or country risk premium"
     ],
+    "framework": [
+      "Name CAPM and give the formula.",
+      "Define each input: risk-free rate, beta, equity risk premium.",
+      "Close with the add-ons: size or country risk premiums."
+    ],
+    "coachTip": "Give a one-line definition of each input rather than just the formula. Interviewers often follow up on beta, so be ready to go there next.",
     "difficulty": "easy"
   },
   {
@@ -248,6 +353,12 @@
       "Dividends aren't deductible, so equity gets no shield",
       "This is where the debt tax benefit enters the valuation"
     ],
+    "framework": [
+      "Give the reason: interest is tax-deductible.",
+      "Show the example: 8% times (1 minus 25%) is 6%.",
+      "Close with where the benefit enters: UFCF ignores interest, so WACC carries the tax shield."
+    ],
+    "coachTip": "The last point is what separates strong answers: because unlevered free cash flow excludes interest, WACC is the only place the tax shield shows up.",
     "difficulty": "easy"
   },
   {
@@ -262,6 +373,7 @@
       "Equity: residual claim, no guaranteed return",
       "Interest deductibility lowers debt's cost further"
     ],
+    "coachTip": "Frame it around priority of claims: lenders get paid first and equity gets what's left. Then add the tax deductibility of interest as a second, separate reason.",
     "difficulty": "easy"
   },
   {
@@ -276,6 +388,12 @@
       "Otherwise: rating spread over risk-free or peer yields",
       "Watch out: apply (1 − t) for after-tax cost"
     ],
+    "framework": [
+      "Lead with the principle: today's borrowing rate, not the old coupon.",
+      "Give the sources in order: yield to maturity, rating spreads or peer yields, a synthetic rating for private companies.",
+      "Close by tax-effecting it."
+    ],
+    "coachTip": "The coupon on old debt is the trap. Saying you want the current market rate shows you understand the cost of capital looks forward.",
     "difficulty": "easy"
   },
   {
@@ -290,6 +408,12 @@
       "Debt: book as proxy if near par, else market",
       "Often use target or peer capital structure instead"
     ],
+    "framework": [
+      "Answer first: market values.",
+      "Cover equity, then debt: market cap, and book debt only as a proxy when it trades near par.",
+      "Close with the alternative: a target or peer capital structure."
+    ],
+    "coachTip": "Say never book equity, plainly. Adding that bankers often use a target structure shows you know how bankers actually do it, not just the theory.",
     "difficulty": "easy"
   },
   {
@@ -304,6 +428,12 @@
       "Answer: WACC = 9.0%",
       "Watch out: don't forget to tax-effect the debt"
     ],
+    "framework": [
+      "Give the answer first: 9.0%.",
+      "Show the equity piece: 60% times 12% is 7.2%.",
+      "Show the debt piece after tax: 6% times 0.75 is 4.5%, and 40% of that is 1.8%."
+    ],
+    "coachTip": "Tax-effect the debt before weighting it. Skipping that gives 9.6%, the most common wrong answer.",
     "difficulty": "medium"
   },
   {
@@ -318,6 +448,12 @@
       "High leverage raises default risk and borrowing rates",
       "U-shaped curve with an optimal capital structure"
     ],
+    "framework": [
+      "Say WACC falls at first, and why: cheaper, tax-deductible debt.",
+      "Explain the offsets: a higher levered beta and, at high leverage, higher borrowing rates.",
+      "Close with the U-shaped curve and an optimal capital structure."
+    ],
+    "coachTip": "Don't stop at WACC going down. The interviewer wants the turn: more debt raises the cost of both equity and debt, so WACC eventually rises.",
     "difficulty": "medium"
   },
   {
@@ -332,6 +468,13 @@
       "Hits terminal value and long-dated, high-growth companies most",
       "May also slow growth and raise interest costs"
     ],
+    "framework": [
+      "Answer first: value generally falls.",
+      "Trace it: higher risk-free rate, higher cost of equity and debt, higher WACC.",
+      "Say who gets hit hardest: terminal value and long-dated, high-growth companies.",
+      "Close with the second-order effect on the projections."
+    ],
+    "coachTip": "Point out that long-dated cash flows take the biggest hit. It explains why high-growth companies fall hardest when rates rise.",
     "difficulty": "medium"
   },
   {
@@ -346,6 +489,7 @@
       "Same currency as the cash flows",
       "Keep Rf, ERP and projection currency consistent"
     ],
+    "coachTip": "Lead with the 10-year government bond, then make the consistency point: the risk-free rate's currency must match the cash flows. That's the detail weaker answers leave out.",
     "difficulty": "easy"
   },
   {
@@ -360,6 +504,7 @@
       "Estimated from history, implied market data or surveys",
       "Typically about 4% to 7%"
     ],
+    "coachTip": "Define it relative to risk-free bonds, then connect it to CAPM through beta. Having the rough 4% to 7% range ready shows you've used it, not just read about it.",
     "difficulty": "easy"
   },
   {
@@ -374,6 +519,12 @@
       "No tax adjustment: dividends usually not deductible",
       "Costs more than debt, less than common equity"
     ],
+    "framework": [
+      "Say it's a separate component weighted at market value.",
+      "Give its cost: annual dividend over price, with no tax adjustment.",
+      "Close with where it sits: more expensive than debt, cheaper than common equity."
+    ],
+    "coachTip": "Explain why there's no tax adjustment: preferred dividends usually aren't deductible. Placing its cost between debt and common equity shows you understand its seniority.",
     "difficulty": "medium"
   },
   {
@@ -388,6 +539,12 @@
       "Target from peer averages or management policy",
       "Avoids circularity of market-value weights"
     ],
+    "framework": [
+      "Start with the principle: WACC should reflect financing over the life of the cash flows.",
+      "Explain why current leverage can mislead, such as after an acquisition.",
+      "Say where the target comes from, and close with the circularity it avoids."
+    ],
+    "coachTip": "Tie it to the terminal period, where most value sits. A temporary leverage spike shouldn't set the discount rate for cash flows decades out.",
     "difficulty": "hard"
   },
   {
@@ -402,6 +559,12 @@
       "Often from sovereign spread, scaled for equity volatility",
       "Watch out: match currency and inflation of Rf and cash flows"
     ],
+    "framework": [
+      "Name the risks you're capturing: politics, currency controls, weak legal protections.",
+      "Give the main fix: a country risk premium on the cost of equity, often from sovereign spreads.",
+      "Close with currency consistency between the risk-free rate and the cash flows."
+    ],
+    "coachTip": "The currency match separates a strong answer. Local-currency cash flows need a local risk-free rate that carries local inflation.",
     "difficulty": "hard"
   },
   {
@@ -416,6 +579,12 @@
       "Leads to bad capital allocation",
       "Fix: divisional WACCs from pure-play peers, sum-of-the-parts"
     ],
+    "framework": [
+      "Start with the point: each division has its own risk.",
+      "Explain the distortion: safe units undervalued, risky ones overvalued, capital misallocated.",
+      "Close with the fix: divisional WACCs from pure-play peers in a sum-of-the-parts."
+    ],
+    "coachTip": "Say which way the error runs: a blended WACC undervalues safe divisions and overvalues risky ones. That direction is the substance of the answer.",
     "difficulty": "medium"
   },
   {
@@ -430,6 +599,12 @@
       "Option: year-by-year WACC, cumulative discounting",
       "Option: APV, valuing operations and tax shields separately"
     ],
+    "framework": [
+      "Say it's usually held constant, assuming a stable target capital structure.",
+      "Give the case where that fails: fast-changing leverage, as in an LBO.",
+      "Close with the two fixes: year-by-year WACC or APV."
+    ],
+    "coachTip": "Use the LBO as your example. Debt paydown changes both the weights and the cost of equity every year, which makes the problem concrete.",
     "difficulty": "hard"
   },
   {
@@ -444,6 +619,7 @@
       "Levered beta equals unlevered beta",
       "Net-cash companies often just use cost of equity"
     ],
+    "coachTip": "Answer in one line: it's the cost of equity. Adding that levered and unlevered beta are equal here shows you understand why.",
     "difficulty": "easy"
   },
   {
@@ -458,6 +634,7 @@
       "1.0 moves with market; 1.5 moves 50% more",
       "Scales the ERP in CAPM"
     ],
+    "coachTip": "Say beta measures co-movement with the market, not volatility. Then use the 1.5 example to show what the number means for the stock.",
     "difficulty": "easy"
   },
   {
@@ -472,6 +649,12 @@
       "Diversifiable risk isn't rewarded",
       "Only systematic risk (beta) earns a premium in CAPM"
     ],
+    "framework": [
+      "Define systematic risk with examples, then unsystematic risk with examples.",
+      "Explain that diversification removes unsystematic risk at no cost.",
+      "Close with the conclusion: only systematic risk, measured by beta, earns a premium."
+    ],
+    "coachTip": "The heart of the answer is the why: investors aren't paid for risk they can diversify away for free. Say that logic, not just the definitions.",
     "difficulty": "easy"
   },
   {
@@ -486,6 +669,12 @@
       "Unlever each to get asset beta, take median",
       "Relever at target's capital structure"
     ],
+    "framework": [
+      "Start with the problem: observed beta mixes business risk and financial risk.",
+      "Explain that peers have different capital structures, so you unlever each to an asset beta.",
+      "Close with taking the median and relevering at the target's capital structure."
+    ],
+    "coachTip": "Use the terms business risk and financial risk. They make clear what unlevering removes and what relevering puts back.",
     "difficulty": "medium"
   },
   {
@@ -500,6 +689,12 @@
       "Example: 1.2 / 1.375 ≈ 0.87",
       "Assumes debt beta of zero"
     ],
+    "framework": [
+      "Give the unlevering formula, then the relevering version.",
+      "Run the example: 1.2 divided by 1.375 is about 0.87.",
+      "Close with the assumption: a debt beta of zero."
+    ],
+    "coachTip": "Have the formula ready and a quick example to run. Mentioning the zero debt beta assumption shows you know what the formula takes for granted.",
     "difficulty": "medium"
   },
   {
@@ -514,6 +709,12 @@
       "Answer: about 1.10",
       "Higher because debt adds financial risk to equity"
     ],
+    "framework": [
+      "Give the answer first: about 1.10.",
+      "Show the math: 0.8 times 1.375.",
+      "Close with why it's higher: debt adds financial risk to equity."
+    ],
+    "coachTip": "Tax-effect the D/E before adding 1: 0.75 times 50% is 0.375. Then say in one line why the levered beta is above the asset beta.",
     "difficulty": "medium"
   },
   {
@@ -528,6 +729,12 @@
       "Peer average of unlevered betas smooths the noise",
       "Only option for private, newly listed or changed companies"
     ],
+    "framework": [
+      "Lead with the problem: a single regression beta is noisy.",
+      "Name what drives the noise: period, frequency, index and one-off events.",
+      "Close with the cases where peers are the only option: private, newly listed or changed companies."
+    ],
+    "coachTip": "Give specific reasons the regression is noisy rather than just calling it unreliable. Naming the companies with no usable history completes the answer.",
     "difficulty": "medium"
   },
   {
@@ -542,6 +749,12 @@
       "Choices: look-back period, frequency, index",
       "Watch out: thinly traded stocks show artificially low betas"
     ],
+    "framework": [
+      "Describe the regression: stock returns against index returns, with beta as the slope.",
+      "Name the choices that change it: look-back period, return frequency, index.",
+      "Close with the thin-trading problem and adjusted betas."
+    ],
+    "coachTip": "Mention that thinly traded stocks show artificially low betas. It shows you know the estimate can be off in a predictable direction.",
     "difficulty": "medium"
   },
   {
@@ -556,6 +769,12 @@
       "1.6 → about 1.40; 0.4 → 0.60",
       "Many providers show adjusted betas by default"
     ],
+    "framework": [
+      "Define it: the raw beta pulled toward 1.0.",
+      "Give the formula and one example, like 1.6 becoming about 1.40.",
+      "Close with the reasoning: betas drift toward the market average over time."
+    ],
+    "coachTip": "Show the adjustment works both ways: high betas come down and low betas go up. That proves you see it as a pull toward 1.0, not a haircut.",
     "difficulty": "hard"
   },
   {
@@ -570,6 +789,12 @@
       "Negative: moves opposite the market, e.g. gold miners",
       "Negative implies Ke below Rf, rare for operating companies"
     ],
+    "framework": [
+      "Take them in order: a beta of 1, then 0, then negative.",
+      "For each, say how the stock moves relative to the market.",
+      "Close with the CAPM result: Ke equals the risk-free rate at zero and falls below it when negative."
+    ],
+    "coachTip": "Connect each beta to its cost of equity through CAPM. A real example of a negative beta, like gold miners, makes the answer concrete.",
     "difficulty": "easy"
   },
   {
@@ -584,6 +809,12 @@
       "Fixed interest claims make equity returns more volatile",
       "Levered = Unlevered × (1 + (1 − t) × D/E)"
     ],
+    "framework": [
+      "Answer first: levered beta rises.",
+      "Explain that business risk is unchanged, but fixed interest claims make equity returns swing more.",
+      "Close with the relevering formula, showing beta rising with D/E."
+    ],
+    "coachTip": "Separate the unlevered beta, which doesn't move, from the levered beta, which does. That distinction is the whole answer.",
     "difficulty": "medium"
   },
   {
@@ -598,6 +829,12 @@
       "Alternative formula includes a debt beta",
       "Drop (1 − t) if tax shields can't be used"
     ],
+    "framework": [
+      "List the assumptions: zero debt beta, stable D/E, usable tax shields.",
+      "Say when they break down: highly levered or distressed companies.",
+      "Close with the fixes: include a debt beta, or drop (1 minus t) when shields can't be used."
+    ],
+    "coachTip": "Explain the consequence: ignoring the debt beta for a distressed company overstates the risk in its equity. Knowing the alternative formula exists matters more than reciting it.",
     "difficulty": "hard"
   },
   {
@@ -612,6 +849,12 @@
       "Take median, relever at private company's structure",
       "Often add size or company-specific premium"
     ],
+    "framework": [
+      "Answer first: no, there's no traded stock to regress.",
+      "Walk through the peer method: unlever each peer, take the median, relever at the private company's structure.",
+      "Close with the size or company-specific premium."
+    ],
+    "coachTip": "Say no immediately, then show the process. Unlevering each peer individually is the step that shows you've done it.",
     "difficulty": "medium"
   },
   {
@@ -626,6 +869,7 @@
       "Tech: sensitive to spending and sentiment, distant cash flows",
       "Tech beta typically above 1.0"
     ],
+    "coachTip": "Give the answer, then the reason in terms of sensitivity to the economy: regulated, stable demand on one side, spending-driven revenue and distant cash flows on the other.",
     "difficulty": "easy"
   },
   {
@@ -640,6 +884,12 @@
       "Averaging levered betas first distorts results",
       "Median of unlevered betas limits outliers"
     ],
+    "framework": [
+      "Start with why: each peer's beta reflects its own D/E and tax rate.",
+      "Give the correct order: unlever each, then average.",
+      "Close with the distortion from averaging first and why the median helps."
+    ],
+    "coachTip": "Make the order explicit: unlever first, average second. Averaging levered betas and unlevering with an average D/E is the shortcut interviewers are checking for.",
     "difficulty": "hard"
   },
   {
@@ -654,6 +904,12 @@
       "Airlines, fabs, heavy manufacturers have high asset betas",
       "Business risk: stays in unlevered beta, unlike financial leverage"
     ],
+    "framework": [
+      "Define operating leverage: the share of fixed costs.",
+      "Explain the mechanism: small revenue changes cause larger profit swings.",
+      "Give industry examples, and close by saying it stays in the unlevered beta."
+    ],
+    "coachTip": "The closing distinction lands the answer: operating leverage is business risk and stays after unlevering, while financial leverage is removed.",
     "difficulty": "hard"
   },
   {
@@ -668,6 +924,12 @@
       "Biotech trial-driven swings uncorrelated with market",
       "Watch out: don't confuse volatility with beta"
     ],
+    "framework": [
+      "Answer yes: beta measures co-movement, not total volatility.",
+      "Give the formula: correlation times stock volatility over market volatility.",
+      "Close with the biotech example."
+    ],
+    "coachTip": "The trap is treating volatility as beta. Use the correlation term to show how a wildly volatile stock can still have a low beta.",
     "difficulty": "medium"
   },
   {
@@ -682,6 +944,12 @@
       "Often 60% to 80% of DCF enterprise value",
       "Hence heavy scrutiny of its assumptions"
     ],
+    "framework": [
+      "Define it: the value of all cash flows beyond the projection period.",
+      "Explain why you need it: the company keeps operating indefinitely.",
+      "Close with its weight: often 60% to 80% of enterprise value."
+    ],
+    "coachTip": "Give the 60% to 80% share. It explains why terminal value assumptions get so much scrutiny, and interviewers often probe them next.",
     "difficulty": "easy"
   },
   {
@@ -696,6 +964,12 @@
       "Multiple taken from comparable companies",
       "Bankers calculate both and cross-check"
     ],
+    "framework": [
+      "Give the perpetuity growth method and its formula.",
+      "Give the exit multiple method and where the multiple comes from.",
+      "Close by saying bankers compute both and cross-check them."
+    ],
+    "coachTip": "State both formulas precisely, including the (1 + g) in the numerator. Mentioning the cross-check shows you know how they're used together.",
     "difficulty": "easy"
   },
   {
@@ -710,6 +984,12 @@
       "Answer: TV 1,275, worth about 792 today",
       "Watch out: grow final-year FCF one more year first"
     ],
+    "framework": [
+      "Give both answers first: terminal value of 1,275, worth about 792 today.",
+      "Show the terminal value math: 100 times 1.02, divided by 8%.",
+      "Discount it back five years: 1,275 divided by 1.611."
+    ],
+    "coachTip": "Grow the final-year cash flow one more year before dividing. Using 100 instead of 102 is the classic mistake here.",
     "difficulty": "medium"
   },
   {
@@ -724,6 +1004,12 @@
       "Exit multiple: intuitive, reflects how buyers price",
       "Exit multiple con: imports relative valuation into a DCF"
     ],
+    "framework": [
+      "Take perpetuity growth first: its strength, then its weakness.",
+      "Then the exit multiple: its strength, then its weakness.",
+      "Close with how bankers use both and cross-check them."
+    ],
+    "coachTip": "Give one pro and one con for each method in parallel. The point to land is that the exit multiple brings market pricing into an intrinsic model.",
     "difficulty": "medium"
   },
   {
@@ -738,6 +1024,12 @@
       "Can't outgrow the economy forever",
       "Mature or declining: lower or negative; match currency"
     ],
+    "framework": [
+      "Give the number: at or below nominal economic growth, around 2% to 3%.",
+      "Explain why: no company can outgrow the economy forever.",
+      "Close with exceptions and consistency: lower or negative for declining businesses, matched to currency."
+    ],
+    "coachTip": "Give a number and the ceiling logic together. A rate above long-term GDP growth is the red flag interviewers want you to catch.",
     "difficulty": "medium"
   },
   {
@@ -752,6 +1044,12 @@
       "Check terminal value share of EV",
       "Terminal-year cash flow should be normalized steady state"
     ],
+    "framework": [
+      "Cross-check the methods: implied multiple for perpetuity growth, implied growth for an exit multiple.",
+      "Check terminal value as a share of enterprise value.",
+      "Close with whether the terminal-year cash flow is normalized."
+    ],
+    "coachTip": "Lead with the implied-multiple cross-check. Asking whether the terminal-year cash flow is normalized shows you'd check the inputs, not just the output.",
     "difficulty": "medium"
   },
   {
@@ -766,6 +1064,12 @@
       "Answer: about 1.5%",
       "Reasonable; 5%–6% would mean the multiple is too high"
     ],
+    "framework": [
+      "Give the answer first: about 1.5%.",
+      "Show the rearranged formula and plug in: (120 minus 100) divided by 1,300.",
+      "Close with the judgment: 1.5% is reasonable, while 5% or 6% would flag a multiple that's too high."
+    ],
+    "coachTip": "Don't stop at the number. Interpreting it, that the exit multiple looks defensible, is what the question is really testing.",
     "difficulty": "medium"
   },
   {
@@ -780,6 +1084,12 @@
       "Check projection period reaches steady state",
       "Cross-check implied multiple; show sensitivity tables"
     ],
+    "framework": [
+      "Answer: not necessarily, and give the typical 60% to 80% range.",
+      "Explain the risk: value rests on distant assumptions and swings with g and WACC.",
+      "Close with what you'd check: projection length, implied multiple, sensitivity tables."
+    ],
+    "coachTip": "Avoid a flat yes or no. Saying it's high but explainable, then listing the checks you'd run, is what shows judgment.",
     "difficulty": "medium"
   },
   {
@@ -794,6 +1104,12 @@
       "Faster than discount rate forever outgrows the economy",
       "Keep g near long-term nominal GDP, well below WACC"
     ],
+    "framework": [
+      "Start with the math: the formula divides by (WACC minus g).",
+      "Explain what breaks: infinite value at equality, negative value above it.",
+      "Close with the economics and why g stays near nominal GDP."
+    ],
+    "coachTip": "Cover both the math and the economics. The second half, why g should be well below WACC, comes from how fast value explodes as the gap shrinks.",
     "difficulty": "hard"
   },
   {
@@ -808,6 +1124,12 @@
       "CapEx at or above D&A; NWC change matches growth",
       "Watch out: reinvestment ≈ g / ROIC, or growth is free"
     ],
+    "framework": [
+      "Start with the principle: a normalized, steady-state business growing at the terminal rate.",
+      "Run the checks: sustainable margins, CapEx at or above D&A, NWC change matching growth.",
+      "Close with the reinvestment test: roughly g divided by ROIC."
+    ],
+    "coachTip": "The reinvestment check separates strong answers: growth forever on maintenance-level reinvestment is growth for free, and it overstates terminal value.",
     "difficulty": "hard"
   },
   {
@@ -822,6 +1144,12 @@
       "Low WACC can make perpetuity method higher",
       "Sharp disagreement signals inconsistent assumptions"
     ],
+    "framework": [
+      "Say there's no fixed rule.",
+      "Explain why the exit multiple is often higher: today's multiples bake in near-term growth.",
+      "Close with the exception and the signal: a low WACC can flip it, and a sharp gap means inconsistent assumptions."
+    ],
+    "coachTip": "Explain why the exit multiple often runs higher rather than just asserting it. Adding that a big gap signals inconsistent inputs shows you'd use it as a check.",
     "difficulty": "medium"
   },
   {
@@ -836,6 +1164,7 @@
       "Discount at the same rate to add to PV of cash flows",
       "Watch out: skipping this hugely overstates EV"
     ],
+    "coachTip": "Say terminal value is in Year-N dollars, so it has to be discounted like any other future cash flow. Skipping that step hugely overstates enterprise value.",
     "difficulty": "easy"
   },
   {
@@ -850,6 +1179,12 @@
       "Exit multiple TV: sale at end of Year N, discount N periods",
       "Watch out: mid-year on exit multiple slightly overstates"
     ],
+    "framework": [
+      "Say it depends on the method.",
+      "Perpetuity growth: discount by N minus 0.5, consistent with mid-year cash flows.",
+      "Exit multiple: discount by the full N, since it represents a sale at year-end."
+    ],
+    "coachTip": "Explain the logic behind each period count, not just the numbers. The exit multiple is a sale at the end of Year N, so it doesn't get the half-year.",
     "difficulty": "hard"
   },
   {
@@ -864,6 +1199,12 @@
       "Lower reinvestment; may release working capital",
       "Finite-life DCF or liquidation may fit better"
     ],
+    "framework": [
+      "Answer yes, and give examples of secular decline.",
+      "Show the formula still works: g of minus 2% and WACC of 10% gives a 12% denominator.",
+      "Close with lower reinvestment needs and the alternatives: a finite-life DCF or liquidation value."
+    ],
+    "coachTip": "Mention that a shrinking business needs less reinvestment and may release working capital. It shows you'd adjust the cash flow, not just the growth rate.",
     "difficulty": "medium"
   },
   {
@@ -878,6 +1219,12 @@
       "Catch: imports market pricing into an intrinsic model",
       "Assumes today's multiple holds years out"
     ],
+    "framework": [
+      "Give the source: trading comps or precedents, often the median EV/EBITDA.",
+      "Mention adjusting it down for a company that will be mature by then.",
+      "Close with the catch: it imports today's market pricing into an intrinsic model."
+    ],
+    "coachTip": "The catch is the point of the question. Say that if the sector is overpriced today, that overpricing flows straight into your DCF.",
     "difficulty": "medium"
   },
   {
@@ -892,6 +1239,12 @@
       "ROIC = WACC: TV = NOPAT / WACC, growth adds nothing",
       "Terminal ROIC often assumed to fade toward WACC"
     ],
+    "framework": [
+      "Start with the principle: growth creates value only when ROIC exceeds WACC.",
+      "Give the value-driver formula and what g divided by ROIC represents.",
+      "Close with the ROIC equals WACC case and the common fade assumption."
+    ],
+    "coachTip": "Use the ROIC equals WACC case: the growth term cancels and growth adds nothing. That one example makes the whole idea clear.",
     "difficulty": "hard"
   },
   {
@@ -906,6 +1259,7 @@
       "Basic shares overstate value per share",
       "In M&A buyer pays for every diluted share"
     ],
+    "coachTip": "Explain it from the claim holders' side: in-the-money options and convertibles share in equity value too. The M&A point, that a buyer pays for every diluted share, makes it concrete.",
     "difficulty": "easy"
   },
   {
@@ -920,6 +1274,12 @@
       "Example: 100 × 10 = 1,000; 1,000 / 20 = 50 bought back",
       "Net new shares 50; ignore out-of-the-money options"
     ],
+    "framework": [
+      "Explain the assumption: in-the-money options are exercised and the proceeds buy back shares.",
+      "Run the example: 100 options at a strike of 10, a price of 20, so 50 shares bought back.",
+      "Give the net new shares, 50, and close by excluding out-of-the-money options."
+    ],
+    "coachTip": "Run a numerical example. Walking through proceeds, buyback and net shares shows you can do the math, and interviewers usually ask for one anyway.",
     "difficulty": "easy"
   },
   {
@@ -934,6 +1294,12 @@
       "Price and share count depend on each other",
       "Solve with iterative calculation or manual passes"
     ],
+    "framework": [
+      "Explain the loop: price depends on diluted shares, and diluted shares depend on price.",
+      "Say why: the treasury stock method uses the share price.",
+      "Close with the fix: iterative calculation or a few manual passes."
+    ],
+    "coachTip": "Spell out the loop in one sentence. Mentioning that it settles after a few passes shows you've actually built it.",
     "difficulty": "medium"
   },
   {
@@ -948,6 +1314,12 @@
       "Trading: maybe only vested or soon-to-vest units",
       "M&A: change of control often accelerates, include all"
     ],
+    "framework": [
+      "Start with the difference from options: no exercise price, so each RSU adds one full share.",
+      "Raise the vesting question.",
+      "Close with the context split: trading may count only vested units, M&A usually includes all."
+    ],
+    "coachTip": "Lead with the missing buyback offset. That's what separates RSUs from options, and running them through the treasury stock method is the error to avoid.",
     "difficulty": "medium"
   },
   {
@@ -962,6 +1334,12 @@
       "Out of the money: treat as debt, no shares",
       "Watch out: never count as both debt and shares"
     ],
+    "framework": [
+      "Start with the test: compare the share price with the conversion price.",
+      "In the money: use if-converted, add the shares, and don't subtract it as debt.",
+      "Out of the money: treat it as debt with no new shares."
+    ],
+    "coachTip": "Say the trap out loud: never count the convertible as both debt and new shares. That's what interviewers are checking for.",
     "difficulty": "medium"
   },
   {
@@ -976,6 +1354,12 @@
       "Add shares, remove $100M from debt in the bridge",
       "Holders get $160M vs $100M face"
     ],
+    "framework": [
+      "Answer first: it's in the money, so treat it as converted.",
+      "Show the shares: $100 million divided by $25 is 4 million.",
+      "Close with the bridge: add the shares and remove the $100 million from debt."
+    ],
+    "coachTip": "Do both halves of the adjustment: add the shares and take the bond out of debt. Doing only one double-counts or drops the claim.",
     "difficulty": "medium"
   },
   {
@@ -990,6 +1374,12 @@
       "Example: $160M − $100M = $60M / $40 = 1.5M shares",
       "Works much like the treasury stock method"
     ],
+    "framework": [
+      "Explain the structure: face value paid in cash, shares only for the excess.",
+      "Run the example: $160 million conversion value less $100 million face, divided by $40, is 1.5 million shares.",
+      "Close by comparing it with the treasury stock method."
+    ],
+    "coachTip": "Contrast the 1.5 million shares with the 4 million under full conversion. It shows why net share settlement matters for dilution.",
     "difficulty": "hard"
   },
   {
@@ -1004,6 +1394,12 @@
       "M&A: all outstanding in-the-money, vesting accelerates",
       "All outstanding is the more conservative choice"
     ],
+    "framework": [
+      "Say it depends on context.",
+      "Trading valuation: some count only vested, in-the-money options.",
+      "M&A: count all outstanding in-the-money options, since vesting usually accelerates."
+    ],
+    "coachTip": "Tie the M&A answer to change-of-control acceleration. It explains why a buyer pays for options that haven't vested yet.",
     "difficulty": "medium"
   },
   {
@@ -1018,6 +1414,12 @@
       "Leases as debt: remove lease payments from FCF",
       "Watch out: mixing approaches double-counts or omits leases"
     ],
+    "framework": [
+      "Lead with the rule: match the cash flows with the bridge and WACC.",
+      "Describe the rent-in-opex approach: no lease debt in the bridge or WACC.",
+      "Describe the leases-as-debt approach, and close with the double-counting risk."
+    ],
+    "coachTip": "Frame it as one consistency rule. If you subtract lease liabilities as debt, the lease payments have to come out of free cash flow too.",
     "difficulty": "hard"
   },
   {
@@ -1032,6 +1434,12 @@
       "Small offset: smaller tax shield raises WACC slightly",
       "Deferred tax assets may be revalued lower"
     ],
+    "framework": [
+      "Answer first: value generally rises.",
+      "Explain the main effect: higher NOPAT and UFCF every year and in terminal value.",
+      "Close with the offsets: a smaller tax shield raises WACC slightly, and deferred tax assets may be revalued lower."
+    ],
+    "coachTip": "Mention the WACC offset, then say why it's smaller than the cash flow effect. Weighing the two is what turns a correct answer into a good one.",
     "difficulty": "medium"
   },
   {
@@ -1046,6 +1454,12 @@
       "Or add PV of tax savings as a non-operating asset",
       "Watch out: don't count twice; ownership-change limits apply"
     ],
+    "framework": [
+      "Say NOLs add value by cutting future cash taxes.",
+      "Give the two ways to capture them: in projected taxes or as a separate asset in the bridge.",
+      "Close with the cautions: don't count them twice, and ownership-change limits apply."
+    ],
+    "coachTip": "Offer both methods and warn against counting NOLs twice. Mentioning ownership-change limits shows you know they can be worth less in an acquisition.",
     "difficulty": "medium"
   },
   {
@@ -1060,6 +1474,12 @@
       "NCI: 100% consolidated but partly owned: subtract it",
       "Keeps bridge consistent with EBITDA and FCF"
     ],
+    "framework": [
+      "Lead with the principle: match the bridge to what's in free cash flow.",
+      "Equity-method stake: not consolidated, so add it.",
+      "Noncontrolling interest: fully consolidated but partly owned, so subtract it."
+    ],
+    "coachTip": "Explain each adjustment through consolidation. Which one you add and which you subtract follows from what's already in EBITDA.",
     "difficulty": "hard"
   },
   {
@@ -1074,6 +1494,7 @@
       "Out-of-the-money warrants excluded",
       "Usually issued to investors or lenders, longer terms"
     ],
+    "coachTip": "Say they're treated exactly like options under the treasury stock method. The differences are who holds them and how long they run, not the math.",
     "difficulty": "easy"
   },
   {
@@ -1088,6 +1509,12 @@
       "Long term and terminal: move to marginal statutory rate",
       "Interest tax shield in WACC: marginal rate"
     ],
+    "framework": [
+      "Say it depends on the time frame.",
+      "Near term: the effective rate can guide projections.",
+      "Long term and terminal value: move to the marginal statutory rate, which is also the right rate for the interest tax shield."
+    ],
+    "coachTip": "Explain why you move to the marginal rate: temporary credits and benefits run out. Using it for the tax shield shows you know what each rate measures.",
     "difficulty": "medium"
   },
   {
@@ -1102,6 +1529,7 @@
       "Diluted is always ≥ basic",
       "Valuation uses diluted: those holders share equity value"
     ],
+    "coachTip": "Name the securities that create dilution, then say why valuation uses diluted shares: those holders share in equity value too.",
     "difficulty": "easy"
   },
   {
@@ -1116,6 +1544,12 @@
       "Banks and insurers: debt is part of operations",
       "Use comps, DDM, asset-based methods or scenarios"
     ],
+    "framework": [
+      "Give the test: cash flows that are hard to forecast or aren't the right measure of value.",
+      "Give examples: startups, distressed and highly cyclical companies.",
+      "Add banks and insurers, and close with the alternatives."
+    ],
+    "coachTip": "Give a reason for each example rather than a list. Banks are the strongest case, because unlevered free cash flow means little when debt is part of operations.",
     "difficulty": "easy"
   },
   {
@@ -1130,6 +1564,12 @@
       "Value equity directly: DDM or FCFE with capital requirements",
       "Multiples: price to book and P/E"
     ],
+    "framework": [
+      "Lead with the core point: for a bank, debt is raw material, not financing.",
+      "Explain the consequences: interest is an operating cost and EV isn't meaningful.",
+      "Close with what you use instead: DDM or FCFE, plus P/B and P/E."
+    ],
+    "coachTip": "Lead with debt as raw material. Everything else in the answer follows from that one sentence.",
     "difficulty": "medium"
   },
   {
@@ -1144,6 +1584,12 @@
       "Best for mature steady payers: utilities, banks, insurers",
       "Gives equity value directly"
     ],
+    "framework": [
+      "Define it: equity as the PV of future dividends at the cost of equity.",
+      "Give the Gordon growth formula.",
+      "Close with where it fits and that it gives equity value directly."
+    ],
+    "coachTip": "Use D1, next year's dividend, in the formula. Saying it discounts at the cost of equity, not WACC, shows you know it values equity directly.",
     "difficulty": "easy"
   },
   {
@@ -1157,6 +1603,12 @@
       "Answer: $40",
       "Watch out: if $2 is this year's dividend, grow it first: $41.60"
     ],
+    "framework": [
+      "Give the answer first: $40.",
+      "Show the math: $2 divided by (9% minus 4%).",
+      "Close with the variation: if $2 is this year's dividend, grow it first to get $41.60."
+    ],
+    "coachTip": "Check whether the dividend is next year's or this year's. Raising that yourself shows you know the formula uses D1.",
     "difficulty": "medium"
   },
   {
@@ -1171,6 +1623,12 @@
       "Scenario analysis weighting success, middling, failure",
       "Watch out: preferred terms inflate headline valuations"
     ],
+    "framework": [
+      "Say you'd use methods that don't need precise long-term forecasts.",
+      "Cover multiples from comps and funding rounds, then the VC method.",
+      "Add scenario analysis, and close with recent rounds as the anchor and the preferred-terms caveat."
+    ],
+    "coachTip": "The preferred-terms caveat is the detail most candidates miss: a headline round valuation can overstate what the common equity is worth.",
     "difficulty": "medium"
   },
   {
@@ -1185,6 +1643,12 @@
       "$20M investment needs ~21.5% ownership at exit",
       "Watch out: future dilution means a larger stake now"
     ],
+    "framework": [
+      "Explain the method: estimate exit value, then discount at a high target return.",
+      "Run the example: $500 million divided by 1.40 to the fifth is about $93 million.",
+      "Close with ownership: $20 million needs about 21.5% at exit, more if later rounds dilute."
+    ],
+    "coachTip": "Carry the example through to the ownership stake. That's how VCs actually use the number, and adding later-round dilution finishes the answer.",
     "difficulty": "medium"
   },
   {
@@ -1199,6 +1663,12 @@
       "DCF values what's generated; DDM what's distributed",
       "DDM depends on payout policy; poor for cash retainers"
     ],
+    "framework": [
+      "Describe the DCF: UFCF at WACC gives enterprise value.",
+      "Describe the DDM: dividends at the cost of equity give equity value.",
+      "Close with the core difference: what's generated versus what's distributed."
+    ],
+    "coachTip": "Use the line generated versus distributed. It sums up the difference and leads naturally to why payout policy limits the DDM.",
     "difficulty": "medium"
   },
   {
@@ -1213,6 +1683,12 @@
       "Retained excess cash makes them diverge",
       "Banks: close when dividends = distributable capital"
     ],
+    "framework": [
+      "Give the condition: dividends equal free cash flow to equity.",
+      "Explain what breaks it: retained cash that isn't reinvested at the cost of equity.",
+      "Close with the bank case, where dividends track distributable capital."
+    ],
+    "coachTip": "Explain the divergence through the cash pile: a levered DCF counts retained cash, and a DDM misses it.",
     "difficulty": "hard"
   },
   {
@@ -1227,6 +1703,12 @@
       "P/B and P/TBV compared with ROE",
       "Life insurers: embedded value; P/E volatile"
     ],
+    "framework": [
+      "Start with why: float and investments are operations, so value equity directly.",
+      "Give the cash flow approach: DDM or excess-capital model, limited by regulatory capital.",
+      "Cover multiples: P/B and P/TBV against ROE, then embedded value for life insurers."
+    ],
+    "coachTip": "Pair price to book with ROE. Saying book multiples only make sense alongside returns shows you understand how financial companies are valued.",
     "difficulty": "medium"
   },
   {
@@ -1241,6 +1723,12 @@
       "Earning exactly Ke means worth book value",
       "Suits financials and companies with erratic dividends"
     ],
+    "framework": [
+      "Give the formula: book value plus the PV of excess earnings.",
+      "Define excess earnings: net income minus Ke times beginning book value.",
+      "Close with the intuition and where it fits: earning exactly Ke means worth book, and it suits financials."
+    ],
+    "coachTip": "Use the intuition that a company earning exactly its cost of equity is worth book value. It shows you understand the model, not just the formula.",
     "difficulty": "hard"
   },
   {
@@ -1255,6 +1743,7 @@
       "Payout is a management choice, not cash generation",
       "Undervalues companies that retain cash"
     ],
+    "coachTip": "Name buybacks along with non-payers. Then make the point that payout is a management choice, not a measure of cash generation.",
     "difficulty": "easy"
   },
   {
@@ -1269,6 +1758,12 @@
       "Discount at market-risk rate, not approval risk",
       "Watch out: don't double-count approval risk in the rate"
     ],
+    "framework": [
+      "Say a single average DCF fits poorly because the outcome is binary.",
+      "Describe risk-adjusted NPV: weight each phase by its cumulative probability.",
+      "Close with the discount rate: market risk only, then sum the pipeline and add cash."
+    ],
+    "coachTip": "Keep approval risk out of the discount rate. It's already in the probabilities, and counting it twice is the trap.",
     "difficulty": "hard"
   },
   {
@@ -1283,6 +1778,12 @@
       "Discount rate and terminal survival are uncertain",
       "Use liquidation value, probability-weighted scenarios, distressed comps"
     ],
+    "framework": [
+      "Start with what a DCF assumes: a going concern with stable financing.",
+      "Explain how distress breaks each one: negative cash flows, restructuring, an uncertain rate and terminal value.",
+      "Close with the alternatives: liquidation value, weighted scenarios, distressed comps."
+    ],
+    "coachTip": "Close with the point that the equity may be worth something only as an option on a recovery. It shows you understand where value sits in distress.",
     "difficulty": "medium"
   },
   {
@@ -1297,6 +1798,12 @@
       "Then Gordon growth terminal stage at cost of equity",
       "Single stage overstates or misses near-term growth"
     ],
+    "framework": [
+      "Define it: dividend growth changes over time.",
+      "Describe the two-stage setup: an explicit high-growth period, then a Gordon growth terminal stage.",
+      "Close with why a single stage fails."
+    ],
+    "coachTip": "Explain the problem it solves: one constant rate either overstates value if set high or misses near-term growth if set low.",
     "difficulty": "easy"
   },
   {
@@ -1311,6 +1818,12 @@
       "Can't raise payout and growth together unless ROE improves",
       "Cap long-term rate near nominal economic growth"
     ],
+    "framework": [
+      "Give the formula: ROE times the retention ratio.",
+      "Run the example: 12% times 40% is about 4.8%.",
+      "Close with the payout-growth trade-off and the cap near economic growth."
+    ],
+    "coachTip": "Explain the trade-off the formula implies: paying out more means growing slower unless ROE improves.",
     "difficulty": "medium"
   },
   {
@@ -1325,6 +1838,82 @@
       "Dividends reflect cash available to shareholders",
       "Poor fit: non-payers, buyback-heavy, erratic payouts"
     ],
+    "coachTip": "Give the profile, then examples, then the poor fits. Mentioning buyback-heavy companies shows you know dividends aren't the only way cash reaches shareholders.",
     "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-097",
+    "number": "VAL-230",
+    "lesson": "val-dcf-1",
+    "q": "If depreciation goes up by $10, what happens to a DCF and to enterprise value? Assume a 25% tax rate.",
+    "variants": [
+      "How does a $10 increase in depreciation change unlevered free cash flow and the DCF value?",
+      "Depreciation rises by $10 and nothing else changes. Does the company's enterprise value go up or down?",
+      "Walk me through the valuation impact of $10 more depreciation."
+    ],
+    "a": "Assuming it's tax-deductible depreciation and CapEx doesn't change, enterprise value goes up slightly.\nEBIT falls by $10, so taxes fall by $2.50 and after-tax EBIT falls by $7.50.\nIn unlevered free cash flow you add the $10 back because it's non-cash, so free cash flow rises by $2.50, which is just the tax savings.\nIf the higher depreciation lasts for several years, enterprise value rises by the present value of those tax savings. EBITDA doesn't change, so an exit multiple terminal value is unaffected.\nIf the change is only for book purposes and not for tax, cash flow and value don't change at all.",
+    "keyPoints": [
+      "EBIT falls $10; taxes fall $2.50 at 25%",
+      "Add back the $10: UFCF rises $2.50, the tax savings",
+      "EV rises by the PV of those tax savings",
+      "Watch out: a book-only change has no cash or value effect"
+    ],
+    "framework": [
+      "Give the answer and assumptions first: EV rises slightly, if depreciation is tax-deductible and CapEx doesn't change.",
+      "Walk the math: EBIT falls $10, taxes fall $2.50, add back the $10, so UFCF rises $2.50.",
+      "Close with value: EV rises by the PV of the tax savings, and a book-only change does nothing."
+    ],
+    "coachTip": "State the tax-deductible assumption up front. The book-only case, where nothing changes, is the follow-up interviewers like to ask.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-098",
+    "number": "VAL-233",
+    "lesson": "val-dcf-6",
+    "q": "How would you think about enterprise value for a distressed company with negative EBITDA and large contingent liabilities?",
+    "variants": [
+      "A distressed company has negative EBITDA and pending litigation. How do you get to an enterprise value?",
+      "How do contingent liabilities affect the valuation of a distressed company?",
+      "You can't use an EBITDA multiple because EBITDA is negative. How do you value a distressed business?"
+    ],
+    "a": "A multiple of current EBITDA doesn't work, so I'd value the business on normalized or turnaround EBITDA from a credible plan, cross-checked against revenue or asset multiples from distressed comps, with liquidation value as a floor.\nOn the claims side, I'd list everything ahead of equity: debt at face value plus accrued interest, underfunded pensions, leases, and contingent liabilities like litigation or environmental claims. I'd value those contingent items at their probability-weighted expected cost and treat them like debt.\nThen I'd compare enterprise value to the claims in order of priority to see where value runs out. Often the equity is worth little or nothing.",
+    "keyPoints": [
+      "Use normalized or turnaround EBITDA, not current EBITDA",
+      "Cross-check with distressed comps; liquidation value as the floor",
+      "Contingent liabilities at probability-weighted cost, treated like debt",
+      "Compare EV to claims by priority to see where value runs out"
+    ],
+    "framework": [
+      "Value the business on normalized or turnaround EBITDA, cross-checked with distressed comps, with liquidation value as the floor.",
+      "List the claims ahead of equity, valuing contingent liabilities at probability-weighted cost.",
+      "Close by comparing EV with the claims in priority order to see where value runs out."
+    ],
+    "coachTip": "Treat contingent liabilities like debt at their expected cost. Ending with where value runs out in the priority stack shows you know who actually gets paid.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-099",
+    "number": "VAL-234",
+    "lesson": "val-dcf-2",
+    "q": "Why is WACC described as an opportunity cost?",
+    "variants": [
+      "In what sense is the cost of capital an opportunity cost?",
+      "The company doesn't actually pay its cost of equity. Why is it still a real cost?",
+      "Why should a project earn at least WACC to be worth doing?"
+    ],
+    "a": "Because it's the return investors give up by putting their money into this company instead of other investments with similar risk. Shareholders could buy other stocks with the same market risk, and lenders could lend to similar credits, so the company has to earn at least that blended return to justify using their capital.\nIt isn't an out-of-pocket cost. The cost of equity never shows up on the income statement, but it's still real.\nThat's why a project that's profitable on paper can still destroy value if it earns less than WACC. It's also why the rate should match the risk of the cash flows, not the company's cheapest source of funding.",
+    "keyPoints": [
+      "Return investors give up on similar-risk alternatives",
+      "Company must earn at least WACC to justify the capital",
+      "Not out-of-pocket: cost of equity never hits the income statement",
+      "Watch out: match the rate to the cash flows' risk, not cheapest funding"
+    ],
+    "framework": [
+      "Define it: the return investors give up on alternatives with similar risk.",
+      "Explain that it isn't out-of-pocket: the cost of equity never hits the income statement.",
+      "Close with the implication: projects earning below WACC destroy value, and the rate should match the cash flows' risk."
+    ],
+    "coachTip": "Stress that the cost of equity is real even though it never appears on the income statement. That's why a project profitable on paper can still destroy value.",
+    "difficulty": "medium"
   }
 ]

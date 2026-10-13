@@ -1,6 +1,6 @@
 {
   "source": "render-deploy-wsp",
-  "sourceAppSha256": "df96ec3183364e4fe584e2e40c455903529abecc83641c35ae16bf7550f7afcf",
+  "sourceAppSha256": "07b6d4dfcf1088ff9b87b9bc7bda969c716a6db04a4c29122e933aed5be7d3d4",
   "files": [
     {
       "path": "THIRD_PARTY_LICENSES.txt",
@@ -9,8 +9,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 478182,
-      "sha256": "52fda5b343d673327bdfd9f48b8ca6d37c5ef737954c1d1d74458c80052334fb"
+      "bytes": 486060,
+      "sha256": "0ff1112369826996883a58414083fba2e039387f4d267c71d3573fa102ef2849"
     },
     {
       "path": "assets/brand/wsp-coach.png",
@@ -328,6 +328,11 @@
       "sha256": "8af7bd5b545567adffb3dfceb5bedb353a522d7bf1b3a2b8af7b6064156babc0"
     },
     {
+      "path": "assets/fonts/OFL.txt",
+      "bytes": 4380,
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+    },
+    {
       "path": "assets/katex-0.16.47/fonts/KaTeX_AMS-Regular.woff2",
       "bytes": 28076,
       "sha256": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308"
@@ -436,6 +441,11 @@
       "path": "assets/superdoc/FindReplaceSurface-CVKgivXi.es-BMXIJafO.js",
       "bytes": 8285,
       "sha256": "da84f5f87d9f53e4e96205e172aa8fbfd4d0131df8649a3186189212ec5ef32e"
+    },
+    {
+      "path": "assets/superdoc/LICENSE",
+      "bytes": 34523,
+      "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"
     },
     {
       "path": "assets/superdoc/NOTICE",
@@ -664,8 +674,8 @@
     },
     {
       "path": "crm-state.mjs",
-      "bytes": 16278,
-      "sha256": "267bdb6982cd06bde197825d5acef86f545ec0cf94ff9e7d4ddaf6ed88c87aea"
+      "bytes": 18836,
+      "sha256": "6f121a83bcc11202d9903211e9104d803d081649f0df60778911f5a72bef4b07"
     },
     {
       "path": "crm.css",
@@ -674,8 +684,8 @@
     },
     {
       "path": "crm.mjs",
-      "bytes": 58242,
-      "sha256": "3eb5ced52741d2fc517ff395eb2ca383f627e5a41b749b5fa53eaaacf2728b5c"
+      "bytes": 65660,
+      "sha256": "181f9009867bbfa76b3ca8f3c0b5a789d6ebc31a131e36fa37ba513381066cc8"
     },
     {
       "path": "design.json",
@@ -724,8 +734,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 79234,
-      "sha256": "7063ff831c8849cb756054b03cccd3d202312e8412c758f43018c8745a88d2b1"
+      "bytes": 79351,
+      "sha256": "11972b079df94d1232f8fe4f2bf0094c4203931ddc32f9875bf7b28f982004f4"
     },
     {
       "path": "inline-format.mjs",
@@ -749,8 +759,8 @@
     },
     {
       "path": "saved-jobs.mjs",
-      "bytes": 4269,
-      "sha256": "27aa3efeb04e4b7ecba8f542f346d94661f480bc296b7df1280b42e7295da7f4"
+      "bytes": 6739,
+      "sha256": "d8362580f548caa477cfbe0a7fb60902e215fb9dc7e933cdc8366f3d7984e0b7"
     },
     {
       "path": "startup.mjs",
@@ -759,13 +769,13 @@
     },
     {
       "path": "state.mjs",
-      "bytes": 60979,
-      "sha256": "359e46d1204e02defb1c36586070d9dc2bb516aa61a7be48c32592715591112c"
+      "bytes": 61703,
+      "sha256": "7d48b7ca184a5d371eef5c28dc9b45cfca186e738e195ee2a75032cfa938bbb4"
     },
     {
       "path": "styles.css",
-      "bytes": 211503,
-      "sha256": "c7d2c9ce6311089be5cc8b2840dcedc29a43d61b14c656ea59964cbb69c008ed"
+      "bytes": 211720,
+      "sha256": "80bf5849d1c09121882ae985719a1382bcd3831d8c9e3bc7cdbea29638eef267"
     },
     {
       "path": "sync.mjs",
@@ -784,8 +794,8 @@
     },
     {
       "path": "wsp-ats-score.mjs",
-      "bytes": 5332,
-      "sha256": "4317a62c495dd7d2d2b4cb8f9cca99444d1cf3bd189561c393245535e66d7c6c"
+      "bytes": 7453,
+      "sha256": "7f1b65abc5646f03c5beaa9d4f9702ca0a94862fa294b49b9a45692d68837835"
     },
     {
       "path": "wsp-navigation.mjs",
@@ -796,16 +806,6 @@
       "path": "wsp-voice.mjs",
       "bytes": 16418,
       "sha256": "fb6ee70e77afd4de09634de048f451009142f394437185a5f97491a97cde5d85"
-    },
-    {
-      "path": "assets/superdoc/LICENSE",
-      "bytes": 34523,
-      "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"
-    },
-    {
-      "path": "assets/fonts/OFL.txt",
-      "bytes": 4380,
-      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
     }
   ]
 }

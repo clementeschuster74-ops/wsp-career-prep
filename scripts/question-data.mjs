@@ -39,7 +39,13 @@ export function questionData() {
                 ...x,
                 id: ids[x.number] ?? x.id,
               })) ?? questions
-            return [section, effective.map(({ a, ...info }) => (kind === 'questions' ? info : a))]
+            // The answer side (answer, framework, coach tip) loads lazily with the full questions.
+            return [
+              section,
+              effective.map(({ a, framework, coachTip, ...info }) =>
+                kind === 'questions' ? info : { a, framework, coachTip },
+              ),
+            ]
           }),
         )
       } else if (kind === 'tiers') {

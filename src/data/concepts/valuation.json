@@ -1223,7 +1223,17 @@
       "val-industry-multiples",
       "val-industry-multiples",
       "val-sbc-in-valuation"
-    ]
+    ],
+    "VAL-230": ["val-ufcf-build", "val-ufcf-build", "val-npv"],
+    "VAL-231": ["val-npv", "val-irr-limits", "val-time-value", "val-irr-npv"],
+    "VAL-232": ["val-asset-based-valuation", "val-intrinsic-vs-relative", "val-roic-growth-tv"],
+    "VAL-233": [
+      "val-dcf-limits",
+      "val-asset-based-valuation",
+      "val-scenario-valuation",
+      "val-asset-based-valuation"
+    ],
+    "VAL-234": ["val-wacc", "val-wacc", "val-ke-vs-kd"]
   },
   "syllabus": {
     "val-cft-1": [

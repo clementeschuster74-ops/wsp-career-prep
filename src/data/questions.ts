@@ -12,7 +12,7 @@ export { chapterOf, numberOf } from './questionCatalog'
 export const QUESTIONS: Record<string, Question[]> = Object.fromEntries(
   Object.entries(QUESTION_INFO).map(([section, questions]) => [
     section,
-    questions.map((x, i) => ({ ...x, a: answers[section][i] })),
+    questions.map((x, i) => ({ ...x, ...answers[section][i] })),
   ]),
 )
 export const { questionsIn, TOPIC_QUESTIONS, questionById, questionByNumber } =
