@@ -7,7 +7,7 @@ import { testItems, testTopics } from './placement'
 import { checkPlan, WEEKLY_GOALS, weeksUntil, type PlanReply, type PlanRequest } from './planSchema'
 import { lastScore, progressWriteGuard, savePlan, type Progress, type StudyPlan } from './progress'
 import { chapterOf, questionByNumber } from './questionIndex'
-import { tierOf, yourList } from './relevance'
+import { tierOf, yourListFlat } from './relevance'
 import { findLesson } from './sessions'
 import { daysUntil, setGoals, type Goals } from '@/lib/goals'
 
@@ -48,13 +48,13 @@ export function planRequest(
     bank: goals.bank,
     weeklyGoal: goals.weeklyGoal,
     topics: testTopics(items),
-    questions: yourList(role)
-      .flatMap((t) => [...t.mustKnow, ...t.essential])
+    // The always- and usually-asked questions only, whatever the depth: a plan's weeks are short.
+    questions: yourListFlat(role, 'focused')
       .filter((x) => (lastScore(progress.drills[x.id]) ?? 0) < 8)
       .map((x) => ({
         number: x.number,
         topic: chapterOf(x),
-        tier: tierOf(role, x) === 'must-know' ? 'always' : 'frequently',
+        tier: tierOf(role, 'focused', x) === 'always' ? 'always' : 'usually',
         difficulty: x.difficulty,
         test: results.get(x.id) ?? null,
         score: lastScore(progress.drills[x.id]) ?? null,
@@ -73,7 +73,7 @@ export const formatDay = (date: string | number) =>
 
 // The rule-based plan: up to two study sessions at the start of each week while they last, then
 // questions: the test's wrong and partly right ones, the untested always-asked ones (weakest topic
-// on the test first), practiced always-asked ones under 8, then untested frequently-asked ones.
+// on the test first), practiced always-asked ones under 8, then untested usually-asked ones.
 export function rulePlan(req: PlanRequest): PlanReply {
   const n = weeksUntil(req.today, req.interviewDate)
   const rightShare = (topic: string) => {
@@ -89,7 +89,7 @@ export function rulePlan(req: PlanRequest): PlanReply {
     ...q.filter((x) => x.test === 'partly'),
     ...byTopic(q.filter((x) => x.tier === 'always' && !x.test && x.score === null)),
     ...byTopic(q.filter((x) => x.tier === 'always' && !x.test && x.score !== null)),
-    ...byTopic(q.filter((x) => x.tier === 'frequently' && !x.test)),
+    ...byTopic(q.filter((x) => x.tier === 'usually' && !x.test)),
   ]
   const sessions = [...req.sessions]
   const perWeek = Math.max(2, Math.ceil(sessions.length / n))

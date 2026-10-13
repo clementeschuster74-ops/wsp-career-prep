@@ -12,7 +12,7 @@ import {
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { RolePicker } from '@/components/shared/RolePicker'
-import { useRole } from '@/lib/role'
+import { useDepth, useRole } from '@/lib/role'
 import {
   DifficultyIcon,
   ScoreDot,
@@ -41,6 +41,7 @@ import { CONCEPTS, conceptsOf } from '@/data/focus'
 import { isOwn, ownQuestions, scoreBandOf, useProgress } from '@/data/progress'
 import { LIST_TIERS, SCORE_BANDS, SORTS, TAGS, type SortId, type Tag } from '@/data/questionMeta'
 import {
+  listQuestions,
   tierOf,
   topicQuestionsFor,
   yourList,
@@ -72,6 +73,7 @@ export function QuestionBank({
   // Everything the list shows lives in the URL (see lib/routes), so reload, Back, and shared links
   // land in the same place. /questions/ACC-12 opens that question over the same filters.
   const role = useRole()
+  const depth = useDepth()
   const { path, params } = useLocation()
   const view = readQuestionView(params)
   // The student's own questions (MY-1…): in My questions, and in their topic's list if they gave one.
@@ -99,12 +101,13 @@ export function QuestionBank({
   // Your list opens on the role's first topic; topic=all shows every topic.
   const fullList = useMemo(
     () =>
-      yourList(role).map((t) => ({
-        ...t,
-        mustKnow: t.mustKnow.map((x) => questionById(x.id)),
-        essential: t.essential.map((x) => questionById(x.id)),
+      yourList(role, depth).map((t) => ({
+        topic: t.topic,
+        always: t.always.map((x) => questionById(x.id)),
+        usually: t.usually.map((x) => questionById(x.id)),
+        sometimes: t.sometimes.map((x) => questionById(x.id)),
       })),
-    [role],
+    [role, depth],
   )
   const listTopic: Chapter | null = !yours
     ? null
@@ -156,25 +159,25 @@ export function QuestionBank({
     listScroll.current = null
   })
 
-  // Each topic's questions for the role: must-know, then essential, then the rest, then their own.
+  // Each topic's questions for the role: always, usually, (sometimes,) the rest, then their own.
   const topicQuestions = useMemo(() => {
     const topics = new Map(
       chaptersFor(role).map((c) => [
         c,
         [
-          ...topicQuestionsFor(role, c).map((x) => questionById(x.id)),
+          ...topicQuestionsFor(role, depth, c).map((x) => questionById(x.id)),
           ...own.filter((x) => progress.mine[x.id]?.topic === c),
         ],
       ]),
     )
     return (c: Chapter) => topics.get(c) ?? []
-  }, [role, own, progress.mine])
+  }, [role, depth, own, progress.mine])
 
   const q = normalize(query.trim())
   // Whether a question passes a set of filters (the current ones, or them with a change).
   type Filters = Pick<QuestionView, 'tiers' | 'difficulties' | 'scores' | 'tags' | 'starred'>
   const passes = (x: Question, f: Filters) =>
-    (!f.tiers.length || f.tiers.some((t) => t === tierOf(role, x))) &&
+    (!f.tiers.length || f.tiers.some((t) => t === tierOf(role, depth, x))) &&
     (!f.difficulties.length || f.difficulties.includes(x.difficulty)) &&
     (!f.scores.length || f.scores.includes(scoreBandOf(progress.drills[x.id]))) &&
     (!f.tags.length || f.tags.some((t) => progress.tags[x.id] === t)) &&
@@ -184,7 +187,7 @@ export function QuestionBank({
   const current: Filters = { tiers, difficulties, scores, tags, starred: starredOnly }
   const matches = (x: Question) => passes(x, current)
   const byRole = chaptersFor(role)
-  const order = (xs: Question[]) => orderQuestions(xs, sort, role, progress.drills, topicOf)
+  const order = (xs: Question[]) => orderQuestions(xs, sort, role, depth, progress.drills, topicOf)
 
   const chapters = [chapter]
   // A search looks in every topic (people often search because they don't know where something
@@ -204,19 +207,20 @@ export function QuestionBank({
           .filter((g) => g.questions.length > 0)
   const shown = groups.reduce((n, g) => n + g.questions.length, 0)
 
-  // Your list: its topics (or the one picked), each must-know then essential, filtered.
+  // Your list: its topics (or the one picked), each always, usually, then sometimes, filtered.
   const inScope = fullList.filter((t) => !listTopic || t.topic === listTopic)
   const scopeQuestions = (keep: (x: Question) => boolean) =>
     inScope
       .map((t) => ({
         topic: t.topic,
-        mustKnow: t.mustKnow.filter(keep),
-        essential: t.essential.filter(keep),
+        always: t.always.filter(keep),
+        usually: t.usually.filter(keep),
+        sometimes: t.sometimes.filter(keep),
       }))
-      .filter((t) => t.mustKnow.length + t.essential.length > 0)
+      .filter((t) => listQuestions(t).length > 0)
   const shownList = yours && !open ? scopeQuestions(matches) : []
   // Your list as one list in the chosen sort.
-  const sorted = (list: ListTopic[]) => order(list.flatMap((t) => [...t.mustKnow, ...t.essential]))
+  const sorted = (list: ListTopic[]) => order(list.flatMap(listQuestions))
 
   const yourQuestions = sorted(shownList)
 
@@ -294,7 +298,7 @@ export function QuestionBank({
     window.scrollTo(0, 0)
   }
 
-  // The filters as facets (Tier on your list, Difficulty, Score), each a set of buttons with
+  // The filters as facets (Frequency, Difficulty, Score), each a set of buttons with
   // icons. `set` applies a change: on the list it narrows the list, on a question it narrows the
   // list being stepped through without leaving it.
   const tierFacet: Facet & { icon: ReactNode } = {
@@ -302,14 +306,13 @@ export function QuestionBank({
     label: 'Frequency',
     icon: <Flame className="size-4" strokeWidth={1.75} />,
     selected: tiers,
-    options: LIST_TIERS.map((t) => ({
-      id: t.id,
-      label: t.label,
-      icon: <TierIcon tier={t.id} />,
-    })),
+    // Sometimes asked only counts at Comprehensive depth
+    options: LIST_TIERS.filter((t) => depth === 'comprehensive' || t.id !== 'sometimes').map(
+      (t) => ({ id: t.id, label: t.label, icon: <TierIcon tier={t.id} /> }),
+    ),
   }
   const facets: (Facet & { icon: ReactNode })[] = [
-    ...(yours ? [tierFacet] : []),
+    tierFacet,
     {
       key: 'difficulties',
       label: 'Difficulty',
@@ -617,7 +620,6 @@ export function QuestionBank({
                 yours: false,
                 mine: false,
                 topic: chapter,
-                tiers: [],
                 page: 1,
                 set: null,
               }),
@@ -863,7 +865,7 @@ export function QuestionBank({
                       <QuestionRow
                         key={x.id}
                         question={x}
-                        tier={tierOf(role, x)}
+                        tier={tierOf(role, depth, x)}
                         starred={!!progress.starred[x.id]}
                         tag={progress.tags[x.id]}
                         drill={progress.drills[x.id]}
@@ -1014,8 +1016,7 @@ function Pager({
   )
 }
 
-const listSize = (list: ListTopic[]) =>
-  list.reduce((n, t) => n + t.mustKnow.length + t.essential.length, 0)
+const listSize = (list: ListTopic[]) => list.reduce((n, t) => n + listQuestions(t).length, 0)
 
 const MINE = 'My questions'
 

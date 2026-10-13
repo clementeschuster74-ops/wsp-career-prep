@@ -26,10 +26,7 @@ declare module 'virtual:wsp-data/tags' {
 declare module 'virtual:wsp-data/tiers' {
   const value: Record<
     string,
-    Record<
-      string,
-      { tiers: Partial<Record<import('./curriculum').Role, 'must-know' | 'essential'>> }
-    >
+    Record<string, { tiers: Record<import('./curriculum').Role, import('./relevance').AskTier> }>
   >
   export default value
 }

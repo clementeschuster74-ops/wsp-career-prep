@@ -34,13 +34,14 @@ export type QuestionInfo = Omit<Question, 'a' | 'framework' | 'coachTip'>
 // metadata can use the full question at once instead of waiting a frame for import().
 export const loadedQuestions: { byId?: (id: string) => Question | undefined } = {}
 
-// The tiers that make up a role's list (see data/relevance). Students see them as how often a
-// question comes up in interviews for the role: must-know is "Always asked", essential "Frequently
-// asked". `word` is the label inside a sentence ("47 always-asked questions").
-export type ListTier = 'must-know' | 'essential'
+// How often a question comes up in interviews for the role, as screens show it (see
+// data/relevance): always and usually asked make up the role's list, and in Comprehensive depth
+// sometimes asked joins them. `word` is the label inside a sentence ("28 always-asked questions").
+export type ListTier = 'always' | 'usually' | 'sometimes'
 export const LIST_TIERS: { id: ListTier; label: string; word: string }[] = [
-  { id: 'must-know', label: 'Always asked', word: 'always-asked' },
-  { id: 'essential', label: 'Frequently asked', word: 'frequently-asked' },
+  { id: 'always', label: 'Always asked', word: 'always-asked' },
+  { id: 'usually', label: 'Usually asked', word: 'usually-asked' },
+  { id: 'sometimes', label: 'Sometimes asked', word: 'sometimes-asked' },
 ]
 export const TIER_LABEL = Object.fromEntries(LIST_TIERS.map((t) => [t.id, t])) as Record<
   ListTier,
@@ -48,7 +49,7 @@ export const TIER_LABEL = Object.fromEntries(LIST_TIERS.map((t) => [t.id, t])) a
 >
 
 // The Question Bank's sort orders; by number, low to high, is the default. Frequency is how often it
-// comes up for the role (always, then frequently, then the rest). Ties go by number. Questions
+// comes up for the role (always, then usually, then the rest). Ties go by number. Questions
 // without a score go last in either score order.
 export const SORTS = [
   { id: 'number', label: '#: low to high' },

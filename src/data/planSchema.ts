@@ -22,7 +22,7 @@ export type PlanRequest = {
   questions: {
     number: string
     topic: string
-    tier: 'always' | 'frequently'
+    tier: 'always' | 'usually'
     difficulty: string
     test: TestResult | null
     score: number | null
@@ -81,7 +81,7 @@ const requestShape = exact({
     exact({
       number: (v) => typeof v === 'string' && /^[A-Z]+-\d{1,4}$/.test(v),
       topic: text(60),
-      tier: (v) => v === 'always' || v === 'frequently',
+      tier: (v) => v === 'always' || v === 'usually',
       difficulty: (v) => v === 'easy' || v === 'medium' || v === 'hard',
       test: (v) => v === null || v === 'right' || v === 'partly' || v === 'wrong',
       score: (v) => v === null || (count(v) && (v as number) <= 10),
@@ -108,7 +108,7 @@ export function checkRequest(raw: unknown): PlanRequest | null {
 
 // A plan for this request, if it keeps every rule: one week per 7 days left; IDs only from the
 // request's questions and sessions, none twice; each week within the weekly goal; no
-// frequently-asked question in a week before an always-asked or missed one; something to do.
+// usually-asked question in a week before an always-asked or missed one; something to do.
 export function checkPlan(raw: unknown, req: PlanRequest): PlanReply | null {
   const weekShape = exact({
     focus: text(80),

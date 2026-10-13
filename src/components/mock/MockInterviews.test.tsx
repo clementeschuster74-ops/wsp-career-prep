@@ -49,7 +49,7 @@ test('All interviews: recommendations from your record first, then the role’s,
   toggleStar(questionByNumber('ACC-5')!.id)
   render(<MockHome />)
   expect(screen.getByRole('heading', { level: 1, name: 'All interviews' })).toBeInTheDocument()
-  // Nothing drilled yet: starred, and the must-know questions not tried
+  // Nothing drilled yet: starred, and the always-asked questions not tried
   expect(catalog()[0]).toHaveAccessibleName(/^Your starred questions/)
   expect(
     screen.getByRole('button', { name: /^Always-asked questions you haven’t tried/ }),

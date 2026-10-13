@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest'
 import { CHAPTERS, CURRICULA, ROLES, chaptersFor, type Role } from './curriculum'
 import { QUESTIONS, questionById, questionByNumber, matchesSearch } from './questions'
-import { yourList, topicQuestionsFor } from './relevance'
+import { listQuestions, yourList, topicQuestionsFor } from './relevance'
 import * as info from './questionIndex'
 import { QUESTION_INFO } from './questionIndex'
 import * as bank from './questions'
@@ -105,40 +105,53 @@ test('edited own questions never reuse old search text', () => {
   expect(matchesSearch(edited, 'second')).toBe(true)
 })
 
-// Read tier fixtures independently of relevance.ts so all six roles exercise distinct candidate lists.
-const tierFiles = import.meta.glob<
-  Record<string, { tiers: Partial<Record<Role, 'must-know' | 'essential'>> }>
->('./tiers/*.json', { eager: true, import: 'default' })
-const sourceTiers: Record<string, { tiers: Partial<Record<Role, 'must-know' | 'essential'>> }> =
-  Object.assign({}, ...Object.values(tierFiles))
+// Read the ratings independently of relevance.ts so all six roles exercise distinct candidate lists.
+type Rating = 'always' | 'usually' | 'sometimes' | 'never'
+const tierFiles = import.meta.glob<Record<string, { tiers: Record<Role, Rating> }>>(
+  './askTiers/*.json',
+  { eager: true, import: 'default' },
+)
+const sourceTiers: Record<string, { tiers: Record<Role, Rating> }> = Object.assign(
+  {},
+  ...Object.values(tierFiles),
+)
 test('every role keeps the exact source Your List and topic order with canonical full hydration', () => {
-  for (const role of ROLES) {
-    const topics = chaptersFor(role)
-      .map((topic) => {
-        const xs = CURRICULA[topic]
-          .flatMap((s) => original[s.id] ?? [])
-          .sort((a, b) => Number(a.number.replace(/\D/g, '')) - Number(b.number.replace(/\D/g, '')))
-        const tier = (x: Question) => sourceTiers[x.number]?.tiers[role] ?? 'other'
-        const rank = { 'must-know': 0, essential: 1, other: 2 }
-        const expected = [...xs].sort((a, b) => rank[tier(a)] - rank[tier(b)])
-        const actual = topicQuestionsFor(role, topic).map((x) => questionById(x.id))
-        expect(actual).toEqual(expected)
-        for (const x of actual) expect(x).toBe(questionById(x.id))
-        return {
-          topic,
-          mustKnow: xs.filter((x) => tier(x) === 'must-know'),
-          essential: xs.filter((x) => tier(x) === 'essential'),
-        }
-      })
-      .filter((t) => t.mustKnow.length + t.essential.length)
-    expect(
-      yourList(role).map((t) => ({
-        ...t,
-        mustKnow: t.mustKnow.map((x) => questionById(x.id)),
-        essential: t.essential.map((x) => questionById(x.id)),
-      })),
-    ).toEqual(topics)
-  }
+  for (const role of ROLES)
+    for (const depth of ['focused', 'comprehensive'] as const) {
+      const topics = chaptersFor(role)
+        .map((topic) => {
+          const xs = CURRICULA[topic]
+            .flatMap((s) => original[s.id] ?? [])
+            .sort(
+              (a, b) => Number(a.number.replace(/\D/g, '')) - Number(b.number.replace(/\D/g, '')),
+            )
+          const rated = (x: Question) => sourceTiers[x.number].tiers[role]
+          const tier = (x: Question) =>
+            rated(x) === 'never' || (rated(x) === 'sometimes' && depth === 'focused')
+              ? 'other'
+              : rated(x)
+          const rank: Record<string, number> = { always: 0, usually: 1, sometimes: 2, other: 3 }
+          const expected = [...xs].sort((a, b) => rank[tier(a)] - rank[tier(b)])
+          const actual = topicQuestionsFor(role, depth, topic).map((x) => questionById(x.id))
+          expect(actual).toEqual(expected)
+          for (const x of actual) expect(x).toBe(questionById(x.id))
+          return {
+            topic,
+            always: xs.filter((x) => tier(x) === 'always'),
+            usually: xs.filter((x) => tier(x) === 'usually'),
+            sometimes: xs.filter((x) => tier(x) === 'sometimes'),
+          }
+        })
+        .filter((t) => t.always.length + t.usually.length + t.sometimes.length)
+      expect(
+        yourList(role, depth).map((t) => ({
+          topic: t.topic,
+          always: t.always.map((x) => questionById(x.id)),
+          usually: t.usually.map((x) => questionById(x.id)),
+          sometimes: t.sometimes.map((x) => questionById(x.id)),
+        })),
+      ).toEqual(topics)
+    }
 })
 
 test('section, topic, alias and ID lookups preserve canonical references, duplicates and own fallback', () => {
@@ -170,8 +183,8 @@ test('section, topic, alias and ID lookups preserve canonical references, duplic
     mocked.mockRestore()
   }
   for (const role of ROLES) {
-    const fullList = yourList(role)
-      .flatMap((t) => [...t.mustKnow, ...t.essential])
+    const fullList = yourList(role, 'comprehensive')
+      .flatMap(listQuestions)
       .map((x) => bank.questionById(x.id))
     for (const [i, x] of fullList.entries())
       expect(fullList.indexOf(bank.questionById(x.id))).toBe(i)

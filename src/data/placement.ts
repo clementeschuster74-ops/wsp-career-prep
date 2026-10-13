@@ -54,8 +54,8 @@ function pick(
 // double), at least 2; about two thirds always-asked within a topic. Topics take turns, easier
 // questions first within each. The same progress always gives the same test.
 export function selectTest(role: Role, drills: Record<string, DrillRecord>, size = TEST_SIZE) {
-  const topics = yourList(role)
-    .map((t) => ({ must: t.mustKnow.filter(isQuick), extra: t.essential.filter(isQuick) }))
+  const topics = yourList(role, 'focused')
+    .map((t) => ({ must: t.always.filter(isQuick), extra: t.usually.filter(isQuick) }))
     .filter((t) => t.must.length + t.extra.length)
   const room = (t: (typeof topics)[number]) => t.must.length + t.extra.length
   const weight = (t: (typeof topics)[number]) => 2 * t.must.length + t.extra.length

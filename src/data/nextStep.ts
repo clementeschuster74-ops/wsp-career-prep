@@ -234,29 +234,31 @@ export function topicAction(
     }
   }
   const questions = (n: number) => (n === 1 ? 'question' : 'questions')
-  // 1. Practice the always-asked questions not done yet.
+  // Steps 1 and 2 need no Frequency filter: the topic on Your list is its always- and usually-asked
+  // questions (at Comprehensive depth its sometimes-asked ones too, after them).
+  // 1. Practice the always- and usually-asked questions not done yet.
   if (g.more > 0)
     return drill(
       'Practice',
-      `${g.more} always-asked ${questions(g.more)} left to practice.`,
+      `${g.more} always- or usually-asked ${questions(g.more)} left to practice.`,
       t.untested,
-      { tiers: ['must-know'], scores: ['none'] },
+      { scores: ['none'] },
     )
   // 2. Raise the average, worst first.
   if (g.needsStrength) {
     if (t.low.length)
       return drill(
         `Redo ${t.low.length} under 5`,
-        `${t.low.length} always-asked ${questions(t.low.length)} scored under 5. Redo them to raise your average.`,
+        `${t.low.length} ${questions(t.low.length)} scored under 5. Redo them to raise your average.`,
         t.low,
-        { tiers: ['must-know'], scores: ['0-4'] },
+        { scores: ['0-4'] },
       )
     if (t.mid.length)
       return drill(
         `Redo ${t.mid.length} scored 5–7`,
-        `${t.mid.length} always-asked ${questions(t.mid.length)} scored 5–7. Redo them to raise your average.`,
+        `${t.mid.length} ${questions(t.mid.length)} scored 5–7. Redo them to raise your average.`,
         t.mid,
-        { tiers: ['must-know'], scores: ['5-7'] },
+        { scores: ['5-7'] },
       )
     // Everything's 8+ but the average is short: the lowest-scoring one first.
     const lowest = [...t.practicedQuestions].sort(
@@ -266,19 +268,19 @@ export function topicAction(
       label: `Raise to ${g.strength}+`,
       reason: `Your average is under ${g.strength}. Start with your lowest score.`,
       to: questionsUrl(
-        { ...ALL, yours: true, topic: t.topic, tiers: ['must-know'] },
+        { ...ALL, yours: true, topic: t.topic },
         coach ? lowest[0]?.number : undefined,
         true,
       ),
     }
   }
-  // 3. Practice half the frequently-asked ones.
+  // 3. At Comprehensive depth, some of the sometimes-asked ones.
   if (g.extraMore > 0)
     return drill(
       'Practice',
-      `${g.extraMore} frequently-asked ${questions(g.extraMore)} left to practice.`,
-      t.essentialUntested,
-      { tiers: ['essential'], scores: ['none'] },
+      `${g.extraMore} sometimes-asked ${questions(g.extraMore)} left to practice.`,
+      t.extraUntested,
+      { tiers: ['sometimes'], scores: ['none'] },
     )
   return null
 }
@@ -348,14 +350,14 @@ export function learnerSummary(
     streakDays: week.streak,
     daysSinceLastPractice: week.sinceLast,
     level: card.overall.level,
-    alwaysAskedPracticed: `${card.overall.practiced} of ${card.overall.total}`,
+    listPracticed: `${card.overall.practiced} of ${card.overall.total}`,
     averageScore: card.overall.strength === null ? null : +card.overall.strength.toFixed(1),
     topics: card.topics.map((t) => ({
       topic: t.topic,
       level: t.graded ? (t.practiced ? t.level : 'not tested') : 'not graded',
       practiced: t.graded
-        ? `${t.practiced} of ${t.total} always-asked`
-        : `${t.essentialPracticed} of ${t.essential} frequently-asked`,
+        ? `${t.practiced} of ${t.total} always- or usually-asked`
+        : `${t.extraPracticed} of ${t.extra} sometimes-asked`,
       average: t.graded && t.strength !== null ? +t.strength.toFixed(1) : null,
     })),
     weakSpots: Object.values(weak).flat().slice(0, 10),

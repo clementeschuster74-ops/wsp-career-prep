@@ -4,10 +4,11 @@ import { planApplies, planWeek, weekItems } from '@/data/plan'
 import { currentProgress, lastScore } from '@/data/progress'
 import { chapterOf, questionsByIds, type QuestionInfo as Question } from '@/data/questionIndex'
 import { reportCard } from '@/data/readiness'
+import { askTierOf } from '@/data/relevance'
 import { findLesson } from '@/data/sessions'
 import { currentGoals } from '@/lib/goals'
 import { currentLearner } from '@/lib/learner'
-import { currentRole } from '@/lib/role'
+import { currentDepth, currentRole } from '@/lib/role'
 
 // What the AI Coach knows about the student, sent with each Coach chat request (coach/embedded.js
 // reads it through lib/coachBridge) so "quiz a weak area" or "build a prep plan" starts from their
@@ -30,7 +31,7 @@ export function coachContext(now = Date.now()): string {
   const role = currentRole()
   const { drills, sessions } = progress
   const score = (id: string) => lastScore(drills[id])
-  const card = reportCard(role, drills)
+  const card = reportCard(role, currentDepth(), drills)
   const { concepts } = focusAreas(drills, {}, sessions)
   // Weak concepts by the session that teaches them, as Progress passes them (lib/weakLessons).
   const weakLessons: Record<string, string[]> = {}
@@ -63,7 +64,9 @@ export function coachContext(now = Date.now()): string {
       .sort((a, b) => score(a.id)! - score(b.id)!)
       .map((x) => asked(x, score(x.id))),
     // Always-asked questions for this role not practiced yet, two per topic, by priority.
-    notPracticedYet: card.topics.flatMap((t) => t.untested.slice(0, 2)).map((x) => asked(x)),
+    notPracticedYet: card.topics
+      .flatMap((t) => t.untested.filter((x) => askTierOf(role, x) === 'always').slice(0, 2))
+      .map((x) => asked(x)),
     starred: questionsByIds(Object.keys(progress.starred)).map((x) => x.number),
     mastered: questionsByIds(tagged('mastered')).map((x) => x.number),
   }

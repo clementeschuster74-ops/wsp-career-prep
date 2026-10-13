@@ -4,6 +4,7 @@ import type { Role } from '@/data/curriculum'
 import { useProgress } from '@/data/progress'
 import type { Question } from '@/data/questions'
 import { tierOf } from '@/data/relevance'
+import { useDepth } from '@/lib/role'
 
 // The Question Bank's default view: the questions that matter most for the role, as one list in
 // the chosen sort (by topic, then number, by default), as the filters leave them. Each row says how
@@ -24,13 +25,14 @@ export function YourList({
   onOpen: (x: Question) => void
 }) {
   const progress = useProgress()
+  const depth = useDepth()
   return (
     <ul aria-label={label} className="mt-5 divide-y divide-card-border border-y border-card-border">
       {questions.map((x) => (
         <QuestionRow
           key={x.id}
           question={x}
-          tier={tierOf(role, x)}
+          tier={tierOf(role, depth, x)}
           starred={!!progress.starred[x.id]}
           tag={progress.tags[x.id]}
           drill={progress.drills[x.id]}

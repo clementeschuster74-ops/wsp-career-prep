@@ -1,7 +1,8 @@
-import { conceptsOf, focusAreas } from './focus'
+import { conceptsOf, conceptsUnderstood, focusAreas } from './focus'
 import type { PointResult } from './drill'
 import type { DrillRecord } from './progress'
 import { questionByNumber } from './questions'
+import { syllabusFor } from './syllabus'
 
 // A drill result where every point is a hit except those testing `miss`.
 let clock = 1
@@ -89,4 +90,24 @@ test('study sessions feed in: shaky makes a concept weak; understood after misse
   )
   // Still listed until a drill proves it, but marked as learned
   expect(learned.concepts[0]).toMatchObject({ learned: true, shaky: false })
+})
+
+test("a topic's concepts count as understood from a study session or from clean drills", () => {
+  const syllabus = syllabusFor('acc-fs-1').map((i) => i.id)
+  expect(conceptsUnderstood('acc-fs-1', {}, {})).toEqual({ understood: 0, total: syllabus.length })
+
+  // Understood in the session's quick check
+  const studied = { 'acc-fs-1': { [syllabus[0]]: { status: 'understood' as const, at: clock++ } } }
+  expect(conceptsUnderstood('acc-fs-1', {}, studied).understood).toBe(1)
+
+  // A clean answer covers the concepts it tests that this topic teaches
+  const tested = conceptsOf(questionByNumber('ACC-1')!).filter((c) => syllabus.includes(c))
+  expect(tested.length).toBeGreaterThan(1)
+  expect(conceptsUnderstood('acc-fs-1', history(drill('ACC-1')), {}).understood).toBe(
+    new Set(tested).size,
+  )
+  // A miss leaves that concept out
+  expect(conceptsUnderstood('acc-fs-1', history(drill('ACC-1', tested[0])), {}).understood).toBe(
+    new Set(tested).size - 1,
+  )
 })

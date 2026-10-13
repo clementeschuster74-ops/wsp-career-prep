@@ -19,7 +19,7 @@ function before(
   const [by, dir] = sort.split('-')
   const key = (x: Question): number | undefined =>
     by === 'asked'
-      ? { 'must-know': 0, essential: 1, other: 2 }[tierOf(role, x)]
+      ? { always: 0, usually: 1, sometimes: 2, other: 3 }[tierOf(role, 'focused', x)]
       : by === 'difficulty'
         ? { easy: 0, medium: 1, hard: 2 }[x.difficulty]
         : by === 'score'
@@ -109,7 +109,7 @@ test('every role and sort retains search/filter result order, ties, own question
         !q || normalize(`${x.number} ${[x.q, ...(x.variants ?? [])].join(' ')} ${x.a}`).includes(q)
       const filters = [
         () => true,
-        (x: Question) => tierOf(role, x) === 'must-know',
+        (x: Question) => tierOf(role, 'focused', x) === 'always',
         (x: Question) => x.difficulty === 'hard',
         (x: Question) => scoreBandOf(drills[x.id]) === 'none',
         (x: Question) => starred.has(x.id) || weak.has(x.id),
@@ -118,9 +118,9 @@ test('every role and sort retains search/filter result order, ties, own question
         const expected = all.filter((x) => legacy(x) && filter(x))
         const actual = all.filter((x) => matchesSearch(x, q) && filter(x))
         for (const { id: sort } of SORTS)
-          expect(orderQuestions(actual, sort, role, drills, topicOf).map((x) => x.id)).toEqual(
-            before(expected, sort, role, drills, topicOf).map((x) => x.id),
-          )
+          expect(
+            orderQuestions(actual, sort, role, 'focused', drills, topicOf).map((x) => x.id),
+          ).toEqual(before(expected, sort, role, drills, topicOf).map((x) => x.id))
       }
     }
 }, 20_000)

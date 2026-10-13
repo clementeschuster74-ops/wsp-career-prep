@@ -49,9 +49,10 @@ export function questionData() {
           }),
         )
       } else if (kind === 'tiers') {
-        // Only the tiers; each file's review notes (why) stay in the source.
+        // How often each question is asked, per role; each file's review notes (why) stay in the
+        // source.
         data = Object.fromEntries(
-          Object.entries(read('tiers')).map(([file, questions]) => [
+          Object.entries(read('askTiers')).map(([file, questions]) => [
             file,
             Object.fromEntries(Object.entries(questions).map(([n, { tiers }]) => [n, { tiers }])),
           ]),

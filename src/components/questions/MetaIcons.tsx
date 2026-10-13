@@ -1,4 +1,12 @@
-import { ChevronDown, Flame, MessagesSquare, PenLine, Repeat, type LucideIcon } from 'lucide-react'
+import {
+  ChevronDown,
+  CircleDashed,
+  Flame,
+  MessagesSquare,
+  PenLine,
+  Repeat,
+  type LucideIcon,
+} from 'lucide-react'
 import type { ReactNode, SVGProps } from 'react'
 import { isOwn } from '@/data/progress'
 import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questionMeta'
@@ -10,15 +18,18 @@ import { secondaryButton } from '@/components/shared/buttons'
 // left or right edge, where a centered one could run off a phone screen), or to its left where rows
 // would clip it. The child carries the accessible name itself; the bubble is decoration, unless it
 // has an `id` for the child's aria-describedby. It fades in after a 150ms pause, and out at once.
+// `wrap` lets a sentence-long note run onto more lines instead of one.
 export function Tooltip({
   label,
   side = 'top',
   id,
+  wrap = false,
   children,
 }: {
   label: string
   side?: 'top' | 'top-end' | 'left' | 'bottom' | 'bottom-start' | 'bottom-end'
   id?: string
+  wrap?: boolean
   children: ReactNode
 }) {
   return (
@@ -29,7 +40,8 @@ export function Tooltip({
         role={id ? 'tooltip' : undefined}
         aria-hidden={id ? undefined : true}
         className={cn(
-          'pointer-events-none absolute z-30 rounded-md bg-ink-strong px-2 py-1 text-[11px] font-medium whitespace-nowrap text-on-ink opacity-0 transition-opacity group-focus-within/tip:opacity-100 group-focus-within/tip:delay-150 group-hover/tip:opacity-100 group-hover/tip:delay-150',
+          'pointer-events-none absolute z-30 rounded-md bg-ink-strong px-2 py-1 text-[11px] font-medium text-on-ink opacity-0 transition-opacity group-focus-within/tip:opacity-100 group-focus-within/tip:delay-150 group-hover/tip:opacity-100 group-hover/tip:delay-150',
+          wrap ? 'w-max max-w-[min(240px,calc(100vw-32px))] leading-snug' : 'whitespace-nowrap',
           side === 'top'
             ? 'bottom-full left-1/2 mb-1.5 -translate-x-1/2'
             : side === 'top-end'
@@ -80,15 +92,20 @@ export function DifficultyIcon({ level, className }: { level: Difficulty; classN
   )
 }
 
-// How often a question is asked for the role: a red flame for always, a blue loop for frequently.
+// How often a question is asked for the role: a red flame for always, a blue loop for usually, a
+// muted dashed circle for sometimes.
 export function TierIcon({ tier, className }: { tier: ListTier; className?: string }) {
-  const Icon = tier === 'must-know' ? Flame : Repeat
+  const Icon = tier === 'always' ? Flame : tier === 'usually' ? Repeat : CircleDashed
   return (
     <Icon
       aria-hidden="true"
       className={cn(
         'size-3.5',
-        tier === 'must-know' ? 'text-tier-always' : 'text-tier-frequent',
+        tier === 'always'
+          ? 'text-tier-always'
+          : tier === 'usually'
+            ? 'text-tier-usually'
+            : 'text-icon-muted',
         className,
       )}
       strokeWidth={2}
