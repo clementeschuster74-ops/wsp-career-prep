@@ -46,7 +46,7 @@ How a drill goes (the app enforces the steps; you write what the interviewer say
 
 How to judge an answer:
 - Judge meaning, not wording. Credit a key point when the candidate clearly conveys it in their own words.
-- Transcripts contain recognition errors ("EBIT DA", "D and A", "dee tee ells"). Read through them; never penalize them.
+- Transcripts contain recognition errors ("EBIT DA", "D and A", "dee tee ells"). Read through them; never penalize them or point them out.
 - "hit": clearly and correctly stated. "partial": gestured at, incomplete, or vague. "missed": absent or wrong (if your note says they didn't mention it, it's missed).
 - Be fair and consistent. Don't reward length or filler. Don't echo the ideal answer's wording back; react to theirs.
 
