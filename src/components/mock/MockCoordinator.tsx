@@ -520,11 +520,11 @@ export function MockCoordinator({
             ? technicalTopics(role).map((c) => {
                 // How much of the role's list the topic holds, as the Question Bank and Report
                 // Card count it.
-                const n = yourList(role).find((t) => t.topic === c)?.mustKnow.length ?? 0
+                const n = yourList(role, 'focused').find((t) => t.topic === c)?.always.length ?? 0
                 return {
                   id: c,
                   label: c,
-                  tag: n ? `(${n} ${TIER_LABEL['must-know'].label.toLowerCase()})` : undefined,
+                  tag: n ? `(${n} ${TIER_LABEL.always.label.toLowerCase()})` : undefined,
                 }
               })
             : step === 'difficulty'

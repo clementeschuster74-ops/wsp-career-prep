@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Info } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import type { Role } from '@/data/curriculum'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { CURRICULA, type Role } from '@/data/curriculum'
+import { conceptsUnderstood } from '@/data/focus'
 import {
   ALL,
   learnerSummary,
@@ -18,8 +19,9 @@ import { PlacementTest } from './PlacementTest'
 import { ProgressMenu } from './ProgressMenu'
 import { Practice } from './Practice'
 import { ScoreTrend } from './ScoreTrend'
-import { LEVELS, reportCard, type Measure, type TopicGrade } from '@/data/readiness'
-import { useRole } from '@/lib/role'
+import { GOAL_AVERAGE, LEVELS, reportCard, type Measure, type TopicGrade } from '@/data/readiness'
+import { useDepth, useRole } from '@/lib/role'
+import { Tooltip } from '@/components/questions/MetaIcons'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { navigate, useLocation } from '@/lib/router'
 import { TIER_LABEL } from '@/data/questionMeta'
@@ -41,8 +43,9 @@ export function ReportCard() {
 function Dashboard() {
   const progress = useProgress()
   const role = useRole()
+  const depth = useDepth()
   const goals = useGoals()
-  const card = reportCard(role, progress.drills)
+  const card = reportCard(role, depth, progress.drills)
   const weak = useWeakLessons(progress)
   const returning = (['drills', 'sessions', 'conversations', 'mocks'] as const).some(
     (k) => Object.keys(progress[k]).length > 0,
@@ -117,7 +120,7 @@ function Dashboard() {
               label="Coverage"
               value={`${Math.round(card.overall.coverage * 100)}%`}
               share={card.overall.coverage}
-              detail={`${card.overall.practiced} of ${card.overall.total} always-asked questions`}
+              detail={`${card.overall.practiced} of ${card.overall.total} always- and usually-asked questions`}
             />
             <Gauge
               label="Strength"
@@ -223,14 +226,26 @@ function WeakSpots({ weak }: { weak: Record<string, string[]> }) {
 // being cut off.
 const TOPIC_COLUMNS = 'grid grid-cols-[minmax(9rem,1fr)_132px_56px_minmax(104px,0.5fr)_10rem] gap-4'
 
-// A topic on the list, opening it on Your list. The level, your average on its always-asked
-// questions and how many you've practiced, then one thing to do: whichever of practicing more or
-// scoring higher is holding the topic back, opening Your list on just those questions. A topic with
-// only frequently-asked questions for the role isn't graded; its action is practicing those.
+// A topic on the list, opening it on Your list. The level, with how many of its always- and
+// usually-asked questions you've practiced and how many of its concepts you understand, your
+// average on them, then one thing to do: whichever of practicing more or scoring higher is holding
+// the topic back, opening Your list on just those questions. A topic with only sometimes-asked
+// questions for the role (Comprehensive depth) isn't graded; its action is practicing those.
 function TopicRow({ grade: t }: { grade: TopicGrade }) {
-  const action = topicAction(t, useProgress().drills)
+  const progress = useProgress()
+  const action = topicAction(t, progress.drills)
   const avg = t.graded ? t.strength : null
-  const started = t.practiced + t.essentialPracticed > 0
+  const started = t.practiced + t.extraPracticed > 0
+  const concepts = useMemo(
+    () =>
+      conceptsUnderstood(
+        CURRICULA[t.topic].flatMap((s) => s.lessons.map((l) => l.id)),
+        progress.drills,
+        progress.sessions,
+      ),
+    [t.topic, progress.drills, progress.sessions],
+  )
+  const noteId = useId()
   return (
     // The topic name is the row's link (stretched over it); the action sits above it. Cells with
     // nothing yet (data-empty) show a dash in the table and drop out of the stacked phone row.
@@ -259,9 +274,28 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
           )}
           <span className="mt-0.5 block text-[11.5px] font-normal text-muted tabular-nums">
             {t.graded
-              ? `${t.practiced} of ${t.total} ${TIER_LABEL['must-know'].label.toLowerCase()}`
-              : `${t.essentialPracticed} of ${t.essential} ${TIER_LABEL.essential.label.toLowerCase()}`}
+              ? `${t.practiced} of ${t.total} practiced`
+              : `${t.extraPracticed} of ${t.extra} ${TIER_LABEL.sometimes.label.toLowerCase()}`}
           </span>
+          {/* Above the row's link, so the note shows on hover as well as on focus */}
+          {concepts.total > 0 && (
+            <span className="relative z-10 mt-0.5 block text-[11.5px] font-normal text-muted tabular-nums">
+              <Tooltip
+                id={noteId}
+                side="bottom-start"
+                wrap
+                label="Ideas behind these questions you’ve shown you understand, in a study session or your drills"
+              >
+                <span
+                  tabIndex={0}
+                  aria-describedby={noteId}
+                  className="rounded-sm underline decoration-dotted underline-offset-2 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+                >
+                  {concepts.understood} of {concepts.total} concepts understood
+                </span>
+              </Tooltip>
+            </span>
+          )}
         </span>
         <span
           data-empty={avg === null ? '' : undefined}
@@ -365,31 +399,33 @@ function HowItWorks({ role }: { role: Role }) {
           className="report-explanation wsp-popover absolute top-full right-0 z-30 mt-1.5 w-[340px] space-y-2.5 rounded-xl border border-card-border bg-surface p-4 text-[12.5px] leading-normal text-card-body shadow-lg"
         >
           <p>
-            <span className="font-medium text-ink-strong">Always-asked questions</span> are the ones
-            on your {role} list you’ll almost certainly be asked, the same list Questions opens on.
+            Your level rests on the{' '}
+            <span className="font-medium text-ink-strong">always- and usually-asked questions</span>{' '}
+            for {role}, the same list Questions opens on.
           </p>
           <p>
             <span className="font-medium text-ink-strong">Coverage</span> is how many of them you’ve
             practiced. <span className="font-medium text-ink-strong">Strength</span> is your average
             latest score on those.
           </p>
-          <p>Your level is the lower of what the two support:</p>
+          <p>The levels:</p>
           <ul className="space-y-1">
             <li>Analyst: 25% covered, averaging 6+</li>
             <li>Associate: 60% covered, averaging 7.5+</li>
             <li>
-              Managing Director: 85% covered, averaging 8.5+, and half your frequently-asked
-              questions practiced
+              Managing Director: every always-asked question practiced with none under 5, 90% of the
+              usually-asked ones, averaging {GOAL_AVERAGE}+ (at Comprehensive depth, also a quarter
+              of the sometimes-asked ones)
             </li>
           </ul>
           <p>
             Managing Director is the goal; the others are milestones on the way. Each topic’s next
-            step gets you closer to it: practice its always-asked questions, then raise your
-            average, then practice its frequently-asked ones.
+            step gets you closer to it: practice its questions, then raise your average, then (at
+            Comprehensive depth) practice some of its sometimes-asked ones.
           </p>
           <p>
-            Each topic gets its level the same way, from its own always-asked questions. A topic
-            with none for your role isn’t graded.
+            Each topic gets its level the same way, from its own questions. A topic with only
+            sometimes-asked questions for your role isn’t graded.
           </p>
         </div>
       )}
@@ -464,18 +500,18 @@ function Gauge({
   )
 }
 
-// "Practice 12 more must-know questions, averaging 6 or better (now 5.2)."
+// "Left: practice 12 more questions · raise your average to 8.5 (now 5.2)."
 // What's left to reach the goal, in the order to do it.
 function goalText(m: Measure) {
   if (m.done) return 'You’ve reached it. Keep it fresh with a mock interview.'
   const g = m.toGoal
+  const n = (k: number, what: string) => `${k} ${what}${k === 1 ? '' : 's'}`
   const parts = [
-    g.more > 0 && `practice ${g.more} more always-asked ${g.more === 1 ? 'question' : 'questions'}`,
-    g.needsStrength &&
+    g.more > 0 && `practice ${n(g.more, 'more question')}`,
+    g.alwaysLow > 0 && `redo ${n(g.alwaysLow, 'always-asked question')} scored under 5`,
+    (m.strength ?? 0) < g.strength &&
       `raise your average to ${g.strength}${m.strength !== null ? ` (now ${m.strength.toFixed(1)})` : ''}`,
-    g.extraMore > 0 &&
-      `practice ${g.extraMore} frequently-asked ${g.extraMore === 1 ? 'question' : 'questions'}`,
+    g.extraMore > 0 && `practice ${n(g.extraMore, 'sometimes-asked question')}`,
   ].filter(Boolean) as string[]
-  const text = `Left: ${parts.join(' · ')}.`
-  return text
+  return `Left: ${parts.join(' · ')}.`
 }

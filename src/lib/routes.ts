@@ -87,7 +87,7 @@ export type QuestionView = {
   // My questions (list=mine): the student's own, with no topic or filters.
   mine?: boolean
   topic: Chapter | 'all' | null
-  // Your list only: must-know, essential, or both when empty.
+  // How often it's asked for the role: always, usually or sometimes; any when empty.
   tiers: ListTier[]
   q: string
   difficulties: Difficulty[]
@@ -118,7 +118,11 @@ export function readQuestionView(params: URLSearchParams): QuestionView {
     yours: params.get('list') === 'yours',
     mine: params.get('list') === 'mine',
     topic: topicFromSlug(params.get('topic')),
-    tiers: pick(params.get('tier'), LIST_TIERS),
+    // Older links name the tiers must-know and essential.
+    tiers: pick(
+      params.get('tier')?.replace('must-know', 'always').replace('essential', 'usually') ?? null,
+      LIST_TIERS,
+    ),
     q: params.get('q') ?? '',
     difficulties: pick(params.get('difficulty'), DIFFICULTIES),
     scores: pick(params.get('score'), SCORE_BANDS),
@@ -157,7 +161,7 @@ export function questionsUrl(view: QuestionView, number?: string, drill = false)
     (!!view.sort && view.sort !== 'number')
   if (view.yours && (number || filtered)) params.set('list', 'yours')
   if (view.topic) params.set('topic', topicSlug(view.topic))
-  if (view.yours && view.tiers.length) params.set('tier', view.tiers.join(','))
+  if (view.tiers.length) params.set('tier', view.tiers.join(','))
   if (view.q) params.set('q', view.q)
   if (view.difficulties.length) params.set('difficulty', view.difficulties.join(','))
   if (view.scores.length) params.set('score', view.scores.join(','))

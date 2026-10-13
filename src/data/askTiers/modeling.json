@@ -1,0 +1,1795 @@
+{
+  "FM-10": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "always",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "The classic Excel question, a staple in FP&A interviews."
+  },
+  "FM-11": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Basic Excel fluency check, most common in FP&A."
+  },
+  "FM-12": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A modern follow-up to the INDEX/MATCH question."
+  },
+  "FM-59": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A practical lookup task common in FP&A Excel tests."
+  },
+  "FM-60": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A narrower lookup detail for Excel-heavy interviews."
+  },
+  "FM-108": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A hands-on follow-up to the cell reference question."
+  },
+  "FM-61": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A common FP&A lookup task with multiple criteria."
+  },
+  "FM-31": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Lookup error handling comes up in Excel-focused interviews."
+  },
+  "FM-32": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A detailed MATCH follow-up for Excel-heavy roles."
+  },
+  "FM-137": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "An advanced modeling practice question, rarely asked."
+  },
+  "FM-62": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "SUMIFS is everyday FP&A work and fair game there."
+  },
+  "FM-138": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "An advanced best-practice point, rarely asked."
+  },
+  "FM-86": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A basic lookup variant, occasionally asked."
+  },
+  "FM-109": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A niche lookup task for data-heavy roles."
+  },
+  "FM-63": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A common VLOOKUP pitfall in FP&A Excel screens."
+  },
+  "FM-139": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A debugging follow-up on lookups."
+  },
+  "FM-33": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model design detail, occasionally discussed."
+  },
+  "FM-110": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A narrower timeline lookup, occasionally asked in FP&A tests."
+  },
+  "FM-140": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A performance detail only Excel-heavy interviews reach."
+  },
+  "FM-13": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Data tables are the standard sensitivity tool in models."
+  },
+  "FM-14": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A common DCF follow-up in banking and research."
+  },
+  "FM-34": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A natural LBO follow-up in private equity interviews."
+  },
+  "FM-64": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A data table mechanics detail."
+  },
+  "FM-21": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Scenario toggles are standard in banking and FP&A models."
+  },
+  "FM-111": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A practical model performance question, rarely asked."
+  },
+  "FM-141": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A technical circularity detail for deep modeling tests."
+  },
+  "FM-65": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Goal Seek is common in FP&A budgeting work."
+  },
+  "FM-66": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Building cases is core to investing and planning roles."
+  },
+  "FM-35": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A basic data table distinction."
+  },
+  "FM-142": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A data table debugging detail."
+  },
+  "FM-36": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A common question on why models show sensitivities."
+  },
+  "FM-112": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A presentation tool, occasionally discussed."
+  },
+  "FM-143": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A DCF sensitivity pitfall for technical interviews."
+  },
+  "FM-67": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A practical design choice, occasionally asked."
+  },
+  "FM-87": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A narrow tooling preference question."
+  },
+  "FM-113": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A circularity detail for deeper modeling tests."
+  },
+  "FM-144": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A data table workaround, rarely asked."
+  },
+  "FM-88": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A data table mechanics detail."
+  },
+  "FM-15": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Color conventions are a common modeling basics question."
+  },
+  "FM-16": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "A core model design principle, often asked in FP&A."
+  },
+  "FM-37": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "A general modeling best-practice question."
+  },
+  "FM-22": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Spotting hardcodes in formulas is common in FP&A screens."
+  },
+  "FM-68": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model hygiene detail."
+  },
+  "FM-69": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model structure question, occasionally asked."
+  },
+  "FM-114": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model hygiene detail."
+  },
+  "FM-89": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A formatting detail rarely asked outside FP&A."
+  },
+  "FM-70": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A common question in Excel-heavy interviews."
+  },
+  "FM-145": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model design tradeoff, occasionally discussed."
+  },
+  "FM-38": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A formatting detail."
+  },
+  "FM-90": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model layout detail."
+  },
+  "FM-115": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model hygiene point, rarely asked."
+  },
+  "FM-146": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Stub periods come up in deal and planning models."
+  },
+  "FM-116": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Flags are a useful but less common modeling topic."
+  },
+  "FM-91": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A formatting preference rarely asked."
+  },
+  "FM-147": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model structure detail for planning roles."
+  },
+  "FM-92": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A formula hygiene point."
+  },
+  "FM-117": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model documentation detail."
+  },
+  "FM-17": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Error checks are routine in FP&A model building."
+  },
+  "FM-18": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "A practical question for roles that review models."
+  },
+  "FM-71": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Formula auditing tools come up in Excel-heavy and FP&A interviews."
+  },
+  "FM-72": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A practical auditing trick."
+  },
+  "FM-73": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model hygiene detail."
+  },
+  "FM-39": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Basic Excel error literacy, mostly in FP&A screens."
+  },
+  "FM-74": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model hygiene point."
+  },
+  "FM-75": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Judging whether outputs make sense matters in banking and investing."
+  },
+  "FM-148": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A niche Excel debugging question."
+  },
+  "FM-118": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model integrity check, occasionally asked."
+  },
+  "FM-149": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A rounding detail on balance checks."
+  },
+  "FM-93": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A niche checking technique."
+  },
+  "FM-76": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Debt schedule checks matter in leveraged and distressed models."
+  },
+  "FM-150": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A model review judgment question in deal roles."
+  },
+  "FM-119": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A circularity detail for deeper modeling tests."
+  },
+  "FM-94": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model hygiene rationale question."
+  },
+  "FM-151": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "An Excel auditing trick."
+  },
+  "FM-120": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A model robustness question, occasionally asked."
+  },
+  "FM-121": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A practical version control question."
+  },
+  "FM-1": {
+    "tiers": {
+      "Investment Banking": "always",
+      "Private Equity": "always",
+      "Restructuring": "always",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "always",
+      "Sales & Trading": "usually"
+    },
+    "why": "The opening statement linkage question in every role."
+  },
+  "FM-2": {
+    "tiers": {
+      "Investment Banking": "always",
+      "Private Equity": "always",
+      "Restructuring": "always",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "always",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "The classic three-statement walk-through, asked nearly everywhere."
+  },
+  "FM-19": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "A common simple three-statement walk-through."
+  },
+  "FM-23": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A basic linkage follow-up to the walk-through."
+  },
+  "FM-24": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "A common walk-through combining capex and debt financing."
+  },
+  "FM-40": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A popular non-cash walk-through, asked less than the core ones."
+  },
+  "FM-25": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A standard linkage follow-up."
+  },
+  "FM-26": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A simple walk-through bankers often use as a warm-up."
+  },
+  "FM-41": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A working capital walk-through that comes up occasionally."
+  },
+  "FM-95": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "The standard write-down walk-through."
+  },
+  "FM-122": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A deferred revenue walk-through, occasionally asked."
+  },
+  "FM-42": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Debt repayment and interest flows come up across finance roles."
+  },
+  "FM-43": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "The standard follow-up to the one-statement question."
+  },
+  "FM-123": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "An asset sale walk-through, occasionally asked."
+  },
+  "FM-27": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A basic working capital cash flow question."
+  },
+  "FM-28": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "A modeling mechanics question, common in FP&A."
+  },
+  "FM-124": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A non-cash impairment walk-through, sometimes asked."
+  },
+  "FM-44": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Building schedules is routine in FP&A modeling."
+  },
+  "FM-3": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "always",
+      "Sales & Trading": "never"
+    },
+    "why": "Revenue forecasting opens most modeling discussions."
+  },
+  "FM-4": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "The standard follow-up to revenue forecasting."
+  },
+  "FM-5": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "always",
+      "Sales & Trading": "never"
+    },
+    "why": "Working capital forecasting is core to cash flow modeling."
+  },
+  "FM-45": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "A quick days-metric calculation common in FP&A and investing roles."
+  },
+  "FM-46": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "A standard forecasting follow-up on capex and D&A."
+  },
+  "FM-47": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Assumption judgment matters in investing and planning roles."
+  },
+  "FM-48": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "A common forecasting approach question in research and FP&A."
+  },
+  "FM-96": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A working capital forecasting detail."
+  },
+  "FM-125": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A forecast sanity check, occasionally asked."
+  },
+  "FM-29": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A tax forecasting detail."
+  },
+  "FM-49": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A sector-specific forecasting question."
+  },
+  "FM-97": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A sector-specific forecasting question."
+  },
+  "FM-126": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Long-range growth judgment matters in investing roles."
+  },
+  "FM-77": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Driver-based forecasting is core FP&A practice."
+  },
+  "FM-50": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Interest forecasting matters most in leveraged situations."
+  },
+  "FM-98": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A share count and capital return forecasting detail."
+  },
+  "FM-127": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "An operating leverage calculation, occasionally asked."
+  },
+  "FM-78": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A forecast horizon question, occasionally asked."
+  },
+  "FM-99": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A minor balance sheet forecasting detail."
+  },
+  "FM-6": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "The classic debt schedule circularity question."
+  },
+  "FM-7": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "The standard follow-up to the interest circularity question."
+  },
+  "FM-51": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A circularity mechanics detail."
+  },
+  "FM-52": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "An interest calculation tradeoff for deeper tests."
+  },
+  "FM-20": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Revolvers are core to leveraged and distressed models."
+  },
+  "FM-128": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A modeling test detail on revolver formulas."
+  },
+  "FM-53": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Cash sweeps are central in LBO and restructuring models."
+  },
+  "FM-100": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A circularity stability detail for modeling tests."
+  },
+  "FM-79": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "An Excel settings detail behind circular models."
+  },
+  "FM-101": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A circularity edge case for deeper tests."
+  },
+  "FM-129": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A conceptual circularity question, rarely asked."
+  },
+  "FM-102": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A quick interest calculation, mostly for leveraged roles."
+  },
+  "FM-80": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A standard interest walk-through across statements."
+  },
+  "FM-130": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A revolver loop detail for leveraged modeling tests."
+  },
+  "FM-103": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A circularity technique for deeper modeling tests."
+  },
+  "FM-131": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "PIK appears in LBO tests and distressed deals."
+  },
+  "FM-81": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Minimum cash and revolver logic matter in leveraged models."
+  },
+  "FM-82": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A conceptual circularity question."
+  },
+  "FM-8": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "The most common troubleshooting question in modeling interviews."
+  },
+  "FM-9": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "The standard follow-up to the balance sheet troubleshooting question."
+  },
+  "FM-54": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A debugging technique follow-up."
+  },
+  "FM-55": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A debugging pattern question for modeling tests."
+  },
+  "FM-104": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A specific debugging puzzle."
+  },
+  "FM-105": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A systematic debugging follow-up."
+  },
+  "FM-56": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A basic model check build question."
+  },
+  "FM-132": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A revolver debugging puzzle for leveraged roles."
+  },
+  "FM-133": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A specific debugging puzzle."
+  },
+  "FM-83": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A basic accounting concept, occasionally asked."
+  },
+  "FM-57": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A judgment question on model integrity."
+  },
+  "FM-58": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A specific debugging puzzle."
+  },
+  "FM-30": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A cash linkage debugging question."
+  },
+  "FM-134": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A circularity debugging question."
+  },
+  "FM-106": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A working capital debugging detail."
+  },
+  "FM-84": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A balance check detail."
+  },
+  "FM-135": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A practical debugging approach question."
+  },
+  "FM-107": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A specific debugging puzzle."
+  },
+  "FM-136": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A specific deferred tax debugging puzzle."
+  },
+  "FM-85": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "A historical data entry check."
+  },
+  "FM-152": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "A resume-driven opener whenever modeling experience is listed."
+  },
+  "FM-153": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "A common FP&A screening question on modeling judgment."
+  },
+  "FM-154": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "always",
+      "Sales & Trading": "never"
+    },
+    "why": "Core FP&A vocabulary; rarely asked outside corporate finance."
+  },
+  "FM-155": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "An Excel nuance for deal models with irregularly dated cash flows."
+  },
+  "FM-156": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Common in FP&A and trading Excel tests; rare in banking technicals."
+  },
+  "FM-157": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "FP&A and ER forecast by quarter or month, so seasonality matters."
+  },
+  "FM-158": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A staple of Excel tests across roles, especially FP&A."
+  },
+  "FM-159": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Comes up in timed Excel tests and FP&A monthly models."
+  },
+  "FM-160": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Shows up in Excel tests; rarely a core technical question."
+  },
+  "FM-161": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Liquidity mechanics matter most in leveraged and distressed models."
+  },
+  "FM-162": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "always",
+      "Sales & Trading": "never"
+    },
+    "why": "Variance analysis is everyday FP&A work and a top FP&A technical."
+  },
+  "FM-163": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Core to FP&A treasury work and restructuring liquidity analysis."
+  }
+}

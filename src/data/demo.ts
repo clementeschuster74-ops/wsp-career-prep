@@ -16,11 +16,12 @@ import { midSentence } from '@/lib/utils'
 // show. Built from the role's list, so it fits whichever role is picked. It replaces the browser's
 // progress (Reset clears it). Deterministic: the same role always gets the same history.
 //
-// The first four topics on the list, in order:
-//   1. every always-asked question strong, and half the frequently-asked: Managing Director
-//   2. two thirds of its always-asked, scoring 7–9: Associate, more to practice
-//   3. every always-asked, two of them under 5: Analyst, redo those
-//   4. two always-asked at 6–7: Analyst, four more to practice
+// The first four topics on the list (at Focused depth), each by its always- and usually-asked
+// questions, in order:
+//   1. every one strong: Managing Director
+//   2. two thirds of them, scoring 7–9: Associate, more to practice
+//   3. every one, about a third of them under 5: Analyst, redo those
+//   4. two at 6–7: Intern, more to practice
 // The rest untouched. Plus a few stars, two study sessions (one done, one part way), and a
 // finished mock interview whose answers are saved as drills, as a real one's are.
 
@@ -47,8 +48,8 @@ function drill(x: Question, scores: number[], daysAgo: number): DrillRecord {
 }
 
 export function loadDemoProgress(role: Role) {
-  const list = yourList(role).filter((t) => t.mustKnow.length > 0)
-  const [t1, t2, t3, t4] = list
+  const list = yourList(role, 'focused')
+  const [t1, t2, t3, t4] = list.map((t) => [...t.always, ...t.usually])
   const drills: Record<string, DrillRecord> = {}
   const add = (qs: Question[], scores: number[], daysAgo: number) =>
     qs.forEach((x, i) => {
@@ -56,20 +57,18 @@ export function loadDemoProgress(role: Role) {
     })
 
   if (t1) {
-    add(t1.mustKnow, [10, 9, 9, 10, 8, 9], 12)
-    add(t1.essential.slice(0, Math.ceil(t1.essential.length / 2)), [9, 8, 10], 10)
+    add(t1, [10, 9, 9, 10, 8, 9], 12)
     // One they came back to and improved
-    const first = t1.mustKnow[0]
+    const first = t1[0]
     drills[first.id] = drill(first, [5, 10], 13)
   }
-  // About two thirds of its always-asked questions: enough for Associate, short of the goal
-  if (t2) add(t2.mustKnow.slice(0, Math.ceil(t2.mustKnow.length * 0.65)), [8, 8, 7, 9], 8)
-  if (t3) add(t3.mustKnow, [3, 4, 8, 8, 9, 7], 5)
-  if (t4) add(t4.mustKnow.slice(0, 2), [6, 7], 2)
+  // About two thirds of its questions: enough for Associate, short of the goal
+  if (t2) add(t2.slice(0, Math.ceil(t2.length * 0.65)), [8, 8, 7, 9], 8)
+  if (t3) add(t3, [3, 4, 8, 8, 9, 7], 5)
+  if (t4) add(t4.slice(0, 2), [6, 7], 2)
 
   const starred: Record<string, true> = {}
-  for (const x of [t2?.mustKnow[4], t4?.mustKnow[3], t1?.essential.at(-1)])
-    if (x) starred[x.id] = true
+  for (const x of [t2?.[4], t4?.[3], t1?.at(-1)]) if (x) starred[x.id] = true
 
   // Study sessions: the one covering topic 1's first question, finished; topic 3's, part way.
   const sessions: Record<
@@ -113,14 +112,12 @@ export function loadDemoProgress(role: Role) {
       covered: marked.map((c) => c.id),
     }
   }
-  study(t1?.mustKnow[0], true, 11)
-  study(t3?.mustKnow[0], false, 4)
+  study(t1?.[0], true, 11)
+  study(t3?.[0], false, 4)
 
   // A finished mock interview on the first two topics.
   const mocks: Record<string, MockInterview> = {}
-  const asked = [t1?.mustKnow[1], t2?.mustKnow[0], t1?.mustKnow[3]].filter(
-    (x): x is Question => !!x,
-  )
+  const asked = [t1?.[1], t2?.[0], t1?.[3]].filter((x): x is Question => !!x)
   if (asked.length) {
     const at = Date.now() - 3 * DAY
     // Each answer scored like a drill, from its key points
@@ -134,7 +131,7 @@ export function loadDemoProgress(role: Role) {
       role,
       setup: {
         mix: 'technical',
-        topics: [t1.topic, t2?.topic].filter(Boolean) as string[],
+        topics: [list[0].topic, list[1]?.topic].filter(Boolean) as string[],
         source: 'all',
         difficulty: 'adaptive',
         length: 'quick',

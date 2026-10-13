@@ -11,6 +11,7 @@ import {
 import { syllabusFor } from '@/data/syllabus'
 import { questionByNumber } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
+import { setDepth } from '@/lib/role'
 
 const main = () => within(screen.getByRole('main'))
 
@@ -247,8 +248,13 @@ test('the profile shows the role, switches it, and holds the theme switch', asyn
   expect(card.getByRole('radio', { name: 'Investment Banking' })).toHaveFocus()
   await user.click(card.getByRole('radio', { name: 'Private Equity' }))
   expect(profile).toHaveAccessibleName('John Doe, Private Equity: profile and settings')
-  expect(card.getByText('Preparing for Private Equity')).toBeInTheDocument()
+  expect(card.getByText('Preparing for Private Equity · Focused')).toBeInTheDocument()
   await user.click(card.getByRole('radio', { name: 'Investment Banking' }))
+  // Depth is kept with the role: Comprehensive adds the sometimes-asked questions
+  await user.click(card.getByRole('radio', { name: /^Comprehensive/ }))
+  expect(card.getByText('Preparing for Investment Banking · Comprehensive')).toBeInTheDocument()
+  expect(localStorage.getItem('depth')).toBe('comprehensive')
+  await user.click(card.getByRole('radio', { name: /^Focused/ }))
   const toggle = card.getByRole('switch', { name: 'Dark theme' })
   expect(toggle).toHaveAttribute('aria-checked', 'false')
   await user.click(toggle)
@@ -805,13 +811,15 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   const readiness = within(await screen.findByRole('region', { name: 'Your level' }))
   // A level, not a number, with coverage and strength shown separately and what the next level takes
   expect(readiness.getByText('Intern', { selector: 'p' })).toBeInTheDocument()
-  // Measured on the must-know questions on the role's list, the same list the Question Bank opens on
-  expect(readiness.getByText('0 of 47 always-asked questions')).toBeInTheDocument()
-  // The goal is the top level, with what's left to reach it
+  // Measured on the always- and usually-asked questions, the same list the Question Bank opens on
+  // (ACC-5 and ACC-6 are usually asked for Investment Banking)
+  expect(readiness.getByText('2 of 315 always- and usually-asked questions')).toBeInTheDocument()
+  // The goal is the top level, with what's left to reach it: all 28 always-asked and 259 (90%) of
+  // the usually-asked questions
   expect(readiness.getByText('Goal: Managing Director.')).toBeInTheDocument()
   expect(
     readiness.getByText(
-      /^Left: practice 40 more always-asked questions · raise your average to 8.5 · practice \d+ frequently-asked questions\.$/,
+      /^Left: practice 285 more questions · raise your average to 8\.5 \(now \d\.\d\)\.$/,
     ),
   ).toBeInTheDocument()
   // Practice over time comes first, then one next step (unfinished work first, else the first
@@ -831,16 +839,22 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
     topics.getByRole('button', { name: topic }).closest('li') as HTMLElement
   // No old Core / Light labels; each topic says where it stands and what to do next
   expect(row('Accounting')).not.toHaveTextContent(/Core/)
-  expect(row('Accounting')).toHaveTextContent(/Not tested.*0 of 6 always asked.*Practice$/)
-  // Drilled frequently-asked questions count toward the goal before any always-asked one
+  expect(row('Accounting')).toHaveTextContent(
+    /Intern.*2 of 65 practiced.*\d+ of \d+ concepts understood.*Practice$/,
+  )
   expect(row('Accounting')).toHaveTextContent(/\d+% to goal/)
+  // How many concepts are understood says what it counts, on hover and on focus
+  const concepts = within(row('Accounting')).getByText(/concepts understood$/)
+  expect(concepts).toHaveAttribute('tabindex', '0')
+  expect(concepts).toHaveAccessibleDescription(
+    'Ideas behind these questions you’ve shown you understand, in a study session or your drills',
+  )
   // An untouched graded topic has no average yet: a dash, dropped from the stacked phone row
   expect(within(row('Valuation')).getByText('Average score').parentElement).toHaveAttribute(
     'data-empty',
   )
-  // A topic with only frequently-asked questions for the role isn't graded
-  expect(row('Brainteasers')).toHaveTextContent(/Not graded.*0 of 3 frequently asked.*Practice$/)
-  // Nothing practiced yet shows no "0% to goal"
+  // A topic with nothing practiced yet: not tested, and no "0% to goal"
+  expect(row('Brainteasers')).toHaveTextContent(/Not tested.*0 of 1 practiced.*Practice$/)
   expect(row('Brainteasers')).not.toHaveTextContent(/to goal/)
   // "Not tested yet" is folded into the table
   expect(screen.queryByRole('region', { name: 'Not tested yet' })).not.toBeInTheDocument()
@@ -848,11 +862,11 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   // The action opens the Question Bank filtered to just those questions, not the Coach
   await user.click(within(row('Accounting')).getByRole('button', { name: /^Practice: Accounting/ }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
-  expect(window.location.search).toBe('?list=yours&topic=accounting&tier=must-know&score=none')
+  expect(window.location.search).toBe('?list=yours&topic=accounting&score=none')
   expect(screen.queryByRole('region', { name: 'Drill' })).not.toBeInTheDocument()
-  expect(
-    within(screen.getByRole('list', { name: 'Your list' })).getAllByRole('listitem'),
-  ).toHaveLength(6)
+  // Accounting's 65 always- and usually-asked questions, less the two drilled
+  await screen.findByRole('list', { name: 'Your list' })
+  expect(shownCount()).toBe(63)
   await user.click(
     within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', {
       name: 'Progress',
@@ -868,7 +882,7 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
     within(screen.getByRole('region', { name: 'By topic' }))
       .getByRole('button', { name: 'Brainteasers' })
       .closest('li'),
-  ).toHaveTextContent('0 of 8 always asked')
+  ).toHaveTextContent('0 of 48 practiced')
   expect(localStorage.getItem('role')).toBe('Sales & Trading')
 
   // No "next 3 things" for now
@@ -1067,10 +1081,31 @@ test('All questions puts the topics in order of how much they matter for the rol
     'true',
   )
   expect(main().queryByRole('button', { name: 'Core topics only' })).not.toBeInTheDocument()
-  expect(main().queryByRole('button', { name: /^Frequency/ })).not.toBeInTheDocument()
 
   await user.selectOptions(main().getByRole('combobox', { name: 'Role' }), 'Sales & Trading')
   expect(tabs()[0]).toHaveTextContent('Corporate Finance / Markets')
+})
+
+test('All questions filters by how often a question is asked for the role', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions?topic=valuation')
+  render(<App />)
+  await screen.findByRole('button', { name: /^VAL-1\D/ })
+  const all = shownCount()
+  await pick(user, 'Frequency', 'Always asked')
+  expect(window.location.search).toBe('?topic=valuation&tier=always')
+  // Valuation's 5 always-asked questions for Investment Banking
+  expect(shownCount()).toBe(5)
+  expect(shownCount()).toBeLessThan(all)
+  expect(main().getByRole('button', { name: 'Remove Always asked' })).toBeInTheDocument()
+  // Sometimes asked is an option only at Comprehensive depth
+  await openFilters(user)
+  await user.hover(main().getByRole('menuitem', { name: /^Frequency/ }))
+  expect(
+    within(main().getByRole('menu', { name: 'Frequency' })).queryByRole('menuitemradio', {
+      name: 'Sometimes asked',
+    }),
+  ).not.toBeInTheDocument()
 })
 
 test('the Question Bank opens on your list for the role, with everything under All questions', async () => {
@@ -1092,7 +1127,7 @@ test('the Question Bank opens on your list for the role, with everything under A
   expect(rows.every((r) => r.textContent!.startsWith('ACC-'))).toBe(true)
   expect(main().queryByRole('heading', { name: 'Accounting' })).not.toBeInTheDocument()
   expect(rows[0].closest('li')).toHaveTextContent(/^ACC-1\s*Walk me through.*Always asked/)
-  expect(rows[1].closest('li')).toHaveTextContent(/^ACC-2\s*Walk me through.*Frequently asked/)
+  expect(rows[1].closest('li')).toHaveTextContent(/^ACC-2\s*Walk me through.*Usually asked/)
   expect(main().queryByRole('group', { name: /: Always asked$/ })).not.toBeInTheDocument()
 
   // A question opened from the list steps through the list
@@ -1119,11 +1154,11 @@ test('the Question Bank opens on your list for the role, with everything under A
   ).toHaveLength(50)
   expect(main().getByRole('button', { name: 'Page 2' })).toBeInTheDocument()
   await pick(user, 'Frequency', 'Always asked')
-  expect(shownCount()).toBe(47)
+  expect(shownCount()).toBe(28)
   expect(shownCount()).toBeLessThan(everything)
-  expect(window.location.search).toBe('?list=yours&topic=all&tier=must-know')
+  expect(window.location.search).toBe('?list=yours&topic=all&tier=always')
   expect(
-    within(main().getByRole('list', { name: 'Your list' })).queryByText('Frequently asked'),
+    within(main().getByRole('list', { name: 'Your list' })).queryByText('Usually asked'),
   ).not.toBeInTheDocument()
   await openFilters(user)
   expect(main().getByRole('menuitem', { name: /^Difficulty/ })).toBeInTheDocument()
@@ -1131,13 +1166,26 @@ test('the Question Bank opens on your list for the role, with everything under A
 
   // The role decides the list
   await user.selectOptions(main().getByRole('combobox', { name: 'Role' }), 'Corporate FP&A')
-  expect(shownCount()).toBe(44)
+  expect(shownCount()).toBe(19)
 
-  // All questions is the whole bank, by topic, without the Frequency filter
+  // All questions is the whole bank, by topic, keeping the filters
   await user.click(screen.getByRole('tab', { name: 'All questions' }))
-  expect(window.location.search).toBe('?topic=accounting')
+  expect(window.location.search).toBe('?topic=accounting&tier=always')
   await openFilters(user)
-  expect(main().queryByRole('menuitem', { name: /^Frequency/ })).not.toBeInTheDocument()
+  expect(main().getByRole('menuitem', { name: /^Frequency/ })).toBeInTheDocument()
+})
+
+test('Comprehensive depth adds the sometimes-asked questions to your list', async () => {
+  const user = userEvent.setup()
+  setDepth('comprehensive')
+  window.history.replaceState(null, '', '/questions?list=yours&topic=all')
+  render(<App />)
+  await screen.findByRole('list', { name: 'Your list' })
+  // 28 always-, 287 usually- and 1,319 sometimes-asked for Investment Banking
+  expect(shownCount()).toBe(1634)
+  await pick(user, 'Frequency', 'Sometimes asked')
+  expect(shownCount()).toBe(1319)
+  expect(window.location.search).toBe('?list=yours&topic=all&tier=sometimes')
 })
 
 test('topic tabs are one Tab stop, moved through with the arrow keys', async () => {

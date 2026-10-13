@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { forgetPlaces } from '@/lib/lastPlace'
-import { setRole } from '@/lib/role'
+import { setDepth, setRole } from '@/lib/role'
 import { setLearner } from '@/lib/learner'
 import { ROLES } from '@/data/curriculum'
 globalThis.ResizeObserver ??= class {
@@ -28,6 +28,7 @@ beforeEach(() => {
   sessionStorage.clear()
   forgetPlaces()
   setRole(ROLES[0])
+  setDepth('focused')
   setLearner({ name: '', declined: false })
   // No AI server in tests (tests that need one stub it): fail fast so drills use their rules.
   vi.stubGlobal('fetch', async () => ({ ok: false }))

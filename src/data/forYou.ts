@@ -23,14 +23,14 @@ export function forYouSessions(
   const status = (l: Lesson) => sessionStatus(l, progress)
   // Candidates of each kind, in order: teaches your weak spots (the most first), started and not
   // done (as each card's status shows it), then not started and teaching the most of your list: the
-  // largest share of its syllabus on the list (must-know concepts counting double), then the most.
+  // largest share of its syllabus on the list (always-asked concepts counting double), then the most.
   const weakOnes = ALL.filter((p) => weak[p.lesson.id]?.length).sort(
     (a, b) => weak[b.lesson.id].length - weak[a.lesson.id].length,
   )
   const continuing = ALL.filter((p) => status(p.lesson) === 'in-progress')
   const coverage = sessionCoverage(role)
   const points = (id: string) =>
-    2 * (coverage.get(id)?.mustKnow ?? 0) + (coverage.get(id)?.essential ?? 0)
+    2 * (coverage.get(id)?.always ?? 0) + (coverage.get(id)?.usually ?? 0)
   const share = (id: string) => points(id) / (2 * coverage.get(id)!.total)
   const listed = ALL.filter(
     (p) => coverage.has(p.lesson.id) && status(p.lesson) === 'not-started',

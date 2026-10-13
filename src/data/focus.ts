@@ -2,6 +2,7 @@ import { CHAPTERS, type Chapter } from './curriculum'
 import type { PointResult } from './drill'
 import type { Attempt, DrillRecord } from './progress'
 import { TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
+import { syllabusFor } from './syllabus'
 
 // Focus Areas: what to work on, worked out from drill results.
 //
@@ -151,6 +152,31 @@ function latestStudy(
     for (const [id, r] of Object.entries(concepts))
       if (!latest[id] || r.at > latest[id].at) latest[id] = r
   return latest
+}
+
+// How many of a topic's concepts (its study sessions' syllabi) the student understands, for
+// Progress's topic rows. A concept counts once a study session's quick check marked it understood
+// (and nothing has been missed since), or once drills have covered it with no misses open. Either
+// kind of practice moves it.
+export function conceptsUnderstood(
+  // One study session or several (a whole topic): concepts taught in more than one count once
+  lessonId: string | readonly string[],
+  drills: Record<string, DrillRecord>,
+  sessions: Record<string, Record<string, { status: 'understood' | 'shaky'; at: number }>>,
+) {
+  const study = latestStudy(sessions)
+  const ids = [
+    ...new Set(
+      (typeof lessonId === 'string' ? [lessonId] : lessonId).flatMap((l) =>
+        syllabusFor(l).map((i) => i.id),
+      ),
+    ),
+  ]
+  const understood = ids.filter((id) => {
+    const s = conceptState(id, drills, study[id])
+    return s.learned || (s.drilledIn > 0 && !s.missedIn.length && !s.shaky)
+  }).length
+  return { understood, total: ids.length }
 }
 
 // The concepts an attempt fell short on (all of them when it had to be taught).

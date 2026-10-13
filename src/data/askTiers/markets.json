@@ -1,0 +1,4259 @@
+{
+  "MKT-1": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Core leveraged finance distinction for debt-focused roles."
+  },
+  "MKT-56": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Basic credit quality split, asked in banking and credit trading."
+  },
+  "MKT-57": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Seniority versus pricing logic, common in PE and restructuring."
+  },
+  "MKT-58": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Mezzanine comes up when discussing LBO capital structures."
+  },
+  "MKT-225": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Holdco versus opco claims matter most in restructuring."
+  },
+  "MKT-114": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Loan tranche detail mostly relevant to sponsor financing."
+  },
+  "MKT-115": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "PIK shows up in LBO and distressed structure discussions."
+  },
+  "MKT-40": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "An LBO financing choice that sponsors and credit desks discuss."
+  },
+  "MKT-307": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Private credit trend question; fair game in debt-heavy roles."
+  },
+  "MKT-190": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Recoveries by seniority are central to restructuring work."
+  },
+  "MKT-226": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Lien versus unsecured claims matter to restructuring and credit investors."
+  },
+  "MKT-308": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Core restructuring concept, also tested through waterfall questions."
+  },
+  "MKT-191": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Rating migration trivia; occasional in credit-focused interviews."
+  },
+  "MKT-116": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Private credit growth is a live topic for sponsors."
+  },
+  "MKT-309": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A sponsor financing structure that leveraged finance roles may probe."
+  },
+  "MKT-59": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Investor base detail; occasional in leveraged finance interviews."
+  },
+  "MKT-2": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "A basic bond distinction asked mainly in rates and credit roles."
+  },
+  "MKT-3": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "always"
+    },
+    "why": "Price and yield moving inversely is a fixed income staple."
+  },
+  "MKT-60": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Distressed bonds are quoted by yield, so Restructuring asks it."
+  },
+  "MKT-4": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Premium versus discount is a standard bond pricing follow-up."
+  },
+  "MKT-41": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Simple bond pricing math is common on trading desks."
+  },
+  "MKT-117": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A basic bond yield measure, asked in credit and fund screens."
+  },
+  "MKT-118": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Callable bond yields come up in credit discussions."
+  },
+  "MKT-61": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Fixed versus floating is fair game across roles."
+  },
+  "MKT-227": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "OID matters for loan pricing in leveraged finance."
+  },
+  "MKT-62": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Credit spreads are core to credit trading and distressed."
+  },
+  "MKT-228": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Floating rate appeal is a rates view follow-up."
+  },
+  "MKT-229": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A standard floating rate loan term for credit roles."
+  },
+  "MKT-310": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Mental YTM estimate tests bond intuition on trading desks."
+  },
+  "MKT-63": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Zero-coupon pricing is a common trading desk question."
+  },
+  "MKT-311": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Accrued interest detail asked only on fixed income desks."
+  },
+  "MKT-230": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Pull to par is a deeper bond intuition check."
+  },
+  "MKT-5": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "always"
+    },
+    "why": "Duration is the core rate risk measure in trading interviews."
+  },
+  "MKT-119": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A bond math follow-up for rates candidates after duration."
+  },
+  "MKT-42": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Duration price math is routinely tested in S&T."
+  },
+  "MKT-64": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Convexity is the usual follow-up to duration."
+  },
+  "MKT-231": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Deeper convexity follow-up for rates-focused candidates."
+  },
+  "MKT-120": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Coupon and duration intuition is a classic trading question."
+  },
+  "MKT-192": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Zero duration equals maturity; a quick trading desk check."
+  },
+  "MKT-232": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Duration drivers come up in deeper rates interviews."
+  },
+  "MKT-312": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Negative convexity applies to MBS and callables; niche."
+  },
+  "MKT-313": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Duration plus convexity math for technical rates desks."
+  },
+  "MKT-233": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "DV01 is how trading desks quote rate risk."
+  },
+  "MKT-234": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Floater duration is a common trick question on desks."
+  },
+  "MKT-314": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Hand duration calculation is rare outside technical rates desks."
+  },
+  "MKT-193": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Why duration matters is a fair rates context question."
+  },
+  "MKT-315": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Duration limitations are a deeper rates follow-up."
+  },
+  "MKT-6": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Revolvers appear in every LBO and liquidity discussion."
+  },
+  "MKT-65": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Commitment fee is a minor revolver detail."
+  },
+  "MKT-43": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "The revolver plug is a standard LBO modeling question."
+  },
+  "MKT-121": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Debt paydown mechanics matter in LBO modeling."
+  },
+  "MKT-194": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Bullet maturity is a simple term most roles may hear."
+  },
+  "MKT-122": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Call protection is a common high yield terms question."
+  },
+  "MKT-235": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Make-whole calls are a fair bond terms follow-up."
+  },
+  "MKT-236": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Loan call protection that leveraged finance roles may probe."
+  },
+  "MKT-66": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Prepayability is a key loan versus bond difference."
+  },
+  "MKT-316": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Maturity walls are central to restructuring and treasury work."
+  },
+  "MKT-237": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Borrowing base lending matters most in distressed situations."
+  },
+  "MKT-317": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Revolver draws signal distress; a restructuring favorite."
+  },
+  "MKT-123": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Cash sweeps are a standard LBO debt mechanic."
+  },
+  "MKT-318": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A loan market transaction leveraged finance roles may probe."
+  },
+  "MKT-238": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Amend-and-extend is a core liability management tool."
+  },
+  "MKT-319": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A high yield bond term that leveraged finance roles may probe."
+  },
+  "MKT-7": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Why covenants exist is the standard debt terms opener."
+  },
+  "MKT-8": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Maintenance versus incurrence is the classic covenant follow-up."
+  },
+  "MKT-67": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Covenant vocabulary; a follow-up to the main covenant questions."
+  },
+  "MKT-124": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Leverage and coverage tests are core credit knowledge."
+  },
+  "MKT-125": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Cov-lite is a widely discussed credit market trend."
+  },
+  "MKT-126": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Covenant breach consequences are central to restructuring."
+  },
+  "MKT-127": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Equity cures are a sponsor-side covenant detail."
+  },
+  "MKT-128": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Quick covenant cushion math is common in restructuring."
+  },
+  "MKT-320": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Credit agreement definitions matter to lenders, sponsors and bankers."
+  },
+  "MKT-239": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A specific covenant that credit roles may probe."
+  },
+  "MKT-321": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Unrestricted subsidiaries matter in liability management fights."
+  },
+  "MKT-195": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A covenant follow-up comparing bond and loan packages."
+  },
+  "MKT-240": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A revolver covenant structure leveraged finance roles may probe."
+  },
+  "MKT-322": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Covenant tradeoffs are a deeper structuring question."
+  },
+  "MKT-241": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Lien covenants are a technical credit document detail."
+  },
+  "MKT-323": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Change of control puts matter in M&A financing."
+  },
+  "MKT-9": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Bridge loans come up in acquisition financing discussions."
+  },
+  "MKT-129": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Bridge commitments are an M&A financing follow-up."
+  },
+  "MKT-68": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Commitment letters are a leveraged finance process detail."
+  },
+  "MKT-130": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Staple financing is a sell-side M&A detail."
+  },
+  "MKT-242": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Market flex is a niche leveraged finance term."
+  },
+  "MKT-324": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Bridge pricing mechanics matter mainly to leveraged finance bankers."
+  },
+  "MKT-69": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Commercial paper is short-term funding trivia for most roles."
+  },
+  "MKT-243": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "CP backstop detail is mostly treasury and money markets."
+  },
+  "MKT-244": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Regulatory trivia only money market desks might ask."
+  },
+  "MKT-325": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Certain funds is a niche acquisition financing term."
+  },
+  "MKT-245": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Bridge fee detail mainly for leveraged finance bankers."
+  },
+  "MKT-196": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Historical financing letter distinction; rarely asked today."
+  },
+  "MKT-326": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Underwriting risk on commitments is a leveraged finance follow-up."
+  },
+  "MKT-70": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Bridge takeout is the natural follow-up to bridge loans."
+  },
+  "MKT-131": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Underwriting risk in syndication is a fair banking question."
+  },
+  "MKT-197": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "CP issuer eligibility is niche money markets trivia."
+  },
+  "MKT-10": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Basic valuation term that occasionally appears outside VC."
+  },
+  "MKT-11": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Simple ownership math occasionally used as a warm-up."
+  },
+  "MKT-71": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Venture stages are niche outside growth-focused investing."
+  },
+  "MKT-44": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Relevant only to growth-focused private equity interviews."
+  },
+  "MKT-132": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Dilution math is an occasional quick brain teaser."
+  },
+  "MKT-133": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Venture term sheet nuance; niche for these roles."
+  },
+  "MKT-134": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Early-stage valuation occasionally comes up for growth investors."
+  },
+  "MKT-327": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "VC method math is niche outside venture roles."
+  },
+  "MKT-72": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Startup financing instruments are niche for these roles."
+  },
+  "MKT-246": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Detailed note conversion math is rare outside venture."
+  },
+  "MKT-73": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Down rounds come up in market commentary discussions."
+  },
+  "MKT-328": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Founder valuation tradeoffs are niche for these roles."
+  },
+  "MKT-198": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Growth equity structure matters only for growth investors."
+  },
+  "MKT-199": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Primary versus secondary in private rounds is a niche detail."
+  },
+  "MKT-329": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Fully diluted venture math is niche outside VC."
+  },
+  "MKT-135": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Growth metrics matter to growth investors and some analysts."
+  },
+  "MKT-200": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Venture debt is a niche financing topic."
+  },
+  "MKT-247": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Venture return dynamics are niche for these roles."
+  },
+  "MKT-330": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "SAFE variants are highly niche venture detail."
+  },
+  "MKT-12": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Preferred stock in venture is niche for these roles."
+  },
+  "MKT-13": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Liquidation preferences can matter in waterfalls and exits."
+  },
+  "MKT-45": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Preference math is niche outside growth investing."
+  },
+  "MKT-136": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Anti-dilution terms are a niche venture topic."
+  },
+  "MKT-331": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Detailed anti-dilution math is rare outside venture."
+  },
+  "MKT-248": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Participation caps are niche venture term sheet detail."
+  },
+  "MKT-74": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Pro rata rights are niche venture terms."
+  },
+  "MKT-137": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Drag and tag rights occasionally arise in PE deals."
+  },
+  "MKT-138": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Protective provisions are niche venture terms."
+  },
+  "MKT-201": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Startup board structure is niche for these roles."
+  },
+  "MKT-249": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Redemption rights are niche venture terms."
+  },
+  "MKT-332": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Preferred seniority structures are niche venture detail."
+  },
+  "MKT-139": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Conversion threshold math is niche outside venture."
+  },
+  "MKT-75": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Founder vesting is niche for these roles."
+  },
+  "MKT-250": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Acceleration triggers are niche venture terms."
+  },
+  "MKT-333": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Common versus preferred pricing is niche venture detail."
+  },
+  "MKT-251": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Preferred dividend terms appear in capital structure discussions."
+  },
+  "MKT-334": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Pay-to-play is niche venture term sheet detail."
+  },
+  "MKT-202": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Term sheet basics are niche for these roles."
+  },
+  "MKT-14": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "The IPO walk-through is the canonical ECM banking question."
+  },
+  "MKT-76": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Pros and cons of going public is a common banking question."
+  },
+  "MKT-140": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Syndicate roles are an ECM process detail."
+  },
+  "MKT-77": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "S-1 contents matter to ECM bankers and research analysts."
+  },
+  "MKT-141": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Roadshow and bookbuilding are an IPO process follow-up."
+  },
+  "MKT-46": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A standard ECM question in banking; occasional for equity research."
+  },
+  "MKT-15": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Lockups and overhang are a quick ECM detail."
+  },
+  "MKT-142": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "The greenshoe is a standard ECM follow-up in banking."
+  },
+  "MKT-335": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Stabilization mechanics are a deeper ECM follow-up."
+  },
+  "MKT-203": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Underwriting commitment types are an ECM detail."
+  },
+  "MKT-47": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "IPO pricing is a standard follow-up to the IPO walk-through."
+  },
+  "MKT-204": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Quiet period matters to ECM bankers and research."
+  },
+  "MKT-205": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Primary versus secondary shares is a standard IPO detail."
+  },
+  "MKT-336": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Dual-class structures are an occasional governance question."
+  },
+  "MKT-252": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "SEC review is a narrow ECM process detail."
+  },
+  "MKT-337": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Pricing tension is a judgment question for ECM roles."
+  },
+  "MKT-253": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Allocation is an ECM and equity sales detail."
+  },
+  "MKT-206": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Money left on the table pairs with the IPO pop question."
+  },
+  "MKT-338": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Pulled IPOs come up in market commentary discussions."
+  },
+  "MKT-78": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Follow-ons and dilution are a fair equity offering question."
+  },
+  "MKT-79": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Direct listings are a common IPO alternative question."
+  },
+  "MKT-48": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "SPACs are a familiar IPO alternative question."
+  },
+  "MKT-143": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "PIPEs come up in growth, SPAC, and rescue financings."
+  },
+  "MKT-144": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Offering formats are an ECM and equity sales detail."
+  },
+  "MKT-207": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Private placements are a general capital raising term."
+  },
+  "MKT-80": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Follow-on discounts are a standard ECM follow-up."
+  },
+  "MKT-339": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "SPAC cost and dilution is a common critique question."
+  },
+  "MKT-254": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Rights offerings appear in ECM and restructuring exits."
+  },
+  "MKT-255": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "ATM programs are a niche equity issuance method."
+  },
+  "MKT-186": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A capital raising choice common in banking interviews."
+  },
+  "MKT-145": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "An ECM question; occasional for equity analysts."
+  },
+  "MKT-208": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Shelf registration is a narrow ECM process detail."
+  },
+  "MKT-146": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Block trades matter to ECM and equity trading desks."
+  },
+  "MKT-256": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Direct listing tradeoffs are a deeper follow-up."
+  },
+  "MKT-257": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "CMPOs are a niche ECM offering format."
+  },
+  "MKT-340": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Capital raising choice is a common banking judgment question."
+  },
+  "MKT-147": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Quick dilution math occasionally used as a warm-up."
+  },
+  "MKT-51": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Equity desks often ask for a stock pitch as a trade idea."
+  },
+  "MKT-21": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A reflective follow-up on what separates good pitches."
+  },
+  "MKT-87": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Idea generation is a standard follow-up to the pitch."
+  },
+  "MKT-88": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Every pitch is pressed on its catalyst."
+  },
+  "MKT-158": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A buy-side pitch staple; S&T asks what is priced in instead."
+  },
+  "MKT-159": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "The standard follow-up to a stock pitch for banking, PE and buy-side."
+  },
+  "MKT-52": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "The bear case question follows nearly every stock pitch."
+  },
+  "MKT-160": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Exit discipline is a common fund follow-up on the pitch."
+  },
+  "MKT-350": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Sizing is a standard follow-up at multi-manager funds."
+  },
+  "MKT-214": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A general business analysis question, fair game anywhere."
+  },
+  "MKT-266": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A buy-side pitch staple tied to the stock pitch."
+  },
+  "MKT-187": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "The classic challenge to any pitch at a fund."
+  },
+  "MKT-267": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Short pitches are asked at long/short funds."
+  },
+  "MKT-215": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Management quality comes up in deeper pitch discussions."
+  },
+  "MKT-268": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Thesis monitoring is a deeper pitch follow-up."
+  },
+  "MKT-269": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Cash flow focus can come up in a pitch discussion."
+  },
+  "MKT-161": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Scenario framing is expected in a fund pitch."
+  },
+  "MKT-270": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A case-style prompt some funds use."
+  },
+  "MKT-22": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Basic fund knowledge asked of hedge fund candidates."
+  },
+  "MKT-23": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Long/short is the core strategy for equity funds."
+  },
+  "MKT-162": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A follow-up on long/short fund construction."
+  },
+  "MKT-163": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Merger arb comes up at event-driven funds and M&A desks."
+  },
+  "MKT-164": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "The standard follow-up on merger arb."
+  },
+  "MKT-89": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Activism comes up as general market awareness."
+  },
+  "MKT-216": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Strategy knowledge for funds, a fair question."
+  },
+  "MKT-217": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Quant strategy knowledge at some funds and desks."
+  },
+  "MKT-271": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Quant strategy question at some funds."
+  },
+  "MKT-90": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Event-driven overlaps with restructuring and special situations."
+  },
+  "MKT-165": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Exposure terms are basic hedge fund vocabulary."
+  },
+  "MKT-91": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Fee structure is basic industry knowledge."
+  },
+  "MKT-351": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Niche strategy question for convert funds and desks."
+  },
+  "MKT-352": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A technical merger arb follow-up."
+  },
+  "MKT-24": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Funds ask which strategies interest you."
+  },
+  "MKT-272": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Industry structure question for fund candidates."
+  },
+  "MKT-273": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Context on distressed investors, asked mainly in buy-side credit."
+  },
+  "MKT-353": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Niche credit strategy question."
+  },
+  "MKT-92": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Portfolio theory basics for investing roles."
+  },
+  "MKT-25": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A buy-side risk metric question, rarely asked outside funds."
+  },
+  "MKT-274": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A follow-up on the Sharpe ratio."
+  },
+  "MKT-93": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Basic portfolio concept, occasionally asked."
+  },
+  "MKT-26": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A textbook buy-side theory question; the practical version is MKT-53."
+  },
+  "MKT-53": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "The natural follow-up to market efficiency."
+  },
+  "MKT-94": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Beta and CAPM come up across valuation interviews."
+  },
+  "MKT-166": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Alpha calculation is asked at some funds."
+  },
+  "MKT-275": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Deeper portfolio theory, rarely asked."
+  },
+  "MKT-354": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A technical portfolio math question."
+  },
+  "MKT-276": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Performance metrics asked at some funds."
+  },
+  "MKT-95": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Drawdown is a common fund risk metric."
+  },
+  "MKT-355": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A conceptual Sharpe ratio follow-up."
+  },
+  "MKT-277": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Behavioral finance comes up occasionally."
+  },
+  "MKT-278": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Manager evaluation is a fund-side question."
+  },
+  "MKT-356": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Factor models come up at quant-leaning funds."
+  },
+  "MKT-357": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A deeper risk question at funds."
+  },
+  "MKT-27": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Short selling mechanics are basic at long/short funds."
+  },
+  "MKT-28": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Short risks follow the mechanics question."
+  },
+  "MKT-96": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Short squeezes are common market awareness."
+  },
+  "MKT-279": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Borrow mechanics come up at long/short funds."
+  },
+  "MKT-167": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A distinction asked at long/short funds."
+  },
+  "MKT-168": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Funds ask what makes a good short."
+  },
+  "MKT-280": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A conceptual short-selling follow-up."
+  },
+  "MKT-97": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Short interest metrics are fund vocabulary."
+  },
+  "MKT-218": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A technical short-selling detail."
+  },
+  "MKT-98": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Special situations overlap with event-driven work."
+  },
+  "MKT-169": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Spin-off opportunities come up at event-driven funds."
+  },
+  "MKT-358": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Post-reorg equity is relevant to distressed investors."
+  },
+  "MKT-359": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Niche special situations question."
+  },
+  "MKT-281": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A simple short P&L calculation."
+  },
+  "MKT-282": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Index events come up at funds and trading desks."
+  },
+  "MKT-360": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Short-selling mechanics at a deeper level."
+  },
+  "MKT-361": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Forensic accounting for short ideas."
+  },
+  "MKT-29": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Value investing basics are common at fundamental funds."
+  },
+  "MKT-30": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A core value investing concept."
+  },
+  "MKT-99": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Moats come up in most fundamental pitch discussions."
+  },
+  "MKT-170": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Value traps are a standard value investing question."
+  },
+  "MKT-188": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "The follow-up to the value trap question."
+  },
+  "MKT-283": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A value investing philosophy question."
+  },
+  "MKT-284": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Intrinsic value estimation, often framed as DCF."
+  },
+  "MKT-100": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Investing style question at funds."
+  },
+  "MKT-171": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Multiples nuance, asked occasionally."
+  },
+  "MKT-285": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "ROIC and moats come up at quality-focused funds."
+  },
+  "MKT-362": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Buffett terminology, rarely asked."
+  },
+  "MKT-363": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Niche value investing concept."
+  },
+  "MKT-172": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Sell discipline at value funds."
+  },
+  "MKT-286": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A portfolio management judgment question."
+  },
+  "MKT-287": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Investing style question at some funds."
+  },
+  "MKT-364": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A moat follow-up at fundamental funds."
+  },
+  "MKT-365": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A philosophy question at value funds."
+  },
+  "MKT-16": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Fed basics are a standard macro question in trading."
+  },
+  "MKT-17": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Fed funds rate is basic rates vocabulary."
+  },
+  "MKT-81": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "FOMC structure is occasional trivia."
+  },
+  "MKT-148": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Fed operating mechanics come up on rates desks."
+  },
+  "MKT-18": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "QE is a standard macro question."
+  },
+  "MKT-149": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A deeper QE follow-up."
+  },
+  "MKT-150": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "The counterpart to QE, asked on rates desks."
+  },
+  "MKT-258": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Fed tool detail, occasionally asked."
+  },
+  "MKT-49": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Rate transmission is a standard macro question."
+  },
+  "MKT-341": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Technical monetary policy, rarely asked."
+  },
+  "MKT-82": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Inflation target rationale comes up occasionally."
+  },
+  "MKT-151": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Rate moves drive deal and financing activity for bankers and sponsors."
+  },
+  "MKT-152": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Fed communication tool, sometimes asked on desks."
+  },
+  "MKT-342": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A rates curve puzzle for markets roles."
+  },
+  "MKT-153": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Rates and valuations is a common markets follow-up in banking and PE."
+  },
+  "MKT-259": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Fed communication detail, occasionally asked."
+  },
+  "MKT-343": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Policy question, rarely asked."
+  },
+  "MKT-209": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Banking system plumbing, occasionally asked."
+  },
+  "MKT-260": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Rates and the dollar come up often in S&T macro questions."
+  },
+  "MKT-344": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Rates theory, asked at macro-focused desks."
+  },
+  "MKT-83": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Basic macro distinction asked in trading."
+  },
+  "MKT-84": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "always"
+    },
+    "why": "Buy-side interviewers often ask for a rate and macro view."
+  },
+  "MKT-345": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Fed role question, rarely asked."
+  },
+  "MKT-19": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "The yield curve is core macro knowledge for traders."
+  },
+  "MKT-20": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Inversion is the standard yield curve follow-up."
+  },
+  "MKT-154": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A rates follow-up that overlaps why the curve slopes upward."
+  },
+  "MKT-85": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Upward slope rationale is a basic rates question."
+  },
+  "MKT-50": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Inflation measures come up in macro discussion."
+  },
+  "MKT-155": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Inflation fighting is a standard macro question."
+  },
+  "MKT-261": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Curve moves are rates desk vocabulary."
+  },
+  "MKT-156": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Real versus nominal is basic rates knowledge."
+  },
+  "MKT-262": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Inflation-linked bonds come up on rates desks."
+  },
+  "MKT-346": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A current-events curve question."
+  },
+  "MKT-86": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Basic inflation economics."
+  },
+  "MKT-210": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "2s10s is standard rates vocabulary."
+  },
+  "MKT-347": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A rates curve puzzle for markets roles."
+  },
+  "MKT-263": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Inflation effect on securities, occasional question."
+  },
+  "MKT-211": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Macro vocabulary, occasionally asked."
+  },
+  "MKT-264": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Banks and the curve, occasionally asked."
+  },
+  "MKT-348": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Technical rates concept."
+  },
+  "MKT-265": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Macro policy question, occasionally asked."
+  },
+  "MKT-212": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Basic macro economics question."
+  },
+  "MKT-349": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A quick forward rate calculation on rates desks."
+  },
+  "MKT-157": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Relevant to DCM bankers only."
+  },
+  "MKT-213": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Inflation indicators for macro-focused desks."
+  },
+  "MKT-31": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "S&T candidates must explain what the division does."
+  },
+  "MKT-32": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "A standard question for S&T candidates choosing a seat."
+  },
+  "MKT-101": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Trading model distinctions on markets desks."
+  },
+  "MKT-33": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Bid-ask is a basic market-making question."
+  },
+  "MKT-102": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Order types are basic trading knowledge."
+  },
+  "MKT-288": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Market structure detail for equity desks."
+  },
+  "MKT-289": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Market structure question for equity desks."
+  },
+  "MKT-366": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "ETF mechanics come up on equity and ETF desks."
+  },
+  "MKT-173": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Index construction comes up occasionally."
+  },
+  "MKT-219": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Basic product knowledge."
+  },
+  "MKT-290": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Regulation question for trading desks."
+  },
+  "MKT-291": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Execution algorithms on equity desks."
+  },
+  "MKT-367": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A risk-pricing question on cash equity desks."
+  },
+  "MKT-220": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Liquidity is basic markets vocabulary."
+  },
+  "MKT-54": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "always"
+    },
+    "why": "The defining S&T question."
+  },
+  "MKT-34": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "always"
+    },
+    "why": "Almost every buy-side screen asks for your view of the markets."
+  },
+  "MKT-368": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Market structure debate on equity desks."
+  },
+  "MKT-103": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Product area basics for S&T candidates."
+  },
+  "MKT-292": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Desk economics question."
+  },
+  "MKT-35": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Calls and puts are the opening options question."
+  },
+  "MKT-104": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Option payoff math is a common desk question."
+  },
+  "MKT-36": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Option pricing drivers are core desk knowledge."
+  },
+  "MKT-105": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "An options follow-up on value components."
+  },
+  "MKT-55": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Put-call parity is asked at technical desks."
+  },
+  "MKT-174": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Volatility distinctions on derivatives desks."
+  },
+  "MKT-37": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Delta is the first Greek every desk asks."
+  },
+  "MKT-175": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Gamma is the standard follow-up after delta."
+  },
+  "MKT-106": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Theta comes up with the other Greeks."
+  },
+  "MKT-176": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Vega comes up with the other Greeks."
+  },
+  "MKT-189": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Delta hedging is a common derivatives desk question."
+  },
+  "MKT-177": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A basic options strategy question."
+  },
+  "MKT-107": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Basic options strategies."
+  },
+  "MKT-369": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Skew is asked on equity derivatives desks."
+  },
+  "MKT-293": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A classic options theory question."
+  },
+  "MKT-294": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Rho and option pricing, occasionally asked."
+  },
+  "MKT-295": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Greeks dynamics on derivatives desks."
+  },
+  "MKT-370": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Gamma positioning on derivatives desks."
+  },
+  "MKT-296": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A quick spread payoff calculation."
+  },
+  "MKT-221": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Moneyness is basic options vocabulary."
+  },
+  "MKT-38": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Forwards versus futures is a standard derivatives question."
+  },
+  "MKT-178": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Futures margin mechanics."
+  },
+  "MKT-108": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Clearing role, occasionally asked."
+  },
+  "MKT-179": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Forward pricing on technical desks."
+  },
+  "MKT-180": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Commodity curve terms on commodity desks."
+  },
+  "MKT-109": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Swaps are core rates products."
+  },
+  "MKT-297": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Swap use cases relevant to corporates and desks."
+  },
+  "MKT-110": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "CDS are core credit products."
+  },
+  "MKT-298": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A CDS payoff calculation on credit desks."
+  },
+  "MKT-299": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "A textbook hedging example."
+  },
+  "MKT-300": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Basis risk in hedging."
+  },
+  "MKT-301": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Counterparty risk in OTC markets."
+  },
+  "MKT-111": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Futures mechanics follow-up."
+  },
+  "MKT-371": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "FX forwards on currency desks and treasury roles."
+  },
+  "MKT-372": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Swap valuation on rates desks."
+  },
+  "MKT-222": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Settlement mechanics, occasionally asked."
+  },
+  "MKT-373": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Niche credit trading concept."
+  },
+  "MKT-302": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "DV01 on rates desks."
+  },
+  "MKT-303": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Beta hedging calculation for funds and desks."
+  },
+  "MKT-39": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Securitization basics on structured products desks."
+  },
+  "MKT-112": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Securitization rationale, asked on structured desks."
+  },
+  "MKT-181": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "SPV basics for structured products."
+  },
+  "MKT-113": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "MBS basics for securitized products desks."
+  },
+  "MKT-182": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Negative convexity is a classic MBS question."
+  },
+  "MKT-304": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "MBS structure detail."
+  },
+  "MKT-223": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "ABS basics for structured desks."
+  },
+  "MKT-183": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "CLOs matter to leveraged credit and PE financing."
+  },
+  "MKT-184": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Tranche waterfall on structured desks."
+  },
+  "MKT-305": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Structuring detail."
+  },
+  "MKT-185": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Crisis history, occasionally asked."
+  },
+  "MKT-374": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Niche structured credit question."
+  },
+  "MKT-306": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "MBS risk detail."
+  },
+  "MKT-375": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Niche MBS products."
+  },
+  "MKT-376": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "CLO structure detail."
+  },
+  "MKT-377": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Prepayment math for MBS desks."
+  },
+  "MKT-378": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Tranche correlation on structured desks."
+  },
+  "MKT-224": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Investor base for securitizations."
+  },
+  "MKT-379": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Open-ended investing question that tests judgment on buy-side screens."
+  },
+  "MKT-380": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Core macro question for FX desks and macro funds."
+  },
+  "MKT-381": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Options desks and quant screens probe pricing intuition."
+  },
+  "MKT-382": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "Basic derivatives comparison asked on desks and in treasury."
+  },
+  "MKT-383": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "always"
+    },
+    "why": "Trading desks expect key market levels cold."
+  },
+  "MKT-384": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
+    },
+    "why": "Spread conventions are core for credit desks and DCM."
+  },
+  "MKT-385": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "usually"
+    },
+    "why": "DCM and credit sales staple on how new bonds get priced."
+  },
+  "MKT-386": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "ECM market-awareness question common in banking interviews."
+  },
+  "MKT-387": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Sponsors and lev fin teams expect a view on credit markets."
+  }
+}

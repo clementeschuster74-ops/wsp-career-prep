@@ -3,14 +3,14 @@ import { conceptsOf, focusAreas } from './focus'
 import { pickWording } from './drill'
 import { lastScore, newConversation, type DrillRecord, type MockInterview } from './progress'
 import { questionByNumber, TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
-import { tierOf, type Tier } from './relevance'
+import { askTierOf, tierOf, type AskTier } from './relevance'
 
 // Mock interviews: what an interview is on, how hard and how long, and which questions it asks.
 //
 // A setup is four choices (role comes from the app's role setting): the mix (a full interview,
 // technical only, or behavioral only, optionally narrowed to topics), a source (everything, or the
 // student's own lists: what needs work, starred, not tried yet), difficulty, and length. Questions
-// come from the role's list (see data/relevance), must-know ones most often, so an interview tests
+// come from the role's list (see data/relevance), always-asked ones most often, so an interview tests
 // what the Question Bank and Report Card point to. A source or topic that runs short tops up with
 // list questions first, then the rest of the bank.
 
@@ -86,7 +86,7 @@ export const DIFFICULTIES: Record<Difficulty, { label: string; detail: string }>
 export const SOURCES: Record<Source, { label: string; detail: string; empty: string }> = {
   all: {
     label: 'Your list',
-    detail: 'The always- and frequently-asked questions for your role',
+    detail: 'The always- and usually-asked questions for your role',
     empty: '',
   },
   'needs-work': {
@@ -106,8 +106,11 @@ export const SOURCES: Record<Source, { label: string; detail: string; empty: str
   },
 }
 
-// Must-know questions come up most; questions off the list only when a pool runs short.
-const TIER_WEIGHT: Record<Tier, number> = { 'must-know': 3, essential: 1.5, other: 0.2 }
+// How often each question is asked for the role decides how often it comes up: always-asked most,
+// sometimes-asked only now and then, never-asked not at all while anything else is left. A source
+// like Your list is the role's list at Focused depth (always + usually), whatever the student's.
+const TIER_WEIGHT: Record<AskTier, number> = { always: 3, usually: 1.5, sometimes: 0.2, never: 0 }
+const listed = (role: Role, x: Question) => tierOf(role, 'focused', x) !== 'other'
 
 // The topics an interview draws from.
 function topicsFor(setup: MockSetup): readonly Chapter[] {
@@ -126,11 +129,11 @@ export function sourceQuestions(
   topics?: readonly Chapter[],
 ) {
   const all = (topics ?? CHAPTERS).flatMap((c) => TOPIC_QUESTIONS[c])
-  if (source === 'all') return all.filter((x) => tierOf(role, x) !== 'other')
+  if (source === 'all') return all.filter((x) => listed(role, x))
   if (source === 'starred') return all.filter((x) => lists.starred[x.id])
   if (source === 'not-tried')
     return all.filter(
-      (x) => tierOf(role, x) === 'must-know' && lastScore(lists.drills[x.id]) === undefined,
+      (x) => askTierOf(role, x) === 'always' && lastScore(lists.drills[x.id]) === undefined,
     )
   const weak = new Set(focusAreas(lists.drills, {}).concepts.map((c) => c.concept.id))
   return all.filter((x) => {
@@ -156,8 +159,8 @@ export function interviewPool(setup: MockSetup, role: Role, lists: Lists) {
   if (own.length >= needed) return { pool: own, toppedUp: 0, own }
   const inOwn = new Set(own.map((x) => x.id))
   const rest = topics.flatMap((c) => TOPIC_QUESTIONS[c]).filter((x) => !inOwn.has(x.id))
-  const listed = rest.filter((x) => tierOf(role, x) !== 'other')
-  const extra = own.length + listed.length >= needed ? listed : rest
+  const onList = rest.filter((x) => listed(role, x))
+  const extra = own.length + onList.length >= needed ? onList : rest
   // Picking from everything isn't a top-up of a list of your own.
   const toppedUp = setup.source === 'all' ? 0 : Math.min(extra.length, needed - own.length)
   return { pool: [...own, ...extra], toppedUp, own }
@@ -211,7 +214,7 @@ export function pickNext(opts: {
   }
   if (!candidates.length) return undefined
   const weight = (x: Question) =>
-    TIER_WEIGHT[tierOf(role, x)] * DIFFICULTY_PREF[target][x.difficulty]
+    TIER_WEIGHT[askTierOf(role, x)] * DIFFICULTY_PREF[target][x.difficulty]
   const total = candidates.reduce((n, x) => n + weight(x), 0)
   let r = random() * total
   for (const x of candidates) {

@@ -3,99 +3,97 @@ import { conceptsOf } from './focus'
 import type { ListTier } from './questionMeta'
 import { TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
 import { syllabusFor } from './syllabus'
+import type { Depth } from '@/lib/role'
 import files from 'virtual:wsp-data/tiers'
 
-// What matters for a role, in one place (docs/DATA_ARCHITECTURE.md). Each question has a tier per
-// role: must-know (you'll almost certainly be asked it), essential (likely for your role), or
-// other. A role's must-know and essential questions are "your list", which screens show first.
-//
-// Tiers live in ./tiers, one file per topic (named like the topic's URL slug), keyed by question
-// number, while they're reviewed. Topics without a file aren't tiered yet, so nothing in them is on
-// anyone's list.
+// What matters for a role, in one place (docs/DATA_ARCHITECTURE.md). Every question is rated per
+// role by how often it's asked: always, usually, sometimes or never (./askTiers, one file per topic
+// keyed by question number, each with its reason). The role's list, which screens show first, is
+// its always- and usually-asked questions; at Comprehensive depth the sometimes-asked ones join
+// them. Never-asked questions are on no list. The student picks the depth with the role (lib/role).
 
+export type AskTier = ListTier | 'never'
+// How a list shows a question at a depth: its tier, or other when it's off the list.
 export type Tier = ListTier | 'other'
 
-type TierFile = Record<string, { tiers: Partial<Record<Role, Exclude<Tier, 'other'>>> }>
+const BY_NUMBER: Record<string, { tiers: Record<Role, AskTier> }> = Object.assign(
+  {},
+  ...Object.values(files),
+)
 
-const FILE_TOPIC: Record<string, Chapter> = {
-  accounting: 'Accounting',
-  ev: 'EV / Equity Value / Capital Structure',
-  valuation: 'Valuation',
-  ma: 'M&A',
-  lbo: 'LBO / Sponsors',
-  modeling: 'Financial Modeling / Excel Logic',
-  markets: 'Corporate Finance / Markets',
-  brainteasers: 'Brainteasers',
-  industry: 'Industry / Deal Judgment',
-  behavioral: 'Behavioral / Practical Judgment',
+// A question's rating for the role. The student's own questions aren't rated.
+export const askTierOf = (role: Role, x: Question): AskTier =>
+  BY_NUMBER[x.number]?.tiers[role] ?? 'never'
+
+export function tierOf(role: Role, depth: Depth, x: Question): Tier {
+  const t = askTierOf(role, x)
+  return t === 'never' || (t === 'sometimes' && depth === 'focused') ? 'other' : t
 }
 
-const BY_NUMBER: TierFile = Object.assign({}, ...Object.values(files))
-const TIERED = new Set(Object.keys(files).map((file) => FILE_TOPIC[file]))
+export const TIER_RANK: Record<Tier, number> = { always: 0, usually: 1, sometimes: 2, other: 3 }
 
-export const isTiered = (topic: Chapter) => TIERED.has(topic)
-
-export const tierOf = (role: Role, x: Question): Tier => BY_NUMBER[x.number]?.tiers[role] ?? 'other'
-
-const TIER_RANK: Record<Tier, number> = { 'must-know': 0, essential: 1, other: 2 }
-
-// A topic's questions for the role: must-know, then essential, then the rest, each by number.
-export const topicQuestionsFor = (role: Role, topic: Chapter) =>
+// A topic's questions for the role: always, usually, (sometimes,) then the rest, each by number.
+export const topicQuestionsFor = (role: Role, depth: Depth, topic: Chapter) =>
   [...TOPIC_QUESTIONS[topic]].sort(
-    (x, y) => TIER_RANK[tierOf(role, x)] - TIER_RANK[tierOf(role, y)],
+    (x, y) => TIER_RANK[tierOf(role, depth, x)] - TIER_RANK[tierOf(role, depth, y)],
   )
 
 export type ListTopic<T extends Question = Question> = {
   topic: Chapter
-  mustKnow: T[]
-  essential: T[]
+  always: T[]
+  usually: T[]
+  // Empty at Focused depth.
+  sometimes: T[]
 }
 
-// Your list: each tiered topic in order of how much it matters for the role, must-know then
-// essential, each by number.
-export function yourList(role: Role): ListTopic[] {
+// Your list: each topic with questions on it, in order of how much the topic matters for the role.
+export function yourList(role: Role, depth: Depth): ListTopic[] {
   return chaptersFor(role)
-    .filter(isTiered)
-    .map((topic) => ({
-      topic,
-      mustKnow: TOPIC_QUESTIONS[topic].filter((x) => tierOf(role, x) === 'must-know'),
-      essential: TOPIC_QUESTIONS[topic].filter((x) => tierOf(role, x) === 'essential'),
-    }))
-    .filter((t) => t.mustKnow.length + t.essential.length > 0)
+    .map((topic) => {
+      const of = (t: Tier) => TOPIC_QUESTIONS[topic].filter((x) => tierOf(role, depth, x) === t)
+      return { topic, always: of('always'), usually: of('usually'), sometimes: of('sometimes') }
+    })
+    .filter((t) => listQuestions(t).length > 0)
 }
+
+// A list topic's questions in the order they're shown.
+export const listQuestions = <T extends Question>(t: ListTopic<T>) => [
+  ...t.always,
+  ...t.usually,
+  ...t.sometimes,
+]
 
 // The list in the order it's shown, for stepping through it question by question.
-export const yourListFlat = (role: Role) =>
-  yourList(role).flatMap((t) => [...t.mustKnow, ...t.essential])
+export const yourListFlat = (role: Role, depth: Depth) =>
+  yourList(role, depth).flatMap(listQuestions)
 
-// Concepts take their tier from the questions: a concept is must-know for the role if a must-know
-// question on the list tests it (in one of its scored key points), otherwise essential if an
-// essential one does. Concepts no list question tests are left out.
+// Concepts take their tier from the questions: a concept is always-asked for the role if an
+// always-asked question tests it (in one of its scored key points), otherwise usually-asked if a
+// usually-asked one does. Concepts no list question tests are left out.
 export function conceptTiers(role: Role) {
-  const out = new Map<string, Exclude<Tier, 'other'>>()
-  for (const x of yourListFlat(role)) {
-    const tier = tierOf(role, x)
-    for (const id of conceptsOf(x))
-      if (tier === 'must-know' || !out.has(id)) out.set(id, tier as Exclude<Tier, 'other'>)
+  const out = new Map<string, 'always' | 'usually'>()
+  for (const x of yourListFlat(role, 'focused')) {
+    const tier = tierOf(role, 'focused', x) as 'always' | 'usually'
+    for (const id of conceptsOf(x)) if (tier === 'always' || !out.has(id)) out.set(id, tier)
   }
   return out
 }
 
 // How much of the role's list each study session teaches: of the concepts in its syllabus, how
-// many are must-know and essential for the role, and how many there are in all. Sessions that teach
-// none of the list are left out.
+// many are always- and usually-asked for the role, and how many there are in all. Sessions that
+// teach none of the list are left out.
 export function sessionCoverage(role: Role) {
   const tiers = conceptTiers(role)
-  const out = new Map<string, { mustKnow: number; essential: number; total: number }>()
+  const out = new Map<string, { always: number; usually: number; total: number }>()
   for (const lesson of new Set(
     Object.values(TOPIC_QUESTIONS)
       .flat()
       .flatMap((x) => x.lessons ?? [x.lesson]),
   )) {
     const items = syllabusFor(lesson)
-    const mustKnow = items.filter((i) => tiers.get(i.id) === 'must-know').length
-    const essential = items.filter((i) => tiers.get(i.id) === 'essential').length
-    if (mustKnow + essential) out.set(lesson, { mustKnow, essential, total: items.length })
+    const always = items.filter((i) => tiers.get(i.id) === 'always').length
+    const usually = items.filter((i) => tiers.get(i.id) === 'usually').length
+    if (always + usually) out.set(lesson, { always, usually, total: items.length })
   }
   return out
 }

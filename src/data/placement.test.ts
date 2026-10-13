@@ -3,7 +3,8 @@ import { planRequest, rulePlan } from './plan'
 import { checkPlan, weeksUntil, type PlanRequest } from './planSchema'
 import type { DrillRecord, Placement, Progress } from './progress'
 import { chapterOf, questionById, TOPIC_QUESTIONS } from './questions'
-import { tierOf, yourListFlat } from './relevance'
+import { listQuestions, tierOf, yourList, yourListFlat } from './relevance'
+import quick from 'virtual:wsp-data/placement'
 
 // Every placement file: the labels must cover the catalog exactly once, with valid timings.
 const placementFiles = import.meta.glob<Record<string, { quick: boolean; seconds: number }>>(
@@ -25,13 +26,26 @@ describe('placement test', () => {
   it('picks 50 different questions from the role list, spread across its topics', () => {
     expect(ids).toHaveLength(TEST_SIZE)
     expect(new Set(ids).size).toBe(TEST_SIZE)
-    const list = new Set(yourListFlat(ROLE).map((x) => x.id))
+    const list = new Set(yourListFlat(ROLE, 'focused').map((x) => x.id))
     expect(ids.every((id) => list.has(id))).toBe(true)
     const perTopic = new Map<string, number>()
     for (const x of questions) perTopic.set(chapterOf(x), (perTopic.get(chapterOf(x)) ?? 0) + 1)
-    expect(Math.min(...perTopic.values())).toBeGreaterThanOrEqual(2)
-    const always = questions.filter((x) => tierOf(ROLE, x) === 'must-know').length
-    expect(always / TEST_SIZE).toBeGreaterThan(0.55)
+    // At least 2 from every topic, or all it has when it has fewer quick ones on the list
+    for (const t of yourList(ROLE, 'focused')) {
+      const room = listQuestions(t).filter((x) => quick.includes(x.number)).length
+      if (room) expect(perTopic.get(t.topic)).toBeGreaterThanOrEqual(Math.min(2, room))
+    }
+    // Always-asked first: every quick always-asked question on the list is in it
+    const always = (x: { number: string }) =>
+      quick.includes(x.number) &&
+      tierOf(ROLE, 'focused', x as (typeof questions)[number]) === 'always'
+    expect(new Set(questions.filter(always).map((x) => x.id))).toEqual(
+      new Set(
+        yourListFlat(ROLE, 'focused')
+          .filter(always)
+          .map((x) => x.id),
+      ),
+    )
     // Topics take turns: the first round asks each topic once.
     expect(new Set(questions.slice(0, perTopic.size).map(chapterOf)).size).toBe(perTopic.size)
   })
@@ -103,8 +117,8 @@ describe('study plan', () => {
     expect(checkPlan({ ...plan, weeks: plan.weeks.slice(1) }, req)).toBeNull()
     expect(checkPlan({ ...plan, weeks: weeks(week(Array(21).fill(q2))) }, req)).toBeNull()
     expect(checkPlan({ ...plan, extra: true }, req)).toBeNull()
-    // A frequently-asked question a week before an always-asked one.
-    const later = req.questions.find((q) => q.tier === 'frequently')!.number
+    // A usually-asked question a week before an always-asked one.
+    const later = req.questions.find((q) => q.tier === 'usually')!.number
     const swapped = plan.weeks.map((w, i) => ({
       ...w,
       questions: i === 0 ? [later] : w.questions.filter((n) => n !== later),
