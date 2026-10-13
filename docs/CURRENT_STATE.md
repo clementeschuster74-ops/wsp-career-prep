@@ -231,7 +231,9 @@ plus `/api/drill/status` and `/api/voice/status` (`server/http.ts:14-25`). In de
 ## Packaging
 
 - The app's source is `src/**`. Rebuild generated output with
-  `npm run build && npm run build:single && npm run build:api`.
+  `npm run build && npm run build:single && npm run build:api`. None of it is in git:
+  `WSP Interview Prep.html` must be built with `npm run build:single` before it can be opened or
+  served at `/WSP%20Interview%20Prep.html`.
 - Resume Builder comes from the upstream checkout `~/Desktop/render-deploy-wsp`.
   `scripts/build-resume.mjs` copies its public allowlist, approved assets and notices, then applies
   asserted integration transforms, and records the source app's hash. The packaged public files
@@ -269,7 +271,8 @@ the ignored `.workspace-runtime/`.
   `WSP_WORKSPACE_ORIGIN`; `vite.config.ts:52-74`).
 - Browser storage is per origin, so data saved on one port is not visible on another; use the
   export/import tools to move it deliberately. Opening `WSP Interview Prep.html` directly
-  (`file://`) works for the interview content; the embedded modules need the HTTP workspace.
+  (`file://`, after `npm run build:single`) works for the interview content; the embedded
+  modules need the HTTP workspace.
 
 ## Hosting (Render)
 
