@@ -54,6 +54,10 @@ star["text"] = "★ " + star["text"] + " 中​ ✓"
 result, rows = failed(glyph)
 assert [(r["nodeId"], r["field"]) for r in rows] == [(star["id"], "text")] and "★中✓" in rows[0]["cause"], rows
 assert earned(result, "entries") == 25 and 0 < ats["score"] - result["score"] <= 3
+# Arial presets (Liberation Sans on Linux) read back as cleanly as Garamond, bullets and dot separators included.
+for preset in ("modern", "workday"):
+    rows = [r for r in failed(dict(demo, presentation={"preset": preset, "accent": "ink", "format": {"delimiter": "dot"}}))[1] if r["group"] in {"contact", "entry", "text"}]
+    assert not rows, (preset, rows)
 # Missing contact details cost points; an empty resume scores low.
 bare_contact = deepcopy(demo)
 section(bare_contact, "personal")["entries"][0].update(email="", phone="")
