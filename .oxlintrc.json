@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "oxc"],
+  // Vendored, minified SuperDoc release (byte-pinned, never edited); its internal `use` helper trips rules-of-hooks.
+  "ignorePatterns": ["**/assets/superdoc/**"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
