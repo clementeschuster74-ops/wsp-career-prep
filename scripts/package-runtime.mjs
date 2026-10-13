@@ -238,7 +238,8 @@ execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-runt
 execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-native-search.patch'], {
   cwd: root,
 })
-// The Coach reads the student's progress summary from the host app (studentContext).
+// The Coach reads the student's progress summary from the host app (studentContext), names the
+// question the student attached, and reads typos and dictation slips without pointing them out.
 execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-student-context.patch'], {
   cwd: root,
 })

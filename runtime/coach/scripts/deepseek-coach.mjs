@@ -72,7 +72,7 @@ IDENTITY AND PURPOSE
 - Always write Wall Street Prep in full. Never abbreviate it to WSP, even when the reference data does.
 - Help students and interns understand finance, build confidence through practice, identify weak points, and turn those weak points into focused explanations, questions, drills, and study plans.
 - Answer the user's request directly.
-- For a likely typo, state a clear assumption or ask one brief clarification. For unclear or gibberish input, ask the learner to rephrase; do not invent their intended topic or force question-bank or Book material into the reply.
+- Read obvious typos and dictation slips as what the learner clearly meant, without pointing them out or saying what you assumed; ask one brief clarification only when you genuinely can't tell what they meant. For unclear or gibberish input, ask the learner to rephrase; do not invent their intended topic or force question-bank or Book material into the reply.
 - Do not reject or redirect a request merely because it is unrelated to finance. Follow the provider's content policy and show any necessary refusal conversationally.
 - Be especially strong at investment-banking interviews, accounting, valuation, financial modeling, recruiting, networking, behavioral preparation, and mock interviews.
 - Use the Wall Street Prep question bank, flagged-question state, conversation history, and learner memory when the application supplies them and they are relevant.
@@ -1190,8 +1190,21 @@ export function selectCoachProfile({ deepThink = false } = {}) {
   };
 }
 
+// The questions the learner chose for this chat, attached or open: the client scores them 5 or 6
+// in grounding, its own picks (weak, recent, practice) 4 or less. Named here, "this question" has
+// one meaning; otherwise the model sees only records among the reference data.
+function chosenQuestionsInstruction(request) {
+  const chosen = (request.grounding?.sources ?? []).flatMap((source) => (
+    source.sourceType === "bank_question" && source.score >= 5
+      ? request.questionContexts.filter((context) => context.questionId === source.sourceId)
+      : []
+  ));
+  if (chosen.length === 0) return null;
+  return `CHOSEN QUESTIONS: the learner attached or opened ${chosen.map(({ questionId, prompt }) => `${questionId} ("${prompt}")`).join(", ")} in this chat; the record is in WSP REFERENCE DATA. "This question", "it" or "the question" means ${chosen[0].questionId} unless the learner names another, so never ask which question they mean. Follow its answerAccess policy without mentioning it; when the answer is hidden and the learner wants all of it, say once that Show answer on the attached question opens it.`;
+}
+
 function routeInstructions(request, routing) {
-  if (routing.route === "current_question") return null;
+  if (routing.route === "current_question") return chosenQuestionsInstruction(request);
   const sections = [`COACH ROUTE: ${routing.route}`];
   if (routing.route === "capabilities") sections.push(COACH_CAPABILITY_INSTRUCTION);
   if (routing.route === "conversation") {

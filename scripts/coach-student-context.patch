@@ -2,12 +2,19 @@ diff --git a/scripts/deepseek-coach.mjs b/scripts/deepseek-coach.mjs
 index 2fef240..0f74cf1 100644
 --- a/scripts/deepseek-coach.mjs
 +++ b/scripts/deepseek-coach.mjs
-@@ -71,4 +71,5 @@ export const WSP_COACH_SYSTEM_PROMPT = `You are the Wall Street Prep Coach, a he
+@@ -71,5 +71,6 @@ export const WSP_COACH_SYSTEM_PROMPT = `You are the Wall Street Prep Coach, a he
  - If asked who you are, say that you are the Wall Street Prep Coach.
 +- Always write Wall Street Prep in full. Never abbreviate it to WSP, even when the reference data does.
  - Help students and interns understand finance, build confidence through practice, identify weak points, and turn those weak points into focused explanations, questions, drills, and study plans.
  - Answer the user's request directly.
- - For a likely typo, state a clear assumption or ask one brief clarification. For unclear or gibberish input, ask the learner to rephrase; do not invent their intended topic or force question-bank or Book material into the reply.
+-- For a likely typo, state a clear assumption or ask one brief clarification. For unclear or gibberish input, ask the learner to rephrase; do not invent their intended topic or force question-bank or Book material into the reply.
++- Read obvious typos and dictation slips as what the learner clearly meant, without pointing them out or saying what you assumed; ask one brief clarification only when you genuinely can't tell what they meant. For unclear or gibberish input, ask the learner to rephrase; do not invent their intended topic or force question-bank or Book material into the reply.
+ - Do not reject or redirect a request merely because it is unrelated to finance. Follow the provider's content policy and show any necessary refusal conversationally.
+@@ -184,3 +185,3 @@
+ - Use short paragraphs or numbered steps.
+-- Lead with the direct answer.
++- Lead with the direct answer, in plain text: bold only a key term or figure, never a whole sentence or paragraph.
+ - Unless the learner explicitly asks about frequency or difficulty, do not praise or label the question, call it a warm-up, classic, common, or frequently asked, or comment on how interviewers use it.
 @@ -261,6 +262,7 @@ const MAX_QUESTION_CONTEXTS = 6;
  const MAX_FLAGGED_QUESTION_IDS = 4_000;
  const MAX_MEMORY_CONTEXTS = 8;
@@ -37,7 +44,32 @@ index 2fef240..0f74cf1 100644
    const record = exactObject(value, REQUEST_KEYS) ?? exactObject(value, LEGACY_REQUEST_KEYS);
    const bookGrounding = record === null ? null : validateBookGroundingResult(record.bookGrounding);
    const grounding = record !== null && Object.hasOwn(record, "grounding")
-@@ -1202,6 +1217,8 @@ The prior draft omitted valid machine citation metadata. Answer the newest user
+@@ -1173,10 +1188,23 @@
+     model: deepThink ? DEEPSEEK_MODEL : DEEPSEEK_FLASH_MODEL,
+     thinkingEnabled: deepThink,
+   };
++}
++
++// The questions the learner chose for this chat, attached or open: the client scores them 5 or 6
++// in grounding, its own picks (weak, recent, practice) 4 or less. Named here, "this question" has
++// one meaning; otherwise the model sees only records among the reference data.
++function chosenQuestionsInstruction(request) {
++  const chosen = (request.grounding?.sources ?? []).flatMap((source) => (
++    source.sourceType === "bank_question" && source.score >= 5
++      ? request.questionContexts.filter((context) => context.questionId === source.sourceId)
++      : []
++  ));
++  if (chosen.length === 0) return null;
++  return `CHOSEN QUESTIONS: the learner attached or opened ${chosen.map(({ questionId, prompt }) => `${questionId} ("${prompt}")`).join(", ")} in this chat; the record is in WSP REFERENCE DATA. "This question", "it" or "the question" means ${chosen[0].questionId} unless the learner names another, so never ask which question they mean. Follow its answerAccess policy without mentioning it; when the answer is hidden and the learner wants all of it, say once that Show answer on the attached question opens it.`;
+ }
+ 
+ function routeInstructions(request, routing) {
+-  if (routing.route === "current_question") return null;
++  if (routing.route === "current_question") return chosenQuestionsInstruction(request);
+   const sections = [`COACH ROUTE: ${routing.route}`];
+   if (routing.route === "capabilities") sections.push(COACH_CAPABILITY_INSTRUCTION);
+   if (routing.route === "conversation") {
+@@ -1202,6 +1230,8 @@ The prior draft omitted valid machine citation metadata. Answer the newest user
  const AUTOMATIC_BOOK_CITATION_PATTERN = /\[\s*\[\s*cite\b|\[\s*cite\s*:/iu;
  const PROVIDER_REFUSAL_TEXT = "I can’t help with that request. Could you ask something else?";
  
@@ -46,7 +78,7 @@ index 2fef240..0f74cf1 100644
  function buildMessages(request, routing, bookGrounding, attributionRepair = false) {
    const reference = {
      mode: request.mode,
-@@ -1230,6 +1247,10 @@ function buildMessages(request, routing, bookGrounding, attributionRepair = fals
+@@ -1230,6 +1260,10 @@ function buildMessages(request, routing, bookGrounding, attributionRepair = fals
      ...(passageMessage === null ? [] : [{ role: "system", content: AUTOMATIC_BOOK_ATTRIBUTION_INSTRUCTION }]),
      ...(attributionRepairInstruction === null ? [] : [{ role: "system", content: attributionRepairInstruction }]),
      ...(instructions === null ? [] : [{ role: "system", content: instructions }]),
