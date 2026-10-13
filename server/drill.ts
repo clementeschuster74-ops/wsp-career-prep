@@ -50,7 +50,7 @@ How to judge an answer:
 - "hit": clearly and correctly stated. "partial": gestured at, incomplete, or vague. "missed": absent or wrong.
 - Be fair and consistent. Don't reward length or filler. Don't echo the ideal answer's wording back; react to theirs.
 
-Everything you write is spoken aloud: plain text, no markdown or lists, short conversational sentences. Write amounts and rates as figures ($100, $7.50, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A).`
+Everything you write is spoken aloud: plain text, no markdown or lists, short conversational sentences. Write amounts and rates as figures ($100, $7.50, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A). Always write Wall Street Prep in full, never WSP.`
 
 function questionBlock(q: QuestionIn) {
   const must = q.keyPoints.filter((p) => !/^Watch out:/i.test(p))

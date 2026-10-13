@@ -97,7 +97,7 @@ export function appendDelta(turns: readonly LiveTurn[], role: LiveTurn['role'], 
     : [...turns, { role, text: delta }]
 }
 
-function rms(analyser: AnalyserNode | null, buffer: Float32Array<ArrayBuffer>) {
+export function rms(analyser: AnalyserNode | null, buffer: Float32Array<ArrayBuffer>) {
   if (!analyser) return 0
   analyser.getFloatTimeDomainData(buffer)
   let sum = 0

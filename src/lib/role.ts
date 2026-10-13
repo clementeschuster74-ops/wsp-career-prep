@@ -26,6 +26,15 @@ export function setRole(next: Role) {
   listeners.forEach((l) => l())
 }
 
+// Whether the student has picked a role, rather than having the default.
+export function roleChosen() {
+  try {
+    return localStorage.getItem(KEY) !== null
+  } catch {
+    return true
+  }
+}
+
 export const currentRole = () => role
 export const useRole = () =>
   useSyncExternalStore((l) => {

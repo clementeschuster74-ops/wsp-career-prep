@@ -1,8 +1,16 @@
 diff --git a/scripts/deepseek-coach.mjs b/scripts/deepseek-coach.mjs
-index 2fef240..f0a6574 100644
+index 2fef240..0f74cf1 100644
 --- a/scripts/deepseek-coach.mjs
 +++ b/scripts/deepseek-coach.mjs
-@@ -261,6 +261,7 @@ const MAX_QUESTION_CONTEXTS = 6;
+@@ -69,6 +69,7 @@ export const WSP_COACH_SYSTEM_PROMPT = `You are the Wall Street Prep Coach, a he
+ IDENTITY AND PURPOSE
+ 
+ - If asked who you are, say that you are the Wall Street Prep Coach.
++- Always write Wall Street Prep in full. Never abbreviate it to WSP, even when the reference data does.
+ - Help students and interns understand finance, build confidence through practice, identify weak points, and turn those weak points into focused explanations, questions, drills, and study plans.
+ - Answer the user's request directly.
+ - For a likely typo, state a clear assumption or ask one brief clarification. For unclear or gibberish input, ask the learner to rephrase; do not invent their intended topic or force question-bank or Book material into the reply.
+@@ -261,6 +262,7 @@ const MAX_QUESTION_CONTEXTS = 6;
  const MAX_FLAGGED_QUESTION_IDS = 4_000;
  const MAX_MEMORY_CONTEXTS = 8;
  const MAX_MEMORY_SUMMARY_CODE_UNITS = 500;
@@ -10,7 +18,7 @@ index 2fef240..f0a6574 100644
  const MAX_RETRY_AFTER_SECONDS = 3_600;
  const SHA256_PATTERN = /^sha256:[0-9a-f]{64}$/;
  const DANGEROUS_IDS = new Set(["__proto__", "constructor", "prototype"]);
-@@ -850,7 +851,20 @@ function validateBookCoachRequest(value) {
+@@ -850,7 +852,20 @@ function validateBookCoachRequest(value) {
    };
  }
  
@@ -31,7 +39,7 @@ index 2fef240..f0a6574 100644
    const record = exactObject(value, REQUEST_KEYS) ?? exactObject(value, LEGACY_REQUEST_KEYS);
    const bookGrounding = record === null ? null : validateBookGroundingResult(record.bookGrounding);
    const grounding = record !== null && Object.hasOwn(record, "grounding")
-@@ -1202,6 +1216,8 @@ The prior draft omitted valid machine citation metadata. Answer the newest user
+@@ -1202,6 +1217,8 @@ The prior draft omitted valid machine citation metadata. Answer the newest user
  const AUTOMATIC_BOOK_CITATION_PATTERN = /\[\s*\[\s*cite\b|\[\s*cite\s*:/iu;
  const PROVIDER_REFUSAL_TEXT = "I can’t help with that request. Could you ask something else?";
  
@@ -40,7 +48,7 @@ index 2fef240..f0a6574 100644
  function buildMessages(request, routing, bookGrounding, attributionRepair = false) {
    const reference = {
      mode: request.mode,
-@@ -1230,6 +1246,10 @@ function buildMessages(request, routing, bookGrounding, attributionRepair = fals
+@@ -1230,6 +1247,10 @@ function buildMessages(request, routing, bookGrounding, attributionRepair = fals
      ...(passageMessage === null ? [] : [{ role: "system", content: AUTOMATIC_BOOK_ATTRIBUTION_INSTRUCTION }]),
      ...(attributionRepairInstruction === null ? [] : [{ role: "system", content: attributionRepairInstruction }]),
      ...(instructions === null ? [] : [{ role: "system", content: instructions }]),

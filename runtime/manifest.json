@@ -162,7 +162,7 @@
     {
       "path": "coach/scripts/deepseek-coach.mjs",
       "sourceSha256": "f4405fca968e880dd6f8405ae99f57eb2c64fa6f7a788c77c3f98afd409f10e9",
-      "packagedSha256": "924d14871fe685c902c6b41091ee001827112acb91e3722f2b7683eaca26fe59"
+      "packagedSha256": "178ddb3c6b4de3c92a8db11e5f8e22988be5e87ec9d60dbc5bae977cf498c42e"
     },
     {
       "path": "coach/scripts/deepseek-usage.mjs",
@@ -236,8 +236,8 @@
     },
     {
       "path": "coach/src/data/questionBankManifest.generated.json",
-      "sourceSha256": "be544e667cea0d10f3894522147708559f59e4e6cfc822978e974c96f5cc7130",
-      "packagedSha256": "be544e667cea0d10f3894522147708559f59e4e6cfc822978e974c96f5cc7130"
+      "sourceSha256": "904604a6a4b30a74db562b464a881592fd0e5545a6949e3e571a29640dab370e",
+      "packagedSha256": "904604a6a4b30a74db562b464a881592fd0e5545a6949e3e571a29640dab370e"
     },
     {
       "path": "coach/src/data/questionBankCatalog.lock.json",
@@ -246,8 +246,8 @@
     },
     {
       "path": "coach/src/data/bankQuestionIndex.generated.json",
-      "sourceSha256": "9abc2faa3287fcce95f0b2204df31079f95f0a309ab6473dc13b3f8a4e9a83c6",
-      "packagedSha256": "9abc2faa3287fcce95f0b2204df31079f95f0a309ab6473dc13b3f8a4e9a83c6"
+      "sourceSha256": "94256c8f968b94c44f1938f3c1e46efa3f6c13caaf3330b3426f0642639cbb63",
+      "packagedSha256": "94256c8f968b94c44f1938f3c1e46efa3f6c13caaf3330b3426f0642639cbb63"
     },
     {
       "path": "coach/src/data/questionBankAliases.json",

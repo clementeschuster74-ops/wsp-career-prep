@@ -5,7 +5,9 @@
   width: 100%;
 }
 /* Matches the Ask Coach composer (coach/embedded.css): one 44px line inside 4px padding, so the
-   text and every control share a center; extra lines grow upward with the controls at the bottom. */
+   text and every control share a center; extra lines grow upward with the controls at the bottom.
+   A filled pill with no box around it, as in ChatGPT; the caret marks focus. The transparent
+   border still draws in forced colors. */
 .ai-composer.wsp-ai-composer {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
@@ -13,15 +15,11 @@
   gap: 8px;
   min-height: 54px;
   padding: 4px 8px;
-  border: 1px solid var(--color-card-border-hover);
+  border: 1px solid transparent;
   border-radius: 28px;
   position: relative;
   background: color-mix(in srgb, var(--color-page) 94%, var(--color-ink) 6%);
   box-shadow: none;
-}
-/* Focus firms the border to Control Border (3:1) instead of a ring; the caret marks the field. */
-.ai-composer.wsp-ai-composer:has(textarea:focus-visible) {
-  border-color: var(--color-control-border);
 }
 .ai-composer.wsp-ai-composer textarea {
   field-sizing: content;
@@ -108,9 +106,21 @@
   background: transparent;
   cursor: default;
 }
-.wsp-composer-controls button[aria-pressed='true'] {
-  color: var(--color-level-hard);
-  background: var(--color-row);
+/* Dictating: the recorder, as in ChatGPT. One row at any width: Cancel, the waveform across the
+   field (bars in Ink, quiet moments as Muted dots), Stop, Send. Cancel and Stop are outlined. */
+.ai-composer.wsp-ai-composer[data-recording] {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+}
+.wsp-composer-wave {
+  grid-column: 2;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  color: var(--color-ink);
+}
+:is(.wsp-composer-controls, .wsp-composer-more) :is(.wsp-composer-stop, .wsp-composer-cancel) {
+  border: 1px solid var(--color-control-border);
 }
 /* The + menu, like the Coach's own: rows of a plain line icon (no outlined circle), a medium
    title and a regular muted line under it, centered together. It rises from the top of the whole
@@ -356,6 +366,18 @@
   }
   .wsp-ai-composer:has(> .wsp-composer-attachment) :is(.wsp-composer-more, .wsp-composer-controls) {
     grid-row: 3;
+  }
+  /* The recorder keeps one row here too. */
+  .ai-composer.wsp-ai-composer[data-recording] {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+  .wsp-ai-composer[data-recording]
+    > :is(.wsp-composer-more, .wsp-composer-wave, .wsp-composer-controls) {
+    grid-row: 1;
+  }
+  .wsp-ai-composer[data-recording]:has(> .wsp-composer-attachment)
+    > :is(.wsp-composer-more, .wsp-composer-wave, .wsp-composer-controls) {
+    grid-row: 2;
   }
 }
 /* Added files: a wrapping row of the same pills, each with its remove button (under an attached

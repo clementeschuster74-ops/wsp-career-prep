@@ -818,7 +818,7 @@ export function readBackup(json: string): { progress: Progress; savedAt?: string
     file = {}
   }
   if (file.kind !== BACKUP || file.version !== 1)
-    throw new Error('This file isn’t a backup from WSP Interview Prep.')
+    throw new Error('This file isn’t a backup from Wall Street Prep Interview Prep.')
   return { progress: read(record(file.progress)), savedAt: text(file.savedAt, 40) || undefined }
 }
 export const restoreBackup = (json: string) => update(readBackup(json).progress, true)

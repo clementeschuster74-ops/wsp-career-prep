@@ -55,7 +55,9 @@ export function JumpBackIn({
             />
           ))
         ) : (
-          <li className="coach-action-empty">No study session matches “{query}”.</li>
+          <li className="coach-action-empty">
+            No study session matches. Send it and the Coach will answer.
+          </li>
         )}
       </ActionList>
     )

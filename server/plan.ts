@@ -51,7 +51,7 @@ const instructions = (req: PlanRequest) => {
 - Use only ids given in the data, each at most once in the whole plan.
 - Order, across the whole plan: the study sessions for weak concepts in week 1 or 2; then every question the placement test got wrong or partly right; then untested always-asked questions, weakest topic on the test first; then always-asked ones scoring under 8; only then frequently-asked ones. No frequently-asked question may come before an always-asked or missed one. Within that order, keep a week's questions to a few topics. Topics come in the order given, most important first. End the last week's focus with ", then a mock interview".
 - "summary": at most 2 sentences and 45 words, plain and direct, to the candidate ("you"). Say what the plan does first and why, from the test results. Don't give counts or say whether the weekly goal is enough; the app adds that. Never promise readiness or results.
-- Write finance acronyms in capitals: DCF, EV, EBITDA, LBO, WACC, M&A.${
+- Write finance acronyms in capitals: DCF, EV, EBITDA, LBO, WACC, M&A. Always write Wall Street Prep in full, never WSP.${
     req.bank
       ? `
 - "bank" in the data is the firm the interview is with. Name it in the summary. Within the order above, where topics tie, favor those closest to that firm's business. State nothing about the firm's interview process as fact.`

@@ -55,13 +55,14 @@ html[data-embedded-host] .coach-sources-drawer .coach-source-row:is(:hover, :foc
 }
 html[data-embedded-host] .coach-sources-drawer .coach-source-row:is(:hover, :focus-visible) :is(span, strong) { color: var(--text); }
 html[data-embedded-host] .coach-view .coach-question-answer-tabs > button[aria-selected="true"] { color: var(--accent-ink); }
-/* The composer owns keyboard focus; its editable child must not add a second ring. */
+/* A filled pill with no box around it, as in ChatGPT and the app's own composer
+   (src/components/shared/AIComposer.css); the caret marks focus. The transparent border still
+   draws in forced colors. */
 html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) {
   --text: var(--embedded-composer-ink);
-  border: 1px solid var(--line-strong); border-radius: 28px; box-shadow: none;
+  border: 1px solid transparent; border-radius: 28px; box-shadow: none;
   background: color-mix(in srgb, var(--bg) 94%, var(--text) 6%); min-height: 54px; padding: 4px 8px; gap: 8px; align-items: center;
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]):focus-within { border-color: var(--line-strong); }
 html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) :is(.coach-add-context, .coach-dictation, .coach-voice-preview-trigger, .coach-primary-action, .coach-send, .coach-voice-send, .coach-voice-mute, .coach-voice-exit) {
   width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%;
   color: var(--text);
@@ -76,9 +77,6 @@ html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-s
 html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) .coach-send:disabled {
   border: 1px solid var(--line-strong); background: transparent; color: var(--muted); opacity: 1;
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]):has(:is(textarea, [contenteditable="true"]):focus-visible) {
-  border-color: var(--embedded-control-border);
-}
 html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) :is(.coach-composer-input, .coach-voice-input, [contenteditable="true"]),
 html[data-embedded-host] .book-passage-question-field textarea {
   border: 0; background: transparent; outline: none; box-shadow: none; font-size: 16px; line-height: 24px;
@@ -88,6 +86,26 @@ html[data-embedded-host="coach"] .coach-view :is(.coach-composer-input, .coach-v
   font-weight: 400;
 }
 html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) .coach-composer-actions { gap: 8px; }
+/* One row at every width, as in ChatGPT: + | the field | the controls, with extra lines growing
+   upward and the controls at the bottom. (The Coach's phone layout gave the field a row of its own.)
+   On a phone, once the words wrap, the field takes the whole width above + and the controls until
+   it's emptied (data-wsp-tall, set by embedded.js), as the app's own phone composer does. Attached
+   context or settings keep their row above; dictating keeps the Coach's own layout. */
+html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:not([data-dictating="true"]) {
+  --wsp-row: 1;
+  --wsp-next: 2;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: end;
+}
+html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:has(> :is(.coach-composer-attachments, .coach-composer-settings)) { --wsp-row: 2; --wsp-next: 3; }
+html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:not([data-dictating="true"]) > .coach-add-context { grid-area: var(--wsp-row) / 1; }
+html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:not([data-dictating="true"]) > .coach-composer-entry { grid-area: var(--wsp-row) / 2; }
+html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:not([data-dictating="true"]) > .coach-composer-actions {
+  grid-area: var(--wsp-row) / 3; display: flex; flex-wrap: nowrap; justify-self: end; width: auto;
+}
+html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"][data-compact="true"][data-wsp-tall]:not([data-dictating="true"]) > .coach-composer-entry { grid-area: var(--wsp-row) / 1 / auto / -1; }
+html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"][data-compact="true"][data-wsp-tall]:not([data-dictating="true"]) > .coach-add-context { grid-area: var(--wsp-next) / 1; }
+html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"][data-compact="true"][data-wsp-tall]:not([data-dictating="true"]) > .coach-composer-actions { grid-area: var(--wsp-next) / 3; }
 html[data-embedded-host] :is(.book-passage-composer, .book-passage-inline) { border-color: var(--line-strong); border-radius: 12px; }
 html[data-embedded-host] :is(.book-passage-composer, .book-passage-inline):has(.book-passage-question-field textarea:focus-visible) {
   border-color: var(--line-strong); outline: 2px solid var(--muted); outline-offset: 2px;
@@ -147,11 +165,19 @@ html[data-embedded-host="coach"] .coach-message[data-status="streaming"] .coach-
   from { opacity: .85; }
   to { opacity: 1; }
 }
+/* "Coach is responding." (the Coach's spinner and silver shine) sits at the bottom, just above the
+   input bar, in the space the conversation leaves under its last line, so nothing moves when it comes
+   and goes. Scrolled away from the bottom, bouncing dots in Jump to latest show instead and lead back
+   here; the line stays for screen readers. */
 html[data-embedded-host="coach"] .coach-working-status[data-active="true"] {
-  min-block-size: 32px;
+  position: absolute;
+  inset-block-end: calc(100% + 6px);
+  inset-inline-start: 4px;
+  min-block-size: 0;
   gap: 8px;
-  padding: 4px 4px 8px;
+  padding: 0;
 }
+html[data-embedded-host="coach"] .coach-composer-dock:has(.coach-jump-latest) > .coach-working-status { opacity: 0; }
 html[data-embedded-host="coach"] .coach-working-spinner {
   inline-size: 16px;
   block-size: 16px;
@@ -161,9 +187,6 @@ html[data-embedded-host="coach"] .coach-working-spinner {
 html[data-embedded-host="coach"] .coach-working-label {
   font-size: 14px;
   line-height: 20px;
-  color: var(--muted);
-  background: none;
-  animation: none;
 }
 html[data-embedded-host="coach"][data-reduced-motion="true"] .coach-message[data-status="streaming"] .coach-rich-text > * {
   animation: none;
@@ -181,10 +204,56 @@ html[data-embedded-host="coach"] .coach-view .coach-session[data-empty="true"][d
 html[data-embedded-host="coach"] .coach-view.coach-history-enabled { grid-template-columns: minmax(0, 1fr); }
 html[data-embedded-host="coach"] .coach-view.coach-history-enabled .coach-view-workspace { grid-column: 1; }
 html[data-embedded-host="coach"] :is(.coach-control-rail, .coach-rail-flyout, .coach-view > .coach-history-drawer, .coach-sidebar-resizer, .coach-history-sheet-layer) { display: none; }
+/* No rule above the composer: the conversation fades out as it scrolls under it, and nothing shows
+   below it (the app's own .study-composer-dock in src/index.css). The dock, not the scroller, holds
+   the space under the composer, so that space is solid. */
+html[data-embedded-host="coach"] .coach-view.coach-history-enabled .coach-view-workspace > .coach-session[data-empty="false"] { padding-block-end: 0; }
 html[data-embedded-host="coach"] .coach-session[data-empty="false"] > .coach-composer-dock {
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
+  padding-block: 12px max(24px, env(safe-area-inset-bottom));
   background: var(--bg);
+}
+html[data-embedded-host="coach"] .coach-session[data-empty="false"] > .coach-composer-dock::before {
+  content: "";
+  position: absolute;
+  inset: -24px 0 100%;
+  background: linear-gradient(transparent, var(--bg));
+  pointer-events: none;
+}
+/* The Coach's own fade under the composer pointed the wrong way and spilled past the dock. */
+html[data-embedded-host="coach"] .coach-view .coach-composer-dock > .coach-composer::after { display: none; }
+/* Jump to latest, as in ChatGPT: a page-colored circle with a faint ring and a muted arrow. While the
+   Coach answers (its Stop is showing) three dots bounce in it instead; pointing at it or focusing it
+   brings the arrow back. */
+html[data-embedded-host="coach"] .coach-view .coach-jump-latest {
+  border-color: color-mix(in srgb, var(--text) 16%, transparent);
+  background: var(--bg);
+  color: var(--muted);
+}
+html[data-embedded-host="coach"] .coach-view .coach-jump-latest:hover {
+  background: color-mix(in srgb, var(--bg) 94%, var(--text) 6%);
+  color: var(--text);
+}
+html[data-embedded-host="coach"] .coach-view .coach-composer-dock:has(.coach-stop) .coach-jump-latest:not(:hover, :focus-visible) svg { display: none; }
+html[data-embedded-host="coach"] .coach-view .coach-composer-dock:has(.coach-stop) .coach-jump-latest:not(:hover, :focus-visible)::before {
+  --wsp-dot: radial-gradient(circle closest-side, currentColor 92%, transparent);
+  content: "";
+  width: 20px;
+  height: 10px;
+  background: var(--wsp-dot), var(--wsp-dot), var(--wsp-dot);
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+  background-position: 0 3px, 8px 3px, 16px 3px;
+  animation: wsp-coach-dots 1s ease-in-out infinite;
+}
+@keyframes wsp-coach-dots {
+  0%, 60%, 100% { background-position: 0 3px, 8px 3px, 16px 3px; }
+  15% { background-position: 0 0, 8px 3px, 16px 3px; }
+  30% { background-position: 0 3px, 8px 0, 16px 3px; }
+  45% { background-position: 0 3px, 8px 3px, 16px 0; }
+}
+html[data-embedded-host="coach"][data-reduced-motion="true"] .coach-jump-latest::before { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-embedded-host="coach"] .coach-jump-latest::before { animation: none; }
 }
 /* Initial layout settles behind the host skeleton; avoid the open-history flash. */
 html[data-embedded-host="coach"]:not([data-embedded-ready]) .coach-view,
@@ -203,9 +272,9 @@ html[data-embedded-host="coach"] .coach-starters > button { font-size: 13px; fon
   html[data-embedded-host="coach"] .coach-view.coach-history-enabled .coach-view-workspace > .coach-session {
     padding-inline: 12px;
   }
-  /* The desktop fade extends beyond the phone dock and creates phantom scroll,
-     which autoscrolls a short conversation underneath the horizontal tools bar. */
-  html[data-embedded-host="coach"] .coach-view .coach-composer-dock > .coach-composer::after { display: none; }
+  html[data-embedded-host="coach"] .coach-session[data-empty="false"] > .coach-composer-dock {
+    padding-block-end: max(12px, env(safe-area-inset-bottom));
+  }
   html[data-embedded-host="coach"] .coach-view .coach-message[data-role="user"] {
     max-width: 88%;
   }
