@@ -27,7 +27,7 @@
     "Check job match lists keyword gaps (after Resume-Matcher)",
     "Resume score grades quality and spelling with AI",
     "Bounded paid transports, redacted request logs and background Gemini admission",
-    "Resume PDFs use built-in Helvetica where Arial is not installed",
+    "Resume Arial falls back to Liberation Sans where Arial is not installed",
     "Resume lockfile takes source-map-js 1.2.2"
   ],
   "files": [
@@ -64,7 +64,7 @@
     {
       "path": "resume/document_io.py",
       "sourceSha256": "d7e96189cf577ae8f2476a39da07fc9b2b6e1a93df7a0c3d4f899dca54cc3819",
-      "packagedSha256": "3c49ae555ac19c268255cc36bf5bc8aac97dd18f878589996f1d8ff7543ff235"
+      "packagedSha256": "49c7539ad8371d1bfa02cba13fb38ebc5e99ce1ca8edde5bf136dab06a7d9f7b"
     },
     {
       "path": "resume/gmail_service.py",

@@ -1,24 +1,14 @@
 diff --git a/document_io.py b/document_io.py
-index 9e3d353..58a493d 100644
+index 9e3d353..dfdc045 100644
 --- a/document_io.py
 +++ b/document_io.py
-@@ -80,2 +80,4 @@ SYSTEM_FONTS = Path("/System/Library/Fonts/Supplemental")
+@@ -79,2 +79,4 @@ FONT_FAMILIES = {"garamond": "Garamond", "times": "Times New Roman", "georgia":
+ SYSTEM_FONTS = Path("/System/Library/Fonts/Supplemental")
++# Linux has no Arial; Liberation Sans has its metrics (fonts-liberation, which playwright install --with-deps adds).
++LIBERATION_SANS = Path("/usr/share/fonts/truetype/liberation")
  FONT_SUFFIXES = {"regular": "", "bold": " Bold", "italic": " Italic", "bold-italic": " Bold Italic"}
-+# Linux hosts have no Arial file: PDFs then use the built-in Helvetica (Arial's metrics, no file, WinAnsi glyphs).
-+HELVETICA = {"regular": "Helvetica", "bold": "Helvetica-Bold", "italic": "Helvetica-Oblique", "bold-italic": "Helvetica-BoldOblique"}
- CONTACT_SYMBOL_FONTS = {"floral": ("Zapf Dingbats", "ZapfDingbats"), "diamond": ("Apple Symbols", "Apple Symbols")}
-@@ -137,2 +139,4 @@ def font_bytes(face: str, font_id: str = "garamond") -> bytes:
- def _font_names(font_id):
-+    if font_id == "arial" and not (SYSTEM_FONTS / "Arial.ttf").is_file():
-+        return HELVETICA
-     return FONT_NAMES if font_id == "garamond" else {face: f"Resume-{font_id}-{face}" for face in FONT_PARTS}
-@@ -141,3 +145,3 @@ def _font_names(font_id):
- def _register_pdf_fonts(font_id="garamond") -> None:
--    if font_id in _fonts_registered:
-+    if font_id in _fonts_registered or _font_names(font_id) is HELVETICA:
-         return
-@@ -958,2 +962,4 @@ def pdf_glyphs(font_id: str) -> frozenset[int]:
-     _register_pdf_fonts(font_id)
-+    if _font_names(font_id) is HELVETICA:
-+        return frozenset(map(ord, bytes([*range(32, 127), *range(128, 256)]).decode("cp1252", "ignore")))
-     return frozenset.intersection(*(frozenset(pdfmetrics.getFont(name).face.charToGlyph) for name in _font_names(font_id).values()))
+@@ -126,2 +128,4 @@ def font_bytes(face: str, font_id: str = "garamond") -> bytes:
+         path = SYSTEM_FONTS / f"{FONT_FAMILIES[font_id]}{FONT_SUFFIXES[face]}.ttf"
++        if font_id == "arial" and not path.is_file():
++            path = LIBERATION_SANS / f"LiberationSans-{FONT_SUFFIXES[face].replace(' ', '') or 'Regular'}.ttf"
+         if not path.is_file():

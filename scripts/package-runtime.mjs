@@ -131,7 +131,7 @@ execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-studen
 // Bound every copied provider path after applying the compatible upstream adaptations.
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-provider-guards.patch'], { cwd: root });
 execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-provider-guards.patch'], { cwd: root });
-// Linux hosts have no Arial file: Arial PDFs fall back to the built-in Helvetica.
+// Linux hosts have no Arial file: Arial reads the metric-compatible Liberation Sans there.
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-fonts.patch'], { cwd: root });
 // source-map-js 1.2.2 fixes GHSA-68fv-2mgg-jv7q (high); the Dockerfile installs this lockfile.
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-lockfile.patch'], { cwd: root });
@@ -148,7 +148,7 @@ for (const file of inventory) {
 await writeFile(resolve(root, 'runtime/manifest.json'), JSON.stringify({
   sources: { resume: 'render-deploy-wsp current compatible runtime', coach: 'WSP - HTML release runtime' },
   exclusions: ['credentials', 'private data', 'raw Book packs', 'browser storage', 'outputs', 'local dependencies'],
-  adaptations: ['Books excluded for 512 MB hosting', 'Coach questions generated from the main Question Bank', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override', 'Bounded asset streaming and cached readiness', 'Whole-tree render ownership and Linux orphan reaping', 'Release validated DOCX buffers before rendering', 'Coach searches the web natively when an answer needs it', 'Coach answers from the student progress summary', 'Gemini live-voice issuer removed (GPT-Live runs in the gateway)', 'Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)', 'Check job match lists keyword gaps (after Resume-Matcher)', 'Resume score grades quality and spelling with AI', 'Bounded paid transports, redacted request logs and background Gemini admission', 'Resume PDFs use built-in Helvetica where Arial is not installed', 'Resume lockfile takes source-map-js 1.2.2'],
+  adaptations: ['Books excluded for 512 MB hosting', 'Coach questions generated from the main Question Bank', 'One shared Resume rendering slot', 'Resume serves embedded navigation adapters', 'Resume supports validated private bind override', 'Bounded asset streaming and cached readiness', 'Whole-tree render ownership and Linux orphan reaping', 'Release validated DOCX buffers before rendering', 'Coach searches the web natively when an answer needs it', 'Coach answers from the student progress summary', 'Gemini live-voice issuer removed (GPT-Live runs in the gateway)', 'Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)', 'Check job match lists keyword gaps (after Resume-Matcher)', 'Resume score grades quality and spelling with AI', 'Bounded paid transports, redacted request logs and background Gemini admission', 'Resume Arial falls back to Liberation Sans where Arial is not installed', 'Resume lockfile takes source-map-js 1.2.2'],
   files: inventory,
 }, null, 2) + '\n');
 console.log(`Snapshotted ${inventory.length} allowlisted runtime files; upstreams unchanged.`);
