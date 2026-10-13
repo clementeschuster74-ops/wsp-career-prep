@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { navigate } from '@/lib/router'
-import { workspaceOrigin } from '@/lib/workspace'
+import { loadedModule, workspaceOrigin } from '@/lib/workspace'
 import { cn } from '@/lib/utils'
 import { primaryButton } from '@/components/shared/buttons'
 import { CoachMark } from '@/components/shared/CoachMark'
@@ -168,7 +168,11 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
           allow="microphone; clipboard-write; web-share"
           inert={!active || status !== 'ready'}
           aria-hidden={!active || status !== 'ready'}
-          onLoad={synchronize}
+          onLoad={() => {
+            if (!loadedModule(frame.current, '/coach/embedded.js'))
+              setStatus((s) => (s === 'loading' ? 'unavailable' : s))
+            synchronize()
+          }}
         />
       )}
     </section>

@@ -45,9 +45,11 @@ const AttachedQuestion = lazy(() =>
 //   the same composer); DeepSeek answers through the Coach, as in a typed chat.
 //   Sessions: structured practice; the composer's picker chooses Study (sending opens the best
 //   matching session, or the attached question's; with files or a question added, as a new
-//   conversation that starts with the message and them) or Mock interview (sending starts setup with it as the first message; its voice
+//   conversation that starts with the message and them; with no session to match, the Coach's
+//   chat answers it) or Mock interview (sending starts setup with it as the first message; its voice
 //   button starts setup in voice, with the message if one is typed). Study's voice button opens
-//   the same session in voice (with the message as its first turn, if one is typed).
+//   the matching session in voice (with the message as its first turn, if one is typed), and
+//   otherwise talks with the Coach in place, as Chat's does: voice is just another way to talk.
 export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => void }) {
   const [tab, setTab] = useState<CoachTab>(coachTab.get)
   const [type, setType] = useState<SessionType>(sessionType.get)
@@ -59,7 +61,13 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   const [rise, setRise] = useState(true)
   const speech = useSpeech()
   const live = useLiveComposer('chat')
-  const talking = tab === 'chat' && live.voiceActive
+  // The tab voice started in shows it; switching away ends it.
+  const [voiceIn, setVoiceIn] = useState<CoachTab>('chat')
+  const talking = live.voiceActive && tab === voiceIn
+  const talk = (opening = '') => {
+    setVoiceIn(tab)
+    live.start(opening)
+  }
   const said = useRef<HTMLOListElement>(null)
   useEffect(() => {
     if (said.current) said.current.scrollTop = said.current.scrollHeight
@@ -113,12 +121,13 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   // anything typed (or added) as its first turn.
   function study(voice = false) {
     const lesson = attached?.question.lesson ?? matchingLessons(text)[0]?.id
-    if (!lesson)
-      return setNotice(
-        text
-          ? `No study session matches “${text}”. Try another topic, or see all sessions.`
-          : 'Type a topic to study, or pick a session above.',
-      )
+    if (!lesson) {
+      if (voice) return talk(text)
+      if (!text) return setNotice('Type a topic to study, or pick a session above.')
+      if (tooLarge(text, files)) return setNotice(TOO_LARGE)
+      openCoach({ kind: 'ask', text, ...(files.length > 0 && { files }) })
+      return staged.clear()
+    }
     if (files.length === 0 && !attached && !(voice && text)) {
       if (!voice) return onOpenLesson(lesson)
       return navigate(`/sessions/${lesson}`, { state: { voice } })
@@ -187,7 +196,13 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
                     />
                   }
                 >
-                  <JumpBackIn key={type} type={type} query={text} onOpenLesson={onOpenLesson} />
+                  {/* While dictating, the list waits for the words to settle. */}
+                  <JumpBackIn
+                    key={type}
+                    type={type}
+                    query={speech.listening ? draft.trim() : text}
+                    onOpenLesson={onOpenLesson}
+                  />
                 </Suspense>
               </div>
             )}
@@ -226,7 +241,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             onEndVoice={live.onEndVoice}
             onVoice={() => {
               speech.stop()
-              if (mode === 'ask') live.start()
+              if (mode === 'ask') talk()
               else if (mode === 'study') study(true)
               else openMockSetup(undefined, text || undefined, true)
             }}
@@ -236,7 +251,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
                 setDraft(speech.transcript)
               } else speech.start(draft)
             }}
-            error={(tab === 'chat' && live.status) || notice || speech.error}
+            error={(!speech.listening && live.status) || notice || speech.error}
             // Study's sessions are all one "See all" away above the list; Mock's library isn't.
             actions={
               mode !== 'mock'

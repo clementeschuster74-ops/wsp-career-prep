@@ -69,6 +69,23 @@ it('rejects foreign and stale readiness, recovers, suspends while hidden, and de
   expect(frame.isConnected).toBe(false)
 })
 
+it('says at once that the Coach is not connected when its frame loads an error page instead', () => {
+  render(<CoachWorkspace />)
+  const frame = screen.getByTitle('Coach workspace') as HTMLIFrameElement
+  act(() => openCoach({ kind: 'ask', text: 'What is WACC?' }))
+  // The Coach's own page keeps loading until it says it's ready.
+  const adapter = frame.contentDocument!.createElement('script')
+  adapter.setAttribute('src', '/coach/embedded.js')
+  frame.contentDocument!.append(adapter)
+  act(() => frame.dispatchEvent(new Event('load')))
+  expect(screen.getByRole('status', { name: 'Loading Coach' })).toBeInTheDocument()
+  // Anything else (the local workspace isn't running) fails now, not after 15 seconds.
+  adapter.remove()
+  act(() => frame.dispatchEvent(new Event('load')))
+  expect(screen.getByRole('heading', { name: 'Coach is not connected' })).toBeInTheDocument()
+  expect(screen.getByText('What is WACC?')).toBeInTheDocument()
+})
+
 it('posts a pending request once the Coach is ready, exactly once, and keeps unsent text visible', () => {
   vi.useFakeTimers()
   const root = render(<CoachWorkspace />)

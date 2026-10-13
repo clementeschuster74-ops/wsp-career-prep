@@ -213,8 +213,12 @@ test('Study: typing lists matching sessions; Enter opens the best one or says no
   expect(window.location.pathname).toBe('/coach')
   expect(tab('Study')).toHaveAttribute('aria-selected', 'true')
 
-  await user.type(field(), 'qqqq{Enter}')
-  expect(screen.getByRole('status')).toHaveTextContent('No study session matches “qqqq”.')
+  // With no session to match, the list says so and sending asks the Coach instead
+  await user.type(field(), 'qqqq')
+  expect(screen.getByText(/^No study session matches\./)).toBeInTheDocument()
+  takeCoachRequest()
+  await user.keyboard('{Enter}')
+  expect(takeCoachRequest()).toEqual({ kind: 'ask', text: 'qqqq' })
 })
 
 test('Study takes files: Add files in its + (not Mock’s), and the session opens on the message and files', async () => {

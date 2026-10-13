@@ -190,6 +190,10 @@ test('voice is opt-in; mute turns off only the mic; end and navigation block lat
   speech.listening = true
   speech.transcript = 'Typed draft plus dictated words'
   root.rerender(<VoiceHarness />)
+  // As the real recognizer does, stopping closes the mic in the same render.
+  speech.stop.mockImplementationOnce(() => {
+    speech.listening = false
+  })
   await user.click(screen.getByRole('button', { name: 'End voice' }))
   const starts = speech.start.mock.calls.length
   act(afterPlayback)
@@ -283,4 +287,31 @@ test('an attachment sits inside the composer', () => {
   expect(screen.getByLabelText('Coach actions').closest('.wsp-composer-more')).not.toHaveAttribute(
     'hidden',
   )
+})
+
+test('dictating, it is a recorder as in ChatGPT: the words hidden till Stop puts them in the field, Cancel brings the draft back', async () => {
+  const user = userEvent.setup()
+  const onChange = vi.fn()
+  const onDictate = vi.fn()
+  const onSend = vi.fn()
+  const props = { onChange, onDictate, onSend, label: 'Message', actions: [] }
+  const { rerender } = render(<AIComposer {...props} value="Draft" />)
+  await user.click(screen.getByRole('button', { name: 'Start dictation' }))
+  rerender(<AIComposer {...props} value="Draft and more" dictating />)
+  expect(screen.getByRole('status')).toHaveTextContent('Listening')
+  expect(screen.getByText(/Draft and more/)).not.toBeVisible()
+  expect(screen.queryByRole('textbox')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Stop dictation' })).toHaveFocus()
+  await user.click(screen.getByRole('button', { name: 'Cancel dictation' }))
+  expect(onDictate).toHaveBeenCalledTimes(2)
+  expect(onChange).toHaveBeenLastCalledWith('Draft')
+  await user.click(screen.getByRole('button', { name: 'Stop dictation' }))
+  expect(onDictate).toHaveBeenCalledTimes(3)
+  await user.click(screen.getByRole('button', { name: 'Send' }))
+  expect(onSend).toHaveBeenCalledTimes(1)
+  // Nothing heard yet, Send just stops
+  rerender(<AIComposer {...props} value="" dictating />)
+  await user.click(screen.getByRole('button', { name: 'Send' }))
+  expect(onSend).toHaveBeenCalledTimes(1)
+  expect(onDictate).toHaveBeenCalledTimes(4)
 })
