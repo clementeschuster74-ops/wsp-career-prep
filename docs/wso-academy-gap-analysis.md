@@ -71,7 +71,7 @@ Evidence paths are relative to the repo root.
 
 | ID           | Status   | Wall Street Prep today                                                                                 |
 | ------------ | -------- | ------------------------------------------------------------------------------------------------------ |
-| ASN-001, 006 | Covered  | Week-by-week plan to the interview date (`src/data/plan.ts`, `docs/placement-and-plan.md`)              |
+| ASN-001, 006 | Covered  | Week-by-week plan to the interview date (`src/data/plan.ts`, `docs/CURRENT_STATE.md`)                   |
 | ASN-002      | Covered  | Question Bank and study-session search                                                                 |
 | ASN-003, 007 | Covered  | Always asked and Frequently asked tiers act as priority                                                |
 | ASN-004      | Partial  | Categories are knowledge topics only. WSO's Polish, Story and Network categories cover resume and outreach work; Plan 3 adds that work as job stages, not as tasks |

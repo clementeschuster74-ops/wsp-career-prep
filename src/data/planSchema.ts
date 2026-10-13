@@ -1,6 +1,6 @@
 // The study plan's contract, shared by the browser (which builds the request and the rule-based
 // plan) and the server (which asks DeepSeek and checks its reply). Plain functions only, so it
-// runs in both. See docs/placement-and-plan.md.
+// runs in both. See docs/CURRENT_STATE.md.
 
 export const WEEKLY_GOALS = [10, 20, 30, 50] as const
 const MAX_WEEKS = 12

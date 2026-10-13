@@ -3,7 +3,7 @@
 How the mock interview agent should behave and look, from the Mock Interviews home screen through setup, the interview itself, and the results. Written so an engineer can hand it to Claude Code and build it.
 
 > **Status (October 5, 2026): built.** This is the original spec, kept for its reasoning. Where it
-> and the app differ, the app (and [PRODUCT_OVERVIEW.md](PRODUCT_OVERVIEW.md#mock-interviews)) is
+> and the app differ, the app (and [CURRENT_STATE.md](CURRENT_STATE.md#product-and-navigation)) is
 > current. The main differences:
 >
 > - **Role isn't asked.** It comes from the app's setting and is pre-filled; setup opens on what to

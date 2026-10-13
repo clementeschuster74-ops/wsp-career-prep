@@ -43,7 +43,7 @@ import { cn } from '@/lib/utils'
 import { Bar } from './Dashboard'
 import { primaryButton, quietButton, secondaryButton } from '@/components/shared/buttons'
 
-// The placement test, inside Progress at /progress/test (docs/placement-and-plan.md): a start
+// The placement test, inside Progress at /progress/test (docs/CURRENT_STATE.md): a start
 // page, then one question at a time, then the results and the plan built from them. It reuses the
 // drill's scoring and saving: each answer is an ordinary drill, so the rest of Progress, Weak
 // spots and the Question Bank all see it.

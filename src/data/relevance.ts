@@ -6,7 +6,7 @@ import { syllabusFor } from './syllabus'
 import type { Depth } from '@/lib/role'
 import files from 'virtual:wsp-data/tiers'
 
-// What matters for a role, in one place (docs/DATA_ARCHITECTURE.md). Every question is rated per
+// What matters for a role, in one place (docs/CURRENT_STATE.md). Every question is rated per
 // role by how often it's asked: always, usually, sometimes or never (./askTiers, one file per topic
 // keyed by question number, each with its reason). The role's list, which screens show first, is
 // its always- and usually-asked questions; at Comprehensive depth the sometimes-asked ones join

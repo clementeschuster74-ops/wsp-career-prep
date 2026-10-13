@@ -7,7 +7,7 @@ Source is the original `WSP - HTML` release, revision `e99e7d79a6f07fd5727017e08
 ## Feature and interface inventory
 
 - Coach preserves text conversations, draft/history/memory, attached question context, imports/exports, stop/retry, rich responses, provider boundaries and data controls.
-- Gemini live voice (its microphone pipeline, transport and Plasma visual) was removed; `embedded.css` hides the voice button. GPT-Live voice, with DeepSeek answering through this Coach, arrives with the rebuilt Coach UI; see `docs/combined-workspace.md` "Voice lifecycle".
+- Gemini live voice (its microphone pipeline, transport and Plasma visual) was removed; `embedded.css` hides the voice button. GPT-Live voice, with DeepSeek answering through this Coach, is in the AI Coach's Chat; see `docs/CURRENT_STATE.md` "Voice lifecycle".
 - Books remains an empty-state sidebar destination. Previously saved browser records are not cleared. Do not upload licensed book content or actual reader pages into Figma.
 - Source adaptations initialize Coach directly, preserve typed voice drafts on End, and keep the native End control visible beside Send.
 
@@ -17,7 +17,7 @@ Mount `/coach/?view=coach` or `books` through the combined workspace at port1889
 
 ## Runtime and data boundaries
 
-Use the launcher-selected stable origin (currently18898 on this machine), rather than treating historical18897 examples below as a fixed address. For Render the same adapters use the configured HTTPS origin. Books payloads are no longer shipped. Provider credentials remain server-side; public application access and the existing hosted Gmail privacy guard are unchanged.
+Use the launcher-selected stable origin (ports: `docs/CURRENT_STATE.md` "Local workspace and ports"), rather than treating historical18897 examples below as a fixed address. For Render the same adapters use the configured HTTPS origin. Books payloads are no longer shipped. Provider credentials remain server-side; public application access and the existing hosted Gmail privacy guard are unchanged.
 
 The local launcher starts this checkout's `runtime/coach` on4195 with the same Books-free validation contract as Render. It preserves existing environment credentials, otherwise reads the existing DeepSeek/Brave Keychain entries into the child environment only. If credentials are unavailable, the packaged server retains its honest unconfigured/offline state. The original Books-enabled4194 application is not stopped or reused: its grounding contract is incompatible with the combined app's excluded Books payloads. `WSP_COACH_SOURCE` remains a frontend packaging input, not a local backend override.
 
