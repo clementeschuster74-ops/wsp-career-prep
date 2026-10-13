@@ -29,9 +29,6 @@ const button = (on: boolean) =>
     on ? 'bg-report font-medium text-ink-strong' : 'text-ink hover:bg-row hover:text-ink-strong',
   )
 
-// The new selection after pressing an option: it alone, or nothing if it was already on.
-export const toggledIn = (facet: Facet, id: string) => (facet.selected.includes(id) ? [] : [id])
-
 export function StarredToggle({ on, onChange }: { on: boolean; onChange: () => void }) {
   return (
     <div className={group}>

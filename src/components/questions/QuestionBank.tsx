@@ -29,12 +29,7 @@ import { EmptyList, YourList } from '@/components/questions/YourList'
 import { MyQuestionDialog } from '@/components/questions/MyQuestionDialog'
 import { PaperLbo } from '@/components/questions/PaperLbo'
 import { primaryButton } from '@/components/shared/buttons'
-import {
-  FilterButtons,
-  FilterMenu,
-  toggledIn,
-  type Facet,
-} from '@/components/questions/FilterControls'
+import { FilterButtons, FilterMenu, type Facet } from '@/components/questions/FilterControls'
 import { ListSearch } from '@/components/shared/ListSearch'
 import { chaptersFor, type Chapter } from '@/data/curriculum'
 import { CONCEPTS, conceptsOf } from '@/data/focus'
@@ -1015,6 +1010,9 @@ function Pager({
     </nav>
   )
 }
+
+// The new selection after pressing an option: it alone, or nothing if it was already on.
+const toggledIn = (facet: Facet, id: string) => (facet.selected.includes(id) ? [] : [id])
 
 const listSize = (list: ListTopic[]) => list.reduce((n, t) => n + listQuestions(t).length, 0)
 

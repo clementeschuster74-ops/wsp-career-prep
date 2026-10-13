@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { ROLES, type Role } from '@/data/curriculum'
-import { useDismiss } from '@/components/shared/ActionMenu'
+import { useDismiss } from '@/lib/dismiss'
 import { interviewLine, useGoals } from '@/lib/goals'
 import { exit } from '@/lib/motion'
 import { DEPTHS, setDepth, setRole, useDepth, useRole } from '@/lib/role'

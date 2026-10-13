@@ -129,6 +129,7 @@ export function DrillPanel({
     if (speech.error) setDictating(false)
   })
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- copies the speech recognizer's transcript (an external system) into the draft
     rememberDictation()
   }, [speech.transcript, speech.error, dictating])
 
@@ -645,7 +646,7 @@ export function DrillPanel({
               ) : (
                 <div key={m.id} className={cn('space-y-3', arrived(m.id))}>
                   <p className="text-[15px] leading-[1.6] text-ink">{m.text}</p>
-                  {lesson && openStudy && stage.kind !== 'study' && (
+                  {lesson && stage.kind !== 'study' && (
                     <button
                       type="button"
                       onClick={openStudy}
