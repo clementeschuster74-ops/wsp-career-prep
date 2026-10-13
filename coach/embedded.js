@@ -84,6 +84,10 @@
     const menu = document.querySelector('.coach-view .coach-response-menu');
     if (menu !== responseMenu) {
       responseMenu = menu;
+      // Below the answer, unless that would cover the composer: then above it. Measured before
+      // the first paint, so it never flashes in the wrong place.
+      const composer = document.querySelector('.coach-view .coach-composer');
+      if (menu && composer && menu.getBoundingClientRect().bottom > composer.getBoundingClientRect().top) menu.setAttribute('data-wsp-above', '');
       // Below-answer menus may extend past the transcript edge; reveal them once.
       if (menu && hostActive) requestAnimationFrame(() => {
         if (menu.isConnected) menu.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });

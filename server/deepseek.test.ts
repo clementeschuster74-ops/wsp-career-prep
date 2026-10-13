@@ -107,6 +107,42 @@ test('drill scoring runs on the flash model and returns the parsed verdict', asy
   expect(body.messages[1].content).toContain('Key points to score, in order:\n0. FCF\n1. WACC')
 })
 
+test('a verdict that contradicts its scores is retried once with the rule; the second reply stands', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  const strong = { ...SCORED, quality: 'strong' }
+  const fetch = vi.fn().mockImplementation(() => reply(strong))
+  vi.stubGlobal('fetch', fetch)
+  await expect(drillTurn(DRILL)).resolves.toEqual(strong)
+  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(JSON.parse(fetch.mock.calls[1][1].body).messages[2].content).toContain(
+    'quality "strong" needs every key point scored "hit"',
+  )
+  // All hits: strong stands at once. A final attempt's verdict doesn't steer the drill.
+  fetch.mockClear().mockImplementation(() => reply({ ...strong, results: ['hit', 'hit'] }))
+  await drillTurn(DRILL)
+  fetch.mockImplementation(() => reply(strong))
+  await drillTurn({ ...DRILL, attempt: 2, final: true })
+  expect(fetch).toHaveBeenCalledTimes(2)
+})
+
+test('a retry as long as the first answer is not a fragment', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  const fetch = vi.fn().mockImplementation(() => reply({ ...SCORED, quality: 'fragment' }))
+  vi.stubGlobal('fetch', fetch)
+  const first = 'You project free cash flow and discount it.'
+  const retry = {
+    ...DRILL,
+    attempt: 2 as const,
+    final: true,
+    history: [{ from: 'student' as const, text: first }],
+  }
+  await drillTurn({ ...retry, answer: first })
+  expect(fetch).toHaveBeenCalledTimes(2)
+  fetch.mockClear()
+  await drillTurn({ ...retry, answer: 'And WACC.' })
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
 test('malformed drill JSON is retried, then the drill falls back (502)', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
   const broken = () => new Response('{"choices":[{"message":{"content":"{oops"}}]}')
@@ -186,6 +222,88 @@ test('study files reach the tutor fenced as the student’s material, capped, wi
   expect(input).not.toContain('not a file')
   expect(input).not.toContain('fourth.txt')
   expect(input.match(/<file name=/g)).toHaveLength(3)
+})
+
+test('a tutor repeating an earlier question is asked again; short check-ins may repeat', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  const loop = 'Right. Now, what is the difference between operating income and EBITDA?'
+  const fetch = vi.fn().mockImplementation(() => reply({ reply: loop, current: 'a', updates: [] }))
+  vi.stubGlobal('fetch', fetch)
+  const turn = (history: SessionRequest['history']) =>
+    sessionTurn({
+      lesson: { title: 'Statements', intro: 'How they connect.' },
+      syllabus: [{ id: 'a', title: 'Income statement', goal: 'Explain it.' }],
+      status: {},
+      current: 'a',
+      focus: null,
+      history,
+      text: 'EBITDA adds back D&A.',
+    })
+  await turn([
+    { from: 'coach', text: 'Good. What is the difference between operating income and EBITDA?' },
+  ])
+  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(JSON.parse(fetch.mock.calls[1][1].body).messages[2].content).toContain(
+    "never repeat a question you've already asked",
+  )
+  fetch
+    .mockClear()
+    .mockImplementation(() => reply({ reply: 'Got it. Sound good?', current: 'a', updates: [] }))
+  await turn([{ from: 'coach', text: 'Start there. Sound good?' }])
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+test('six replies on one concept without a mark is asked again; the count reaches the prompt', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  const fetch = vi
+    .fn()
+    .mockImplementation(() => reply({ reply: 'Say more.', current: 'a', updates: [] }))
+  vi.stubGlobal('fetch', fetch)
+  const turn = (onCurrent: number) =>
+    sessionTurn({
+      lesson: { title: 'Statements', intro: 'How they connect.' },
+      syllabus: [{ id: 'a', title: 'Income statement', goal: 'Explain it.' }],
+      status: {},
+      current: 'a',
+      onCurrent,
+      focus: null,
+      history: [],
+      text: 'Revenue minus COGS.',
+    })
+  await turn(5)
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(JSON.parse(fetch.mock.calls[0][1].body).messages[1].content).toContain(
+    "Currently on: a (you've replied 5 times on it).",
+  )
+  await turn(6)
+  expect(fetch).toHaveBeenCalledTimes(3)
+})
+
+test('a concept the tutor had to explain is marked shaky, and the flag stays on the server', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  const mark = (explained: boolean) => ({ concept: 'a', status: 'understood', explained })
+  const fetch = vi
+    .fn()
+    .mockImplementation(() =>
+      reply({ reply: 'Good. Next.', current: 'done', updates: [mark(true)] }),
+    )
+  vi.stubGlobal('fetch', fetch)
+  const turn = () =>
+    sessionTurn({
+      lesson: { title: 'Statements', intro: 'How they connect.' },
+      syllabus: [{ id: 'a', title: 'Income statement', goal: 'Explain it.' }],
+      status: {},
+      current: 'a',
+      focus: null,
+      history: [],
+      text: 'Interest is a financing cost.',
+    })
+  await expect(turn()).resolves.toMatchObject({ updates: [{ concept: 'a', status: 'shaky' }] })
+  expect((await turn()).updates[0]).not.toHaveProperty('explained')
+  fetch.mockImplementation(() =>
+    reply({ reply: 'Good. Next.', current: 'done', updates: [mark(false)] }),
+  )
+  await expect(turn()).resolves.toMatchObject({ updates: [{ status: 'understood' }] })
 })
 
 test('without a DeepSeek key, drill, study and mock turns answer 503 and make no request', async () => {

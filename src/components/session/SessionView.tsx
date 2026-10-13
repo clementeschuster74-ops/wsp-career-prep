@@ -132,6 +132,8 @@ export function SessionView({
   const [covered, setCovered] = useState<string[]>(resumed?.covered ?? [])
   // A new conversation starts on the focus, else the first concept not yet understood; the
   // tutor's opening only suggests where to go, so the student's answer is what moves it.
+  // Tutor replies spent on the current concept, so a tutor going in circles is told to move on.
+  const onCurrent = useRef(0)
   const [current, setCurrent] = useState<string | null>(
     () =>
       resumed?.current ??
@@ -271,6 +273,7 @@ export function SessionView({
         syllabus,
         status: fresh ? {} : status,
         current: fresh ? null : current,
+        onCurrent: fresh ? 0 : onCurrent.current,
         focus: focusItem,
         record: record.current.concepts,
         fromDrill: record.current.fromDrill,
@@ -289,6 +292,7 @@ export function SessionView({
       signal,
     )
     if (!reply || signal?.aborted || !valid()) return null
+    onCurrent.current = !fresh && reply.current === current ? onCurrent.current + 1 : 0
     if (text || history.length > 0) setCurrent(reply.current)
     for (const u of reply.updates) recordSessionConcept(lessonId!, u.concept, u.status)
     const marked = reply.updates.map((u) => u.concept)

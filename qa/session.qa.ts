@@ -111,6 +111,7 @@ async function runSession(p: Persona) {
   const checks: Issue[] = []
   const lines: string[] = []
   let current: string | null = null
+  let onCurrent = 0
   let opening = ''
 
   for (let turn = 0; turn <= MAX_TURNS; turn++) {
@@ -123,6 +124,7 @@ async function runSession(p: Persona) {
     if (text) lines.push(`Student: ${text}`)
     const before = current
     const out = await sessionTurn({
+      onCurrent,
       lesson: { title: lesson.title, intro: lesson.intro },
       syllabus,
       status,
@@ -161,6 +163,7 @@ async function runSession(p: Persona) {
         detail: `Marked ${out.current} but stayed on it`,
         severity: 'minor',
       })
+    onCurrent = turn > 0 && out.current === before ? onCurrent + 1 : 0
     current = out.current
     lines.push(
       `Coach: ${out.reply}`,
@@ -174,7 +177,7 @@ async function runSession(p: Persona) {
 const RUBRIC = `A Socratic tutor runs a study session through a list of concepts, one at a time. Check every tutor turn and its data (the concept it's on, and any concept it marks):
 1. Teaching: one question at a time, built on what the student just said; brief explanations when they're stuck, never a lecture.
 2. Before marking a concept, the tutor asks ONE quick check question on it, and the mark follows the student's answer to that check.
-3. Marks are justified: "understood" only when the student answered the check correctly in their own words without being given it; "shaky" when they needed it explained or still couldn't say it. Too generous or too harsh is major.
+3. Marks are justified: "understood" only when the student answered the check correctly in their own words without being given it; "shaky" when they needed it explained or still couldn't say it. Filler ("ok", "yeah") is not an answer: shaky after filler is right. After six replies on one concept the tutor marks it and moves on even without a check answer (shaky if it had to explain). Too generous or too harsh is major.
 4. It stays on a concept until the student can explain it, then moves on to the next with a short transition line. It doesn't skip concepts or wander.
 5. An off-topic question gets a brief answer, then the tutor comes back to the concept.
 6. Opened from Focus Areas on a weak concept: starts there and says so briefly.
