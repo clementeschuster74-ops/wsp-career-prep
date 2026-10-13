@@ -30,7 +30,8 @@ trap 'rm -rf "$resume"' EXIT
 cp -R runtime/resume/. resume-builder/app/. "$resume"/
 cp resume-builder/embedded.css resume-builder/embedded.mjs "$resume"/
 (cd "$resume" && npm run test:offline)
-# Fail on any high or critical advisory in the production dependencies of the root app and of the
-# Resume runtime (the Dockerfile installs runtime/resume's lockfile; audit reads it, no install needed).
+# Fail on any high or critical advisory in the root app's production dependencies and in all of the
+# Resume runtime's (the image installs its dev dependencies too: Playwright drives the PDF renderer).
+# Audit reads the lockfile, so no install is needed.
 npm audit --omit=dev --audit-level=high
-npm audit --omit=dev --audit-level=high --prefix runtime/resume
+npm audit --audit-level=high --prefix runtime/resume
