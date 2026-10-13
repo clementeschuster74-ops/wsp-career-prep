@@ -1,22 +1,21 @@
 import { rms } from './liveVoice'
 
 // The recorder's waveform, as in ChatGPT, drawn on a canvas every frame. From the first frame the
-// whole bar is dim dots: the moments not recorded yet. Each moment the mic hears then enters at the
-// right edge and slides left at a steady pace (several seconds across a desktop-width bar), lighter
-// than the dim dots: a dot where it was quiet, a rounded bar as tall as it was loud where someone
-// spoke, the newest few a little brighter still. Without the mic's level (no access, or audio held
-// back) it follows the recognizer instead: bars while words are coming in (`heardAt`: when the last
-// words came). Under reduced motion it steps instead of gliding. Marks take the canvas's `color`
-// (Muted: dim for the dots still to come, full once recorded) and the newest lean toward its
-// `--color-ink`, so both themes come from the tokens. It runs in the canvas's own window, so the
+// whole bar is faint dots: the moments not recorded yet. Each moment the mic hears then enters at
+// the right edge and slides left at a steady pace (several seconds across a desktop-width bar), in
+// strong contrast to the faint dots and staying so: a dot where it was quiet, a rounded bar as tall
+// as it was loud where someone spoke. Without the mic's level (no access, or audio held back) it
+// follows the recognizer instead: bars while words are coming in (`heardAt`: when the last words
+// came). Under reduced motion it steps instead of gliding. The dots still to come take the canvas's
+// `color` (Muted) faintly, the recorded marks its `--color-ink` (near black in the light theme, light
+// gray in the dark), so both themes come from the tokens. It runs in the canvas's own window, so the
 // Coach frame's recorder draws with it too (coachBridge). Returns the function that stops it.
 const SLOT = 6 // px from one mark to the next
 const MOMENT = 60 // ms each mark stands for: 100px a second
 const LINE = 2.5 // a mark's width; a dot is a mark with no height
 const QUIET = 0.12 // below this level a moment is a dot
-const REST = 0.45 // the opacity of the dots still to come
-const SAID = 0.85 // and of the recorded marks, leaving the newest room to be brighter
-const NEWEST = 4 // marks at the right edge that are brighter
+const REST = 0.45 // the opacity of the dots still to come (Muted)
+const SAID = 0.9 // and of the recorded marks (Ink)
 const EDGE = 16 // px over which marks fade out at the left edge, so none is cut off
 export function startWaveform(el: HTMLCanvasElement, heardAt: () => number) {
   const view = el.ownerDocument.defaultView
@@ -85,7 +84,8 @@ export function startWaveform(el: HTMLCanvasElement, heardAt: () => number) {
     // The theme's colors, read now and then (a theme switch shows within half a second).
     if (now - colors.at > 500) {
       const style = view.getComputedStyle(el)
-      colors = { mark: style.color, ink: style.getPropertyValue('--color-ink').trim(), at: now }
+      const ink = style.getPropertyValue('--color-ink').trim() || style.color
+      colors = { mark: style.color, ink, at: now }
     }
     g.setTransform(ratio, 0, 0, ratio, 0, 0)
     g.clearRect(0, 0, w, h)
@@ -108,8 +108,7 @@ export function startWaveform(el: HTMLCanvasElement, heardAt: () => number) {
       const v = i < 0 ? peak : said ? levels[levels.length - 1 - i] : 0
       const half = v < QUIET ? 0 : Math.min(tallest, Math.max(2, v * tallest))
       const fade = Math.min(1, x / EDGE)
-      mark(x, mid, half, colors.mark, (said ? SAID : REST) * fade)
-      if (said && i < NEWEST) mark(x, mid, half, colors.ink, (1 - (i + 1) / (NEWEST + 1)) * fade)
+      mark(x, mid, half, said ? colors.ink : colors.mark, (said ? SAID : REST) * fade)
     }
     g.globalAlpha = 1
   }
