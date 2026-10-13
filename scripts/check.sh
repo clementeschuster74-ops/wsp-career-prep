@@ -25,5 +25,5 @@ node runtime/coach/scripts/check-student-context.mjs
 cp -R resume-builder/app/. runtime/resume/
 cp resume-builder/embedded.css resume-builder/embedded.mjs runtime/resume/
 (cd runtime/resume && npm run test:offline)
-# One high advisory (source-map-js, GHSA-68fv-2mgg-jv7q) is open today; fail on anything worse.
-npm audit --omit=dev --audit-level=critical
+# Fail on any high or critical production advisory.
+npm audit --omit=dev --audit-level=high
