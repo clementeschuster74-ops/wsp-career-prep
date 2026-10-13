@@ -445,12 +445,13 @@ the pill stays one row at every width; "+" (and the mode slot) give way to Cance
 circle with ✕ ("Cancel dictation") that stops the recognizer, drops what was said and brings the
 earlier draft back exactly (an empty field stays empty); the field gives way to the waveform
 (`src/lib/waveform.ts`, one canvas drawn every frame, shared by every composer). From the first
-frame the whole bar is dim dots (Muted at 45%): the moments not recorded yet. Each moment the mic
+frame the whole bar is faint dots (Muted at 45%): the moments not recorded yet. Each moment the mic
 hears (60ms) enters at the right edge and slides left at a steady 100px a second, so it takes
-several seconds to cross a desktop bar, in Muted at 85%, lighter than the dots it replaces: a dot
-where it was quiet, a rounded 2.5px bar as tall as it was loud (6px apart, vertically centered, at
-most three quarters of the bar's height, so never clipped) where someone spoke. The newest four lean
-toward Ink, and marks fade out over the last 16px at the left edge instead of being cut. It steps
+several seconds to cross a desktop bar, in Ink at 90% (near black in light, light gray in dark),
+standing out from the dots it replaces and keeping that color as it crosses: a dot where it was
+quiet, a rounded 2.5px bar as tall as it was loud (6px apart, vertically centered, at most three
+quarters of the bar's height, so never clipped) where someone spoke. Marks fade out over the last
+16px at the left edge instead of being cut. It steps
 instead of gliding under reduced motion, and follows the recognizer when the mic level isn't
 available. Then Stop, an outlined circle with a filled square, which puts the words in the field
 with the caret after them, and Send, which sends them now. The words stay hidden until then and no status line shows; screen readers hear

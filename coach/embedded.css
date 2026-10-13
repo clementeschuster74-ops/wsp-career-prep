@@ -344,8 +344,8 @@ html[data-embedded-host='coach']
 }
 /* Dictating, the recorder takes the whole bar, as in the app's own composer (DESIGN.md "Dictation
    state"): "+", the field, the voice button and the timer step aside for Cancel (embedded.js), and
-   the app's waveform (src/lib/waveform.ts: dim Muted dots still to come, full Muted dots and bars
-   once recorded, the newest leaning to Ink) runs from Cancel to Stop, then Send. The field stays
+   the app's waveform (src/lib/waveform.ts: faint Muted dots still to come, Ink dots and bars once
+   recorded) runs from Cancel to Stop, then Send. The field stays
    in place, unseen and one row high, so the bar keeps its height (44px controls on a phone, the
    48px field on a wider screen). */
 html[data-embedded-host='coach']

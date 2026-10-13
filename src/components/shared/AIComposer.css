@@ -112,8 +112,8 @@
   cursor: default;
 }
 /* Dictating: the recorder, as in ChatGPT. One row at any width: Cancel, the waveform across the
-   field (lib/waveform: dim Muted dots still to come, full Muted dots and bars once recorded, the
-   newest leaning to Ink), Stop, Send. Cancel and Stop are outlined. */
+   field (lib/waveform: faint Muted dots still to come, Ink dots and bars once recorded), Stop,
+   Send. Cancel and Stop are outlined. */
 .ai-composer.wsp-ai-composer[data-recording] {
   grid-template-columns: 44px minmax(0, 1fr) auto;
 }

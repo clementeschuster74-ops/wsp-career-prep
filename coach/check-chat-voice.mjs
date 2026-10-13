@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 // The AI Coach Chat composer inside the app (/ask): the recorder takes the whole bar with Cancel at
-// its left, ChatGPT's waveform (dim dots across the bar from the first frame, lighter marks once
+// its left, ChatGPT's waveform (faint Muted dots across the bar from the first frame, Ink marks once
 // recorded), Send while dictating sends in one press (with the recognizer's late last phrase),
 // Cancel puts the earlier draft back, and GPT-Live voice runs from the Coach's own voice button
 // with the app's orb paced by its status, saving each delegated turn in the open chat. Speech, the
@@ -162,20 +162,29 @@ const waveColumns = (canvas) =>
     const ratio = el.width / el.clientWidth,
       { data } = el.getContext('2d').getImageData(0, 0, el.width, el.height),
       columns = []
+    // How far a mark's color is from the canvas's Ink (the recorded marks' color), per channel.
+    const g = el.ownerDocument.createElement('canvas').getContext('2d')
+    g.fillStyle = getComputedStyle(el).getPropertyValue('--color-ink').trim()
+    const ink = [1, 3, 5].map((i) => parseInt(g.fillStyle.slice(i, i + 2), 16))
     for (let x = 0; x < el.clientWidth; x++) {
       let a = 0,
+        off = 0,
         top = Infinity,
         bottom = -1
       const px = Math.floor(x * ratio)
       for (let y = 0; y < el.height; y++) {
-        const alpha = data[(y * el.width + px) * 4 + 3]
-        a = Math.max(a, alpha)
+        const at = (y * el.width + px) * 4,
+          alpha = data[at + 3]
+        if (alpha > a) {
+          a = alpha
+          off = Math.max(...ink.map((c, i) => Math.abs(c - data[at + i])))
+        }
         if (alpha > 40) {
           top = Math.min(top, y)
           bottom = y
         }
       }
-      columns.push({ a, h: bottom < 0 ? 0 : (bottom - top + 1) / ratio })
+      columns.push({ a, off, h: bottom < 0 ? 0 : (bottom - top + 1) / ratio })
     }
     return columns
   })
@@ -196,13 +205,13 @@ const DIM = 115,
 async function assertPlaceholder(canvas, where) {
   const columns = await waveColumns(canvas)
   const rest = slots(columns, 20, columns.length - 40)
-  const dim = rest.filter((c) => c.a > 0 && c.a <= DIM && c.h <= 4).length
+  const dim = rest.filter((c) => c.a > 0 && c.a <= DIM && c.h <= 4 && c.off > 24).length
   assert.ok(
     dim >= rest.length * 0.9,
     `${where}: dim placeholder dots across the bar from the start (${dim} of ${rest.length})`,
   )
 }
-// Seconds in: the right of the bar is recorded (lighter dots and bars), the left still dim on a
+// Seconds in: the right of the bar is recorded (Ink dots and bars), the left still faint on a
 // wide bar, so it takes seconds to cross.
 async function assertRecorded(canvas, seconds, where) {
   const columns = await waveColumns(canvas),
@@ -211,7 +220,12 @@ async function assertRecorded(canvas, seconds, where) {
   const said = slots(columns, Math.max(20, w - crossed), w - 8)
   assert.ok(
     said.every((c) => c.a >= LIT),
-    `${where}: every recorded mark is lighter than the placeholders (${said.map((c) => c.a)})`,
+    `${where}: every recorded mark is stronger than the placeholders (${said.map((c) => c.a)})`,
+  )
+  // Ink from the newest to the oldest: no mark fades to gray as it crosses.
+  assert.ok(
+    said.every((c) => c.off <= 24),
+    `${where}: every recorded mark is Ink (${said.map((c) => c.off)})`,
   )
   assert.ok(
     said.some((c) => c.h >= 8) && said.some((c) => c.h <= 4),
@@ -716,7 +730,7 @@ try {
     await context.close()
   }
   console.log(
-    'PASS: Chat composer in /ask at 320/390/430/1440, light and dark, plus reduced motion: the recorder fills the bar with Cancel and the waveform (44px Cancel, Stop and Send, Stop focused, no overflow); dim placeholder dots across the bar from the first frame, lighter dots and bars once recorded, the left still dim seconds in (also in the app composer on /coach); one Send press sends what was heard including the late phrase, nothing heard sends nothing and keeps Send disabled; Cancel restores the earlier draft exactly (or empty) and sends nothing; keyless GPT-Live says voice is unavailable; faked GPT-Live shows the 30px aria-hidden orb paced per status (static under reduced motion), 44px Mute (Weak red when off) and solid Ink End with the field at its idle width, the connecting and error lines, saves delegated and typed turns in the chat, keeps the draft, and End returns focus. No provider request.',
+    'PASS: Chat composer in /ask at 320/390/430/1440, light and dark, plus reduced motion: the recorder fills the bar with Cancel and the waveform (44px Cancel, Stop and Send, Stop focused, no overflow); faint Muted placeholder dots across the bar from the first frame, Ink dots and bars once recorded (none fading as it crosses), the left still dim seconds in (also in the app composer on /coach); one Send press sends what was heard including the late phrase, nothing heard sends nothing and keeps Send disabled; Cancel restores the earlier draft exactly (or empty) and sends nothing; keyless GPT-Live says voice is unavailable; faked GPT-Live shows the 30px aria-hidden orb paced per status (static under reduced motion), 44px Mute (Weak red when off) and solid Ink End with the field at its idle width, the connecting and error lines, saves delegated and typed turns in the chat, keeps the draft, and End returns focus. No provider request.',
   )
 } finally {
   await browser.close()
