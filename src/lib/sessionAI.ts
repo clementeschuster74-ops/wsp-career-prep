@@ -17,6 +17,7 @@ export async function aiSession(
     syllabus: SyllabusItem[]
     status: Record<string, SessionStatus>
     current: string | null
+    onCurrent?: number
     focus: SyllabusItem | null
     // The student's drill record on these concepts, and the drill the session was opened from.
     record: ConceptRecord[]

@@ -44,11 +44,19 @@ export const drillAttemptReply = (fragmentable: boolean, count: number) =>
   })
 export const drillExplainReply = object({ explanation: string })
 export const drillChatReply = object({ reply: string, off_topic: boolean, wants_retry: boolean })
-export const sessionReply = (ids: string[]) =>
+// For the model, each mark also says whether the tutor had to correct or explain the concept; the
+// server caps that at shaky and drops the flag, so the browser never sees it.
+export const sessionReply = (ids: string[], forModel = false) =>
   object({
     reply: string,
     current: choice([...ids, 'done']),
-    updates: array(object({ concept: choice(ids), status: choice(['understood', 'shaky']) })),
+    updates: array(
+      object({
+        concept: choice(ids),
+        status: choice(['understood', 'shaky']),
+        ...(forModel && { explained: boolean }),
+      }),
+    ),
   })
 export const interviewSummaryReply = object({
   overall: string,

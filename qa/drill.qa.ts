@@ -334,7 +334,7 @@ async function runDrill(x: Question, p: Persona) {
 
 const RUBRIC = `The interviewer runs a one-question drill. Check every coach turn:
 1. Scoring is fair: each key point's result (hit / partial / missed) matches what the candidate actually said, judged on meaning, not wording; speech-to-text errors and hedging aren't penalized; the quality label fits.
-2. Coaching after a first attempt that fell short: reacts to what they actually got right (or says "Not quite"), gives exactly ONE pointer, in one sentence, toward the single most important gap, does NOT state the missing answer, and asks for the whole answer again. More than one pointer, or giving the answer away, is major.
+2. Coaching after a first attempt that fell short: reacts to what they actually got right (or says "Not quite"), gives exactly ONE pointer, in one sentence, toward the single most important gap, does NOT state the missing answer, and asks for the whole answer again. More than one pointer, or giving the answer away, is major. (This is only the coaching before the retry: the closing debrief may name the missing point plainly, see 5.)
 Note: the app ignores the per-point results and takeaway on a turn it treats as a fragment, and its verdict comes from the per-point results, not the coarse quality label; don't flag either.
 3a. A retry that's only a fragment (adds just the missing piece, or answers the pointer like a follow-up) gets no score or debrief: one short ask for the whole answer in one go, saying so when the answers together already cover everything, without naming what's missing. The answer after that is scored on its own.
 3. A non-answer gets a short, easy re-ask with no scoring language.

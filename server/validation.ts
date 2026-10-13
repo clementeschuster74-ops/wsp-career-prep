@@ -100,6 +100,7 @@ const session = object(
       object({ number: string(100), q: string(), a: string(32_000), answerShown: boolean }),
     ),
     files: list(3, object({ name: string(120), content: string(12_288) })),
+    onCurrent: number(1000),
   },
 )
 const interviewCommon = { ...common, role: string(1000), answer: string(), last: boolean }
