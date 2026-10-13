@@ -6,3 +6,9 @@ docs/*.html
 # Vendored Claude Code skills and Impeccable output
 .claude/
 .impeccable/
+
+# Generated or packaged files: rebuilt by scripts, hash-pinned, or frozen upstream bytes
+resume-builder/app/
+resume-builder/demo-resumes/
+runtime/
+coach/index.html

@@ -1,41 +1,111 @@
 /* The interview workspace owns the brand and primary destinations. */
-html[data-embedded-host], html[data-embedded-host] body { min-width: 0; }
-.brand-strip .brand-row { display: none; }
-.app-shell > .brand-strip { display: flex; align-items: center; background: var(--surface) !important; border-bottom: 1px solid var(--line); min-height: 48px; height: 48px; position: sticky; top: 0; padding: 0 20px; }
-#workspace-navigation { display: flex; width: 100%; height: 48px; min-height: 48px; justify-content: flex-start; }
-.workspace-tab { color: var(--muted); font-size: 13px; min-height: 44px; }
-.workspace-tab.is-active { color: var(--text); }
-.app-shell { --workspace-header-height: 48px; }
-html:is([data-embedded-host="coach"], [data-embedded-host="books"]) .app-shell > .brand-strip { display: none; }
-html:is([data-embedded-host="coach"], [data-embedded-host="books"]) .app-shell { --workspace-header-height: 0px; }
-.workspace-tab-indicator { background: var(--accent); }
-:root, [data-theme="light"] {
+html[data-embedded-host],
+html[data-embedded-host] body {
+  min-width: 0;
+}
+.brand-strip .brand-row {
+  display: none;
+}
+.app-shell > .brand-strip {
+  display: flex;
+  align-items: center;
+  background: var(--surface) !important;
+  border-bottom: 1px solid var(--line);
+  min-height: 48px;
+  height: 48px;
+  position: sticky;
+  top: 0;
+  padding: 0 20px;
+}
+#workspace-navigation {
+  display: flex;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  justify-content: flex-start;
+}
+.workspace-tab {
+  color: var(--muted);
+  font-size: 13px;
+  min-height: 44px;
+}
+.workspace-tab.is-active {
+  color: var(--text);
+}
+.app-shell {
+  --workspace-header-height: 48px;
+}
+html:is([data-embedded-host='coach'], [data-embedded-host='books']) .app-shell > .brand-strip {
+  display: none;
+}
+html:is([data-embedded-host='coach'], [data-embedded-host='books']) .app-shell {
+  --workspace-header-height: 0px;
+}
+.workspace-tab-indicator {
+  background: var(--accent);
+}
+:root,
+[data-theme='light'] {
   --embedded-composer-ink: #1f242b;
   --embedded-message-surface: #edf2ef;
   --embedded-focus: #287d56;
   --embedded-control-border: #7f8d84;
   --embedded-mic-off: #b42318; /* the app's --color-weak */
-  --bg: #fafbfa; --shell: #fff; --surface: #fff; --surface-2: #fafbfa;
-  --surface-3: #edf2ef; --surface-4: #e7ece9; --control-bg: #fff;
-  --text: #1f242b; --muted: #606e65; --subtle: #606e65;
-  --accent: #236747; --accent-strong: #236747; --link: #236747;
-  --border-accent: #287d56; --focus-ring: #287d56; --metadata-accent: #236747; --study-action-icon: #236747;
-  --action: #236747; --action-hover: #1b5037; --action-ink: #fafbfa;
-  --line: #dfe6e1; --line-strong: #bdcdc2; --divider: #dfe6e1; --border-control: #bdcdc2;
+  --bg: #fafbfa;
+  --shell: #fff;
+  --surface: #fff;
+  --surface-2: #fafbfa;
+  --surface-3: #edf2ef;
+  --surface-4: #e7ece9;
+  --control-bg: #fff;
+  --text: #1f242b;
+  --muted: #606e65;
+  --subtle: #606e65;
+  --accent: #236747;
+  --accent-strong: #236747;
+  --link: #236747;
+  --border-accent: #287d56;
+  --focus-ring: #287d56;
+  --metadata-accent: #236747;
+  --study-action-icon: #236747;
+  --action: #236747;
+  --action-hover: #1b5037;
+  --action-ink: #fafbfa;
+  --line: #dfe6e1;
+  --line-strong: #bdcdc2;
+  --divider: #dfe6e1;
+  --border-control: #bdcdc2;
 }
-[data-theme="dark"] {
+[data-theme='dark'] {
   --embedded-composer-ink: #e8efe9;
   --embedded-message-surface: #1d2a22;
   --embedded-focus: #75c59c;
   --embedded-control-border: #617669;
   --embedded-mic-off: #f0756d;
-  --bg: #101614; --shell: #1b2420; --surface: #1b2420; --surface-2: #141c18;
-  --surface-3: #28362e; --surface-4: #344239; --control-bg: #28362e;
-  --text: #f4f7f5; --muted: #c4d0c7; --subtle: #b9c8be;
-  --accent: #8be0af; --accent-strong: #a8edc4; --link: #8be0af;
-  --border-accent: #75c59c; --focus-ring: #75c59c; --metadata-accent: #8be0af; --study-action-icon: #8be0af;
-  --action: #a0e6bc; --action-hover: #beeecf; --action-ink: #101614;
-  --line: #2b3730; --line-strong: #344239; --divider: #2b3730; --border-control: #344239;
+  --bg: #101614;
+  --shell: #1b2420;
+  --surface: #1b2420;
+  --surface-2: #141c18;
+  --surface-3: #28362e;
+  --surface-4: #344239;
+  --control-bg: #28362e;
+  --text: #f4f7f5;
+  --muted: #c4d0c7;
+  --subtle: #b9c8be;
+  --accent: #8be0af;
+  --accent-strong: #a8edc4;
+  --link: #8be0af;
+  --border-accent: #75c59c;
+  --focus-ring: #75c59c;
+  --metadata-accent: #8be0af;
+  --study-action-icon: #8be0af;
+  --action: #a0e6bc;
+  --action-hover: #beeecf;
+  --action-ink: #101614;
+  --line: #2b3730;
+  --line-strong: #344239;
+  --divider: #2b3730;
+  --border-control: #344239;
 }
 /* Legacy controls must consume the embedded theme, not edition-specific blue. */
 html[data-embedded-host] {
@@ -44,78 +114,233 @@ html[data-embedded-host] {
   --accent-ink: var(--action-ink);
   --modal-backdrop: rgb(3 9 6 / 44%);
 }
-html[data-embedded-host] :is(.coach-view, .coach-history-sheet-layer) .coach-history-row[data-active="true"] {
+html[data-embedded-host]
+  :is(.coach-view, .coach-history-sheet-layer)
+  .coach-history-row[data-active='true'] {
   background: var(--surface-3);
 }
-html[data-embedded-host] :is(.coach-view, .coach-history-sheet-layer) .coach-chat-select strong { color: var(--text); }
-html[data-embedded-host] :is(.coach-view, .coach-history-sheet-layer) .coach-chat-select time { color: var(--muted); }
-html[data-embedded-host] :is(.coach-view, .coach-dialog, .book-passage-answer) .coach-response-sources-button,
-html[data-embedded-host] :is(.coach-view, .coach-dialog, .book-passage-answer) .coach-response-sources-button:is(:hover, :focus-visible) { color: var(--link); }
+html[data-embedded-host] :is(.coach-view, .coach-history-sheet-layer) .coach-chat-select strong {
+  color: var(--text);
+}
+html[data-embedded-host] :is(.coach-view, .coach-history-sheet-layer) .coach-chat-select time {
+  color: var(--muted);
+}
+html[data-embedded-host]
+  :is(.coach-view, .coach-dialog, .book-passage-answer)
+  .coach-response-sources-button,
+html[data-embedded-host]
+  :is(.coach-view, .coach-dialog, .book-passage-answer)
+  .coach-response-sources-button:is(:hover, :focus-visible) {
+  color: var(--link);
+}
 html[data-embedded-host] .coach-sources-drawer .coach-source-row:is(:hover, :focus-visible) {
   background: var(--surface-3);
   color: var(--text);
 }
-html[data-embedded-host] .coach-sources-drawer .coach-source-row:is(:hover, :focus-visible) :is(span, strong) { color: var(--text); }
-html[data-embedded-host] .coach-view .coach-question-answer-tabs > button[aria-selected="true"] { color: var(--accent-ink); }
+html[data-embedded-host]
+  .coach-sources-drawer
+  .coach-source-row:is(:hover, :focus-visible)
+  :is(span, strong) {
+  color: var(--text);
+}
+html[data-embedded-host] .coach-view .coach-question-answer-tabs > button[aria-selected='true'] {
+  color: var(--accent-ink);
+}
 /* A filled pill with no box around it, as in ChatGPT and the app's own composer
    (src/components/shared/AIComposer.css); the caret marks focus. The transparent border still
    draws in forced colors. */
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) {
+html[data-embedded-host]
+  .app-shell
+  :is(.coach-view, .coach-dialog)
+  :is(
+    .coach-session .coach-composer,
+    .coach-composer.coach-voice-composer[data-conversation-first]
+  ) {
   --text: var(--embedded-composer-ink);
-  border: 1px solid transparent; border-radius: 28px; box-shadow: none;
-  background: color-mix(in srgb, var(--bg) 94%, var(--text) 6%); min-height: 54px; padding: 4px 8px; gap: 8px; align-items: center;
+  border: 1px solid transparent;
+  border-radius: 28px;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--bg) 94%, var(--text) 6%);
+  min-height: 54px;
+  padding: 4px 8px;
+  gap: 8px;
+  align-items: center;
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) :is(.coach-add-context, .coach-dictation, .coach-voice-preview-trigger, .coach-primary-action, .coach-send, .coach-voice-send, .coach-voice-mute, .coach-voice-exit) {
-  width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%;
+html[data-embedded-host]
+  .app-shell
+  :is(.coach-view, .coach-dialog)
+  :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first])
+  :is(
+    .coach-add-context,
+    .coach-dictation,
+    .coach-voice-preview-trigger,
+    .coach-primary-action,
+    .coach-send,
+    .coach-voice-send,
+    .coach-voice-mute,
+    .coach-voice-exit
+  ) {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
   color: var(--text);
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) :is(.coach-primary-action, .coach-send, .coach-voice-send) {
-  border: 1px solid var(--line-strong); background: transparent; color: var(--text);
+html[data-embedded-host]
+  .app-shell
+  :is(.coach-view, .coach-dialog)
+  :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first])
+  :is(.coach-primary-action, .coach-send, .coach-voice-send) {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text);
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) :is(.coach-send, .coach-voice-send):not(:disabled) {
-  border-color: var(--action); background: var(--action); color: var(--action-ink);
+html[data-embedded-host]
+  .app-shell
+  :is(.coach-view, .coach-dialog)
+  :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first])
+  :is(.coach-send, .coach-voice-send):not(:disabled) {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-ink);
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) :is(.coach-send, .coach-voice-send):hover:not(:disabled) { border-color: var(--action-hover); background: var(--action-hover); }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) .coach-send:disabled {
-  border: 1px solid var(--line-strong); background: transparent; color: var(--muted); opacity: 1;
+html[data-embedded-host]
+  .app-shell
+  :is(.coach-view, .coach-dialog)
+  :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first])
+  :is(.coach-send, .coach-voice-send):hover:not(:disabled) {
+  border-color: var(--action-hover);
+  background: var(--action-hover);
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) :is(.coach-composer-input, .coach-voice-input, [contenteditable="true"]),
+html[data-embedded-host]
+  .app-shell
+  :is(.coach-view, .coach-dialog)
+  :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first])
+  .coach-send:disabled {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+  opacity: 1;
+}
+html[data-embedded-host]
+  .app-shell
+  :is(.coach-view, .coach-dialog)
+  :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first])
+  :is(.coach-composer-input, .coach-voice-input, [contenteditable='true']),
 html[data-embedded-host] .book-passage-question-field textarea {
-  border: 0; background: transparent; outline: none; box-shadow: none; font-size: 16px; line-height: 24px;
+  border: 0;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+  font-size: 16px;
+  line-height: 24px;
 }
-html[data-embedded-host="coach"] .coach-view :is(.coach-composer-input, .coach-voice-input) {
+html[data-embedded-host='coach'] .coach-view :is(.coach-composer-input, .coach-voice-input) {
   padding: 10px 0;
   font-weight: 400;
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) .coach-composer-actions { gap: 8px; }
+html[data-embedded-host]
+  .app-shell
+  :is(.coach-view, .coach-dialog)
+  :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first])
+  .coach-composer-actions {
+  gap: 8px;
+}
 /* One row at every width, as in ChatGPT: + | the field | the controls, with extra lines growing
    upward and the controls at the bottom. (The Coach's phone layout gave the field a row of its own.)
    On a phone, once the words wrap, the field takes the whole width above + and the controls until
    it's emptied (data-wsp-tall, set by embedded.js), as the app's own phone composer does. Attached
    context or settings keep their row above. (The Coach never sets data-dictating; the :not() only
    gives these rules the weight to beat the Coach's phone layout.) */
-html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:not([data-dictating="true"]) {
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer[data-conversation-first='true']:not([data-dictating='true']) {
   --wsp-row: 1;
   --wsp-next: 2;
   grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: end;
 }
-html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:has(> :is(.coach-composer-attachments, .coach-composer-settings)) { --wsp-row: 2; --wsp-next: 3; }
-html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:not([data-dictating="true"]) > .coach-add-context { grid-area: var(--wsp-row) / 1; }
-html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:not([data-dictating="true"]) > .coach-composer-entry { grid-area: var(--wsp-row) / 2; }
-html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:not([data-dictating="true"]) > .coach-composer-actions {
-  grid-area: var(--wsp-row) / 3; display: flex; flex-wrap: nowrap; justify-self: end; width: auto;
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer[data-conversation-first='true']:has(
+    > :is(.coach-composer-attachments, .coach-composer-settings)
+  ) {
+  --wsp-row: 2;
+  --wsp-next: 3;
 }
-html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"][data-compact="true"][data-wsp-tall]:not([data-dictating="true"]) > .coach-composer-entry { grid-area: var(--wsp-row) / 1 / auto / -1; }
-html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"][data-compact="true"][data-wsp-tall]:not([data-dictating="true"]) > .coach-add-context { grid-area: var(--wsp-next) / 1; }
-html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"][data-compact="true"][data-wsp-tall]:not([data-dictating="true"]) > .coach-composer-actions { grid-area: var(--wsp-next) / 3; }
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer[data-conversation-first='true']:not([data-dictating='true'])
+  > .coach-add-context {
+  grid-area: var(--wsp-row) / 1;
+}
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer[data-conversation-first='true']:not([data-dictating='true'])
+  > .coach-composer-entry {
+  grid-area: var(--wsp-row) / 2;
+}
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer[data-conversation-first='true']:not([data-dictating='true'])
+  > .coach-composer-actions {
+  grid-area: var(--wsp-row) / 3;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-self: end;
+  width: auto;
+}
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer[data-conversation-first='true'][data-compact='true'][data-wsp-tall]:not(
+    [data-dictating='true']
+  )
+  > .coach-composer-entry {
+  grid-area: var(--wsp-row) / 1 / auto / -1;
+}
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer[data-conversation-first='true'][data-compact='true'][data-wsp-tall]:not(
+    [data-dictating='true']
+  )
+  > .coach-add-context {
+  grid-area: var(--wsp-next) / 1;
+}
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer[data-conversation-first='true'][data-compact='true'][data-wsp-tall]:not(
+    [data-dictating='true']
+  )
+  > .coach-composer-actions {
+  grid-area: var(--wsp-next) / 3;
+}
 /* With the voice button back, the narrowest phones keep "Ask Coach" on one line: the 44px controls
    and the field sit 4px apart, as in the Coach's own composer, and the words start at the field's
    edge (the + icon's own 12px inset still separates them). */
 @media (max-width: 360px) {
-  html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer[data-conversation-first="true"],
-  html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer[data-conversation-first="true"] > .coach-composer-actions { column-gap: 4px; }
-  html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer[data-conversation-first="true"] .coach-composer-input { padding-inline: 0; }
+  html[data-embedded-host='coach']
+    .app-shell
+    .coach-view
+    .coach-session
+    .coach-composer[data-conversation-first='true'],
+  html[data-embedded-host='coach']
+    .app-shell
+    .coach-view
+    .coach-session
+    .coach-composer[data-conversation-first='true']
+    > .coach-composer-actions {
+    column-gap: 4px;
+  }
+  html[data-embedded-host='coach']
+    .app-shell
+    .coach-view
+    .coach-session
+    .coach-composer[data-conversation-first='true']
+    .coach-composer-input {
+    padding-inline: 0;
+  }
 }
 /* Dictating, the recorder takes the whole bar, as in the app's own composer (DESIGN.md "Dictation
    state"): "+", the field, the voice button and the timer step aside for Cancel (embedded.js), and
@@ -123,137 +348,437 @@ html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversatio
    once recorded, the newest leaning to Ink) runs from Cancel to Stop, then Send. The field stays
    in place, unseen and one row high, so the bar keeps its height (44px controls on a phone, the
    48px field on a wider screen). */
-html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:has(.speech-dictation-listening) > .coach-composer-entry { visibility: hidden; max-height: 48px; overflow: hidden; }
-html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:has(.speech-dictation-listening) > .coach-add-context,
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions:has(> .speech-dictation-listening) > [data-coach-voice-trigger],
-html[data-embedded-host="coach"] .coach-session .speech-dictation-listening > time { display: none; }
-html[data-embedded-host="coach"] .coach-session .coach-composer[data-conversation-first="true"]:has(.speech-dictation-listening) > .coach-composer-actions { grid-area: var(--wsp-row) / 1 / auto / -1; justify-self: stretch; }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .speech-dictation-listening { flex: 1; min-width: 0; max-width: none; min-height: 44px; }
-html[data-embedded-host="coach"] .coach-session :is(.speech-dictation-stop, .coach-composer-actions > .wsp-dictation-cancel) { border: 1px solid var(--embedded-control-border); background: transparent; color: var(--text); }
-html[data-embedded-host="coach"] .coach-session :is(.speech-dictation-stop, .coach-composer-actions > .wsp-dictation-cancel):hover { background: var(--surface-3); }
-html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer-actions > .wsp-dictation-cancel {
-  display: inline-grid; place-items: center; flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0;
-  border-radius: 50%; cursor: pointer; transition: background-color 120ms ease-out;
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer[data-conversation-first='true']:has(.speech-dictation-listening)
+  > .coach-composer-entry {
+  visibility: hidden;
+  max-height: 48px;
+  overflow: hidden;
 }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-dictation-cancel svg {
-  width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer[data-conversation-first='true']:has(.speech-dictation-listening)
+  > .coach-add-context,
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer-actions:has(> .speech-dictation-listening)
+  > [data-coach-voice-trigger],
+html[data-embedded-host='coach'] .coach-session .speech-dictation-listening > time {
+  display: none;
 }
-html[data-embedded-host="coach"] .coach-session .speech-dictation-bars:has(> .wsp-composer-wave) { position: relative; height: 44px; }
-html[data-embedded-host="coach"] .coach-session .speech-dictation-bars:has(> .wsp-composer-wave) > span { visibility: hidden; }
-html[data-embedded-host="coach"] .coach-session .wsp-composer-wave {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  color: var(--muted); --color-ink: var(--embedded-composer-ink);
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer[data-conversation-first='true']:has(.speech-dictation-listening)
+  > .coach-composer-actions {
+  grid-area: var(--wsp-row) / 1 / auto / -1;
+  justify-self: stretch;
+}
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer-actions
+  > .speech-dictation-listening {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  min-height: 44px;
+}
+html[data-embedded-host='coach']
+  .coach-session
+  :is(.speech-dictation-stop, .coach-composer-actions > .wsp-dictation-cancel) {
+  border: 1px solid var(--embedded-control-border);
+  background: transparent;
+  color: var(--text);
+}
+html[data-embedded-host='coach']
+  .coach-session
+  :is(.speech-dictation-stop, .coach-composer-actions > .wsp-dictation-cancel):hover {
+  background: var(--surface-3);
+}
+html[data-embedded-host='coach']
+  .app-shell
+  .coach-view
+  .coach-session
+  .coach-composer-actions
+  > .wsp-dictation-cancel {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer-actions
+  > .wsp-dictation-cancel
+  svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html[data-embedded-host='coach'] .coach-session .speech-dictation-bars:has(> .wsp-composer-wave) {
+  position: relative;
+  height: 44px;
+}
+html[data-embedded-host='coach']
+  .coach-session
+  .speech-dictation-bars:has(> .wsp-composer-wave)
+  > span {
+  visibility: hidden;
+}
+html[data-embedded-host='coach'] .coach-session .wsp-composer-wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--muted);
+  --color-ink: var(--embedded-composer-ink);
 }
 /* Voice (embedded.js), as in the app's composer (DESIGN.md "Voice state"): the app's orb, Mute and End
    take the place of dictation, voice and Send. Mute is a quiet ink-tinted circle while the mic is
    live and solid red (the app's --color-weak) with a Paper icon when it's off; End is solid Ink with
    a Paper icon, so Send stays the one green. */
-html[data-embedded-host="coach"][data-wsp-voice] .coach-session .coach-composer-actions > :is(.coach-dictation, .speech-dictation-listening, [data-coach-voice-trigger], .coach-send, .coach-stop) { display: none; }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end) {
-  display: inline-grid; place-items: center; flex: none; padding: 0;
-  border: 1px solid transparent; border-radius: 50%; color: var(--text); cursor: pointer;
+html[data-embedded-host='coach'][data-wsp-voice]
+  .coach-session
+  .coach-composer-actions
+  > :is(
+    .coach-dictation,
+    .speech-dictation-listening,
+    [data-coach-voice-trigger],
+    .coach-send,
+    .coach-stop
+  ) {
+  display: none;
+}
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer-actions
+  > :is(.wsp-voice-mute, .wsp-voice-end) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
   background: color-mix(in srgb, var(--text) 10%, transparent);
-  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
 }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end) svg {
-  width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer-actions
+  > :is(.wsp-voice-mute, .wsp-voice-end)
+  svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-mute:hover { background: color-mix(in srgb, var(--text) 16%, transparent); }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-mute[aria-pressed="true"] { background: var(--embedded-mic-off); color: var(--bg); }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-mute[aria-pressed="true"]:hover { filter: brightness(.92); }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-end { border-color: var(--embedded-composer-ink); background: var(--embedded-composer-ink); color: var(--bg); }
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-end:hover { filter: brightness(.95); }
+html[data-embedded-host='coach'] .coach-session .coach-composer-actions > .wsp-voice-mute:hover {
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+}
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer-actions
+  > .wsp-voice-mute[aria-pressed='true'] {
+  background: var(--embedded-mic-off);
+  color: var(--bg);
+}
+html[data-embedded-host='coach']
+  .coach-session
+  .coach-composer-actions
+  > .wsp-voice-mute[aria-pressed='true']:hover {
+  filter: brightness(0.92);
+}
+html[data-embedded-host='coach'] .coach-session .coach-composer-actions > .wsp-voice-end {
+  border-color: var(--embedded-composer-ink);
+  background: var(--embedded-composer-ink);
+  color: var(--bg);
+}
+html[data-embedded-host='coach'] .coach-session .coach-composer-actions > .wsp-voice-end:hover {
+  filter: brightness(0.95);
+}
 /* The orb (src/components/questions/Orb.css, paced by embedded.js): 30px in a 44px slot like the
    controls beside it, so the field is as wide as when idle; its glow and clouds scaled to its size. */
-html[data-embedded-host="coach"] .coach-session .coach-composer-actions > .wsp-voice-orb { display: block; flex: none; width: 30px; height: 30px; margin-inline: 7px; }
-html[data-embedded-host="coach"] .wsp-voice-orb .orb { box-shadow: inset 0 -3px 7px rgb(255 255 255 / .35); }
-html[data-embedded-host="coach"] .wsp-voice-orb .orb-cloud { filter: blur(1px); }
-html[data-embedded-host="coach"][data-reduced-motion="true"] .wsp-voice-orb :is(.orb, .orb-cloud) { animation: none; }
+html[data-embedded-host='coach'] .coach-session .coach-composer-actions > .wsp-voice-orb {
+  display: block;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-inline: 7px;
+}
+html[data-embedded-host='coach'] .wsp-voice-orb .orb {
+  box-shadow: inset 0 -3px 7px rgb(255 255 255 / 0.35);
+}
+html[data-embedded-host='coach'] .wsp-voice-orb .orb-cloud {
+  filter: blur(1px);
+}
+html[data-embedded-host='coach'][data-reduced-motion='true'] .wsp-voice-orb :is(.orb, .orb-cloud) {
+  animation: none;
+}
 /* 44px like every control in the bar, over the Coach's 48px desktop size. */
-html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end) { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
-html[data-embedded-host="coach"] .app-shell .coach-view .coach-session .coach-composer-actions > [data-coach-voice-trigger][aria-disabled="true"] { color: var(--muted); background: transparent; cursor: default; }
+html[data-embedded-host='coach']
+  .app-shell
+  .coach-view
+  .coach-session
+  .coach-composer-actions
+  > :is(.wsp-voice-mute, .wsp-voice-end) {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+html[data-embedded-host='coach']
+  .app-shell
+  .coach-view
+  .coach-session
+  .coach-composer-actions
+  > [data-coach-voice-trigger][aria-disabled='true'] {
+  color: var(--muted);
+  background: transparent;
+  cursor: default;
+}
 /* Voice's one status line, as the app composer's (.wsp-composer-status): just above the bar, taking
    its own room so it never covers the chat (the transcript keeps its end in view, embedded.js);
    while it shows, "Coach is responding." steps aside. */
-html[data-embedded-host="coach"] .coach-composer-dock > .wsp-voice-status {
-  display: flex; align-items: center; min-height: 32px; margin: 0 4px 6px;
-  color: var(--muted); font-size: 13px; line-height: 20px;
+html[data-embedded-host='coach'] .coach-composer-dock > .wsp-voice-status {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0 4px 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
 }
-html[data-embedded-host="coach"] .coach-composer-dock > .wsp-voice-status:empty { display: none; }
-html[data-embedded-host="coach"] .coach-composer-dock:has(> .wsp-voice-status:not(:empty)) > .coach-working-status { opacity: 0; }
+html[data-embedded-host='coach'] .coach-composer-dock > .wsp-voice-status:empty {
+  display: none;
+}
+html[data-embedded-host='coach']
+  .coach-composer-dock:has(> .wsp-voice-status:not(:empty))
+  > .coach-working-status {
+  opacity: 0;
+}
 /* A new chat has its heading just above the bar, so there the line sits 8px under it and the
    starters move down by its height (embedded.js sets --wsp-voice-room); the heading and bar stay. */
-html[data-embedded-host="coach"] .coach-session[data-empty="true"] > .coach-composer-dock > .wsp-voice-status {
-  position: absolute; inset-block-start: calc(100% + 8px); inset-inline: 4px; min-height: 0; margin: 0;
+html[data-embedded-host='coach']
+  .coach-session[data-empty='true']
+  > .coach-composer-dock
+  > .wsp-voice-status {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline: 4px;
+  min-height: 0;
+  margin: 0;
 }
-html[data-embedded-host="coach"] .coach-session[data-empty="true"]:has(> .coach-composer-dock > .wsp-voice-status:not(:empty)) > .coach-starters { translate: 0 max(0px, var(--wsp-voice-room, 0px) - 4px); }
+html[data-embedded-host='coach']
+  .coach-session[data-empty='true']:has(> .coach-composer-dock > .wsp-voice-status:not(:empty))
+  > .coach-starters {
+  translate: 0 max(0px, var(--wsp-voice-room, 0px) - 4px);
+}
 @media (prefers-reduced-motion: reduce) {
-  html[data-embedded-host="coach"] .coach-session .coach-composer-actions > :is(.wsp-voice-mute, .wsp-voice-end, .wsp-dictation-cancel) { transition: none; }
+  html[data-embedded-host='coach']
+    .coach-session
+    .coach-composer-actions
+    > :is(.wsp-voice-mute, .wsp-voice-end, .wsp-dictation-cancel) {
+    transition: none;
+  }
 }
-html[data-embedded-host] :is(.book-passage-composer, .book-passage-inline) { border-color: var(--line-strong); border-radius: 12px; }
-html[data-embedded-host] :is(.book-passage-composer, .book-passage-inline):has(.book-passage-question-field textarea:focus-visible) {
-  border-color: var(--line-strong); outline: 2px solid var(--muted); outline-offset: 2px;
+html[data-embedded-host] :is(.book-passage-composer, .book-passage-inline) {
+  border-color: var(--line-strong);
+  border-radius: 12px;
 }
-html[data-embedded-host] .book-passage-inline > .book-passage-composer { border-radius: 0 0 12px 12px; }
-html[data-embedded-host] .book-passage-inline > .book-passage-composer:has(.book-passage-question-field textarea:focus-visible) { border-color: var(--line); outline: none; }
-html[data-embedded-host] .book-passage-composer :is(.book-passage-composer-control, .book-passage-send) { width: 40px; min-width: 40px; height: 40px; min-height: 40px; border-radius: 10px; }
+html[data-embedded-host]
+  :is(.book-passage-composer, .book-passage-inline):has(
+    .book-passage-question-field textarea:focus-visible
+  ) {
+  border-color: var(--line-strong);
+  outline: 2px solid var(--muted);
+  outline-offset: 2px;
+}
+html[data-embedded-host] .book-passage-inline > .book-passage-composer {
+  border-radius: 0 0 12px 12px;
+}
+html[data-embedded-host]
+  .book-passage-inline
+  > .book-passage-composer:has(.book-passage-question-field textarea:focus-visible) {
+  border-color: var(--line);
+  outline: none;
+}
+html[data-embedded-host]
+  .book-passage-composer
+  :is(.book-passage-composer-control, .book-passage-send) {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+}
 @media (max-width: 700px) {
-  html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) :is(.coach-add-context, .coach-dictation, .coach-voice-preview-trigger, .coach-primary-action, .coach-send, .coach-voice-send) { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
-  html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog) :is(.coach-session .coach-composer, .coach-composer.coach-voice-composer[data-conversation-first]) :is(.coach-composer-input, .coach-voice-input, [contenteditable="true"]),
-  html[data-embedded-host] .book-passage-question-field textarea { font-size: 16px; }
+  html[data-embedded-host]
+    .app-shell
+    :is(.coach-view, .coach-dialog)
+    :is(
+      .coach-session .coach-composer,
+      .coach-composer.coach-voice-composer[data-conversation-first]
+    )
+    :is(
+      .coach-add-context,
+      .coach-dictation,
+      .coach-voice-preview-trigger,
+      .coach-primary-action,
+      .coach-send,
+      .coach-voice-send
+    ) {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  html[data-embedded-host]
+    .app-shell
+    :is(.coach-view, .coach-dialog)
+    :is(
+      .coach-session .coach-composer,
+      .coach-composer.coach-voice-composer[data-conversation-first]
+    )
+    :is(.coach-composer-input, .coach-voice-input, [contenteditable='true']),
+  html[data-embedded-host] .book-passage-question-field textarea {
+    font-size: 16px;
+  }
 }
-.app-shell .workspace-surface:is([data-view="books"], [data-view="practice"]) { background: var(--bg); }
-.app-shell .practice-question-surface { --border-accent: inherit; --accent: inherit; --accent-strong: inherit; --metadata-accent: inherit; --subtle: inherit; --muted: inherit; border-color: var(--line); box-shadow: none; }
-.books-intro h1, .workspace-head h1, #workspace-title { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -.025em; }
-.book-entry h2 { font-size: 18px; line-height: 24px; font-weight: 600; }
-:is(h1, h2)[tabindex="-1"]:focus { outline: none; }
+.app-shell .workspace-surface:is([data-view='books'], [data-view='practice']) {
+  background: var(--bg);
+}
+.app-shell .practice-question-surface {
+  --border-accent: inherit;
+  --accent: inherit;
+  --accent-strong: inherit;
+  --metadata-accent: inherit;
+  --subtle: inherit;
+  --muted: inherit;
+  border-color: var(--line);
+  box-shadow: none;
+}
+.books-intro h1,
+.workspace-head h1,
+#workspace-title {
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.book-entry h2 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+:is(h1, h2)[tabindex='-1']:focus {
+  outline: none;
+}
 @media (min-width: 1000px) {
-  .workspace-surface[data-view="practice"] > .view-frame { width: calc(100% - 48px); }
-  .workspace-surface[data-view="practice"] .practice-layout { grid-template-columns: 180px minmax(0, 1fr); }
-  .workspace-surface[data-view="practice"] .practice-topics { grid-column: 1; grid-row: 1; grid-template-columns: minmax(0, 1fr); }
-  .practice-topic-group-content { grid-template-columns: minmax(0, 1fr); }
-  .workspace-surface[data-view="practice"] .practice-card { grid-column: 2; grid-row: 1; grid-template-columns: minmax(0, 1fr) 190px; }
-  .workspace-surface[data-view="practice"] .practice-card .scope-panel { grid-column: 2; grid-row: 1; }
-  .practice-card .practice-prompt { padding-inline: 24px; }
-  .practice-card .prompt-text { font-size: 24px; line-height: 32px; }
+  .workspace-surface[data-view='practice'] > .view-frame {
+    width: calc(100% - 48px);
+  }
+  .workspace-surface[data-view='practice'] .practice-layout {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .workspace-surface[data-view='practice'] .practice-topics {
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .practice-topic-group-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace-surface[data-view='practice'] .practice-card {
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr) 190px;
+  }
+  .workspace-surface[data-view='practice'] .practice-card .scope-panel {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .practice-card .practice-prompt {
+    padding-inline: 24px;
+  }
+  .practice-card .prompt-text {
+    font-size: 24px;
+    line-height: 32px;
+  }
 }
-.coach-voice-notices:has(#wsp-coach-voice-recovery) > p { display: none; }
-#wsp-coach-voice-recovery { color: var(--text); }
-#wsp-coach-voice-recovery p { margin: 0 0 12px; line-height: 1.5; }
-#wsp-coach-voice-recovery button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-3); color: var(--text); }
+.coach-voice-notices:has(#wsp-coach-voice-recovery) > p {
+  display: none;
+}
+#wsp-coach-voice-recovery {
+  color: var(--text);
+}
+#wsp-coach-voice-recovery p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+#wsp-coach-voice-recovery button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-3);
+  color: var(--text);
+}
 /* The outer Question Bank breadcrumb owns the Paper LBO return action. */
 
 /* Match the surrounding Interview Coach: one reading axis, restrained controls. */
-html[data-embedded-host="coach"] .coach-view.coach-history-enabled {
+html[data-embedded-host='coach'] .coach-view.coach-history-enabled {
   --coach-canvas-width: 820px;
   --coach-workspace-shift: 0px;
   min-height: 0;
   border-block-start: 0;
 }
-html[data-embedded-host="coach"] .coach-view.coach-history-enabled .coach-view-workspace {
+html[data-embedded-host='coach'] .coach-view.coach-history-enabled .coach-view-workspace {
   --coach-canvas-background: var(--bg);
 }
-html[data-embedded-host="coach"] .coach-view :is(.coach-rich-text, .coach-message-content) {
+html[data-embedded-host='coach'] .coach-view :is(.coach-rich-text, .coach-message-content) {
   color: var(--embedded-composer-ink);
   font-size: 16px;
   font-weight: 400;
 }
-html[data-embedded-host="coach"] .coach-view .coach-message[data-role="user"] {
+html[data-embedded-host='coach'] .coach-view .coach-message[data-role='user'] {
   background: var(--embedded-message-surface);
 }
 /* Keep real streamed text legible from its first paint; only new blocks arrive. */
-html[data-embedded-host="coach"] .coach-message[data-status="streaming"] .coach-rich-text > * {
+html[data-embedded-host='coach'] .coach-message[data-status='streaming'] .coach-rich-text > * {
   animation: wsp-coach-text-arrive 140ms ease-out both;
 }
 @keyframes wsp-coach-text-arrive {
-  from { opacity: .85; }
-  to { opacity: 1; }
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 1;
+  }
 }
 /* "Coach is responding." (the Coach's spinner and silver shine) sits at the bottom, just above the
    input bar, in the space the conversation leaves under its last line, so nothing moves when it comes
    and goes. Scrolled away from the bottom, bouncing dots in Jump to latest show instead and lead back
    here; the line stays for screen readers. */
-html[data-embedded-host="coach"] .coach-working-status[data-active="true"] {
+html[data-embedded-host='coach'] .coach-working-status[data-active='true'] {
   position: absolute;
   inset-block-end: calc(100% + 6px);
   inset-inline-start: 4px;
@@ -261,249 +786,650 @@ html[data-embedded-host="coach"] .coach-working-status[data-active="true"] {
   gap: 8px;
   padding: 0;
 }
-html[data-embedded-host="coach"] .coach-composer-dock:has(.coach-jump-latest) > .coach-working-status { opacity: 0; }
-html[data-embedded-host="coach"] .coach-working-spinner {
+html[data-embedded-host='coach']
+  .coach-composer-dock:has(.coach-jump-latest)
+  > .coach-working-status {
+  opacity: 0;
+}
+html[data-embedded-host='coach'] .coach-working-spinner {
   inline-size: 16px;
   block-size: 16px;
   flex-basis: 16px;
   border-width: 2px;
 }
-html[data-embedded-host="coach"] .coach-working-label {
+html[data-embedded-host='coach'] .coach-working-label {
   font-size: 14px;
   line-height: 20px;
 }
-html[data-embedded-host="coach"][data-reduced-motion="true"] .coach-message[data-status="streaming"] .coach-rich-text > * {
+html[data-embedded-host='coach'][data-reduced-motion='true']
+  .coach-message[data-status='streaming']
+  .coach-rich-text
+  > * {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-embedded-host="coach"] .coach-message[data-status="streaming"] .coach-rich-text > * { animation: none; }
+  html[data-embedded-host='coach'] .coach-message[data-status='streaming'] .coach-rich-text > * {
+    animation: none;
+  }
 }
-html[data-embedded-host="coach"] .coach-view .coach-session[data-empty="true"][data-mode="general"] .coach-conversation-empty-heading h2 {
-  max-width: 620px; font-size: clamp(26px, 2.4vw, 32px); font-weight: 600; letter-spacing: -.025em;
+html[data-embedded-host='coach']
+  .coach-view
+  .coach-session[data-empty='true'][data-mode='general']
+  .coach-conversation-empty-heading
+  h2 {
+  max-width: 620px;
+  font-size: clamp(26px, 2.4vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
-html[data-embedded-host="coach"] .coach-view .coach-session[data-empty="true"][data-mode="general"] > .coach-composer-dock,
-html[data-embedded-host="coach"] .coach-view .coach-session[data-empty="true"][data-mode="general"] .coach-starters { width: min(100%, 820px); }
+html[data-embedded-host='coach']
+  .coach-view
+  .coach-session[data-empty='true'][data-mode='general']
+  > .coach-composer-dock,
+html[data-embedded-host='coach']
+  .coach-view
+  .coach-session[data-empty='true'][data-mode='general']
+  .coach-starters {
+  width: min(100%, 820px);
+}
 /* The app's sidebar owns chats (New conversation, Search history, Chats), so the Coach's own rail,
    history drawer, flyouts and phone sheet stay hidden and the conversation takes the full width. */
-html[data-embedded-host="coach"] .coach-view.coach-history-enabled { grid-template-columns: minmax(0, 1fr); }
-html[data-embedded-host="coach"] .coach-view.coach-history-enabled .coach-view-workspace { grid-column: 1; }
-html[data-embedded-host="coach"] :is(.coach-control-rail, .coach-rail-flyout, .coach-view > .coach-history-drawer, .coach-sidebar-resizer, .coach-history-sheet-layer) { display: none; }
+html[data-embedded-host='coach'] .coach-view.coach-history-enabled {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-embedded-host='coach'] .coach-view.coach-history-enabled .coach-view-workspace {
+  grid-column: 1;
+}
+html[data-embedded-host='coach']
+  :is(
+    .coach-control-rail,
+    .coach-rail-flyout,
+    .coach-view > .coach-history-drawer,
+    .coach-sidebar-resizer,
+    .coach-history-sheet-layer
+  ) {
+  display: none;
+}
 /* No rule above the composer: the conversation fades out as it scrolls under it, and nothing shows
    below it (the app's own .study-composer-dock in src/index.css). The dock, not the scroller, holds
    the space under the composer, so that space is solid. */
-html[data-embedded-host="coach"] .coach-view.coach-history-enabled .coach-view-workspace > .coach-session[data-empty="false"] { padding-block-end: 0; }
-html[data-embedded-host="coach"] .coach-session[data-empty="false"] > .coach-composer-dock {
+html[data-embedded-host='coach']
+  .coach-view.coach-history-enabled
+  .coach-view-workspace
+  > .coach-session[data-empty='false'] {
+  padding-block-end: 0;
+}
+html[data-embedded-host='coach'] .coach-session[data-empty='false'] > .coach-composer-dock {
   padding-block: 12px max(24px, env(safe-area-inset-bottom));
   background: var(--bg);
 }
-html[data-embedded-host="coach"] .coach-session[data-empty="false"] > .coach-composer-dock::before {
-  content: "";
+html[data-embedded-host='coach'] .coach-session[data-empty='false'] > .coach-composer-dock::before {
+  content: '';
   position: absolute;
   inset: -24px 0 100%;
   background: linear-gradient(transparent, var(--bg));
   pointer-events: none;
 }
 /* The Coach's own fade under the composer pointed the wrong way and spilled past the dock. */
-html[data-embedded-host="coach"] .coach-view .coach-composer-dock > .coach-composer::after { display: none; }
+html[data-embedded-host='coach'] .coach-view .coach-composer-dock > .coach-composer::after {
+  display: none;
+}
 /* Jump to latest, as in ChatGPT: a page-colored circle with a faint ring and a muted arrow. While the
    Coach answers (its Stop is showing) three dots bounce in it instead; pointing at it or focusing it
    brings the arrow back. */
-html[data-embedded-host="coach"] .coach-view .coach-jump-latest {
+html[data-embedded-host='coach'] .coach-view .coach-jump-latest {
   border-color: color-mix(in srgb, var(--text) 16%, transparent);
   background: var(--bg);
   color: var(--muted);
 }
-html[data-embedded-host="coach"] .coach-view .coach-jump-latest:hover {
+html[data-embedded-host='coach'] .coach-view .coach-jump-latest:hover {
   background: color-mix(in srgb, var(--bg) 94%, var(--text) 6%);
   color: var(--text);
 }
-html[data-embedded-host="coach"] .coach-view .coach-composer-dock:has(.coach-stop) .coach-jump-latest:not(:hover, :focus-visible) svg { display: none; }
-html[data-embedded-host="coach"] .coach-view .coach-composer-dock:has(.coach-stop) .coach-jump-latest:not(:hover, :focus-visible)::before {
+html[data-embedded-host='coach']
+  .coach-view
+  .coach-composer-dock:has(.coach-stop)
+  .coach-jump-latest:not(:hover, :focus-visible)
+  svg {
+  display: none;
+}
+html[data-embedded-host='coach']
+  .coach-view
+  .coach-composer-dock:has(.coach-stop)
+  .coach-jump-latest:not(:hover, :focus-visible)::before {
   --wsp-dot: radial-gradient(circle closest-side, currentColor 92%, transparent);
-  content: "";
+  content: '';
   width: 20px;
   height: 10px;
   background: var(--wsp-dot), var(--wsp-dot), var(--wsp-dot);
   background-size: 4px 4px;
   background-repeat: no-repeat;
-  background-position: 0 3px, 8px 3px, 16px 3px;
+  background-position:
+    0 3px,
+    8px 3px,
+    16px 3px;
   animation: wsp-coach-dots 1s ease-in-out infinite;
 }
 @keyframes wsp-coach-dots {
-  0%, 60%, 100% { background-position: 0 3px, 8px 3px, 16px 3px; }
-  15% { background-position: 0 0, 8px 3px, 16px 3px; }
-  30% { background-position: 0 3px, 8px 0, 16px 3px; }
-  45% { background-position: 0 3px, 8px 3px, 16px 0; }
+  0%,
+  60%,
+  100% {
+    background-position:
+      0 3px,
+      8px 3px,
+      16px 3px;
+  }
+  15% {
+    background-position:
+      0 0,
+      8px 3px,
+      16px 3px;
+  }
+  30% {
+    background-position:
+      0 3px,
+      8px 0,
+      16px 3px;
+  }
+  45% {
+    background-position:
+      0 3px,
+      8px 3px,
+      16px 0;
+  }
 }
-html[data-embedded-host="coach"][data-reduced-motion="true"] .coach-jump-latest::before { animation: none; }
+html[data-embedded-host='coach'][data-reduced-motion='true'] .coach-jump-latest::before {
+  animation: none;
+}
 @media (prefers-reduced-motion: reduce) {
-  html[data-embedded-host="coach"] .coach-jump-latest::before { animation: none; }
+  html[data-embedded-host='coach'] .coach-jump-latest::before {
+    animation: none;
+  }
 }
 /* Initial layout settles behind the host skeleton; avoid the open-history flash. */
-html[data-embedded-host="coach"]:not([data-embedded-ready]) .coach-view,
-html[data-embedded-host="coach"]:not([data-embedded-ready]) .coach-view * {
+html[data-embedded-host='coach']:not([data-embedded-ready]) .coach-view,
+html[data-embedded-host='coach']:not([data-embedded-ready]) .coach-view * {
   animation: none !important;
   transition: none !important;
 }
-html[data-embedded-host="coach"] .coach-view.coach-history-enabled {
+html[data-embedded-host='coach'] .coach-view.coach-history-enabled {
   transition-duration: 120ms;
 }
-html[data-embedded-host="coach"] :is(.coach-view, .coach-history-sheet-layer) .coach-history-drawer {
+html[data-embedded-host='coach']
+  :is(.coach-view, .coach-history-sheet-layer)
+  .coach-history-drawer {
   transition-duration: 120ms;
 }
-html[data-embedded-host="coach"] .coach-starters > button { font-size: 13px; font-weight: 500; }
+html[data-embedded-host='coach'] .coach-starters > button {
+  font-size: 13px;
+  font-weight: 500;
+}
 @media (max-width: 700px) {
-  html[data-embedded-host="coach"] .coach-view.coach-history-enabled .coach-view-workspace > .coach-session {
+  html[data-embedded-host='coach']
+    .coach-view.coach-history-enabled
+    .coach-view-workspace
+    > .coach-session {
     padding-inline: 12px;
   }
-  html[data-embedded-host="coach"] .coach-session[data-empty="false"] > .coach-composer-dock {
+  html[data-embedded-host='coach'] .coach-session[data-empty='false'] > .coach-composer-dock {
     padding-block-end: max(12px, env(safe-area-inset-bottom));
   }
-  html[data-embedded-host="coach"] .coach-view .coach-message[data-role="user"] {
+  html[data-embedded-host='coach'] .coach-view .coach-message[data-role='user'] {
     max-width: 88%;
   }
-  html[data-embedded-host="coach"] .coach-view .coach-session[data-empty="true"][data-mode="general"] .coach-conversation-empty-heading { margin: auto 0 12px; }
-  html[data-embedded-host="coach"] .coach-view .coach-session[data-empty="true"][data-mode="general"] > .coach-composer-dock { order: 2; }
-  html[data-embedded-host="coach"] .coach-view .coach-session[data-empty="true"][data-mode="general"] .coach-starters { order: 3; margin: 12px auto auto; }
+  html[data-embedded-host='coach']
+    .coach-view
+    .coach-session[data-empty='true'][data-mode='general']
+    .coach-conversation-empty-heading {
+    margin: auto 0 12px;
+  }
+  html[data-embedded-host='coach']
+    .coach-view
+    .coach-session[data-empty='true'][data-mode='general']
+    > .coach-composer-dock {
+    order: 2;
+  }
+  html[data-embedded-host='coach']
+    .coach-view
+    .coach-session[data-empty='true'][data-mode='general']
+    .coach-starters {
+    order: 3;
+    margin: 12px auto auto;
+  }
 }
 /* Keep native disclosure keyboard behavior without browser triangles. */
-summary { list-style: none; }
-summary::-webkit-details-marker { display: none; }
-summary::marker { content: ''; }
-summary::after { content: '+'; margin-inline-start: 10px; }
-details[open] > summary::after { content: '−'; }
-html[data-embedded-host] select:not([multiple]):not([size]) { appearance: none; padding-inline-end: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237b8d80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right 10px center; background-size: 14px 14px; background-repeat: no-repeat; }
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::marker {
+  content: '';
+}
+summary::after {
+  content: '+';
+  margin-inline-start: 10px;
+}
+details[open] > summary::after {
+  content: '−';
+}
+html[data-embedded-host] select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-inline-end: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237b8d80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 10px center;
+  background-size: 14px 14px;
+  background-repeat: no-repeat;
+}
 /* Question chooser: header, search and filters stay in place; only the results scroll. */
-html[data-embedded-host="coach"] .coach-attachment-popover[data-view="questions"] { display: flex; flex-direction: column; }
-html[data-embedded-host="coach"] .coach-question-chooser { flex: 1 1 auto; min-height: 0; grid-template-rows: auto auto auto minmax(6rem, 1fr); }
+html[data-embedded-host='coach'] .coach-attachment-popover[data-view='questions'] {
+  display: flex;
+  flex-direction: column;
+}
+html[data-embedded-host='coach'] .coach-question-chooser {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: auto auto auto minmax(6rem, 1fr);
+}
 /* The "+" menu matches the host composer's (src/components/shared/AIComposer.css): a plain line
    icon (no outlined circle), a medium title over a regular muted line, Row Tint on hover and focus,
    and it rises 4px into place above the composer. */
-html[data-embedded-host] .coach-attachment-popover[data-view="menu"] {
-  border-color: var(--line-strong); border-radius: 14px; background: var(--surface); box-shadow: 0 8px 24px #0000001f;
+html[data-embedded-host] .coach-attachment-popover[data-view='menu'] {
+  border-color: var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px #0000001f;
   animation-name: wsp-coach-menu-rise;
 }
-html[data-embedded-host] .coach-attachment-popover [role="menuitem"] {
-  grid-template-columns: 20px minmax(0, 1fr); gap: 14px; min-height: 52px; padding: 8px 12px; border-radius: 10px; color: var(--text);
+html[data-embedded-host] .coach-attachment-popover [role='menuitem'] {
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 14px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--text);
 }
-html[data-embedded-host] .coach-attachment-popover [role="menuitem"]:is(:hover, :focus-visible):not([aria-disabled="true"]) { background: var(--surface-3); }
-html[data-embedded-host] .coach-attachment-menu-icon { width: 20px; height: 20px; border: 0; border-radius: 0; background: none; color: var(--subtle); }
-html[data-embedded-host] .coach-attachment-menu-icon svg { width: 20px; height: 20px; stroke-width: 1.75; }
-html[data-embedded-host] .coach-attachment-popover [role="menuitem"]:is(:hover, :focus-visible) .coach-attachment-menu-icon { color: var(--text); }
-html[data-embedded-host] .coach-attachment-popover [role="menuitem"] strong { font-size: 14px; font-weight: 500; line-height: 20px; }
-html[data-embedded-host] .coach-attachment-popover [role="menuitem"] small { margin-top: 1px; font-size: 12.5px; font-weight: 400; line-height: 18px; color: var(--muted); }
+html[data-embedded-host]
+  .coach-attachment-popover
+  [role='menuitem']:is(:hover, :focus-visible):not([aria-disabled='true']) {
+  background: var(--surface-3);
+}
+html[data-embedded-host] .coach-attachment-menu-icon {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--subtle);
+}
+html[data-embedded-host] .coach-attachment-menu-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+}
+html[data-embedded-host]
+  .coach-attachment-popover
+  [role='menuitem']:is(:hover, :focus-visible)
+  .coach-attachment-menu-icon {
+  color: var(--text);
+}
+html[data-embedded-host] .coach-attachment-popover [role='menuitem'] strong {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+html[data-embedded-host] .coach-attachment-popover [role='menuitem'] small {
+  margin-top: 1px;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--muted);
+}
 /* Question chooser: one quiet sheet. A search field with its icon and a single soft focus ring,
    compact filters (their labels stay for screen readers), borderless rows that tint on hover, and
    Attach outlined until its row is pointed at or focused, so only one row's Attach is ever solid. */
-html[data-embedded-host="coach"] .coach-attachment-popover[data-view="questions"] {
-  padding: 0; overflow: hidden; border-color: var(--line-strong); border-radius: 16px; background: var(--surface); box-shadow: 0 12px 32px #00000024;
+html[data-embedded-host='coach'] .coach-attachment-popover[data-view='questions'] {
+  padding: 0;
+  overflow: hidden;
+  border-color: var(--line-strong);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px #00000024;
 }
-html[data-embedded-host="coach"] .coach-question-chooser { gap: 0; }
-html[data-embedded-host="coach"] .coach-question-chooser > header { display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin: 0; padding: 4px 6px 0 18px; border: 0; }
-html[data-embedded-host="coach"] .coach-question-chooser > header strong { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
-html[data-embedded-host="coach"] .coach-question-chooser > header .surface-close { width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--muted); }
-html[data-embedded-host="coach"] .coach-question-chooser > header .surface-close:hover { background: var(--surface-3); color: var(--text); }
-html[data-embedded-host="coach"] .coach-question-chooser-search { position: relative; display: block; margin: 2px 14px 0; }
-html[data-embedded-host="coach"] .coach-question-chooser-search::before {
-  content: ""; position: absolute; inset: 0 auto 0 14px; width: 18px; margin-block: auto; height: 18px; pointer-events: none; background: var(--muted);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+html[data-embedded-host='coach'] .coach-question-chooser {
+  gap: 0;
 }
-html[data-embedded-host="coach"] .coach-question-chooser-search input {
-  width: 100%; height: 44px; margin: 0; padding: 0 14px 0 42px; border: 1px solid var(--line-strong); border-radius: 12px;
-  background: var(--surface-2); color: var(--text); font-size: 15px; outline: none; box-shadow: none;
-  transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+html[data-embedded-host='coach'] .coach-question-chooser > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  margin: 0;
+  padding: 4px 6px 0 18px;
+  border: 0;
 }
-html[data-embedded-host="coach"] .coach-question-chooser-search input::placeholder { color: var(--muted); }
-html[data-embedded-host="coach"] .coach-question-chooser-search input:focus { border-color: var(--focus-ring); background: var(--surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 24%, transparent); }
-html[data-embedded-host="coach"] .coach-question-chooser-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 10px 14px 12px; border-bottom: 1px solid var(--line); }
-html[data-embedded-host="coach"] .coach-question-chooser-filters label { display: block; margin: 0; font-size: 0; }
-html[data-embedded-host="coach"] .coach-question-chooser-filters select {
-  width: 100%; min-height: 44px; margin: 0; padding-inline: 12px 32px; border: 1px solid var(--line-strong); border-radius: 10px;
-  background-color: var(--surface); color: var(--text); font-size: 14px; font-weight: 500;
+html[data-embedded-host='coach'] .coach-question-chooser > header strong {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
 }
-html[data-embedded-host="coach"] .coach-question-chooser-filters select:hover { background-color: var(--surface-3); }
-html[data-embedded-host="coach"] .coach-question-chooser-filters select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
-html[data-embedded-host="coach"] .coach-question-chooser-cap { margin: 0; padding: 12px 18px 6px; border: 0; color: var(--muted); font-size: 12px; }
-html[data-embedded-host="coach"] .coach-question-chooser-results { padding: 0 8px 16px; mask-image: linear-gradient(currentColor calc(100% - 24px), transparent); }
-html[data-embedded-host="coach"] .coach-question-chooser-results ol { display: grid; gap: 2px; margin: 0; padding: 0; }
-html[data-embedded-host="coach"] .coach-question-chooser-results li {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px;
-  margin: 0; padding: 10px 10px 10px 12px; border: 0; border-radius: 12px; transition: background-color 120ms ease-out;
+html[data-embedded-host='coach'] .coach-question-chooser > header .surface-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
 }
-html[data-embedded-host="coach"] .coach-question-chooser-results li:is(:hover, :focus-within) { background: var(--surface-3); }
-html[data-embedded-host="coach"] .coach-question-chooser-results li > div > span { display: block; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
-html[data-embedded-host="coach"] .coach-question-chooser-results li > div > strong { display: block; margin-top: 3px; color: var(--text); font-size: 14.5px; font-weight: 500; line-height: 1.4; }
-html[data-embedded-host="coach"] .coach-question-chooser-results li > div > small { display: block; margin-top: 3px; color: var(--muted); font-size: 12.5px; }
-html[data-embedded-host="coach"] .coach-question-chooser-results li > button {
-  width: auto; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 999px;
-  background: var(--surface); color: var(--action); font-size: 13.5px; font-weight: 600; box-shadow: none;
-  transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out;
+html[data-embedded-host='coach'] .coach-question-chooser > header .surface-close:hover {
+  background: var(--surface-3);
+  color: var(--text);
 }
-html[data-embedded-host="coach"] .coach-question-chooser-results li:is(:hover, :focus-within) > button { border-color: var(--action); background: var(--action); color: var(--action-ink); }
-html[data-embedded-host="coach"] .coach-question-chooser-results li > button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+html[data-embedded-host='coach'] .coach-question-chooser-search {
+  position: relative;
+  display: block;
+  margin: 2px 14px 0;
+}
+html[data-embedded-host='coach'] .coach-question-chooser-search::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 14px;
+  width: 18px;
+  margin-block: auto;
+  height: 18px;
+  pointer-events: none;
+  background: var(--muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+html[data-embedded-host='coach'] .coach-question-chooser-search input {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0 14px 0 42px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+  box-shadow: none;
+  transition:
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out,
+    background-color 120ms ease-out;
+}
+html[data-embedded-host='coach'] .coach-question-chooser-search input::placeholder {
+  color: var(--muted);
+}
+html[data-embedded-host='coach'] .coach-question-chooser-search input:focus {
+  border-color: var(--focus-ring);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 24%, transparent);
+}
+html[data-embedded-host='coach'] .coach-question-chooser-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px 12px;
+  border-bottom: 1px solid var(--line);
+}
+html[data-embedded-host='coach'] .coach-question-chooser-filters label {
+  display: block;
+  margin: 0;
+  font-size: 0;
+}
+html[data-embedded-host='coach'] .coach-question-chooser-filters select {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 12px 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+}
+html[data-embedded-host='coach'] .coach-question-chooser-filters select:hover {
+  background-color: var(--surface-3);
+}
+html[data-embedded-host='coach'] .coach-question-chooser-filters select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+html[data-embedded-host='coach'] .coach-question-chooser-cap {
+  margin: 0;
+  padding: 12px 18px 6px;
+  border: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+html[data-embedded-host='coach'] .coach-question-chooser-results {
+  padding: 0 8px 16px;
+  mask-image: linear-gradient(currentColor calc(100% - 24px), transparent);
+}
+html[data-embedded-host='coach'] .coach-question-chooser-results ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+}
+html[data-embedded-host='coach'] .coach-question-chooser-results li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 10px 10px 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  transition: background-color 120ms ease-out;
+}
+html[data-embedded-host='coach'] .coach-question-chooser-results li:is(:hover, :focus-within) {
+  background: var(--surface-3);
+}
+html[data-embedded-host='coach'] .coach-question-chooser-results li > div > span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+html[data-embedded-host='coach'] .coach-question-chooser-results li > div > strong {
+  display: block;
+  margin-top: 3px;
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+html[data-embedded-host='coach'] .coach-question-chooser-results li > div > small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+html[data-embedded-host='coach'] .coach-question-chooser-results li > button {
+  width: auto;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--action);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: none;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out,
+    border-color 120ms ease-out;
+}
+html[data-embedded-host='coach']
+  .coach-question-chooser-results
+  li:is(:hover, :focus-within)
+  > button {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-ink);
+}
+html[data-embedded-host='coach'] .coach-question-chooser-results li > button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 @media (prefers-reduced-motion: reduce) {
-  html[data-embedded-host="coach"] :is(.coach-question-chooser-search input, .coach-question-chooser-results li, .coach-question-chooser-results li > button) { transition: none; }
+  html[data-embedded-host='coach']
+    :is(
+      .coach-question-chooser-search input,
+      .coach-question-chooser-results li,
+      .coach-question-chooser-results li > button
+    ) {
+    transition: none;
+  }
 }
-@keyframes wsp-coach-menu-rise { from { opacity: .65; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes wsp-coach-menu-rise {
+  from {
+    opacity: 0.65;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 /* Existing chat/voice motion stays owned by Coach; menu feedback follows the shared shell. */
-html[data-embedded-host="coach"] .coach-response-menu {
+html[data-embedded-host='coach'] .coach-response-menu {
   top: calc(100% + 6px);
   bottom: auto;
 }
-html[data-embedded-host="coach"] .coach-response-menu[data-wsp-above] {
+html[data-embedded-host='coach'] .coach-response-menu[data-wsp-above] {
   top: auto;
   bottom: calc(100% + 6px);
 }
 /* The native response menu has edition-specific blue colors; use the same
    neutral surfaces as the attachment and history menus in this workspace. */
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog, .book-passage-answer) .coach-response-menu {
+html[data-embedded-host]
+  .app-shell
+  :is(.coach-view, .coach-dialog, .book-passage-answer)
+  .coach-response-menu {
   border-color: var(--line-strong);
   background: var(--shell);
   color: var(--text);
   box-shadow: none;
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog, .book-passage-answer) .coach-response-menu-time {
+html[data-embedded-host]
+  .app-shell
+  :is(.coach-view, .coach-dialog, .book-passage-answer)
+  .coach-response-menu-time {
   color: var(--muted);
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog, .book-passage-answer) .coach-response-menu [role="menuitem"] {
+html[data-embedded-host]
+  .app-shell
+  :is(.coach-view, .coach-dialog, .book-passage-answer)
+  .coach-response-menu
+  [role='menuitem'] {
   color: var(--text);
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog, .book-passage-answer) .coach-response-menu [role="menuitem"]:is(:hover, :focus-visible):not(:disabled) {
+html[data-embedded-host]
+  .app-shell
+  :is(.coach-view, .coach-dialog, .book-passage-answer)
+  .coach-response-menu
+  [role='menuitem']:is(:hover, :focus-visible):not(:disabled) {
   background: var(--surface-3);
   color: var(--text);
 }
-html[data-embedded-host] .app-shell :is(.coach-view, .coach-dialog, .book-passage-answer) .coach-response-menu [role="menuitem"]:disabled {
+html[data-embedded-host]
+  .app-shell
+  :is(.coach-view, .coach-dialog, .book-passage-answer)
+  .coach-response-menu
+  [role='menuitem']:disabled {
   color: var(--muted);
 }
 html[data-embedded-host] .coach-history-menu > button.danger {
   color: color-mix(in srgb, var(--danger) 72%, var(--text));
 }
-@keyframes wsp-coach-menu-open { from { opacity: .65; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: no-preference) {
-  .coach-history-menu, .coach-attachment-popover { animation: wsp-coach-menu-open 180ms cubic-bezier(.16,1,.3,1); }
+@keyframes wsp-coach-menu-open {
+  from {
+    opacity: 0.65;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-@media (prefers-reduced-motion: reduce) { .coach-history-menu, .coach-attachment-popover { animation: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .coach-history-menu,
+  .coach-attachment-popover {
+    animation: wsp-coach-menu-open 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  html[data-embedded-host="coach"] .coach-view.coach-history-enabled,
-  html[data-embedded-host="coach"] :is(.coach-view, .coach-history-sheet-layer) .coach-history-drawer { transition: none; }
+  .coach-history-menu,
+  .coach-attachment-popover {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-embedded-host='coach'] .coach-view.coach-history-enabled,
+  html[data-embedded-host='coach']
+    :is(.coach-view, .coach-history-sheet-layer)
+    .coach-history-drawer {
+    transition: none;
+  }
 }
 
 /* A plain table's Copy sits above it at the right, never over its columns at any width or scroll. */
-.coach-data-view[data-eligible="false"] > .coach-copy-table { position: static; display: grid; margin: 0 0 4px auto; }
-.coach-data-view[data-eligible="false"] .coach-table-scroll th:last-child { padding-inline-end: 12px; }
+.coach-data-view[data-eligible='false'] > .coach-copy-table {
+  position: static;
+  display: grid;
+  margin: 0 0 4px auto;
+}
+.coach-data-view[data-eligible='false'] .coach-table-scroll th:last-child {
+  padding-inline-end: 12px;
+}
 /* A wide table fades at a side only while more of it lies that way, never cutting text at a hard edge.
    The fade follows the table's own scroll position; a table that fits gets no fade. */
-@property --wsp-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --wsp-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --wsp-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --wsp-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
 @keyframes wsp-table-edges {
-  0% { --wsp-fade-start: 0px; --wsp-fade-end: 32px; }
-  8%, 92% { --wsp-fade-start: 32px; --wsp-fade-end: 32px; }
-  100% { --wsp-fade-start: 32px; --wsp-fade-end: 0px; }
+  0% {
+    --wsp-fade-start: 0px;
+    --wsp-fade-end: 32px;
+  }
+  8%,
+  92% {
+    --wsp-fade-start: 32px;
+    --wsp-fade-end: 32px;
+  }
+  100% {
+    --wsp-fade-start: 32px;
+    --wsp-fade-end: 0px;
+  }
 }
 @supports (animation-timeline: scroll()) {
   .coach-table-scroll {
-    mask-image: linear-gradient(to right, transparent, #000 var(--wsp-fade-start), #000 calc(100% - var(--wsp-fade-end)), transparent);
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--wsp-fade-start),
+      #000 calc(100% - var(--wsp-fade-end)),
+      transparent
+    );
     animation: wsp-table-edges linear both;
     animation-timeline: scroll(self inline);
   }

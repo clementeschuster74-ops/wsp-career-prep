@@ -104,8 +104,12 @@ try {
       )
       assert.equal(await f.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
       await f.locator('.coach-composer-input').fill('Retain this draft.')
-      await p.evaluate(() => { location.hash = '#/coach' })
-      await p.evaluate(() => { location.hash = '#/ask' })
+      await p.evaluate(() => {
+        location.hash = '#/coach'
+      })
+      await p.evaluate(() => {
+        location.hash = '#/ask'
+      })
       assert.equal(await f.locator('.coach-composer-input').inputValue(), 'Retain this draft.')
       console.log(`PASS ${width}/${theme}: visible date, contained layout, retained draft`)
       await c.close()

@@ -30,13 +30,13 @@ actual applications:
 
 Four small, folded-in changes close these. Everything else is declined below, with reasons.
 
-| Status       | Count | Meaning                                                                |
-| ------------ | ----: | ---------------------------------------------------------------------- |
-| Covered      |    38 | Wall Street Prep does this (often more deeply)                         |
-| Partial      |    15 | Some of it exists; see the build plan or the note                      |
-| Gap          |     6 | Worth closing; in the build plan                                       |
-| Declined     |    37 | Deliberately not built (see [What we won't copy](#what-we-wont-copy))  |
-| n/a          |    11 | WSO-specific, or a WSO capability its own report couldn't confirm      |
+| Status   | Count | Meaning                                                               |
+| -------- | ----: | --------------------------------------------------------------------- |
+| Covered  |    38 | Wall Street Prep does this (often more deeply)                        |
+| Partial  |    15 | Some of it exists; see the build plan or the note                     |
+| Gap      |     6 | Worth closing; in the build plan                                      |
+| Declined |    37 | Deliberately not built (see [What we won't copy](#what-we-wont-copy)) |
+| n/a      |    11 | WSO-specific, or a WSO capability its own report couldn't confirm     |
 
 ## Mapping by module
 
@@ -44,108 +44,108 @@ Evidence paths are relative to the repo root.
 
 ### Dashboard (DSH) → Progress
 
-| ID           | Status   | Wall Street Prep today                                                                                 |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------ |
-| DSH-001      | Covered  | Role picker everywhere; name and role from first-run setup (`src/components/Welcome.tsx`)                |
-| DSH-002      | Covered  | This week against the weekly goal; plan items ticked (`src/components/report/StudyPlan.tsx`)             |
-| DSH-003      | Declined | Percentile against a cohort: no cohort, no accounts, and it ranks activity over skill                    |
-| DSH-004      | Covered  | By-topic table: level, average, next step (`src/components/report/ReportCard.tsx`)                       |
-| DSH-005      | Declined | Leaderboard (also declined in the earlier WSMM review)                                                   |
-| DSH-006      | n/a      | Promotes human mentors; no mentor product                                                                |
-| DSH-007      | Covered  | Recommended next step plus this week's plan items (`src/data/nextStep.ts`)                               |
-| DSH-008, 009 | n/a      | Mentor session requests                                                                                  |
-| DSH-010      | Covered  | Every panel links into practice                                                                          |
+| ID           | Status   | Wall Street Prep today                                                                       |
+| ------------ | -------- | -------------------------------------------------------------------------------------------- |
+| DSH-001      | Covered  | Role picker everywhere; name and role from first-run setup (`src/components/Welcome.tsx`)    |
+| DSH-002      | Covered  | This week against the weekly goal; plan items ticked (`src/components/report/StudyPlan.tsx`) |
+| DSH-003      | Declined | Percentile against a cohort: no cohort, no accounts, and it ranks activity over skill        |
+| DSH-004      | Covered  | By-topic table: level, average, next step (`src/components/report/ReportCard.tsx`)           |
+| DSH-005      | Declined | Leaderboard (also declined in the earlier WSMM review)                                       |
+| DSH-006      | n/a      | Promotes human mentors; no mentor product                                                    |
+| DSH-007      | Covered  | Recommended next step plus this week's plan items (`src/data/nextStep.ts`)                   |
+| DSH-008, 009 | n/a      | Mentor session requests                                                                      |
+| DSH-010      | Covered  | Every panel links into practice                                                              |
 
 ### Mentors (MNT) and Sessions (SES) → AI Coach
 
-| ID                | Status   | Wall Street Prep today                                                                                 |
-| ----------------- | -------- | ------------------------------------------------------------------------------------------------------ |
-| MNT-001…011       | Declined | No human-mentor marketplace in the app. Whether Select includes human coaching is a business question (see [Open questions](#open-questions)) |
-| SES-003           | Covered  | AI mock interviews: custom setup, catalog, adaptive difficulty, Superday rounds (`src/components/mock/`) |
-| SES-005, 007      | Covered  | Unfinished mocks and study sessions resume; the start screen returns to unfinished work                  |
-| SES-006, 008      | Covered  | Past mocks and study conversations in Coach history, ⌘K search and the Progress mock panel               |
-| SES-010           | Partial  | Mocks and conversations are saved; **past drill attempts per question are stored but not shown** → Plan 2 |
-| SES-001, 002, 004, 009 | n/a | Note privacy, instant rooms, timezone and credits exist only for human sessions                     |
+| ID                     | Status   | Wall Street Prep today                                                                                                                        |
+| ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| MNT-001…011            | Declined | No human-mentor marketplace in the app. Whether Select includes human coaching is a business question (see [Open questions](#open-questions)) |
+| SES-003                | Covered  | AI mock interviews: custom setup, catalog, adaptive difficulty, Superday rounds (`src/components/mock/`)                                      |
+| SES-005, 007           | Covered  | Unfinished mocks and study sessions resume; the start screen returns to unfinished work                                                       |
+| SES-006, 008           | Covered  | Past mocks and study conversations in Coach history, ⌘K search and the Progress mock panel                                                    |
+| SES-010                | Partial  | Mocks and conversations are saved; **past drill attempts per question are stored but not shown** → Plan 2                                     |
+| SES-001, 002, 004, 009 | n/a      | Note privacy, instant rooms, timezone and credits exist only for human sessions                                                               |
 
 ### Assignments (ASN) → placement test and study plan
 
-| ID           | Status   | Wall Street Prep today                                                                                 |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------ |
-| ASN-001, 006 | Covered  | Week-by-week plan to the interview date (`src/data/plan.ts`, `docs/CURRENT_STATE.md`)                   |
-| ASN-002      | Covered  | Question Bank and study-session search                                                                 |
-| ASN-003, 007 | Covered  | Always asked and Frequently asked tiers act as priority                                                |
-| ASN-004      | Partial  | Categories are knowledge topics only. WSO's Polish, Story and Network categories cover resume and outreach work; Plan 3 adds that work as job stages, not as tasks |
-| ASN-005      | Partial  | This week vs. weeks ahead; no Overdue column. Declined: missed weeks rebuild the plan, they don't pile up |
-| ASN-008, 009, 010 | Covered | Plan items open straight into the drill or session and tick when done                            |
-| ASN-011      | Declined | Coach accountability presumes human coaches                                                            |
+| ID                | Status   | Wall Street Prep today                                                                                                                                             |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ASN-001, 006      | Covered  | Week-by-week plan to the interview date (`src/data/plan.ts`, `docs/CURRENT_STATE.md`)                                                                              |
+| ASN-002           | Covered  | Question Bank and study-session search                                                                                                                             |
+| ASN-003, 007      | Covered  | Always asked and Frequently asked tiers act as priority                                                                                                            |
+| ASN-004           | Partial  | Categories are knowledge topics only. WSO's Polish, Story and Network categories cover resume and outreach work; Plan 3 adds that work as job stages, not as tasks |
+| ASN-005           | Partial  | This week vs. weeks ahead; no Overdue column. Declined: missed weeks rebuild the plan, they don't pile up                                                          |
+| ASN-008, 009, 010 | Covered  | Plan items open straight into the drill or session and tick when done                                                                                              |
+| ASN-011           | Declined | Coach accountability presumes human coaches                                                                                                                        |
 
 ### Resources (RES) → Books, Resume Builder, Question Bank
 
-| ID      | Status   | Wall Street Prep today                                                                                  |
-| ------- | -------- | ------------------------------------------------------------------------------------------------------- |
-| RES-001 | Partial  | First-run setup and "Always a next step" replace a guide; no written guide. Not needed                    |
-| RES-002, 003 | Declined | Third-party outreach software partnerships                                                        |
-| RES-004 | Covered  | Resume templates, PDF/DOCX export, ATS and quality scoring (`resume-builder/app/wsp-ats-score.mjs`)       |
-| RES-005 | Partial  | The Resume Builder openings feed covers about 40 IB and PE firms' careers pages; no written target list   |
-| RES-006 | Partial  | Placement test covers technicals; Excel and psychometric tests declined (outside interview speaking)      |
-| RES-007 | Declined | Recordings: Wall Street Prep courses live outside this app; Books is the library                          |
-| RES-008, 011 | Covered | Sidebar plus Question Bank tools (Paper LBO); no separate quick-links page needed                  |
-| RES-009, 010 | n/a | WSO internships; mentor-curated content (estimated by the source)                                     |
+| ID           | Status   | Wall Street Prep today                                                                                  |
+| ------------ | -------- | ------------------------------------------------------------------------------------------------------- |
+| RES-001      | Partial  | First-run setup and "Always a next step" replace a guide; no written guide. Not needed                  |
+| RES-002, 003 | Declined | Third-party outreach software partnerships                                                              |
+| RES-004      | Covered  | Resume templates, PDF/DOCX export, ATS and quality scoring (`resume-builder/app/wsp-ats-score.mjs`)     |
+| RES-005      | Partial  | The Resume Builder openings feed covers about 40 IB and PE firms' careers pages; no written target list |
+| RES-006      | Partial  | Placement test covers technicals; Excel and psychometric tests declined (outside interview speaking)    |
+| RES-007      | Declined | Recordings: Wall Street Prep courses live outside this app; Books is the library                        |
+| RES-008, 011 | Covered  | Sidebar plus Question Bank tools (Paper LBO); no separate quick-links page needed                       |
+| RES-009, 010 | n/a      | WSO internships; mentor-curated content (estimated by the source)                                       |
 
 ### Company Database (CMP) → Networking Firms
 
-| ID           | Status   | Wall Street Prep today                                                                                 |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------ |
-| CMP-001, 002 | Partial  | CRM Firms by name and type (`resume-builder/app/crm-state.mjs`); openings feed filters by company        |
-| CMP-003      | Declined | Region filter: personal firm lists are too small to need it                                            |
-| CMP-004      | Partial  | Firm name and website; no logos (not needed)                                                           |
+| ID           | Status   | Wall Street Prep today                                                                                               |
+| ------------ | -------- | -------------------------------------------------------------------------------------------------------------------- |
+| CMP-001, 002 | Partial  | CRM Firms by name and type (`resume-builder/app/crm-state.mjs`); openings feed filters by company                    |
+| CMP-003      | Declined | Region filter: personal firm lists are too small to need it                                                          |
+| CMP-004      | Partial  | Firm name and website; no logos (not needed)                                                                         |
 | CMP-005…008  | Declined | Interview, salary and review counts and percentiles are WSO community data. We have none and must not invent metrics |
-| CMP-009      | Covered  | Firm detail with contacts and notes                                                                    |
-| CMP-010      | Partial  | Contacts link to a firm and a saved job; firm → mock interview context is missing → Plan 4               |
+| CMP-009      | Covered  | Firm detail with contacts and notes                                                                                  |
+| CMP-010      | Partial  | Contacts link to a firm and a saved job; firm → mock interview context is missing → Plan 4                           |
 
 ### Events (EVT)
 
-| ID           | Status   | Note                                                                                                   |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------ |
-| EVT-001…007  | Declined | A bootcamp calendar is course marketing, not practice. Wall Street Prep's own courses have their own home |
-| EVT-008      | n/a      | Not confirmed in the source                                                                            |
+| ID          | Status   | Note                                                                                                      |
+| ----------- | -------- | --------------------------------------------------------------------------------------------------------- |
+| EVT-001…007 | Declined | A bootcamp calendar is course marketing, not practice. Wall Street Prep's own courses have their own home |
+| EVT-008     | n/a      | Not confirmed in the source                                                                               |
 
 ### Scores (SCR) → Progress and mock results
 
-| ID           | Status   | Wall Street Prep today                                                                                 |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------ |
-| SCR-001      | Covered  | 12-week score trend (`src/components/report/ScoreTrend.tsx`)                                           |
-| SCR-002, 005 | Covered  | By-topic level and averages; Score filter in the Question Bank                                          |
-| SCR-003      | Gap      | The 8.5 Managing Director target is in the level line, not on the chart → Plan 1                       |
-| SCR-004, 007 | Partial  | Mock results show each question's score and what it missed; drill attempts aren't browsable → Plan 2     |
-| SCR-006      | Covered  | Empty states throughout Progress                                                                       |
-| SCR-008      | Covered  | Mock answers count like drills, so one set of analytics covers both                                    |
+| ID           | Status  | Wall Street Prep today                                                                               |
+| ------------ | ------- | ---------------------------------------------------------------------------------------------------- |
+| SCR-001      | Covered | 12-week score trend (`src/components/report/ScoreTrend.tsx`)                                         |
+| SCR-002, 005 | Covered | By-topic level and averages; Score filter in the Question Bank                                       |
+| SCR-003      | Gap     | The 8.5 Managing Director target is in the level line, not on the chart → Plan 1                     |
+| SCR-004, 007 | Partial | Mock results show each question's score and what it missed; drill attempts aren't browsable → Plan 2 |
+| SCR-006      | Covered | Empty states throughout Progress                                                                     |
+| SCR-008      | Covered | Mock answers count like drills, so one set of analytics covers both                                  |
 
 ### Application Tracker (APP) → Resume Builder saved jobs
 
-| ID           | Status   | Wall Street Prep today                                                                                 |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------ |
-| APP-002, 005, 006, 007, 009, 012 | Covered | Openings feed: search, company filter, title, location and firm type, link to the original posting |
-| APP-003, 013 | Covered  | Add a job manually; save up to 100 jobs (`resume-builder/app/saved-jobs.mjs`)                           |
-| APP-001, 011, 015 | Gap | **No application stage or stage counts** → Plan 3                                                 |
-| APP-010      | Partial  | Feed shows current openings; no opening dates                                                          |
-| APP-004, 008 | Declined | A table/board toggle and advanced filters: overkill for a personal list of at most 100 jobs           |
-| APP-014      | Declined | Report a bad role: the feed is pulled from firms' own careers pages                                    |
-| APP-016      | Partial  | Job → company is text only; Plan 4 uses it as mock context                                             |
+| ID                               | Status   | Wall Street Prep today                                                                             |
+| -------------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
+| APP-002, 005, 006, 007, 009, 012 | Covered  | Openings feed: search, company filter, title, location and firm type, link to the original posting |
+| APP-003, 013                     | Covered  | Add a job manually; save up to 100 jobs (`resume-builder/app/saved-jobs.mjs`)                      |
+| APP-001, 011, 015                | Gap      | **No application stage or stage counts** → Plan 3                                                  |
+| APP-010                          | Partial  | Feed shows current openings; no opening dates                                                      |
+| APP-004, 008                     | Declined | A table/board toggle and advanced filters: overkill for a personal list of at most 100 jobs        |
+| APP-014                          | Declined | Report a bad role: the feed is pulled from firms' own careers pages                                |
+| APP-016                          | Partial  | Job → company is text only; Plan 4 uses it as mock context                                         |
 
 ### Networking (NET) → Networking (CRM)
 
-| ID           | Status   | Wall Street Prep today                                                                                 |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------ |
-| NET-001      | Covered  | Identity lives on the resume; contacts link to a resume                                                |
-| NET-002, 003 | Gap      | **No outreach drafting**; contact detail offers a bare `mailto:` link → Plan 4                          |
+| ID           | Status   | Wall Street Prep today                                                                                   |
+| ------------ | -------- | -------------------------------------------------------------------------------------------------------- |
+| NET-001      | Covered  | Identity lives on the resume; contacts link to a resume                                                  |
+| NET-002, 003 | Gap      | **No outreach drafting**; contact detail offers a bare `mailto:` link → Plan 4                           |
 | NET-004      | Partial  | Gmail header import (assisted export or own OAuth client); hosted Gmail is disabled by the privacy guard |
-| NET-005, 006 | Declined | Outlook and custom mailbox connections: drafts go out through the user's own mail client                |
-| NET-007      | Declined | A separate CRM guide; the CRM explains itself in place                                                 |
-| NET-008      | Declined | LinkedIn → email lookup is a data-enrichment and privacy liability                                     |
-| NET-009, 011 | Covered  | Activity log, follow-ups with due dates, Follow-ups view (`resume-builder/app/crm.mjs`)                 |
-| NET-010      | Declined | HubSpot integration                                                                                    |
-| NET-012      | n/a      | Estimated in the source                                                                                |
+| NET-005, 006 | Declined | Outlook and custom mailbox connections: drafts go out through the user's own mail client                 |
+| NET-007      | Declined | A separate CRM guide; the CRM explains itself in place                                                   |
+| NET-008      | Declined | LinkedIn → email lookup is a data-enrichment and privacy liability                                       |
+| NET-009, 011 | Covered  | Activity log, follow-ups with due dates, Follow-ups view (`resume-builder/app/crm.mjs`)                  |
+| NET-010      | Declined | HubSpot integration                                                                                      |
+| NET-012      | n/a      | Estimated in the source                                                                                  |
 
 ## Build plan
 
@@ -227,15 +227,15 @@ Interviewing-job picker. Resume Builder and CRM edits go to `~/Desktop/render-de
 
 ## What we won't copy
 
-| WSO feature                                         | Why not                                                                                       |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Leaderboard, percentile (DSH-003, 005)               | Needs accounts and a cohort; rewards activity over competence; the Report Card measures actual answers |
-| Mentor marketplace, credits, rooms (MNT, SES)        | A services business, not an app feature. Revisit only if Select sells human coaching          |
-| Assignment board with Overdue (ASN-005)              | Shame-driven; a plan that rebuilds from the interview date is kinder and more accurate         |
-| Company interview, salary and review data (CMP-005…008) | WSO's community data moat; we have none and must not invent metrics                       |
-| Bootcamp calendar, recordings (EVT, RES-007)         | Course marketing; not practice                                                                |
-| Role database UI, advanced filters, report flag (APP-004, 008, 014) | The openings feed plus a personal list is enough                               |
-| Email lookup, Outlook, HubSpot, third-party tools (NET-005…010, RES-002, 003) | Integration and privacy scope with no teaching value                   |
+| WSO feature                                                                   | Why not                                                                                                |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Leaderboard, percentile (DSH-003, 005)                                        | Needs accounts and a cohort; rewards activity over competence; the Report Card measures actual answers |
+| Mentor marketplace, credits, rooms (MNT, SES)                                 | A services business, not an app feature. Revisit only if Select sells human coaching                   |
+| Assignment board with Overdue (ASN-005)                                       | Shame-driven; a plan that rebuilds from the interview date is kinder and more accurate                 |
+| Company interview, salary and review data (CMP-005…008)                       | WSO's community data moat; we have none and must not invent metrics                                    |
+| Bootcamp calendar, recordings (EVT, RES-007)                                  | Course marketing; not practice                                                                         |
+| Role database UI, advanced filters, report flag (APP-004, 008, 014)           | The openings feed plus a personal list is enough                                                       |
+| Email lookup, Outlook, HubSpot, third-party tools (NET-005…010, RES-002, 003) | Integration and privacy scope with no teaching value                                                   |
 
 ## Open questions
 
