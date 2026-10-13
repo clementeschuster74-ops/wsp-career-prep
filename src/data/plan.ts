@@ -11,7 +11,7 @@ import { tierOf, yourListFlat } from './relevance'
 import { findLesson } from './sessions'
 import { daysUntil, setGoals, type Goals } from '@/lib/goals'
 
-// The study plan (docs/placement-and-plan.md): the weeks from today to the interview, built from
+// The study plan (docs/CURRENT_STATE.md): the weeks from today to the interview, built from
 // the placement test and everything practiced so far. DeepSeek plans it when the server has a
 // key (server/plan.ts); otherwise, or if its reply fails a check, the rules below do, and the plan
 // says so.

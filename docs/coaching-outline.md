@@ -1,7 +1,7 @@
 # Coaching Outline
 
 > **Historical (the first planning outline).** The app has moved on; the current study sessions are
-> in `src/data/chapters/` and described in [PRODUCT_OVERVIEW.md](PRODUCT_OVERVIEW.md#study-sessions).
+> in `src/data/chapters/` and described in [CURRENT_STATE.md](CURRENT_STATE.md#product-and-navigation).
 > The section is called **Study Sessions**, not Coaching. There are **10 topics** (adding EV, Modeling,
 > Brainteasers and Behavioral, and renaming LBO / Sponsors, Corporate Finance / Markets and Industry
 > / Deal Judgment) and **107 sessions in 26 sections**, not 74. Behavioral is now a topic (8 sessions).

@@ -1,7 +1,7 @@
 # Question Tiers: Review Backlog
 
-What's left to settle about the per-role question tiers in `src/data/tiers/` (the design is in
-[DATA_ARCHITECTURE.md](DATA_ARCHITECTURE.md)). Every topic has a first pass, tagged to the sizing
+What's left to settle about the per-role question tiers in `src/data/tiers/` (a retired design; the
+current ratings are in [CURRENT_STATE.md](CURRENT_STATE.md#content-and-data-model)). Every topic has a first pass, tagged to the sizing
 rule and the tagging rubric. This file collects what that pass couldn't settle: questions the bank
 is missing, product decisions, and judgment calls for an instructor.
 

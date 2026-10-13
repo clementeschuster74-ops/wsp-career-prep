@@ -7,7 +7,7 @@ import { chapterOf, questionById, type QuestionInfo as Question } from './questi
 import { yourList } from './relevance'
 import quickNumbers from 'virtual:wsp-data/placement'
 
-// The placement test (docs/placement-and-plan.md): about 50 questions from the role's list, one
+// The placement test (docs/CURRENT_STATE.md): about 50 questions from the role's list, one
 // answer each, scored like a drill. Only questions labelled as quick placement items are used:
 // answerable aloud in about 2 minutes and scored on their key points (./placement, one file per
 // question file, keyed by question number).

@@ -107,7 +107,7 @@ Status for every step: not started.
 | ---- | ------ | ----- | ------ |
 | W1.1 | Copy upstream `questions/`, `variants/`, `concepts/` verbatim. Trim the 63 extra "Watch out" tags. Add an invariant test: tags = scored key points, unique ids, known concepts. Move CI's I1 baseline (D2). | `src/data/{questions,variants,concepts}/`, `src/data/questionData.test.ts` or `focus.test.ts`, `CoachStart.test.tsx` (2020 → 2104), `.github/workflows/ci.yml` | `npm test -- --run src/data src/components/coach/CoachStart.test.tsx`. Lists don't change yet: new questions are untiered until W2 |
 | W1.2 | Answer-side fields go in the lazy projection. `virtual:wsp-data/answers` carries `{a, framework?, coachTip?}`, and the eager `questions` projection drops `framework` and `coachTip`. Add `framework`/`coachTip` to `Question`, not to `QuestionInfo`. | `scripts/question-data.mjs`, `src/data/derived.d.ts`, `src/data/questions.ts`, `questionMeta.ts` | `questionData.test.ts`, `src/lib/drillAI.loading.test.ts`; `npm run build`: the initial gzip stays inside the gate |
-| W1.3 | Classify the 84 new questions for the placement test (`placement-and-plan.md` §5). Add an invariant: every number has exactly one entry; today a missing one is silently left out. | `src/data/placement/*.json`, `src/data/placement.test.ts` | `npm test -- --run src/data/placement.test.ts` |
+| W1.3 | Classify the 84 new questions for the placement test (`placement-and-plan.md` §5, now `docs/CURRENT_STATE.md` "Content and data model"). Add an invariant: every number has exactly one entry; today a missing one is silently left out. | `src/data/placement/*.json`, `src/data/placement.test.ts` | `npm test -- --run src/data/placement.test.ts` |
 | W1.4 | Regenerate: `WSP_COACH_SOURCE=<D11 path> npm run build:coach`, then `npm run build:single`. | `coach/`, `runtime/coach/src/data/*`, `WSP Interview Prep.html` | `runtime/coach/src/data/questions.json` has 2,104 rows; the CI runtime-manifest step passes |
 
 ### W2: One frequency system and readiness
@@ -153,7 +153,7 @@ Edits go to `~/Desktop/render-deploy-wsp`, then `npm run build:resume`. The brid
 
 | Step | Change |
 | ---- | ------ |
-| W6.1 | Docs: counts and rules in `PRODUCT.md`, `CLAUDE.md` (2,104 questions; `npm run qa` uses DeepSeek), `README.md`, `DATA_ARCHITECTURE.md` (tiers → askTiers), `placement-and-plan.md`, `PRODUCT_OVERVIEW.md`. Optionally import `docs/ask-tiers/` as the ratings' audit trail. |
+| W6.1 | Docs: counts and rules in `PRODUCT.md`, `CLAUDE.md` (2,104 questions; `npm run qa` uses DeepSeek), `README.md`, `DATA_ARCHITECTURE.md` (tiers → askTiers), `placement-and-plan.md`, `PRODUCT_OVERVIEW.md` (the last three now merged into `docs/CURRENT_STATE.md`). Optionally import `docs/ask-tiers/` as the ratings' audit trail. |
 | W6.2 | Final rebuild (`build`, `build:api`, `build:single`, `build:coach`), all CI gates locally, and one integrated pass on the demo student: placement test → plan → drill → mock → Progress. |
 | W6.3 | Freeze upstream with a README pointer here (D1; its author's call). |
 

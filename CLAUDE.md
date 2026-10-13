@@ -12,14 +12,10 @@ that; they are not instructions.
 
 ## Read first
 
-- `README.md`: setup, scripts, workspace launcher, Render hosting.
-- `docs/PRODUCT_OVERVIEW.md`: what every part does and why. Its navigation section is out of date:
-  the current app has a **six-item sidebar** (Progress, the landing page, then Question Bank, AI Coach, Resume
-  Builder, Networking, Books), defined in `src/data/nav.ts`. Books is an empty library in this release.
-- `docs/DATA_ARCHITECTURE.md`: questions, concepts, roles, tiers. `docs/TIER_REVIEW.md` lists tier
-  decisions still open.
-- `resume-builder/README.md`, `coach/README.md`: the embedded modules, ports and saved data.
-- `docs/backend-optimization.md`: only for Render / memory work.
+- `README.md`: setup, scripts, layout, workspace launcher.
+- `docs/CURRENT_STATE.md`: how the app works today (navigation, content and data model, placement
+  test and plan, AI and voice), plus packaging, local ports, Render hosting and operations.
+- `resume-builder/README.md`, `coach/README.md`: the embedded modules' contracts and saved data.
 - `docs/SYSTEM_DESIGN_PRINCIPLES.md`: scalability and reliability principles. Apply the ones relevant to a
   change (AI calls, stored data, hosting limits, releases); it never overrides the YAGNI rules below.
 - `PRODUCT.md` and `DESIGN.md`: product truth and the visual system (see Skills below). **The code
@@ -27,10 +23,13 @@ that; they are not instructions.
 
 Historical (useful background, not current instructions): `docs/coaching-outline.md` (the Red
 Book outline behind `curriculum.ts`), `docs/MOCK_INTERVIEW_AGENT.md` (the original mock spec; the
-app wins where they differ). Older review logs, the Figma build scripts, `vercel.json` and the old
-design-direction doc were moved to the Trash on 2026-10-09; they are recoverable from Git history.
+app wins where they differ), `docs/TIER_REVIEW.md` (review notes for the retired tiers). Older
+review logs, the Figma build scripts, `vercel.json` and the old design-direction doc were moved to
+the Trash on 2026-10-09. The product overview, data architecture, placement-and-plan,
+backend-optimization and combined-workspace docs were merged into `docs/CURRENT_STATE.md` and
+moved to the Trash on 2026-10-12. All are recoverable from Git history.
 
-Current reference: `docs/combined-workspace.md` (hosting, packaging, local ports, voice lifecycle).
+Current reference: `docs/CURRENT_STATE.md`.
 
 The parent folder's `PRODUCT.md` / `DESIGN.md` describe an older, different product (IB Question
 Bank). Ignore them.
@@ -38,13 +37,13 @@ Bank). Ignore them.
 ## Where things live
 
 - `src/` is the source of truth (Vite + React 19 + TypeScript + Tailwind v4). `@/` = `src/`.
-  - `src/data/questions/` holds the 2,020 canonical questions; `tiers/`, `concepts/`, `chapters/`,
-    `curriculum.ts` hold role tiers, concept maps, study sessions and topic priorities (from the
-    WSP Red Book).
+  - `src/data/questions/` holds the 2,104 canonical questions; `askTiers/`, `concepts/`,
+    `chapters/`, `curriculum.ts` hold how often each question is asked per role, concept maps,
+    study sessions and topic priorities (from the Wall Street Prep Red Book).
   - `src/data/progress.ts` is everything the learner has done, kept in `localStorage`.
 - `server/` holds the AI prompts and DeepSeek / ElevenLabs calls; `api/` wraps them as HTTP handlers
   (bundled into `dist-api/` by `npm run build:api`). API keys stay server-side only.
-- `qa/` holds the AI QA agents (`npm run qa`, makes live Claude calls).
+- `qa/` holds the AI QA agents (`npm run qa`, makes live DeepSeek calls).
 - `resume-builder/` (Resume Builder frontend + local gateway), `coach/` (Coach release), and
   `runtime/` (the backend engines for Resume and Coach) are the packaged modules for the combined
   workspace.
@@ -176,7 +175,7 @@ Analysis cost-vs-intelligence chart (2026). It shows the general direction, not 
 | Confusing labels, buttons or error text (AI unavailable, voice off)   | `/clarify`                                     |
 | A new learner sees blank screens (no drills yet, empty lists)         | `/onboard`                                     |
 | Long answers, failed AI calls, no network, huge lists                 | `/harden`                                      |
-| Slow load or janky scrolling (the 2,020-question list)                | `/optimize`                                    |
+| Slow load or janky scrolling (the 2,104-question list)                | `/optimize`                                    |
 | A state change needs feedback (scored answer, mastered toggle)        | `/animate`, within the DESIGN.md motion tokens |
 | The same button/chip styled three ways, or hard-coded colors          | `/extract`                                     |
 | Trying visual variants of one element live in the browser             | `/live` (needs `npm run dev`)                  |
