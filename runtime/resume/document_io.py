@@ -78,6 +78,8 @@ _fonts_registered = set()
 FONT_FAMILIES = {"garamond": "Garamond", "times": "Times New Roman", "georgia": "Georgia", "arial": "Arial", "verdana": "Verdana", "courier": "Courier New"}
 SYSTEM_FONTS = Path("/System/Library/Fonts/Supplemental")
 FONT_SUFFIXES = {"regular": "", "bold": " Bold", "italic": " Italic", "bold-italic": " Bold Italic"}
+# Linux hosts have no Arial file: PDFs then use the built-in Helvetica (Arial's metrics, no file, WinAnsi glyphs).
+HELVETICA = {"regular": "Helvetica", "bold": "Helvetica-Bold", "italic": "Helvetica-Oblique", "bold-italic": "Helvetica-BoldOblique"}
 CONTACT_SYMBOL_FONTS = {"floral": ("Zapf Dingbats", "ZapfDingbats"), "diamond": ("Apple Symbols", "Apple Symbols")}
 
 def available_fonts():
@@ -135,11 +137,13 @@ def font_bytes(face: str, font_id: str = "garamond") -> bytes:
 
 
 def _font_names(font_id):
+    if font_id == "arial" and not (SYSTEM_FONTS / "Arial.ttf").is_file():
+        return HELVETICA
     return FONT_NAMES if font_id == "garamond" else {face: f"Resume-{font_id}-{face}" for face in FONT_PARTS}
 
 
 def _register_pdf_fonts(font_id="garamond") -> None:
-    if font_id in _fonts_registered:
+    if font_id in _fonts_registered or _font_names(font_id) is HELVETICA:
         return
     with _font_lock:
         if font_id in _fonts_registered:
@@ -956,6 +960,8 @@ INVISIBLE_MARKS = re.compile("[\u00ad\u200b-\u200f\u2060\ufeff]")
 def pdf_glyphs(font_id: str) -> frozenset[int]:
     """Code points every face of this export font can draw."""
     _register_pdf_fonts(font_id)
+    if _font_names(font_id) is HELVETICA:
+        return frozenset(map(ord, bytes([*range(32, 127), *range(128, 256)]).decode("cp1252", "ignore")))
     return frozenset.intersection(*(frozenset(pdfmetrics.getFont(name).face.charToGlyph) for name in _font_names(font_id).values()))
 
 
