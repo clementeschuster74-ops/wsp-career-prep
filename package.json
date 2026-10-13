@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
+    "check": "bash scripts/check.sh",
     "qa": "vitest run --config qa/vitest.config.ts",
     "build:single": "tsc -b && node scripts/build-single.mjs",
     "build:api": "node scripts/build-api.mjs",
