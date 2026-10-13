@@ -218,6 +218,7 @@ export function MockCoordinator({
   })
   useLayoutEffect(() => {
     activeRef.current = active
+    // oxlint-disable-next-line react/set-state-in-effect -- stops the mic (an external system) as the screen goes inactive, keeping what was heard
     if (!active) pause()
     return () => {
       activeRef.current = false
@@ -281,6 +282,15 @@ export function MockCoordinator({
     const next = t && !s.topics.length ? 'topics' : nextStep(f, t)
     const q = ask(next, line, s, r)
     setTurns((all) => [...all, opts.answer, q])
+  }
+
+  // Starting turns this screen into the interview (Back from it returns to Mock Interviews).
+  const begin = (answer: SetupTurn | null, s = setup, r = role) => {
+    if (!activeRef.current) return
+    const m = startMock(s, r, lists)
+    m.setupTurns = [...currentTurns(), ...(answer ? [answer] : [])]
+    saveMock(m)
+    navigate(`${PAGE_PATH['mock-interviews']}/${m.id}`, { replace: true })
   }
 
   const pick = (o: CardOption) => {
@@ -485,15 +495,6 @@ export function MockCoordinator({
     audio.onVoice(!!message && turns.length === 1)
   })
   useEffect(() => startVoice(), [voice])
-
-  // Starting turns this screen into the interview (Back from it returns to Mock Interviews).
-  const begin = (answer: SetupTurn | null, s = setup, r = role) => {
-    if (!activeRef.current) return
-    const m = startMock(s, r, lists)
-    m.setupTurns = [...currentTurns(), ...(answer ? [answer] : [])]
-    saveMock(m)
-    navigate(`${PAGE_PATH['mock-interviews']}/${m.id}`, { replace: true })
-  }
 
   const send = () => {
     const message = (dictating ? speech.transcript : text).trim()

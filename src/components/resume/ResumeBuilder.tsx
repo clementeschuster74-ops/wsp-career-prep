@@ -64,6 +64,7 @@ export function ResumeBuilder({
     viewRef.current = view
     sendView()
     sendActive()
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the senders only read refs; as deps they would re-post on every render
   }, [active, view])
   const sendTheme = () =>
     origin &&
@@ -131,6 +132,7 @@ export function ResumeBuilder({
       window.removeEventListener('message', ready)
       observer.disconnect()
     }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- as deps the senders would re-add the listener and restart the 15s timer on every render
   }, [attempt, origin])
 
   return (

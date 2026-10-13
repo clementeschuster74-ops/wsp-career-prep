@@ -148,7 +148,7 @@ function useStepIn(key: unknown, from: number) {
       ],
       'disclosure',
     )
-  }, [key])
+  }, [key, from])
   return ref
 }
 
@@ -385,9 +385,9 @@ function DateStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
   const role = useRole()
   const progress = useProgress()
   const [date, setDate] = useState(goals.interviewDate ?? '')
-  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000)
-    .toISOString()
-    .slice(0, 10)
+  const [today] = useState(() =>
+    new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10),
+  )
   // As saveGoals: a new date rebuilds the plan. The plan module loads only then, so the welcome
   // screen doesn't ship the question data it reads.
   const save = (interviewDate: string | null) => {
@@ -435,13 +435,14 @@ function DateStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
 function Done({ name, back, onEnter }: { name: string; back: ReactNode; onEnter: () => void }) {
   const role = useRole()
   const { interviewDate } = useGoals()
+  const [thisYear] = useState(() => new Date().getFullYear())
   const day = interviewDate ? new Date(`${interviewDate}T00:00`) : null
   // The year shows when it isn't this year's
   const when = day?.toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
-    year: day.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
+    year: day.getFullYear() === thisYear ? undefined : 'numeric',
   })
   return (
     <>

@@ -135,8 +135,11 @@ const mark = (paths: string[], fill = false) =>
       </svg>
     )
   }
+// oxlint-disable-next-line react/only-export-components -- mark() returns a component
 export const CrownIcon = mark(['M4 19 3 6l5 5 4-7 4 7 5-5-1 13H4Z', 'M5 19h14'], true)
+// oxlint-disable-next-line react/only-export-components -- mark() returns a component
 export const WeakIcon = mark(['M12 3 2.8 20h18.4L12 3Z', 'M12 9v5', 'M12 17.25h.01'])
+// oxlint-disable-next-line react/only-export-components -- mark() returns a component
 export const StarIcon = mark(
   [
     'm12 3 2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 17.03l-5.5 2.89 1.05-6.12L3.1 9.47l6.15-.9L12 3Z',
@@ -148,6 +151,7 @@ export const StarIcon = mark(
 // `color` for the label, `mark` the brighter icon color, `tint` the on-state background, `filled`
 // whether the icon fills in when on (the crown does; the triangle stays an outline), and `hint`
 // what the toolbar's filter shows.
+// oxlint-disable-next-line react/only-export-components -- the marks' table; TagIcon reads it, so moving it out would import in a circle
 export const TAG_UI = {
   mastered: {
     icon: CrownIcon,
