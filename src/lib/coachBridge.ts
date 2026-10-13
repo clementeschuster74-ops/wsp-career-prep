@@ -1,4 +1,6 @@
+import orbCss from '@/components/questions/Orb.css?inline'
 import { LiveVoice, voiceUnavailable } from './liveVoice'
+import { paceOrb } from './orb'
 import { navigate } from './router'
 import { startWaveform } from './waveform'
 
@@ -55,18 +57,21 @@ export async function addCoachFiles(
 
 // What the Coach frame (same origin, coach/embedded.js) calls in this page: the student's progress
 // summary (./coachContext, loaded on demand: it needs the question data) for each chat request; the
-// app's waveform for its recorder; and GPT-Live for its voice button, so the tab keeps one voice
-// session (shared with the AI Coach start) and the audio plays in this page.
+// app's waveform for its recorder; GPT-Live for its voice button, so the tab keeps one voice
+// session (shared with the AI Coach start) and the audio plays in this page; and the voice orb's
+// look and pace, for the small orb in its pill while voice is on.
 declare global {
   interface Window {
     wspCoachContext?: () => Promise<string>
     wspWaveform?: typeof startWaveform
     wspLiveVoice?: { LiveVoice: typeof LiveVoice; voiceUnavailable: typeof voiceUnavailable }
+    wspOrb?: { css: string; pace: typeof paceOrb }
   }
 }
 window.wspCoachContext = () => import('./coachContext').then((m) => m.coachContext())
 window.wspWaveform = startWaveform
 window.wspLiveVoice = { LiveVoice, voiceUnavailable }
+window.wspOrb = { css: orbCss, pace: paceOrb }
 
 let pending: CoachRequest | null = null
 const announce = () => window.dispatchEvent(new Event('wsp-coach-request'))
