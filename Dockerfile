@@ -4,9 +4,6 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --include=dev
 COPY . .
-# Keep the original build's source-scanning inputs identical.
-COPY resume-builder/app/ ./runtime/resume/
-COPY resume-builder/embedded.css resume-builder/embedded.mjs ./runtime/resume/
 RUN npm run build && npm run build:single && npm run build:api
 
 FROM python:3.12-slim-bookworm

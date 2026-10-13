@@ -310,16 +310,16 @@ the ignored `.workspace-runtime/`.
 ### Deployment
 
 - **Image** (`Dockerfile`): a `node:22-bookworm-slim` stage runs `npm ci --include=dev` and
-  `npm run build && npm run build:single && npm run build:api` (`Dockerfile:1-10`). The runtime is
+  `npm run build && npm run build:single && npm run build:api` (`Dockerfile:1-7`). The runtime is
   `python:3.12-slim-bookworm` with that Node copied in, root `npm ci --omit=dev`, the Resume
-  Python requirements and Playwright Chromium (`Dockerfile:12-23`). It copies `dist/`,
+  Python requirements and Playwright Chromium (`Dockerfile:9-20`). It copies `dist/`,
   `dist-api/` and the single HTML file, assembles `runtime/resume` from `resume-builder/app`, and
-  runs as uid 10001 (`Dockerfile:24-34`). The build fails unless `verify-renderer.mjs`,
-  `check-bind.py`, `check-packaged.mjs` and `check-small-instance.mjs` pass (`Dockerfile:35-38`).
+  runs as uid 10001 (`Dockerfile:21-31`). The build fails unless `verify-renderer.mjs`,
+  `check-bind.py`, `check-packaged.mjs` and `check-small-instance.mjs` pass (`Dockerfile:32-35`).
   Outside the image, `check-packaged.mjs` takes `RESUME_PYTHON` and `RESUME_TEST_NODE_MODULES`
   (`runtime/resume/check-packaged.mjs:19-23`).
   `scripts/package-runtime.mjs` is not run in the image; `runtime/` is its committed output. V
-- **Start**: `CMD python scripts/start-workspace.py` on port 10000 (`Dockerfile:39-40`). The
+- **Start**: `CMD python scripts/start-workspace.py` on port 10000 (`Dockerfile:36-37`). The
   supervisor exits 1 without `WSP_PUBLIC_ORIGIN` or `RENDER_EXTERNAL_URL`, and refuses any
   `*_API_KEY` without a login or `WORKSPACE_PUBLIC_ACCESS=true`
   (`scripts/start-workspace.py:18-28`). It starts the gateway first
