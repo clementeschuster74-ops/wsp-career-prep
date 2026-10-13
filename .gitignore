@@ -7,6 +7,9 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# The standalone build (`npm run build:single`); build it, never commit it.
+/WSP Interview Prep.html
+
 node_modules
 dist
 dist-ssr

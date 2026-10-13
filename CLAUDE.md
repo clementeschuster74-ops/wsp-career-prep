@@ -51,8 +51,9 @@ Bank). Ignore them.
 
 ## Generated files (never hand-edit)
 
-- `WSP Interview Prep.html` is the latest standalone build of the app and the file to open and
-  share. It is rebuilt from `src/` with `npm run build:single`; never edit it directly.
+- `WSP Interview Prep.html` is the standalone build of the app: build output, not in git. Build it
+  from `src/` with `npm run build:single` before opening it, and before the local gateway's
+  `/WSP%20Interview%20Prep.html` and the "Open the full local workspace" link work.
 - `dist/`, `dist-api/`, `runtime/coach/dist/` are build outputs.
 - `.workspace-runtime/` is the launcher's local copy of the Resume engine plus its installed
   Python venv and npm packages (git-ignored; delete it to force a clean reinstall).

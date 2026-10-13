@@ -2,4 +2,3 @@
 resume-builder/app/** -text -diff
 coach/index.html -text -diff
 runtime/** -text
-"WSP Interview Prep.html" -text -diff
