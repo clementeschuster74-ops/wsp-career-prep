@@ -17,7 +17,13 @@ for (const kind of ['resume', 'coach'] as const) {
     const code =
       kind === 'resume'
         ? source.split('const parentOrigin')[0]
-        : source.split('  function closeHistory()')[0] + '})();'
+        : // Only the fetch wrapper: the rest of the adapter builds DOM this harness doesn't have.
+          '(() => {' +
+          source.slice(
+            source.indexOf('  const originalFetch'),
+            source.indexOf('  function closeHistory()'),
+          ) +
+          '})();'
     runInNewContext(code, {
       window,
       parent: window,
