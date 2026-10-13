@@ -1,0 +1,120 @@
+{
+  "files": [
+    {
+      "path": "questions/acc-advanced.json",
+      "sha256": "dcdd81688f838098751f47d6e501e07d30b760430df0cf1a3364b14c5f19f939"
+    },
+    {
+      "path": "questions/acc-analysis.json",
+      "sha256": "df0542d44e5b523b4e9e166b7a0d07fba60fc48c49d9108a9386dea9787563c7"
+    },
+    {
+      "path": "questions/acc-statements.json",
+      "sha256": "c54980b86da4fa9799c4b23fa48aa770e4fc93808cf33cb7b98b24be2ed6fa09"
+    },
+    {
+      "path": "questions/bh-judgment.json",
+      "sha256": "37ef0ddc7cbe54aa1405fdfe1cc801ce9d7548e61fc0bac445c9330675b4cab0"
+    },
+    {
+      "path": "questions/bh-story.json",
+      "sha256": "74a748a7b0aa172dd6ec26e14aff7cc20cfca0558f1c0a001972e0097efe42c6"
+    },
+    {
+      "path": "questions/bt-estimation.json",
+      "sha256": "2fc27b293cdd0705293f824bc5f2f6c00b795534caa8e65332d119465cfa36b1"
+    },
+    {
+      "path": "questions/bt-logic.json",
+      "sha256": "daf5e745d5a612b9fca979f045a9d3c09f491309d62b2c8b7d80fef420bd7de3"
+    },
+    {
+      "path": "questions/bt-math.json",
+      "sha256": "2715dc66f1b781a92029b5f02e1e0bc957a74480266f5dae2b8c244bbfeb6aab"
+    },
+    {
+      "path": "questions/cm-debt.json",
+      "sha256": "2d6cd537462e895e034d084fe203e91a0cc4e1f0c697929e7769125569c1d0b1"
+    },
+    {
+      "path": "questions/cm-equity.json",
+      "sha256": "fcdb76b2c5a606af95f1b6c5c8728b1bb7ac3a5159f44e1a794b0ff92e2e6731"
+    },
+    {
+      "path": "questions/cm-hedge-funds.json",
+      "sha256": "3696815adaddd86ac08bbe90164049d072e8f2e90de14f886913e2a5e846f74c"
+    },
+    {
+      "path": "questions/cm-macro.json",
+      "sha256": "7a351d2d411e92bd535d2a1bf5f37e7e1e18b83587ec5f99fdad0f73c8e632cb"
+    },
+    {
+      "path": "questions/cm-trading.json",
+      "sha256": "8f5232db60726cdbeeb15b14bc338b29fc77f1e4b820a9103528cec25d96e65a"
+    },
+    {
+      "path": "questions/ev-bridge.json",
+      "sha256": "77ba02f984c16a1e4e4762a2afb67aec32654bf697f6bc7107662242a5cb56d6"
+    },
+    {
+      "path": "questions/ev-capital-structure.json",
+      "sha256": "116cca350c5806f11e6cc0124d6df41f72f2901aaa96fb4195550f0656ddb550"
+    },
+    {
+      "path": "questions/fm-excel.json",
+      "sha256": "53d1422050da23a4c61ef86f5f9269f00ad9968dc6cc6630d69fdc8903130353"
+    },
+    {
+      "path": "questions/fm-three-statement.json",
+      "sha256": "6a3458f561912079f029c09f17a33b431112e5b59247e135264d8bbcde4f15de"
+    },
+    {
+      "path": "questions/ind-coverage.json",
+      "sha256": "bd70f5fb8ad283dcd5bc04bc709e6aaac6c0eb284a44b61bc6c4cf9e438ab27a"
+    },
+    {
+      "path": "questions/ind-judgment.json",
+      "sha256": "1be682c2a5d2af83f24d67d1dc05381d96e1bd6b9493c6f4803811abd23dd300"
+    },
+    {
+      "path": "questions/lbo-investing.json",
+      "sha256": "4ef86fad2c55955196d9148aa743d0ce0843894596224d1f7cd4024c9f002f81"
+    },
+    {
+      "path": "questions/lbo-modeling.json",
+      "sha256": "50717158665449bd144ac39a73aa4414cba3ec985558cb8e93d1055825781c62"
+    },
+    {
+      "path": "questions/ma-accretion.json",
+      "sha256": "33f0c48e5b5cc08e1cc44f5712043388a3f291b96335a9fcea647afe24afe3c3"
+    },
+    {
+      "path": "questions/ma-concepts.json",
+      "sha256": "5c394105c4c886205f2fcadda0e37883fd2d7cdd689b340636ec2d687320f987"
+    },
+    {
+      "path": "questions/val-intrinsic.json",
+      "sha256": "b70da2775e277aed36ee629a4f82e950af023010e85f776281ae2b20135051be"
+    },
+    {
+      "path": "questions/val-relative.json",
+      "sha256": "a0f0566b312a77dbe6533efacc584dcdf9b5ea754d512f202f2f9e42556cfcc2"
+    },
+    {
+      "path": "questions/val-theory.json",
+      "sha256": "1e0b90fb48c7843d6fc369428f9227e0528bf6390570a97fa2bc53bdd1216cd7"
+    },
+    {
+      "path": "variants/acc-advanced.json",
+      "sha256": "007c110ef1d0cba25ec8f0efe1e43bd2ab18d07aef84a42007970ac0fc101d47"
+    },
+    {
+      "path": "variants/acc-analysis.json",
+      "sha256": "eedd62bccb528a0466355050db7eeb230685299ee4a560d8aa5482f16b5569b9"
+    },
+    {
+      "path": "variants/acc-statements.json",
+      "sha256": "45e994d4b925319e66becd281e913a0664340fc9a2350b62129bfb4c6a4a52ed"
+    }
+  ]
+}

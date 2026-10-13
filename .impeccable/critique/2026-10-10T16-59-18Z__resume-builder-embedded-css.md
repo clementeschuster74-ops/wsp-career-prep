@@ -2,7 +2,7 @@
 target: Resume Builder library and editor chrome
 total_score: 21
 max_score: 40
-na_heuristics: 
+na_heuristics:
 p0_count: 0
 p1_count: 3
 timestamp: 2026-10-10T16-59-18Z
