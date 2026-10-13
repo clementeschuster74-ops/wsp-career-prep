@@ -26,7 +26,8 @@
     "Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)",
     "Check job match lists keyword gaps (after Resume-Matcher)",
     "Resume score grades quality and spelling with AI",
-    "Bounded paid transports, redacted request logs and background Gemini admission"
+    "Bounded paid transports, redacted request logs and background Gemini admission",
+    "Resume PDFs use built-in Helvetica where Arial is not installed"
   ],
   "files": [
     {
@@ -62,7 +63,7 @@
     {
       "path": "resume/document_io.py",
       "sourceSha256": "d7e96189cf577ae8f2476a39da07fc9b2b6e1a93df7a0c3d4f899dca54cc3819",
-      "packagedSha256": "dc55587a3af5b1bb9624e30b2d23c05ddc9a6f033e328e361a1ba6729f0fe2e2"
+      "packagedSha256": "3c49ae555ac19c268255cc36bf5bc8aac97dd18f878589996f1d8ff7543ff235"
     },
     {
       "path": "resume/gmail_service.py",
