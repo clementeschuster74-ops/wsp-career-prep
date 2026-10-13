@@ -73,7 +73,8 @@ Bank). Ignore them.
   launch installs the Resume engine's dependencies into `.workspace-runtime/`.
 - Launcher / gateway tests: `python3 -m unittest discover -s resume-builder -p 'test_*.py'`.
 - Browser checks (`scripts/check-*.mjs`, `resume-builder/check-*.mjs`, `coach/check-*.mjs`) use the
-  Playwright in `.workspace-runtime/resume`, so start the workspace once first. Point them at the
+  Playwright in `.workspace-runtime/resume`, and most open `WSP Interview Prep.html`, so run
+  `npm run build:single` and start the workspace once first. Point them at the
   running workspace with `WSP_WORKSPACE_ORIGIN=http://127.0.0.1:<port from .workspace-port>`.
 - Keys go in `.env` (copy `.env.example`): `DEEPSEEK_API_KEY` for all the app's AI (drills, study,
   mocks, plan); `OPENAI_API_KEY` for GPT-Live voice only; `ELEVENLABS_*` for spoken audio. The

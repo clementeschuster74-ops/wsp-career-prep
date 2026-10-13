@@ -46,7 +46,7 @@ rather than line numbers, because the code is still moving.
 | AI replies are checked against `src/data/aiReplies.ts`; request bodies against `server/validation.ts`, where a question is `{q, a, keyPoints}`. | `framework`, `delivery`, `format` and `brief` must be added to both schemas, or requests get a 400 and reply fields are rejected. |
 | The gateway has a daily AI budget (`AI_DAILY_BUDGET`, default 1000), quotas and the `AI_DISABLED` kill switch. | The open live site is now bounded in spend. Closing it (D10) is still advised, but less urgent. |
 | The Coach release pinned in `coach/provenance.json` (`e99e7d7`) exists, clean, at `~/.codex/worktrees/6ef8/WSP - HTML` and 4 other Codex worktrees. | `build:coach` is unblocked with `WSP_COACH_SOURCE`. **Keep one copy** when cleaning up Codex worktrees (D11). |
-| `WSP Interview Prep.html` was last rebuilt in `66b4117`; `dd9c0fc` only changed a Coach patch. | The standalone file is current today; W1.4 and W6.2 rebuild it. |
+| `WSP Interview Prep.html` was last rebuilt in `66b4117`; `dd9c0fc` only changed a Coach patch. | The standalone file is current today; W1.4 and W6.2 rebuild it. (Since replaced: it is build output, not in git; `npm run build:single` builds it, so W1.4 and W6.2 no longer commit it.) |
 | Resume Builder CRM and saved-jobs files are byte-identical to `~/Desktop/render-deploy-wsp`, which has uncommitted changes. | W5 edits go there, then `npm run build:resume` (D12). |
 
 ## Decisions needed before starting
