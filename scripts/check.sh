@@ -30,6 +30,7 @@ trap 'rm -rf "$resume"' EXIT
 cp -R runtime/resume/. resume-builder/app/. "$resume"/
 cp resume-builder/embedded.css resume-builder/embedded.mjs "$resume"/
 (cd "$resume" && npm run test:offline)
-# Fail on any high or critical advisory in the root app's production dependencies (runtime/resume's
-# lockfile is packaged separately).
+# Fail on any high or critical advisory in the production dependencies of the root app and of the
+# Resume runtime (the Dockerfile installs runtime/resume's lockfile; audit reads it, no install needed).
 npm audit --omit=dev --audit-level=high
+npm audit --omit=dev --audit-level=high --prefix runtime/resume

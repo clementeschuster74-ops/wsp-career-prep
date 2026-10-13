@@ -27,7 +27,8 @@
     "Check job match lists keyword gaps (after Resume-Matcher)",
     "Resume score grades quality and spelling with AI",
     "Bounded paid transports, redacted request logs and background Gemini admission",
-    "Resume PDFs use built-in Helvetica where Arial is not installed"
+    "Resume PDFs use built-in Helvetica where Arial is not installed",
+    "Resume lockfile takes source-map-js 1.2.2"
   ],
   "files": [
     {
@@ -143,7 +144,7 @@
     {
       "path": "resume/package-lock.json",
       "sourceSha256": "629ff1be57294e2784d400249585ad178bfce782e40ed58f254b9c1bda8a9e3e",
-      "packagedSha256": "629ff1be57294e2784d400249585ad178bfce782e40ed58f254b9c1bda8a9e3e"
+      "packagedSha256": "9fb13bed28cb0d8ce72e970a2914d8d20b6b127ed9ed302a3b0839c9294694b7"
     },
     {
       "path": "resume/template/Anonymized_Random_Resume.docx",
