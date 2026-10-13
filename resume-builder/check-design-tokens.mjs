@@ -33,7 +33,7 @@ const PAPER = '.paper, #docs-host .superdoc-page'
 
 let mirrored = 0
 for (const { selector, body } of blocks(embedded)) {
-  const mode = selector.includes('[data-wsp-theme="dark"]') ? 'dark' : 'light'
+  const mode = /\[data-wsp-theme=["']dark["']\]/.test(selector) ? 'dark' : 'light'
   for (const [name, value] of declarations(body)) {
     if (!value.match(/^#[0-9a-f]{3,8}$/) || selector === PAPER) continue
     assert.ok(name in theme[mode], `${selector} ${name}: ${value} is not a src/index.css token`)
