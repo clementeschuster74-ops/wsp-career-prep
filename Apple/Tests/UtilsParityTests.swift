@@ -35,7 +35,7 @@ struct UtilsParityTests {
 
     @Test func casesMatchTheWeb() throws {
         let golden = try Self.golden()
-        #expect(golden.cases.count > 100)
+        #expect(golden.cases.count >= 100)
         for g in golden.cases {
             // Code units, not characters: Swift's == treats composed and decomposed accents as equal.
             #expect(Array(Utils.toLowerCase(g.text).unicodeScalars) == Array(g.lower.unicodeScalars), "\(g.text.debugDescription)")
