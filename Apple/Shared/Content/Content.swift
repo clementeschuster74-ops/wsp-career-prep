@@ -152,12 +152,3 @@ final class Catalog: Sendable {
         return !tail.isEmpty && tail.allSatisfy(\.isASCII) && tail.allSatisfy(\.isNumber) ? String(x.id[..<dash]) : x.id
     }
 }
-
-extension Sequence {
-    /// Sorts keeping equal elements in their original order, as JavaScript's sort does.
-    func stableSorted(by areInIncreasingOrder: (Element, Element) -> Bool) -> [Element] {
-        enumerated()
-            .sorted { areInIncreasingOrder($0.element, $1.element) || (!areInIncreasingOrder($1.element, $0.element) && $0.offset < $1.offset) }
-            .map(\.element)
-    }
-}
