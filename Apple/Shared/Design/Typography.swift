@@ -1,0 +1,55 @@
+import CoreText
+import SwiftUI
+
+/// Inter (bundled, OFL) mapped to Dynamic Type. Sizes follow the iOS text styles on iPhone and
+/// iPad and DESIGN.md's desktop scale on the Mac; tracking is DESIGN.md's, in em.
+enum TextStyle: CaseIterable {
+    case display, headline, title, body, label, caption
+
+    private var spec: (ios: CGFloat, mac: CGFloat, relativeTo: Font.TextStyle, weight: Weight, tracking: CGFloat) {
+        switch self {
+        case .display: (34, 52, .largeTitle, .semibold, -0.04)
+        case .headline: (28, 28, .title, .semibold, -0.035)
+        case .title: (17, 15, .headline, .semibold, -0.015)
+        case .body: (16, 13.5, .body, .regular, 0)
+        case .label: (13, 12, .footnote, .medium, 0)
+        case .caption: (12, 11, .caption, .medium, 0)
+        }
+    }
+
+    var size: CGFloat {
+        #if os(macOS)
+        spec.mac
+        #else
+        spec.ios
+        #endif
+    }
+
+    var font: Font { .custom(spec.weight.postScriptName, size: size, relativeTo: spec.relativeTo) }
+    var tracking: CGFloat { spec.tracking * size }
+
+    enum Weight {
+        case regular, medium, semibold, bold
+        var postScriptName: String {
+            switch self {
+            case .regular: "InterVariable"
+            case .medium: "InterVariable-Medium"
+            case .semibold: "InterVariable-SemiBold"
+            case .bold: "InterVariable-Bold"
+            }
+        }
+    }
+
+    /// Registers the bundled Inter once at launch, for this process only.
+    static func registerFonts() {
+        guard let url = Bundle.main.url(forResource: "InterVariable", withExtension: "ttf") else { return }
+        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    }
+}
+
+extension View {
+    /// Inter at one of the app's text styles, scaling with Dynamic Type.
+    func textStyle(_ style: TextStyle) -> some View {
+        font(style.font).tracking(style.tracking)
+    }
+}

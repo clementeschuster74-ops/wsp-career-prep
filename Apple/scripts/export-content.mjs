@@ -1,0 +1,116 @@
+// Writes the app's bundled content from src/data, using the web build's own projection
+// (scripts/question-data.mjs) and curriculum (src/data/curriculum.ts), so native and web read the
+// same questions, tiers, concepts and topics. Fails if the bank's count or IDs differ from the source.
+// Usage: node export-content.mjs <output content.json>
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { register } from 'node:module'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const data = resolve(root, 'src/data')
+const out = process.argv[2]
+const fail = (message) => {
+  console.error(`error: ${message}`)
+  process.exit(1)
+}
+if (!out) fail('usage: node export-content.mjs <output content.json>')
+
+// curriculum.ts imports Phosphor icons for its lesson cards; the app only needs their names.
+const iconNames = [
+  ...new Set(
+    readdirSync(resolve(data, 'chapters')).flatMap((file) =>
+      [...readFileSync(resolve(data, 'chapters', file), 'utf8').matchAll(/import\s*{([^}]*)}\s*from\s*'@phosphor-icons\/react'/g)]
+        .flatMap((m) => m[1].split(',').map((s) => s.trim()).filter(Boolean)),
+    ),
+  ),
+]
+const icons = iconNames.map((n) => `export const ${n} = ${JSON.stringify(n.replace(/Icon$/, ''))};`).join('\n')
+register(
+  'data:text/javascript,' +
+    encodeURIComponent(`
+export async function resolve(specifier, context, next) {
+  if (specifier === '@phosphor-icons/react') return { url: 'wsp:icons', shortCircuit: true }
+  if (/^\\.\\.?\\//.test(specifier) && !/\\.[cm]?[jt]s$/.test(specifier)) return next(specifier + '.ts', context)
+  return next(specifier, context)
+}
+export async function load(url, context, next) {
+  if (url === 'wsp:icons') return { format: 'module', source: ${JSON.stringify(icons)}, shortCircuit: true }
+  return next(url, context)
+}`),
+)
+
+const { questionData } = await import(pathToFileURL(resolve(root, 'scripts/question-data.mjs')))
+const plugin = questionData()
+plugin.configResolved({ root })
+const project = (kind) =>
+  JSON.parse(
+    plugin.load
+      .call({ addWatchFile() {} }, '\0virtual:wsp-data/' + kind)
+      .replace(/^export default /, '')
+      .replace(/;$/, ''),
+  )
+const info = project('questions')
+const answers = project('answers')
+const questions = Object.fromEntries(
+  Object.entries(info).map(([section, xs]) => [section, xs.map((x, i) => ({ ...x, ...answers[section][i] }))]),
+)
+const tiers = Object.assign({}, ...Object.values(project('tiers')))
+
+const curriculum = await import(pathToFileURL(resolve(data, 'curriculum.ts')))
+const chapters = curriculum.CHAPTERS.map((name) => ({
+  name,
+  short: curriculum.CHAPTER_SHORT[name],
+  sections: curriculum.CURRICULA[name].map(({ id, title, color, lessons }) => ({
+    id,
+    title,
+    color,
+    lessons: lessons.map(({ id, title, intro, icon }) => ({ id, title, intro, icon })),
+  })),
+}))
+const priorities = Object.fromEntries(
+  curriculum.ROLES.map((role) => [role, Object.fromEntries(curriculum.CHAPTERS.map((c) => [c, curriculum.priorityFor(role, c)]))]),
+)
+
+// The lock: the bundle holds exactly the source's questions, by ID and number, each rated for every role.
+// The effective source, as src/data/questionData.test.ts rebuilds it: a reviewed variants/ file
+// replaces its section, keeping the original IDs by number.
+const readDir = (dir) =>
+  Object.fromEntries(
+    readdirSync(resolve(data, dir))
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => [f.replace(/\.json$/, ''), JSON.parse(readFileSync(resolve(data, dir, f), 'utf8'))]),
+  )
+const reviewed = readDir('variants')
+const source = Object.entries(readDir('questions')).flatMap(([section, xs]) => {
+  const ids = Object.fromEntries(xs.map((x) => [x.number, x.id]))
+  return reviewed[section]?.map((x) => ({ ...x, id: ids[x.number] ?? x.id })) ?? xs
+})
+const bundled = Object.values(questions).flat()
+const key = (x) => `${x.id} ${x.number}`
+const sourceKeys = source.map(key).sort()
+const bundledKeys = bundled.map(key).sort()
+if (bundled.length !== 2104 || source.length !== 2104)
+  fail(`expected 2104 questions, source has ${source.length}, bundle has ${bundled.length}`)
+if (new Set(bundled.map((x) => x.id)).size !== bundled.length) fail('duplicate question IDs')
+if (JSON.stringify(sourceKeys) !== JSON.stringify(bundledKeys)) fail('question IDs or numbers differ from src/data/questions')
+for (const x of bundled)
+  if (!curriculum.ROLES.every((role) => tiers[x.number]?.tiers[role])) fail(`${x.number} has no rating for every role`)
+const sections = new Set(chapters.flatMap((c) => c.sections.map((s) => s.id)))
+for (const section of Object.keys(questions)) if (!sections.has(section)) fail(`section ${section} is in no topic`)
+
+mkdirSync(dirname(out), { recursive: true })
+writeFileSync(
+  out,
+  JSON.stringify({
+    roles: curriculum.ROLES,
+    chapters,
+    priorities,
+    questions,
+    tiers: Object.fromEntries(Object.entries(tiers).map(([n, { tiers }]) => [n, tiers])),
+    concepts: project('concepts'),
+    tags: project('tags'),
+    placement: project('placement'),
+  }),
+)
+console.log(`Content: ${bundled.length} questions in ${Object.keys(questions).length} sections -> ${out}`)
