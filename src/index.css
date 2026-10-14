@@ -696,12 +696,6 @@ select {
     position: relative;
   }
 }
-/* The empty composer stays one line: a placeholder too long for the field ends in an ellipsis. */
-.coach-start-dock textarea:placeholder-shown {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 .coach-start-note {
   margin-top: 10px;
   font-size: 12px;
@@ -2685,11 +2679,13 @@ select {
 .coach-panel:modal .coach-resizer {
   display: none;
 }
+/* Full screen means the part the keyboard leaves visible (--vv-*, set in main.tsx), so the header
+   and the composer both stay in view while typing on a phone. */
 .coach-panel:modal {
-  inset: 0;
+  inset: var(--vv-top, 0px) 0 auto;
   width: 100vw;
   max-width: none;
-  height: 100dvh;
+  height: var(--vv-height, 100dvh);
   max-height: none;
 }
 .coach-panel::backdrop {
