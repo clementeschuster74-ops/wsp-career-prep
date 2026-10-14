@@ -19,7 +19,10 @@ const js = output.filter((file) => file.type === 'chunk')
 const css = output.filter((file) => file.fileName.endsWith('.css'))
 assert.equal(js.length, 1, 'Standalone build must contain one JavaScript bundle')
 assert.equal(css.length, 1, 'Standalone build must contain one stylesheet')
-const icon = `data:image/png;base64,${(await readFile('public/favicon.png')).toString('base64')}`
+const inline = async (name) =>
+  `data:image/png;base64,${(await readFile(`public/${name}`)).toString('base64')}`
+const icon = await inline('favicon.png')
+const touchIcon = await inline('apple-touch-icon.png')
 const bundled = String(html.source)
   .replace(
     /<script type="module"[^>]*src="[^"]+"[^>]*><\/script>/,
@@ -30,6 +33,9 @@ const bundled = String(html.source)
     () => `<style>${String(css[0].source).replace(/<\/style/gi, '<\\/style')}</style>`,
   )
   .replaceAll('./favicon.png', icon)
+  .replaceAll('./apple-touch-icon.png', touchIcon)
+  // One file has no site to install, so it has no manifest.
+  .replace(/<link rel="manifest"[^>]*>/, '')
 assert(!/<script[^>]+src=|<link[^>]+href="\.\//.test(bundled), 'Unbundled local asset')
 await writeFile('WSP Interview Prep.html', bundled)
 console.log(`Wrote WSP Interview Prep.html (${Buffer.byteLength(bundled)} bytes)`)

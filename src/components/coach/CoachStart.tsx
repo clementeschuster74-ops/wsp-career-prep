@@ -303,7 +303,18 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
                 </Suspense>
               )
             }
-            mode={tab === 'sessions' ? <SessionPicker value={type} onChange={pick} /> : undefined}
+            mode={
+              tab === 'sessions' ? (
+                <SessionPicker
+                  value={type}
+                  onChange={(next) => {
+                    if (next !== 'ask') return pick(next)
+                    showTab('chat')
+                    field.current?.focus()
+                  }}
+                />
+              ) : undefined
+            }
           />
           {staged.input}
           <p className="coach-start-note">
