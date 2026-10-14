@@ -52,7 +52,7 @@ enum Relevance {
         func of(_ topic: String, _ t: Tier) -> [Question] {
             (catalog.topicQuestions[topic] ?? []).filter { tierOf(role, depth, $0, in: catalog) == t }
         }
-        return chaptersFor(role, in: catalog)
+        return Curriculum.chaptersFor(role, in: catalog)
             .map { ListTopic(topic: $0, always: of($0, .always), usually: of($0, .usually), sometimes: of($0, .sometimes)) }
             .filter { !listQuestions($0).isEmpty }
     }
@@ -103,19 +103,5 @@ enum Relevance {
             }
         }
         return out
-    }
-
-    /// curriculum.ts `chaptersFor`: topics in order of how much they matter for the role (core
-    /// first), otherwise in their usual order.
-    private static func chaptersFor(_ role: String, in catalog: Catalog) -> [String] {
-        func rank(_ topic: String) -> Int {
-            switch catalog.priorities[role]?[topic] {
-            case .high, nil: 0
-            case .medium: 1
-            case .low: 2
-            case .varies: 3
-            }
-        }
-        return catalog.chapters.map(\.name).stableSorted { rank($0) < rank($1) }
     }
 }
