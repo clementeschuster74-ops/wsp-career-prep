@@ -14,7 +14,14 @@ Status: plan, not started. Source of truth for behavior: `career-workspace-relea
 A candidate opens the app on whatever Apple device is closest and practices **saying** interview
 answers. They pick up exactly where they left off, on any device.
 
-The product doesn't change, only where it runs. This is the same product as `PRODUCT.md`:
+**Mobile first, free to redesign, no feature deleted.**
+
+- Every screen is designed for iPhone first, and the other devices adapt from it.
+- Layout, navigation and interactions may change freely to suit the device. The web layout is not a template.
+- Every feature in `PRODUCT.md` and the web app must still exist somewhere. `Apple/FEATURES.md` tracks each feature from the web app to its native home, marked planned, built, or verified.
+- Features can be merged, moved, or hidden behind progressive disclosure. Dropping one requires the user's sign-off.
+
+The features (where they live is open to redesign):
 
 | Surface | Web today | Native |
 |---|---|---|
