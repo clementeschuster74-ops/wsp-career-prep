@@ -26,6 +26,19 @@ const onUncaughtError = (error: unknown) => {
   location.reload()
 }
 
+// iOS keeps the page's size when the keyboard opens and shows only part of it. Full-screen panels
+// size to that visible part (index.css) so their header and composer both stay in view.
+const viewport = window.visualViewport
+if (viewport) {
+  const fit = () => {
+    document.documentElement.style.setProperty('--vv-top', `${viewport.offsetTop}px`)
+    document.documentElement.style.setProperty('--vv-height', `${viewport.height}px`)
+  }
+  viewport.addEventListener('resize', fit)
+  viewport.addEventListener('scroll', fit)
+  fit()
+}
+
 createRoot(
   document.getElementById('root')!,
   import.meta.env.DEV ? undefined : { onUncaughtError },
