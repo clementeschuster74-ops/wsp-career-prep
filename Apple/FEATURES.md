@@ -383,6 +383,10 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | C-49 | Build session: strong-match confirm (off) | src/components/home/BuildSessionPanel.tsx:36-44,104-131 | Kept off | Same | 4 | planned |
 | C-50 | Start session button label/expanded (off) | src/components/home/StartSessionButton.tsx:6-37 | Kept off | Same | 4 | planned |
 | C-51 | Role priority line + single-select FilterMenu (not imported by any page) | src/components/home/RolePriority.tsx:1-46; src/components/FilterMenu.tsx:1-108 | Not shown, as on web | Same | 4 | planned |
+| C-52 | "Run a mock drill" switches to Study with Mock interview picked and focuses the composer (sends nothing) | src/components/coach/CoachStart.tsx:140-146,186 | Same | Same | 4 | planned |
+| C-53 | Choosing Chat in the session type picker switches to the Chat tab and focuses the composer | src/components/coach/CoachStart.tsx:306-317; src/components/coach/ModePicker.tsx:8-9,129-133 | Picker option switches the segment | Same | 4 | planned |
+| C-54 | With a question attached (Chat or Study), the composer placeholder becomes "Ask about this question" | src/components/coach/CoachStart.tsx:228 | Composer placeholder | Same | 4 | planned |
+| C-55 | Jump back in row meta: progress (study) or next step (mock) · relative day; See all opens the study library, or All interviews for Mock with nothing in progress | src/components/coach/SessionLists.tsx:93-111 | Row subtitle; See all link | Same | 4 | planned |
 
 ## Study session
 
@@ -428,6 +432,13 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | S-38 | Rail only for tutored lessons | src/components/session/SessionView.tsx:100,444-456 | Same | Same | 4 | planned |
 | S-39 | Reliability: abort on leave, reset wins, double submit sends one | src/components/session/SessionView.tsx:171-177,364-406 | Task cancellation + guards | Same | 4 | planned |
 | S-40 | Custom session build steps and plan (dormant; switched off) | src/components/session/SessionView.tsx:583-668; src/App.tsx:59-63 | Kept off, as on web | Same | 4 | planned |
+| S-41 | In voice, a turn with an attached question or files goes to the tutor in writing, not through voice | src/components/session/SessionView.tsx:418-420 | Same | Same | 4 | planned |
+| S-42 | New conversation keeps how each concept stands (saved apart from the conversations) | src/components/session/SessionView.tsx:437-441; src/components/session/SessionRail.tsx:17 | Same | Same | 4 | planned |
+| S-43 | The tutor is told whether an attached question's answer was ever shown | src/components/session/SessionView.tsx:283-288; src/lib/coachMode.ts:94-96 | Same flag in the request | Same | 4 | planned |
+| S-44 | Concept marks: understood (filled check), shaky (half-filled), current (ring with a dot), not started (ring), each named; the current highlight slides on as the tutor moves; a change crossfades | src/components/session/SessionRail.tsx:108,137,205-249 | Symbols with accessibility labels; animated selection | Same | 4 | planned |
+| S-45 | A tutor going in circles on one concept is told to move on (replies counted per concept) | src/components/session/SessionView.tsx:133-136 | Logic port | Same | 4 | planned |
+| S-46 | The first save puts the conversation's id in the URL, so a reload reopens that conversation | src/components/session/SessionView.tsx:303-305 | Conversation id in the restorable navigation path | Same | 4 | planned |
+| S-47 | Library search matches a session's title or intro, or every session in a section whose name matches; sections keep their color while searching; the Status filter applies to results | src/components/home/CurriculumSections.tsx:22-42 | Logic port | Same | 4 | planned |
 
 ## Mock interview
 
@@ -507,6 +518,8 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | SR-13 | Phone/touch layout (44px Close; hints and meta hidden; height cap) | src/components/search/SearchDialog.tsx:149-200,267-309 | Full Search tab (no palette chrome) | Palette-style on Mac | 4 | planned |
 | SR-14 | Result dates (Today, Yesterday, Oct 6, year if not this year) | src/components/search/SearchDialog.tsx:349-361 | Relative date formatter | Same | 4 | planned |
 | SR-15 | Search from phone menu (closes menu first; focus back on close) | src/components/sidebar/Sidebar.test.tsx:86-128 | Search tab (no menu) | n/a | 1 | planned |
+| SR-16 | Result row: kind icon, title, topic (study) or role (mock), date; the matching snippet under it | src/components/search/SearchDialog.tsx:63-136,255-284 | Row with subtitle and snippet | Same | 4 | planned |
+| SR-17 | Footer key hints (↑ ↓ navigate, ↵ open, esc close), hidden on phones and touch screens | src/components/search/SearchDialog.tsx:293-310 | n/a | Mac palette footer; iPad with a keyboard | 4 | planned |
 
 ## Settings & data
 
@@ -644,6 +657,9 @@ All rows are phase 5, outside this session, waiting on plan §8 item 6 (native r
 | X-61 | AI disclosure today (AI Coach label, Coach disclaimer) | docs/CURRENT_STATE.md:526-531; src/components/coach/CoachStart.tsx:310 | Same labels | Same | 4 | planned |
 | X-62 | Honesty: no readiness claims; levels name practice; always "Wall Street Prep" | PRODUCT.md:102-116; src/data/readiness.ts:22 | Copy rules in review checklist | Same | 0 | planned |
 | X-63 | No accounts; data local | PRODUCT.md:68-71; src/lib/student.ts:3-9 | On-device store; CloudKit private sync (phase 3), no sign-in | Same | 0 | planned |
+| X-64 | Dialog dismissal: Escape, a backdrop click or a Close button plays the exit, then focus returns to what opened it | src/components/shared/Modal.tsx:6-9,25-34,64-75 | `.sheet` dismissal; focus restored | Same | 0 | planned |
+| X-65 | Orb look: blue sphere with drifting clouds and a slow breath, swelling with the mic level; still under reduced motion | src/components/questions/Orb.tsx:1-41; src/components/questions/Orb.css:1-105 | Orb view (TimelineView); static under Reduce Motion | Same | 2 | planned |
+| X-66 | Live voice caption is the line actually spoken (off in chat, where the transcript shows it); connecting shows as thinking | src/components/shared/LiveVoice.tsx:1-37 | Per §8 item 5 | Same | 4 | planned |
 
 ## Not built on web yet
 
