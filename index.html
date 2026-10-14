@@ -8,11 +8,20 @@
       content="Wall Street Prep interview preparation, study sessions, and career tools."
     />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Credentials go along, so a workspace behind a sign-in still serves its manifest. -->
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
+    <!-- The phone's top bar color (--color-sidebar), light and dark. -->
+    <meta name="theme-color" content="#f1f4f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141c18" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-title" content="Wall Street Prep" />
+    <!-- Not black-translucent: on iOS 26 it puts the installed app's top bar under the status bar,
+         where taps on the menu button never arrive. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -84,7 +84,10 @@ function Screen({ aside, children }: { aside?: ReactNode; children: ReactNode })
   // One calm fade in (none under reduced motion).
   useLayoutEffect(() => play(screen.current, [{ opacity: 0 }, { opacity: 1 }], 'disclosure'), [])
   return (
-    <main ref={screen} className="min-h-dvh bg-page px-4 pt-7 sm:px-8">
+    <main
+      ref={screen}
+      className="min-h-dvh bg-page px-4 pt-[calc(1.75rem+env(safe-area-inset-top))] sm:px-8"
+    >
       <div className="mx-auto w-full max-w-[760px]">
         <div className="flex min-h-11 items-center justify-between gap-4">
           <img src={wspLogo} alt="Wall Street Prep" className="h-6 w-fit sm:h-7 dark:hidden" />
@@ -106,7 +109,7 @@ function Screen({ aside, children }: { aside?: ReactNode; children: ReactNode })
 // in the same place on every step; Back sits at the end (its label hidden on narrow screens).
 function Actions({ back, children }: { back?: ReactNode; children: ReactNode }) {
   return (
-    <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-2 bg-page py-4 sm:gap-3">
+    <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-2 bg-page pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:gap-3">
       {children}
       {back && <span className="ml-auto">{back}</span>}
     </div>

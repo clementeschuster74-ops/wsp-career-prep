@@ -5,9 +5,11 @@ import { exit } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 const TYPES: SessionType[] = ['study', 'mock']
+// The menu also offers Chat, the way back to the Chat tab without scrolling up to it.
+const MODES: CoachMode[] = ['ask', ...TYPES]
 
 // Sessions' type picker, in the composer where a chat app keeps its model picker: a pill that opens
-// a compact radio menu of Study and Mock interview (the heading above explains the one picked).
+// a compact radio menu of Chat, Study and Mock interview (the heading above explains the one picked).
 // Arrows, Home and End move; Enter or Space picks; Escape (back to the pill), Tab or a click
 // elsewhere closes it, playing its exit; focus moves at once.
 export function SessionPicker({
@@ -15,7 +17,7 @@ export function SessionPicker({
   onChange,
 }: {
   value: SessionType
-  onChange: (type: SessionType) => void
+  onChange: (mode: CoachMode) => void
 }) {
   const [open, setOpen] = useState(false)
   const pill = useRef<HTMLButtonElement>(null)
@@ -111,22 +113,23 @@ export function SessionPicker({
           ref={menu}
           id={id}
           role="menu"
-          aria-label="Session type"
+          aria-label="Mode"
           onKeyDown={onMenuKey}
           className="coach-picker-menu"
         >
-          {TYPES.map((type) => {
-            const m = COACH_MODES[type]
+          {MODES.map((mode) => {
+            const m = COACH_MODES[mode]
             return (
               <button
-                key={type}
+                key={mode}
                 type="button"
                 role="menuitemradio"
-                aria-checked={type === value}
+                aria-checked={mode === value}
                 className="coach-picker-item"
                 onClick={() => {
-                  onChange(type)
-                  close()
+                  onChange(mode)
+                  // Chat has no picker, so focus is left where onChange put it.
+                  close(mode !== 'ask')
                 }}
               >
                 <m.icon
@@ -136,7 +139,7 @@ export function SessionPicker({
                 />
                 <span className="flex-1">{m.name}</span>
                 <Check
-                  className={cn('ml-3.5 size-4 shrink-0 text-brand', type !== value && 'invisible')}
+                  className={cn('ml-3.5 size-4 shrink-0 text-brand', mode !== value && 'invisible')}
                   strokeWidth={2.25}
                   aria-hidden="true"
                 />

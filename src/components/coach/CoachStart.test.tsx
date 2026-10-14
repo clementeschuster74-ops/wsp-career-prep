@@ -167,14 +167,14 @@ test('the Chat | Study switch: arrows move and select, and the choice is remembe
   expect(localStorage.getItem('coach-tab')).toBe('sessions')
 })
 
-test('the session type picker: a radio menu by keyboard, remembered, and Escape returns', async () => {
+test('the session type picker: a radio menu by keyboard, remembered, Escape returns, Chat leaves', async () => {
   const user = userEvent.setup()
   coachTab.set('sessions')
   render(<App />)
   const pill = screen.getByRole('button', { name: 'Session type: Study' })
   pill.focus()
   await user.keyboard('{ArrowDown}')
-  const menu = within(screen.getByRole('menu', { name: 'Session type' }))
+  const menu = within(screen.getByRole('menu', { name: 'Mode' }))
   expect(menu.getByRole('menuitemradio', { name: /^Study/ })).toHaveFocus()
   expect(menu.getByRole('menuitemradio', { name: /^Study/ })).toHaveAttribute(
     'aria-checked',
@@ -194,6 +194,13 @@ test('the session type picker: a radio menu by keyboard, remembered, and Escape 
   // Mock's suggestions sit above the bar, under their heading; each row's meta is just time and level
   expect(await screen.findByRole('heading', { name: 'A good place to start' })).toBeVisible()
   expect(screen.getAllByText(/^[^·]+ · (Standard|Advanced|Adaptive)$/)).toHaveLength(2)
+  // Chat, first in the menu, goes back to the Chat tab with the field focused
+  await user.click(screen.getByRole('button', { name: 'Session type: Mock interview' }))
+  await user.keyboard('{Home}{Enter}')
+  expect(tab('Chat')).toHaveAttribute('aria-selected', 'true')
+  expect(field()).toHaveFocus()
+  expect(screen.queryByRole('button', { name: /^Session type/ })).not.toBeInTheDocument()
+  expect(sessionType.get()).toBe('mock')
 })
 
 test('Study: typing lists matching sessions; Enter opens the best one or says none matched', async () => {
