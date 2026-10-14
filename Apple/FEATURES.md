@@ -281,6 +281,14 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-91 | Paper LBO persistence + cross-tab sync; invalid save → first Standard case | src/components/questions/PaperLbo.tsx:64-76,236-243; src/lib/paperLbo.ts:291-351 | Saved draft; shared across windows | Same | 1 | planned |
 | Q-92 | Paper LBO save failed alert ("…couldn't be saved on this device…") | src/components/questions/PaperLbo.tsx:64-76 | Inline alert | Same | 1 | planned |
 | Q-93 | Phone toolbar layout (full-width search, wrap, Filters opens from left, touch targets) | src/components/questions/QuestionBank.tsx:741-751 | Search in nav bar; Filters button; chip row | n/a | 1 | planned |
+| Q-94 | View tabs' underline slides to the selected tab | src/components/questions/QuestionBank.tsx:121-124,600-606 | Scope picker selection animation | Same; none under Reduce Motion | 1 | planned |
+| Q-95 | Any filter, search, sort or topic change returns the list to its first page (top), replacing the history entry | src/components/questions/QuestionBank.tsx:125-132 | List scrolls to top on a filter change; no push | Same | 1 | planned |
+| Q-96 | A question opened from another topic's search results browses that topic, with the same search and filters | src/components/questions/QuestionBank.tsx:276-294 | Same stepping model | Same | 1 | planned |
+| Q-97 | Empty message names what emptied it (your list or topic, the search, each filter on); Clear filters keeps the search | src/components/questions/QuestionBank.tsx:530-575 | ContentUnavailableView description built the same way | Same | 1 | planned |
+| Q-98 | Key points editor: Backspace on an empty bullet removes it; left with only empty bullets, the placeholder returns | src/components/questions/MyQuestionDialog.tsx:74-89,157-163 | Deleting an empty point field removes it | Same | 1 | planned |
+| Q-99 | Meta icons: tier (red flame always, blue loop usually, dashed circle sometimes), difficulty as three rising bars in level colors, score dot (hollow when not drilled, then red, amber, green), pen for "Yours" | src/components/questions/MetaIcons.tsx:64-114,186-253 | Shared/Design icon set (SF Symbols where they fit) | Same | 1 | planned |
+| Q-100 | Mark icons: crown and star fill in when on, the triangle stays an outline; a pressed mark grows a little; tooltips "Mark as …" / "Unmark …", "Star" / "Unstar" | src/components/questions/MetaIcons.tsx:116-185; src/components/questions/QuestionRow.tsx:130-171 | Filled symbol variants; scale on press (none under Reduce Motion); accessibility labels | Same; `.help()` | 1 | planned |
+| Q-101 | Ideal answer shown one paragraph per line of the data, with space between | src/components/questions/AnswerText.tsx:1-15 | Answer text view splits paragraphs | Same | 1 | planned |
 
 ## Drill
 
@@ -315,6 +323,8 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | D-27 | Late results discarded after reset or own-question delete | src/components/questions/DrillPanel.tsx:152-158,326-367 | Generation guard | Same | 2 | planned |
 | D-28 | Messages fade in, newest kept in view; no animation on open/return from voice | src/components/questions/DrillPanel.tsx:106-110,544-554 | ScrollViewReader, `defaultScrollAnchor(.bottom)` | Same | 2 | planned |
 | D-29 | "Open in AI Coach" hands question and answer-shown state to Coach | src/components/questions/DrillPanel.tsx:556-596 | Switches to Coach tab thread | Same | 4 | planned |
+| D-30 | Try again asks in another of the question's wordings when it has them | src/components/questions/DrillPanel.tsx:638-643 | Wording rotation on retry (D-04 logic) | Same | 2 | planned |
+| D-31 | A drill that opens talking puts focus on the orb once; voice started from the composer keeps focus on End voice | src/components/questions/DrillPanel.tsx:113-116,601 | AccessibilityFocusState to the orb | Same; keyboard focus too | 2 | planned |
 
 ## AI Coach
 
