@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { format, resolveConfig } from 'prettier'
 import { test } from 'vitest'
 import { CHAPTERS, CURRICULA } from '@/data/curriculum'
 import { outOf10, type PointResult } from '@/data/drill'
@@ -12,8 +13,12 @@ import { normalize } from '@/lib/utils'
 // and lastScore, scoreBandOf, scoreLabel (progress.ts) for the native parity tests. Never edit the
 // JSON by hand:
 //   npx vitest run --config Apple/scripts/goldens/search-lastscore.vitest.config.ts
-const out = (name: string, data: unknown) =>
-  writeFileSync(fileURLToPath(new URL(name, import.meta.url)), JSON.stringify(data) + '\n')
+// Written as the repo's Prettier formats it, so `prettier --check .` (scripts/check.sh) passes.
+const out = async (name: string, data: unknown) => {
+  const filepath = fileURLToPath(new URL(name, import.meta.url))
+  const options = await resolveConfig(filepath)
+  writeFileSync(filepath, await format(JSON.stringify(data), { ...options, filepath }))
+}
 
 // FNV-1a over UTF-16 code units, so a long text is checked without storing it.
 const fnv = (s: string) => {
@@ -25,7 +30,7 @@ const fnv = (s: string) => {
 const bank = CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c])
 const haystack = (x: Question) => `${x.number} ${wordingsOf(x).join(' ')} ${x.a}`
 
-test('normalize goldens', () => {
+test('normalize goldens', async () => {
   const texts = [
     // Spec §11 and §4.1.
     'ETFs',
@@ -139,7 +144,7 @@ test('normalize goldens', () => {
   for (const x of bank)
     for (const w of haystack(x).split(/\s+/))
       if (/[sS][^A-Za-z0-9_]*$/.test(w) || /[^\p{ASCII}]/u.test(w)) words.add(w)
-  out('normalize.json', {
+  await out('normalize.json', {
     cases: texts.map((text) => ({
       text,
       lower: text.toLowerCase(),
@@ -150,7 +155,7 @@ test('normalize goldens', () => {
   })
 })
 
-test('search goldens', () => {
+test('search goldens', async () => {
   // Every bank question's search text, checked by length and hash.
   const haystacks = bank.map((x) => {
     const n = normalize(haystack(x))
@@ -235,7 +240,7 @@ test('search goldens', () => {
     return { query, q, matches: corpus.flatMap((x, i) => (matchesSearch(x, q) ? [i] : [])) }
   })
 
-  out('search.json', {
+  await out('search.json', {
     haystacks,
     queries,
     topics,
@@ -245,7 +250,7 @@ test('search goldens', () => {
   })
 })
 
-test('lastScore goldens', () => {
+test('lastScore goldens', async () => {
   const RESULTS: PointResult[] = ['hit', 'partial', 'missed']
   // Every list of up to 3 point results in every order, then every hit/partial/missed mix of 4 to
   // 12 points (the score depends only on the counts).
@@ -303,7 +308,7 @@ test('lastScore goldens', () => {
           },
         ],
       })
-  out('lastScore.json', {
+  await out('lastScore.json', {
     scores,
     records: records.map((record) => ({
       record: record ?? null,
