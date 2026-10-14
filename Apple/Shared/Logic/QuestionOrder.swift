@@ -17,7 +17,7 @@ enum QuestionOrder {
         _ topicOf: (Question) -> String?,
         in catalog: Catalog
     ) -> [Question] {
-        let byRole = chaptersFor(role, in: catalog)
+        let byRole = Curriculum.chaptersFor(role, in: catalog)
         let parts = sort.rawValue.components(separatedBy: "-")
         let by = parts[0]
         let dir = parts.count > 1 ? parts[1] : ""
@@ -37,7 +37,7 @@ enum QuestionOrder {
         // with no topic (or one off the list) ranks -1, first, as the web's `indexOf(undefined)`.
         typealias Item = (x: Question, key: Double?, rank: Int, own: Bool)
         let items: [Item] = xs.map { x in
-            (x: x, key: key(x), rank: topicOf(x).flatMap { byRole.firstIndex(of: $0) } ?? -1, own: isOwn(x))
+            (x: x, key: key(x), rank: topicOf(x).flatMap { byRole.firstIndex(of: $0) } ?? -1, own: Progress.isOwn(x))
         }
 
         func byNumber(_ a: Item, _ b: Item) -> Int {
@@ -63,18 +63,5 @@ enum QuestionOrder {
     /// where this and the web's collation agree; the parity goldens cover every bank number.
     private static func numberOrder(_ a: String, _ b: String) -> Int {
         a.compare(b, options: .numeric).rawValue
-    }
-
-    /// progress.ts `isOwn`: the student's own questions have ids "my-1", "my-2", ….
-    private static func isOwn(_ x: Question) -> Bool {
-        x.id.hasPrefix("my-")
-    }
-
-    /// curriculum.ts `chaptersFor`: topics in order of how much they matter for the role (high,
-    /// medium, low, varies), otherwise in their usual order. Relevance keeps the same as a private helper.
-    private static func chaptersFor(_ role: String, in catalog: Catalog) -> [String] {
-        let rank: [Priority: Int] = [.high: 0, .medium: 1, .low: 2, .varies: 3]
-        let of = { (topic: String) in catalog.priorities[role]?[topic].flatMap { rank[$0] } ?? 0 }
-        return catalog.chapters.map(\.name).stableSorted { of($0) < of($1) }
     }
 }

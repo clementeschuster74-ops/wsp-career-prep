@@ -24,6 +24,11 @@ enum Progress {
         var attempts: [Attempt]?
     }
 
+    /// The student's own questions ("My questions") have ids "my-1", "my-2", ….
+    static func isOwn(_ x: Question) -> Bool {
+        x.id.hasPrefix("my-")
+    }
+
     /// How a question's latest drill scored, out of 10 ("7/10"). Drills saved before scores were kept
     /// per key point have no score to show ("Not scored"); nil when it hasn't been drilled.
     static func scoreLabel(_ record: DrillRecord? = nil) -> String? {
