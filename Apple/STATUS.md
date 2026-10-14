@@ -4,8 +4,9 @@ Updated 2026-10-14. Worktree: `wsp-swiftui-native-3cf977`, branch `apple-native`
 
 ## Outcome
 
-Foundation verification runner added and its safety behavior tested. Phase 0 is **not closed**;
-phase 1 is **not implemented**. Native verification is blocked by host capacity.
+First real Xcode runs pass on macOS and the iPhone 17e simulator (unit and UI tests), and the app
+launches on iPad Pro 13. The full `check.sh` matrix has not completed: host load and free disk keep
+crossing its gate. Phase 1 is **not implemented**.
 
 ## Scope confirmed by the owner
 
@@ -27,10 +28,14 @@ phase 1 is **not implemented**. Native verification is blocked by host capacity.
 | `scripts/check.sh` | Added | Python stdlib runner; serial Mac + four iOS/iPad matrix destinations; one build job; all scheme test targets; timestamped logs/xcresults under ignored `output/apple`. |
 | Runner safety | Passed | `python3 -m unittest discover -s Apple/scripts -p test_check.py -v`: 4 tests, 2026-10-14. Wrong branch, overload/low disk, missing/ambiguous devices, and failed-run cleanup ownership. No real simulator operations in these tests. |
 | Shell syntax | Passed | `sh -n Apple/scripts/check.sh`. |
-| Actual native gate | Blocked before Xcode/simctl | `Apple/scripts/check.sh` exited 1: load 749.4 on 10 CPUs, 7.7 GiB free. Initial `uptime` was 803.02 / 843.67 / 816.79. |
-| Swift build, unit/UI tests | Not run this session | No fresh app validation claimed. `Apple/UITests` currently has no tests. |
+| macOS build + tests (2026-10-14 18:14) | Passed | `xcodebuild test`, platform=macOS, Xcode 27.0 (27A266a): ContentTests + TokenTests (4 tests) and `LaunchTests` pass. First run failed only because `Apple/UITests` was empty (no test executable); `LaunchTests` fixes that. |
+| iPhone 17e build + tests (18:17) | Passed | Same command on "WSPPrep iPhone 17e", iOS 27.0: 4 unit tests and `LaunchTests` pass, so content loads in the simulator. |
+| iPad Pro 13 launch (18:16) | Launches, not tested | Installed and launched on "WSPPrep iPad Pro 13"; screenshot shows the chapter list. No test run. |
+| Screenshots (18:15) | Captured | iPhone light/dark, iPad light, Mac window; posted to the project thread. Shell only: chapter list with counts. |
+| Full `check.sh` matrix | Not completed | 18:09 free disk 8.7–9.5 GiB (< 10 GiB gate); load swings 4–210 as other sessions build. Earlier: |
+| Actual native gate (earlier) | Blocked before Xcode/simctl | `Apple/scripts/check.sh` exited 1: load 749.4 on 10 CPUs, 7.7 GiB free. Initial `uptime` was 803.02 / 843.67 / 816.79. |
 | Screenshots, accessibility audit, scroll baseline | Not captured/run | No simulator was started. No phase 1 UI exists yet. |
-| Xcode / attached simulator panel | Unverified | Xcode MCP bridge tools are not exposed to this Codex session. No launch attempted during overload. |
+| Xcode / attached simulator panel | Working | Xcode bridge connected (`xcrun mcpbridge`); simulator panel attached to WSPPrep iPhone 17e with the app running. |
 | Interrupted logic-port worktree | Inspected, clean | `wf_6ae1fae8-fae-1`, `apple-logic-port`, `2edd802`; no uncommitted changes to recover. |
 | Feature map coverage spot check | Partial | 58 non-test TSX components; 55 named in FEATURES. `AnswerText.tsx` and `YourList.tsx` are covered by Questions spec sections 1.1/3/5; `shared/LiveVoice.tsx` is an out-of-scope adapter covered by live-voice rows. File-reference coverage is not behavioral completeness. |
 | App icon | Still pending | Existing 1024 image is an upscale per owner; genuine 1024 master not created or verified. |
