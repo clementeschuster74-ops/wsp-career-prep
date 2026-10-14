@@ -53,6 +53,9 @@ Native IA: iPhone TabView (Progress, Questions, Coach, More, Search tab with rol
 | SH-42 | AI Coach breadcrumb (Back to Chat/Study; AI Coach / Study / Mock chip / page; truncation tooltip) | src/components/shared/Breadcrumb.tsx:1-88 | Navigation bar back button + title; Mock chip in principal toolbar | Navigation title + toolbar; Mac window title | 4 | planned |
 | SH-43 | Breadcrumb on phones (crumbs hidden; Mock word sr-only ≤430px; 44px back) | src/components/shared/Breadcrumb.tsx:28-74 | System nav bar (44pt back) | n/a | 4 | planned |
 | SH-44 | Ask chat breadcrumb (AI Coach / Chat) | src/App.tsx:226-231 | Coach › Chat nav title | Same | 4 | planned |
+| SH-45 | Current-page highlight slides between nav items, and into the rail's square as the sidebar collapses | src/components/sidebar/Sidebar.tsx:527-530,633-636 | Tab bar selection (system) | Sidebar selection follows the same move; none under Reduce Motion | 0 | planned |
+| SH-46 | Sidebar toggle: menu bars turn a quarter as it opens; label Menu / Close navigation (phone) or Expand / Collapse sidebar (wide, also its tooltip) | src/components/sidebar/Sidebar.tsx:531-569 | n/a (tab bar) | System sidebar toggle with the same labels | 0 | planned |
+| SH-47 | A chat just pinned or unpinned stays listed in its new list, even past the rows shown, until the page or layout changes | src/components/sidebar/Sidebar.tsx:352-366,464-469 | Row stays in its new Search tab section until the tab is left | Sidebar keeps the row until the selection changes | 4 | planned |
 
 ## Welcome
 
@@ -79,6 +82,8 @@ Native IA: iPhone TabView (Progress, Questions, Coach, More, Search tab with rol
 | W-19 | Change role from welcome back (saves immediately, focus back to Change role) | src/components/Welcome.tsx:486-497 | Role step, returns to greeting | Same | 3 | planned |
 | W-20 | Change/Add name (Cancel/Escape back; Save enters app) | src/components/Welcome.tsx:524-535 | Name step | Same | 3 | planned |
 | W-21 | Learner name storage ('learner', declined flag; visit-only when blocked); Progress greets by first name | src/lib/learner.ts:1-48 | `@AppStorage`/SwiftData profile | Same | 3 | planned |
+| W-22 | Each screen's main button takes focus as it opens, with no ring for a mouse user (the ring shows once the keyboard is used) | src/components/Welcome.tsx:119-125,491-497 | `defaultFocus` / `@FocusState` on the main button | Same; focus ring only with keyboard | 3 | planned |
+| W-23 | Step explainers: name "Saved on this device only. You can change it here on the welcome screen next time."; role "It shapes your question list and your level…"; date "Progress counts down to it…" | src/components/Welcome.tsx:304-306,341-343,413-415 | Footnote under each field | Same | 3 | planned |
 
 ## Progress
 
@@ -168,6 +173,14 @@ Native IA: iPhone TabView (Progress, Questions, Coach, More, Search tab with rol
 | P-82 | "Every answer" collapsible list, rows open the question | src/components/report/PlacementTest.tsx:516-551 | DisclosureGroup | Same | 3 | planned |
 | P-83 | Results: Retake the test / Back to Progress | src/components/report/PlacementTest.tsx:553-568 | Bottom buttons | Same | 3 | planned |
 | P-84 | Placement test is per role | src/components/report/PlacementTest.tsx:58 | Same | Same | 3 | planned |
+| P-85 | Heatmap shade steps: 0, 1–2, 3–5, 6–9, 10+ a day; an empty day is a faint ink tint kept apart from the first green | src/components/report/Practice.tsx:31-40 | Same steps in the heatmap colors, light and dark | Same | 3 | planned |
+| P-86 | Practice card eases to the new height when the view or range changes | src/components/report/Practice.tsx:60-61 | Animated height change; none under Reduce Motion | Same | 3 | planned |
+| P-87 | This week card eases to the Edit goals form's height and back, so the page below doesn't jump | src/components/report/Dashboard.tsx:65-66 | n/a (goals in a sheet, P-27) | Inline form with animated height | 3 | planned |
+| P-88 | Latest mock's date: Today, Yesterday, N days ago, else "Oct 6" | src/components/report/Dashboard.tsx:274-276,309-315 | Relative date formatter | Same | 3 | planned |
+| P-89 | Placement picks: always-asked counted double in topic shares, at least 2 per topic, about two thirds always-asked; prefers undrilled questions, an easy-medium-hard spread and untested concepts; topics take turns, easier first | docs/CURRENT_STATE.md:114-117; src/data/placement.ts:10-89 | Logic port + parity test | Same | 3 | planned |
+| P-90 | Each placement answer is saved as an ordinary drill (level, practice, Weak spots and Questions see it); starting again keeps the old answers as practice | src/components/report/PlacementTest.tsx:46-49,104; docs/CURRENT_STATE.md:121-124 | Same store writes | Same | 3 | planned |
+| P-91 | A plan applies only to its role and interview date, and only until that date | docs/CURRENT_STATE.md:108-110; src/data/plan.ts:269-276 | Validity check when the plan is read | Same | 3 | planned |
+| P-92 | Rules plan order: weak-concept sessions, the test's wrong and partly right questions, untested always-asked (weakest topic first), always-asked under 8, then usually-asked; with more than one week the last ends with a mock; labelled "planned by rules (the AI planner wasn't available)" | docs/CURRENT_STATE.md:138-143; src/data/plan.ts:74-123 | Logic port + parity test | Same | 3 | planned |
 
 ## Questions
 
