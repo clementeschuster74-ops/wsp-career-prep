@@ -1,0 +1,194 @@
+# Swift architecture contract
+
+Every agent that ports a web file follows this. It exists so ~95 files written in parallel, by
+agents that can't compile, fit together the first time Xcode builds them. `Apple/docs/port-map.md`
+says which web file becomes which Swift file; the web file is the spec for behavior and copy.
+
+## 1. Ground rules
+
+- **Read first:** your web file and its tests, its rows in `Apple/FEATURES.md`, `DESIGN.md`,
+  `Apple/docs/questions-spec.md` for anything in Questions, and the Swift files of everything your
+  web file imports (port-map's "Imports" column). Those Swift files exist when your wave starts;
+  read them and call what they actually declare.
+- **Write only your own target files** (port-map "Swift target") and your parity test. Never edit
+  another agent's file, `Apple/FEATURES.md`, `Apple/STATUS.md`, `Apple/scripts/`, the
+  `.xcodeproj`, `.claude/` or anything outside `Apple/`. If you need something another file
+  doesn't offer, say so in your report; integrators add it.
+- **Never commit or push.** The coordinator commits each wave.
+- **Swift can't be compiled here.** Write code you'd bet compiles: Swift 6 language mode, strict
+  concurrency, approachable concurrency on, iOS 26 and macOS 26 deployment targets, one
+  multiplatform target. No third-party packages; system frameworks only (SwiftUI, Observation,
+  Foundation, Charts, Speech, AVFoundation, Security).
+- **Locked content:** never edit, invent or re-word questions, IDs, classifications, topics or
+  lessons. Read them from `Catalog` (`@Environment(\.content)`). Never invent metrics or progress.
+- **No fake data or stubs.** No placeholder screens, TODO bodies, sample students or canned AI
+  replies. If a piece can't work yet (it needs a gateway route that doesn't exist), don't show its
+  control, and report it. Previews use the real bundled catalog and empty stores.
+- **Copy:** visible text is the web's exact strings. Say "Wall Street Prep", never "WSP".
+- **Keep the web's behavior, not its layout.** iPhone first; adapt for iPad and Mac (section 7).
+
+## 2. Folders and names
+
+| Folder | Holds | Isolation |
+|---|---|---|
+| `Shared/Content` | `Catalog` (done) | Sendable |
+| `Shared/Logic` | pure ports of `src/data` and pure `src/lib` | nonisolated, Sendable values |
+| `Shared/Persistence` | stores: progress, role, goals, learner, appearance, drafts, chats | `@MainActor @Observable` |
+| `Shared/Networking` | `APIClient` and one file per gateway route family | actor / Sendable |
+| `Shared/Speech` | speech in and out, waveform, orb pacing | `@MainActor @Observable` |
+| `Shared/Design` | tokens, type, motion (done), button styles | — |
+| `Shared/Components` | views used by more than one feature | `View` |
+| `Features/<Area>` | one folder per area: Questions, Drill, Progress, Welcome, Coach, Study, Mock, Search, More | `View`, view models `@MainActor @Observable` |
+| `Platform` | `Navigation.swift` (done), shell, sidebar, routes, deep links | |
+| `Tests` | Swift Testing parity tests, `<Name>Tests.swift` | |
+
+**Web module → Swift namespace.** `src/data/foo.ts` and pure `src/lib/foo.ts` become
+`enum Foo { … }` in `Shared/Logic/Foo.swift` (UpperCamel of the file name; `nextStep.ts` →
+`NextStep`, `planSchema.ts` → `PlanSchema`). Exported functions and constants keep their web
+names as `static` members (`Focus.weakConcepts(…)`, `QuestionMeta.SORTS`). Exported types are
+nested with their web name (`Mock.Setup`, `Plan.Reply`) unless section 3 or the content model
+names them. String unions become `enum X: String, Codable, CaseIterable` with the web's strings
+as raw values. Records the web stores keep the web's JSON keys (`Codable`, no custom keys unless
+a key isn't a valid Swift name). Phase 1a's files (`Relevance`, `Matching`, `QuestionMeta`,
+`QuestionOrder`, `Questions`, `Utils`, `Drill`, `Progress`, `Curriculum`, `StableSort`) follow
+this already; extend them in place when port-map says **extend**.
+
+**Plain strings, as phase 1a:** role (`"Investment Banking"`, curriculum `ROLES`), depth
+(`"focused"` / `"comprehensive"`), topic (= `Chapter.name`), section, lesson and question IDs,
+question numbers (`"ACC-12"`). Timestamps are `Double` milliseconds since 1970, as the web stores
+them. Functions that need content take `in catalog: Catalog` as the last parameter.
+
+**Don't shadow SwiftUI.** `Shared/Content` declares `Section`, so in views write
+`SwiftUI.Section` for list sections. Never declare types named `Tab`, `Menu`, `Label`, `Text`,
+`Group`, `Form`, `Grid`, `Table`, `Link`, `ProgressView`, `Toggle` or `Picker`. The Progress page
+is `ReportCardView`.
+
+## 3. State
+
+**Stores are the web's module-level stores.** Each is `@MainActor @Observable final class` with
+`static let shared`, injected once by `RootView` with `.environment(X.shared)` and read in views
+with `@Environment(X.self) private var x`. Web hooks like `useProgress()` / `useRole()` become
+reading the store; Observation re-renders.
+
+| Store | Web | File | Persists to |
+|---|---|---|---|
+| `ProgressStore` | `data/progress.ts` | `Shared/Persistence/ProgressStore.swift` | `Application Support/question-progress.json`, the web's `question-progress` JSON exactly |
+| `RoleStore` (`role`, `depth`, `roleChosen`) | `lib/role.ts` | `RoleStore.swift` | UserDefaults keys `role`, `depth` |
+| `GoalsStore` | `lib/goals.ts` | `GoalsStore.swift` | UserDefaults `goals` (the web's JSON) |
+| `LearnerStore` | `lib/learner.ts` | `LearnerStore.swift` | UserDefaults `learner` |
+| `AppearanceStore` | `lib/theme.ts` | `AppearanceStore.swift` | UserDefaults `theme`; applied with `.preferredColorScheme` |
+| `DraftStore` | `lib/composerDraft.ts` | `DraftStore.swift` | UserDefaults, the web's keys |
+| `ChatStore` | `data/coachChats.ts` + Chat | `ChatStore.swift` | `Application Support/coach-chats.json` |
+| `Router` | `lib/router.ts`, `lastPlace.ts` | `Platform/Navigation.swift` (done) | `SceneStorage` (deep-link agent) |
+| `CoachBridge` | `lib/coachBridge.ts` | `Features/Coach/CoachBridge.swift` | memory only |
+
+- **ProgressStore** holds `private(set) var state: Progress.State` (the web's `Progress` type, in
+  `Shared/Logic/Progress.swift`, all fields with the web's keys and defaults so an old or partial
+  file still decodes). Every web mutation (`toggleStar`, `toggleTag`, `recordDrill`, `setNote`,
+  `saveMine`, `deleteMine`, `saveSet`, `toggleInSet`, `saveConversation`, `saveMock`,
+  `savePlacement`, `savePlan`, `resetProgress`, `restoreBackup`, …) is an instance method with
+  the web's name and arguments, keeps the web's validation and limits (`Progress.LIMITS`), and
+  writes the file atomically before returning. `backupText()` / `readBackup(_:)` produce and read
+  the web's backup JSON byte-compatible, so a web export imports. Pure readers that take a
+  `Progress` on the web (`setsByDate(p)`, `mocksByDate(p)`) are `static` on `enum Progress` and
+  take `Progress.State`. Readers of the web's module global (`drillHistory(id)`, `noteOf(id)`,
+  `ownQuestion(id)`) are instance methods.
+- **Decision to flag:** the plan said SwiftData; this round uses the web's own JSON in one file
+  behind `ProgressStore`, so backups stay identical and nothing else depends on storage. Moving
+  to SwiftData + CloudKit later changes only `ProgressStore`'s internals.
+- **View-local state** is `@State`; a screen with real logic (drill, session, mock, placement)
+  gets a `@MainActor @Observable final class <Screen>Model` in the same feature folder, owned
+  with `@State private var model = …`.
+- **Drafts are never lost:** anything the web saves as a draft goes through `DraftStore`.
+
+## 4. Navigation
+
+`Platform/Navigation.swift` defines `Page` (destinations), `Route` (pushed screens),
+`QuestionView` (the Question Bank's list state) and `Router`. Use them; don't declare others.
+
+- Go somewhere: `router.open(.question(number: x.number, list: view))`, `router.open(.studySession(lesson: id, from: x.id))`.
+  Change destination: `router.select(.questions)`. Replace (web `replace: true`):
+  `router.replace(with:)`. Filters change `router.questionView`, they don't push.
+- Each destination's root is a `NavigationStack(path: router.path(for: page))` with
+  `.navigationDestination(for: Route.self)` that the shell (App.tsx's agent) owns; feature views
+  never create their own `NavigationStack` for routes.
+- Sheets, alerts and menus are local view state, not routes (the web's dialogs).
+- If your screen needs a `Route` case that doesn't exist, report it; the shell integrator adds it.
+- iPhone: `TabView` with Progress, Questions, AI Coach, Search (`Tab(role: .search)`) and More.
+  iPad and Mac (regular width): `NavigationSplitView` with `Platform/Sidebar.swift`. Resume
+  Builder, Networking and Books are deferred this round: not shown (HANDOFF: don't show controls
+  that don't work yet).
+
+## 5. Networking (the gateway)
+
+- `Shared/Networking/APIClient.swift` (aiTransport.ts + ownerFetch.ts): `actor APIClient` with
+  `static let shared`. `func post<Body: Encodable & Sendable, Reply: Decodable & Sendable>(_ path: String, _ body: Body, timeout: Duration, validate: @Sendable (Reply) -> Bool = { _ in true }) async -> Reply?`
+  mirrors `aiPost`: nil on no gateway, non-2xx, timeout, cancellation, bad JSON or failed
+  validation, never throws. Also `get` for status routes. Paths are the web's (`/api/drill`,
+  `/api/session`, `/api/interview`, `/api/plan`, `/api/plan/next`, `/api/voice`,
+  `/coach-api/coach`, `/coach-api/question-reports`, `/coach-api/study-playlists/generate`).
+- The base URL comes from settings: `GatewaySettings.baseURL` (UserDefaults `gatewayURL`, set in
+  More › Gateway). No base URL means every call returns nil at once and the web's offline path
+  runs (rule-based drill scoring, local next step, and so on). The optional owner key lives in
+  the Keychain and is sent as `X-WSP-Owner` only to the gateway's paid paths, with redirects
+  refused, as `ownerFetch` does.
+- One file per route family (`DrillAI`, `SessionAI`, `InterviewAI`, `CoachAPI`, plan calls inside
+  `Plan`/`NextStep`): request and reply types are `Codable` with the server's exact field names
+  (read `server/<name>.ts` and `api/<name>.ts` for the contract, `data/aiReplies.ts` for reply
+  checks). Same deadlines as the web. App AI is DeepSeek behind the gateway; no provider keys in
+  the app; never Anthropic. Red Book / Blue Book text is never sent.
+- Cancel with Swift task cancellation (the web's `AbortSignal`): calls run in `.task` or a stored
+  `Task` the model cancels when its screen goes away.
+
+## 6. Speech
+
+`Shared/Speech/Speech.swift` (speech.ts): `@MainActor @Observable final class SpeechRecognizer`
+(SFSpeechRecognizer + AVAudioEngine, on-device when available, partial results, the web's states)
+and `@MainActor @Observable final class SpeechVoice` (spoken replies: `/api/voice` audio when the
+gateway says it's ready, otherwise `AVSpeechSynthesizer`). Microphone and speech-recognition
+usage strings belong in the target's Info.plist, which the Mac thread owns: list the keys and text
+you need in your report. Live voice (GPT-Live) is deferred.
+
+## 7. Views
+
+- **Look:** `DESIGN.md` translated to native. Paper background (`.page`), ink text, Bankers'
+  Green (`.brand`) only for selected, current or improving. Colors only through the `Token`
+  `ShapeStyle`s (`.ink`, `.muted`, `.brand`, `.cardBorder`, …), never literals. Text through
+  `.textStyle(.title)` etc. (Inter scaled with Dynamic Type); numbers `.monospacedDigit()`.
+  Rows between dividers, not boxed cards. Liquid Glass only on system chrome.
+- **Motion:** `Motion.navigation`, `.control`, `.reveal`, `.disclosure`, `.morph`, `.grow` via
+  `.motion(_:value:)` or `withAnimation(Motion.resolved(…, reduceMotion:))`; transitions via
+  `Motion.transition(reduceMotion:)`. Read `@Environment(\.accessibilityReduceMotion)`. Scores
+  count with `.contentTransition(.numericText())`. Haptics with `.sensoryFeedback` on marks,
+  reveal, submit, scoring and mastering.
+- **Accessibility:** every control has a label (the web's `aria-label` text), 44 pt minimum hit
+  area (`.contentShape` + frame), works at AX5 (stack vertically with `ViewThatFits` or
+  `@Environment(\.dynamicTypeSize)`), keyboard and pointer on iPad and Mac
+  (`.keyboardShortcut` for the web's shortcuts, `.focusable`, `.hoverEffect`), VoiceOver order
+  and grouping (`.accessibilityElement(children: .combine)` on rows), light and dark.
+- **Platforms:** one source. Wrap iOS-only API in `#if os(iOS)` (e.g.
+  `.navigationBarTitleDisplayMode`, `UIApplication`), macOS-only in `#if os(macOS)`. Prefer
+  cross-platform placements (`.primaryAction`, `.automatic`, `.confirmationAction`). Use
+  `@Environment(\.horizontalSizeClass)` for iPhone vs iPad layouts.
+- **Impeccable:** before you finish, run the critique, adapt and polish passes in your head
+  against your screen: hierarchy (the question and the next action outrank everything), one
+  primary action, nothing decorative, every state (empty, loading, error, offline, long text,
+  AX5, dark) handled.
+- Give each screen a `#Preview` that loads the real catalog:
+  `.environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))`
+  plus the stores it reads (`.environment(ProgressStore.shared)`).
+
+## 8. Tests
+
+Port your web file's `*.test.ts` to `Apple/Tests/<Name>Tests.swift` with Swift Testing
+(`import Testing`, `@testable import WSPPrep`, `@Test`, `#expect`), the same inputs and expected
+outputs. Phase 1a's `*ParityTests.swift` show the pattern. Store tests use a store pointed at a
+temporary file, never the real one. React-only assertions (DOM, focus rings) are listed in your
+report instead.
+
+## 9. Your report
+
+Return: the files you wrote; FEATURES.md row IDs you built; anything you couldn't do and why;
+every symbol you call from another file that you couldn't confirm exists (name and expected
+signature); new `Route` cases or store methods you need; Info.plist keys; and any web behavior you
+changed for the platform, with the reason.
