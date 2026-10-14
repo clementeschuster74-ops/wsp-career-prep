@@ -1,0 +1,305 @@
+import SwiftUI
+
+// The coordinator's open question, docked above the composer (src/components/mock/QuestionCard.tsx):
+// numbered options (or checkboxes, to pick several), then "Something else", which moves to the
+// composer to answer in their own words, with Skip (take the default) or Done. With a hardware
+// keyboard: ↑/↓ move, Return picks, 1–9 pick directly. It rises in as each question opens (the web's
+// enter-rise: 8pt over Motion.disclosure, a fade only with Reduce Motion); while the
+// coordinator replies (`busy`) it stays in place, dimmed and out of reach. The coordinator gives each
+// question its own identity (`.id`), so a new question starts fresh.
+
+/// One choice on the card.
+struct CardOption: Identifiable, Hashable, Sendable {
+    let id: String
+    let label: String
+    var detail: String? = nil
+    /// Shown after the label, e.g. "(recommended)".
+    var tag: String? = nil
+    /// Why it can't be picked, when it can't.
+    var disabled: String? = nil
+}
+
+/// The card's keyboard rules (QuestionCard.tsx:43-86), apart from the view so they can be pinned.
+enum CardKeys {
+    /// Where the highlight starts: the first option that can be picked, or 0.
+    static func first(_ options: [CardOption]) -> Int {
+        options.firstIndex { $0.disabled == nil } ?? 0
+    }
+
+    /// ↑/↓: the next option `delta` away that can be picked, wrapping round. With none pickable it
+    /// comes back to where it started.
+    static func step(from index: Int, by delta: Int, in options: [CardOption]) -> Int {
+        let count = options.count
+        guard count > 0 else { return index }
+        var i = index
+        for _ in 0..<count {
+            i = ((i + delta) % count + count) % count
+            if options[i].disabled == nil { break }
+        }
+        return i
+    }
+
+    /// 1–9: the index a digit key picks, when there's an option with that number.
+    static func digit(_ characters: String, count: Int) -> Int? {
+        guard characters.count == 1, let n = Int(characters), (1...9).contains(n), n <= count else { return nil }
+        return n - 1
+    }
+}
+
+struct MockQuestionCard: View {
+    /// Pick several, then Done.
+    struct Multi {
+        let selected: [String]
+        let onToggle: (String) -> Void
+        let onDone: () -> Void
+    }
+
+    let title: String
+    let active: Bool
+    let busy: Bool
+    let options: [CardOption]
+    let multi: Multi?
+    let onPick: (CardOption) -> Void
+    /// "Something else": answer in the composer instead.
+    let onOther: () -> Void
+    let onSkip: (() -> Void)?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .footnote) private var badgeSize: CGFloat = 28
+    @State private var focus: Int
+    @State private var shown = false
+    @State private var hoveringOther = false
+    @State private var pointerInside = false
+    @FocusState private var keyboardFocused: Bool
+
+    init(
+        title: String,
+        active: Bool = true,
+        busy: Bool = false,
+        options: [CardOption],
+        multi: Multi? = nil,
+        onPick: @escaping (CardOption) -> Void,
+        onOther: @escaping () -> Void,
+        onSkip: (() -> Void)? = nil
+    ) {
+        self.title = title
+        self.active = active
+        self.busy = busy
+        self.options = options
+        self.multi = multi
+        self.onPick = onPick
+        self.onOther = onOther
+        self.onSkip = onSkip
+        _focus = State(initialValue: CardKeys.first(options))
+    }
+
+    /// Keys work while the question is open and the coordinator isn't replying.
+    private var keysOn: Bool { active && !busy }
+
+    /// The highlight, its ring and the Return hint describe the keyboard and pointer, so they show
+    /// while the card has keyboard focus or the pointer is over it. A touch-only iPhone never gives
+    /// the card keyboard focus, so it shows plain numbered rows.
+    private var highlights: Bool { keyboardFocused || pointerInside }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            ForEach(Array(options.enumerated()), id: \.element.id) { i, option in
+                if i > 0 { hairline }
+                row(option, at: i)
+            }
+            if !options.isEmpty { hairline }
+            footer
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.surface, in: .rect(cornerRadius: 12))
+        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorderHover) }
+        .opacity(shown ? (busy ? 0.5 : 1) : 0)
+        .offset(y: shown || reduceMotion ? 0 : 8)
+        .motion(Motion.feedback, value: busy)
+        .disabled(busy)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
+        .onHover { pointerInside = $0 }
+        .focusable(keysOn)
+        .focusEffectDisabled()
+        .focused($keyboardFocused)
+        .onKeyPress { press in handle(press) }
+        .sensoryFeedback(.selection, trigger: multi?.selected)
+        .task(id: keysOn) { keyboardFocused = keysOn }
+        .onAppear {
+            withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { shown = true }
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(title)
+                .textStyle(.body)
+                .foregroundStyle(.inkStrong)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            if busy {
+                ProgressView()
+                    .controlSize(.small)
+                    .tint(.muted)
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.top, 6)
+        .padding(.bottom, 8)
+    }
+
+    private var hairline: some View {
+        Rectangle().fill(.cardBorder).frame(height: 1).accessibilityHidden(true)
+    }
+
+    private func row(_ option: CardOption, at i: Int) -> some View {
+        let on = multi?.selected.contains(option.id) ?? false
+        let focused = focus == i && highlights
+        let lit = focused && option.disabled == nil
+        return Button {
+            focus = i
+            choose(i)
+        } label: {
+            HStack(spacing: 12) {
+                badge(number: i + 1, on: on, focused: focused)
+                VStack(alignment: .leading, spacing: 2) {
+                    optionText(option)
+                        .textStyle(.body)
+                        .foregroundStyle(.inkStrong)
+                    if let line = option.disabled ?? option.detail {
+                        Text(line)
+                            .textStyle(.label)
+                            .foregroundStyle(.cardBody)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if lit && multi == nil {
+                    Image(systemName: "arrow.turn.down.left")
+                        .font(TextStyle.caption.font)
+                        .foregroundStyle(.iconMuted)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(8)
+            .frame(minHeight: 44)
+            .background {
+                if lit { RoundedRectangle(cornerRadius: 8).fill(.row) }
+            }
+            .overlay {
+                if lit { RoundedRectangle(cornerRadius: 8).strokeBorder(.focus, lineWidth: 1) }
+            }
+            .contentShape(.rect(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+        .disabled(option.disabled != nil)
+        .opacity(option.disabled == nil ? 1 : 0.45)
+        .help(option.disabled ?? "")
+        .onHover { inside in
+            if inside && option.disabled == nil { focus = i }
+        }
+        .accessibilityAddTraits(multi != nil && on ? .isSelected : [])
+    }
+
+    /// The label, then its tag in Muted.
+    private func optionText(_ option: CardOption) -> Text {
+        guard let tag = option.tag else { return Text(option.label) }
+        return Text("\(option.label) \(Text(tag).foregroundStyle(.muted))")
+    }
+
+    /// The option's number, or its checkbox when picking several.
+    private func badge(number: Int, on: Bool, focused: Bool) -> some View {
+        ZStack {
+            if multi != nil {
+                if on {
+                    Image(systemName: "checkmark").font(TextStyle.caption.font.weight(.bold))
+                }
+            } else {
+                Text("\(number)").textStyle(.label).monospacedDigit()
+            }
+        }
+        .frame(width: badgeSize, height: badgeSize)
+        .foregroundStyle(multi != nil && on ? Color.onInk : focused ? Color.inkStrong : Color.muted)
+        .background(
+            multi != nil && on ? Color.inkStrong : focused ? Color.cardBorder : Color.row,
+            in: .rect(cornerRadius: 6)
+        )
+        .accessibilityHidden(true)
+    }
+
+    private var footer: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            Button(action: onOther) {
+                HStack(spacing: 12) {
+                    Image(systemName: "pencil")
+                        .font(TextStyle.label.font)
+                        .foregroundStyle(.muted)
+                        .frame(width: badgeSize, height: badgeSize)
+                        .background(.row, in: .rect(cornerRadius: 6))
+                        .accessibilityHidden(true)
+                    Text("Something else")
+                        .textStyle(.body)
+                        .foregroundStyle(hoveringOther ? Color.inkStrong : Color.muted)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .onHover { hoveringOther = $0 }
+            if let multi {
+                Button("Done", action: multi.onDone)
+                    .buttonStyle(.brand)
+                    .disabled(multi.selected.isEmpty)
+            } else if let onSkip {
+                Button("Skip", action: onSkip)
+                    .buttonStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+    }
+
+    private func choose(_ i: Int) {
+        guard options.indices.contains(i), options[i].disabled == nil else { return }
+        if let multi { multi.onToggle(options[i].id) } else { onPick(options[i]) }
+    }
+
+    /// The web's window key handler (QuestionCard.tsx:56-87). The card holds keyboard focus while its
+    /// question is open, so typing in the composer takes focus away and the keys stop, as on the web.
+    private func handle(_ press: KeyPress) -> KeyPress.Result {
+        guard keysOn, !options.isEmpty else { return .ignored }
+        guard press.modifiers.isDisjoint(with: [.command, .control, .option]) else { return .ignored }
+        if press.key == .downArrow {
+            focus = CardKeys.step(from: focus, by: 1, in: options)
+        } else if press.key == .upArrow {
+            focus = CardKeys.step(from: focus, by: -1, in: options)
+        } else if press.key == .return {
+            choose(focus)
+        } else if let i = CardKeys.digit(press.characters, count: options.count) {
+            choose(i)
+        } else {
+            return .ignored
+        }
+        return .handled
+    }
+}
+
+#Preview {
+    MockQuestionCard(
+        title: "Ready to begin?",
+        options: [
+            CardOption(id: "start", label: "Start interview"),
+            CardOption(id: "adjust", label: "Adjust setup"),
+        ],
+        onPick: { _ in },
+        onOther: {}
+    )
+    .padding()
+    .background(.page)
+}

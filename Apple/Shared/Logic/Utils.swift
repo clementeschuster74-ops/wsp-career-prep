@@ -1,8 +1,11 @@
 import Foundation
 
-/// Text rules shared by search and scoring (src/lib/utils.ts). Only `normalize` is ported here, with
-/// the two JavaScript string built-ins it and its callers rely on; the rest of utils.ts is web
-/// styling and keyboard plumbing.
+/// Text and date rules shared across the app (src/lib/utils.ts): `normalize` for search and scoring,
+/// `midSentence` for titles inside a sentence, `relativeDay` for when something happened, and the
+/// JavaScript string built-ins they and their callers rely on. The rest of utils.ts is web plumbing
+/// SwiftUI already does: `cn` and `viewTab` are class names (views use `Token` styles and
+/// `.textStyle`), and `rovingTabs` is a tablist's arrow-key focus, which native pickers and tab
+/// views give for free.
 enum Utils {
     /// Lowercase and drop a trailing "s" from each word, on both the query and the text, so singular
     /// and plural match either way ("ETFs" finds "ETF", "swap" finds "Swaps").
@@ -91,5 +94,56 @@ enum Utils {
         default:
             false
         }
+    }
+
+    /// A title lowercased to sit mid-sentence, keeping acronyms as written: any word with two or more
+    /// capitals stays ("DCF strengths" -> "DCF strengths", "Free cash flow" -> "free cash flow").
+    ///
+    /// The web's `text.replace(/\S+/g, (w) => (/[A-Z].*[A-Z]/.test(w) ? w : w.toLowerCase()))`: a
+    /// word is a run of anything but JavaScript white space, "capitals" are ASCII A-Z only, and the
+    /// white space between words is kept exactly.
+    static func midSentence(_ text: String) -> String {
+        var out = ""
+        var word = String.UnicodeScalarView()
+        func flush() {
+            guard !word.isEmpty else { return }
+            let capitals = word.lazy.filter { $0.value >= 0x41 && $0.value <= 0x5A }.count
+            let w = String(word)
+            out += capitals >= 2 ? w : toLowerCase(w)
+            word = String.UnicodeScalarView()
+        }
+        for s in text.unicodeScalars {
+            if isJSSpace(s) {
+                flush()
+                out.unicodeScalars.append(s)
+            } else {
+                word.append(s)
+            }
+        }
+        flush()
+        return out
+    }
+
+    /// When something happened, in days: Today, Yesterday, 3 days ago, then the date ("Oct 9").
+    /// `t` and `now` are milliseconds since 1970; days are counted between local midnights, rounded
+    /// as `Math.round` does so a daylight-saving day still counts as one. A time in the future reads
+    /// Today, as on the web.
+    static func relativeDay(_ t: Double, _ now: Double = Progress.now()) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        func midnight(_ x: Double) -> Double {
+            calendar.startOfDay(for: Date(timeIntervalSince1970: x / 1000)).timeIntervalSince1970 * 1000
+        }
+        let days = Int(((midnight(now) - midnight(t)) / 86_400_000 + 0.5).rounded(.down))
+        if days <= 0 { return "Today" }
+        if days == 1 { return "Yesterday" }
+        if days < 7 { return "\(days) days ago" }
+        // toLocaleDateString('en-US', { month: 'short', day: 'numeric' }): "Oct 9".
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = "MMM d"
+        return formatter.string(from: Date(timeIntervalSince1970: t / 1000))
     }
 }

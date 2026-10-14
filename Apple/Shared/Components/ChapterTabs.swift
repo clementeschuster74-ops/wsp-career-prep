@@ -1,0 +1,291 @@
+import SwiftUI
+
+/// Topic chips, one per topic (src/components/home/ChapterTabs.tsx): the selected one is highlighted
+/// in Bankers' Green. They wrap onto another row when they don't fit; iPhone (compact width) gets a
+/// "Topic" menu instead, as the web's phones get a select.
+///
+/// `order` puts the topics in another order (e.g. by role; every topic in catalog order when nil).
+/// `all` adds a last choice for every topic, selected when `value` is nil. `count` puts a number
+/// beside each topic's name.
+struct ChapterTabs: View {
+    /// The extra last choice (the web's `all`): Your list's "All topics".
+    struct All {
+        let label: String
+        var count: Int? = nil
+        let onSelect: () -> Void
+    }
+
+    let value: String?
+    let onChange: (String) -> Void
+    let order: [String]?
+    let all: All?
+    let count: ((String) -> Int)?
+
+    init(
+        value: String?,
+        onChange: @escaping (String) -> Void,
+        order: [String]? = nil,
+        all: All? = nil,
+        count: ((String) -> Int)? = nil
+    ) {
+        self.value = value
+        self.onChange = onChange
+        self.order = order
+        self.all = all
+        self.count = count
+    }
+
+    @Environment(\.content) private var content
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #endif
+
+    private var topics: [String] { order ?? content.chapters.map(\.name) }
+
+    var body: some View {
+        if !topics.isEmpty || all != nil {
+            #if os(iOS)
+            if sizeClass == .compact { picker } else { chips }
+            #else
+            chips
+            #endif
+        }
+    }
+
+    // MARK: Choices
+
+    private enum Choice: Hashable {
+        case topic(String), all
+    }
+
+    /// What's selected, if it's one of the choices shown: a topic in `order`, or All when `value` is nil.
+    private var selected: Choice? {
+        if let value { topics.contains(value) ? .topic(value) : nil } else { all != nil ? .all : nil }
+    }
+
+    private var choices: [Choice] { topics.map(Choice.topic) + (all != nil ? [Choice.all] : []) }
+
+    private func label(_ choice: Choice) -> String {
+        switch choice {
+        case .topic(let name): name
+        case .all: all?.label ?? ""
+        }
+    }
+
+    private func number(_ choice: Choice) -> Int? {
+        switch choice {
+        case .topic(let name): count?(name)
+        case .all: all?.count
+        }
+    }
+
+    private func pick(_ choice: Choice) {
+        switch choice {
+        case .topic(let name): onChange(name)
+        case .all: all?.onSelect()
+        }
+    }
+
+    // MARK: iPhone: the "Topic" menu
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// The web's select: options read "Accounting (120)" and "All topics (310)". With nothing
+    /// selected it shows the first option, as a browser does.
+    private var picker: some View {
+        let shown = selected ?? choices.first ?? .all
+        let text = ChapterTabRules.optionLabel(label(shown), count: number(shown))
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
+            Text("Topic")
+                .textStyle(.label)
+                .foregroundStyle(.muted)
+                .accessibilityHidden(true)
+            SwiftUI.Menu {
+                Picker(selection: Binding(get: { shown }, set: { choice in
+                    if choice != selected { pick(choice) }
+                })) {
+                    ForEach(choices, id: \.self) { choice in
+                        Text(verbatim: ChapterTabRules.optionLabel(label(choice), count: number(choice)))
+                            .tag(choice)
+                    }
+                } label: {
+                    Text("Topic")
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+            } label: {
+                HStack(spacing: 8) {
+                    Text(verbatim: text)
+                        .textStyle(.body)
+                        .foregroundStyle(.ink)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .imageScale(.small)
+                        .foregroundStyle(.iconMuted)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .frame(minHeight: 44)
+                .background(.surface, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.fieldBorder))
+                .contentShape(RoundedRectangle(cornerRadius: 8))
+            }
+            .accessibilityLabel("Topic")
+            .accessibilityValue(Text(verbatim: text))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: iPad and Mac: the chip row
+
+    @FocusState private var focused: Choice?
+
+    /// The web's tablist: one chip per topic, then All. Arrow keys, Home and End move between the
+    /// chips (wrapping), as the web's roving tabs do; Return or Space picks the focused one.
+    private var chips: some View {
+        ChipFlow(spacing: 8) {
+            ForEach(choices, id: \.self) { choice in
+                Chip(label: label(choice), number: number(choice), selected: choice == selected) {
+                    pick(choice)
+                }
+                .focused($focused, equals: choice)
+            }
+        }
+        .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow, .home, .end]) { press in
+            let step: ChapterTabRules.Step = switch press.key {
+            case .rightArrow, .downArrow: .next
+            case .leftArrow, .upArrow: .previous
+            case .home: .first
+            default: .last
+            }
+            guard let focused, let i = choices.firstIndex(of: focused),
+                  let to = ChapterTabRules.move(from: i, step, count: choices.count) else { return .ignored }
+            self.focused = choices[to]
+            return .handled
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Topic")
+    }
+}
+
+/// One topic chip: 34pt tall with a 44pt hit area around it, Row Tint at rest, Bankers' Green Soft
+/// with a green border and text when selected; hover deepens an unselected chip to Tab Tint.
+private struct Chip: View {
+    let label: String
+    let number: Int?
+    let selected: Bool
+    let action: () -> Void
+
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Text(verbatim: label)
+                    .foregroundStyle(selected ? Color.brand : hovering ? Color.inkStrong : Color.cardBody)
+                    .multilineTextAlignment(.leading)
+                if let number {
+                    Text(verbatim: "\(number)")
+                        .monospacedDigit()
+                        .foregroundStyle(selected ? Color.brand : Color.muted)
+                }
+            }
+            .textStyle(.caption)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(minHeight: 34)
+            .background(selected ? Color.brandSoft : hovering ? Color.tab : Color.row, in: RoundedRectangle(cornerRadius: 7))
+            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(selected ? Color.brand : .clear))
+            // The 44pt target: 5pt above and below the 34pt chip, part of the button but not drawn.
+            .padding(.vertical, 5)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .motion(Motion.feedback, value: hovering)
+        .motion(Motion.control, value: selected)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// Lays chips out left to right and wraps them onto the next row when they don't fit (the web's
+/// `flex flex-wrap gap-2`). Rows sit flush: each chip's own 5pt target margin makes the 10pt gap
+/// between them. A chip wider than the row (long text at accessibility sizes) gets the row's width.
+private struct ChipFlow: Layout {
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrange(proposal.width ?? .infinity, subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (view, frame) in zip(subviews, arrange(bounds.width, subviews).frames) {
+            view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
+        }
+    }
+
+    private func arrange(_ width: CGFloat, _ subviews: Subviews) -> (frames: [CGRect], size: CGSize) {
+        var frames: [CGRect] = []
+        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0, widest: CGFloat = 0
+        for view in subviews {
+            var size = view.sizeThatFits(.unspecified)
+            if size.width > width { size = view.sizeThatFits(ProposedViewSize(width: width, height: nil)) }
+            if x > 0 && x + size.width > width {
+                x = 0
+                y += rowHeight
+                rowHeight = 0
+            }
+            frames.append(CGRect(x: x, y: y, width: size.width, height: size.height))
+            widest = max(widest, x + size.width)
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        return (frames, CGSize(width: widest, height: y + rowHeight))
+    }
+}
+
+/// ChapterTabs' rules that aren't layout, kept apart so ChapterTabsTests can pin them.
+enum ChapterTabRules {
+    /// The web's `rovingTabs` keys: ArrowRight/ArrowDown, ArrowLeft/ArrowUp, Home, End.
+    enum Step: Sendable {
+        case next, previous, first, last
+    }
+
+    /// An option of the phone menu: the name, then the count in parentheses when there is one
+    /// ("Accounting (120)", "All topics (310)").
+    static func optionLabel(_ name: String, count: Int?) -> String {
+        count.map { "\(name) (\($0))" } ?? name
+    }
+
+    /// Where focus goes from chip `index` of `count`: one along, wrapping at either end, or the
+    /// first or last. Nil when there are no chips or `index` isn't one of them.
+    static func move(from index: Int, _ step: Step, count: Int) -> Int? {
+        guard count > 0, (0..<count).contains(index) else { return nil }
+        let to = switch step {
+        case .next: index + 1
+        case .previous: index - 1
+        case .first: 0
+        case .last: count - 1
+        }
+        return (to + count) % count
+    }
+}
+
+#Preview {
+    @Previewable @State var topic: String? = "Accounting"
+    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    ChapterTabs(
+        value: topic,
+        onChange: { topic = $0 },
+        all: .init(label: "All topics", count: catalog.all.count, onSelect: { topic = nil }),
+        count: { catalog.topicQuestions[$0]?.count ?? 0 }
+    )
+    .padding()
+    .background(.page)
+    .environment(\.content, catalog)
+}

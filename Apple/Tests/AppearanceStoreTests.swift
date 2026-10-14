@@ -1,0 +1,54 @@
+import Foundation
+import SwiftUI
+import Testing
+@testable import WSPPrep
+
+/// AppearanceStore against src/lib/theme.ts and index.html's first-paint script: no saved theme
+/// follows the system, `"dark"` is dark and any other saved value is light, choices save under the
+/// web's key `theme`, and System removes it. Each test uses its own UserDefaults suite.
+@MainActor
+struct AppearanceStoreTests {
+    private func suite() -> UserDefaults {
+        let name = "AppearanceStoreTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return defaults
+    }
+
+    @Test func followsTheSystemUntilChosen() {
+        let store = AppearanceStore(defaults: suite())
+        #expect(store.theme == nil)
+        #expect(store.colorScheme == nil)
+    }
+
+    @Test func readsSavedValuesAsTheWebDoes() {
+        let defaults = suite()
+        defaults.set("dark", forKey: "theme")
+        #expect(AppearanceStore(defaults: defaults).colorScheme == .dark)
+        defaults.set("light", forKey: "theme")
+        #expect(AppearanceStore(defaults: defaults).colorScheme == .light)
+        // index.html: `saved ? saved === 'dark' : system`, so an unknown value is light.
+        defaults.set("sepia", forKey: "theme")
+        #expect(AppearanceStore(defaults: defaults).theme == .light)
+    }
+
+    @Test func savesUnderTheWebKeyAndSystemRemovesIt() {
+        let defaults = suite()
+        let store = AppearanceStore(defaults: defaults)
+        store.setTheme(.dark)
+        #expect(store.theme == .dark)
+        #expect(defaults.string(forKey: "theme") == "dark")
+        #expect(AppearanceStore(defaults: defaults).theme == .dark)
+        store.setTheme(.light)
+        #expect(defaults.string(forKey: "theme") == "light")
+        store.setTheme(nil)
+        #expect(store.theme == nil)
+        #expect(defaults.object(forKey: "theme") == nil)
+    }
+
+    @Test func appliesWithoutStorage() {
+        let store = AppearanceStore(defaults: nil)
+        store.setTheme(.dark)
+        #expect(store.colorScheme == .dark)
+    }
+}

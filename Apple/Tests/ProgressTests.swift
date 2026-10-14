@@ -1,0 +1,465 @@
+import Foundation
+import Testing
+@testable import WSPPrep
+
+/// Foundation also declares `Progress`, so the app's is named through the module.
+private typealias P = WSPPrep.Progress
+
+/// ProgressStore and Progress against src/data/progress.test.ts, progress.ssr.test.ts and
+/// progress.storage.test.ts: same inputs, same outcomes. Stores point at a temporary file (or none).
+/// The web's two-tab merge tests have no counterpart: one store serves every window, so a change is
+/// always made on the latest state; their single-store outcomes are pinned instead.
+@MainActor
+struct ProgressTests {
+    let catalog: Catalog
+
+    init() async throws {
+        catalog = try await ContentStore.shared.content()
+    }
+
+    private func temporaryFile() -> URL {
+        FileManager.default.temporaryDirectory
+            .appending(path: "ProgressTests-\(UUID().uuidString)")
+            .appending(path: "question-progress.json")
+    }
+
+    private func json(_ url: URL) throws -> [String: Any] {
+        try #require(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+    }
+
+    private func write(_ text: String, to url: URL) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: url)
+    }
+
+    private func backup(_ progress: String) -> String {
+        #"{"kind":"wsp-interview-prep-progress","version":1,"progress":\#(progress)}"#
+    }
+
+    // MARK: progress.ssr.test.ts
+
+    @Test func emptyProgressReadsWithoutSideEffects() throws {
+        let url = temporaryFile()
+        let p = ProgressStore(fileURL: url)
+        #expect(p.state == P.State())
+        #expect(P.ownQuestions(p.state.mine).isEmpty)
+        #expect(p.ownQuestion("my-1") == nil)
+        #expect(p.drillHistory("acc-statements-001") == nil)
+        #expect(p.noteOf("acc-statements-001") == nil)
+        #expect(p.conversationById("missing") == nil)
+        #expect(p.conversationToResume("acc-statements") == nil)
+        #expect(P.conversationsFor(p.state, "acc-statements").isEmpty)
+        #expect(p.mockById("missing") == nil)
+        #expect(P.mocksByDate(p.state).isEmpty)
+        #expect(P.setsByDate(p.state).isEmpty)
+        #expect(try P.readBackup(p.backupText(), in: catalog).progress == P.State())
+        #expect(p.progressWriteGuard("my-1")())
+        #expect(p.state == P.State())
+        #expect(!FileManager.default.fileExists(atPath: url.path(percentEncoded: false)))
+
+        // The empty backup has the web's fields, and placement and plan only once there is one.
+        let file = try #require(JSONSerialization.jsonObject(with: Data(p.backupText().utf8)) as? [String: Any])
+        let progress = try #require(file["progress"] as? [String: Any])
+        #expect(Set(progress.keys) == [
+            "starred", "tags", "drills", "focus", "sessions", "conversations", "mocks", "notes", "mine", "sets", "log",
+        ])
+        #expect(file["kind"] as? String == "wsp-interview-prep-progress")
+        #expect(file["version"] as? Int == 1)
+    }
+
+    // MARK: progress.test.ts
+
+    @Test func ownQuestionsNumberOnAndDeletingOneDropsWhatsKept() throws {
+        let p = ProgressStore(fileURL: nil)
+        let first = try p.saveMine(.init(q: "Why?", a: "Because.", keyPoints: ["one", " "], difficulty: .easy), in: catalog)
+        let second = try p.saveMine(.init(q: "How?", a: "", keyPoints: [], difficulty: .hard, topic: "M&A"), in: catalog)
+        #expect([first.number, second.number] == ["MY-1", "MY-2"])
+        #expect(first.keyPoints == ["one"])
+        #expect(second.topic == "M&A")
+        #expect(throws: P.Invalid(message: "A question needs its wording and a difficulty.")) {
+            try p.saveMine(.init(q: " ", a: "", keyPoints: [], difficulty: .easy), in: catalog)
+        }
+        let set = try p.saveSet(name: "Tonight")
+        p.toggleInSet(set.id, first.id)
+        p.toggleInSet(set.id, "acc-statements-001")
+        p.setNote(first.id, "remember the bridge")
+        p.toggleStar(first.id)
+        p.deleteMine(first.id)
+        #expect(Array(p.state.mine.keys) == [second.id])
+        #expect(p.state.notes[first.id] == nil)
+        #expect(p.state.starred[first.id] == nil)
+        #expect(p.state.sets[set.id]?.items == ["acc-statements-001"])
+        #expect(P.ownQuestions(p.state.mine).map(\.number) == ["MY-2"])
+        #expect(p.ownQuestion(second.id)?.lesson == "")
+    }
+
+    @Test func aBackupRestoresExactlyAndAFileThatIsNotOneChangesNothing() throws {
+        let p = ProgressStore(fileURL: nil)
+        try p.saveMine(.init(q: "Why?", a: "Because.", keyPoints: [], difficulty: .medium), in: catalog)
+        p.setNote("acc-statements-001", "note")
+        let backup = p.backupText()
+        #expect((try P.readBackup(backup, in: catalog).savedAt ?? "").contains(/^\d{4}-/))
+        p.resetProgress()
+        try p.restoreBackup(backup, in: catalog)
+        #expect(p.state.notes == ["acc-statements-001": "note"])
+        #expect(p.state.mine["my-1"]?.q == "Why?")
+        let notOne = P.Invalid(message: "This file isn’t a backup from Wall Street Prep Interview Prep.")
+        #expect(throws: notOne) { try p.restoreBackup(#"{"kind":"something else"}"#, in: catalog) }
+        #expect(throws: notOne) { try p.restoreBackup("not json", in: catalog) }
+        #expect(p.state.mine["my-1"]?.q == "Why?")
+    }
+
+    @Test func aRestoredBackupWithBrokenPartsKeepsOnlyWhatIsWellFormed() throws {
+        let p = ProgressStore(fileURL: nil)
+        try p.restoreBackup(backup(#"""
+            {"starred":"oops",
+             "mine":{"my-3":{"id":"my-3","q":"Kept","difficulty":"easy"},"bad":{"id":"bad"}},
+             "sets":{"s":{"id":"s","name":"","items":[]}}}
+            """#), in: catalog)
+        #expect(p.state.starred.isEmpty)
+        #expect(Array(p.state.mine.keys) == ["my-3"])
+        #expect(p.state.sets.isEmpty)
+    }
+
+    @Test func theActivityLogIsDatedCappedBackedUpAndReset() throws {
+        let p = ProgressStore(fileURL: nil)
+        let id = "acc-statements-001"
+        let set = try p.saveSet(name: "Tonight")
+        p.toggleStar(id)
+        p.toggleTag(id, .weak)
+        p.toggleTag(id, .weak)
+        p.recordReveal(id)
+        p.recordReveal(id) // the same answer again within a minute isn't another read
+        p.setNote(id, "n")
+        p.toggleInSet(set.id, id)
+        p.deleteSet(set.id)
+        let log = p.state.log
+        #expect(log.map(\.type) == [.star, .weak, .untag, .reveal, .note, .setAdd, .setDelete])
+        #expect(log.allSatisfy { $0.at > 0 })
+        #expect(log[5].id == id && log[5].set == set.id)
+
+        // Restored as saved; a broken entry is dropped.
+        var file = try #require(JSONSerialization.jsonObject(with: Data(p.backupText().utf8)) as? [String: Any])
+        var progress = try #require(file["progress"] as? [String: Any])
+        var entries = try #require(progress["log"] as? [Any])
+        entries.append(["at": "soon", "type": "star", "id": id] as [String: Any])
+        entries.append(["at": 1, "type": "hack", "id": id] as [String: Any])
+        progress["log"] = entries
+        file["progress"] = progress
+        let edited = String(decoding: try JSONSerialization.data(withJSONObject: file), as: UTF8.self)
+        p.resetProgress()
+        #expect(p.state.log.isEmpty)
+        try p.restoreBackup(edited, in: catalog)
+        #expect(p.state.log == log)
+
+        // Only the last 500 are kept.
+        for _ in 0..<260 { p.toggleStar(id) }
+        #expect(p.state.log.count == 267)
+        for _ in 0..<260 { p.toggleStar(id) }
+        #expect(p.state.log.count == 500)
+        #expect(p.state.log.last?.type == .star)
+        #expect(!p.state.log.contains { $0.type == .note }) // the oldest went first
+    }
+
+    @Test func deletingAnOwnQuestionDropsItsLoggedActionsAndLogsTheDeletion() throws {
+        let p = ProgressStore(fileURL: nil)
+        let mine = try p.saveMine(.init(q: "Why?", a: "", keyPoints: [], difficulty: .easy), in: catalog)
+        p.toggleStar(mine.id)
+        p.toggleStar("acc-statements-001")
+        p.deleteMine(mine.id)
+        #expect(p.state.log.map { "\($0.type.rawValue) \($0.id)" } == ["star acc-statements-001", "mine-delete \(mine.id)"])
+    }
+
+    // MARK: progress.storage.test.ts
+
+    @Test func legacyLearnerDataSurvivesVersionMigrationAndUnknownMetadata() throws {
+        let url = temporaryFile()
+        try write(#"""
+            {"starred":{"a":true},"tags":{"a":"weak"},"drills":{},"focus":{},"sessions":{},"conversations":{},
+             "mocks":{},"notes":{"a":"remember"},"mine":{},"sets":{},"log":[],"future":{"ignored":true}}
+            """#, to: url)
+        let p = ProgressStore(fileURL: url)
+        var want = P.State()
+        want.starred = ["a": true]
+        want.tags = ["a": .weak]
+        want.notes = ["a": "remember"]
+        #expect(p.state == want)
+        p.toggleStar("b")
+        let saved = try json(url)
+        #expect(saved["v"] as? Int == 1)
+        #expect(saved["_sync"] != nil)
+        #expect(saved["future"] == nil)
+        #expect(p.state.starred == ["a": true, "b": true])
+        let backup = try #require(JSONSerialization.jsonObject(with: Data(p.backupText().utf8)) as? [String: Any])
+        #expect((backup["progress"] as? [String: Any])?["_sync"] == nil)
+        // The next launch reads what was written.
+        #expect(ProgressStore(fileURL: url).state == p.state)
+    }
+
+    @Test func nestedCorruptionIsDiscardedWithoutDiscardingUnrelatedValidRecords() throws {
+        let p = ProgressStore(fileURL: nil)
+        try p.restoreBackup(backup(#"""
+            {"starred":{"good":true,"bad":"yes"},"tags":{"good":"weak","bad":"green"},"focus":{"good":1,"bad":null},
+             "drills":{"good":{"at":1,"verdict":"ready","attempts":[{"at":1,"verdict":"ready","points":["hit"]}]},
+                       "bad":{"at":2,"verdict":"ready","attempts":[{"points":"oops"}]}},
+             "sessions":{"lesson":{"good":{"at":1,"status":"shaky"},"bad":{"status":"oops"}}},
+             "conversations":{"bad":{"messages":null}},"mocks":{"bad":{"rounds":[null]}},
+             "plan":{"weeks":[null]},"placement":{"items":[null]},
+             "notes":{},"mine":{},"sets":{},"log":[]}
+            """#), in: catalog)
+        #expect(p.state.starred == ["good": true])
+        #expect(p.state.tags == ["good": .weak])
+        #expect(p.state.focus == ["good": 1])
+        #expect(p.state.sessions == ["lesson": ["good": P.SessionMark(status: .shaky, at: 1)]])
+        #expect(p.state.conversations.isEmpty)
+        #expect(p.state.mocks.isEmpty)
+        #expect(Array(p.state.drills.keys) == ["good"])
+        #expect(p.state.plan == nil)
+        #expect(p.state.placement == nil)
+    }
+
+    @Test func blockedStorageKeepsMemoryAndNeverOverwritesALaterFile() throws {
+        let url = temporaryFile()
+        let blocker = url.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: blocker.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("a file where the folder should be".utf8).write(to: blocker)
+        let p = ProgressStore(fileURL: url)
+        p.setNote("local", "kept this visit")
+        p.toggleStar("b")
+        #expect(p.state.notes["local"] == "kept this visit")
+        #expect(p.state.starred["b"] == true)
+
+        // Storage comes back with someone else's file: this run stays in memory instead of overwriting it.
+        try FileManager.default.removeItem(at: blocker)
+        try write(#"{"notes":{"remote":"durable"},"v":1,"_sync":{"revision":5,"reset":0,"deleted":{}}}"#, to: url)
+        p.toggleStar("local")
+        #expect(p.state.notes["local"] == "kept this visit")
+        #expect((try json(url)["notes"] as? [String: String]) == ["remote": "durable"])
+    }
+
+    @Test func aFileThatCantBeReadIsLeftAloneAndOneThatIsNotJSONIsMovedAside() throws {
+        let folder = temporaryFile()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let unreadable = ProgressStore(fileURL: folder)
+        unreadable.toggleStar("a")
+        #expect(unreadable.state.starred == ["a": true])
+        var isFolder: ObjCBool = false
+        let exists = FileManager.default.fileExists(atPath: folder.path(percentEncoded: false), isDirectory: &isFolder)
+        #expect(exists && isFolder.boolValue)
+
+        let url = temporaryFile()
+        try write("not json", to: url)
+        let p = ProgressStore(fileURL: url)
+        #expect(p.state == P.State())
+        let aside = url.deletingLastPathComponent().appending(path: "question-progress.unreadable.json")
+        #expect(try String(contentsOf: aside, encoding: .utf8) == "not json")
+        p.toggleStar("a")
+        #expect((try json(url)["starred"] as? [String: Bool]) == ["a": true])
+    }
+
+    @Test func randomJSONNeverMakesValidatedStateUnsafe() throws {
+        let p = ProgressStore(fileURL: nil)
+        var seed: UInt64 = 571
+        func random() -> Double {
+            seed = (seed &* 1_664_525 &+ 1_013_904_223) & 0xFFFF_FFFF
+            return Double(seed) / 4_294_967_296
+        }
+        func junk(_ depth: Int = 0) -> Any {
+            var values: [Any] = [NSNull(), false, 42, "bad", [Any]()]
+            if depth < 2 {
+                values.append(["at": junk(depth + 1), "rounds": [junk(depth + 1)], "points": junk(depth + 1)] as [String: Any])
+            }
+            return values[Int(random() * Double(values.count))]
+        }
+        let fields = ["starred", "tags", "drills", "focus", "sessions", "conversations", "mocks", "notes", "mine", "sets", "log"]
+        for _ in 0..<100 {
+            let raw = Dictionary(uniqueKeysWithValues: fields.map { ($0, ["broken": junk()] as [String: Any]) })
+            let file: [String: Any] = ["kind": "wsp-interview-prep-progress", "version": 1, "progress": raw]
+            let text = String(decoding: try JSONSerialization.data(withJSONObject: file), as: UTF8.self)
+            #expect(throws: Never.self) { try p.restoreBackup(text, in: catalog) }
+            #expect(p.state.drills.isEmpty && p.state.conversations.isEmpty && p.state.mine.isEmpty)
+        }
+    }
+
+    @Test func newOwnQuestionsTakeDistinctSequentialIDs() throws {
+        let url = temporaryFile()
+        let p = ProgressStore(fileURL: url)
+        let first = try p.saveMine(.init(q: "one", a: "one", keyPoints: [], difficulty: .easy), in: catalog)
+        let second = try p.saveMine(.init(q: "two", a: "two", keyPoints: [], difficulty: .easy), in: catalog)
+        #expect([first.id, second.id] == ["my-1", "my-2"])
+        let saved = try #require(json(url)["mine"] as? [String: Any])
+        #expect(Set(saved.keys) == ["my-1", "my-2"])
+        // Deleting the highest number makes it the next one again.
+        p.deleteMine(second.id)
+        #expect(try p.saveMine(.init(q: "three", a: "", keyPoints: [], difficulty: .hard), in: catalog).id == "my-2")
+    }
+
+    @Test func ownQuestionDeletionRemovesSetReferences() throws {
+        let p = ProgressStore(fileURL: nil)
+        let mine = try p.saveMine(.init(q: "one", a: "answer", keyPoints: [], difficulty: .easy), in: catalog)
+        try p.saveSet(id: "set", name: "Concurrent set", items: [mine.id, "bank"])
+        p.setNote(mine.id, "a note")
+        p.toggleFocus(mine.id)
+        p.deleteMine(mine.id)
+        #expect(p.state.mine.isEmpty)
+        #expect(p.state.notes.isEmpty)
+        #expect(p.state.focus.isEmpty)
+        #expect(p.state.sets["set"]?.items == ["bank"])
+    }
+
+    @Test func theSixAttemptCapKeepsTheNewest() {
+        let p = ProgressStore(fileURL: nil)
+        for i in 0..<10 { p.recordDrill("q", .init(verdict: .ready, points: [.hit]), wording: String(i)) }
+        #expect(p.state.drills["q"]?.attempts?.map(\.wording) == ["4", "5", "6", "7", "8", "9"])
+    }
+
+    @Test func latePlacementScoringAppliesToTheLatestSavedTest() {
+        let p = ProgressStore(fileURL: nil)
+        p.savePlacement { _ in P.Placement(role: "Investment Banking", items: ["q"], startedAt: 1, byRules: 0) }
+        p.savePlacement { var t = $0!; t.byRules += 1; return t }
+        p.savePlacement { var t = $0!; t.byRules += 1; return t }
+        #expect(p.state.placement?.byRules == 2)
+    }
+
+    @Test func repeatingAWordingKeepsItLast() {
+        let p = ProgressStore(fileURL: nil)
+        for wording in ["first", "second", "first"] { p.recordDrill("q", .init(verdict: .ready), wording: wording) }
+        #expect(p.state.drills["q"]?.asked == ["second", "first"])
+        #expect(p.state.drills["q"]?.attempts?.last?.points == [])
+    }
+
+    @Test func savedPlansNeedAWeekAndReadableCalendarDates() throws {
+        let p = ProgressStore(fileURL: nil)
+        let valid = #""role":"Investment Banking","weeklyGoal":5,"createdAt":1,"by":"rules","summary":"Practice""#
+        let week = #"[{"focus":"Accounting","sessions":[],"questions":[]}]"#
+        try p.restoreBackup(backup(#"{"plan":{\#(valid),"interviewDate":"2026-12-01","start":"2026-11-01","weeks":\#(week)}}"#), in: catalog)
+        let plan = try #require(p.state.plan)
+        #expect(plan.role == "Investment Banking" && plan.weeklyGoal == 5 && plan.by == .rules && plan.summary == "Practice")
+        #expect(plan.interviewDate == "2026-12-01" && plan.start == "2026-11-01" && plan.weeks.count == 1)
+        for invalid in [
+            #""interviewDate":"2026-12-01","start":"2026-11-01","weeks":[]"#,
+            #""interviewDate":"2026-12-01","start":"not a date","weeks":\#(week)"#,
+            #""interviewDate":"bad","start":"2026-11-01","weeks":\#(week)"#,
+        ] {
+            try p.restoreBackup(backup(#"{"plan":{\#(valid),\#(invalid)}}"#), in: catalog)
+            #expect(p.state.plan == nil)
+        }
+        // JavaScript's Date.parse takes any day up to 31.
+        #expect(P.isDay("2026-02-30") && P.isDay("0000-01-01"))
+        #expect(!P.isDay("2026-02-32") && !P.isDay("2026-13-01") && !P.isDay("2026-00-10") && !P.isDay("2026-1-01"))
+    }
+
+    @Test func aResetInvalidatesOldResultsWhileFreshActivitySurvives() {
+        let p = ProgressStore(fileURL: nil)
+        let old = p.progressWriteGuard("conversation")
+        p.resetProgress()
+        #expect(!old())
+        let fresh = p.progressWriteGuard("conversation-new")
+        #expect(fresh())
+        p.toggleStar("new activity")
+        #expect(fresh())
+        #expect(p.state.starred == ["new activity": true])
+    }
+
+    @Test func aDeletionInvalidatesAPendingResultWithoutBlockingAnUnrelatedOne() throws {
+        let p = ProgressStore(fileURL: nil)
+        let mine = try p.saveMine(.init(q: "one", a: "answer", keyPoints: [], difficulty: .easy), in: catalog)
+        let pending = p.progressWriteGuard(mine.id)
+        let unrelated = p.progressWriteGuard("bank-question")
+        p.deleteMine(mine.id)
+        #expect(!pending())
+        #expect(unrelated())
+        #expect(p.progressWriteGuard("bank-question")())
+        let set = try p.saveSet(name: "Study")
+        let forSet = p.progressWriteGuard(set.id)
+        p.toggleStar("x") // unrelated changes don't matter
+        #expect(forSet())
+        p.deleteSet(set.id)
+        #expect(!forSet())
+    }
+
+    @Test func laterReplacementsAfterDeletionsAreKept() throws {
+        let p = ProgressStore(fileURL: nil)
+        p.setNote("q", "old")
+        p.toggleTag("q", .mastered)
+        try p.saveSet(id: "set", name: "Old", items: ["q"])
+        let mine = try p.saveMine(.init(q: "old", a: "answer", keyPoints: [], difficulty: .easy), in: catalog)
+        p.setNote("q", "")
+        p.setNote("q", "replacement")
+        p.toggleTag("q", .mastered)
+        p.toggleTag("q", .weak)
+        p.deleteSet("set")
+        try p.saveSet(id: "set", name: "Replacement", items: ["q"])
+        p.deleteMine(mine.id)
+        let saved = try p.saveMine(.init(id: mine.id, q: "replacement", a: "answer", keyPoints: [], difficulty: .easy), in: catalog)
+        #expect(p.state.notes["q"] == "replacement")
+        #expect(p.state.tags["q"] == .weak)
+        #expect(p.state.sets["set"]?.name == "Replacement")
+        #expect(p.state.mine[mine.id] == saved)
+        #expect(p.state.log.filter { $0.type == .note && $0.id == "q" }.count == 3)
+    }
+
+    // MARK: Native file format, conversations and mocks
+
+    @Test func conversationsAndMocksRoundTripTheWebShape() throws {
+        let url = temporaryFile()
+        let p = ProgressStore(fileURL: url)
+        let start = P.newConversation()
+        #expect(start.id.contains(/^[0-9a-z]+-[0-9a-z]{5}$/))
+        let c = P.Conversation(
+            id: start.id, lessonId: "acc-statements", startedAt: start.startedAt, updatedAt: 0,
+            origin: .drill(number: "ACC-12"), messages: [.init(from: .coach, text: "Hi")], current: nil, covered: []
+        )
+        p.saveConversation(c)
+        let saved = try #require(p.conversationById(c.id))
+        #expect(saved.updatedAt > 0)
+        p.saveConversation(c) // reopened unchanged: keeps its time
+        #expect(p.conversationById(c.id)?.updatedAt == saved.updatedAt)
+        #expect(p.conversationToResume("acc-statements")?.id == c.id)
+        #expect(P.conversationToResume(p.state, "acc-statements", now: saved.updatedAt + P.WEEK) == nil)
+        #expect(P.originLabel(saved) == "from drill ACC-12")
+
+        let m = P.MockInterview(
+            id: "m1", role: "Investment Banking",
+            setup: .init(mix: "technical", topics: [], source: "bank", difficulty: "mixed", length: "quick"),
+            setupTurns: [.agent(text: "Hello", bold: "Which topics?", after: nil), .answered(question: "Length", answer: "Quick", skipped: nil)],
+            startedAt: 1, updatedAt: 0, done: false, current: .init(number: "ACC-1", asked: "Walk me", followUp: false),
+            target: "medium", rounds: [.init(turns: [.init(from: .student, text: "Answer")], answers: [.init(number: "ACC-1", asked: "Walk me", score: 7, takeaway: "Good")])],
+            summary: nil
+        )
+        p.saveMock(m)
+        #expect(P.mockTitle(m) == "Technical · Quick round")
+        var topics = m
+        topics.setup.topics = ["Valuation", "M&A"]
+        topics.setup.length = "interview"
+        #expect(P.mockTitle(topics) == "Valuation, M&A · Standard length")
+        var superday = m
+        superday.setup = .init(mix: "full", topics: ["Valuation"], source: "bank", difficulty: "hard", length: "superday")
+        #expect(P.mockTitle(superday) == "Superday · Full interview")
+
+        // A score out of range drops that mock, as the web's reader does.
+        var broken = m
+        broken.id = "m2"
+        broken.rounds[0].answers[0].score = 11
+        p.saveMock(broken)
+        #expect(p.mockById("m2") == nil)
+
+        // On disk: the web's keys, `current: null`, and the same state on the next launch.
+        let file = try json(url)
+        let conversation = try #require((file["conversations"] as? [String: Any])?[c.id] as? [String: Any])
+        #expect(conversation["current"] is NSNull)
+        #expect((conversation["origin"] as? [String: String]) == ["kind": "drill", "number": "ACC-12"])
+        #expect(ProgressStore(fileURL: url).state == p.state)
+    }
+
+    @Test func limitsCutByUTF16UnitsAsJavaScriptDoes() {
+        #expect(P.slice("ab😀", 3) == "ab")
+        #expect(P.slice("ab😀", 4) == "ab😀")
+        let p = ProgressStore(fileURL: nil)
+        p.setNote("q", String(repeating: "x", count: 2_500))
+        #expect(p.state.notes["q"]?.count == P.LIMITS.note)
+        p.setNote("q", "   ")
+        #expect(p.state.notes["q"] == nil)
+        #expect(throws: P.Invalid(message: "A set needs a name.")) { try p.saveSet(name: " ") }
+    }
+}
