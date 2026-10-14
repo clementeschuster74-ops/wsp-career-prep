@@ -17,7 +17,7 @@ struct QuestionOrderParityTests {
         struct Search: Decodable {
             let queries: [String]
             /// Role → query → filter → the corpus positions it leaves, in corpus order.
-            let subsets: [[[Int]]]
+            let subsets: [[[[Int]]]]
         }
         /// Every bank question topic by topic, then the two own questions, by id.
         let corpus: [String]
