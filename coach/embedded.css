@@ -1312,6 +1312,15 @@ html[data-embedded-host='coach'] .coach-response-menu[data-wsp-above] {
   top: auto;
   bottom: calc(100% + 6px);
 }
+/* Regenerate is the native row's one image icon, drawn edge to edge at 26px, so it read larger and
+   heavier than Copy, Share and More; draw its glyph in their 24px box at about their 1.75px stroke. */
+html[data-embedded-host]
+  :is(.coach-view, .coach-dialog, .book-passage-answer)
+  .coach-response-action-image {
+  width: 20px;
+  height: 20px;
+  margin: 2px;
+}
 /* The native response menu has edition-specific blue colors; use the same
    neutral surfaces as the attachment and history menus in this workspace. */
 html[data-embedded-host]
