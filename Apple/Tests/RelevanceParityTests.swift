@@ -62,6 +62,19 @@ struct RelevanceParityTests {
         #expect(wrong.map(\.number).isEmpty)
     }
 
+    /// relevance.ts: "The student's own questions aren't rated", so an own question (spec §11's
+    /// MY-10, with `lesson: ''` as progress.ts `ownQuestions` gives it) is never asked and off every
+    /// list. The goldens can't reach this branch: every bank question is rated.
+    @Test func ownQuestionsAreNeverAskedForAnyRoleOrDepth() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let mine = Question(id: "my-two", number: "MY-10", lesson: "", q: "Cash flow", a: "CAPEX and DCF", difficulty: .hard)
+        for role in catalog.roles {
+            #expect(Relevance.askTierOf(role, mine, in: catalog) == .never)
+            #expect(Relevance.tierOf(role, "focused", mine, in: catalog) == .other)
+            #expect(Relevance.tierOf(role, "comprehensive", mine, in: catalog) == .other)
+        }
+    }
+
     @Test func yourListForInvestmentBankingHas28AlwaysAnd287UsuallyAsked() async throws {
         let catalog = try await ContentStore.shared.content()
         let list = Relevance.yourList(Self.ib, "focused", in: catalog)
