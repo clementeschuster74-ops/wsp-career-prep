@@ -14,3 +14,8 @@ struct AppShell: View {
         }
     }
 }
+
+#Preview {
+    AppShell()
+        .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+}
