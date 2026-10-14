@@ -1,0 +1,1025 @@
+import SwiftUI
+
+/// The Paper LBO, Questions' last tab (src/components/questions/PaperLbo.tsx): a fictional buyout
+/// to work in your head. The title with New case and an optional timer, the difficulty, the case as
+/// a tinted brief, the two estimates as figure-sized fields, then the solution (returns first, the
+/// grade, the workings, a sensitivity grid). The case is saved on this device as it changes, and
+/// follows saves from other windows.
+///
+/// It scrolls itself, so the Question Bank shows it as the tab's whole content, not inside another
+/// vertical scroll view.
+struct PaperLboView: View {
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var draft: PaperLbo.LboDraft
+    /// The saved case as UserDefaults holds it, watched so another window's save replaces this one's.
+    @AppStorage(PaperLbo.LBO_KEY) private var saved: String?
+    @State private var saveFailed = false
+    @State private var errors = LboEstimateErrors()
+    /// The level a new case is waiting to replace the typed estimates with, while that is confirmed.
+    @State private var confirming: PaperLbo.LboLevel?
+    @State private var timer = PaperLboTimer()
+    @State private var assumptionsOpen = false
+    @FocusState private var focus: LboFocus?
+    @AccessibilityFocusState private var spoken: LboSpoken?
+
+    init() {
+        _draft = State(initialValue: PaperLbo.readDraft())
+    }
+
+    private var lboCase: PaperLbo.LboCase { PaperLbo.caseFor(draft.caseId) ?? PaperLbo.LBO_CASES[0] }
+    private var level: PaperLbo.LboLevel { PaperLbo.levelOf(lboCase.id) }
+    private var solved: Bool { draft.status != .draft }
+    private var compact: Bool { sizeClass != .regular }
+    private var large: Bool { typeSize.isAccessibilitySize }
+
+    var body: some View {
+        let c = lboCase
+        let result = PaperLbo.calculateLbo(c)!
+        let moic = PaperLbo.parseEstimate(draft.moicInput, .moic)
+        let irr = PaperLbo.parseEstimate(draft.irrInput, .irr)
+        let grade: PaperLbo.Grade? = draft.status == .checked
+            ? moic.flatMap { m in irr.map { i in PaperLbo.gradeLbo(result, m, i) } }
+            : nil
+
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    header
+                        .id(LboAnchor.top)
+                    difficulty
+                        .padding(.top, 20)
+                    if saveFailed {
+                        Text(verbatim: "This case couldn’t be saved on this device. Your work stays here until you leave.")
+                            .textStyle(.body)
+                            .foregroundStyle(.cardBody)
+                            .lboNotice()
+                            .padding(.top, 16)
+                            .transition(Motion.transition(reduceMotion: reduceMotion))
+                    }
+                    if let confirming {
+                        confirmation(confirming)
+                            .padding(.top, 16)
+                            .transition(Motion.transition(reduceMotion: reduceMotion))
+                    }
+                    LboBrief(c: c)
+                        .padding(.top, compact ? 16 : 24)
+                    if solved {
+                        LboSolution(
+                            c: c, result: result, revealed: draft.status == .revealed,
+                            checked: draft.status == .checked, moic: moic, irr: irr, grade: grade,
+                            spoken: $spoken, next: { nextCase(level) }
+                        )
+                        .id(c.id)
+                        .padding(.top, 32)
+                        .transition(Motion.transition(reduceMotion: reduceMotion))
+                    } else {
+                        estimates(c)
+                            .padding(.top, 32)
+                    }
+                }
+                .padding(.horizontal, compact ? 16 : 32)
+                .padding(.top, compact ? 20 : 32)
+                .padding(.bottom, 40)
+                .frame(maxWidth: 960, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .motion(Motion.disclosure, value: solved)
+                .motion(Motion.reveal, value: confirming)
+                .motion(Motion.reveal, value: saveFailed)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: draft.caseId) {
+                withAnimation(Motion.resolved(Motion.navigation, reduceMotion: reduceMotion)) {
+                    proxy.scrollTo(LboAnchor.top, anchor: .top)
+                }
+            }
+        }
+        .background(.page)
+        // Another window's save replaces this one's case, so the two never disagree.
+        .onChange(of: saved) { _, raw in
+            let incoming = PaperLbo.parseDraft(raw) ?? PaperLbo.newDraft()
+            if incoming != draft { draft = incoming }
+        }
+        .modifier(LboPausesInBackground { if timer.status == .running { timer = timer.halted(.paused) } })
+        // "It resets when you leave."
+        .onDisappear { timer = PaperLboTimer() }
+        .onChange(of: saveFailed) { _, failed in
+            if failed {
+                AccessibilityNotification.Announcement("This case couldn’t be saved on this device. Your work stays here until you leave.").post()
+            }
+        }
+        .sensoryFeedback(trigger: solved) { _, nowSolved in
+            guard nowSolved else { return nil }
+            if let grade { return grade.moic && grade.irr ? .success : .impact(weight: .medium) }
+            return .impact(weight: .light)
+        }
+    }
+
+    // MARK: Header: title, timer, New case
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            let row = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+            row {
+                Text(verbatim: "Paper LBO")
+                    .textStyle(.headline)
+                    .foregroundStyle(.inkStrong)
+                    .accessibilityAddTraits(.isHeader)
+                if !large { Spacer(minLength: 0) }
+                if timer.status != .idle { timerReadout }
+            }
+            if !solved {
+                let buttons = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                    : AnyLayout(HStackLayout(spacing: 10))
+                buttons {
+                    Button { askNextCase(level) } label: { Text(verbatim: "New case") }
+                        .buttonStyle(.secondary)
+                    Button { toggleTimer() } label: {
+                        Text(verbatim: timer.status == .running ? "Pause timer"
+                            : timer.status == .paused ? "Resume timer" : "Start timer")
+                    }
+                    .buttonStyle(.secondary)
+                    .accessibilityHint(Text(verbatim: "Optional. It resets when you leave and pauses when this window is in the background."))
+                }
+            }
+        }
+    }
+
+    private var timerReadout: some View {
+        TimelineView(.animation(minimumInterval: 0.25, paused: timer.status != .running)) { _ in
+            let seconds = timer.seconds(at: .now)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(verbatim: "Practice time")
+                    .textStyle(.label)
+                    .foregroundStyle(.muted)
+                Text(verbatim: PaperLboFormat.clock(seconds))
+                    .textStyle(.title)
+                    .monospacedDigit()
+                    .foregroundStyle(.inkStrong)
+                Text(verbatim: timer.status == .running ? "Running" : timer.status == .paused ? "Paused" : "Stopped")
+                    .textStyle(.label)
+                    .foregroundStyle(.muted)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    // MARK: Difficulty
+
+    private var difficulty: some View {
+        let blurb = PaperLbo.LBO_LEVELS.first { $0.id == level }?.blurb ?? ""
+        let selection = Binding<PaperLbo.LboLevel>(
+            get: { level },
+            set: { if $0 != level { askNextCase($0) } }
+        )
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(verbatim: "Difficulty")
+                .textStyle(.label)
+                .foregroundStyle(.inkStrong)
+                .accessibilityHidden(true)
+            Group {
+                if large {
+                    // A segmented control truncates at accessibility sizes; a menu keeps every label whole.
+                    Picker(selection: selection) { levelOptions } label: { Text(verbatim: "Difficulty") }
+                        .pickerStyle(.menu)
+                        .tint(.inkStrong)
+                } else {
+                    Picker(selection: selection) { levelOptions } label: { Text(verbatim: "Difficulty") }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .frame(maxWidth: compact ? .infinity : 420)
+                }
+            }
+            .accessibilityHint(Text(verbatim: blurb))
+            Text(verbatim: blurb)
+                .textStyle(.body)
+                .foregroundStyle(.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var levelOptions: some View {
+        ForEach(PaperLbo.LBO_LEVELS) { l in
+            Text(verbatim: l.label).tag(l.id)
+        }
+    }
+
+    // MARK: Replace confirmation
+
+    private func confirmation(_ to: PaperLbo.LboLevel) -> some View {
+        let label = PaperLbo.LBO_LEVELS.first { $0.id == to }?.label ?? ""
+        let named = to == level ? "" : "\(label) "
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 10))
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: "Replace your estimates with a new \(named)case?")
+                .textStyle(.body)
+                .foregroundStyle(.cardBody)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityFocused($spoken, equals: .confirm)
+            layout {
+                Button { confirming = nil } label: { Text(verbatim: "Keep working") }
+                    .buttonStyle(.secondary)
+                    .focused($focus, equals: .keep)
+                Button { nextCase(to) } label: { Text(verbatim: "Replace") }
+                    .buttonStyle(.secondary)
+            }
+        }
+        .lboNotice()
+        .accessibilityElement(children: .contain)
+    }
+
+    // MARK: Estimates form
+
+    private func estimates(_ c: PaperLbo.LboCase) -> some View {
+        let hint = "Enter IRR as 15 for 15%, and decimals with a point: 2.5."
+        let fields = compact || large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 20))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 24))
+        return VStack(alignment: .leading, spacing: 0) {
+            fields {
+                LboEstimateField(
+                    label: "Estimated MOIC", unit: "×",
+                    text: Binding(get: { draft.moicInput }, set: { estimate(.moic, $0) }),
+                    error: errors.moic ? "Enter a MOIC of 0 or more, like 2.5." : nil,
+                    hint: hint, field: .moic, focus: $focus, submit: check
+                )
+                LboEstimateField(
+                    label: "Estimated IRR", unit: "%",
+                    text: Binding(get: { draft.irrInput }, set: { estimate(.irr, $0) }),
+                    error: errors.irr ? "Enter an IRR of −100 or more, like 15." : nil,
+                    hint: hint, field: .irr, focus: $focus, submit: check
+                )
+            }
+            Text(verbatim: hint)
+                .textStyle(.caption)
+                .foregroundStyle(.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+                .accessibilityHidden(true)
+
+            LboDisclosure(title: "Assumptions & scoring", isExpanded: $assumptionsOpen, closingRule: true) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(verbatim: PaperLboFormat.assumptions(c))
+                    Text(verbatim: "Shortcuts: 2× in 3 years ≈ 26% a year, 2× in 5 ≈ 15%, 2.5× in 5 ≈ 20%, 3× in 5 ≈ 25%."
+                        + ((c.growthPercent ?? 0) != 0 ? " Growth over 5 years: 5% ≈ 1.28×, 8% ≈ 1.47×, 10% ≈ 1.61×." : ""))
+                    Text(verbatim: "Within range means ±0.10× MOIC and ±1 percentage point IRR.")
+                }
+                .textStyle(.body)
+                .foregroundStyle(.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 16)
+            }
+            .padding(.top, 24)
+
+            let actions = large ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            actions {
+                Button { check() } label: {
+                    Text(verbatim: "Check answer").frame(maxWidth: compact ? CGFloat.infinity : nil)
+                }
+                .buttonStyle(.brand)
+                Button { finish(.revealed) } label: {
+                    Text(verbatim: "Show solution").frame(maxWidth: compact ? CGFloat.infinity : nil)
+                }
+                .buttonStyle(.secondary)
+            }
+            .padding(.top, 24)
+        }
+    }
+
+    // MARK: Actions
+
+    private func update(_ next: PaperLbo.LboDraft) {
+        draft = next
+        saveFailed = !PaperLbo.saveDraft(next)
+    }
+
+    private func estimate(_ kind: PaperLbo.EstimateKind, _ value: String) {
+        var next = draft
+        var text = value
+        // The web's maxLength of 80 counts UTF-16 units, as `parseDraft` does.
+        while text.utf16.count > 80 { text.removeLast() }
+        if kind == .moic { next.moicInput = text } else { next.irrInput = text }
+        update(next)
+        if kind == .moic { errors.moic = false } else { errors.irr = false }
+    }
+
+    private func nextCase(_ to: PaperLbo.LboLevel) {
+        update(PaperLbo.newDraft(PaperLbo.nextCaseId(to, after: to == level ? lboCase.id : nil)))
+        errors = LboEstimateErrors()
+        confirming = nil
+        timer = PaperLboTimer()
+        assumptionsOpen = false
+        // A keyboard user lands in the first field, as on the web; a phone keeps its keyboard down
+        // so the new case can be read first.
+        if !compact { Task { focus = .moic } }
+    }
+
+    /// Typed estimates are only replaced once confirmed.
+    private func askNextCase(_ to: PaperLbo.LboLevel) {
+        if solved || (Utils.trim(draft.moicInput).isEmpty && Utils.trim(draft.irrInput).isEmpty) {
+            return nextCase(to)
+        }
+        confirming = to
+        Task {
+            focus = .keep
+            spoken = .confirm
+        }
+    }
+
+    private func finish(_ status: PaperLbo.LboDraft.Status) {
+        timer = timer.halted(.stopped)
+        confirming = nil
+        focus = nil
+        var next = draft
+        next.status = status
+        update(next)
+        Task { spoken = .solution }
+    }
+
+    private func check() {
+        let next = LboEstimateErrors(
+            moic: PaperLbo.parseEstimate(draft.moicInput, .moic) == nil,
+            irr: PaperLbo.parseEstimate(draft.irrInput, .irr) == nil
+        )
+        errors = next
+        if next.moic { focus = .moic; return }
+        if next.irr { focus = .irr; return }
+        finish(.checked)
+    }
+
+    private func toggleTimer() {
+        timer = timer.status == .running ? timer.halted(.paused) : timer.started(at: .now)
+    }
+}
+
+// MARK: - Timer and formatting (pure, pinned by PaperLboViewTests)
+
+/// The optional practice timer: it counts while running and keeps what it counted when paused or
+/// stopped. Times come from the monotonic clock, so a clock change never moves it.
+struct PaperLboTimer: Equatable {
+    enum Status: Equatable { case idle, running, paused, stopped }
+
+    var status = Status.idle
+    var counted = Duration.zero
+    var since: ContinuousClock.Instant?
+
+    func elapsed(at now: ContinuousClock.Instant) -> Duration {
+        counted + (since.map { max(.zero, now - $0) } ?? .zero)
+    }
+
+    func seconds(at now: ContinuousClock.Instant) -> Int {
+        Int(elapsed(at: now).components.seconds)
+    }
+
+    /// Paused or stopped, keeping the time so far; an idle timer stays idle.
+    func halted(_ to: Status, at now: ContinuousClock.Instant = .now) -> PaperLboTimer {
+        status == .idle ? self : PaperLboTimer(status: to, counted: elapsed(at: now), since: nil)
+    }
+
+    func started(at now: ContinuousClock.Instant) -> PaperLboTimer {
+        PaperLboTimer(status: .running, counted: counted, since: now)
+    }
+}
+
+/// The web's number formats: en-US, grouped, rounding half away from zero as `toLocaleString` does.
+enum PaperLboFormat {
+    private static let enUS = Locale(identifier: "en_US")
+
+    static func fixed(_ n: Double, _ digits: Int) -> String {
+        n.formatted(.number.locale(enUS).precision(.fractionLength(digits)).rounded(rule: .toNearestOrAwayFromZero))
+    }
+
+    static func upTo(_ n: Double, _ digits: Int) -> String {
+        n.formatted(.number.locale(enUS).precision(.fractionLength(0...digits)).rounded(rule: .toNearestOrAwayFromZero))
+    }
+
+    static func money(_ n: Double) -> String { "$\(upTo(n, 2))m" }
+    static func multiple(_ n: Double) -> String { "\(fixed(n, 1))×" }
+    static func moic(_ n: Double) -> String { "\(fixed(n, 2))×" }
+    static func pct(_ n: Double, _ digits: Int = 0) -> String { "\(fixed(n, digits))%" }
+
+    /// A fee like 2.5% keeps its decimal; 2% and 3% don't.
+    static func feePct(_ fee: Double) -> String {
+        pct(fee, fee.truncatingRemainder(dividingBy: 1) != 0 ? 1 : 0)
+    }
+
+    static func clock(_ seconds: Int) -> String {
+        let pad = { (n: Int) in n < 10 ? "0\(n)" : "\(n)" }
+        return "\(pad(seconds / 60)):\(pad(seconds % 60))"
+    }
+
+    /// What the case leaves out, so a student knows not to look for it.
+    static func assumptions(_ c: PaperLbo.LboCase) -> String {
+        (c.growthPercent ?? 0) != 0
+            ? "Repayment is cumulative and EBITDA compounds once a year. Fees add to the equity invested and earn nothing. No extra cash at exit or interim distributions."
+            : "Repayment is cumulative. No extra cash at exit, transaction fees, or interim distributions."
+    }
+}
+
+// MARK: - Pieces
+
+private enum LboFocus: Hashable { case moic, irr, keep }
+private enum LboSpoken: Hashable { case confirm, solution }
+private enum LboAnchor: Hashable { case top }
+
+private struct LboEstimateErrors: Equatable {
+    var moic = false
+    var irr = false
+}
+
+/// The case as one tinted paragraph, its figures in strong ink.
+private struct LboBrief: View {
+    let c: PaperLbo.LboCase
+
+    var body: some View {
+        brief
+            .textStyle(.body)
+            .lineSpacing(5)
+            .foregroundStyle(.cardBody)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(.surface, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorder))
+    }
+
+    private var brief: Text {
+        let f = PaperLboFormat.self
+        let fees: Text = if let fee = c.feePercent, fee != 0 {
+            Text(" Fees of \(strong("\(f.feePct(fee)) of entry EV")) are paid with equity.")
+        } else {
+            Text(verbatim: "")
+        }
+        let growth: Text = if let g = c.growthPercent, g != 0 {
+            Text("EBITDA grows \(strong("\(f.pct(g)) a year")).")
+        } else {
+            Text(verbatim: "EBITDA stays flat.")
+        }
+        let opening = Text("Buy a business with \(strong("\(f.money(c.ebitda)) EBITDA")) at \(strong("\(f.multiple(c.entryMultiple)) EBITDA")). Debt funds \(strong("\(f.pct(c.debtPercent)) of entry EV")).")
+        let exit = Text(" Exit after \(strong("\(c.years) years")) at \(strong("\(f.multiple(c.exitMultiple)) EBITDA")), having repaid \(strong("\(f.pct(c.repaymentPercent)) of initial debt")). ")
+        return Text("\(opening)\(fees)\(exit)\(growth)")
+    }
+
+    private func strong(_ s: String) -> Text {
+        Text(verbatim: s).fontWeight(.semibold).foregroundStyle(.inkStrong).monospacedDigit()
+    }
+}
+
+/// One estimate: a figure-sized field with its unit in a divided suffix slot, so × reads as the
+/// multiple's unit and not as a clear button.
+private struct LboEstimateField: View {
+    let label: String
+    let unit: String
+    @Binding var text: String
+    let error: String?
+    let hint: String
+    let field: LboFocus
+    var focus: FocusState<LboFocus?>.Binding
+    let submit: @MainActor () -> Void
+
+    private var focused: Bool { focus.wrappedValue == field }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: label)
+                .textStyle(.label)
+                .foregroundStyle(.inkStrong)
+                .accessibilityHidden(true)
+            HStack(spacing: 0) {
+                TextField(label, text: $text, prompt: Text(verbatim: ""))
+                    .textFieldStyle(.plain)
+                    .textStyle(.headline)
+                    .monospacedDigit()
+                    .foregroundStyle(.inkStrong)
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    // Not the decimal pad: it has no minus sign for a negative IRR, and in many
+                    // regions its separator is a comma, which isn't a number here.
+                    .keyboardType(.numbersAndPunctuation)
+                    .textInputAutocapitalization(.never)
+                    #endif
+                    .focused(focus, equals: field)
+                    .onSubmit { submit() }
+                    .padding(.leading, 18)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                    .accessibilityHint(Text(verbatim: error.map { "\($0) \(hint)" } ?? hint))
+                Text(verbatim: unit)
+                    .textStyle(.title)
+                    .foregroundStyle(.muted)
+                    .frame(width: 52)
+                    .frame(minHeight: 32)
+                    .overlay(alignment: .leading) {
+                        Rectangle().fill(.cardBorder).frame(width: 1)
+                    }
+                    .accessibilityHidden(true)
+            }
+            .background(.surface, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(error != nil ? Color.weak : focused ? Color.focus : Color.controlBorder,
+                                  lineWidth: focused ? 2 : 1)
+            )
+            if let error {
+                Text(verbatim: error)
+                    .textStyle(.caption)
+                    .foregroundStyle(.weak)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The solution: returns first, the grade, the workings, the sensitivity grid and Next case.
+private struct LboSolution: View {
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    let c: PaperLbo.LboCase
+    let result: PaperLbo.LboResult
+    let revealed: Bool
+    let checked: Bool
+    let moic: Double?
+    let irr: Double?
+    let grade: PaperLbo.Grade?
+    var spoken: AccessibilityFocusState<LboSpoken?>.Binding
+    let next: @MainActor () -> Void
+
+    @State private var calculationsOpen = false
+
+    private var compact: Bool { sizeClass != .regular }
+    private var large: Bool { typeSize.isAccessibilitySize }
+
+    var body: some View {
+        let f = PaperLboFormat.self
+        VStack(alignment: .leading, spacing: 0) {
+            LboHairline()
+            Text("\(Text(verbatim: "Solution").fontWeight(.semibold))\(Text(verbatim: revealed ? " · viewed, unscored" : ""))")
+                .textStyle(.label)
+                .foregroundStyle(.muted)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused(spoken, equals: .solution)
+                .padding(.top, 24)
+
+            let figures = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 24))
+            figures {
+                LboFigure(label: "MOIC", value: f.moic(result.moic))
+                LboFigure(label: "Annual IRR", value: f.pct(result.irrPercent, 2))
+            }
+            .padding(.top, 12)
+
+            if checked {
+                if let grade, let moic, let irr {
+                    let grades = compact || large ? AnyLayout(VStackLayout(spacing: 12))
+                        : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+                    grades {
+                        LboGrade(ok: grade.moic, label: "Your MOIC: \(f.moic(moic))", review: "Review the equity calculation.")
+                        LboGrade(ok: grade.irr, label: "Your IRR: \(f.pct(irr, 2))", review: "Review the annual return.")
+                    }
+                    .padding(.top, 20)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(Text(verbatim: "Your estimates"))
+                } else {
+                    Text(verbatim: "The saved estimates couldn’t be read, so this solution is unscored.")
+                        .textStyle(.body)
+                        .foregroundStyle(.cardBody)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 20)
+                }
+            }
+
+            LboDisclosure(title: "Show calculations", isExpanded: $calculationsOpen, closingRule: false) {
+                calculations
+            }
+            .padding(.top, 24)
+
+            LboSensitivityView(c: c)
+                .id(c.id)
+
+            Button { next() } label: {
+                Text(verbatim: "Next case").frame(maxWidth: compact ? CGFloat.infinity : nil)
+            }
+            .buttonStyle(.brand)
+            .padding(.top, 28)
+        }
+    }
+
+    private var calculations: some View {
+        let f = PaperLboFormat.self
+        var entry: [LboWorkingRow] = [
+            LboWorkingRow(name: "Entry enterprise value", how: "\(f.money(c.ebitda)) × \(f.multiple(c.entryMultiple))", value: result.entryEV),
+            LboWorkingRow(name: "Initial debt", how: "\(f.money(result.entryEV)) × \(f.pct(c.debtPercent))", value: result.initialDebt),
+        ]
+        let fee = c.feePercent ?? 0
+        if fee != 0 {
+            entry.append(LboWorkingRow(name: "Transaction fees", how: "\(f.money(result.entryEV)) × \(f.feePct(fee))", value: result.fees))
+        }
+        entry.append(LboWorkingRow(
+            name: "Sponsor equity invested",
+            how: fee != 0
+                ? "\(f.money(result.entryEV)) + \(f.money(result.fees)) − \(f.money(result.initialDebt))"
+                : "\(f.money(result.entryEV)) − \(f.money(result.initialDebt))",
+            value: result.entryEquity
+        ))
+        var exit: [LboWorkingRow] = [
+            LboWorkingRow(name: "Debt repaid", how: "\(f.money(result.initialDebt)) × \(f.pct(c.repaymentPercent))", value: result.debtRepaid),
+            LboWorkingRow(name: "Remaining debt", how: "\(f.money(result.initialDebt)) − \(f.money(result.debtRepaid))", value: result.exitDebt),
+        ]
+        if let g = c.growthPercent, g != 0 {
+            exit.append(LboWorkingRow(name: "Exit EBITDA", how: "\(f.money(c.ebitda)) × \(f.fixed(1 + g / 100, 2))^\(c.years)", value: result.exitEbitda))
+        }
+        exit.append(LboWorkingRow(name: "Exit enterprise value", how: "\(f.money(result.exitEbitda)) × \(f.multiple(c.exitMultiple))", value: result.exitEV))
+        exit.append(LboWorkingRow(name: "Sponsor equity at exit", how: "\(f.money(result.exitEV)) − \(f.money(result.exitDebt))", value: result.exitEquity))
+
+        let columns = compact || large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 24))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 32))
+        let exponent = Text(verbatim: "1/\(c.years)").font(TextStyle.caption.font).baselineOffset(6)
+        return VStack(alignment: .leading, spacing: 0) {
+            columns {
+                LboWorkings(title: "Entry capital structure", rows: entry, note: nil)
+                LboWorkings(title: "Exit and returns", rows: exit,
+                            note: "Debt repayment reduces exit debt; it is not added again as cash.")
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Text("MOIC: \(Text(verbatim: f.moic(result.moic)).fontWeight(.semibold).foregroundStyle(.inkStrong))   \(Text(verbatim: "\(f.money(result.exitEquity)) ÷ \(f.money(result.entryEquity))").foregroundStyle(.muted))")
+                Text("Annual IRR: \(Text(verbatim: f.pct(result.irrPercent, 2)).fontWeight(.semibold).foregroundStyle(.inkStrong))   \(Text("\(Text(verbatim: "[(\(f.upTo(result.moic, 4)))"))\(exponent)\(Text(verbatim: " − 1] × 100%"))").foregroundStyle(.muted))")
+                    .accessibilityLabel(Text(verbatim: "Annual IRR: \(f.pct(result.irrPercent, 2)). \(f.upTo(result.moic, 4)) to the power of 1 over \(c.years), minus 1, times 100%"))
+                Text(verbatim: PaperLboFormat.assumptions(c))
+                    .foregroundStyle(.muted)
+            }
+            .textStyle(.body)
+            .monospacedDigit()
+            .foregroundStyle(.cardBody)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 24)
+            .padding(.bottom, 8)
+        }
+    }
+}
+
+private struct LboFigure: View {
+    let label: String
+    let value: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: label)
+                .textStyle(.label)
+                .foregroundStyle(.muted)
+            Text(verbatim: value)
+                .textStyle(.headline)
+                .monospacedDigit()
+                .foregroundStyle(.inkStrong)
+                .contentTransition(.numericText())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct LboGrade: View {
+    let ok: Bool
+    let label: String
+    let review: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: label)
+                .monospacedDigit()
+                .foregroundStyle(.muted)
+            Text(verbatim: ok ? "Within range" : review)
+                .fontWeight(.semibold)
+                .foregroundStyle(.inkStrong)
+        }
+        .textStyle(.body)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(.page, in: UnevenRoundedRectangle(bottomTrailingRadius: 8, topTrailingRadius: 8))
+        .overlay(alignment: .leading) {
+            Rectangle().fill(ok ? Color.brand : Color.weak).frame(width: 2)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct LboWorkingRow {
+    let name: String
+    let how: String
+    let value: Double
+}
+
+private struct LboWorkings: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let title: String
+    let rows: [LboWorkingRow]
+    let note: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: title)
+                .textStyle(.title)
+                .foregroundStyle(.inkStrong)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 8)
+            ForEach(rows.indices, id: \.self) { i in
+                row(rows[i], last: i == rows.count - 1)
+                if i < rows.count - 1 { LboHairline() }
+            }
+            if let note {
+                Text(verbatim: note)
+                    .textStyle(.body)
+                    .foregroundStyle(.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func row(_ r: LboWorkingRow, last: Bool) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 16))
+        return layout {
+            Text("\(Text(verbatim: r.name).fontWeight(last ? .semibold : .regular).foregroundStyle(last ? Color.inkStrong : Color.cardBody)) \(Text(verbatim: "(\(r.how))").foregroundStyle(.muted))")
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: typeSize.isAccessibilitySize ? nil : CGFloat.infinity, alignment: .leading)
+            Text(verbatim: PaperLboFormat.money(r.value))
+                .fontWeight(.semibold)
+                .foregroundStyle(.inkStrong)
+        }
+        .textStyle(.body)
+        .monospacedDigit()
+        .padding(.vertical, 10)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// MOIC and IRR as the exit multiple and the debt repaid move around the case; pick a cell to read it.
+private struct LboSensitivityView: View {
+    let c: PaperLbo.LboCase
+    private let sensitivity: PaperLbo.Sensitivity
+    @State private var picked: Pick?
+    @State private var open = false
+
+    private struct Pick: Equatable {
+        let exitMultiple: Double
+        let repaymentPercent: Double
+    }
+
+    init(c: PaperLbo.LboCase) {
+        self.c = c
+        sensitivity = PaperLbo.lboSensitivity(c)
+    }
+
+    private var selected: PaperLbo.SensitivityCell {
+        let cells = sensitivity.rows.flatMap(\.cells)
+        let match = cells.first { x in
+            if let picked { return x.exitMultiple == picked.exitMultiple && x.repaymentPercent == picked.repaymentPercent }
+            return x.base
+        }
+        return match ?? cells[4]
+    }
+
+    private func reading(_ r: PaperLbo.LboResult?) -> String {
+        guard let r else { return "Outside this model" }
+        return "\(PaperLboFormat.moic(r.moic)) MOIC · \(PaperLboFormat.pct(r.irrPercent, 2)) Annual IRR"
+    }
+
+    var body: some View {
+        let f = PaperLboFormat.self
+        LboDisclosure(title: "See returns sensitivity", isExpanded: $open, closingRule: false) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(verbatim: ((c.growthPercent ?? 0) != 0
+                    ? "EBITDA grows \(f.pct(c.growthPercent ?? 0)) a year over the \(c.years)-year hold."
+                    : "EBITDA stays at \(f.money(c.ebitda)) over the \(c.years)-year hold.")
+                    + " Only the exit multiple and debt repayment vary.")
+                    .textStyle(.body)
+                    .foregroundStyle(.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                ScrollView(.horizontal) {
+                    grid
+                        .padding(4)
+                }
+                .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.cardBorder))
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(Text(verbatim: "Returns sensitivity"))
+                .accessibilityHint(Text(verbatim: "MOIC and annual IRR by exit multiple and repayment of initial debt"))
+
+                status
+            }
+            .padding(.bottom, 8)
+        }
+    }
+
+    private var grid: some View {
+        let f = PaperLboFormat.self
+        let sel = selected
+        return Grid(alignment: .center, horizontalSpacing: 4, verticalSpacing: 4) {
+            // Modifiers go on the cells: a modified GridRow stops being a row of columns.
+            GridRow {
+                Text(verbatim: "Debt repaid / Exit multiple")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 120, alignment: .leading)
+                    .padding(.vertical, 8)
+                    .gridColumnAlignment(.leading)
+                    .accessibilityHidden(true)
+                ForEach(sensitivity.exits, id: \.self) { m in
+                    Text("\(Text(verbatim: "\(f.multiple(m)) exit").fontWeight(.semibold).foregroundStyle(.inkStrong))\(Text(verbatim: m == c.exitMultiple ? " (base)" : "").foregroundStyle(.muted))")
+                        .padding(.vertical, 8)
+                        .accessibilityHidden(true)
+                }
+            }
+            ForEach(sensitivity.rows, id: \.repaymentPercent) { r in
+                Rectangle().fill(.cardBorder).frame(height: 1).gridCellUnsizedAxes(.horizontal)
+                GridRow {
+                    Text("\(Text(verbatim: "\(f.pct(r.repaymentPercent)) repaid").fontWeight(.semibold).foregroundStyle(.inkStrong))\(Text(verbatim: r.repaymentPercent == c.repaymentPercent ? " (base)" : "").foregroundStyle(.muted))")
+                        .frame(maxWidth: 120, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityHidden(true)
+                    ForEach(r.cells, id: \.exitMultiple) { x in
+                        cell(x, selected: x == sel)
+                    }
+                }
+            }
+        }
+        .textStyle(.label)
+        .monospacedDigit()
+        .sensoryFeedback(.selection, trigger: picked)
+    }
+
+    private func cell(_ x: PaperLbo.SensitivityCell, selected: Bool) -> some View {
+        let f = PaperLboFormat.self
+        return Button {
+            picked = Pick(exitMultiple: x.exitMultiple, repaymentPercent: x.repaymentPercent)
+        } label: {
+            VStack(spacing: 2) {
+                if let r = x.result {
+                    Text(verbatim: f.moic(r.moic))
+                        .textStyle(.title)
+                        .foregroundStyle(.inkStrong)
+                    Text(verbatim: "\(f.pct(r.irrPercent, 2)) IRR")
+                    if x.base {
+                        Text(verbatim: "Base case").fontWeight(.semibold)
+                    }
+                } else {
+                    Text(verbatim: "Outside this model")
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .foregroundStyle(selected ? Color.inkStrong : Color.muted)
+            .padding(.horizontal, 8)
+            .frame(minWidth: 96, minHeight: 72)
+            .background(selected ? Color.brandSoft : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+            .overlay {
+                if selected { RoundedRectangle(cornerRadius: 8).strokeBorder(.brand, lineWidth: 1.5) }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+        .disabled(x.result == nil)
+        .opacity(x.result == nil ? 0.5 : 1)
+        .lboPointerHover()
+        .accessibilityLabel(Text(verbatim: "Exit \(f.multiple(x.exitMultiple)), \(f.pct(x.repaymentPercent)) repaid: \(reading(x.result))\(x.base ? ", base case" : "")"))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var status: some View {
+        let f = PaperLboFormat.self
+        let sel = selected
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) { statusText(sel); Spacer(minLength: 0); resetButton(sel) }
+            VStack(alignment: .leading, spacing: 8) { statusText(sel); resetButton(sel) }
+        }
+        .frame(minHeight: 44)
+        // The web's polite live region: the picked cell's reading is spoken once it changes.
+        .onChange(of: picked) {
+            let now = selected
+            if !now.base, now.result != nil {
+                AccessibilityNotification.Announcement("Exit \(f.multiple(now.exitMultiple)), \(f.pct(now.repaymentPercent)) repaid: \(reading(now.result))").post()
+            }
+        }
+    }
+
+    @ViewBuilder private func statusText(_ sel: PaperLbo.SensitivityCell) -> some View {
+        let f = PaperLboFormat.self
+        if !sel.base, sel.result != nil {
+            Text("Exit \(f.multiple(sel.exitMultiple)), \(f.pct(sel.repaymentPercent)) repaid: \(Text(verbatim: reading(sel.result)).fontWeight(.semibold).foregroundStyle(.inkStrong))")
+                .textStyle(.body)
+                .foregroundStyle(.cardBody)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder private func resetButton(_ sel: PaperLbo.SensitivityCell) -> some View {
+        if !sel.base {
+            Button { picked = nil } label: { Text(verbatim: "Reset to base case") }
+                .buttonStyle(.secondary)
+        }
+    }
+}
+
+/// The web's `<details>`: a 48 pt row with a hairline above (and below, for the form's one) that
+/// opens its content with the disclosure motion.
+private struct LboDisclosure<Content: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let title: String
+    @Binding var isExpanded: Bool
+    let closingRule: Bool
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            LboHairline()
+            Button {
+                withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { isExpanded.toggle() }
+            } label: {
+                HStack(spacing: 8) {
+                    Text(verbatim: title)
+                        .textStyle(.title)
+                        .foregroundStyle(.inkStrong)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.down")
+                        .font(TextStyle.label.font)
+                        .foregroundStyle(.iconMuted)
+                        .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .lboPointerHover()
+            .accessibilityValue(Text(verbatim: isExpanded ? "Expanded" : "Collapsed"))
+            .accessibilityAddTraits(.isHeader)
+            if isExpanded {
+                content
+                    .padding(.top, 4)
+                    .transition(Motion.transition(reduceMotion: reduceMotion))
+            }
+            if closingRule { LboHairline() }
+        }
+    }
+}
+
+private struct LboHairline: View {
+    var body: some View {
+        Rectangle().fill(.cardBorder).frame(height: 1).accessibilityHidden(true)
+    }
+}
+
+/// Pauses the timer when the app leaves the foreground, or on the Mac when its window stops being
+/// the active one (the web's blur and visibilitychange).
+private struct LboPausesInBackground: ViewModifier {
+    @Environment(\.scenePhase) private var scenePhase
+    #if os(macOS)
+    @Environment(\.appearsActive) private var appearsActive
+    #endif
+    let pause: @MainActor () -> Void
+
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content
+            .onChange(of: scenePhase) { _, phase in if phase != .active { pause() } }
+            .onChange(of: appearsActive) { _, active in if !active { pause() } }
+        #else
+        content
+            .onChange(of: scenePhase) { _, phase in if phase != .active { pause() } }
+        #endif
+    }
+}
+
+private extension View {
+    /// An inline notice: hairline-bordered, full width.
+    func lboNotice() -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.cardBorder))
+    }
+
+    /// The pointer highlight on iPad; the Mac shows none for plain rows.
+    @ViewBuilder func lboPointerHover() -> some View {
+        #if os(iOS)
+        hoverEffect(.highlight)
+        #else
+        self
+        #endif
+    }
+}
+
+#Preview {
+    PaperLboView()
+}

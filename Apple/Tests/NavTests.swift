@@ -1,0 +1,29 @@
+import Foundation
+import Testing
+@testable import WSPPrep
+
+/// The destinations match src/data/nav.ts `PAGES`: same ids, order, labels and blurbs.
+struct NavTests {
+    @Test func pagesMatchTheWeb() throws {
+        let ts = try String(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../src/data/nav.ts"), encoding: .utf8)
+        let web = ts.matches(of: /id: '([a-z-]+)',\s*label: '([^']+)',\s*icon: \w+,\s*blurb:\s*(?:'([^']*)'|"([^"]*)")/).map {
+            (id: String($0.1), label: String($0.2), blurb: String($0.3 ?? $0.4 ?? ""))
+        }
+        #expect(web.count == 6)
+        #expect(Page.allCases.map(\.rawValue) == web.map(\.id))
+        #expect(Page.allCases.map(\.label) == web.map(\.label))
+        #expect(Page.allCases.map(\.blurb) == web.map(\.blurb))
+    }
+
+    @Test func tabsAndAvailablePages() {
+        #expect(Page.allCases.filter(\.isTab) == [.progress, .questions, .coach])
+        #expect(Page.available == [.progress, .questions, .coach])
+    }
+
+    /// The web's isAIPage and Paper LBO grouping: these screens keep their destination current.
+    @Test func routesKeepTheirDestinationCurrent() {
+        let coach: [Route] = [.chat(thread: nil), .studyLibrary(topic: nil, status: nil, q: ""), .studySession(lesson: "x"), .mockHome, .mockSetup(), .mock(id: "x")]
+        #expect(coach.allSatisfy { $0.page == .coach })
+        #expect(Route.paperLbo.page == .questions)
+    }
+}
