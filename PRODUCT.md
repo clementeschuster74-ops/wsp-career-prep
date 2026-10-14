@@ -4,7 +4,7 @@
 
 ## Platform
 
-web
+web; Apple (iPhone, iPad and Mac native app)
 
 ## Users
 
