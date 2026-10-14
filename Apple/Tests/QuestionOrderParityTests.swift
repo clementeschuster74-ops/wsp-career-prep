@@ -58,6 +58,14 @@ struct QuestionOrderParityTests {
         }
     }
 
+    /// No questions in, none out, for every sort (the web's `[...[]].sort(…)`).
+    @Test func emptyInputStaysEmpty() async throws {
+        let f = try await Self.fixture()
+        for sort in QuestionMeta.SortId.allCases {
+            #expect(QuestionOrder.orderQuestions([], sort, f.catalog.roles[0], "focused", [:], f.topicOf, in: f.catalog).isEmpty)
+        }
+    }
+
     /// questionOrder.test.ts: every role, query, filter and sort keeps the frozen comparator's order,
     /// ties, own questions and unscored placement, and the web's own order of the same results.
     @Test func searchAndFilterResultsKeepTheirOrder() async throws {
