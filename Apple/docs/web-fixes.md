@@ -24,3 +24,25 @@ taken for a new student with no progress, so a shot shows the screen, not always
 Not listed: buttons, selects and inputs that the web's touch rule (`src/index.css:2251-2262`)
 already makes 44 px at 700 px and below and on any touch screen. Native follows that rule: 44 pt
 on iPhone and iPad, the web's own size on the Mac.
+
+## Navigation changes
+
+clemente (2026-10-15): "The idea is to have the web app as a mobile app, that means that the
+features should be the same. However, if the navigation is different because Apple iOS guide and
+it improves the flow of the app you should do that." So the features are the web's, and where
+Apple's guidelines call for a different way to move through them, the native app takes it. Every
+web feature stays reachable. Each change is listed here and in its screen file's header.
+
+| Where | On the web | In the native app | Why it flows better | Native file |
+| --- | --- | --- | --- | --- |
+| iPhone, whole app | A top bar with a menu button; the sidebar slides in over the page | A bottom tab bar: Progress, Questions, AI Coach, Search, More | The destinations are one tap away within thumb reach, as in every iPhone app (HIG tab bars) | Apple/Platform/AppShell.swift |
+| iPhone, Search | The ⌘K search dialog over the page, opened from the menu | Its own tab, with Pinned and History under the field | Search is a destination on iOS (the tab bar's search tab); the chats it finds are listed there too | Apple/Features/Search/SearchView.swift |
+| iPhone, Resume Builder, Networking, Books | Rows in the slide-in menu | Rows at the top of the More tab, then the profile and settings | Five tabs at most; the rest goes under More, as iOS does | Apple/Platform/AppShell.swift |
+| iPhone, More | Closing the menu forgets the page | More reopens on the page left open; tapping More again returns to its list | Tabs keep their place on iOS, and a second tap goes back to the top | Apple/Platform/AppShell.swift |
+| iPhone, AI Coach pages | The in-page breadcrumb ("AI Coach / Chat") | The navigation bar: Back and the page title, with swipe back | The system back button and edge swipe are how iPhone users go back | Apple/Shared/Components/Breadcrumb.swift |
+| iPhone, New conversation | In the phone top bar on AI Coach pages | A toolbar button on every AI Coach screen | The same place, in the system's bar | Apple/Platform/AppShell.swift |
+| iPhone, Paper LBO | A tab that swaps the page below the tabs | Pushed as its own screen from the tab, with Back to the list | A tool with its own steps reads as a screen; Back returns to the list where it was | Apple/Features/Questions/QuestionBankView.swift |
+| iPhone, Filters, Contents, dialogs | Menus and dialogs over the page | Sheets with detents; a sheet's actions sit in its toolbar | Sheets are iOS's way to show a task over a page and dismiss it with a swipe (owner questions 8 and 10) | Apple/Features/Questions/ |
+| iPhone, Progress order | The 13-week practice grid comes first | Recommended next step and This week come first, then the grid (reviewer card, pending clemente) | The primary action sits on the first screen, not under the tab bar | Apple/Features/Progress/ReportCardView.swift |
+| Placement test, Retake | Opens the start page over the results; Back shows the results again | The start page replaces the results; Back goes to Progress (owner question 32) | No second copy of the test waits under the new one | Apple/Features/Progress/PlacementTestView.swift |
+

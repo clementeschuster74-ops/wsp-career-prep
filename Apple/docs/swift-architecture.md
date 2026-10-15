@@ -160,10 +160,30 @@ across windows.
     workspace in the default browser); Books is the web's placeholder ("No books loaded").
     A control that can't work natively is left out and listed as an owner question, never faked.
     The Demo flask and Live voice stay deferred.
-- Inside the shell every screen keeps the web's functions and visual identity (section 7). Where
-  a FEATURES.md row's native column swaps a web on-screen component for a system one (segmented
-  picker for the web's tabs, a Menu picker for its chips, ContentUnavailableView for its empty
-  state), section 7 wins: build the web's component, and report the row.
+- **Native chrome, web content** (owner, 2026-10-15: clemente chose "Native controls", the
+  senior review's recommendation). The system owns the
+  frame around the app, in Liquid Glass: the tab bar (minimized on scroll; hidden on focus
+  screens: the question page, the drill, a study session, mock setup and interview), navigation
+  bars, back buttons and toolbars, sheets (detents on iPhone, popovers on iPad and the Mac),
+  confirmations as system alerts with the web's copy, menus, pickers and other form controls
+  (selects, the role and depth choices, dates, text fields, with the web's labels), search
+  fields, and empty and not-connected states (`ContentUnavailableView` with the web's icon, copy
+  and button). On the Mac the sidebar runs the window's full height under the window controls.
+  Everything that carries the student's information or the brand stays the web's component, in
+  its colors and copy (section 7): the question card, question rows and study marks, chips, the
+  underline tabs, the Chat/Study switch, the practice grid, meters and panels, pill buttons, the
+  composer and messages. Liquid Glass is for chrome only, never cards or panels (the web's
+  Flat-At-Rest rule). Motion stays calm: Motion.swift's zero-bounce springs, symbols that swap or
+  draw in and never bounce (the web's motion "never decorates, bounces, overshoots or loops").
+  No gesture is the only way to do something.
+- **Navigation may follow Apple's guidelines** (owner, 2026-10-15: "if the navigation is
+  different because Apple iOS guide and it improves the flow of the app you should do that").
+  The features are the web's: every function, piece of content and state, nothing dropped or
+  added. How the student moves between them (push or sheet, where an action lives, back behavior,
+  tab bar or toolbar or inline, how a flow starts and ends) may differ where the HIG calls for it
+  and it flows better. Each change goes in the screen file's header and in the "Navigation
+  changes" table of `docs/web-fixes.md`, and every web feature stays reachable. The HIG's system
+  features (widgets, quick actions, Spotlight, Shortcuts, activity views) are not built.
 
 ## 5. Networking (the gateway)
 
@@ -210,7 +230,8 @@ you need in your report. Live voice (GPT-Live) is deferred.
   swipe actions, context menus, pull to refresh, full-width screens, the keyboard) and how
   information is laid out per device (next bullet), the way Instagram's app differs from its
   website; the screen's own components (the web's tabs with
-  their underline, chips, buttons, rows, cards, empty states) stay the web's. Never "improve" on
+  their underline, chips, buttons, rows, cards) stay the web's, and the chrome, form controls,
+  dialogs and empty states are the system's (section 4, "Native chrome, web content"). Never "improve" on
   the web on your own initiative. Two exceptions only: genuine breakage (next bullet) and
   something that genuinely can't work natively, which gets the closest match and goes in your
   report as a question for the owner. Icons: the web's Lucide or Phosphor glyph, or the closest SF Symbol at the same size and stroke weight. Decisions the
