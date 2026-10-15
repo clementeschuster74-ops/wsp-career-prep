@@ -939,8 +939,8 @@ struct QuestionBankView: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
             if !view.q.isEmpty {
                 Button { setQuery("") } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.body)
+                    // The web's plain X, 14 px at a 2 stroke (ListSearch.tsx:33).
+                    MetaSymbol("xmark", size: 14, weight: .medium)
                         .foregroundStyle(.searchIcon)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())

@@ -478,10 +478,10 @@ private struct RowAnswer: View {
         StarMark(on: on).foregroundStyle(.ink)
     }
 
-    /// lucide ChevronRight at a 1.75 stroke.
+    /// lucide ChevronRight at a 1.75 stroke (regular).
     static var open: some View {
         Image(systemName: "chevron.right")
-            .fontWeight(.medium)
+            .fontWeight(.regular)
             .foregroundStyle(.iconMuted)
     }
 }

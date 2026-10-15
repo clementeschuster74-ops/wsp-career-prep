@@ -1124,7 +1124,8 @@ private struct QuestionCard: View {
             Label {
                 Text(verbatim: revealed ? "Hide answer" : "Reveal answer")
             } icon: {
-                Image(systemName: revealed ? "eye.slash" : "eye")
+                // Eye and EyeOff, 18 px at a 2 stroke.
+                MetaSymbol(revealed ? "eye.slash" : "eye", size: 18, weight: .medium)
                     .contentTransition(.symbolEffect(.replace))
             }
             // One weight either way: the fill shows the change, and the label never widens.
@@ -1196,7 +1197,8 @@ private struct QuestionCard: View {
         } label: {
             Label("More actions", systemImage: "ellipsis")
                 .labelStyle(.iconOnly)
-                .font(.system(size: 22, weight: .medium))
+                // The web's 28 px Ellipsis at a 1.75 stroke, sized as MetaSymbol maps a web box.
+                .font(.system(size: 24, weight: .regular))
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
@@ -1345,11 +1347,9 @@ private struct StepButton: View {
         return kind == .back ? "Back to the previous question: \(target.q)" : "Next question: \(target.q)"
     }
 
+    /// ArrowLeft and ArrowRight, 16 px at a 2 stroke.
     private func arrow(_ name: String) -> some View {
-        Image(systemName: name)
-            .fontWeight(.semibold)
-            .imageScale(.small)
-            .accessibilityHidden(true)
+        MetaSymbol(name, size: 16, weight: .medium)
     }
 }
 
@@ -1685,7 +1685,14 @@ private struct ContentsPanel: View {
                 .scrollDismissesKeyboard(.interactively)
                 .overlay {
                     if items.isEmpty {
-                        ContentUnavailableView(empty, systemImage: starredOnly && q.isEmpty ? "star" : "magnifyingglass")
+                        // Text only, as the web's (QuestionDetail.tsx:1058-1065).
+                        ContentUnavailableView {
+                            EmptyView()
+                        } description: {
+                            Text(verbatim: empty)
+                                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                                .foregroundStyle(.cardBody)
+                        }
                     }
                 }
                 .onAppear { scroller.scrollTo(walk.open.id, anchor: .center) }
