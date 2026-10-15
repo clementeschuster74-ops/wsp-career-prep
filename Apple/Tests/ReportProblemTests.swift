@@ -58,7 +58,8 @@ struct ReportProblemTests {
             #expect(request.value(forHTTPHeaderField: "Accept") == "application/json")
             #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
 
-            let body = try #require(JSONSerialization.jsonObject(with: try #require(request.httpBody)) as? [String: Any])
+            let data = try #require(request.httpBody)
+            let body = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
             #expect(body["protocolVersion"] as? Int == 1)
             let report = try #require(body["report"] as? [String: Any])
             #expect(report["targetType"] as? String == "question")
