@@ -20,8 +20,8 @@ import SwiftUI
 /// End move the selection, as on the web. The heading and card are DashboardView's shared Panel.
 /// At accessibility text sizes the heading, its note and the week line wrap; the scale and axis
 /// labels stay 11 pt, tied to the plot's geometry. On the Mac a click focuses the chart so the
-/// arrow keys carry on from it; the focus ring shows only for keyboard focus, as the web's
-/// `:focus-visible` does.
+/// arrow keys carry on from it; the system's focus ring goes around the chart, and the week line
+/// and the mark under the shown week say which week the keys are on.
 ///
 /// Native touches: Swift Charts (`BarMark`, `RuleMark`, `chartXSelection`), so VoiceOver reads each
 /// bar by the web's `aria-label` and offers Audio Graphs through the chart descriptor; one
@@ -145,12 +145,9 @@ private struct ScoreTrendChart: View {
     /// The week a tap last picked: the haptic's trigger.
     @State private var tapped: Int?
     @State private var grown = false
-    /// The plot's frame in the chart's own space, for hover and the focus ring.
+    /// The plot's frame in the chart's own space, for hover.
     @State private var plot: CGRect = .zero
     @FocusState private var focused: Bool
-    /// The web's `:focus-visible`: the ring shows for keyboard focus, not after a click.
-    @State private var keyboardFocus = false
-    @State private var clickFocus = false
 
     private static let gap: CGFloat = 4
     nonisolated private static let space = "scoreTrend"
@@ -243,16 +240,6 @@ private struct ScoreTrendChart: View {
             area
                 .frame(height: ScoreTrendRules.PLOT)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { plot = $0 }
-                .overlay(alignment: .topLeading) {
-                    if focused && keyboardFocus && plot.width > 0 {
-                        RoundedRectangle(cornerRadius: 8)
-                            .strokeBorder(.focus, lineWidth: 2)
-                            .frame(width: columnWidth + 8, height: ScoreTrendRules.PLOT + 8)
-                            .offset(x: CGFloat(selected) * step + Self.gap / 2 - 4, y: -4)
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                    }
-                }
         }
         .animation(Motion.resolved(Motion.morph, reduceMotion: reduceMotion), value: weeks)
         .animation(reduceMotion ? nil : Motion.reveal, value: shown)
@@ -276,7 +263,6 @@ private struct ScoreTrendChart: View {
             }
         }
         .focusable()
-        .focusEffectDisabled()
         .focused($focused)
         .onKeyPress(keys: [.leftArrow, .rightArrow, .home, .end]) { press in
             let name: String = switch press.key {
@@ -286,15 +272,12 @@ private struct ScoreTrendChart: View {
             default: "End"
             }
             guard let to = ScoreTrendRules.target(name, from: selected) else { return .ignored }
-            keyboardFocus = true
             move(to)
             return .handled
         }
         // Focus arriving shows the selected week, as the web's button focus does.
         .onChange(of: focused) { _, now in
             if now { shown = selected }
-            keyboardFocus = now && !clickFocus
-            clickFocus = false
         }
         .accessibilityChartDescriptor(ScoreTrendDescriptor(weeks: weeks))
     }
@@ -309,13 +292,8 @@ private struct ScoreTrendChart: View {
         move(i)
         tapped = i
         #if os(macOS)
-        // A click focuses the chart, so the arrow keys carry on from it (the web's click), without
-        // the keyboard ring.
-        keyboardFocus = false
-        if !focused {
-            clickFocus = true
-            focused = true
-        }
+        // A click focuses the chart, so the arrow keys carry on from it (the web's click).
+        focused = true
         #endif
     }
 }
