@@ -13,9 +13,7 @@ import SwiftUI
 struct EmptyState<Icon: View, Detail: View, Actions: View>: View {
     let title: String
     let message: String?
-    /// The title's style where the web uses a page heading (`.headline`, the not-connected pages'
-    /// 28 pt); nil is the web's 22 pt empty-state title.
-    let titleStyle: TextStyle?
+    let titleStyle: EmptyStateTitle
     let icon: Icon
     let detail: Detail
     let actions: Actions
@@ -23,7 +21,7 @@ struct EmptyState<Icon: View, Detail: View, Actions: View>: View {
     init(
         _ title: String,
         message: String? = nil,
-        titleStyle: TextStyle? = nil,
+        titleStyle: EmptyStateTitle = .list,
         @ViewBuilder icon: () -> Icon,
         @ViewBuilder detail: () -> Detail = { EmptyView() },
         @ViewBuilder actions: () -> Actions = { EmptyView() }
@@ -47,9 +45,9 @@ struct EmptyState<Icon: View, Detail: View, Actions: View>: View {
         ContentUnavailableView {
             Label {
                 Text(title)
-                    .font(titleStyle?.font ?? .inter(.semibold, size: 22, relativeTo: .title2))
-                    .tracking(titleStyle?.tracking ?? -0.015 * 22)
-                    .foregroundStyle(.ink)
+                    .font(titleStyle.font)
+                    .tracking(titleStyle.tracking)
+                    .foregroundStyle(titleStyle.color)
                     .accessibilityAddTraits(.isHeader)
             } icon: {
                 icon.accessibilityHidden(true)
@@ -71,4 +69,28 @@ struct EmptyState<Icon: View, Detail: View, Actions: View>: View {
         }
         .multilineTextAlignment(.center)
     }
+}
+
+/// The web's three empty-state titles.
+enum EmptyStateTitle {
+    /// A list with nothing in it: 22 pt semibold Ink.
+    case list
+    /// A page that can't open: the web's `text-2xl font-semibold` (24 pt) Ink, as the Coach and
+    /// Resume Builder's not-connected and opening states (CoachWorkspace.tsx:115,
+    /// ResumeBuilder.tsx:146).
+    case page
+    /// The placeholder page's line: `text-sm font-medium` (14 pt) Ink Strong, as Books
+    /// (PlaceholderPage.tsx:23).
+    case placeholder
+
+    var font: Font {
+        switch self {
+        case .list: .inter(.semibold, size: 22, relativeTo: .title2)
+        case .page: .inter(.semibold, size: 24, relativeTo: .title2)
+        case .placeholder: .inter(.medium, size: 14, relativeTo: .body)
+        }
+    }
+
+    var tracking: CGFloat { self == .list ? -0.015 * 22 : 0 }
+    var color: Color { self == .placeholder ? .inkStrong : .ink }
 }
