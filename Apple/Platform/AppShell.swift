@@ -631,7 +631,9 @@ private struct CompactShell: View {
             Tab(value: ShellRules.CompactTab.explore) {
                 exploreStack
             } label: {
-                Label("Explore", systemImage: "safari")
+                // The web's phone menu button (Lucide Menu), where Explore's pages live on the web
+                // (clemente, 2026-10-15).
+                Label { Text("Explore") } icon: { Image(icon: "lucide.menu") }
                     .environment(\.symbolVariants, .none)
             }
             // Declared last, so it sits at the trailing end whatever iOS pins.
