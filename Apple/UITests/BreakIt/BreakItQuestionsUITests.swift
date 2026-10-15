@@ -81,11 +81,12 @@ final class BreakItQuestionsUITests: XCTestCase {
         let direct = control(app, names)
         if direct.waitForExistence(timeout: 3) { direct.hit(); return }
         // The menu picker (320 pt, accessibility sizes): open it through its current value.
-        // iOS 26's menu button is named by the Picker ("Questions") and shows the tab as its value.
+        // iOS 26's menu button shows the tab as its label or value. Not `label == 'Questions'`: that is
+        // also the tab bar's Questions tab.
         let all = ["Your list", "All questions", "My questions", "Sets", "Paper LBO"]
         let kinds = types([.button, .menuButton, .popUpButton])
         let menu = app.descendants(matching: .any).matching(NSPredicate(
-            format: "elementType IN %@ AND (label IN %@ OR value IN %@ OR label == 'Questions')", kinds, all, all
+            format: "elementType IN %@ AND (label IN %@ OR value IN %@)", kinds, all, all
         )).firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 5), "No view tabs found.")
         menu.hit()

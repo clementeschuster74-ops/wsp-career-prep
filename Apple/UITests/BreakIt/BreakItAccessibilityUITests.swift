@@ -156,7 +156,8 @@ final class BreakItAccessibilityLabelsUITests: XCTestCase {
         openQuestions(app)
         XCTAssertFalse(app.segmentedControls.firstMatch.waitForExistence(timeout: 5), "the view tabs are segments on iPhone; clemente chose the menu")
         let all = ["Your list", "All questions", "My questions", "Sets", "Paper LBO"]
-        let menu = app.buttons.matching(NSPredicate(format: "label IN %@ OR value IN %@ OR label == 'Questions'", all, all)).firstMatch
+        // Not `label == 'Questions'`: that is also the tab bar's Questions tab.
+        let menu = app.buttons.matching(NSPredicate(format: "label IN %@ OR value IN %@", all, all)).firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 15), "no view menu on the Questions page")
         menu.tap()
         XCTAssertTrue(app.buttons["All questions"].waitForExistence(timeout: 5), "the menu does not read \"All questions\"")
