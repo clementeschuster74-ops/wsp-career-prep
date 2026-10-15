@@ -49,8 +49,9 @@ enum TextStyle: CaseIterable {
 
 extension Font {
     /// Inter at the web's size and weight, scaling with Dynamic Type like `style`. Prefer a
-    /// `TextStyle` (`.textStyle(_:)`); this is for the web's other sizes.
-    static func inter(_ weight: TextStyle.Weight, size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+    /// `TextStyle` (`.textStyle(_:)`); this is for the web's other sizes. (Inside `Font`,
+    /// `TextStyle` is SwiftUI's own, hence the module name.)
+    static func inter(_ weight: WSPPrep.TextStyle.Weight, size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
         .custom(weight.postScriptName, size: size, relativeTo: style)
     }
 }
