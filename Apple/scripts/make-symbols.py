@@ -32,7 +32,8 @@ LUCIDE = [
 ]
 PHOSPHOR = {
     "Bridge": "bridge", "Calculator": "calculator", "CoinVertical": "coin-vertical", "Coins": "coins",
-    "Factory": "factory", "RocketLaunch": "rocket-launch", "Scales": "scales", "Strategy": "strategy",
+    "Factory": "factory", "Handshake": "handshake", "RocketLaunch": "rocket-launch", "Scales": "scales",
+    "Strategy": "strategy",
 }
 WEIGHTS = ["Ultralight", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"]
 STROKES = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3]
