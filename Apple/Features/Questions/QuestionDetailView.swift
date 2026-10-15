@@ -1127,7 +1127,8 @@ private struct QuestionCard: View {
                 Image(systemName: revealed ? "eye.slash" : "eye")
                     .contentTransition(.symbolEffect(.replace))
             }
-            .font(.inter(revealed ? .medium : .semibold, size: 14.5, relativeTo: .subheadline))
+            // One weight either way: the fill shows the change, and the label never widens.
+            .font(.inter(.semibold, size: 14.5, relativeTo: .subheadline))
             .frame(maxWidth: !regular && !revealed ? .infinity : nil)
         }
         .studyPill(prominent: !revealed)
@@ -1331,7 +1332,9 @@ private struct StepButton: View {
                 Text(verbatim: kind == .back ? "Back" : "Next")
                 if kind == .next { arrow("arrow.right") }
             }
-            .font(.inter(primary ? .semibold : .medium, size: 14, relativeTo: .subheadline))
+            // One weight either way: the fill shows the main action, so Next never widens and
+            // "n of N" stays put in the iPhone bottom bar.
+            .font(.inter(.medium, size: 14, relativeTo: .subheadline))
         }
         .disabled(target == nil)
         .accessibilityLabel(Text(verbatim: label))
@@ -1354,6 +1357,8 @@ extension View {
     /// The card's Reveal and Back / Next: a system filled capsule, Bankers' Green when it is the
     /// step to take (Reveal answer, Next once the answer shows), otherwise the web's quiet Row Tint
     /// pill. One style that changes only its tint, so a button keeps keyboard focus as it flips.
+    /// Not `.pillButton(prominent ? .brand : .secondary)`: switching its kind swaps the button for
+    /// another (focus is lost) and its label's weight (the label widens as it flips).
     fileprivate func studyPill(prominent: Bool) -> some View {
         buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
@@ -1759,7 +1764,7 @@ private struct ContentsPanel: View {
         #if os(iOS)
         .controlSize(.large)
         #endif
-        .font(.inter(starredOnly ? .medium : .regular, size: 12.5, relativeTo: .footnote))
+        .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
         .tint(starredOnly ? Color.star : Color.ink)
         .fixedSize()
     }
