@@ -356,8 +356,10 @@ struct LessonCard<Icon: View>: View {
 }
 
 /// The web's LessonIcon: the session's Phosphor duotone glyph, ink outline over a solid fill in the
-/// section row's color (`.icon-duotone`), in a 47 pt box. SF Symbols stand in: the outline symbol in
-/// Ink Strong over its `.fill` twin in the row color; a symbol without a fill twin is outline only.
+/// section row's color (`.icon-duotone`), in a 47 pt box: the outline in Ink Strong over its `.fill`
+/// twin in the row color, a glyph without a fill twin outline only. Where no SF Symbol has the
+/// Phosphor shape, the web's own glyph (`phosphor.…`) draws at the web's 36 pt; SF Symbols, which
+/// draw larger, at 30.
 struct LessonIcon: View {
     /// The web's Phosphor icon name (`Lesson.icon`).
     let icon: String
@@ -370,22 +372,23 @@ struct LessonIcon: View {
 
     @ScaledMetric(relativeTo: .body) private var box: CGFloat = 47
     @ScaledMetric(relativeTo: .body) private var glyph: CGFloat = 30
+    @ScaledMetric(relativeTo: .body) private var webGlyph: CGFloat = 36
 
     var body: some View {
         let symbol = Self.symbol(icon)
         ZStack {
             if symbol.fills {
-                Image(systemName: symbol.name + ".fill").foregroundStyle(fill)
+                Image(icon: symbol.name + ".fill").foregroundStyle(fill)
             }
-            Image(systemName: symbol.name).foregroundStyle(.inkStrong)
+            Image(icon: symbol.name).foregroundStyle(.inkStrong)
         }
-        .font(.system(size: glyph, weight: .regular))
+        .font(.system(size: Image.isWebGlyph(symbol.name) ? webGlyph : glyph, weight: .regular))
         .frame(width: box, height: box)
         .accessibilityHidden(true)
     }
 
-    /// The closest SF Symbol to each Phosphor icon the bundled lessons use, and whether it has a
-    /// `.fill` twin to color. A line glyph the web draws bare stays bare (no `.circle` ring), so it
+    /// The `Image(icon:)` name for each Phosphor icon the bundled lessons use (the closest SF Symbol,
+    /// or the web's own glyph), and whether it has a `.fill` twin to color. A line glyph the web draws bare stays bare (no `.circle` ring), so it
     /// is outline only.
     nonisolated static func symbol(_ phosphor: String) -> (name: String, fills: Bool) {
         switch phosphor {
@@ -398,13 +401,13 @@ struct LessonIcon: View {
         case "Bank": ("building.columns", true)
         case "Barbell": ("dumbbell", true)
         case "Bell": ("bell", true)
-        case "Bridge": ("point.topleft.down.to.point.bottomright.curvepath", true)
+        case "Bridge": ("phosphor.bridge", true)
         case "Briefcase": ("briefcase", true)
         case "Broadcast": ("dot.radiowaves.left.and.right", false)
         case "Bug": ("ladybug", true)
         case "BuildingOffice": ("building", true)
         case "Buildings": ("building.2", true)
-        case "Calculator": ("plus.forwardslash.minus", false)
+        case "Calculator": ("phosphor.calculator", true)
         case "CalendarDots": ("calendar", false)
         case "ChartBar": ("chart.bar", true)
         case "ChartLine": ("chart.xyaxis.line", false)
@@ -413,8 +416,8 @@ struct LessonIcon: View {
         case "CheckSquare": ("checkmark.square", true)
         case "Clock": ("clock", true)
         case "Cloud": ("cloud", true)
-        case "CoinVertical": ("dollarsign.circle", true)
-        case "Coins": ("centsign.circle", true)
+        case "CoinVertical": ("phosphor.coin-vertical", true)
+        case "Coins": ("phosphor.coins", true)
         case "Compass": ("safari", true)
         case "Crosshair": ("scope", false)
         case "CurrencyDollar": ("dollarsign", false)
@@ -422,7 +425,7 @@ struct LessonIcon: View {
         case "DiceFive": ("die.face.5", true)
         case "Drop": ("drop", true)
         case "Equals": ("equal.square", true)
-        case "Factory": ("building.2.crop.circle", true)
+        case "Factory": ("phosphor.factory", true)
         case "FastForward": ("forward", true)
         case "FileText": ("doc.text", true)
         case "Files": ("doc.on.doc", true)
@@ -452,9 +455,9 @@ struct LessonIcon: View {
         case "PaintBrush": ("paintbrush", true)
         case "Percent": ("percent", false)
         case "Receipt": ("receipt", true)
-        case "RocketLaunch": ("paperplane", true)
+        case "RocketLaunch": ("phosphor.rocket-launch", true)
         case "Ruler": ("ruler", true)
-        case "Scales": ("scalemass", true)
+        case "Scales": ("phosphor.scales", true)
         case "Shapes": ("square.on.circle", true)
         case "ShieldCheck": ("checkmark.shield", true)
         case "ShieldWarning": ("exclamationmark.shield", true)
@@ -464,7 +467,7 @@ struct LessonIcon: View {
         case "SlidersHorizontal": ("slider.horizontal.3", false)
         case "Stack": ("square.3.layers.3d", false)
         case "Storefront": ("storefront", true)
-        case "Strategy": ("flag", true)
+        case "Strategy": ("phosphor.strategy", true)
         case "Target": ("target", false)
         case "TreeStructure": ("flowchart", true)
         case "TrendDown": ("chart.line.downtrend.xyaxis", false)
