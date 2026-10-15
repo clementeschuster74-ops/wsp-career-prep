@@ -14,7 +14,7 @@ import SwiftUI
 // the end, in the web's type (title 14.5 pt, options and "Something else" 14, details and numbers
 // 12.5) on every device. Where it sits is the coordinator's call (MockCoordinator.swift): in the
 // page in place of the composer on iPhone, docked above the composer on iPad and Mac. The keyboard
-// highlight, its ring and the Return hint show only with a hardware keyboard or a pointer (the web
+// highlight and the Return hint show only with a hardware keyboard or a pointer (the web
 // lights the first option at every size), so a touch-only iPhone shows plain numbered rows: on
 // touch nothing can move the highlight or press Return. Every row and button is at least 44 pt
 // tall; at accessibility sizes Skip/Done go under "Something else" instead of beside it.
@@ -142,7 +142,6 @@ struct MockQuestionCard: View {
         .accessibilityLabel(title)
         .onHover { pointerInside = $0 }
         .focusable(active)
-        .focusEffectDisabled()
         .focused($keyboardFocused)
         // The web listens on the window, so its keys work anywhere but while typing. Here the card
         // takes keyboard focus as it opens mid-conversation, and again when typing stops, but never
@@ -204,11 +203,9 @@ struct MockQuestionCard: View {
             }
             .padding(8)
             .frame(minHeight: 44)
+            // The current row is the web's Row fill; keyboard focus is the system's ring on the card.
             .background {
                 if lit { RoundedRectangle(cornerRadius: 8).fill(.row) }
-            }
-            .overlay {
-                if lit { RoundedRectangle(cornerRadius: 8).strokeBorder(Color.searchBorderFocus, lineWidth: 1) }
             }
             .contentShape(.rect(cornerRadius: 8))
         }
