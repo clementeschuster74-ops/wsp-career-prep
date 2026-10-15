@@ -516,17 +516,8 @@ private struct SessionPickUpRow: View {
                 .font(.inter(.regular, size: 12, relativeTo: .caption))
                 .monospacedDigit()
                 .foregroundStyle(.cardBody)
-            Capsule()
-                .fill(Color.tab)
-                .frame(height: 6)
-                .overlay(alignment: .leading) {
-                    GeometryReader { geometry in
-                        Capsule()
-                            .fill(Color.meter)
-                            .frame(width: geometry.size.width * min(max(item.share, 0), 1))
-                    }
-                }
-                .clipShape(Capsule())
+            ProgressView(value: item.share)
+                .progressViewStyle(MeterStyle(track: .tab))
                 .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
