@@ -42,12 +42,12 @@ private let labelFont = Font.custom(TextStyle.Weight.regular.postScriptName, siz
 /// Sessions' type picker (C-22): a pill that opens a menu of Study and Mock interview.
 struct SessionPicker: View {
     let value: CoachMode.SessionType
-    let onChange: (CoachMode) -> Void
+    let onChange: (CoachMode.SessionType) -> Void
 
     @State private var hovering = false
 
     /// Explicit, because the private `@State` would make the memberwise init file-private.
-    init(value: CoachMode.SessionType, onChange: @escaping (CoachMode) -> Void) {
+    init(value: CoachMode.SessionType, onChange: @escaping (CoachMode.SessionType) -> Void) {
         self.value = value
         self.onChange = onChange
     }
@@ -56,9 +56,9 @@ struct SessionPicker: View {
 
     var body: some View {
         SwiftUI.Menu {
-            Picker("Mode", selection: Binding(get: { current }, set: { onChange($0) })) {
-                ForEach(types.map(pickerMode), id: \.self) { mode in
-                    SwiftUI.Label(mode.name, systemImage: mode.symbol).tag(mode)
+            Picker("Mode", selection: Binding(get: { value }, set: { onChange($0) })) {
+                ForEach(types, id: \.self) { type in
+                    SwiftUI.Label(pickerMode(type).name, systemImage: pickerMode(type).symbol).tag(type)
                 }
             }
             .pickerStyle(.inline)
@@ -148,13 +148,7 @@ struct ModeLabel: View {
 #Preview("Session picker") {
     @Previewable @State var type = CoachMode.SessionType.study
     VStack(alignment: .leading, spacing: 24) {
-        SessionPicker(value: type) { mode in
-            switch mode {
-            case .study: type = .study
-            case .mock: type = .mock
-            case .ask: break
-            }
-        }
+        SessionPicker(value: type) { type = $0 }
         ModeLabel(mode: .mock)
         ModeLabel(mode: .study)
     }
