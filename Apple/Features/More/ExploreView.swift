@@ -14,12 +14,16 @@ import SwiftUI
 struct ExploreView: View {
     var body: some View {
         Form {
-            SwiftUI.Section("Career tools") {
+            SwiftUI.Section {
                 row(.resume)
                 row(.networking)
+            } header: {
+                header("Career tools")
             }
-            SwiftUI.Section("Learning resources") {
+            SwiftUI.Section {
                 row(.books)
+            } header: {
+                header("Learning resources")
             }
         }
         .formStyle(.grouped)
@@ -29,6 +33,11 @@ struct ExploreView: View {
         .toolbar {
             ProfileBarItem()
         }
+    }
+
+    /// A group's heading in the web's style, as Profile's sections have.
+    private func header(_ text: String) -> some View {
+        ProfileHeading(text).textCase(nil)
     }
 
     /// A destination: its icon, name and blurb, in the same Surface row as Profile and settings.

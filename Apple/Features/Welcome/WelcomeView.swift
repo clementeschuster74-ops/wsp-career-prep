@@ -20,17 +20,17 @@ import SwiftUI
 // - The buttons sit under the step and pin to the bottom edge, above the home indicator and the
 //   keyboard, when the step and its buttons don't fit (the web's sticky action bar, W-07): with
 //   the name's keyboard up, Continue stays in reach.
-// - The role choice is the system's picker, as in the profile: checkmark rows in one list with the
-//   web's border (the web's radios), a radio group on the Mac; choosing one sets the role at once
-//   and taps a selection haptic.
+// - The role choices are checkmark rows in one list with the web's border (the web's radios), as
+//   the profile's "Preparing for" reads; choosing one sets the role at once and taps a selection
+//   haptic. The Mac's is the system radio group.
 // - The date is the system's calendar shown inline (from today on), not the web's date input:
 //   nothing is saved until the student picks a day, so Continue waits as on the web.
 // - Back is an arrow alone up to 400 pt wide, as on the web, and reads "Back" to VoiceOver.
 // - Enter goes on and Escape follows the web's rules on a hardware keyboard (W-17); focus starts
 //   on each step's field, chosen role or main button (W-22).
 // iPad and Mac follow Laptop L: the same column with the web's wider sizes (the clamp()s read the
-// window's width) and the labelled Back. The roles stay one column (the web's two from 640 px),
-// since the system's picker lists its options in one.
+// window's width) and the labelled Back. The roles stay one list (the web's two columns from
+// 640 px), as the profile's.
 //
 // Native touches: the system calendar; the system keyboard's Continue on the name; a selection
 // haptic on each role; the system's large pills, pinned in the system's bottom bar (its scroll
@@ -279,7 +279,7 @@ private struct WelcomeSetup: View {
         .task(id: at) {
             switch step {
             case .name: focus = .name
-            case .role: focus = .role
+            case .role: focus = .role(roles.role)
             case .date: focus = .date
             case .done: focus = .main
             }
@@ -406,7 +406,7 @@ private struct WelcomeReturn: View {
             switch showing {
             // On arrival Let's go takes focus; back from a change, the button that opened it.
             case .greet: focus = from == .role ? .changeRole : from == .name ? .changeName : .main
-            case .role: focus = .role
+            case .role: focus = .role(roles.role)
             case .name: focus = .name
             }
         }
@@ -561,19 +561,28 @@ private struct RoleQuestion: View {
     }
 }
 
-/// The six roles as the system's one-of picker: checkmark rows on iOS, which need a list, so the
-/// list takes its rows' height and leaves scrolling to the welcome; a radio group on the Mac.
+/// The six roles, one tap each. On iOS, checkmark rows in one bordered list: plain buttons, so the
+/// welcome's scroll view holds them at their own height (a `List` here would need measuring). On
+/// the Mac, the system's radio group.
 private struct RoleList: View {
     var focus: FocusState<WelcomeFocus?>.Binding
 
     @Environment(RoleStore.self) private var roles
-    #if os(iOS)
-    /// The rows' height, read from the list; a row each until it's measured.
-    @State private var height = CGFloat(Curriculum.ROLES.count) * 44
-    #endif
 
     var body: some View {
-        let picker = Picker(
+        #if os(iOS)
+        VStack(spacing: 0) {
+            ForEach(Array(Curriculum.ROLES.enumerated()), id: \.element) { i, role in
+                if i > 0 { Divider().overlay(Color.cardBorder).padding(.leading, 16) }
+                row(role)
+            }
+        }
+        .background(.surface, in: .rect(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.cardBorder))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("What are you preparing for?")
+        #else
+        Picker(
             "What are you preparing for?",
             selection: Binding(get: { roles.role }, set: { roles.setRole($0) })
         ) {
@@ -585,30 +594,42 @@ private struct RoleList: View {
             }
         }
         .labelsHidden()
-        .focused(focus, equals: .role)
-        #if os(iOS)
-        List {
-            picker
-                .pickerStyle(.inline)
-                .listRowBackground(Color.surface)
-                .listRowSeparatorTint(Color.cardBorder)
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .scrollDisabled(true)
-        .tint(.brand)
-        .frame(height: height)
-        .onScrollGeometryChange(for: CGFloat.self) { geometry in
-            geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
-        } action: { _, rows in
-            height = rows
-        }
-        .clipShape(.rect(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.cardBorder))
-        #else
-        picker.pickerStyle(.radioGroup)
+        .pickerStyle(.radioGroup)
+        .focused(focus, equals: .role(roles.role))
         #endif
     }
+
+    #if os(iOS)
+    /// One role: its name, checked and in Bankers' Green when chosen. The weight and the check's
+    /// room never change, so choosing a role never rewraps its name.
+    private func row(_ role: String) -> some View {
+        let chosen = role == roles.role
+        return Button {
+            roles.setRole(role)
+        } label: {
+            HStack(spacing: 12) {
+                Text(verbatim: role)
+                    .font(.inter(.regular, size: 15, relativeTo: .body))
+                    .foregroundStyle(chosen ? Color.brand : Color.ink)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "checkmark")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.brand)
+                    .opacity(chosen ? 1 : 0)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .hoverEffect(.highlight)
+        .focused(focus, equals: .role(role))
+        .accessibilityAddTraits(chosen ? .isSelected : [])
+    }
+    #endif
 }
 
 /// The interview date, the same one Progress counts down to, from today on; optional (W-11). The
@@ -673,7 +694,7 @@ private struct DateField: View {
 
 /// What can hold focus on the welcome.
 private enum WelcomeFocus: Hashable {
-    case main, name, date, role, changeRole, changeName
+    case main, name, date, role(String), changeRole, changeName
 }
 
 extension EnvironmentValues {

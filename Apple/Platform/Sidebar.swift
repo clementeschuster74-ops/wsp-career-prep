@@ -121,7 +121,7 @@ struct Sidebar: View {
             NewConversationItem(action: onNewConversation)
             ToolbarSpacer(.fixed, placement: .primaryAction)
             #if os(iOS)
-            ProfileBarItem()
+            ProfileBarItem(inSidebar: true)
             #else
             ToolbarItem(placement: .primaryAction) { ProfileSettingsLink() }
                 .sharedBackgroundVisibility(.hidden)

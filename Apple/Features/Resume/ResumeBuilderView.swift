@@ -16,10 +16,11 @@ import WebKit
 //
 // iPhone layout (compared with the web at 375 px): the web's 52 px top bar and menu become the
 // system navigation bar of the Explore tab's stack, titled "Resume Builder" or "Networking", because
-// both pages are rows under Explore (contract section 4). Below it the opening and recovery state is
-// the system empty-state layout (`EmptyState`, EmptyState.swift) filled with the web's icon,
-// heading, copy, Reconnect and the recovery link, centered in the space on the page background and
-// scrolling instead of clipping at AX5; once the gateway's editor opens it fills the whole screen
+// both pages are rows under Explore (contract section 4). Below it the recovery state is the app's
+// one not-connected page (`NotConnectedState`, the Coach's too) filled with the web's icon, heading,
+// copy, Reconnect and the recovery link, and while the editor opens the same layout with the
+// heading alone, centered in the space on the page background and scrolling instead of clipping at
+// AX5; once the gateway's editor opens it fills the whole screen
 // under the navigation bar, as the web's iframe fills the workspace. iPad and Mac show the same
 // state, centered in the workspace beside the sidebar where the web's overlay sits, and the same
 // editor, as Laptop L does, under the destination's system navigation bar titled "Resume Builder"
@@ -30,7 +31,8 @@ import WebKit
 //
 // Native touches: the opening and recovery state uses the system's `ContentUnavailableView`
 // layout (senior review finding 10), the web's copy and buttons unchanged; VoiceOver reads the
-// heading as a header, then the message, Reconnect and the link. The system navigation bar shows
+// heading as a header, then the message, Reconnect and the link (the system `Link`, opened in the
+// browser). The system navigation bar shows
 // on every width: on iPhone its back button (and edge swipe) returns to More, on iPad and Mac it
 // carries the page's inline title.
 //
@@ -95,8 +97,6 @@ struct ResumeBuilderView: View {
     /// On screen in its stack; with `router.page` it says whether this page is the one showing
     /// (iPad and Mac keep a visited page alive while hidden).
     @State private var appeared = false
-    /// RefreshCw `size={16}`.
-    @ScaledMetric(relativeTo: .body) private var reconnectIcon: CGFloat = 16
 
     /// Explicit, because the private state above would make the memberwise init file-private and
     /// the shell builds this view from AppShell.swift.
@@ -128,8 +128,9 @@ struct ResumeBuilderView: View {
         }
         .onChange(of: colorScheme) { editor.setTheme(theme) }
         .onChange(of: editor.status) { _, status in
-            // The web's role="status": say what the card now says.
-            if active, status != .ready { AccessibilityNotification.Announcement(heading).post() }
+            // The web's role="status": say what the card now says. The recovery state says its own
+            // heading as it shows (NotConnectedState).
+            if active, status == .loading { AccessibilityNotification.Announcement(heading).post() }
         }
         .navigationTitle(view.title)
         #if os(iOS)
@@ -143,59 +144,34 @@ struct ResumeBuilderView: View {
         ResumeEditor.heading(editor.status, title: view.title, hosted: editor.hosted)
     }
 
-    /// The system empty-state layout (`EmptyState`) with the web's FileText icon, heading, copy,
-    /// Reconnect and the recovery link; centered in the workspace, scrolling when it doesn't fit
-    /// (AX5), on the page background as the web's `bg-page` overlay.
-    private var stateCard: some View {
-        EmptyState(
-            heading,
-            message: editor.status == .unavailable
-                ? ResumeEditor.message(hosted: editor.hosted, regularWidth: isRegularWidth) : nil
-        ) {
-            // Lucide FileText, text-muted.
-            Image(systemName: "doc.text").foregroundStyle(.muted)
-        } actions: {
-            if editor.status == .unavailable {
-                // primaryButton with the call site's `gap-2 text-sm`: the system pill, 8 pt gap, 14 pt.
-                Button {
-                    editor.reconnect()
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: reconnectIcon))
-                            .accessibilityHidden(true)
-                        Text("Reconnect").font(.inter(.medium, size: 14, relativeTo: .body))
-                    }
-                }
-                .pillButton(.primary)
-                if let link = ResumeEditor.recovery(gateway: editor.gateway, kind: view) {
-                    recoveryLink(link.label, link.url)
-                }
+    /// The web's FileText icon, heading, copy, Reconnect and the recovery link on the app's one
+    /// not-connected page; while opening, the same layout with the heading alone, so the heading
+    /// stays put when the editor can't open. On the page background, as the web's `bg-page` overlay.
+    @ViewBuilder private var stateCard: some View {
+        if editor.status == .unavailable {
+            NotConnectedState(
+                heading,
+                message: ResumeEditor.message(hosted: editor.hosted, regularWidth: isRegularWidth),
+                link: ResumeEditor.recovery(gateway: editor.gateway, kind: view),
+                onReconnect: { editor.reconnect() }
+            ) {
+                fileIcon
             }
+            .background(.page)
+        } else {
+            EmptyState(heading, titleStyle: .headline) {
+                fileIcon
+            }
+            // NotConnectedState's padding, so nothing moves between the two.
+            .padding(.horizontal, isRegularWidth ? 40 : 16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.page)
         }
-        // The web's `px-10` on every width.
-        .padding(.horizontal, 40)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.page)
     }
 
-    /// The web's underlined text link, 44 pt tall, opened in the default browser.
-    private func recoveryLink(_ label: String, _ url: URL) -> some View {
-        Button {
-            openURL(url)
-        } label: {
-            Text(label)
-                .underline()
-                .font(.inter(.regular, size: 14, relativeTo: .body))
-                .foregroundStyle(.ink)
-                .frame(minHeight: 44)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(.isLink)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
+    /// Lucide FileText, text-muted.
+    private var fileIcon: some View {
+        Image(systemName: "doc.text").foregroundStyle(.muted)
     }
 }
 
@@ -484,7 +460,7 @@ struct ResumeBuilderView: View {
         if isHosted(gateway) {
             return URL(string: "\(gateway.absoluteString)/resume-builder/").map { (label: "Open editor directly", url: $0) }
         }
-        return URL(string: "\(gateway.absoluteString)/WSP%20Interview%20Prep.html#/\(kind.workspaceHash)")
+        return GatewaySettings.workspacePage(gateway, hash: kind.workspaceHash)
             .map { (label: "Open the full local workspace", url: $0) }
     }
 

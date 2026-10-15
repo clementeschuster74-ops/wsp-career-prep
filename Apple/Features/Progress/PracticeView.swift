@@ -1,3 +1,4 @@
+import Accessibility
 import Charts
 import SwiftUI
 
@@ -29,8 +30,9 @@ import SwiftUI
 ///
 /// Native touches: the range is the system menu picker in the heading (it replaces the web's pill
 /// row and saves a line), the view the system segmented control (its own arrow keys and selected
-/// state), the topic meters the system linear progress view, the grid `RectangleMark`s; the card
-/// eases between views and ranges, a crossfade with Reduce Motion.
+/// state), the topic meters the system linear progress view, the grid `RectangleMark`s with a chart
+/// descriptor for Audio Graphs; the card eases between views and ranges, a crossfade with Reduce
+/// Motion.
 struct PracticeView: View {
     let progress: Progress.State
 
@@ -226,9 +228,14 @@ enum PracticeRules {
     }
 
     /// A day's accessible name: "Thu, Oct 15: 3 questions answered, 1 concept studied".
-    static func describe(_ d: Date, _ day: Activity.Day?, calendar: Calendar) -> String {
+    /// "Mon, Oct 13": a day as the grid names it.
+    static func dayName(_ d: Date, calendar: Calendar) -> String {
         let p = parts(d, calendar)
-        let date = "\(p.weekday), \(p.month) \(p.day)"
+        return "\(p.weekday), \(p.month) \(p.day)"
+    }
+
+    static func describe(_ d: Date, _ day: Activity.Day?, calendar: Calendar) -> String {
+        let date = dayName(d, calendar: calendar)
         guard let day, Activity.total(day) > 0 else { return "\(date): no practice" }
         return "\(date): \(plural(day.answered, "question")) answered, \(plural(day.concepts, "concept")) studied"
     }
@@ -546,6 +553,8 @@ private struct ActivityGrid: View {
                     let name = direction == .increment ? "ArrowRight" : "ArrowLeft"
                     if let to = Activity.nextDay(name, current, firstShown, grid.lastIndex) { selected = to }
                 }
+                .accessibilityChartDescriptor(PracticeDescriptor(
+                    cells: Array(grid.cells[firstShown...grid.lastIndex]), days: days, calendar: calendar))
             }
             .frame(width: gridWidth, height: gridHeight, alignment: .topLeading)
         }
@@ -635,6 +644,61 @@ private struct ActivityGrid: View {
 
 /// The web's shadows are black in both themes: the darkest ink token of each.
 private func shadowInk(_ scheme: ColorScheme) -> Color { scheme == .dark ? .onInk : .inkStrong }
+
+/// The grid for Audio Graphs and VoiceOver's chart rotor: "Practice by day", one point per shown
+/// day (questions and concepts together), each named as the grid's value names it.
+private struct PracticeDescriptor: AXChartDescriptorRepresentable {
+    let cells: [Date]
+    let days: [String: Activity.Day]
+    let calendar: Calendar
+
+    func makeChartDescriptor() -> AXChartDescriptor {
+        AXChartDescriptor(
+            title: "Practice by day",
+            summary: nil,
+            xAxis: xAxis,
+            yAxis: yAxis,
+            additionalAxes: [],
+            series: series
+        )
+    }
+
+    func updateChartDescriptor(_ descriptor: AXChartDescriptor) {
+        descriptor.xAxis = xAxis
+        descriptor.yAxis = yAxis
+        descriptor.series = series
+    }
+
+    private var names: [String] { cells.map { PracticeRules.dayName($0, calendar: calendar) } }
+
+    private func day(_ d: Date) -> Activity.Day? { days[PracticeRules.dayKey(d, calendar: calendar)] }
+
+    private var xAxis: AXCategoricalDataAxisDescriptor {
+        AXCategoricalDataAxisDescriptor(title: "Day", categoryOrder: names)
+    }
+
+    private var yAxis: AXNumericDataAxisDescriptor {
+        let most = cells.map { Activity.total(day($0)) }.max() ?? 0
+        return AXNumericDataAxisDescriptor(
+            title: "Questions and concepts",
+            range: 0...Double(max(most, 1)),
+            gridlinePositions: [],
+            valueDescriptionProvider: { String(Int($0)) }
+        )
+    }
+
+    private var series: [AXDataSeriesDescriptor] {
+        let labels = names
+        let points = cells.indices.map { i in
+            AXDataPoint(
+                x: labels[i],
+                y: Double(Activity.total(day(cells[i]))),
+                label: PracticeRules.describe(cells[i], day(cells[i]), calendar: calendar)
+            )
+        }
+        return [AXDataSeriesDescriptor(name: "Questions and concepts", isContinuous: false, dataPoints: points)]
+    }
+}
 
 #Preview {
     ScrollView {
