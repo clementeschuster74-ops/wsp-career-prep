@@ -11,16 +11,19 @@ import SwiftUI
 //   opens `ProfileCard` in the system's popover above it; the system gives Escape, outside clicks
 //   and the return of focus to the button, and the card moves focus to the role choice.
 // - `ProfileCard`: the web's card on its own, for that popover and the Mac Settings window.
-// - `ProfileSections`: the same pieces as `Form` sections, for the iPhone Explore tab and the iPad card.
+// - `ProfileSections`: the same pieces as `Form` sections, for the iPhone Explore tab, the iPhone
+//   Home profile sheet and the iPad card.
 //
 // Native only: on iOS the card also ends with a "Gateway" row that opens GatewaySettingsView in a
 // sheet. The card shows on iOS only from the iPad sidebar, and the iPad has neither the iPhone's
 // Explore tab nor the Mac's Settings window, so without it an iPad could never set the gateway.
 //
 // iPhone, against the web at 375 px: the web's full-screen profile sheet (opened from the menu's
-// footer button, closed with "Close profile") is the Explore tab's profile sections, so there is no
-// button to open it and no Close: the tab bar is the way in and out (SD-09). The card's sections
-// become grouped sections in Explore's list, in the same order with the same copy.
+// footer button, closed with "Close profile") is the Explore tab's profile sections, and also a
+// sheet from the initials at Home's bar trailing edge (the web's profile button, clemente's
+// mockup), "Profile and settings" with a close button (HomeParts). The card's sections become
+// grouped sections, in the same order with the same copy (SD-09). Home's role card opens
+// `ProfileRoleChoice` alone in a sheet, so the app keeps one role picker.
 // iPad: the popover holds the same sections as More (a list, so the choices are rows with the
 // system checkmark), then the Gateway row. Mac: the web's card, its sections between hairlines,
 // with the choices as the system's radio groups.
@@ -260,8 +263,9 @@ private struct ProfileDetails: View {
     }
 }
 
-/// "Preparing for": the six roles as the system's one-of choice (the app's one role setting).
-private struct ProfileRoleChoice: View {
+/// "Preparing for": the six roles as the system's one-of choice (the app's one role setting), also
+/// the sheet Home's role card opens on iPhone (HomeParts).
+struct ProfileRoleChoice: View {
     var focusesRole = false
     @Environment(RoleStore.self) private var roleStore
 
@@ -419,12 +423,19 @@ private struct ProfileHeading: View {
     }
 }
 
-/// The student's initials in a Tab-colored circle; decorative, since the name sits beside it.
-private struct ProfileAvatar: View {
+/// The student's initials in a Tab-colored circle; decorative, since the name sits beside it (or,
+/// on Home's profile button, the button's label names it).
+struct ProfileAvatar: View {
     let name: String
     var large = false
     @ScaledMetric(relativeTo: .caption) private var small: CGFloat = 32
     @ScaledMetric(relativeTo: .body) private var big: CGFloat = 40
+
+    // Explicit: the private scaled metrics would make the memberwise init file-private.
+    init(name: String, large: Bool = false) {
+        self.name = name
+        self.large = large
+    }
 
     var body: some View {
         let size = large ? big : small

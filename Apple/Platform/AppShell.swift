@@ -36,7 +36,7 @@ import SwiftUI
 //
 // iPhone (compact width), against the web at 375 px: what moved and why.
 // - The web's 52 px top bar and its full-screen Menu become the system bottom tab bar (owner,
-//   2026-10-15): Progress, Questions, AI Coach, Search and Explore. The destinations are one tap away
+//   2026-10-15): Home, Questions, AI Coach, Search and Explore. The destinations are one tap away
 //   instead of two (Menu, then the item) and always visible.
 // - The menu's Search row and its Pinned and History lists (three rows each, only when not empty)
 //   are the Search tab (`Tab(role: .search)`: SearchView in its own NavigationStack, with
@@ -56,8 +56,8 @@ import SwiftUI
 //   returns to its list. (Its code keeps the name "more" until the tab bar's rebuild.)
 // - The Progress "…" menu is the Progress bar's item. The Demo flask is deferred (owner sign-off on
 //   demo data).
-// - Progress's navigation bar shows the Wall Street Prep wordmark (the web's phone top bar logo)
-//   in place of the "Progress" text; "Progress" stays its navigation title for VoiceOver and Back.
+// - Progress is Home (clemente's mockup, owner question H1), with the large title "Home": no
+//   wordmark in its bar, since Apple's guidelines say not to title a screen with the app's name.
 // - Focus screens (the question page, a study session, mock setup and a mock interview) hide the
 //   tab bar, as the web at 375 px shows no menu bar there; their own bottom bar is the only one.
 // Native touches: the tab bar minimizes while scrolling down (iOS 26) and comes back scrolling up;
@@ -203,7 +203,7 @@ struct AppShell: View {
     /// Each destination's root screen (App.tsx:232-298).
     @ViewBuilder private func root(_ page: Page) -> some View {
         switch page {
-        case .progress: ReportCardView().modifier(ProgressWordmark())
+        case .progress: ReportCardView(onOpenLesson: { openLesson($0) })
         case .questions: QuestionBankView()
         case .coach:
             let key = startKey
@@ -547,6 +547,8 @@ private struct CompactShell: View {
         .onChange(of: router.searching, initial: true) { _, on in
             // Not behind the welcome: there AppShell turns ⌘K off, and Enter must land on Progress.
             guard on, revealed else { return }
+            // The web's palette always opens empty (Home's "See all" too).
+            searchQuery = ""
             searchOn = true
             searchPresented = true
             router.searching = false
@@ -679,26 +681,6 @@ private struct ExploreRow: View {
             Image(systemName: page.symbol)
                 .foregroundStyle(.brand)
         }
-    }
-}
-
-/// iPhone: the Wall Street Prep wordmark in Progress's navigation bar, in place of the "Progress"
-/// text (which stays the navigation title, for VoiceOver and the Back button).
-private struct ProgressWordmark: ViewModifier {
-    @Environment(\.isRegularWidth) private var isRegularWidth
-
-    func body(content: Content) -> some View {
-        #if os(iOS)
-        content.toolbar {
-            if !isRegularWidth {
-                ToolbarItem(placement: .principal) {
-                    Logo(height: 20)
-                }
-            }
-        }
-        #else
-        content
-        #endif
     }
 }
 
