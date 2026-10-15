@@ -163,24 +163,28 @@ struct FilterMenu: View {
 
     private var filtersButton: some View {
         let on = chips.count
-        // A stack, not a Label: in the bank's List row a Label takes the row's style (an accent icon
-        // in the row's icon column), which shrank the button to its icon with the title hidden.
         return Button { open.toggle() } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "slider.horizontal.3")
-                Text(verbatim: "Filters")
-                if on > 0 {
-                    Text(verbatim: "\(on)")
-                        .font(.inter(.semibold, size: 10.5, relativeTo: .caption2))
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                        .foregroundStyle(Color.onInk)
-                        .padding(.horizontal, 4)
-                        .frame(minWidth: 16, minHeight: 16)
-                        .background(Color.inkStrong, in: .capsule)
-                        .transition(.opacity)
+            Label {
+                HStack(spacing: 6) {
+                    Text(verbatim: "Filters")
+                    if on > 0 {
+                        Text(verbatim: "\(on)")
+                            .font(.inter(.semibold, size: 10.5, relativeTo: .caption2))
+                            .monospacedDigit()
+                            .contentTransition(.numericText())
+                            .foregroundStyle(Color.onInk)
+                            .padding(.horizontal, 4)
+                            .frame(minWidth: 16, minHeight: 16)
+                            .background(Color.inkStrong, in: .capsule)
+                            .transition(.opacity)
+                    }
                 }
+            } icon: {
+                Image(systemName: "slider.horizontal.3")
             }
+            // In the bank's List row the automatic style is the row's (an accent icon in the row's
+            // icon column), which shrank the button to its icon with the title hidden.
+            .labelStyle(.titleAndIcon)
             .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
         }
         .buttonStyle(.bordered)
