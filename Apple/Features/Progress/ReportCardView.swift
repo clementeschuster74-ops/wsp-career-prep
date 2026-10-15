@@ -191,7 +191,7 @@ struct ReportCardView: View {
             #if os(iOS)
             if !isRegularWidth {
                 ToolbarSpacer(.fixed, placement: .primaryAction)
-                ToolbarItem(placement: .primaryAction) { HomeProfileButton() }
+                ToolbarItem(placement: .primaryAction) { ProfileButton() }
             }
             #endif
         }

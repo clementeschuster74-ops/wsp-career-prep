@@ -200,7 +200,7 @@ across windows.
   `/api/session`, `/api/interview`, `/api/plan`, `/api/plan/next`, `/api/voice`,
   `/coach-api/coach`, `/coach-api/question-reports`, `/coach-api/study-playlists/generate`).
 - The base URL comes from settings: `GatewaySettings.baseURL` (UserDefaults `gatewayURL`, set in
-  More › Gateway). No base URL means every call returns nil at once and the web's offline path
+  Profile › Gateway). No base URL means every call returns nil at once and the web's offline path
   runs (rule-based drill scoring, local next step, and so on). The optional owner key lives in
   the Keychain and is sent as `X-WSP-Owner` only to the gateway's paid paths, with redirects
   refused, as `ownerFetch` does.

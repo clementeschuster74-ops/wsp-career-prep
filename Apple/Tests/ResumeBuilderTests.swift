@@ -127,7 +127,7 @@ struct ResumeBuilderTests {
     }
 
     @Test func localCopyOffTheMacPointsToTheGatewayNotTheLauncher() {
-        for (regular, place) in [(false, "in Explore › Gateway"), (true, "under Gateway in the profile menu")] {
+        for (regular, place) in [(false, "in Profile › Gateway"), (true, "under Gateway in the profile menu")] {
             let message = ResumeEditor.message(hosted: false, regularWidth: regular, mac: false)
             #expect(message == "Start the Wall Street Prep workspace on your computer and set its address \(place), then reconnect. Your saved resumes stay in that workspace.")
             #expect(!message.contains("WSP"))

@@ -541,6 +541,12 @@ struct QuestionBankView: View {
         .navigationTitle("Questions")
         #if os(iOS)
         .navigationBarTitleDisplayMode(isRegularWidth ? .inline : .large)
+        // The tab root's profile initials on iPhone (not on Paper LBO, pushed over it).
+        .toolbar {
+            if !isRegularWidth && !paperLbo {
+                ToolbarItem(placement: .primaryAction) { ProfileButton() }
+            }
+        }
         #endif
         .sheet(isPresented: $adding) {
             MyQuestionSheet().presentationSizing(.form)
@@ -1413,5 +1419,8 @@ private func bankFont(_ size: CGFloat, _ weight: TextStyle.Weight = .regular, re
     .environment(\.content, catalog)
     .environment(ProgressStore(fileURL: nil))
     .environment(RoleStore(defaults: nil))
+    .environment(LearnerStore(defaults: nil))
+    .environment(GoalsStore(defaults: nil))
+    .environment(AppearanceStore(defaults: nil))
     .environment(Router())
 }

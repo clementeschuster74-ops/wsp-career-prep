@@ -11,22 +11,24 @@ import SwiftUI
 //   opens `ProfileCard` in the system's popover above it; the system gives Escape, outside clicks
 //   and the return of focus to the button, and the card moves focus to the role choice.
 // - `ProfileCard`: the web's card on its own, for that popover and the Mac Settings window.
-// - `ProfileSections`: the same pieces as `Form` sections, for the iPhone Explore tab, the iPhone
-//   Home profile sheet and the iPad card.
+// - `ProfileButton`: the same button on iPhone, the initials alone at the trailing edge of every
+//   tab root's bar (Home, Questions, AI Coach, Explore), opening the card's sections in a sheet.
+// - `ProfileSections`: the same pieces as `Form` sections, for that sheet and the iPad card.
 //
-// Native only: on iOS the card also ends with a "Gateway" row that opens GatewaySettingsView in a
-// sheet. The card shows on iOS only from the iPad sidebar, and the iPad has neither the iPhone's
-// Explore tab nor the Mac's Settings window, so without it an iPad could never set the gateway.
+// Native only, after the web's sections (the spec's Profile sheet): "AI connection", the Gateway
+// row (GatewaySettingsView: pushed in the iPhone sheet, a sheet from the iPad card; the Mac has its
+// Settings tab), since the native app sets the gateway by hand; then "About", the web's own two
+// notices word for word (CoachStart.tsx:321, Welcome.tsx:305) and nothing else (owner question H3).
 //
-// iPhone, against the web at 375 px: the web's full-screen profile sheet (opened from the menu's
-// footer button, closed with "Close profile") is the Explore tab's profile sections, and also a
-// sheet from the initials at Home's bar trailing edge (the web's profile button, clemente's
-// mockup), "Profile and settings" with a close button (HomeParts). The card's sections become
-// grouped sections, in the same order with the same copy (SD-09). Home's role card opens
+// iPhone, against the web at 375 px: the web's footer button and its full-screen profile sheet
+// (closed with "Close profile") become the initials in each tab root's bar and a system sheet,
+// "Profile and settings", at the large detent with the system close button (clemente, 05:44Z: "a
+// profile at the top"). The card's sections become grouped sections, in the same order with the
+// same copy (SD-09); the role's sub line is the role section's footer. Home's role card opens
 // `ProfileRoleChoice` alone in a sheet, so the app keeps one role picker.
-// iPad: the popover holds the same sections as More (a list, so the choices are rows with the
-// system checkmark), then the Gateway row. Mac: the web's card, its sections between hairlines,
-// with the choices as the system's radio groups.
+// iPad: the popover holds the same sections (a list, so the choices are rows with the system
+// checkmark). Mac: the web's card, its sections between hairlines, with the choices as the
+// system's radio groups.
 //
 // Native touches: the system popover (Liquid Glass, no background of its own); the web's radios
 // are the system's one-of choice (checkmark rows on iOS, radio groups on the Mac) and its switch
@@ -82,8 +84,69 @@ struct ProfileMenu: View {
     }
 }
 
+/// iPhone: the web's profile button as the student's initials in a tab root's bar, opening Profile
+/// and settings in a sheet: the card's sections, AI connection (the Gateway, pushed) and About.
+struct ProfileButton: View {
+    @Environment(RoleStore.self) private var roleStore
+    @Environment(LearnerStore.self) private var learnerStore
+    @State private var open = false
+
+    var body: some View {
+        let name = Student.studentName(learnerStore.learner.name)
+        Button {
+            open = true
+        } label: {
+            Label {
+                Text(name)
+            } icon: {
+                ProfileAvatar(name: name)
+            }
+            .labelStyle(.iconOnly)
+        }
+        .accessibilityLabel("\(name), \(roleStore.role): profile and settings")
+        .sheet(isPresented: $open) {
+            NavigationStack {
+                Form {
+                    ProfileSections()
+                    SwiftUI.Section {
+                        NavigationLink {
+                            GatewaySettingsView()
+                        } label: {
+                            Label {
+                                ProfileHeading("Gateway")
+                                    .accessibilityRemoveTraits(.isHeader)
+                            } icon: {
+                                Image(systemName: "network")
+                                    .foregroundStyle(.iconMuted)
+                            }
+                        }
+                    } header: {
+                        ProfileHeading("AI connection").textCase(nil)
+                    }
+                    .listRowBackground(Color(Token.surface))
+                    ProfileAbout()
+                }
+                .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
+                .background(.page)
+                .navigationTitle("Profile and settings")
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { open = false }
+                            .accessibilityLabel("Close profile")
+                    }
+                }
+            }
+            .presentationDetents([.large])
+        }
+    }
+}
+
 /// The web's "Profile and settings" card: the sidebar's popover and the Mac Settings window. On the
-/// iPad it is Explore's sections in a list (rows with the system checkmark need one); on the Mac the
+/// iPad it is the profile's sections in a list (rows with the system checkmark need one); on the Mac the
 /// web's card with the system's radio groups and toggle. The popover is the card, so it paints no
 /// background of its own.
 struct ProfileCard: View {
@@ -106,12 +169,14 @@ struct ProfileCard: View {
         Form {
             ProfileSections(focusesRole: focusesRole)
             // Native only, below the web's rows: on iOS this card shows only from the iPad
-            // sidebar, which has no Explore tab and no Settings window, so the gateway's settings
-            // open from here (the iPhone has its More row, the Mac its Settings tab).
+            // sidebar, which has no Settings window, so the gateway's settings open from here.
             SwiftUI.Section {
                 ProfileGatewayRow { gatewayOpen = true }
+            } header: {
+                ProfileHeading("AI connection").textCase(nil)
             }
             .listRowBackground(Color(Token.surface))
+            ProfileAbout()
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
@@ -143,6 +208,9 @@ struct ProfileCard: View {
                 section {
                     ProfileThemeToggle()
                 }
+                section {
+                    ProfileAbout()
+                }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 18)
@@ -164,12 +232,10 @@ struct ProfileCard: View {
     #endif
 }
 
-/// The card's pieces as `Form` sections: the iPhone Explore tab and the iPad's card. "Preparing
+/// The card's pieces as `Form` sections: the iPhone profile sheet and the iPad's card. "Preparing
 /// for" and "Depth" are each a section of rows with the system checkmark under the web's heading.
 struct ProfileSections: View {
     var focusesRole = false
-    /// The group's name over the first section (Explore's "Account and settings").
-    var heading: String? = nil
 
     @Environment(LearnerStore.self) private var learnerStore
 
@@ -177,8 +243,6 @@ struct ProfileSections: View {
         SwiftUI.Section {
             ProfileIdentity(name: Student.studentName(learnerStore.learner.name))
             ProfileDetails()
-        } header: {
-            if let heading { Text(heading) }
         }
         .listRowBackground(Color(Token.surface))
 
@@ -328,15 +392,21 @@ private struct ProfileChoice<Value: Hashable, Options: View>: View {
             .labelsHidden()
             .focused($focused)
         #if os(iOS)
+        // The sub line is the section's footer, under the choices.
         SwiftUI.Section {
             picker.pickerStyle(.inline)
         } header: {
             heading
+        } footer: {
+            if let sub { subLine(sub) }
         }
         .listRowBackground(Color(Token.surface))
         #else
         VStack(alignment: .leading, spacing: 8) {
-            heading
+            VStack(alignment: .leading, spacing: 2) {
+                heading
+                if let sub { subLine(sub) }
+            }
             picker.pickerStyle(.radioGroup)
         }
         #endif
@@ -345,19 +415,18 @@ private struct ProfileChoice<Value: Hashable, Options: View>: View {
     /// The heading carries the haptic and the opening focus, since a section's modifiers would
     /// reach each of its rows.
     private var heading: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            ProfileHeading(title)
-            if let sub {
-                Text(sub)
-                    .font(ProfileFont.regular(13, .footnote))
-                    .foregroundStyle(.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .textCase(nil)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .sensoryFeedback(.selection, trigger: selection)
-        .task { if focusesOnOpen { focused = true } }
+        ProfileHeading(title)
+            .textCase(nil)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .sensoryFeedback(.selection, trigger: selection)
+            .task { if focusesOnOpen { focused = true } }
+    }
+
+    private func subLine(_ text: String) -> some View {
+        Text(text)
+            .font(ProfileFont.regular(13, .footnote))
+            .foregroundStyle(.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -375,6 +444,39 @@ private struct ProfileThemeToggle: View {
         }
         .frame(minHeight: 44)
         .sensoryFeedback(.selection, trigger: dark)
+    }
+}
+
+/// "About": the web's own notices, word for word (CoachStart.tsx:321, Welcome.tsx:305). Any other
+/// disclaimer or disclosure waits for its text (owner question H3). A `Form` section on iOS; on the
+/// Mac card a heading over the lines.
+private struct ProfileAbout: View {
+    private static let lines = [
+        "AI Coach can make mistakes. Double-check important answers.",
+        "Saved on this device only.",
+    ]
+
+    var body: some View {
+        #if os(iOS)
+        SwiftUI.Section {
+            ForEach(Self.lines, id: \.self) { line($0) }
+        } header: {
+            ProfileHeading("About").textCase(nil)
+        }
+        .listRowBackground(Color(Token.surface))
+        #else
+        VStack(alignment: .leading, spacing: 8) {
+            ProfileHeading("About")
+            ForEach(Self.lines, id: \.self) { line($0) }
+        }
+        #endif
+    }
+
+    private func line(_ text: String) -> some View {
+        Text(text)
+            .font(ProfileFont.regular(14, .subheadline))
+            .foregroundStyle(.cardBody)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -459,7 +561,7 @@ struct ProfileAvatar: View {
         .environment(AppearanceStore(defaults: nil))
 }
 
-#Preview("More sections") {
+#Preview("Profile sections") {
     Form { ProfileSections() }
         .formStyle(.grouped)
         .environment(RoleStore(defaults: nil))

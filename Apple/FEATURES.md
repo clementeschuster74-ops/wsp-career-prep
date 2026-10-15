@@ -525,18 +525,18 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| SD-01 | Profile button (initials, name, role; "profile and settings") | src/components/sidebar/ProfileMenu.tsx:46-70,176-188 | The initials at Home's bar trailing edge open Profile and settings in a sheet; also Explore's "Account and settings" section | Sidebar footer button opens the profile card; on iPad its Gateway row opens the Gateway settings in a sheet; Mac Settings window (⌘,) | 1 | built |
-| SD-02 | Identity: placeholder "John Doe" when skipped, initials, joined month, placeholder school | src/lib/student.ts:1-31 | More header | Same | 1 | planned |
-| SD-03 | Profile details: Preparing for role · depth, interview line, Joined, school | src/components/sidebar/ProfileMenu.tsx:88-101 | Explore › profile section | Same | 1 | planned |
-| SD-04 | Role setting (six roles, default Investment Banking; live everywhere; roleChosen) | src/components/sidebar/ProfileMenu.tsx:102-126; src/lib/role.ts:16-69 | Explore › "Preparing for": the six roles as system checkmark rows | iPad profile popover: the same rows; Mac: a system radio group (sidebar card, Settings) | 1 | built |
-| SD-05 | Depth setting Focused / Comprehensive with descriptions | src/components/sidebar/ProfileMenu.tsx:127-153; src/lib/role.ts:6-14 | Explore › Depth: system checkmark rows with descriptions | iPad: the same rows; Mac: a system radio group | 1 | built |
-| SD-06 | Dark theme switch (system default until chosen; no flash) | src/components/sidebar/ProfileMenu.tsx:154-159; src/lib/theme.ts:1-28 | Explore › "Dark theme": the system toggle (system default until chosen) | Profile card: the system toggle | 1 | built |
+| SD-01 | Profile button (initials, name, role; "profile and settings") | src/components/sidebar/ProfileMenu.tsx:46-70,176-188 | The initials alone at the trailing edge of every tab root's bar (Home, Questions, AI Coach, Explore), labelled "{name}, {role}: profile and settings", open the profile sheet | Sidebar footer button opens the profile card; on iPad its Gateway row opens the Gateway settings in a sheet; Mac Settings window (⌘,) | 1 | built |
+| SD-02 | Identity: placeholder "John Doe" when skipped, initials, joined month, placeholder school | src/lib/student.ts:1-31 | The profile sheet's first section | Same | 1 | planned |
+| SD-03 | Profile details: Preparing for role · depth, interview line, Joined, school | src/components/sidebar/ProfileMenu.tsx:88-101 | The profile sheet's first section | Same | 1 | planned |
+| SD-04 | Role setting (six roles, default Investment Banking; live everywhere; roleChosen) | src/components/sidebar/ProfileMenu.tsx:102-126; src/lib/role.ts:16-69 | The profile sheet's "Preparing for": the six roles as system checkmark rows, the sub line as the section footer; also Home's role card | iPad profile popover: the same rows; Mac: a system radio group (sidebar card, Settings) | 1 | built |
+| SD-05 | Depth setting Focused / Comprehensive with descriptions | src/components/sidebar/ProfileMenu.tsx:127-153; src/lib/role.ts:6-14 | The profile sheet's Depth: system checkmark rows with descriptions | iPad: the same rows; Mac: a system radio group | 1 | built |
+| SD-06 | Dark theme switch (system default until chosen; no flash) | src/components/sidebar/ProfileMenu.tsx:154-159; src/lib/theme.ts:1-28 | The profile sheet's "Dark theme": the system toggle (system default until chosen) | Profile card: the system toggle | 1 | built |
 | SD-07 | Theme crossfade (instant under reduced motion) | src/lib/theme.ts:12-19 | `preferredColorScheme` change with animation | Same | 1 | planned |
-| SD-08 | Profile card open/close (focus to checked role; Escape; exit slide) | src/components/sidebar/ProfileMenu.tsx:32-45 | n/a (Explore tab) | Popover from sidebar footer | 1 | planned |
-| SD-09 | Profile full-screen sheet on phones (Close profile) | src/components/sidebar/ProfileMenu.tsx:79-87 | Home's profile sheet ("Profile and settings", close button "Close profile") and the Explore tab | n/a | 1 | built |
-| SD-10 | Role picker on pages (same single setting) | src/components/shared/RolePicker.tsx:1-31 | Not on pages: the one role setting is chosen in Profile and settings (Explore; the profile on iPad, Settings on the Mac), clemente 2026-10-15 | Same | 1 | built |
-| SD-11 | Name and interview date in settings | src/lib/learner.ts:1-48; src/lib/goals.ts:7-42 | Explore › Settings › Name, Interview date | Same | 3 | planned |
-| SD-12 | Progress actions menu (Download backup, Restore…, Reset…) | src/components/report/ProgressMenu.tsx:17-48 | Progress toolbar … menu + Explore › Progress data | Same | 3 | planned |
+| SD-08 | Profile card open/close (focus to checked role; Escape; exit slide) | src/components/sidebar/ProfileMenu.tsx:32-45 | n/a (the profile sheet, SD-09) | Popover from sidebar footer | 1 | planned |
+| SD-09 | Profile full-screen sheet on phones (Close profile) | src/components/sidebar/ProfileMenu.tsx:79-87 | A system sheet at the large detent, "Profile and settings", with the system close button ("Close profile"): the web's sections, then AI connection (Gateway, pushed) and About (the web's two notices) | n/a | 1 | built |
+| SD-10 | Role picker on pages (same single setting) | src/components/shared/RolePicker.tsx:1-31 | Not on pages: the one role setting is chosen in Profile and settings (the profile sheet; the profile on iPad, Settings on the Mac) and from Home's role card, clemente 2026-10-15 | Same | 1 | built |
+| SD-11 | Name and interview date in settings | src/lib/learner.ts:1-48; src/lib/goals.ts:7-42 | Profile › Name, Interview date | Same | 3 | planned |
+| SD-12 | Progress actions menu (Download backup, Restore…, Reset…) | src/components/report/ProgressMenu.tsx:17-48 | Progress toolbar … menu + Profile › Progress data | Same | 3 | planned |
 | SD-13 | Download backup JSON (wsp-interview-prep-progress-YYYY-MM-DD.json; kind, v1, savedAt) | src/components/report/ProgressMenu.tsx:20-27; src/data/progress.ts:808-812 | ShareLink / `fileExporter`, same format | Same; Mac save panel | 3 | built |
 | SD-14 | Restore file picker (.json; same file again; cancel does nothing) | src/components/report/ProgressMenu.tsx:28-36,49-59 | `fileImporter` | Same | 3 | built |
 | SD-15 | "Restore this backup?" with backup date or "an earlier date" | src/components/report/ProgressMenu.tsx:60-70,91-94 | confirmationDialog | Same | 3 | built |
@@ -544,7 +544,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | SD-17 | Partially corrupt backup keeps valid records | src/data/progress.ts:813-824; src/data/progress.test.ts:53-84 | Same parser | Same | 3 | planned |
 | SD-18 | "Reset your progress?" (clears all; beats queued writes and in-flight AI) | src/components/report/ProgressMenu.tsx:71-81; src/data/progress.ts:805-806 | Destructive confirmationDialog | Same | 3 | built |
 | SD-19 | Confirm dialog (title, line, Cancel + action, or OK only; focus restore) | src/components/report/ProgressMenu.tsx:98-137 | System alert / confirmationDialog | Same | 3 | built |
-| SD-20 | Demo progress menu for reviewers (hidden by VITE_HIDE_DEMO) | src/components/sidebar/DemoMenu.tsx:1-63 | Explore › Demo progress (debug/TestFlight builds only; see Device fit) | Same | 3 | planned |
+| SD-20 | Demo progress menu for reviewers (hidden by VITE_HIDE_DEMO) | src/components/sidebar/DemoMenu.tsx:1-63 | Profile › Demo progress (debug/TestFlight builds only; see Device fit) | Same | 3 | planned |
 | SD-21 | Load demo progress (deterministic student; confirm when progress exists) | src/components/sidebar/DemoMenu.tsx:30-76; src/data/demo.ts:14-181 | Same menu | Same | 3 | planned |
 | SD-22 | Reset to a fresh start (disabled when nothing saved) | src/components/sidebar/DemoMenu.tsx:77-89 | Same menu | Same | 3 | planned |
 | SD-23 | Stored: starred | src/data/progress.ts:35,728-735 | ProgressStore (the web's JSON file) | Same | 1 | planned |
@@ -667,16 +667,16 @@ Pending approvals on web (`docs/CURRENT_STATE.md:589-603`) and open decisions. L
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| U-01 | Privacy, Terms, AI use, Affiliation, Licenses, Contact links; link to Coach policy screen | docs/CURRENT_STATE.md:593 | Explore › About (IA slot exists; content pending) | Mac About/Help menu | — | not in scope |
+| U-01 | Privacy, Terms, AI use, Affiliation, Licenses, Contact links; link to Coach policy screen | docs/CURRENT_STATE.md:593 | Profile › About (the web's two notices; the rest waits for owner question H3) | Mac About/Help menu | — | not in scope |
 | U-02 | First-interaction AI notice in drills, mocks, study sessions | docs/CURRENT_STATE.md:594 | Would sit in drill/session/mock first open | Same | — | not in scope |
 | U-03 | Microphone explanation before the prompt (naming providers) | docs/CURRENT_STATE.md:595 | Would precede the system mic prompt; `NSMicrophoneUsageDescription` still required | Same | — | not in scope |
 | U-04 | Report a problem notice; correct "Private to you" note copy | docs/CURRENT_STATE.md:557-559,596 | Copy carried as on web until approved (Q-68, Q-76) | Same | — | not in scope |
-| U-05 | Erase all local data, storage-full notice, history caps | docs/CURRENT_STATE.md:597 | Would join Explore › Progress data | Same | — | not in scope |
+| U-05 | Erase all local data, storage-full notice, history caps | docs/CURRENT_STATE.md:597 | Would join Profile › Progress data | Same | — | not in scope |
 | U-06 | Crash, offline, not-found and noscript states | docs/CURRENT_STATE.md:23-24,598 | Offline fallbacks exist (X-52); dedicated screens pending | Same | — | not in scope |
-| U-07 | Skip link and accessibility statement | docs/CURRENT_STATE.md:551-554,599 | Skip link not applicable; statement would go in Explore › About | Same | — | not in scope |
+| U-07 | Skip link and accessibility statement | docs/CURRENT_STATE.md:551-554,599 | Skip link not applicable; statement would go in Profile › About | Same | — | not in scope |
 | U-08 | Hide demo menu in production build | docs/CURRENT_STATE.md:414,600 | Native analog in SD-20 (ask user) | Same | — | not in scope |
 | U-09 | Correct hosted Coach message pointing to local launcher | docs/CURRENT_STATE.md:601 | Not applicable unless web view chosen | Same | — | not in scope |
-| U-10 | Version in UI (/version exists) and HTML 404 page | docs/CURRENT_STATE.md:602 | Version would show in Explore › About | Same | — | not in scope |
+| U-10 | Version in UI (/version exists) and HTML 404 page | docs/CURRENT_STATE.md:602 | Version would show in Profile › About | Same | — | not in scope |
 | U-11 | Link-preview tags, theme color, favicon set | docs/CURRENT_STATE.md:603 | Not applicable (app icon set is phase 0 work) | Same | — | not in scope |
 | U-12 | Idea: "Answer out loud" opens the voice coach on this question | DESIGN.md:579-581 | Would be a drill entry (phase 2) | Same | — | not in scope |
 | OD-01 | Open decision: Wealth Management role (no content) | PRODUCT.md:16-19,85-86 | Role enum ready to extend | Same | — | not in scope |

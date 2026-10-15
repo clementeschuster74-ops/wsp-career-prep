@@ -1,9 +1,9 @@
 import SwiftUI
 
 // Home's iPhone pieces (clemente's mockup; the spec's "Home and Explore"), each a web feature in the
-// web's words: the role card ("Preparing for", the role and the Your level panel's level), the
-// search's Recent (SearchDialog.tsx:111-125) as its three newest rows, and the profile button (the
-// web's initials, ProfileMenu.tsx). ReportCardView places them on iPhone only; iPad and Mac keep the
+// web's words: the role card ("Preparing for", the role and the Your level panel's level) and the
+// search's Recent (SearchDialog.tsx:111-125) as its three newest rows. ReportCardView places them
+// on iPhone only, with the profile's initials in its bar (`ProfileButton`); iPad and Mac keep the
 // web's page, with the profile in the sidebar.
 //
 // Native touches: system sheets with the system close button; the role sheet at the medium detent.
@@ -145,46 +145,5 @@ struct RecentActivity: View {
             }
         })
         .padding(.top, 32)
-    }
-}
-
-/// The web's profile button: the initials, at Home's bar trailing edge on iPhone, opening Profile
-/// and settings in a sheet (Explore's sections, styled as Explore).
-struct HomeProfileButton: View {
-    @Environment(RoleStore.self) private var roles
-    @Environment(LearnerStore.self) private var learnerStore
-    @State private var open = false
-
-    var body: some View {
-        let name = Student.studentName(learnerStore.learner.name)
-        Button {
-            open = true
-        } label: {
-            Label {
-                Text(name)
-            } icon: {
-                ProfileAvatar(name: name)
-            }
-            .labelStyle(.iconOnly)
-        }
-        .accessibilityLabel("\(name), \(roles.role): profile and settings")
-        .sheet(isPresented: $open) {
-            NavigationStack {
-                Form { ProfileSections() }
-                    .formStyle(.grouped)
-                    .scrollContentBackground(.hidden)
-                    .background(.page)
-                    .navigationTitle("Profile and settings")
-                    #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                    #endif
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .close) { open = false }
-                                .accessibilityLabel("Close profile")
-                        }
-                    }
-            }
-        }
     }
 }
